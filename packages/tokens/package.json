@@ -1,0 +1,11 @@
+{
+  "name": "@abi/tokens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cafe Abi design tokens: colour, type, space, motion. Single source for web + admin + print.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  }
+}

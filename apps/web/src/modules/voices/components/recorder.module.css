@@ -1,0 +1,393 @@
+.recorder {
+  display: grid;
+  gap: var(--s4);
+}
+.embedded {
+  gap: var(--s3);
+}
+.legend {
+  padding: 0;
+  margin-block-end: var(--s1);
+  font-weight: 800;
+}
+.themes,
+.moods {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0.3rem 1rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-pill);
+  background: var(--bone);
+  font-weight: 700;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.chip input:checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.chip input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ─────────── stage + rotary dial */
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  text-align: center;
+}
+.dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.dialSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial[data-active] .dialSvg .holes {
+    animation: dialTurn 12s linear infinite;
+    transform-origin: 50px 50px;
+  }
+}
+@keyframes dialTurn {
+  to {
+    transform: rotate(-1turn);
+  }
+}
+.dialBase {
+  fill: var(--bone);
+  stroke: color-mix(in oklab, var(--ink) 18%, transparent);
+  stroke-width: 0.6;
+}
+.dialTrack {
+  fill: none;
+  stroke: color-mix(in oklab, var(--tile-light) 35%, transparent);
+  stroke-width: 2.2;
+}
+.dialProgress {
+  fill: none;
+  stroke: var(--vermilion);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 200ms linear;
+}
+.holes circle {
+  fill: var(--paper);
+  stroke: color-mix(in oklab, var(--ink) 35%, transparent);
+  stroke-width: 0.7;
+  transition: fill var(--t-fast);
+}
+.dial[data-active] .holes circle {
+  fill: color-mix(in oklab, var(--vermilion) calc(var(--level) * 70%), var(--paper));
+}
+.stop {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.dialCenter {
+  position: relative;
+  z-index: 1;
+}
+.recBtn {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e8574a, var(--vermilion) 55%, #9e2419);
+  box-shadow:
+    inset 0 -4px 8px rgb(0 0 0 / 0.25),
+    0 8px 20px -6px rgb(160 30 20 / 0.6);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-stamp);
+}
+.embedded .recBtn {
+  width: 70px;
+  height: 70px;
+}
+.recBtn:active {
+  transform: scale(0.94);
+}
+.recBtn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.recIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition:
+    border-radius var(--t-base) var(--ease-stamp),
+    width var(--t-base),
+    height var(--t-base);
+}
+.recBtn[data-recording] .recIcon {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .recBtn[data-recording] {
+    animation: ring 1.6s ease-out infinite;
+  }
+}
+@keyframes ring {
+  0% {
+    box-shadow:
+      inset 0 -4px 8px rgb(0 0 0 / 0.25),
+      0 0 0 0 rgb(210 58 42 / 0.45);
+  }
+  100% {
+    box-shadow:
+      inset 0 -4px 8px rgb(0 0 0 / 0.25),
+      0 0 0 26px rgb(210 58 42 / 0);
+  }
+}
+.status {
+  min-height: 3rem;
+  max-width: 30rem;
+}
+.timer {
+  font-weight: 800;
+  font-size: var(--step-1);
+}
+.remaining {
+  font-weight: 500;
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.redDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  vertical-align: middle;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.fileAlt {
+  position: relative;
+  display: inline-flex;
+  min-height: var(--tap);
+  align-items: center;
+  font-size: var(--step--1);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  cursor: pointer;
+}
+.fileAlt input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.fileAlt:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ─────────── review */
+
+.review {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+.listen {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: var(--s2);
+  background: var(--bone);
+  border: 1px solid var(--rule);
+}
+.listenWave {
+  min-width: 0;
+}
+.playBtn {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: none;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.moodGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s1);
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .moodGrid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+.mood {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.2rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-2);
+  font-weight: 700;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+.mood input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+.blot {
+  width: 42px;
+  height: 38px;
+  background: var(--m);
+  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%;
+  transition: transform var(--t-base) var(--ease-stamp);
+}
+.mood:has(input:checked) {
+  border-color: var(--m);
+  background: color-mix(in oklab, var(--m) 10%, var(--bone));
+}
+.mood:has(input:checked) .blot {
+  transform: scale(1.18) rotate(-8deg);
+}
+.mood:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.fields {
+  display: grid;
+  gap: var(--s2);
+  width: 100%;
+}
+.consent {
+  display: grid;
+  gap: var(--s1);
+  width: 100%;
+  padding: var(--s2) var(--s3);
+  background: color-mix(in oklab, var(--sky) 14%, var(--bone));
+  border-inline-start: 4px solid var(--tile);
+}
+.moderation {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.progress {
+  position: relative;
+  display: grid;
+  gap: var(--s1);
+  width: 100%;
+}
+.progress > span {
+  display: block;
+  height: 8px;
+  background: var(--clay);
+  transition: inline-size 200ms linear;
+}
+.progress::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 8px;
+  background: var(--rule);
+  z-index: -1;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  justify-content: center;
+}
+
+/* ─────────── done */
+
+.done {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  padding-block: var(--s5);
+  text-align: center;
+}
+.done h2 {
+  font-size: var(--step-4);
+}
+.done p {
+  max-width: 32rem;
+}
+.doneStamp {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  border: 4px double var(--vermilion);
+  border-radius: 50%;
+  color: var(--vermilion);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  rotate: -12deg;
+
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doneStamp {
+    animation: thump 600ms var(--ease-stamp) both;
+  }
+}
+@keyframes thump {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

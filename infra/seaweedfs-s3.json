@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "abi-dev",
+      "credentials": [{ "accessKey": "abi", "secretKey": "abi-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

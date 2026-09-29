@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+dist
+.env
+.env.local
+*.tsbuildinfo
+apps/web/media-local
+apps/web/test-results
+apps/web/playwright-report
+graphify-out
+design/generated/*.txt
+.DS_Store
+apps/web/media
+apps/web/voices
+apps/web/src/app/(payload)/admin/importMap.js.bak

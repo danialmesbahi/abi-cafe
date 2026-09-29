@@ -1,0 +1,70 @@
+import type { Metadata, Viewport } from 'next'
+import { notFound } from 'next/navigation'
+import { fontVariables } from '@/app/fonts'
+import { isLocale, localeMeta, locales } from '@/i18n/config'
+import { cafeJsonLd, JsonLd, websiteJsonLd } from '@/lib/jsonld'
+import { SITE_URL } from '@/lib/site'
+import { AnalyticsTracker } from '@/modules/analytics/AnalyticsTracker'
+import { Dock } from '@/modules/site/components/Dock'
+import { SiteFooter } from '@/modules/site/components/SiteFooter'
+import { SiteHeader } from '@/modules/site/components/SiteHeader'
+import { getSiteSettings } from '@/modules/site/queries'
+import '@/styles/global.css'
+
+// Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
+// article or survey published after the build. Unknown locales are rejected below instead.
+export const generateStaticParams = () => locales.map((locale) => ({ locale }))
+
+export const viewport: Viewport = {
+  themeColor: '#f6efe4',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  const site = await getSiteSettings(locale)
+  const name = site.name || 'کافه آبی'
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: `${name} | کافهٔ هنری در بوشهر`, template: `%s | ${name}` },
+    description: site.description || undefined,
+    applicationName: name,
+    alternates: { canonical: '/' },
+    openGraph: {
+      type: 'website',
+      siteName: name,
+      locale: isLocale(locale) ? localeMeta[locale].ogLocale : 'fa_IR',
+      images: [{ url: '/brand/og.jpg', width: 1200, height: 630, alt: name }],
+    },
+    twitter: { card: 'summary_large_image' },
+    icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/apple-touch-icon.png' },
+    formatDetection: { telephone: false },
+  }
+}
+
+export default async function SiteLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  if (!isLocale(locale)) notFound()
+  const meta = localeMeta[locale]
+  const site = await getSiteSettings(locale)
+
+  return (
+    <html lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
+      <body>
+        <a className="skip-link" href="#main">
+          پرش به محتوای اصلی
+        </a>
+        <SiteHeader instagram={site.instagram} />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter site={site} />
+        <Dock />
+        <AnalyticsTracker />
+        <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />
+      </body>
+    </html>
+  )
+}

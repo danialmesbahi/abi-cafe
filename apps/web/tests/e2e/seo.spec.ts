@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test'
+
+const ld = async (page: import('@playwright/test').Page) =>
+  (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => {
+    const v = JSON.parse(t)
+    return Array.isArray(v) ? v : [v]
+  })
+
+test('home: café entity, canonical, social preview, security headers', async ({ page }) => {
+  const res = await page.goto('/')
+  const h = res!.headers()
+  expect(h['content-security-policy']).toContain("frame-ancestors 'self'")
+  expect(h['x-content-type-options']).toBe('nosniff')
+  expect(h['permissions-policy']).toContain('microphone=(self)')
+  expect(h['x-powered-by']).toBeUndefined()
+
+  const data = await ld(page)
+  const cafe = data.find((d) => d['@type'] === 'CafeOrCoffeeShop')
+  expect(cafe.name).toBe('کافه آبی')
+  expect(cafe.address.addressLocality).toBe('بوشهر')
+  expect(cafe.hasMenu).toMatch(/\/menu$/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https?:\/\/[^/]+\/?$/)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg/)
+  await expect(page.locator('h1')).toHaveCount(1)
+})
+
+test('menu: Menu schema with sections and items, canonical /menu even from QR alias', async ({ page }) => {
+  await page.goto('/m/poster')
+  const menu = (await ld(page)).find((d) => d['@type'] === 'Menu')
+  expect(menu.hasMenuSection.length).toBeGreaterThan(3)
+  expect(menu.hasMenuSection[0].hasMenuItem[0].name).toBeTruthy()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/menu$/)
+})
+
+test('article: BlogPosting + breadcrumbs', async ({ page }) => {
+  await page.goto('/journal/espresso-ratios')
+  const data = await ld(page)
+  expect(data.find((d) => d['@type'] === 'BlogPosting')?.headline).toBe('اسپرسو را چطور بخواهیم؟')
+  expect(data.find((d) => d['@type'] === 'BreadcrumbList')?.itemListElement.length).toBeGreaterThanOrEqual(3)
+})
+
+test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text()
+  expect(robots).toContain('Disallow: /admin')
+  expect(robots).toContain('Sitemap:')
+  expect(robots).not.toMatch(/Disallow: \/m\n/) // must not block /menu by prefix
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).toContain('/menu</loc>')
+  expect(sitemap).toContain('/journal/espresso-ratios</loc>')
+  const llms = await request.get('/llms.txt')
+  expect(llms.headers()['content-type']).toContain('text/plain')
+  const text = await llms.text()
+  expect(text).toContain('## Menu')
+  expect(text).toContain('اسپرسو')
+  const manifest = await (await request.get('/manifest.webmanifest')).json()
+  expect(manifest.dir).toBe('rtl')
+  expect(manifest.start_url).toBe('/menu')
+})
+
+test('explicit default-locale prefix redirects to the clean URL', async ({ request }) => {
+  const res = await request.get('/fa/menu', { maxRedirects: 0 })
+  expect(res.status()).toBe(308)
+  expect(res.headers()['location']).toMatch(/\/menu$/)
+})
+
+test('unknown page: on-brand 404', async ({ page }) => {
+  const res = await page.goto('/this-does-not-exist')
+  expect(res?.status()).toBe(404)
+  await expect(page.getByText('این صفحه روی دیوار نیست')).toBeVisible()
+})

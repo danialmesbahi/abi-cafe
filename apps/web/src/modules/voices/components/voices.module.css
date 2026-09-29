@@ -1,0 +1,175 @@
+.line {
+  --ink-line: var(--tile);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'play meta'
+    'wave wave';
+  column-gap: var(--s2);
+  row-gap: var(--s0);
+  align-items: center;
+  padding-block: var(--s3);
+  border-block-end: 1px solid var(--rule);
+}
+.line[data-tone='dark'] {
+  border-color: rgb(246 239 228 / 0.15);
+  color: var(--paper);
+}
+@media (min-width: 900px) {
+  /* Controlled randomness: each line is indented by its own hash, a loose rhythm like voices in a room. */
+  .line:not(.compact) {
+    grid-template-columns: auto minmax(12rem, 18rem) 1fr;
+    grid-template-areas: 'play meta wave';
+    padding-inline-start: var(--offset);
+  }
+}
+.play {
+  grid-area: play;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--ink-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-line);
+  cursor: pointer;
+  transition:
+    transform var(--t-fast) var(--ease-stamp),
+    background-color var(--t-fast);
+}
+.play:hover {
+  transform: scale(1.06);
+}
+.play[aria-pressed='true'] {
+  background: var(--ink-line);
+  color: var(--paper);
+}
+[data-tone='dark'] .play[aria-pressed='true'] {
+  color: var(--ink);
+}
+.meta {
+  grid-area: meta;
+  min-width: 0;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+.sub {
+  font-size: var(--step--1);
+  opacity: 0.78;
+}
+.mood {
+  color: var(--ink-line);
+  font-weight: 700;
+}
+[data-tone='dark'] .mood {
+  filter: brightness(1.25);
+}
+.caption {
+  margin-block-start: 0.3rem;
+  font-size: var(--step--1);
+  font-style: italic;
+  opacity: 0.85;
+}
+.wave {
+  grid-area: wave;
+  cursor: pointer;
+  touch-action: none;
+  min-width: 0;
+}
+.wave svg {
+  width: 100%;
+  transition: transform var(--t-base) var(--ease-slide);
+}
+.line[data-active] .wave svg {
+  transform: scaleY(1.08);
+}
+.featured .title::before {
+  content: 'برگزیده';
+  display: inline-block;
+  margin-inline-end: 0.5em;
+  padding: 0 0.5em 0.1em;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  font-size: 0.6em;
+  color: var(--clay);
+  transform: rotate(-4deg) translateY(-0.2em);
+}
+.compact {
+  padding-block: var(--s2);
+}
+.compact .play {
+  width: 46px;
+  height: 46px;
+}
+.error {
+  grid-column: 1 / -1;
+  font-size: var(--step--1);
+  color: var(--vermilion);
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ─────────── listening room filters */
+.filters {
+  display: grid;
+  gap: var(--s1);
+  margin-block-end: var(--s2);
+}
+.filterRow {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-block: 4px;
+  scrollbar-width: none;
+}
+.filter {
+  --m: var(--ink);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.25rem 0.9rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-pill);
+  background: var(--bone);
+  font-size: var(--step--1);
+  font-weight: 700;
+  cursor: pointer;
+}
+.filter[aria-pressed='true'] {
+  border-color: var(--m);
+  background: color-mix(in oklab, var(--m) 14%, var(--bone));
+}
+.swatch {
+  width: 14px;
+  height: 12px;
+  background: var(--m);
+  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%;
+}
+.count {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.featuredGroup {
+  margin-block-end: var(--s3);
+  padding: 0 var(--s2);
+  background: color-mix(in oklab, var(--saffron) 12%, var(--bone));
+  border: 1px solid var(--rule);
+}

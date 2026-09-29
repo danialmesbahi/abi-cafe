@@ -1,0 +1,20 @@
+{
+  "name": "@abi/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Public API contracts (zod) shared by the web client, route handlers and tests.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./constants": "./src/constants.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "vitest": "4.0.18"
+  }
+}

@@ -1,0 +1,74 @@
+import type { SiteSetting } from '@/payload-types'
+import { absolute, SITE_URL } from './site'
+
+/**
+ * Schema.org builders. Only facts entered in the CMS are emitted; missing fields are
+ * omitted rather than guessed, so search and answer engines never learn fiction.
+ */
+export const ORG_ID = `${SITE_URL}/#cafe`
+export const SITE_ID = `${SITE_URL}/#website`
+
+const DAY_MAP = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+
+export function cafeJsonLd(site: SiteSetting) {
+  const sameAs = [site.instagram && `https://www.instagram.com/${site.instagram}/`].filter(Boolean)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CafeOrCoffeeShop',
+    '@id': ORG_ID,
+    name: site.name,
+    alternateName: [site.latinName, 'Abi Cafe', 'کافه آبی'].filter(Boolean),
+    description: site.description || undefined,
+    url: SITE_URL,
+    logo: absolute('/brand/logo-full.svg'),
+    image: [absolute('/brand/photos/gallery-wall.jpg'), absolute('/brand/photos/palm-corner.jpg')],
+    hasMenu: absolute('/menu'),
+    servesCuisine: ['Coffee', 'Tea', 'قهوه', 'چای'],
+    knowsAbout: ['art', 'specialty coffee', 'Bushehr'],
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: site.address || undefined,
+      addressLocality: site.city || 'بوشهر',
+      addressRegion: 'استان بوشهر',
+      addressCountry: 'IR',
+    },
+    containedInPlace: { '@type': 'City', name: 'Bushehr', alternateName: 'بوشهر' },
+    geo: site.lat && site.lng ? { '@type': 'GeoCoordinates', latitude: site.lat, longitude: site.lng } : undefined,
+    telephone: site.phone || undefined,
+    openingHoursSpecification: site.hours?.length
+      ? site.hours.map((h) => ({
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: (h.days ?? []).filter((d) => DAY_MAP.includes(d)).map((d) => `https://schema.org/${d}`),
+          opens: h.opens,
+          closes: h.closes,
+        }))
+      : undefined,
+    sameAs: sameAs.length ? sameAs : undefined,
+  }
+}
+
+export function websiteJsonLd(site: SiteSetting) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': SITE_ID,
+    url: SITE_URL,
+    name: site.name,
+    inLanguage: 'fa-IR',
+    publisher: { '@id': ORG_ID },
+  }
+}
+
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: absolute(it.path) })),
+  }
+}
+
+/** Safe inline JSON-LD (escapes </script>). */
+export function JsonLd({ data }: { data: unknown }) {
+  const json = JSON.stringify(data).replace(/</g, '\\u003c')
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
+}

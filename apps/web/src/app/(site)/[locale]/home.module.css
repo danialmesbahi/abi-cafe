@@ -1,0 +1,566 @@
+.h2 {
+  font-size: var(--step-4);
+}
+.muted {
+  color: var(--fg-muted);
+}
+
+/* ─────────────────────────────────────────── 1 · opening */
+
+.opening {
+  position: relative;
+  width: min(100% - 2 * var(--gutter), 84rem);
+  margin-inline: auto;
+  padding-block: var(--s2) var(--s6);
+}
+.announce {
+  display: inline-block;
+  margin-block-end: var(--s3);
+  padding: 0.2rem 0.8rem;
+  background: var(--saffron);
+  color: var(--ink);
+  font-weight: 700;
+  rotate: -1deg;
+}
+.openingGrid {
+  display: grid;
+  gap: var(--s5);
+}
+@media (min-width: 900px) {
+  .openingGrid {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: var(--s4);
+  }
+}
+.titleBlock {
+  display: grid;
+  gap: var(--s3);
+  align-content: center;
+}
+.headline {
+  font-size: clamp(4rem, 21vw, 12.5rem);
+  line-height: 0.92;
+  color: var(--ink);
+  padding-block: 0.08em 0.12em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .headline {
+    animation: tileSet 900ms var(--ease-slide) both;
+  }
+}
+@keyframes tileSet {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.15em);
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
+    transform: none;
+  }
+}
+.lede {
+  max-width: 30rem;
+  font-size: var(--step-1);
+  line-height: 1.8;
+  color: var(--fg-muted);
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.heroPhoto {
+  position: relative;
+  margin: 0;
+  width: min(100%, 30rem);
+  justify-self: center;
+  isolation: isolate;
+}
+.heroPrint {
+  position: relative;
+  border: 10px solid var(--bone);
+  border-block-end-width: 34px;
+  background: var(--bone);
+  box-shadow: var(--shadow-lift);
+  rotate: 2deg;
+  overflow: hidden;
+}
+.heroImg {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 40% 42%;
+}
+.heroLight {
+  --bar: clamp(10px, 1.3vw, 17px);
+  inset-block-start: -3%;
+  inset-inline-end: -12%;
+  width: 78%;
+  height: 34%;
+  /* 2D skew reads as the ceiling frame seen from below, without a 3D compositing layer
+     (3D transforms + animation blanked sibling images on some GPUs). */
+  transform: rotate(-9deg) skewX(-32deg) scaleY(0.46);
+  transform-origin: 60% 0;
+  z-index: 2;
+  box-shadow:
+    inset 0 0 0 2.5px #fff,
+    inset 0 0 7px 2px rgb(255 255 255 / 0.95),
+    0 0 26px 4px rgb(255 255 255 / 0.55),
+    0 14px 24px -12px rgb(20 24 69 / 0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heroLight {
+    animation: lightOn 1200ms 250ms linear both;
+  }
+}
+/* Paint-only flicker (colours, not opacity/transform): no compositing layer, so it can
+   never disturb the photograph underneath on any GPU. */
+@keyframes lightOn {
+  0%,
+  8% {
+    border-color: #9db4c9;
+    box-shadow: none;
+  }
+  10% {
+    border-color: var(--tile);
+  }
+  14% {
+    border-color: #9db4c9;
+    box-shadow: none;
+  }
+  24%,
+  100% {
+    border-color: var(--tile);
+  }
+}
+
+
+.postmark {
+  position: absolute;
+  inset-block-end: -2.2rem;
+  inset-inline-start: -1.4rem;
+  z-index: 3;
+  color: var(--ink);
+  rotate: -14deg;
+  opacity: 0.85;
+}
+
+/* ─────────────────────────────────────────── 2 · ticker */
+
+.ticker {
+  display: block;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  border-block: 6px solid var(--tile);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 #fff;
+}
+.tickerTrack {
+  display: flex;
+  width: max-content;
+  padding-block: 0.7rem 0.5rem;
+  font-size: clamp(1.4rem, 1rem + 2vw, 2.4rem);
+  white-space: nowrap;
+}
+.tickerRun {
+  display: flex;
+  gap: 0;
+}
+.tickerRun > span {
+  display: inline-flex;
+  align-items: center;
+}
+.tickerDot {
+  display: inline-block;
+  margin-inline: 0.8em;
+  font-style: normal;
+  font-size: 0.5em;
+  color: var(--saffron);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tickerTrack {
+    animation: tick 60s linear infinite;
+  }
+  .ticker:hover .tickerTrack,
+  .ticker:focus-visible .tickerTrack {
+    animation-play-state: paused;
+  }
+}
+@keyframes tick {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+/* ─────────────────────────────────────────── 3 · counter */
+
+.counter {
+  display: grid;
+  gap: var(--s4);
+  padding-block: var(--s7) var(--s6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .counter {
+    grid-template-columns: minmax(16rem, 24rem) 1fr;
+    gap: var(--s6);
+  }
+}
+.coaster {
+  width: min(78vw, 24rem);
+  justify-self: center;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 10px var(--bone),
+    0 0 0 11px var(--rule),
+    var(--shadow-lift);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .coaster {
+      animation: coasterTurn linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes coasterTurn {
+  from {
+    rotate: -9deg;
+  }
+  to {
+    rotate: 7deg;
+  }
+}
+.counterText {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+.stamps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  padding-block: var(--s1);
+}
+.stamps li {
+  rotate: var(--rot);
+  transition: rotate var(--t-base) var(--ease-stamp);
+}
+.stamps li:hover,
+.stamps li:focus-within {
+  rotate: 0deg;
+}
+.stampCard {
+  text-decoration: none;
+  width: 11.5rem;
+}
+.stampInner {
+  display: grid;
+  gap: 0.2rem;
+  padding: var(--s2);
+  min-height: 12rem;
+  align-content: start;
+  background: var(--bone);
+}
+.stampArt {
+  display: grid;
+  place-items: center;
+  height: 5.2rem;
+  margin-block-end: var(--s0);
+  background: color-mix(in oklab, var(--sky) 30%, var(--paper));
+  color: var(--ink);
+  overflow: hidden;
+}
+.stampArt[data-emblem='dhow'],
+.stampArt[data-emblem='whaleshark'] {
+  background: none;
+}
+.stampArt img {
+  width: 100% !important;
+  height: 100% !important;
+}
+.stampName {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.25;
+}
+.stampNote {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+.stampPrice {
+  margin-block-start: auto;
+  font-weight: 700;
+  color: var(--accent);
+}
+.stampRubber {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.4rem;
+  font-size: 1rem;
+}
+
+/* ─────────────────────────────────────────── 4 · wall */
+
+.wall {
+  display: grid;
+  width: min(100%, 90rem);
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .wall {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: end;
+  }
+}
+.wallPhoto img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 88vh;
+  object-fit: cover;
+}
+.label {
+  position: relative;
+  display: grid;
+  gap: var(--s1);
+  width: min(100% - 2 * var(--gutter), 24rem);
+  margin: -4rem auto 0;
+  padding: var(--s3);
+  background: #fff;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-paper);
+  font-size: var(--step--1);
+  line-height: 1.9;
+}
+@media (min-width: 900px) {
+  .label {
+    margin: 0 0 var(--s6);
+    margin-inline-start: calc(-1 * var(--s6));
+  }
+}
+.label h2 {
+  font-size: var(--step-3);
+}
+.labelNo {
+  font-weight: 700;
+  color: var(--fg-soft);
+}
+.labelArtist {
+  font-weight: 700;
+}
+
+/* ─────────────────────────────────────────── 5 · voices */
+
+.voices {
+  margin-block-start: var(--s7);
+  padding-block: var(--s6);
+  background: var(--ink-deep) var(--grain);
+  color: var(--paper);
+}
+.voicesHead {
+  display: grid;
+  gap: var(--s2);
+  max-width: 40rem;
+  margin-block-end: var(--s4);
+}
+.voicesTitle {
+  font-size: var(--step-5);
+  color: var(--sky);
+}
+.voiceList {
+  display: grid;
+}
+.voicesCtas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  margin-block-start: var(--s4);
+}
+.onDark {
+  color: var(--paper);
+}
+.silence {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s4);
+  color: rgb(246 239 228 / 0.8);
+}
+.silenceLine {
+  height: 40px;
+  background: linear-gradient(var(--sky), var(--sky)) center / 100% 2px no-repeat;
+  -webkit-mask: radial-gradient(ellipse 60% 100% at 50% 50%, #000 40%, transparent 70%);
+  mask: radial-gradient(ellipse 60% 100% at 50% 50%, #000 40%, transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .silenceLine {
+    animation: breathe 4s ease-in-out infinite;
+  }
+}
+@keyframes breathe {
+  50% {
+    background-size: 100% 6px;
+    opacity: 0.6;
+  }
+}
+
+/* ─────────────────────────────────────────── 6 · journal */
+
+.journal {
+  padding-block: var(--s7) var(--s5);
+}
+.journalHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding-block-end: var(--s2);
+  margin-block-end: var(--s4);
+  border-block-end: 3px double var(--rule-strong);
+}
+.journalGrid {
+  display: grid;
+  gap: var(--s5);
+}
+@media (min-width: 900px) {
+  .journalGrid {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+.lead {
+  display: grid;
+  text-decoration: none;
+}
+.leadImg {
+  overflow: hidden;
+}
+.leadImg img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform var(--t-slow) var(--ease-slide);
+}
+.lead:hover .leadImg img {
+  transform: scale(1.03);
+}
+.leadText {
+  display: grid;
+  gap: var(--s1);
+  width: 88%;
+  margin-block-start: -3rem;
+  margin-inline-start: 6%;
+  padding: var(--s3);
+  background: var(--paper) var(--grain);
+  position: relative;
+}
+.leadText h3 {
+  font-size: var(--step-3);
+}
+.toc {
+  list-style: none;
+  display: grid;
+  align-content: start;
+}
+.toc li {
+  border-block-end: 1px solid var(--rule);
+}
+.toc a {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  grid-template-areas:
+    'num title'
+    'num meta';
+  gap: 0.2rem var(--s2);
+  padding-block: var(--s3);
+  text-decoration: none;
+}
+.tocNum {
+  grid-area: num;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  color: var(--clay);
+  line-height: 1;
+}
+.tocTitle {
+  grid-area: title;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.3;
+}
+.toc a:hover .tocTitle {
+  color: var(--tile);
+}
+.tocMeta {
+  grid-area: meta;
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+/* ─────────────────────────────────────────── 7 · postcard */
+
+.postcardWrap {
+  padding-block: var(--s5);
+}
+.postcard {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s4);
+  background: var(--bone);
+  border: 1px solid var(--rule);
+  outline: 1px solid var(--rule);
+  outline-offset: -10px;
+  box-shadow: var(--shadow-lift);
+  rotate: -0.6deg;
+}
+@media (min-width: 760px) {
+  .postcard {
+    grid-template-columns: 1.3fr 1fr;
+    padding: var(--s5);
+  }
+}
+.postcardMsg {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  align-content: center;
+}
+.postcardSide {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: var(--s3);
+  padding-inline-start: var(--s4);
+  border-inline-start: 1px solid var(--rule-strong);
+  min-height: 14rem;
+}
+.postcardStamp {
+  width: 96px;
+  height: auto;
+}
+.postcardMark {
+  position: absolute;
+  inset-block-start: 3.5rem;
+  inset-inline-end: 5rem;
+  color: var(--ink);
+  rotate: 10deg;
+  opacity: 0.7;
+}
+.postcardLines {
+  display: grid;
+  gap: 1.6rem;
+  width: 100%;
+  margin-block-start: auto;
+}
+.postcardLines span {
+  height: 1px;
+  background: var(--rule-strong);
+}

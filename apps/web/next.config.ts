@@ -1,0 +1,78 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+import type { NextConfig } from 'next'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+const isProd = process.env.NODE_ENV === 'production'
+
+/**
+ * Content-Security-Policy.
+ * Scripts: Next.js hydration uses inline bootstrap scripts; a nonce-based CSP
+ * would force every page to render dynamically and defeat static generation of
+ * the QR → menu path, so we allow 'self' + inline and lock everything else down.
+ * Frames: only privacy-friendly video hosts used by the editorial embeds.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://i.ytimg.com https://*.aparat.com https://*.aparatcdn.com",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  'frame-src https://www.youtube-nocookie.com https://www.aparat.com https://player.vimeo.com',
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  isProd ? 'upgrade-insecure-requests' : '',
+]
+  .filter(Boolean)
+  .join('; ')
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: csp },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'microphone=(self), camera=(), geolocation=(), payment=(), usb=()' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  ...(isProd ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
+]
+
+const nextConfig: NextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: path.resolve(dirname, '../..'),
+  poweredByHeader: false,
+  reactStrictMode: true,
+  transpilePackages: ['@abi/tokens', '@abi/contracts'],
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 2000],
+    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],
+  },
+  async headers() {
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        source: '/brand/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+    ]
+  },
+  webpack: (webpackConfig) => {
+    webpackConfig.resolve.extensionAlias = {
+      '.cjs': ['.cts', '.cjs'],
+      '.js': ['.ts', '.tsx', '.js', '.jsx'],
+      '.mjs': ['.mts', '.mjs'],
+    }
+    return webpackConfig
+  },
+  turbopack: {
+    // Monorepo root, so workspace packages resolve.
+    root: path.resolve(dirname, '../..'),
+  },
+}
+
+export default withPayload(nextConfig, { devBundleServerPackages: false })

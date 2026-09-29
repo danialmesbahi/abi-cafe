@@ -1,0 +1,23 @@
+.page {
+  padding-block-end: var(--s5);
+}
+.head {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+  padding-block: var(--s3) var(--s5);
+}
+.title {
+  font-size: clamp(3.2rem, 15vw, 9rem);
+  line-height: 0.95;
+  color: var(--ink);
+}
+.lede {
+  max-width: 36rem;
+  font-size: var(--step-1);
+  color: var(--fg-muted);
+}
+.room {
+  border-block-start: 3px double var(--rule-strong);
+  padding-block-start: var(--s3);
+}

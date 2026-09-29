@@ -1,0 +1,84 @@
+import { expect, test, type APIRequestContext } from '@playwright/test'
+import { adminApi } from './helpers'
+
+let admin: APIRequestContext
+let surveyId: number
+const slug = `e2e-${Date.now()}`
+
+test.beforeAll(async () => {
+  admin = await adminApi()
+  const res = await admin.post('/api/surveys', {
+    data: {
+      title: 'آزمون خودکار',
+      slug,
+      status: 'open',
+      oncePerVisitor: true,
+      intro: 'نظرسنجی آزمایشی',
+      outro: 'رسید آزمایشی',
+      questions: [
+        { blockType: 'mood', prompt: 'حالت؟', required: true },
+        { blockType: 'rating', prompt: 'امتیاز؟', max: 5, required: true },
+        { blockType: 'single', prompt: 'کدام؟', options: [{ label: 'الف', value: 'a' }, { label: 'ب', value: 'b' }] },
+        { blockType: 'text', prompt: 'چیزی بگو', maxLength: 200 },
+      ],
+    },
+  })
+  expect(res.status()).toBe(201)
+  surveyId = (await res.json()).doc.id
+})
+
+test.afterAll(async () => {
+  const responses = await admin.get(`/api/survey-responses?where[survey][equals]=${surveyId}&limit=50&depth=0`)
+  for (const r of (await responses.json()).docs ?? []) await admin.delete(`/api/survey-responses/${r.id}`)
+  await admin.delete(`/api/surveys/${surveyId}`)
+})
+
+test('guest answers a survey end to end, results reach the admin, and repeat is prevented', async ({ page }) => {
+  await page.goto(`/s/${slug}/t3`)
+  await expect(page).toHaveURL(new RegExp(`/surveys/${slug}$`))
+  await page.getByRole('button', { name: /شروع/ }).click()
+
+  // required question guards
+  await page.getByRole('button', { name: /بعدی/ }).click()
+  await expect(page.getByText('این پرسش پاسخ لازم دارد.')).toBeVisible()
+
+  await page.getByRole('radio', { name: 'آرام' }).click() // auto-advances
+  await expect(page.getByRole('heading', { name: 'امتیاز؟' })).toBeVisible()
+  await page.getByRole('radio', { name: '۴ از ۵' }).click()
+  await expect(page.getByRole('heading', { name: 'کدام؟' })).toBeVisible()
+  await page.getByRole('radio', { name: 'ب' }).click()
+  await expect(page.getByRole('heading', { name: 'چیزی بگو' })).toBeVisible()
+  await page.getByRole('textbox').fill('  آزمون پاسخ متنی  ')
+  await page.waitForTimeout(3100) // form token minimum age (anti-bot)
+  await page.getByRole('button', { name: 'بفرست' }).click()
+  await expect(page.getByRole('status')).toContainText('رسید')
+
+  const results = await (await admin.get(`/api/surveys/${surveyId}/results`)).json()
+  expect(results.total).toBe(1)
+  expect(results.bySource[0].source).toBe('qr:t3')
+  const rating = results.questions.find((q: { type: string }) => q.type === 'rating')
+  expect(rating.average).toBe(4)
+  const text = results.questions.find((q: { type: string }) => q.type === 'text')
+  expect(text.latest[0].text).toBe('آزمون پاسخ متنی')
+
+  // Revisit: already answered
+  await page.goto(`/surveys/${slug}`)
+  await expect(page.getByText('پاسخت را قبلاً گرفته‌ایم')).toBeVisible()
+
+  // CSV export requires staff
+  const anon = await page.request.get(`/api/surveys/${surveyId}/export.csv`)
+  expect(anon.status()).toBe(403)
+  const csv = await admin.get(`/api/surveys/${surveyId}/export.csv`)
+  expect(csv.status()).toBe(200)
+  expect(await csv.text()).toContain('آزمون پاسخ متنی')
+})
+
+test('closed survey shows a calm closed state', async ({ page }) => {
+  await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'closed' } })
+  // Static pages refresh within moments of a CMS change (revalidate + background warm-up).
+  await expect(async () => {
+    await page.goto(`/surveys/${slug}`)
+    await expect(page.getByText('این نظرسنجی بسته شده')).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 15_000 })
+  await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'open' } })
+})

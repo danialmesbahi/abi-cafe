@@ -1,0 +1,83 @@
+/* Cafe Abi design tokens: runtime source of truth. See ./index.ts for rationale. */
+:root {
+  /* colour */
+  --ink: #1f2466;
+  --ink-deep: #141845;
+  --tile: #3f76a8;
+  --tile-light: #5a8fb8;
+  --sky: #8fb9d6;
+  --paper: #f6efe4;
+  --paper-deep: #ece1cf;
+  --bone: #fbf8f2;
+  --clay: #d9683f;
+  --clay-deep: #b24f2b;
+  --saffron: #e3b23c;
+  --vermilion: #d23a2a;
+  --palm: #4f6b58;
+  --walnut: #7a4a2a;
+  --graphite: #2b2a28;
+
+  /* semantic */
+  --bg: var(--paper);
+  --bg-raised: var(--bone);
+  --fg: var(--ink);
+  --fg-muted: #4b4f7a;
+  --fg-soft: #6d6f8f;
+  --accent: var(--clay-deep);
+  --rule: color-mix(in oklab, var(--ink) 18%, transparent);
+  --rule-strong: color-mix(in oklab, var(--ink) 40%, transparent);
+  --focus: var(--vermilion);
+  --danger: #b3261e;
+  --ok: #2f6b3f;
+
+  /* type scale: fluid, tuned for Persian glyph height */
+  --step--1: clamp(0.84rem, 0.8rem + 0.2vw, 0.95rem);
+  --step-0: clamp(1rem, 0.96rem + 0.22vw, 1.13rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  --step-2: clamp(1.45rem, 1.25rem + 1vw, 2rem);
+  --step-3: clamp(1.9rem, 1.5rem + 2vw, 3rem);
+  --step-4: clamp(2.5rem, 1.8rem + 3.6vw, 4.8rem);
+  --step-5: clamp(3.4rem, 2rem + 7vw, 8.5rem);
+  --step-6: clamp(4.5rem, 2rem + 13vw, 15rem);
+
+  /* space */
+  --s-1: 0.25rem;
+  --s0: 0.5rem;
+  --s1: 0.75rem;
+  --s2: 1rem;
+  --s3: 1.5rem;
+  --s4: 2rem;
+  --s5: 3rem;
+  --s6: 4.5rem;
+  --s7: 7rem;
+  --gutter: clamp(1rem, 0.6rem + 2.4vw, 3rem);
+  --measure: 38rem;
+
+  /* shape: mostly square, like paper and tile. */
+  --r-0: 0;
+  --r-1: 3px;
+  --r-2: 10px;
+  --r-pill: 999px;
+
+  /* motion */
+  --ease-stamp: cubic-bezier(0.2, 1.4, 0.35, 1);
+  --ease-slide: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --ease-light: cubic-bezier(0.1, 0.7, 0.2, 1);
+  --t-fast: 160ms;
+  --t-base: 320ms;
+  --t-slow: 640ms;
+
+  /* depth: paper on a table, never glass */
+  --shadow-paper: 0 1px 0 rgb(31 36 102 / 0.06), 0 10px 24px -14px rgb(31 36 102 / 0.35);
+  --shadow-lift: 0 2px 0 rgb(31 36 102 / 0.08), 0 24px 40px -20px rgb(20 24 69 / 0.45);
+
+  --tap: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 1ms;
+    --t-base: 1ms;
+    --t-slow: 1ms;
+  }
+}

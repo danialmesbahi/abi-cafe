@@ -1,0 +1,79 @@
+/**
+ * Zod-free constants and tiny helpers. Safe to import from browser components:
+ * keeping zod out of client bundles saves ~390 KB of JavaScript on every page.
+ * Schemas live in ./index.ts (server + tests).
+ */
+
+export const MOODS = ['calm', 'joy', 'nostalgic', 'inspired', 'tender', 'playful'] as const
+export type Mood = (typeof MOODS)[number]
+
+export const VOICE_THEMES = ['experience', 'feeling', 'memory', 'feedback', 'story', 'letter'] as const
+export type VoiceTheme = (typeof VOICE_THEMES)[number]
+
+export const VOICE_LIMITS = {
+  maxBytes: 12 * 1024 * 1024,
+  minDurationMs: 1_500,
+  maxDurationMs: 180_000,
+  peaks: 64,
+} as const
+
+/** Container formats browsers actually record/upload (Chrome/Firefox: webm/ogg, Safari: mp4). */
+export const AUDIO_MIME_TYPES = [
+  'audio/webm',
+  'audio/ogg',
+  'audio/mp4',
+  'audio/mpeg',
+  'audio/aac',
+  'audio/x-m4a',
+  'audio/wav',
+  'audio/x-wav',
+] as const
+
+export const baseMime = (mime: string) => (mime.split(';')[0] ?? '').trim().toLowerCase()
+export const isAllowedAudioMime = (mime: string) => (AUDIO_MIME_TYPES as readonly string[]).includes(baseMime(mime))
+
+export const QUESTION_TYPES = ['single', 'multiple', 'rating', 'scale', 'text', 'mood', 'voice'] as const
+export type QuestionType = (typeof QUESTION_TYPES)[number]
+
+export type AnswerValue = string | string[] | number | null
+
+/** Minimal shape of a question used for answer validation. */
+export interface QuestionShape {
+  id: string
+  type: QuestionType
+  required?: boolean | null
+  options?: { value: string }[] | null
+  min?: number | null
+  max?: number | null
+  maxLength?: number | null
+}
+
+export const ratingBounds = (q: Pick<QuestionShape, 'type' | 'min' | 'max'>) => ({
+  min: q.min ?? (q.type === 'rating' ? 1 : 0),
+  max: q.max ?? (q.type === 'rating' ? 5 : 10),
+})
+
+export const ANALYTICS_EVENTS = [
+  'page_view',
+  'qr_open',
+  'menu_category_view',
+  'menu_item_open',
+  'menu_search',
+  'survey_start',
+  'survey_complete',
+  'voice_record_start',
+  'voice_submit',
+  'voice_play',
+  'article_read',
+  'nav_click',
+] as const
+export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number]
+
+export interface AnalyticsEventInput {
+  name: AnalyticsEventName
+  path: string
+  sid: string
+  ref?: string
+  source?: string
+  props?: Record<string, string | number | boolean>
+}

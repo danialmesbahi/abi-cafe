@@ -1,0 +1,111 @@
+import 'server-only'
+import { getPayloadClient } from '@/lib/payload'
+import { asMedia, relativeUrl } from '@/lib/media'
+import type { MenuCategory, MenuItem } from '@/payload-types'
+import type { DietTag, Emblem, Ink } from './constants'
+
+/** Serializable view model sent to the menu client: only what the UI needs. */
+export interface MenuItemVM {
+  id: string
+  slug: string
+  title: string
+  latinName?: string
+  description?: string
+  price: number | null
+  priceNote?: string
+  variants: { label: string; price: number | null }[]
+  ingredients: string[]
+  tags: DietTag[]
+  status: 'available' | 'soldOut'
+  isSpecial: boolean
+  isRecommended: boolean
+  isNew: boolean
+  specialNote?: string
+  image?: { src: string; thumb: string; alt: string; width: number; height: number; blur?: string }
+  categorySlug: string
+}
+
+export interface MenuCategoryVM {
+  id: string
+  slug: string
+  title: string
+  intro?: string
+  emblem: Emblem
+  ink: Ink
+  notes: { title: string; body: string }[]
+  items: MenuItemVM[]
+}
+
+export interface MenuSettingsVM {
+  showPrices: boolean
+  priceUnitNote?: string
+  offMenuNote?: string
+}
+
+function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
+  const img = asMedia(i.image)
+  return {
+    id: String(i.id),
+    slug: i.slug ?? String(i.id),
+    title: i.title,
+    latinName: i.latinName || undefined,
+    description: i.description || undefined,
+    price: i.price ?? null,
+    priceNote: i.priceNote || undefined,
+    variants: (i.variants ?? []).map((v) => ({ label: v.label, price: v.price ?? null })),
+    ingredients: (i.ingredients ?? []).map((x) => x.name),
+    tags: (i.tags ?? []) as DietTag[],
+    status: i.status === 'soldOut' ? 'soldOut' : 'available',
+    isSpecial: Boolean(i.isSpecial),
+    isRecommended: Boolean(i.isRecommended),
+    isNew: Boolean(i.isNew),
+    specialNote: i.specialNote || undefined,
+    image:
+      img?.url && img.width && img.height
+        ? {
+            src: relativeUrl(img.sizes?.card?.url || img.url)!,
+            thumb: relativeUrl(img.sizes?.thumb?.url || img.url)!,
+            alt: img.alt,
+            width: img.width,
+            height: img.height,
+            blur: img.blurDataURL || undefined,
+          }
+        : undefined,
+    categorySlug,
+  }
+}
+
+export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategoryVM[]; settings: MenuSettingsVM }> {
+  const payload = await getPayloadClient()
+  const [cats, items, site] = await Promise.all([
+    payload.find({ collection: 'menu-categories', where: { visible: { equals: true } }, sort: 'order', limit: 100, depth: 0, locale: locale as 'fa' }),
+    payload.find({ collection: 'menu-items', where: { status: { not_equals: 'hidden' } }, sort: 'sortOrder', limit: 500, depth: 1, locale: locale as 'fa', overrideAccess: false }),
+    payload.findGlobal({ slug: 'site-settings', depth: 0, locale: locale as 'fa' }),
+  ])
+
+  const byCat = new Map<string, MenuItem[]>()
+  for (const it of items.docs) {
+    const cid = String(typeof it.category === 'object' ? it.category.id : it.category)
+    byCat.set(cid, [...(byCat.get(cid) ?? []), it])
+  }
+
+  const categories = cats.docs.map((c: MenuCategory) => ({
+    id: String(c.id),
+    slug: c.slug ?? String(c.id),
+    title: c.title,
+    intro: c.intro || undefined,
+    emblem: (c.emblem ?? 'cup') as Emblem,
+    ink: (c.ink ?? 'clay') as Ink,
+    notes: (c.notes ?? []).map((n) => ({ title: n.title, body: n.body })),
+    items: (byCat.get(String(c.id)) ?? []).map((i) => toItemVM(i, c.slug ?? String(c.id))),
+  }))
+
+  return {
+    categories,
+    settings: {
+      showPrices: site.showPrices !== false,
+      priceUnitNote: site.priceUnitNote || undefined,
+      offMenuNote: site.offMenuNote || undefined,
+    },
+  }
+}

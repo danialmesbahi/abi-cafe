@@ -1,0 +1,113 @@
+import { randomUUID } from 'crypto'
+import { isAllowedAudioMime, VOICE_LIMITS, voiceSubmissionSchema } from '@abi/contracts'
+import { getPayloadClient } from '@/lib/payload'
+import { CONTAINER_MIME, LIMIT_SCALE, ipHash, json, rateLimit, sameOrigin, sniffAudio, verifyFormToken } from '@/lib/security'
+
+export const dynamic = 'force-dynamic'
+export const maxDuration = 60
+
+const DAILY_LIMIT_PER_VISITOR = 8
+
+/**
+ * POST /api/public/voices  (multipart/form-data: `file` + `meta` JSON)
+ * Every submission lands as `pending`; nothing becomes public without a moderator.
+ */
+export async function POST(req: Request) {
+  if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
+
+  const ip = ipHash(req.headers)
+  const burst = rateLimit(`voice:${ip}`, 4, 10 * 60_000)
+  if (!burst.ok) return json({ error: 'rate_limited', retryAfter: burst.retryAfter }, 429, { 'Retry-After': String(burst.retryAfter) })
+
+  const length = Number(req.headers.get('content-length') ?? 0)
+  if (length > VOICE_LIMITS.maxBytes + 64 * 1024) return json({ error: 'too_large' }, 413)
+
+  let form: FormData
+  try {
+    form = await req.formData()
+  } catch {
+    return json({ error: 'bad_request' }, 400)
+  }
+
+  const file = form.get('file')
+  const metaRaw = form.get('meta')
+  if (!(file instanceof Blob) || typeof metaRaw !== 'string') return json({ error: 'bad_request' }, 400)
+
+  let meta: unknown
+  try {
+    meta = JSON.parse(metaRaw)
+  } catch {
+    return json({ error: 'bad_request' }, 400)
+  }
+  const parsed = voiceSubmissionSchema.safeParse(meta)
+  if (!parsed.success) return json({ error: 'invalid', issues: parsed.error.issues.map((i) => i.path.join('.')) }, 422)
+  const data = parsed.data
+
+  const token = verifyFormToken(data.formToken, 'voice')
+  if (!token.ok) return json({ error: 'token', reason: token.reason }, 400)
+
+  if (file.size === 0) return json({ error: 'empty' }, 400)
+  if (file.size > VOICE_LIMITS.maxBytes) return json({ error: 'too_large' }, 413)
+  if (file.type && !isAllowedAudioMime(file.type)) return json({ error: 'unsupported_type' }, 415)
+
+  const buffer = Buffer.from(await file.arrayBuffer())
+  const container = sniffAudio(buffer)
+  if (!container) return json({ error: 'unsupported_type' }, 415)
+
+  const payload = await getPayloadClient()
+
+  // Durable per-visitor cap (works across server instances).
+  const recent = await payload.count({
+    collection: 'voices',
+    overrideAccess: true,
+    where: { and: [{ ipHash: { equals: ip } }, { createdAt: { greater_than: new Date(Date.now() - 864e5).toISOString() } }] },
+  })
+  if (recent.totalDocs >= DAILY_LIMIT_PER_VISITOR * LIMIT_SCALE) return json({ error: 'rate_limited' }, 429)
+
+  let surveyId: number | undefined
+  if (data.surveySlug) {
+    const s = await payload.find({ collection: 'surveys', where: { slug: { equals: data.surveySlug } }, limit: 1, depth: 0, overrideAccess: true })
+    surveyId = s.docs[0]?.id
+  }
+
+  const { mime, ext } = CONTAINER_MIME[container]
+  // Normalise peaks to the stored resolution.
+  const peaks = downsample(data.peaks, VOICE_LIMITS.peaks)
+
+  try {
+    const doc = await payload.create({
+      collection: 'voices',
+      overrideAccess: true,
+      data: {
+        status: 'pending',
+        title: data.title || undefined,
+        displayName: data.displayName || undefined,
+        mood: data.mood,
+        theme: data.theme,
+        durationMs: data.durationMs,
+        peaks,
+        consentPublish: data.consentPublish,
+        source: surveyId ? 'survey' : 'web',
+        survey: surveyId,
+        ipHash: ip,
+      },
+      file: { data: buffer, mimetype: mime, name: `voice-${randomUUID()}.${ext}`, size: buffer.length },
+    })
+    await payload.jobs.queue({ task: 'notifyVoice', input: { voiceId: String(doc.id) } }).catch(() => undefined)
+    return json({ ok: true, id: String(doc.id) }, 201)
+  } catch (e) {
+    payload.logger.error({ msg: 'voice upload failed', err: e })
+    return json({ error: 'server' }, 500)
+  }
+}
+
+function downsample(values: number[], n: number): number[] {
+  if (values.length <= n) return values.map((v) => Math.round(v * 1000) / 1000)
+  const out: number[] = []
+  const step = values.length / n
+  for (let i = 0; i < n; i++) {
+    const slice = values.slice(Math.floor(i * step), Math.floor((i + 1) * step))
+    out.push(Math.round(Math.max(...slice) * 1000) / 1000)
+  }
+  return out
+}

@@ -1,0 +1,175 @@
+import type { GlobalConfig } from 'payload'
+import { hasRole, type Role } from '@/modules/identity/access'
+import { revalidateSite } from '@/lib/revalidate'
+
+const editorOnly = ({ req }: { req: { user?: unknown } }) => hasRole(req.user as { roles?: Role[] }, 'editor')
+const group = { fa: 'سایت', en: 'Site' }
+
+/** Facts about the café. Only filled fields are emitted to structured data: nothing is invented. */
+export const SiteSettings: GlobalConfig = {
+  slug: 'site-settings',
+  label: { fa: 'اطلاعات کافه', en: 'Café details' },
+  admin: { group },
+  access: { read: () => true, update: editorOnly },
+  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu', '/journal', '/voices'], req), doc)] },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: { fa: 'هویت', en: 'Identity' },
+          fields: [
+            { name: 'name', type: 'text', required: true, defaultValue: 'کافه آبی', localized: true, label: { fa: 'نام', en: 'Name' } },
+            { name: 'latinName', type: 'text', defaultValue: 'Cafe Abi', label: { fa: 'نام لاتین', en: 'Latin name' } },
+            {
+              name: 'description',
+              type: 'textarea',
+              localized: true,
+              maxLength: 300,
+              label: { fa: 'معرفی یک‌جمله‌ای (برای موتورهای جستجو و هوش مصنوعی)', en: 'One-line description' },
+            },
+            { name: 'instagram', type: 'text', defaultValue: 'abicafeart', label: { fa: 'اینستاگرام (بدون @)', en: 'Instagram handle' } },
+            { name: 'phone', type: 'text', label: { fa: 'تلفن', en: 'Phone' } },
+          ],
+        },
+        {
+          label: { fa: 'نشانی و ساعت', en: 'Visit' },
+          fields: [
+            { name: 'address', type: 'textarea', localized: true, label: { fa: 'نشانی کامل', en: 'Street address' } },
+            { name: 'city', type: 'text', defaultValue: 'بوشهر', localized: true, label: { fa: 'شهر', en: 'City' } },
+            {
+              type: 'row',
+              fields: [
+                { name: 'lat', type: 'number', label: { fa: 'عرض جغرافیایی', en: 'Latitude' } },
+                { name: 'lng', type: 'number', label: { fa: 'طول جغرافیایی', en: 'Longitude' } },
+              ],
+            },
+            { name: 'mapUrl', type: 'text', label: { fa: 'پیوند نقشه (نشان / بلد / گوگل)', en: 'Map link' } },
+            {
+              name: 'hours',
+              type: 'array',
+              label: { fa: 'ساعت کار', en: 'Opening hours' },
+              labels: { singular: { fa: 'بازه', en: 'Range' }, plural: { fa: 'بازه‌ها', en: 'Ranges' } },
+              fields: [
+                {
+                  name: 'days',
+                  type: 'select',
+                  hasMany: true,
+                  required: true,
+                  label: { fa: 'روزها', en: 'Days' },
+                  options: [
+                    { value: 'Saturday', label: 'شنبه' },
+                    { value: 'Sunday', label: 'یکشنبه' },
+                    { value: 'Monday', label: 'دوشنبه' },
+                    { value: 'Tuesday', label: 'سه‌شنبه' },
+                    { value: 'Wednesday', label: 'چهارشنبه' },
+                    { value: 'Thursday', label: 'پنجشنبه' },
+                    { value: 'Friday', label: 'جمعه' },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'opens', type: 'text', required: true, label: { fa: 'از (۲۴ ساعته، مثل 09:00)', en: 'Opens' }, validate: (v: string | null | undefined) => (!v || /^\d{2}:\d{2}$/.test(v) ? true : 'HH:MM') },
+                    { name: 'closes', type: 'text', required: true, label: { fa: 'تا', en: 'Closes' }, validate: (v: string | null | undefined) => (!v || /^\d{2}:\d{2}$/.test(v) ? true : 'HH:MM') },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: { fa: 'منو', en: 'Menu' },
+          fields: [
+            { name: 'showPrices', type: 'checkbox', defaultValue: true, label: { fa: 'نمایش قیمت‌ها', en: 'Show prices' } },
+            { name: 'priceUnitNote', type: 'text', localized: true, defaultValue: 'قیمت‌ها به تومان است.', label: { fa: 'یادداشت واحد قیمت', en: 'Price unit note' } },
+            {
+              name: 'offMenuNote',
+              type: 'textarea',
+              localized: true,
+              label: { fa: 'یادداشت پایین منو', en: 'Off-menu note' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
+/**
+ * Homepage: curated composition with editable *content*, not an editable layout.
+ * Staff choose words, photographs and which items/stories/voices appear; the art
+ * direction stays intact.
+ */
+export const HomePage: GlobalConfig = {
+  slug: 'home-page',
+  label: { fa: 'صفحهٔ اول', en: 'Homepage' },
+  admin: { group },
+  access: { read: () => true, update: editorOnly },
+  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/'], req), doc)] },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: { fa: 'آغاز', en: 'Opening' },
+          fields: [
+            { name: 'headline', type: 'text', required: true, defaultValue: 'آبی منتظرته', localized: true, maxLength: 28, label: { fa: 'تیتر بزرگ', en: 'Headline' } },
+            { name: 'lede', type: 'textarea', localized: true, maxLength: 220, label: { fa: 'جملهٔ زیر تیتر', en: 'Lede' } },
+            { name: 'heroImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس آغاز', en: 'Hero photo' } },
+            { name: 'announcement', type: 'text', localized: true, maxLength: 120, label: { fa: 'اعلان کوتاه (اختیاری)', en: 'Announcement' } },
+          ],
+        },
+        {
+          label: { fa: 'پیشخوان', en: 'Counter' },
+          fields: [
+            {
+              name: 'counterTitle',
+              type: 'text',
+              localized: true,
+              defaultValue: 'امروز پشت پیشخوان',
+              label: { fa: 'عنوان بخش پیشنهادها', en: 'Counter title' },
+            },
+            {
+              name: 'featuredItems',
+              type: 'relationship',
+              relationTo: 'menu-items',
+              hasMany: true,
+              maxRows: 4,
+              label: { fa: 'آیتم‌های پیشنهادی (خالی = ویژه‌ها و پیشنهاد باریستا)', en: 'Featured items' },
+            },
+          ],
+        },
+        {
+          label: { fa: 'دیوار', en: 'The wall' },
+          fields: [
+            { name: 'wallTitle', type: 'text', localized: true, defaultValue: 'روی دیوار', label: { fa: 'عنوان', en: 'Title' } },
+            { name: 'wallText', type: 'textarea', localized: true, label: { fa: 'متن', en: 'Text' } },
+            { name: 'wallImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس', en: 'Photo' } },
+            { name: 'wallArtist', type: 'text', localized: true, label: { fa: 'نام هنرمند (اختیاری)', en: 'Artist' } },
+            { name: 'wallLink', type: 'relationship', relationTo: 'posts', label: { fa: 'نوشتهٔ مرتبط', en: 'Related story' } },
+          ],
+        },
+        {
+          label: { fa: 'مجله و نظر', en: 'Journal & feedback' },
+          fields: [
+            {
+              name: 'featuredPosts',
+              type: 'relationship',
+              relationTo: 'posts',
+              hasMany: true,
+              maxRows: 4,
+              label: { fa: 'نوشته‌های منتخب (خالی = تازه‌ترین‌ها)', en: 'Featured posts' },
+            },
+            {
+              name: 'survey',
+              type: 'relationship',
+              relationTo: 'surveys',
+              label: { fa: 'نظرسنجی دعوت‌شده (خالی = آخرین نظرسنجی باز)', en: 'Invited survey' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}

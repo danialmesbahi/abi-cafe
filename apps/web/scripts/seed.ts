@@ -1,0 +1,401 @@
+/**
+ * Seed Cafe Abi with its real printed-menu content and brand photography.
+ *
+ *   npm run seed                 → real content only (no prices, no "recommended" flags)
+ *   SEED_DEMO=true npm run seed  → also demo prices / specials / sample journal + survey,
+ *                                  clearly marked for replacement before launch.
+ *
+ * Idempotent: re-running updates by slug instead of duplicating.
+ */
+import 'dotenv/config'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { getPayload, type Payload } from 'payload'
+import { CreateBucketCommand, HeadBucketCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import config from '../src/payload.config'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+const brand = (f: string) => path.resolve(dirname, '../public/brand', f)
+const DEMO = process.env.SEED_DEMO === 'true'
+const ctx = { disableRevalidate: true }
+
+type Doc = { id: number }
+
+async function upsert<T extends Doc>(payload: Payload, collection: string, slug: string, data: Record<string, unknown>): Promise<T> {
+  const found = await payload.find({ collection: collection as never, where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })
+  if (found.docs[0]) {
+    return (await payload.update({ collection: collection as never, id: (found.docs[0] as Doc).id, data: data as never, overrideAccess: true, context: ctx })) as unknown as T
+  }
+  return (await payload.create({ collection: collection as never, data: { ...data, slug } as never, overrideAccess: true, context: ctx })) as unknown as T
+}
+
+async function image(payload: Payload, file: string, alt: string, credit = 'کافه آبی'): Promise<Doc> {
+  const found = await payload.find({ collection: 'media', where: { alt: { equals: alt } }, limit: 1, overrideAccess: true })
+  const existing = found.docs[0]
+  if (existing) {
+    // Self-heal: a previous interrupted run can leave a row whose file never reached storage.
+    const ok = await fileReachable(existing.url)
+    if (ok) return existing
+    return payload.update({ collection: 'media', id: existing.id, data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx })
+  }
+  return payload.create({ collection: 'media', data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx })
+}
+
+async function fileReachable(url?: string | null): Promise<boolean> {
+  if (!url || !process.env.S3_BUCKET) return true
+  const key = decodeURIComponent(url.split('/file/')[1]?.split('?')[0] ?? '')
+  const s3 = s3Client()
+  try {
+    await s3.send(new HeadObjectCommand({ Bucket: process.env.S3_BUCKET, Key: `media/${key}` }))
+    return true
+  } catch {
+    return false
+  }
+}
+
+const MENU: {
+  slug: string
+  title: string
+  intro?: string
+  emblem: string
+  ink: string
+  notes?: { title: string; body: string }[]
+  items: { slug: string; title: string; latin?: string; description?: string; variants?: string[]; tags?: string[]; ingredients?: string[]; demoPrice?: number; demo?: 'special' | 'recommended'; note?: string }[]
+}[] = [
+  {
+    slug: 'hot-coffee',
+    title: 'بار گرم بر پایهٔ قهوه',
+    intro: 'از اسپرسوی تلخ تا موکای شکلاتی.',
+    emblem: 'cup',
+    ink: 'clay',
+    items: [
+      { slug: 'espresso', title: 'اسپرسو', latin: 'Espresso', description: 'دانه‌ات را انتخاب کن: صددرصد عربیکا، ترکیب پنجاه‌پنجاه، یا سی‌هفتاد با هفتاد درصد روبوستا برای طعمی پرقدرت‌تر.', variants: ['۱۰۰ عربیکا', '۵۰/۵۰', '۳۰/۷۰ (۷۰ روبوستا)'], tags: ['hot'], demoPrice: 85000 },
+      { slug: 'americano', title: 'آمریکانو', latin: 'Americano', description: 'اسپرسو و آب داغ؛ ملایم‌تر و طولانی‌تر.', tags: ['hot'], demoPrice: 90000 },
+      { slug: 'latte', title: 'لته کلاسیک', latin: 'Latte', description: 'اسپرسو با شیر بخارداده و لایه‌ای نازک از فوم.', variants: ['کلاسیک', 'با سیروپ انتخابی'], tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شیر بخارداده', 'فوم شیر'], demoPrice: 120000, demo: 'recommended', note: 'اگر اولین بار است، از همین شروع کن.' },
+      { slug: 'cappuccino', title: 'کاپوچینو کلاسیک', latin: 'Cappuccino', description: 'اسپرسو، شیر و فومی ضخیم‌تر از لته.', variants: ['کلاسیک', 'با سیروپ انتخابی'], tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شیر', 'فوم ضخیم'], demoPrice: 115000 },
+      { slug: 'cortado', title: 'کورتادو', latin: 'Cortado', description: 'اسپرسو با کمی شیر گرم؛ نسبت برابر.', tags: ['hot', 'dairy'], demoPrice: 100000 },
+      { slug: 'mocha', title: 'موکا', latin: 'Mocha', description: 'اسپرسو، شکلات و شیر.', tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شکلات', 'شیر'], demoPrice: 130000 },
+    ],
+  },
+  {
+    slug: 'cold-coffee',
+    title: 'بار سرد بر پایهٔ قهوه',
+    intro: 'برای ظهرهای شرجی بوشهر.',
+    emblem: 'iced',
+    ink: 'tile',
+    notes: [{ title: 'سیروپ‌های انتخابی', body: 'کارامل، فندق، وانیل، نارگیل، آیریش' }],
+    items: [
+      { slug: 'iced-americano', title: 'آیس آمریکانو', latin: 'Iced Americano', variants: ['کلاسیک', 'سودا'], tags: ['cold'], demoPrice: 95000 },
+      { slug: 'iced-latte', title: 'آیس لته', latin: 'Iced Latte', variants: ['کلاسیک', 'با سیروپ انتخابی'], tags: ['cold', 'dairy'], ingredients: ['اسپرسو', 'شیر سرد', 'یخ'], demoPrice: 125000, demo: 'recommended' },
+      { slug: 'affogato', title: 'آفوگاتو', latin: 'Affogato', description: 'یک اسکوپ بستنی وانیلی زیر یک شات اسپرسوی داغ.', tags: ['cold', 'dairy'], ingredients: ['بستنی وانیلی', 'اسپرسو'], demoPrice: 140000, demo: 'special', note: 'داغ و سرد، هم‌زمان.' },
+      { slug: 'iced-mocha', title: 'آیس موکا', latin: 'Iced Mocha', tags: ['cold', 'dairy'], demoPrice: 135000 },
+    ],
+  },
+  {
+    slug: 'hot-bar',
+    title: 'بار گرم',
+    emblem: 'dhow',
+    ink: 'vermilion',
+    items: [
+      { slug: 'hot-chocolate', title: 'هات چاکلت', latin: 'Hot Chocolate', tags: ['hot', 'dairy', 'caffeine-free'], demoPrice: 120000 },
+      { slug: 'masala', title: 'ماسالا', latin: 'Masala Chai', description: 'چای سیاه دم‌کشیده با شیر و ادویه‌های گرم.', tags: ['hot', 'dairy'], ingredients: ['چای سیاه', 'شیر', 'هل', 'دارچین', 'زنجبیل'], demoPrice: 95000 },
+      { slug: 'karak', title: 'چای کرک', latin: 'Karak Chai', description: 'چای غلیظ و شیرین با شیر و هل؛ نوشیدنی آشنای سواحل خلیج فارس.', tags: ['hot', 'dairy', 'local'], ingredients: ['چای سیاه', 'شیر', 'هل', 'زعفران'], demoPrice: 90000, demo: 'special', note: 'طعم عصرهای جنوب.' },
+    ],
+  },
+  {
+    slug: 'tea',
+    title: 'چای',
+    emblem: 'estekan',
+    ink: 'palm',
+    items: [
+      { slug: 'black-tea', title: 'چای سیاه', tags: ['hot'], demoPrice: 50000 },
+      { slug: 'green-tea', title: 'چای سبز', tags: ['hot'], demoPrice: 60000 },
+      { slug: 'saffron-tea', title: 'چای زعفران', tags: ['hot'], demoPrice: 75000 },
+      { slug: 'cinnamon-tea', title: 'چای دارچین', tags: ['hot'], demoPrice: 60000 },
+      { slug: 'sour-tea', title: 'چای ترش', description: 'دمنوش سرخ و ترش گل چای ترش.', tags: ['hot', 'caffeine-free'], demoPrice: 60000 },
+      { slug: 'milk-tea', title: 'شیرچای', tags: ['hot', 'dairy'], demoPrice: 70000 },
+    ],
+  },
+  {
+    slug: 'sherbets',
+    title: 'شربت خنک‌نوش',
+    intro: 'خنکای بوشهری، بی‌قهوه.',
+    emblem: 'whaleshark',
+    ink: 'tile',
+    items: [
+      { slug: 'vimto', title: 'ویمتو', latin: 'Vimto', variants: ['کلاسیک', 'سودا'], tags: ['cold', 'caffeine-free'], demoPrice: 80000 },
+      { slug: 'sunquick', title: 'سانکوییک', latin: 'Sunquick', variants: ['کلاسیک', 'سودا'], tags: ['cold', 'caffeine-free'], demoPrice: 75000 },
+      { slug: 'taroneh', title: 'عرق طارونه', description: 'عرق گیاهی معطر از گل نخل خرما؛ از نوشیدنی‌های قدیمی جنوب.', tags: ['cold', 'caffeine-free', 'local'], demoPrice: 70000, demo: 'recommended', note: 'اگر بوشهری نیستی، این را امتحان کن.' },
+      { slug: 'chicory', title: 'عرق کاسنی', tags: ['cold', 'caffeine-free'], demoPrice: 65000 },
+      { slug: 'rose-saffron', title: 'گلاب زعفران', tags: ['cold', 'caffeine-free'], ingredients: ['گلاب', 'زعفران', 'یخ'], demoPrice: 85000 },
+    ],
+  },
+  {
+    slug: 'bakery',
+    title: 'بیکری',
+    emblem: 'cake',
+    ink: 'saffron',
+    items: [
+      { slug: 'cake-of-the-day', title: 'کیک روز', description: 'هر روز یک کیک؛ از پیشخوان بپرسید امروز چه داریم.', tags: ['gluten', 'dairy'], demoPrice: 110000 },
+      { slug: 'cookie', title: 'کوکی', tags: ['gluten'], demoPrice: 60000 },
+    ],
+  },
+  {
+    slug: 'sandwiches',
+    title: 'ساندویچ‌های آماده',
+    emblem: 'sandwich',
+    ink: 'ink',
+    notes: [{ title: 'از ویترین', body: 'ساندویچ‌های آمادهٔ امروز را در ویترین کنار پیشخوان ببینید.' }],
+    items: [],
+  },
+]
+
+const s3Client = () =>
+  new S3Client({
+    endpoint: process.env.S3_ENDPOINT || undefined,
+    region: process.env.S3_REGION || 'us-east-1',
+    forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
+    credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID || '', secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '' },
+  })
+
+/** Development convenience: create the bucket if the local S3 store is empty. */
+async function ensureBucket() {
+  const Bucket = process.env.S3_BUCKET
+  if (!Bucket) return
+  const s3 = s3Client()
+  try {
+    await s3.send(new HeadBucketCommand({ Bucket }))
+  } catch {
+    await s3.send(new CreateBucketCommand({ Bucket }))
+    console.info(`Created bucket ${Bucket}`)
+  }
+}
+
+async function run() {
+  await ensureBucket()
+  const payload = await getPayload({ config })
+  payload.logger.info(DEMO ? '⚠ SEED_DEMO=true: demo prices/specials/journal will be created. Replace before launch.' : 'Seeding real content only.')
+
+  // --- admin
+  const users = await payload.count({ collection: 'users', overrideAccess: true })
+  if (users.totalDocs === 0) {
+    const email = process.env.SEED_ADMIN_EMAIL
+    const password = process.env.SEED_ADMIN_PASSWORD
+    if (email && password) {
+      await payload.create({ collection: 'users', data: { email, password, name: 'مدیر کافه', roles: ['admin'] }, overrideAccess: true })
+      payload.logger.info(`Admin created: ${email} (password from SEED_ADMIN_PASSWORD)`)
+    } else {
+      payload.logger.warn('No users and SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD not set: create the first admin at /admin.')
+    }
+  }
+
+  // --- media (real café photography)
+  const gallery = await image(payload, 'photos/gallery-wall.jpg', 'دیوار پرتره‌ها در کافه آبی: نُه پرترهٔ رنگی با قاب مشکی، زیر نور آبی سقف')
+  const palm = await image(payload, 'photos/palm-corner.jpg', 'گوشهٔ نخل: تابلوی نخل روی کاغذ کرافت، دو صندلی چوبی و تلفن قرمز قدیمی')
+  await image(payload, 'photos/storefront-sign.jpg', 'تابلوی سردر کافه آبی با حروف کاشی‌شکل آبی')
+  const necklace = await image(payload, 'photos/whale-necklace.jpg', 'گردنبند چوبی دم نهنگ روی مجسمهٔ نهنگ', 'abicafeart')
+
+  // --- menu
+    let catOrder = 10
+  for (const c of MENU) {
+    const cat = await upsert<Doc>(payload, 'menu-categories', c.slug, {
+      title: c.title,
+      intro: c.intro ?? '',
+      emblem: c.emblem,
+      ink: c.ink,
+      order: catOrder,
+      visible: true,
+      notes: c.notes ?? [],
+    })
+    catOrder += 10
+    let itemOrder = 10
+    for (const it of c.items) {
+      await upsert(payload, 'menu-items', it.slug, {
+        title: it.title,
+        latinName: it.latin ?? '',
+        category: cat.id,
+        description: it.description ?? '',
+        variants: (it.variants ?? []).map((label) => ({ label })),
+        ingredients: (it.ingredients ?? []).map((name) => ({ name })),
+        tags: it.tags ?? [],
+        status: 'available',
+        sortOrder: itemOrder,
+        price: DEMO ? it.demoPrice : null,
+        isSpecial: DEMO && it.demo === 'special',
+        isRecommended: DEMO && it.demo === 'recommended',
+        specialNote: DEMO ? (it.note ?? '') : '',
+      })
+      itemOrder += 10
+    }
+  }
+
+  // --- site facts (only what we actually know; address/hours left for staff)
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    context: ctx,
+    data: {
+      name: 'کافه آبی',
+      latinName: 'Cafe Abi',
+      description: 'کافه آبی، کافه‌ای هنری در بوشهر؛ قهوه، چای جنوبی، و دیوارهایی برای آثار هنرمندان.',
+      instagram: 'abicafeart',
+      city: 'بوشهر',
+      showPrices: true,
+      priceUnitNote: 'قیمت‌ها به تومان است.',
+      offMenuNote: 'آبمیوه‌های طبیعی، شیک‌ها (نوتلا، بادام‌زمینی)، لیموناد، موهیتو و ماکتل آبی در منو نوشته نشده‌اند، ولی در کافه هستند.',
+    },
+  })
+
+  // --- journal taxonomy
+  const sections: Record<string, Doc> = {}
+  for (const [slug, title, description] of [
+    ['stories', 'روایت', 'قصه‌هایی از کافه و آدم‌هایش'],
+    ['artists', 'هنرمندان', 'معرفی هنرمندانی که آثارشان روی دیوارهای آبی است'],
+    ['south', 'جنوب', 'فرهنگ، طعم و روزمرگی بوشهر'],
+    ['news', 'تازه‌ها', 'خبرهای کوتاه کافه'],
+  ] as const) {
+    sections[slug] = await upsert<Doc>(payload, 'journal-categories', slug, { title, description })
+  }
+  const team = await upsert<Doc>(payload, 'authors', 'abi-team', { name: 'تحریریهٔ آبی', role: 'کافه آبی' })
+
+  const para = (text: string) => ({ type: 'paragraph', version: 1, direction: 'rtl', format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text, format: 0, detail: 0, mode: 'normal', style: '' }] })
+  const h2 = (text: string) => ({ type: 'heading', tag: 'h2', version: 1, direction: 'rtl', format: '', indent: 0, children: [{ type: 'text', version: 1, text, format: 0, detail: 0, mode: 'normal', style: '' }] })
+  const block = (fields: Record<string, unknown>) => ({ type: 'block', version: 2, format: '', fields: { id: Math.random().toString(16).slice(2, 26), blockName: '', ...fields } })
+  const doc = (children: unknown[]) => ({ root: { type: 'root', version: 1, direction: 'rtl', format: '', indent: 0, children } }) as never
+
+  const hasPosts = (await payload.count({ collection: 'posts', overrideAccess: true })).totalDocs > 0
+  if (!hasPosts) {
+    await payload.create({
+      collection: 'posts',
+      overrideAccess: true,
+      context: ctx,
+      data: {
+        title: 'اسپرسو را چطور بخواهیم؟',
+        slug: 'espresso-ratios',
+        excerpt: 'در منوی آبی، اسپرسو سه نسخه دارد. فرقشان در نسبت دو دانهٔ قهوه است: عربیکا و روبوستا.',
+        layout: 'essay',
+        category: sections.stories!.id,
+        authors: [team.id],
+        cover: gallery.id,
+        _status: 'published',
+        publishedAt: new Date(Date.now() - 3 * 864e5).toISOString(),
+        content: doc([
+          para('اگر منوی چاپی آبی را دیده باشید، کنار اسپرسو سه عدد نوشته شده: ۱۰۰ عربیکا، ۵۰/۵۰ و ۳۰/۷۰. این عددها نسبت دو گونهٔ اصلی قهوه در ترکیب دانه است.'),
+          h2('عربیکا'),
+          para('عربیکا معمولاً اسیدیته و عطر بیشتری دارد و طعمش لطیف‌تر است. اسپرسوی صددرصد عربیکا برای کسی است که می‌خواهد نت‌های میوه‌ای و گل‌گونهٔ قهوه را بشنود.'),
+          h2('روبوستا'),
+          para('روبوستا کافئین بیشتری دارد، تلخ‌تر و پرقدرت‌تر است و کرمای ضخیم‌تری می‌سازد. ترکیب ۳۰/۷۰ (هفتاد درصد روبوستا) برای کسی است که قهوهٔ کوبنده می‌خواهد.'),
+          block({ blockType: 'pullQuote', quote: 'ترکیب ۵۰/۵۰ جایی وسط این دو است؛ اگر نمی‌دانید کدام را بخواهید، از همین شروع کنید.', attribution: 'پیشخوان آبی' }),
+          para('هر سه را می‌شود پایهٔ نوشیدنی‌های دیگر هم کرد. کافی است به باریستا بگویید.'),
+        ]),
+      },
+    })
+
+    await payload.create({
+      collection: 'posts',
+      overrideAccess: true,
+      context: ctx,
+      data: {
+        title: 'روی دیوارهای آبی',
+        slug: 'on-the-walls',
+        excerpt: 'پرتره‌های پرشور روی زمینهٔ زرد و آبی، و نخلی آرام روی کاغذ کرافت. دیوارهای کافه جای کار هنرمندهاست.',
+        layout: 'photo',
+        category: sections.artists!.id,
+        authors: [team.id],
+        cover: palm.id,
+        _status: 'published',
+        publishedAt: new Date(Date.now() - 864e5).toISOString(),
+        content: doc([
+          para('آبی پیش از هر چیز یک کافهٔ هنری است. دیوارها سفید مانده‌اند تا کار هنرمندان رویشان بنشیند و نور آبی سقف، مثل قاب دومی دورشان باشد.'),
+          block({ blockType: 'figure', image: gallery.id, caption: 'دیوار پرتره‌ها', size: 'full' }),
+          para('در این بخش از مجله، هنرمندانی را معرفی می‌کنیم که آثارشان در کافه به نمایش درآمده است؛ با گفت‌وگو، عکس و روایت کارشان.'),
+          block({ blockType: 'figure', image: palm.id, caption: 'گوشهٔ نخل', size: 'wide' }),
+          para('اگر اثری را روی دیوار دوست داشتید، برچسب کنار آن را ببینید یا از پیشخوان بپرسید.'),
+        ]),
+      },
+    })
+
+    if (DEMO) {
+      await payload.create({
+        collection: 'posts',
+        overrideAccess: true,
+        context: ctx,
+        data: {
+          title: 'نهنگی در دستان شما',
+          slug: 'whale-tail',
+          excerpt: '«ظرافتی به وسعت اقیانوس، در دستان شما»؛ گردنبند چوبی دم نهنگ.',
+          layout: 'news',
+          category: sections.news!.id,
+          authors: [team.id],
+          cover: necklace.id,
+          _status: 'published',
+          publishedAt: new Date().toISOString(),
+          content: doc([
+            para('ظرافتی به وسعت اقیانوس، در دستان شما. گردنبند چوبی دم نهنگ را در کافه ببینید.'),
+            para('[نمونهٔ محتوا: این نوشته را با اطلاعات واقعی محصول جایگزین کنید.]'),
+          ]),
+        },
+      })
+    }
+  }
+
+  // --- a first survey (draft unless demo, so nothing goes live unreviewed)
+  await upsert(payload, 'surveys', 'one-minute', {
+    title: 'یک دقیقه با آبی',
+    intro: 'چند پرسش کوتاه؛ کمتر از یک دقیقه. پاسخ‌ها بی‌نام است.',
+    outro: 'ممنون که وقت گذاشتی. نظرت به دست ما رسید.',
+    status: DEMO ? 'open' : 'draft',
+    oncePerVisitor: true,
+    questions: [
+      { blockType: 'mood', prompt: 'امروز در آبی چه حالی داری؟', required: true },
+      { blockType: 'rating', prompt: 'نوشیدنی امروزت را چطور دیدی؟', max: 5, required: true },
+      {
+        blockType: 'single',
+        prompt: 'اولین بار چطور با آبی آشنا شدی؟',
+        options: [
+          { label: 'اینستاگرام', value: 'instagram' },
+          { label: 'دوستان', value: 'friends' },
+          { label: 'از جلوی کافه رد می‌شدم', value: 'passing' },
+          { label: 'راه دیگر', value: 'other' },
+        ],
+      },
+      {
+        blockType: 'multiple',
+        prompt: 'چه چیزی تو را به آبی برمی‌گرداند؟',
+        help: 'هر چند تا که دوست داری.',
+        options: [
+          { label: 'قهوه و نوشیدنی', value: 'drinks' },
+          { label: 'هنر روی دیوارها', value: 'art' },
+          { label: 'حال‌وهوای کافه', value: 'atmosphere' },
+          { label: 'آدم‌ها', value: 'people' },
+          { label: 'موسیقی', value: 'music' },
+        ],
+      },
+      { blockType: 'scale', prompt: 'چقدر احتمال دارد آبی را به دوستی پیشنهاد کنی؟', min: 0, max: 10, minLabel: 'اصلاً', maxLabel: 'حتماً' },
+      { blockType: 'text', prompt: 'دوست داری چه چیزی به آبی اضافه شود؟', maxLength: 600, placeholder: 'یک نوشیدنی، یک برنامه، یک ایده…' },
+      { blockType: 'voice', prompt: 'اگر دوست داری، با صدای خودت بگو.', help: 'اختیاری است.' },
+    ],
+  })
+
+  // --- homepage composition content
+  await payload.updateGlobal({
+    slug: 'home-page',
+    context: ctx,
+    data: {
+      headline: 'آبی منتظرته',
+      lede: 'کافه‌ای برای قهوه، هنر و آدم‌ها؛ در بوشهر.',
+      heroImage: gallery.id,
+      counterTitle: 'امروز پشت پیشخوان',
+      wallTitle: 'روی دیوار',
+      wallText: 'دیوارهای آبی جای کار هنرمندهاست؛ از پرتره‌های پرشور روی زمینهٔ زرد، تا نخلی آرام روی کاغذ کرافت. هر اثر برچسب خودش را دارد.',
+      wallImage: palm.id,
+    },
+  })
+
+  payload.logger.info('Seed complete.')
+  process.exit(0)
+}
+
+run().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

@@ -1,0 +1,112 @@
+# Architecture
+
+## Shape: a modular monolith
+
+One deployable (Next.js 16 + Payload 3 in the same process), with **domain boundaries in
+code**, not in network hops. Separate by domain before separating by server.
+
+```
+apps/web/src/
+  modules/
+    identity/   users, roles (admin · editor · moderator), access rules, audit log
+    media/      image uploads (sharp sizes, blur placeholders)
+    menu/       categories, items, queries → view models, menu UI
+    content/    journal posts, sections, tags, authors, rich-text blocks, article UI
+    surveys/    surveys (block-built questions), responses, aggregation, runner UI, admin results
+    voices/     voice uploads + moderation, player, recorder, listening room, admin panel
+    analytics/  first-party events, insights queries, dashboard, tracker
+    site/       globals (café facts, homepage content), chrome (header/nav/dock/footer)
+    jobs.ts     background tasks
+  app/
+    (site)/[locale]/…   public pages (Persian default, no URL prefix)
+    (payload)/…         admin + REST API (generated boilerplate)
+    api/public/…        the only public write endpoints (validated, rate limited)
+  lib/          cross-cutting: persian text, security, SEO/JSON-LD, media, revalidation
+  ui/           design-system primitives (Emblem, Logo, Postmark, Waveform, MediaImage)
+packages/contracts  schemas shared by browser, server and tests
+packages/tokens     colour/type/space/motion tokens
+```
+
+Rules the code follows:
+
+- A module owns its collections, queries and components. Other modules consume its
+  **queries/view models**, never its tables.
+- Public writes never go through Payload's generic REST API (`create: () => false` on voices,
+  responses and events). They go through `app/api/public/*`, which validate with the shared
+  contracts, check origin, verify a signed time-stamped form token, rate-limit, and only then
+  call Payload's Local API.
+- Private fields (IP hashes, moderator notes, moderation trail) have field-level `read`
+  access, so they never appear in public API output even when the document is public.
+
+### Why no NestJS (yet)
+
+Payload already provides an authenticated, access-controlled API, an admin, migrations and
+a job queue on the same Postgres. A second service would add deployment, auth propagation
+and network failure modes without a Phase 1 use-case. `packages/contracts` and the module
+query layer are the seams: when a module needs its own service (e.g. store checkout), it
+can be extracted behind the same contracts.
+
+## Data & media
+
+- **Postgres** (Payload's Drizzle adapter). Dev pushes schema; production applies
+  versioned migrations from `src/migrations` on boot (`prodMigrations`).
+- **Object storage** (S3-compatible) for images and audio; nothing binary in Postgres.
+  Voice files are served through Payload's access-checked file route (HTTP Range supported
+  for seeking), so pending/rejected audio returns 403 even with its URL.
+- **Jobs**: Payload's DB-backed queue: `notifyVoice` (tell moderators) and
+  `purgeAnalytics` (daily retention). No Redis needed at this scale.
+
+## Rendering & performance
+
+- Menu, homepage, articles, voices: **static HTML with on-demand revalidation**. CMS hooks call
+  `revalidatePath` on change; a QR scan is served from cache (~5 ms TTFB locally).
+- QR short links (`/m/<code>`, `/s/<survey>/<code>`) are **rewrites, not redirects**: no
+  extra round trip on café wifi. The client records the scan and replaces the URL.
+- Fonts are self-hosted subsets (no Google Fonts: blocked or slow in Iran). Arabic-script
+  and Latin are separate families so pages only download what they use.
+- Zod never reaches the browser (`@abi/contracts/constants` is zod-free).
+- Third-party media (YouTube/Aparat/Vimeo/Instagram) are click-to-load facades.
+- Measured on the production build with slow 4G + 4× CPU: menu LCP ≈ 1.2 s, homepage ≈ 2.5 s,
+  CLS 0. Lighthouse (mobile): accessibility 99, best practices 100, SEO 100.
+
+## i18n / RTL
+
+Persian is the default locale with clean URLs (`/menu`); `/fa/*` 308-redirects to them.
+All layout uses logical properties (`inline-start`, `block-end`…), and `dir`/`lang` come
+from `src/i18n/config.ts`. Payload localization is enabled with `fa`. Adding English =
+add the locale to both configs + a dictionary; routes become `/en/menu`.
+
+## Security summary
+
+CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone self only);
+admin sessions with lockout; roles; CSRF (Payload csrf list + origin checks on public
+POSTs); honeypot + signed form tokens with minimum age; in-process burst limits + durable
+per-visitor caps in Postgres; audio magic-byte sniffing (MIME never trusted); random
+server-side filenames; daily-rotating salted IP hashes (raw IPs never stored); CSV export
+formula-injection guard; consent enforced server-side (a voice without publication
+consent cannot be approved); audit log for moderation and publishing.
+
+## Analytics
+
+First-party events in Postgres: page views, QR opens (per table/poster code), category
+views, item opens, searches (what guests looked for), survey starts/completions, voice
+submissions/plays, article reads, nav clicks. No cookies, no persistent IDs, GPC/DNT
+respected, retention purge. The dashboard shows them to staff.
+
+## Adding future modules
+
+Store, careers, artists, exhibitions, events, membership: create `modules/<name>/` with
+its collections + queries + components, register collections in `payload.config.ts`, add
+routes under `app/(site)/[locale]/<name>`. Shared pieces already exist: media, authors
+(→ artists), rich-text blocks, JSON-LD helpers, analytics events, audit log, roles.
+
+## Deployment
+
+1. Provision Postgres 15+ and an S3-compatible bucket (private; e.g. ArvanCloud Object Storage).
+2. Build: `docker build --build-arg DATABASE_URL=… --build-arg PAYLOAD_SECRET=… --build-arg NEXT_PUBLIC_SITE_URL=https://… .`
+   (the build renders pages from the database).
+3. Run the image with the same env vars at runtime (see `apps/web/.env.example`), behind a
+   TLS reverse proxy; set `TRUSTED_PROXY_HOPS` to the number of proxies in front.
+4. Create the first admin (`SEED_ADMIN_*` + `npm run seed`, or the admin's first-user screen).
+5. Configure an email adapter in `payload.config.ts` when SMTP is available (moderation
+   notifications are logged until then).

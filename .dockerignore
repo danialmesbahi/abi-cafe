@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/.env
+**/.env.local
+apps/web/test-results
+apps/web/playwright-report
+apps/web/print
+design
+docs
+graphify-out
+.git
+.claude

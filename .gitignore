@@ -14,3 +14,8 @@ design/generated/*.txt
 apps/web/media
 apps/web/voices
 apps/web/src/app/(payload)/admin/importMap.js.bak
+
+# review screenshots and tool logs (kept locally)
+design/generated/**/_*.png
+design/generated/**/log-*.txt
+design/generated/**/*.log

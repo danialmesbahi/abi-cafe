@@ -24,3 +24,19 @@ test('RTL + Persian are declared correctly and the skip link works', async ({ pa
   await skip.press('Enter')
   await expect(page.locator('#main')).toBeFocused()
 })
+
+test('a11y: menu flavour map and an open item card have no serious or critical axe violations', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const check = async () => {
+    const results = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+  }
+  await page.goto('/menu?item=latte')
+  await page.getByRole('dialog', { name: 'لته کلاسیک' }).waitFor()
+  await check()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'نقشهٔ طعم' }).click()
+  await page.getByRole('slider', { name: 'سلیقهٔ من' }).waitFor()
+  await check()
+})

@@ -1,11 +1,31 @@
-Use your image generation tool. The attached image is the official illustration of "Cafe Abi", an art cafe in Bushehr, Iran. Match its style exactly: flat fills (sky blue #6fa5d4, cream #f4e5bf, deeper blue #3a70a6), loose hand-drawn navy ink lines (#1b2563), occasional small red accents (#d8412f), subtle print texture, artistic and warm, no gradients, no photorealism.
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, cobalt #2b5690, deep indigo #1b2563, warm cream #f4e5bf, whitewash, loose confident hand-drawn navy ink outlines, a few warm accents (red #d8412f, amber) only where needed, subtle risograph print texture, artistic, poetic, memorable. No text, no letters, no numbers, no logos anywhere.
 
-Create SIX square vinyl record sleeve artworks (each 1024x1024, full bleed, no text, no letters, no logos, no border):
-1. a traditional wooden dhow boat on the Persian Gulf at sunset, big cream sun,
-2. a whale shark gliding through stylised blue waves,
-3. a single date palm tree on warm kraft paper,
-4. a barista in a red shirt and straw hat behind a coral-stone counter, seen through a window,
-5. a red rotary telephone on a small round wooden table,
-6. a glass of karak tea with cardamom pods and a saucer, from above.
+These are square RECORD SLEEVE covers (1024x1024, full-bleed, NOT transparent) for the songs of Cafe Abi, an art cafe on the seafront of Bushehr, southern Iran. Each cover is a single strong idea, simple enough to read at 120px, with generous flat color areas. Make all eight feel like one series.
 
-Save them exactly as design/generated/v2/sleeve-1.png ... design/generated/v2/sleeve-6.png (in the order above). Reply with the paths.
+Save each final image exactly at the given path (create the folder):
+
+1) design/generated/v2/sleeves/abi-not-just-a-color.png
+Song "Blue is not just a color": a composition where many different blues become things: a strip of sea, a Bushehr tile with an 8-point star, a coffee cup, a wooden door, a patch of sky, arranged like a color swatch card / collage on cream.
+
+2) design/generated/v2/sleeves/dar-abi.png
+Song "The blue door": the cafe's blue wooden door seen straight on, slightly open, warm golden light and a hint of a cozy room spilling out, a potted olive tree beside it, whitewashed wall.
+
+3) design/generated/v2/sleeves/saat-abi.png
+Song "It is blue o'clock": an old round wall clock with a blue face hanging on a whitewashed wall, the clock's glass reflecting a dusk sea horizon, the dusk "blue hour" light.
+
+4) design/generated/v2/sleeves/abi-dar-rang.png
+Song "Blue in color": a painter's palette and a brush; the blue paint pouring off the palette turns into gentle Persian Gulf waves with a tiny lenj on them.
+
+5) design/generated/v2/sleeves/abi-hanooz-roshan.png
+Song "Blue is still lit": the small cafe storefront with a blue-and-white striped awning at night, its big window glowing warm, one blue wall lamp lit, an empty seafront street and a few stars.
+
+6) design/generated/v2/sleeves/shab-hanooz-abi.png
+Song "The night is still blue": a deep blue moonlit night over the Persian Gulf, a crescent moon, a traditional lenj resting on calm water, a slender old lighthouse far away.
+
+7) design/generated/v2/sleeves/baba-karam.png
+Song "Baba Karam of Tehran": a joyful, dignified illustration of a man dancing the classic Persian Baba Karam dance: fedora hat, suit jacket worn over the shoulders, white handkerchief in hand, mid-step, on a checkered floor, with a hint of old Tehran rooftops and a warm evening sky behind him. Keep the house palette (blues and cream) with a red handkerchief accent.
+
+8) design/generated/v2/sleeves/abi-not-just-a-color-2.png
+Song "Blue is not just a color (second version)": a companion to cover 1 with the colors inverted in spirit: a mostly cream cover with one bold hand-painted blue brush stroke that turns into a wave at its end, a tiny coffee cup sitting on the wave.
+
+Reply with the list of paths.

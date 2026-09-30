@@ -23,6 +23,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /desktop|seo/ },
+    // Real WebKit, iPhone profile: Safari is the phone browser most guests will scan the QR with.
+    { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: /menu|safari/ },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 900 } }, testMatch: /desktop|seo|a11y|music/ },
   ],
   webServer: process.env.E2E_BASE_URL

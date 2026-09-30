@@ -1,48 +1,133 @@
 /* ═══════════════════ Article v2: calm, readable, standard */
 
 .article {
-  --measure: 42rem;
-  padding-block: var(--s3) var(--s6);
+  --measure: 40rem;
+  padding-block: var(--s2) var(--s6);
 }
-.progress {
+
+/* ─── reading bar: replaces the site header while you read */
+.bar {
   position: fixed;
+  z-index: 45;
   top: 0;
   inset-inline: 0;
-  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: env(safe-area-inset-top) 10px 0;
+  background: color-mix(in oklab, var(--paper) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-block-end: 1px solid var(--rule);
+  transform: translateY(-110%);
+  transition: transform 360ms var(--ease-slide);
+}
+.bar[data-shown] {
+  transform: none;
+}
+/* the site header came back (scrolling up): the reading bar steps aside */
+:global(html:not([data-header-hidden])) .bar {
+  transform: translateY(-110%);
+}
+.barBack,
+.barShare {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--abi-100);
+  color: var(--abi-900);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.barShare {
+  padding-inline: 0.9rem;
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.barTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 800;
+  color: var(--abi-900);
+}
+.barLine {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
   height: 3px;
   background: var(--abi-500);
   transform: scaleX(0);
   transform-origin: right;
 }
-[dir='ltr'] .progress {
+[dir='ltr'] .barLine {
   transform-origin: left;
 }
+.backIcon {
+  flex: none;
+}
+[dir='ltr'] .backIcon {
+  transform: scaleX(-1);
+}
 
+/* ─── head */
 .head {
   display: grid;
   gap: var(--s2);
   width: min(100% - 2 * var(--gutter), var(--measure));
   margin: 0 auto var(--s4);
 }
-.crumbs {
+.topRow {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--fg-soft);
+  margin-block-end: var(--s1);
 }
-.crumbs a {
-  color: var(--abi-600);
+.backPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 40px;
+  padding-inline: 0.5rem 0.9rem;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--abi-900);
+  color: var(--abi-900);
+  font-weight: 800;
+  font-size: var(--step--1);
   text-decoration: none;
 }
-.crumbs a:hover {
-  text-decoration: underline;
+.backPill:hover {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.catChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 0.9rem;
+  border-radius: var(--r-pill);
+  background: var(--abi-100);
+  color: var(--abi-800);
+  font-weight: 800;
+  font-size: var(--step--1);
+  text-decoration: none;
 }
 .title {
-  font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3.1rem);
-  font-weight: 900;
-  line-height: 1.35;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 1.5rem + 3vw, 3.6rem);
+  line-height: 1.25;
   color: var(--abi-900);
 }
 .dek {
@@ -52,46 +137,47 @@
 }
 .byline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s1);
-  padding-block-start: var(--s1);
-  border-block-start: 1px solid var(--rule);
+  gap: 0.3rem 0.8rem;
+  font-size: var(--step--1);
+  color: var(--fg-soft);
+}
+.byline > time::before,
+.byline > .readTime::before {
+  content: '•';
+  margin-inline-end: 0.8rem;
+  color: var(--abi-400);
 }
 .avatar {
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--abi-600);
   color: #fff;
   font-weight: 900;
 }
-.bylineText {
-  display: grid;
-  line-height: 1.6;
-}
 .author {
   font-weight: 800;
+  color: var(--abi-900);
 }
-.meta {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.9rem;
+.role {
   font-size: var(--step--1);
   color: var(--fg-soft);
 }
 
 .cover {
-  width: min(100% - 2 * var(--gutter), 65rem);
+  width: min(100% - 2 * var(--gutter), 56rem);
   margin: 0 auto var(--s5);
 }
 .coverFrame {
   position: relative;
   overflow: hidden;
   border-radius: var(--r-3);
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   background: var(--abi-100);
 }
 .coverImg {
@@ -130,12 +216,28 @@
 .prose > * {
   grid-column: content;
 }
+/* the opening paragraph leads you in */
+.prose > p:first-child {
+  font-size: 1.12em;
+  color: var(--abi-900);
+}
 .prose h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-block-start: 1.4em;
   font-size: var(--step-2);
   font-weight: 900;
   line-height: 1.5;
   color: var(--abi-900);
+}
+.prose h2::before {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--abi-400);
+  rotate: 45deg;
 }
 .prose h3 {
   margin-block-start: 1em;
@@ -175,15 +277,15 @@
   width: 100%;
   border-radius: var(--r-2);
 }
-.figure[data-size='wide'] {
-  grid-column: wide;
-}
-.figure[data-size='full'] {
-  grid-column: full;
+/* On phones every picture stays inside the reading column; wider screens let them breathe. */
+@media (min-width: 760px) {
+  .figure[data-size='wide'],
+  .figure[data-size='full'] {
+    grid-column: wide;
+  }
 }
 .figure[data-size='full'] img {
-  border-radius: 0;
-  max-height: 85svh;
+  max-height: 80svh;
   object-fit: cover;
 }
 .figure[data-size='margin'] {
@@ -324,19 +426,34 @@
   text-decoration: none;
 }
 
+.end {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: var(--s4) 0 0;
+}
+.end span {
+  width: 9px;
+  height: 9px;
+  background: var(--abi-400);
+  rotate: 45deg;
+}
+.end span:nth-child(2) {
+  background: var(--abi-900);
+}
+
 .foot {
   display: grid;
   gap: var(--s3);
   width: min(100% - 2 * var(--gutter), var(--measure));
-  margin: var(--s5) auto 0;
-  padding-block-start: var(--s3);
-  border-block-start: 1px solid var(--rule);
+  margin: var(--s4) auto 0;
 }
 .tags {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  padding: 0;
 }
 .tags li {
   padding: 0.1rem 0.8rem;
@@ -345,12 +462,6 @@
   color: var(--abi-700);
   font-size: var(--step--1);
   font-weight: 800;
-}
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s1) var(--s2);
 }
 .authorCard {
   display: flex;
@@ -363,27 +474,68 @@
   font-size: var(--step--1);
   color: var(--fg-muted);
 }
+.shareBox {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  border-radius: var(--r-3);
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.shareTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+}
+.share {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+}
+.shareBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding-inline: 0.8rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.1);
+  color: var(--cream);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.shareBtn:hover {
+  background: rgb(255 255 255 / 0.2);
+}
 
 .related {
-  width: min(100% - 2 * var(--gutter), 76rem);
+  display: grid;
+  gap: var(--s2);
+  width: min(100% - 2 * var(--gutter), 56rem);
   margin: var(--s6) auto 0;
 }
-.relatedHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-block-end: var(--s3);
-}
-.relatedHead h2 {
+.relatedTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: var(--step-2);
-  font-weight: 900;
+  color: var(--abi-900);
 }
-.relatedGrid {
+.moreList {
   display: grid;
-  gap: var(--s3);
+  gap: var(--s2);
 }
-@media (min-width: 700px) {
-  .relatedGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (min-width: 760px) {
+  .moreList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+.allLink {
+  justify-self: center;
+  margin-block-start: var(--s2);
 }

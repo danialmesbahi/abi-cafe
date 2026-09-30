@@ -5,6 +5,8 @@ import { fileURLToPath } from 'url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const isProd = process.env.NODE_ENV === 'production'
+// Force HTTPS only when the site is actually served over HTTPS (not a local `next start` on a LAN IP).
+const httpsSite = (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://')
 
 /**
  * Content-Security-Policy.
@@ -26,7 +28,7 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  isProd ? 'upgrade-insecure-requests' : '',
+  isProd && httpsSite ? 'upgrade-insecure-requests' : '',
 ]
   .filter(Boolean)
   .join('; ')
@@ -38,13 +40,16 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'microphone=(self), camera=(), geolocation=(), payment=(), usb=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-  ...(isProd ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
+  ...(isProd && httpsSite ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
 ]
 
 const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.resolve(dirname, '../..'),
   poweredByHeader: false,
+  // Let phones on the same Wi-Fi open the dev server (http://<this-PC's-IP>:3000). Without this,
+  // Next.js blocks its dev resources for that origin and the page never becomes interactive.
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', ...Array.from({ length: 16 }, (_, i) => `172.${16 + i}.*.*`), '*.local'],
   reactStrictMode: true,
   transpilePackages: ['@abi/tokens', '@abi/contracts'],
   images: {

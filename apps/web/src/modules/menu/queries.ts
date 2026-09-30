@@ -2,7 +2,7 @@ import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
 import type { MenuCategory, MenuItem } from '@/payload-types'
-import type { DietTag, Emblem, Ink } from './constants'
+import type { DietTag, Emblem, Ingredient, Ink } from './constants'
 
 /** Serializable view model sent to the menu client: only what the UI needs. */
 export interface MenuItemVM {
@@ -23,6 +23,10 @@ export interface MenuItemVM {
   specialNote?: string
   image?: { src: string; thumb: string; alt: string; width: number; height: number; blur?: string }
   categorySlug: string
+  strength: number | null
+  sweetness: number | null
+  layers: { ingredient: Ingredient; share: number }[]
+  temp: 'hot' | 'cold' | null
 }
 
 export interface MenuCategoryVM {
@@ -64,7 +68,7 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
       img?.url && img.width && img.height
         ? {
             src: relativeUrl(img.sizes?.card?.url || img.url)!,
-            thumb: relativeUrl(img.sizes?.thumb?.url || img.url)!,
+            thumb: relativeUrl(img.sizes?.card?.url || img.url)!,
             alt: img.alt,
             width: img.width,
             height: img.height,
@@ -72,6 +76,10 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
           }
         : undefined,
     categorySlug,
+    strength: i.strength ?? null,
+    sweetness: i.sweetness ?? null,
+    layers: (i.layers ?? []).map((l) => ({ ingredient: l.ingredient as Ingredient, share: l.share })),
+    temp: i.tags?.includes('cold') ? 'cold' : i.tags?.includes('hot') ? 'hot' : null,
   }
 }
 

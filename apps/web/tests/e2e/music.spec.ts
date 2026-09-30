@@ -5,7 +5,7 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   const crate = page.getByRole('list', { name: 'صفحه‌های موسیقی آبی' })
   await expect(crate).toBeVisible()
   const first = crate.getByRole('button').first()
-  const title = (await first.getAttribute('aria-label'))?.split(':')[0] ?? ''
+  const title = (await first.getAttribute('data-title')) ?? ''
   await first.click()
 
   // the record lands, the arm drops, the music plays
@@ -17,13 +17,14 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
     .not.toBe('0')
 
   // navigate away: the mini player keeps the record spinning
-  // client-side navigation (header on desktop, dock on phones): audio must survive it
+  // client-side navigation (through the header): audio must survive it
+  await page.mouse.wheel(0, -400) // the header tucks away while scrolling down; scrolling up brings it back
   await page.locator('a[href="/journal"]:visible').first().click()
   await expect(page).toHaveURL(/\/journal$/)
   const mini = page.getByRole('region', { name: 'پخش‌کنندهٔ موسیقی' })
   await expect(mini).toBeVisible()
-  await mini.getByRole('button', { name: /توقف/ }).click()
-  await expect(mini.getByRole('button', { name: /پخش/ })).toBeVisible()
+  await mini.getByRole('button', { name: /^توقف/ }).click()
+  await expect(mini.getByRole('button', { name: /^پخش/ })).toBeVisible()
   await mini.getByRole('button', { name: 'بستن پخش‌کننده' }).click()
   await expect(mini).toBeHidden()
 })
@@ -39,5 +40,7 @@ test('journal: index with sections and lead story; article reads cleanly', async
   await page.getByRole('link', { name: /اسپرسو را چطور بخواهیم/ }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'اسپرسو را چطور بخواهیم؟' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'مسیر' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'بیشتر بخوانید' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'مجله' }).first()).toBeVisible() // a real way back
+  await expect(page.getByRole('heading', { name: 'بعد از این بخوانید' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'این نوشته را به کسی بده' })).toBeVisible()
 })

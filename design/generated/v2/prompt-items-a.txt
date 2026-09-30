@@ -1,0 +1,10 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (they are the official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, occasional warm accents (red #d8412f, amber, coffee browns where the subject needs them), subtle risograph print texture, charming and artistic, no gradients, no photorealism, no text, no letters, no logos anywhere.
+Draw each as ONE single object, centered, three-quarter view from slightly above, on a FULLY TRANSPARENT background (PNG with alpha channel, no backdrop, no floor), square 1024x1024, the object filling about 72% of the canvas height, identical scale and viewpoint across the whole set so they look like one family. A very soft small contact shadow directly under the object is allowed. Nothing else in the frame.
+Generate these images, one file per item:
+- design/generated/v2/items/espresso.png : a small white demitasse cup on a saucer, dark espresso with a golden crema
+- design/generated/v2/items/americano.png : a tall white ceramic mug of black coffee
+- design/generated/v2/items/latte.png : a clear tall glass showing layers (espresso at bottom, milk, foam on top) with a latte-art heart visible on top
+- design/generated/v2/items/cappuccino.png : a wide white cappuccino cup on a saucer with thick milk foam and a cocoa-dusted heart
+- design/generated/v2/items/cortado.png : a small clear glass, half espresso half steamed milk, clean separation
+- design/generated/v2/items/mocha.png : a white cup of mocha with a chocolate drizzle on the foam and a small square of chocolate on the saucer
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images) and make sure the background is transparent. Reply with the list of paths.

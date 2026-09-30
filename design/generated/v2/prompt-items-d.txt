@@ -1,0 +1,11 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (they are the official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, occasional warm accents (red #d8412f, amber, coffee browns where the subject needs them), subtle risograph print texture, charming and artistic, no gradients, no photorealism, no text, no letters, no logos anywhere.
+Draw each as ONE single object, centered, three-quarter view from slightly above, on a FULLY TRANSPARENT background (PNG with alpha channel, no backdrop, no floor), square 1024x1024, the object filling about 72% of the canvas height, identical scale and viewpoint across the whole set so they look like one family. A very soft small contact shadow directly under the object is allowed. Nothing else in the frame.
+Generate these images, one file per item:
+- design/generated/v2/items/vimto.png : a tall glass of deep purple-red cordial drink with ice cubes, tiny soda bubbles and a mint sprig
+- design/generated/v2/items/sunquick.png : a tall glass of bright orange drink with ice and an orange slice on the rim
+- design/generated/v2/items/taroneh.png : a small clear glass bottle of clear aromatic flower distillate with a golden date-palm flower sprig lying beside it
+- design/generated/v2/items/chicory.png : a clear glass of pale herbal distillate with a few blue chicory flowers beside it
+- design/generated/v2/items/rose-saffron.png : a glass of golden-orange rose and saffron sherbet with ice, pink rose petals and saffron threads
+- design/generated/v2/items/cake-of-the-day.png : a slice of layered cake with cream and berries on a small plate with a fork
+- design/generated/v2/items/cookie.png : two chocolate-chip cookies, one slightly overlapping the other
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images) and make sure the background is transparent. Reply with the list of paths.

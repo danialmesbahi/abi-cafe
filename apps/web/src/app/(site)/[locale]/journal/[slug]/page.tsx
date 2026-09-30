@@ -6,9 +6,8 @@ import { asMedia, mediaAbsoluteUrl } from '@/lib/media'
 import { formatDate, toFaDigits } from '@/lib/persian'
 import { getPayloadClient } from '@/lib/payload'
 import { absolute } from '@/lib/site'
-import { ReadSentinel, ShareBar } from '@/modules/content/components/ArticleTools'
+import { ArticleBar, BackToJournal, ReadSentinel, ShareBar } from '@/modules/content/components/ArticleTools'
 import { PostCard } from '@/modules/content/components/PostCard'
-import { ReadingProgress } from '@/modules/content/components/ReadingProgress'
 import { RichText } from '@/modules/content/components/RichText'
 import { lexicalToPlainText } from '@/modules/content/lexical-text'
 import { getPostBySlug, getRelatedPosts } from '@/modules/content/queries'
@@ -83,40 +82,32 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     about: { '@id': ORG_ID },
   }
 
+  const [next, ...more] = related
+
   return (
     <article className={styles.article} data-layout={layout} id="article">
-      <ReadingProgress targetId="article" />
+      <ArticleBar title={post.title} url={url} targetId="article" titleId="article-title" />
 
       <header className={styles.head}>
-        <nav aria-label="مسیر" className={styles.crumbs}>
-          <Link href="/journal">مجله</Link>
-          {category && (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link href={`/journal/category/${category.slug}`}>{category.title}</Link>
-            </>
-          )}
-        </nav>
-        <h1 className={styles.title}>{post.title}</h1>
+        <BackToJournal category={category ? { title: category.title, slug: category.slug ?? String(category.id) } : null} />
+        <h1 id="article-title" className={styles.title}>
+          {post.title}
+        </h1>
         {post.excerpt && <p className={styles.dek}>{post.excerpt}</p>}
         <div className={styles.byline}>
           <span className={styles.avatar} aria-hidden="true">
             {(authors[0]?.name ?? 'آ').trim().charAt(0)}
           </span>
-          <div className={styles.bylineText}>
-            <span className={styles.author}>{authors.length ? authors.map((a) => a.name).join('، ') : 'کافه آبی'}</span>
-            <span className={styles.meta}>
-              {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
-              {post.readingTime ? <span>{toFaDigits(post.readingTime)} دقیقه مطالعه</span> : null}
-            </span>
-          </div>
+          <span className={styles.author}>{authors.length ? authors.map((a) => a.name).join('، ') : 'کافه آبی'}</span>
+          {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
+          {post.readingTime ? <span className={styles.readTime}>{toFaDigits(post.readingTime)} دقیقه مطالعه</span> : null}
         </div>
       </header>
 
       {cover && (
         <figure className={styles.cover}>
           <div className={styles.coverFrame}>
-            <MediaImage media={cover} priority sizes="(min-width: 1100px) 1040px, 100vw" className={styles.coverImg} />
+            <MediaImage media={cover} priority sizes="(min-width: 1100px) 900px, 100vw" className={styles.coverImg} />
           </div>
           {cover.caption && <figcaption>{cover.caption}</figcaption>}
         </figure>
@@ -125,6 +116,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <div className={styles.body}>
         <RichText data={post.content} />
       </div>
+      <p className={styles.end} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </p>
+      <ReadSentinel slug={post.slug ?? String(post.id)} />
 
       <footer className={styles.foot}>
         {tags.length > 0 && (
@@ -134,7 +131,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             ))}
           </ul>
         )}
-        <ShareBar url={url} title={post.title} />
         {authors
           .filter((a) => a.bio)
           .map((a) => (
@@ -144,27 +140,30 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </span>
               <div>
                 <strong>{a.name}</strong>
-                {a.role && <span className={styles.meta}> {a.role}</span>}
+                {a.role && <span className={styles.role}> {a.role}</span>}
                 <p>{a.bio}</p>
               </div>
             </div>
           ))}
+        <ShareBar url={url} title={post.title} />
       </footer>
-      <ReadSentinel slug={post.slug ?? String(post.id)} />
 
-      {related.length > 0 && (
+      {next && (
         <aside className={styles.related} aria-labelledby="related-title">
-          <div className={styles.relatedHead}>
-            <h2 id="related-title">بیشتر بخوانید</h2>
-            <Link href="/journal" className="link-ink">
-              همهٔ نوشته‌ها
-            </Link>
-          </div>
-          <div className={styles.relatedGrid}>
-            {related.map((r) => (
-              <PostCard key={r.id} post={r} />
-            ))}
-          </div>
+          <h2 id="related-title" className={styles.relatedTitle}>
+            بعد از این بخوانید
+          </h2>
+          <PostCard post={next} />
+          {more.length > 0 && (
+            <div className={styles.moreList}>
+              {more.map((r) => (
+                <PostCard key={r.id} post={r} variant="compact" />
+              ))}
+            </div>
+          )}
+          <Link href="/journal" className={`btn btn--ghost ${styles.allLink}`}>
+            همهٔ نوشته‌های مجله
+          </Link>
         </aside>
       )}
 

@@ -242,10 +242,10 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
                 <button
                   type="button"
                   data-record={rec.id}
+                  data-title={rec.title}
                   className={styles.sleeve}
                   data-on={on || undefined}
                   aria-pressed={on && playing}
-                  aria-label={on ? `${rec.title}: ${playing ? 'توقف' : 'پخش'}` : `${rec.title}: گذاشتن روی گرامافون`}
                   onClick={(e) => void choose(rec, e.currentTarget)}
                 >
                   <span className={styles.peek} aria-hidden="true" />
@@ -253,6 +253,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
                     {rec.sleeve ? <img src={rec.sleeve.src} alt="" loading="lazy" decoding="async" width={400} height={400} /> : <span className={styles.plain} />}
                   </span>
                   <span className={styles.sleeveTitle}>{rec.title}</span>
+                  <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
                   <span className={styles.sleeveNo} aria-hidden="true">{toFaDigits(String(i + 1).padStart(2, '0'))}</span>
                 </button>
               </li>

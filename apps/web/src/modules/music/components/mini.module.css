@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 35;
   inset-inline-start: 12px;
-  inset-block-end: calc(84px + env(safe-area-inset-bottom));
+  inset-block-end: calc(14px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -81,4 +81,8 @@
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
+}
+/* On the menu the tray owns the bottom edge: the record player rests just above it. */
+:global(html:has(#abi-tray[data-visible])) .mini {
+  inset-block-end: calc(86px + env(safe-area-inset-bottom));
 }

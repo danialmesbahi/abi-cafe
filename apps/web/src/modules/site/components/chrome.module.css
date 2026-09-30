@@ -1,35 +1,63 @@
-/* ------------------------------------------------------------------ header */
+/* ═══════════════ Site chrome v2: floating navy capsules with the café's awning */
+
+/* ─────────── header */
 
 .header {
+  position: fixed;
+  z-index: 40;
+  top: 10px;
+  inset-inline: 0;
+  padding-inline: 10px;
+  pointer-events: none;
+  transition: transform 420ms var(--ease-slide);
+}
+.header[data-hidden] {
+  transform: translateY(calc(-100% - 24px));
+}
+.headerSpace {
+  height: var(--header-space);
+}
+.bar {
   position: relative;
-  z-index: 20;
-  color: var(--abi-900);
-}
-/* Over the night-sky hero the header turns to cream. */
-:global(html[data-hero-night]) .header {
-  color: var(--cream);
-}
-:global(html[data-hero-night]) .brand img {
-  filter: brightness(0) invert(0.93) sepia(0.3);
-}
-.headerInner {
   display: flex;
   align-items: center;
-  gap: var(--s3);
-  width: min(100% - 2 * var(--gutter), 78rem);
+  gap: var(--s2);
+  width: min(100%, 72rem);
   height: var(--header-h);
   margin-inline: auto;
+  padding-inline: 16px 8px;
+  border-radius: var(--r-pill);
+  background: var(--abi-900);
+  color: var(--cream);
+  box-shadow: 0 10px 30px -14px rgb(14 18 56 / 0.55);
+  pointer-events: auto;
+  transition: box-shadow var(--t-base);
+}
+.header[data-scrolled] .bar {
+  box-shadow: 0 16px 40px -16px rgb(14 18 56 / 0.7);
+}
+/* A tiny striped awning hangs under the capsule: the storefront's signature. */
+.awningTrim {
+  position: absolute;
+  inset-inline: 42px;
+  bottom: -9px;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, var(--abi-400) 0 14px, #fff 14px 28px);
+  -webkit-mask: radial-gradient(7px 6px at 7px 4px, #000 98%, transparent) 0 0 / 14px 10px repeat-x;
+  mask: radial-gradient(7px 6px at 7px 4px, #000 98%, transparent) 0 0 / 14px 10px repeat-x;
+  pointer-events: none;
 }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  text-decoration: none;
   min-height: var(--tap);
+  color: var(--cream);
+  text-decoration: none;
 }
 .brandWord {
-  font-size: 1.45rem;
-  translate: 0 0.08em;
+  font-size: 1.3rem;
+  translate: 0 0.06em;
 }
 .desktopNav {
   display: none;
@@ -37,85 +65,94 @@
 }
 .desktopNav ul {
   display: flex;
-  gap: var(--s3);
+  gap: 0.25rem;
   list-style: none;
 }
 .navLink {
-  position: relative;
-  display: inline-block;
-  padding-block: 0.4rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 0.9rem;
+  border-radius: var(--r-pill);
+  color: rgb(244 229 191 / 0.82);
+  font-weight: 700;
   text-decoration: none;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
 }
-.navLink::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0.15rem;
-  height: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: var(--origin-end, left);
-  transition: transform var(--t-base) var(--ease-slide);
-}
-[dir='rtl'] .navLink::after {
-  transform-origin: right;
-}
-.navLink:hover::after {
-  transform: scaleX(1);
+.navLink:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
 }
 .headerActions {
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: 0.35rem;
   margin-inline-start: auto;
-}
-.menuCta {
-  min-height: 40px;
-  padding-inline: 1.1em;
 }
 @media (min-width: 900px) {
   .desktopNav {
     display: block;
   }
   .headerActions {
-    margin-inline-start: var(--s3);
+    margin-inline-start: var(--s1);
   }
-  .menuCta {
-    display: none;
-  }
+}
+.menuCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: var(--r-pill);
+  background: var(--abi-400);
+  color: var(--abi-950);
+  font-weight: 900;
+  text-decoration: none;
+  transition:
+    transform var(--t-fast) var(--ease-stamp),
+    background-color var(--t-fast);
+}
+.menuCta:hover {
+  background: var(--abi-300);
+}
+.menuCta:active {
+  transform: scale(0.95);
 }
 
 .navToggle {
   display: grid;
   place-items: center;
-  width: var(--tap);
-  height: var(--tap);
+  width: 42px;
+  height: 42px;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--cream);
   cursor: pointer;
 }
 .navToggleLines,
 .navToggleLines::before {
   display: block;
-  width: 24px;
+  width: 18px;
   height: 2px;
   background: currentColor;
   border-radius: 2px;
 }
 .navToggleLines {
   position: relative;
-  translate: 0 -4px;
+  translate: 0 -3px;
 }
 .navToggleLines::before {
   content: '';
   position: absolute;
-  inset-block-start: 8px;
+  inset-block-start: 6px;
   inset-inline-end: 0;
-  width: 16px;
+  width: 12px;
 }
 
-/* ------------------------------------------------------------- nav dialog */
+/* ─────────── nav dialog */
 
 .navDialog {
   width: 100%;
@@ -126,16 +163,13 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--cream);
 }
 .navDialog::backdrop {
-  background: rgb(20 24 69 / 0.55);
+  background: rgb(14 18 56 / 0.5);
 }
 .navDialog[open] .navSheet {
-  animation: sheet-down var(--t-slow) var(--ease-slide) both;
-}
-.navDialog[open] .navFrame {
-  animation: lightOn 900ms linear both;
+  animation: sheetDown var(--t-slow) var(--ease-slide) both;
 }
 @keyframes navRise {
   from {
@@ -143,37 +177,14 @@
     transform: translateY(14px);
   }
 }
-@keyframes lightOn {
-  0%,
-  8% {
-    opacity: 0.25;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  13% {
-    opacity: 0.4;
-  }
-  22%,
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes sheet-down {
+@keyframes sheetDown {
   from {
     transform: translateY(-4%);
     opacity: 0;
   }
 }
 .navFrame {
-  position: fixed;
-  inset: 10px;
-  border: 12px solid var(--tile);
-  box-shadow:
-    inset 0 0 0 2px #fff,
-    inset 0 0 22px 2px rgb(255 255 255 / 0.8);
-  pointer-events: none;
-  z-index: 1;
+  display: none;
 }
 .navSheet {
   position: fixed;
@@ -181,8 +192,12 @@
   overflow: auto;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: calc(var(--s4) + 12px) calc(var(--gutter) + 12px);
-  background: var(--paper) var(--grain);
+  padding: var(--s3) var(--gutter);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 85% 12%, rgb(111 165 212 / 0.35), transparent 40%),
+    radial-gradient(circle at 10% 90%, rgb(216 65 47 / 0.14), transparent 40%),
+    var(--abi-950);
 }
 .navClose {
   justify-self: end;
@@ -191,8 +206,10 @@
   width: 48px;
   height: 48px;
   border: 0;
-  background: none;
-  font-size: 2.4rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--cream);
+  font-size: 2rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -200,7 +217,7 @@
   list-style: none;
   display: grid;
   align-content: center;
-  gap: clamp(0.4rem, 1.5vh, 1rem);
+  gap: clamp(0.3rem, 1.4vh, 0.9rem);
 }
 .navList li {
   animation: navRise var(--t-slow) var(--ease-slide) both;
@@ -215,20 +232,21 @@
 }
 .navNum {
   font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--accent);
+  font-weight: 800;
+  color: var(--abi-300);
 }
 .navLabel {
-  font-size: clamp(2.6rem, 11vw, 6rem);
+  font-size: clamp(2.6rem, 11vw, 5.4rem);
+  color: var(--cream);
   transition: color var(--t-fast);
 }
 .navItem:hover .navLabel,
 .navItem[aria-current='page'] .navLabel {
-  color: var(--tile);
+  color: var(--abi-300);
 }
 .navHint {
   display: none;
-  color: var(--fg-muted);
+  color: var(--abi-200);
   font-size: var(--step--1);
 }
 @media (min-width: 720px) {
@@ -244,71 +262,16 @@
   gap: var(--s2);
   padding-block-start: var(--s3);
 }
-
-/* -------------------------------------------------------------------- dock */
-
-.dock {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 30;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: end;
-  padding: 0 6px calc(6px + env(safe-area-inset-bottom));
-  background: color-mix(in oklab, var(--bone) 94%, transparent);
-  border-top: 1px solid var(--rule);
-  backdrop-filter: blur(6px);
-}
-.dockItem {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-height: 54px;
-  padding-block: 8px 2px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--fg-muted);
-}
-.dockItem[aria-current='page'] {
-  color: var(--ink);
-}
-.dockItem[aria-current='page'] svg {
-  stroke-width: 2.3;
-}
-.dockMenu {
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  margin-block-start: -22px;
-  background: var(--clay-deep);
-  color: var(--paper);
-  font-size: 1.35rem;
-  text-decoration: none;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 5px var(--bone),
-    var(--shadow-lift);
-  transition: transform var(--t-fast) var(--ease-stamp);
-}
-.dockMenu:active {
-  transform: scale(0.94);
-}
-@media (min-width: 900px) {
-  .dock {
-    display: none;
-  }
+.navFoot a {
+  color: var(--cream);
 }
 
-/* ------------------------------------------------------------------ footer */
+/* ─────────── footer */
 
 .footer {
   position: relative;
   margin-block-start: var(--s5);
-  padding-block-end: calc(var(--s6) + 70px);
+  padding-block-end: calc(var(--s5) + env(safe-area-inset-bottom));
   background: var(--abi-950);
   color: var(--paper);
 }
@@ -324,10 +287,10 @@
   /* the storefront awning again: the page ends at the café's door */
   height: 44px;
   margin-block-start: -1px;
-  background: repeating-linear-gradient(90deg, var(--abi-500) 0 48px, #fff 48px 96px);
+  margin-block-end: var(--s5);
+  background: repeating-linear-gradient(90deg, var(--abi-400) 0 48px, #fff 48px 96px);
   -webkit-mask: radial-gradient(24px 22px at 24px 22px, #000 98%, transparent) 0 0 / 48px 44px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat;
   mask: radial-gradient(24px 22px at 24px 22px, #000 98%, transparent) 0 0 / 48px 44px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat;
-  margin-block-end: var(--s5);
 }
 .footerGrid {
   display: grid;

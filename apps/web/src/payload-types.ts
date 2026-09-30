@@ -323,9 +323,32 @@ export interface MenuItem {
       }[]
     | null;
   /**
-   * Optional.
+   * A single object on a transparent background works best.
    */
   image?: (number | null) | Media;
+  strength?: number | null;
+  sweetness?: number | null;
+  layers?:
+    | {
+        ingredient:
+          | 'espresso'
+          | 'water'
+          | 'milk'
+          | 'foam'
+          | 'chocolate'
+          | 'ice'
+          | 'icecream'
+          | 'cream'
+          | 'tea'
+          | 'herbal'
+          | 'syrup'
+          | 'juice'
+          | 'soda'
+          | 'distillate';
+        share: number;
+        id?: string | null;
+      }[]
+    | null;
   status: 'available' | 'soldOut' | 'hidden';
   isSpecial?: boolean | null;
   isRecommended?: boolean | null;
@@ -653,6 +676,8 @@ export interface AnalyticsEvent {
     | 'menu_category_view'
     | 'menu_item_open'
     | 'menu_search'
+    | 'menu_tray_add'
+    | 'menu_flavor_map'
     | 'survey_start'
     | 'survey_complete'
     | 'voice_record_start'
@@ -1054,6 +1079,15 @@ export interface MenuItemsSelect<T extends boolean = true> {
         id?: T;
       };
   image?: T;
+  strength?: T;
+  sweetness?: T;
+  layers?:
+    | T
+    | {
+        ingredient?: T;
+        share?: T;
+        id?: T;
+      };
   status?: T;
   isSpecial?: T;
   isRecommended?: T;

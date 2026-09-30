@@ -59,6 +59,8 @@ export const ANALYTICS_EVENTS = [
   'menu_category_view',
   'menu_item_open',
   'menu_search',
+  'menu_tray_add',
+  'menu_flavor_map',
   'survey_start',
   'survey_complete',
   'voice_record_start',

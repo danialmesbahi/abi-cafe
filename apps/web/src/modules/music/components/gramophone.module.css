@@ -230,6 +230,11 @@
     grid-template-columns: repeat(3, 1fr);
     overflow: visible;
   }
+  /* a fuller crate (7+ records) sits in two tidy rows of four */
+  .crate:has(> li:nth-child(7)) {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s2) var(--s1);
+  }
 }
 .crate li {
   scroll-snap-align: center;

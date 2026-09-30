@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isEditor } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
-import { DIET_TAGS, ITEM_STATUS } from '../constants'
+import { DIET_TAGS, INGREDIENTS, ITEM_STATUS } from '../constants'
 
 export const MenuItems: CollectionConfig = {
   slug: 'menu-items',
@@ -99,8 +99,37 @@ export const MenuItems: CollectionConfig = {
               name: 'image',
               type: 'upload',
               relationTo: 'media',
-              label: { fa: 'عکس', en: 'Photo' },
-              admin: { description: { fa: 'عکس واقعی از کافه؛ بدون عکس، طراحی تایپوگرافیک نمایش داده می‌شود.', en: 'Optional.' } },
+              label: { fa: 'تصویر (ترجیحاً PNG با پس‌زمینهٔ شفاف)', en: 'Illustration / photo' },
+              admin: { description: { fa: 'تصویر تکی نوشیدنی با پس‌زمینهٔ شفاف بهترین نتیجه را روی کارت‌های منو می‌دهد.', en: 'A single object on a transparent background works best.' } },
+            },
+          ],
+        },
+        {
+          label: { fa: 'طعم و فنجان', en: 'Taste & cup' },
+          description: { fa: 'این‌ها «نقشهٔ طعم» و نمودار «در فنجان» را می‌سازند.', en: 'Feeds the flavour map and the cup diagram.' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'strength', type: 'number', min: 0, max: 10, label: { fa: 'قدرت / شدت (۰ تا ۱۰)', en: 'Strength 0–10' } },
+                { name: 'sweetness', type: 'number', min: 0, max: 10, label: { fa: 'شیرینی (۰ تا ۱۰)', en: 'Sweetness 0–10' } },
+              ],
+            },
+            {
+              name: 'layers',
+              type: 'array',
+              label: { fa: 'لایه‌های فنجان (از پایین به بالا)', en: 'Cup layers (bottom → top)' },
+              labels: { singular: { fa: 'لایه', en: 'Layer' }, plural: { fa: 'لایه‌ها', en: 'Layers' } },
+              maxRows: 6,
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'ingredient', type: 'select', required: true, options: INGREDIENTS.map((i) => ({ value: i.value, label: i.label })), label: { fa: 'چه چیزی', en: 'Ingredient' } },
+                    { name: 'share', type: 'number', required: true, min: 1, max: 100, label: { fa: 'سهم (درصد)', en: 'Share %' } },
+                  ],
+                },
+              ],
             },
           ],
         },

@@ -73,8 +73,36 @@
 .pick:hover .pickArt img {
   transform: scale(1.05);
 }
+/* a drawn drink stands on a Bushehr-blue tiled plate */
+.pickArt[data-drawn] {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.3' stroke-width='1.4'%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 56px 56px,
+    radial-gradient(circle at 50% 70%, var(--abi-300), var(--abi-500));
+}
+.pickArt[data-drawn]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 70%;
+  aspect-ratio: 3.2;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 8px 0 -2px var(--abi-700);
+}
+.pickArt[data-drawn] img {
+  position: relative;
+  z-index: 1;
+  object-fit: contain;
+  transform-origin: 50% 85%;
+}
+.pick:hover .pickArt[data-drawn] img {
+  transform: translateY(-6px) rotate(-3deg);
+}
 .pickRubber {
   position: absolute;
+  z-index: 2;
   top: 10px;
   inset-inline-start: 10px;
   background: var(--paper);

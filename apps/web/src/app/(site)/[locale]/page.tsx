@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { preload } from 'react-dom'
 import { formatPrice } from '@/lib/persian'
-import { asMedia, relativeUrl } from '@/lib/media'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
@@ -11,7 +11,8 @@ import { Gramophone } from '@/modules/music/components/Gramophone'
 import { getRecords } from '@/modules/music/queries'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
-import { StorefrontHero } from '@/modules/site/components/StorefrontHero'
+import { HarborHero } from '@/modules/site/components/HarborHero'
+import { HERO_ART } from '@/modules/site/components/heroArt'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 import { VoiceLine } from '@/modules/voices/components/VoiceLine'
@@ -53,22 +54,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     usedArt.add(art)
     return art
   }
-  const pickArt = featured.map(artFor)
+  // Each drink shows its own drawing on a tiled plate; the scene art is only a fallback.
+  const pickArt = featured.map((it) => ({ src: it.image?.src ?? artFor(it), drawn: Boolean(it.image) }))
 
   const chosenPosts = (home.featuredPosts ?? []).filter((p): p is Post => Boolean(p) && typeof p === 'object')
   const journal = (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3)
   const invitedSurvey =
     (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
 
-  const hero = asMedia(home.heroImage)
-  const heroPhoto = hero?.url
-    ? { src: relativeUrl(hero.url)!, alt: hero.alt, blur: hero.blurDataURL }
-    : { src: '/brand/photos/gallery-wall.jpg', alt: 'دیوار پرتره‌ها در کافه آبی', blur: null }
+  // The hero's foreground is the largest paint: fetch the right one (phone / wide) straight away.
+  preload('/brand/hero/front-tall.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.tallAvif, imageSizes: '100vw', media: '(max-width: 759px)', fetchPriority: 'high' })
+  preload('/brand/hero/front-wide.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.wideAvif, imageSizes: '100vw', media: '(min-width: 760px)', fetchPriority: 'high' })
 
   return (
     <>
       {/* 1 · The door */}
-      <StorefrontHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} photo={heroPhoto} />
+      <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} />
 
       {/* 2 · Today at the counter */}
       <section className={styles.today} aria-labelledby="today-title">
@@ -89,8 +90,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {featured.map((it, i) => (
                 <li key={it.id} style={{ '--i': i } as React.CSSProperties}>
                   <Link href={`/menu?item=${encodeURIComponent(it.slug)}`} className={styles.pick}>
-                    <span className={styles.pickArt}>
-                      <Image src={pickArt[i]!} alt="" width={300} height={300} sizes="(min-width: 960px) 18vw, 42vw" />
+                    <span className={styles.pickArt} data-drawn={pickArt[i]!.drawn || undefined}>
+                      <Image src={pickArt[i]!.src} alt="" width={400} height={400} sizes="(min-width: 960px) 18vw, 42vw" />
                       {it.isSpecial && <span className={`rubber ${styles.pickRubber}`}>ویژه</span>}
                     </span>
                     <span className={styles.pickCat}>{it.category}</span>
@@ -130,7 +131,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 4 · Light the wall */}
       <section className={styles.wallSection} aria-labelledby="wall-title">
         <div className={`wrap ${styles.wallGrid}`}>
-          <SpotlightWall src="/brand/photos/gallery-wall.jpg" alt="دیوار پرتره‌های کافه آبی: نُه پرترهٔ رنگی روی زمینهٔ زرد، آبی و قرمز" />
+          <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نُه پرترهٔ رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
             <p className={styles.wallKicker}>روی دیوار</p>
             <h2 id="wall-title" className={styles.wallTitle}>

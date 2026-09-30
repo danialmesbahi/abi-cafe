@@ -148,7 +148,7 @@ export function FlavorMap({ items, onOpen }: { items: MenuItemVM[]; onOpen: (slu
             onClick={() => onOpen(i.slug)}
             aria-label={`${i.title}؛ قدرت ${toFaDigits(i.strength!)}، شیرینی ${toFaDigits(i.sweetness!)} از ۱۰`}
           >
-            {i.image ? <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=128&q=70`} alt="" width={56} height={56} loading="lazy" /> : <span className={styles.tokenDot} />}
+            {i.image ? <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=128&q=75`} alt="" width={56} height={56} loading="lazy" /> : <span className={styles.tokenDot} />}
             <span className={styles.tokenName}>{i.title}</span>
           </button>
         ))}
@@ -185,7 +185,7 @@ export function FlavorMap({ items, onOpen }: { items: MenuItemVM[]; onOpen: (slu
           {nearest.map((i) => (
             <li key={i.slug}>
               <button type="button" onClick={() => onOpen(i.slug)}>
-                {i.image && <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=96&q=70`} alt="" width={40} height={40} />}
+                {i.image && <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=96&q=75`} alt="" width={40} height={40} />}
                 <span>{i.title}</span>
               </button>
             </li>

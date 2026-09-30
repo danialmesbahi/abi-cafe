@@ -100,6 +100,10 @@ test.describe('flavour map', () => {
     await page.goto('/menu')
     await page.getByRole('button', { name: 'نقشهٔ طعم' }).click()
     await expect(page.getByRole('heading', { name: 'نقشهٔ طعم' })).toBeVisible()
+    // every drawing on the map really loads (a broken image URL only shows up in a production build)
+    await expect
+      .poll(async () => page.locator('button[data-token] img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
+      .toBe(0)
     const near = page.locator('[aria-live="polite"]', { hasText: 'نزدیک به سلیقهٔ تو' })
     const before = await near.innerText()
 

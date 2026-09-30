@@ -13,6 +13,15 @@ import { defaultLocale, locales } from '@/i18n/config'
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
+  // Public demo (PUBLIC_DEMO=true, e.g. shared through a tunnel): the CMS and its APIs are not
+  // reachable from outside; only the public endpoints and file downloads the site itself uses.
+  if (pathname.startsWith('/admin') || pathname.startsWith('/api')) {
+    if (process.env.PUBLIC_DEMO === 'true' && !/^\/api\/(public\/|[a-z-]+\/file\/)/.test(pathname)) {
+      return new NextResponse('Not found', { status: 404 })
+    }
+    return NextResponse.next()
+  }
+
   const [, first] = pathname.split('/')
   if (first === defaultLocale) {
     const url = req.nextUrl.clone()
@@ -34,6 +43,11 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Everything except the CMS, APIs, Next internals, metadata routes and files with extensions.
-  matcher: ['/((?!admin|api|_next|brand|robots\\.txt|sitemap\\.xml|llms\\.txt|manifest\\.webmanifest|.*\\.[a-zA-Z0-9]+$).*)'],
+  // Pages (everything except the CMS, APIs, Next internals, metadata routes and files with
+  // extensions), plus the CMS and APIs themselves for the public-demo lock above.
+  matcher: [
+    '/((?!admin|api|_next|brand|robots\\.txt|sitemap\\.xml|llms\\.txt|manifest\\.webmanifest|.*\\.[a-zA-Z0-9]+$).*)',
+    '/admin/:path*',
+    '/api/:path*',
+  ],
 }

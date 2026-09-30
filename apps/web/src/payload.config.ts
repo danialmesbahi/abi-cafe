@@ -23,6 +23,7 @@ import { AuditLog } from './modules/identity/collections/AuditLog'
 import { Users } from './modules/identity/collections/Users'
 import { notifyVoiceTask, purgeAnalyticsTask } from './modules/jobs'
 import { Media } from './modules/media/collections/Media'
+import { Tracks } from './modules/music/collections/Tracks'
 import { MenuCategories } from './modules/menu/collections/MenuCategories'
 import { MenuItems } from './modules/menu/collections/MenuItems'
 import { HomePage, SiteSettings } from './modules/site/globals'
@@ -87,6 +88,8 @@ export default buildConfig({
     Surveys,
     SurveyResponses,
     Voices,
+    // music
+    Tracks,
     // analytics
     AnalyticsEvents,
   ],
@@ -128,6 +131,7 @@ export default buildConfig({
       collections: {
         media: { prefix: 'media' },
         voices: { prefix: 'voices' },
+        tracks: { prefix: 'tracks' },
       },
       bucket: process.env.S3_BUCKET || 'unset',
       config: {

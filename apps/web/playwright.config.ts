@@ -23,7 +23,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /desktop|seo/ },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 900 } }, testMatch: /desktop|seo|a11y/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 900 } }, testMatch: /desktop|seo|a11y|music/ },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined

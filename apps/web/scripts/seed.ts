@@ -17,16 +17,17 @@ import config from '../src/payload.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const brand = (f: string) => path.resolve(dirname, '../public/brand', f)
 const DEMO = process.env.SEED_DEMO === 'true'
-const ctx = { disableRevalidate: true }
+/** A fresh context per operation: plugins write per-request flags into it (e.g. skipCloudStorage). */
+const ctx = () => ({ disableRevalidate: true })
 
 type Doc = { id: number }
 
 async function upsert<T extends Doc>(payload: Payload, collection: string, slug: string, data: Record<string, unknown>): Promise<T> {
   const found = await payload.find({ collection: collection as never, where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })
   if (found.docs[0]) {
-    return (await payload.update({ collection: collection as never, id: (found.docs[0] as Doc).id, data: data as never, overrideAccess: true, context: ctx })) as unknown as T
+    return (await payload.update({ collection: collection as never, id: (found.docs[0] as Doc).id, data: data as never, overrideAccess: true, context: ctx() })) as unknown as T
   }
-  return (await payload.create({ collection: collection as never, data: { ...data, slug } as never, overrideAccess: true, context: ctx })) as unknown as T
+  return (await payload.create({ collection: collection as never, data: { ...data, slug } as never, overrideAccess: true, context: ctx() })) as unknown as T
 }
 
 async function image(payload: Payload, file: string, alt: string, credit = 'کافه آبی'): Promise<Doc> {
@@ -36,9 +37,9 @@ async function image(payload: Payload, file: string, alt: string, credit = 'کا
     // Self-heal: a previous interrupted run can leave a row whose file never reached storage.
     const ok = await fileReachable(existing.url)
     if (ok) return existing
-    return payload.update({ collection: 'media', id: existing.id, data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx })
+    return payload.update({ collection: 'media', id: existing.id, data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx() })
   }
-  return payload.create({ collection: 'media', data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx })
+  return payload.create({ collection: 'media', data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx() })
 }
 
 async function fileReachable(url?: string | null): Promise<boolean> {
@@ -67,7 +68,7 @@ const MENU: {
     title: 'بار گرم بر پایهٔ قهوه',
     intro: 'از اسپرسوی تلخ تا موکای شکلاتی.',
     emblem: 'cup',
-    ink: 'clay',
+    ink: 'ink',
     items: [
       { slug: 'espresso', title: 'اسپرسو', latin: 'Espresso', description: 'دانه‌ات را انتخاب کن: صددرصد عربیکا، ترکیب پنجاه‌پنجاه، یا سی‌هفتاد با هفتاد درصد روبوستا برای طعمی پرقدرت‌تر.', variants: ['۱۰۰ عربیکا', '۵۰/۵۰', '۳۰/۷۰ (۷۰ روبوستا)'], tags: ['hot'], demoPrice: 85000 },
       { slug: 'americano', title: 'آمریکانو', latin: 'Americano', description: 'اسپرسو و آب داغ؛ ملایم‌تر و طولانی‌تر.', tags: ['hot'], demoPrice: 90000 },
@@ -232,7 +233,7 @@ async function run() {
   // --- site facts (only what we actually know; address/hours left for staff)
   await payload.updateGlobal({
     slug: 'site-settings',
-    context: ctx,
+    context: ctx(),
     data: {
       name: 'کافه آبی',
       latinName: 'Cafe Abi',
@@ -267,7 +268,7 @@ async function run() {
     await payload.create({
       collection: 'posts',
       overrideAccess: true,
-      context: ctx,
+      context: ctx(),
       data: {
         title: 'اسپرسو را چطور بخواهیم؟',
         slug: 'espresso-ratios',
@@ -293,7 +294,7 @@ async function run() {
     await payload.create({
       collection: 'posts',
       overrideAccess: true,
-      context: ctx,
+      context: ctx(),
       data: {
         title: 'روی دیوارهای آبی',
         slug: 'on-the-walls',
@@ -318,7 +319,7 @@ async function run() {
       await payload.create({
         collection: 'posts',
         overrideAccess: true,
-        context: ctx,
+        context: ctx(),
         data: {
           title: 'نهنگی در دستان شما',
           slug: 'whale-tail',
@@ -379,7 +380,7 @@ async function run() {
   // --- homepage composition content
   await payload.updateGlobal({
     slug: 'home-page',
-    context: ctx,
+    context: ctx(),
     data: {
       headline: 'آبی منتظرته',
       lede: 'کافه‌ای برای قهوه، هنر و آدم‌ها؛ در بوشهر.',
@@ -390,6 +391,37 @@ async function run() {
       wallImage: palm.id,
     },
   })
+
+  // --- gramophone records (DEMO: synthesized samples until the café's own songs arrive)
+  if (DEMO) {
+    const samples = [
+      { file: 'sample-1.wav', art: 'dhow', title: 'غروب لنج', tone: 'sky' },
+      { file: 'sample-2.wav', art: 'karak', title: 'صبح با چای کرک', tone: 'cream' },
+      { file: 'sample-3.wav', art: 'whaleshark', title: 'ساعت آبی', tone: 'navy' },
+    ]
+    let order = 10
+    for (const t of samples) {
+      const exists = await payload.find({ collection: 'tracks', where: { title: { equals: t.title } }, limit: 1, overrideAccess: true })
+      if (exists.docs[0]) continue
+      const sleeve = await image(payload, `art/${t.art}.webp`, `طرح جلد صفحهٔ «${t.title}»`, 'کافه آبی')
+      await payload.create({
+        collection: 'tracks',
+        overrideAccess: true,
+        context: ctx(),
+        data: {
+          title: t.title,
+          artist: 'نمونهٔ آزمایشی',
+          note: 'آهنگ نمونه؛ به‌زودی با موسیقی خود آبی جایگزین می‌شود.',
+          sleeve: sleeve.id,
+          tone: t.tone as 'sky',
+          order,
+          published: true,
+        },
+        filePath: path.resolve(dirname, 'assets', t.file),
+      })
+      order += 10
+    }
+  }
 
   payload.logger.info('Seed complete.')
   process.exit(0)

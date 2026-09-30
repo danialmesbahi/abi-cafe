@@ -64,6 +64,7 @@ export const ANALYTICS_EVENTS = [
   'voice_record_start',
   'voice_submit',
   'voice_play',
+  'music_play',
   'article_read',
   'nav_click',
 ] as const

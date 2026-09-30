@@ -3,6 +3,8 @@
    rebuilt for a thumb: categories live at the bottom of the screen on phones. */
 
 .menu {
+  position: relative;
+  isolation: isolate;
   --rail-h: 92px;
   padding-block-end: calc(var(--rail-h) + env(safe-area-inset-bottom) + var(--s3));
 }
@@ -14,6 +16,17 @@
 
 /* ─────────── intro */
 
+.menu::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 11rem;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 40% 90% at 90% 0%, var(--abi-200), transparent 70%),
+    var(--abi-50);
+}
 .intro {
   display: flex;
   flex-wrap: wrap;

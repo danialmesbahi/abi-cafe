@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { useSitePath } from '@/i18n/useSitePath'
 import { useEffect, useRef } from 'react'
 import { setSource, track } from './client'
 
@@ -11,7 +11,7 @@ import { setSource, track } from './client'
  * replace the address bar with the canonical URL.
  */
 export function AnalyticsTracker() {
-  const pathname = usePathname()
+  const pathname = useSitePath()
   const last = useRef<string | null>(null)
 
   useEffect(() => {

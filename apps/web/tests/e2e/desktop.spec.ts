@@ -20,7 +20,7 @@ test('desktop menu: side rail, side-panel card, hover preview', async ({ page })
 test('desktop home: full composition renders every section', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  for (const name of ['امروز پشت پیشخوان', 'روی دیوار', 'صداهای آبی', 'مجلهٔ آبی']) {
+  for (const name of ['امروز پشت پیشخوان', 'یک صفحه بگذار', 'دیوار را روشن کن', 'یک پیام برای آبی بگذار', 'تازه‌ها از آبی']) {
     await expect(page.getByRole('heading', { name })).toBeVisible()
   }
   await expect(page.getByRole('navigation', { name: 'دسترسی سریع' })).toBeHidden() // mobile dock hidden

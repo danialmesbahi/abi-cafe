@@ -3,14 +3,22 @@
 .header {
   position: relative;
   z-index: 20;
+  color: var(--abi-900);
+}
+/* Over the night-sky hero the header turns to cream. */
+:global(html[data-hero-night]) .header {
+  color: var(--cream);
+}
+:global(html[data-hero-night]) .brand img {
+  filter: brightness(0) invert(0.93) sepia(0.3);
 }
 .headerInner {
   display: flex;
   align-items: center;
   gap: var(--s3);
   width: min(100% - 2 * var(--gutter), 78rem);
+  height: var(--header-h);
   margin-inline: auto;
-  padding-block: var(--s1);
 }
 .brand {
   display: inline-flex;
@@ -299,9 +307,9 @@
 
 .footer {
   position: relative;
-  margin-block-start: var(--s7);
+  margin-block-start: var(--s5);
   padding-block-end: calc(var(--s6) + 70px);
-  background: var(--ink);
+  background: var(--abi-950);
   color: var(--paper);
 }
 @media (min-width: 900px) {
@@ -312,20 +320,14 @@
 .footer a {
   color: var(--paper);
 }
-.footerSign {
-  position: relative;
-  width: min(100% - 2 * var(--gutter), 34rem);
-  margin-inline: auto;
-  translate: 0 -3.5rem;
-  border: 10px solid var(--bone);
-  box-shadow: var(--shadow-lift);
-  rotate: -1.5deg;
-}
-.footerSign img {
-  width: 100%;
-  aspect-ratio: 923 / 520;
-  object-fit: cover;
-  object-position: 50% 30%;
+.awning {
+  /* the storefront awning again: the page ends at the café's door */
+  height: 44px;
+  margin-block-start: -1px;
+  background: repeating-linear-gradient(90deg, var(--abi-500) 0 48px, #fff 48px 96px);
+  -webkit-mask: radial-gradient(24px 22px at 24px 22px, #000 98%, transparent) 0 0 / 48px 44px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat;
+  mask: radial-gradient(24px 22px at 24px 22px, #000 98%, transparent) 0 0 / 48px 44px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 22px no-repeat;
+  margin-block-end: var(--s5);
 }
 .footerGrid {
   display: grid;
@@ -352,7 +354,7 @@
 .footerVisit h2,
 .footerHours h2 {
   font-size: var(--step-2);
-  color: var(--sky);
+  color: var(--abi-300);
   margin-block-end: 0.3rem;
 }
 .footerNav ul {

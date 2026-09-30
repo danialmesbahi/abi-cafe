@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
-import styles from '../voices.module.css'
+import styles from './record.module.css'
 
 export const metadata: Metadata = {
   title: 'صدایت را بگذار',
@@ -10,17 +11,22 @@ export const metadata: Metadata = {
 
 export default function RecordPage() {
   return (
-    <div className={`wrap ${styles.page}`} style={{ maxWidth: '44rem' }}>
-      <header className={styles.head}>
-        <p className="kicker">تلفن قرمز آبی</p>
-        <h1 className={`display tile-cut ${styles.title}`} style={{ fontSize: 'clamp(2.8rem, 12vw, 6rem)' }}>
-          پیام بگذار
-        </h1>
-        <p className={styles.lede}>
-          گوشی را بردار و حرف بزن: از تجربه‌ات در آبی، یک حس، یک خاطره، یا چیزی که دوست داری به ما بگویی. تا سه دقیقه.
-        </p>
+    <div className={styles.page}>
+      <header className={styles.booth}>
+        <div className={styles.boothInner}>
+          <div className={styles.phone}>
+            <Image src="/brand/art/phone.webp" alt="" width={300} height={300} priority sizes="160px" />
+          </div>
+          <div>
+            <p className={styles.kicker}>تلفن قرمز آبی</p>
+            <h1 className={`display ${styles.title}`}>پیام بگذار</h1>
+            <p className={styles.lede}>از تجربه‌ات در آبی، یک حس، یک خاطره، یا هر چیزی که دوست داری به ما بگویی. تا سه دقیقه.</p>
+          </div>
+        </div>
       </header>
-      <VoiceRecorder />
+      <div className={styles.card}>
+        <VoiceRecorder />
+      </div>
     </div>
   )
 }

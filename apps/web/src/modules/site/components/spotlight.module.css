@@ -1,0 +1,51 @@
+.wall {
+  --x: 35%;
+  --y: 35%;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 88svh;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--r-3);
+  background: #05071a;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.img {
+  object-fit: cover;
+  object-position: 42% 38%;
+}
+.dark {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle clamp(90px, 22vmin, 190px) at var(--x) var(--y),
+    rgb(255 236 200 / 0.06) 0%,
+    rgb(5 7 26 / 0) 55%,
+    rgb(5 7 26 / 0.86) 100%
+  );
+  pointer-events: none;
+}
+.hint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--s3);
+  text-align: center;
+  color: var(--cream);
+  font-size: var(--step--1);
+  font-weight: 800;
+  opacity: 0.85;
+  transition: opacity var(--t-slow);
+  pointer-events: none;
+}
+.wall[data-touched] .hint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dark {
+    background: rgb(5 7 26 / 0.25);
+  }
+  .hint {
+    display: none;
+  }
+}

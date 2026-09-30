@@ -79,6 +79,7 @@ export interface Config {
     surveys: Survey;
     'survey-responses': SurveyResponse;
     voices: Voice;
+    tracks: Track;
     'analytics-events': AnalyticsEvent;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -100,6 +101,7 @@ export interface Config {
     surveys: SurveysSelect<false> | SurveysSelect<true>;
     'survey-responses': SurveyResponsesSelect<false> | SurveyResponsesSelect<true>;
     voices: VoicesSelect<false> | VoicesSelect<true>;
+    tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -611,6 +613,35 @@ export interface Voice {
   focalY?: number | null;
 }
 /**
+ * Records on the homepage gramophone.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tracks".
+ */
+export interface Track {
+  id: number;
+  title: string;
+  artist?: string | null;
+  note?: string | null;
+  sleeve?: (number | null) | Media;
+  tone?: ('sky' | 'cream' | 'navy' | 'red' | 'palm' | 'sand') | null;
+  order?: number | null;
+  published?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "analytics-events".
  */
@@ -627,6 +658,7 @@ export interface AnalyticsEvent {
     | 'voice_record_start'
     | 'voice_submit'
     | 'voice_play'
+    | 'music_play'
     | 'article_read'
     | 'nav_click';
   path: string;
@@ -818,6 +850,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'voices';
         value: number | Voice;
+      } | null)
+    | ({
+        relationTo: 'tracks';
+        value: number | Track;
       } | null)
     | ({
         relationTo: 'analytics-events';
@@ -1236,6 +1272,32 @@ export interface VoicesSelect<T extends boolean = true> {
   moderatedBy?: T;
   moderatedAt?: T;
   ipHash?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tracks_select".
+ */
+export interface TracksSelect<T extends boolean = true> {
+  title?: T;
+  artist?: T;
+  note?: T;
+  sleeve?: T;
+  tone?: T;
+  order?: T;
+  published?: T;
   prefix?: T;
   _objectKey?: T;
   updatedAt?: T;

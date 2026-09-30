@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useSitePath } from '@/i18n/useSitePath'
 import styles from './chrome.module.css'
 
 const icons = {
@@ -27,7 +27,7 @@ const icons = {
  * category rail takes the thumb zone) and inside focused flows.
  */
 export function Dock() {
-  const path = usePathname()
+  const path = useSitePath()
   if (path.startsWith('/menu') || path.startsWith('/m') || path.startsWith('/voices/record') || /^\/(surveys|s)\/.+/.test(path)) return null
 
   const item = (href: string, label: string, icon: keyof typeof icons) => {

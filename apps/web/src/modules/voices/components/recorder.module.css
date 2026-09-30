@@ -5,6 +5,46 @@
 .embedded {
   gap: var(--s3);
 }
+.steps {
+  list-style: none;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--fg-soft);
+}
+.steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 3px solid var(--abi-100);
+  transition: border-color var(--t-base);
+}
+.steps li[data-state='current'] {
+  color: var(--abi-900);
+  border-color: var(--red);
+}
+.steps li[data-state='done'] {
+  color: var(--abi-700);
+  border-color: var(--abi-400);
+}
+.stepNo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--abi-100);
+  font-size: 0.75rem;
+}
+.steps li[data-state='current'] .stepNo {
+  background: var(--red);
+  color: #fff;
+}
 .legend {
   padding: 0;
   margin-block-end: var(--s1);
@@ -20,7 +60,7 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 .chip {
   position: relative;
@@ -34,20 +74,21 @@
 .chip span {
   display: inline-flex;
   align-items: center;
-  min-height: var(--tap);
-  padding: 0.3rem 1rem;
-  border: 1.5px solid var(--rule-strong);
+  min-height: 40px;
+  padding: 0.2rem 0.95rem;
+  border: 1.5px solid transparent;
   border-radius: var(--r-pill);
-  background: var(--bone);
-  font-weight: 700;
+  background: var(--abi-50);
+  font-size: var(--step--1);
+  font-weight: 800;
   transition:
     background-color var(--t-fast),
     color var(--t-fast);
 }
 .chip input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--abi-900);
+  border-color: var(--abi-900);
+  color: #fff;
 }
 .chip input:focus-visible + span {
   outline: 3px solid var(--focus);
@@ -85,14 +126,12 @@
   }
 }
 .dialBase {
-  fill: var(--bone);
-  stroke: color-mix(in oklab, var(--ink) 18%, transparent);
-  stroke-width: 0.6;
+  fill: var(--abi-50);
 }
 .dialTrack {
   fill: none;
-  stroke: color-mix(in oklab, var(--tile-light) 35%, transparent);
-  stroke-width: 2.2;
+  stroke: var(--abi-100);
+  stroke-width: 2.4;
 }
 .dialProgress {
   fill: none;
@@ -102,16 +141,16 @@
   transition: stroke-dashoffset 200ms linear;
 }
 .holes circle {
-  fill: var(--paper);
-  stroke: color-mix(in oklab, var(--ink) 35%, transparent);
-  stroke-width: 0.7;
+  fill: #fff;
+  stroke: var(--abi-200);
+  stroke-width: 0.6;
   transition: fill var(--t-fast);
 }
 .dial[data-active] .holes circle {
   fill: color-mix(in oklab, var(--vermilion) calc(var(--level) * 70%), var(--paper));
 }
 .stop {
-  stroke: var(--ink);
+  stroke: var(--abi-600);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
@@ -239,8 +278,8 @@
   gap: var(--s2);
   width: 100%;
   padding: var(--s2);
-  background: var(--bone);
-  border: 1px solid var(--rule);
+  border-radius: var(--r-2);
+  background: var(--abi-50);
 }
 .listenWave {
   min-width: 0;
@@ -310,8 +349,8 @@
   gap: var(--s1);
   width: 100%;
   padding: var(--s2) var(--s3);
-  background: color-mix(in oklab, var(--sky) 14%, var(--bone));
-  border-inline-start: 4px solid var(--tile);
+  border-radius: var(--r-2);
+  background: var(--abi-50);
 }
 .moderation {
   font-size: var(--step--1);
@@ -326,7 +365,8 @@
 .progress > span {
   display: block;
   height: 8px;
-  background: var(--clay);
+  border-radius: 8px;
+  background: var(--abi-600);
   transition: inline-size 200ms linear;
 }
 .progress::before {

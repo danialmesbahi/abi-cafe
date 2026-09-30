@@ -1,0 +1,11 @@
+Use your image generation tool. The attached image is the official illustration of "Cafe Abi", an art cafe in Bushehr, Iran. Match its style exactly: flat fills in sky blue (#6fa5d4) and warm cream (#f4e5bf), loose hand-drawn navy ink line work (#1b2563), a few tiny red accents (#d8412f), subtle print texture, charming and artistic, not photorealistic, no gradients.
+
+Draw ONE vintage gramophone in three-quarter view seen from slightly above:
+- warm walnut wooden box base with a small crank handle on the side,
+- a large flared horn, painted sky blue inside with cream highlights and a navy outline, rising from the back of the box,
+- the turntable platter on top of the box drawn as a clean flat EMPTY ellipse (cream felt), with NOTHING on it: no vinyl record, no label,
+- NO tonearm, NO needle, NO sound box: these will be animated separately in code,
+- no text, no letters, no logo.
+Transparent background (PNG with alpha), object centered with generous margin, square 1400x1400.
+
+Save the final PNG exactly at design/generated/v2/gramophone.png (copy it from wherever the tool writes images). Reply with the path.

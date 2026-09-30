@@ -7,6 +7,8 @@ import { formatDate, toFaDigits } from '@/lib/persian'
 import { getPayloadClient } from '@/lib/payload'
 import { absolute } from '@/lib/site'
 import { ReadSentinel, ShareBar } from '@/modules/content/components/ArticleTools'
+import { PostCard } from '@/modules/content/components/PostCard'
+import { ReadingProgress } from '@/modules/content/components/ReadingProgress'
 import { RichText } from '@/modules/content/components/RichText'
 import { lexicalToPlainText } from '@/modules/content/lexical-text'
 import { getPostBySlug, getRelatedPosts } from '@/modules/content/queries'
@@ -32,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return {}
   const meta = (post as { meta?: { title?: string; description?: string; image?: unknown } }).meta
   const image = mediaAbsoluteUrl((meta?.image as never) ?? post.cover, 'og')
-  const authors = (post.authors ?? []).filter((a): a is Author => typeof a === 'object')
+  const authors = (post.authors ?? []).filter((a): a is Author => Boolean(a) && typeof a === 'object')
   return {
     title: meta?.title || post.title,
     description: meta?.description || post.excerpt || lexicalToPlainText(post.content).slice(0, 160),
@@ -54,9 +56,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const post = await getPostBySlug(decodeURIComponent(slug))
   if (!post) notFound()
 
-  const category = typeof post.category === 'object' ? (post.category as JournalCategory | null) : null
-  const authors = (post.authors ?? []).filter((a): a is Author => typeof a === 'object')
-  const tags = (post.tags ?? []).filter((t): t is Tag => typeof t === 'object')
+  const category = post.category && typeof post.category === 'object' ? (post.category as JournalCategory) : null
+  const authors = (post.authors ?? []).filter((a): a is Author => Boolean(a) && typeof a === 'object')
+  const tags = (post.tags ?? []).filter((t): t is Tag => Boolean(t) && typeof t === 'object')
   const related = await getRelatedPosts(post)
   const cover = asMedia(post.cover)
   const url = absolute(`/journal/${post.slug}`)
@@ -82,34 +84,40 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   }
 
   return (
-    <article className={styles.article} data-layout={layout}>
+    <article className={styles.article} data-layout={layout} id="article">
+      <ReadingProgress targetId="article" />
+
       <header className={styles.head}>
         <nav aria-label="مسیر" className={styles.crumbs}>
-          <Link href="/journal">مجلهٔ آبی</Link>
+          <Link href="/journal">مجله</Link>
           {category && (
             <>
-              <span aria-hidden="true"> / </span>
+              <span aria-hidden="true">/</span>
               <Link href={`/journal/category/${category.slug}`}>{category.title}</Link>
             </>
           )}
         </nav>
-        <h1 className={`display ${styles.title}`}>{post.title}</h1>
+        <h1 className={styles.title}>{post.title}</h1>
         {post.excerpt && <p className={styles.dek}>{post.excerpt}</p>}
-        <p className={styles.byline}>
-          {authors.length > 0 && <span>{authors.map((a) => a.name).join('، ')}</span>}
-          {post.publishedAt && (
-            <time dateTime={post.publishedAt}>
-              {authors.length > 0 && '، '}
-              {formatDate(post.publishedAt)}
-            </time>
-          )}
-          {post.readingTime ? <span>، {toFaDigits(post.readingTime)} دقیقه خواندن</span> : null}
-        </p>
+        <div className={styles.byline}>
+          <span className={styles.avatar} aria-hidden="true">
+            {(authors[0]?.name ?? 'آ').trim().charAt(0)}
+          </span>
+          <div className={styles.bylineText}>
+            <span className={styles.author}>{authors.length ? authors.map((a) => a.name).join('، ') : 'کافه آبی'}</span>
+            <span className={styles.meta}>
+              {post.publishedAt && <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>}
+              {post.readingTime ? <span>{toFaDigits(post.readingTime)} دقیقه مطالعه</span> : null}
+            </span>
+          </div>
+        </div>
       </header>
 
       {cover && (
         <figure className={styles.cover}>
-          <MediaImage media={cover} priority sizes="100vw" />
+          <div className={styles.coverFrame}>
+            <MediaImage media={cover} priority sizes="(min-width: 1100px) 1040px, 100vw" className={styles.coverImg} />
+          </div>
           {cover.caption && <figcaption>{cover.caption}</figcaption>}
         </figure>
       )}
@@ -127,31 +135,36 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </ul>
         )}
         <ShareBar url={url} title={post.title} />
-        {authors.map((a) => (
-          <div key={a.id} className={styles.author}>
-            <strong>{a.name}</strong>
-            {a.role && <span>، {a.role}</span>}
-            {a.bio && <p>{a.bio}</p>}
-          </div>
-        ))}
+        {authors
+          .filter((a) => a.bio)
+          .map((a) => (
+            <div key={a.id} className={styles.authorCard}>
+              <span className={styles.avatar} aria-hidden="true">
+                {a.name.trim().charAt(0)}
+              </span>
+              <div>
+                <strong>{a.name}</strong>
+                {a.role && <span className={styles.meta}> {a.role}</span>}
+                <p>{a.bio}</p>
+              </div>
+            </div>
+          ))}
       </footer>
       <ReadSentinel slug={post.slug ?? String(post.id)} />
 
       {related.length > 0 && (
         <aside className={styles.related} aria-labelledby="related-title">
-          <h2 id="related-title" className="display">
-            بیشتر بخوانید
-          </h2>
-          <ol>
+          <div className={styles.relatedHead}>
+            <h2 id="related-title">بیشتر بخوانید</h2>
+            <Link href="/journal" className="link-ink">
+              همهٔ نوشته‌ها
+            </Link>
+          </div>
+          <div className={styles.relatedGrid}>
             {related.map((r) => (
-              <li key={r.id}>
-                <Link href={`/journal/${r.slug}`}>
-                  <span className="display">{r.title}</span>
-                  {r.excerpt && <span className={styles.relatedDek}>{r.excerpt}</span>}
-                </Link>
-              </li>
+              <PostCard key={r.id} post={r} />
             ))}
-          </ol>
+          </div>
         </aside>
       )}
 

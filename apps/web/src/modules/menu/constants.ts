@@ -41,3 +41,17 @@ export const ITEM_STATUS = [
   { value: 'soldOut', label: 'فعلاً تمام شده' },
   { value: 'hidden', label: 'پنهان (نمایش داده نمی‌شود)' },
 ] as const
+
+/** Illustration (public/brand/art) that represents each emblem in larger compositions. */
+export const EMBLEM_ART: Record<Emblem, string> = {
+  cup: '/brand/art/counter.webp',
+  iced: '/brand/art/whaleshark.webp',
+  estekan: '/brand/art/karak.webp',
+  pot: '/brand/art/karak.webp',
+  bottle: '/brand/art/palm.webp',
+  cake: '/brand/art/phone.webp',
+  sandwich: '/brand/art/counter.webp',
+  dhow: '/brand/art/dhow.webp',
+  whaleshark: '/brand/art/whaleshark.webp',
+  palm: '/brand/art/palm.webp',
+}

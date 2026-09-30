@@ -10,7 +10,7 @@ export function SiteHeader({ instagram }: { instagram?: string | null }) {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <Link href="/" className={styles.brand} aria-label="کافه آبی، صفحهٔ اول">
-          <Logo variant="mark" height={40} />
+          <Logo variant="mark" height={40} decorative />
           <span className={`display ${styles.brandWord}`}>کافه آبی</span>
         </Link>
 

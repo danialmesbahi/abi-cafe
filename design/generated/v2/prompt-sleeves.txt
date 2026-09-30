@@ -1,0 +1,11 @@
+Use your image generation tool. The attached image is the official illustration of "Cafe Abi", an art cafe in Bushehr, Iran. Match its style exactly: flat fills (sky blue #6fa5d4, cream #f4e5bf, deeper blue #3a70a6), loose hand-drawn navy ink lines (#1b2563), occasional small red accents (#d8412f), subtle print texture, artistic and warm, no gradients, no photorealism.
+
+Create SIX square vinyl record sleeve artworks (each 1024x1024, full bleed, no text, no letters, no logos, no border):
+1. a traditional wooden dhow boat on the Persian Gulf at sunset, big cream sun,
+2. a whale shark gliding through stylised blue waves,
+3. a single date palm tree on warm kraft paper,
+4. a barista in a red shirt and straw hat behind a coral-stone counter, seen through a window,
+5. a red rotary telephone on a small round wooden table,
+6. a glass of karak tea with cardamom pods and a saucer, from above.
+
+Save them exactly as design/generated/v2/sleeve-1.png ... design/generated/v2/sleeve-6.png (in the order above). Reply with the paths.

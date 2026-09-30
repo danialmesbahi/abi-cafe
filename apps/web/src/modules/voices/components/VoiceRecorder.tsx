@@ -278,13 +278,24 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
     )
   }
 
+  const step = take ? 3 : recording || phase.k === 'processing' ? 2 : 1
   return (
     <div className={`${styles.recorder} ${embedded ? styles.embedded : ''}`}>
+      {!embedded && (
+        <ol className={styles.steps} aria-label="مراحل">
+          {['موضوع', 'ضبط', 'بفرست'].map((label, i) => (
+            <li key={label} data-state={i + 1 < step ? 'done' : i + 1 === step ? 'current' : 'todo'} aria-current={i + 1 === step ? 'step' : undefined}>
+              <span className={styles.stepNo}>{toFaDigits(i + 1)}</span>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ol>
+      )}
       {!online && <p className="notice notice--error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</p>}
 
       {!take && !embedded && (
         <fieldset className={styles.themes} disabled={recording}>
-          <legend className={styles.legend}>درباره‌ی چه می‌خواهی بگویی؟</legend>
+          <legend className={styles.legend}>دربارهٔ چه می‌خواهی بگویی؟</legend>
           <div className={styles.chips}>
             {VOICE_THEMES.map((t) => (
               <label key={t} className={styles.chip}>

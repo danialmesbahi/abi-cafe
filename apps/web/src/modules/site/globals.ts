@@ -1,8 +1,7 @@
 import type { GlobalConfig } from 'payload'
-import { hasRole, type Role } from '@/modules/identity/access'
+import { allow } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
 
-const editorOnly = ({ req }: { req: { user?: unknown } }) => hasRole(req.user as { roles?: Role[] }, 'editor')
 const group = { fa: 'سایت', en: 'Site' }
 
 /** Facts about the café. Only filled fields are emitted to structured data: nothing is invented. */
@@ -10,7 +9,7 @@ export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: { fa: 'اطلاعات کافه', en: 'Café details' },
   admin: { group },
-  access: { read: () => true, update: editorOnly },
+  access: { read: () => true, update: allow('settings') },
   hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu', '/journal', '/voices'], req), doc)] },
   fields: [
     {
@@ -105,7 +104,7 @@ export const HomePage: GlobalConfig = {
   slug: 'home-page',
   label: { fa: 'صفحهٔ اول', en: 'Homepage' },
   admin: { group },
-  access: { read: () => true, update: editorOnly },
+  access: { read: () => true, update: allow('home') },
   hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/'], req), doc)] },
   fields: [
     {

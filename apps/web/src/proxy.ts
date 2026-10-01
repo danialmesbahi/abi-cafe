@@ -22,6 +22,14 @@ export function proxy(req: NextRequest) {
     return NextResponse.next()
   }
 
+  // «پشت پیشخوان»: the staff space has its own layout; pages read their path for guards.
+  if (pathname === '/counter' || pathname.startsWith('/counter/')) {
+    if (process.env.PUBLIC_DEMO === 'true') return new NextResponse('Not found', { status: 404 })
+    const h = new Headers(req.headers)
+    h.set('x-counter-path', pathname)
+    return NextResponse.next({ request: { headers: h } })
+  }
+
   const [, first] = pathname.split('/')
   if (first === defaultLocale) {
     const url = req.nextUrl.clone()
@@ -49,5 +57,7 @@ export const config = {
     '/((?!admin|api|_next|brand|robots\\.txt|sitemap\\.xml|llms\\.txt|manifest\\.webmanifest|.*\\.[a-zA-Z0-9]+$).*)',
     '/admin/:path*',
     '/api/:path*',
+    '/counter',
+    '/counter/:path*',
   ],
 }

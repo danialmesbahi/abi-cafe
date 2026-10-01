@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor } from '@/modules/identity/access'
+import { allow } from '@/modules/identity/access'
+import { guardFields } from '@/lib/fields/keyAccess'
 import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
 import { DIET_TAGS, INGREDIENTS, ITEM_STATUS } from '../constants'
@@ -17,15 +18,18 @@ export const MenuItems: CollectionConfig = {
   access: {
     // Hidden items are never exposed publicly.
     read: ({ req }) => (req.user ? true : { status: { not_equals: 'hidden' } }),
-    create: isEditor,
-    update: isEditor,
-    delete: isEditor,
+    create: allow('menu'),
+    // Field-level keys decide what each person may change (see `fields` below).
+    update: allow('menu', 'prices', 'today'),
+    delete: allow('menu'),
   },
   hooks: {
     afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
     afterDelete: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
   },
-  fields: [
+  // «منو» changes everything; «قیمت‌ها» only prices; «امروز» only availability.
+  fields: guardFields(
+    [
     {
       type: 'tabs',
       tabs: [
@@ -173,5 +177,8 @@ export const MenuItems: CollectionConfig = {
       ],
     },
     slugField('title'),
-  ],
+    ],
+    (name) => (name === 'price' ? ['prices'] : name === 'status' ? ['menu', 'today'] : undefined),
+    ['menu'],
+  ),
 }

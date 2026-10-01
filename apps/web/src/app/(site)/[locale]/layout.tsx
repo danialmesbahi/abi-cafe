@@ -51,7 +51,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const site = await getSiteSettings(locale)
 
   return (
-    <html lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
+    <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
       <body>
         <a className="skip-link" href="#main">
           پرش به محتوای اصلی

@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 import { AUDIO_MIME_TYPES } from '@abi/contracts/constants'
-import { hasRole, isEditor, type Role } from '@/modules/identity/access'
+import { allow } from '@/modules/identity/access'
+import { holds } from '@/modules/identity/keys'
 import { revalidateSite } from '@/lib/revalidate'
 
 export const SLEEVE_TONES = [
@@ -31,13 +32,13 @@ export const Tracks: CollectionConfig = {
   defaultSort: 'order',
   access: {
     read: ({ req }) => {
-      if (hasRole(req.user as { roles?: Role[] }, 'editor')) return true
+      if (holds(req.user, 'music')) return true
       const published: Where = { published: { equals: true } }
       return published
     },
-    create: isEditor,
-    update: isEditor,
-    delete: isEditor,
+    create: allow('music'),
+    update: allow('music'),
+    delete: allow('music'),
   },
   upload: {
     mimeTypes: [...AUDIO_MIME_TYPES, 'audio/m4a', 'video/webm', 'video/mp4'],

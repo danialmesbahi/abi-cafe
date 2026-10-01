@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useSitePath } from '@/i18n/useSitePath'
 import { useEffect, useRef } from 'react'
 import { track } from '@/modules/analytics/client'
 import { toFaDigits } from '@/lib/persian'
@@ -14,7 +14,7 @@ import styles from './chrome.module.css'
  */
 export function NavDialog({ instagram }: { instagram?: string | null }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const pathname = usePathname()
+  const pathname = useSitePath()
 
   useEffect(() => {
     ref.current?.close()

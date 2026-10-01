@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { Logo } from '@/ui/Logo'
 import type { SiteSetting } from '@/payload-types'
 import { NAV } from './nav'
@@ -10,16 +9,7 @@ import styles from './chrome.module.css'
 export function SiteFooter({ site }: { site: SiteSetting }) {
   return (
     <footer className={styles.footer}>
-      <div className={styles.footerSign}>
-        <Image
-          src="/brand/photos/storefront-sign.jpg"
-          alt="تابلوی سردر کافه آبی با حروف کاشی‌شکل"
-          width={923}
-          height={760}
-          sizes="(min-width: 900px) 40vw, 100vw"
-          loading="lazy"
-        />
-      </div>
+      <div className={styles.awning} aria-hidden="true" />
 
       <div className={`wrap ${styles.footerGrid}`}>
         <div className={styles.footerBrand}>

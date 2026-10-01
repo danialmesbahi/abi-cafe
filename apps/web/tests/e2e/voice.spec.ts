@@ -46,7 +46,8 @@ test('record → review → consent → upload → pending → moderator approve
   expect(voice.durationMs).toBeGreaterThan(2000)
 
   // Pending audio is not downloadable by the public.
-  const fileRes = await page.request.get(voice.url)
+  const audioPath = new URL(voice.url, 'http://localhost').pathname
+  const fileRes = await page.request.get(audioPath)
   expect(fileRes.status()).toBe(403)
 
   // Moderator approves → appears on the public listening room.
@@ -56,7 +57,7 @@ test('record → review → consent → upload → pending → moderator approve
     await page.goto('/voices')
     await expect(page.getByRole('article', { name: title })).toBeVisible({ timeout: 1000 })
   }).toPass({ timeout: 15_000 })
-  expect((await page.request.get(voice.url)).status()).toBe(200)
+  expect((await page.request.get(audioPath)).status()).toBe(200)
 })
 
 test('a voice without publication consent can never be approved', async ({ page }) => {

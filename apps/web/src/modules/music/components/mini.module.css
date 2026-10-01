@@ -1,0 +1,88 @@
+.mini {
+  position: fixed;
+  z-index: 35;
+  inset-inline-start: 12px;
+  inset-block-end: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(18rem, calc(100vw - 24px));
+  padding: 6px 10px 6px 6px;
+  border-radius: var(--r-pill);
+  background: var(--abi-950);
+  color: #fff;
+  box-shadow: var(--shadow-lift);
+  animation: miniIn 420ms var(--ease-stamp);
+}
+[dir='rtl'] .mini {
+  padding: 6px 6px 6px 10px;
+}
+@media (min-width: 900px) {
+  .mini {
+    inset-block-end: 20px;
+  }
+}
+@keyframes miniIn {
+  from {
+    transform: translateY(20px) scale(0.9);
+    opacity: 0;
+  }
+}
+.disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.vinyl {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--abi-400) 0 26%, transparent 27%),
+    repeating-radial-gradient(circle, #15152a 0 2px, #25253e 2px 4px);
+  animation: spin 1.8s linear infinite;
+  animation-play-state: paused;
+}
+.mini[data-playing] .vinyl {
+  animation-play-state: running;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.icon {
+  position: relative;
+  font-size: 0.62rem;
+  color: var(--abi-950);
+}
+.title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+/* On the menu the tray owns the bottom edge: the record player rests just above it. */
+:global(html:has(#abi-tray[data-visible])) .mini {
+  inset-block-end: calc(86px + env(safe-area-inset-bottom));
+}

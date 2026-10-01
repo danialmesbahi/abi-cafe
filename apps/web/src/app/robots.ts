@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import { absolute } from '@/lib/site'
 
 export default function robots(): MetadataRoute.Robots {
+  // A shared demo link (PUBLIC_DEMO=true) must not end up in search results.
+  if (process.env.PUBLIC_DEMO === 'true') return { rules: [{ userAgent: '*', disallow: '/' }] }
   return {
     rules: [
       {

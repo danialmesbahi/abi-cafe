@@ -5,7 +5,7 @@ import { isLocale, localeMeta, locales } from '@/i18n/config'
 import { cafeJsonLd, JsonLd, websiteJsonLd } from '@/lib/jsonld'
 import { SITE_URL } from '@/lib/site'
 import { AnalyticsTracker } from '@/modules/analytics/AnalyticsTracker'
-import { Dock } from '@/modules/site/components/Dock'
+import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { getSiteSettings } from '@/modules/site/queries'
@@ -61,7 +61,7 @@ export default async function SiteLayout({ children, params }: { children: React
           {children}
         </main>
         <SiteFooter site={site} />
-        <Dock />
+        <MiniPlayer />
         <AnalyticsTracker />
         <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />
       </body>

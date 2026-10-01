@@ -1,20 +1,22 @@
 import { expect, test } from '@playwright/test'
 
+const card = (slug: string) => `article[data-slug="${slug}"] button[aria-haspopup="dialog"]`
+
 test.describe('QR → menu', () => {
   test('QR short link renders the menu immediately and cleans the URL', async ({ page }) => {
     const res = await page.goto('/m/t9')
     expect(res?.status()).toBe(200) // rendered directly: no redirect hop
-    await expect(page.getByRole('heading', { level: 1, name: 'منو' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'منوی آبی' })).toBeVisible()
     await expect(page).toHaveURL(/\/menu$/)
     // The very first category and its items are already in the HTML.
     await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'دسته‌های منو' })).toBeVisible()
   })
 
-  test('category rail jumps to a section and marks it current', async ({ page }) => {
+  test('coaster rail jumps to a section and marks it current', async ({ page }) => {
     await page.goto('/menu')
     const rail = page.getByRole('navigation', { name: 'دسته‌های منو' })
-    const tea = rail.getByRole('link', { name: /چای/ }).first()
+    const tea = rail.getByRole('link', { name: 'چای', exact: true })
     await tea.click()
     await expect(tea).toHaveAttribute('aria-current', 'true')
     await expect(page.locator('#cat-tea')).toBeInViewport({ ratio: 0.1 })
@@ -22,14 +24,14 @@ test.describe('QR → menu', () => {
 
   test('item card: open, deep link, back closes, focus returns', async ({ page }) => {
     await page.goto('/menu')
-    const row = page.locator('button[data-slug="latte"]')
-    await row.click()
+    const open = page.locator(card('latte'))
+    await open.click()
     const dialog = page.getByRole('dialog', { name: 'لته کلاسیک' })
     await expect(dialog).toBeVisible()
     await expect(page).toHaveURL(/\?item=latte/)
     await page.goBack()
     await expect(dialog).toBeHidden()
-    await expect(row).toBeFocused()
+    await expect(open).toBeFocused()
 
     await page.goto('/menu?item=karak')
     await expect(page.getByRole('dialog', { name: 'چای کرک' })).toBeVisible()
@@ -39,21 +41,81 @@ test.describe('QR → menu', () => {
 
   test('Persian-aware search finds items across spelling variants and handles no results', async ({ page }) => {
     await page.goto('/menu')
-    await page.getByRole('button', { name: 'جستجو' }).click()
+    await expect(page.getByText(/بخیر/).first()).toBeVisible() // the greeting is set once the page is interactive
     const box = page.getByRole('searchbox', { name: 'جستجو در منو' })
+    const results = page.getByRole('region', { name: 'نتیجهٔ جستجو' })
     await box.fill('لته') // matches لته, آیس لته
-    await expect(page.locator('#menu-search button[data-slug="latte"]')).toBeVisible()
-    await expect(page.locator('#menu-search button[data-slug="iced-latte"]')).toBeVisible()
+    await expect(results.locator(card('latte'))).toBeVisible()
+    await expect(results.locator(card('iced-latte'))).toBeVisible()
     await box.fill('چاي') // Arabic yeh must still match «چای»
-    await expect(page.locator('#menu-search button[data-slug="black-tea"]')).toBeVisible()
+    await expect(results.locator(card('black-tea'))).toBeVisible()
     await box.fill('پیتزا')
     await expect(page.getByText('در منو نیست')).toBeVisible()
   })
 
-  test('surprise me opens a real item', async ({ page }) => {
+  test('the die opens a real item', async ({ page }) => {
     await page.goto('/menu')
-    await page.getByRole('button', { name: 'نمی‌دونم چی بخورم' }).click()
+    await page.getByRole('button', { name: 'انتخاب با تاس' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await expect(page).toHaveURL(/\?item=/)
+  })
+})
+
+test.describe('the tray', () => {
+  test('add from a card and from an item card, change quantity, show the barista, survives reload', async ({ page }) => {
+    await page.goto('/menu')
+    const tray = page.locator('#abi-tray button')
+    await expect(tray).toBeHidden()
+
+    await page.getByRole('button', { name: 'افزودن آمریکانو به سینی' }).click()
+    await expect(page.getByRole('status')).toContainText('آمریکانو روی سینی رفت')
+    await expect(tray).toBeVisible()
+
+    // A drink with versions asks which one first.
+    await page.getByRole('button', { name: 'انتخاب نسخهٔ اسپرسو' }).click()
+    const sheet = page.getByRole('dialog', { name: 'اسپرسو' })
+    await sheet.getByRole('radio', { name: '۵۰/۵۰' }).click()
+    await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
+    await expect(sheet).toBeHidden()
+
+    await page.reload()
+    await tray.click()
+    const dlg = page.getByRole('dialog', { name: 'سینی' })
+    await expect(dlg.getByText('آمریکانو')).toBeVisible()
+    await expect(dlg.getByText('۵۰/۵۰')).toBeVisible()
+    await dlg.getByRole('group', { name: 'تعداد آمریکانو' }).getByRole('button', { name: 'یکی بیشتر' }).click()
+    await expect(dlg.getByRole('group', { name: 'تعداد آمریکانو' })).toContainText('۲')
+
+    await dlg.getByRole('button', { name: 'نشان دادن به باریستا' }).click()
+    await expect(dlg.getByText('سلام! لطفاً این‌ها را برای ما آماده کنید:')).toBeVisible()
+    await dlg.getByRole('button', { name: 'بازگشت به سینی' }).click()
+    await dlg.getByRole('button', { name: 'خالی کردن سینی' }).click()
+    await expect(dlg).toBeHidden()
+    await expect(tray).toBeHidden()
+  })
+})
+
+test.describe('flavour map', () => {
+  test('switch view, move the pin with the keyboard, open a drink from the map', async ({ page }) => {
+    await page.goto('/menu')
+    await page.getByRole('button', { name: 'نقشهٔ طعم' }).click()
+    await expect(page.getByRole('heading', { name: 'نقشهٔ طعم' })).toBeVisible()
+    // every drawing on the map really loads (a broken image URL only shows up in a production build)
+    await expect
+      .poll(async () => page.locator('button[data-token] img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
+      .toBe(0)
+    const near = page.locator('[aria-live="polite"]', { hasText: 'نزدیک به سلیقهٔ تو' })
+    const before = await near.innerText()
+
+    const pin = page.getByRole('slider', { name: 'سلیقهٔ من' })
+    await pin.focus()
+    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp') // strongest
+    await expect(pin).toHaveAttribute('aria-valuetext', /قدرت ۱۰/)
+    await expect(near).not.toHaveText(before)
+    await expect(near).toContainText('اسپرسو')
+
+    await page.getByRole('button', { name: 'سرد' }).click()
+    await page.getByRole('button', { name: /^آیس لته؛/ }).click()
+    await expect(page.getByRole('dialog', { name: 'آیس لته' })).toBeVisible()
   })
 })

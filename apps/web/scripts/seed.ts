@@ -1,5 +1,5 @@
 /**
- * Seed Cafe Abi with its real printed-menu content and brand photography.
+ * Seed Cafe Abi with its real printed-menu content and drawn brand illustrations.
  *
  *   npm run seed                 → real content only (no prices, no "recommended" flags)
  *   SEED_DEMO=true npm run seed  → also demo prices / specials / sample journal + survey,
@@ -17,16 +17,17 @@ import config from '../src/payload.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const brand = (f: string) => path.resolve(dirname, '../public/brand', f)
 const DEMO = process.env.SEED_DEMO === 'true'
-const ctx = { disableRevalidate: true }
+/** A fresh context per operation: plugins write per-request flags into it (e.g. skipCloudStorage). */
+const ctx = () => ({ disableRevalidate: true })
 
 type Doc = { id: number }
 
 async function upsert<T extends Doc>(payload: Payload, collection: string, slug: string, data: Record<string, unknown>): Promise<T> {
   const found = await payload.find({ collection: collection as never, where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })
   if (found.docs[0]) {
-    return (await payload.update({ collection: collection as never, id: (found.docs[0] as Doc).id, data: data as never, overrideAccess: true, context: ctx })) as unknown as T
+    return (await payload.update({ collection: collection as never, id: (found.docs[0] as Doc).id, data: data as never, overrideAccess: true, context: ctx() })) as unknown as T
   }
-  return (await payload.create({ collection: collection as never, data: { ...data, slug } as never, overrideAccess: true, context: ctx })) as unknown as T
+  return (await payload.create({ collection: collection as never, data: { ...data, slug } as never, overrideAccess: true, context: ctx() })) as unknown as T
 }
 
 async function image(payload: Payload, file: string, alt: string, credit = 'کافه آبی'): Promise<Doc> {
@@ -36,9 +37,9 @@ async function image(payload: Payload, file: string, alt: string, credit = 'کا
     // Self-heal: a previous interrupted run can leave a row whose file never reached storage.
     const ok = await fileReachable(existing.url)
     if (ok) return existing
-    return payload.update({ collection: 'media', id: existing.id, data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx })
+    return payload.update({ collection: 'media', id: existing.id, data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx() })
   }
-  return payload.create({ collection: 'media', data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx })
+  return payload.create({ collection: 'media', data: { alt, credit }, filePath: brand(file), overrideAccess: true, context: ctx() })
 }
 
 async function fileReachable(url?: string | null): Promise<boolean> {
@@ -67,7 +68,7 @@ const MENU: {
     title: 'بار گرم بر پایهٔ قهوه',
     intro: 'از اسپرسوی تلخ تا موکای شکلاتی.',
     emblem: 'cup',
-    ink: 'clay',
+    ink: 'ink',
     items: [
       { slug: 'espresso', title: 'اسپرسو', latin: 'Espresso', description: 'دانه‌ات را انتخاب کن: صددرصد عربیکا، ترکیب پنجاه‌پنجاه، یا سی‌هفتاد با هفتاد درصد روبوستا برای طعمی پرقدرت‌تر.', variants: ['۱۰۰ عربیکا', '۵۰/۵۰', '۳۰/۷۰ (۷۰ روبوستا)'], tags: ['hot'], demoPrice: 85000 },
       { slug: 'americano', title: 'آمریکانو', latin: 'Americano', description: 'اسپرسو و آب داغ؛ ملایم‌تر و طولانی‌تر.', tags: ['hot'], demoPrice: 90000 },
@@ -150,6 +151,15 @@ const MENU: {
   },
 ]
 
+
+/** Drawn illustration for a menu item (public/brand/items/<slug>.webp), if it exists. */
+async function itemArt(payload: Payload, slug: string, title: string): Promise<Doc | null> {
+  const file = path.resolve(dirname, '../public/brand/items', `${slug}.webp`)
+  const fs = await import('fs')
+  if (!fs.existsSync(file)) return null
+  return image(payload, `items/${slug}.webp`, `تصویرسازی ${title}`, 'کافه آبی')
+}
+
 const s3Client = () =>
   new S3Client({
     endpoint: process.env.S3_ENDPOINT || undefined,
@@ -171,6 +181,37 @@ async function ensureBucket() {
   }
 }
 
+
+/** Taste (strength, sweetness 0–10) and cup layers (bottom → top, %) per item: standard recipe ratios, shown as approximate. */
+const TASTE: Record<string, { t: [number, number]; l?: [string, number][] }> = {
+  espresso: { t: [10, 0], l: [['espresso', 100]] },
+  americano: { t: [8, 0], l: [['espresso', 30], ['water', 70]] },
+  latte: { t: [4, 2], l: [['espresso', 20], ['milk', 60], ['foam', 20]] },
+  cappuccino: { t: [6, 2], l: [['espresso', 33], ['milk', 33], ['foam', 34]] },
+  cortado: { t: [7, 1], l: [['espresso', 50], ['milk', 50]] },
+  mocha: { t: [5, 7], l: [['chocolate', 20], ['espresso', 30], ['milk', 40], ['foam', 10]] },
+  'iced-americano': { t: [8, 0], l: [['espresso', 25], ['water', 45], ['ice', 30]] },
+  'iced-latte': { t: [4, 2], l: [['espresso', 20], ['milk', 50], ['ice', 30]] },
+  affogato: { t: [6, 8], l: [['icecream', 60], ['espresso', 40]] },
+  'iced-mocha': { t: [5, 7], l: [['chocolate', 15], ['espresso', 25], ['milk', 30], ['ice', 20], ['cream', 10]] },
+  'hot-chocolate': { t: [1, 9], l: [['chocolate', 45], ['milk', 45], ['foam', 10]] },
+  masala: { t: [4, 5], l: [['tea', 50], ['milk', 50]] },
+  karak: { t: [4, 7], l: [['tea', 55], ['milk', 45]] },
+  'black-tea': { t: [5, 0], l: [['tea', 100]] },
+  'green-tea': { t: [3, 0], l: [['tea', 100]] },
+  'saffron-tea': { t: [3, 2], l: [['tea', 100]] },
+  'cinnamon-tea': { t: [3, 1], l: [['tea', 100]] },
+  'sour-tea': { t: [1, 1], l: [['herbal', 100]] },
+  'milk-tea': { t: [3, 4], l: [['tea', 60], ['milk', 40]] },
+  vimto: { t: [0, 8], l: [['syrup', 35], ['soda', 40], ['ice', 25]] },
+  sunquick: { t: [0, 8], l: [['juice', 40], ['water', 35], ['ice', 25]] },
+  taroneh: { t: [0, 1], l: [['distillate', 75], ['ice', 25]] },
+  chicory: { t: [0, 0], l: [['distillate', 75], ['ice', 25]] },
+  'rose-saffron': { t: [0, 6], l: [['syrup', 40], ['water', 35], ['ice', 25]] },
+  'cake-of-the-day': { t: [0, 9] },
+  cookie: { t: [0, 8] },
+}
+
 async function run() {
   await ensureBucket()
   const payload = await getPayload({ config })
@@ -189,11 +230,12 @@ async function run() {
     }
   }
 
-  // --- media (real café photography)
-  const gallery = await image(payload, 'photos/gallery-wall.jpg', 'دیوار پرتره‌ها در کافه آبی: نُه پرترهٔ رنگی با قاب مشکی، زیر نور آبی سقف')
-  const palm = await image(payload, 'photos/palm-corner.jpg', 'گوشهٔ نخل: تابلوی نخل روی کاغذ کرافت، دو صندلی چوبی و تلفن قرمز قدیمی')
-  await image(payload, 'photos/storefront-sign.jpg', 'تابلوی سردر کافه آبی با حروف کاشی‌شکل آبی')
-  const necklace = await image(payload, 'photos/whale-necklace.jpg', 'گردنبند چوبی دم نهنگ روی مجسمهٔ نهنگ', 'abicafeart')
+  // --- media: drawn scenes in the café's illustration style (no photography is published)
+  const interior = await image(payload, 'scenes/hero-interior.webp', 'تصویرسازی فضای داخل کافه آبی: مبل آبی، دیوار پرتره‌ها، قفسهٔ کتاب و گلدان‌ها زیر قاب نور آبی سقف')
+  const wall = await image(payload, 'scenes/wall.webp', 'تصویرسازی دیوار پرتره‌ها: نُه پرترهٔ رنگی روی زمینه‌های زرد، آبی و قرمز')
+  const espressoArt = await image(payload, 'scenes/cover-espresso.webp', 'تصویرسازی یک فنجان اسپرسو میان دو کاسه دانهٔ قهوه')
+  const cornerArt = await image(payload, 'scenes/cover-walls.webp', 'تصویرسازی گوشهٔ نخل: تابلوی نخل، دو صندلی چوبی و تلفن قرمز قدیمی')
+  const whaleArt = await image(payload, 'scenes/cover-whale.webp', 'تصویرسازی گردنبند چوبی دم نهنگ جلوی مجسمهٔ نهنگ')
 
   // --- menu
     let catOrder = 10
@@ -221,6 +263,10 @@ async function run() {
         status: 'available',
         sortOrder: itemOrder,
         price: DEMO ? it.demoPrice : null,
+        strength: TASTE[it.slug]?.t[0] ?? null,
+        sweetness: TASTE[it.slug]?.t[1] ?? null,
+        layers: (TASTE[it.slug]?.l ?? []).map(([ingredient, share]) => ({ ingredient, share })) as never,
+        image: (await itemArt(payload, it.slug, it.title))?.id,
         isSpecial: DEMO && it.demo === 'special',
         isRecommended: DEMO && it.demo === 'recommended',
         specialNote: DEMO ? (it.note ?? '') : '',
@@ -232,7 +278,7 @@ async function run() {
   // --- site facts (only what we actually know; address/hours left for staff)
   await payload.updateGlobal({
     slug: 'site-settings',
-    context: ctx,
+    context: ctx(),
     data: {
       name: 'کافه آبی',
       latinName: 'Cafe Abi',
@@ -267,7 +313,7 @@ async function run() {
     await payload.create({
       collection: 'posts',
       overrideAccess: true,
-      context: ctx,
+      context: ctx(),
       data: {
         title: 'اسپرسو را چطور بخواهیم؟',
         slug: 'espresso-ratios',
@@ -275,7 +321,7 @@ async function run() {
         layout: 'essay',
         category: sections.stories!.id,
         authors: [team.id],
-        cover: gallery.id,
+        cover: espressoArt.id,
         _status: 'published',
         publishedAt: new Date(Date.now() - 3 * 864e5).toISOString(),
         content: doc([
@@ -293,7 +339,7 @@ async function run() {
     await payload.create({
       collection: 'posts',
       overrideAccess: true,
-      context: ctx,
+      context: ctx(),
       data: {
         title: 'روی دیوارهای آبی',
         slug: 'on-the-walls',
@@ -301,14 +347,14 @@ async function run() {
         layout: 'photo',
         category: sections.artists!.id,
         authors: [team.id],
-        cover: palm.id,
+        cover: cornerArt.id,
         _status: 'published',
         publishedAt: new Date(Date.now() - 864e5).toISOString(),
         content: doc([
           para('آبی پیش از هر چیز یک کافهٔ هنری است. دیوارها سفید مانده‌اند تا کار هنرمندان رویشان بنشیند و نور آبی سقف، مثل قاب دومی دورشان باشد.'),
-          block({ blockType: 'figure', image: gallery.id, caption: 'دیوار پرتره‌ها', size: 'full' }),
+          block({ blockType: 'figure', image: wall.id, caption: 'دیوار پرتره‌ها', size: 'full' }),
           para('در این بخش از مجله، هنرمندانی را معرفی می‌کنیم که آثارشان در کافه به نمایش درآمده است؛ با گفت‌وگو، عکس و روایت کارشان.'),
-          block({ blockType: 'figure', image: palm.id, caption: 'گوشهٔ نخل', size: 'wide' }),
+          block({ blockType: 'figure', image: interior.id, caption: 'یک عصر در آبی', size: 'wide' }),
           para('اگر اثری را روی دیوار دوست داشتید، برچسب کنار آن را ببینید یا از پیشخوان بپرسید.'),
         ]),
       },
@@ -318,7 +364,7 @@ async function run() {
       await payload.create({
         collection: 'posts',
         overrideAccess: true,
-        context: ctx,
+        context: ctx(),
         data: {
           title: 'نهنگی در دستان شما',
           slug: 'whale-tail',
@@ -326,7 +372,7 @@ async function run() {
           layout: 'news',
           category: sections.news!.id,
           authors: [team.id],
-          cover: necklace.id,
+          cover: whaleArt.id,
           _status: 'published',
           publishedAt: new Date().toISOString(),
           content: doc([
@@ -379,17 +425,50 @@ async function run() {
   // --- homepage composition content
   await payload.updateGlobal({
     slug: 'home-page',
-    context: ctx,
+    context: ctx(),
     data: {
       headline: 'آبی منتظرته',
       lede: 'کافه‌ای برای قهوه، هنر و آدم‌ها؛ در بوشهر.',
-      heroImage: gallery.id,
+      heroImage: interior.id,
       counterTitle: 'امروز پشت پیشخوان',
       wallTitle: 'روی دیوار',
       wallText: 'دیوارهای آبی جای کار هنرمندهاست؛ از پرتره‌های پرشور روی زمینهٔ زرد، تا نخلی آرام روی کاغذ کرافت. هر اثر برچسب خودش را دارد.',
-      wallImage: palm.id,
+      wallImage: wall.id,
     },
   })
+
+  // --- gramophone records (DEMO: synthesized samples, only while the café's own songs are not there;
+  // the real ones come from `npm run music:import`)
+  const realTracks = await payload.count({ collection: 'tracks', where: { artist: { not_equals: 'نمونهٔ آزمایشی' } }, overrideAccess: true })
+  if (DEMO && realTracks.totalDocs === 0) {
+    const samples = [
+      { file: 'sample-1.wav', art: 'dhow', title: 'غروب لنج', tone: 'sky' },
+      { file: 'sample-2.wav', art: 'karak', title: 'صبح با چای کرک', tone: 'cream' },
+      { file: 'sample-3.wav', art: 'whaleshark', title: 'ساعت آبی', tone: 'navy' },
+    ]
+    let order = 10
+    for (const t of samples) {
+      const exists = await payload.find({ collection: 'tracks', where: { title: { equals: t.title } }, limit: 1, overrideAccess: true })
+      if (exists.docs[0]) continue
+      const sleeve = await image(payload, `art/${t.art}.webp`, `طرح جلد صفحهٔ «${t.title}»`, 'کافه آبی')
+      await payload.create({
+        collection: 'tracks',
+        overrideAccess: true,
+        context: ctx(),
+        data: {
+          title: t.title,
+          artist: 'نمونهٔ آزمایشی',
+          note: 'آهنگ نمونه؛ به‌زودی با موسیقی خود آبی جایگزین می‌شود.',
+          sleeve: sleeve.id,
+          tone: t.tone as 'sky',
+          order,
+          published: true,
+        },
+        filePath: path.resolve(dirname, 'assets', t.file),
+      })
+      order += 10
+    }
+  }
 
   payload.logger.info('Seed complete.')
   process.exit(0)

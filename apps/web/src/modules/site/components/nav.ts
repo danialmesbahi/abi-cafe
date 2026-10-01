@@ -1,4 +1,4 @@
-/** Primary navigation. One definition drives header, overlay, dock and footer. */
+/** Primary navigation. One definition drives header, overlay and footer. */
 export const NAV = [
   { href: '/menu', label: 'منو', hint: 'نوشیدنی‌ها، کیک‌ها، ویژه‌های امروز', key: 'menu' },
   { href: '/journal', label: 'مجله', hint: 'روایت، هنرمندان، جنوب', key: 'journal' },

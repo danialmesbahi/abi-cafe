@@ -21,7 +21,7 @@ export function cafeJsonLd(site: SiteSetting) {
     description: site.description || undefined,
     url: SITE_URL,
     logo: absolute('/brand/logo-full.svg'),
-    image: [absolute('/brand/photos/gallery-wall.jpg'), absolute('/brand/photos/palm-corner.jpg')],
+    image: [absolute('/brand/og.jpg'), absolute('/brand/hero/front-wide-1600.webp'), absolute('/brand/scenes/hero-interior.webp')],
     hasMenu: absolute('/menu'),
     servesCuisine: ['Coffee', 'Tea', 'قهوه', 'چای'],
     knowsAbout: ['art', 'specialty coffee', 'Bushehr'],

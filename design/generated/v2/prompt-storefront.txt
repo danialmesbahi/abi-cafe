@@ -1,0 +1,11 @@
+Use your image generation tool. The first attached image is the official illustration of "Cafe Abi" (an art cafe in Bushehr, Iran); the second is a photo of its real storefront sign and awning. Draw the cafe FACADE in the exact style of the illustration: flat fills (sky blue #6fa5d4, cream #f4e5bf, white walls), loose hand-drawn navy ink lines (#1b2563), subtle print texture, charming, no gradients, no photorealism.
+
+Composition, landscape 1600x1100:
+- a white facade filling the frame,
+- across the very top, a scalloped fabric awning with alternating sky-blue and white stripes (like the photo),
+- below the awning a wide EMPTY white sign band (NO letters, NO text at all),
+- centered below it, one large rectangular shop window with thick blue frames; the glass area of the window must be filled with ONE flat solid pure magenta color #FF00FF, perfectly uniform, no reflections, no drawing on it (it will be replaced by a photograph in code),
+- a small potted plant and a bench or crate beside the window for charm.
+No text, no letters, no logos anywhere.
+
+Save the final PNG exactly at design/generated/v2/storefront.png. Reply with the path.

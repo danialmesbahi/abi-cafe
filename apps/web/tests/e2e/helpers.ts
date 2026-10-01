@@ -10,5 +10,8 @@ export async function adminApi(): Promise<APIRequestContext> {
   const ctx = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE } })
   const res = await ctx.post('/api/users/login', { data: { email, password } })
   if (!res.ok()) throw new Error(`admin login failed: ${res.status()}`)
-  return ctx
+  // Production cookies require HTTPS; API tests on loopback can use the returned JWT.
+  const { token } = await res.json()
+  await ctx.dispose()
+  return request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE, Authorization: `JWT ${token}` } })
 }

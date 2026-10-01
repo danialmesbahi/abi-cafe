@@ -2,17 +2,18 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { formatPrice, toFaDigits } from '@/lib/persian'
+import { formatPrice } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
+import { CupDiagram, Steam, TasteMeter } from './CupArt'
 import styles from './menu.module.css'
 
 const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) as Record<string, string>
 
 /**
- * The item card. A bottom sheet on phones (drag the handle down to dismiss), a side
- * panel on wide screens. Native <dialog>: focus is trapped, Esc closes, background inert.
+ * The item card: a bottom sheet on phones (drag the handle down to dismiss), a side panel on
+ * wide screens. Native <dialog>: focus is trapped, Esc closes, the page behind is inert.
  */
 export function ItemSheet({
   item,
@@ -20,15 +21,19 @@ export function ItemSheet({
   showPrices,
   onClose,
   onOpenOther,
+  onAdd,
 }: {
   item: MenuItemVM | null
   category: MenuCategoryVM | null
   showPrices: boolean
   onClose: () => void
   onOpenOther: (slug: string) => void
+  onAdd: (item: MenuItemVM, variant: string | undefined, price: number | null, from: HTMLElement | null) => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const artRef = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState(0)
+  const [variant, setVariant] = useState<string | undefined>(undefined)
   const start = useRef<number | null>(null)
 
   useEffect(() => {
@@ -37,16 +42,20 @@ export function ItemSheet({
     if (item && !d.open) d.showModal()
     if (!item && d.open) d.close()
     setDrag(0)
+    setVariant(item?.variants[0]?.label)
   }, [item])
 
-  const related = item && category ? category.items.filter((i) => i.slug !== item.slug && i.status === 'available').slice(0, 3) : []
-  const price = item && showPrices ? formatPrice(item.price) : null
+  const related = item && category ? category.items.filter((i) => i.slug !== item.slug && i.status === 'available').slice(0, 4) : []
+  const chosen = item?.variants.find((v) => v.label === variant)
+  const unitPrice = chosen?.price ?? item?.price ?? null
+  const price = showPrices ? formatPrice(unitPrice) : null
 
   return (
     <dialog
       ref={ref}
       className={styles.sheet}
       aria-labelledby="sheet-title"
+      data-ink={category?.ink}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
@@ -55,7 +64,6 @@ export function ItemSheet({
         if (e.target === ref.current) onClose()
       }}
       style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
-      data-ink={category?.ink}
     >
       {item && (
         <article className={styles.sheetBody}>
@@ -82,67 +90,41 @@ export function ItemSheet({
             ×
           </button>
 
-          <div className={styles.sheetArt}>
-            {item.image ? (
-              <Image
-                src={item.image.src}
-                alt={item.image.alt}
-                width={item.image.width}
-                height={item.image.height}
-                sizes="(min-width: 900px) 420px, 100vw"
-                placeholder={item.image.blur ? 'blur' : 'empty'}
-                blurDataURL={item.image.blur}
-                className={styles.sheetImg}
-              />
-            ) : (
-              <div className={styles.sheetStamp} aria-hidden="true">
-                <span className="stamp">
-                  <span className={`stamp__inner ${styles.sheetStampInner}`}>
-                    {category && <Emblem name={category.emblem} size={96} />}
-                  </span>
-                </span>
-              </div>
-            )}
-            {item.isSpecial && <span className={`rubber ${styles.sheetRubber}`}>ویژهٔ امروز</span>}
+          <div className={styles.stage} data-temp={item.temp ?? undefined}>
+            <div className={styles.stageArt} ref={artRef}>
+              {item.temp === 'hot' && <Steam />}
+              {item.image ? (
+                <Image src={item.image.src} alt={item.image.alt} width={600} height={600} sizes="(min-width: 900px) 360px, 70vw" className={styles.stageImg} priority />
+              ) : (
+                <span className={styles.stageEmblem}>{category && <Emblem name={category.emblem} size={120} />}</span>
+              )}
+              <span className={styles.stageCoaster} aria-hidden="true" />
+            </div>
+            {item.isSpecial && <span className={`rubber ${styles.stageRubber}`}>ویژهٔ امروز</span>}
           </div>
 
           <div className={styles.sheetText}>
-            {category && <p className="kicker">{category.title}</p>}
-            <h2 id="sheet-title" className={`display ${styles.sheetTitle}`}>
+            {category && <p className={styles.sheetCat}>{category.title}</p>}
+            <h2 id="sheet-title" className={styles.sheetTitle}>
               {item.title}
             </h2>
             {item.latinName && <p className={`latin ${styles.sheetLatin}`}>{item.latinName}</p>}
             {item.specialNote && (item.isSpecial || item.isRecommended) && <p className={styles.sheetNote}>«{item.specialNote}»</p>}
             {item.description && <p className={styles.sheetDesc}>{item.description}</p>}
 
-            {item.status === 'soldOut' && <p className={`notice ${styles.sheetSoldOut}`}>این یکی فعلاً تمام شده. از پیشخوان بپرسید چه چیزی جایش را پر می‌کند.</p>}
+            <TasteMeter strength={item.strength} sweetness={item.sweetness} />
 
-            {(price || item.variants.length > 0) && (
-              <dl className={styles.priceList}>
-                {item.variants.length > 0 ? (
-                  item.variants.map((v) => {
-                    const vp = showPrices ? formatPrice(v.price ?? item.price) : null
-                    return (
-                      <div key={v.label}>
-                        <dt>{v.label}</dt>
-                        <dd className="num">{vp ?? ''}</dd>
-                      </div>
-                    )
-                  })
-                ) : (
-                  <div>
-                    <dt>قیمت</dt>
-                    <dd className="num">
-                      {price} {item.priceNote && <small>{item.priceNote}</small>}
-                    </dd>
-                  </div>
-                )}
-              </dl>
+            {item.layers.length > 0 && (
+              <section className={styles.inCup} aria-label="در فنجان">
+                <h3 className={styles.miniHead}>در فنجان</h3>
+                <CupDiagram layers={item.layers} />
+                <p className={styles.fine}>نسبت‌ها تقریبی است.</p>
+              </section>
             )}
 
             {item.ingredients.length > 0 && (
               <div className={styles.ingredients}>
-                <h3 className={styles.miniHead}>در این فنجان</h3>
+                <h3 className={styles.miniHead}>ترکیبات</h3>
                 <ul>
                   {item.ingredients.map((g, i) => (
                     <li key={g} style={{ '--i': i } as React.CSSProperties}>
@@ -168,15 +150,36 @@ export function ItemSheet({
                   {related.map((r) => (
                     <li key={r.slug}>
                       <button type="button" onClick={() => onOpenOther(r.slug)}>
+                        {r.image ? <Image src={r.image.src} alt="" width={80} height={80} sizes="56px" /> : <span className={styles.relDot} />}
                         <span>{r.title}</span>
-                        {showPrices && formatPrice(r.price) && <span className="num">{formatPrice(r.price)}</span>}
                       </button>
                     </li>
                   ))}
                 </ul>
               </nav>
             )}
-            <p className={styles.sheetFoot}>برای سفارش، به پیشخوان بگویید{item.variants.length ? ` (${toFaDigits(item.variants.length)} نسخه)` : ''}.</p>
+          </div>
+
+          <div className={styles.sheetAction}>
+            {item.status === 'soldOut' ? (
+              <p className={styles.soldOutNote}>این یکی فعلاً تمام شده. از پیشخوان بپرسید چه چیزی جایش را پر می‌کند.</p>
+            ) : (
+              <>
+                {item.variants.length > 0 && (
+                  <div className={styles.variants} role="radiogroup" aria-label="نسخه">
+                    {item.variants.map((v) => (
+                      <button key={v.label} type="button" role="radio" aria-checked={variant === v.label} onClick={() => setVariant(v.label)}>
+                        {v.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <button type="button" className={styles.addBig} onClick={() => onAdd(item, variant, unitPrice, artRef.current)}>
+                  <span>به سینی اضافه کن</span>
+                  {price && <span className="num">{price} تومان</span>}
+                </button>
+              </>
+            )}
           </div>
         </article>
       )}

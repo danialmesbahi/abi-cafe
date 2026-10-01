@@ -43,6 +43,9 @@ npm run dev
 
 - Site: http://localhost:3000 (menu: `/menu`, QR entry: `/m/t1`)
 - Admin: http://localhost:3000/admin
+- On your phone (same Wi-Fi): `http://<this computer's IP>:3000`. Private network addresses
+  are allowed in `next.config.ts` (`allowedDevOrigins`); without that, Next.js blocks its dev
+  scripts for the phone and nothing on the page responds to taps.
 
 ## Tests
 
@@ -59,7 +62,9 @@ sniffing, origin checks), survey aggregation/CSV, structured-data honesty and AP
 Playwright covers QR → menu, item cards and deep links, Persian search, the full survey
 flow (with admin results + CSV), voice record → upload → moderation → publication (with a fake
 microphone), consent enforcement, microphone-denied state, upload attacks, axe accessibility
-on every public page, SEO/GEO endpoints, security headers, and desktop layouts.
+on every public page, SEO/GEO endpoints, security headers, and desktop layouts. The menu,
+tray, flavour map and a tap-through of the whole site also run in real WebKit with an
+iPhone profile (`npx playwright install webkit` once, then `--project=iphone`).
 
 ## QR codes
 

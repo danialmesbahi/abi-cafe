@@ -41,3 +41,36 @@ export const ITEM_STATUS = [
   { value: 'soldOut', label: 'فعلاً تمام شده' },
   { value: 'hidden', label: 'پنهان (نمایش داده نمی‌شود)' },
 ] as const
+
+/** Illustration (public/brand/art) that represents each emblem in larger compositions. */
+export const EMBLEM_ART: Record<Emblem, string> = {
+  cup: '/brand/art/counter.webp',
+  iced: '/brand/art/whaleshark.webp',
+  estekan: '/brand/art/karak.webp',
+  pot: '/brand/art/karak.webp',
+  bottle: '/brand/art/palm.webp',
+  cake: '/brand/art/phone.webp',
+  sandwich: '/brand/art/counter.webp',
+  dhow: '/brand/art/dhow.webp',
+  whaleshark: '/brand/art/whaleshark.webp',
+  palm: '/brand/art/palm.webp',
+}
+
+/** What can be in the cup (for the layered "در فنجان" diagram). Colours are drawn, not photographed. */
+export const INGREDIENTS = [
+  { value: 'espresso', label: 'اسپرسو', color: '#3b2418' },
+  { value: 'water', label: 'آب داغ', color: '#c9dff0' },
+  { value: 'milk', label: 'شیر', color: '#f4ead6' },
+  { value: 'foam', label: 'فوم شیر', color: '#fffaf1' },
+  { value: 'chocolate', label: 'شکلات', color: '#5b3220' },
+  { value: 'ice', label: 'یخ', color: '#e4f2fb' },
+  { value: 'icecream', label: 'بستنی', color: '#f7e7bd' },
+  { value: 'cream', label: 'خامه', color: '#fff6e6' },
+  { value: 'tea', label: 'چای', color: '#a4471f' },
+  { value: 'herbal', label: 'دمنوش', color: '#d24a4a' },
+  { value: 'syrup', label: 'شربت', color: '#8e1f45' },
+  { value: 'juice', label: 'آب میوه', color: '#f29a2e' },
+  { value: 'soda', label: 'سودا', color: '#dbeefa' },
+  { value: 'distillate', label: 'عرق گیاهی', color: '#e9f1df' },
+] as const
+export type Ingredient = (typeof INGREDIENTS)[number]['value']

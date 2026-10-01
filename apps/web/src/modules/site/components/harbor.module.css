@@ -1,0 +1,458 @@
+/* ═══════════════════ «بندر آبی»: the café on the Bushehr seafront, in layers.
+   Geometry: the foreground drawing decides everything. Phone: front-tall (1200×1500,
+   height 125vw). From 760px: front-wide (2400×1100 mirrored, height 45.83vw). Every
+   overlay (sign, window glow, lamps) is placed in % of that drawing. */
+
+.hero {
+  --px: 0;
+  --py: 0;
+  --s: 0;
+  --front-h: 125vw;
+  --sea-h: 111vw;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-block-start: calc(-1 * var(--header-space));
+  height: max(100svh, calc(var(--front-h) + 12.5rem));
+  color: var(--abi-900);
+  background: var(--sky);
+  --sky: linear-gradient(180deg, #8fc0ea 0%, #bfdcf3 55%, #e3f0f9 100%);
+  transition: background 1.2s ease;
+}
+@media (min-width: 760px) {
+  .hero {
+    --front-h: 45.83vw;
+    --sea-h: 49.7vw;
+    height: calc(var(--front-h) + 18rem);
+    min-height: 600px;
+  }
+}
+.hero[data-daypart='dawn'] {
+  --sky: linear-gradient(180deg, #a9c8e8 0%, #f6d3bd 58%, #fbe7d3 100%);
+}
+.hero[data-daypart='golden'] {
+  --sky: linear-gradient(180deg, #7fa9d6 0%, #f3bf95 60%, #f9dcb3 100%);
+}
+.hero[data-daypart='night'] {
+  --sky: linear-gradient(180deg, #0b1033 0%, #1b2563 60%, #34508f 100%);
+  color: var(--cream);
+}
+
+/* ─── sky */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px) * 8px), calc(var(--s) * 90px), 0);
+}
+.orb {
+  position: absolute;
+  top: calc(var(--header-space) + 4%);
+  left: 7%;
+  width: clamp(56px, 11vw, 120px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fbe3a6;
+  box-shadow:
+    0 0 0 14px rgb(251 227 166 / 0.35),
+    0 0 60px 20px rgb(251 227 166 / 0.45);
+  transition:
+    background 1s,
+    box-shadow 1s;
+}
+.hero[data-daypart='golden'] .orb {
+  top: calc(var(--header-space) + 20%);
+  background: #f7b267;
+  box-shadow:
+    0 0 0 16px rgb(247 178 103 / 0.3),
+    0 0 80px 30px rgb(247 178 103 / 0.45);
+}
+.hero[data-daypart='night'] .orb {
+  background: transparent;
+  box-shadow: inset -16px 10px 0 0 var(--cream);
+  transform: rotate(-20deg);
+}
+.stars {
+  position: absolute;
+  inset: 0 0 45% 0;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 14%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 28%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 78% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 46%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 20% 52%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 94% 10%, #fff 50%, transparent 51%);
+  transition: opacity 1.2s ease;
+}
+.hero[data-daypart='night'] .stars {
+  opacity: 0.9;
+}
+.cloud {
+  position: absolute;
+  height: auto;
+  opacity: 0.95;
+}
+.cloudA {
+  display: none;
+}
+.cloudB {
+  display: none;
+  opacity: 0.8;
+}
+@media (min-width: 760px) {
+  .cloudA {
+    display: block;
+    top: calc(var(--header-space) + 3%);
+    left: 30%;
+    width: clamp(160px, 34vw, 420px);
+  }
+  .cloudB {
+    display: block;
+    top: calc(var(--header-space) + 22%);
+    left: -4%;
+    width: clamp(120px, 24vw, 300px);
+  }
+}
+.hero[data-daypart='night'] .cloud {
+  opacity: 0.18;
+}
+.gulls {
+  position: absolute;
+  top: 44%;
+  left: 70%;
+  width: 18vw;
+  height: auto;
+}
+@media (min-width: 760px) {
+  .gulls {
+    top: calc(var(--header-space) + 30%);
+    left: 18%;
+    width: clamp(70px, 12vw, 150px);
+  }
+}
+@media (min-width: 760px) {
+  .lede {
+    font-size: var(--step-1);
+  }
+  .copy {
+    padding-block-start: calc(var(--header-space) + var(--s3));
+  }
+}
+.hero[data-daypart='night'] .gulls {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cloudA {
+    animation: drift 90s ease-in-out infinite alternate;
+  }
+  .cloudB {
+    animation: drift 70s ease-in-out -20s infinite alternate-reverse;
+  }
+  .gulls {
+    animation: glide 16s ease-in-out infinite;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(30vw);
+  }
+}
+@keyframes glide {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(6vw, -14px) rotate(-3deg);
+  }
+}
+
+/* ─── words, over the sky */
+.copy {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+  width: min(100% - 2 * var(--gutter), 76rem);
+  margin-inline: auto;
+  padding-block-start: calc(var(--header-space) + var(--s2));
+  transform: translate3d(0, calc(var(--s) * -40px), 0);
+  opacity: calc(1 - var(--s) * 1.4);
+}
+.copy > * {
+  max-width: 34rem;
+}
+.greeting {
+  padding: 0.1rem 0.8rem;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.55);
+  color: var(--abi-800);
+  font-size: var(--step--1);
+  font-weight: 800;
+}
+.hero[data-daypart='night'] .greeting {
+  background: rgb(255 255 255 / 0.12);
+  color: var(--abi-200);
+}
+.headline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.7rem, 11vw, 6rem);
+  line-height: 1.1;
+  text-shadow: 0.04em 0.04em 0 rgb(255 255 255 / 0.55);
+}
+.hero[data-daypart='night'] .headline {
+  text-shadow: 0.04em 0.04em 0 var(--abi-700);
+}
+.lede {
+  font-size: var(--step-0);
+  font-weight: 700;
+  line-height: 1.8;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-start: 0.4rem;
+}
+.primary {
+  background: var(--abi-900);
+  color: var(--cream);
+  box-shadow: 0 12px 24px -12px rgb(14 18 56 / 0.8);
+}
+.secondary {
+  background: rgb(255 255 255 / 0.7);
+  color: var(--abi-900);
+  border: 1.5px solid var(--abi-900);
+}
+.hero[data-daypart='night'] .primary {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.hero[data-daypart='night'] .secondary {
+  background: transparent;
+  color: var(--cream);
+  border-color: var(--cream);
+}
+
+/* ─── the scene */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.sea {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--sea-h);
+  transform: translate3d(calc(var(--px) * -8px), calc(var(--s) * 50px), 0);
+}
+.seaImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 12% 0;
+}
+@media (min-width: 760px) {
+  .seaImg {
+    object-position: 0 0;
+  }
+}
+/* the lenj crosses the whole Gulf; it shows wherever the town leaves a gap */
+.dhowTrack {
+  position: absolute;
+  inset-inline: 0;
+  top: 38%;
+}
+.dhow {
+  position: absolute;
+  left: 0;
+  width: 16vw;
+  height: auto;
+  translate: 0 -92%;
+}
+@media (min-width: 760px) {
+  .dhowTrack {
+    top: 52%;
+  }
+  .dhow {
+    width: 9vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dhow {
+    animation:
+      sail 95s linear -30s infinite,
+      bob 4s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dhow {
+    left: 22%;
+  }
+}
+@keyframes sail {
+  from {
+    left: -20%;
+  }
+  to {
+    left: 105%;
+  }
+}
+@keyframes bob {
+  50% {
+    rotate: -2.5deg;
+    transform: translateY(3px);
+  }
+}
+.glint {
+  position: absolute;
+  inset: 30% 0 0;
+  background: radial-gradient(ellipse 30% 20% at 18% 10%, rgb(255 255 255 / 0.28), transparent 70%);
+}
+.hero[data-daypart='golden'] .glint {
+  background: radial-gradient(ellipse 30% 22% at 12% 6%, rgb(247 178 103 / 0.55), transparent 70%);
+}
+.hero[data-daypart='night'] .glint {
+  background: radial-gradient(ellipse 18% 30% at 14% 8%, rgb(244 229 191 / 0.3), transparent 70%);
+}
+
+.front {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 1200 / 1500;
+  transform: translate3d(calc(var(--px) * -16px), 0, 0);
+  /* overlay geometry, % of the phone drawing */
+  --sign-l: 25.3%;
+  --sign-r: 15.3%;
+  --sign-t: 49.4%;
+  --sign-h: 5.9%;
+  --win-l: 37.2%;
+  --win-t: 63.9%;
+  --win-w: 47.8%;
+  --win-h: 18.3%;
+  --lampA-l: 17.4%;
+  --lampB-l: 90%;
+  --lamp-t: 67.8%;
+}
+@media (min-width: 760px) {
+  .front {
+    aspect-ratio: 2400 / 1100;
+    --sign-l: 53.9%;
+    --sign-r: 8.4%;
+    --sign-t: 21.6%;
+    --sign-h: 9.6%;
+    --win-l: 53.9%;
+    --win-t: 45.3%;
+    --win-w: 30%;
+    --win-h: 31.7%;
+    --lampA-l: 96.7%;
+    --lampB-l: 50.8%;
+    --lamp-t: 51.6%;
+  }
+}
+.frontImg {
+  width: 100%;
+  height: 100%;
+}
+.front picture {
+  display: contents;
+}
+.hero[data-daypart='night'] .frontImg,
+.hero[data-daypart='night'] .seaImg,
+.hero[data-daypart='night'] .dhow {
+  filter: brightness(0.55) saturate(0.8);
+}
+.hero[data-daypart='golden'] .frontImg {
+  filter: sepia(0.12) saturate(1.08);
+}
+
+.sign {
+  position: absolute;
+  left: var(--sign-l);
+  right: var(--sign-r);
+  top: var(--sign-t);
+  height: var(--sign-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font-family: var(--font-display);
+  font-size: calc(var(--front-h) * 0.034);
+  color: var(--abi-700);
+  white-space: nowrap;
+  direction: rtl;
+}
+@media (min-width: 760px) {
+  .sign {
+    font-size: calc(var(--front-h) * 0.058);
+  }
+}
+.sign img {
+  width: auto;
+  height: 82%;
+}
+.hero[data-daypart='night'] .sign {
+  filter: brightness(0.85);
+}
+.windowGlow,
+.lamp {
+  position: absolute;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 1.2s ease;
+}
+.windowGlow {
+  left: var(--win-l);
+  top: var(--win-t);
+  width: var(--win-w);
+  height: var(--win-h);
+  background: radial-gradient(ellipse 60% 70% at 50% 55%, rgb(255 205 120 / 0.85), rgb(255 170 80 / 0.35) 60%, transparent 100%);
+}
+.lamp {
+  top: var(--lamp-t);
+  width: 14%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 222 150 / 0.9), rgb(255 200 110 / 0.25) 45%, transparent 70%);
+}
+@media (min-width: 760px) {
+  .lamp {
+    width: 8%;
+  }
+}
+.lampA {
+  left: var(--lampA-l);
+}
+.lampB {
+  left: var(--lampB-l);
+}
+.hero[data-daypart='night'] .windowGlow,
+.hero[data-daypart='night'] .lamp {
+  opacity: 1;
+}
+.hero[data-daypart='golden'] .windowGlow {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero[data-daypart='night'] .windowGlow {
+    animation: flicker 6s ease-in-out infinite;
+  }
+}
+@keyframes flicker {
+  50% {
+    opacity: 0.82;
+  }
+}

@@ -1,46 +1,32 @@
 /**
- * Cafe Abi design tokens.
- *
- * Derived from the café's physical identity:
- *  - ink:      the deep indigo of the calligraphic «آبی» logo and the Instagram type
- *  - tile:     the steel blue of the tiled storefront lettering and the ceiling light frames
- *  - paper:    the warm cream of the printed menu
- *  - clay:     the terracotta of the printed menu headings / sunset stamp
- *  - saffron / vermilion: the portrait wall (yellow grounds) and the red rotary phone
- *  - palm:     the muted green of the palm painting
- * The CSS custom properties in tokens.css are the runtime source of truth; this
- * module mirrors them for TS consumers (OG images, QR/print generators, admin).
+ * Cafe Abi design tokens v2 ("آبی" first). tokens.css is the runtime source of truth;
+ * this module mirrors it for TS consumers (OG images, QR/print generators, admin).
  */
 export const color = {
-  ink: '#1f2466',
-  inkDeep: '#141845',
-  tile: '#3f76a8',
-  tileLight: '#5a8fb8',
-  sky: '#8fb9d6',
-  paper: '#f6efe4',
-  paperDeep: '#ece1cf',
-  bone: '#fbf8f2',
-  clay: '#d9683f',
-  clayDeep: '#b24f2b',
-  saffron: '#e3b23c',
-  vermilion: '#d23a2a',
-  palm: '#4f6b58',
+  abi50: '#f1f6fb',
+  abi100: '#e1ecf7',
+  abi200: '#c3d9ef',
+  abi300: '#98bfe2',
+  abi400: '#6fa5d4',
+  abi500: '#4d88c0',
+  abi600: '#3a70a6',
+  abi700: '#2b5690',
+  abi800: '#223f73',
+  abi900: '#1b2563',
+  abi950: '#0e1238',
+  cream: '#f4e5bf',
+  paper: '#fbf9f4',
+  sand: '#efe7d6',
+  red: '#d8412f',
+  redInk: '#b8321f',
+  saffron: '#e6b43f',
+  palm: '#4c6b58',
   walnut: '#7a4a2a',
-  graphite: '#2b2a28',
-} as const
-
-export const font = {
-  display: 'var(--font-display)',
-  text: 'var(--font-text)',
-  serif: 'var(--font-serif)',
 } as const
 
 export const motion = {
-  /** A rubber stamp landing: fast in, slight overshoot. */
   stamp: 'cubic-bezier(.2, 1.4, .35, 1)',
-  /** Paper sliding on a table: long, soft settle. */
   slide: 'cubic-bezier(.22, .9, .24, 1)',
-  /** Light switching on: quick ease-out. */
   light: 'cubic-bezier(.1, .7, .2, 1)',
   fast: 160,
   base: 320,

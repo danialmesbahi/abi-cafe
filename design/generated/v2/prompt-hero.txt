@@ -1,0 +1,25 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (official Cafe Abi illustrations): flat fills, sky blue #6fa5d4, deeper blue #3a70a6, cobalt #2b5690, warm cream #f4e5bf, whitewash #fbf9f4, loose confident hand-drawn navy ink outlines #1b2563, warm accents (red #d8412f, amber, sand), subtle risograph print texture, charming, artistic, calm. No gradients in the sky, no photorealism, no text, no letters, no numbers, no logos anywhere.
+
+These are LAYERS of one parallax hero scene for the website of Cafe Abi, an art cafe on the seafront of Bushehr (Persian Gulf, southern Iran). Every layer MUST be a PNG with a real transparent alpha channel exactly where described. Same light (soft neutral daylight from the left), same line weight and same scale across layers so they stack perfectly.
+
+Create these files:
+
+1) design/generated/v2/hero/sea.png  (2400x900)
+A calm Persian Gulf sea seen from the promenade. The horizon is a perfectly straight horizontal line at 30% of the image height (y=270). Below the horizon: the sea in layered flat bands of blues with small stylized wave strokes and a few sparkles, filling everything down to the bottom edge. On the horizon, small and far away: a low silhouette of old Bushehr on the left third (flat-roofed whitewashed houses, a couple of wooden shanashil balconies, one slender old lighthouse) and nothing else on the rest of the horizon. EVERYTHING ABOVE the horizon line and the little skyline must be fully transparent (no sky color at all).
+
+2) design/generated/v2/hero/front-wide.png  (2400x1100)
+The foreground, desktop composition. On the LEFT half (from x=0 to about x=1250): the Cafe Abi storefront, a small whitewashed traditional Bushehri building with a wide blue-and-white striped scalloped awning, a blue wooden door, one big window showing a warm cozy interior (a counter, framed portraits on the wall, plants), two blue wall lamps, a wooden bench, potted plants, a bicycle leaning on the wall. Above the awning a plain EMPTY cream sign board (leave it completely blank, it will get the logo later). Across the FULL width at the bottom (bottom 16%): a whitewashed low seawall/promenade edge with a simple blue railing and a few sand-colored paving tiles. At the far RIGHT edge: one tall date palm tree leaning slightly inward. Between the building and the palm (roughly x=1300 to x=2150, above the seawall) keep it EMPTY and fully transparent so the sea behind shows through. Everything above the rooftop, awning and palm must be fully transparent.
+
+3) design/generated/v2/hero/front-tall.png  (1200x1500)
+The same foreground re-composed for a phone (portrait). The same Cafe Abi storefront (same design, same colors, same blank cream sign board, awning, blue door, big warm window, lamps, bench, plants) standing in the lower-center, occupying about 70% of the width and the bottom 58% of the height, a date palm at the left edge, the whitewashed seawall with blue railing across the full bottom 14%. Everything above the building and palm fully transparent, and the gap between building and palm transparent.
+
+4) design/generated/v2/hero/dhow.png  (900x700)
+A single traditional wooden Persian Gulf dhow (lenj) with one large cream lateen sail, a tiny red pennant, sailing towards the RIGHT, side view, sitting on a tiny bit of wave foam at its waterline. Fully transparent background.
+
+5) design/generated/v2/hero/cloud-1.png and design/generated/v2/hero/cloud-2.png  (1000x400 each)
+Soft stylized cream-white clouds with a thin navy ink outline and a little print texture, flat, different shapes (one long and low, one puffy). Fully transparent background.
+
+6) design/generated/v2/hero/gulls.png  (600x300)
+Three small seagulls in flight, simple navy ink strokes with white bodies, fully transparent background.
+
+Save each final PNG exactly at the given path (create the folder; copy from wherever the tool writes images) and verify each one really has a transparent background where requested (re-generate if a layer comes back with a filled sky or checkerboard). Reply with the list of paths.

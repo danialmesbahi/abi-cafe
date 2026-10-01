@@ -1,19 +1,21 @@
 @import '@abi/tokens/tokens.css';
 
 /* =============================================================================
-   CAFE ABI: "Paper, Ink & Light"
-   The site is a printed object on a café table (warm paper, grain, indigo ink),
-   lit by the café's own cobalt ceiling frames. Type is cut like the tiled
-   storefront letters. Specials are stamps; answers are postmarked.
+   CAFE ABI v2: "آبی"
+   Blue is the protagonist: the sky of the café's own illustration, the cobalt
+   of its ceiling frames and the indigo of its logo. Cream, a clean paper and one
+   red (the barista's shirt, the rotary phone) keep it company.
    ========================================================================== */
 
 :root {
   --font-display: var(--font-display-fa), var(--font-display-latin), 'Tahoma', sans-serif;
   --font-text: var(--font-text-fa), var(--font-text-latin), 'Tahoma', system-ui, sans-serif;
   --font-serif: var(--font-serif-fa), var(--font-text-latin), Georgia, serif;
-  /* Paper grain: an SVG turbulence tile, rasterised once by the browser (≈400 bytes). */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .14 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Film grain for illustrated blue surfaces only (≈400 bytes, rasterised once). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .07 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: light;
+  --header-h: 56px;
+  --header-space: 78px;
 }
 
 *,
@@ -26,7 +28,6 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-block-start: 5rem;
-  hanging-punctuation: first last;
   overflow-x: clip;
 }
 
@@ -39,13 +40,11 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--bg);
-  background-image: var(--grain);
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-text);
   font-size: var(--step-0);
-  line-height: 1.85;
-  font-feature-settings: 'ss01';
+  line-height: 1.9;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -82,8 +81,8 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: 400;
-  line-height: 1.15;
+  font-weight: 800;
+  line-height: 1.3;
   text-wrap: balance;
 }
 
@@ -101,15 +100,14 @@ ol {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--abi-400);
+  color: var(--abi-950);
 }
 
-/* Persian digits everywhere prose appears; tabular digits where they line up. */
 .num {
   font-variant-numeric: tabular-nums;
 }
@@ -132,8 +130,9 @@ ol {
   inset-inline-start: 0.5rem;
   z-index: 100;
   padding: 0.6rem 1rem;
-  background: var(--ink);
-  color: var(--paper);
+  border-radius: var(--r-1);
+  background: var(--abi-900);
+  color: #fff;
   transform: translateY(-160%);
   transition: transform var(--t-fast) var(--ease-light);
 }
@@ -142,7 +141,7 @@ ol {
 }
 
 .wrap {
-  width: min(100% - 2 * var(--gutter), 78rem);
+  width: min(100% - 2 * var(--gutter), 76rem);
   margin-inline: auto;
 }
 
@@ -152,121 +151,132 @@ ol {
   unicode-bidi: isolate;
 }
 
-/* Category inks (menu + anywhere a category colour is needed). All pass AA for large text on paper. */
+/* Category inks: the menu speaks in blues, with one red and one palm for rhythm. */
 [data-ink='clay'] {
-  --cat: var(--clay-deep);
-  --cat-soft: color-mix(in oklab, var(--clay) 16%, var(--bone));
+  --cat: var(--red-ink);
+  --cat-soft: #fbe9e5;
 }
 [data-ink='tile'] {
-  --cat: #2d5d8a; /* tile blue, deepened for AA text contrast */
-  --cat-soft: color-mix(in oklab, var(--sky) 28%, var(--bone));
+  --cat: var(--abi-600);
+  --cat-soft: var(--abi-100);
 }
 [data-ink='ink'] {
-  --cat: var(--ink);
-  --cat-soft: color-mix(in oklab, var(--ink) 10%, var(--bone));
+  --cat: var(--abi-900);
+  --cat-soft: var(--abi-100);
 }
 [data-ink='palm'] {
   --cat: var(--palm);
-  --cat-soft: color-mix(in oklab, var(--palm) 14%, var(--bone));
+  --cat-soft: #e8efe9;
 }
 [data-ink='vermilion'] {
-  --cat: #b8301f;
-  --cat-soft: color-mix(in oklab, var(--vermilion) 12%, var(--bone));
+  --cat: var(--red-ink);
+  --cat-soft: #fbe9e5;
 }
 [data-ink='saffron'] {
-  --cat: #8a6206;
-  --cat-soft: color-mix(in oklab, var(--saffron) 24%, var(--bone));
+  --cat: #85600a;
+  --cat-soft: #fbf1d6;
 }
 
-
-/* ---------------------------------------------------------------- display type */
+/* ---------------------------------------------------------------- type */
 
 .display {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: 0; /* never track Persian: it breaks joins */
 }
-
-/*
- * Tile-cut: hairline grout lines through display type, after the storefront sign
- * whose letters are laid in tiles. Two slightly skewed line fields intersect so the
- * cuts land irregularly, like hand-laid tile.
- */
+/* v1 effect, retired: kept as a no-op so older content never breaks. */
 .tile-cut {
-  --grout: max(1.5px, 0.014em);
-  --tile-w: 1.3em;
-  --tile-h: 0.52em;
-  -webkit-mask-image:
-    repeating-linear-gradient(94deg, #000 0 var(--tile-w), transparent var(--tile-w) calc(var(--tile-w) + var(--grout))),
-    repeating-linear-gradient(3deg, #000 0 var(--tile-h), transparent var(--tile-h) calc(var(--tile-h) + var(--grout)));
-  mask-image:
-    repeating-linear-gradient(94deg, #000 0 var(--tile-w), transparent var(--tile-w) calc(var(--tile-w) + var(--grout))),
-    repeating-linear-gradient(3deg, #000 0 var(--tile-h), transparent var(--tile-h) calc(var(--tile-h) + var(--grout)));
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
 }
 
-/* --------------------------------------------------------------- buttons/links */
+.kicker {
+  display: inline-block;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--abi-600);
+}
+
+.eyebrow-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0.8em;
+  border-radius: var(--r-pill);
+  background: var(--abi-100);
+  color: var(--abi-700);
+  font-size: var(--step--1);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------------- buttons */
 
 .btn {
-  --btn-bg: var(--ink);
-  --btn-fg: var(--paper);
+  --btn-bg: var(--abi-900);
+  --btn-fg: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6em;
+  gap: 0.55em;
   min-height: var(--tap);
-  padding: 0.55em 1.3em 0.65em;
+  padding: 0.55em 1.35em 0.6em;
   border: 2px solid var(--btn-bg);
+  border-radius: var(--r-pill);
   background: var(--btn-bg);
   color: var(--btn-fg);
-  border-radius: var(--r-1);
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: none;
   cursor: pointer;
   transition:
     transform var(--t-fast) var(--ease-stamp),
-    box-shadow var(--t-fast) var(--ease-light),
-    background-color var(--t-fast);
-  box-shadow: 0 3px 0 color-mix(in oklab, var(--btn-bg) 60%, black);
+    background-color var(--t-fast),
+    box-shadow var(--t-base);
   -webkit-tap-highlight-color: transparent;
 }
 .btn:hover {
   transform: translateY(-1px);
+  box-shadow: 0 10px 20px -12px rgb(14 18 56 / 0.6);
 }
 .btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 color-mix(in oklab, var(--btn-bg) 60%, black);
+  transform: translateY(1px) scale(0.98);
 }
 .btn[disabled],
 .btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
-.btn--clay {
-  --btn-bg: var(--clay-deep);
+.btn--blue {
+  --btn-bg: var(--abi-600);
+}
+.btn--clay,
+.btn--red {
+  --btn-bg: var(--red-ink);
+}
+.btn--cream {
+  --btn-bg: var(--cream);
+  --btn-fg: var(--abi-900);
 }
 .btn--ghost {
   background: transparent;
   color: var(--btn-bg);
-  box-shadow: none;
 }
-.btn--ghost:active {
-  box-shadow: none;
+.btn--ghost-light {
+  --btn-bg: #fff;
+  background: transparent;
+  color: #fff;
 }
 .btn--big {
   font-size: var(--step-1);
-  padding-inline: 1.5em;
   min-height: 3.4rem;
+  padding-inline: 1.7em;
 }
 
 .arrow {
   display: inline-block;
   transition: transform var(--t-base) var(--ease-slide);
 }
-/* Arrows point along reading direction: RTL = left. */
 [dir='rtl'] .arrow--fwd::before {
   content: '←';
 }
@@ -275,13 +285,12 @@ ol {
 }
 a:hover .arrow--fwd,
 button:hover .arrow--fwd {
-  transform: translateX(calc(-0.3em * var(--dir-sign, 1)));
-}
-[dir='ltr'] {
-  --dir-sign: -1;
+  transform: translateX(-0.3em);
 }
 
 .link-ink {
+  color: var(--abi-700);
+  font-weight: 700;
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
   text-decoration-thickness: 2px;
@@ -291,39 +300,27 @@ button:hover .arrow--fwd {
   text-decoration-color: currentColor;
 }
 
-.kicker {
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0;
-}
+/* --------------------------------------------------------------- stamps (menu) */
 
-/* --------------------------------------------------------------------- stamps */
-
-/*
- * Postage stamp with perforated edge (after the printed menu's stamps).
- * Holes are punched by a radial-gradient mask repeated along the padding box.
- */
 .stamp {
   --hole: 4px;
   --gap: 11px;
   position: relative;
   display: inline-grid;
   padding: calc(var(--hole) * 2.2);
-  background: var(--bone);
+  background: #fff;
   -webkit-mask:
     radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--gap) / -2) calc(var(--gap) / -2) / var(--gap) var(--gap) round,
     linear-gradient(#000 0 0) content-box;
-  -webkit-mask-composite: source-over;
   mask:
     radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--gap) / -2) calc(var(--gap) / -2) / var(--gap) var(--gap) round,
     linear-gradient(#000 0 0) content-box;
-  filter: drop-shadow(0 6px 10px rgb(20 24 69 / 0.18));
+  filter: drop-shadow(0 6px 10px rgb(14 18 56 / 0.16));
 }
 .stamp__inner {
   position: relative;
   overflow: hidden;
-  outline: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  outline: 1px solid var(--rule);
 }
 
 /* Rubber stamp label ("ویژه"). */
@@ -331,45 +328,12 @@ button:hover .arrow--fwd {
   display: inline-block;
   padding: 0.05em 0.55em 0.15em;
   border: 2px solid currentColor;
-  border-radius: 3px;
-  color: var(--vermilion);
+  border-radius: 4px;
+  color: var(--red);
   font-family: var(--font-display);
   font-size: 0.95em;
   line-height: 1.4;
   transform: rotate(-6deg);
-  opacity: 0.92;
-}
-
-/* ---------------------------------------------------------------- light frame */
-
-/*
- * The cobalt ceiling frame of the café interior: a thick blue bar with a bright
- * inner light line. Drawn in perspective above photographs.
- */
-.light-frame {
-  --bar: clamp(10px, 1.6vw, 20px);
-  position: absolute;
-  border: var(--bar) solid var(--tile);
-  box-shadow:
-    inset 0 0 0 2px #fff,
-    inset 0 0 18px 2px rgb(255 255 255 / 0.85),
-    0 0 40px 4px rgb(255 255 255 / 0.35);
-  pointer-events: none;
-}
-
-/* ------------------------------------------------------------------- rules */
-
-.rule {
-  border: 0;
-  height: 1px;
-  background: var(--rule);
-  margin: 0;
-}
-
-.wavy {
-  /* Postmark cancellation lines */
-  background: repeating-linear-gradient(transparent 0 6px, currentColor 6px 7.5px);
-  -webkit-mask: radial-gradient(circle at 50% -300%, transparent 0, #000 0) 0 0 / 22px 100%;
 }
 
 /* ----------------------------------------------------------------- motion */
@@ -392,47 +356,11 @@ button:hover .arrow--fwd {
     transform: scale(1) rotate(var(--rot, -6deg));
   }
 }
-@keyframes tile-set {
-  from {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(0.12em);
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(-10% -5% -20% -5%);
-    transform: none;
-  }
-}
-@keyframes light-on {
-  0%,
-  8% {
-    opacity: 0.25;
-  }
-  10% {
-    opacity: 0.9;
-  }
-  13% {
-    opacity: 0.4;
-  }
-  22%,
-  100% {
-    opacity: 1;
-  }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .rise {
     animation: rise var(--t-slow) var(--ease-slide) both;
     animation-delay: calc(var(--i, 0) * 70ms);
-  }
-  /* Scroll-driven reveal: zero JS; browsers without support just show content. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
   }
 }
 
@@ -447,7 +375,7 @@ button:hover .arrow--fwd {
   }
 }
 
-/* -------------------------------------------------------------- empty states */
+/* ---------------------------------------------------------- empty states */
 
 .empty {
   display: grid;
@@ -458,9 +386,9 @@ button:hover .arrow--fwd {
   color: var(--fg-muted);
 }
 .empty__title {
-  font-family: var(--font-display);
   font-size: var(--step-2);
-  color: var(--ink);
+  font-weight: 900;
+  color: var(--abi-900);
 }
 
 /* ------------------------------------------------------------------ forms */
@@ -476,17 +404,19 @@ button:hover .arrow--fwd {
 }
 .input {
   width: 100%;
-  min-height: var(--tap);
-  padding: 0.6rem 0.8rem;
+  min-height: 48px;
+  padding: 0.6rem 0.95rem;
   border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-1);
-  background: var(--bone);
-  transition: border-color var(--t-fast);
+  border-radius: var(--r-2);
+  background: #fff;
+  transition:
+    border-color var(--t-fast),
+    box-shadow var(--t-fast);
 }
 .input:focus {
-  border-color: var(--ink);
+  border-color: var(--abi-600);
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--tile) 35%, transparent);
+  box-shadow: 0 0 0 4px var(--abi-100);
 }
 
 .check {
@@ -494,22 +424,24 @@ button:hover .arrow--fwd {
   align-items: flex-start;
   gap: 0.7rem;
   cursor: pointer;
-  line-height: 1.7;
+  line-height: 1.8;
 }
 .check input {
   flex: none;
-  width: 1.35rem;
-  height: 1.35rem;
-  margin-block-start: 0.25rem;
-  accent-color: var(--ink);
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-block-start: 0.3rem;
+  accent-color: var(--abi-700);
 }
 
 .notice {
   padding: var(--s2) var(--s3);
-  border-inline-start: 4px solid var(--tile);
-  background: color-mix(in oklab, var(--sky) 18%, var(--bone));
+  border-radius: var(--r-2);
+  background: var(--abi-50);
+  border: 1px solid var(--abi-200);
 }
 .notice--error {
-  border-color: var(--danger);
-  background: color-mix(in oklab, var(--vermilion) 10%, var(--bone));
+  border-color: #f0c2bb;
+  background: #fdf1ee;
+  color: #7c2114;
 }

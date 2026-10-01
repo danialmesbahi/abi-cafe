@@ -76,14 +76,14 @@ const paths: Record<Exclude<EmblemKey, 'dhow' | 'whaleshark'>, React.ReactNode> 
   ),
 }
 
-const photoStamps = {
-  dhow: { src: '/brand/stamp-dhow.jpg', alt: 'تمبر آبرنگی لنج در غروب' },
-  whaleshark: { src: '/brand/stamp-whaleshark.jpg', alt: 'تمبر آبرنگی کوسه‌نهنگ' },
+const artStamps = {
+  dhow: { src: '/brand/art/dhow.webp', alt: 'تصویرسازی لنج' },
+  whaleshark: { src: '/brand/art/whaleshark.webp', alt: 'تصویرسازی کوسه‌نهنگ' },
 } as const
 
 export function Emblem({ name, size = 44, title }: { name: EmblemKey; size?: number; title?: string }) {
   if (name === 'dhow' || name === 'whaleshark') {
-    const s = photoStamps[name]
+    const s = artStamps[name]
     return <img src={s.src} alt={title ?? ''} width={size} height={size} loading="lazy" decoding="async" style={{ width: size, height: size, objectFit: 'cover' }} />
   }
   return (

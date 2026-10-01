@@ -4,6 +4,7 @@ out
 dist
 .env
 .env.local
+.demo/
 *.tsbuildinfo
 apps/web/media-local
 apps/web/test-results
@@ -19,3 +20,4 @@ apps/web/src/app/(payload)/admin/importMap.js.bak
 design/generated/**/_*.png
 design/generated/**/log-*.txt
 design/generated/**/*.log
+design/generated/**/_*.txt

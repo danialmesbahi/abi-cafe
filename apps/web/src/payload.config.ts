@@ -104,7 +104,8 @@ export default buildConfig({
     // Development uses schema push; production applies versioned migrations when the server
     // boots (never inside `next build`, whose parallel workers would race each other; CI/Docker
     // runs `npm run migrate` before building).
-    prodMigrations: process.env.NEXT_PHASE === 'phase-production-build' ? undefined : migrations,
+    // A local demo uses the existing dev-pushed schema; production migrations would reset its data.
+    prodMigrations: process.env.NEXT_PHASE === 'phase-production-build' || process.env.SKIP_DB_MIGRATIONS === 'true' ? undefined : migrations,
   }),
   sharp,
   jobs: {

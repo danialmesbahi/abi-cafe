@@ -10,6 +10,19 @@ import { defaultLocale, locales } from '@/i18n/config'
  *       /s/<survey>, /s/<survey>/<code> → survey
  *     The client records the scan and swaps the address bar to the canonical URL.
  */
+/**
+ * Session reads on plain http from a network address (staff phones on the café Wi-Fi): browsers
+ * send neither Origin nor Sec-Fetch-Site there (Sec-Fetch-* exists only on secure origins), so
+ * Payload would ignore the session cookie. Reads (GET/HEAD) change nothing, so they are marked
+ * same-origin; writes keep their Origin header, which Payload still checks against its list.
+ */
+function withSessionHeaders(req: NextRequest, extra?: Record<string, string>) {
+  const h = new Headers(req.headers)
+  if ((req.method === 'GET' || req.method === 'HEAD') && !h.get('origin') && !h.get('sec-fetch-site')) h.set('sec-fetch-site', 'same-origin')
+  for (const [k, v] of Object.entries(extra ?? {})) h.set(k, v)
+  return h
+}
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
@@ -19,15 +32,22 @@ export function proxy(req: NextRequest) {
     if (process.env.PUBLIC_DEMO === 'true' && !/^\/api\/(public\/|[a-z-]+\/file\/)/.test(pathname)) {
       return new NextResponse('Not found', { status: 404 })
     }
-    return NextResponse.next()
+    // One door for staff: the panel's own sign-in page sends people to «در آبی» and back.
+    if (pathname === '/admin/login') {
+      const url = req.nextUrl.clone()
+      const back = req.nextUrl.searchParams.get('redirect')
+      url.pathname = '/counter/login'
+      url.search = ''
+      url.searchParams.set('next', back && back.startsWith('/admin') ? back : '/admin')
+      return NextResponse.redirect(url, 307)
+    }
+    return NextResponse.next({ request: { headers: withSessionHeaders(req) } })
   }
 
   // «پشت پیشخوان»: the staff space has its own layout; pages read their path for guards.
   if (pathname === '/counter' || pathname.startsWith('/counter/')) {
     if (process.env.PUBLIC_DEMO === 'true') return new NextResponse('Not found', { status: 404 })
-    const h = new Headers(req.headers)
-    h.set('x-counter-path', pathname)
-    return NextResponse.next({ request: { headers: h } })
+    return NextResponse.next({ request: { headers: withSessionHeaders(req, { 'x-counter-path': pathname }) } })
   }
 
   const [, first] = pathname.split('/')

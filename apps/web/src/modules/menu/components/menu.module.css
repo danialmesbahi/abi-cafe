@@ -20,7 +20,7 @@
   padding-block: calc(var(--header-space) + var(--s3)) var(--s5);
   color: var(--cream);
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%236fa5d4' stroke-opacity='.2' stroke-width='1.4'%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3Cpath d='M0 0l8 8M56 0l-8 8M0 56l8-8M56 56l-8-8'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 56px 56px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='64'%3E%3Cg fill='none' stroke='%236fa5d4' stroke-opacity='0.26' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M10 20c4.5-5 9-5 13.5 0s9 5 13.5 0'/%3E%3Cpath d='M66 52c4.5-5 9-5 13.5 0s9 5 13.5 0'/%3E%3Cpath d='M70 18c3-3.4 6-3.4 9 0' stroke-opacity='0.182'/%3E%3Cpath d='M16 50c3-3.4 6-3.4 9 0' stroke-opacity='0.182'/%3E%3C/g%3E%3Cg fill='%236fa5d4'%3E%3Ccircle cx='52' cy='30' r='1.3' fill-opacity='0.234'/%3E%3Ccircle cx='100' cy='38' r='1' fill-opacity='0.182'/%3E%3Ccircle cx='40' cy='60' r='.9' fill-opacity='0.156'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 112px 64px,
     radial-gradient(ellipse 60% 80% at 85% 0%, rgb(111 165 212 / 0.35), transparent 70%),
     var(--abi-900);
 }
@@ -845,7 +845,7 @@
   place-items: center;
   padding: var(--s4) var(--s3) var(--s2);
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.22' stroke-width='1.4'%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 56px 56px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.26' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M10 20c4.5-5 9-5 13.5 0s9 5 13.5 0'/%3E%3Cpath d='M66 52c4.5-5 9-5 13.5 0s9 5 13.5 0'/%3E%3Cpath d='M70 18c3-3.4 6-3.4 9 0' stroke-opacity='0.182'/%3E%3Cpath d='M16 50c3-3.4 6-3.4 9 0' stroke-opacity='0.182'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='52' cy='30' r='1.3' fill-opacity='0.234'/%3E%3Ccircle cx='100' cy='38' r='1' fill-opacity='0.182'/%3E%3Ccircle cx='40' cy='60' r='.9' fill-opacity='0.156'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 112px 64px,
     radial-gradient(circle at 50% 60%, var(--abi-300), var(--abi-500));
   border-radius: 26px 26px 0 0;
   overflow: hidden;

@@ -25,18 +25,22 @@ const ICON = {
   ),
 }
 
+/**
+ * The frame of «پشت پیشخوان». Phones and tablets: a top bar and one floating bar at the thumb.
+ * Laptops and monitors (≥1024px): the same pieces become a side panel, content gets the room.
+ */
 export function Shell({ staff, here, children }: { staff: Staff; here: 'today' | 'keys' | 'me'; children: React.ReactNode }) {
   const item = (href: string, id: keyof typeof ICON, label: string) => (
     <Link href={href} className={styles.navItem} aria-current={here === id ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {ICON[id]}
       </svg>
-      {label}
+      <span>{label}</span>
     </Link>
   )
   return (
     <div className={styles.shell}>
-      <header className={styles.top}>
+      <aside className={styles.side}>
         <Link href="/counter" className={styles.brand}>
           <svg viewBox="0 0 48 20" width="34" height="14" aria-hidden="true">
             <circle cx="9" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.6" />
@@ -44,21 +48,24 @@ export function Shell({ staff, here, children }: { staff: Staff; here: 'today' |
           </svg>
           پشت پیشخوان
         </Link>
+        <nav className={styles.nav} aria-label="پشت پیشخوان">
+          {item('/counter', 'today', 'امروز')}
+          {holds(staff, 'staff') && item('/counter/keys', 'keys', 'کلیدها')}
+          {item('/counter/me', 'me', 'من')}
+        </nav>
         <Link href="/counter/me" className={styles.meChip} aria-label={`من: ${staff.name}`}>
-          <span>{staff.name}</span>
           <span className={styles.dot} style={{ background: INK_HEX[staff.tagInk ?? 'sky'] }} aria-hidden="true">
             {staff.name.trim().charAt(0)}
           </span>
+          <span className={styles.meText}>
+            <span>{staff.name}</span>
+            {staff.title && <small>{staff.title}</small>}
+          </span>
         </Link>
-      </header>
+      </aside>
       <main id="main" className={styles.page}>
         {children}
       </main>
-      <nav className={styles.nav} aria-label="پشت پیشخوان">
-        {item('/counter', 'today', 'امروز')}
-        {holds(staff, 'staff') && item('/counter/keys', 'keys', 'کلیدها')}
-        {item('/counter/me', 'me', 'من')}
-      </nav>
     </div>
   )
 }

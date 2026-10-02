@@ -62,12 +62,14 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
   if (!limit.ok) return { ok: false, error: 'چند بار پشت سر هم اشتباه شد. چند دقیقهٔ دیگر امتحان کنید.' }
 
   const payload = await getPayloadClient()
+  let firstVisit = false
   try {
     const data = id.includes('@') ? { email: id.toLowerCase(), password } : { username: normUsername(id), password }
     const res = await payload.login({ collection: 'users', data: data as { email: string; password: string } })
     if (!res.token) return { ok: false, error: 'این کلید در را باز نکرد.' }
     await setSessionCookie(res.token, res.exp)
     await audit('login', `ورود به پشت پیشخوان`, res.user as { id: number; name?: string })
+    if (res.user && (res.user as { mustChangePassword?: boolean }).mustChangePassword) firstVisit = true
   } catch (e) {
     const err = e as { name?: string; status?: number; message?: string }
     if (err.name === 'LockedAuth' || err.status === 423) return { ok: false, error: 'این حساب برای چند دقیقه قفل شد. کمی بعد دوباره امتحان کنید.' }
@@ -75,6 +77,11 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
     if (err.status === 403 && err.message) return { ok: false, error: err.message }
     return { ok: false, error: 'این کلید در را باز نکرد. نام کاربری یا رمز را دوباره نگاه کنید.' }
   }
+  // Without JavaScript (or before the page has woken up) the form arrives as a plain POST:
+  // go straight in. With JavaScript the door plays its opening, then goes in by itself.
+  const next = String(form.get('next') ?? '')
+  const safe = /^\/(counter|admin)(\/|$|\?)/.test(next) && !next.startsWith('//') ? next : '/counter'
+  if (form.get('js') !== '1') redirect(firstVisit ? '/counter/me?first=1' : safe)
   return { ok: true }
 }
 
@@ -115,6 +122,7 @@ export async function changePasswordAction(_prev: ActionResult | null, form: For
   if (res.token) await setSessionCookie(res.token, res.exp)
   await audit('password', 'رمز خودش را عوض کرد', me)
   revalidatePath('/counter', 'layout')
+  if (form.get('js') !== '1' && me.mustChangePassword) redirect('/counter')
   return { ok: true }
 }
 

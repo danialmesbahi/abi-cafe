@@ -15,6 +15,7 @@ export type Staff = User & { keysHeld: KeyName[] }
 
 export const getStaff = cache(async (): Promise<Staff | null> => {
   const payload = await getPayloadClient()
+  // (plain-http LAN reads get their same-origin marker in proxy.ts)
   const { user } = await payload.auth({ headers: await headers() })
   if (!user || user.collection !== 'users' || (user as User).active === false) return null
   const u = user as User

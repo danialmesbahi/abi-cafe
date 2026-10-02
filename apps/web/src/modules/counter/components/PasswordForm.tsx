@@ -1,24 +1,24 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useActionState, useEffect } from 'react'
 import { changePasswordAction, type ActionResult } from '../actions'
+import { JsFlag } from './JsFlag'
 import styles from './counter.module.css'
 
 /** Change my password. On a first sign-in (one-time key) there is no "current password" step. */
 export function PasswordForm({ first }: { first: boolean }) {
-  const router = useRouter()
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(changePasswordAction, null)
 
   useEffect(() => {
-    if (state?.ok && first) router.replace('/counter')
-  }, [state, first, router])
+    if (state?.ok && first) window.location.assign('/counter')
+  }, [state, first])
 
   return (
     <form action={action} className={styles.meCard} aria-labelledby="pw-title">
       <h2 id="pw-title" className={styles.sheetTitle} style={{ fontSize: '1.5rem' }}>
         {first ? 'رمز خودت را بساز' : 'عوض کردن رمز'}
       </h2>
+      <JsFlag />
       {first && <p className={styles.firstNote}>با یک کلید یک‌بارمصرف آمدی. حالا رمزی بساز که فقط خودت بدانی؛ از این به بعد با همین وارد می‌شوی.</p>}
       {state && !state.ok && (
         <p className={styles.error} role="alert">

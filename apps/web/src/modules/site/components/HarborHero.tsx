@@ -119,6 +119,7 @@ export function HarborHero({ headline, lede }: { headline: string; lede?: string
           <span className={styles.glint} />
         </div>
         <div className={styles.front}>
+          <div className={styles.art}>
           <picture>
             <source media="(min-width: 760px)" type="image/avif" srcSet={HERO_ART.wideAvif} sizes="100vw" />
             <source media="(min-width: 760px)" type="image/webp" srcSet={HERO_ART.wideWebp} sizes="100vw" />
@@ -132,6 +133,7 @@ export function HarborHero({ headline, lede }: { headline: string; lede?: string
           <span className={styles.windowGlow} />
           <span className={`${styles.lamp} ${styles.lampA}`} />
           <span className={`${styles.lamp} ${styles.lampB}`} />
+          </div>
         </div>
       </div>
     </section>

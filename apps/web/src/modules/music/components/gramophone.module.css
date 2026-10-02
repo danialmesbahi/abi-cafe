@@ -19,6 +19,23 @@
   justify-self: center;
   aspect-ratio: 1;
 }
+/* on a desktop the whole section (title, gramophone, crate beside it) fits one screen */
+@media (min-width: 960px) {
+  /* on the homepage the section's grid places the stage and the side column directly */
+  .gramophone {
+    display: contents;
+  }
+  .stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: min(100%, 34rem, calc(100svh - 14rem));
+  }
+  .side {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
 .body,
 .overlay {
   position: absolute;
@@ -224,16 +241,11 @@
 .crate::-webkit-scrollbar {
   display: none;
 }
+/* desktop: one row of four sleeves; more records slide in sideways, as on a phone */
 @media (min-width: 960px) {
   .crate {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, 1fr);
-    overflow: visible;
-  }
-  /* a fuller crate (7+ records) sits in two tidy rows of four */
-  .crate:has(> li:nth-child(7)) {
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--s2) var(--s1);
+    grid-auto-columns: calc((100% - 3 * var(--s1)) / 4);
+    gap: var(--s1);
   }
 }
 .crate li {

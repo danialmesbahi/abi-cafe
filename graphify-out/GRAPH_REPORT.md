@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-03)
 
 ## Corpus Check
-- 227 files · ~107,022 words
+- 227 files · ~107,013 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f77e22fe`
+- Built from commit: `31668c16`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -87,7 +87,7 @@
 - a11y.spec.ts
 - trayStore.ts
 - globals.ts
-- FlavorMap.tsx
+- menu/queries.ts
 - MenuDesk
 - home/data.ts
 - toFaDigits
@@ -133,8 +133,8 @@ Cohesion: 0.17
 Nodes (32): getPayloadClient, saveWindowAction(), deleteStoryAction(), LAYOUTS, openStoryAction(), saveStoryAction(), Story, getStoryBody() (+24 more)
 
 ### Community 1 - "MenuDesk.tsx"
-Cohesion: 0.13
-Nodes (21): ING, INK_HEX, STATUS, Tab, TABS, CupDiagram(), ING, Steam() (+13 more)
+Cohesion: 0.15
+Nodes (14): ING, INK_HEX, STATUS, Tab, TABS, CupDiagram(), ING, Steam() (+6 more)
 
 ### Community 2 - "WritingDesk.tsx"
 Cohesion: 0.11
@@ -388,9 +388,9 @@ Nodes (13): Tray(), addToTray(), clearTray(), empty, lines, listeners, load(), s
 Cohesion: 0.38
 Nodes (5): guardFields(), allowField(), group, HomePage, SiteSettings
 
-### Community 86 - "FlavorMap.tsx"
-Cohesion: 0.47
-Nodes (5): clamp(), Filter, FlavorMap(), toPos(), FlavorMap
+### Community 86 - "menu/queries.ts"
+Cohesion: 0.22
+Nodes (12): clamp(), Filter, FlavorMap(), toPos(), FlavorMap, DietTag, Emblem, Ingredient (+4 more)
 
 ### Community 87 - "MenuDesk"
 Cohesion: 0.50
@@ -426,7 +426,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Morning daily job (archive board, expire sold-out, roll up stats)` and `Today-only things expire by date (no cron)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `MenuDesk.tsx`, `requireStaff`, `security.ts`, `keys.ts`, `absolute`, `[locale]/page.tsx`, `PricesRoom.tsx`, `journal/[slug]/page.tsx`, `src/constants.ts`, `contracts/src/index.ts`, `faNum`, `doors.ts`, `SurveyRunner.tsx`, `Notebook.tsx`, `[locale]/journal/page.tsx`, `Surveys.ts`, `Booth.tsx`, `saveItemAction`, `relativeUrl`, `session.ts`, `SignboardRoom.tsx`, `[locale]/layout.tsx`, `menu/data.ts`, `[locale]/voices/page.tsx`, `home/data.ts`, `reports/page.tsx`?**
+- **Why does `getPayloadClient` connect `getPayloadClient` to `requireStaff`, `security.ts`, `keys.ts`, `absolute`, `[locale]/page.tsx`, `PricesRoom.tsx`, `journal/[slug]/page.tsx`, `src/constants.ts`, `contracts/src/index.ts`, `faNum`, `doors.ts`, `SurveyRunner.tsx`, `Notebook.tsx`, `[locale]/journal/page.tsx`, `Surveys.ts`, `Booth.tsx`, `saveItemAction`, `relativeUrl`, `session.ts`, `SignboardRoom.tsx`, `[locale]/layout.tsx`, `menu/data.ts`, `[locale]/voices/page.tsx`, `menu/queries.ts`, `home/data.ts`, `reports/page.tsx`?**
   _High betweenness centrality (0.124) - this node is a cross-community bridge._
 - **Why does `CLAUDE.md (project instructions for Claude)` connect `CLAUDE.md (project instructions for Claude)` to `getPayloadClient`, `relativeUrl`, `proxy.ts`, `Architecture doc`, `کار تیمی (Team workflow guide)`, `faNum`, `فاز ۲: داده، منطق و پنل کافه (Phase 2 design)`, `doors.ts`?**
   _High betweenness centrality (0.046) - this node is a cross-community bridge._
@@ -434,7 +434,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **What connects `dirname`, `httpsSite`, `csp` to the rest of the system?**
   _346 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `MenuDesk.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `WritingDesk.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.10967741935483871 - nodes in this community are weakly interconnected._
+- **Should `requireStaff` be split into smaller, more focused modules?**
+  _Cohesion score 0.12666666666666668 - nodes in this community are weakly interconnected._

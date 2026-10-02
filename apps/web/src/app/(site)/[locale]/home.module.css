@@ -169,6 +169,29 @@
 .musicEmpty {
   color: var(--abi-200);
 }
+/* desktop: the gramophone stands beside the words and the crate, so the section fits one
+   screen (the gramophone's own grid steps aside with display: contents) */
+@media (min-width: 960px) {
+  .music {
+    padding-block: var(--s4);
+  }
+  .musicWrap {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s5);
+    row-gap: var(--s2);
+    align-items: start;
+  }
+  .musicHead {
+    grid-column: 1;
+    grid-row: 1;
+    margin-block-end: 0;
+  }
+  .musicTitle {
+    font-size: var(--step-3);
+  }
+}
 
 /* ─── 4 · light the wall */
 .wallSection {

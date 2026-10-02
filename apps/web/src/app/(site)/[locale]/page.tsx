@@ -120,7 +120,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 3 · The gramophone */}
       <section id="music" className={styles.music} aria-labelledby="music-title">
-        <div className="wrap">
+        <div className={`wrap ${styles.musicWrap}`}>
           <header className={styles.musicHead}>
             <p className={styles.musicKicker}>گرامافون آبی</p>
             <h2 id="music-title" className={`display ${styles.musicTitle}`}>

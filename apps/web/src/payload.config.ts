@@ -26,6 +26,7 @@ import { notifyVoiceTask, purgeAnalyticsTask } from './modules/jobs'
 import { Media } from './modules/media/collections/Media'
 import { Tracks } from './modules/music/collections/Tracks'
 import { MenuCategories } from './modules/menu/collections/MenuCategories'
+import { PriceChanges } from './modules/menu/collections/PriceChanges'
 import { MenuItems } from './modules/menu/collections/MenuItems'
 import { HomePage, SiteSettings } from './modules/site/globals'
 import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
@@ -93,6 +94,7 @@ export default buildConfig({
     // menu
     MenuCategories,
     MenuItems,
+    PriceChanges,
     // content
     Posts,
     JournalCategories,

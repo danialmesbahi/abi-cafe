@@ -51,7 +51,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
       line: soldOut ? `${fa(soldOut)} آیتم «تموم شد» خورده` : 'همه‌چیز امروز هست',
       href: '/counter/today',
     })
-  if (has('prices')) doors.push({ key: 'prices', title: 'قیمت‌ها', line: `${fa(items)} آیتم روی منو`, href: '/admin/collections/menu-items', advanced: true })
+  if (has('prices')) doors.push({ key: 'prices', title: 'قیمت‌ها', line: `${fa(items)} آیتم روی منو`, href: '/counter/prices' })
   if (has('menu')) doors.push({ key: 'menu', title: 'منو', line: `${fa(items)} آیتم، در دسته‌ها`, href: '/admin/collections/menu-items', advanced: true })
   if (has('voices'))
     doors.push({ key: 'voices', title: 'صداها', line: pending ? `${fa(pending)} صدا منتظر شنیدن` : 'صدای تازه‌ای منتظر نیست', href: '/admin/collections/voices', advanced: true, urgent: pending > 0 })

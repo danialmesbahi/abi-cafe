@@ -72,6 +72,7 @@ export interface Config {
     media: Media;
     'menu-categories': MenuCategory;
     'menu-items': MenuItem;
+    'price-changes': PriceChange;
     posts: Post;
     'journal-categories': JournalCategory;
     tags: Tag;
@@ -94,6 +95,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'menu-categories': MenuCategoriesSelect<false> | MenuCategoriesSelect<true>;
     'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
+    'price-changes': PriceChangesSelect<false> | PriceChangesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'journal-categories': JournalCategoriesSelect<false> | JournalCategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -401,6 +403,22 @@ export interface MenuItem {
    * Auto-generated from title when empty.
    */
   slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-changes".
+ */
+export interface PriceChange {
+  id: number;
+  item?: (number | null) | MenuItem;
+  itemTitle: string;
+  variant?: string | null;
+  from?: number | null;
+  to?: number | null;
+  by?: (number | null) | User;
+  byName?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -890,6 +908,10 @@ export interface PayloadLockedDocument {
         value: number | MenuItem;
       } | null)
     | ({
+        relationTo: 'price-changes';
+        value: number | PriceChange;
+      } | null)
+    | ({
         relationTo: 'posts';
         value: number | Post;
       } | null)
@@ -1144,6 +1166,21 @@ export interface MenuItemsSelect<T extends boolean = true> {
   tags?: T;
   sortOrder?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-changes_select".
+ */
+export interface PriceChangesSelect<T extends boolean = true> {
+  item?: T;
+  itemTitle?: T;
+  variant?: T;
+  from?: T;
+  to?: T;
+  by?: T;
+  byName?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -45,6 +45,8 @@ export interface MenuSettingsVM {
   showPrices: boolean
   priceUnitNote?: string
   offMenuNote?: string
+  /** the day's line from «تخته‌ی امروز» */
+  announcement?: string
 }
 
 /** Out for now (a lasting decision) or out for today only (from «امروز پشت پیشخوان»). */
@@ -91,10 +93,11 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
 
 export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategoryVM[]; settings: MenuSettingsVM }> {
   const payload = await getPayloadClient()
-  const [cats, items, site] = await Promise.all([
+  const [cats, items, site, home] = await Promise.all([
     payload.find({ collection: 'menu-categories', where: { visible: { equals: true } }, sort: 'order', limit: 100, depth: 0, locale: locale as 'fa' }),
     payload.find({ collection: 'menu-items', where: { status: { not_equals: 'hidden' } }, sort: 'sortOrder', limit: 500, depth: 1, locale: locale as 'fa', overrideAccess: false }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, locale: locale as 'fa' }),
+    payload.findGlobal({ slug: 'home-page', depth: 0, locale: locale as 'fa', select: { announcement: true } }),
   ])
 
   const byCat = new Map<string, MenuItem[]>()
@@ -120,6 +123,7 @@ export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategory
       showPrices: site.showPrices !== false,
       priceUnitNote: site.priceUnitNote || undefined,
       offMenuNote: site.offMenuNote || undefined,
+      announcement: home.announcement || undefined,
     },
   }
 }

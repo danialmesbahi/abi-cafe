@@ -1,5 +1,6 @@
 'use client'
 
+import { ChalkNote } from '@/modules/site/components/ChalkNote'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -300,6 +301,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
           </p>
           <h1 className={styles.title}>منوی آبی</h1>
           <p className={styles.mastLine}>بنشین، نگاه کن، روی سینی بچین؛ آخر کار سینی را به باریستا نشان بده.</p>
+          {settings.announcement && <ChalkNote text={settings.announcement} />}
 
           <div className={styles.tools}>
             <div className={styles.search} role="search">

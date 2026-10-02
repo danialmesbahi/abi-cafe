@@ -11,6 +11,7 @@ import { Gramophone } from '@/modules/music/components/Gramophone'
 import { getRecords } from '@/modules/music/queries'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
+import { ChalkNote } from '@/modules/site/components/ChalkNote'
 import { HarborHero } from '@/modules/site/components/HarborHero'
 import { HERO_ART } from '@/modules/site/components/heroArt'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
@@ -70,6 +71,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       {/* 1 · The door */}
       <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} />
+      {home.announcement && (
+        <div className="wrap" style={{ marginTop: 'var(--s3)' }}>
+          <ChalkNote text={home.announcement} />
+        </div>
+      )}
 
       {/* 2 · Today at the counter */}
       <section className={styles.today} aria-labelledby="today-title">

@@ -4,6 +4,10 @@ import { guardFields } from '@/lib/fields/keyAccess'
 import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
 import { DIET_TAGS, INGREDIENTS, ITEM_STATUS } from '../constants'
+import { recordPriceChanges } from './PriceChanges'
+
+/** Prices are whole tomans (no decimals, no negatives). */
+const wholeToman = (v: number | null | undefined) => (v === null || v === undefined || (Number.isInteger(v) && v >= 0 && v <= 100_000_000) ? true : 'قیمت باید عددی درست به تومان باشد.')
 
 /** What the person behind the bar may change through the day (the «امروز» key). */
 const DAILY = ['status', 'soldOutOn', 'isSpecial', 'isRecommended', 'specialNote']
@@ -27,7 +31,7 @@ export const MenuItems: CollectionConfig = {
     delete: allow('menu'),
   },
   hooks: {
-    afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
+    afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc), recordPriceChanges],
     afterDelete: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
   },
   // «منو» changes everything; «قیمت‌ها» only prices; «امروز» availability and the day's specials.
@@ -68,6 +72,8 @@ export const MenuItems: CollectionConfig = {
                   name: 'price',
                   type: 'number',
                   min: 0,
+                  max: 100_000_000,
+                  validate: wholeToman,
                   label: { fa: 'قیمت (تومان)', en: 'Price (Toman)' },
                   admin: { description: { fa: 'خالی = قیمت نمایش داده نمی‌شود.', en: 'Empty hides the price.' } },
                 },
@@ -90,7 +96,7 @@ export const MenuItems: CollectionConfig = {
                   type: 'row',
                   fields: [
                     { name: 'label', type: 'text', required: true, localized: true, label: { fa: 'نام نسخه', en: 'Label' } },
-                    { name: 'price', type: 'number', min: 0, label: { fa: 'قیمت (خالی = همان قیمت اصلی)', en: 'Price' } },
+                    { name: 'price', type: 'number', min: 0, max: 100_000_000, validate: wholeToman, label: { fa: 'قیمت (خالی = همان قیمت اصلی)', en: 'Price' } },
                   ],
                 },
               ],

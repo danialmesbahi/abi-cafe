@@ -52,7 +52,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
       href: '/counter/today',
     })
   if (has('prices')) doors.push({ key: 'prices', title: 'قیمت‌ها', line: `${fa(items)} آیتم روی منو`, href: '/counter/prices' })
-  if (has('menu')) doors.push({ key: 'menu', title: 'منو', line: `${fa(items)} آیتم، در دسته‌ها`, href: '/admin/collections/menu-items', advanced: true })
+  if (has('menu')) doors.push({ key: 'menu', title: 'منو', line: `${fa(items)} آیتم، در دسته‌ها`, href: '/counter/menu' })
   if (has('voices'))
     doors.push({ key: 'voices', title: 'صداها', line: pending ? `${fa(pending)} صدا منتظر شنیدن` : 'صدای تازه‌ای منتظر نیست', href: '/admin/collections/voices', advanced: true, urgent: pending > 0 })
   if (has('surveys')) doors.push({ key: 'surveys', title: 'نظرسنجی‌ها', line: `${fa(responses)} پاسخ در هفتهٔ گذشته`, href: '/admin/collections/surveys', advanced: true })

@@ -27,9 +27,6 @@
   border-radius: var(--r-3) var(--r-3) 0 0;
   margin-block-start: calc(-1 * var(--r-3));
 }
-.dayNote {
-  margin-block: calc(-1 * var(--s3)) var(--s4);
-}
 .picks {
   list-style: none;
   display: grid;

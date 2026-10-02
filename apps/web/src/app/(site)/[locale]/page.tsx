@@ -71,16 +71,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       {/* 1 · The door */}
       <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} />
+      {home.announcement && (
+        <div className="wrap" style={{ marginTop: 'var(--s3)' }}>
+          <ChalkNote text={home.announcement} />
+        </div>
+      )}
 
       {/* 2 · Today at the counter */}
       <section className={styles.today} aria-labelledby="today-title">
         <div className="wrap">
-          {/* the day's line sits on top of the counter, never between the hero and it */}
-          {home.announcement && (
-            <div className={styles.dayNote}>
-              <ChalkNote text={home.announcement} />
-            </div>
-          )}
           <header className={styles.head}>
             <div>
               <p className="kicker">پیشخوان</p>

@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
-import { clientIp, rateLimit } from '@/lib/security'
+import { clientIp, forgetRate, rateLimit } from '@/lib/security'
 import { KEY_NAMES, TAG_INKS, type KeyName, type TagInk } from '@/modules/identity/keys'
 import { cookieName, currentSessionId, getStaff, setSessionCookie } from './session'
 
@@ -68,6 +68,8 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
     const res = await payload.login({ collection: 'users', data: data as { email: string; password: string } })
     if (!res.token) return { ok: false, error: 'این کلید در را باز نکرد.' }
     await setSessionCookie(res.token, res.exp)
+    // the whole café shares one Wi-Fi address: only wrong keys should count against it
+    forgetRate(`counter-login:${clientIp(h)}`)
     await audit('login', `ورود به پشت پیشخوان`, res.user as { id: number; name?: string })
     if (res.user && (res.user as { mustChangePassword?: boolean }).mustChangePassword) firstVisit = true
   } catch (e) {

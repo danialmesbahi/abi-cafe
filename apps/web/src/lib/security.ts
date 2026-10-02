@@ -85,6 +85,11 @@ export function rateLimit(key: string, baseLimit: number, windowMs: number, now 
   return { ok: true, retryAfter: 0 }
 }
 
+/** Forget a key's hits (e.g. a successful sign-in: only failed attempts should count against an IP). */
+export function forgetRate(key: string) {
+  windows.delete(key)
+}
+
 /* ------------------------------------------------------------------- origin */
 
 /** CSRF defence for public POSTs: browsers always send Origin on cross-site POST. */

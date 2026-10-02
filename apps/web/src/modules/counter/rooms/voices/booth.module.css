@@ -1,0 +1,355 @@
+/* ═══════════════════ «اتاقک شنیدن»: message slips from the red telephone and rubber stamps. */
+
+.piles {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--abi-100);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pile span {
+  min-width: 26px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.pile[aria-selected='true'] {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.pile[aria-selected='true'] span {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.pile[data-alert] span {
+  background: #d8412f;
+  color: #fff;
+}
+
+.desk {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.queue {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--abi-200);
+}
+
+/* ─────────── the slip */
+
+.slip {
+  --mood: #3a70a6;
+  position: relative;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 0 16px 14px;
+  border-radius: 6px 6px 16px 16px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 33px, rgb(27 37 99 / 0.08) 33px 34px),
+    #fbf6ea;
+  color: var(--abi-900);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.06),
+    0 24px 40px -26px rgb(0 0 0 / 0.95);
+  overflow: hidden;
+}
+.slip[data-big] {
+  padding: 0 20px 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slip[data-big] {
+    animation: slideIn 520ms var(--ease-slide) both;
+  }
+  .slip[data-stamped] {
+    animation: slideOut 380ms 520ms ease-in both;
+  }
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(-1.5deg);
+  }
+}
+@keyframes slideOut {
+  to {
+    opacity: 0;
+    transform: translateX(-60%) rotate(-6deg);
+  }
+}
+.slipHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  background: #d8412f;
+  color: #fff;
+}
+.slip[data-big] .slipHead {
+  margin: 0 -20px;
+  padding: 12px 20px;
+}
+.slipKicker {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.slipWhen {
+  font-size: 0.76rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+.slipBody {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mood);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.6);
+  transition: transform var(--t-fast) var(--ease-stamp);
+}
+.slip[data-big] .play {
+  width: 72px;
+  height: 72px;
+}
+.play:active {
+  transform: scale(0.92);
+}
+.play[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 6px color-mix(in oklab, var(--mood) 25%, transparent),
+    0 8px 16px -8px rgb(0 0 0 / 0.6);
+}
+.slipText {
+  min-width: 0;
+}
+.slipTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.slip[data-big] .slipTitle {
+  font-size: clamp(1.5rem, 6vw, 2rem);
+}
+.slipMeta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: rgb(27 37 99 / 0.65);
+  line-height: 1.8;
+}
+.mood {
+  color: var(--mood);
+  font-weight: 900;
+}
+.wave {
+  padding: 4px 0;
+  cursor: pointer;
+}
+.consent {
+  justify-self: start;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #ece8df;
+  color: #6b6658;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.consent[data-ok] {
+  background: #e5f1e8;
+  color: #2f6b3f;
+}
+.words summary {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-weight: 900;
+  font-size: 0.88rem;
+  color: var(--abi-700);
+  cursor: pointer;
+}
+.words[open] {
+  display: grid;
+  gap: 10px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--abi-600);
+}
+.openBtn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--abi-900);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* the stamp's impression on the paper */
+.impression {
+  --ink: #2f6b3f;
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 4px 18px;
+  border: 4px double var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 7vw, 2.2rem);
+  white-space: nowrap;
+  rotate: -12deg;
+  opacity: 0.8;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.slip:not([data-big]) .impression {
+  top: 22px;
+  left: 14px;
+  translate: 0 0;
+  font-size: 1rem;
+  padding: 1px 10px;
+  border-width: 3px;
+  rotate: 8deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slip[data-stamped] .impression {
+    animation: thump 380ms var(--ease-stamp) both;
+  }
+}
+@keyframes thump {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+/* ─────────── the rubber stamps */
+
+.stamps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.stampBtn {
+  --ink: #2f6b3f;
+  flex: 1 1 130px;
+  min-height: 64px;
+  padding: 6px;
+  border: 0;
+  border-radius: 16px;
+  /* the wooden handle above the rubber */
+  background: linear-gradient(180deg, #b5824f, #8a5a31);
+  cursor: pointer;
+  box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.9);
+  transition: transform 120ms var(--ease-stamp);
+}
+.stampBtn:active {
+  transform: translateY(3px) scale(0.97);
+}
+.stampFace {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 52px;
+  border: 3px double var(--ink);
+  border-radius: 10px;
+  background: #fbf6ea;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+.stampBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.stampBtn[aria-pressed='true'] .stampFace {
+  background: var(--ink);
+  color: #fbf6ea;
+}
+.backBtn {
+  flex: 1 1 100%;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--abi-700);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  list-style: none;
+}
+
+.quiet {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: var(--abi-200);
+  font-weight: 700;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quiet svg {
+    animation: rest 4s ease-in-out infinite;
+  }
+}
+@keyframes rest {
+  50% {
+    transform: translateY(-4px);
+  }
+}

@@ -55,7 +55,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
   if (has('menu')) doors.push({ key: 'menu', title: 'منو', line: `${fa(items)} آیتم، در دسته‌ها`, href: '/counter/menu' })
   if (has('voices'))
     doors.push({ key: 'voices', title: 'صداها', line: pending ? `${fa(pending)} صدا منتظر شنیدن` : 'صدای تازه‌ای منتظر نیست', href: '/counter/voices', urgent: pending > 0 })
-  if (has('surveys')) doors.push({ key: 'surveys', title: 'نظرسنجی‌ها', line: `${fa(responses)} پاسخ در هفتهٔ گذشته`, href: '/admin/collections/surveys', advanced: true })
+  if (has('surveys')) doors.push({ key: 'surveys', title: 'نظرسنجی‌ها', line: `${fa(responses)} پاسخ در هفتهٔ گذشته`, href: '/counter/surveys' })
   if (has('journal')) doors.push({ key: 'journal', title: 'مجله', line: posts ? `${fa(posts)} پیش‌نویس منتظر` : 'پیش‌نویسی نمانده', href: '/admin/collections/posts', advanced: true })
   if (has('music')) doors.push({ key: 'music', title: 'گرامافون', line: `${fa(tracks)} صفحه روی گرامافون`, href: '/counter/music' })
   if (has('art')) doors.push({ key: 'art', title: 'هنر و نمایشگاه‌ها', line: 'به‌زودی همین‌جا', href: '#', soon: true })

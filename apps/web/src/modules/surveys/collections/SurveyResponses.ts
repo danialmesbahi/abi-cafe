@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isEditorOrModerator, nobody } from '@/modules/identity/access'
+import { allow, nobody } from '@/modules/identity/access'
 
 /**
  * Stored answers. Created only by the public route handler (validated + rate limited);
@@ -13,7 +13,7 @@ export const SurveyResponses: CollectionConfig = {
     defaultColumns: ['survey', 'createdAt', 'source'],
     group: { fa: 'نظرها', en: 'Feedback' },
   },
-  access: { read: isEditorOrModerator, create: nobody, update: nobody, delete: isAdmin },
+  access: { read: allow('surveys'), create: nobody, update: nobody, delete: allow('staff') },
   fields: [
     { name: 'survey', type: 'relationship', relationTo: 'surveys', required: true, index: true, label: { fa: 'نظرسنجی', en: 'Survey' } },
     { name: 'answers', type: 'json', required: true, label: { fa: 'پاسخ‌ها', en: 'Answers' } },

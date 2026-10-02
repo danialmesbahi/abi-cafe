@@ -1,6 +1,6 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 import sharp from 'sharp'
-import { isEditor } from '@/modules/identity/access'
+import { allow, MEDIA_KEYS } from '@/modules/identity/access'
 
 /** Tiny blurred placeholder so images fade in from their own colours instead of grey boxes. */
 const blurPlaceholder: CollectionBeforeChangeHook = async ({ data, req }) => {
@@ -20,7 +20,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: { fa: 'تصویر', en: 'Image' }, plural: { fa: 'رسانه', en: 'Media' } },
   admin: { group: { fa: 'محتوا', en: 'Content' }, useAsTitle: 'alt' },
-  access: { read: () => true, create: isEditor, update: isEditor, delete: isEditor },
+  access: { read: () => true, create: allow(...MEDIA_KEYS), update: allow(...MEDIA_KEYS), delete: allow(...MEDIA_KEYS) },
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
     focalPoint: true,

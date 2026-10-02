@@ -5,7 +5,7 @@ import {
   HeadingFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
-import { isEditor, publishedOrStaff } from '@/modules/identity/access'
+import { allow, publishedOrStaff } from '@/modules/identity/access'
 import { auditHooks } from '@/modules/identity/collections/AuditLog'
 import { slugField } from '@/lib/fields/slug'
 import { revalidateSite } from '@/lib/revalidate'
@@ -31,7 +31,7 @@ export const Posts: CollectionConfig = {
   },
   defaultSort: '-publishedAt',
   versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 30 },
-  access: { read: publishedOrStaff, create: isEditor, update: isEditor, delete: isEditor },
+  access: { read: publishedOrStaff, create: allow('journal'), update: allow('journal'), delete: allow('journal') },
   hooks: {
     beforeChange: [
       ({ data }) => {

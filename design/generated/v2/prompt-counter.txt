@@ -1,0 +1,17 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, cobalt #2b5690, deep indigo #1b2563, warm cream #f4e5bf, whitewash #fbf9f4, warm brass/amber for metal, loose confident hand-drawn navy ink outlines, subtle risograph print texture, calm, poetic, artistic. No text, no letters, no numbers, no logos anywhere.
+
+These are illustrations for «پشت پیشخوان» (Behind the counter), the private staff space of Cafe Abi, an art cafe on the seafront of Bushehr. Save each final PNG exactly at the given path (create the folder).
+
+1) design/generated/v2/counter/door.png  (1024x1536, portrait, full-bleed, NOT transparent)
+The cafe's back door seen straight on, centered: a tall old wooden door painted blue with vertical planks and a few studs, CLOSED, with a big brass lock plate and an old-fashioned keyhole exactly in the horizontal center of the door at about 55% of the image height. Whitewashed lime-plaster wall around it with a little texture, a blue tiled threshold step, one small potted olive tree at the left, a warm lamp above the door casting a soft glow. A thin line of warm golden light leaks from the gap under the door. Plenty of plain wall above the door (top 22% of the image calm and simple, for text).
+
+2) design/generated/v2/counter/keyboard.png  (1600x640, wide, TRANSPARENT background)
+A long wooden key board (a plank mounted on a wall) with seven brass hooks in a row; on four of the hooks hang old keys with colored cardboard tags (sky blue, cream, red, cobalt) on strings, three hooks are empty. Only the board, hooks, keys and tags; everything else fully transparent.
+
+3) design/generated/v2/counter/drawer.png  (1024x1024, TRANSPARENT background)
+An old wooden drawer pulled half open, seen from slightly above, with a few old brass keys with faded tags resting inside. Only the drawer; everything else fully transparent.
+
+4) design/generated/v2/counter/counter-dawn.png and design/generated/v2/counter/counter-night.png  (1600x900 each, full-bleed, NOT transparent)
+The cafe's counter seen from behind, from the barista's side: an espresso machine, cups stacked, a small plant, a window behind showing the sea. Dawn version: soft pink-blue morning light, the cafe still empty and calm. Night version: deep blue night outside the window, warm lamp light on the counter, the last cup drying. Same composition in both.
+
+Verify the transparent ones really have an alpha channel. Reply with the list of paths.

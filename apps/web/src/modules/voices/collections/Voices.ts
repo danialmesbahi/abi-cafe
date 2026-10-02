@@ -1,12 +1,13 @@
 import type { CollectionBeforeChangeHook, CollectionConfig, FieldAccess, Where } from 'payload'
 import { APIError } from 'payload'
 import { AUDIO_MIME_TYPES, MOODS, VOICE_THEMES } from '@abi/contracts/constants'
-import { hasRole, isAdmin, isModerator, type Role } from '@/modules/identity/access'
+import { allow } from '@/modules/identity/access'
+import { holds } from '@/modules/identity/keys'
 import { auditHooks } from '@/modules/identity/collections/AuditLog'
 import { revalidateSite } from '@/lib/revalidate'
 import { MOOD_LABELS, THEME_LABELS, VOICE_STATUS, PUBLIC_STATUSES } from '../constants'
 
-const privateField: FieldAccess = ({ req }) => hasRole(req.user as { roles?: Role[] }, 'moderator')
+const privateField: FieldAccess = ({ req }) => holds(req.user, 'voices')
 
 const moderationGuard: CollectionBeforeChangeHook = ({ data, originalDoc, req, operation }) => {
   const status = data.status ?? originalDoc?.status
@@ -48,13 +49,13 @@ export const Voices: CollectionConfig = {
   defaultSort: '-createdAt',
   access: {
     read: ({ req }) => {
-      if (hasRole(req.user as { roles?: Role[] }, 'moderator')) return true
+      if (holds(req.user, 'voices')) return true
       const publicOnly: Where = { and: [{ status: { in: [...PUBLIC_STATUSES] } }, { consentPublish: { equals: true } }] }
       return publicOnly
     },
     create: () => false, // public uploads go through /api/public/voices
-    update: isModerator,
-    delete: isAdmin,
+    update: allow('voices'),
+    delete: allow('staff'),
   },
   upload: {
     // Payload re-sniffs content: audio-only WebM/MP4 recordings are detected as their

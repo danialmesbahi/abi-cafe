@@ -1,8 +1,16 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor } from '@/modules/identity/access'
+import { allow } from '@/modules/identity/access'
+import { guardFields } from '@/lib/fields/keyAccess'
 import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
 import { DIET_TAGS, INGREDIENTS, ITEM_STATUS } from '../constants'
+import { recordPriceChanges } from './PriceChanges'
+
+/** Prices are whole tomans (no decimals, no negatives). */
+const wholeToman = (v: number | null | undefined) => (v === null || v === undefined || (Number.isInteger(v) && v >= 0 && v <= 100_000_000) ? true : 'قیمت باید عددی درست به تومان باشد.')
+
+/** What the person behind the bar may change through the day (the «امروز» key). */
+const DAILY = ['status', 'soldOutOn', 'isSpecial', 'isRecommended', 'specialNote']
 
 export const MenuItems: CollectionConfig = {
   slug: 'menu-items',
@@ -17,15 +25,18 @@ export const MenuItems: CollectionConfig = {
   access: {
     // Hidden items are never exposed publicly.
     read: ({ req }) => (req.user ? true : { status: { not_equals: 'hidden' } }),
-    create: isEditor,
-    update: isEditor,
-    delete: isEditor,
+    create: allow('menu'),
+    // Field-level keys decide what each person may change (see `fields` below).
+    update: allow('menu', 'prices', 'today'),
+    delete: allow('menu'),
   },
   hooks: {
-    afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
+    afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc), recordPriceChanges],
     afterDelete: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
   },
-  fields: [
+  // «منو» changes everything; «قیمت‌ها» only prices; «امروز» availability and the day's specials.
+  fields: guardFields(
+    [
     {
       type: 'tabs',
       tabs: [
@@ -61,6 +72,8 @@ export const MenuItems: CollectionConfig = {
                   name: 'price',
                   type: 'number',
                   min: 0,
+                  max: 100_000_000,
+                  validate: wholeToman,
                   label: { fa: 'قیمت (تومان)', en: 'Price (Toman)' },
                   admin: { description: { fa: 'خالی = قیمت نمایش داده نمی‌شود.', en: 'Empty hides the price.' } },
                 },
@@ -83,7 +96,7 @@ export const MenuItems: CollectionConfig = {
                   type: 'row',
                   fields: [
                     { name: 'label', type: 'text', required: true, localized: true, label: { fa: 'نام نسخه', en: 'Label' } },
-                    { name: 'price', type: 'number', min: 0, label: { fa: 'قیمت (خالی = همان قیمت اصلی)', en: 'Price' } },
+                    { name: 'price', type: 'number', min: 0, max: 100_000_000, validate: wholeToman, label: { fa: 'قیمت (خالی = همان قیمت اصلی)', en: 'Price' } },
                   ],
                 },
               ],
@@ -146,6 +159,14 @@ export const MenuItems: CollectionConfig = {
               label: { fa: 'وضعیت', en: 'Status' },
             },
             {
+              // «تموم شد برای امروز»: the Tehran date it ran out. Tomorrow it simply no longer matches.
+              name: 'soldOutOn',
+              type: 'text',
+              label: { fa: 'تمام‌شده در روزِ', en: 'Sold out on (Tehran date)' },
+              admin: { readOnly: true, description: { fa: 'از «امروز پشت پیشخوان» زده می‌شود و فردا خودش برمی‌گردد.', en: 'Set from the today board; clears itself tomorrow.' } },
+              validate: (v: string | null | undefined) => (!v || /^\d{4}-\d{2}-\d{2}$/.test(v) ? true : 'YYYY-MM-DD'),
+            },
+            {
               type: 'row',
               fields: [
                 { name: 'isSpecial', type: 'checkbox', label: { fa: 'ویژهٔ امروز', en: 'Special' } },
@@ -173,5 +194,8 @@ export const MenuItems: CollectionConfig = {
       ],
     },
     slugField('title'),
-  ],
+    ],
+    (name) => (name === 'price' ? ['prices'] : DAILY.includes(name) ? ['menu', 'today'] : undefined),
+    ['menu'],
+  ),
 }

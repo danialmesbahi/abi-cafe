@@ -11,7 +11,7 @@ a clean paper white and one red (the barista's shirt, the rotary phone) keep it 
 | Deep indigo calligraphic «آبی» logo | `--abi-900` #1b2563: header capsule, buttons, sheets, the menu masthead |
 | The sky-blue / cream avatar illustration (barista at the counter) | the whole illustration system (see below) and `--abi-400` #6fa5d4 |
 | Storefront with a blue-and-white striped awning | scalloped awning trims: under the header capsule, above the footer, at the foot of the menu masthead |
-| Bushehr's blue tiles | the 8-point tile pattern on the menu masthead, item stages and homepage plates |
+| The whale-shark and dhow stamps on the paper menu, the whale-tail necklace, the logo's little fish | the pattern family (`design/patterns/`): «دریای آبی» on the staff wall, «دفترچه‌ی کافه» (estekan, cup, bean, steam) on the menu masthead, «لنج» behind a drink and on the homepage plates. Hand-scattered, faint (≈0.3), never a grid and never a star |
 | Cobalt ceiling light frames | the navy frame of the flavour map, the barista card |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
 | Red rotary telephone | the voice recorder, and the single red of the dice / tray badge |

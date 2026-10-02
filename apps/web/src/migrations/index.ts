@@ -1,6 +1,8 @@
 import * as migration_20260929_223055_initial from './20260929_223055_initial';
 import * as migration_20260930_015645_v2_music from './20260930_015645_v2_music';
 import * as migration_20260930_022547_v2_menu_taste from './20260930_022547_v2_menu_taste';
+import * as migration_20261001_224607_v3_staff_keys from './20261001_224607_v3_staff_keys';
+import * as migration_20261002_131854_v4_counter_rooms from './20261002_131854_v4_counter_rooms';
 
 export const migrations = [
   {
@@ -16,6 +18,16 @@ export const migrations = [
   {
     up: migration_20260930_022547_v2_menu_taste.up,
     down: migration_20260930_022547_v2_menu_taste.down,
-    name: '20260930_022547_v2_menu_taste'
+    name: '20260930_022547_v2_menu_taste',
+  },
+  {
+    up: migration_20261001_224607_v3_staff_keys.up,
+    down: migration_20261001_224607_v3_staff_keys.down,
+    name: '20261001_224607_v3_staff_keys',
+  },
+  {
+    up: migration_20261002_131854_v4_counter_rooms.up,
+    down: migration_20261002_131854_v4_counter_rooms.down,
+    name: '20261002_131854_v4_counter_rooms'
   },
 ];

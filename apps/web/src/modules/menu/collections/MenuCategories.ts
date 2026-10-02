@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor } from '@/modules/identity/access'
+import { allow } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
 import { EMBLEMS, INKS } from '../constants'
@@ -14,7 +14,7 @@ export const MenuCategories: CollectionConfig = {
     description: { fa: 'ترتیب با عدد «ترتیب» تعیین می‌شود (کوچک‌تر = بالاتر).', en: 'Lower order appears first.' },
   },
   defaultSort: 'order',
-  access: { read: () => true, create: isEditor, update: isEditor, delete: isEditor },
+  access: { read: () => true, create: allow('menu'), update: allow('menu'), delete: allow('menu') },
   hooks: {
     afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
     afterDelete: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],

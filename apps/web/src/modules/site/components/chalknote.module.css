@@ -1,0 +1,28 @@
+.note {
+  position: relative;
+  display: inline-grid;
+  gap: 2px;
+  max-width: min(100%, 34rem);
+  margin-top: var(--s2, 12px);
+  padding: 10px 16px 12px;
+  border: 5px solid #a46d3d;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 70% 60% at 25% 30%, rgb(255 255 255 / 0.07), transparent 70%),
+    #1c2f31;
+  color: #f3efe4;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.35),
+    0 10px 22px -14px rgb(0 0 0 / 0.8);
+  rotate: -0.6deg;
+}
+.label {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #f3dc8b;
+}
+.text {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.6;
+}

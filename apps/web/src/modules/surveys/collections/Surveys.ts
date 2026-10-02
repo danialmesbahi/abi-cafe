@@ -1,6 +1,6 @@
 import type { Block, CollectionConfig, Field } from 'payload'
-import { isEditor, isEditorOrModerator } from '@/modules/identity/access'
-import { hasRole, type Role } from '@/modules/identity/access'
+import { allow } from '@/modules/identity/access'
+import { holds } from '@/modules/identity/keys'
 import { slugField } from '@/lib/fields/slug'
 import { revalidateSite } from '@/lib/revalidate'
 import { aggregateSurvey, responsesToCsv } from '../results'
@@ -90,9 +90,9 @@ export const Surveys: CollectionConfig = {
   },
   access: {
     read: ({ req }) => (req.user ? true : { status: { in: ['open', 'closed'] } }),
-    create: isEditor,
-    update: isEditor,
-    delete: isEditor,
+    create: allow('surveys'),
+    update: allow('surveys'),
+    delete: allow('surveys'),
   },
   hooks: {
     afterChange: [({ doc, req }) => (revalidateSite(['/', '/surveys', `/surveys/${doc.slug}`], req), doc)],
@@ -102,7 +102,7 @@ export const Surveys: CollectionConfig = {
       path: '/:id/results',
       method: 'get',
       handler: async (req) => {
-        if (!hasRole(req.user as { roles?: Role[] }, 'editor', 'moderator')) return Response.json({ error: 'forbidden' }, { status: 403 })
+        if (!holds(req.user, 'surveys')) return Response.json({ error: 'forbidden' }, { status: 403 })
         const id = req.routeParams?.id as string
         const survey = await req.payload.findByID({ collection: 'surveys', id, depth: 0, req })
         const responses = await req.payload.find({
@@ -120,7 +120,7 @@ export const Surveys: CollectionConfig = {
       path: '/:id/export.csv',
       method: 'get',
       handler: async (req) => {
-        if (!hasRole(req.user as { roles?: Role[] }, 'editor', 'moderator')) return new Response('forbidden', { status: 403 })
+        if (!holds(req.user, 'surveys')) return new Response('forbidden', { status: 403 })
         const id = req.routeParams?.id as string
         const survey = await req.payload.findByID({ collection: 'surveys', id, depth: 0, req })
         const responses = await req.payload.find({
@@ -213,4 +213,4 @@ export const Surveys: CollectionConfig = {
   ],
 }
 
-export const surveyResultsAccess = isEditorOrModerator
+export const surveyResultsAccess = allow('surveys')

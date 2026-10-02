@@ -1,0 +1,65 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { getPayloadClient } from '@/lib/payload'
+import { tehranDate } from '@/lib/tehran'
+import { actor, logRoom, say, type Done } from '../server'
+
+/**
+ * «تموم شد» / «دوباره هست». Out-for-today is a date, so tomorrow the item is simply back.
+ * Putting something back also lifts a lasting «فعلاً تمام شده» from the menu room.
+ */
+export async function setOutAction(id: number, out: boolean): Promise<Done> {
+  try {
+    const me = await actor('today', 'menu')
+    const payload = await getPayloadClient()
+    const before = await payload.findByID({ collection: 'menu-items', id, depth: 0, user: me, overrideAccess: false, select: { title: true, status: true } })
+    const data = out ? { soldOutOn: tehranDate() } : { soldOutOn: '', ...(before.status === 'soldOut' ? { status: 'available' as const } : {}) }
+    await payload.update({ collection: 'menu-items', id, data, user: me, overrideAccess: false })
+    await logRoom('today', `${before.title}: ${out ? 'امروز تموم شد' : 'دوباره هست'}`, me)
+    revalidatePath('/counter/today')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+/** Pin or unpin a special, with its short line («امروز با شیر بادام هم داریم»). */
+export async function setSpecialAction(id: number, special: boolean, note?: string): Promise<Done> {
+  try {
+    const me = await actor('today', 'menu')
+    const payload = await getPayloadClient()
+    const clean = (note ?? '').trim().slice(0, 90)
+    if (special) {
+      const pinned = await payload.count({ collection: 'menu-items', where: { and: [{ isSpecial: { equals: true } }, { id: { not_equals: id } }] }, overrideAccess: true })
+      if (pinned.totalDocs >= 4) return { ok: false, error: 'تخته جای چهار ویژه دارد. یکی را بردار تا این یکی سنجاق شود.' }
+    }
+    const doc = await payload.update({
+      collection: 'menu-items',
+      id,
+      data: { isSpecial: special, ...(note !== undefined ? { specialNote: clean } : {}) },
+      user: me,
+      overrideAccess: false,
+    })
+    await logRoom('today', `${doc.title}: ${special ? `ویژه شد${clean ? ` («${clean}»)` : ''}` : 'از ویژه‌ها برداشته شد'}`, me)
+    revalidatePath('/counter/today')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+/** The day's announcement: a line on the menu and the homepage («امشب موسیقی زنده داریم»). */
+export async function setAnnouncementAction(text: string): Promise<Done> {
+  try {
+    const me = await actor('today', 'home')
+    const clean = text.replace(/\s+/g, ' ').trim().slice(0, 120)
+    const payload = await getPayloadClient()
+    await payload.updateGlobal({ slug: 'home-page', data: { announcement: clean }, user: me, overrideAccess: false })
+    await logRoom('today', clean ? `اعلان روز: «${clean}»` : 'اعلان روز پاک شد', me)
+    revalidatePath('/counter/today')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}

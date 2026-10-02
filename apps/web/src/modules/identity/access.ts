@@ -1,36 +1,43 @@
 import type { Access, FieldAccess, PayloadRequest } from 'payload'
+import { holds, type KeyHolder, type KeyName } from './keys'
 
 /**
- * Role model (identity domain).
- *  - admin:     everything, including users and destructive actions
- *  - editor:    menu, journal, surveys, homepage
- *  - moderator: voices + survey results (read-only content)
+ * Access (identity domain), built on «تابلوی کلیدها»: every rule asks "does this person hold
+ * one of these keys?". Keys are granted per person by whoever holds the "staff" key
+ * (see ./keys.ts). Checked on the server for every operation, never only in the UI.
  */
-export const ROLES = ['admin', 'editor', 'moderator'] as const
-export type Role = (typeof ROLES)[number]
+const userOf = (req: PayloadRequest) => req.user as (KeyHolder & { id?: number | string }) | null | undefined
 
-type MaybeUser = { roles?: Role[] | null } | null | undefined
+/** Allow anyone holding at least one of these keys. */
+export const allow =
+  (...keys: KeyName[]): Access =>
+  ({ req }) =>
+    holds(userOf(req), ...keys)
 
-export const hasRole = (user: MaybeUser, ...roles: Role[]) =>
-  Boolean(user?.roles?.some((r) => r === 'admin' || roles.includes(r)))
+/** Field-level twin of `allow`. */
+export const allowField =
+  (...keys: KeyName[]): FieldAccess =>
+  ({ req }) =>
+    holds(userOf(req), ...keys)
 
-const userOf = (req: PayloadRequest) => req.user as MaybeUser
+/** Any signed-in, active staff member. */
+export const isStaff: Access = ({ req }) => {
+  const u = userOf(req)
+  return Boolean(u) && u?.active !== false
+}
+export const staffField: FieldAccess = ({ req }) => {
+  const u = userOf(req)
+  return Boolean(u) && u?.active !== false
+}
 
-export const isAdmin: Access = ({ req }) => hasRole(userOf(req), 'admin')
-export const isStaff: Access = ({ req }) => Boolean(userOf(req))
-export const isEditor: Access = ({ req }) => hasRole(userOf(req), 'editor')
-export const isModerator: Access = ({ req }) => hasRole(userOf(req), 'moderator')
-export const isEditorOrModerator: Access = ({ req }) => hasRole(userOf(req), 'editor', 'moderator')
-
-export const staffField: FieldAccess = ({ req }) => Boolean(userOf(req))
-export const adminField: FieldAccess = ({ req }) => hasRole(userOf(req), 'admin')
-export const moderatorField: FieldAccess = ({ req }) => hasRole(userOf(req), 'moderator')
+/** Keys whose work involves uploading pictures (menu art, covers, sleeves, …). */
+export const MEDIA_KEYS: KeyName[] = ['menu', 'journal', 'art', 'events', 'music', 'home', 'settings']
 
 /** Public may read published documents; staff may read drafts too. */
-export const publishedOrStaff: Access = ({ req }) => {
-  if (userOf(req)) return true
+export const publishedOrStaff: Access = (args) => {
+  if (isStaff(args)) return true
   return { _status: { equals: 'published' } }
 }
 
-/** Nobody through the generic REST/GraphQL API: writes happen via validated route handlers. */
+/** Nobody through the generic REST API: writes happen via validated route handlers. */
 export const nobody: Access = () => false

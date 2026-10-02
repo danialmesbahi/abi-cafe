@@ -3,7 +3,7 @@ import type {
   CollectionAfterDeleteHook,
   CollectionConfig,
 } from 'payload'
-import { isAdmin, nobody } from '../access'
+import { allow, nobody } from '../access'
 
 /** Append-only record of sensitive staff actions (moderation, deletions, publishing). */
 export const AuditLog: CollectionConfig = {
@@ -14,7 +14,7 @@ export const AuditLog: CollectionConfig = {
     defaultColumns: ['createdAt', 'actorName', 'action', 'collectionSlug', 'summary'],
     group: { fa: 'دسترسی', en: 'Access' },
   },
-  access: { read: isAdmin, create: nobody, update: nobody, delete: nobody },
+  access: { read: allow('staff'), create: nobody, update: nobody, delete: nobody },
   timestamps: true,
   fields: [
     { name: 'action', type: 'text', required: true, index: true },

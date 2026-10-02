@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { ANALYTICS_EVENTS } from '@abi/contracts/constants'
-import { isAdmin, isStaff, nobody } from '@/modules/identity/access'
+import { allow, nobody } from '@/modules/identity/access'
 
 /**
  * First-party, cookieless product analytics. No IPs, no user agents, no persistent ids:
@@ -15,7 +15,7 @@ export const AnalyticsEvents: CollectionConfig = {
     defaultColumns: ['name', 'path', 'source', 'device', 'createdAt'],
     useAsTitle: 'name',
   },
-  access: { read: isStaff, create: nobody, update: nobody, delete: isAdmin },
+  access: { read: allow('reports'), create: nobody, update: nobody, delete: allow('staff') },
   fields: [
     { name: 'name', type: 'select', options: [...ANALYTICS_EVENTS], required: true, index: true },
     { name: 'path', type: 'text', required: true, index: true },

@@ -72,6 +72,7 @@ export interface Config {
     media: Media;
     'menu-categories': MenuCategory;
     'menu-items': MenuItem;
+    'price-changes': PriceChange;
     posts: Post;
     'journal-categories': JournalCategory;
     tags: Tag;
@@ -94,6 +95,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'menu-categories': MenuCategoriesSelect<false> | MenuCategoriesSelect<true>;
     'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
+    'price-changes': PriceChangesSelect<false> | PriceChangesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'journal-categories': JournalCategoriesSelect<false> | JournalCategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -141,22 +143,34 @@ export interface Config {
   };
 }
 export interface UserAuthOperations {
-  forgotPassword: {
-    email: string;
-    password: string;
-  };
-  login: {
-    email: string;
-    password: string;
-  };
+  forgotPassword:
+    | {
+        email: string;
+      }
+    | {
+        username: string;
+      };
+  login:
+    | {
+        email: string;
+        password: string;
+      }
+    | {
+        password: string;
+        username: string;
+      };
   registerFirstUser: {
-    email: string;
     password: string;
+    username?: string;
+    email?: string;
   };
-  unlock: {
-    email: string;
-    password: string;
-  };
+  unlock:
+    | {
+        email: string;
+      }
+    | {
+        username: string;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -165,10 +179,35 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name: string;
-  roles: ('admin' | 'editor' | 'moderator')[];
+  /**
+   * e.g. morning barista
+   */
+  title?: string | null;
+  keys?:
+    | (
+        | 'today'
+        | 'prices'
+        | 'menu'
+        | 'journal'
+        | 'art'
+        | 'events'
+        | 'music'
+        | 'home'
+        | 'voices'
+        | 'surveys'
+        | 'reports'
+        | 'settings'
+        | 'staff'
+      )[]
+    | null;
+  tagInk?: ('sky' | 'cream' | 'vermilion' | 'tile' | 'saffron' | 'palm') | null;
+  active?: boolean | null;
+  mustChangePassword?: boolean | null;
+  roles?: ('admin' | 'editor' | 'moderator')[] | null;
   updatedAt: string;
   createdAt: string;
-  email: string;
+  email?: string | null;
+  username?: string | null;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
   salt?: string | null;
@@ -350,6 +389,10 @@ export interface MenuItem {
       }[]
     | null;
   status: 'available' | 'soldOut' | 'hidden';
+  /**
+   * Set from the today board; clears itself tomorrow.
+   */
+  soldOutOn?: string | null;
   isSpecial?: boolean | null;
   isRecommended?: boolean | null;
   isNew?: boolean | null;
@@ -360,6 +403,22 @@ export interface MenuItem {
    * Auto-generated from title when empty.
    */
   slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-changes".
+ */
+export interface PriceChange {
+  id: number;
+  item?: (number | null) | MenuItem;
+  itemTitle: string;
+  variant?: string | null;
+  from?: number | null;
+  to?: number | null;
+  by?: (number | null) | User;
+  byName?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -849,6 +908,10 @@ export interface PayloadLockedDocument {
         value: number | MenuItem;
       } | null)
     | ({
+        relationTo: 'price-changes';
+        value: number | PriceChange;
+      } | null)
+    | ({
         relationTo: 'posts';
         value: number | Post;
       } | null)
@@ -932,10 +995,16 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  title?: T;
+  keys?: T;
+  tagInk?: T;
+  active?: T;
+  mustChangePassword?: T;
   roles?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
+  username?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
   salt?: T;
@@ -1089,6 +1158,7 @@ export interface MenuItemsSelect<T extends boolean = true> {
         id?: T;
       };
   status?: T;
+  soldOutOn?: T;
   isSpecial?: T;
   isRecommended?: T;
   isNew?: T;
@@ -1096,6 +1166,21 @@ export interface MenuItemsSelect<T extends boolean = true> {
   tags?: T;
   sortOrder?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "price-changes_select".
+ */
+export interface PriceChangesSelect<T extends boolean = true> {
+  item?: T;
+  itemTitle?: T;
+  variant?: T;
+  from?: T;
+  to?: T;
+  by?: T;
+  byName?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -22,9 +22,9 @@ export default defineConfig({
     launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] },
   },
   projects: [
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /desktop|seo/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: /desktop|seo|counter/ },
     // Real WebKit, iPhone profile: Safari is the phone browser most guests will scan the QR with.
-    { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: /menu|safari/ },
+    { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: /menu|safari|counter/ },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1360, height: 900 } }, testMatch: /desktop|seo|a11y|music/ },
   ],
   webServer: process.env.E2E_BASE_URL

@@ -11,6 +11,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { en } from '@payloadcms/translations/languages/en'
 import { fa } from '@payloadcms/translations/languages/fa'
+import { networkInterfaces } from 'os'
 import path from 'path'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
@@ -25,6 +26,7 @@ import { notifyVoiceTask, purgeAnalyticsTask } from './modules/jobs'
 import { Media } from './modules/media/collections/Media'
 import { Tracks } from './modules/music/collections/Tracks'
 import { MenuCategories } from './modules/menu/collections/MenuCategories'
+import { PriceChanges } from './modules/menu/collections/PriceChanges'
 import { MenuItems } from './modules/menu/collections/MenuItems'
 import { HomePage, SiteSettings } from './modules/site/globals'
 import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
@@ -34,6 +36,19 @@ import { migrations } from './migrations'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+
+/**
+ * In development, staff test on their phones over the café Wi-Fi (http://<this PC's IP>:3000):
+ * Payload only trusts session cookies from listed origins, so list this machine's LAN addresses.
+ * Production trusts the site's own URL only.
+ */
+const devOrigins =
+  process.env.NODE_ENV === 'production'
+    ? []
+    : Object.values(networkInterfaces())
+        .flat()
+        .filter((n) => n && n.family === 'IPv4' && !n.internal)
+        .map((n) => `http://${n!.address}:${process.env.PORT || 3000}`)
 const useS3 = Boolean(process.env.S3_BUCKET)
 
 if (process.env.NODE_ENV === 'production' && (process.env.PAYLOAD_SECRET ?? '').length < 32) {
@@ -43,7 +58,7 @@ if (process.env.NODE_ENV === 'production' && (process.env.PAYLOAD_SECRET ?? '').
 export default buildConfig({
   serverURL: siteUrl,
   secret: process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret',
-  csrf: [siteUrl],
+  csrf: [siteUrl, ...devOrigins],
   cors: [siteUrl],
   admin: {
     user: Users.slug,
@@ -79,6 +94,7 @@ export default buildConfig({
     // menu
     MenuCategories,
     MenuItems,
+    PriceChanges,
     // content
     Posts,
     JournalCategories,

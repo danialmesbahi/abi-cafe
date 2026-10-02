@@ -1,0 +1,73 @@
+import 'server-only'
+import { getPayloadClient } from '@/lib/payload'
+import { asMedia, relativeUrl } from '@/lib/media'
+import { tehranDate } from '@/lib/tehran'
+import { holds } from '@/modules/identity/keys'
+import type { Staff } from '../../session'
+
+export interface BoardItem {
+  id: number
+  title: string
+  thumb: string | null
+  /** «تموم شد» for today only (comes back by itself tomorrow) */
+  outToday: boolean
+  /** marked out in the menu room, until someone puts it back */
+  outLasting: boolean
+  special: boolean
+  note: string
+}
+export interface BoardCategory {
+  id: number
+  title: string
+  ink: string
+  items: BoardItem[]
+}
+export interface Board {
+  categories: BoardCategory[]
+  announcement: string
+  canAnnounce: boolean
+}
+
+/** Everything on the café's chalkboard right now, read with the person's own permissions. */
+export async function getBoard(staff: Staff): Promise<Board> {
+  const payload = await getPayloadClient()
+  const today = tehranDate()
+  const [cats, items, home] = await Promise.all([
+    payload.find({ collection: 'menu-categories', sort: 'order', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
+    payload.find({
+      collection: 'menu-items',
+      where: { status: { not_equals: 'hidden' } },
+      sort: 'sortOrder',
+      limit: 500,
+      depth: 1,
+      pagination: false,
+      user: staff,
+      overrideAccess: false,
+      select: { title: true, image: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true },
+    }),
+    payload.findGlobal({ slug: 'home-page', depth: 0, user: staff, overrideAccess: false, select: { announcement: true } }),
+  ])
+  const byCat = new Map<number, BoardItem[]>()
+  for (const i of items.docs) {
+    const cat = typeof i.category === 'object' && i.category ? i.category.id : (i.category as number)
+    const img = asMedia(i.image)
+    const row: BoardItem = {
+      id: i.id,
+      title: i.title,
+      thumb: relativeUrl(img?.sizes?.thumb?.url || img?.url) ?? null,
+      outToday: i.soldOutOn === today,
+      outLasting: i.status === 'soldOut',
+      special: Boolean(i.isSpecial),
+      note: i.specialNote ?? '',
+    }
+    byCat.set(cat, [...(byCat.get(cat) ?? []), row])
+  }
+  return {
+    categories: cats.docs
+      .filter((c) => c.visible !== false)
+      .map((c) => ({ id: c.id, title: c.title, ink: c.ink ?? 'clay', items: byCat.get(c.id) ?? [] }))
+      .filter((c) => c.items.length),
+    announcement: home.announcement ?? '',
+    canAnnounce: holds(staff, 'home', 'today'),
+  }
+}

@@ -1,0 +1,216 @@
+'use client'
+
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useState, useTransition } from 'react'
+import { normalizeFa } from '@/lib/persian'
+import { Sheet, faNum, useToast } from '../kit'
+import kit from '../rooms.module.css'
+import { saveWindowAction } from './actions'
+import type { Pick, Shelf, Window } from './data'
+import styles from './window.module.css'
+
+/**
+ * «ویترین»: the homepage laid out as it is, top to bottom, in miniature; every pane is
+ * edited where it sits: the headline on the harbour, the four plates on the counter, the
+ * wall's words, the stories on the shelf, the survey invitation by the door.
+ */
+export function ShopWindow({ shelf }: { shelf: Shelf }) {
+  const [w, setW] = useState<Window>(shelf.window)
+  const [dirty, setDirty] = useState(false)
+  const [picking, setPicking] = useState<null | { kind: 'item'; slot: number } | { kind: 'post'; slot: number } | { kind: 'wallLink' }>(null)
+  const [busy, start] = useTransition()
+  const toast = useToast()
+  const set = <K extends keyof Window>(k: K, v: Window[K]) => (setW((x) => ({ ...x, [k]: v })), setDirty(true))
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => dirty && e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  const item = (id: number) => shelf.items.find((i) => i.id === id)
+  const post = (id: number) => shelf.posts.find((p) => p.id === id)
+  const autoItems = shelf.items.filter((i) => i.auto).slice(0, 4)
+  const plates = w.featuredItems.length ? w.featuredItems.map(item).filter(Boolean) : autoItems
+  const stories = w.featuredPosts.length ? w.featuredPosts.map(post).filter(Boolean) : shelf.posts.slice(0, 3)
+
+  return (
+    <div className={styles.room}>
+      <p className={styles.lead}>صفحه‌ی اول، همان‌طور که مهمان از بالا به پایین می‌بیند. روی هر چیز بزن و همان‌جا عوضش کن.</p>
+
+      {/* 1 · the harbour headline */}
+      <section className={`${styles.pane} ${styles.hero}`} aria-label="تیتر بزرگ">
+        <img src="/brand/hero/front-wide-1600.webp" alt="" className={styles.heroArt} />
+        <div className={styles.heroText}>
+          <label className={styles.inline}>
+            <span className="sr-only">تیتر بزرگ</span>
+            <input className={styles.headline} value={w.headline} maxLength={28} onChange={(e) => set('headline', e.target.value)} />
+            <span className={styles.count}>{faNum(w.headline.length)}/۲۸</span>
+          </label>
+          <label className={styles.inline}>
+            <span className="sr-only">جمله‌ی زیر تیتر</span>
+            <textarea className={styles.lede} value={w.lede} maxLength={220} rows={2} placeholder="یک جمله زیر تیتر…" onChange={(e) => set('lede', e.target.value)} />
+          </label>
+        </div>
+      </section>
+
+      {/* 2 · the day's line */}
+      <section className={`${styles.pane} ${styles.chalk}`} aria-label="اعلان امروز">
+        <span className={styles.chalkLabel}>امروز در آبی (اختیاری)</span>
+        <input className={styles.chalkText} value={w.announcement} maxLength={120} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value)} />
+      </section>
+
+      {/* 3 · the counter's four plates */}
+      <section className={styles.pane} aria-label="پیشنهادهای پیشخوان">
+        <input className={styles.paneTitle} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} aria-label="عنوان بخش پیشنهادها" />
+        <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار بشقابی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
+        <ul className={styles.plates}>
+          {Array.from({ length: 4 }, (_, n) => {
+            const it = plates[n]
+            return (
+              <li key={n}>
+                <button type="button" className={styles.plate} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `بشقاب ${n + 1}: ${it.title}. بزن تا عوض شود` : `بشقاب ${n + 1}: خالی`}>
+                  <span className={styles.plateArt}>{it?.thumb ? <img src={it.thumb} alt="" /> : <span className={styles.empty}>+</span>}</span>
+                  <span className={styles.plateName}>{it?.title ?? 'خالی'}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {w.featuredItems.length > 0 && (
+          <button type="button" className={styles.reset} onClick={() => set('featuredItems', [])}>
+            برگرداندن به خودکار
+          </button>
+        )}
+      </section>
+
+      {/* 4 · the wall */}
+      <section className={`${styles.pane} ${styles.wall}`} aria-label="روی دیوار">
+        <img src="/brand/scenes/wall-720.webp" alt="" className={styles.wallArt} />
+        <div className={styles.wallText}>
+          <input className={styles.paneTitle} value={w.wallTitle} maxLength={60} onChange={(e) => set('wallTitle', e.target.value)} aria-label="عنوان دیوار" />
+          <textarea className={kit.textarea} value={w.wallText} maxLength={600} rows={3} placeholder="چند جمله درباره‌ی آنچه این روزها روی دیوار است" onChange={(e) => set('wallText', e.target.value)} aria-label="متن دیوار" />
+          <input className={kit.input} value={w.wallArtist} maxLength={80} placeholder="نام هنرمند (اختیاری)" onChange={(e) => set('wallArtist', e.target.value)} aria-label="نام هنرمند" />
+          <button type="button" className={styles.linkPick} onClick={() => setPicking({ kind: 'wallLink' })}>
+            {w.wallLink ? `پیوند به: ${post(w.wallLink)?.title ?? 'نوشته'}` : 'پیوند به یک نوشته‌ی مجله (اختیاری)'}
+          </button>
+        </div>
+      </section>
+
+      {/* 5 · stories on the shelf */}
+      <section className={styles.pane} aria-label="از مجله">
+        <h3 className={styles.paneTitleStatic}>از مجله</h3>
+        <p className={styles.paneHint}>{w.featuredPosts.length ? 'نوشته‌هایی که خودت انتخاب کردی.' : 'خودکار: تازه‌ترین نوشته‌ها.'}</p>
+        <ul className={styles.stories}>
+          {Array.from({ length: 3 }, (_, n) => {
+            const p = stories[n]
+            return (
+              <li key={n}>
+                <button type="button" className={styles.story} onClick={() => setPicking({ kind: 'post', slot: n })}>
+                  {p?.thumb ? <img src={p.thumb} alt="" /> : <span className={styles.storyEmpty}>+</span>}
+                  <span>{p?.title ?? 'خالی'}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        {w.featuredPosts.length > 0 && (
+          <button type="button" className={styles.reset} onClick={() => set('featuredPosts', [])}>
+            برگرداندن به خودکار
+          </button>
+        )}
+      </section>
+
+      {/* 6 · the survey by the door */}
+      <section className={styles.pane} aria-label="دعوت به نظرسنجی">
+        <h3 className={styles.paneTitleStatic}>دعوت کنار در</h3>
+        <div className={styles.choices}>
+          <button type="button" className={styles.choice} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>
+            خودکار (آخرین نظرسنجی باز)
+          </button>
+          {shelf.surveys.map((s) => (
+            <button key={s.id} type="button" className={styles.choice} aria-pressed={w.survey === s.id} onClick={() => set('survey', s.id)}>
+              {s.title}
+            </button>
+          ))}
+          {!shelf.surveys.length && <span className={styles.paneHint}>نظرسنجی بازی نیست؛ دعوت به گذاشتن صدا نشان داده می‌شود.</span>}
+        </div>
+      </section>
+
+      <div className={styles.saveBar} data-dirty={dirty || undefined}>
+        <span>{dirty ? 'ویترین عوض شده؛ هنوز روی سایت نرفته.' : 'ویترین همان است که روی سایت است.'}</span>
+        <a className={styles.view} href="/" target="_blank" rel="noreferrer">
+          دیدن صفحه‌ی اول
+        </a>
+        <button
+          type="button"
+          className={kit.btnCream}
+          disabled={!dirty || busy}
+          onClick={() =>
+            start(async () => {
+              const r = await saveWindowAction(w)
+              if (!r.ok) return toast.fail(r.error)
+              setDirty(false)
+              toast.say('ویترین چیده شد؛ صفحه‌ی اول همین حالا عوض شد.')
+            })
+          }
+        >
+          {busy ? 'در حال چیدن…' : 'بچین'}
+        </button>
+      </div>
+
+      <Picker
+        open={Boolean(picking)}
+        title={picking?.kind === 'item' ? 'کدام نوشیدنی روی این بشقاب؟' : picking?.kind === 'wallLink' ? 'پیوند به کدام نوشته؟' : 'کدام نوشته؟'}
+        options={picking?.kind === 'item' ? shelf.items : shelf.posts}
+        allowNone={picking?.kind !== 'item' || w.featuredItems.length > 0}
+        onClose={() => setPicking(null)}
+        onPick={(id) => {
+          if (!picking) return
+          if (picking.kind === 'wallLink') set('wallLink', id)
+          else if (picking.kind === 'item') {
+            const base = w.featuredItems.length ? [...w.featuredItems] : autoItems.map((i) => i.id)
+            if (id === null) base.splice(picking.slot, 1)
+            else base[picking.slot] = id
+            set('featuredItems', [...new Set(base.filter((x) => x !== undefined))].slice(0, 4))
+          } else {
+            const base = w.featuredPosts.length ? [...w.featuredPosts] : shelf.posts.slice(0, 3).map((p) => p.id)
+            if (id === null) base.splice(picking.slot, 1)
+            else base[picking.slot] = id
+            set('featuredPosts', [...new Set(base.filter((x) => x !== undefined))].slice(0, 3))
+          }
+          setPicking(null)
+        }}
+      />
+      {toast.view}
+    </div>
+  )
+}
+
+function Picker({ open, title, options, allowNone, onClose, onPick }: { open: boolean; title: string; options: Pick[]; allowNone: boolean; onClose: () => void; onPick: (id: number | null) => void }) {
+  const [q, setQ] = useState('')
+  const needle = normalizeFa(q)
+  const list = options.filter((o) => !needle || normalizeFa(o.title).includes(needle))
+  return (
+    <Sheet open={open} onClose={() => (setQ(''), onClose())} title={title}>
+      <input className={kit.input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو" aria-label="جستجو" />
+      <ul className={styles.pickList}>
+        {allowNone && (
+          <li>
+            <button type="button" className={styles.pick} onClick={() => (setQ(''), onPick(null))}>
+              <span className={styles.pickNone}>×</span>
+              خالی بماند
+            </button>
+          </li>
+        )}
+        {list.map((o) => (
+          <li key={o.id}>
+            <button type="button" className={styles.pick} onClick={() => (setQ(''), onPick(o.id))}>
+              {o.thumb ? <img src={o.thumb} alt="" loading="lazy" /> : <span className={styles.pickNone} />}
+              {o.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
+  )
+}

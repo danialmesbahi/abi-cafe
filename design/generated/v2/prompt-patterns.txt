@@ -1,0 +1,41 @@
+You are designing background PATTERNS for «کافه آبی» (Cafe Abi), a small art café on the sea front of Bushehr, Iran.
+The attached images are the café's own references: its logo (Persian calligraphy «آبی» inside a loose oval, a little fish
+in a square at the bottom), the whale-shark stamp and the dhow (لنج) at sunset stamp printed on its paper menu, the
+whale-tail necklace hanging on a papier-mâché whale in the café, and the café's hand-drawn illustration style.
+The logo as vector is at apps/web/public/brand/logo-mark.svg. The site's illustrations are in apps/web/public/brand/
+(art/, items/, scenes/) if you want to look at the drawing style.
+
+TASK: author 6 different seamless SVG pattern tiles, as hand-written SVG code (not raster, no <image>, no text/letters
+except shapes taken from the logo path). They will sit BEHIND content on these surfaces:
+  - the navy staff room wall (#0b1033 / #1b2563)
+  - the navy menu masthead (#1f2466)
+  - a sky-blue stage behind a drawn drink (radial #6fa5d4 → #3f6fae)
+So they must be quiet: beautiful when you look, invisible when you read. Sparse, small motifs (roughly 10–22px each),
+generous empty space, no dense textures, no high-contrast lines, nothing that looks like a star of David, a pentagram,
+an 8-point star, or a TV-network logo. Avoid strict grids: scatter motifs by hand inside the tile so the repeat does not
+read as rows (but keep it seamless: any motif crossing an edge must be repeated on the opposite edge).
+
+Ideas drawn from the café (pick the 6 strongest; you may combine):
+  1. whale sharks (spotted body, like the stamp) gliding diagonally with a few bubbles
+  2. whale tails diving, with ripple rings (from the necklace)
+  3. tiny dhows (لنج) on short hand-drawn wave strokes, a sun dot
+  4. postage-stamp outlines with perforated edges, each holding a tiny motif (fish, wave, bean), scattered and tilted
+  5. the logo's little fish in its square, swimming in loose schools
+  6. the logo's loose oval ring and calligraphic strokes as a calm, abstract mark field
+  7. a café doodle field: coffee bean, Persian tea glass (استکان), cup, a steam curl, all in one line weight
+  8. Bushehr shanashil (wooden balcony lattice) reduced to a very light, airy line motif
+
+TECHNICAL RULES (important):
+  - Each file: design/patterns/codex/<slug>.svg, root <svg xmlns="http://www.w3.org/2000/svg" width="W" height="H"> with
+    W and H between 80 and 220 px. No viewBox scaling tricks, no <pattern>, no <defs>/<use>/<style>/<filter>/<mask>,
+    no ids, no CSS. Only <g>, <path>, <circle>, <ellipse>, <rect>, <line>, <polyline>, <polygon> with transform allowed.
+  - Draw everything in ONE colour #ffffff (strokes and small fills) at FULL opacity; one optional accent colour #d9b26a
+    (brass) for at most 1–2 tiny dots per tile. The site applies opacity later (about 0.2–0.3).
+  - Strokes 1.1–1.6px, stroke-linecap round, stroke-linejoin round. Keep each file under 3 KB, paths rounded to 1 decimal.
+  - It must tile seamlessly when repeated as a CSS background (background-repeat: repeat).
+Then write design/patterns/codex/preview.html that shows every tile repeated as a CSS background (data-URI or relative
+url) on the three surfaces above at opacity 0.26 (wrap the tile in a <g opacity> or use an overlay; any way that shows
+the real look), each labelled with its slug and a one-line Persian name. Also write design/patterns/codex/NOTES.md:
+for each pattern, the slug, a short Persian name, which reference it comes from, and the tile size.
+If node and playwright are available (the repo has @playwright/test under apps/web/node_modules), render the preview to
+design/patterns/codex/preview.png (full page, 1400px wide). Do not change any file outside design/patterns/codex/.

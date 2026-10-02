@@ -13,7 +13,7 @@ export const notifyVoiceTask: TaskConfig<{ input: { voiceId: string }; output: {
   handler: async ({ input, req }) => {
     const moderators = await req.payload.find({
       collection: 'users',
-      where: { roles: { in: ['admin', 'moderator'] } },
+      where: { and: [{ active: { not_equals: false } }, { or: [{ keys: { in: ['voices'] } }, { roles: { in: ['admin', 'moderator'] } }] }] },
       limit: 20,
       depth: 0,
       overrideAccess: true,
@@ -23,7 +23,7 @@ export const notifyVoiceTask: TaskConfig<{ input: { voiceId: string }; output: {
       await req.payload.sendEmail({
         to,
         subject: 'صدای تازه در انتظار شنیدن | کافه آبی',
-        text: `یک صدای تازه رسیده است. برای شنیدن و بررسی: /admin/collections/voices/${input.voiceId}`,
+        text: `یک صدای تازه روی تلفن قرمز رسیده است. برای شنیدن: ${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/counter/voices`,
       })
     }
     req.payload.logger.info({ msg: 'voice awaiting moderation', voiceId: input.voiceId })

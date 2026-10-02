@@ -1,0 +1,129 @@
+import { expect, request, test, type Page } from '@playwright/test'
+import { adminApi, BASE, KEEPER } from './helpers'
+
+/**
+ * The rooms behind the doors: every door opens a designed room (never the raw panel), the
+ * raw panel is the keeper's alone, and the daily rooms really change what guests see.
+ */
+test.describe.configure({ mode: 'serial' })
+
+async function signIn(page: Page, id = KEEPER.id, password = KEEPER.password) {
+  await page.goto('/counter/login', { waitUntil: 'networkidle' })
+  await page.getByLabel('نام کاربری').fill(id)
+  await page.getByLabel('رمز', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'بچرخان' }).click()
+  await expect(page).not.toHaveURL(/\/counter\/login$/, { timeout: 20_000 })
+}
+
+const ROOMS: [string, string][] = [
+  ['/counter/today', 'امروز پشت پیشخوان'],
+  ['/counter/prices', 'قیمت‌ها'],
+  ['/counter/menu', 'منو'],
+  ['/counter/voices', 'صداها'],
+  ['/counter/surveys', 'نظرسنجی‌ها'],
+  ['/counter/journal', 'مجله'],
+  ['/counter/music', 'گرامافون'],
+  ['/counter/home', 'صفحهٔ اول'],
+  ['/counter/reports', 'آمار'],
+  ['/counter/settings', 'تنظیمات کافه'],
+]
+
+test('every door opens its own room, none opens the raw panel', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await signIn(page)
+  const doors = page.locator('a[class*="doorCard"]')
+  const hrefs = await doors.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))
+  expect(hrefs.length).toBeGreaterThan(5)
+  for (const h of hrefs) expect(h).toMatch(/^\/counter\//)
+  for (const [path, title] of ROOMS) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+  }
+  expect(errors).toEqual([])
+})
+
+test('a barista: only the chalkboard; the panel and other rooms send them back', async ({ page }) => {
+  const admin = await adminApi()
+  const username = `r${Date.now().toString(36)}`
+  const password = `pw-${Math.random().toString(36).slice(2)}-x`
+  const created = await admin.post('/api/users', { data: { name: 'باریستای آزمایشی اتاق‌ها', username, password, keys: ['today'], active: true, mustChangePassword: false } })
+  expect(created.ok()).toBeTruthy()
+  const id = (await created.json()).doc.id as number
+  try {
+    await signIn(page, username, password)
+    await page.goto('/counter/today')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('امروز پشت پیشخوان')
+    for (const path of ['/counter/prices', '/counter/menu', '/counter/settings', '/counter/keys']) {
+      await page.goto(path)
+      await expect(page).toHaveURL(/\/counter$/)
+    }
+    await page.goto('/admin')
+    await expect(page).toHaveURL(/\/counter$/)
+    // and the API agrees: no users list beyond themselves, no audit log
+    const ctx = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE } })
+    const { token } = await (await ctx.post('/api/users/login', { data: { username, password } })).json()
+    const asBarista = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE, Authorization: `JWT ${token}` } })
+    const users = (await (await asBarista.get('/api/users?depth=0&limit=50')).json()).docs as { id: number }[]
+    expect(users.map((u) => u.id)).toEqual([id])
+    expect((await asBarista.get('/api/audit-log?limit=1')).status()).toBe(403)
+  } finally {
+    await admin.delete(`/api/users/${id}`)
+  }
+})
+
+test('the chalkboard: «تموم شد» reaches the guests\' menu at once, and comes back', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/counter/today', { waitUntil: 'networkidle' })
+  const tile = page.getByRole('button', { name: /^لته کلاسیک:/ })
+  await expect(tile).toHaveAttribute('aria-pressed', 'false')
+  await tile.click()
+  await expect(page.getByRole('status')).toContainText('امروز تموم شد')
+  await expect(tile).toHaveAttribute('aria-pressed', 'true')
+
+  await page.goto('/menu', { waitUntil: 'networkidle' })
+  await expect(page.locator('[data-slug="latte"]').first()).toHaveAttribute('data-soldout', 'true')
+
+  await page.goto('/counter/today', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /^لته کلاسیک:/ }).click()
+  await expect(page.getByRole('status')).toContainText('دوباره هست')
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(page.getByRole('button', { name: /^لته کلاسیک:/ })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('prices: the register changes a price, the price book writes it down', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/counter/prices', { waitUntil: 'networkidle' })
+  const line = page.getByRole('button', { name: /^اسپرسو،/ })
+  const before = await line.getAttribute('aria-label')
+  await line.click()
+  await page.getByRole('button', { name: '+ ۵٬۰۰۰' }).click()
+  await page.getByRole('button', { name: 'ثبت قیمت' }).click()
+  await expect(page.getByRole('status')).toContainText('←')
+  await page.reload({ waitUntil: 'networkidle' })
+  expect(await page.getByRole('button', { name: /^اسپرسو،/ }).getAttribute('aria-label')).not.toBe(before)
+  await page.getByRole('button', { name: /دفتر قیمت‌ها/ }).click()
+  await expect(page.getByRole('dialog', { name: 'دفتر قیمت‌ها' })).toContainText('اسپرسو')
+  await page.keyboard.press('Escape')
+  // back as it was
+  await page.getByRole('button', { name: /^اسپرسو،/ }).click()
+  await page.getByRole('button', { name: '− ۵٬۰۰۰' }).click()
+  await page.getByRole('button', { name: 'ثبت قیمت' }).click()
+  await expect(page.getByRole('status')).toContainText('←')
+  await page.reload({ waitUntil: 'networkidle' })
+  expect(await page.getByRole('button', { name: /^اسپرسو،/ }).getAttribute('aria-label')).toBe(before)
+})
+
+test('a11y: the rooms have no serious or critical axe violations', async ({ page }) => {
+  const { default: AxeBuilder } = await import('@axe-core/playwright')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await signIn(page)
+  const found: string[] = []
+  for (const [path] of ROOMS) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    found.push(...bad.map((v) => `${path} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`))
+  }
+  expect(found).toEqual([])
+})

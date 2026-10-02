@@ -63,11 +63,12 @@
   opacity: 0.78;
 }
 .mood {
-  color: var(--ink-line);
-  font-weight: 700;
+  /* the mood's own ink, deepened enough to read as text (saffron and sky are too light alone) */
+  color: color-mix(in oklab, var(--ink-line) 58%, #10142e);
+  font-weight: 800;
 }
 [data-tone='dark'] .mood {
-  filter: brightness(1.25);
+  color: color-mix(in oklab, var(--ink-line) 70%, #ffffff);
 }
 .caption {
   margin-block-start: 0.3rem;

@@ -1,16 +1,16 @@
 # Graph Report - Abi Cafe  (2026-10-03)
 
 ## Corpus Check
-- 227 files · ~107,009 words
+- 227 files · ~107,022 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1296 nodes · 3105 edges · 92 communities (85 shown, 7 thin omitted)
+- 1296 nodes · 3105 edges · 91 communities (84 shown, 7 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 81 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `57e1505c`
+- Built from commit: `f77e22fe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -58,7 +58,7 @@
 - payload.config.ts
 - relativeUrl
 - counter.spec.ts
-- Shell.tsx
+- session.ts
 - proxy.ts
 - RichText.tsx
 - Posts.ts
@@ -73,7 +73,6 @@
 - import-music.ts
 - [...slug]/route.ts
 - MenuExperience.tsx
-- session.ts
 - menu/data.ts
 - SurveyResults.tsx
 - Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log)
@@ -112,12 +111,12 @@
   CLAUDE.md → apps/web/src/modules/counter/rooms/server.ts
 - `Access always checked on the server, not by hiding buttons` --references--> `actor()`  [INFERRED]
   docs/phase2-design-fa.md → apps/web/src/modules/counter/rooms/server.ts
-- `Adding future modules (store, artists, events, membership)` --semantically_similar_to--> `Adding a staff area: key -> door -> room -> collection access`  [INFERRED] [semantically similar]
-  docs/architecture.md → CLAUDE.md
 - `Never invent café facts (prices, address, hours)` --semantically_similar_to--> `Nothing fabricated is published`  [INFERRED] [semantically similar]
   CLAUDE.md → docs/phase2-design-fa.md
 - `Never-rules (no secrets in git, no direct push to main, no fake café facts, no default pages)` --semantically_similar_to--> `Never invent café facts (prices, address, hours)`  [INFERRED] [semantically similar]
   docs/team-workflow-fa.md → CLAUDE.md
+- `Adding future modules (store, artists, events, membership)` --semantically_similar_to--> `Adding a staff area: key -> door -> room -> collection access`  [INFERRED] [semantically similar]
+  docs/architecture.md → CLAUDE.md
 
 ## Import Cycles
 - None detected.
@@ -127,7 +126,7 @@
 - **Adding a staff area: key, door, room, actor guard** — apps_web_src_modules_identity_keys, apps_web_src_modules_counter_doors, apps_web_src_modules_counter_rooms_server_actor, claude_adding_area_procedure, docs_architecture_adding_future_modules, docs_phase2_design_fa_access_keys [INFERRED 0.85]
 - **Today-only state that expires by Tehran date** — docs_phase2_design_fa_today_expiry_principle, docs_phase2_design_fa_menuitems_soldout, docs_phase2_design_fa_todayboard, docs_staff_guide_fa_chalkboard_room, apps_web_src_lib_tehran [INFERRED 0.85]
 
-## Communities (92 total, 7 thin omitted)
+## Communities (91 total, 7 thin omitted)
 
 ### Community 0 - "getPayloadClient"
 Cohesion: 0.17
@@ -142,8 +141,8 @@ Cohesion: 0.11
 Nodes (27): Block, blockNode(), el(), FigureImage, imageOf(), Lex, lexText(), newKey() (+19 more)
 
 ### Community 3 - "requireStaff"
-Cohesion: 0.14
-Nodes (17): MePage(), dynamic, MenuRoom(), metadata, dynamic, metadata, dynamic, metadata (+9 more)
+Cohesion: 0.13
+Nodes (20): MePage(), dynamic, MenuRoom(), metadata, dynamic, metadata, PricesPage(), dynamic (+12 more)
 
 ### Community 4 - "dependencies"
 Cohesion: 0.05
@@ -234,8 +233,8 @@ Cohesion: 0.21
 Nodes (17): فاز ۲: داده، منطق و پنل کافه (Phase 2 design), Access keys (امروز، قیمت‌ها، منو، مجله، هنر، رویدادها، گرامافون، صفحه‌ی اول، صداها، نظرسنجی‌ها، آمار، تنظیمات کافه، کارکنان), Artists and Exhibitions collections, Every change is logged (AuditLog: who, when, what), پشت پیشخوان (staff space /counter), در آبی (blue door login), امروز (staff home: greeting + doors for held keys), Events collection (music nights, workshops) (+9 more)
 
 ### Community 27 - "doors.ts"
-Cohesion: 0.20
-Nodes (11): dynamic, metadata, TodayRoom(), tehranDate(), tehranDayLine(), Door, doorsFor(), fa() (+3 more)
+Cohesion: 0.17
+Nodes (16): art(), dayLine(), dynamic, HELLO, hourNow(), LINE, metadata, Part (+8 more)
 
 ### Community 28 - "SurveyRunner.tsx"
 Cohesion: 0.14
@@ -290,16 +289,16 @@ Cohesion: 0.15
 Nodes (11): Args, Authors, group, JournalCategories, Tags, notifyVoiceTask, purgeAnalyticsTask, MenuCategories (+3 more)
 
 ### Community 41 - "relativeUrl"
-Cohesion: 0.24
-Nodes (13): PricesPage(), asMedia(), MediaLike, ORIGIN, relativeUrl(), thumb(), getPriceBook(), BoardCategory (+5 more)
+Cohesion: 0.19
+Nodes (15): dynamic, metadata, TodayRoom(), asMedia(), MediaLike, ORIGIN, relativeUrl(), tehranDate() (+7 more)
 
 ### Community 42 - "counter.spec.ts"
 Cohesion: 0.24
 Nodes (5): adminApi(), BASE, KEEPER, ROOMS, created
 
-### Community 43 - "Shell.tsx"
-Cohesion: 0.15
-Nodes (18): dynamic, metadata, art(), dayLine(), dynamic, HELLO, hourNow(), LINE (+10 more)
+### Community 43 - "session.ts"
+Cohesion: 0.19
+Nodes (14): dynamic, metadata, dynamic, metadata, VoicesRoom(), GLYPH, INK_HEX, KeyArt() (+6 more)
 
 ### Community 44 - "proxy.ts"
 Cohesion: 0.22
@@ -356,10 +355,6 @@ Nodes (6): DELETE, GET, OPTIONS, PATCH, POST, PUT
 ### Community 57 - "MenuExperience.tsx"
 Cohesion: 0.21
 Nodes (12): formatPrice(), ItemCard(), ItemSheet(), Daypart, daypartNow(), MenuExperience(), reduced(), suggest() (+4 more)
-
-### Community 58 - "session.ts"
-Cohesion: 0.39
-Nodes (6): dynamic, metadata, VoicesRoom(), getBooth(), Staff, holds()
 
 ### Community 59 - "menu/data.ts"
 Cohesion: 0.16
@@ -431,11 +426,11 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Morning daily job (archive board, expire sold-out, roll up stats)` and `Today-only things expire by date (no cron)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `MenuDesk.tsx`, `requireStaff`, `security.ts`, `keys.ts`, `absolute`, `[locale]/page.tsx`, `PricesRoom.tsx`, `journal/[slug]/page.tsx`, `src/constants.ts`, `contracts/src/index.ts`, `faNum`, `doors.ts`, `SurveyRunner.tsx`, `Notebook.tsx`, `[locale]/journal/page.tsx`, `Surveys.ts`, `Booth.tsx`, `saveItemAction`, `relativeUrl`, `SignboardRoom.tsx`, `[locale]/layout.tsx`, `session.ts`, `menu/data.ts`, `[locale]/voices/page.tsx`, `home/data.ts`, `reports/page.tsx`?**
+- **Why does `getPayloadClient` connect `getPayloadClient` to `MenuDesk.tsx`, `requireStaff`, `security.ts`, `keys.ts`, `absolute`, `[locale]/page.tsx`, `PricesRoom.tsx`, `journal/[slug]/page.tsx`, `src/constants.ts`, `contracts/src/index.ts`, `faNum`, `doors.ts`, `SurveyRunner.tsx`, `Notebook.tsx`, `[locale]/journal/page.tsx`, `Surveys.ts`, `Booth.tsx`, `saveItemAction`, `relativeUrl`, `session.ts`, `SignboardRoom.tsx`, `[locale]/layout.tsx`, `menu/data.ts`, `[locale]/voices/page.tsx`, `home/data.ts`, `reports/page.tsx`?**
   _High betweenness centrality (0.124) - this node is a cross-community bridge._
-- **Why does `CLAUDE.md (project instructions for Claude)` connect `CLAUDE.md (project instructions for Claude)` to `getPayloadClient`, `proxy.ts`, `Architecture doc`, `کار تیمی (Team workflow guide)`, `faNum`, `فاز ۲: داده، منطق و پنل کافه (Phase 2 design)`, `doors.ts`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Why does `holds()` connect `session.ts` to `getPayloadClient`, `Surveys.ts`, `requireStaff`, `Users.ts`, `saveItemAction`, `revalidate.ts`, `access.ts`, `keys.ts`, `menu/data.ts`, `relativeUrl`, `Shell.tsx`, `src/constants.ts`, `globals.ts`, `doors.ts`?**
+- **Why does `CLAUDE.md (project instructions for Claude)` connect `CLAUDE.md (project instructions for Claude)` to `getPayloadClient`, `relativeUrl`, `proxy.ts`, `Architecture doc`, `کار تیمی (Team workflow guide)`, `faNum`, `فاز ۲: داده، منطق و پنل کافه (Phase 2 design)`, `doors.ts`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `holds()` connect `session.ts` to `getPayloadClient`, `Surveys.ts`, `requireStaff`, `Users.ts`, `saveItemAction`, `revalidate.ts`, `access.ts`, `keys.ts`, `menu/data.ts`, `relativeUrl`, `src/constants.ts`, `globals.ts`, `doors.ts`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **What connects `dirname`, `httpsSite`, `csp` to the rest of the system?**
   _346 weakly-connected nodes found - possible documentation gaps or missing edges._

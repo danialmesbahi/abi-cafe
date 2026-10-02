@@ -587,6 +587,19 @@
       "source_location": "L12"
     },
     {
+      "id": "apps_web_src_app_counter_counter_page_part",
+      "label": "Part",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 27,
+      "community_name": "doors.ts",
+      "file_type": "code",
+      "norm_label": "part",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L21"
+    },
+    {
       "id": "apps_web_src_modules_counter_doors_door",
       "label": "Door",
       "_callable": true,
@@ -951,17 +964,17 @@
       "source_location": "L19"
     },
     {
-      "id": "apps_web_src_app_counter_counter_page_part",
-      "label": "Part",
+      "id": "apps_web_src_modules_counter_session_staff",
+      "label": "Staff",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
-      "norm_label": "part",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L21"
+      "norm_label": "staff",
+      "source_file": "apps/web/src/modules/counter/session.ts",
+      "source_location": "L14"
     },
     {
       "id": "apps_web_src_i18n_config_locale",
@@ -1144,19 +1157,6 @@
       "norm_label": "daypart",
       "source_file": "apps/web/src/modules/menu/components/MenuExperience.tsx",
       "source_location": "L22"
-    },
-    {
-      "id": "apps_web_src_modules_counter_session_staff",
-      "label": "Staff",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "staff",
-      "source_file": "apps/web/src/modules/counter/session.ts",
-      "source_location": "L14"
     },
     {
       "id": "apps_web_src_modules_counter_rooms_journal_data_sheet",
@@ -3431,52 +3431,64 @@
       "source_location": "L39"
     },
     {
-      "id": "apps_web_src_app_counter_counter_today_page_todayroom",
-      "label": "TodayRoom()",
+      "id": "apps_web_src_app_counter_counter_page_art",
+      "label": "art()",
       "_callable": true,
       "_origin": "ast",
       "community": 27,
       "community_name": "doors.ts",
       "file_type": "code",
-      "norm_label": "todayroom()",
-      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
-      "source_location": "L12"
+      "norm_label": "art()",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L32"
     },
     {
-      "id": "apps_web_src_lib_tehran_tehrandate",
-      "label": "tehranDate()",
+      "id": "apps_web_src_app_counter_counter_page_dayline",
+      "label": "dayLine()",
       "_callable": true,
       "_origin": "ast",
       "community": 27,
       "community_name": "doors.ts",
       "file_type": "code",
-      "norm_label": "tehrandate()",
-      "source_file": "apps/web/src/lib/tehran.ts",
-      "source_location": "L8"
+      "norm_label": "dayline()",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L18"
     },
     {
-      "id": "apps_web_src_lib_tehran_tehrandayline",
-      "label": "tehranDayLine()",
+      "id": "apps_web_src_app_counter_counter_page_hournow",
+      "label": "hourNow()",
       "_callable": true,
       "_origin": "ast",
       "community": 27,
       "community_name": "doors.ts",
       "file_type": "code",
-      "norm_label": "tehrandayline()",
-      "source_file": "apps/web/src/lib/tehran.ts",
-      "source_location": "L13"
-    },
-    {
-      "id": "apps_web_src_lib_tehran_tehranhour",
-      "label": "tehranHour()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 27,
-      "community_name": "doors.ts",
-      "file_type": "code",
-      "norm_label": "tehranhour()",
-      "source_file": "apps/web/src/lib/tehran.ts",
+      "norm_label": "hournow()",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
       "source_location": "L17"
+    },
+    {
+      "id": "apps_web_src_app_counter_counter_page_partof",
+      "label": "partOf()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 27,
+      "community_name": "doors.ts",
+      "file_type": "code",
+      "norm_label": "partof()",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L22"
+    },
+    {
+      "id": "apps_web_src_app_counter_counter_page_todaypage",
+      "label": "TodayPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 27,
+      "community_name": "doors.ts",
+      "file_type": "code",
+      "norm_label": "todaypage()",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L34"
     },
     {
       "id": "apps_web_src_modules_counter_doors_doorsfor",
@@ -3719,6 +3731,18 @@
       "source_location": "L11"
     },
     {
+      "id": "apps_web_src_app_counter_counter_prices_page_pricespage",
+      "label": "PricesPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "requireStaff",
+      "file_type": "code",
+      "norm_label": "pricespage()",
+      "source_file": "apps/web/src/app/(counter)/counter/prices/page.tsx",
+      "source_location": "L11"
+    },
+    {
       "id": "apps_web_src_app_counter_counter_settings_page_settingsroom",
       "label": "SettingsRoom()",
       "_callable": true,
@@ -3755,6 +3779,18 @@
       "source_location": "L68"
     },
     {
+      "id": "apps_web_src_modules_counter_rooms_prices_data_getpricebook",
+      "label": "getPriceBook()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "requireStaff",
+      "file_type": "code",
+      "norm_label": "getpricebook()",
+      "source_file": "apps/web/src/modules/counter/rooms/prices/data.ts",
+      "source_location": "L45"
+    },
+    {
       "id": "apps_web_src_modules_counter_rooms_roomhead_roomhead",
       "label": "RoomHead()",
       "_callable": true,
@@ -3789,6 +3825,18 @@
       "norm_label": "requirestaff()",
       "source_file": "apps/web/src/modules/counter/session.ts",
       "source_location": "L26"
+    },
+    {
+      "id": "apps_web_src_modules_menu_queries_issoldout",
+      "label": "isSoldOut()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "requireStaff",
+      "file_type": "code",
+      "norm_label": "issoldout()",
+      "source_file": "apps/web/src/modules/menu/queries.ts",
+      "source_location": "L53"
     },
     {
       "id": "apps_web_src_modules_counter_rooms_surveys_actions_deletesurveyaction",
@@ -4607,16 +4655,16 @@
       "source_location": "L21"
     },
     {
-      "id": "apps_web_src_app_counter_counter_prices_page_pricespage",
-      "label": "PricesPage()",
+      "id": "apps_web_src_app_counter_counter_today_page_todayroom",
+      "label": "TodayRoom()",
       "_callable": true,
       "_origin": "ast",
       "community": 41,
       "community_name": "relativeUrl",
       "file_type": "code",
-      "norm_label": "pricespage()",
-      "source_file": "apps/web/src/app/(counter)/counter/prices/page.tsx",
-      "source_location": "L11"
+      "norm_label": "todayroom()",
+      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
+      "source_location": "L12"
     },
     {
       "id": "apps_web_src_lib_media_asmedia",
@@ -4643,6 +4691,42 @@
       "source_location": "L10"
     },
     {
+      "id": "apps_web_src_lib_tehran_tehrandate",
+      "label": "tehranDate()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "relativeUrl",
+      "file_type": "code",
+      "norm_label": "tehrandate()",
+      "source_file": "apps/web/src/lib/tehran.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "apps_web_src_lib_tehran_tehrandayline",
+      "label": "tehranDayLine()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "relativeUrl",
+      "file_type": "code",
+      "norm_label": "tehrandayline()",
+      "source_file": "apps/web/src/lib/tehran.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "apps_web_src_lib_tehran_tehranhour",
+      "label": "tehranHour()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "relativeUrl",
+      "file_type": "code",
+      "norm_label": "tehranhour()",
+      "source_file": "apps/web/src/lib/tehran.ts",
+      "source_location": "L17"
+    },
+    {
       "id": "apps_web_src_modules_counter_rooms_home_data_thumb",
       "label": "thumb()",
       "_callable": true,
@@ -4655,18 +4739,6 @@
       "source_location": "L33"
     },
     {
-      "id": "apps_web_src_modules_counter_rooms_prices_data_getpricebook",
-      "label": "getPriceBook()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "relativeUrl",
-      "file_type": "code",
-      "norm_label": "getpricebook()",
-      "source_file": "apps/web/src/modules/counter/rooms/prices/data.ts",
-      "source_location": "L45"
-    },
-    {
       "id": "apps_web_src_modules_counter_rooms_today_data_getboard",
       "label": "getBoard()",
       "_callable": true,
@@ -4677,18 +4749,6 @@
       "norm_label": "getboard()",
       "source_file": "apps/web/src/modules/counter/rooms/today/data.ts",
       "source_location": "L32"
-    },
-    {
-      "id": "apps_web_src_modules_menu_queries_issoldout",
-      "label": "isSoldOut()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "relativeUrl",
-      "file_type": "code",
-      "norm_label": "issoldout()",
-      "source_file": "apps/web/src/modules/menu/queries.ts",
-      "source_location": "L53"
     },
     {
       "id": "apps_web_src_modules_menu_queries_toitemvm",
@@ -4775,64 +4835,16 @@
       "source_location": "L10"
     },
     {
-      "id": "apps_web_src_app_counter_counter_page_art",
-      "label": "art()",
+      "id": "apps_web_src_app_counter_counter_voices_page_voicesroom",
+      "label": "VoicesRoom()",
       "_callable": true,
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
-      "norm_label": "art()",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L32"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_page_dayline",
-      "label": "dayLine()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "Shell.tsx",
-      "file_type": "code",
-      "norm_label": "dayline()",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L18"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_page_hournow",
-      "label": "hourNow()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "Shell.tsx",
-      "file_type": "code",
-      "norm_label": "hournow()",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L17"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_page_partof",
-      "label": "partOf()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "Shell.tsx",
-      "file_type": "code",
-      "norm_label": "partof()",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L22"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_page_todaypage",
-      "label": "TodayPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "Shell.tsx",
-      "file_type": "code",
-      "norm_label": "todaypage()",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L34"
+      "norm_label": "voicesroom()",
+      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
+      "source_location": "L11"
     },
     {
       "id": "apps_web_src_modules_counter_components_keyart_keyart",
@@ -4840,7 +4852,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "keyart()",
       "source_file": "apps/web/src/modules/counter/components/KeyArt.tsx",
@@ -4852,11 +4864,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "shell()",
       "source_file": "apps/web/src/modules/counter/components/Shell.tsx",
       "source_location": "L32"
+    },
+    {
+      "id": "apps_web_src_modules_counter_rooms_voices_data_getbooth",
+      "label": "getBooth()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "session.ts",
+      "file_type": "code",
+      "norm_label": "getbooth()",
+      "source_file": "apps/web/src/modules/counter/rooms/voices/data.ts",
+      "source_location": "L26"
+    },
+    {
+      "id": "apps_web_src_modules_identity_keys_holds",
+      "label": "holds()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "session.ts",
+      "file_type": "code",
+      "norm_label": "holds()",
+      "source_file": "apps/web/src/modules/identity/keys.ts",
+      "source_location": "L67"
     },
     {
       "id": "apps_web_src_proxy_holdskeeperkey",
@@ -5469,42 +5505,6 @@
       "norm_label": "emblem()",
       "source_file": "apps/web/src/ui/Emblem.tsx",
       "source_location": "L84"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_voices_page_voicesroom",
-      "label": "VoicesRoom()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "voicesroom()",
-      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
-      "source_location": "L11"
-    },
-    {
-      "id": "apps_web_src_modules_counter_rooms_voices_data_getbooth",
-      "label": "getBooth()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "getbooth()",
-      "source_file": "apps/web/src/modules/counter/rooms/voices/data.ts",
-      "source_location": "L26"
-    },
-    {
-      "id": "apps_web_src_modules_identity_keys_holds",
-      "label": "holds()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "holds()",
-      "source_file": "apps/web/src/modules/identity/keys.ts",
-      "source_location": "L67"
     },
     {
       "id": "apps_web_src_app_counter_counter_journal_page_journalroom",
@@ -8719,48 +8719,59 @@
       "source_location": "L14"
     },
     {
-      "id": "apps_web_src_app_counter_counter_today_page",
-      "label": "today/page.tsx",
+      "id": "apps_web_src_app_counter_counter_page",
+      "label": "counter/page.tsx",
       "_origin": "ast",
       "community": 27,
       "community_name": "doors.ts",
       "file_type": "code",
-      "norm_label": "today/page.tsx",
-      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
+      "norm_label": "counter/page.tsx",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_web_src_app_counter_counter_today_page_dynamic",
+      "id": "apps_web_src_app_counter_counter_page_dynamic",
       "label": "dynamic",
       "_origin": "ast",
       "community": 27,
       "community_name": "doors.ts",
       "file_type": "code",
       "norm_label": "dynamic",
-      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
-      "source_location": "L10"
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L14"
     },
     {
-      "id": "apps_web_src_app_counter_counter_today_page_metadata",
+      "id": "apps_web_src_app_counter_counter_page_hello",
+      "label": "HELLO",
+      "_origin": "ast",
+      "community": 27,
+      "community_name": "doors.ts",
+      "file_type": "code",
+      "norm_label": "hello",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L23"
+    },
+    {
+      "id": "apps_web_src_app_counter_counter_page_line",
+      "label": "LINE",
+      "_origin": "ast",
+      "community": 27,
+      "community_name": "doors.ts",
+      "file_type": "code",
+      "norm_label": "line",
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L25"
+    },
+    {
+      "id": "apps_web_src_app_counter_counter_page_metadata",
       "label": "metadata",
       "_origin": "ast",
       "community": 27,
       "community_name": "doors.ts",
       "file_type": "code",
       "norm_label": "metadata",
-      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
-      "source_location": "L9"
-    },
-    {
-      "id": "apps_web_src_lib_tehran",
-      "label": "tehran.ts",
-      "_origin": "ast",
-      "community": 27,
-      "community_name": "doors.ts",
-      "file_type": "code",
-      "norm_label": "tehran.ts",
-      "source_file": "apps/web/src/lib/tehran.ts",
-      "source_location": "L1"
+      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "source_location": "L13"
     },
     {
       "id": "apps_web_src_modules_counter_doors",
@@ -10512,6 +10523,39 @@
       "source_location": "L52"
     },
     {
+      "id": "apps_web_src_app_counter_counter_today_page",
+      "label": "today/page.tsx",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "relativeUrl",
+      "file_type": "code",
+      "norm_label": "today/page.tsx",
+      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_web_src_app_counter_counter_today_page_dynamic",
+      "label": "dynamic",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "relativeUrl",
+      "file_type": "code",
+      "norm_label": "dynamic",
+      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
+      "source_location": "L10"
+    },
+    {
+      "id": "apps_web_src_app_counter_counter_today_page_metadata",
+      "label": "metadata",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "relativeUrl",
+      "file_type": "code",
+      "norm_label": "metadata",
+      "source_file": "apps/web/src/app/(counter)/counter/today/page.tsx",
+      "source_location": "L9"
+    },
+    {
       "id": "apps_web_src_lib_media",
       "label": "media.ts",
       "_origin": "ast",
@@ -10532,6 +10576,17 @@
       "norm_label": "origin",
       "source_file": "apps/web/src/lib/media.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "apps_web_src_lib_tehran",
+      "label": "tehran.ts",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "relativeUrl",
+      "file_type": "code",
+      "norm_label": "tehran.ts",
+      "source_file": "apps/web/src/lib/tehran.ts",
+      "source_location": "L1"
     },
     {
       "id": "apps_web_src_modules_counter_rooms_today_data",
@@ -10681,7 +10736,7 @@
       "label": "me/page.tsx",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "me/page.tsx",
       "source_file": "apps/web/src/app/(counter)/counter/me/page.tsx",
@@ -10692,7 +10747,7 @@
       "label": "dynamic",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "dynamic",
       "source_file": "apps/web/src/app/(counter)/counter/me/page.tsx",
@@ -10703,73 +10758,51 @@
       "label": "metadata",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "apps/web/src/app/(counter)/counter/me/page.tsx",
       "source_location": "L10"
     },
     {
-      "id": "apps_web_src_app_counter_counter_page",
-      "label": "counter/page.tsx",
+      "id": "apps_web_src_app_counter_counter_voices_page",
+      "label": "counter/voices/page.tsx",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
-      "norm_label": "counter/page.tsx",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
+      "norm_label": "counter/voices/page.tsx",
+      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
       "source_location": "L1"
     },
     {
-      "id": "apps_web_src_app_counter_counter_page_dynamic",
+      "id": "apps_web_src_app_counter_counter_voices_page_dynamic",
       "label": "dynamic",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "dynamic",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L14"
+      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
+      "source_location": "L9"
     },
     {
-      "id": "apps_web_src_app_counter_counter_page_hello",
-      "label": "HELLO",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "Shell.tsx",
-      "file_type": "code",
-      "norm_label": "hello",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L23"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_page_line",
-      "label": "LINE",
-      "_origin": "ast",
-      "community": 43,
-      "community_name": "Shell.tsx",
-      "file_type": "code",
-      "norm_label": "line",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L25"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_page_metadata",
+      "id": "apps_web_src_app_counter_counter_voices_page_metadata",
       "label": "metadata",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "metadata",
-      "source_file": "apps/web/src/app/(counter)/counter/page.tsx",
-      "source_location": "L13"
+      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
+      "source_location": "L8"
     },
     {
       "id": "apps_web_src_modules_counter_components_keyart",
       "label": "KeyArt.tsx",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "keyart.tsx",
       "source_file": "apps/web/src/modules/counter/components/KeyArt.tsx",
@@ -10780,7 +10813,7 @@
       "label": "GLYPH",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "glyph",
       "source_file": "apps/web/src/modules/counter/components/KeyArt.tsx",
@@ -10791,7 +10824,7 @@
       "label": "INK_HEX",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "ink_hex",
       "source_file": "apps/web/src/modules/counter/components/KeyArt.tsx",
@@ -10802,7 +10835,7 @@
       "label": "Shell.tsx",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "shell.tsx",
       "source_file": "apps/web/src/modules/counter/components/Shell.tsx",
@@ -10813,18 +10846,40 @@
       "label": "ICON",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "icon",
       "source_file": "apps/web/src/modules/counter/components/Shell.tsx",
       "source_location": "L7"
     },
     {
+      "id": "apps_web_src_modules_counter_rooms_voices_data",
+      "label": "voices/data.ts",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "session.ts",
+      "file_type": "code",
+      "norm_label": "voices/data.ts",
+      "source_file": "apps/web/src/modules/counter/rooms/voices/data.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "apps_web_src_modules_counter_session",
+      "label": "session.ts",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "session.ts",
+      "file_type": "code",
+      "norm_label": "session.ts",
+      "source_file": "apps/web/src/modules/counter/session.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "apps_web_src_modules_identity_keys_key_by_name",
       "label": "KEY_BY_NAME",
       "_origin": "ast",
       "community": 43,
-      "community_name": "Shell.tsx",
+      "community_name": "session.ts",
       "file_type": "code",
       "norm_label": "key_by_name",
       "source_file": "apps/web/src/modules/identity/keys.ts",
@@ -12226,61 +12281,6 @@
       "norm_label": "paths",
       "source_file": "apps/web/src/ui/Emblem.tsx",
       "source_location": "L8"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_voices_page",
-      "label": "counter/voices/page.tsx",
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "counter/voices/page.tsx",
-      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_voices_page_dynamic",
-      "label": "dynamic",
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "dynamic",
-      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
-      "source_location": "L9"
-    },
-    {
-      "id": "apps_web_src_app_counter_counter_voices_page_metadata",
-      "label": "metadata",
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "metadata",
-      "source_file": "apps/web/src/app/(counter)/counter/voices/page.tsx",
-      "source_location": "L8"
-    },
-    {
-      "id": "apps_web_src_modules_counter_rooms_voices_data",
-      "label": "voices/data.ts",
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "voices/data.ts",
-      "source_file": "apps/web/src/modules/counter/rooms/voices/data.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "apps_web_src_modules_counter_session",
-      "label": "session.ts",
-      "_origin": "ast",
-      "community": 58,
-      "community_name": "session.ts",
-      "file_type": "code",
-      "norm_label": "session.ts",
-      "source_file": "apps/web/src/modules/counter/session.ts",
-      "source_location": "L1"
     },
     {
       "id": "apps_web_src_app_counter_counter_journal_page",
@@ -16813,7 +16813,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "apps/web/src/app/(site)/[locale]/page.tsx",
-      "source_location": "L106",
+      "source_location": "L107",
       "weight": 1.0
     },
     {
@@ -51577,5 +51577,5 @@
       "source_file": "docs/phase2-design-fa.md"
     }
   ],
-  "built_at_commit": "57e1505cd6c91dd5db98456eb0834d33f4385a19"
+  "built_at_commit": "f77e22fe123046e5313e36e6ffbab45084fcab60"
 }

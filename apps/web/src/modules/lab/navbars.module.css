@@ -1,0 +1,522 @@
+/* ───────── shared */
+.word {
+  font-size: 1.05rem;
+  translate: 0 0.06em;
+  white-space: nowrap;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  block-size: 36px;
+  margin-inline-start: auto;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--abi-400);
+  color: var(--abi-950);
+  font-weight: 900;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-stamp);
+}
+.cta:active {
+  transform: scale(0.94);
+}
+
+.burger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--abi-900);
+  cursor: pointer;
+}
+.burgerLight {
+  color: var(--cream);
+}
+.burger span,
+.burger span::before,
+.burger span::after {
+  display: block;
+  inline-size: 18px;
+  block-size: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 320ms var(--ease-stamp),
+    opacity 160ms;
+}
+.burger span {
+  position: relative;
+  background: transparent;
+}
+.burger span::before,
+.burger span::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+}
+.burger span::before {
+  transform: translateY(-4px);
+}
+.burger span::after {
+  transform: translateY(4px);
+  inline-size: 12px;
+}
+.burger[data-open] span::before {
+  transform: rotate(45deg);
+}
+.burger[data-open] span::after {
+  inline-size: 18px;
+  transform: rotate(-45deg);
+}
+
+/* the peek sheet (same for every header study) */
+.peek {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+.peek[data-open] {
+  pointer-events: auto;
+}
+.peekScrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 18 56 / 0.35);
+  opacity: 0;
+  transition: opacity 260ms;
+}
+.peek[data-open] .peekScrim {
+  opacity: 1;
+}
+.peekCard {
+  position: absolute;
+  inset-inline: 14px;
+  inset-block-start: 100px;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  list-style: none;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow-lift);
+  transform-origin: 50% 0;
+  transform: translateY(-12px) scale(0.96);
+  opacity: 0;
+  transition:
+    transform 380ms var(--ease-stamp),
+    opacity 200ms;
+}
+.peek[data-open] .peekCard {
+  transform: none;
+  opacity: 1;
+}
+.peekCard button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--abi-900);
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+.peekCard button:hover {
+  background: var(--abi-50);
+}
+
+/* ───────── 1. capsule (current) */
+.capsuleWrap {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 10px;
+  inset-block-start: 40px;
+  transition: transform 420ms var(--ease-slide);
+}
+.capsuleWrap[data-hidden] {
+  transform: translateY(-150%);
+}
+.capsule {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 50px;
+  padding-inline: 12px 4px;
+  border-radius: 999px;
+  background: var(--abi-900);
+  color: var(--cream);
+  box-shadow: 0 12px 26px -14px rgb(14 18 56 / 0.7);
+}
+.trim {
+  position: absolute;
+  inset-inline: 34px;
+  inset-block-end: -8px;
+  block-size: 9px;
+  background: repeating-linear-gradient(90deg, var(--abi-400) 0 12px, #fff 12px 24px);
+  -webkit-mask: radial-gradient(6px 5px at 6px 3.5px, #000 98%, transparent) 0 0 / 12px 9px repeat-x;
+  mask: radial-gradient(6px 5px at 6px 3.5px, #000 98%, transparent) 0 0 / 12px 9px repeat-x;
+  pointer-events: none;
+}
+
+/* ───────── 2. porthole */
+.port {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 10px;
+  inset-block-start: 40px;
+  block-size: 54px;
+  filter: drop-shadow(0 10px 14px rgb(14 18 56 / 0.35));
+}
+.portHull {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--abi-900);
+  clip-path: inset(0 0 0 0 round 27px);
+  transition: clip-path 620ms var(--ease-slide);
+}
+.port[data-compact] .portHull {
+  clip-path: inset(0 0 0 calc(100% - 54px) round 27px);
+}
+.portBar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 6px 5px;
+  color: var(--cream);
+  transition:
+    opacity 300ms var(--ease-light),
+    transform 520ms var(--ease-slide);
+}
+.port[data-compact] .portBar {
+  opacity: 0;
+  transform: translateX(40px);
+  pointer-events: none;
+}
+.portSpacer {
+  flex: none;
+  inline-size: 50px;
+}
+.porthole {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 54px;
+  block-size: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f2d790, #a8792b 55%, #e8c675);
+  box-shadow:
+    inset 0 1px 0 rgb(255 250 230 / 0.8),
+    inset 0 -2px 3px rgb(80 50 5 / 0.45);
+  cursor: pointer;
+  transition: transform 520ms var(--ease-stamp);
+}
+.port[data-compact] .porthole {
+  transform: scale(1.06);
+  animation: rock 3.8s ease-in-out 600ms infinite;
+}
+.portGlass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--abi-800), var(--abi-900));
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.3);
+}
+.portGlass img {
+  position: relative;
+  z-index: 1;
+}
+.portSea {
+  position: absolute;
+  inset-inline: -60px 0;
+  inset-block-end: -2px;
+  block-size: 16px;
+  background: var(--abi-500);
+  -webkit-mask: radial-gradient(8px 5px at 8px 0, #0000 96%, #000) 0 0 / 16px 100% repeat-x;
+  mask: radial-gradient(8px 5px at 8px 0, #0000 96%, #000) 0 0 / 16px 100% repeat-x;
+  opacity: 0;
+  transition: opacity 400ms;
+  animation: slide 2.4s linear infinite;
+}
+.port[data-compact] .portSea {
+  opacity: 1;
+}
+@keyframes rock {
+  50% {
+    rotate: -6deg;
+  }
+}
+@keyframes slide {
+  to {
+    transform: translateX(32px);
+  }
+}
+
+/* ───────── 3. sail */
+.sailBar {
+  padding-inline: 12px 8px;
+  gap: 2px;
+}
+.sailList {
+  display: flex;
+  flex: 1;
+  justify-content: space-around;
+  list-style: none;
+}
+.sailItem {
+  min-block-size: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: rgb(244 229 191 / 0.72);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: color 260ms;
+}
+.sailItem[aria-current] {
+  color: #fff;
+}
+.boatLane {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -11px;
+  block-size: 22px;
+  pointer-events: none;
+}
+.boat {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: var(--cream);
+  transform: translateX(calc(var(--bx) - 12px));
+  transition: transform 760ms var(--ease-stamp);
+}
+.boatTilt {
+  display: block;
+  transform-origin: 50% 100%;
+  animation:
+    heel 900ms var(--ease-light),
+    bobble 2.8s ease-in-out 900ms infinite;
+}
+.boatTilt svg {
+  display: block;
+}
+.boatWake {
+  position: absolute;
+  bottom: 2px;
+  inline-size: 46px;
+  block-size: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.9), transparent);
+  opacity: 0;
+  animation: wake 1000ms var(--ease-light);
+}
+.boatWake[data-dir='l'] {
+  left: 70%;
+  transform-origin: left center;
+}
+.boatWake[data-dir='r'] {
+  right: 70%;
+  transform-origin: right center;
+  background: linear-gradient(270deg, rgb(255 255 255 / 0.9), transparent);
+}
+@keyframes heel {
+  25% {
+    rotate: calc(var(--tilt) * -12deg);
+  }
+  70% {
+    rotate: calc(var(--tilt) * 5deg);
+  }
+}
+@keyframes bobble {
+  50% {
+    translate: 0 -1.5px;
+    rotate: -3deg;
+  }
+}
+@keyframes wake {
+  0% {
+    transform: scaleX(0.2);
+    opacity: 0.9;
+  }
+  40% {
+    transform: scaleX(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scaleX(1.2);
+    opacity: 0;
+  }
+}
+
+/* ───────── 4. hanging sign */
+.sign {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 22px;
+  inset-block-start: 34px;
+  transform-origin: 50% -34px;
+  rotate: var(--swing, 0deg);
+  transition: translate 560ms var(--ease-slide);
+}
+.sign[data-hidden] {
+  translate: 0 -190%;
+}
+.rope {
+  position: absolute;
+  inset-block-start: -36px;
+  inline-size: 2px;
+  block-size: 40px;
+  background: repeating-linear-gradient(170deg, #b48652 0 3px, #6f4a26 3px 5px);
+}
+.rope:first-child {
+  inset-inline-start: 26px;
+}
+.rope:nth-child(2) {
+  inset-inline-end: 26px;
+}
+.board {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 58px;
+  padding-inline: 14px 6px;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 40%),
+    linear-gradient(var(--abi-800), var(--abi-900));
+  color: var(--cream);
+  box-shadow:
+    inset 0 0 0 3px #8a5a32,
+    inset 0 0 0 4.5px rgb(0 0 0 / 0.3),
+    0 16px 24px -14px rgb(14 18 56 / 0.75);
+}
+.board::before,
+.board::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -4px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3dc9a, #8a6422);
+}
+.board::before {
+  inset-inline-start: 23px;
+}
+.board::after {
+  inset-inline-end: 23px;
+}
+.signWord {
+  flex: 1;
+  font-size: 1.3rem;
+}
+
+/* ───────── 5. horizon */
+.horizon {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  inset-block-start: 0;
+  padding-block: 36px 4px;
+}
+.hzBg {
+  position: absolute;
+  inset: 0;
+  background: rgb(251 249 244 / 0.86);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 1px 0 var(--rule);
+  opacity: 0;
+  transition: opacity 320ms;
+}
+.horizon[data-solid] .hzBg {
+  opacity: 1;
+}
+.hzBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 46px;
+  padding-inline: 16px 6px;
+  color: var(--abi-900);
+}
+.hzWord {
+  flex: 1;
+  font-size: 1.15rem;
+  translate: 0 0.06em;
+}
+.hzLine {
+  position: relative;
+  block-size: 14px;
+  margin-inline: 16px;
+  container-type: inline-size;
+}
+.hzLine::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 1.5px;
+  background: rgb(27 37 99 / 0.22);
+}
+.hzWake {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - 0.75px);
+  block-size: 1.5px;
+  background: linear-gradient(to left, var(--saffron), var(--red));
+  transform-origin: right center;
+  transform: scaleX(var(--p));
+}
+.sun {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  inline-size: 12px;
+  block-size: 12px;
+  margin-block-start: -6px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--saffron), var(--red) calc(var(--p) * 100%));
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--saffron) 28%, transparent),
+    0 0 18px 5px color-mix(in srgb, var(--saffron) 40%, transparent);
+  transform: translateX(calc(var(--p) * (12px - 100cqi))) translateY(calc(var(--p) * 3px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .porthole,
+  .portSea,
+  .boatTilt,
+  .boatWake {
+    animation: none !important;
+  }
+}

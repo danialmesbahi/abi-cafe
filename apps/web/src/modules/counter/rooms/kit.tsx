@@ -1,0 +1,92 @@
+'use client'
+
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import styles from './rooms.module.css'
+
+/* The small things every room shares: a sheet that opens like a drawer, a receipt-toast that
+   answers every action at once (with «برگردون» when an action can be undone). */
+
+export function useDialog(open: boolean, onClose: () => void) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
+  return {
+    ref,
+    onCancel: (e: React.SyntheticEvent) => {
+      e.preventDefault()
+      onClose()
+    },
+    onClick: (e: React.MouseEvent) => {
+      if (e.target === ref.current) onClose()
+    },
+  }
+}
+
+export type Toast = { text: string; tone?: 'error'; undo?: () => void }
+
+export function useToast() {
+  const [toast, setToast] = useState<Toast | null>(null)
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), toast.undo ? 6500 : 4000)
+    return () => clearTimeout(t)
+  }, [toast])
+  const say = useCallback((text: string, undo?: () => void) => setToast({ text, undo }), [])
+  const fail = useCallback((text: string) => setToast({ text, tone: 'error' }), [])
+  const view = toast ? (
+    <div className={styles.toast} role="status" data-tone={toast.tone}>
+      <span>{toast.text}</span>
+      {toast.undo && (
+        <button type="button" className={styles.undo} onClick={() => (toast.undo!(), setToast(null))}>
+          برگردون
+        </button>
+      )}
+    </div>
+  ) : null
+  return { say, fail, view }
+}
+
+/** A sheet: a drawer from the bottom on phones, a card in the middle on wide screens. */
+export function Sheet({
+  open,
+  onClose,
+  title,
+  wide,
+  tone,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  title: React.ReactNode
+  wide?: boolean
+  tone?: 'paper' | 'night'
+  children: React.ReactNode
+}) {
+  const dialog = useDialog(open, onClose)
+  const id = useId()
+  return (
+    <dialog className={styles.sheet} data-wide={wide || undefined} data-tone={tone} {...dialog} aria-labelledby={id}>
+      {open && (
+        <div className={styles.sheetIn}>
+          <div className={styles.sheetTop}>
+            <h2 id={id} className={styles.sheetTitle}>
+              {title}
+            </h2>
+            <button type="button" className={styles.close} onClick={onClose} aria-label="بستن">
+              ×
+            </button>
+          </div>
+          {children}
+        </div>
+      )}
+    </dialog>
+  )
+}
+
+export const faNum = (n: number) => n.toLocaleString('fa-IR')
+/** «۸۵٬۰۰۰» */
+export const faMoney = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 0 })

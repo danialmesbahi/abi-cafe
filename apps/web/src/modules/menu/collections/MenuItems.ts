@@ -5,6 +5,9 @@ import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
 import { DIET_TAGS, INGREDIENTS, ITEM_STATUS } from '../constants'
 
+/** What the person behind the bar may change through the day (the «امروز» key). */
+const DAILY = ['status', 'soldOutOn', 'isSpecial', 'isRecommended', 'specialNote']
+
 export const MenuItems: CollectionConfig = {
   slug: 'menu-items',
   labels: { singular: { fa: 'آیتم منو', en: 'Menu item' }, plural: { fa: 'آیتم‌های منو', en: 'Menu items' } },
@@ -27,7 +30,7 @@ export const MenuItems: CollectionConfig = {
     afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
     afterDelete: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)],
   },
-  // «منو» changes everything; «قیمت‌ها» only prices; «امروز» only availability.
+  // «منو» changes everything; «قیمت‌ها» only prices; «امروز» availability and the day's specials.
   fields: guardFields(
     [
     {
@@ -150,6 +153,14 @@ export const MenuItems: CollectionConfig = {
               label: { fa: 'وضعیت', en: 'Status' },
             },
             {
+              // «تموم شد برای امروز»: the Tehran date it ran out. Tomorrow it simply no longer matches.
+              name: 'soldOutOn',
+              type: 'text',
+              label: { fa: 'تمام‌شده در روزِ', en: 'Sold out on (Tehran date)' },
+              admin: { readOnly: true, description: { fa: 'از «امروز پشت پیشخوان» زده می‌شود و فردا خودش برمی‌گردد.', en: 'Set from the today board; clears itself tomorrow.' } },
+              validate: (v: string | null | undefined) => (!v || /^\d{4}-\d{2}-\d{2}$/.test(v) ? true : 'YYYY-MM-DD'),
+            },
+            {
               type: 'row',
               fields: [
                 { name: 'isSpecial', type: 'checkbox', label: { fa: 'ویژهٔ امروز', en: 'Special' } },
@@ -178,7 +189,7 @@ export const MenuItems: CollectionConfig = {
     },
     slugField('title'),
     ],
-    (name) => (name === 'price' ? ['prices'] : name === 'status' ? ['menu', 'today'] : undefined),
+    (name) => (name === 'price' ? ['prices'] : DAILY.includes(name) ? ['menu', 'today'] : undefined),
     ['menu'],
   ),
 }

@@ -387,6 +387,10 @@ export interface MenuItem {
       }[]
     | null;
   status: 'available' | 'soldOut' | 'hidden';
+  /**
+   * Set from the today board; clears itself tomorrow.
+   */
+  soldOutOn?: string | null;
   isSpecial?: boolean | null;
   isRecommended?: boolean | null;
   isNew?: boolean | null;
@@ -1132,6 +1136,7 @@ export interface MenuItemsSelect<T extends boolean = true> {
         id?: T;
       };
   status?: T;
+  soldOutOn?: T;
   isSpecial?: T;
   isRecommended?: T;
   isNew?: T;

@@ -2,6 +2,7 @@ import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
 import type { MenuCategory, MenuItem } from '@/payload-types'
+import { tehranDate } from '@/lib/tehran'
 import type { DietTag, Emblem, Ingredient, Ink } from './constants'
 
 /** Serializable view model sent to the menu client: only what the UI needs. */
@@ -46,6 +47,11 @@ export interface MenuSettingsVM {
   offMenuNote?: string
 }
 
+/** Out for now (a lasting decision) or out for today only (from «امروز پشت پیشخوان»). */
+export function isSoldOut(i: Pick<MenuItem, 'status' | 'soldOutOn'>, today = tehranDate()): boolean {
+  return i.status === 'soldOut' || i.soldOutOn === today
+}
+
 function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
   const img = asMedia(i.image)
   return {
@@ -59,7 +65,7 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
     variants: (i.variants ?? []).map((v) => ({ label: v.label, price: v.price ?? null })),
     ingredients: (i.ingredients ?? []).map((x) => x.name),
     tags: (i.tags ?? []) as DietTag[],
-    status: i.status === 'soldOut' ? 'soldOut' : 'available',
+    status: isSoldOut(i) ? 'soldOut' : 'available',
     isSpecial: Boolean(i.isSpecial),
     isRecommended: Boolean(i.isRecommended),
     isNew: Boolean(i.isNew),

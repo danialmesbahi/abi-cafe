@@ -70,11 +70,17 @@ export const Users: CollectionConfig = {
     },
   },
   access: {
-    read: isStaff,
+    // The keeper sees the whole board; everyone else sees only their own row.
+    read: ({ req }) => {
+      if (holds(req.user, 'staff')) return true
+      if (!isStaff({ req })) return false
+      return { id: { equals: req.user!.id } }
+    },
     create: allow('staff'),
     update: ({ req, id }) => holds(req.user, 'staff') || (Boolean(req.user) && String(req.user?.id) === String(id)),
     delete: allow('staff'),
-    admin: ({ req }) => Boolean(req.user) && (req.user as unknown as Person).active !== false,
+    // The raw panel (/admin) is the keeper's advanced tool only. Daily work happens in «پشت پیشخوان».
+    admin: ({ req }) => Boolean(req.user) && (req.user as unknown as Person).active !== false && holds(req.user, 'staff'),
   },
   hooks: {
     beforeLogin: [

@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { allow } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
+import { guardFields } from '@/lib/fields/keyAccess'
 
 const group = { fa: 'سایت', en: 'Site' }
 
@@ -104,9 +105,10 @@ export const HomePage: GlobalConfig = {
   slug: 'home-page',
   label: { fa: 'صفحهٔ اول', en: 'Homepage' },
   admin: { group },
-  access: { read: () => true, update: allow('home') },
-  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/'], req), doc)] },
-  fields: [
+  // «صفحهٔ اول» owns the page; the person behind the bar may write the day's announcement.
+  access: { read: () => true, update: allow('home', 'today') },
+  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)] },
+  fields: guardFields([
     {
       type: 'tabs',
       tabs: [
@@ -170,5 +172,5 @@ export const HomePage: GlobalConfig = {
         },
       ],
     },
-  ],
+  ], (name) => (name === 'announcement' ? ['home', 'today'] : undefined), ['home']),
 }

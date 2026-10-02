@@ -1,6 +1,7 @@
 import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { toFaDigits } from '@/lib/persian'
+import { tehranDate } from '@/lib/tehran'
 import { holds, type KeyName } from '@/modules/identity/keys'
 import type { Staff } from './session'
 
@@ -32,7 +33,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     payload.count({ collection, where: where as never, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
 
   const [soldOut, items, pending, responses, views, people, posts, tracks] = await Promise.all([
-    has('today') ? count('menu-items', { status: { equals: 'soldOut' } }) : 0,
+    has('today') ? count('menu-items', { or: [{ status: { equals: 'soldOut' } }, { soldOutOn: { equals: tehranDate() } }] }) : 0,
     has('menu') || has('prices') ? count('menu-items', { status: { not_equals: 'hidden' } }) : 0,
     has('voices') ? count('voices', { status: { equals: 'pending' } }) : 0,
     has('surveys') ? count('survey-responses', { createdAt: { greater_than: since(7) } }) : 0,
@@ -48,8 +49,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
       key: 'today',
       title: 'امروز پشت پیشخوان',
       line: soldOut ? `${fa(soldOut)} آیتم «تموم شد» خورده` : 'همه‌چیز امروز هست',
-      href: '/admin/collections/menu-items',
-      advanced: true,
+      href: '/counter/today',
     })
   if (has('prices')) doors.push({ key: 'prices', title: 'قیمت‌ها', line: `${fa(items)} آیتم روی منو`, href: '/admin/collections/menu-items', advanced: true })
   if (has('menu')) doors.push({ key: 'menu', title: 'منو', line: `${fa(items)} آیتم، در دسته‌ها`, href: '/admin/collections/menu-items', advanced: true })

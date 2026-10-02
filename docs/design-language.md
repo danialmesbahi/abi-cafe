@@ -38,8 +38,10 @@ the admin (the seed does this automatically for files it finds).
 
 - **Type**: Lalezar for display, Vazirmatn for UI and reading. Never letter-space Persian.
   Persian digits in prose. Separators are «،» or «•», never «·» (it reads as the Persian zero).
-- **Navigation**: one header on every screen size: a floating navy capsule that tucks away
-  while you scroll down and returns when you scroll up. There is no second, bottom bar.
+- **Navigation**: one header on every screen size: a floating navy capsule with every section
+  always visible (no hidden menu), that tucks away while you scroll down and returns when you
+  scroll up. A small lenj rides its lower edge and sails to the section you are in (under the
+  logo on the homepage). There is no second, bottom bar.
   The bottom edge belongs to the page's own action (the menu's tray, the mini player).
 - **Contrast**: category colours never carry small text on their own tint; small labels
   are navy on the tint. Sticky bars are navy so they never blend with content.

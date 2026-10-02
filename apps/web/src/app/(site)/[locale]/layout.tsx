@@ -56,7 +56,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <a className="skip-link" href="#main">
           پرش به محتوای اصلی
         </a>
-        <SiteHeader instagram={site.instagram} />
+        <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
         </main>

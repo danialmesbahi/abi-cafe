@@ -6,9 +6,11 @@ test('phone: every page hydrates and its main controls respond to taps', async (
   page.on('pageerror', (e) => errors.push(e.message))
 
   await page.goto('/')
-  await page.getByRole('button', { name: 'فهرست', exact: true }).tap()
-  await expect(page.getByRole('dialog', { name: 'فهرست سایت' })).toBeVisible()
-  await page.keyboard.press('Escape')
+  const sections = page.getByRole('navigation', { name: 'بخش‌های اصلی' })
+  await sections.getByRole('link', { name: 'مجله' }).tap()
+  await expect(page).toHaveURL(/\/journal$/)
+  await expect(sections.getByRole('link', { name: 'مجله' })).toHaveAttribute('aria-current', 'page')
+  await page.goto('/')
 
   await page.getByRole('link', { name: /منوی امروز/ }).first().tap()
   await expect(page).toHaveURL(/\/menu$/)

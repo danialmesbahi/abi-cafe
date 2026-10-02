@@ -1,0 +1,81 @@
+'use client'
+
+import Link from 'next/link'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useSitePath } from '@/i18n/useSitePath'
+import { track } from '@/modules/analytics/client'
+import { Lenj } from '@/ui/Lenj'
+import { Logo } from '@/ui/Logo'
+import { NAV } from './nav'
+import styles from './chrome.module.css'
+
+/**
+ * The header's contents: the logo (home) and every section, always visible. A small lenj
+ * sails along the capsule's lower edge to the section you are in and moors there; on the
+ * homepage (or any page outside the sections) it rests under the logo.
+ */
+export function SailNav() {
+  const path = useSitePath()
+  const inMenu = path === '/m' || path.startsWith('/m/')
+  const active = inMenu ? NAV.findIndex((n) => n.key === 'menu') : NAV.findIndex((n) => path === n.href || path.startsWith(`${n.href}/`))
+
+  const bar = useRef<HTMLDivElement>(null)
+  const spots = useRef<(HTMLElement | null)[]>([])
+  const [boat, setBoat] = useState<{ x: number | null; face: number; k: number }>({ x: null, face: 1, k: 0 })
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = spots.current[active + 1]
+      if (!el) return
+      const x = el.offsetLeft + el.offsetWidth / 2
+      // the lenj's bow points left (forward in Persian); it turns around to sail right
+      setBoat((b) => (b.x === x ? b : { x, face: b.x === null ? b.face : x > b.x ? -1 : 1, k: b.k + 1 }))
+    }
+    place()
+    const ro = new ResizeObserver(place)
+    if (bar.current) ro.observe(bar.current)
+    return () => ro.disconnect()
+  }, [active])
+
+  return (
+    <div ref={bar} className={styles.bar} data-ready={boat.x !== null || undefined} style={{ '--bx': `${boat.x ?? 0}px` } as React.CSSProperties}>
+      <Link
+        ref={(el) => void (spots.current[0] = el)}
+        href="/"
+        className={styles.brand}
+        aria-label="کافه آبی، صفحهٔ اول"
+        aria-current={path === '/' ? 'page' : undefined}
+        onClick={() => track('nav_click', { to: 'home' })}
+      >
+        <Logo variant="paper" height={32} decorative />
+        <span className={`display ${styles.brandWord}`}>کافه آبی</span>
+      </Link>
+
+      <nav className={styles.mainNav} aria-label="بخش‌های اصلی">
+        <ul>
+          {NAV.map((n, i) => (
+            <li key={n.href}>
+              <Link
+                ref={(el) => void (spots.current[i + 1] = el)}
+                href={n.href}
+                className={styles.navLink}
+                aria-current={i === active ? 'page' : undefined}
+                onClick={() => track('nav_click', { to: n.key })}
+              >
+                {n.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <span className={styles.boatLane} aria-hidden="true">
+        <span className={styles.boat}>
+          <span key={boat.k} className={styles.boatHeel} style={{ '--face': boat.face } as React.CSSProperties}>
+            <Lenj size={28} ink="var(--cream)" sail="#fff" />
+          </span>
+        </span>
+      </span>
+    </div>
+  )
+}

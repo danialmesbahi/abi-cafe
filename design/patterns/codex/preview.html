@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الگوهای کافه آبی</title>
+  <style>
+    @font-face{font-family:Vazirmatn;src:url('../../../apps/web/public/brand/fonts/vazirmatn-arabic-wght-normal.woff2') format('woff2')}
+    *{box-sizing:border-box}
+    body{margin:0;padding:42px 52px 58px;background:#f5f0e9;color:#1f2466;font-family:Vazirmatn,Tahoma,sans-serif}
+    h1{margin:0;font-size:30px;font-weight:700}
+    .intro{margin:3px 0 25px;color:#69677b;font-size:14px}
+    .head,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .head{margin-bottom:8px;color:#777487;font-size:13px}
+    .set{margin:0 0 24px}
+    .label{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:17px;font-weight:700}
+    .label small{direction:ltr;font:12px/1.4 Consolas,monospace;color:#777487}
+    .surface{position:relative;isolation:isolate;display:grid;place-content:center;min-height:170px;overflow:hidden;border-radius:13px;color:white;text-align:center}
+    .surface::before{content:"";position:absolute;inset:0;background-image:var(--tile);background-repeat:repeat;opacity:.26;z-index:-1}
+    .surface.staff{background:linear-gradient(140deg,#0b1033,#1b2563)}
+    .surface.menu{background:#1f2466}
+    .surface.sky{background:radial-gradient(circle at 46% 30%,#6fa5d4,#3f6fae)}
+    .surface strong{font-size:20px;font-weight:700}
+    .surface span{font-size:12px;opacity:.88}
+  </style>
+</head>
+<body>
+  <h1>نقش‌های کافه آبی</h1>
+  <p class="intro">شش تایل تکرارشونده · نمایش با شفافیت ۲۶٪ در اندازهٔ اصلی</p>
+  <div class="head"><span>دیوار اتاق کارکنان</span><span>سربرگ منو</span><span>صحنهٔ آبی نوشیدنی</span></div>
+  <main>
+    <section class="set" style="--tile:url('whale-sharks.svg')"><div class="label"><span>کوسه‌نهنگ‌های آرام</span><small>whale-sharks</small></div><div class="cards"><div class="surface staff"><strong>اتاق آبی</strong><span>لحظه‌ای کنار دریا</span></div><div class="surface menu"><strong>منوی کافه</strong><span>چیزی برای حال خوب</span></div><div class="surface sky"><strong>یک جرعه خنک</strong><span>طعمِ روزهای روشن</span></div></div></section>
+    <section class="set" style="--tile:url('diving-tails.svg')"><div class="label"><span>دم‌های غواص</span><small>diving-tails</small></div><div class="cards"><div class="surface staff"><strong>اتاق آبی</strong><span>لحظه‌ای کنار دریا</span></div><div class="surface menu"><strong>منوی کافه</strong><span>چیزی برای حال خوب</span></div><div class="surface sky"><strong>یک جرعه خنک</strong><span>طعمِ روزهای روشن</span></div></div></section>
+    <section class="set" style="--tile:url('dhow-sunset.svg')"><div class="label"><span>لنج‌های غروب</span><small>dhow-sunset</small></div><div class="cards"><div class="surface staff"><strong>اتاق آبی</strong><span>لحظه‌ای کنار دریا</span></div><div class="surface menu"><strong>منوی کافه</strong><span>چیزی برای حال خوب</span></div><div class="surface sky"><strong>یک جرعه خنک</strong><span>طعمِ روزهای روشن</span></div></div></section>
+    <section class="set" style="--tile:url('menu-stamps.svg')"><div class="label"><span>تمبرهای منو</span><small>menu-stamps</small></div><div class="cards"><div class="surface staff"><strong>اتاق آبی</strong><span>لحظه‌ای کنار دریا</span></div><div class="surface menu"><strong>منوی کافه</strong><span>چیزی برای حال خوب</span></div><div class="surface sky"><strong>یک جرعه خنک</strong><span>طعمِ روزهای روشن</span></div></div></section>
+    <section class="set" style="--tile:url('square-fish.svg')"><div class="label"><span>ماهی‌های قاب‌دار</span><small>square-fish</small></div><div class="cards"><div class="surface staff"><strong>اتاق آبی</strong><span>لحظه‌ای کنار دریا</span></div><div class="surface menu"><strong>منوی کافه</strong><span>چیزی برای حال خوب</span></div><div class="surface sky"><strong>یک جرعه خنک</strong><span>طعمِ روزهای روشن</span></div></div></section>
+    <section class="set" style="--tile:url('cafe-doodles.svg')"><div class="label"><span>خط‌خطی‌های کافه</span><small>cafe-doodles</small></div><div class="cards"><div class="surface staff"><strong>اتاق آبی</strong><span>لحظه‌ای کنار دریا</span></div><div class="surface menu"><strong>منوی کافه</strong><span>چیزی برای حال خوب</span></div><div class="surface sky"><strong>یک جرعه خنک</strong><span>طعمِ روزهای روشن</span></div></div></section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="198" height="170">
+  <g fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(43 42) rotate(-17)">
+      <path d="M-7-5q-5 4-2 10Q-5 11 1 7Q9 3 8-4Q6-10 0-9Q-4-9-7-5Z"/>
+      <path d="M-7 5q5-2 6-6q2-4 7-5"/>
+    </g>
+    <g transform="translate(145 61) rotate(8)">
+      <path d="M-7-8h14l-2 13q-5 3-10 0ZM-9 8q9 2 18 0M-2-11q-2-2 0-4M3-11q-2-2 0-4"/>
+    </g>
+    <g transform="translate(88 128) rotate(-8)">
+      <path d="M-9-5h15v7q-1 6-8 6q-7 0-7-6ZM6-3q8-1 7 4q-1 4-7 4M-11 10q10 2 21 0M-4-9q-2-2 0-5M2-9q-2-2 0-5"/>
+    </g>
+    <path d="M105 35q4-1 7 0M32 127q3-1 6 0"/>
+  </g>
+</svg>

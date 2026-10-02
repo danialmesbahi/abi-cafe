@@ -61,7 +61,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
   if (has('art')) doors.push({ key: 'art', title: 'هنر و نمایشگاه‌ها', line: 'به‌زودی همین‌جا', href: '#', soon: true })
   if (has('events')) doors.push({ key: 'events', title: 'رویدادها', line: 'به‌زودی همین‌جا', href: '#', soon: true })
   if (has('home')) doors.push({ key: 'home', title: 'صفحهٔ اول', line: 'ترکیب و متن‌ها', href: '/admin/globals/home-page', advanced: true })
-  if (has('reports')) doors.push({ key: 'reports', title: 'آمار', line: `${fa(views)} بازدید از نیمه‌شب`, href: '/admin', advanced: true })
+  if (has('reports')) doors.push({ key: 'reports', title: 'آمار', line: `${fa(views)} بازدید از نیمه‌شب`, href: '/counter/reports' })
   if (has('settings')) doors.push({ key: 'settings', title: 'تنظیمات کافه', line: 'ساعت، آدرس، تعطیلی‌ها', href: '/counter/settings' })
   if (has('staff')) doors.push({ key: 'staff', title: 'تابلوی کلیدها', line: `${fa(people)} نفر روی تابلو`, href: '/counter/keys' })
   return doors

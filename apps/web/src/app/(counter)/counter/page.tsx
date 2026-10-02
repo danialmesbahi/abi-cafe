@@ -99,14 +99,6 @@ export default async function TodayPage() {
                 </span>
                 <span className={styles.doorName}>{d.title}</span>
                 <span className={styles.doorLine2}>{d.line}</span>
-                {d.advanced && (
-                  <span className={styles.advanced} title="فعلاً در پنل پیشرفته باز می‌شود">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                      <path d="M9 7h8v8M17 7 7 17" />
-                    </svg>
-                    <span className="sr-only">(فعلاً در پنل پیشرفته)</span>
-                  </span>
-                )}
               </>
             )
             return d.soon ? (

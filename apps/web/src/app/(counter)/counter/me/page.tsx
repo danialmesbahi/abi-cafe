@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { KEY_BY_NAME } from '@/modules/identity/keys'
+import { KEY_BY_NAME, holds } from '@/modules/identity/keys'
 import { logoutAction } from '@/modules/counter/actions'
 import { KeyArt } from '@/modules/counter/components/KeyArt'
 import { PasswordForm } from '@/modules/counter/components/PasswordForm'
@@ -47,6 +47,16 @@ export default async function MePage() {
             )}
           </div>
         </>
+      )}
+
+      {!first && holds(staff, 'staff') && (
+        <p className={styles.boardLine} style={{ marginTop: 26 }}>
+          برای کارهای خیلی کم‌پیش‌آمد، {' '}
+          <a href="/admin" style={{ color: 'var(--abi-200)', fontWeight: 800 }}>
+            پنل فنی
+          </a>{' '}
+          هم هست؛ فقط کسی که کلید «کارکنان» دارد به آن راه دارد.
+        </p>
       )}
 
       <form action={logoutAction} style={{ marginTop: 26 }}>

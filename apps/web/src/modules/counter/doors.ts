@@ -7,15 +7,13 @@ import type { Staff } from './session'
 
 /**
  * The doors on «امروز»: one per area this person holds a key to, each with a live line.
- * `href` points to the staff space when that room is built, otherwise to the advanced panel
- * (marked `advanced`), so nothing is ever a dead end.
+ * Every door opens a room of «پشت پیشخوان»; the raw panel is never a door.
  */
 export interface Door {
   key: KeyName
   title: string
   line: string
   href: string
-  advanced?: boolean
   soon?: boolean
   urgent?: boolean
 }

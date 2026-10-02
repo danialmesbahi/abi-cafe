@@ -8,17 +8,21 @@ code**, not in network hops. Separate by domain before separating by server.
 ```
 apps/web/src/
   modules/
-    identity/   users, roles (admin · editor · moderator), access rules, audit log
+    identity/   users, per-person access keys («تابلوی کلیدها»), access rules, audit log
+    counter/    «پشت پیشخوان» (/counter): staff session, the doors, and one room per area
+                (rooms/<room>/: data.ts reads, actions.ts server actions, the room's UI)
     media/      image uploads (sharp sizes, blur placeholders)
     menu/       categories, items, queries → view models, menu UI
     content/    journal posts, sections, tags, authors, rich-text blocks, article UI
     surveys/    surveys (block-built questions), responses, aggregation, runner UI, admin results
     voices/     voice uploads + moderation, player, recorder, listening room, admin panel
+    music/      the gramophone: tracks, sleeves, the player that keeps spinning across pages
     analytics/  first-party events, insights queries, dashboard, tracker
     site/       globals (café facts, homepage content), chrome (header/nav/dock/footer)
     jobs.ts     background tasks
   app/
     (site)/[locale]/…   public pages (Persian default, no URL prefix)
+    (counter)/counter/… staff rooms, each guarded by requireStaff(<key>)
     (payload)/…         admin + REST API (generated boilerplate)
     api/public/…        the only public write endpoints (validated, rate limited)
   lib/          cross-cutting: persian text, security, SEO/JSON-LD, media, revalidation
@@ -37,6 +41,11 @@ Rules the code follows:
   call Payload's Local API.
 - Private fields (IP hashes, moderator notes, moderation trail) have field-level `read`
   access, so they never appear in public API output even when the document is public.
+- Staff work happens in the rooms of `/counter`, never in the raw Payload panel. Every room
+  action re-checks the person's keys on the server (`actor(...)`) and then writes through
+  the Local API as that person (`overrideAccess: false`), so collection and field rules have
+  the last word. `/admin` is reachable only with the `staff` key (proxy redirect +
+  `access.admin`).
 
 ### Why no NestJS (yet)
 
@@ -79,7 +88,7 @@ add the locale to both configs + a dictionary; routes become `/en/menu`.
 ## Security summary
 
 CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone self only);
-admin sessions with lockout; roles; CSRF (Payload csrf list + origin checks on public
+staff sessions with lockout (only wrong passwords count); per-person keys; CSRF (Payload csrf list + origin checks on public
 POSTs); honeypot + signed form tokens with minimum age; in-process burst limits + durable
 per-visitor caps in Postgres; audio magic-byte sniffing (MIME never trusted); random
 server-side filenames; daily-rotating salted IP hashes (raw IPs never stored); CSV export
@@ -97,8 +106,10 @@ respected, retention purge. The dashboard shows them to staff.
 
 Store, careers, artists, exhibitions, events, membership: create `modules/<name>/` with
 its collections + queries + components, register collections in `payload.config.ts`, add
-routes under `app/(site)/[locale]/<name>`. Shared pieces already exist: media, authors
-(→ artists), rich-text blocks, JSON-LD helpers, analytics events, audit log, roles.
+routes under `app/(site)/[locale]/<name>`. For staff editing, add a key
+in `modules/identity/keys.ts`, a door in `modules/counter/doors.ts` and a room under
+`modules/counter/rooms/`. Shared pieces already exist: media, authors (→ artists),
+rich-text blocks, JSON-LD helpers, analytics events, audit log, keys.
 
 ## Deployment
 

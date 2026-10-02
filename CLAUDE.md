@@ -1,0 +1,150 @@
+# Cafe Abi (کافه آبی): instructions for Claude
+
+The digital platform of Cafe Abi, an art café in Bushehr, Iran. It covers:
+
+- **The public site**: homepage «بندر آبی», QR menu with tray and flavour map, journal, surveys, guest voice messages, gramophone.
+- **The staff space «پشت پیشخوان»** (`/counter`): one designed room per job, opened by per-person access keys.
+
+Persian-first and RTL. Two developers work on it in parallel, each with Claude, each on their own branch (see "Team workflow").
+
+## Start here (cheap context first)
+
+1. **The knowledge graph** (`graphify-out/`, see the graphify section below):
+   - For "where/how/what calls" questions, run `graphify query "…"`, `graphify explain "X"` or `graphify path "A" "B"` before grepping or opening files.
+   - `graphify-out/GRAPH_REPORT.md` is the map of communities and hub nodes.
+2. **Docs**, only when the task needs them:
+   - `docs/architecture.md`: module boundaries, data and media, security, deploy.
+   - `docs/design-language.md`: the «آبی» visual rules. **Read it before any UI work.**
+   - `docs/phase2-design-fa.md`: the approved plan for the staff space, keys and future areas.
+   - `docs/staff-guide-fa.md`: what each staff room does, from the user's side.
+   - `docs/team-workflow-fa.md`: branches, areas, migrations, setup on a new machine (Persian, for the humans).
+
+## Stack and layout
+
+- Monorepo with npm workspaces.
+- `apps/web`: Next.js 16 (App Router, `src/proxy.ts`, not middleware) and Payload 3.90 in one process.
+- Postgres via the Drizzle adapter. S3-compatible storage (SeaweedFS locally).
+
+```
+apps/web/src/
+  app/(site)/[locale]/…     public pages (fa is default; no /fa prefix, proxy rewrites)
+  app/(counter)/counter/…   staff rooms: one page.tsx per room, guarded by requireStaff(key)
+  app/(payload)/…           generated Payload admin + REST (do not hand-edit importMap.js)
+  app/api/public/…          the ONLY public write endpoints (validated, rate limited)
+  modules/<domain>/         collections + queries (view models) + components, per domain:
+    identity  menu  content  surveys  voices  music  analytics  media  site  counter
+  modules/counter/rooms/<room>/   data.ts (server reads) · actions.ts ('use server') ·
+                                  <Room>.tsx (client) · <room>.module.css
+  lib/        persian text, security, tehran date, SEO/JSON-LD, revalidate, payload client
+  ui/         brand primitives (Emblem, Logo, Postmark, Waveform, MediaImage)
+  migrations/ versioned Payload migrations (prod applies them on boot)
+packages/contracts   zod schemas shared by browser/server/tests (+ zod-free constants)
+packages/tokens      colour/type/space/motion tokens
+design/              references, generation prompts, patterns (not shipped)
+```
+
+## Commands (from the repo root)
+
+| What | Command |
+|---|---|
+| Install | `npm install` |
+| Infra (Postgres :5433, S3 :8333) | `docker compose up -d` |
+| Seed (first admin, menu, art; `SEED_DEMO=true` adds demo content) | `npm run seed` |
+| Dev server (http://localhost:3000) | `npm run dev` |
+| Typecheck | `npm run typecheck` |
+| Unit tests (vitest) | `npm test` |
+| E2E (Playwright; starts dev if none is running) | `npm run test:e2e`, add `-- --project=desktop` etc. |
+| New migration after a schema change | `npm run migrate:create -w @abi/web -- <name>` |
+| Payload types after a schema change | `npm run generate:types -w @abi/web` |
+
+Before you say a task is done, run `npm run typecheck` and `npm test`. Also run the e2e specs for the area you touched (`tests/e2e/<area>.spec.ts`).
+
+## Rules that are not obvious from the code
+
+**Security**
+- Access lives on the server. Every room action starts with `actor(...keys)` from `modules/counter/rooms/server.ts`. It then writes through Payload's Local API with `user` and `overrideAccess: false`, so collection and field rules decide. Hiding a button is never the guard.
+- Keys are listed in `modules/identity/keys.ts`. Adding an area means:
+  1. add a key there;
+  2. add a door in `modules/counter/doors.ts`;
+  3. add a room under `modules/counter/rooms/` and `app/(counter)/counter/`;
+  4. add collection access via `allow(...)`/`guardFields`.
+- `/admin` (raw Payload) is the keeper's tool only (`staff` key). Staff never land there; never link a door to it.
+- Public writes never use Payload's REST. They go through `app/api/public/*`: contract validation, origin check, signed form token, rate limit.
+
+**Design** (the user's bar is very high; see `docs/design-language.md`)
+- Every surface, staff rooms included, gets its own metaphor-driven design in the «آبی» language. Examples: chalkboard, brass register, rubber stamps, record crate. Never a plain default admin screen.
+- Mobile-first: one-handed use, controls of at least 44px, instant feedback with undo (`useToast` in `rooms/kit.tsx`), `prefers-reduced-motion` respected, axe-clean (rooms have an a11y e2e).
+- **Persian typography:**
+  - Lalezar for display, Vazirmatn for UI.
+  - Never letter-space Persian.
+  - Persian digits in UI (`toFaDigits`, `faNum`/`faMoney`).
+  - Separators are «،» or «•», never «·» (it reads as the Persian zero).
+- **Layout:** logical CSS properties only (`inline-start`, not `left`), CSS modules, tokens from `@abi/tokens`.
+- **Images:**
+  - No photographs on the public site. Every illustration is generated with Codex CLI in the house style; prompts are in `design/generated/v2/prompt-*.txt`.
+  - Ask the user before generating new art.
+- Background patterns come from `design/patterns/` (sea, dhow, cafe notebook). They stay faint and never compete with content.
+
+**Content and facts**
+- Never invent facts about the café: prices, address, hours, phone, names, history.
+  - Demo prices exist only with `SEED_DEMO=true`.
+  - The real values are entered by the manager in the rooms.
+- Dates are Tehran dates (`lib/tehran.ts`). "Today only" things expire by date, never by a cron.
+
+**Next.js and Payload gotchas**
+- Server components can't import values from `'use client'` files. Split shared constants into a plain module (e.g. `rooms/settings/week.ts`).
+- Zod must never reach the browser. Use `@abi/contracts/constants` on the client.
+- `revalidatePath` is stale-while-revalidate. CMS hooks call it on change.
+- Dev uses schema **push**; production uses **migrations**. Any collection or field change needs a migration in the same PR.
+- Phones on the LAN (`http://<pc-ip>:3000`) work only because of `allowedDevOrigins` in `next.config.ts`.
+- `apps/web/next-env.d.ts` is generated and git-ignored; `npm run typecheck` regenerates it.
+
+## Secrets and local data
+
+- `apps/web/.env` is never committed. Copy it from `.env.example` and set your own secrets.
+- Never print, log or paste credential values: no passwords, no `PAYLOAD_SECRET`.
+- Each developer has their **own** local database and media. Share data changes as seed or migration code, not as dumps.
+- E2E tests sign in as `COUNTER_TEST_USER`/`COUNTER_TEST_PASSWORD` if set, else as `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD`.
+- Login lockout: 5 wrong passwords lock an account for 15 minutes. Don't brute-retry logins.
+
+## Team workflow (short version; details in `docs/team-workflow-fa.md`)
+
+**Branches**
+- `main` always works. Work on `feat/<area>-<topic>` or `fix/<area>-<topic>`, branched from fresh `main`.
+- Merge `main` into your branch often. Open a PR to `main`. No direct pushes to `main` once branches are in use.
+
+**One area per person at a time** (e.g. the public menu vs a staff room), so you rarely touch the same files.
+
+**Shared hot spots** (coordinate before editing; keep these changes small):
+- `payload.config.ts`, `modules/identity/keys.ts`, `modules/counter/doors.ts`
+- `styles/global.css`, `packages/tokens`
+- `next.config.ts`, `src/proxy.ts`, `package.json` / lockfile
+
+**Migrations**
+- Create one only after merging the latest `main`.
+- If two branches both add one, the second to merge deletes theirs and runs `migrate:create` again on top of `main`.
+- Never edit a migration that is already on `main`.
+
+**Generated files**
+- `payload-types.ts` and `admin/importMap.js`: regenerate them (`generate:types`, `generate:importmap`), don't hand-merge.
+- `graphify-out/graph.json` merges itself through graphify's driver.
+
+**Commits** are small, with an English imperative subject. Update the docs that your change makes untrue.
+
+## graphify
+
+This project has a graphify knowledge graph in `graphify-out/` (committed: `graph.json` and `GRAPH_REPORT.md`).
+
+**Rules**
+- For codebase or architecture questions, first run `graphify query "<question>"`, or `graphify path "<A>" "<B>"` / `graphify explain "<concept>"`. These return a scoped subgraph, usually much smaller than `GRAPH_REPORT.md` or raw grep output.
+- Read `graphify-out/GRAPH_REPORT.md` only for a broad architecture review, or when query/path/explain don't surface enough.
+- After modifying code files, run `graphify update .` to keep the graph current. It is AST-only, with no LLM cost. Commit the updated `graph.json` with your change.
+- After changing docs (`*.md`), run `/graphify . --update` in Claude to re-extract them.
+
+**Once per clone:** run `graphify hook install`. It registers the graph.json merge driver (and post-commit/checkout rebuilds).
+
+**Shared hooks:** `.claude/settings.json` holds graphify's PreToolUse hooks (`graphify hook-guard`), which nudge searches and reads toward the graph.
+- They call `graphify` from PATH.
+- Don't run `graphify claude install` here: it would write a machine-specific path into the shared settings and overwrite this section.
+
+**What the graph covers:** what `.graphifyignore` leaves out stays out of the graph. That is generated art, images, fonts and build output; code and docs are in.

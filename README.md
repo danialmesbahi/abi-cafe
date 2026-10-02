@@ -1,7 +1,12 @@
-# Cafe Abi (کافه آبی): Phase 1
+# Cafe Abi (کافه آبی)
 
 The digital platform of Cafe Abi, an art café in Bushehr: homepage, QR menu, journal,
-surveys, voice stories with moderation, and a Persian-first admin.
+surveys, voice stories with moderation, the gramophone, and «پشت پیشخوان», the staff's own
+designed space with per-person access keys.
+
+**New to the project?** Read [docs/team-workflow-fa.md](docs/team-workflow-fa.md) (setup, branches,
+who works where) and [CLAUDE.md](CLAUDE.md) (the rules Claude follows here). The code map lives in
+a graphify knowledge graph (`uv tool install graphifyy`) in `graphify-out/`.
 
 ```
 apps/web            Next.js 16 site + Payload 3 CMS/admin (modular monolith)
@@ -9,7 +14,8 @@ packages/tokens     design tokens (CSS + TS)
 packages/contracts  public API contracts (zod schemas + zod-free constants)
 infra/              local S3 (SeaweedFS) identities
 design/             brand references, crops, retouched photos, generation logs
-docs/               architecture, design language, staff guide (Persian)
+docs/               architecture, design language, staff guide, team workflow (Persian)
+.github/            CI (typecheck + unit tests) and the PR checklist
 Dockerfile          production image (standalone Next.js)
 ```
 
@@ -42,7 +48,8 @@ npm run dev
 ```
 
 - Site: http://localhost:3000 (menu: `/menu`, QR entry: `/m/t1`)
-- Admin: http://localhost:3000/admin
+- Staff space: http://localhost:3000/counter (sign in with the seeded admin)
+- Raw CMS panel (keeper only): http://localhost:3000/admin
 - On your phone (same Wi-Fi): `http://<this computer's IP>:3000`. Private network addresses
   are allowed in `next.config.ts` (`allowedDevOrigins`); without that, Next.js blocks its dev
   scripts for the phone and nothing on the page responds to taps.

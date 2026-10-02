@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Typecheck and unit tests never touch the database; these only satisfy config loading.
+      DATABASE_URL: postgres://abi:abi@localhost:5433/abi
+      PAYLOAD_SECRET: ci-only-secret-not-used-anywhere-real-0000
+      IP_HASH_SALT: ci-only-salt
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

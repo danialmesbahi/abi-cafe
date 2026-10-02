@@ -16,7 +16,7 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seed.ts",
     "music:import": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/import-music.ts",
     "qr": "tsx scripts/qr.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },

@@ -1,0 +1,27 @@
+# graphify scans code + docs only. Images, generated art and build output stay out
+# (they would cost vision tokens and add nothing to understanding the code).
+node_modules/
+.next/
+.demo/
+graphify-out/
+design/
+apps/web/public/
+apps/web/print/
+apps/web/media/
+apps/web/media-local/
+apps/web/voices/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/src/fonts/
+apps/web/src/app/(payload)/admin/importMap.js
+apps/web/src/payload-types.ts
+apps/web/src/migrations/*.json
+apps/web/scripts/assets/
+package-lock.json
+*.png
+*.webp
+*.jpg
+*.svg
+*.pdf
+*.mp3
+*.woff2

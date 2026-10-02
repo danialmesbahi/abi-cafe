@@ -151,7 +151,7 @@
 .statusBtn small {
   font-size: 0.74rem;
   font-weight: 600;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }
 .statusBtn[aria-checked='true'][data-v='open'] {
   border-color: #2f6b3f;
@@ -214,7 +214,7 @@
   flex-wrap: wrap;
   gap: 8px 20px;
   font-weight: 800;
-  color: rgb(27 37 99 / 0.7);
+  color: rgb(27 37 99 / 0.76);
 }
 .tally b {
   font-family: var(--font-display);
@@ -252,7 +252,7 @@
 .qMeta {
   font-size: 0.8rem;
   font-weight: 700;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }
 .bars {
   display: grid;
@@ -303,7 +303,7 @@
   font-size: 0.8rem;
   font-weight: 800;
   white-space: nowrap;
-  color: rgb(27 37 99 / 0.7);
+  color: rgb(27 37 99 / 0.76);
 }
 .rating {
   display: flex;
@@ -324,7 +324,7 @@
 .avg small {
   font-weight: 800;
   font-size: 0.78rem;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }
 .cols {
   flex: 1 1 200px;
@@ -370,10 +370,10 @@
 .notes time {
   font-size: 0.72rem;
   font-weight: 800;
-  color: rgb(27 37 99 / 0.55);
+  color: rgb(27 37 99 / 0.76);
 }
 .none {
-  color: rgb(27 37 99 / 0.65);
+  color: rgb(27 37 99 / 0.76);
   font-weight: 700;
 }
 .pageFoot {
@@ -524,5 +524,5 @@
 .typeBtn small {
   font-size: 0.74rem;
   font-weight: 600;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }

@@ -136,15 +136,14 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     <>
       {/* the stamps: one per category */}
       <div className={styles.railWrap}>
-        <ul className={styles.rail} role="tablist" aria-label="دسته‌ها">
+        <ul className={styles.rail} aria-label="دسته‌ها">
           {cats.map((c, n) => {
             const count = items.filter((i) => i.category === c.id).length
             return (
-              <li key={c.id} role="presentation">
+              <li key={c.id}>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={c.id === catId && !needle}
+                  aria-pressed={c.id === catId && !needle}
                   className={styles.stamp}
                   data-hidden={!c.visible || undefined}
                   style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay, '--tilt': `${[-3, 2, -1.5, 3, -2.5][n % 5]}deg` } as React.CSSProperties}
@@ -169,7 +168,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               </li>
             )
           })}
-          <li role="presentation">
+          <li>
             <button type="button" className={`${styles.stamp} ${styles.newStamp}`} onClick={() => setCatEditing('new')}>
               <span className={styles.stampArt} aria-hidden="true">
                 +

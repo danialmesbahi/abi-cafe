@@ -140,7 +140,7 @@
 .hint {
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
   line-height: 1.7;
 }
 .input,
@@ -179,7 +179,7 @@
   justify-self: end;
   font-size: 0.74rem;
   font-weight: 800;
-  color: rgb(27 37 99 / 0.5);
+  color: rgb(27 37 99 / 0.76);
 }
 
 /* a switch that looks like a little brass lever */
@@ -206,7 +206,7 @@
 .switch small {
   font-weight: 600;
   font-size: 0.78rem;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }
 .lever {
   position: relative;

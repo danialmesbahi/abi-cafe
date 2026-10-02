@@ -251,7 +251,7 @@
   padding: 0 10px 3px;
   border-radius: 0 0 6px 6px;
   background: var(--receipt, #fbf6ea);
-  color: rgb(27 37 99 / 0.65);
+  color: rgb(27 37 99 / 0.76);
 }
 .off {
   color: #a4471f;

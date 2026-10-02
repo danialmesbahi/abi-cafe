@@ -1,11 +1,11 @@
 import { expect, request, test, type Page } from '@playwright/test'
-import { adminApi, BASE } from './helpers'
+import { adminApi, BASE, KEEPER } from './helpers'
 
 /**
  * «پشت پیشخوان»: the door, the key board and the keys enforced on the server.
- * Runs as the seeded manager (SEED_ADMIN_EMAIL/PASSWORD) and creates throwaway staff.
+ * Runs as the test keeper (see helpers) and creates throwaway staff.
  */
-const ADMIN = { id: process.env.SEED_ADMIN_EMAIL ?? '', password: process.env.SEED_ADMIN_PASSWORD ?? '' }
+const ADMIN = KEEPER
 
 async function signIn(page: Page, id: string, password: string, { expectOpen = true } = {}) {
   await page.goto('/counter/login', { waitUntil: 'networkidle' }) // dev compiles a page on first visit

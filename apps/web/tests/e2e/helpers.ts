@@ -2,13 +2,20 @@ import { request, type APIRequestContext } from '@playwright/test'
 
 export const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000'
 
-/** Admin API session (test credentials from the local .env / CI secrets). */
+/**
+ * The keeper the tests act as: a dedicated test account when the local .env has one
+ * (COUNTER_TEST_USER / COUNTER_TEST_PASSWORD, so the café's real manager password is never
+ * needed), otherwise the seeded admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD, as in CI).
+ */
+export const KEEPER = process.env.COUNTER_TEST_USER
+  ? { id: process.env.COUNTER_TEST_USER, password: process.env.COUNTER_TEST_PASSWORD ?? '' }
+  : { id: process.env.SEED_ADMIN_EMAIL ?? '', password: process.env.SEED_ADMIN_PASSWORD ?? '' }
+
+/** Admin API session as the keeper. */
 export async function adminApi(): Promise<APIRequestContext> {
-  const email = process.env.SEED_ADMIN_EMAIL
-  const password = process.env.SEED_ADMIN_PASSWORD
-  if (!email || !password) throw new Error('SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD must be set for admin e2e steps')
+  if (!KEEPER.id || !KEEPER.password) throw new Error('COUNTER_TEST_USER/PASSWORD or SEED_ADMIN_EMAIL/PASSWORD must be set for admin e2e steps')
   const ctx = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE } })
-  const res = await ctx.post('/api/users/login', { data: { email, password } })
+  const res = await ctx.post('/api/users/login', { data: KEEPER.id.includes('@') ? { email: KEEPER.id, password: KEEPER.password } : { username: KEEPER.id, password: KEEPER.password } })
   if (!res.ok()) throw new Error(`admin login failed: ${res.status()}`)
   // Production cookies require HTTPS; API tests on loopback can use the returned JWT.
   const { token } = await res.json()

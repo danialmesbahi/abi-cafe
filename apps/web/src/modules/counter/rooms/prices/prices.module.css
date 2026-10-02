@@ -123,7 +123,7 @@
 .paperNote {
   font-size: 0.82rem;
   font-weight: 700;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }
 /* the café's postage stamps, stuck on at an angle */
 .stamp {
@@ -201,7 +201,7 @@
   background: rgb(208 106 63 / 0.14);
 }
 .line[data-out] .name {
-  color: rgb(27 37 99 / 0.5);
+  color: rgb(27 37 99 / 0.76);
 }
 .name {
   display: grid;
@@ -212,7 +212,7 @@
 .name small {
   font-size: 0.7rem;
   font-weight: 600;
-  color: rgb(27 37 99 / 0.5);
+  color: rgb(27 37 99 / 0.76);
   text-align: start;
 }
 .leader {
@@ -284,7 +284,7 @@
 .none {
   text-align: center;
   font-weight: 700;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }
 
 /* ─────────── the brass register */
@@ -517,7 +517,7 @@
 }
 .rollItem small {
   font-weight: 600;
-  color: rgb(27 37 99 / 0.6);
+  color: rgb(27 37 99 / 0.76);
 }
 .rollMove {
   font-family: var(--font-display);
@@ -530,7 +530,7 @@
   grid-column: 1 / -1;
   font-size: 0.74rem;
   font-weight: 700;
-  color: rgb(27 37 99 / 0.55);
+  color: rgb(27 37 99 / 0.76);
 }
 .rollEnd {
   margin-top: 14px;

@@ -5,14 +5,16 @@ import { formatPrice } from '@/lib/persian'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
-import { SeasonCalendar, type SeasonPick } from '@/modules/menu/components/SeasonCalendar'
+import { SeasonFeature, type SeasonPick } from '@/modules/menu/components/SeasonFeature'
 import { getMenu, type MenuItemVM } from '@/modules/menu/queries'
 import { Gramophone } from '@/modules/music/components/Gramophone'
 import { getRecords } from '@/modules/music/queries'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
 import { HarborHero } from '@/modules/site/components/HarborHero'
+import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
+import { homeOrder } from '@/modules/site/sections'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 import { VoiceLine } from '@/modules/voices/components/VoiceLine'
 import { getPublicVoices } from '@/modules/voices/queries'
@@ -69,7 +71,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     price: formatPrice(it.price) ?? undefined,
     season: it.season!,
   }))
-  /** why a pick is on the counter today, as a rubber stamp */
+  /** the painted grounds of the café's portrait wall, one per frame */
+  const GROUNDS = ['saffron', 'blue', 'vermilion', 'cream'] as const
+  /** why a pick is on the wall today: the label's red dot */
   const stampOf = (it: Featured) => (it.isSpecial ? 'ویژهٔ امروز' : it.isRecommended ? 'پیشنهاد باریستا' : it.isNew ? 'تازه' : null)
 
   const chosenPosts = (home.featuredPosts ?? []).filter((p): p is Post => Boolean(p) && typeof p === 'object')
@@ -85,8 +89,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 1 · The door */}
       <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} note={home.announcement} />
 
+      {/* Everything below the door, in the order «صفحهٔ اول» chose (the numbers are the default order) */}
+      <HomeFlow order={homeOrder(home.sections)} className={styles.flow}>
+
       {/* 2 · Today's picks: seasonal items on a wall calendar, then the day's choices */}
-      <section className={styles.today} aria-labelledby="today-title">
+      <section data-slot="today" className={styles.today} aria-labelledby="today-title">
         <div className="wrap">
           <header className={styles.head}>
             <div className={styles.headText}>
@@ -100,27 +107,46 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </MenuKey>
           </header>
 
-          {seasonPicks.length > 0 && <SeasonCalendar picks={seasonPicks} showPrices={menu.settings.showPrices} />}
+          {seasonPicks.length > 0 && <SeasonFeature picks={seasonPicks} showPrices={menu.settings.showPrices} />}
 
           {featured.length > 0 ? (
             <ul className={styles.picks}>
               {featured.map((it, i) => {
                 const stamp = stampOf(it)
                 return (
-                  <li key={it.id} className={styles.pickLi} style={{ '--i': i } as React.CSSProperties}>
+                  <li key={it.id} className={styles.pickLi}>
                     <Link href={`/menu?item=${encodeURIComponent(it.slug)}`} className={styles.pick}>
-                      <span className={styles.pickArt} data-drawn={pickArt[i]!.drawn || undefined}>
-                        <Image src={pickArt[i]!.src} alt="" width={400} height={400} sizes="(min-width: 960px) 18vw, 42vw" />
-                        {stamp && <span className={`rubber ${styles.pickRubber}`}>{stamp}</span>}
-                      </span>
-                      <span className={styles.pickCat}>{it.category}</span>
-                      <span className={styles.pickName}>{it.title}</span>
-                      {it.specialNote && <span className={styles.pickNote}>{it.specialNote}</span>}
-                      {menu.settings.showPrices && formatPrice(it.price) && (
-                        <span className={`num ${styles.pickPrice}`}>
-                          {formatPrice(it.price)} <small>تومان</small>
+                      <span className={styles.pickFrame}>
+                        <span className={styles.pickMat}>
+                          <span className={styles.pickArt} data-ground={GROUNDS[i % GROUNDS.length]} data-drawn={pickArt[i]!.drawn || undefined}>
+                            <Image src={pickArt[i]!.src} alt="" width={400} height={400} sizes="(min-width: 960px) 16vw, 38vw" />
+                          </span>
                         </span>
-                      )}
+                      </span>
+                      {/* the gallery label under the frame */}
+                      <span className={styles.placard}>
+                        <span className={styles.pickName}>{it.title}</span>
+                        <span className={styles.pickCat}>
+                          {stamp && (
+                            <>
+                              <span className={styles.pickWhy}>
+                                <span className={styles.pickDot} aria-hidden="true" />
+                                {stamp}
+                              </span>
+                              <span className={styles.pickSep} aria-hidden="true">
+                                •
+                              </span>
+                            </>
+                          )}
+                          {it.category}
+                        </span>
+                        {it.specialNote && <span className={styles.pickNote}>{it.specialNote}</span>}
+                        {menu.settings.showPrices && formatPrice(it.price) && (
+                          <span className={`num ${styles.pickPrice}`}>
+                            {formatPrice(it.price)} <small>تومان</small>
+                          </span>
+                        )}
+                      </span>
                     </Link>
                   </li>
                 )
@@ -133,7 +159,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 3 · The gramophone */}
-      <section id="music" className={styles.music} aria-labelledby="music-title">
+      <section data-slot="music" id="music" className={styles.music} aria-labelledby="music-title">
         <div className={`wrap ${styles.musicWrap}`}>
           <header className={styles.musicHead}>
             <p className={styles.musicKicker}>گرامافون آبی</p>
@@ -149,7 +175,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 4 · Light the wall */}
-      <section className={styles.wallSection} aria-labelledby="wall-title">
+      <section data-slot="wall" className={styles.wallSection} aria-labelledby="wall-title">
         <div className={`wrap ${styles.wallGrid}`}>
           <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نُه پرترهٔ رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
@@ -170,7 +196,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 5 · The red phone */}
-      <section className={styles.phone} aria-labelledby="phone-title">
+      <section data-slot="phone" className={styles.phone} aria-labelledby="phone-title">
         <div className={`wrap ${styles.phoneGrid}`}>
           <div className={styles.phoneArt}>
             <Image src="/brand/art/phone.webp" alt="تلفن قرمز قدیمی روی میز چوبی" width={600} height={600} sizes="(min-width: 960px) 32vw, 80vw" />
@@ -204,7 +230,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 6 · Journal */}
       {journal.length > 0 && (
-        <section className={styles.journal} aria-labelledby="journal-title">
+        <section data-slot="journal" className={styles.journal} aria-labelledby="journal-title">
           <div className="wrap">
             <header className={styles.head}>
               <div>
@@ -227,7 +253,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* 7 · Visit + survey */}
-      <section className={styles.visit} aria-labelledby="visit-title">
+      <section data-slot="visit" className={styles.visit} aria-labelledby="visit-title">
         <div className={`wrap ${styles.visitGrid}`}>
           <div className={styles.visitCard}>
             <p className={styles.visitKicker}>سر بزنید</p>
@@ -259,6 +285,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+      </HomeFlow>
     </>
   )
 }

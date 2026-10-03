@@ -2,10 +2,11 @@
 
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
+import { homeOrder } from '@/modules/site/sections'
 import { actor, logRoom, say, type Done } from '../server'
 import type { Window } from './data'
 
-/** The homepage's words and choices (the art direction itself stays as designed). */
+/** The homepage's words, choices and section order (the art direction itself stays as designed). */
 export async function saveWindowAction(w: Window): Promise<Done> {
   try {
     const me = await actor('home')
@@ -26,6 +27,7 @@ export async function saveWindowAction(w: Window): Promise<Done> {
         wallLink: w.wallLink,
         featuredPosts: w.featuredPosts.slice(0, 4),
         survey: w.survey,
+        sections: homeOrder(Array.isArray(w.sections) ? w.sections : []),
       },
       user: me,
       overrideAccess: false,

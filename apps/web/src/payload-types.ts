@@ -1575,6 +1575,7 @@ export interface HomePage {
   wallImage?: (number | null) | Media;
   wallArtist?: string | null;
   wallLink?: (number | null) | Post;
+  sections?: ('today' | 'music' | 'wall' | 'phone' | 'journal' | 'visit')[] | null;
   featuredPosts?: (number | Post)[] | null;
   survey?: (number | null) | Survey;
   updatedAt?: string | null;
@@ -1644,6 +1645,7 @@ export interface HomePageSelect<T extends boolean = true> {
   wallImage?: T;
   wallArtist?: T;
   wallLink?: T;
+  sections?: T;
   featuredPosts?: T;
   survey?: T;
   updatedAt?: T;

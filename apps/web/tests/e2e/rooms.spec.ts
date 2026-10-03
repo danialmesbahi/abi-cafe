@@ -91,6 +91,27 @@ test('the chalkboard: «تموم شد» reaches the guests\' menu at once, and c
   await expect(page.getByRole('button', { name: /^لته کلاسیک:/ })).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('the shop window: the gramophone moves to the bottom of the homepage, and back', async ({ page }) => {
+  const order = async () => {
+    await page.goto('/', { waitUntil: 'networkidle' })
+    return page.locator('main [data-slot]').evaluateAll((els) => els.map((e) => e.getAttribute('data-slot')))
+  }
+  await signIn(page)
+  await page.goto('/counter/home', { waitUntil: 'networkidle' })
+  const down = page.getByRole('button', { name: '«گرامافون» یکی پایین‌تر' })
+  while (await down.isEnabled()) await down.click()
+  await expect(page.getByRole('status')).toContainText('«گرامافون» حالا بخش')
+  await page.getByRole('button', { name: 'بچین' }).click()
+  await expect(page.getByRole('status')).toContainText('ویترین چیده شد')
+  await expect.poll(async () => (await order()).at(-1), { timeout: 20_000 }).toBe('music')
+
+  await page.goto('/counter/home', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'برگرداندن به ترتیب اصلی' }).click()
+  await page.getByRole('button', { name: 'بچین' }).click()
+  await expect(page.getByRole('status')).toContainText('ویترین چیده شد')
+  await expect.poll(async () => (await order()).indexOf('music'), { timeout: 20_000 }).toBe(1)
+})
+
 test('prices: the register changes a price, the price book writes it down', async ({ page }) => {
   await signIn(page)
   await page.goto('/counter/prices', { waitUntil: 'networkidle' })

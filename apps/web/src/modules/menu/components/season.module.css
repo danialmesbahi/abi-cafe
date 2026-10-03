@@ -1,243 +1,260 @@
-/* ═══════ «فقط تیرماه»: seasonal items as sheets of a Persian wall calendar (SeasonCalendar.tsx).
-   The drink stands on a Bushehr-blue tiled plate; beside it the calendar sheet, its red band
-   naming the season, counts down to the moment it is gone for good. */
-.calendars {
+/* ═══════ «فقط تیرماه» on the café's own wall (SeasonFeature.tsx).
+   Like the portraits in the café: a black frame, a white mat, a painted ground (saffron, cobalt,
+   vermilion) and the warm pool of a track light on the wall above; beside it the gallery label
+   with how long the season has left. Quiet and clean: one red dot is the only alarm. */
+.exhibits {
+  display: grid;
+  gap: var(--s6);
+  margin-block: var(--s5) var(--s6);
+}
+.exhibit {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: var(--s4);
-  margin-block-end: var(--s5);
-}
-.card {
-  display: grid;
-  gap: var(--s3);
   align-items: center;
 }
 @media (min-width: 860px) {
-  .card {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: var(--s5);
-  }
-  .card .art {
-    max-width: 26rem;
+  .exhibit {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
   }
 }
 
-/* the plate */
-.art {
+/* the frame, hung under its light */
+.frame {
   position: relative;
-  aspect-ratio: 1;
-  /* phones: a plate, not a whole screen; the calendar is what matters */
-  max-width: min(15rem, 62vw);
-  width: 100%;
+  display: block;
+  /* phones: a painting you see whole with its label starting below, not a whole screen */
+  width: min(72vw, 16.5rem);
   margin-inline: auto;
-  border-radius: 46% 46% var(--r-3) var(--r-3);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 74%, rgb(255 255 255 / 0.28), transparent 46%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.3' stroke-width='1.2'%3E%3Cpath d='M24 4 44 24 24 44 4 24Z'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px,
-    linear-gradient(180deg, var(--abi-500), var(--abi-700));
+  padding: 8px;
+  background: #16171b;
   box-shadow:
-    0 0 0 6px var(--cream),
-    0 0 0 8px var(--abi-900),
-    0 26px 40px -24px rgb(14 18 56 / 0.6);
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 2px 3px rgb(0 0 0 / 0.18),
+    0 30px 44px -28px rgb(14 18 56 / 0.6);
 }
-.plate {
-  position: absolute;
-  inset: 8% 8% 6%;
-  display: grid;
-  place-items: end center;
+@media (min-width: 860px) {
+  .frame {
+    width: min(100%, 26rem);
+  }
 }
-/* the cream coaster under a drawn drink */
-.art[data-drawn] .plate::before {
-  content: '';
-  position: absolute;
-  inset-block-end: 4%;
-  width: 78%;
-  aspect-ratio: 3.4;
-  border-radius: 50%;
-  background: var(--cream);
-  box-shadow: 0 8px 0 -2px var(--abi-900);
-}
-.plate img {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: 50% 100%;
-  transform-origin: 50% 90%;
-  transition: transform var(--t-slow) var(--ease-slide);
-}
-.art:not([data-drawn]) .plate {
-  inset: 0;
-}
-.art:not([data-drawn]) .plate img {
-  object-fit: cover;
-}
-.card:hover .plate img {
-  transform: translateY(-6px) rotate(-2deg);
-}
-
-/* the calendar sheet, with the pages beneath it peeking out */
-.sheet {
-  position: relative;
-  border-radius: 6px 6px 14px 14px;
-  background: #fbf6ea;
-  color: var(--abi-900);
-  box-shadow:
-    0 0 0 2px var(--abi-900),
-    0 20px 34px -22px rgb(14 18 56 / 0.55);
-  isolation: isolate;
-}
-.sheet::before,
-.sheet::after {
+/* the track light's warm pool on the wall */
+.frame::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 8px 6px -8px;
-  border-radius: inherit;
-  background: #f3ead2;
-  box-shadow: 0 0 0 2px var(--abi-900);
-  rotate: 1.4deg;
-}
-.sheet::after {
-  inset: 14px 12px -15px;
-  background: #ece0c0;
-  rotate: -1.6deg;
-}
-.rings {
-  position: absolute;
-  inset-block-start: -9px;
-  inset-inline: 8%;
-  display: flex;
-  justify-content: space-between;
+  inset: -12% -22% 45%;
+  background: radial-gradient(50% 60% at 50% 22%, rgb(255 226 160 / 0.5), rgb(255 226 160 / 0.14) 55%, transparent 76%);
   pointer-events: none;
 }
-.rings i {
-  width: 9px;
-  height: 18px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #c9ccd9, #f2f3f7 45%, #9aa0b6);
-  box-shadow: 0 0 0 1.5px var(--abi-900);
+.mat {
+  display: block;
+  padding: 11%;
+  background: #fdfcf8;
+  /* the bevel where the mat is cut */
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.12),
+    inset 0 0 0 1px rgb(0 0 0 / 0.05);
 }
-.band {
+.canvas {
+  --g: var(--saffron);
+  position: relative;
   display: grid;
-  gap: 0.1rem;
-  padding: 1.25rem 1.2rem 0.9rem;
-  border-radius: 6px 6px 0 0;
-  background: var(--red-ink);
-  color: #fbf1d9;
-  /* the perforation where the sheet tears off */
-  border-block-end: 3px dotted rgb(251 241 217 / 0.7);
+  place-items: end center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  /* a painted ground: one colour, a little uneven like a brush laid it */
+  background:
+    radial-gradient(120% 70% at 30% 18%, rgb(255 255 255 / 0.22), transparent 60%),
+    radial-gradient(90% 60% at 80% 95%, rgb(0 0 0 / 0.14), transparent 70%),
+    var(--g);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
 }
-.bandKicker {
+.frame[data-ground='blue'] .canvas {
+  --g: var(--abi-600);
+}
+.frame[data-ground='vermilion'] .canvas {
+  --g: var(--vermilion);
+}
+/* a drawn drink stands on a cream coaster on the painted ground */
+.frame[data-drawn] .canvas::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 9%;
+  inset-inline: 13%;
+  aspect-ratio: 3.4;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 6px 0 -2px rgb(14 18 56 / 0.55);
+}
+.canvas img {
+  position: relative;
+  width: 86%;
+  height: auto;
+  margin-block-end: 6%;
+  object-fit: contain;
+  transform-origin: 50% 90%;
+  transition: transform var(--t-slow) var(--ease-slide);
+}
+.frame:not([data-drawn]) .canvas img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+.exhibit:hover .canvas img {
+  transform: translateY(-6px) rotate(-1.5deg);
+}
+
+/* the gallery label */
+.label {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 34rem;
+}
+.tag {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
   font-size: var(--step--1);
-  font-weight: 800;
-  opacity: 0.9;
+  font-weight: 700;
+  color: var(--abi-700);
 }
-.bandLabel {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.9rem, 6vw, 2.6rem);
-  line-height: 1.15;
+.tag strong {
+  font-weight: 900;
+  color: var(--red-ink);
 }
-.body {
-  display: grid;
-  gap: 0.55rem;
-  padding: 1.1rem 1.2rem 1.25rem;
+.sep {
+  opacity: 0.45;
 }
-.cat {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--abi-600);
+/* the gallery's red dot */
+.dot {
+  flex: none;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.16);
 }
 .name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--step-3);
-  line-height: 1.2;
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  line-height: 1.15;
+  color: var(--abi-900);
+}
+.cat {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--abi-600);
 }
 .note {
+  margin-block-start: 0.2rem;
   color: var(--fg-muted);
-  line-height: 1.85;
+  line-height: 1.95;
 }
 
-/* the countdown: four tear-off number cards */
-.clock {
+.time {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.45rem;
-  margin-block: 0.35rem 0.1rem;
+  gap: 0.4rem;
+  margin-block-start: 0.6rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid rgb(27 37 99 / 0.12);
+}
+.left {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.45rem;
+  color: var(--abi-900);
+}
+.days {
+  font-family: var(--font-display);
+  font-size: 3.1rem;
+  line-height: 1;
 }
 .unit {
-  display: grid;
-  justify-items: center;
-  gap: 0.15rem;
-}
-.digits {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 3.3rem;
-  border-radius: 10px;
-  background: var(--abi-900);
-  color: var(--cream);
-  font-weight: 900;
-  font-size: clamp(1.4rem, 5vw, 1.9rem);
-  font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.22);
-  overflow: hidden;
-}
-/* the fold across the middle of a flip card */
-.digits::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 50%;
-  height: 1px;
-  background: rgb(0 0 0 / 0.35);
-}
-.unitLabel {
-  font-size: 0.78rem;
   font-weight: 800;
   color: var(--abi-700);
 }
-.card[data-last] .digits {
-  background: var(--red-ink);
+.clock {
+  margin-inline-start: 0.5rem;
+  font-weight: 800;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--abi-700);
 }
-.last {
+.track {
+  position: relative;
+  height: 4px;
+  margin-block-start: 0.35rem;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.12);
+  overflow: hidden;
+}
+.gone {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--gone, 0) * 100%);
+  border-radius: inherit;
+  background: var(--abi-900);
+  transition: width 1s linear;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fg-soft);
+}
+.never {
   font-size: var(--step--1);
   font-weight: 700;
   color: var(--red-ink);
 }
+/* its last three days: the clock and the line turn red */
+.exhibit[data-final] .days,
+.exhibit[data-final] .clock {
+  color: var(--red-ink);
+}
+.exhibit[data-final] .gone {
+  background: var(--red);
+}
+
 .foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin-block-start: 0.35rem;
+  gap: 0.6rem 1.2rem;
+  margin-block-start: 0.8rem;
 }
 .go {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 48px;
-  padding-inline: 1.15rem;
+  gap: 0.55rem;
+  min-height: 50px;
+  padding-inline: 1.3rem 1.1rem;
   border-radius: 999px;
-  background: var(--red-ink);
-  color: #fbf1d9;
+  background: var(--abi-900);
+  color: var(--cream);
   font-weight: 900;
   text-decoration: none;
-  box-shadow: 0 4px 0 #7c1f12;
-  transition: transform 140ms var(--ease-light), box-shadow 140ms var(--ease-light);
+  box-shadow: 0 5px 0 var(--abi-950);
+  transition:
+    transform 140ms var(--ease-light),
+    box-shadow 140ms var(--ease-light);
 }
 .go:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 #7c1f12;
+  box-shadow: 0 7px 0 var(--abi-950);
 }
 .go:active {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 #7c1f12;
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--abi-950);
 }
 .price {
   font-weight: 900;
@@ -248,33 +265,37 @@
   color: var(--fg-soft);
 }
 
-/* the item sheet's line on the menu */
-.left {
+/* the menu's item sheet: one line about the season */
+.sheetLine {
   display: grid;
   gap: 0.25rem;
-  padding: 0.7rem 0.9rem;
+  padding: 0.75rem 0.95rem;
   border-radius: 12px;
-  background: #fbf1d9;
+  background: #fff;
   color: var(--abi-900);
   font-size: var(--step--1);
   font-weight: 700;
   line-height: 1.8;
-  box-shadow: inset 0 0 0 2px var(--red-ink);
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
 }
-.leftLabel {
+.sheetLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   color: var(--red-ink);
 }
-.leftNote {
+.sheetNote {
   font-weight: 500;
   color: var(--fg-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plate img,
-  .go {
+  .canvas img,
+  .go,
+  .gone {
     transition: none;
   }
 }

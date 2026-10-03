@@ -8,7 +8,7 @@ import { DIET_TAGS } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { CupDiagram, Steam, TasteMeter } from './CupArt'
 import styles from './menu.module.css'
-import { SeasonLeft } from './SeasonCalendar'
+import { SeasonLeft } from './SeasonFeature'
 
 const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) as Record<string, string>
 

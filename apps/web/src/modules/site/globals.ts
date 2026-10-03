@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { allow } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
 import { guardFields } from '@/lib/fields/keyAccess'
+import { HOME_SECTIONS, HOME_SECTION_LABELS } from './sections'
 
 const group = { fa: 'سایت', en: 'Site' }
 
@@ -97,9 +98,9 @@ export const SiteSettings: GlobalConfig = {
 }
 
 /**
- * Homepage: curated composition with editable *content*, not an editable layout.
- * Staff choose words, photographs and which items/stories/voices appear; the art
- * direction stays intact.
+ * Homepage: curated composition with editable *content* and the order of its sections.
+ * Staff choose words, photographs, which items/stories/voices appear and which section
+ * comes after which (the harbour always stays first); the art direction stays intact.
  */
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
@@ -150,6 +151,18 @@ export const HomePage: GlobalConfig = {
             { name: 'wallImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس', en: 'Photo' } },
             { name: 'wallArtist', type: 'text', localized: true, label: { fa: 'نام هنرمند (اختیاری)', en: 'Artist' } },
             { name: 'wallLink', type: 'relationship', relationTo: 'posts', label: { fa: 'نوشتهٔ مرتبط', en: 'Related story' } },
+          ],
+        },
+        {
+          label: { fa: 'چیدمان', en: 'Layout' },
+          fields: [
+            {
+              name: 'sections',
+              type: 'select',
+              hasMany: true,
+              options: HOME_SECTIONS.map((value) => ({ value, label: HOME_SECTION_LABELS[value] })),
+              label: { fa: 'ترتیب بخش‌ها زیر آغاز صفحه (از بالا به پایین؛ خالی = ترتیب اصلی)', en: 'Section order below the opening' },
+            },
           ],
         },
         {

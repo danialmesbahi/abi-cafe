@@ -5,6 +5,7 @@ import { daysBetween, jalaliDayMonth } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { seasonPhase, toSeasonVM } from '@/modules/menu/season'
+import { homeOrder, type HomeSection } from '@/modules/site/sections'
 import type { Staff } from '../../session'
 
 export interface Pick {
@@ -25,8 +26,10 @@ export interface Window {
   wallLink: number | null
   featuredPosts: number[]
   survey: number | null
+  /** the sections below the harbour, top to bottom */
+  sections: HomeSection[]
 }
-/** A seasonal item as the homepage's wall calendar shows it (live now, or coming). */
+/** A seasonal item as the homepage's wall shows it, framed (live now, or coming). */
 export interface SeasonSheet {
   id: number
   title: string
@@ -70,6 +73,7 @@ export async function getShelf(staff: Staff): Promise<Shelf> {
       wallLink: idOf(home.wallLink),
       featuredPosts: (home.featuredPosts ?? []).map(idOf).filter((x): x is number => x !== null),
       survey: idOf(home.survey),
+      sections: homeOrder(home.sections),
     },
     // seasonal items have their own calendar on the homepage, never a plate among the picks
     items: items.docs.filter((i) => seasonPhase(i, today) === 'none').map((i) => ({ id: i.id, title: i.title, thumb: thumb(i.image), auto: Boolean(i.isSpecial || i.isRecommended) })),

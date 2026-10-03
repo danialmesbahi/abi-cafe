@@ -4,7 +4,7 @@ import { tehranDate } from '../../src/lib/tehran'
 import { adminApi } from './helpers'
 
 /**
- * A seasonal item («فقط مهرماه») is on the menu and on the homepage's wall calendar only in its
+ * A seasonal item («فقط مهرماه») is on the menu and framed on the homepage's gallery wall only in its
  * days, with a countdown; before its first day and after its last it is nowhere for guests.
  */
 test.describe.configure({ mode: 'serial' })
@@ -30,7 +30,7 @@ test.afterAll(async () => {
   await setSeason({ seasonal: false, seasonStart: null, seasonEnd: null, seasonLabel: null, seasonNote: null })
 })
 
-test('in its month: the wall calendar counts down on the homepage, the menu card wears its label', async ({ page }) => {
+test('in its month: its framed exhibit counts down on the homepage, the menu card wears its label', async ({ page }) => {
   await setSeason({ seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end, seasonLabel: null, seasonNote: 'فقط همین ماه.' })
 
   await page.goto('/')

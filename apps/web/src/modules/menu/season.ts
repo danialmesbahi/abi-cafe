@@ -53,8 +53,11 @@ export interface SeasonVM {
   note?: string
   start: string
   end: string
-  /** ISO instant the season closes (for the countdown) */
+  /** ISO instant the season opened / closes (for the countdown and its progress line) */
+  opensAt: string
   closesAt: string
+  /** «۱ تیر» */
+  firstDay: string
   /** «۳۱ تیر» */
   lastDay: string
 }
@@ -66,7 +69,9 @@ export function toSeasonVM(i: SeasonFields & { seasonLabel?: string | null; seas
     note: i.seasonNote?.trim() || undefined,
     start: i.seasonStart,
     end: i.seasonEnd,
+    opensAt: new Date(Date.parse(`${i.seasonStart}T00:00:00+03:30`)).toISOString(),
     closesAt: seasonClosesAt(i.seasonEnd),
+    firstDay: toFaDigits(jalaliDayMonth(i.seasonStart)),
     lastDay: toFaDigits(jalaliDayMonth(i.seasonEnd)),
   }
 }

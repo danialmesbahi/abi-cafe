@@ -4,10 +4,13 @@
 import Link from 'next/link'
 import { useEffect, useState, useTransition } from 'react'
 import { normalizeFa } from '@/lib/persian'
+import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { saveWindowAction } from './actions'
 import type { Pick, Shelf, Window } from './data'
+import o from './order.module.css'
+import { SectionOrder } from './SectionOrder'
 import styles from './window.module.css'
 
 /**
@@ -38,6 +41,8 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
     <div className={styles.room}>
       <p className={styles.lead}>صفحه‌ی اول، همان‌طور که مهمان از بالا به پایین می‌بیند. روی هر چیز بزن و همان‌جا عوضش کن.</p>
 
+      <SectionOrder order={w.sections} onChange={(next) => set('sections', next)} say={toast.say} />
+
       {/* 1 · the harbour, as guests see it: the words in the sky, the café below, and the
             day's line on the sidewalk chalkboard in front of it */}
       <section className={`${styles.pane} ${styles.hero}`} aria-label="بالای صفحه‌ی اول">
@@ -66,8 +71,11 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         </div>
       </section>
 
-      {/* 3 · today's picks: the seasonal calendar, then four plates */}
-      <section className={styles.pane} aria-label="پیشنهاد امروز">
+      {/* below the harbour, the panes in the order chosen above */}
+      <HomeFlow order={w.sections} className={o.panes}>
+
+      {/* 3 · today's picks: the seasonal exhibits, then four framed picks */}
+      <section data-slot="today" className={styles.pane} aria-label="پیشنهاد امروز">
         <p className={styles.paneKicker}>پیشنهاد امروز</p>
         <input className={styles.paneTitle} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} aria-label="تیتر بخش پیشنهاد امروز" />
         {shelf.seasons.length > 0 ? (
@@ -87,15 +95,15 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           </ul>
         ) : null}
         <p className={styles.paneHint}>
-          آیتم‌های فصلی (مثل «فقط تیرماه») بالای بشقاب‌ها روی یک تقویم دیواری می‌آیند؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
+          آیتم‌های فصلی (مثل «فقط تیرماه») بالای قاب‌ها، بزرگ‌تر و با شمارش معکوس، به دیوار آویخته می‌شوند؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
         </p>
-        <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار بشقابی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
+        <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار قابی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
         <ul className={styles.plates}>
           {Array.from({ length: 4 }, (_, n) => {
             const it = plates[n]
             return (
               <li key={n}>
-                <button type="button" className={styles.plate} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `بشقاب ${n + 1}: ${it.title}. بزن تا عوض شود` : `بشقاب ${n + 1}: خالی`}>
+                <button type="button" className={styles.plate} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `قاب ${n + 1}: ${it.title}. بزن تا عوض شود` : `قاب ${n + 1}: خالی`}>
                   <span className={styles.plateArt}>{it?.thumb ? <img src={it.thumb} alt="" /> : <span className={styles.empty}>+</span>}</span>
                   <span className={styles.plateName}>{it?.title ?? 'خالی'}</span>
                 </button>
@@ -111,7 +119,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       </section>
 
       {/* 4 · the wall */}
-      <section className={`${styles.pane} ${styles.wall}`} aria-label="روی دیوار">
+      <section data-slot="wall" className={`${styles.pane} ${styles.wall}`} aria-label="روی دیوار">
         <img src="/brand/scenes/wall-720.webp" alt="" className={styles.wallArt} />
         <div className={styles.wallText}>
           <input className={styles.paneTitle} value={w.wallTitle} maxLength={60} onChange={(e) => set('wallTitle', e.target.value)} aria-label="عنوان دیوار" />
@@ -124,7 +132,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       </section>
 
       {/* 5 · stories on the shelf */}
-      <section className={styles.pane} aria-label="از مجله">
+      <section data-slot="journal" className={styles.pane} aria-label="از مجله">
         <h3 className={styles.paneTitleStatic}>از مجله</h3>
         <p className={styles.paneHint}>{w.featuredPosts.length ? 'نوشته‌هایی که خودت انتخاب کردی.' : 'خودکار: تازه‌ترین نوشته‌ها.'}</p>
         <ul className={styles.stories}>
@@ -148,7 +156,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       </section>
 
       {/* 6 · the survey by the door */}
-      <section className={styles.pane} aria-label="دعوت به نظرسنجی">
+      <section data-slot="visit" className={styles.pane} aria-label="دعوت به نظرسنجی">
         <h3 className={styles.paneTitleStatic}>دعوت کنار در</h3>
         <div className={styles.choices}>
           <button type="button" className={styles.choice} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>
@@ -162,6 +170,21 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           {!shelf.surveys.length && <span className={styles.paneHint}>نظرسنجی بازی نیست؛ دعوت به گذاشتن صدا نشان داده می‌شود.</span>}
         </div>
       </section>
+
+      {/* the gramophone and the red phone are filled in their own rooms; here they only take their place */}
+      <section data-slot="music" className={o.elsewhere} data-k="music" aria-label="گرامافون">
+        <h3 className={o.elsewhereTitle}>گرامافون آبی</h3>
+        <p>
+          صفحه‌های گرامافون در اتاق <Link href="/counter/music">گرامافون</Link> گذاشته می‌شوند.
+        </p>
+      </section>
+      <section data-slot="phone" className={o.elsewhere} data-k="phone" aria-label="تلفن قرمز">
+        <h3 className={o.elsewhereTitle}>تلفن قرمز</h3>
+        <p>
+          دعوت به گذاشتن پیام صوتی، با سه صدای تازه‌ای که در اتاق <Link href="/counter/voices">صداها</Link> برای همه گذاشته شده‌اند.
+        </p>
+      </section>
+      </HomeFlow>
 
       <div className={styles.saveBar} data-dirty={dirty || undefined}>
         <span>{dirty ? 'ویترین عوض شده؛ هنوز روی سایت نرفته.' : 'ویترین همان است که روی سایت است.'}</span>

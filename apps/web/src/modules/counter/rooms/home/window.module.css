@@ -224,18 +224,38 @@
 .plate:hover {
   transform: translateY(-3px);
 }
+/* as on the homepage: a painting in a black frame with a white mat */
 .plateArt {
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 16px;
-  background: radial-gradient(circle at 50% 70%, #9cc4e8, #4f80bd);
+  aspect-ratio: 4 / 5;
+  padding: 9%;
+  border: 5px solid #16171b;
+  background:
+    linear-gradient(var(--saffron), var(--saffron)) content-box,
+    #fdfcf8;
+  box-shadow: 0 10px 16px -12px rgb(14 18 56 / 0.5);
   overflow: hidden;
 }
+.plates li:nth-child(4n + 2) .plateArt {
+  background:
+    linear-gradient(var(--abi-600), var(--abi-600)) content-box,
+    #fdfcf8;
+}
+.plates li:nth-child(4n + 3) .plateArt {
+  background:
+    linear-gradient(var(--vermilion), var(--vermilion)) content-box,
+    #fdfcf8;
+}
+.plates li:nth-child(4n + 4) .plateArt {
+  background:
+    linear-gradient(var(--cream), var(--cream)) content-box,
+    #fdfcf8;
+}
 .plateArt img {
-  width: 86%;
-  height: 86%;
+  width: 90%;
+  height: 90%;
   object-fit: contain;
 }
 .empty {
@@ -420,7 +440,7 @@
   }
 }
 
-/* today's picks: the kicker guests read, and the seasonal calendar sheets above the plates */
+/* today's picks: the kicker guests read, and the seasonal exhibits above the frames */
 .paneKicker {
   font-size: 0.84rem;
   font-weight: 800;
@@ -436,21 +456,34 @@
   list-style: none;
 }
 .season {
-  overflow: hidden;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 0 0 1.5px var(--abi-900);
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.12);
 }
+/* the gallery label's red dot (blue while it is still coming) */
 .seasonBand {
-  display: block;
-  padding: 6px 12px;
-  background: var(--red-ink);
-  color: #fbf1d9;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--red-ink);
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+}
+.seasonBand::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
 }
 .season[data-phase='soon'] .seasonBand {
-  background: var(--abi-700);
+  color: var(--abi-700);
+}
+.season[data-phase='soon'] .seasonBand::before {
+  background: var(--abi-500);
 }
 .seasonBody {
   display: flex;
@@ -461,11 +494,14 @@
 .seasonBody img,
 .seasonBody .empty {
   flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
+  width: 48px;
+  height: 60px;
+  padding: 5px;
+  border: 3px solid #16171b;
   object-fit: contain;
-  background: var(--abi-100);
+  background:
+    linear-gradient(var(--saffron), var(--saffron)) content-box,
+    #fdfcf8;
 }
 .seasonBody > span:last-child {
   display: grid;

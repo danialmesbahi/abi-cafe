@@ -1776,3 +1776,19 @@
   text-underline-offset: 4px;
   cursor: pointer;
 }
+
+/* a door pressed while its room is on its way: the key turns in the lock (see ui/Pending) */
+.doorCard:has(> [data-on]) .doorKey {
+  animation: keyTurn 760ms ease-in-out infinite;
+}
+/* a key turning on its own shaft: seen from the front it narrows and opens again */
+@keyframes keyTurn {
+  50% {
+    scale: 1 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doorCard:has(> [data-on]) .doorKey {
+    animation: none;
+  }
+}

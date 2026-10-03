@@ -96,6 +96,15 @@ export function proxy(req: NextRequest) {
   }
   if (first && (locales as readonly string[]).includes(first)) return NextResponse.next()
 
+  // The journal's later pages moved from ?page=2 to /page/2 (so they can be built ahead).
+  const pageNo = req.nextUrl.searchParams.get('page')
+  if (pageNo && /^\/journal(\/category\/[^/]+)?\/?$/.test(pathname)) {
+    const url = req.nextUrl.clone()
+    url.searchParams.delete('page')
+    url.pathname = Number(pageNo) > 1 ? `${pathname.replace(/\/$/, '')}/page/${Number(pageNo)}` : pathname
+    return NextResponse.redirect(url, 308)
+  }
+
   let target = pathname
   if (/^\/m(\/[^/]{1,40})?\/?$/.test(pathname)) target = '/menu'
   else {

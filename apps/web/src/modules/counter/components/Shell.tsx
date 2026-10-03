@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { holds } from '@/modules/identity/keys'
+import { Pending } from '@/ui/Pending'
 import type { Staff } from '../session'
 import { INK_HEX } from './KeyArt'
 import styles from './counter.module.css'
@@ -36,6 +37,7 @@ export function Shell({ staff, here, children }: { staff: Staff; here: 'today' |
         {ICON[id]}
       </svg>
       <span>{label}</span>
+      <Pending />
     </Link>
   )
   return (
@@ -47,6 +49,7 @@ export function Shell({ staff, here, children }: { staff: Staff; here: 'today' |
             <path d="M16.5 10H45M38 10v6M32 10v4" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
           </svg>
           پشت پیشخوان
+          <Pending />
         </Link>
         <nav className={styles.nav} aria-label="پشت پیشخوان">
           {item('/counter', 'today', 'امروز')}
@@ -61,6 +64,7 @@ export function Shell({ staff, here, children }: { staff: Staff; here: 'today' |
             <span>{staff.name}</span>
             {staff.title && <small>{staff.title}</small>}
           </span>
+          <Pending />
         </Link>
       </aside>
       <main id="main" className={styles.page}>

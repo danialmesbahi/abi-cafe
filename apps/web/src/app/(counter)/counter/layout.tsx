@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { fontVariables } from '@/app/fonts'
 import styles from '@/modules/counter/components/counter.module.css'
-import { NavProgress } from '@/ui/NavProgress'
 import '@/styles/global.css'
 
 export const metadata: Metadata = {
@@ -22,10 +21,7 @@ export const viewport: Viewport = {
 export default function CounterLayout({ children }: { children: React.ReactNode }) {
   return (
     <html data-scroll-behavior="smooth" lang="fa-IR" dir="rtl" className={fontVariables}>
-      <body className={styles.body}>
-        <NavProgress tone="night" />
-        {children}
-      </body>
+      <body className={styles.body}>{children}</body>
     </html>
   )
 }

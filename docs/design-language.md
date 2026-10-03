@@ -71,10 +71,12 @@ the admin (the seed does this automatically for files it finds).
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
 - **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.
-- **Moving between pages** (it must feel like an app: no full reloads, an answer to every press):
-  the header's lenj sets sail to the pressed section at once and rocks there until the page
-  is in; a thin strip of sea with a foam crest runs in along the top edge, right to left
-  (`ui/NavProgress`, on the site and in «پشت پیشخوان»); it waits a beat, so pages that arrive
-  at once never flash it. A page that is really on its way shows a lenj rocking on a line of
-  sea (`ui/HarborWait`, the `loading.tsx` of both spaces). Internal links are always
-  `next/link`, never a bare `<a>`.
+- **Moving between pages** (it must feel like an app: no full reloads, no loading screens):
+  every public page is built ahead (static or ISR; the journal's later pages are
+  `/journal/page/2`, never `?page=`) and its links are prefetched, so a press shows the next
+  page at once and the old page stays until then. The only sign of travel on the site is the
+  header's lenj, which sets sail to the pressed section immediately. In «پشت پیشخوان» (rooms are
+  read live) the pressed door answers instead: its key turns on its shaft until the room is in
+  (`ui/Pending`, also on the side nav and the back link). No page-wide loaders, no progress
+  bars. Internal links are always `next/link`, never a bare `<a>`. Dev mode (`npm run dev`)
+  compiles pages on demand and is never the place to judge speed: use `npm run preview`.

@@ -83,17 +83,17 @@ export function JournalIndex({
         {totalPages > 1 && (
           <nav className={styles.pager} aria-label="صفحه‌ها">
             {page > 1 && (
-              <Link href={page === 2 ? basePath : `${basePath}?page=${page - 1}`} rel="prev" className={styles.pageBtn}>
+              <Link href={page === 2 ? basePath : `${basePath}/page/${page - 1}`} rel="prev" className={styles.pageBtn}>
                 تازه‌تر
               </Link>
             )}
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <Link key={n} href={n === 1 ? basePath : `${basePath}?page=${n}`} className={styles.pageNum} aria-current={n === page ? 'page' : undefined}>
+              <Link key={n} href={n === 1 ? basePath : `${basePath}/page/${n}`} className={styles.pageNum} aria-current={n === page ? 'page' : undefined}>
                 {toFaDigits(n)}
               </Link>
             ))}
             {page < totalPages && (
-              <Link href={`${basePath}?page=${page + 1}`} rel="next" className={styles.pageBtn}>
+              <Link href={`${basePath}/page/${page + 1}`} rel="next" className={styles.pageBtn}>
                 قدیمی‌تر
               </Link>
             )}

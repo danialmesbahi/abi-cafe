@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Pending } from '@/ui/Pending'
 import type { KeyName } from '@/modules/identity/keys'
 import { KeyArt } from '../components/KeyArt'
 import styles from './rooms.module.css'
@@ -25,6 +26,7 @@ export function RoomHead({
           <path d="M9 6l6 6-6 6" />
         </svg>
         درها
+        <Pending />
       </Link>
       <div className={styles.headRow}>
         <span className={styles.headKey} aria-hidden="true">

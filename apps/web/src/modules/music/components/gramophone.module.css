@@ -26,14 +26,16 @@
     display: contents;
   }
   .stage {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1 / span 2;
     align-self: center;
     width: min(100%, 34rem, calc(100svh - 14rem));
   }
   .side {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 2;
+    align-self: start;
+    min-width: 0;
   }
 }
 .body,
@@ -241,12 +243,81 @@
 .crate::-webkit-scrollbar {
   display: none;
 }
-/* desktop: one row of four sleeves; more records slide in sideways, as on a phone */
-@media (min-width: 960px) {
+/* one row everywhere; the next sleeve always peeks past the edge */
+.crate {
+  grid-auto-columns: calc((100% - 2 * var(--s1)) / 2.4);
+  gap: var(--s1);
+}
+@media (min-width: 600px) {
   .crate {
-    grid-auto-columns: calc((100% - 3 * var(--s1)) / 4);
-    gap: var(--s1);
+    grid-auto-columns: calc((100% - 3 * var(--s1)) / 3.4);
   }
+}
+.rail {
+  position: relative;
+}
+/* fades on the sides that still hide records */
+.rail::before,
+.rail::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  height: calc(100% - 3rem);
+  width: 3rem;
+  pointer-events: none;
+  transition: opacity var(--t-base);
+}
+.rail::before {
+  inset-inline-start: 0;
+  background: linear-gradient(to left, var(--abi-950), transparent);
+}
+.rail::after {
+  inset-inline-end: 0;
+  background: linear-gradient(to right, var(--abi-950), transparent);
+}
+.rail[data-start]::before,
+.rail[data-end]::after {
+  opacity: 0;
+}
+.railHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+}
+.railCount {
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--abi-200);
+}
+.railArrows {
+  display: flex;
+  gap: 0.4rem;
+}
+.railBtn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--cream);
+  font-size: 1.2rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    opacity var(--t-fast);
+}
+.railBtn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.2);
+}
+.railBtn:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 .crate li {
   scroll-snap-align: center;

@@ -177,14 +177,14 @@
   }
   .musicWrap {
     display: grid;
-    grid-template-columns: 1fr 1.05fr;
+    grid-template-columns: 1.05fr 1fr;
     grid-template-rows: auto 1fr;
     column-gap: var(--s5);
     row-gap: var(--s2);
     align-items: start;
   }
   .musicHead {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 1;
     margin-block-end: 0;
   }

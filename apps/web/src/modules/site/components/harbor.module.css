@@ -23,13 +23,13 @@
 }
 @media (min-width: 760px) {
   .hero {
-    /* One screen tall, always. The drawing is as wide as the screen when there is room;
-       on wide, short screens (laptops) it is sized by height instead, so the words keep the
-       sky above the shop and the bench and bicycle stay on screen. It then stands on the
-       shop's side; the sea and the pavement carry on beside it. */
-    --img-h: min(45.83vw, calc((100svh - 24rem) / 0.78));
+    /* One screen tall, always. On wide screens the café and the palm get smaller (sized by
+       the screen's height) so the sky above stays open for the words, exactly where they
+       always were; the promenade carries on to both edges (a slice of the drawing's own
+       railing, repeated in step) and the sea is scaled with the drawing. */
+    --img-h: min(45.83vw, max(26vw, calc((100svh - 27rem) / 0.82)));
     --front-h: var(--img-h);
-    --sea-h: 49.7vw;
+    --sea-h: calc(var(--img-h) * 1.0845);
     height: 100svh;
     min-height: 600px;
   }
@@ -256,27 +256,13 @@
   z-index: 1;
   pointer-events: none;
 }
-/* the promenade's pavement, continued to the screen's edge when the drawing is narrower */
-@media (min-width: 760px) {
-  .scene::after {
-    content: '';
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    z-index: 1;
-    height: calc(var(--img-h) * 0.075);
-    background: linear-gradient(180deg, #ddd5c6, #cbc2b2);
-  }
-  .hero[data-daypart='night'] .scene::after {
-    filter: brightness(0.55) saturate(0.8);
-  }
-}
 .sea {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   height: var(--sea-h);
-  transform: translate3d(calc(var(--px) * -8px), calc(var(--s) * 50px), 0);
+  transform: translate3d(calc(var(--px) * -8px), calc(var(--s) * 50px), 0) scale(1.03);
+  transform-origin: 50% 100%;
 }
 .seaImg {
   width: 100%;
@@ -354,7 +340,9 @@
   bottom: 0;
   width: 100%;
   aspect-ratio: 1200 / 1500;
-  transform: translate3d(calc(var(--px) * -16px), 0, 0);
+  /* 4% wider than the screen so the pointer parallax never shows an edge */
+  transform: translate3d(calc(var(--px) * -16px), 0, 0) scale(1.04);
+  transform-origin: 50% 100%;
   /* overlay geometry, % of the phone drawing */
   --sign-l: 25.3%;
   --sign-r: 15.3%;
@@ -370,11 +358,10 @@
 }
 @media (min-width: 760px) {
   .front {
-    z-index: 2;
-    left: auto;
-    right: 0;
+    left: 50%;
     width: auto;
     height: var(--img-h);
+    margin-left: calc(var(--img-h) * -1.0909);
     aspect-ratio: 2400 / 1100;
     --sign-l: 53.9%;
     --sign-r: 8.4%;
@@ -387,6 +374,26 @@
     --lampA-l: 96.7%;
     --lampB-l: 50.8%;
     --lamp-t: 51.6%;
+  }
+}
+/* the promenade beyond the drawing: its own railing slice, repeated in step with its posts */
+@media (min-width: 760px) {
+  .front::before {
+    content: '';
+    position: absolute;
+    left: -100vw;
+    right: -100vw;
+    bottom: 0;
+    height: calc(var(--img-h) * 300 / 1100);
+    background: url('/brand/hero/promenade.webp') repeat-x;
+    background-size: auto 100%;
+    background-position: calc(100vw + var(--img-h) * 0.5773) 100%;
+  }
+  .hero[data-daypart='night'] .front::before {
+    filter: brightness(0.55) saturate(0.8);
+  }
+  .hero[data-daypart='golden'] .front::before {
+    filter: sepia(0.12) saturate(1.08);
   }
 }
 /* the whole drawing, anchored to the bottom; overlays are placed in % of it */
@@ -489,4 +496,77 @@
   50% {
     opacity: 0.82;
   }
+}
+
+/* ─── «امروز در آبی»: the café's sidewalk chalkboard, standing on the promenade */
+.aboard {
+  position: absolute;
+  z-index: 2;
+  left: 4%;
+  /* clear of the next section's rounded lip, which overlaps the hero's last 24px */
+  bottom: calc(var(--r-3) + 12px);
+  width: clamp(8.5rem, 34vw, 11rem);
+  rotate: -2deg;
+  transform: translate3d(calc(var(--px) * -16px), 0, 0);
+}
+@media (min-width: 760px) {
+  .aboard {
+    /* on the pavement between the palm and the shop, 28% into the (centred) drawing */
+    left: calc(50% - var(--img-h) * 1.0909 + var(--img-h) * 0.61);
+    bottom: calc(var(--r-3) + var(--img-h) * 0.03);
+    width: clamp(9rem, 12vw, 13rem);
+  }
+}
+.board {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.7rem 0.8rem 0.8rem;
+  border: 6px solid #8a5a32;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse 70% 55% at 30% 30%, rgb(255 255 255 / 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 75% 75%, rgb(255 255 255 / 0.05), transparent 70%),
+    #233130;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    0 14px 22px -14px rgb(0 0 0 / 0.75);
+  color: #f3efe4;
+}
+/* the A-frame legs */
+.aboard::before,
+.aboard::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  width: 6px;
+  height: 22px;
+  border-radius: 2px;
+  background: #6f4526;
+}
+.aboard::before {
+  left: 14%;
+  rotate: 10deg;
+}
+.aboard::after {
+  right: 14%;
+  rotate: -10deg;
+}
+.boardKicker {
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #f3dc8b;
+}
+.boardText {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.15vw, 1.2rem);
+  line-height: 1.45;
+  text-shadow: 0 0 1px rgb(255 255 255 / 0.4);
+  overflow-wrap: anywhere;
+}
+.hero[data-daypart='night'] .board {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    0 0 26px -4px rgb(255 214 120 / 0.35),
+    0 14px 22px -14px rgb(0 0 0 / 0.75);
 }

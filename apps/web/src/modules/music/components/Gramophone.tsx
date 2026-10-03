@@ -234,6 +234,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
           )}
         </div>
 
+        <CrateRail count={records.length}>
         <ul className={styles.crate} aria-label="صفحه‌های موسیقی آبی">
           {records.map((rec, i) => {
             const on = rec.id === placed
@@ -260,6 +261,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
             )
           })}
         </ul>
+        </CrateRail>
       </div>
     </div>
   )
@@ -280,3 +282,51 @@ const NextIcon = () => (
     <path d="M18 6v12h-2V6zM4 6l10 6-10 6z" fill="currentColor" transform="scale(-1 1) translate(-22 0)" />
   </svg>
 )
+
+/**
+ * The crate as a rail: how many records there are, arrows to flip through them on any
+ * device, a sleeve that always peeks past the edge, and fades that say "there is more".
+ */
+function CrateRail({ count, children }: { count: number; children: React.ReactNode }) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const [ends, setEnds] = useState({ start: true, end: count <= 1 })
+  useEffect(() => {
+    const list = wrap.current?.querySelector('ul')
+    if (!list) return
+    const read = () => {
+      // RTL: scrollLeft runs from 0 (start, right edge) to negative values (end)
+      const pos = Math.abs(list.scrollLeft)
+      setEnds({ start: pos < 4, end: pos + list.clientWidth >= list.scrollWidth - 4 })
+    }
+    read()
+    list.addEventListener('scroll', read, { passive: true })
+    const ro = new ResizeObserver(read)
+    ro.observe(list)
+    return () => {
+      list.removeEventListener('scroll', read)
+      ro.disconnect()
+    }
+  }, [count])
+  const flip = (dir: 1 | -1) => {
+    const list = wrap.current?.querySelector('ul')
+    if (list) list.scrollBy({ left: -dir * list.clientWidth * 0.8, behavior: 'smooth' })
+  }
+  return (
+    <div ref={wrap} className={styles.rail} data-start={ends.start || undefined} data-end={ends.end || undefined}>
+      <div className={styles.railHead}>
+        <span className={styles.railCount}>{toFaDigits(count)} صفحه در جعبه</span>
+        {!(ends.start && ends.end) && (
+          <span className={styles.railArrows}>
+            <button type="button" className={styles.railBtn} aria-label="صفحه‌های قبلی" disabled={ends.start} onClick={() => flip(-1)}>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" className={styles.railBtn} aria-label="صفحه‌های بعدی" disabled={ends.end} onClick={() => flip(1)}>
+              <span aria-hidden="true">←</span>
+            </button>
+          </span>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}

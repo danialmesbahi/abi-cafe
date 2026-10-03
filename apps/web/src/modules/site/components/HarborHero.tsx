@@ -29,7 +29,7 @@ const GREETING: Record<Daypart, string> = {
  * storefront in front. The layers drift apart a little with the pointer and the scroll.
  * Only transforms and opacity move: no clipping, no layout work, nothing that can trap a tap.
  */
-export function HarborHero({ headline, lede }: { headline: string; lede?: string | null }) {
+export function HarborHero({ headline, lede, note }: { headline: string; lede?: string | null; note?: string | null }) {
   const [part, setPart] = useState<Daypart>('day')
   const ref = useRef<HTMLElement>(null)
 
@@ -110,6 +110,14 @@ export function HarborHero({ headline, lede }: { headline: string; lede?: string
         </div>
       </div>
 
+      {note && (
+        <aside className={styles.aboard} aria-label="امروز در آبی">
+          <div className={styles.board}>
+            <span className={styles.boardKicker}>امروز در آبی</span>
+            <p className={styles.boardText}>{note}</p>
+          </div>
+        </aside>
+      )}
       <div className={styles.scene} aria-hidden="true">
         <div className={styles.sea}>
           <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} />

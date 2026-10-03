@@ -25,6 +25,8 @@
 }
 
 html {
+  /* no visible page scrollbar on any device; scrolling itself is unchanged */
+  scrollbar-width: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-block-start: 5rem;
@@ -35,6 +37,10 @@ html {
   html {
     scroll-behavior: smooth;
   }
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {

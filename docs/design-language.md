@@ -28,7 +28,7 @@ reads as one piece of work:
 - flat fills in sky blue, cobalt, cream and whitewash; loose navy ink outlines; a little
   risograph texture; warm accents only where the subject needs them
 - menu items: one object, three-quarter view, same scale, **transparent PNG** (they stand
-  on CSS coasters and fly into the tray)
+  on their own on the cards and fly into the tray)
 - scenes: 16:10 journal covers, the 4:5 portrait wall, the hero's parallax layers
 
 The art is generated with Codex CLI from prompts kept in `design/generated/v2/prompt-*.txt`,
@@ -52,6 +52,16 @@ the admin (the seed does this automatically for files it finds).
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
 - **Phones first**: every control is at least 44px, sticky UI follows the header's state,
   and Safari/WebKit is part of the test suite (`--project=iphone`).
+- **Every button is a key** (the hero's keys, `src/ui/HeroLinks`, are the model): a face on a
+  darker base of the same ink, lifting a little on hover, sinking onto its base when pressed,
+  a warm light passing over it, and leaning toward the mouse. The global `.btn` is such a key
+  (variants: navy, blue, clay/red, cream, ghost = cream face with an ink rim, ghost-light);
+  custom buttons (the menu's +, «به سینی اضافه کن», the die, the tray, the gramophone's keys,
+  the crate's arrows, the mini player, the journal's share) draw their own base with a
+  `box-shadow` and add `data-key`; `ui/KeyMagnet` (one listener for the site) gives every
+  `.btn` and `[data-key]` the lean. Chips and filters are toggles, not keys.
+- **Drawings stand on their own**: a drink is shown as its drawing alone, no coaster, plate or
+  disc under it (menu cards, the item sheet, the homepage, seasonal cards, staff previews).
 
 ## Page hierarchy
 
@@ -76,7 +86,7 @@ the admin (the seed does this automatically for files it finds).
   the pointer and scroll.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact night-blue
-  cards** inside the content width (`SeasonFeature`): the drink on its cream coaster, a small
+  cards** inside the content width (`SeasonFeature`): the drink itself, a small
   red signal light, the season in saffron, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
   نمی‌شود», and a cream «تا هست، بچشش». The whole card is one link. One card spans the row;
@@ -85,7 +95,7 @@ the admin (the seed does this automatically for files it finds).
   the menu read as one place; + puts the drink on the same tray the menu shows. On the menu, a
   seasonal card wears a red tab and a red rim; its sheet says how long is left.
 
-- **The menu «منوی آبی»**: drawn drinks standing on coasters; + puts one on the table's
+- **The menu «منوی آبی»**: drawn drinks standing on their own; + puts one on the table's
   **tray** (it flies there); the tray becomes a big card to show the barista. A **flavour map**
   (strong ↔ gentle × bitter ↔ sweet) with a draggable pin; suggestions for this hour; a die
   for the undecided; each drink's card shows taste beans / sugar cubes and "what's in the cup".

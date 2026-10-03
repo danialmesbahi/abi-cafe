@@ -349,7 +349,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
               </button>
             </div>
             {hasAnyItems && (
-              <button type="button" className={styles.die} data-rolling={rolling || undefined} onClick={roll}>
+              <button type="button" className={styles.die} data-key data-rolling={rolling || undefined} onClick={roll}>
                 <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
                   <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
                   <circle cx="10" cy="10" r="2.6" fill="#d8412f" />

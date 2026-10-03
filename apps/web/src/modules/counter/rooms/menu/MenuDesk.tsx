@@ -407,7 +407,6 @@ function ItemEditor({
           <div className={menuStyles.stageArt}>
             {vm.temp === 'hot' && <Steam />}
             {vm.image ? <img src={vm.image.src} alt="" className={menuStyles.stageImg} /> : <span className={menuStyles.stageEmblem}>{<Emblem name={category.emblem as EmblemKey} size={110} />}</span>}
-            <span className={menuStyles.stageCoaster} aria-hidden="true" />
           </div>
           {vm.isSpecial && <span className={`rubber ${menuStyles.stageRubber}`}>ویژهٔ امروز</span>}
         </div>

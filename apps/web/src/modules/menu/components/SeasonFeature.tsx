@@ -12,7 +12,7 @@ export interface SeasonPick {
   title: string
   category: string
   art: string
-  /** a drawn drink stands on its coaster; scene art fills a round window */
+  /** a drawn drink stands on its own; scene art fills a round window */
   drawn: boolean
   price?: string
   season: SeasonVM
@@ -34,7 +34,7 @@ function useNow() {
 /**
  * «فقط تیرماه»: seasonal items as compact night-blue cards under the section's title. The hero
  * stays the only full-width moment of the page; there may be several seasonal items at once,
- * so each is one calm card: the drink on its coaster, the season, a clock running out, and
+ * so each is one calm card: the drink itself, the season, a clock running out, and
  * the way to the menu. When a season closes, its card is gone.
  */
 export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; showPrices: boolean }) {
@@ -62,7 +62,6 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
   return (
     <article className={s.card} data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
       <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
-        <span className={s.coaster} />
         <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 10rem, 7rem" className={s.img} />
       </div>
 
@@ -104,7 +103,7 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
 
         <div className={s.foot}>
           {/* the name's link covers the whole card; this is its visible handle */}
-          <span className={s.go} aria-hidden="true">
+          <span className={s.go} data-key aria-hidden="true">
             تا هست، بچشش
             <span className="arrow arrow--fwd" />
           </span>

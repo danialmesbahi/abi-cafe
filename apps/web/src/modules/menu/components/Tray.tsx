@@ -33,7 +33,7 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
   return (
     <>
       <div className={styles.trayBar} data-visible={count > 0 || undefined} id="abi-tray">
-        <button type="button" className={styles.trayBtn} onClick={open} aria-haspopup="dialog" disabled={count === 0}>
+        <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={count === 0}>
           <span className={styles.trayIcon} key={bump} aria-hidden="true" data-tray-target>
             <svg viewBox="0 0 32 24" width="30" height="22">
               <ellipse cx="16" cy="17" rx="14" ry="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
@@ -113,7 +113,7 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
                   <span className="num">{totalText}</span>
                 </p>
               )}
-              <button type="button" className={styles.addBig} onClick={() => setBarista(true)}>
+              <button type="button" className={styles.addBig} data-key onClick={() => setBarista(true)}>
                 نشان دادن به باریستا
               </button>
               <button type="button" className={styles.clearBtn} onClick={clearTray}>

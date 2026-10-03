@@ -1,7 +1,7 @@
 /* ═══════ «فقط تیرماه»: seasonal items as compact night-blue cards (SeasonFeature.tsx).
    The hero is the page's only full-width moment, so these stay inside the content width, under
    the section's title. One card spans the row; two or three sit side by side; phones stack them.
-   Night blue, a cream coaster, one small red signal light: bold enough to be seen, calm enough
+   Night blue, the drink itself, one small red signal light: bold enough to be seen, calm enough
    not to compete with the harbour above. */
 .cards {
   list-style: none;
@@ -83,7 +83,7 @@
   }
 }
 
-/* the drink on its coaster */
+/* the drink itself, nothing under it */
 .art {
   position: relative;
   display: grid;
@@ -91,29 +91,17 @@
   aspect-ratio: 1;
   align-self: center;
 }
-.coaster {
-  position: absolute;
-  inset-block-end: 4%;
-  inset-inline: 10%;
-  aspect-ratio: 3.4;
-  border-radius: 50%;
-  background: var(--cream);
-  box-shadow: 0 6px 0 -2px var(--abi-700);
-}
 .img {
   position: relative;
   width: 88%;
   height: auto;
-  margin-block-end: 9%;
+  margin-block-end: 4%;
   object-fit: contain;
   transform-origin: 50% 92%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
 .card:hover .img {
   transform: translateY(-5px) rotate(-2deg);
-}
-.art:not([data-drawn]) .coaster {
-  display: none;
 }
 .art:not([data-drawn]) .img {
   width: 100%;
@@ -272,14 +260,21 @@
   font-size: 0.92rem;
   font-weight: 900;
   box-shadow: 0 4px 0 #b9a678;
-  transition: transform 140ms var(--ease-light);
+}
+.go {
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 .card:hover .go {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #b9a678;
 }
 .card:active .go {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #b9a678;
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #b9a678;
+  transition-duration: 70ms;
 }
 .price {
   white-space: nowrap;

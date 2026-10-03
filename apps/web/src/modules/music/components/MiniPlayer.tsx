@@ -55,11 +55,11 @@ export function MiniPlayer() {
       </Link>
 
       {p.queueSize > 1 && (
-        <button type="button" className={styles.btn} aria-label="صفحهٔ بعدی" onClick={nextTrack}>
+        <button type="button" className={styles.btn} data-key aria-label="صفحهٔ بعدی" onClick={nextTrack}>
           <NextIcon size={20} />
         </button>
       )}
-      <button type="button" className={styles.btn} aria-label="بستن پخش‌کننده" onClick={stopAndClear}>
+      <button type="button" className={styles.btn} data-key aria-label="بستن پخش‌کننده" onClick={stopAndClear}>
         <CloseIcon size={18} />
       </button>
 

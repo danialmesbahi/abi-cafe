@@ -45,7 +45,7 @@ export function HomePicks({ items, showPrices }: { items: (MenuItemVM & { emblem
         {added && (
           <>
             «{added.title}» روی سینی رفت.
-            <Link href="/menu" className={p.addedLink}>
+            <Link href="/menu" className={p.addedLink} data-key>
               دیدن سینی
             </Link>
           </>

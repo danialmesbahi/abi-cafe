@@ -8,7 +8,7 @@ import type { MenuItemVM } from '../queries'
 import styles from './menu.module.css'
 
 /**
- * One item: the drawing stands on its coaster above the card edge, name and price below,
+ * One item: the drawing stands above the card edge (just the drink, nothing under it), name and price below,
  * a round + to put it on the table's tray. The whole card opens the item.
  */
 export function ItemCard({
@@ -41,7 +41,6 @@ export function ItemCard({
       <article className={styles.card} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
-            <span className={styles.coaster} aria-hidden="true" />
             {item.image ? (
               <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 960px) 200px, 40vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} />
             ) : (
@@ -60,7 +59,7 @@ export function ItemCard({
           </span>
         </button>
         {!soldOut && (
-          <button type="button" className={styles.add} aria-label={item.variants.length > 1 ? `انتخاب نسخهٔ ${item.title}` : `افزودن ${item.title} به سینی`} onClick={(e) => onAdd(item, e.currentTarget.closest('article')?.querySelector('[data-art]') as HTMLElement | null)}>
+          <button type="button" className={styles.add} data-key aria-label={item.variants.length > 1 ? `انتخاب نسخهٔ ${item.title}` : `افزودن ${item.title} به سینی`} onClick={(e) => onAdd(item, e.currentTarget.closest('article')?.querySelector('[data-art]') as HTMLElement | null)}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
             </svg>

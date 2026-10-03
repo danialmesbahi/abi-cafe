@@ -9,6 +9,7 @@ import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { getSiteSettings } from '@/modules/site/queries'
+import { KeyMagnet } from '@/ui/KeyMagnet'
 import '@/styles/global.css'
 
 // Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
@@ -63,6 +64,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <SiteFooter site={site} />
         <MiniPlayer />
         <AnalyticsTracker />
+        <KeyMagnet />
         <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />
       </body>
     </html>

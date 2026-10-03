@@ -224,7 +224,7 @@
 .plate:hover {
   transform: translateY(-3px);
 }
-/* as on the homepage and the menu: the drink standing on its pale-blue coaster */
+/* as on the homepage and the menu: just the drink */
 .plateArt {
   position: relative;
   display: grid;
@@ -232,16 +232,6 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: visible;
-}
-.plateArt::before {
-  content: '';
-  position: absolute;
-  inset-block-end: 6%;
-  inset-inline: 10%;
-  aspect-ratio: 3.4;
-  border-radius: 50%;
-  background: var(--abi-100);
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.12);
 }
 .plateArt img {
   position: relative;

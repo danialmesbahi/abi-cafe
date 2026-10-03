@@ -390,7 +390,7 @@ function Key({
   children: React.ReactNode
 }) {
   return (
-    <button type="button" className={styles.key} data-big={big || undefined} aria-label={label} disabled={disabled} onClick={onClick}>
+    <button type="button" className={styles.key} data-key data-big={big || undefined} aria-label={label} disabled={disabled} onClick={onClick}>
       <span className={styles.keyBase} aria-hidden="true" />
       <span className={styles.keyFace}>{children}</span>
     </button>
@@ -542,16 +542,16 @@ function Crate({
         <div className={styles.tools}>
           {overflow && !all && (
             <>
-              <button type="button" className={styles.arrow} aria-label="صفحه‌های قبلی" disabled={view.start} onClick={() => flip(-1)}>
+              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های قبلی" disabled={view.start} onClick={() => flip(-1)}>
                 <ChevronStart size={20} />
               </button>
-              <button type="button" className={styles.arrow} aria-label="صفحه‌های بعدی" disabled={view.end} onClick={() => flip(1)}>
+              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های بعدی" disabled={view.end} onClick={() => flip(1)}>
                 <ChevronEnd size={20} />
               </button>
             </>
           )}
           {(overflow || all) && (
-            <button type="button" className={styles.toggle} aria-pressed={all} onClick={() => setAll((v) => !v)}>
+            <button type="button" className={styles.toggle} data-key aria-pressed={all} onClick={() => setAll((v) => !v)}>
               {all ? <RowIcon /> : <GridIcon />}
               <span>{all ? 'یک ردیف' : 'همه'}</span>
             </button>

@@ -827,3 +827,49 @@
     transition: none !important;
   }
 }
+
+/* ─── the crate's arrows and «همه» are keys too, like the deck's: a night-blue face on a
+   darker base that lifts, sinks when pressed and leans toward the mouse (data-key) */
+.arrow,
+.toggle {
+  --depth: 4px;
+  --kbase: #060922;
+  background: var(--abi-800);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(244 229 191 / 0.22),
+    0 var(--depth) 0 var(--kbase);
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    background-color var(--t-fast),
+    opacity var(--t-fast),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.arrow:hover:not(:disabled),
+.toggle:hover {
+  background: var(--abi-700);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(244 229 191 / 0.3),
+    0 calc(var(--depth) + 2px) 0 var(--kbase);
+}
+.arrow:active:not(:disabled),
+.toggle:active {
+  transform: translateY(var(--depth));
+  box-shadow:
+    inset 0 0 0 1.5px rgb(244 229 191 / 0.22),
+    0 0 0 var(--kbase);
+  transition-duration: 70ms;
+}
+.toggle[aria-pressed='true'] {
+  --kbase: #a8925f;
+  background: var(--cream);
+  box-shadow: 0 var(--depth) 0 var(--kbase);
+}
+.toggle[aria-pressed='true']:hover {
+  background: var(--cream);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--kbase);
+}
+.arrow:disabled {
+  box-shadow: inset 0 0 0 1.5px rgb(244 229 191 / 0.22);
+}

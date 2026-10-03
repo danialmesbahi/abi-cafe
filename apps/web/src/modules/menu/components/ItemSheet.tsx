@@ -99,7 +99,6 @@ export function ItemSheet({
               ) : (
                 <span className={styles.stageEmblem}>{category && <Emblem name={category.emblem} size={120} />}</span>
               )}
-              <span className={styles.stageCoaster} aria-hidden="true" />
             </div>
             {item.isSpecial && <span className={`rubber ${styles.stageRubber}`}>ویژهٔ امروز</span>}
           </div>
@@ -176,7 +175,7 @@ export function ItemSheet({
                     ))}
                   </div>
                 )}
-                <button type="button" className={styles.addBig} onClick={() => onAdd(item, variant, unitPrice, artRef.current)}>
+                <button type="button" className={styles.addBig} data-key onClick={() => onAdd(item, variant, unitPrice, artRef.current)}>
                   <span>به سینی اضافه کن</span>
                   {price && <span className="num">{price} تومان</span>}
                 </button>

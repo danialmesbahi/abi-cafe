@@ -59,25 +59,51 @@
 
 /* the harbour */
 .hero {
-  min-height: 260px;
-  align-content: end;
+  gap: 0;
   padding: 0;
-  background: linear-gradient(180deg, #9cc4e8, #3a70a6);
-}
-.heroArt {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 70%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #a9cfee, #e3f0f9 80%);
+  color: var(--abi-900);
 }
 .heroText {
   position: relative;
   display: grid;
   gap: 6px;
-  padding: 80px 20px 18px;
-  background: linear-gradient(180deg, transparent, rgb(11 16 51 / 0.75) 55%);
+  padding: 22px 20px 6px;
+}
+.heroScene {
+  position: relative;
+}
+.heroArt {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the guest's two buttons, shown for placement only */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.keySolid,
+.keyLine {
+  padding: 6px 14px 7px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  box-shadow: 0 3px 0 var(--abi-950);
+}
+.keySolid {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.keyLine {
+  background: #f8f1df;
+  color: var(--abi-900);
+  box-shadow:
+    inset 0 0 0 1.5px var(--abi-900),
+    0 3px 0 var(--abi-900);
 }
 .inline {
   position: relative;
@@ -86,13 +112,13 @@
 .headline {
   width: 100%;
   border: 0;
-  border-bottom: 2px dashed rgb(255 255 255 / 0.3);
+  border-bottom: 2px dashed rgb(27 37 99 / 0.25);
   background: none;
-  color: #fbf1da;
+  color: var(--abi-900);
   font-family: var(--font-display);
   font-size: clamp(2.2rem, 9vw, 3.6rem);
   line-height: 1.2;
-  text-shadow: 0 3px 0 rgb(11 16 51 / 0.35);
+  text-shadow: 0.04em 0.04em 0 rgb(255 255 255 / 0.55);
 }
 .headline:focus,
 .lede:focus {
@@ -105,47 +131,66 @@
   bottom: 8px;
   font-size: 0.74rem;
   font-weight: 800;
-  color: rgb(251 241 218 / 0.7);
+  color: rgb(27 37 99 / 0.6);
 }
 .lede {
   width: 100%;
   border: 0;
-  border-bottom: 1.5px dashed rgb(255 255 255 / 0.25);
+  border-bottom: 1.5px dashed rgb(27 37 99 / 0.22);
   background: none;
-  color: rgb(251 241 218 / 0.92);
+  color: var(--abi-900);
   font: inherit;
   font-weight: 700;
   line-height: 1.9;
   resize: none;
 }
 .lede::placeholder {
-  color: rgb(251 241 218 / 0.5);
+  color: rgb(27 37 99 / 0.45);
 }
 
 /* the chalk line */
+/* the sidewalk chalkboard, standing on the drawing's pavement as on the site */
 .chalk {
+  position: absolute;
+  left: 3%;
+  bottom: 5%;
+  display: grid;
   gap: 2px;
-  border: 6px solid #a46d3d;
-  background: #1c2f31;
-  color: #f3efe4;
+  width: min(42%, 14rem);
+  padding: 8px 10px 9px;
+  border: 5px solid #c98f55;
+  border-radius: 7px;
+  background: #2c3b3a;
+  color: #f4f1e8;
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    inset 0 0 0 1.5px var(--abi-900),
+    0 10px 18px -10px rgb(0 0 0 / 0.6);
 }
 .chalkLabel {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 900;
   color: #f3dc8b;
 }
 .chalkText {
   border: 0;
   background: none;
-  color: #f3efe4;
+  color: #f4f1e8;
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  resize: none;
 }
 .chalkText:focus {
   outline: none;
 }
 .chalkText::placeholder {
-  color: rgb(243 239 228 / 0.4);
+  color: rgb(243 239 228 / 0.45);
+}
+.chalkCount {
+  justify-self: end;
+  font-size: 0.68rem;
+  color: rgb(243 239 228 / 0.6);
 }
 
 /* the four plates */

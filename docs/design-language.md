@@ -52,7 +52,13 @@ the admin (the seed does this automatically for files it finds).
 
 ## Signature interactions
 
-- **Hero «بندر آبی»**: the storefront on the Bushehr seafront. The sky follows the hour in
+- **Hero «بندر آبی»**: one screen tall on every device, one wide drawing everywhere (palm on
+  the left, the shop with its door on the right; phones see it cut to their width). The words
+  sit in the open sky; two keys: «منوی امروز» (a navy key, a cup whose steam rises) and
+  «گوشی را بردار» (a cream key to the voices, the red phone's handset lifts). Keys sit on a
+  base and sink onto it when pressed; on desktop they lean toward the pointer. The day's line
+  stands on the sidewalk chalkboard in front of the café.
+- **Hero «بندر آبی»** (scene): the storefront on the Bushehr seafront. The sky follows the hour in
   Bushehr (dawn, sun, golden hour, moon and stars); a lenj sails across; layers drift with
   the pointer and scroll.
 - **The menu «منوی آبی»**: drawn drinks standing on coasters; + puts one on the table's

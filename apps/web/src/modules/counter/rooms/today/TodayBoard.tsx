@@ -134,7 +134,7 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
             <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
               <span className={styles.announceLabel}>اعلان امروز</span>
               <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ اینجا بنویس.'}</span>
-              <span className={styles.announceHint}>{announcement ? 'روی منو و صفحه‌ی اول دیده می‌شود · برای تغییر بزن' : 'روی منو و صفحه‌ی اول دیده می‌شود'}</span>
+              <span className={styles.announceHint}>{announcement ? 'روی تخته‌ی جلوی کافه در صفحه‌ی اول و بالای منو؛ برای تغییر بزن' : 'روی تخته‌ی جلوی کافه در صفحه‌ی اول و بالای منو'}</span>
             </button>
           )}
 
@@ -309,7 +309,7 @@ function NoteSheet({ item, note, onClose, onSave }: { item: BoardItem | null; no
         <>
           <label className={kit.field}>
             <span className={kit.label}>زیر نامش روی منو و صفحه‌ی اول نوشته می‌شود</span>
-            <input className={kit.input} value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus />
+            <input className={kit.input} value={text} maxLength={70} onChange={(e) => setText(e.target.value)} autoFocus />
             <span className={kit.counter}>{faNum(text.length)} / ۹۰</span>
           </label>
           <div className={kit.sheetActions}>

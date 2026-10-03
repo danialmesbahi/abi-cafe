@@ -85,6 +85,15 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - Ask the user before generating new art.
 - Background patterns come from `design/patterns/` (sea, dhow, cafe notebook). They stay faint and never compete with content.
 
+**Keep the whole project in sync** (the user's standing rule)
+- Every change to something guests see also updates every place that shows, edits or describes it:
+  - the staff rooms of `/counter` (their previews, hints, limits and wording),
+  - the Payload schema and the raw panel (`globals.ts`, collections: labels, `maxLength`),
+  - the server actions (validation, trimming),
+  - the e2e tests and the docs (`staff-guide-fa.md`, `design-language.md`).
+- Example: the day's announcement is one 70-character line. It lives on the hero's sidewalk chalkboard and the menu, in two rooms (the chalkboard «امروز» and the shop window «صفحهٔ اول»), and in the `home-page` global. All of these agree.
+- Before saying a change is done, search the repo for the other places it touches.
+
 **Content and facts**
 - Never invent facts about the café: prices, address, hours, phone, names, history.
   - Demo prices exist only with `SEED_DEMO=true`.

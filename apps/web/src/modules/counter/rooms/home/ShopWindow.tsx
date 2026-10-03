@@ -37,9 +37,9 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
     <div className={styles.room}>
       <p className={styles.lead}>صفحه‌ی اول، همان‌طور که مهمان از بالا به پایین می‌بیند. روی هر چیز بزن و همان‌جا عوضش کن.</p>
 
-      {/* 1 · the harbour headline */}
-      <section className={`${styles.pane} ${styles.hero}`} aria-label="تیتر بزرگ">
-        <img src="/brand/hero/front-wide-1600.webp" alt="" className={styles.heroArt} />
+      {/* 1 · the harbour, as guests see it: the words in the sky, the café below, and the
+            day's line on the sidewalk chalkboard in front of it */}
+      <section className={`${styles.pane} ${styles.hero}`} aria-label="بالای صفحه‌ی اول">
         <div className={styles.heroText}>
           <label className={styles.inline}>
             <span className="sr-only">تیتر بزرگ</span>
@@ -50,13 +50,19 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             <span className="sr-only">جمله‌ی زیر تیتر</span>
             <textarea className={styles.lede} value={w.lede} maxLength={220} rows={2} placeholder="یک جمله زیر تیتر…" onChange={(e) => set('lede', e.target.value)} />
           </label>
+          <div className={styles.keys} aria-hidden="true">
+            <span className={styles.keySolid}>منوی امروز</span>
+            <span className={styles.keyLine}>گوشی را بردار</span>
+          </div>
         </div>
-      </section>
-
-      {/* 2 · the day's line */}
-      <section className={`${styles.pane} ${styles.chalk}`} aria-label="اعلان امروز">
-        <span className={styles.chalkLabel}>امروز در آبی (اختیاری)</span>
-        <input className={styles.chalkText} value={w.announcement} maxLength={120} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value)} />
+        <div className={styles.heroScene}>
+          <img src="/brand/hero/front-wide-1600.webp" alt="" className={styles.heroArt} />
+          <label className={styles.chalk}>
+            <span className={styles.chalkLabel}>امروز در آبی (اختیاری)</span>
+            <textarea className={styles.chalkText} value={w.announcement} maxLength={70} rows={2} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value)} />
+            <span className={styles.chalkCount}>{faNum(w.announcement.length)}/۷۰</span>
+          </label>
+        </div>
       </section>
 
       {/* 3 · the counter's four plates */}

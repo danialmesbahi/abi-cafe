@@ -49,11 +49,11 @@ export async function setSpecialAction(id: number, special: boolean, note?: stri
   }
 }
 
-/** The day's announcement: a line on the menu and the homepage («امشب موسیقی زنده داریم»). */
+/** The day's announcement: the sidewalk chalkboard in the homepage's hero and the line on the menu («امشب موسیقی زنده داریم»). Short: 70 characters. */
 export async function setAnnouncementAction(text: string): Promise<Done> {
   try {
     const me = await actor('today', 'home')
-    const clean = text.replace(/\s+/g, ' ').trim().slice(0, 120)
+    const clean = text.replace(/\s+/g, ' ').trim().slice(0, 70)
     const payload = await getPayloadClient()
     await payload.updateGlobal({ slug: 'home-page', data: { announcement: clean }, user: me, overrideAccess: false })
     await logRoom('today', clean ? `اعلان روز: «${clean}»` : 'اعلان روز پاک شد', me)

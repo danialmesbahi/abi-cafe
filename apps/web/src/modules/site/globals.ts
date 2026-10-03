@@ -118,7 +118,7 @@ export const HomePage: GlobalConfig = {
             { name: 'headline', type: 'text', required: true, defaultValue: 'آبی منتظرته', localized: true, maxLength: 28, label: { fa: 'تیتر بزرگ', en: 'Headline' } },
             { name: 'lede', type: 'textarea', localized: true, maxLength: 220, label: { fa: 'جملهٔ زیر تیتر', en: 'Lede' } },
             { name: 'heroImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس آغاز', en: 'Hero photo' } },
-            { name: 'announcement', type: 'text', localized: true, maxLength: 120, label: { fa: 'اعلان کوتاه (اختیاری)', en: 'Announcement' } },
+            { name: 'announcement', type: 'text', localized: true, maxLength: 70, label: { fa: 'اعلان کوتاه (اختیاری)', en: 'Announcement' } },
           ],
         },
         {

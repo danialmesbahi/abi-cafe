@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react'
-import { MenuTicket, PhoneLink } from '@/ui/HeroLinks'
+import { MenuKey, PhoneKey } from '@/ui/HeroLinks'
 import { HERO_ART } from './heroArt'
 import styles from './harbor.module.css'
 
@@ -100,12 +100,12 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
         </h1>
         {lede && <p className={styles.lede}>{lede}</p>}
         <div className={styles.ctas}>
-          <MenuTicket href="/menu" className={styles.primary}>
+          <MenuKey href="/menu" className={styles.primary}>
             منوی امروز
-          </MenuTicket>
-          <PhoneLink href="/voices" className={styles.secondary}>
+          </MenuKey>
+          <PhoneKey href="/voices" className={styles.secondary}>
             گوشی را بردار
-          </PhoneLink>
+          </PhoneKey>
         </div>
       </div>
 

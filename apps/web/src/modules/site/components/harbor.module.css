@@ -205,6 +205,22 @@
 .copy > * {
   max-width: 34rem;
 }
+/* phone: the same rhythm, tighter */
+@media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  .copy {
+    gap: 0;
+  }
+  .greeting {
+    margin-block-end: 0.6rem;
+  }
+  .lede {
+    margin-block-start: 0.55rem;
+  }
+  .ctas {
+    gap: 0.6rem;
+    margin-block-start: 1.25rem;
+  }
+}
 /* desktop: a clear rhythm (chip, headline, line, buttons) and the words centred in the open
    sky between the header and the shop, however tall the screen */
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
@@ -260,10 +276,17 @@
   gap: 0.6rem;
   margin-block-start: 0.4rem;
 }
-/* the ticket stays paper at night; the phone's ink turns cream (src/ui/HeroLinks) */
+/* the hero keys (src/ui/HeroLinks) in the night's colours: cream on the dark sky */
+.hero[data-daypart='night'] .primary {
+  --face: var(--cream);
+  --base: #b9a678;
+  --fg: var(--abi-900);
+}
 .hero[data-daypart='night'] .secondary {
-  --ink: var(--cream);
-  background: transparent;
+  --face: rgb(255 255 255 / 0.08);
+  --base: rgb(244 229 191 / 0.55);
+  --fg: var(--cream);
+  --ring: var(--cream);
 }
 
 /* ─── the scene */
@@ -600,6 +623,11 @@
   font-family: var(--font-display);
   font-size: 1.22em;
   line-height: 1.45;
+  /* the line is kept short (70 characters); older, longer lines still fit the board */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
   text-shadow:
     0 0 1px rgb(255 255 255 / 0.55),
     0.5px 0.5px 0 rgb(255 255 255 / 0.15);

@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-04)
 
 ## Corpus Check
-- 245 files · ~118,785 words
+- 245 files · ~118,872 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3b3204c6`
+- Built from commit: `5bfe29d1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,12 +28,12 @@
 - jsonld.tsx
 - HarborHero.tsx
 - relativeUrl
-- PricesRoom.tsx
+- home/data.ts
 - scripts
 - seed.ts
 - journal/[slug]/page.tsx
-- prices/data.ts
-- Crate.tsx
+- PricesRoom.tsx
+- persian.ts
 - CLAUDE.md (project instructions for Claude)
 - کار تیمی (Team workflow guide)
 - qr.ts
@@ -45,22 +45,25 @@
 - contracts/src/index.ts
 - Architecture doc
 - [locale]/layout.tsx
-- globals.ts
+- prices/data.ts
 - contracts/package.json
-- next.config.ts
-- [slug]/page/[n]/page.tsx
+- normalizeFa
+- breadcrumbJsonLd
 - results.ts
 - surveys/queries.ts
-- SectionOrder.tsx
+- Crate.tsx
 - SurveyResults.tsx
+- globals.ts
 - access.ts
 - payload.config.ts
 - MenuItems.ts
 - jalali.ts
 - Voices.ts
 - اتاق‌ها (staff rooms, one per door)
+- next.config.ts
 - Posts.ts
-- persian.ts
+- SectionOrder.tsx
+- [[...segments]]/not-found.tsx
 - Insights.tsx
 - Notebook.tsx
 - tokens/package.json
@@ -76,12 +79,9 @@
 - tokens/src/index.ts
 - privacy/page.tsx
 - a11y.spec.ts
-- [[...segments]]/not-found.tsx
 - [[...segments]]/page.tsx
-- home/data.ts
 - Surveys.ts
 - shot.mjs
-- normalizeFa
 
 ## God Nodes (most connected - your core abstractions)
 1. `getPayloadClient` - 108 edges
@@ -104,8 +104,8 @@
   docs/architecture.md → apps/web/src/modules/counter/rooms/server.ts
 - `Adding future modules (store, artists, events, membership)` --semantically_similar_to--> `Adding a staff area: key -> door -> room -> collection access`  [INFERRED] [semantically similar]
   docs/architecture.md → CLAUDE.md
-- `Never invent café facts (prices, address, hours)` --semantically_similar_to--> `Nothing fabricated is published`  [INFERRED] [semantically similar]
-  CLAUDE.md → docs/phase2-design-fa.md
+- `Never-rules (no secrets in git, no direct push to main, no fake café facts, no default pages)` --semantically_similar_to--> `Never invent café facts (prices, address, hours)`  [INFERRED] [semantically similar]
+  docs/team-workflow-fa.md → CLAUDE.md
 
 ## Import Cycles
 - None detected.
@@ -158,8 +158,8 @@ Cohesion: 0.08
 Nodes (43): ARM, Crate(), Gramophone(), HORN, PLATTER, reduced(), TONE, toPlayable() (+35 more)
 
 ### Community 10 - "jsonld.tsx"
-Cohesion: 0.15
-Nodes (21): GET(), revalidate, robots(), generateMetadata(), MenuPage(), revalidate, metadata, revalidate (+13 more)
+Cohesion: 0.13
+Nodes (21): GET(), revalidate, robots(), metadata, revalidate, generateMetadata(), MenuPage(), revalidate (+13 more)
 
 ### Community 11 - "HarborHero.tsx"
 Cohesion: 0.23
@@ -169,9 +169,9 @@ Nodes (10): Daypart, daypartNow(), GREETING, HarborHero(), HERO_ART, cx(), Key()
 Cohesion: 0.22
 Nodes (13): dynamic, metadata, ReportsRoom(), asMedia(), mediaAbsoluteUrl(), ORIGIN, relativeUrl(), thumb() (+5 more)
 
-### Community 13 - "PricesRoom.tsx"
-Cohesion: 0.24
-Nodes (14): faMoney(), MoneyInput(), BulkSheet(), dayOf(), LogSheet(), money(), Prices, pricesOf() (+6 more)
+### Community 13 - "home/data.ts"
+Cohesion: 0.17
+Nodes (15): dynamic, HomeRoom(), metadata, HomePage(), getShelf(), idOf(), Pick, SeasonSheet (+7 more)
 
 ### Community 14 - "scripts"
 Cohesion: 0.09
@@ -182,16 +182,16 @@ Cohesion: 0.25
 Nodes (13): brand(), ctx(), dirname, Doc, ensureBucket(), fileReachable(), image(), itemArt() (+5 more)
 
 ### Community 16 - "journal/[slug]/page.tsx"
-Cohesion: 0.12
-Nodes (21): ArticlePage(), generateMetadata(), generateStaticParams(), revalidate, MediaLike, formatDate(), ArticleBar(), BackToJournal() (+13 more)
+Cohesion: 0.11
+Nodes (23): ArticlePage(), generateMetadata(), generateStaticParams(), revalidate, MediaLike, formatDate(), ArticleBar(), BackToJournal() (+15 more)
 
-### Community 17 - "prices/data.ts"
-Cohesion: 0.21
-Nodes (10): dynamic, metadata, PricesPage(), getPriceBook(), PriceBook, PriceLine, PriceLog, PriceSection (+2 more)
+### Community 17 - "PricesRoom.tsx"
+Cohesion: 0.24
+Nodes (14): faMoney(), MoneyInput(), BulkSheet(), dayOf(), LogSheet(), money(), Prices, pricesOf() (+6 more)
 
-### Community 18 - "Crate.tsx"
-Cohesion: 0.31
-Nodes (7): AddSheet(), Crate(), move(), toneOf(), TONES, Turntable(), useDeck()
+### Community 18 - "persian.ts"
+Cohesion: 0.13
+Nodes (19): revalidate, ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, toFaDigits(), weekday, Card() (+11 more)
 
 ### Community 19 - "CLAUDE.md (project instructions for Claude)"
 Cohesion: 0.16
@@ -233,21 +233,21 @@ Nodes (14): Monorepo layout (apps/web, packages/contracts, packages/tokens, desi
 Cohesion: 0.07
 Nodes (36): metadata, viewport, displayFa, displayLatin, fontVariables, serifFa, textFa, textLatin (+28 more)
 
-### Community 30 - "globals.ts"
-Cohesion: 0.32
-Nodes (6): guardFields(), allowField(), group, HomePage, SiteSettings, HOME_SECTION_LABELS
+### Community 30 - "prices/data.ts"
+Cohesion: 0.21
+Nodes (10): dynamic, metadata, PricesPage(), getPriceBook(), PriceBook, PriceLine, PriceLog, PriceSection (+2 more)
 
 ### Community 31 - "contracts/package.json"
 Cohesion: 0.12
 Nodes (15): dependencies, zod, description, devDependencies, vitest, exports, ./constants, vitest (+7 more)
 
-### Community 32 - "next.config.ts"
-Cohesion: 0.33
-Nodes (5): csp, dirname, httpsSite, nextConfig, securityHeaders
+### Community 32 - "normalizeFa"
+Cohesion: 0.38
+Nodes (7): formatSlug(), slugField(), normalizeFa(), searchKey(), toLatinDigits(), slugify(), Picker()
 
-### Community 33 - "[slug]/page/[n]/page.tsx"
-Cohesion: 0.15
-Nodes (20): CategoryPage(), generateMetadata(), generateStaticParams(), CategoryPageN(), generateMetadata(), pageOf(), revalidate, revalidate (+12 more)
+### Community 33 - "breadcrumbJsonLd"
+Cohesion: 0.19
+Nodes (18): CategoryPage(), generateMetadata(), generateStaticParams(), CategoryPageN(), generateMetadata(), pageOf(), revalidate, revalidate (+10 more)
 
 ### Community 34 - "results.ts"
 Cohesion: 0.16
@@ -257,13 +257,17 @@ Nodes (16): Embed(), parseEmbed(), Provider, PublicQuestion, aggregateSurvey(), 
 Cohesion: 0.22
 Nodes (12): metadata, revalidate, SurveysPage(), generateMetadata(), generateStaticParams(), revalidate, SurveyPage(), getOpenSurveys() (+4 more)
 
-### Community 36 - "SectionOrder.tsx"
-Cohesion: 0.60
-Nodes (4): glide(), HOLDS, label(), SectionOrder()
+### Community 36 - "Crate.tsx"
+Cohesion: 0.31
+Nodes (7): AddSheet(), Crate(), move(), toneOf(), TONES, Turntable(), useDeck()
 
 ### Community 37 - "SurveyResults.tsx"
 Cohesion: 0.60
 Nodes (4): Bar(), fa(), MOOD_FA, SurveyResults()
+
+### Community 38 - "globals.ts"
+Cohesion: 0.32
+Nodes (6): guardFields(), allowField(), group, HomePage, SiteSettings, HOME_SECTION_LABELS
 
 ### Community 39 - "access.ts"
 Cohesion: 0.21
@@ -289,13 +293,17 @@ Nodes (10): href(), JOURNAL_LISTS, revalidateSite(), SLEEVE_TONES, Tracks, audit
 Cohesion: 0.12
 Nodes (16): Adding a staff area: key -> door -> room -> collection access, Adding future modules (store, artists, events, membership), First-party analytics (no cookies, GPC/DNT respected, retention purge), Gramophone (record crate, persistent mini player), Hero «بندر آبی» (Bushehr seafront, sky follows the hour), SiteSettings hoursExceptions (closures, special hours), QrCodes collection (table/poster codes for analytics), میز کار منو (menu workbench: category stamps, item cards, guest preview) (+8 more)
 
+### Community 45 - "next.config.ts"
+Cohesion: 0.33
+Nodes (5): csp, dirname, httpsSite, nextConfig, securityHeaders
+
 ### Community 46 - "Posts.ts"
 Cohesion: 0.15
 Nodes (13): readingMinutes(), articleBlocks, EmbedBlock, FigureBlock, GalleryBlock, PullQuoteBlock, QABlock, audit (+5 more)
 
-### Community 49 - "persian.ts"
-Cohesion: 0.13
-Nodes (19): revalidate, ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, toFaDigits(), weekday, Card() (+11 more)
+### Community 47 - "SectionOrder.tsx"
+Cohesion: 0.60
+Nodes (4): glide(), HOLDS, label(), SectionOrder()
 
 ### Community 51 - "Insights.tsx"
 Cohesion: 0.27
@@ -337,17 +345,9 @@ Nodes (16): dynamic, JournalRoom(), metadata, Block, getStoryBody(), getWritingD
 Cohesion: 0.50
 Nodes (3): color, ColorToken, motion
 
-### Community 86 - "home/data.ts"
-Cohesion: 0.17
-Nodes (15): dynamic, HomeRoom(), metadata, HomePage(), getShelf(), idOf(), Pick, SeasonSheet (+7 more)
-
 ### Community 89 - "Surveys.ts"
 Cohesion: 0.29
 Nodes (5): common, options, questionBlocks, surveyResultsAccess, Surveys
-
-### Community 91 - "normalizeFa"
-Cohesion: 0.38
-Nodes (7): formatSlug(), slugField(), normalizeFa(), searchKey(), toLatinDigits(), slugify(), Picker()
 
 ## Ambiguous Edges - Review These
 - `Morning daily job (archive board, expire sold-out, roll up stats)` → `Today-only things expire by date (no cron)`  [AMBIGUOUS]
@@ -363,11 +363,11 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Morning daily job (archive board, expire sold-out, roll up stats)` and `Today-only things expire by date (no cron)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `[slug]/page/[n]/page.tsx`, `SignboardRoom.tsx`, `surveys/queries.ts`, `session.ts`, `payload.ts`, `security.ts`, `keys.ts`, `jsonld.tsx`, `relativeUrl`, `journal/[slug]/page.tsx`, `prices/data.ts`, `Notebook.tsx`, `home/data.ts`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `getPayloadClient` connect `getPayloadClient` to `breadcrumbJsonLd`, `SignboardRoom.tsx`, `surveys/queries.ts`, `session.ts`, `payload.ts`, `security.ts`, `keys.ts`, `jsonld.tsx`, `relativeUrl`, `home/data.ts`, `journal/[slug]/page.tsx`, `Notebook.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `[locale]/layout.tsx`, `prices/data.ts`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
 - **Why does `CLAUDE.md (project instructions for Claude)` connect `CLAUDE.md (project instructions for Claude)` to `getPayloadClient`, `فاز ۲: داده، منطق و پنل کافه (Phase 2 design)`, `اتاق‌ها (staff rooms, one per door)`, `کار تیمی (Team workflow guide)`, `faNum`, `MenuDesk.tsx`, `Architecture doc`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
-- **Why does `toFaDigits()` connect `persian.ts` to `[slug]/page/[n]/page.tsx`, `surveys/queries.ts`, `session.ts`, `Gramophone.tsx`, `jalali.ts`, `jsonld.tsx`, `journal/[slug]/page.tsx`, `VoiceRecorder.tsx`, `home/data.ts`, `MenuDesk.tsx`, `normalizeFa`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+- **Why does `toFaDigits()` connect `persian.ts` to `normalizeFa`, `breadcrumbJsonLd`, `surveys/queries.ts`, `session.ts`, `Gramophone.tsx`, `jalali.ts`, `jsonld.tsx`, `home/data.ts`, `journal/[slug]/page.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`?**
   _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **What connects `dirname`, `httpsSite`, `csp` to the rest of the system?**
   _364 weakly-connected nodes found - possible documentation gaps or missing edges._

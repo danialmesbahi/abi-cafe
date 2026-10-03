@@ -16,6 +16,21 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
     .poll(async () => page.evaluate(() => (document.querySelector('input[aria-label="جای پخش"]') as HTMLInputElement | null)?.value ?? '0'), { timeout: 10_000 })
     .not.toBe('0')
 
+  // the deck's next key puts the next record of the crate on
+  const deck = page.getByRole('region', { name: 'روی گرامافون' })
+  const second = (await crate.getByRole('button').nth(1).getAttribute('data-title')) ?? ''
+  await deck.getByRole('button', { name: 'صفحهٔ بعدی' }).click()
+  await expect(page.getByRole('heading', { name: second })).toBeVisible({ timeout: 10_000 })
+  await expect(crate.getByRole('button', { pressed: true })).toHaveAttribute('data-title', second, { timeout: 10_000 })
+
+  // every sleeve at once, and back to one row
+  const all = page.getByRole('button', { name: 'همه' })
+  if (await all.isVisible()) {
+    await all.click()
+    await expect(page.getByRole('button', { name: 'یک ردیف' })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'یک ردیف' }).click()
+  }
+
   // navigate away: the mini player keeps the record spinning
   // client-side navigation (through the header): audio must survive it
   await page.mouse.wheel(0, -400) // the header tucks away while scrolling down; scrolling up brings it back
@@ -23,9 +38,13 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   await expect(page).toHaveURL(/\/journal$/)
   const mini = page.getByRole('region', { name: 'پخش‌کنندهٔ موسیقی' })
   await expect(mini).toBeVisible()
+  await expect(mini).toContainText(second)
+  await expect(mini.getByRole('button', { name: 'صفحهٔ بعدی' })).toBeVisible()
+  await expect(mini.getByRole('link', { name: /^رفتن به گرامافون/ })).toHaveAttribute('href', '/#music')
   await mini.getByRole('button', { name: /^توقف/ }).click()
   await expect(mini.getByRole('button', { name: /^پخش/ })).toBeVisible()
-  await mini.getByRole('button', { name: 'بستن پخش‌کننده' }).click()
+  // by keyboard: in dev, Next's indicator badge sits over the capsule's far corner on phones
+  await mini.getByRole('button', { name: 'بستن پخش‌کننده' }).press('Enter')
   await expect(mini).toBeHidden()
 })
 

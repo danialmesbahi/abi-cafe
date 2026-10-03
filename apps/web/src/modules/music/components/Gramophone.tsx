@@ -14,7 +14,7 @@ import {
   type Playable,
 } from '@/modules/voices/components/player'
 import type { RecordVM } from '../queries'
-import { Bars, ChevronEnd, ChevronStart, GridIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon, RowIcon } from './icons'
+import { Bars, ChevronEnd, ChevronStart, CloseIcon, GridIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons'
 import styles from './gramophone.module.css'
 
 /*
@@ -398,8 +398,9 @@ function Key({
 }
 
 /**
- * The crate: sleeves standing on a walnut shelf. One row to flip through (swipe, drag with a
- * mouse, the arrows, or the arrow keys), or every sleeve at once on the shelves («همه»).
+ * The crate: sleeves standing on a walnut shelf. One row of whole sleeves to flip through
+ * (swipe, drag with a mouse, the arrows, or the arrow keys). «همه» opens the whole crate in a
+ * panel over the page (nothing below moves); picking a record there puts it on.
  * The record on the platter stays in sight and wears the dancing bars.
  */
 function Crate({
@@ -415,7 +416,8 @@ function Crate({
   listRef: React.RefObject<HTMLUListElement | null>
   onChoose: (rec: RecordVM, el: HTMLElement) => void
 }) {
-  const [all, setAll] = useState(false)
+  const [open, setOpen] = useState(false)
+  const sheet = useRef<HTMLDialogElement>(null)
   const [view, setView] = useState({ start: true, end: true, size: 100, at: 0 })
   const count = records.length
 
@@ -442,12 +444,12 @@ function Crate({
       list.removeEventListener('scroll', read)
       ro.disconnect()
     }
-  }, [count, all, listRef])
+  }, [count, listRef])
 
   // Keep the record on the platter in sight (next / previous / the end of a record move it).
   useEffect(() => {
     const list = listRef.current
-    if (!list || all || !placed) return
+    if (!list || !placed) return
     const el = list.querySelector(`[data-record="${placed}"]`)?.closest('li')
     if (!el) return
     const l = list.getBoundingClientRect()
@@ -455,12 +457,12 @@ function Crate({
     const behavior = reduced() ? 'auto' : 'smooth'
     if (r.right > l.right) list.scrollBy({ left: r.right - l.right + 4, behavior })
     else if (r.left < l.left) list.scrollBy({ left: r.left - l.left - 4, behavior })
-  }, [placed, all, listRef])
+  }, [placed, listRef])
 
   // With a mouse, the row can be dragged like a crate being flipped through.
   useEffect(() => {
     const list = listRef.current
-    if (!list || all) return
+    if (!list) return
     let id = -1
     let x0 = 0
     let s0 = 0
@@ -505,7 +507,27 @@ function Crate({
       list.removeEventListener('pointerup', up)
       list.removeEventListener('pointercancel', up)
     }
-  }, [all, listRef])
+  }, [listRef])
+
+  // the whole crate, in its own panel (a modal dialog: Escape and a tap outside close it)
+  useEffect(() => {
+    const d = sheet.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
+  const pickFromSheet = (rec: RecordVM) => {
+    setOpen(false)
+    const btn = listRef.current?.querySelector<HTMLElement>(`[data-record="${rec.id}"]`)
+    if (!btn) return
+    // bring its sleeve into the row first, so it flies onto the platter from where it stands
+    const list = listRef.current!
+    const l = list.getBoundingClientRect()
+    const r = btn.getBoundingClientRect()
+    if (r.right > l.right) list.scrollBy({ left: r.right - l.right + 4 })
+    else if (r.left < l.left) list.scrollBy({ left: r.left - l.left - 4 })
+    requestAnimationFrame(() => onChoose(rec, btn))
+  }
 
   const flip = (dir: 1 | -1) => {
     const list = listRef.current
@@ -534,13 +556,13 @@ function Crate({
 
   const overflow = !(view.start && view.end)
   return (
-    <div className={styles.crate} data-start={view.start || undefined} data-end={view.end || undefined} data-all={all || undefined}>
+    <div className={styles.crate} data-start={view.start || undefined} data-end={view.end || undefined}>
       <div className={styles.crateHead}>
         <p className={styles.crateTitle}>
           جعبهٔ صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
         </p>
         <div className={styles.tools}>
-          {overflow && !all && (
+          {overflow && (
             <>
               <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های قبلی" disabled={view.start} onClick={() => flip(-1)}>
                 <ChevronStart size={20} />
@@ -550,17 +572,17 @@ function Crate({
               </button>
             </>
           )}
-          {(overflow || all) && (
-            <button type="button" className={styles.toggle} data-key aria-pressed={all} onClick={() => setAll((v) => !v)}>
-              {all ? <RowIcon /> : <GridIcon />}
-              <span>{all ? 'یک ردیف' : 'همه'}</span>
+          {overflow && (
+            <button type="button" className={styles.toggle} data-key aria-haspopup="dialog" onClick={() => setOpen(true)}>
+              <GridIcon />
+              <span>همه</span>
             </button>
           )}
         </div>
       </div>
 
       <div className={styles.railWrap}>
-        <ul ref={listRef} className={styles.rail} data-all={all || undefined} aria-label="صفحه‌های موسیقی آبی" onKeyDown={onKey}>
+        <ul ref={listRef} className={styles.rail} aria-label="صفحه‌های موسیقی آبی" onKeyDown={onKey}>
           {records.map((rec, i) => {
             const on = rec.id === placed
             return (
@@ -592,11 +614,52 @@ function Crate({
           })}
         </ul>
       </div>
-      {overflow && !all && (
+      {overflow && (
         <div className={styles.meter} aria-hidden="true">
           <span style={{ insetInlineStart: `${view.at}%`, width: `${view.size}%` }} />
         </div>
       )}
+
+      <dialog
+        ref={sheet}
+        className={styles.sheet}
+        aria-labelledby="crate-all-title"
+        onClose={() => setOpen(false)}
+        onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+      >
+        <div className={styles.sheetInner}>
+          <header className={styles.sheetHead}>
+            <h3 id="crate-all-title" className={styles.sheetTitle}>
+              همهٔ صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
+            </h3>
+            <button type="button" className={`${styles.arrow} ${styles.sheetClose}`} data-key aria-label="بستن جعبه" onClick={() => setOpen(false)}>
+              <CloseIcon size={20} />
+            </button>
+          </header>
+          <ul className={styles.shelves} aria-label="قفسهٔ صفحه‌ها">
+            {records.map((rec, i) => {
+              const on = rec.id === placed
+              return (
+                <li key={rec.id} style={{ '--label': TONE[rec.tone].label } as React.CSSProperties}>
+                  <button type="button" className={styles.sleeve} data-on={on || undefined} aria-pressed={on && playing} onClick={() => pickFromSheet(rec)}>
+                    <span className={styles.sleeveArt}>
+                      <span className={styles.cover}>
+                        {rec.sleeve ? <img src={rec.sleeve.src} alt="" loading="lazy" decoding="async" width={400} height={400} draggable={false} /> : <span className={styles.plain} />}
+                      </span>
+                      <span className={styles.badge} aria-hidden="true">
+                        {on ? <Bars on={playing} className={styles.bars} /> : toFaDigits(String(i + 1).padStart(2, '0'))}
+                      </span>
+                      <span className={styles.shelf} aria-hidden="true" />
+                    </span>
+                    <span className={styles.sleeveTitle}>{rec.title}</span>
+                    <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </dialog>
     </div>
   )
 }

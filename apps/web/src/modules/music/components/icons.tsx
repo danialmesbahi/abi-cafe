@@ -66,13 +66,6 @@ export const GridIcon = ({ size = 20 }: IconProps) => (
 )
 
 /** Back into one row of standing sleeves. */
-export const RowIcon = ({ size = 20 }: IconProps) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-    <rect x="3" y="7" width="5" height="10" rx="1.4" fill="currentColor" />
-    <rect x="9.5" y="7" width="5" height="10" rx="1.4" fill="currentColor" />
-    <rect x="16" y="7" width="5" height="10" rx="1.4" fill="currentColor" opacity="0.5" />
-  </svg>
-)
 
 /** Three bars that dance while a record plays (still when it is paused). */
 export function Bars({ on, className }: { on: boolean; className?: string }) {

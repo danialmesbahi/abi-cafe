@@ -61,8 +61,12 @@ export function SailNav() {
         className={styles.brand}
         aria-label="کافه آبی، صفحهٔ اول"
         aria-current={path === '/' ? 'page' : undefined}
-        onClick={() => {
-          sail(-1)
+        onClick={(e) => {
+          // already home: the logo sails back to the top of the page instead
+          if (path === '/') {
+            e.preventDefault()
+            scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+          } else sail(-1)
           track('nav_click', { to: 'home' })
         }}
       >

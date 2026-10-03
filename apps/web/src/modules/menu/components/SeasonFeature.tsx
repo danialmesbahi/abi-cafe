@@ -60,7 +60,7 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
   const final = left !== null && left.days < 3
   const href = `/menu?item=${encodeURIComponent(pick.slug)}`
   return (
-    <article className={s.card} data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
+    <article className={s.card} data-key-zone data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
       <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
         <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 10rem, 7rem" className={s.img} />
       </div>

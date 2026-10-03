@@ -512,7 +512,7 @@
 }
 /* on touch screens the row is simply swiped */
 @media (hover: none) {
-  .arrow {
+  .arrow:not(.sheetClose) {
     display: none;
   }
 }
@@ -569,10 +569,14 @@
   background: linear-gradient(to right, var(--abi-950), transparent);
 }
 .crate[data-start] .railWrap::before,
-.crate[data-end] .railWrap::after,
-.crate[data-all] .railWrap::before,
-.crate[data-all] .railWrap::after {
+.crate[data-end] .railWrap::after {
   opacity: 0;
+}
+/* the row holds whole sleeves only, so no edge is faded (a fade over a whole sleeve made it
+   look cut in half) */
+.railWrap::before,
+.railWrap::after {
+  display: none;
 }
 
 .rail {
@@ -580,8 +584,9 @@
   list-style: none;
   display: grid;
   grid-auto-flow: column;
-  /* about three and a quarter sleeves in sight: the next one always peeks past the edge */
-  grid-auto-columns: calc((100% - 2.25 * var(--gap)) / 3.25);
+  /* whole sleeves only (three on a phone, four from a tablet up): a sleeve cut at the edge
+     reads as a mistake; the count, the arrows and the meter say there are more */
+  grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
   gap: var(--s3) var(--gap);
   margin: 0;
   padding: var(--s2) 3px 4px;
@@ -596,16 +601,11 @@
 }
 @media (min-width: 600px) {
   .rail {
-    grid-auto-columns: calc((100% - 3.25 * var(--gap)) / 4.25);
-  }
-}
-@media (min-width: 960px) {
-  .rail {
-    grid-auto-columns: calc((100% - 2.6 * var(--gap)) / 3.6);
+    grid-auto-columns: calc((100% - 3 * var(--gap)) / 4);
   }
 }
 @media (hover: hover) {
-  .rail:not([data-all]) {
+  .rail {
     cursor: grab;
   }
 }
@@ -613,13 +613,6 @@
   scroll-snap-type: none;
   cursor: grabbing;
   user-select: none;
-}
-/* every sleeve at once, on shelves */
-.rail[data-all] {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(auto-fill, minmax(min(6.4rem, 28%), 1fr));
-  overflow: visible;
-  scroll-snap-type: none;
 }
 .rail li {
   min-width: 0;
@@ -640,9 +633,6 @@
   cursor: inherit;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-}
-.rail[data-all] .sleeve {
-  cursor: pointer;
 }
 .sleeve:focus-visible {
   outline: none;
@@ -872,4 +862,86 @@
 }
 .arrow:disabled {
   box-shadow: inset 0 0 0 1.5px rgb(244 229 191 / 0.22);
+}
+
+/* ─── the whole crate, in its own panel: «همه» opens it over the page, so nothing below moves.
+   A night-blue box of shelves; a tap on a sleeve puts that record on; Escape, the close key or
+   a tap outside put the crate away. */
+.sheet {
+  width: min(46rem, calc(100vw - 24px));
+  max-height: min(84svh, 46rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg, var(--abi-900), var(--abi-950));
+  color: var(--cream);
+  box-shadow:
+    inset 0 0 0 1px rgb(244 229 191 / 0.12),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+  overflow: hidden;
+}
+.sheet[open] {
+  animation: crateUp 360ms var(--ease-slide);
+}
+.sheet::backdrop {
+  background: rgb(5 7 26 / 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+@keyframes crateUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+.sheetInner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: inherit;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem 0.75rem;
+  border-block-end: 1px solid rgb(244 229 191 / 0.1);
+}
+/* the close key: the crate's arrow key, shown on touch screens too */
+.sheetClose {
+  flex: none;
+}
+.sheetTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+}
+.shelves {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 42%), 1fr));
+  gap: 1.4rem 1rem;
+  margin: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.shelves .sleeve {
+  cursor: pointer;
+}
+/* phones: the panel rises from the bottom edge */
+@media (max-width: 599px) {
+  .sheet {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 88svh;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
 }

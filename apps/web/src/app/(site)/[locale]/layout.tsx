@@ -9,6 +9,7 @@ import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { getSiteSettings } from '@/modules/site/queries'
+import { BackToTop } from '@/ui/BackToTop'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import '@/styles/global.css'
 
@@ -65,6 +66,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <MiniPlayer />
         <AnalyticsTracker />
         <KeyMagnet />
+        <BackToTop />
         <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />
       </body>
     </html>

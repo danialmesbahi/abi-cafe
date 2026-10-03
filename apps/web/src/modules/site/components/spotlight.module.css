@@ -10,6 +10,18 @@
   background: #05071a;
   touch-action: pan-y;
   cursor: crosshair;
+  /* the painting stays on the wall: no dragging it out, selecting it or a long-press save */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  --lens: clamp(64px, 15vmin, 120px);
+  --zoom: 2.1;
+}
+.wall[data-loupe] {
+  cursor: zoom-in;
+}
+.img {
+  -webkit-user-drag: none;
 }
 .img {
   object-fit: cover;
@@ -29,7 +41,7 @@
 .hint {
   position: absolute;
   inset-inline: 0;
-  bottom: var(--s3);
+  inset-block-end: var(--s3);
   text-align: center;
   color: var(--cream);
   font-size: var(--step--1);
@@ -41,7 +53,61 @@
 .wall[data-touched] .hint {
   opacity: 0;
 }
+/* leaning in: the same picture, magnified around the light, clipped to a round glass. The clip
+   is drawn before the zoom, so its radius is the glass's divided by the zoom. */
+.loupe {
+  position: absolute;
+  inset: 0;
+  transform: scale(var(--zoom));
+  transform-origin: var(--x) var(--y);
+  clip-path: circle(0px at var(--x) var(--y));
+  transition: clip-path 260ms var(--ease-slide);
+  pointer-events: none;
+}
+.wall[data-loupe] .loupe {
+  clip-path: circle(calc(var(--lens) / var(--zoom)) at var(--x) var(--y));
+}
+/* the glass's rim and the warm halo of the lamp around it */
+.glass {
+  position: absolute;
+  inset-block-start: var(--y);
+  /* physical on purpose: --x is the pointer's distance from the left edge, in any direction */
+  left: var(--x);
+  width: calc(var(--lens) * 2);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  scale: 0.2;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 2px rgb(244 229 191 / 0.9),
+    inset 0 0 24px rgb(255 226 160 / 0.35),
+    0 0 0 6px rgb(5 7 26 / 0.35),
+    0 0 60px 10px rgb(255 214 140 / 0.35);
+  transition:
+    scale 260ms var(--ease-stamp),
+    opacity 200ms var(--ease-light);
+  pointer-events: none;
+}
+.wall[data-loupe] .glass {
+  scale: 1;
+  opacity: 1;
+}
+/* the room dims a little more while you lean in */
+.wall[data-loupe] .dark {
+  background: radial-gradient(
+    circle calc(var(--lens) * 1.35) at var(--x) var(--y),
+    rgb(255 236 200 / 0.04) 0%,
+    rgb(5 7 26 / 0) 60%,
+    rgb(5 7 26 / 0.92) 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .loupe,
+  .glass {
+    transition: none;
+  }
   .dark {
     background: rgb(5 7 26 / 0.25);
   }

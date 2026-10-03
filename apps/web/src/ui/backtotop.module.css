@@ -1,0 +1,92 @@
+/* the back-to-top key (BackToTop.tsx): a round navy key on its darker base, like every button
+   on the site, with a cream rim that fills as the page is read */
+.top {
+  --depth: 4px;
+  position: fixed;
+  z-index: 34;
+  inset-inline-start: 16px;
+  inset-block-end: calc(18px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream);
+  cursor: pointer;
+  box-shadow:
+    0 var(--depth) 0 var(--abi-950),
+    0 14px 26px -12px rgb(14 18 56 / 0.7);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.9);
+  transition:
+    opacity 260ms var(--ease-slide),
+    transform 260ms var(--ease-slide),
+    box-shadow 160ms var(--ease-light),
+    inset-block-end 320ms var(--ease-slide),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.top[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.top[data-shown]:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 calc(var(--depth) + 2px) 0 var(--abi-950),
+    0 16px 28px -12px rgb(14 18 56 / 0.7);
+}
+.top[data-shown]:active {
+  transform: translateY(var(--depth));
+  box-shadow:
+    0 0 0 var(--abi-950),
+    0 8px 18px -12px rgb(14 18 56 / 0.7);
+  transition-duration: 70ms;
+}
+.top:focus-visible {
+  outline: 3px solid var(--abi-300);
+  outline-offset: 3px;
+}
+.ring {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  rotate: -90deg;
+}
+.track,
+.fill {
+  fill: none;
+  stroke-width: 2.5;
+}
+.track {
+  stroke: rgb(244 229 191 / 0.18);
+}
+.fill {
+  stroke: var(--cream);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.arrow {
+  position: relative;
+  transition: transform 200ms var(--ease-light);
+}
+.top:hover .arrow {
+  transform: translateY(-2px);
+}
+/* above the mini player and the menu's tray when they are showing */
+:global(body:has([aria-label='پخش‌کنندهٔ موسیقی'], #abi-tray[data-visible])) .top {
+  inset-block-end: calc(92px + env(safe-area-inset-bottom));
+}
+@media (prefers-reduced-motion: reduce) {
+  .top,
+  .arrow {
+    transition: opacity 1ms;
+  }
+}

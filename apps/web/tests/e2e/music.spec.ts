@@ -23,12 +23,17 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   await expect(page.getByRole('heading', { name: second })).toBeVisible({ timeout: 10_000 })
   await expect(crate.getByRole('button', { pressed: true })).toHaveAttribute('data-title', second, { timeout: 10_000 })
 
-  // every sleeve at once, and back to one row
-  const all = page.getByRole('button', { name: 'همه' })
+  // the whole crate opens in its own panel: the page under it does not move
+  const all = page.getByRole('button', { name: 'همه', exact: true })
   if (await all.isVisible()) {
+    const y = await page.evaluate(() => scrollY)
     await all.click()
-    await expect(page.getByRole('button', { name: 'یک ردیف' })).toHaveAttribute('aria-pressed', 'true')
-    await page.getByRole('button', { name: 'یک ردیف' }).click()
+    const panel = page.getByRole('dialog', { name: /همهٔ صفحه‌ها/ })
+    await expect(panel).toBeVisible()
+    await expect(panel.getByRole('list', { name: 'قفسهٔ صفحه‌ها' }).getByRole('button')).toHaveCount(await crate.getByRole('button').count())
+    expect(await page.evaluate(() => scrollY)).toBe(y)
+    await panel.getByRole('button', { name: 'بستن جعبه' }).click()
+    await expect(panel).toBeHidden()
   }
 
   // navigate away: the mini player keeps the record spinning

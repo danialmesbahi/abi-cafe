@@ -103,10 +103,20 @@ the admin (the seed does this automatically for files it finds).
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth. Under it a
   deck: an «on air» red dot, the title, a groove for the time (playback controls always run
   left to right) and round keys on their own bases, like the hero's (previous, a cream
-  play/pause, next). The crate is a row of sleeves standing on a walnut shelf (swipe, drag
-  with a mouse, arrows or arrow keys); «همه» lays every sleeve out on shelves at once. The
+  play/pause, next). The crate is a row of whole sleeves standing on a walnut shelf (three on
+  a phone, four from a tablet up; never a sleeve cut at the edge; swipe, drag with a mouse,
+  arrows or arrow keys); «همه» opens the whole crate in its own night-blue panel over the page
+  (a bottom sheet on a phone), so nothing below moves; picking a record there puts it on. The
   playing sleeve wears dancing bars. The records are a queue: when one ends the next goes
   on. On a phone the gramophone, the deck and the crate share one screen.
+- **The wall «دیوار را روشن کن»**: the portrait wall in the dark under a warm lamp that
+  follows the hand (and drifts by itself when idle). Press and hold inside the light and you
+  lean in: a round glass with a cream rim opens under the lamp and shows the brushwork up
+  close, following you while you hold. The picture can't be dragged out, selected or saved
+  with a long press.
+- **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
+  page, once you are a screen and a half down, a round navy key appears in the corner (a
+  cream rim fills as you read down the page); it steps up above the mini player and the tray.
 - **Mini player**: away from the gramophone, a navy capsule like the header and the tray
   (spanning the bottom edge on a phone, in the corner on a desktop): a little record whose
   label is the sleeve and whose centre is play/pause, the title (back to the gramophone),

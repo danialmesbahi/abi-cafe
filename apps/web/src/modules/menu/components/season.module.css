@@ -1,198 +1,233 @@
-/* ═══════ «فقط تیرماه» on the café's own wall (SeasonFeature.tsx).
-   Like the portraits in the café: a black frame, a white mat, a painted ground (saffron, cobalt,
-   vermilion) and the warm pool of a track light on the wall above; beside it the gallery label
-   with how long the season has left. Quiet and clean: one red dot is the only alarm. */
-.exhibits {
+/* ═══════ «فقط تیرماه»: seasonal items as compact night-blue cards (SeasonFeature.tsx).
+   The hero is the page's only full-width moment, so these stay inside the content width, under
+   the section's title. One card spans the row; two or three sit side by side; phones stack them.
+   Night blue, a cream coaster, one small red signal light: bold enough to be seen, calm enough
+   not to compete with the harbour above. */
+.cards {
+  list-style: none;
   display: grid;
-  gap: var(--s6);
-  margin-block: var(--s5) var(--s6);
+  gap: var(--s3);
+  margin-block: var(--s1) var(--s5);
 }
-.exhibit {
+@media (min-width: 900px) {
+  .cards[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cards[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.card {
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: var(--s4);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.9rem;
   align-items: center;
+  height: 100%;
+  padding: 1rem 1.1rem 1.1rem;
+  overflow: hidden;
+  border-radius: 22px;
+  color: var(--cream);
+  background:
+    radial-gradient(18rem 14rem at 12% 60%, rgb(230 180 63 / 0.18), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24'%3E%3Cpath d='M0 12c15 0 15-8 30-8s15 8 30 8 15-8 30-8 15 8 30 8' fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.5'/%3E%3C/svg%3E") 0 100% / 120px 24px repeat-x,
+    linear-gradient(160deg, var(--abi-800), var(--abi-900) 45%, #0e1238);
+  box-shadow: 0 18px 36px -24px rgb(14 18 56 / 0.75);
+  transition:
+    transform var(--t-base) var(--ease-slide),
+    box-shadow var(--t-base);
 }
-@media (min-width: 860px) {
-  .exhibit {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
-    gap: clamp(2.5rem, 6vw, 5.5rem);
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 40px -22px rgb(14 18 56 / 0.8);
+}
+/* phones: tighter, so two or three specials never fill the screen */
+@media (max-width: 639px) {
+  .card {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: 0.9rem 1rem 1rem;
+  }
+  .card .name {
+    font-size: 1.45rem;
+  }
+  .card .days {
+    font-size: 1.7rem;
+  }
+  .card .hms {
+    font-size: 0.92rem;
+  }
+  .card .foot {
+    gap: 0.4rem 0.8rem;
+  }
+  .card .go {
+    min-height: 36px;
+    padding-inline: 0.85rem 0.7rem;
+    font-size: 0.86rem;
+  }
+}
+@media (min-width: 640px) {
+  .card {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem 1.35rem;
+  }
+}
+/* one seasonal item: a wider, more generous card */
+@media (min-width: 900px) {
+  .cards[data-count='1'] .card {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.4rem 2rem 1.5rem;
   }
 }
 
-/* the frame, hung under its light */
-.frame {
-  position: relative;
-  display: block;
-  /* phones: a painting you see whole with its label starting below, not a whole screen */
-  width: min(72vw, 16.5rem);
-  margin-inline: auto;
-  padding: 8px;
-  background: #16171b;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 2px 3px rgb(0 0 0 / 0.18),
-    0 30px 44px -28px rgb(14 18 56 / 0.6);
-}
-@media (min-width: 860px) {
-  .frame {
-    width: min(100%, 26rem);
-  }
-}
-/* the track light's warm pool on the wall */
-.frame::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -12% -22% 45%;
-  background: radial-gradient(50% 60% at 50% 22%, rgb(255 226 160 / 0.5), rgb(255 226 160 / 0.14) 55%, transparent 76%);
-  pointer-events: none;
-}
-.mat {
-  display: block;
-  padding: 11%;
-  background: #fdfcf8;
-  /* the bevel where the mat is cut */
-  box-shadow:
-    inset 0 2px 5px rgb(0 0 0 / 0.12),
-    inset 0 0 0 1px rgb(0 0 0 / 0.05);
-}
-.canvas {
-  --g: var(--saffron);
+/* the drink on its coaster */
+.art {
   position: relative;
   display: grid;
   place-items: end center;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  /* a painted ground: one colour, a little uneven like a brush laid it */
-  background:
-    radial-gradient(120% 70% at 30% 18%, rgb(255 255 255 / 0.22), transparent 60%),
-    radial-gradient(90% 60% at 80% 95%, rgb(0 0 0 / 0.14), transparent 70%),
-    var(--g);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  aspect-ratio: 1;
+  align-self: center;
 }
-.frame[data-ground='blue'] .canvas {
-  --g: var(--abi-600);
-}
-.frame[data-ground='vermilion'] .canvas {
-  --g: var(--vermilion);
-}
-/* a drawn drink stands on a cream coaster on the painted ground */
-.frame[data-drawn] .canvas::before {
-  content: '';
+.coaster {
   position: absolute;
-  inset-block-end: 9%;
-  inset-inline: 13%;
+  inset-block-end: 4%;
+  inset-inline: 10%;
   aspect-ratio: 3.4;
   border-radius: 50%;
   background: var(--cream);
-  box-shadow: 0 6px 0 -2px rgb(14 18 56 / 0.55);
+  box-shadow: 0 6px 0 -2px var(--abi-700);
 }
-.canvas img {
+.img {
   position: relative;
-  width: 86%;
+  width: 88%;
   height: auto;
-  margin-block-end: 6%;
+  margin-block-end: 9%;
   object-fit: contain;
-  transform-origin: 50% 90%;
+  transform-origin: 50% 92%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
-.frame:not([data-drawn]) .canvas img {
+.card:hover .img {
+  transform: translateY(-5px) rotate(-2deg);
+}
+.art:not([data-drawn]) .coaster {
+  display: none;
+}
+.art:not([data-drawn]) .img {
   width: 100%;
   height: 100%;
   margin: 0;
+  border-radius: 50%;
   object-fit: cover;
-}
-.exhibit:hover .canvas img {
-  transform: translateY(-6px) rotate(-1.5deg);
+  box-shadow: 0 0 0 4px var(--cream);
 }
 
-/* the gallery label */
-.label {
+/* the words */
+.text {
   display: grid;
-  gap: 0.45rem;
-  max-width: 34rem;
+  gap: 0.3rem;
+  min-width: 0;
 }
-.tag {
+.kicker {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--abi-700);
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--abi-200);
 }
-.tag strong {
+.kicker strong {
+  color: var(--saffron);
   font-weight: 900;
-  color: var(--red-ink);
 }
 .sep {
-  opacity: 0.45;
+  opacity: 0.5;
 }
-/* the gallery's red dot */
+/* the café's one red, as a small signal light */
 .dot {
   flex: none;
-  width: 0.62rem;
-  height: 0.62rem;
+  width: 0.55rem;
+  height: 0.55rem;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.16);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.28);
+  animation: signal 2.4s ease-in-out infinite;
+}
+@keyframes signal {
+  50% {
+    box-shadow: 0 0 0 6px rgb(216 65 47 / 0.08);
+  }
 }
 .name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.2rem, 7vw, 3.4rem);
-  line-height: 1.15;
-  color: var(--abi-900);
+  font-size: clamp(1.5rem, 4.6vw, 2rem);
+  line-height: 1.2;
 }
-.cat {
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--abi-600);
+.nameLink {
+  color: var(--cream);
+  text-decoration: none;
+}
+/* the whole card follows the name's link */
+.nameLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.nameLink:focus-visible {
+  outline: none;
+}
+.card:has(.nameLink:focus-visible) {
+  outline: 3px solid var(--abi-300);
+  outline-offset: 3px;
 }
 .note {
-  margin-block-start: 0.2rem;
-  color: var(--fg-muted);
-  line-height: 1.95;
+  font-size: var(--step--1);
+  line-height: 1.8;
+  color: rgb(244 229 191 / 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.time {
-  display: grid;
-  gap: 0.4rem;
-  margin-block-start: 0.6rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid rgb(27 37 99 / 0.12);
-}
-.left {
+/* the clock, in one line: «۱۸ روز ۲۲:۵۸:۴۴ مانده» */
+.clock {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.35rem 0.45rem;
-  color: var(--abi-900);
+  gap: 0.15rem 0.4rem;
+  margin-block-start: 0.35rem;
 }
 .days {
   font-family: var(--font-display);
-  font-size: 3.1rem;
+  font-size: 2rem;
   line-height: 1;
+  color: var(--cream);
 }
-.unit {
-  font-weight: 800;
-  color: var(--abi-700);
+.daysLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--abi-200);
 }
-.clock {
-  margin-inline-start: 0.5rem;
+.hms {
+  margin-inline-start: 0.35rem;
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
-  color: var(--abi-700);
+  color: var(--cream);
 }
 .track {
   position: relative;
-  height: 4px;
-  margin-block-start: 0.35rem;
+  height: 3px;
+  margin-block-start: 0.2rem;
   border-radius: 999px;
-  background: rgb(27 37 99 / 0.12);
+  background: rgb(244 229 191 / 0.16);
   overflow: hidden;
 }
 .gone {
@@ -201,27 +236,19 @@
   inset-inline-start: 0;
   width: calc(var(--gone, 0) * 100%);
   border-radius: inherit;
-  background: var(--abi-900);
+  background: var(--cream);
   transition: width 1s linear;
 }
-.ends {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--fg-soft);
-}
 .never {
-  font-size: var(--step--1);
+  font-size: 0.78rem;
   font-weight: 700;
-  color: var(--red-ink);
+  color: #ffb4a6;
 }
-/* its last three days: the clock and the line turn red */
-.exhibit[data-final] .days,
-.exhibit[data-final] .clock {
-  color: var(--red-ink);
+/* its last three days: the day count and the line turn red */
+.card[data-final] .days {
+  color: #ff8f7c;
 }
-.exhibit[data-final] .gone {
+.card[data-final] .gone {
   background: var(--red);
 }
 
@@ -229,40 +256,39 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem 1.2rem;
-  margin-block-start: 0.8rem;
+  gap: 0.5rem 1rem;
+  margin-block-start: 0.45rem;
 }
 .go {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 50px;
-  padding-inline: 1.3rem 1.1rem;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding-inline: 1rem 0.85rem;
   border-radius: 999px;
-  background: var(--abi-900);
-  color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
+  font-size: 0.92rem;
   font-weight: 900;
-  text-decoration: none;
-  box-shadow: 0 5px 0 var(--abi-950);
-  transition:
-    transform 140ms var(--ease-light),
-    box-shadow 140ms var(--ease-light);
+  box-shadow: 0 4px 0 #b9a678;
+  transition: transform 140ms var(--ease-light);
 }
-.go:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 0 var(--abi-950);
+.card:hover .go {
+  transform: translateY(-1px);
 }
-.go:active {
-  transform: translateY(5px);
-  box-shadow: 0 0 0 var(--abi-950);
+.card:active .go {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b9a678;
 }
 .price {
+  white-space: nowrap;
   font-weight: 900;
-  color: var(--abi-700);
+  color: var(--cream);
 }
 .price small {
   font-weight: 600;
-  color: var(--fg-soft);
+  color: var(--abi-200);
 }
 
 /* the menu's item sheet: one line about the season */
@@ -271,29 +297,32 @@
   gap: 0.25rem;
   padding: 0.75rem 0.95rem;
   border-radius: 12px;
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--abi-900);
+  color: var(--cream);
   font-size: var(--step--1);
   font-weight: 700;
   line-height: 1.8;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
 }
 .sheetLabel {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.3rem;
-  color: var(--red-ink);
+  font-size: 1.35rem;
+  color: var(--cream);
 }
 .sheetNote {
   font-weight: 500;
-  color: var(--fg-muted);
+  color: rgb(244 229 191 / 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .canvas img,
+  .dot {
+    animation: none;
+  }
+  .card,
+  .img,
   .go,
   .gone {
     transition: none;

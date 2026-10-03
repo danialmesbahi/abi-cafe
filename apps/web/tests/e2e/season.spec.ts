@@ -4,7 +4,7 @@ import { tehranDate } from '../../src/lib/tehran'
 import { adminApi } from './helpers'
 
 /**
- * A seasonal item («فقط مهرماه») is on the menu and framed on the homepage's gallery wall only in its
+ * A seasonal item («فقط مهرماه») is on the menu and on the homepage (a compact seasonal card) only in its
  * days, with a countdown; before its first day and after its last it is nowhere for guests.
  */
 test.describe.configure({ mode: 'serial' })
@@ -30,7 +30,7 @@ test.afterAll(async () => {
   await setSeason({ seasonal: false, seasonStart: null, seasonEnd: null, seasonLabel: null, seasonNote: null })
 })
 
-test('in its month: its framed exhibit counts down on the homepage, the menu card wears its label', async ({ page }) => {
+test('in its month: its seasonal card counts down on the homepage, the menu card wears its label', async ({ page }) => {
   await setSeason({ seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end, seasonLabel: null, seasonNote: 'فقط همین ماه.' })
 
   await page.goto('/')
@@ -39,8 +39,8 @@ test('in its month: its framed exhibit counts down on the homepage, the menu car
   await expect(sheet.getByText('آیتم فصلی')).toBeVisible()
   await expect(sheet.getByRole('timer')).toBeVisible()
   await expect(sheet.getByText('دیگر سرو نمی‌شود')).toBeVisible()
-  // it is not repeated among the day's stamps below
-  await expect(page.locator('ul a[href="/menu?item=mocha"]')).toHaveCount(0)
+  // it is not repeated among the day's picks (the menu's own cards) below
+  await expect(page.locator(`section[data-slot="today"] article[data-slug="${SLUG}"]`)).toHaveCount(0)
 
   await page.goto('/menu')
   const card = page.locator(`article[data-slug="${SLUG}"]`)

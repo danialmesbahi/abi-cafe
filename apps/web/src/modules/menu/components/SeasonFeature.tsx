@@ -12,7 +12,7 @@ export interface SeasonPick {
   title: string
   category: string
   art: string
-  /** a drawn drink stands on the painted ground; scene art fills the frame */
+  /** a drawn drink stands on its coaster; scene art fills a round window */
   drawn: boolean
   price?: string
   season: SeasonVM
@@ -32,82 +32,82 @@ function useNow() {
 }
 
 /**
- * «فقط تیرماه» on the café's own wall: a seasonal item hangs as the exhibit of the moment, a
- * painting in a black frame with a white mat under a spotlight, like the portraits in the café.
- * Its gallery label says how long the season has left; once it closes, the frame comes down.
+ * «فقط تیرماه»: seasonal items as compact night-blue cards under the section's title. The hero
+ * stays the only full-width moment of the page; there may be several seasonal items at once,
+ * so each is one calm card: the drink on its coaster, the season, a clock running out, and
+ * the way to the menu. When a season closes, its card is gone.
  */
 export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; showPrices: boolean }) {
   const now = useNow()
   const live = now === null ? picks : picks.filter((p) => timeLeft(p.season.closesAt, now))
   if (!live.length) return null
   return (
-    <div className={s.exhibits}>
-      {live.map((p, i) => (
-        <Exhibit key={p.slug} pick={p} now={now} showPrices={showPrices} ground={GROUNDS[i % GROUNDS.length]!} />
+    <ul className={s.cards} data-count={Math.min(live.length, 3)} aria-label="آیتم‌های فصلی">
+      {live.map((p) => (
+        <li key={p.slug}>
+          <Card pick={p} now={now} showPrices={showPrices} />
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
-/** the painted grounds of the café's portrait wall */
-const GROUNDS = ['saffron', 'blue', 'vermilion'] as const
-
-function Exhibit({ pick, now, showPrices, ground }: { pick: SeasonPick; now: number | null; showPrices: boolean; ground: (typeof GROUNDS)[number] }) {
+function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null; showPrices: boolean }) {
   const left = now === null ? null : timeLeft(pick.season.closesAt, now)
   const open = Date.parse(pick.season.opensAt)
   const close = Date.parse(pick.season.closesAt)
   const gone = now === null ? 0 : Math.min(1, Math.max(0, (now - open) / (close - open)))
   const final = left !== null && left.days < 3
+  const href = `/menu?item=${encodeURIComponent(pick.slug)}`
   return (
-    <article className={s.exhibit} data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
-      <Link href={`/menu?item=${encodeURIComponent(pick.slug)}`} className={s.frame} data-ground={ground} data-drawn={pick.drawn || undefined} tabIndex={-1} aria-hidden="true">
-        <span className={s.mat}>
-          <span className={s.canvas}>
-            <Image src={pick.art} alt="" width={520} height={520} sizes="(min-width: 860px) 30rem, 78vw" />
-          </span>
-        </span>
-      </Link>
+    <article className={s.card} data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
+      <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
+        <span className={s.coaster} />
+        <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 10rem, 7rem" className={s.img} />
+      </div>
 
-      <div className={s.label}>
-        <p className={s.tag}>
+      <div className={s.text}>
+        <p className={s.kicker}>
           <span className={s.dot} aria-hidden="true" />
           آیتم فصلی
-          <span className={s.sep}>•</span>
+          <span className={s.sep} aria-hidden="true">
+            •
+          </span>
           <strong>{pick.season.label}</strong>
         </p>
         <h3 id={`season-${pick.slug}`} className={s.name}>
-          {pick.title}
+          <Link href={href} className={s.nameLink}>
+            {pick.title}
+          </Link>
         </h3>
-        <p className={s.cat}>{pick.category}</p>
         {pick.season.note && <p className={s.note}>{pick.season.note}</p>}
 
-        <div className={s.time}>
-          <div className={s.left} role="timer" aria-label={left ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده` : 'زمان باقی‌مانده'}>
-            <span className={s.days} suppressHydrationWarning>
-              {left ? toFaDigits(left.days) : '–'}
-            </span>
-            <span className={s.unit}>روز</span>
-            <span className={s.clock} dir="ltr" suppressHydrationWarning aria-hidden="true">
-              {left ? `${two(left.hours)}:${two(left.minutes)}:${two(left.seconds)}` : '--:--:--'}
-            </span>
-            <span className={s.unit}>مانده</span>
-          </div>
-          {/* the season, from its first day to its last: how much of it is already gone */}
-          <div className={s.track} aria-hidden="true">
-            <span className={s.gone} style={{ '--gone': gone } as React.CSSProperties} suppressHydrationWarning />
-          </div>
-          <p className={s.ends}>
-            <span>{pick.season.firstDay}</span>
-            <span>{pick.season.lastDay}</span>
-          </p>
-          <p className={s.never}>بعد از {pick.season.lastDay} دیگر سرو نمی‌شود، هیچ‌وقت.</p>
+        <div className={s.clock} role="timer" aria-label={left ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده` : 'زمان باقی‌مانده'}>
+          <span className={s.days} aria-hidden="true" suppressHydrationWarning>
+            {left ? toFaDigits(left.days) : '–'}
+          </span>
+          <span className={s.daysLabel} aria-hidden="true">
+            روز
+          </span>
+          <span className={s.hms} dir="ltr" aria-hidden="true" suppressHydrationWarning>
+            {left ? `${two(left.hours)}:${two(left.minutes)}:${two(left.seconds)}` : '--:--:--'}
+          </span>
+          <span className={s.daysLabel} aria-hidden="true">
+            مانده
+          </span>
         </div>
+        {/* the season from its first day to its last: how much of it is already gone */}
+        <div className={s.track} aria-hidden="true">
+          <span className={s.gone} style={{ '--gone': gone } as React.CSSProperties} suppressHydrationWarning />
+        </div>
+        <p className={s.never}>بعد از {pick.season.lastDay} دیگر سرو نمی‌شود.</p>
 
         <div className={s.foot}>
-          <Link href={`/menu?item=${encodeURIComponent(pick.slug)}`} className={s.go}>
+          {/* the name's link covers the whole card; this is its visible handle */}
+          <span className={s.go} aria-hidden="true">
             تا هست، بچشش
-            <span className="arrow arrow--fwd" aria-hidden="true" />
-          </Link>
+            <span className="arrow arrow--fwd" />
+          </span>
           {showPrices && pick.price && (
             <span className={`num ${s.price}`}>
               {pick.price} <small>تومان</small>

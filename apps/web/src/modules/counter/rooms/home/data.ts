@@ -29,7 +29,7 @@ export interface Window {
   /** the sections below the harbour, top to bottom */
   sections: HomeSection[]
 }
-/** A seasonal item as the homepage's wall shows it, framed (live now, or coming). */
+/** A seasonal item as the homepage's seasonal card shows it (live now, or coming). */
 export interface SeasonSheet {
   id: number
   title: string

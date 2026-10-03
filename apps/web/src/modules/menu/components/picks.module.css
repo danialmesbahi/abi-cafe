@@ -1,0 +1,48 @@
+/* The homepage's picks (HomePicks.tsx): the menu's own grid and cards, plus a short note when
+   a drink goes on the tray from here. */
+.grid {
+  padding-block-start: var(--s4);
+}
+.added {
+  position: fixed;
+  z-index: 31;
+  inset-inline: 0;
+  inset-block-end: calc(24px + env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--gutter, 16px));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem 0.5rem 1.1rem;
+  border-radius: var(--r-pill);
+  background: var(--abi-900);
+  color: var(--cream);
+  font-size: var(--step--1);
+  font-weight: 800;
+  box-shadow: 0 12px 28px -12px rgb(14 18 56 / 0.7);
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 12px;
+  transition:
+    opacity var(--t-base) var(--ease-slide),
+    translate var(--t-base) var(--ease-slide);
+}
+.added[data-visible] {
+  opacity: 1;
+  pointer-events: auto;
+  translate: 0 0;
+}
+.addedLink {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--r-pill);
+  background: var(--cream);
+  color: var(--abi-900);
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .added {
+    transition: none;
+  }
+}

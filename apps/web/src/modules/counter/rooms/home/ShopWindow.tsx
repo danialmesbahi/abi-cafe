@@ -74,7 +74,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       {/* below the harbour, the panes in the order chosen above */}
       <HomeFlow order={w.sections} className={o.panes}>
 
-      {/* 3 · today's picks: the seasonal exhibits, then four framed picks */}
+      {/* 3 · today's picks: the seasonal cards, then four cards as on the menu */}
       <section data-slot="today" className={styles.pane} aria-label="پیشنهاد امروز">
         <p className={styles.paneKicker}>پیشنهاد امروز</p>
         <input className={styles.paneTitle} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} aria-label="تیتر بخش پیشنهاد امروز" />
@@ -95,15 +95,15 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           </ul>
         ) : null}
         <p className={styles.paneHint}>
-          آیتم‌های فصلی (مثل «فقط تیرماه») بالای قاب‌ها، بزرگ‌تر و با شمارش معکوس، به دیوار آویخته می‌شوند؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
+          آیتم‌های فصلی (مثل «فقط تیرماه») هر کدام روی یک کارت سرمه‌ای زیر تیتر همین بخش می‌آیند، با شمارش معکوس؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
         </p>
-        <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار قابی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
+        <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار کارتی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
         <ul className={styles.plates}>
           {Array.from({ length: 4 }, (_, n) => {
             const it = plates[n]
             return (
               <li key={n}>
-                <button type="button" className={styles.plate} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `قاب ${n + 1}: ${it.title}. بزن تا عوض شود` : `قاب ${n + 1}: خالی`}>
+                <button type="button" className={styles.plate} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `کارت ${n + 1}: ${it.title}. بزن تا عوض شود` : `کارت ${n + 1}: خالی`}>
                   <span className={styles.plateArt}>{it?.thumb ? <img src={it.thumb} alt="" /> : <span className={styles.empty}>+</span>}</span>
                   <span className={styles.plateName}>{it?.title ?? 'خالی'}</span>
                 </button>

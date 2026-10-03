@@ -5,6 +5,7 @@ import { formatPrice } from '@/lib/persian'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
+import { HomePicks } from '@/modules/menu/components/HomePicks'
 import { SeasonFeature, type SeasonPick } from '@/modules/menu/components/SeasonFeature'
 import { getMenu, type MenuItemVM } from '@/modules/menu/queries'
 import { Gramophone } from '@/modules/music/components/Gramophone'
@@ -43,7 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const allItems = menu.categories.flatMap((c) => c.items.map((i) => ({ ...i, emblem: c.emblem, category: c.title })))
   const chosenIds = (home.featuredItems ?? []).map((i) => String(i && typeof i === 'object' ? i.id : i))
   type Featured = MenuItemVM & { emblem: (typeof allItems)[number]['emblem']; category: string }
-  // Seasonal items in their days get the calendar above the picks, so they never repeat below.
+  // Seasonal items in their days get their own cards above the picks, so they never repeat below.
   const seasonal = allItems.filter((i) => i.season) as Featured[]
   const featured = (
     chosenIds.length ? chosenIds.map((id) => allItems.find((i) => i.id === id)).filter(Boolean) : allItems.filter((i) => i.isSpecial || i.isRecommended)
@@ -60,8 +61,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     usedArt.add(art)
     return art
   }
-  // Each drink shows its own drawing on a tiled plate; the scene art is only a fallback.
-  const pickArt = featured.map((it) => ({ src: it.image?.src ?? artFor(it), drawn: Boolean(it.image) }))
   const seasonPicks: SeasonPick[] = seasonal.map((it) => ({
     slug: it.slug,
     title: it.title,
@@ -71,11 +70,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     price: formatPrice(it.price) ?? undefined,
     season: it.season!,
   }))
-  /** the painted grounds of the café's portrait wall, one per frame */
-  const GROUNDS = ['saffron', 'blue', 'vermilion', 'cream'] as const
-  /** why a pick is on the wall today: the label's red dot */
-  const stampOf = (it: Featured) => (it.isSpecial ? 'ویژهٔ امروز' : it.isRecommended ? 'پیشنهاد باریستا' : it.isNew ? 'تازه' : null)
-
   const chosenPosts = (home.featuredPosts ?? []).filter((p): p is Post => Boolean(p) && typeof p === 'object')
   const journal = (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3)
   const invitedSurvey =
@@ -92,7 +86,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* Everything below the door, in the order «صفحهٔ اول» chose (the numbers are the default order) */}
       <HomeFlow order={homeOrder(home.sections)} className={styles.flow}>
 
-      {/* 2 · Today's picks: seasonal items on a wall calendar, then the day's choices */}
+      {/* 2 · Today's picks: seasonal items as compact night-blue cards under the title, then the
+          day's choices as the menu's own cards (the hero stays the only full-width moment) */}
       <section data-slot="today" className={styles.today} aria-labelledby="today-title">
         <div className="wrap">
           <header className={styles.head}>
@@ -110,48 +105,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {seasonPicks.length > 0 && <SeasonFeature picks={seasonPicks} showPrices={menu.settings.showPrices} />}
 
           {featured.length > 0 ? (
-            <ul className={styles.picks}>
-              {featured.map((it, i) => {
-                const stamp = stampOf(it)
-                return (
-                  <li key={it.id} className={styles.pickLi}>
-                    <Link href={`/menu?item=${encodeURIComponent(it.slug)}`} className={styles.pick}>
-                      <span className={styles.pickFrame}>
-                        <span className={styles.pickMat}>
-                          <span className={styles.pickArt} data-ground={GROUNDS[i % GROUNDS.length]} data-drawn={pickArt[i]!.drawn || undefined}>
-                            <Image src={pickArt[i]!.src} alt="" width={400} height={400} sizes="(min-width: 960px) 16vw, 38vw" />
-                          </span>
-                        </span>
-                      </span>
-                      {/* the gallery label under the frame */}
-                      <span className={styles.placard}>
-                        <span className={styles.pickName}>{it.title}</span>
-                        <span className={styles.pickCat}>
-                          {stamp && (
-                            <>
-                              <span className={styles.pickWhy}>
-                                <span className={styles.pickDot} aria-hidden="true" />
-                                {stamp}
-                              </span>
-                              <span className={styles.pickSep} aria-hidden="true">
-                                •
-                              </span>
-                            </>
-                          )}
-                          {it.category}
-                        </span>
-                        {it.specialNote && <span className={styles.pickNote}>{it.specialNote}</span>}
-                        {menu.settings.showPrices && formatPrice(it.price) && (
-                          <span className={`num ${styles.pickPrice}`}>
-                            {formatPrice(it.price)} <small>تومان</small>
-                          </span>
-                        )}
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+            <HomePicks items={featured} showPrices={menu.settings.showPrices} />
           ) : (
             seasonPicks.length === 0 && <p className={styles.muted}>منوی کامل را ببینید؛ پیشنهادهای امروز به‌زودی اینجا می‌آیند.</p>
           )}

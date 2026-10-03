@@ -20,7 +20,7 @@ test('desktop menu: coaster rail, four-up grid, side-panel card', async ({ page 
 test('desktop home: full composition renders every section', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  for (const name of ['امروز پشت پیشخوان', 'یک صفحه بگذار', 'دیوار را روشن کن', 'یک پیام برای آبی بگذار', 'تازه‌ها از آبی']) {
+  for (const name of ['امروز این‌ها را بچش', 'یک صفحه بگذار', 'دیوار را روشن کن', 'یک پیام برای آبی بگذار', 'تازه‌ها از آبی']) {
     await expect(page.getByRole('heading', { name })).toBeVisible()
   }
 })

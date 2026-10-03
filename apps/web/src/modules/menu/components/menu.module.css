@@ -663,6 +663,27 @@
   background: var(--abi-400);
   color: var(--abi-950);
 }
+/* a seasonal item: a red calendar tab, and a red rim around the card */
+.cardSeason {
+  position: absolute;
+  inset-block-start: -0.55rem;
+  inset-inline-end: 0.6rem;
+  padding: 0.1rem 0.6rem 0.2rem;
+  border-radius: 6px;
+  background: var(--red-ink);
+  color: #fbf1d9;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  box-shadow: 0 2px 0 #7c1f12;
+}
+.card[data-season] {
+  border-color: var(--red-ink);
+  box-shadow: 0 0 0 1px var(--red-ink);
+}
+.card[data-season] .cardSub {
+  color: var(--red-ink);
+  font-weight: 700;
+}
 .cardPick ~ .cardNew {
   inset-block-start: 2.3rem;
 }

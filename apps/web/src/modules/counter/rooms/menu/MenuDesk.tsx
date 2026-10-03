@@ -8,9 +8,12 @@ import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
 import type { MenuItemVM } from '@/modules/menu/queries'
 import { ItemCard } from '@/modules/menu/components/ItemCard'
+import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
+import { tehranDate } from '@/lib/tehran'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
 import menuStyles from '@/modules/menu/components/menu.module.css'
 import { PicturePicker } from '../Picture'
+import { SeasonPicker } from './SeasonPicker'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction } from './actions'
@@ -47,6 +50,11 @@ const blank = (category: number): DeskItem => ({
   specialNote: '',
   tags: [],
   sortOrder: 9999,
+  seasonal: false,
+  seasonStart: '',
+  seasonEnd: '',
+  seasonLabel: '',
+  seasonNote: '',
 })
 
 /** The guest's own view of an item, built from whatever is on the desk right now. */
@@ -73,6 +81,7 @@ function toVM(d: DeskItem): MenuItemVM {
     sweetness: d.sweetness,
     layers: d.layers as MenuItemVM['layers'],
     temp: d.tags.includes('cold') ? 'cold' : d.tags.includes('hot') ? 'hot' : null,
+    season: d.seasonal && d.seasonStart && d.seasonEnd ? toSeasonVM(d) : undefined,
   }
 }
 
@@ -87,6 +96,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const [items, setItems] = useState(desk.items)
   const [catId, setCatId] = useState<number | null>(desk.categories[0]?.id ?? null)
   const [editing, setEditing] = useState<DeskItem | null>(null)
+  const today = tehranDate()
   const [catEditing, setCatEditing] = useState<DeskCategory | 'new' | null>(null)
   const [arranging, setArranging] = useState(false)
   const [q, setQ] = useState('')
@@ -219,6 +229,12 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 {i.isSpecial && <em data-k="special">ویژه</em>}
                 {i.isRecommended && <em data-k="pick">پیشنهاد باریستا</em>}
                 {i.isNew && <em data-k="new">تازه</em>}
+                {i.seasonal && i.seasonStart && i.seasonEnd && (
+                  <em data-k="season" data-phase={seasonPhase(i, today)}>
+                    {(i.seasonLabel || seasonAutoLabel(i.seasonStart, i.seasonEnd)).replace(/^فقط /, '')}
+                    {seasonPhase(i, today) === 'soon' ? '، به‌زودی' : seasonPhase(i, today) === 'over' ? '، تمام شد' : ''}
+                  </em>
+                )}
               </span>
             </button>
             {arranging && !needle && (
@@ -291,13 +307,14 @@ export function MenuDesk({ desk }: { desk: Desk }) {
 
 /* ------------------------------------------------------------------ the item, with the guest's view beside it */
 
-type Tab = 'words' | 'price' | 'picture' | 'taste' | 'show'
+type Tab = 'words' | 'price' | 'picture' | 'taste' | 'show' | 'season'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'words', label: 'نام و توضیح' },
   { id: 'price', label: 'قیمت و نسخه' },
   { id: 'picture', label: 'تصویر' },
   { id: 'taste', label: 'طعم و فنجان' },
   { id: 'show', label: 'روی منو' },
+  { id: 'season', label: 'فصلی' },
 ]
 
 function ItemEditor({
@@ -359,6 +376,11 @@ function ItemEditor({
         isNew: d.isNew,
         specialNote: d.specialNote,
         tags: d.tags as never,
+        seasonal: d.seasonal,
+        seasonStart: d.seasonStart,
+        seasonEnd: d.seasonEnd,
+        seasonLabel: d.seasonLabel,
+        seasonNote: d.seasonNote,
       })
       if (!r.ok) return onError(r.error)
       onSaved({ ...d, id: r.id }, isNew)
@@ -508,6 +530,8 @@ function ItemEditor({
                 <LayerDesigner layers={d.layers} onChange={(v) => set('layers', v)} />
               </div>
             )}
+
+            {tab === 'season' && <SeasonPicker d={d} onChange={(patch) => setD((x) => (x ? { ...x, ...patch } : x))} />}
 
             {tab === 'show' && (
               <div className={styles.pane}>

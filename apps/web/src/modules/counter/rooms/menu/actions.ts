@@ -27,7 +27,14 @@ const ItemDraft = z.object({
   isNew: z.boolean(),
   specialNote: z.string().trim().max(90),
   tags: z.array(z.enum(DIET_TAGS.map((t) => t.value) as [string, ...string[]])),
+  seasonal: z.boolean(),
+  seasonStart: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
+  seasonEnd: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
+  seasonLabel: z.string().trim().max(40),
+  seasonNote: z.string().trim().max(160),
 })
+  .refine((d) => !d.seasonal || (d.seasonStart && d.seasonEnd), 'برای آیتم فصلی، ماهش را انتخاب کن.')
+  .refine((d) => !d.seasonal || d.seasonEnd >= d.seasonStart, 'روز آخر پیش از روز اول است.')
 export type ItemDraftInput = z.input<typeof ItemDraft>
 
 const first = (e: z.ZodError) => e.issues[0]?.message ?? 'چیزی درست نوشته نشده.'
@@ -58,6 +65,11 @@ export async function saveItemAction(id: number | null, input: ItemDraftInput): 
       isNew: d.isNew,
       specialNote: d.specialNote || null,
       tags: d.tags,
+      seasonal: d.seasonal,
+      seasonStart: d.seasonal ? d.seasonStart : null,
+      seasonEnd: d.seasonal ? d.seasonEnd : null,
+      seasonLabel: d.seasonal ? d.seasonLabel || null : null,
+      seasonNote: d.seasonal ? d.seasonNote || null : null,
       ...(canPrices ? { price: d.price } : {}),
       variants: d.variants.map((v) => ({ ...(v.id && !v.id.startsWith('new') ? { id: v.id } : {}), label: v.label, ...(canPrices ? { price: v.price } : {}) })),
     }

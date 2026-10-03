@@ -5,6 +5,7 @@ import { formatPrice } from '@/lib/persian'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
+import { SeasonCalendar, type SeasonPick } from '@/modules/menu/components/SeasonCalendar'
 import { getMenu, type MenuItemVM } from '@/modules/menu/queries'
 import { Gramophone } from '@/modules/music/components/Gramophone'
 import { getRecords } from '@/modules/music/queries'
@@ -16,6 +17,7 @@ import { getOpenSurveys } from '@/modules/surveys/queries'
 import { VoiceLine } from '@/modules/voices/components/VoiceLine'
 import { getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
+import { MenuKey } from '@/ui/HeroLinks'
 import styles from './home.module.css'
 
 export const revalidate = 600
@@ -39,9 +41,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const allItems = menu.categories.flatMap((c) => c.items.map((i) => ({ ...i, emblem: c.emblem, category: c.title })))
   const chosenIds = (home.featuredItems ?? []).map((i) => String(i && typeof i === 'object' ? i.id : i))
   type Featured = MenuItemVM & { emblem: (typeof allItems)[number]['emblem']; category: string }
+  // Seasonal items in their days get the calendar above the picks, so they never repeat below.
+  const seasonal = allItems.filter((i) => i.season) as Featured[]
   const featured = (
     chosenIds.length ? chosenIds.map((id) => allItems.find((i) => i.id === id)).filter(Boolean) : allItems.filter((i) => i.isSpecial || i.isRecommended)
-  ).slice(0, 4) as Featured[]
+  )
+    .filter((i) => !i!.season)
+    .slice(0, 4) as Featured[]
 
   // Give each pick its own illustration (fall back through the set so none repeats).
   const ART_POOL = ['/brand/art/counter.webp', '/brand/art/karak.webp', '/brand/art/whaleshark.webp', '/brand/art/dhow.webp', '/brand/art/palm.webp', '/brand/art/phone.webp']
@@ -54,6 +60,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   }
   // Each drink shows its own drawing on a tiled plate; the scene art is only a fallback.
   const pickArt = featured.map((it) => ({ src: it.image?.src ?? artFor(it), drawn: Boolean(it.image) }))
+  const seasonPicks: SeasonPick[] = seasonal.map((it) => ({
+    slug: it.slug,
+    title: it.title,
+    category: it.category,
+    art: it.image?.src ?? artFor(it),
+    drawn: Boolean(it.image),
+    price: formatPrice(it.price) ?? undefined,
+    season: it.season!,
+  }))
+  /** why a pick is on the counter today, as a rubber stamp */
+  const stampOf = (it: Featured) => (it.isSpecial ? 'ویژهٔ امروز' : it.isRecommended ? 'پیشنهاد باریستا' : it.isNew ? 'تازه' : null)
 
   const chosenPosts = (home.featuredPosts ?? []).filter((p): p is Post => Boolean(p) && typeof p === 'object')
   const journal = (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3)
@@ -68,43 +85,49 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 1 · The door */}
       <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} note={home.announcement} />
 
-      {/* 2 · Today at the counter */}
+      {/* 2 · Today's picks: seasonal items on a wall calendar, then the day's choices */}
       <section className={styles.today} aria-labelledby="today-title">
         <div className="wrap">
           <header className={styles.head}>
-            <div>
-              <p className="kicker">پیشخوان</p>
-              <h2 id="today-title" className={styles.h2}>
-                {home.counterTitle || 'امروز پشت پیشخوان'}
+            <div className={styles.headText}>
+              <p className="kicker">پیشنهاد امروز</p>
+              <h2 id="today-title" className={`display ${styles.h2}`}>
+                {home.counterTitle || 'امروز این‌ها را بچش'}
               </h2>
             </div>
-            <Link href="/menu" className="btn btn--blue">
-              همهٔ منو <span className="arrow arrow--fwd" aria-hidden="true" />
-            </Link>
+            <MenuKey href="/menu" className={styles.menuKey}>
+              همهٔ منو
+            </MenuKey>
           </header>
+
+          {seasonPicks.length > 0 && <SeasonCalendar picks={seasonPicks} showPrices={menu.settings.showPrices} />}
+
           {featured.length > 0 ? (
             <ul className={styles.picks}>
-              {featured.map((it, i) => (
-                <li key={it.id} style={{ '--i': i } as React.CSSProperties}>
-                  <Link href={`/menu?item=${encodeURIComponent(it.slug)}`} className={styles.pick}>
-                    <span className={styles.pickArt} data-drawn={pickArt[i]!.drawn || undefined}>
-                      <Image src={pickArt[i]!.src} alt="" width={400} height={400} sizes="(min-width: 960px) 18vw, 42vw" />
-                      {it.isSpecial && <span className={`rubber ${styles.pickRubber}`}>ویژه</span>}
-                    </span>
-                    <span className={styles.pickCat}>{it.category}</span>
-                    <span className={styles.pickName}>{it.title}</span>
-                    {it.specialNote && <span className={styles.pickNote}>{it.specialNote}</span>}
-                    {menu.settings.showPrices && formatPrice(it.price) && (
-                      <span className={`num ${styles.pickPrice}`}>
-                        {formatPrice(it.price)} <small>تومان</small>
+              {featured.map((it, i) => {
+                const stamp = stampOf(it)
+                return (
+                  <li key={it.id} className={styles.pickLi} style={{ '--i': i } as React.CSSProperties}>
+                    <Link href={`/menu?item=${encodeURIComponent(it.slug)}`} className={styles.pick}>
+                      <span className={styles.pickArt} data-drawn={pickArt[i]!.drawn || undefined}>
+                        <Image src={pickArt[i]!.src} alt="" width={400} height={400} sizes="(min-width: 960px) 18vw, 42vw" />
+                        {stamp && <span className={`rubber ${styles.pickRubber}`}>{stamp}</span>}
                       </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
+                      <span className={styles.pickCat}>{it.category}</span>
+                      <span className={styles.pickName}>{it.title}</span>
+                      {it.specialNote && <span className={styles.pickNote}>{it.specialNote}</span>}
+                      {menu.settings.showPrices && formatPrice(it.price) && (
+                        <span className={`num ${styles.pickPrice}`}>
+                          {formatPrice(it.price)} <small>تومان</small>
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           ) : (
-            <p className={styles.muted}>منوی کامل را ببینید؛ پیشنهادهای امروز به‌زودی اینجا می‌آیند.</p>
+            seasonPicks.length === 0 && <p className={styles.muted}>منوی کامل را ببینید؛ پیشنهادهای امروز به‌زودی اینجا می‌آیند.</p>
           )}
         </div>
       </section>

@@ -212,6 +212,7 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
                         <button type="button" className={styles.tile} aria-pressed={out} onClick={() => toggleOut(i)} aria-label={`${i.title}: ${out ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
                           <span className={styles.plate}>{i.thumb ? <img src={i.thumb} alt="" loading="lazy" /> : <span className={styles.plateEmpty} />}</span>
                           <span className={styles.tileName}>{i.title}</span>
+                          {i.season && <span className={styles.tileSeason}>{i.season}</span>}
                           <span className={styles.tileState}>{out ? (live[i.id]!.outLasting && !live[i.id]!.outToday ? 'فعلاً تمام' : 'تموم شد') : live[i.id]!.special ? 'ویژه' : 'هست'}</span>
                           <svg className={styles.strike} viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M6 30 C 30 22, 70 30, 114 10" />

@@ -28,11 +28,17 @@ export function ItemCard({
 }) {
   const price = showPrices ? formatPrice(item.price) : null
   const soldOut = item.status === 'soldOut'
-  const sub = item.specialNote && (item.isSpecial || item.isRecommended) ? item.specialNote : item.variants.length ? item.variants.map((v) => v.label).join('، ') : item.latinName
+  const sub = item.season
+    ? `تا ${item.season.lastDay}؛ بعد از آن هرگز`
+    : item.specialNote && (item.isSpecial || item.isRecommended)
+      ? item.specialNote
+      : item.variants.length
+        ? item.variants.map((v) => v.label).join('، ')
+        : item.latinName
 
   return (
     <li className={styles.cardLi}>
-      <article className={styles.card} data-soldout={soldOut || undefined} data-slug={item.slug}>
+      <article className={styles.card} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
             <span className={styles.coaster} aria-hidden="true" />
@@ -61,8 +67,14 @@ export function ItemCard({
           </button>
         )}
         {item.isSpecial && <span className={`rubber ${styles.cardRubber}`}>ویژه</span>}
-        {!item.isSpecial && item.isRecommended && <span className={styles.cardPick}>پیشنهاد باریستا</span>}
-        {item.isNew && <span className={styles.cardNew}>تازه</span>}
+        {item.season ? (
+          <span className={styles.cardSeason}>{item.season.label}</span>
+        ) : (
+          <>
+            {!item.isSpecial && item.isRecommended && <span className={styles.cardPick}>پیشنهاد باریستا</span>}
+            {item.isNew && <span className={styles.cardNew}>تازه</span>}
+          </>
+        )}
       </article>
     </li>
   )

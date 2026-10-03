@@ -430,7 +430,7 @@ async function run() {
       headline: 'آبی منتظرته',
       lede: 'کافه‌ای برای قهوه، هنر و آدم‌ها؛ در بوشهر.',
       heroImage: interior.id,
-      counterTitle: 'امروز پشت پیشخوان',
+      counterTitle: 'امروز این‌ها را بچش',
       wallTitle: 'روی دیوار',
       wallText: 'دیوارهای آبی جای کار هنرمندهاست؛ از پرتره‌های پرشور روی زمینهٔ زرد، تا نخلی آرام روی کاغذ کرافت. هر اثر برچسب خودش را دارد.',
       wallImage: wall.id,

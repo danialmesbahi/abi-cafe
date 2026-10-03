@@ -445,6 +445,11 @@
   font-size: 0.95rem;
   line-height: 1.4;
 }
+.tileSeason {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #ff9d8a;
+}
 .tileState {
   font-size: 0.74rem;
   font-weight: 800;

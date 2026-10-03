@@ -8,6 +8,7 @@ import { DIET_TAGS } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { CupDiagram, Steam, TasteMeter } from './CupArt'
 import styles from './menu.module.css'
+import { SeasonLeft } from './SeasonCalendar'
 
 const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) as Record<string, string>
 
@@ -109,6 +110,7 @@ export function ItemSheet({
               {item.title}
             </h2>
             {item.latinName && <p className={`latin ${styles.sheetLatin}`}>{item.latinName}</p>}
+            {item.season && <SeasonLeft season={item.season} />}
             {item.specialNote && (item.isSpecial || item.isRecommended) && <p className={styles.sheetNote}>«{item.specialNote}»</p>}
             {item.description && <p className={styles.sheetDesc}>{item.description}</p>}
 

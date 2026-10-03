@@ -62,6 +62,14 @@ the admin (the seed does this automatically for files it finds).
 - **Hero «بندر آبی»** (scene): the storefront on the Bushehr seafront. The sky follows the hour in
   Bushehr (dawn, sun, golden hour, moon and stars); a lenj sails across; layers drift with
   the pointer and scroll.
+- **«پیشنهاد امروز»** (right after the hero, written for guests): a display title, the navy
+  menu key (`MenuKey`) beside it. Seasonal items («فقط تیرماه», `modules/menu/season.ts`) hang
+  first as **sheets of a Persian wall calendar**: binding rings, a red band naming the season,
+  pages beneath peeking out, four flip-card digits counting down to the moment it closes for
+  good (red in its last three days), and a red key «تا تمام نشده، بچشش»; the drink stands on a
+  tiled arch plate beside it. Then the day's picks as **perforated postage stamps**, each with a
+  rubber stamp saying why it is here («ویژهٔ امروز»، «پیشنهاد باریستا»، «تازه»). On the menu, a
+  seasonal card wears a red calendar tab and a red rim; its sheet says how long is left.
 - **The menu «منوی آبی»**: drawn drinks standing on coasters; + puts one on the table's
   **tray** (it flies there); the tray becomes a big card to show the barista. A **flavour map**
   (strong ↔ gentle × bitter ↔ sweet) with a draggable pin; suggestions for this hour; a die

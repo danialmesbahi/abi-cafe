@@ -3,6 +3,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
 import { tehranDate } from '@/lib/tehran'
 import { holds } from '@/modules/identity/keys'
+import { offSeason, toSeasonVM } from '@/modules/menu/season'
 import type { Staff } from '../../session'
 
 export interface BoardItem {
@@ -15,6 +16,8 @@ export interface BoardItem {
   outLasting: boolean
   special: boolean
   note: string
+  /** a seasonal item in its days: «فصلی، تا ۳۱ تیر» */
+  season?: string
 }
 export interface BoardCategory {
   id: number
@@ -43,12 +46,15 @@ export async function getBoard(staff: Staff): Promise<Board> {
       pagination: false,
       user: staff,
       overrideAccess: false,
-      select: { title: true, image: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true },
+      select: { title: true, image: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true, seasonal: true, seasonStart: true, seasonEnd: true, seasonLabel: true },
     }),
     payload.findGlobal({ slug: 'home-page', depth: 0, user: staff, overrideAccess: false, select: { announcement: true } }),
   ])
   const byCat = new Map<number, BoardItem[]>()
   for (const i of items.docs) {
+    // the chalkboard holds what can be served today: seasonal items only in their days
+    if (offSeason(i, today)) continue
+    const season = toSeasonVM(i)
     const cat = typeof i.category === 'object' && i.category ? i.category.id : (i.category as number)
     const img = asMedia(i.image)
     const row: BoardItem = {
@@ -59,6 +65,7 @@ export async function getBoard(staff: Staff): Promise<Board> {
       outLasting: i.status === 'soldOut',
       special: Boolean(i.isSpecial),
       note: i.specialNote ?? '',
+      ...(season ? { season: `فصلی، تا ${season.lastDay}` } : {}),
     }
     byCat.set(cat, [...(byCat.get(cat) ?? []), row])
   }

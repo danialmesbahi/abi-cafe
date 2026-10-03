@@ -419,3 +419,62 @@
     inset-inline-start: 276px;
   }
 }
+
+/* today's picks: the kicker guests read, and the seasonal calendar sheets above the plates */
+.paneKicker {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--abi-600);
+}
+.paneHint a {
+  color: var(--abi-700);
+  font-weight: 800;
+}
+.seasons {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+.season {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--abi-900);
+}
+.seasonBand {
+  display: block;
+  padding: 6px 12px;
+  background: var(--red-ink);
+  color: #fbf1d9;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+.season[data-phase='soon'] .seasonBand {
+  background: var(--abi-700);
+}
+.seasonBody {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.seasonBody img,
+.seasonBody .empty {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: var(--abi-100);
+}
+.seasonBody > span:last-child {
+  display: grid;
+  gap: 2px;
+  color: var(--abi-900);
+}
+.seasonBody small {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: rgb(27 37 99 / 0.76);
+}

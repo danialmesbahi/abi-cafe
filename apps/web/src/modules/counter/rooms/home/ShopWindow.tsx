@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
+import Link from 'next/link'
 import { useEffect, useState, useTransition } from 'react'
 import { normalizeFa } from '@/lib/persian'
 import { Sheet, faNum, useToast } from '../kit'
@@ -65,9 +66,29 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         </div>
       </section>
 
-      {/* 3 · the counter's four plates */}
-      <section className={styles.pane} aria-label="پیشنهادهای پیشخوان">
-        <input className={styles.paneTitle} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} aria-label="عنوان بخش پیشنهادها" />
+      {/* 3 · today's picks: the seasonal calendar, then four plates */}
+      <section className={styles.pane} aria-label="پیشنهاد امروز">
+        <p className={styles.paneKicker}>پیشنهاد امروز</p>
+        <input className={styles.paneTitle} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} aria-label="تیتر بخش پیشنهاد امروز" />
+        {shelf.seasons.length > 0 ? (
+          <ul className={styles.seasons} aria-label="آیتم‌های فصلی">
+            {shelf.seasons.map((s) => (
+              <li key={s.id} className={styles.season} data-phase={s.phase}>
+                <span className={styles.seasonBand}>{s.label}</span>
+                <span className={styles.seasonBody}>
+                  {s.thumb ? <img src={s.thumb} alt="" /> : <span className={styles.empty} />}
+                  <span>
+                    <strong>{s.title}</strong>
+                    <small>{s.phase === 'live' ? `روی صفحه‌ی اول با شمارش معکوس؛ ${faNum(s.days)} روز مانده (تا ${s.day})` : `از ${s.day} خودش می‌آید (${faNum(s.days)} روز دیگر)`}</small>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className={styles.paneHint}>
+          آیتم‌های فصلی (مثل «فقط تیرماه») بالای بشقاب‌ها روی یک تقویم دیواری می‌آیند؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
+        </p>
         <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار بشقابی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
         <ul className={styles.plates}>
           {Array.from({ length: 4 }, (_, n) => {

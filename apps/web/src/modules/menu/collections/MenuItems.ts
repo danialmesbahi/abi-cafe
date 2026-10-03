@@ -191,6 +191,60 @@ export const MenuItems: CollectionConfig = {
             { name: 'sortOrder', type: 'number', defaultValue: 10, label: { fa: 'ترتیب در دسته', en: 'Sort order' } },
           ],
         },
+        {
+          // «فقط تیرماه»: served only between two Tehran days, never again after (see modules/menu/season.ts).
+          label: { fa: 'فصلی', en: 'Seasonal' },
+          description: {
+            fa: 'آیتمی که فقط در یک بازه سرو می‌شود (مثلاً فقط تیرماه) و بعد از آن دیگر هرگز. پیش از روز اول و بعد از روز آخر خودش از منو بیرون است. راحت‌تر: از اتاق «منو» در پشت پیشخوان، با ماه شمسی.',
+            en: 'Served only between two days, never again after. Easier from the counter’s menu room.',
+          },
+          fields: [
+            { name: 'seasonal', type: 'checkbox', label: { fa: 'فصلی است', en: 'Seasonal' } },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'seasonStart',
+                  type: 'text',
+                  label: { fa: 'روز اول (میلادی، YYYY-MM-DD)', en: 'First day (YYYY-MM-DD)' },
+                  admin: { condition: (_, s) => Boolean(s?.seasonal) },
+                  validate: (v: string | null | undefined, { siblingData }: { siblingData: { seasonal?: boolean } }) =>
+                    siblingData?.seasonal && !v ? 'روز اول را بگذار.' : !v || /^\d{4}-\d{2}-\d{2}$/.test(v) ? true : 'YYYY-MM-DD',
+                },
+                {
+                  name: 'seasonEnd',
+                  type: 'text',
+                  label: { fa: 'روز آخر (میلادی، YYYY-MM-DD)', en: 'Last day (YYYY-MM-DD)' },
+                  admin: { condition: (_, s) => Boolean(s?.seasonal) },
+                  validate: (v: string | null | undefined, { siblingData }: { siblingData: { seasonal?: boolean; seasonStart?: string } }) =>
+                    siblingData?.seasonal && !v
+                      ? 'روز آخر را بگذار.'
+                      : v && !/^\d{4}-\d{2}-\d{2}$/.test(v)
+                        ? 'YYYY-MM-DD'
+                        : v && siblingData?.seasonStart && v < siblingData.seasonStart
+                          ? 'روز آخر پیش از روز اول است.'
+                          : true,
+                },
+              ],
+            },
+            {
+              name: 'seasonLabel',
+              type: 'text',
+              localized: true,
+              maxLength: 40,
+              label: { fa: 'برچسب (خالی = خودکار، مثل «فقط تیرماه»)', en: 'Label (empty = automatic)' },
+              admin: { condition: (_, s) => Boolean(s?.seasonal) },
+            },
+            {
+              name: 'seasonNote',
+              type: 'textarea',
+              localized: true,
+              maxLength: 160,
+              label: { fa: 'قصه‌اش: چرا فقط همین فصل', en: 'Why only this season' },
+              admin: { condition: (_, s) => Boolean(s?.seasonal) },
+            },
+          ],
+        },
       ],
     },
     slugField('title'),

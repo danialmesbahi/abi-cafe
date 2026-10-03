@@ -122,14 +122,15 @@ export const HomePage: GlobalConfig = {
           ],
         },
         {
-          label: { fa: 'پیشخوان', en: 'Counter' },
+          label: { fa: 'پیشنهاد امروز', en: 'Picks' },
           fields: [
             {
               name: 'counterTitle',
               type: 'text',
               localized: true,
-              defaultValue: 'امروز پشت پیشخوان',
-              label: { fa: 'عنوان بخش پیشنهادها', en: 'Counter title' },
+              defaultValue: 'امروز این‌ها را بچش',
+              maxLength: 60,
+              label: { fa: 'تیتر بخش «پیشنهاد امروز» (زیر آغاز صفحه)', en: 'Picks title' },
             },
             {
               name: 'featuredItems',

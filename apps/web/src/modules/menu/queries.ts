@@ -4,6 +4,7 @@ import { asMedia, relativeUrl } from '@/lib/media'
 import type { MenuCategory, MenuItem } from '@/payload-types'
 import { tehranDate } from '@/lib/tehran'
 import type { DietTag, Emblem, Ingredient, Ink } from './constants'
+import { offSeason, toSeasonVM, type SeasonVM } from './season'
 
 /** Serializable view model sent to the menu client: only what the UI needs. */
 export interface MenuItemVM {
@@ -28,6 +29,8 @@ export interface MenuItemVM {
   sweetness: number | null
   layers: { ingredient: Ingredient; share: number }[]
   temp: 'hot' | 'cold' | null
+  /** a seasonal item in its days: «فقط تیرماه», with when it closes for good */
+  season?: SeasonVM
 }
 
 export interface MenuCategoryVM {
@@ -88,6 +91,7 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
     sweetness: i.sweetness ?? null,
     layers: (i.layers ?? []).map((l) => ({ ingredient: l.ingredient as Ingredient, share: l.share })),
     temp: i.tags?.includes('cold') ? 'cold' : i.tags?.includes('hot') ? 'hot' : null,
+    season: toSeasonVM(i),
   }
 }
 
@@ -100,8 +104,11 @@ export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategory
     payload.findGlobal({ slug: 'home-page', depth: 0, locale: locale as 'fa', select: { announcement: true } }),
   ])
 
+  // Seasonal items are on the menu only in their days: not before, never after.
+  const today = tehranDate()
   const byCat = new Map<string, MenuItem[]>()
   for (const it of items.docs) {
+    if (offSeason(it, today)) continue
     const cid = String(typeof it.category === 'object' ? it.category.id : it.category)
     byCat.set(cid, [...(byCat.get(cid) ?? []), it])
   }

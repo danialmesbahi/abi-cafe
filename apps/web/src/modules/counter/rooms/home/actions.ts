@@ -18,7 +18,7 @@ export async function saveWindowAction(w: Window): Promise<Done> {
         headline,
         lede: w.lede.trim().slice(0, 220),
         announcement: w.announcement.replace(/\s+/g, ' ').trim().slice(0, 70),
-        counterTitle: w.counterTitle.trim().slice(0, 60) || 'امروز پشت پیشخوان',
+        counterTitle: w.counterTitle.trim().slice(0, 60) || 'امروز این‌ها را بچش',
         featuredItems: w.featuredItems.slice(0, 4),
         wallTitle: w.wallTitle.trim().slice(0, 60) || 'روی دیوار',
         wallText: w.wallText.trim().slice(0, 600),

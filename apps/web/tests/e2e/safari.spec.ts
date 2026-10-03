@@ -3,7 +3,13 @@ import { expect, test } from '@playwright/test'
 // Taps must work everywhere on a phone: the hero, the header, the journal.
 test('phone: every page hydrates and its main controls respond to taps', async ({ page }) => {
   const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
+  // A full page.goto() below cancels the link prefetches still in flight from the page before;
+  // WebKit reports each cancelled ?_rsc fetch as "…due to access control checks". That is the
+  // test reloading, not the site failing, so only those are left out.
+  page.on('pageerror', (e) => {
+    if (/_rsc=.*access control checks/.test(e.message)) return
+    errors.push(e.message)
+  })
 
   await page.goto('/')
   const sections = page.getByRole('navigation', { name: 'بخش‌های اصلی' })

@@ -100,6 +100,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - Demo prices exist only with `SEED_DEMO=true`.
   - The real values are entered by the manager in the rooms.
 - Dates are Tehran dates (`lib/tehran.ts`). "Today only" things expire by date, never by a cron.
+  Seasonal items («فقط تیرماه») likewise: stored as Gregorian Tehran days, shown in Jalali (`lib/jalali.ts`, rules in `modules/menu/season.ts`).
 
 **Next.js and Payload gotchas**
 - Server components can't import values from `'use client'` files. Split shared constants into a plain module (e.g. `rooms/settings/week.ts`).

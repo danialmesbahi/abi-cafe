@@ -98,8 +98,12 @@ test('the shop window: the gramophone moves to the bottom of the homepage, and b
   }
   await signIn(page)
   await page.goto('/counter/home', { waitUntil: 'networkidle' })
+  const reset = page.getByRole('button', { name: 'برگرداندن به ترتیب اصلی' })
+  if (await reset.isVisible()) await reset.click()
+  // from second place (right under the harbour) to the sixth and last
   const down = page.getByRole('button', { name: '«گرامافون» یکی پایین‌تر' })
-  while (await down.isEnabled()) await down.click()
+  for (let n = 0; n < 4; n++) await down.click()
+  await expect(down).toBeDisabled()
   await expect(page.getByRole('status')).toContainText('«گرامافون» حالا بخش')
   await page.getByRole('button', { name: 'بچین' }).click()
   await expect(page.getByRole('status')).toContainText('ویترین چیده شد')

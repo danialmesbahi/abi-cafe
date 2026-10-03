@@ -18,7 +18,7 @@ apps/web/src/
     voices/     voice uploads + moderation, player, recorder, listening room, admin panel
     music/      the gramophone: tracks, sleeves, the player that keeps spinning across pages
     analytics/  first-party events, insights queries, dashboard, tracker
-    site/       globals (café facts, homepage content), chrome (header/nav/dock/footer)
+    site/       globals (café facts, homepage content and section order: `sections.ts`), chrome (header/nav/dock/footer)
     jobs.ts     background tasks
   app/
     (site)/[locale]/…   public pages (Persian default, no URL prefix)

@@ -1,8 +1,8 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { MenuTicket, PhoneLink } from '@/ui/HeroLinks'
 import { HERO_ART } from './heroArt'
 import styles from './harbor.module.css'
 
@@ -100,12 +100,12 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
         </h1>
         {lede && <p className={styles.lede}>{lede}</p>}
         <div className={styles.ctas}>
-          <Link href="/menu" className={`btn btn--big ${styles.primary}`}>
-            منوی امروز <span className="arrow arrow--fwd" aria-hidden="true" />
-          </Link>
-          <a href="#music" className={`btn ${styles.secondary}`}>
-            یک صفحه بگذار
-          </a>
+          <MenuTicket href="/menu" className={styles.primary}>
+            منوی امروز
+          </MenuTicket>
+          <PhoneLink href="/voices" className={styles.secondary}>
+            گوشی را بردار
+          </PhoneLink>
         </div>
       </div>
 
@@ -127,12 +127,12 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
           <span className={styles.glint} />
         </div>
         <div className={styles.front}>
+          <span className={styles.palm} />
           <div className={styles.art}>
+          {/* one drawing everywhere: the wide one (phones see its shop side, ~170vw wide) */}
           <picture>
-            <source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" type="image/avif" srcSet={HERO_ART.wideAvif} sizes="100vw" />
-            <source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" type="image/webp" srcSet={HERO_ART.wideWebp} sizes="100vw" />
-            <source type="image/avif" srcSet={HERO_ART.tallAvif} sizes="100vw" />
-            <img src="/brand/hero/front-tall.webp" srcSet={HERO_ART.tallWebp} sizes="100vw" alt="" className={styles.frontImg} width={1200} height={1500} fetchPriority="high" />
+            <source type="image/avif" srcSet={HERO_ART.wideAvif} sizes="(min-width: 760px) 100vw, 170vw" />
+            <img src="/brand/hero/front-wide.webp" srcSet={HERO_ART.wideWebp} sizes="(min-width: 760px) 100vw, 170vw" alt="" className={styles.frontImg} width={2400} height={1100} fetchPriority="high" />
           </picture>
           <span className={styles.sign}>
             <span>کافه آبی</span>

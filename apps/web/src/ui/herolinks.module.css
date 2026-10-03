@@ -1,0 +1,204 @@
+/* The homepage's two invitations. Each carries a small drawn object that acts out what the
+   button does. Colours are custom properties a parent (day / night hero) can retint. */
+.ticket,
+.phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.4rem;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 260ms var(--ease-stamp),
+    box-shadow 260ms;
+}
+
+/* ─── «منوی امروز»: a paper ticket, painted like the café's sign */
+.ticket {
+  --paper: #f8f1df;
+  --ink: var(--abi-900);
+  gap: 0.75rem;
+  padding: 0.35rem 0.55rem 0.35rem 1.2rem;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  /* notched ends, like a ticket torn from the menu */
+  -webkit-mask:
+    radial-gradient(circle 7px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 7px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 7px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 7px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 0 6px rgb(27 37 99 / 0.28);
+}
+.ticket:hover,
+.ticket:focus-visible,
+.ticket[data-on] {
+  transform: translateY(-3px) rotate(-1.5deg);
+}
+.ticket:active {
+  transform: translateY(1px) scale(0.98);
+}
+.cupDisc {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.cupDisc svg {
+  display: block;
+  overflow: visible;
+}
+.cupBody {
+  fill: var(--paper);
+}
+.cupHandle {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.steam {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.ticket:hover .steam,
+.ticket:focus-visible .steam,
+.ticket[data-on] .steam {
+  animation: steam 1.5s ease-in-out infinite;
+}
+.ticket .steam:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.ticket .steam:nth-child(3) {
+  animation-delay: 0.5s;
+}
+.ticketText {
+  font-size: 1.45rem;
+  translate: 0 0.06em;
+}
+.arrow {
+  margin-inline-start: 0.2rem;
+  font-weight: 900;
+  font-size: 1.1rem;
+  transition: transform 260ms var(--ease-stamp);
+}
+.ticket:hover .arrow,
+.ticket[data-on] .arrow {
+  transform: translateX(-4px);
+}
+
+/* ─── «گوشی را بردار»: the red rotary phone, ringing */
+.phone {
+  --ink: var(--abi-900);
+  gap: 0.6rem;
+  padding-inline: 1rem 1.4rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.4);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 1.05rem;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.phone:hover {
+  transform: translateY(-2px);
+}
+.phone:active {
+  transform: translateY(1px) scale(0.98);
+}
+.phoneIcon svg {
+  display: block;
+  overflow: visible;
+}
+.handset path,
+.base {
+  fill: var(--red);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.dial {
+  fill: #f4e5bf;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.handset {
+  transform-origin: 18px 12px;
+}
+.ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.phone:hover .handset,
+.phone:focus-visible .handset,
+.phone[data-on] .handset {
+  animation: ringing 1.2s ease-in-out infinite;
+}
+.phone:hover .ring,
+.phone:focus-visible .ring,
+.phone[data-on] .ring {
+  animation: waves 1.2s ease-out infinite;
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-5px);
+    opacity: 0;
+  }
+}
+@keyframes ringing {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  8%,
+  24%,
+  40% {
+    transform: translateY(-2px) rotate(-9deg);
+  }
+  16%,
+  32% {
+    transform: translateY(-2px) rotate(9deg);
+  }
+}
+@keyframes waves {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam,
+  .handset,
+  .ring {
+    animation: none !important;
+  }
+}

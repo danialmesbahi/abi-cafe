@@ -9,6 +9,7 @@ import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { getSiteSettings } from '@/modules/site/queries'
+import { NavProgress } from '@/ui/NavProgress'
 import '@/styles/global.css'
 
 // Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
@@ -53,6 +54,7 @@ export default async function SiteLayout({ children, params }: { children: React
   return (
     <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
       <body>
+        <NavProgress />
         <a className="skip-link" href="#main">
           پرش به محتوای اصلی
         </a>

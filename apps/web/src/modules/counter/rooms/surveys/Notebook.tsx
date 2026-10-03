@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Sheet, faNum, useToast } from '../kit'
@@ -193,7 +194,7 @@ export function Notebook({ surveys: initial, qr, site }: { surveys: NoteSurvey[]
                 {q.type === 'voice' && (
                   <p className={styles.none}>
                     {q.answered ? `${faNum(q.answered)} صدا رسیده؛ در «صداها» شنیده می‌شوند.` : 'هنوز صدایی نرسیده.'}{' '}
-                    {q.answered > 0 && <a href="/counter/voices">رفتن به صداها</a>}
+                    {q.answered > 0 && <Link href="/counter/voices">رفتن به صداها</Link>}
                   </p>
                 )}
               </section>

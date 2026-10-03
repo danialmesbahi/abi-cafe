@@ -17,7 +17,16 @@ import styles from './chrome.module.css'
 export function SailNav() {
   const path = useSitePath()
   const inMenu = path === '/m' || path.startsWith('/m/')
-  const active = inMenu ? NAV.findIndex((n) => n.key === 'menu') : NAV.findIndex((n) => path === n.href || path.startsWith(`${n.href}/`))
+  const here = inMenu ? NAV.findIndex((n) => n.key === 'menu') : NAV.findIndex((n) => path === n.href || path.startsWith(`${n.href}/`))
+  // The boat sets sail the moment a section is pressed, not when its page arrives; it rocks
+  // at the new mooring until the page is in.
+  const [pending, setPending] = useState<{ to: number; from: string } | null>(null)
+  const waiting = pending !== null && pending.from === path
+  const active = waiting ? pending.to : here
+  const sail = (to: number) => {
+    if (to === here) return
+    setPending({ to, from: path })
+  }
 
   const bar = useRef<HTMLDivElement>(null)
   const spots = useRef<(HTMLElement | null)[]>([])
@@ -38,14 +47,17 @@ export function SailNav() {
   }, [active])
 
   return (
-    <div ref={bar} className={styles.bar} data-ready={boat.x !== null || undefined} style={{ '--bx': `${boat.x ?? 0}px` } as React.CSSProperties}>
+    <div ref={bar} className={styles.bar} data-ready={boat.x !== null || undefined} data-busy={waiting || undefined} style={{ '--bx': `${boat.x ?? 0}px` } as React.CSSProperties}>
       <Link
         ref={(el) => void (spots.current[0] = el)}
         href="/"
         className={styles.brand}
         aria-label="کافه آبی، صفحهٔ اول"
         aria-current={path === '/' ? 'page' : undefined}
-        onClick={() => track('nav_click', { to: 'home' })}
+        onClick={() => {
+          sail(-1)
+          track('nav_click', { to: 'home' })
+        }}
       >
         <Logo variant="mark" height={32} decorative />
         <span className={`display ${styles.brandWord}`}>کافه آبی</span>
@@ -60,7 +72,10 @@ export function SailNav() {
                 href={n.href}
                 className={styles.navLink}
                 aria-current={i === active ? 'page' : undefined}
-                onClick={() => track('nav_click', { to: n.key })}
+                onClick={() => {
+                  sail(i)
+                  track('nav_click', { to: n.key })
+                }}
               >
                 {n.label}
               </Link>

@@ -76,7 +76,8 @@ export function MenuKey({ href, children, className }: { href: string; children:
   )
 }
 
-/** «گوشی را بردار»: the red rotary phone; its handset lifts and the call rings out. */
+/** «صدا بگذار، صدا بشنو»: to the voices, where guests leave a message on the red phone and hear
+ *  each other's. The rotary phone's handset lifts and the call rings out. */
 export function PhoneKey({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
     <Key

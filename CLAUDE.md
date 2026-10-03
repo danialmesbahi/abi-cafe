@@ -51,6 +51,7 @@ design/              references, generation prompts, patterns (not shipped)
 | Infra (Postgres :5433, S3 :8333) | `docker compose up -d` |
 | Seed (first admin, menu, art; `SEED_DEMO=true` adds demo content) | `npm run seed` |
 | Dev server (http://localhost:3000) | `npm run dev` |
+| The real, fast site locally (production build, http://localhost:3000; dev mode compiles every page on demand and feels slow) | `npm run preview` |
 | Typecheck | `npm run typecheck` |
 | Unit tests (vitest) | `npm test` |
 | E2E (Playwright; starts dev if none is running) | `npm run test:e2e`, add `-- --project=desktop` etc. |

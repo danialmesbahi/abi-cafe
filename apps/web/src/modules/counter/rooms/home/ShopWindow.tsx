@@ -52,7 +52,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           </label>
           <div className={styles.keys} aria-hidden="true">
             <span className={styles.keySolid}>منوی امروز</span>
-            <span className={styles.keyLine}>گوشی را بردار</span>
+            <span className={styles.keyLine}>صدا بگذار، صدا بشنو</span>
           </div>
         </div>
         <div className={styles.heroScene}>

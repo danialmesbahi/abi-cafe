@@ -22,6 +22,23 @@
         "dev"
       ],
       "port": 3100
+    },
+    {
+      "name": "abi-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "cross-env",
+        "SKIP_DB_MIGRATIONS=true",
+        "npm",
+        "run",
+        "start",
+        "-w",
+        "@abi/web",
+        "--",
+        "-p",
+        "3200"
+      ],
+      "port": 3200
     }
   ]
 }

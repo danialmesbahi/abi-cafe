@@ -104,7 +104,7 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
             منوی امروز
           </MenuKey>
           <PhoneKey href="/voices" className={styles.secondary}>
-            گوشی را بردار
+            صدا بگذار، صدا بشنو
           </PhoneKey>
         </div>
       </div>

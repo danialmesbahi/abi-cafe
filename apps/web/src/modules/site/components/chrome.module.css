@@ -137,6 +137,21 @@
     heel 900ms ease-in-out,
     bob 3.2s ease-in-out 900ms infinite;
 }
+/* a page is on its way: the boat rocks at its new mooring */
+.bar[data-busy] .boatHeel {
+  animation: rock 640ms ease-in-out infinite;
+}
+@keyframes rock {
+  0%,
+  100% {
+    rotate: -6deg;
+    translate: 0 0;
+  }
+  50% {
+    rotate: 5deg;
+    translate: 0 -2px;
+  }
+}
 .boatHeel svg {
   display: block;
   transform: scaleX(var(--face, 1));
@@ -156,7 +171,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .boatHeel {
+  .boatHeel,
+  .bar[data-busy] .boatHeel {
     animation: none;
   }
   .bar[data-ready] .boat {

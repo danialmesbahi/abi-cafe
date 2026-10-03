@@ -55,7 +55,8 @@ the admin (the seed does this automatically for files it finds).
 - **Hero «بندر آبی»**: one screen tall on every device, one wide drawing everywhere (palm on
   the left, the shop with its door on the right; phones see it cut to their width). The words
   sit in the open sky; two keys: «منوی امروز» (a navy key, a cup whose steam rises) and
-  «گوشی را بردار» (a cream key to the voices, the red phone's handset lifts). Keys sit on a
+  «صدا بگذار، صدا بشنو» (a cream key to the voices, the red phone's handset lifts; at night a
+  navy key with a cream rim, never see-through). Keys sit on a
   base and sink onto it when pressed; on desktop they lean toward the pointer. The day's line
   stands on the sidewalk chalkboard in front of the café.
 - **Hero «بندر آبی»** (scene): the storefront on the Bushehr seafront. The sky follows the hour in
@@ -70,3 +71,10 @@ the admin (the seed does this automatically for files it finds).
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
 - **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.
+- **Moving between pages** (it must feel like an app: no full reloads, an answer to every press):
+  the header's lenj sets sail to the pressed section at once and rocks there until the page
+  is in; a thin strip of sea with a foam crest runs in along the top edge, right to left
+  (`ui/NavProgress`, on the site and in «پشت پیشخوان»); it waits a beat, so pages that arrive
+  at once never flash it. A page that is really on its way shows a lenj rocking on a line of
+  sea (`ui/HarborWait`, the `loading.tsx` of both spaces). Internal links are always
+  `next/link`, never a bare `<a>`.

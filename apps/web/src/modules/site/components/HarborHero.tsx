@@ -3,7 +3,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { Logo } from '@/ui/Logo'
 import { HERO_ART } from './heroArt'
 import styles from './harbor.module.css'
 
@@ -121,7 +120,7 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
       )}
       <div className={styles.scene} aria-hidden="true">
         <div className={styles.sea}>
-          <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} />
+          <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) and (min-aspect-ratio: 1/1) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} />
           <span className={styles.dhowTrack}>
             <img src="/brand/hero/dhow.webp" alt="" className={styles.dhow} width={900} height={700} />
           </span>
@@ -130,13 +129,12 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
         <div className={styles.front}>
           <div className={styles.art}>
           <picture>
-            <source media="(min-width: 760px)" type="image/avif" srcSet={HERO_ART.wideAvif} sizes="100vw" />
-            <source media="(min-width: 760px)" type="image/webp" srcSet={HERO_ART.wideWebp} sizes="100vw" />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" type="image/avif" srcSet={HERO_ART.wideAvif} sizes="100vw" />
+            <source media="(min-width: 760px) and (min-aspect-ratio: 1/1)" type="image/webp" srcSet={HERO_ART.wideWebp} sizes="100vw" />
             <source type="image/avif" srcSet={HERO_ART.tallAvif} sizes="100vw" />
             <img src="/brand/hero/front-tall.webp" srcSet={HERO_ART.tallWebp} sizes="100vw" alt="" className={styles.frontImg} width={1200} height={1500} fetchPriority="high" />
           </picture>
           <span className={styles.sign}>
-            <Logo variant="mark" height={40} decorative />
             <span>کافه آبی</span>
           </span>
           <span className={styles.windowGlow} />

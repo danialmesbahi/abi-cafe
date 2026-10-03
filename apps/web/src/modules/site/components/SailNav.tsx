@@ -47,7 +47,7 @@ export function SailNav() {
         aria-current={path === '/' ? 'page' : undefined}
         onClick={() => track('nav_click', { to: 'home' })}
       >
-        <Logo variant="paper" height={32} decorative />
+        <Logo variant="mark" height={32} decorative />
         <span className={`display ${styles.brandWord}`}>کافه آبی</span>
       </Link>
 
@@ -72,7 +72,7 @@ export function SailNav() {
       <span className={styles.boatLane} aria-hidden="true">
         <span className={styles.boat}>
           <span key={boat.k} className={styles.boatHeel} style={{ '--face': boat.face } as React.CSSProperties}>
-            <Lenj size={28} ink="var(--cream)" sail="#fff" />
+            <Lenj size={28} ink="var(--abi-900)" sail="#fff" />
           </span>
         </span>
       </span>

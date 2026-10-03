@@ -63,8 +63,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
 
   // The hero's foreground is the largest paint: fetch the right one (phone / wide) straight away.
-  preload('/brand/hero/front-tall.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.tallAvif, imageSizes: '100vw', media: '(max-width: 759px)', fetchPriority: 'high' })
-  preload('/brand/hero/front-wide.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.wideAvif, imageSizes: '100vw', media: '(min-width: 760px)', fetchPriority: 'high' })
+  preload('/brand/hero/front-tall.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.tallAvif, imageSizes: '100vw', media: '(max-width: 759px), (max-aspect-ratio: 1/1)', fetchPriority: 'high' })
+  preload('/brand/hero/front-wide.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.wideAvif, imageSizes: '100vw', media: '(min-width: 760px) and (min-aspect-ratio: 1/1)', fetchPriority: 'high' })
 
   return (
     <>

@@ -4,7 +4,7 @@ import { asMedia, relativeUrl } from '@/lib/media'
 import { daysBetween, jalaliDayMonth } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
-import { seasonPhase, toSeasonVM } from '@/modules/menu/season'
+import { seasonPhase, toSeasonVM, type SeasonTheme } from '@/modules/menu/season'
 import { homeOrder, type HomeSection } from '@/modules/site/sections'
 import type { Staff } from '../../session'
 
@@ -35,6 +35,8 @@ export interface SeasonSheet {
   title: string
   thumb: string | null
   label: string
+  /** the month's or season's print the card wears on the homepage */
+  theme: SeasonTheme
   phase: 'soon' | 'live'
   /** «۳۱ تیر» (live) or «۱ تیر» (soon) */
   day: string
@@ -87,6 +89,7 @@ export async function getShelf(staff: Staff): Promise<Shelf> {
           title: i.title,
           thumb: thumb(i.image),
           label: toSeasonVM(i)!.label,
+          theme: toSeasonVM(i)!.theme,
           phase,
           day: toFaDigits(jalaliDayMonth(live ? i.seasonEnd! : i.seasonStart!)),
           days: live ? daysBetween(today, i.seasonEnd!) + 1 : daysBetween(today, i.seasonStart!),

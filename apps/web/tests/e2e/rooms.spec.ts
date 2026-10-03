@@ -23,7 +23,7 @@ const ROOMS: [string, string][] = [
   ['/counter/surveys', 'نظرسنجی‌ها'],
   ['/counter/journal', 'مجله'],
   ['/counter/music', 'گرامافون'],
-  ['/counter/home', 'صفحهٔ اول'],
+  ['/counter/home', 'صفحه اول'],
   ['/counter/reports', 'آمار'],
   ['/counter/settings', 'تنظیمات کافه'],
 ]

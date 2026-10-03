@@ -112,14 +112,14 @@ export const MenuItems: CollectionConfig = {
               name: 'image',
               type: 'upload',
               relationTo: 'media',
-              label: { fa: 'تصویر (ترجیحاً PNG با پس‌زمینهٔ شفاف)', en: 'Illustration / photo' },
-              admin: { description: { fa: 'تصویر تکی نوشیدنی با پس‌زمینهٔ شفاف بهترین نتیجه را روی کارت‌های منو می‌دهد.', en: 'A single object on a transparent background works best.' } },
+              label: { fa: 'تصویر (ترجیحاً PNG با پس‌زمینه شفاف)', en: 'Illustration / photo' },
+              admin: { description: { fa: 'تصویر تکی نوشیدنی با پس‌زمینه شفاف بهترین نتیجه را روی کارت‌های منو می‌دهد.', en: 'A single object on a transparent background works best.' } },
             },
           ],
         },
         {
           label: { fa: 'طعم و فنجان', en: 'Taste & cup' },
-          description: { fa: 'این‌ها «نقشهٔ طعم» و نمودار «در فنجان» را می‌سازند.', en: 'Feeds the flavour map and the cup diagram.' },
+          description: { fa: 'این‌ها «نقشه طعم» و نمودار «در فنجان» را می‌سازند.', en: 'Feeds the flavour map and the cup diagram.' },
           fields: [
             {
               type: 'row',
@@ -169,7 +169,7 @@ export const MenuItems: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'isSpecial', type: 'checkbox', label: { fa: 'ویژهٔ امروز', en: 'Special' } },
+                { name: 'isSpecial', type: 'checkbox', label: { fa: 'ویژه امروز', en: 'Special' } },
                 { name: 'isRecommended', type: 'checkbox', label: { fa: 'پیشنهاد باریستا', en: 'Barista pick' } },
                 { name: 'isNew', type: 'checkbox', label: { fa: 'تازه', en: 'New' } },
               ],
@@ -179,7 +179,7 @@ export const MenuItems: CollectionConfig = {
               type: 'text',
               localized: true,
               maxLength: 90,
-              label: { fa: 'جملهٔ کوتاه برای ویژه/پیشنهاد', en: 'Special note' },
+              label: { fa: 'جمله کوتاه برای ویژه/پیشنهاد', en: 'Special note' },
             },
             {
               name: 'tags',

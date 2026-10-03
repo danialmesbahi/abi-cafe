@@ -277,7 +277,7 @@ function RingSheet({
               })
             }
           >
-            ذخیرهٔ برچسب
+            ذخیره برچسب
           </button>
         )}
 
@@ -319,7 +319,7 @@ function RingSheet({
                       void onKeys(
                         p,
                         held ? p.keys.filter((x) => x !== k.key) : [...p.keys, k.key],
-                        held ? `کلید «${label(k.key)}» از دستهٔ ${p.name} برداشته شد.` : `کلید «${label(k.key)}» به دستهٔ ${p.name} آویزان شد.`,
+                        held ? `کلید «${label(k.key)}» از دسته ${p.name} برداشته شد.` : `کلید «${label(k.key)}» به دسته ${p.name} آویزان شد.`,
                       )
                     }
                   >

@@ -3,7 +3,8 @@
 import { JALALI_MONTHS, addMonths, daysBetween, jalaliDayMonth, monthsRange, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
-import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
+import t from '@/modules/menu/components/seasonThemes.module.css'
+import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
 import kit from '../rooms.module.css'
 import styles from './menudesk.module.css'
 
@@ -45,6 +46,7 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
 
   const phase = seasonPhase(d, today)
   const auto = d.seasonStart && d.seasonEnd ? seasonAutoLabel(d.seasonStart, d.seasonEnd) : ''
+  const theme = d.seasonStart && d.seasonEnd ? seasonTheme(d.seasonStart, d.seasonEnd) : null
 
   return (
     <div className={styles.pane}>
@@ -116,6 +118,17 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
             </p>
           ) : (
             <p className={kit.hint}>یک ماه را بزن.</p>
+          )}
+
+          {/* the card's design follows the dates: the month's print, or the season's */}
+          {theme && (
+            <div className={`${styles.seasonTheme} ${t.theme}`} data-theme={theme}>
+              <img src={`/brand/seasons/${theme}.webp`} alt="" />
+              <span>
+                <strong>طرح کارت: {seasonThemeName(theme)}</strong>
+                <small>خودکار از روی تاریخ‌ها؛ روی صفحه‌ی اول همین طرح پشت نوشیدنی می‌آید.</small>
+              </span>
+            </div>
           )}
 
           <label className={kit.field}>

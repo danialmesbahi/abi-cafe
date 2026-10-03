@@ -162,7 +162,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </div>
           )}
           <Link href="/journal" className={`btn btn--ghost ${styles.allLink}`}>
-            همهٔ نوشته‌های مجله
+            همه نوشته‌های مجله
           </Link>
         </aside>
       )}

@@ -85,9 +85,15 @@ the admin (the seed does this automatically for files it finds).
   Bushehr (dawn, sun, golden hour, moon and stars); a lenj sails across; layers drift with
   the pointer and scroll.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
-  key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact night-blue
-  cards** inside the content width (`SeasonFeature`): the drink itself, a small
-  red signal light, the season in saffron, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
+  key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
+  wear their month** inside the content width (`SeasonFeature`). Each card has the print of its
+  month (twelve) or its season (four) behind the drink, fading into a deep ground of the same
+  colour under the words (`public/brand/seasons/<theme>.webp`, colours in
+  `seasonThemes.module.css`, chosen from the dates by `seasonTheme`: one month → that month,
+  inside one season → the season, across seasons → its middle day, so Yalda wears Azar's
+  pomegranates). Every print is the same composition: a flat field on the words' side, the
+  month's motifs around a clear ledge on the drink's side; no cup in the picture. Then the
+  drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
   نمی‌شود», and a cream «تا هست، بچشش». The whole card is one link. One card spans the row;
   two or three sit side by side; phones stack them, each about a third of the screen. Then the
@@ -100,13 +106,15 @@ the admin (the seed does this automatically for files it finds).
   (strong ↔ gentle × bitter ↔ sweet) with a draggable pin; suggestions for this hour; a die
   for the undecided; each drink's card shows taste beans / sugar cubes and "what's in the cup".
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
-  over and drops onto the outer grooves, and sound ripples out of the horn's mouth. Under it a
+  over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
+  wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into
+  the words beside it). On a desktop the gramophone stands on the same line as the crate's shelf. Under it a
   deck: an «on air» red dot, the title, a groove for the time (playback controls always run
   left to right) and round keys on their own bases, like the hero's (previous, a cream
   play/pause, next). The crate is a row of whole sleeves standing on a walnut shelf (three on
   a phone, four from a tablet up; never a sleeve cut at the edge; swipe, drag with a mouse,
   arrows or arrow keys); «همه» opens the whole crate in its own night-blue panel over the page
-  (a bottom sheet on a phone), so nothing below moves; picking a record there puts it on. The
+  (centred on a phone too, with the same close key), so nothing below moves; picking a record there puts it on. The
   playing sleeve wears dancing bars. The records are a queue: when one ends the next goes
   on. On a phone the gramophone, the deck and the crate share one screen.
 - **The wall «دیوار را روشن کن»**: the portrait wall in the dark under a warm lamp that

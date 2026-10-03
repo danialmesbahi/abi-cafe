@@ -104,9 +104,9 @@ export const SiteSettings: GlobalConfig = {
  */
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
-  label: { fa: 'صفحهٔ اول', en: 'Homepage' },
+  label: { fa: 'صفحه اول', en: 'Homepage' },
   admin: { group },
-  // «صفحهٔ اول» owns the page; the person behind the bar may write the day's announcement.
+  // «صفحه اول» owns the page; the person behind the bar may write the day's announcement.
   access: { read: () => true, update: allow('home', 'today') },
   hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)] },
   fields: guardFields([
@@ -117,7 +117,7 @@ export const HomePage: GlobalConfig = {
           label: { fa: 'آغاز', en: 'Opening' },
           fields: [
             { name: 'headline', type: 'text', required: true, defaultValue: 'آبی منتظرته', localized: true, maxLength: 28, label: { fa: 'تیتر بزرگ', en: 'Headline' } },
-            { name: 'lede', type: 'textarea', localized: true, maxLength: 220, label: { fa: 'جملهٔ زیر تیتر', en: 'Lede' } },
+            { name: 'lede', type: 'textarea', localized: true, maxLength: 220, label: { fa: 'جمله زیر تیتر', en: 'Lede' } },
             { name: 'heroImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس آغاز', en: 'Hero photo' } },
             { name: 'announcement', type: 'text', localized: true, maxLength: 70, label: { fa: 'اعلان کوتاه (اختیاری)', en: 'Announcement' } },
           ],
@@ -150,7 +150,7 @@ export const HomePage: GlobalConfig = {
             { name: 'wallText', type: 'textarea', localized: true, label: { fa: 'متن', en: 'Text' } },
             { name: 'wallImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس', en: 'Photo' } },
             { name: 'wallArtist', type: 'text', localized: true, label: { fa: 'نام هنرمند (اختیاری)', en: 'Artist' } },
-            { name: 'wallLink', type: 'relationship', relationTo: 'posts', label: { fa: 'نوشتهٔ مرتبط', en: 'Related story' } },
+            { name: 'wallLink', type: 'relationship', relationTo: 'posts', label: { fa: 'نوشته مرتبط', en: 'Related story' } },
           ],
         },
         {

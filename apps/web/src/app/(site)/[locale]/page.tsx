@@ -83,7 +83,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 1 · The door */}
       <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} note={home.announcement} />
 
-      {/* Everything below the door, in the order «صفحهٔ اول» chose (the numbers are the default order) */}
+      {/* Everything below the door, in the order «صفحه اول» chose (the numbers are the default order) */}
       <HomeFlow order={homeOrder(home.sections)} className={styles.flow}>
 
       {/* 2 · Today's picks: seasonal items as compact night-blue cards under the title, then the
@@ -98,7 +98,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </h2>
             </div>
             <MenuKey href="/menu" className={styles.menuKey}>
-              همهٔ منو
+              همه منو
             </MenuKey>
           </header>
 
@@ -131,7 +131,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 4 · Light the wall */}
       <section data-slot="wall" className={styles.wallSection} aria-labelledby="wall-title">
         <div className={`wrap ${styles.wallGrid}`}>
-          <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نُه پرترهٔ رنگی روی زمینه‌های زرد، آبی و قرمز" />
+          <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نه پرتره رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
             <p className={styles.wallKicker}>روی دیوار</p>
             <h2 id="wall-title" className={styles.wallTitle}>
@@ -194,7 +194,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </h2>
               </div>
               <Link href="/journal" className="btn btn--ghost">
-                همهٔ نوشته‌ها
+                همه نوشته‌ها
               </Link>
             </header>
             <div className={styles.journalGrid}>

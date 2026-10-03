@@ -408,7 +408,7 @@ function ItemEditor({
             {vm.temp === 'hot' && <Steam />}
             {vm.image ? <img src={vm.image.src} alt="" className={menuStyles.stageImg} /> : <span className={menuStyles.stageEmblem}>{<Emblem name={category.emblem as EmblemKey} size={110} />}</span>}
           </div>
-          {vm.isSpecial && <span className={`rubber ${menuStyles.stageRubber}`}>ویژهٔ امروز</span>}
+          {vm.isSpecial && <span className={`rubber ${menuStyles.stageRubber}`}>ویژه امروز</span>}
         </div>
         <div className={styles.miniText}>
           <h3 className={styles.miniTitle}>{vm.title}</h3>

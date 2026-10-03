@@ -86,7 +86,7 @@ test('microphone denied shows guidance and the file fallback', async ({ browser 
   })
   await page.goto('/voices/record')
   await page.getByRole('button', { name: 'شروع ضبط' }).click()
-  await expect(page.getByText('اجازهٔ میکروفون داده نشد')).toBeVisible()
+  await expect(page.getByText('اجازه میکروفون داده نشد')).toBeVisible()
   await expect(page.getByText('یا یک فایل صوتی انتخاب کن')).toBeVisible()
   await ctx.close()
 })

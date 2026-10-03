@@ -37,7 +37,7 @@ export function MiniPlayer() {
       data-loading={p.loading || undefined}
       data-error={p.error ? true : undefined}
       role="region"
-      aria-label="پخش‌کنندهٔ موسیقی"
+      aria-label="پخش‌کننده موسیقی"
       style={{ '--p': p.progress } as React.CSSProperties}
     >
       <button type="button" className={styles.disc} aria-label={p.playing ? `توقف «${title}»` : `پخش «${title}»`} onClick={togglePause}>
@@ -55,7 +55,7 @@ export function MiniPlayer() {
       </Link>
 
       {p.queueSize > 1 && (
-        <button type="button" className={styles.btn} data-key aria-label="صفحهٔ بعدی" onClick={nextTrack}>
+        <button type="button" className={styles.btn} data-key aria-label="صفحه بعدی" onClick={nextTrack}>
           <NextIcon size={20} />
         </button>
       )}

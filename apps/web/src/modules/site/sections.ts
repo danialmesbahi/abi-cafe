@@ -1,7 +1,7 @@
 /**
  * The homepage's sections below the harbour, in the order guests meet them by default.
  * The harbour itself is the door and always comes first; everything after it is laid out
- * in the order «صفحهٔ اول» chose (the `sections` field of the `home-page` global).
+ * in the order «صفحه اول» chose (the `sections` field of the `home-page` global).
  * Plain module: the page, the room, the schema and the server action all read it.
  */
 export const HOME_SECTIONS = ['today', 'music', 'wall', 'phone', 'journal', 'visit'] as const

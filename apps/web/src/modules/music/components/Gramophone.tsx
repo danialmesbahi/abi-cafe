@@ -25,8 +25,16 @@ import styles from './gramophone.module.css'
 const PLATTER = { cx: 803, cy: 888, r: 212, squash: 0.263 }
 /** The tonearm pivots at the horn's bracket; its needle lands on the outer grooves (≈0.7 r). */
 const ARM = { px: 1046, py: 848, len: 165, playDeg: 155, restDeg: 192 }
-/** Where the sound leaves the horn: just outside the bell's rim, along its axis. */
-const HORN = { x: 205, y: 540, tilt: 12 }
+/** The horn: its neck (x, y), the angle of its axis toward the mouth, how far the bell's rim
+ *  reaches from the neck (a little beyond it), and the half-angle the mouth spans. */
+const HORN = { x: 949, y: 617, axis: 189, reach: 745, spread: 25 }
+/** One sound arc just outside the bell's rim, ±spread° around the horn's axis (local +x). */
+const WAVE = (() => {
+  const a = (HORN.spread * Math.PI) / 180
+  const x = Math.round(HORN.reach * Math.cos(a))
+  const y = Math.round(HORN.reach * Math.sin(a))
+  return `M${x} ${-y} A${HORN.reach} ${HORN.reach} 0 0 1 ${x} ${y}`
+})()
 
 const TONE: Record<RecordVM['tone'], { label: string; ink: string }> = {
   sky: { label: '#6fa5d4', ink: '#1b2563' },
@@ -216,7 +224,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
   return (
     <div className={styles.gramophone}>
       <div className={styles.stage} ref={stageRef} data-playing={playing || undefined}>
-        <img className={styles.body} src="/brand/gramophone.webp" alt="گرامافون کافه آبی: جعبهٔ چوبی و بوق آبی" width={760} height={760} loading="lazy" decoding="async" />
+        <img className={styles.body} src="/brand/gramophone.webp" alt="گرامافون کافه آبی: جعبه چوبی و بوق آبی" width={760} height={760} loading="lazy" decoding="async" />
         <svg className={styles.overlay} viewBox="0 0 1400 1400" aria-hidden="true">
           <defs>
             <clipPath id="gr-label">
@@ -229,12 +237,13 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
             </radialGradient>
           </defs>
 
-          {/* sound leaving the horn's mouth */}
-          <g transform={`translate(${HORN.x} ${HORN.y}) rotate(${HORN.tilt})`}>
+          {/* sound leaving the horn's mouth: arcs centred on the horn's neck, along its axis, as
+              wide as the mouth; each one widens out of the bell and fades (scaled from the neck) */}
+          <g transform={`translate(${HORN.x} ${HORN.y}) rotate(${HORN.axis})`}>
             <g className={styles.waves}>
-              <path className={styles.wave} d="M0 -150 Q-60 0 0 150" />
-              <path className={styles.wave} d="M-52 -210 Q-142 0 -52 210" />
-              <path className={styles.wave} d="M-104 -270 Q-224 0 -104 270" />
+              {[0, 1, 2].map((i) => (
+                <path key={i} className={styles.wave} d={WAVE} />
+              ))}
             </g>
           </g>
 
@@ -319,7 +328,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
               {kicker}
               {current && n > 1 && (
                 <span className={styles.pos}>
-                  {' • '}صفحهٔ {toFaDigits(index + 1)} از {toFaDigits(n)}
+                  {' • '}صفحه {toFaDigits(index + 1)} از {toFaDigits(n)}
                 </span>
               )}
             </p>
@@ -351,13 +360,13 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
               {isCurrent && p.duration ? formatDuration(p.duration * 1000) : '–:––'}
             </span>
             <div className={styles.transport}>
-              <Key label="صفحهٔ قبلی" onClick={prev} disabled={n < 2}>
+              <Key label="صفحه قبلی" onClick={prev} disabled={n < 2}>
                 <PrevIcon size={22} />
               </Key>
               <Key label={playing ? 'توقف' : 'پخش'} onClick={play} big>
                 {loading || cue ? <span className={styles.loader} aria-hidden="true" /> : playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
               </Key>
-              <Key label="صفحهٔ بعدی" onClick={next} disabled={n < 2}>
+              <Key label="صفحه بعدی" onClick={next} disabled={n < 2}>
                 <NextIcon size={22} />
               </Key>
             </div>
@@ -559,7 +568,7 @@ function Crate({
     <div className={styles.crate} data-start={view.start || undefined} data-end={view.end || undefined}>
       <div className={styles.crateHead}>
         <p className={styles.crateTitle}>
-          جعبهٔ صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
+          جعبه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
         </p>
         <div className={styles.tools}>
           {overflow && (
@@ -630,13 +639,13 @@ function Crate({
         <div className={styles.sheetInner}>
           <header className={styles.sheetHead}>
             <h3 id="crate-all-title" className={styles.sheetTitle}>
-              همهٔ صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
+              همه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
             </h3>
             <button type="button" className={`${styles.arrow} ${styles.sheetClose}`} data-key aria-label="بستن جعبه" onClick={() => setOpen(false)}>
               <CloseIcon size={20} />
             </button>
           </header>
-          <ul className={styles.shelves} aria-label="قفسهٔ صفحه‌ها">
+          <ul className={styles.shelves} aria-label="قفسه صفحه‌ها">
             {records.map((rec, i) => {
               const on = rec.id === placed
               return (

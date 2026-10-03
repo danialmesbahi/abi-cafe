@@ -1,0 +1,138 @@
+/* ═══════ The seasonal cards' designs: twelve month prints and four season prints.
+   The picture is public/brand/seasons/<theme>.webp (house style, made with Codex from
+   design/generated/v2/prompt-seasons-*.txt); these are its colours. Which one a card wears
+   comes from its dates (`seasonTheme` in modules/menu/season.ts).
+
+   Every print leaves a flat field of sky (or wall) on the words' side, so the card's ground IS
+   that sky: the picture flows into the card without a seam.
+     --st-sky     the print's own field, measured from the picture
+     --st-deep    the same colour a step deeper, at the far edge of the card
+     --st-ink     names, numbers          --st-soft   kicker, note, labels
+     --st-accent  the season's word: the month's own fruit or light
+     --st-line    the countdown's track   --st-warn   the last three days
+     --st-go*     the key «تا هست، بچشش»
+   Light skies take the café's navy ink and a navy key; dark skies take cream words and a cream
+   key. Both keep text at AA contrast. */
+.theme {
+  --st-sky: #24316f;
+  --st-deep: #0e1238;
+  --st-bg: linear-gradient(160deg, var(--st-sky), var(--st-deep));
+  --st-ink: #fbf3dc;
+  --st-soft: rgb(251 243 220 / 0.82);
+  --st-accent: var(--saffron);
+  --st-line: rgb(251 243 220 / 0.2);
+  --st-warn: #ffb0a2;
+  --st-go: var(--cream);
+  --st-go-ink: var(--abi-900);
+  --st-go-base: #b9a678;
+}
+
+/* light skies: navy ink, a navy key */
+.theme:is(
+    [data-theme='farvardin'],
+    [data-theme='ordibehesht'],
+    [data-theme='khordad'],
+    [data-theme='spring'],
+    [data-theme='tir'],
+    [data-theme='mordad'],
+    [data-theme='summer'],
+    [data-theme='mehr'],
+    [data-theme='aban'],
+    [data-theme='autumn']
+  ) {
+  --st-ink: #1b2563;
+  --st-soft: rgb(27 37 99 / 0.8);
+  --st-line: rgb(27 37 99 / 0.2);
+  --st-warn: #a8231b;
+  --st-go: var(--abi-900);
+  --st-go-ink: var(--cream);
+  --st-go-base: #060922;
+}
+
+/* ─── spring: Nowruz on the windowsill, Damask roses, the first fruit */
+.theme[data-theme='farvardin'] {
+  --st-sky: #93caf0;
+  --st-deep: #7db6e2;
+  --st-accent: #a8231b;
+}
+.theme[data-theme='ordibehesht'] {
+  --st-sky: #f9e3ba;
+  --st-deep: #f1cfa6;
+  --st-accent: #a31f4c;
+}
+.theme[data-theme='khordad'] {
+  --st-sky: #5fa5df;
+  --st-deep: #4b93d0;
+  --st-accent: #8e1426;
+}
+.theme[data-theme='spring'] {
+  --st-sky: #7ebae9;
+  --st-deep: #69a6da;
+  --st-accent: #9c1e52;
+}
+
+/* ─── summer: the Gulf at noon, ripe dates, the last grapes */
+.theme[data-theme='tir'] {
+  --st-sky: #3fa6e6;
+  --st-deep: #3392d6;
+  --st-accent: #8e1426;
+}
+.theme[data-theme='mordad'] {
+  --st-sky: #fbdc99;
+  --st-deep: #f3c97f;
+  --st-accent: #8a3d06;
+}
+.theme[data-theme='shahrivar'] {
+  --st-sky: #4b74bf;
+  --st-deep: #2f4f93;
+  --st-accent: #d3ec9e;
+}
+.theme[data-theme='summer'] {
+  --st-sky: #4aa3e4;
+  --st-deep: #3a90d4;
+  --st-accent: #8e1426;
+}
+
+/* ─── autumn: quinces, the first rain, Yalda's pomegranates */
+.theme[data-theme='mehr'] {
+  --st-sky: #f9d69d;
+  --st-deep: #f0c283;
+  --st-accent: #93400b;
+}
+.theme[data-theme='aban'] {
+  --st-sky: #629ace;
+  --st-deep: #5389be;
+  --st-accent: #8e1426;
+}
+.theme[data-theme='azar'] {
+  --st-sky: #102653;
+  --st-deep: #0a1838;
+  --st-accent: #ffb655;
+}
+.theme[data-theme='autumn'] {
+  --st-sky: #e4c294;
+  --st-deep: #d6ae7c;
+  --st-accent: #8a3a10;
+}
+
+/* ─── winter: tangerines by the window, the Sadeh fire, the eve of Nowruz */
+.theme[data-theme='dey'] {
+  --st-sky: #132758;
+  --st-deep: #0b183a;
+  --st-accent: #ffae55;
+}
+.theme[data-theme='bahman'] {
+  --st-sky: #4f6d8c;
+  --st-deep: #2a3f55;
+  --st-accent: #ffaa5e;
+}
+.theme[data-theme='esfand'] {
+  --st-sky: #5a5ea6;
+  --st-deep: #3a3d7e;
+  --st-accent: #c9ef9b;
+}
+.theme[data-theme='winter'] {
+  --st-sky: #1c5596;
+  --st-deep: #123a6d;
+  --st-accent: #ffb25e;
+}

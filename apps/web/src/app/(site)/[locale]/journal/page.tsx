@@ -9,7 +9,7 @@ export const revalidate = 1800
 
 export const metadata: Metadata = {
   title: 'مجله',
-  description: 'مجلهٔ کافه آبی: روایت‌ها، معرفی هنرمندان، فرهنگ و طعم‌های بوشهر.',
+  description: 'مجله کافه آبی: روایت‌ها، معرفی هنرمندان، فرهنگ و طعم‌های بوشهر.',
   alternates: { canonical: '/journal' },
 }
 
@@ -21,7 +21,7 @@ export default async function JournalPage() {
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: 'مجلهٔ کافه آبی',
+    name: 'مجله کافه آبی',
     url: absolute('/journal'),
     inLanguage: 'fa-IR',
     publisher: { '@id': ORG_ID },

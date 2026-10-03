@@ -100,7 +100,7 @@ export function ItemSheet({
                 <span className={styles.stageEmblem}>{category && <Emblem name={category.emblem} size={120} />}</span>
               )}
             </div>
-            {item.isSpecial && <span className={`rubber ${styles.stageRubber}`}>ویژهٔ امروز</span>}
+            {item.isSpecial && <span className={`rubber ${styles.stageRubber}`}>ویژه امروز</span>}
           </div>
 
           <div className={styles.sheetText}>

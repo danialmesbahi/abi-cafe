@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { addMonths, monthsRange, toJalali } from '../../src/lib/jalali'
 import { tehranDate } from '../../src/lib/tehran'
+import { MONTH_THEMES } from '../../src/modules/menu/season'
 import { adminApi } from './helpers'
 
 /**
@@ -39,6 +40,10 @@ test('in its month: its seasonal card counts down on the homepage, the menu card
   await expect(sheet.getByText('آیتم فصلی')).toBeVisible()
   await expect(sheet.getByRole('timer')).toBeVisible()
   await expect(sheet.getByText('دیگر سرو نمی‌شود')).toBeVisible()
+  // one month: the card wears that month's print
+  const theme = MONTH_THEMES[now.jm - 1]!
+  await expect(sheet).toHaveAttribute('data-theme', theme)
+  await expect(sheet.locator('img').first()).toHaveAttribute('src', new RegExp(`seasons(%2F|/)${theme}\\.webp`))
   // it is not repeated among the day's picks (the menu's own cards) below
   await expect(page.locator(`section[data-slot="today"] article[data-slug="${SLUG}"]`)).toHaveCount(0)
 

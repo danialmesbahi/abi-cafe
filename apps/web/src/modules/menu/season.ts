@@ -47,6 +47,36 @@ export function seasonAutoLabel(start: string, end: string): string {
   return `فقط تا ${toFaDigits(jalaliDayMonth(end))}`
 }
 
+/**
+ * Every seasonal card wears a design of its own time: twelve month prints and four season
+ * prints (public/brand/seasons/<theme>.webp, colours in season.module.css).
+ * - inside one Jalali month («فقط تیرماه», «فقط تا ۱۵ مرداد» from the 1st): that month;
+ * - inside one season but longer than a month («فقط پاییز», «از مهر تا آبان»): that season;
+ * - across seasons: whatever its middle day falls in (a month, or its season if it runs 3+ months),
+ *   so «۲۵ آذر تا ۵ دی» (Yalda) wears Azar's pomegranates.
+ */
+export const MONTH_THEMES = ['farvardin', 'ordibehesht', 'khordad', 'tir', 'mordad', 'shahrivar', 'mehr', 'aban', 'azar', 'dey', 'bahman', 'esfand'] as const
+export const SEASON_THEMES = ['spring', 'summer', 'autumn', 'winter'] as const
+export type SeasonTheme = (typeof MONTH_THEMES)[number] | (typeof SEASON_THEMES)[number]
+
+const quarter = (jm: number) => Math.floor((jm - 1) / 3)
+
+export function seasonTheme(start: string, end: string): SeasonTheme {
+  const s = toJalali(start)
+  const e = toJalali(end)
+  const span = e.jy * 12 + e.jm - (s.jy * 12 + s.jm) + 1
+  if (span <= 1) return MONTH_THEMES[s.jm - 1]!
+  if (span <= 3 && quarter(s.jm) === quarter(e.jm)) return SEASON_THEMES[quarter(s.jm)]!
+  const mid = toJalali(new Date((Date.parse(start) + Date.parse(end)) / 2).toISOString().slice(0, 10))
+  return span >= 3 ? SEASON_THEMES[quarter(mid.jm)]! : MONTH_THEMES[mid.jm - 1]!
+}
+
+/** «تیرماه», «پاییز»: the design's name, for the staff room. */
+export const seasonThemeName = (t: SeasonTheme) => {
+  const m = (MONTH_THEMES as readonly string[]).indexOf(t)
+  return m >= 0 ? `${JALALI_MONTHS[m]}‌ماه` : SEASONS[(SEASON_THEMES as readonly string[]).indexOf(t)]!
+}
+
 /** What guests read about an item's season. */
 export interface SeasonVM {
   label: string
@@ -60,6 +90,8 @@ export interface SeasonVM {
   firstDay: string
   /** «۳۱ تیر» */
   lastDay: string
+  /** the month's or season's design the card wears */
+  theme: SeasonTheme
 }
 
 export function toSeasonVM(i: SeasonFields & { seasonLabel?: string | null; seasonNote?: string | null }): SeasonVM | undefined {
@@ -73,6 +105,7 @@ export function toSeasonVM(i: SeasonFields & { seasonLabel?: string | null; seas
     closesAt: seasonClosesAt(i.seasonEnd),
     firstDay: toFaDigits(jalaliDayMonth(i.seasonStart)),
     lastDay: toFaDigits(jalaliDayMonth(i.seasonEnd)),
+    theme: seasonTheme(i.seasonStart, i.seasonEnd),
   }
 }
 

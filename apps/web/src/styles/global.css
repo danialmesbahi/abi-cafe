@@ -24,9 +24,18 @@
   box-sizing: border-box;
 }
 
-html {
-  /* no visible page scrollbar on any device; scrolling itself is unchanged */
+/* no visible scrollbar anywhere (the page, panels, sheets, rails, text boxes) on any device;
+   scrolling itself is unchanged: wheel, touch, keys and the rails' own arrows still move */
+* {
   scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-block-start: 5rem;
@@ -37,10 +46,6 @@ html {
   html {
     scroll-behavior: smooth;
   }
-}
-
-html::-webkit-scrollbar {
-  display: none;
 }
 
 body {

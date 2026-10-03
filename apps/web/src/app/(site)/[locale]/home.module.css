@@ -15,7 +15,7 @@
   color: var(--fg-muted);
 }
 
-/* The sections below the door, in the order «صفحهٔ اول» chose: whichever comes first
+/* The sections below the door, in the order «صفحه اول» chose: whichever comes first
    rises over the harbour's foot with a rounded top. */
 .flow > :first-child {
   position: relative;

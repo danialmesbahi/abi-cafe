@@ -34,6 +34,7 @@ import { Surveys } from './modules/surveys/collections/Surveys'
 import { Voices } from './modules/voices/collections/Voices'
 import { migrations } from './migrations'
 import { SECURE_COOKIES } from './lib/site'
+import { persianText } from './lib/persianText'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
@@ -137,10 +138,11 @@ export default buildConfig({
     }),
   },
   plugins: [
+    persianText(),
     seoPlugin({
       collections: ['posts'],
       uploadsCollection: 'media',
-      generateTitle: ({ doc }) => `${(doc as { title?: string }).title ?? ''} | مجلهٔ کافه آبی`,
+      generateTitle: ({ doc }) => `${(doc as { title?: string }).title ?? ''} | مجله کافه آبی`,
       generateDescription: ({ doc }) => (doc as { excerpt?: string }).excerpt ?? '',
       generateURL: ({ doc }) => `${siteUrl}/journal/${(doc as { slug?: string }).slug ?? ''}`,
     }),

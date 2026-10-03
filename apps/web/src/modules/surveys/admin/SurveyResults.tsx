@@ -33,7 +33,7 @@ export function SurveyResults() {
       .catch(() => setError(true))
   }, [id])
 
-  if (!id) return <p>پس از ذخیرهٔ نظرسنجی، نتایج اینجا نمایش داده می‌شود.</p>
+  if (!id) return <p>پس از ذخیره نظرسنجی، نتایج اینجا نمایش داده می‌شود.</p>
   if (error) return <p>دسترسی به نتایج ممکن نشد.</p>
   if (!data) return <p>در حال بارگذاری نتایج…</p>
 
@@ -41,7 +41,7 @@ export function SurveyResults() {
     <div style={{ display: 'grid', gap: 20 }}>
       <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'baseline' }}>
         <div>
-          <div style={{ fontSize: 12, opacity: 0.7 }}>همهٔ پاسخ‌ها</div>
+          <div style={{ fontSize: 12, opacity: 0.7 }}>همه پاسخ‌ها</div>
           <div style={{ fontSize: 32, fontWeight: 700 }}>{fa(data.total)}</div>
         </div>
         <div>

@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const name = site.name || 'کافه آبی'
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: `${name} | کافهٔ هنری در بوشهر`, template: `%s | ${name}` },
+    title: { default: `${name} | کافه هنری در بوشهر`, template: `%s | ${name}` },
     description: site.description || undefined,
     applicationName: name,
     alternates: { canonical: '/' },

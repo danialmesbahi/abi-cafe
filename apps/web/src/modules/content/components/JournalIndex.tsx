@@ -36,7 +36,7 @@ export function JournalIndex({
             <span aria-hidden="true">/</span>
             {activeCategory ? <Link href="/journal">مجله</Link> : <span aria-current="page">مجله</span>}
           </nav>
-          <h1 className={`display ${styles.title}`}>{activeCategory ? activeCategory.title : 'مجلهٔ آبی'}</h1>
+          <h1 className={`display ${styles.title}`}>{activeCategory ? activeCategory.title : 'مجله آبی'}</h1>
           <p className={styles.lede}>{activeCategory?.description || 'روایت‌های کافه، معرفی هنرمندان، و فرهنگ و طعم‌های بوشهر.'}</p>
         </div>
       </header>
@@ -60,7 +60,7 @@ export function JournalIndex({
             <p className="empty__title">هنوز نوشته‌ای در این بخش نیست.</p>
             <p>به‌زودی. تا آن موقع، سری به بخش‌های دیگر بزنید.</p>
             <Link href="/journal" className="btn btn--blue">
-              همهٔ نوشته‌ها
+              همه نوشته‌ها
             </Link>
           </div>
         ) : (

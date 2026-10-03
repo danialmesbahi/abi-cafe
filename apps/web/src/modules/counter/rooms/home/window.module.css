@@ -437,13 +437,34 @@
   gap: 10px;
   list-style: none;
 }
+/* the seasonal card in the colours it wears on the homepage: its month's or season's print at
+   the far end, fading into the card's own ground (seasonThemes.module.css), words on the ground */
 .season {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 4px;
   padding: 12px 14px;
+  overflow: hidden;
   border-radius: 14px;
-  background: linear-gradient(180deg, var(--abi-900), #0e1238);
-  color: var(--cream);
+  background: var(--st-bg);
+  color: var(--st-ink);
+}
+.seasonArt {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 48%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 60%;
+  -webkit-mask-image: linear-gradient(to right, #000 35%, transparent);
+  mask-image: linear-gradient(to right, #000 35%, transparent);
+}
+/* the words stay on the card's own ground, clear of the print */
+.season > :not(.seasonArt) {
+  max-inline-size: 60%;
 }
 /* the seasonal card's signal light: red while it is on, blue while it is still coming */
 .seasonBand {
@@ -481,11 +502,11 @@
 .seasonBody > span:last-child {
   display: grid;
   gap: 2px;
-  color: var(--saffron);
+  color: var(--st-accent);
 }
 .seasonBody small {
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.7;
-  color: rgb(244 229 191 / 0.82);
+  color: var(--st-soft);
 }

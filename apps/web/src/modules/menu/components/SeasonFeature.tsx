@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { timeLeft, type SeasonVM } from '../season'
 import s from './season.module.css'
+import t from './seasonThemes.module.css'
 
 export interface SeasonPick {
   slug: string
@@ -32,10 +33,11 @@ function useNow() {
 }
 
 /**
- * «فقط تیرماه»: seasonal items as compact night-blue cards under the section's title. The hero
- * stays the only full-width moment of the page; there may be several seasonal items at once,
- * so each is one calm card: the drink itself, the season, a clock running out, and
- * the way to the menu. When a season closes, its card is gone.
+ * «فقط تیرماه»: seasonal items as compact cards under the section's title. The hero stays the
+ * only full-width moment of the page; there may be several seasonal items at once, so each is
+ * one calm card: the drink standing in front of its month's (or season's) own print (see
+ * `seasonTheme`), the season, a clock running out, and the way to the menu. When a season
+ * closes, its card is gone.
  */
 export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; showPrices: boolean }) {
   const now = useNow()
@@ -60,9 +62,13 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
   const final = left !== null && left.days < 3
   const href = `/menu?item=${encodeURIComponent(pick.slug)}`
   return (
-    <article className={s.card} data-key-zone data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
+    <article className={`${s.card} ${t.theme}`} data-theme={pick.season.theme} data-key-zone data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
+      {/* the month's (or the season's) own print, behind the drink, fading into the card's colour */}
+      <div className={s.scene} aria-hidden="true">
+        <Image src={`/brand/seasons/${pick.season.theme}.webp`} alt="" fill sizes="(min-width: 900px) 40rem, 92vw" className={s.sceneImg} />
+      </div>
       <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
-        <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 10rem, 7rem" className={s.img} />
+        <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 11rem, 8rem" className={s.img} />
       </div>
 
       <div className={s.text}>

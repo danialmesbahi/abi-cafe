@@ -19,7 +19,7 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   // the deck's next key puts the next record of the crate on
   const deck = page.getByRole('region', { name: 'روی گرامافون' })
   const second = (await crate.getByRole('button').nth(1).getAttribute('data-title')) ?? ''
-  await deck.getByRole('button', { name: 'صفحهٔ بعدی' }).click()
+  await deck.getByRole('button', { name: 'صفحه بعدی' }).click()
   await expect(page.getByRole('heading', { name: second })).toBeVisible({ timeout: 10_000 })
   await expect(crate.getByRole('button', { pressed: true })).toHaveAttribute('data-title', second, { timeout: 10_000 })
 
@@ -28,9 +28,9 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   if (await all.isVisible()) {
     const y = await page.evaluate(() => scrollY)
     await all.click()
-    const panel = page.getByRole('dialog', { name: /همهٔ صفحه‌ها/ })
+    const panel = page.getByRole('dialog', { name: /همه صفحه‌ها/ })
     await expect(panel).toBeVisible()
-    await expect(panel.getByRole('list', { name: 'قفسهٔ صفحه‌ها' }).getByRole('button')).toHaveCount(await crate.getByRole('button').count())
+    await expect(panel.getByRole('list', { name: 'قفسه صفحه‌ها' }).getByRole('button')).toHaveCount(await crate.getByRole('button').count())
     expect(await page.evaluate(() => scrollY)).toBe(y)
     await panel.getByRole('button', { name: 'بستن جعبه' }).click()
     await expect(panel).toBeHidden()
@@ -41,10 +41,10 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   await page.mouse.wheel(0, -400) // the header tucks away while scrolling down; scrolling up brings it back
   await page.locator('a[href="/journal"]:visible').first().click()
   await expect(page).toHaveURL(/\/journal$/)
-  const mini = page.getByRole('region', { name: 'پخش‌کنندهٔ موسیقی' })
+  const mini = page.getByRole('region', { name: 'پخش‌کننده موسیقی' })
   await expect(mini).toBeVisible()
   await expect(mini).toContainText(second)
-  await expect(mini.getByRole('button', { name: 'صفحهٔ بعدی' })).toBeVisible()
+  await expect(mini.getByRole('button', { name: 'صفحه بعدی' })).toBeVisible()
   await expect(mini.getByRole('link', { name: /^رفتن به گرامافون/ })).toHaveAttribute('href', '/#music')
   await mini.getByRole('button', { name: /^توقف/ }).click()
   await expect(mini.getByRole('button', { name: /^پخش/ })).toBeVisible()
@@ -55,7 +55,7 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
 
 test('journal: index with sections and lead story; article reads cleanly', async ({ page }) => {
   await page.goto('/journal')
-  await expect(page.getByRole('heading', { level: 1, name: 'مجلهٔ آبی' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'مجله آبی' })).toBeVisible()
   const sections = page.getByRole('navigation', { name: 'بخش‌های مجله' })
   await expect(sections.getByRole('link', { name: 'همه' })).toHaveAttribute('aria-current', 'page')
   await sections.getByRole('link', { name: 'روایت' }).click()

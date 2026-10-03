@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'کافه آبی',
     short_name: 'آبی',
-    description: 'کافهٔ هنری در بوشهر: منو، مجله، صداها.',
+    description: 'کافه هنری در بوشهر: منو، مجله، صداها.',
     lang: 'fa',
     dir: 'rtl',
     start_url: '/menu',

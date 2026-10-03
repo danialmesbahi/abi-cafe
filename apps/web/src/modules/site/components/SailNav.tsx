@@ -59,7 +59,7 @@ export function SailNav() {
         ref={(el) => void (spots.current[0] = el)}
         href="/"
         className={styles.brand}
-        aria-label="کافه آبی، صفحهٔ اول"
+        aria-label="کافه آبی، صفحه اول"
         aria-current={path === '/' ? 'page' : undefined}
         onClick={(e) => {
           // already home: the logo sails back to the top of the page instead

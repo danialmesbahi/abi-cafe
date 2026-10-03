@@ -75,7 +75,6 @@
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
 }
 .slot {
   --lean: 0deg;

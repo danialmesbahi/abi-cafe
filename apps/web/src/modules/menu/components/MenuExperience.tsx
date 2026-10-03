@@ -345,7 +345,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
                   <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
                   <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
                 </svg>
-                نقشهٔ طعم
+                نقشه طعم
               </button>
             </div>
             {hasAnyItems && (
@@ -373,7 +373,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
 
       {/* ─────────── search results */}
       {searching && (
-        <section className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجهٔ جستجو">
+        <section className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
           {results.length === 0 ? (
             <p className={styles.noResults}>«{query}» در منو نیست. شاید در کافه باشد؛ از پیشخوان بپرسید.</p>
           ) : (
@@ -464,7 +464,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
             {!hasAnyItems && (
               <div className="empty">
                 <p className="empty__title">منو در حال چیدن است</p>
-                <p>چند دقیقهٔ دیگر سر بزنید، یا از پیشخوان بپرسید امروز چه داریم.</p>
+                <p>چند دقیقه دیگر سر بزنید، یا از پیشخوان بپرسید امروز چه داریم.</p>
               </div>
             )}
             {categories.map((c, ci) => (

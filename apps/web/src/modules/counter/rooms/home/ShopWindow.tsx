@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import { useEffect, useState, useTransition } from 'react'
 import { normalizeFa } from '@/lib/persian'
+import t from '@/modules/menu/components/seasonThemes.module.css'
 import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -81,7 +82,8 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         {shelf.seasons.length > 0 ? (
           <ul className={styles.seasons} aria-label="آیتم‌های فصلی">
             {shelf.seasons.map((s) => (
-              <li key={s.id} className={styles.season} data-phase={s.phase}>
+              <li key={s.id} className={`${styles.season} ${t.theme}`} data-theme={s.theme} data-phase={s.phase}>
+                <img className={styles.seasonArt} src={`/brand/seasons/${s.theme}.webp`} alt="" />
                 <span className={styles.seasonBand}>{s.label}</span>
                 <span className={styles.seasonBody}>
                   {s.thumb ? <img src={s.thumb} alt="" /> : <span className={styles.empty} />}
@@ -95,7 +97,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           </ul>
         ) : null}
         <p className={styles.paneHint}>
-          آیتم‌های فصلی (مثل «فقط تیرماه») هر کدام روی یک کارت سرمه‌ای زیر تیتر همین بخش می‌آیند، با شمارش معکوس؛ از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
+          آیتم‌های فصلی (مثل «فقط تیرماه») هر کدام روی یک کارت زیر تیتر همین بخش می‌آیند، با شمارش معکوس؛ هر کارت طرح ماه یا فصل خودش را دارد (خودکار از روی تاریخ‌ها). از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
         </p>
         <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار کارتی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
         <ul className={styles.plates}>

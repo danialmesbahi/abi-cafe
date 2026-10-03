@@ -13,7 +13,7 @@ const moderationGuard: CollectionBeforeChangeHook = ({ data, originalDoc, req, o
   const status = data.status ?? originalDoc?.status
   const consent = data.consentPublish ?? originalDoc?.consentPublish
   if ((PUBLIC_STATUSES as readonly string[]).includes(status) && !consent) {
-    throw new APIError('این صدا بدون اجازهٔ انتشار فرستاده شده و نمی‌تواند عمومی شود.', 400, undefined, true)
+    throw new APIError('این صدا بدون اجازه انتشار فرستاده شده و نمی‌تواند عمومی شود.', 400, undefined, true)
   }
   if (operation === 'update' && req.user && data.status && data.status !== originalDoc?.status) {
     data.moderatedAt = new Date().toISOString()
@@ -42,7 +42,7 @@ export const Voices: CollectionConfig = {
     group: { fa: 'نظرها', en: 'Feedback' },
     listSearchableFields: ['title', 'displayName', 'curatorCaption'],
     description: {
-      fa: 'هیچ صدایی خودکار منتشر نمی‌شود. فقط صداهای «تأیید شده» یا «برگزیده» که اجازهٔ انتشار دارند در سایت دیده می‌شوند.',
+      fa: 'هیچ صدایی خودکار منتشر نمی‌شود. فقط صداهای «تأیید شده» یا «برگزیده» که اجازه انتشار دارند در سایت دیده می‌شوند.',
       en: 'Nothing is published automatically.',
     },
   },
@@ -89,7 +89,7 @@ export const Voices: CollectionConfig = {
       name: 'consentPublish',
       type: 'checkbox',
       defaultValue: false,
-      label: { fa: 'فرستنده اجازهٔ انتشار داده است', en: 'Publication consent' },
+      label: { fa: 'فرستنده اجازه انتشار داده است', en: 'Publication consent' },
       admin: { position: 'sidebar', readOnly: true },
       access: { update: () => false },
     },
@@ -120,7 +120,7 @@ export const Voices: CollectionConfig = {
       type: 'textarea',
       maxLength: 240,
       label: { fa: 'یادداشت کیوریتور (عمومی)', en: 'Curator caption (public)' },
-      admin: { description: { fa: 'یک جملهٔ کوتاه که کنار صدا نمایش داده می‌شود.', en: 'Shown next to the voice.' } },
+      admin: { description: { fa: 'یک جمله کوتاه که کنار صدا نمایش داده می‌شود.', en: 'Shown next to the voice.' } },
     },
     { name: 'durationMs', type: 'number', required: true, label: { fa: 'مدت (میلی‌ثانیه)', en: 'Duration (ms)' }, admin: { readOnly: true } },
     { name: 'peaks', type: 'json', required: true, admin: { hidden: true } },

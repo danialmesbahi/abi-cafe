@@ -80,6 +80,8 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - Never letter-space Persian.
   - Persian digits in UI (`toFaDigits`, `faNum`/`faMoney`).
   - Separators are «،» or «•», never «·» (it reads as the Persian zero).
+  - No hamza on ه: «همه منو», «صفحه اول», never «همهٔ» or «همۀ». Persian ی/ک, never Arabic ي/ك.
+    Stored text is cleaned on every save (`lib/persianText.ts`, `cleanFa`).
 - **Layout:** logical CSS properties only (`inline-start`, not `left`), CSS modules, tokens from `@abi/tokens`.
 - **Images:**
   - No photographs on the public site. Every illustration is generated with Codex CLI in the house style; prompts are in `design/generated/v2/prompt-*.txt`.
@@ -92,7 +94,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - the Payload schema and the raw panel (`globals.ts`, collections: labels, `maxLength`),
   - the server actions (validation, trimming),
   - the e2e tests and the docs (`staff-guide-fa.md`, `design-language.md`).
-- Example: the day's announcement is one 70-character line. It lives on the hero's sidewalk chalkboard and the menu, in two rooms (the chalkboard «امروز» and the shop window «صفحهٔ اول»), and in the `home-page` global. All of these agree.
+- Example: the day's announcement is one 70-character line. It lives on the hero's sidewalk chalkboard and the menu, in two rooms (the chalkboard «امروز» and the shop window «صفحه اول»), and in the `home-page` global. All of these agree.
 - Before saying a change is done, search the repo for the other places it touches.
 
 **Content and facts**

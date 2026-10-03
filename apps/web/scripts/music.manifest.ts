@@ -11,6 +11,6 @@ export const MUSIC: { file: string; title: string; sleeve: string; tone: 'sky' |
   { file: 'آبی در رنگ.mp3', title: 'آبی در رنگ', sleeve: 'abi-dar-rang', tone: 'sand' },
   { file: 'آبی هنوز روشن است.mp3', title: 'آبی هنوز روشن است', sleeve: 'abi-hanooz-roshan', tone: 'red' },
   { file: 'شَب هَنوز آبیه.mp3', title: 'شب هنوز آبیه', sleeve: 'shab-hanooz-abi', tone: 'navy' },
-  { file: 'Baba-Karam-e Tehran.mp3', title: 'باباکرمِ تهران', sleeve: 'baba-karam', tone: 'red' },
-  { file: 'آبی فقط یک رنگ نیست (2).mp3', title: 'آبی فقط یک رنگ نیست (نسخهٔ دوم)', sleeve: 'abi-not-just-a-color-2', tone: 'palm' },
+  { file: 'Baba-Karam-e Tehran.mp3', title: 'باباکرم تهران', sleeve: 'baba-karam', tone: 'red' },
+  { file: 'آبی فقط یک رنگ نیست (2).mp3', title: 'آبی فقط یک رنگ نیست (نسخه دوم)', sleeve: 'abi-not-just-a-color-2', tone: 'palm' },
 ]

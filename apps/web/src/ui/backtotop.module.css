@@ -81,7 +81,7 @@
   transform: translateY(-2px);
 }
 /* above the mini player and the menu's tray when they are showing */
-:global(body:has([aria-label='پخش‌کنندهٔ موسیقی'], #abi-tray[data-visible])) .top {
+:global(body:has([aria-label='پخش‌کننده موسیقی'], #abi-tray[data-visible])) .top {
   inset-block-end: calc(92px + env(safe-area-inset-bottom));
 }
 @media (prefers-reduced-motion: reduce) {

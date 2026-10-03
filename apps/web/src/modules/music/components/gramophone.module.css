@@ -9,12 +9,30 @@
 
 .stage {
   position: relative;
+  isolation: isolate;
   /* on a phone the gramophone, its controls and the crate share one screen */
   width: min(100%, 34rem, 50svh);
   justify-self: center;
   aspect-ratio: 1;
   /* the drawing has air above and below it: let the deck come closer */
   margin-block: -4% -6%;
+  /* the sound needs room in front of the horn (on the left of the picture): the drawing
+     steps a little to the right, and its waves widen a little less */
+  translate: 5% 0;
+  --wave-to: 1.18;
+}
+/* the floor it stands on: a soft pool of shadow under the wooden box (the drawing is never
+   mirrored, so this follows the picture with physical left/right, not logical sides) */
+.stage::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 24%;
+  right: 12%;
+  top: 86%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(2 3 16 / 0.55), transparent);
 }
 /* on a desktop the whole section (title, gramophone, controls, crate) fits one screen */
 @media (min-width: 960px) {
@@ -22,12 +40,16 @@
   .gramophone {
     display: contents;
   }
+  /* it stands on the same line as the crate's shelf (the drawing's base is 7% above the
+     picture's bottom edge), as tall as the section allows, centred in its column */
   .stage {
     grid-column: 1;
     grid-row: 1 / span 2;
-    align-self: center;
-    width: min(100%, 34rem, calc(100svh - 12rem));
-    margin-block: 0;
+    align-self: end;
+    width: min(100%, 37rem, calc(100svh - 9rem));
+    margin-block: 0 -5.5%;
+    translate: none;
+    --wave-to: 1.28;
   }
   .side {
     grid-column: 2;
@@ -50,43 +72,44 @@
   overflow: visible;
 }
 
-/* sound leaving the horn: three arcs that ripple outward while a record plays */
+/* sound leaving the horn: three arcs as wide as the mouth that widen out of the bell and fade,
+   one after another. The arcs sit in the horn's own frame (origin at its neck), so scaling them
+   from 0 0 carries them straight along the horn's axis. */
 .waves {
   opacity: 0;
   transition: opacity var(--t-base);
 }
 .stage[data-playing] .waves {
-  opacity: calc(0.6 + var(--amp) * 1.4);
+  opacity: calc(0.7 + var(--amp) * 1.2);
 }
 .wave {
   fill: none;
   stroke: var(--cream);
-  stroke-width: 11;
+  stroke-width: 10;
   stroke-linecap: round;
-  transform-box: fill-box;
-  transform-origin: 100% 50%;
+  transform-origin: 0 0;
   opacity: 0;
 }
 .stage[data-playing] .wave {
-  animation: ripple 1.8s var(--ease-light) infinite;
+  animation: ripple 2.1s cubic-bezier(0.25, 0.6, 0.4, 1) infinite;
 }
 .wave:nth-child(2) {
-  animation-delay: 0.3s !important;
+  animation-delay: -0.7s !important;
 }
 .wave:nth-child(3) {
-  animation-delay: 0.6s !important;
+  animation-delay: -1.4s !important;
 }
 @keyframes ripple {
   0% {
     opacity: 0;
-    transform: translateX(18px) scale(0.9);
+    transform: scale(1);
   }
-  35% {
-    opacity: 1;
+  18% {
+    opacity: 0.95;
   }
   100% {
     opacity: 0;
-    transform: translateX(-26px) scale(1.06);
+    transform: scale(var(--wave-to, 1.28));
   }
 }
 
@@ -882,17 +905,17 @@
   overflow: hidden;
 }
 .sheet[open] {
-  animation: crateUp 360ms var(--ease-slide);
+  animation: crateIn 320ms var(--ease-slide);
 }
 .sheet::backdrop {
   background: rgb(5 7 26 / 0.62);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
-@keyframes crateUp {
+@keyframes crateIn {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.98);
+    transform: scale(0.94);
   }
 }
 .sheetInner {
@@ -908,9 +931,12 @@
   padding: 1rem 1.25rem 0.75rem;
   border-block-end: 1px solid rgb(244 229 191 / 0.1);
 }
-/* the close key: the crate's arrow key, shown on touch screens too */
+/* the close key: the crate's arrow key, the same on every screen (touch screens too) */
 .sheetClose {
   flex: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .sheetTitle {
   font-family: var(--font-display);
@@ -930,14 +956,21 @@
 .shelves .sleeve {
   cursor: pointer;
 }
-/* phones: the panel rises from the bottom edge */
+/* phones: the same panel, centred, with the same close key; only the shelves get tighter */
 @media (max-width: 599px) {
   .sheet {
-    width: 100vw;
-    max-width: 100vw;
-    max-height: 88svh;
-    margin: auto 0 0;
-    border-radius: 24px 24px 0 0;
+    max-height: 82svh;
+    border-radius: 20px;
+  }
+  .sheetHead {
+    padding: 0.85rem 1rem 0.65rem;
+  }
+  .sheetTitle {
+    font-size: 1.35rem;
+  }
+  .shelves {
+    gap: 1.1rem 0.8rem;
+    padding: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

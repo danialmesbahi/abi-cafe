@@ -14,7 +14,7 @@ const pageOf = (n: string) => (/^\d{1,4}$/.test(n) ? Number(n) : NaN)
 
 export async function generateMetadata({ params }: { params: Promise<{ n: string }> }): Promise<Metadata> {
   const n = pageOf((await params).n)
-  return { title: `مجله، صفحهٔ ${toFaDigits(n)}`, alternates: { canonical: `/journal/page/${n}` } }
+  return { title: `مجله، صفحه ${toFaDigits(n)}`, alternates: { canonical: `/journal/page/${n}` } }
 }
 
 /** /journal/page/2…: the journal's later pages. */

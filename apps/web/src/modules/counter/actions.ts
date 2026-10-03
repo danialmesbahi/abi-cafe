@@ -59,7 +59,7 @@ export async function loginAction(_prev: ActionResult | null, form: FormData): P
 
   const h = await headers()
   const limit = rateLimit(`counter-login:${clientIp(h)}`, 12, 10 * 60_000)
-  if (!limit.ok) return { ok: false, error: 'چند بار پشت سر هم اشتباه شد. چند دقیقهٔ دیگر امتحان کنید.' }
+  if (!limit.ok) return { ok: false, error: 'چند بار پشت سر هم اشتباه شد. چند دقیقه دیگر امتحان کنید.' }
 
   const payload = await getPayloadClient()
   let firstVisit = false
@@ -217,7 +217,7 @@ export async function resetPasswordAction(id: number): Promise<ActionResult<{ te
     await payload.update({ collection: 'users', id, data: { mustChangePassword: true }, user: me, overrideAccess: false })
     // … then the password and sessions, which are not ordinary fields.
     await payload.update({ collection: 'users', id, data: { password, sessions: [] } as never, overrideAccess: true })
-    await audit('reset-password', `رمز یک‌بارمصرف تازه برای شمارهٔ ${id}`, me)
+    await audit('reset-password', `رمز یک‌بارمصرف تازه برای شماره ${id}`, me)
     return { ok: true, tempPassword: password }
   } catch (e) {
     return { ok: false, error: say(e) }

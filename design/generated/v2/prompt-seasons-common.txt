@@ -1,0 +1,9 @@
+Use your image generation tool (gpt-image). Match EXACTLY the illustration style of the attached reference images (they are the official Cafe Abi illustrations, an art cafe on the seafront of Bushehr, Iran, on the Persian Gulf): flat fills, sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, subtle risograph print texture and paper grain, charming and artistic, no gradients, no photorealism, no 3D. Each image below has its OWN seasonal colour mood (named per image) layered on top of that house style, so the set reads like one family of twelve calendar prints plus four season prints.
+
+COMPOSITION (identical for every image, very important): wide landscape 1536x1024. These are backdrops for small website cards: a drink illustration will be placed later over the middle of the RIGHT half, and text will sit over the LEFT side. So:
+- the LEFT 40% of the frame is a calm, almost flat field of ONE colour (sky, plain wall or still sea) with very little detail;
+- the scene and all the month's motifs live in the RIGHT 60%, arranged AROUND and BEHIND an empty area;
+- a simple low surface (a cafe table top, a whitewashed windowsill or a ledge) runs along the bottom of the right half, and the middle of the right half above it stays clear and uncluttered (that is where the drink will stand).
+NEVER draw any cup, glass, mug, teapot, bottle or drink. No people, no faces, no text, no letters, no numbers, no logos, no frame or border. Full bleed, opaque background.
+
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images, then make sure it is 1536x1024). Work only on these files; do not touch anything else in the repository. Reply only with the list of saved paths.

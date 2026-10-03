@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug, n } = await params
   const cat = (await getJournalCategories()).find((c) => c.slug === decodeURIComponent(slug))
   if (!cat) return {}
-  return { title: `${cat.title}، صفحهٔ ${toFaDigits(pageOf(n))} | مجله`, alternates: { canonical: `/journal/category/${cat.slug}/page/${pageOf(n)}` } }
+  return { title: `${cat.title}، صفحه ${toFaDigits(pageOf(n))} | مجله`, alternates: { canonical: `/journal/category/${cat.slug}/page/${pageOf(n)}` } }
 }
 
 /** /journal/category/<section>/page/2…: a section's later pages. */

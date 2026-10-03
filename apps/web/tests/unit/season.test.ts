@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addMonths, fromJalali, jalaliMonthLength, monthsRange, toJalali } from '@/lib/jalali'
-import { offSeason, seasonAutoLabel, seasonClosesAt, seasonPhase, timeLeft, toSeasonVM } from '@/modules/menu/season'
+import { offSeason, seasonAutoLabel, seasonClosesAt, seasonPhase, seasonTheme, seasonThemeName, timeLeft, toSeasonVM } from '@/modules/menu/season'
 
 describe('Jalali calendar', () => {
   it('knows Nowruz and today', () => {
@@ -52,6 +52,22 @@ describe('seasonal items', () => {
     expect(seasonAutoLabel('2026-06-22', '2026-08-06')).toBe('فقط تا ۱۵ مرداد')
   })
 
+  it('wears the design of its month or its season', () => {
+    const d = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
+    const tir = monthsRange(1405, 4)
+    expect(seasonTheme(tir.start, tir.end)).toBe('tir')
+    expect(seasonTheme(d(5, 1), d(5, 15))).toBe('mordad')
+    const autumn = monthsRange(1405, 7, 3)
+    expect(seasonTheme(autumn.start, autumn.end)).toBe('autumn')
+    expect(seasonTheme(d(7, 1), d(8, 30))).toBe('autumn')
+    // Yalda, across two seasons: the middle day is still in Azar
+    expect(seasonTheme(d(9, 25), d(10, 3))).toBe('azar')
+    // three months across seasons: the season of its middle
+    expect(seasonTheme(d(11, 1), d(1, 30, 1406))).toBe('winter')
+    expect(seasonThemeName('tir')).toBe('تیر‌ماه')
+    expect(seasonThemeName('autumn')).toBe('پاییز')
+    expect(toSeasonVM({ seasonal: true, seasonStart: tir.start, seasonEnd: tir.end })?.theme).toBe('tir')
+  })
   it('closes at midnight after its last Tehran day and counts down to it', () => {
     expect(seasonClosesAt('2026-07-22')).toBe('2026-07-22T20:30:00.000Z')
     const vm = toSeasonVM({ ...tir, seasonLabel: '', seasonNote: ' فقط با انجیر تازه ' })!

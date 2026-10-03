@@ -116,6 +116,7 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
             <span className={styles.boardKicker}>امروز در آبی</span>
             <p className={styles.boardText}>{note}</p>
           </div>
+          <span className={styles.legs} aria-hidden="true" />
         </aside>
       )}
       <div className={styles.scene} aria-hidden="true">

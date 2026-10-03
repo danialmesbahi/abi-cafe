@@ -76,9 +76,11 @@
     0 0 80px 30px rgb(247 178 103 / 0.45);
 }
 .hero[data-daypart='night'] .orb {
-  background: transparent;
-  box-shadow: inset -16px 10px 0 0 var(--cream);
-  transform: rotate(-20deg);
+  background: var(--cream);
+  box-shadow: none;
+  -webkit-mask: radial-gradient(circle at 72% 32%, transparent 46%, #000 47%);
+  mask: radial-gradient(circle at 72% 32%, transparent 46%, #000 47%);
+  filter: drop-shadow(0 0 18px rgb(244 229 191 / 0.35));
 }
 .stars {
   position: absolute;
@@ -195,6 +197,15 @@
 }
 .copy > * {
   max-width: 34rem;
+}
+@media (min-width: 760px) {
+  .copy {
+    gap: 0.9rem;
+  }
+  .ctas {
+    gap: 0.8rem;
+    margin-block-start: 0.7rem;
+  }
 }
 .greeting {
   padding: 0.1rem 0.8rem;
@@ -357,11 +368,12 @@
   --lamp-t: 67.8%;
 }
 @media (min-width: 760px) {
+  /* against the left edge: the drawing's palm is cut there in the source, so the cut lands
+     on the screen's edge; the promenade and the sea carry on to the right */
   .front {
-    left: 50%;
+    left: 0;
     width: auto;
     height: var(--img-h);
-    margin-left: calc(var(--img-h) * -1.0909);
     aspect-ratio: 2400 / 1100;
     --sign-l: 53.9%;
     --sign-r: 8.4%;
@@ -498,75 +510,115 @@
   }
 }
 
-/* ─── «امروز در آبی»: the café's sidewalk chalkboard, standing on the promenade */
+/* ─── «امروز در آبی»: the café's A-frame sidewalk chalkboard, drawn like the rest of the
+   scene (flat fills, loose navy ink lines), standing on the promenade with its shadow */
 .aboard {
   position: absolute;
   z-index: 2;
-  left: 4%;
-  /* clear of the next section's rounded lip, which overlaps the hero's last 24px */
-  bottom: calc(var(--r-3) + 12px);
-  width: clamp(8.5rem, 34vw, 11rem);
-  rotate: -2deg;
+  left: 5%;
+  bottom: calc(var(--r-3) + 10px);
+  width: clamp(8.5rem, 36vw, 10.5rem);
   transform: translate3d(calc(var(--px) * -16px), 0, 0);
 }
 @media (min-width: 760px) {
   .aboard {
-    /* on the pavement between the palm and the shop, 28% into the (centred) drawing */
-    left: calc(50% - var(--img-h) * 1.0909 + var(--img-h) * 0.61);
-    bottom: calc(var(--r-3) + var(--img-h) * 0.03);
-    width: clamp(9rem, 12vw, 13rem);
+    /* on the pavement between the palm and the shop, 28% into the drawing */
+    left: calc(var(--img-h) * 0.61);
+    bottom: calc(var(--r-3) + var(--img-h) * 0.02);
+    width: clamp(8.5rem, calc(var(--img-h) * 0.3), 13rem);
   }
 }
 .board {
   position: relative;
+  z-index: 1;
   display: grid;
-  gap: 0.2rem;
-  padding: 0.7rem 0.8rem 0.8rem;
-  border: 6px solid #8a5a32;
-  border-radius: 8px;
+  gap: 0.25em;
+  padding: 0.75em 0.85em 0.85em;
+  border: 0.32em solid #c98f55;
+  border-radius: 0.5em;
   background:
-    radial-gradient(ellipse 70% 55% at 30% 30%, rgb(255 255 255 / 0.08), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 75% 75%, rgb(255 255 255 / 0.05), transparent 70%),
-    #233130;
+    radial-gradient(ellipse 60% 45% at 25% 25%, rgb(255 255 255 / 0.09), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 80% 80%, rgb(255 255 255 / 0.06), transparent 70%),
+    #2c3b3a;
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.4),
-    0 14px 22px -14px rgb(0 0 0 / 0.75);
-  color: #f3efe4;
+    0 0 0 2px var(--abi-900),
+    inset 0 0 0 1.5px var(--abi-900);
+  color: #f4f1e8;
+  font-size: clamp(0.78rem, calc(var(--img-h) * 0.024), 1rem);
 }
-/* the A-frame legs */
-.aboard::before,
-.aboard::after {
+/* the wooden cap on top of the A-frame */
+.board::before {
   content: '';
   position: absolute;
-  bottom: -14px;
-  width: 6px;
-  height: 22px;
-  border-radius: 2px;
-  background: #6f4526;
-}
-.aboard::before {
-  left: 14%;
-  rotate: 10deg;
-}
-.aboard::after {
-  right: 14%;
-  rotate: -10deg;
+  top: -0.85em;
+  left: 50%;
+  width: 34%;
+  height: 0.55em;
+  translate: -50% 0;
+  border-radius: 0.3em 0.3em 0 0;
+  background: #c98f55;
+  box-shadow: 0 0 0 2px var(--abi-900);
 }
 .boardKicker {
-  font-size: 0.7rem;
+  justify-self: start;
+  padding-bottom: 0.15em;
+  background: linear-gradient(#f3dc8b, #f3dc8b) bottom / 100% 1.5px no-repeat;
+  font-size: 0.78em;
   font-weight: 900;
   color: #f3dc8b;
 }
 .boardText {
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 1.15vw, 1.2rem);
+  font-size: 1.22em;
   line-height: 1.45;
-  text-shadow: 0 0 1px rgb(255 255 255 / 0.4);
+  text-shadow:
+    0 0 1px rgb(255 255 255 / 0.55),
+    0.5px 0.5px 0 rgb(255 255 255 / 0.15);
   overflow-wrap: anywhere;
 }
+/* the A-frame's legs and its shadow on the pavement */
+.legs {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -0.9rem;
+  height: 1.4rem;
+  pointer-events: none;
+}
+.legs::before,
+.legs::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 0.4rem;
+  height: 100%;
+  border-radius: 0.15rem;
+  background: #b27a45;
+  box-shadow: 0 0 0 1.5px var(--abi-900);
+}
+.legs::before {
+  left: 0;
+  rotate: 8deg;
+}
+.legs::after {
+  right: 0;
+  rotate: -8deg;
+}
+.aboard::after {
+  content: '';
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: -1.05rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: rgb(27 37 99 / 0.22);
+  filter: blur(2px);
+}
 .hero[data-daypart='night'] .board {
+  filter: brightness(0.92);
   box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.4),
-    0 0 26px -4px rgb(255 214 120 / 0.35),
-    0 14px 22px -14px rgb(0 0 0 / 0.75);
+    0 0 0 2px var(--abi-900),
+    inset 0 0 0 1.5px var(--abi-900),
+    0 0 28px -2px rgb(255 214 120 / 0.4);
 }

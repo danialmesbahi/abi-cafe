@@ -2,8 +2,8 @@
    The hero is the page's only full-width moment, so these stay inside the content width, under
    the section's title. One card spans the row; two or three sit side by side; phones stack them.
    Each card wears its month's or season's print (seasonThemes.module.css: the picture and its
-   colours): the print stands behind the drink and fades into the card's own colour under the
-   words. Bold enough to be seen, calm enough not to compete with the harbour above. */
+   colours) in a framed window; the drink stands in front of the print's open sky, the words
+   sit on the card's ground of the same colour. Bold enough to be seen, calm enough not to compete with the harbour above. */
 .cards {
   list-style: none;
   display: grid;
@@ -23,7 +23,7 @@
   container-type: inline-size;
 }
 .card {
-  --drink: clamp(6rem, 28cqi, 8.5rem);
+  --drink: clamp(6.75rem, 32cqi, 9rem);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -33,8 +33,8 @@
   overflow: hidden;
   border-radius: 22px;
   color: var(--st-ink);
-  /* the print's own sky under the words, a step deeper away from the picture */
-  background: linear-gradient(to bottom, var(--st-sky) 30%, var(--st-deep));
+  /* the print's own sky, a step deeper, under the words and around the framed print */
+  background: linear-gradient(to bottom, var(--st-sky), var(--st-deep) 70%);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.06),
     0 18px 36px -24px rgb(14 18 56 / 0.75);
@@ -47,27 +47,37 @@
   box-shadow: 0 24px 40px -22px rgb(14 18 56 / 0.8);
 }
 
-/* the month's print: a band across the top of a narrow card, melting into the card's ground */
+/* the month's print, framed: a window across the top of a narrow card, sharp and whole (no
+   fade), on the card's ground a step deeper than its sky */
 .scene {
   grid-area: scene;
   position: relative;
-  height: clamp(7.5rem, 36cqi, 11rem);
-  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
-  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  height: clamp(7.75rem, 38cqi, 10.5rem);
+  margin: 10px 10px 0;
+  overflow: hidden;
+  border-radius: 15px;
   pointer-events: none;
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
 }
 .sceneImg {
   object-fit: cover;
-  object-position: 50% 64%;
+  object-position: 50% 62%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
 .card:hover .sceneImg {
   transform: scale(1.03);
 }
 
-/* the drink itself, nothing under it, standing on the print's ledge in the clear spot every
-   print leaves for it (three quarters across the picture). The picture is never mirrored, so
-   the drink is placed with physical left, like the picture. */
+/* the drink itself, nothing under it, standing on the window's lower edge in front of the
+   print's open sky: every print keeps its first two fifths (from the left) empty, so the drink
+   never lands on the month's fruit and flowers, whatever the item. The picture is never
+   mirrored, so the drink is placed with physical left, like the picture. */
 .art {
   grid-area: scene;
   position: relative;
@@ -78,15 +88,27 @@
   justify-self: left;
   width: var(--drink);
   aspect-ratio: 1;
-  margin-left: calc(75% - var(--drink) / 2);
-  margin-block-end: -0.4rem;
+  margin-left: calc(10px + 21% - var(--drink) / 2);
+  margin-block-end: 4px;
+}
+/* its shadow on the window's sill */
+.art::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: 1%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(6 9 34 / 0.45), transparent);
 }
 .img {
   position: relative;
-  width: 92%;
+  width: 96%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.32));
+  filter: drop-shadow(0 6px 8px rgb(6 9 34 / 0.3));
   transform-origin: 50% 92%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
@@ -94,49 +116,51 @@
   transform: translateY(-5px) rotate(-2deg);
 }
 .art:not([data-drawn]) .img {
-  width: 100%;
-  height: 100%;
-  margin: 0;
+  width: 88%;
+  height: 88%;
+  margin: 0 auto 6%;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 4px var(--cream);
 }
+.art:not([data-drawn])::before {
+  display: none;
+}
 .text {
   grid-area: text;
-  padding: 0.5rem 1.1rem 1.1rem;
+  padding: 0.7rem 1.1rem 1.1rem;
 }
 
-/* a wide card (one seasonal item on a tablet or a desktop): the print on the drink's side,
-   fading toward the words, which sit on the card's own ground */
+/* a wide card (one seasonal item on a tablet or a desktop): the framed print on the drink's
+   side, the words on the card's own ground beside it */
 @container (min-width: 600px) {
   .card {
-    --drink: clamp(8rem, 21cqi, 11rem);
+    --drink: clamp(8.5rem, 22cqi, 11.5rem);
     grid-template-areas: 'scene text';
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-rows: auto;
-    min-height: 15.5rem;
-    background: linear-gradient(to left, var(--st-sky) 45%, var(--st-deep));
+    min-height: 16rem;
+    background: linear-gradient(to left, var(--st-sky), var(--st-deep) 75%);
   }
   .card:dir(ltr) {
-    background: linear-gradient(to right, var(--st-sky) 45%, var(--st-deep));
+    background: linear-gradient(to right, var(--st-sky), var(--st-deep) 75%);
   }
   .scene {
     height: auto;
-    -webkit-mask-image: linear-gradient(to left, #000 70%, transparent);
-    mask-image: linear-gradient(to left, #000 70%, transparent);
-  }
-  .card:dir(ltr) .scene {
-    -webkit-mask-image: linear-gradient(to right, #000 70%, transparent);
-    mask-image: linear-gradient(to right, #000 70%, transparent);
+    margin: 12px;
+    margin-inline-end: 0;
   }
   .art {
-    align-self: center;
-    margin-block: 0.75rem 0;
+    margin-left: calc(12px + 22% - var(--drink) / 2);
+    margin-block-end: 16px;
+  }
+  .card:dir(ltr) .art {
+    margin-left: calc(22% - var(--drink) / 2);
   }
   .text {
     align-self: center;
     padding-block: 1.4rem 1.5rem;
-    padding-inline: 0.75rem 2rem;
+    padding-inline: 1.75rem 2rem;
   }
 }
 

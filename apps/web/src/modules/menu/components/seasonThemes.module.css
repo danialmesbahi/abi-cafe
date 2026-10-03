@@ -3,8 +3,8 @@
    design/generated/v2/prompt-seasons-*.txt); these are its colours. Which one a card wears
    comes from its dates (`seasonTheme` in modules/menu/season.ts).
 
-   Every print leaves a flat field of sky (or wall) on the words' side, so the card's ground IS
-   that sky: the picture flows into the card without a seam.
+   Every print leaves an open field of sky (or wall) on its left two fifths, where the drink
+   stands; the card's ground is that sky's colour, so the framed print sits in its own light.
      --st-sky     the print's own field, measured from the picture
      --st-deep    the same colour a step deeper, at the far edge of the card
      --st-ink     names, numbers          --st-soft   kicker, note, labels

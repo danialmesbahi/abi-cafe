@@ -87,12 +87,15 @@ the admin (the seed does this automatically for files it finds).
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card has the print of its
-  month (twelve) or its season (four) behind the drink, fading into a deep ground of the same
-  colour under the words (`public/brand/seasons/<theme>.webp`, colours in
+  month (twelve) or its season (four) in a framed window, sharp and whole, on a ground of the
+  print's own sky colour; the drink stands on the window's lower edge in front of the print's
+  open sky (never on its fruit and flowers), with its shadow on the sill (`public/brand/seasons/<theme>.webp`, colours in
   `seasonThemes.module.css`, chosen from the dates by `seasonTheme`: one month → that month,
   inside one season → the season, across seasons → its middle day, so Yalda wears Azar's
-  pomegranates). Every print is the same composition: a flat field on the words' side, the
-  month's motifs around a clear ledge on the drink's side; no cup in the picture. Then the
+  pomegranates). Every print is the same composition: an open field of sky on its left two
+  fifths (where the drink stands), the month's motifs on the right; no cup in the picture.
+  Narrow cards put the window on top and the words below; a wide card sets them side by side.
+  Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
   drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
   نمی‌شود», and a cream «تا هست، بچشش». The whole card is one link. One card spans the row;

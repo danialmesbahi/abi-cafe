@@ -3,6 +3,7 @@ import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { getPayloadClient } from '@/lib/payload'
+import { SECURE_COOKIES } from '@/lib/site'
 import { holds, keysOf, type KeyName } from '@/modules/identity/keys'
 import type { User } from '@/payload-types'
 
@@ -43,7 +44,7 @@ export async function setSessionCookie(token: string, exp?: number) {
   ;(await cookies()).set(await cookieName(), token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: SECURE_COOKIES,
     path: '/',
     ...(exp ? { expires: new Date(exp * 1000) } : {}),
   })

@@ -110,7 +110,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
             <Slip key={current.id} v={current} audio={audio} stamped={stamped?.id === current.id ? stamped.status : null} big onWords={saveWords} />
             <p className={styles.queue}>
               {faNum(1)} از {faNum(waiting.length)}
-              {waiting.length > 1 && ' · بعدی زیرش منتظر است'}
+              {waiting.length > 1 && ' • بعدی زیرش منتظر است'}
             </p>
             <div className={styles.stamps} role="group" aria-label="تصمیم">
               {STAMPS.map((s) => (
@@ -223,8 +223,8 @@ function Slip({
         <div className={styles.slipText}>
           <h3 className={styles.slipTitle}>{v.title || (v.name ? `صدای ${v.name}` : 'صدای بی‌نام')}</h3>
           <p className={styles.slipMeta}>
-            <span className={styles.mood}>{MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}</span> · {THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme} · <span className="num">{formatDuration(v.durationMs)}</span>
-            {v.name && v.title && <> · {v.name}</>}
+            <span className={styles.mood}>{MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}</span> • {THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme} • <span className="num">{formatDuration(v.durationMs)}</span>
+            {v.name && v.title && <> • {v.name}</>}
           </p>
         </div>
       </div>

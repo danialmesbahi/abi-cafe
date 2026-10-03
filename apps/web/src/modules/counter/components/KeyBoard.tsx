@@ -127,7 +127,7 @@ export function KeyBoard({ people: initial, loginUrl }: { people: PersonVM[]; lo
               <li key={p.id}>
                 <span>
                   {p.name}
-                  {p.title ? ` · ${p.title}` : ''}
+                  {p.title ? ` • ${p.title}` : ''}
                 </span>
                 <button type="button" className={styles.ghostBtn} style={{ color: 'var(--cream)', borderColor: 'var(--cream)' }} onClick={() => void setActive(p, true)}>
                   برگرداندن به تابلو

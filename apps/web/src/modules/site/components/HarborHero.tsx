@@ -127,7 +127,14 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
           <span className={styles.glint} />
         </div>
         <div className={styles.front}>
-          <span className={styles.palm} />
+          {/* phones: the palm, cut from the very same drawing (same files and sizes, so the
+              browser fetches the picture once) */}
+          <span className={styles.palm} aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcSet={HERO_ART.wideAvif} sizes="(min-width: 760px) 100vw, 170vw" />
+              <img src="/brand/hero/front-wide.webp" srcSet={HERO_ART.wideWebp} sizes="(min-width: 760px) 100vw, 170vw" alt="" className={styles.palmImg} width={2400} height={1100} />
+            </picture>
+          </span>
           <div className={styles.art}>
           {/* one drawing everywhere: the wide one (phones see its shop side, ~170vw wide) */}
           <picture>

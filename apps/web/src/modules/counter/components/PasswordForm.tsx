@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useActionState, useEffect } from 'react'
 import { changePasswordAction, type ActionResult } from '../actions'
 import { JsFlag } from './JsFlag'
@@ -9,9 +10,11 @@ import styles from './counter.module.css'
 export function PasswordForm({ first }: { first: boolean }) {
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(changePasswordAction, null)
 
+  const router = useRouter()
+
   useEffect(() => {
-    if (state?.ok && first) window.location.assign('/counter')
-  }, [state, first])
+    if (state?.ok && first) router.replace('/counter')
+  }, [state, first, router])
 
   return (
     <form action={action} className={styles.meCard} aria-labelledby="pw-title">

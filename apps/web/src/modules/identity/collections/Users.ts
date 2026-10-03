@@ -2,6 +2,7 @@ import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteH
 import { allow, allowField, isStaff } from '../access'
 import { holds, KEYS, LEGACY_ROLE_KEYS, TAG_INKS, type KeyHolder } from '../keys'
 import { auditHooks } from './AuditLog'
+import { SECURE_COOKIES } from '@/lib/site'
 
 type Person = KeyHolder & { id: number | string; name?: string | null }
 
@@ -66,7 +67,7 @@ export const Users: CollectionConfig = {
     loginWithUsername: { allowEmailLogin: true, requireEmail: false, requireUsername: false },
     cookies: {
       sameSite: 'Lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: SECURE_COOKIES,
     },
   },
   access: {

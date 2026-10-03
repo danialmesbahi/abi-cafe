@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
+import Image from 'next/image'
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { normalizeFa, toLatinDigits } from '@/lib/persian'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
@@ -100,11 +101,11 @@ export function PricesRoom({ book }: { book: PriceBook }) {
       {/* the printed menu */}
       <article className={styles.paper}>
         <header className={styles.paperHead}>
-          <img src="/brand/art/dhow.webp" alt="" className={`${styles.stamp} ${styles.stampA}`} />
-          <p className={styles.paperKicker}>کافه آبی · بوشهر</p>
+          <Image src="/brand/art/dhow.webp" alt="" width={64} height={78} sizes="64px" className={`${styles.stamp} ${styles.stampA}`} />
+          <p className={styles.paperKicker}>کافه آبی، بوشهر</p>
           <h2 className={styles.paperTitle}>منوی امروز</h2>
           <p className={styles.paperNote}>{book.unitNote}</p>
-          <img src="/brand/art/whaleshark.webp" alt="" className={`${styles.stamp} ${styles.stampB}`} />
+          <Image src="/brand/art/whaleshark.webp" alt="" width={64} height={78} sizes="64px" className={`${styles.stamp} ${styles.stampB}`} />
         </header>
         <div className={styles.columns}>
           {sections.map((s) => (
@@ -412,13 +413,13 @@ function LogSheet({ open, log, onClose }: { open: boolean; log: PriceLog[]; onCl
                   <li key={r.id} className={styles.rollRow}>
                     <span className={styles.rollItem}>
                       {r.item}
-                      {r.variant && <small> · {r.variant}</small>}
+                      {r.variant && <small> • {r.variant}</small>}
                     </span>
                     <span className={styles.rollMove}>
                       <s>{money(r.from)}</s> ← <b>{money(r.to)}</b>
                     </span>
                     <span className={styles.rollWho}>
-                      {r.by || '—'} · {timeOf(r.at)}
+                      {r.by || '—'} • {timeOf(r.at)}
                     </span>
                   </li>
                 ))}

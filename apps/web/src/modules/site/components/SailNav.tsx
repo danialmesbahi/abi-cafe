@@ -31,6 +31,13 @@ export function SailNav() {
   const bar = useRef<HTMLDivElement>(null)
   const spots = useRef<(HTMLElement | null)[]>([])
   const [boat, setBoat] = useState<{ x: number | null; face: number; k: number }>({ x: null, face: 1, k: 0 })
+  // the first mooring is placed, not sailed to: sailing starts one frame after it
+  const [afloat, setAfloat] = useState(false)
+  useLayoutEffect(() => {
+    if (boat.x === null || afloat) return
+    const f = requestAnimationFrame(() => setAfloat(true))
+    return () => cancelAnimationFrame(f)
+  }, [boat.x, afloat])
 
   useLayoutEffect(() => {
     const place = () => {
@@ -47,7 +54,7 @@ export function SailNav() {
   }, [active])
 
   return (
-    <div ref={bar} className={styles.bar} data-ready={boat.x !== null || undefined} data-busy={waiting || undefined} style={{ '--bx': `${boat.x ?? 0}px` } as React.CSSProperties}>
+    <div ref={bar} className={styles.bar} data-ready={boat.x !== null || undefined} data-afloat={afloat || undefined} data-busy={waiting || undefined} style={{ '--bx': `${boat.x ?? 0}px` } as React.CSSProperties}>
       <Link
         ref={(el) => void (spots.current[0] = el)}
         href="/"

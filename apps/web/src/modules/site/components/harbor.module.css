@@ -444,7 +444,15 @@
   bottom: 0;
   width: calc(var(--img-h) * 2400 / 1100 * 0.25);
   height: 100%;
-  background: url('/brand/hero/front-wide-1600.webp') left bottom / auto 100% no-repeat;
+  overflow: hidden;
+}
+.palmImg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
 }
 .hero[data-daypart='night'] .palm {
   filter: brightness(0.55) saturate(0.8);

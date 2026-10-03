@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { preload } from 'react-dom'
 import { formatPrice } from '@/lib/persian'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
@@ -12,7 +11,6 @@ import { getRecords } from '@/modules/music/queries'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
 import { HarborHero } from '@/modules/site/components/HarborHero'
-import { HERO_ART } from '@/modules/site/components/heroArt'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 import { VoiceLine } from '@/modules/voices/components/VoiceLine'
@@ -62,8 +60,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const invitedSurvey =
     (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
 
-  // The hero's foreground is the largest paint: fetch the right one (phone / wide) straight away.
-  preload('/brand/hero/front-wide.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.wideAvif, imageSizes: '(min-width: 760px) 100vw, 170vw', fetchPriority: 'high' })
+  // No preload hint for the hero drawing: the <img> is in the first HTML with fetchPriority=high,
+  // and a hint here would ride along every prefetch of «/» and make every page download it.
 
   return (
     <>

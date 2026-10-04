@@ -1,15 +1,20 @@
 'use client'
 
 import Image from 'next/image'
-import { formatPrice } from '@/lib/persian'
+import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import styles from './menu.module.css'
 
+/** Strength 0–10 shown as up to five coffee beans (only when the item has a strength). */
+const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
+
 /**
- * One item: the drawing stands above the card edge (just the drink, nothing under it), name and price below,
- * a round + to put it on the table's tray. The whole card opens the item.
+ * One item. The drawing stands in its own light panel (its category's tint, nothing under the
+ * drink), the words sit below it with room to breathe: a small flag, the name, one line about
+ * it, its taste (hot or cold, how strong), then the price and a + key to put it on the tray.
+ * The whole card opens the item.
  */
 export function ItemCard({
   item,
@@ -35,6 +40,8 @@ export function ItemCard({
       : item.variants.length
         ? item.variants.map((v) => v.label).join('، ')
         : item.latinName
+  const strength = item.strength ? beans(item.strength) : 0
+  const flag = item.season ? null : !item.isSpecial && item.isRecommended ? 'pick' : item.isNew ? 'new' : null
 
   return (
     <li className={styles.cardLi}>
@@ -42,20 +49,46 @@ export function ItemCard({
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
             {item.image ? (
-              <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 960px) 200px, 40vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} />
+              <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 1000px) 240px, (min-width: 640px) 30vw, 45vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} />
             ) : (
               <span className={styles.cardEmblem}>
                 <Emblem name={emblem} size={64} />
               </span>
             )}
           </span>
-          <span className={styles.cardName}>{item.title}</span>
-          {sub && <span className={styles.cardSub}>{sub}</span>}
+          <span className={styles.cardBody}>
+            {flag === 'pick' && <span className={styles.cardPick}>پیشنهاد باریستا</span>}
+            {flag === 'new' && <span className={styles.cardNew}>تازه</span>}
+            <span className={styles.cardName}>{item.title}</span>
+            {sub && <span className={styles.cardSub}>{sub}</span>}
+            {(item.temp || strength > 0) && (
+              <span className={styles.cardTaste}>
+                {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
+                {strength > 0 && (
+                  <span className={styles.beans}>
+                    <span className="sr-only">قوت {toFaDigits(strength)} از ۵</span>
+                    {Array.from({ length: 5 }, (_, k) => (
+                      <svg key={k} viewBox="0 0 10 13" width="8" height="11" aria-hidden="true" data-on={k < strength || undefined}>
+                        <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" />
+                        <path d="M4.2 1.4c1.8 2-.9 5.6 1.2 10" />
+                      </svg>
+                    ))}
+                  </span>
+                )}
+              </span>
+            )}
+          </span>
           <span className={styles.cardFoot}>
-            {soldOut ? <span className={styles.soldOut}>فعلاً تمام شد</span> : price ? <span className={`num ${styles.cardPrice}`}>
+            {soldOut ? (
+              <span className={styles.soldOut}>فعلاً تمام شد</span>
+            ) : price ? (
+              <span className={`num ${styles.cardPrice}`}>
                 {price}
-                <span className="sr-only"> تومان</span>
-              </span> : <span />}
+                <small> تومان</small>
+              </span>
+            ) : (
+              <span />
+            )}
           </span>
         </button>
         {!soldOut && (
@@ -66,14 +99,7 @@ export function ItemCard({
           </button>
         )}
         {item.isSpecial && <span className={`rubber ${styles.cardRubber}`}>ویژه</span>}
-        {item.season ? (
-          <span className={styles.cardSeason}>{item.season.label}</span>
-        ) : (
-          <>
-            {!item.isSpecial && item.isRecommended && <span className={styles.cardPick}>پیشنهاد باریستا</span>}
-            {item.isNew && <span className={styles.cardNew}>تازه</span>}
-          </>
-        )}
+        {item.season && <span className={styles.cardSeason}>{item.season.label}</span>}
       </article>
     </li>
   )

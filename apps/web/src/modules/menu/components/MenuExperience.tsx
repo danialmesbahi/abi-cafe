@@ -1,6 +1,5 @@
 'use client'
 
-import { ChalkNote } from '@/modules/site/components/ChalkNote'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -10,6 +9,7 @@ import { Emblem } from '@/ui/Emblem'
 import type { MenuCategoryVM, MenuItemVM, MenuSettingsVM } from '../queries'
 import { ItemCard } from './ItemCard'
 import { ItemSheet } from './ItemSheet'
+import { MenuHero, TABLE_CUP, type Daypart } from './MenuHero'
 import { Tray } from './Tray'
 import { addToTray } from './trayStore'
 import styles from './menu.module.css'
@@ -19,7 +19,6 @@ const FlavorMap = dynamic(() => import('./FlavorMap').then((m) => m.FlavorMap), 
   loading: () => <div className={styles.mapLoading} aria-hidden="true" />,
 })
 
-type Daypart = 'morning' | 'noon' | 'evening' | 'night'
 const DAYPART: Record<Daypart, { hello: string; line: string }> = {
   morning: { hello: 'صبح بخیر', line: 'برای بیدار شدن' },
   noon: { hello: 'ظهر بخیر', line: 'برای خنک شدن' },
@@ -88,7 +87,11 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   )
 
   // Time of day is the guest's clock in Bushehr, known only in the browser (keeps the HTML cacheable).
-  useEffect(() => setPart(daypartNow()), [])
+  // `?hour=night` (morning | noon | evening | night) previews another hour.
+  useEffect(() => {
+    const forced = new URLSearchParams(location.search).get('hour') as Daypart | null
+    setPart(forced && forced in DAYPART ? forced : daypartNow())
+  }, [])
   // The box is uncontrolled, so anything typed before the page finished loading (slow phones) is kept.
   useEffect(() => {
     const v = searchRef.current?.value
@@ -280,96 +283,70 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   const hasAnyItems = items.length > 0
   const emblemOf = (i: MenuItemVM) => catBySlug.get(i.categorySlug)?.emblem ?? 'cup'
   const railArt = (c: MenuCategoryVM) => c.items.find((i) => i.image)?.image
-  // Three drawings on the masthead's shelf, one from each of the first categories that have art.
-  const shelf = useMemo(
-    () =>
-      categories
-        .map((c) => c.items.find((i) => i.image && (i.isSpecial || i.isRecommended)) ?? c.items.find((i) => i.image))
-        .filter((i): i is MenuItemVM => Boolean(i))
-        .slice(0, 3),
-    [categories],
-  )
+  const cupItem = part ? bySlug.get(TABLE_CUP[part]) ?? null : null
 
   return (
     <div className={styles.menu}>
-      {/* ─────────── masthead: a blue tiled wall, the name of the day's hour */}
-      <header className={styles.mast}>
-        <div className={`wrap ${styles.mastInner}`}>
-          <p className={styles.hello} aria-live="polite">
-            {part ? DAYPART[part].hello : 'خوش آمدید'}
-            <span aria-hidden="true"> ☼</span>
-          </p>
-          <h1 className={styles.title}>منوی آبی</h1>
-          <p className={styles.mastLine}>بنشین، نگاه کن، روی سینی بچین؛ آخر کار سینی را به باریستا نشان بده.</p>
-          {settings.announcement && <ChalkNote text={settings.announcement} />}
-
-          <div className={styles.tools}>
-            <div className={styles.search} role="search">
-              <label htmlFor="menu-q" className="sr-only">
-                جستجو در منو
-              </label>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <path d="M15.5 15.5L21 21" strokeLinecap="round" />
+      {/* ─────────── «میز آبی»: the café table from above, the drink of this hour on it */}
+      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} cupItem={cupItem} onOpenCup={(s) => openItem(s, 'hero')}>
+        <div className={styles.tools}>
+          <div className={styles.search} role="search">
+            <label htmlFor="menu-q" className="sr-only">
+              جستجو در منو
+            </label>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="M15.5 15.5L21 21" strokeLinecap="round" />
+            </svg>
+            <input
+              ref={searchRef}
+              id="menu-q"
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              placeholder="جستجو: لته، زعفران، سرد…"
+              autoComplete="off"
+              defaultValue=""
+              onChange={(e) => {
+                setQuery(e.target.value)
+                if (view !== 'list') setView('list')
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Escape') return
+                e.currentTarget.value = ''
+                setQuery('')
+              }}
+            />
+          </div>
+          <div className={styles.viewSwitch} role="group" aria-label="نمایش منو">
+            <button type="button" aria-pressed={view === 'list'} onClick={() => switchView('list')}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
               </svg>
-              <input
-                ref={searchRef}
-                id="menu-q"
-                type="search"
-                inputMode="search"
-                enterKeyHint="search"
-                placeholder="جستجو: لته، زعفران، سرد…"
-                autoComplete="off"
-                defaultValue=""
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  if (view !== 'list') setView('list')
-                }}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Escape') return
-                  e.currentTarget.value = ''
-                  setQuery('')
-                }}
-              />
-            </div>
-            <div className={styles.viewSwitch} role="group" aria-label="نمایش منو">
-              <button type="button" aria-pressed={view === 'list'} onClick={() => switchView('list')}>
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                  <path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
-                فهرست
-              </button>
-              <button type="button" aria-pressed={view === 'map'} onClick={() => switchView('map')}>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
-                  <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
-                </svg>
-                نقشه طعم
-              </button>
-            </div>
-            {hasAnyItems && (
-              <button type="button" className={styles.die} data-key data-rolling={rolling || undefined} onClick={roll}>
-                <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-                  <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
-                  <circle cx="10" cy="10" r="2.6" fill="#d8412f" />
-                  <circle cx="16" cy="16" r="2.6" fill="currentColor" />
-                  <circle cx="22" cy="22" r="2.6" fill="#d8412f" />
-                </svg>
-                <span>انتخاب با تاس</span>
-              </button>
-            )}
+              فهرست
+            </button>
+            <button type="button" aria-pressed={view === 'map'} onClick={() => switchView('map')}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
+                <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
+              </svg>
+              نقشه طعم
+            </button>
           </div>
+          {hasAnyItems && (
+            <button type="button" className={styles.die} data-key data-rolling={rolling || undefined} aria-label="انتخاب با تاس" onClick={roll}>
+              <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+                <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
+                <circle cx="10" cy="10" r="2.6" fill="#d8412f" />
+                <circle cx="16" cy="16" r="2.6" fill="currentColor" />
+                <circle cx="22" cy="22" r="2.6" fill="#d8412f" />
+              </svg>
+              <span aria-hidden="true">انتخاب با تاس</span>
+            </button>
+          )}
         </div>
-        {shelf.length > 0 && (
-          <div className={styles.shelf} aria-hidden="true">
-            {shelf.map((i, k) => (
-              <Image key={i.slug} src={i.image!.src} alt="" width={320} height={320} sizes="(min-width: 900px) 190px, 84px" style={{ '--k': k } as React.CSSProperties} />
-            ))}
-          </div>
-        )}
-        <span className={styles.mastTiles} aria-hidden="true" />
-      </header>
+      </MenuHero>
 
       {/* ─────────── search results */}
       {searching && (

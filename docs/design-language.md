@@ -8,10 +8,10 @@ a clean paper white and one red (the barista's shirt, the rotary phone) keep it 
 
 | Found in the café | Became |
 |---|---|
-| Deep indigo calligraphic «آبی» logo | `--abi-900` #1b2563: header capsule, buttons, sheets, the menu masthead |
+| Deep indigo calligraphic «آبی» logo | `--abi-900` #1b2563: header capsule, buttons, sheets, the menu's tray and rail |
 | The sky-blue / cream avatar illustration (barista at the counter) | the whole illustration system (see below) and `--abi-400` #6fa5d4 |
-| Storefront with a blue-and-white striped awning | scalloped awning trims: under the header capsule, above the footer, at the foot of the menu masthead |
-| The whale-shark and dhow stamps on the paper menu, the whale-tail necklace, the logo's little fish | the pattern family (`design/patterns/`): «دریای آبی» on the staff wall, «دفترچه‌ی کافه» (estekan, cup, bean, steam) on the menu masthead, «لنج» behind a drink and on the homepage plates. Hand-scattered, faint (≈0.3), never a grid and never a star |
+| Storefront with a blue-and-white striped awning | scalloped awning trims: under the header capsule, above the footer, at the foot of the menu's table |
+| The whale-shark and dhow stamps on the paper menu, the whale-tail necklace, the logo's little fish | the pattern family (`design/patterns/`): «دریای آبی» on the staff wall, «دفترچه‌ی کافه» (estekan, cup, bean, steam) kept for the next surface that needs it, «لنج» behind a drink and on the homepage plates. Hand-scattered, faint (≈0.3), never a grid and never a star |
 | Cobalt ceiling light frames | the navy frame of the flavour map, the barista card |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
 | Red rotary telephone | the voice recorder, and the single red of the dice / tray badge |
@@ -61,7 +61,10 @@ the admin (the seed does this automatically for files it finds).
   `box-shadow` and add `data-key`; `ui/KeyMagnet` (one listener for the site) gives every
   `.btn` and `[data-key]` the lean. Chips and filters are toggles, not keys.
 - **Drawings stand on their own**: a drink is shown as its drawing alone, no coaster, plate or
-  disc under it (menu cards, the item sheet, the homepage, seasonal cards, staff previews).
+  disc under it (menu cards, the item sheet, the homepage, seasonal cards, staff previews). A
+  menu card gives its drawing a light panel of the category's tint: a ground like a seasonal
+  card's, never a disc under the drink. The one exception is the menu's table (below), where
+  the drink of the hour is drawn from above on its own saucer.
 
 ## Page hierarchy
 
@@ -129,10 +132,25 @@ the admin (the seed does this automatically for files it finds).
   the menu read as one place; + puts the drink on the same tray the menu shows. On the menu, a
   seasonal card wears a red tab and a red rim; its sheet says how long is left.
 
-- **The menu «منوی آبی»**: drawn drinks standing on their own; + puts one on the table's
-  **tray** (it flies there); the tray becomes a big card to show the barista. A **flavour map**
-  (strong ↔ gentle × bitter ↔ sweet) with a draggable pin; suggestions for this hour; a die
-  for the undecided; each drink's card shows taste beans / sugar cubes and "what's in the cup".
+- **The menu «منوی آبی»** opens on **«میز آبی»** (`MenuHero`): the café table seen from above.
+  The drink of this hour stands on it on a cream saucer with a sky-blue band (morning a
+  cappuccino with a whale in its foam, noon an iced latte, evening karak in an estekan, night a
+  hot chocolate with a cocoa whale; `public/brand/table/<slug>.webp`, `TABLE_CUP`), with a few
+  coffee beans, cardamom, a sugar cube and the dhow stamp as a coaster around it. The awning's
+  striped shadow falls across the table and follows the hour (steep at noon, long and warm in
+  the evening; at night the table turns navy under a lamp). The words, the day's chalkboard,
+  the search, the list / flavour-map switch and the die sit on the open table; on a phone the cup
+  comes first, on a desktop it sits beside the words. The cup is served once the guest's hour is
+  known (it slides onto the table and settles), steams, turns a little with the scroll, and its
+  navy tag «پیشنهاد این ساعت» opens that drink. `?hour=night` previews an hour. The awning's
+  trim closes the table.
+  Below it: drawn drinks on **white cards**: the drawing in a light panel of its category's tint,
+  then a small flag («✦ پیشنهاد باریستا»، «● تازه»), the name, one line about it, its taste
+  (hot or cold, and how strong in five coffee beans), and on the card's foot the price and a +
+  key. + puts one on the table's **tray** (it flies there); the tray becomes a big card to show
+  the barista. A **flavour map** (strong ↔ gentle × bitter ↔ sweet) with a draggable pin;
+  suggestions for this hour; a die for the undecided; the item sheet shows taste beans / sugar
+  cubes and "what's in the cup".
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into

@@ -53,6 +53,14 @@ test.describe('QR → menu', () => {
     await expect(page.getByText('در منو نیست')).toBeVisible()
   })
 
+  test('the table serves the drink of the hour, and its tag opens it', async ({ page }) => {
+    await page.goto('/menu?hour=evening')
+    await expect(page.getByText('عصر بخیر')).toBeVisible()
+    await page.getByRole('button', { name: /پیشنهاد این ساعت\s*چای کرک/ }).click()
+    await expect(page.getByRole('dialog', { name: 'چای کرک' })).toBeVisible()
+    await expect(page).toHaveURL(/\?.*item=karak/)
+  })
+
   test('the die opens a real item', async ({ page }) => {
     await page.goto('/menu')
     await page.getByRole('button', { name: 'انتخاب با تاس' }).click()

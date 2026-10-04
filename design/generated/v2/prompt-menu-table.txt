@@ -1,0 +1,18 @@
+Use your image generation tool (gpt-image) with a TRANSPARENT background. Match EXACTLY the illustration style of the attached reference images (the official Cafe Abi menu drawings: the espresso, the cappuccino, the karak, the latte): flat fills, loose confident hand-drawn navy ink outlines #1b2563, sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, whitewash, coffee browns, subtle risograph print texture, charming, artistic, calm. No gradients, no photorealism, no 3D render, no text, no letters, no numbers, no logos anywhere.
+
+These are pieces of a FLAT-LAY hero for the menu page of Cafe Abi, an art cafe on the seafront of Bushehr, Iran, whose emblem is a whale: everything is seen EXACTLY FROM ABOVE (top-down, 90 degrees, like a flat-lay photo of a cafe table), lit by soft daylight from the upper left. Same scale and line weight in every file.
+
+Create these files, each a PNG with a FULLY TRANSPARENT background (real alpha channel; no table, no colour, no checkerboard, no cast shadow on the background):
+
+1) design/generated/v2/menu-hero/cup-whale.png  (1400x1400)
+A wide cream ceramic cappuccino cup with a thin sky-blue band on its rim, sitting on a matching round saucer, seen exactly from above, centred, filling about 88% of the image. The handle points to the lower right. In the foam: beautiful latte art drawn in the foam's cream and coffee-brown, shaped as a HUMPBACK WHALE swimming (a graceful whale silhouette with long pectoral fins and a tail fluke, made of poured milk lines, like real latte art), with a few tiny bubbles. A small teaspoon lies on the saucer beside the cup. Nothing else.
+
+2) design/generated/v2/menu-hero/cup-karak.png  (1400x1400)
+A clear glass estekan (Persian tea glass) of karak tea (milky amber-orange) on a small cream saucer with a blue rim, seen exactly from above, centred, about 70% of the image, two green cardamom pods and a tiny cinnamon stick on the saucer. Nothing else.
+
+3) design/generated/v2/menu-hero/props.png  (2000x1000)
+A sheet of separate small table props, seen exactly from above, each one fully inside its own cell of an invisible 4 x 2 grid (cells 500x500), centred in its cell with wide transparent space around it, never touching another cell:
+ row 1: (a) a scatter of five roasted coffee beans, (b) two white sugar cubes, (c) three green cardamom pods and a star anise, (d) a small sprig of a date palm leaf.
+ row 2: (e) a folded cream cotton napkin with a thin blue stripe, (f) a small square postage-stamp style paper coaster with a tiny dhow drawn on it and perforated edges, (g) a little blue-and-white ceramic sugar bowl with a lid, (h) a vintage brass bell (the counter bell).
+
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images; make sure the size is right and the background is really transparent; if a piece comes back on a filled background, generate it once more). Work only on these files; do not touch anything else in the repository. Reply only with the list of saved paths.

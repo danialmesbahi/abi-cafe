@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto'
-import { isAllowedAudioMime, VOICE_LIMITS, voiceSubmissionSchema } from '@abi/contracts'
+import { isAllowedAudioMime, isAllowedPhotoMime, VOICE_LIMITS, VOICE_PHOTO_LIMITS, voiceSubmissionSchema } from '@abi/contracts'
 import { getPayloadClient } from '@/lib/payload'
-import { CONTAINER_MIME, LIMIT_SCALE, ipHash, json, rateLimit, sameOrigin, sniffAudio, verifyFormToken } from '@/lib/security'
+import { CONTAINER_MIME, LIMIT_SCALE, ipHash, json, rateLimit, sameOrigin, sniffAudio, sniffImage, verifyFormToken } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -9,7 +9,7 @@ export const maxDuration = 60
 const DAILY_LIMIT_PER_VISITOR = 8
 
 /**
- * POST /api/public/voices  (multipart/form-data: `file` + `meta` JSON)
+ * POST /api/public/voices  (multipart/form-data: `file` + `meta` JSON + optional `photo`)
  * Every submission lands as `pending`; nothing becomes public without a moderator.
  */
 export async function POST(req: Request) {
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!burst.ok) return json({ error: 'rate_limited', retryAfter: burst.retryAfter }, 429, { 'Retry-After': String(burst.retryAfter) })
 
   const length = Number(req.headers.get('content-length') ?? 0)
-  if (length > VOICE_LIMITS.maxBytes + 64 * 1024) return json({ error: 'too_large' }, 413)
+  if (length > VOICE_LIMITS.maxBytes + VOICE_PHOTO_LIMITS.maxBytes + 64 * 1024) return json({ error: 'too_large' }, 413)
 
   let form: FormData
   try {
@@ -54,6 +54,18 @@ export async function POST(req: Request) {
   const container = sniffAudio(buffer)
   if (!container) return json({ error: 'unsupported_type' }, 415)
 
+  // The optional photo pinned to the voice: an image by its bytes, not its name.
+  const photoPart = form.get('photo')
+  let photo: { data: Buffer; kind: 'jpeg' | 'png' | 'webp' } | null = null
+  if (photoPart instanceof Blob && photoPart.size > 0) {
+    if (photoPart.size > VOICE_PHOTO_LIMITS.maxBytes) return json({ error: 'photo_too_large' }, 413)
+    if (photoPart.type && !isAllowedPhotoMime(photoPart.type)) return json({ error: 'photo_type' }, 415)
+    const data = Buffer.from(await photoPart.arrayBuffer())
+    const kind = sniffImage(data)
+    if (!kind) return json({ error: 'photo_type' }, 415)
+    photo = { data, kind }
+  }
+
   const payload = await getPayloadClient()
 
   // Durable per-visitor cap (works across server instances).
@@ -74,7 +86,17 @@ export async function POST(req: Request) {
   // Normalise peaks to the stored resolution.
   const peaks = downsample(data.peaks, VOICE_LIMITS.peaks)
 
+  let photoId: number | undefined
   try {
+    if (photo) {
+      const pic = await payload.create({
+        collection: 'voice-photos',
+        overrideAccess: true,
+        data: { public: false },
+        file: { data: photo.data, mimetype: `image/${photo.kind}`, name: `photo-${randomUUID()}.${photo.kind === 'jpeg' ? 'jpg' : photo.kind}`, size: photo.data.length },
+      })
+      photoId = pic.id
+    }
     const doc = await payload.create({
       collection: 'voices',
       overrideAccess: true,
@@ -89,6 +111,7 @@ export async function POST(req: Request) {
         consentPublish: data.consentPublish,
         source: surveyId ? 'survey' : 'web',
         survey: surveyId,
+        photo: photoId,
         ipHash: ip,
       },
       file: { data: buffer, mimetype: mime, name: `voice-${randomUUID()}.${ext}`, size: buffer.length },
@@ -96,6 +119,7 @@ export async function POST(req: Request) {
     await payload.jobs.queue({ task: 'notifyVoice', input: { voiceId: String(doc.id) } }).catch(() => undefined)
     return json({ ok: true, id: String(doc.id) }, 201)
   } catch (e) {
+    if (photoId) await payload.delete({ collection: 'voice-photos', id: photoId, overrideAccess: true }).catch(() => undefined)
     payload.logger.error({ msg: 'voice upload failed', err: e })
     return json({ error: 'server' }, 500)
   }

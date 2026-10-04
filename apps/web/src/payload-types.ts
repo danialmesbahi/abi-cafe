@@ -80,6 +80,7 @@ export interface Config {
     surveys: Survey;
     'survey-responses': SurveyResponse;
     voices: Voice;
+    'voice-photos': VoicePhoto;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'payload-kv': PayloadKv;
@@ -103,6 +104,7 @@ export interface Config {
     surveys: SurveysSelect<false> | SurveysSelect<true>;
     'survey-responses': SurveyResponsesSelect<false> | SurveyResponsesSelect<true>;
     voices: VoicesSelect<false> | VoicesSelect<true>;
+    'voice-photos': VoicePhotosSelect<false> | VoicePhotosSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -666,6 +668,10 @@ export interface Voice {
   mood: 'calm' | 'joy' | 'nostalgic' | 'inspired' | 'tender' | 'playful';
   theme: 'experience' | 'feeling' | 'memory' | 'feedback' | 'story' | 'letter';
   /**
+   * Remove it if unsuitable; the voice stays.
+   */
+  photo?: (number | null) | VoicePhoto;
+  /**
    * Shown next to the voice.
    */
   curatorCaption?: string | null;
@@ -698,6 +704,40 @@ export interface Voice {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "voice-photos".
+ */
+export interface VoicePhoto {
+  id: number;
+  /**
+   * Follows its voice.
+   */
+  public?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    frame?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * Records on the homepage gramophone.
@@ -943,6 +983,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'voices';
         value: number | Voice;
+      } | null)
+    | ({
+        relationTo: 'voice-photos';
+        value: number | VoicePhoto;
       } | null)
     | ({
         relationTo: 'tracks';
@@ -1392,6 +1436,7 @@ export interface VoicesSelect<T extends boolean = true> {
   displayName?: T;
   mood?: T;
   theme?: T;
+  photo?: T;
   curatorCaption?: T;
   durationMs?: T;
   peaks?: T;
@@ -1414,6 +1459,40 @@ export interface VoicesSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "voice-photos_select".
+ */
+export interface VoicePhotosSelect<T extends boolean = true> {
+  public?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        frame?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

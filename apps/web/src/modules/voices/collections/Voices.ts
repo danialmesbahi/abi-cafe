@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, CollectionConfig, FieldAccess, Where } from 'payload'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionBeforeChangeHook, CollectionConfig, FieldAccess, Where } from 'payload'
 import { APIError } from 'payload'
 import { AUDIO_MIME_TYPES, MOODS, VOICE_THEMES } from '@abi/contracts/constants'
 import { allow } from '@/modules/identity/access'
@@ -20,6 +20,28 @@ const moderationGuard: CollectionBeforeChangeHook = ({ data, originalDoc, req, o
     data.moderatedBy = req.user.id
   }
   return data
+}
+
+const idOf = (v: unknown): number | null => (v && typeof v === 'object' ? Number((v as { id: unknown }).id) : v == null ? null : Number(v)) || null
+
+/** The pinned photo is public exactly while its voice is: on the wall and with consent. */
+const syncPhoto: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+  const photo = idOf(doc.photo)
+  const before = idOf(previousDoc?.photo)
+  const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(doc.status) && Boolean(doc.consentPublish)
+  if (before && before !== photo) {
+    // a moderator took the photo off this voice: it goes with it
+    await req.payload.delete({ collection: 'voice-photos', id: before, overrideAccess: true, req }).catch(() => undefined)
+  }
+  if (photo) {
+    await req.payload.update({ collection: 'voice-photos', id: photo, data: { public: isPublic }, overrideAccess: true, req, context: { disableRevalidate: true } }).catch(() => undefined)
+  }
+  return doc
+}
+const dropPhoto: CollectionAfterDeleteHook = async ({ doc, req }) => {
+  const photo = idOf(doc.photo)
+  if (photo) await req.payload.delete({ collection: 'voice-photos', id: photo, overrideAccess: true, req }).catch(() => undefined)
+  return doc
 }
 
 const audit = auditHooks('voices', {
@@ -66,8 +88,8 @@ export const Voices: CollectionConfig = {
   },
   hooks: {
     beforeChange: [moderationGuard],
-    afterChange: [({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterChange],
-    afterDelete: [({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterDelete],
+    afterChange: [syncPhoto, ({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterChange],
+    afterDelete: [dropPhoto, ({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterDelete],
   },
   fields: [
     {
@@ -114,6 +136,13 @@ export const Voices: CollectionConfig = {
           label: { fa: 'موضوع', en: 'Theme' },
         },
       ],
+    },
+    {
+      name: 'photo',
+      type: 'upload',
+      relationTo: 'voice-photos',
+      label: { fa: 'عکسی که مهمان کنار صدایش گذاشته', en: 'Guest photo' },
+      admin: { description: { fa: 'اگر عکس مناسب نیست، پاکش کن؛ صدا سر جایش می‌ماند.', en: 'Remove it if unsuitable; the voice stays.' } },
     },
     {
       name: 'curatorCaption',

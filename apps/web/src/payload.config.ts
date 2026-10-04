@@ -31,6 +31,7 @@ import { MenuItems } from './modules/menu/collections/MenuItems'
 import { HomePage, SiteSettings } from './modules/site/globals'
 import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
 import { Surveys } from './modules/surveys/collections/Surveys'
+import { VoicePhotos } from './modules/voices/collections/VoicePhotos'
 import { Voices } from './modules/voices/collections/Voices'
 import { migrations } from './migrations'
 import { SECURE_COOKIES } from './lib/site'
@@ -106,6 +107,7 @@ export default buildConfig({
     Surveys,
     SurveyResponses,
     Voices,
+    VoicePhotos,
     // music
     Tracks,
     // analytics
@@ -151,6 +153,7 @@ export default buildConfig({
       collections: {
         media: { prefix: 'media' },
         voices: { prefix: 'voices' },
+        'voice-photos': { prefix: 'voice-photos' },
         tracks: { prefix: 'tracks' },
       },
       bucket: process.env.S3_BUCKET || 'unset',

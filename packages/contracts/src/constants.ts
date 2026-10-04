@@ -32,6 +32,16 @@ export const AUDIO_MIME_TYPES = [
 export const baseMime = (mime: string) => (mime.split(';')[0] ?? '').trim().toLowerCase()
 export const isAllowedAudioMime = (mime: string) => (AUDIO_MIME_TYPES as readonly string[]).includes(baseMime(mime))
 
+/** A guest may pin one photo to their voice. The browser shrinks it first (which also drops EXIF/GPS);
+ *  the server re-encodes it again, so the original file is never stored. */
+export const VOICE_PHOTO_LIMITS = {
+  maxBytes: 6 * 1024 * 1024,
+  /** Longest side the browser scales a photo down to before upload. */
+  maxSide: 1600,
+} as const
+export const PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
+export const isAllowedPhotoMime = (mime: string) => (PHOTO_MIME_TYPES as readonly string[]).includes(baseMime(mime))
+
 export const QUESTION_TYPES = ['single', 'multiple', 'rating', 'scale', 'text', 'mood', 'voice'] as const
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 

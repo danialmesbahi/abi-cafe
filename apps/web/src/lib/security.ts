@@ -133,5 +133,19 @@ export const CONTAINER_MIME: Record<AudioContainer, { mime: string; ext: string 
   aac: { mime: 'audio/aac', ext: 'aac' },
 }
 
+/* -------------------------------------------------------------- image sniff */
+
+export type ImageKind = 'jpeg' | 'png' | 'webp'
+
+/** Identify a guest photo from its magic bytes (JPEG, PNG or WebP only). */
+export function sniffImage(buf: Uint8Array): ImageKind | null {
+  if (buf.length < 12) return null
+  const at = (i: number, ...bytes: number[]) => bytes.every((b, k) => buf[i + k] === b)
+  if (at(0, 0xff, 0xd8, 0xff)) return 'jpeg'
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return 'png'
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return 'webp'
+  return null
+}
+
 export const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } })

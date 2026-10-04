@@ -101,13 +101,15 @@ the admin (the seed does this automatically for files it finds).
   the decorations part a little from the panel, the front ones toward the pointer and the fan
   behind away from it; on a phone they shift as the card travels up the screen; the garland
   sways slowly (none of it with reduced motion). The panel has a fine dashed stitch inside its
-  edge, like a hand-made card; the season's word sits on a ribbon of the month's colour across
-  its top, the drink stands in a soft light of its own, the clock's time is on a small tile, the
-  price on a tag, and the key and the countdown's line wear the month's accent (deep on light
-  skies with cream words, light on dark skies with navy words). Inside the panel the drink and
-  its words are one pair: the drink stands beside its season, name and clock, as tall as they are and centred
-  on them; the countdown's line, its last day and the key run underneath (a wide card sets them
-  under the head, beside the drink). The staff rooms show the same garland and sprig on their
+  edge, like a hand-made card; the season's word sits on a ribbon across its top; the drink
+  stands large in a soft light of its own beside its name; under them the clock is one little
+  frame of four windows (days, hours, minutes, seconds, each a number over its word, the days in
+  the month's colour), then the countdown's line, its last day, the key and the price on a tag
+  (a wide card sets all of it beside the drink). The key and the line wear the month's own
+  colour, taken from its things and never an alarm: on a blue sky the key is the sun, an apricot,
+  a lime or green leaves, not a red; red is kept for the last three days only (the day count and
+  the last day). Light skies take navy words, dark skies cream ones, every pair at AA contrast.
+  The staff rooms show the same garland and sprig on their
   small previews (`SeasonMini`).
   Several items never pile up: on a phone two or more ride a rail swiped by
   hand (one card in view, the next peeking in, dots under it); on a desktop two or three
@@ -180,6 +182,15 @@ the admin (the seed does this automatically for files it finds).
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
 - **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.
+- **«درها», the staff space's first page**: a lane of Bushehri arched doorways in lime plaster,
+  each leaf painted in its key's ink, planked, with a sunburst fanlight and a brass-rimmed
+  knocker carrying the room's glyph; the live number is set big in Lalezar. Aimed at or pressed,
+  the leaf swings on its hinge and lamplight shows behind it; a door with something waiting wears
+  a red lantern at its keystone. Rooms not built yet are a quiet dashed line, not doors.
+  Getting anywhere: on phones the bar at the thumb is «درها», the brass key ring and «من»; the
+  ring spreads every room as bows on a cream sheet. On laptops the side panel hangs every room on
+  a brass rod, by ring, under a «برو به…» search (Ctrl K or «/») that also matches what is done
+  in a room (`KEYS[].hint`). All three read one list: `modules/counter/roomList.ts`.
 - **Moving between pages** (it must feel like an app: no full reloads, no loading screens):
   every public page is built ahead (static or ISR; the journal's later pages are
   `/journal/page/2`, never `?page=`) and its links are prefetched, so a press shows the next

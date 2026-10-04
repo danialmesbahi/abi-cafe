@@ -381,22 +381,22 @@
      - a fan of its leaves peeking out from behind the panel;
      - a strip of its leaves and fruit laid along the bottom edge, between two sprigs growing
        up from the bottom corners.
-   Inside, the drink stands in a soft light of its own, the season's word sits on a ribbon of
-   its colour, the clock's time on a small tile, the price on a tag, and the key and the
-   countdown's line wear the month's own colour.
+   Inside, the drink stands large in a soft light of its own beside its name, the season's word
+   sits on a ribbon of its colour, the clock is one little frame of four windows (days, hours,
+   minutes, seconds), the price is on a tag, and the key and the countdown's line wear the
+   month's own colour (never an alarm red; red is for the last three days only).
    The frame around the panel is the same sky a step deeper. Under the mouse the decorations
    part a little from the panel (the front ones toward the pointer, the fan behind away from
    it); on a phone they shift as the card travels up the screen (--tx, --ty from useDepth). The
    garland sways slowly; nothing moves with reduced motion.
 
-   Inside the panel the drink and its words are one pair: the drink stands beside its season,
-   name and clock (the head), as tall as they are and centred on them; the countdown's line,
-   its last day and the key run underneath (the body). A wide card sets the body under the head,
-   beside the drink. */
+   Inside the panel the season's ribbon runs across the top, then the drink, large, beside its
+   name (the head); the clock, the countdown's line, its last day and the key run underneath
+   (the body). A wide card sets the ribbon, head and body beside the drink. */
 .card {
   /* the crown above the panel, where the garland hangs */
   --band: clamp(4.4rem, 21cqi, 6.5rem);
-  --drink: clamp(5.25rem, 24cqi, 8.5rem);
+  --drink: clamp(7.5rem, 40cqi, 11.5rem);
   /* the floor under the panel, where the bottom strip lies */
   --floor: clamp(1.7rem, 8cqi, 2.6rem);
   align-content: stretch;
@@ -416,7 +416,7 @@
   padding: 1.5rem 0.95rem 1.7rem;
   border-radius: 15px;
   /* the month's sky, a little lighter where the light falls from the garland */
-  background: radial-gradient(130% 80% at 50% 0%, color-mix(in srgb, var(--st-sky) 82%, #fff), var(--st-sky) 70%);
+  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.28),
     0 0 0 1px rgb(6 9 34 / 0.1);
@@ -461,14 +461,18 @@
   translate: calc(var(--tx, 0) * var(--depth)) calc(var(--ty, 0) * var(--depth));
   transition: translate 500ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
-/* the garland, hung across the top between the corners, its pendants just over the panel's edge */
-.garland {
+/* the garland, hung across the top between the corners; its box ends just under the panel's
+   edge (every garland fits it whole), so its pendants never reach the words */
+.trim .garland {
   --depth: 6px;
   top: 3px;
   left: 0;
   right: 0;
   width: min(100% - 2.5rem, var(--band) * 5);
+  height: calc(var(--band) + 0.85rem);
   margin-inline: auto;
+  object-fit: contain;
+  object-position: 50% 0;
   transform-origin: 50% 0;
   animation: sway 8s ease-in-out infinite;
 }
@@ -481,7 +485,7 @@
 .corner {
   --depth: 8px;
   top: -6px;
-  width: calc(var(--band) * 1.2);
+  width: calc(var(--band) * 1.05);
 }
 .cornerR {
   right: -6px;
@@ -584,7 +588,7 @@
    panel, the head and the body beside it */
 @container (min-width: 620px) {
   .card {
-    --drink: clamp(9rem, 22cqi, 12rem);
+    --drink: clamp(12rem, 30cqi, 17rem);
     padding: var(--band) 11px var(--floor);
     min-height: 19rem;
   }
@@ -611,14 +615,6 @@
   .card .name {
     font-size: 1.6rem;
   }
-  .card .days {
-    font-size: 1.55rem;
-  }
-  .card .hms {
-    margin-inline-start: 0.15rem;
-    padding-inline: 0.4rem;
-    font-size: 0.88rem;
-  }
   .card .foot {
     gap: 0.4rem 0.8rem;
   }
@@ -640,8 +636,8 @@
   width: fit-content;
   padding: 0.2rem 0.7rem 0.2rem 0.6rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--st-accent) 13%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
   font-size: 0.8rem;
   font-weight: 800;
   color: var(--st-soft);
@@ -703,35 +699,42 @@
   overflow: hidden;
 }
 
-/* the clock, in one line: «۱۸ روز ۲۲:۵۸:۴۴ مانده» */
+/* the clock: one little frame, four windows side by side (days, hours, minutes, seconds), each
+   a number over its word; the days a little wider and in the month's own colour */
 .clock {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.15rem 0.4rem;
-  margin-block-start: 0.35rem;
+  display: grid;
+  grid-template-columns: 1.25fr repeat(3, 1fr);
+  margin-block-end: 0.35rem;
+  padding: 0.4rem 0.2rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--st-ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--st-line);
 }
-.days {
+.unit {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.unit + .unit {
+  border-inline-start: 1px solid var(--st-line);
+}
+.unit b {
   font-family: var(--font-display);
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--st-ink);
-}
-.daysLabel {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--st-soft);
-}
-/* the hours, minutes and seconds on a small tile, like a café clock */
-.hms {
-  margin-inline-start: 0.35rem;
-  padding: 0.12rem 0.5rem;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--st-ink) 9%, transparent);
-  font-weight: 800;
-  font-size: 1rem;
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
   color: var(--st-ink);
+}
+.unit[data-days] b {
+  font-size: 1.75rem;
+  color: var(--st-accent);
+}
+.unit small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--st-soft);
 }
 .track {
   position: relative;
@@ -747,16 +750,17 @@
   inset-inline-start: 0;
   width: calc(var(--gone, 0) * 100%);
   border-radius: inherit;
-  background: var(--st-accent);
+  background: var(--st-mark);
   transition: width 1s linear;
 }
 .never {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--st-warn);
+  color: var(--st-soft);
 }
-/* its last three days: the day count and the line turn red */
-.card[data-final] .days {
+/* its last three days (and only then): the day count, the last day and the line turn red */
+.card[data-final] .unit[data-days] b,
+.card[data-final] .never {
   color: var(--st-warn);
 }
 .card[data-final] .gone {

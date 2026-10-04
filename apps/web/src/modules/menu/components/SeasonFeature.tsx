@@ -341,7 +341,7 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
           <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 11rem, 8rem" className={s.img} />
         </div>
 
-        {/* the drink and its words are one pair: name and clock beside the drink */}
+        {/* the drink and its name are one pair; the clock runs underneath */}
         <div className={s.head}>
           <h3 id={`season-${pick.slug}`} className={s.name}>
             <Link href={href} className={s.nameLink}>
@@ -349,24 +349,25 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
             </Link>
           </h3>
           {pick.season.note && <p className={s.note}>{pick.season.note}</p>}
-
-          <div className={s.clock} role="timer" aria-label={left ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده` : 'زمان باقی‌مانده'}>
-            <span className={s.days} aria-hidden="true" suppressHydrationWarning>
-              {left ? toFaDigits(left.days) : '–'}
-            </span>
-            <span className={s.daysLabel} aria-hidden="true">
-              روز
-            </span>
-            <span className={s.hms} dir="ltr" aria-hidden="true" suppressHydrationWarning>
-              {left ? `${two(left.hours)}:${two(left.minutes)}:${two(left.seconds)}` : '--:--:--'}
-            </span>
-            <span className={s.daysLabel} aria-hidden="true">
-              مانده
-            </span>
-          </div>
         </div>
 
         <div className={s.body}>
+          {/* the clock: days, hours, minutes and seconds side by side in one little frame */}
+          <div className={s.clock} role="timer" aria-label={left ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده` : 'زمان باقی‌مانده'}>
+            {(
+              [
+                [left ? toFaDigits(left.days) : '–', 'روز'],
+                [left ? two(left.hours) : '--', 'ساعت'],
+                [left ? two(left.minutes) : '--', 'دقیقه'],
+                [left ? two(left.seconds) : '--', 'ثانیه'],
+              ] as const
+            ).map(([n, unit], i) => (
+              <span key={unit} className={s.unit} data-days={i === 0 || undefined} aria-hidden="true">
+                <b suppressHydrationWarning>{n}</b>
+                <small>{unit}</small>
+              </span>
+            ))}
+          </div>
           {/* the season from its first day to its last: how much of it is already gone */}
           <div className={s.track} aria-hidden="true">
             <span className={s.gone} style={{ '--gone': gone } as React.CSSProperties} suppressHydrationWarning />

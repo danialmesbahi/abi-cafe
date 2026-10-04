@@ -1,108 +1,221 @@
-/* The mini player: a navy capsule like the header and the tray. On a phone it spans the
-   bottom edge (one-handed, thumbs reach every key); on a desktop it rests in the corner. */
+/* The mini player: a little record in the corner (the inline end, across from the back-to-top
+   key), so it covers nothing. It turns under a cream tonearm while the music plays; a thin
+   groove around it fills as the record plays. A tap opens it into a night-glass card that grows
+   from the record; it folds back by itself, quickly. */
 .mini {
-  --p: 0;
   position: fixed;
   z-index: 35;
-  inset-inline: 12px;
-  inset-block-end: calc(12px + env(safe-area-inset-bottom));
+  inset-inline-end: 16px;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  width: min(26rem, calc(100vw - 24px));
-  min-height: 64px;
-  margin-inline: auto;
-  padding-block: 6px;
-  padding-inline: 6px 4px;
-  overflow: hidden;
+  padding: 4px;
   border-radius: var(--r-pill);
-  background: var(--abi-900);
   color: #fff;
+  transition:
+    background-color 220ms var(--ease-slide),
+    box-shadow 220ms var(--ease-slide),
+    inset-block-end 320ms var(--ease-slide);
+  animation: miniIn 460ms var(--ease-stamp);
+}
+.mini[data-open] {
+  background: rgb(14 18 56 / 0.88);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
   box-shadow:
-    0 0 0 3px rgb(244 229 191 / 0.9),
-    0 18px 36px -14px rgb(14 18 56 / 0.8);
-  animation: miniIn 420ms var(--ease-stamp);
+    inset 0 0 0 1px rgb(244 229 191 / 0.16),
+    0 20px 40px -18px rgb(5 7 26 / 0.8);
 }
 @media (min-width: 900px) {
   .mini {
-    inset-inline: 20px auto;
-    inset-block-end: 20px;
-    width: 24rem;
-    margin-inline: 0;
+    inset-inline-end: 24px;
+    inset-block-end: 24px;
   }
 }
 @keyframes miniIn {
   from {
-    transform: translateY(24px) scale(0.92);
+    transform: translateY(18px) scale(0.6) rotate(-40deg);
     opacity: 0;
   }
 }
 
-/* the little record: it turns while the music plays; its centre is the play / pause key */
-.disc {
+/* ─── the little record */
+.puck {
   position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: none;
+  background: var(--abi-950);
   cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgb(244 229 191 / 0.22),
+    0 12px 24px -10px rgb(5 7 26 / 0.75);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  transition:
+    transform 200ms var(--ease-light),
+    box-shadow 320ms var(--ease-slide);
 }
+.mini[data-open] .puck {
+  box-shadow: 0 0 0 1px rgb(244 229 191 / 0.22);
+}
+@media (hover: hover) {
+  .puck:hover {
+    transform: translateY(-2px);
+  }
+}
+.puck:active {
+  transform: scale(0.92);
+}
+.puck:focus-visible {
+  outline: 3px solid var(--abi-300);
+  outline-offset: 3px;
+}
+
+/* how far the record has played: a cream groove around it (clockwise from the top) */
+.groove {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  rotate: -90deg;
+  pointer-events: none;
+}
+.grooveTrack,
+.grooveFill {
+  fill: none;
+  stroke-width: 2.5;
+}
+.grooveTrack {
+  stroke: rgb(244 229 191 / 0.12);
+}
+.grooveFill {
+  stroke: var(--cream);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 300ms linear;
+}
+/* the needle is finding the groove: a short arc runs around the record */
+.mini[data-loading] .groove {
+  animation: spin 1.1s linear infinite;
+}
+.mini[data-loading] .grooveFill {
+  stroke-dashoffset: 0.8 !important;
+}
+
 .vinyl {
   position: absolute;
-  inset: 0;
+  inset: 4px;
   border-radius: 50%;
-  background: repeating-radial-gradient(circle, #15152a 0 2px, #25253e 2px 4px);
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.12);
-  animation: spin 1.8s linear infinite;
-  animation-play-state: paused;
-}
-.mini[data-playing] .vinyl {
-  animation-play-state: running;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.14), transparent 38%),
+    repeating-radial-gradient(circle, #15152a 0 1.5px, #24243c 1.5px 3px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 .label {
   position: absolute;
-  inset: 26%;
+  inset: 31%;
   border-radius: 50%;
   background: var(--abi-400) center / cover no-repeat;
+  box-shadow: 0 0 0 1.5px rgb(14 18 56 / 0.6);
+  animation: spin 2.4s linear infinite;
+  animation-play-state: paused;
+}
+/* the shine stays put while the label (and its picture) turns, like a real record */
+.mini[data-playing] .label {
+  animation-play-state: running;
 }
 @keyframes spin {
   to {
     transform: rotate(1turn);
   }
 }
-.discKey {
-  position: relative;
+
+/* the tonearm: pivots on the record's upper right (the drawing is never mirrored); it rests on
+   the grooves while the music plays and lifts off when it stops */
+.arm {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  width: 3px;
+  height: 25px;
+  border-radius: 2px;
+  background: var(--cream);
+  transform-origin: 50% 2px;
+  rotate: 4deg;
+  box-shadow: 1px 2px 3px rgb(0 0 0 / 0.45);
+  transition: rotate 520ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.arm::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2.5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 2px #c9b68a;
+}
+.arm::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: -1.5px;
+  width: 6px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--cream);
+}
+.mini[data-playing] .arm,
+.mini[data-loading] .arm {
+  rotate: 27deg;
+}
+
+/* paused: a small cream pause mark on the label */
+.paused {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  margin: auto;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--cream);
   color: var(--abi-950);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
-  transition: transform var(--t-fast) var(--ease-stamp);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
 }
-.discKey svg {
+.paused svg {
   display: block;
 }
-.disc:active .discKey {
-  transform: scale(0.88);
+
+/* ─── the card: it grows out of the record toward the page */
+.card {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 240ms var(--ease-slide),
+    opacity 120ms var(--ease-slide);
 }
-.mini[data-loading] .discKey::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border: 2px solid var(--cream);
-  border-inline-end-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.mini[data-open] .card {
+  max-width: 20rem;
+  opacity: 1;
+  transition:
+    max-width 420ms var(--ease-slide),
+    opacity 260ms 80ms var(--ease-slide);
+}
+.cardIn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* the whole card is laid out at its full size and only revealed: nothing squeezes as it opens */
+  width: min(19rem, calc(100vw - 32px - 64px - 8px));
+  padding-inline: 0.85rem 0.4rem;
 }
 
 /* the words: back to the gramophone */
@@ -112,7 +225,6 @@
   display: grid;
   align-content: center;
   min-height: var(--tap);
-  padding-inline: 0.45rem;
   border-radius: var(--r-2);
   color: inherit;
   text-decoration: none;
@@ -130,7 +242,7 @@
   line-height: 1.5;
 }
 .sub {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   line-height: 1.5;
   color: var(--abi-200);
@@ -138,7 +250,15 @@
 .mini[data-error] .sub {
   color: #ffb4a8;
 }
+@media (hover: hover) {
+  .info:hover .title {
+    text-decoration: underline;
+    text-decoration-color: rgb(244 229 191 / 0.5);
+    text-underline-offset: 0.3em;
+  }
+}
 
+.play,
 .btn {
   flex: none;
   display: grid;
@@ -148,98 +268,62 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: var(--cream);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition:
     background-color var(--t-fast),
-    transform var(--t-fast) var(--ease-stamp);
+    transform 160ms var(--ease-light);
 }
+.play svg,
 .btn svg {
   display: block;
 }
-@media (hover: hover) {
-  .btn:hover {
-    background: rgb(255 255 255 / 0.12);
-  }
+.play {
+  width: 40px;
+  height: 40px;
+  margin: 2px;
+  background: var(--cream);
+  color: var(--abi-950);
 }
-.btn:active {
-  transform: scale(0.88);
-  background: rgb(255 255 255 / 0.16);
-}
-.btn:last-of-type {
+.btn {
+  background: transparent;
   color: var(--abi-200);
 }
-
-.disc:focus-visible,
+@media (hover: hover) {
+  .btn:hover {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--cream);
+  }
+  .play:hover {
+    transform: scale(1.06);
+  }
+}
+.play:active,
+.btn:active {
+  transform: scale(0.88);
+}
 .info:focus-visible,
+.play:focus-visible,
 .btn:focus-visible {
   outline: 2px solid var(--cream);
-  outline-offset: -2px;
+  outline-offset: 1px;
 }
 
-/* how far the record has played: a groove along the capsule's foot (left to right, like
-   the gramophone's own groove) */
-.groove {
-  position: absolute;
-  inset-inline: 28px;
-  inset-block-end: 3px;
-  height: 3px;
-  border-radius: 3px;
-  background: rgb(255 255 255 / 0.12);
-  overflow: hidden;
-  direction: ltr;
-}
-.groove::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 3px;
-  background: var(--cream);
-  transform-origin: left;
-  transform: scaleX(var(--p));
-}
-
-/* the page's last lines stay reachable above the capsule */
-:global(body):has(.mini) {
-  padding-block-end: calc(88px + env(safe-area-inset-bottom));
-}
-
-/* On the menu the tray owns the bottom edge: the record player rests just above it. */
+/* On the menu the tray owns the bottom edge: the record rests just above it. */
 :global(html:has(#abi-tray[data-visible])) .mini {
   inset-block-end: calc(86px + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mini,
-  .vinyl,
-  .mini[data-loading] .discKey::after {
+  .label,
+  .mini[data-loading] .groove {
     animation: none;
   }
-}
-
-/* ─── next and close are small keys: a faint face on a dark base that sinks when pressed
-   (they fit the 64px capsule: 44px + a 3px base), leaning toward the mouse (data-key) */
-.btn {
-  --depth: 3px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: 0 var(--depth) 0 rgb(0 0 0 / 0.35);
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    background-color var(--t-fast),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-.btn:hover {
-  background: rgb(255 255 255 / 0.16);
-  transform: translateY(-1px);
-  box-shadow: 0 calc(var(--depth) + 1px) 0 rgb(0 0 0 / 0.35);
-}
-.btn:active {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 rgb(0 0 0 / 0.35);
-  background: rgb(255 255 255 / 0.16);
-  transition-duration: 70ms;
+  .card,
+  .arm,
+  .grooveFill {
+    transition: none;
+  }
 }

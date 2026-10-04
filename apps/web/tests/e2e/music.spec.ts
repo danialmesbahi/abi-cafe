@@ -43,12 +43,22 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   await expect(page).toHaveURL(/\/journal$/)
   const mini = page.getByRole('region', { name: 'پخش‌کننده موسیقی' })
   await expect(mini).toBeVisible()
+  // a little record in the corner, folded; a tap opens its card
+  const puck = mini.getByRole('button', { name: new RegExp(`^«${second}»`) })
+  await expect(puck).toHaveAttribute('aria-expanded', 'false')
+  // (by keyboard: in dev, Next's indicator badge sits in the same corner)
+  await puck.press('Enter')
+  await expect(puck).toHaveAttribute('aria-expanded', 'true')
   await expect(mini).toContainText(second)
   await expect(mini.getByRole('button', { name: 'صفحه بعدی' })).toBeVisible()
   await expect(mini.getByRole('link', { name: /^رفتن به گرامافون/ })).toHaveAttribute('href', '/#music')
   await mini.getByRole('button', { name: /^توقف/ }).click()
   await expect(mini.getByRole('button', { name: /^پخش/ })).toBeVisible()
-  // by keyboard: in dev, Next's indicator badge sits over the capsule's far corner on phones
+  // Escape folds the card back into the record; a tap on the record opens it again
+  await page.keyboard.press('Escape')
+  await expect(puck).toHaveAttribute('aria-expanded', 'false')
+  await puck.press('Enter')
+  await expect(puck).toHaveAttribute('aria-expanded', 'true')
   await mini.getByRole('button', { name: 'بستن پخش‌کننده' }).press('Enter')
   await expect(mini).toBeHidden()
 })

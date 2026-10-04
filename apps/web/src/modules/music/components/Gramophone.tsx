@@ -10,6 +10,7 @@ import {
   seekAudio,
   setQueue,
   toggleAudio,
+  unlockAudio,
   usePlayer,
   type Playable,
 } from '@/modules/voices/components/player'
@@ -172,6 +173,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
   const choose = async (rec: RecordVM, from?: HTMLElement | null) => {
     if (busy.current) return
     getAnalyser() // create the audio graph inside the user gesture
+    unlockAudio() // …and let the record start after its flight (Safari asks for the gesture)
     if (placed === rec.id) {
       toggleAudio(toPlayable(rec))
       return
@@ -407,8 +409,11 @@ function Key({
 }
 
 /**
- * The crate: sleeves standing on a walnut shelf. One row of whole sleeves to flip through
- * (swipe, drag with a mouse, the arrows, or the arrow keys). «همه» opens the whole crate in a
+ * The crate: sleeves with their records peeking out of the top (the one on the platter is an
+ * empty sleeve). One row of whole sleeves to flip through (swipe, drag with a mouse, the arrows,
+ * or the arrow keys). At its two ends the rest of the crate stands in stacks, with how many
+ * each holds: sleeves rise out of the coming stack and sink into the other as the row moves,
+ * so it is plain there is more (a tap on a stack flips that way). «همه» opens the whole crate in a
  * panel over the page (nothing below moves); picking a record there puts it on.
  * The record on the platter stays in sight and wears the dancing bars.
  */
@@ -427,31 +432,72 @@ function Crate({
 }) {
   const [open, setOpen] = useState(false)
   const sheet = useRef<HTMLDialogElement>(null)
-  const [view, setView] = useState({ start: true, end: true, size: 100, at: 0 })
+  const [view, setView] = useState({ start: true, end: true, size: 100, at: 0, before: 0, after: 0, top: 0, h: 0 })
   const count = records.length
 
-  // Which part of the row is in sight (arrows, fades and the little meter follow it).
+  // Which part of the row is in sight (arrows, the stacks' counts and the little meter follow it),
+  // and the two stacks at its ends: a sleeve that leaves the row slides under its neighbour into
+  // a stack at the row's edge (each one deeper in the stack a little lower, smaller and darker);
+  // swiping on, the sleeve on top of the coming stack rises into the row. The sleeves only move
+  // (transforms on the button; the row's own layout and scrolling stay native).
   useEffect(() => {
     const list = listRef.current
     if (!list) return
+    let frame = 0
     const read = () => {
+      frame = 0
       // RTL: scrollLeft runs from 0 (start, right edge) to negative values (end)
       const pos = Math.abs(list.scrollLeft)
       const w = list.scrollWidth || 1
+      const box = list.getBoundingClientRect()
+      const cs = getComputedStyle(list)
+      const gutter = parseFloat(cs.paddingLeft) || 0
+      const gap = parseFloat(cs.columnGap) || 0
+      const wl = box.left + gutter
+      const wr = box.right - gutter
+      const rtl = cs.direction === 'rtl'
+      let left = 0
+      let right = 0
+      for (const li of Array.from(list.children) as HTMLElement[]) {
+        const r = li.getBoundingClientRect()
+        const step = r.width + gap
+        const outL = wl - r.left
+        const outR = r.right - wr
+        const out = outL > 0.5 ? outL : outR > 0.5 ? outR : 0
+        const d = out / step
+        if (d > 0.5) outL > 0.5 ? left++ : right++
+        const sink = 6 * Math.min(d, 4)
+        const tx = out === 0 ? 0 : outL > 0.5 ? outL - sink : -(outR - sink)
+        li.style.setProperty('--d', d.toFixed(3))
+        li.style.setProperty('--tx', `${tx.toFixed(1)}px`)
+        li.style.setProperty('--o', outL > 0.5 ? 'left' : 'right')
+        li.style.zIndex = String(10 - Math.ceil(d))
+        li.toggleAttribute('data-stacked', d > 0.35)
+        li.style.visibility = d > 5 ? 'hidden' : ''
+      }
+      const cover = list.querySelector<HTMLElement>('[data-cover]')
       setView({
         start: pos < 4,
         end: pos + list.clientWidth >= list.scrollWidth - 4,
         size: Math.min(100, (list.clientWidth / w) * 100),
         at: (pos / w) * 100,
+        before: rtl ? right : left,
+        after: rtl ? left : right,
+        top: cover ? cover.getBoundingClientRect().top - box.top : 0,
+        h: cover?.offsetHeight ?? 0,
       })
     }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read)
+    }
     read()
-    list.addEventListener('scroll', read, { passive: true })
-    const ro = new ResizeObserver(read)
+    list.addEventListener('scroll', onScroll, { passive: true })
+    const ro = new ResizeObserver(onScroll)
     ro.observe(list)
     return () => {
-      list.removeEventListener('scroll', read)
+      list.removeEventListener('scroll', onScroll)
       ro.disconnect()
+      cancelAnimationFrame(frame)
     }
   }, [count, listRef])
 
@@ -617,13 +663,12 @@ function Crate({
                 >
                   <span className={styles.sleeveArt}>
                     <span className={styles.peek} aria-hidden="true" />
-                    <span className={styles.cover}>
+                    <span className={styles.cover} data-cover>
                       {rec.sleeve ? <img src={rec.sleeve.src} alt="" loading="lazy" decoding="async" width={400} height={400} draggable={false} /> : <span className={styles.plain} />}
                     </span>
                     <span className={styles.badge} aria-hidden="true">
                       {on ? <Bars on={playing} className={styles.bars} /> : toFaDigits(String(i + 1).padStart(2, '0'))}
                     </span>
-                    <span className={styles.shelf} aria-hidden="true" />
                   </span>
                   <span className={styles.sleeveTitle}>{rec.title}</span>
                   <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
@@ -632,6 +677,17 @@ function Crate({
             )
           })}
         </ul>
+        {/* the stacks' edges: how many sleeves each holds; a tap flips that way */}
+        {view.before > 0 && (
+          <span className={styles.gutter} data-side="start" aria-hidden="true" style={{ top: view.top, height: view.h }} onClick={() => flip(-1)}>
+            <span className={styles.more}>{toFaDigits(view.before)}</span>
+          </span>
+        )}
+        {view.after > 0 && (
+          <span className={styles.gutter} data-side="end" aria-hidden="true" style={{ top: view.top, height: view.h }} onClick={() => flip(1)}>
+            <span className={styles.more}>+{toFaDigits(view.after)}</span>
+          </span>
+        )}
       </div>
       {overflow && (
         <div className={styles.meter} aria-hidden="true">
@@ -665,14 +721,14 @@ function Crate({
                 <li key={rec.id} style={{ '--label': TONE[rec.tone].label } as React.CSSProperties}>
                   <button type="button" className={styles.sleeve} data-on={on || undefined} aria-pressed={on && playing} onClick={() => pickFromSheet(rec)}>
                     <span className={styles.sleeveArt}>
+                      <span className={styles.peek} aria-hidden="true" />
                       <span className={styles.cover}>
                         {rec.sleeve ? <img src={rec.sleeve.src} alt="" loading="lazy" decoding="async" width={400} height={400} draggable={false} /> : <span className={styles.plain} />}
                       </span>
                       <span className={styles.badge} aria-hidden="true">
                         {on ? <Bars on={playing} className={styles.bars} /> : toFaDigits(String(i + 1).padStart(2, '0'))}
                       </span>
-                      <span className={styles.shelf} aria-hidden="true" />
-                    </span>
+                      </span>
                     <span className={styles.sleeveTitle}>{rec.title}</span>
                     <span className="sr-only">{on ? (playing ? '، توقف' : '، پخش') : '، گذاشتن روی گرامافون'}</span>
                   </button>

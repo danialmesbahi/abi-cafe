@@ -45,7 +45,8 @@ the admin (the seed does this automatically for files it finds).
   always visible (no hidden menu), that tucks away while you scroll down and returns when you
   scroll up. A small lenj rides its lower edge and sails to the section you are in (under the
   logo on the homepage). There is no second, bottom bar.
-  The bottom edge belongs to the page's own action (the menu's tray, the mini player).
+  The bottom edge belongs to the page's own action (the menu's tray); the mini player is only a
+  little record in a corner.
 - **Contrast**: category colours never carry small text on their own tint; small labels
   are navy on the tint. Sticky bars are navy so they never blend with content.
 - **Motion**: only transforms and opacity. Things that land overshoot a little (stamp);
@@ -157,14 +158,19 @@ the admin (the seed does this automatically for files it finds).
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into
-  the words beside it). On a desktop the gramophone stands on the same line as the crate's shelf and fills its
+  the words beside it). On a desktop the gramophone stands on the same line as the crate's sleeves and fills its
   whole column (no dark gap at the section's edge); the section keeps the same top and bottom
   room as every other section. Under it a
   deck: an «on air» red dot, the title, a groove for the time (playback controls always run
   left to right) and round keys on their own bases, like the hero's (previous, a cream
-  play/pause, next). The crate is a row of whole sleeves standing on a walnut shelf (three on
+  play/pause, next). The crate is a row of whole sleeves (three on
   a phone, four from a tablet up; never a sleeve cut at the edge; swipe, drag with a mouse,
-  arrows or arrow keys); «همه» opens the whole crate in its own night-blue panel over the page
+  arrows or arrow keys), each with its black record peeking out of the top (more on hover; the
+  record on the platter leaves an empty sleeve); no shelf under them. The rest of the crate
+  stands in a stack at each end of the row, with how many each holds: as the row moves, the
+  sleeve on top of the coming stack rises into the row and the one leaving slides under its
+  neighbour into the other stack (lower, smaller, darker; its record and title fade); a tap on a
+  stack flips that way; «همه» opens the whole crate in its own night-blue panel over the page
   (centred on a phone too, with the same close key), so nothing below moves; picking a record there puts it on. The
   playing sleeve wears dancing bars. The records are a queue: when one ends the next goes
   on. On a phone the gramophone, the deck and the crate share one screen.
@@ -195,11 +201,14 @@ the admin (the seed does this automatically for files it finds).
   proportions instead of growing a fifth taller.
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a
-  cream rim fills as you read down the page); it steps up above the mini player and the tray.
-- **Mini player**: away from the gramophone, a navy capsule like the header and the tray
-  (spanning the bottom edge on a phone, in the corner on a desktop): a little record whose
-  label is the sleeve and whose centre is play/pause, the title (back to the gramophone),
-  next, close, and a thin groove along its foot for how far the record has played.
+  cream rim fills as you read down the page); it steps up above the menu's tray.
+- **Mini player**: away from the gramophone, a little record in the corner across from the
+  back-to-top key, so it covers nothing: its label is the sleeve and turns under a cream
+  tonearm while the music plays (the arm lifts and a pause mark shows when it stops), and a thin
+  cream groove around it fills as the record plays. It always appears folded. A tap opens a
+  night-glass card out of the record: the title (back to the gramophone), a cream play/pause,
+  next, close. It folds back by itself after a few seconds, as soon as the page scrolls, with a
+  tap elsewhere or Escape.
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
 - **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.

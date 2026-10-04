@@ -119,14 +119,17 @@ the admin (the seed does this automatically for files it finds).
   share the row, and four or more become **the season's deck**: the card in hand lies on top
   and the next ones under it, turned a little like postcards on the café's table (their own
   colours show at the edges, so you see that there are more and how many). Beside it, the
-  season's list names every one (its colour with its drink, name, season, days left), the one
-  in hand in night blue, with «۲ از ۴» and two keys under it. A row, a key, a card's edge,
-  the arrow keys or a throw with the mouse deal: the top card slides off to the side and slips
-  under the deck while the rest move up (no motion with reduced motion).
-  Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
-  drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
-  line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
-  نمی‌شود», and a cream «تا هست، بچشش». The whole card is one link. One card spans the row;
+  season's list is a cream card of its own, «این فصل در آبی», every item a row in its card's
+  colours (its drink on a round tile of its sky, name, season, days left on a small pill); the
+  one in hand is lit in its card's sky and edged in its colour, with «۲ از ۴», the last and next
+  keys and a round pause key under it. A row, a key, a card's edge, the arrow keys or a throw
+  with the mouse deal: the top card slides off to the side and slips under the deck while the
+  rest move up. **The season turns over by itself**: every six and a half seconds the deck deals
+  the next card (on a phone the rail slides to it), a thin line along the lit row (on a phone,
+  the dot in view) filling until it does. It waits while the mouse is over it, while a key
+  inside has keyboard focus, while it is off screen or the tab is hidden, and for a while after
+  a finger touches it; the round key stops and starts it, and with reduced motion it never
+  moves by itself. The whole card is one link. One card spans the row;
   two or three sit side by side; phones stack them, each about a third of the screen. Then the
   day's picks as **the menu's own cards** (`HomePicks` renders `ItemCard`), so the homepage and
   the menu read as one place; + puts the drink on the same tray the menu shows. On the menu, a

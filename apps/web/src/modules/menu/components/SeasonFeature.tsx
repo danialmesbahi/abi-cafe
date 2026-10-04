@@ -21,6 +21,9 @@ export interface SeasonPick {
 }
 
 const two = (n: number) => toFaDigits(String(n).padStart(2, '0'))
+/** how long each card stays before the next (and how long a touch holds it) */
+const AUTO_MS = 6500
+const HOLD_MS = 12000
 
 /** Ticks once a second (the page itself may be cached for minutes; the clock never is). */
 function useNow() {
@@ -148,6 +151,41 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
     window.addEventListener('pointerup', up)
   }
 
+  // the season turns over by itself: every few seconds the next card (the deck deals, the rail
+  // slides). It waits while the mouse is over it, while a key inside has focus, while it is off
+  // screen or the tab is hidden, for a while after a finger touches it, and never moves with
+  // reduced motion; the guest's own key stops and starts it.
+  const box = useRef<HTMLDivElement>(null)
+  const [paused, setPaused] = useState(false)
+  const [still, setStill] = useState(true)
+  const [hover, setHover] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const [seen, setSeen] = useState(false)
+  const [awake, setAwake] = useState(true)
+  const touchedAt = useRef(0)
+  useEffect(() => {
+    setStill(matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const el = box.current
+    if (!el) return
+    const io = new IntersectionObserver(([en]) => setSeen(Boolean(en?.isIntersecting)), { threshold: 0.4 })
+    io.observe(el)
+    const vis = () => setAwake(!document.hidden)
+    document.addEventListener('visibilitychange', vis)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', vis)
+    }
+  }, [n])
+  const running = n > 1 && (deck || !wide) && !paused && !still && !hover && !focus && seen && awake
+  const next = useRef(() => {})
+  next.current = () => (deck ? deal(top + 1) : go(at + 1 >= n ? 0 : at + 1))
+  useEffect(() => {
+    if (!running) return
+    const wait = Math.max(AUTO_MS, touchedAt.current + HOLD_MS - Date.now())
+    const t = setTimeout(() => next.current(), wait)
+    return () => clearTimeout(t)
+  }, [running, top, at, deck])
+
   if (!n) return null
   const many = n > 1
   const daysLeft = (p: SeasonPick) => {
@@ -155,7 +193,24 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
     return left ? (left.days > 0 ? `${toFaDigits(left.days)} روز` : 'امروز آخر') : '–'
   }
   return (
-    <div className={s.season} data-count={Math.min(n, 3)} data-many={n > 3 || undefined} data-deck={deck || undefined}>
+    <div
+      ref={box}
+      className={s.season}
+      data-count={Math.min(n, 3)}
+      data-many={n > 3 || undefined}
+      data-deck={deck || undefined}
+      data-running={running || undefined}
+      style={{ '--auto': `${AUTO_MS}ms` } as React.CSSProperties}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}
+      onPointerDown={(e) => {
+        if (e.pointerType !== 'mouse') touchedAt.current = Date.now()
+      }}
+      onFocus={(e) => setFocus(e.target !== e.currentTarget && (e.target as HTMLElement).matches(':focus-visible'))}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocus(false)
+      }}
+    >
       <ul
         ref={rail}
         className={s.cards}
@@ -200,14 +255,17 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
       {n > 3 && (
         <nav className={s.index} aria-label="فهرست آیتم‌های فصلی">
           <p className={s.indexHead}>
-            آیتم‌های فصلی <span>• {toFaDigits(n)} تا</span>
+            <span className={s.indexTitle}>این فصل در آبی</span>
+            <span className={s.indexCount}>{toFaDigits(n)} آیتم</span>
           </p>
           <ol className={s.indexList}>
             {live.map((p, i) => (
               <li key={p.slug}>
-                <button type="button" className={s.row} aria-current={i === top || undefined} onClick={() => deal(i)}>
-                  <span className={`${s.swatch} ${t.theme}`} data-theme={p.season.theme} aria-hidden="true">
-                    <Image src={p.art} alt="" width={64} height={64} sizes="2.5rem" />
+                {/* each row wears its card's own colours; the one in hand is lit, and a thin
+                    line under it fills until the next card comes */}
+                <button type="button" className={`${s.row} ${t.theme}`} data-theme={p.season.theme} aria-current={i === top || undefined} onClick={() => deal(i)}>
+                  <span className={s.swatch} aria-hidden="true">
+                    <Image src={p.art} alt="" width={96} height={96} sizes="3rem" />
                   </span>
                   <span className={s.rowText}>
                     <strong>{p.title}</strong>
@@ -216,6 +274,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
                   <span className={s.rowLeft} suppressHydrationWarning>
                     {daysLeft(p)}
                   </span>
+                  {i === top && <span key={top} className={s.rowTime} aria-hidden="true" />}
                 </button>
               </li>
             ))}
@@ -234,6 +293,17 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
                 <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
+            <button type="button" className={s.pauseKey} aria-label={paused ? 'ادامه ورق خوردن خودکار' : 'نگه داشتن ورق خوردن خودکار'} aria-pressed={paused} onClick={() => setPaused((v) => !v)} hidden={still}>
+              {paused ? (
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M8 5.5v13l10-6.5z" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" />
+                </svg>
+              )}
+            </button>
           </div>
         </nav>
       )}
@@ -242,8 +312,19 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
       {many && (
         <div className={s.dots} role="group" aria-label="کارت‌های فصلی">
           {live.map((p, i) => (
-            <button key={p.slug} type="button" className={s.dotKey} aria-label={`کارت ${toFaDigits(i + 1)}: ${p.title}`} aria-current={i === at || undefined} onClick={() => go(i)} />
+            <button key={i === at ? `${p.slug}-${at}` : p.slug} type="button" className={s.dotKey} aria-label={`کارت ${toFaDigits(i + 1)}: ${p.title}`} aria-current={i === at || undefined} onClick={() => go(i)} />
           ))}
+          <button type="button" className={s.pauseKey} aria-label={paused ? 'ادامه ورق خوردن خودکار' : 'نگه داشتن ورق خوردن خودکار'} aria-pressed={paused} onClick={() => setPaused((v) => !v)} hidden={still}>
+              {paused ? (
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M8 5.5v13l10-6.5z" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" />
+                </svg>
+              )}
+            </button>
         </div>
       )}
     </div>

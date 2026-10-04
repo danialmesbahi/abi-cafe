@@ -101,6 +101,30 @@ test.describe('a desktop with four or more', () => {
     await expect(page.locator('[data-pos="0"] h3')).toHaveText(lastName!)
     for (const slug of [SECOND, ...MORE]) await setSeason(OFF, slug)
   })
+
+  test('the deck deals by itself every few seconds, waits under the mouse, and its key stops it', async ({ page }) => {
+    const on = { seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end }
+    for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(on, slug)
+    await page.goto('/')
+    const list = page.getByRole('navigation', { name: 'فهرست آیتم‌های فصلی' })
+    await list.scrollIntoViewIfNeeded()
+    await page.mouse.move(2, 2)
+    const top = page.locator('[data-pos="0"] h3')
+    const name = await top.textContent()
+    await expect(top).not.toHaveText(name!, { timeout: 9_000 })
+    // under the mouse it waits
+    await page.locator('[data-pos="0"]').hover()
+    const held = await top.textContent()
+    await page.waitForTimeout(7_500)
+    await expect(top).toHaveText(held!)
+    // the round key stops it, even with the mouse away
+    await list.getByRole('button', { name: 'نگه داشتن ورق خوردن خودکار' }).click()
+    await expect(list.getByRole('button', { name: 'ادامه ورق خوردن خودکار' })).toHaveAttribute('aria-pressed', 'true')
+    await page.mouse.move(2, 2)
+    await page.waitForTimeout(7_500)
+    await expect(top).toHaveText(held!)
+    for (const slug of [SECOND, ...MORE]) await setSeason(OFF, slug)
+  })
 })
 
 test('after its last day it is gone from the menu and the homepage', async ({ page }) => {

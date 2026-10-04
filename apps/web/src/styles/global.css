@@ -401,6 +401,19 @@ ol {
   padding-inline: 1.7em;
   --depth: 5px;
 }
+/* a round key with only an icon (the gramophone's and the music player's keys, the crate's
+   arrows): any colour above, its size from --btn-size (44px by default) */
+.btn--round {
+  flex: none;
+  width: var(--btn-size, var(--tap));
+  height: var(--btn-size, var(--tap));
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+.btn--round svg {
+  display: block;
+}
 /* a custom key (its own face and base) opts into the lean with data-key */
 [data-key] {
   translate: calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px);

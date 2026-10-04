@@ -20,42 +20,9 @@
   }
 }
 
-/* ─── the key */
+/* ─── the key: the site's round key (.btn .btn--round, navy) with a record on it */
 .puck {
-  --depth: 4px;
-  position: relative;
-  display: block;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--abi-900);
-  cursor: pointer;
-  box-shadow:
-    0 var(--depth) 0 var(--abi-950),
-    0 14px 26px -12px rgb(14 18 56 / 0.7);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-@media (hover: hover) {
-  .puck:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 calc(var(--depth) + 2px) 0 var(--abi-950),
-      0 16px 28px -12px rgb(14 18 56 / 0.7);
-  }
-}
-.puck:active {
-  transform: translateY(var(--depth));
-  box-shadow:
-    0 0 0 var(--abi-950),
-    0 8px 18px -12px rgb(14 18 56 / 0.7);
-  transition-duration: 70ms;
+  --btn-size: 52px;
 }
 .puck:focus-visible {
   outline: 3px solid var(--abi-300);
@@ -262,7 +229,7 @@
   }
 }
 
-/* the keys: round faces on their own bases, like every key on the site */
+/* the keys: the site's round keys (.btn .btn--round), previous / next navy-blue, play cream */
 .keys {
   direction: ltr;
   display: flex;
@@ -270,67 +237,8 @@
   justify-content: center;
   gap: 0.75rem;
 }
-.play,
-.btn {
-  --depth: 3px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    background-color var(--t-fast),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-.play svg,
-.btn svg {
-  display: block;
-}
 .play {
-  width: 50px;
-  height: 50px;
-  background: var(--cream);
-  color: var(--abi-950);
-  box-shadow: 0 var(--depth) 0 #a8925f;
-}
-.btn {
-  background: var(--abi-800);
-  color: var(--cream);
-  box-shadow: 0 var(--depth) 0 #060922;
-}
-.btn:disabled {
-  opacity: 0.4;
-  box-shadow: none;
-  cursor: default;
-}
-@media (hover: hover) {
-  .play:hover,
-  .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
-  .btn:hover:not(:disabled) {
-    background: var(--abi-700);
-  }
-}
-.play:active,
-.btn:active:not(:disabled) {
-  transform: translateY(var(--depth));
-  box-shadow: none;
-  transition-duration: 70ms;
-}
-.info:focus-visible,
-.play:focus-visible,
-.btn:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: 2px;
+  --btn-size: 50px;
 }
 
 /* On the menu the tray owns the bottom edge: the key steps up with the back-to-top key. */

@@ -93,13 +93,13 @@ export function MiniPlayer() {
         </Link>
         {/* like the deck's keys, left to right in every language: previous, play / pause, next */}
         <div className={styles.keys}>
-          <button type="button" className={styles.btn} data-key aria-label="صفحه قبلی" disabled={p.queueSize < 2} onClick={prevTrack}>
+          <button type="button" className="btn btn--blue btn--round" aria-label="صفحه قبلی" disabled={p.queueSize < 2} onClick={prevTrack}>
             <PrevIcon size={20} />
           </button>
-          <button type="button" className={styles.play} data-key aria-label={p.playing ? 'توقف موسیقی' : 'پخش موسیقی'} onClick={togglePause}>
+          <button type="button" className={`btn btn--cream btn--round ${styles.play}`} aria-label={p.playing ? 'توقف موسیقی' : 'پخش موسیقی'} onClick={togglePause}>
             {p.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
           </button>
-          <button type="button" className={styles.btn} data-key aria-label="صفحه بعدی" disabled={p.queueSize < 2} onClick={nextTrack}>
+          <button type="button" className="btn btn--blue btn--round" aria-label="صفحه بعدی" disabled={p.queueSize < 2} onClick={nextTrack}>
             <NextIcon size={20} />
           </button>
         </div>
@@ -108,8 +108,7 @@ export function MiniPlayer() {
       <button
         type="button"
         data-puck
-        data-key
-        className={styles.puck}
+        className={`btn btn--round ${styles.puck}`}
         aria-expanded={open}
         aria-controls="mini-card"
         aria-label={`«${title}»، ${p.playing ? 'در حال پخش' : 'مکث'}`}

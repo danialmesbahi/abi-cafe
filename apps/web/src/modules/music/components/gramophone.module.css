@@ -33,17 +33,11 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(2 3 16 / 0.55), transparent);
 }
-/* phones and tablets: the gramophone and the deck stand side by side, the gramophone at the
-   reading start (on the right, as on a desktop), the deck beside it, the crate under both, so
-   the section stays short on every phone (iPhone SE to Pro Max, browser or installed app) */
+/* phones and tablets: the homepage's grid places the stage, the deck and the crate (as on a
+   desktop): the gramophone at the reading start beside the section's words, the deck and the
+   crate across the whole width under them (home.module.css) */
 @media (max-width: 959px) {
-  .gramophone {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-    grid-template-areas:
-      'stage deck'
-      'crate crate';
-    gap: var(--s2) 0.35rem;
-  }
+  .gramophone,
   .gramophone .side {
     display: contents;
   }
@@ -58,6 +52,7 @@
     width: 112%;
     max-width: 22rem;
     justify-self: center;
+    align-self: center;
     margin: -8% -6% -10%;
     translate: 4% 0;
     /* its sound stays short of the deck beside it */
@@ -102,6 +97,12 @@
 }
 .overlay {
   overflow: visible;
+}
+/* the picture and its moving overlay on layers of their own: the turning record and the waves
+   repaint only the overlay, never the picture under it with its drop shadow (phones stay cool) */
+.body,
+.overlay {
+  will-change: transform;
 }
 
 /* sound leaving the horn: three arcs as wide as the mouth that widen out of the bell and fade,
@@ -491,84 +492,24 @@
   color: #ffb4a8;
 }
 
-/* round keys: a face on its own base (the hero's keys, made round) */
+/* the deck's keys are the site's round keys (.btn .btn--round, global.css); only their size is
+   set here */
 .key {
-  --size: 48px;
-  --depth: 4px;
-  --face: var(--abi-800);
-  --base: #060922;
-  --fg: var(--cream);
-  --ring: rgb(244 229 191 / 0.22);
-  position: relative;
-  display: inline-grid;
-  width: var(--size);
-  height: calc(var(--size) + var(--depth));
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  --btn-size: 48px;
 }
 .key[data-big] {
-  --size: 64px;
+  --btn-size: 64px;
   --depth: 5px;
-  --face: var(--cream);
-  --base: #a8925f;
-  --fg: var(--abi-950);
-  --ring: transparent;
 }
-/* phones: smaller keys (still 44px), so the deck fits its column */
+/* phones: smaller keys (still 44px), so the deck stays short */
 @media (max-width: 599px) {
   .key {
-    --size: 44px;
-    --depth: 3px;
+    --btn-size: 44px;
   }
   .key[data-big] {
-    --size: 54px;
+    --btn-size: 54px;
     --depth: 4px;
   }
-}
-.keyBase {
-  position: absolute;
-  inset: var(--depth) 0 0;
-  border-radius: 50%;
-  background: var(--base);
-}
-.keyFace {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: var(--face);
-  box-shadow: inset 0 0 0 2px var(--ring);
-  transition: transform var(--t-fast) var(--ease-light);
-}
-.keyFace svg {
-  display: block;
-}
-@media (hover: hover) {
-  .key:hover:not(:disabled) .keyFace {
-    transform: translateY(-2px);
-  }
-}
-.key:active:not(:disabled) .keyFace {
-  transform: translateY(var(--depth));
-  transition-duration: 70ms;
-}
-.key:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.key:focus-visible {
-  outline: none;
-}
-.key:focus-visible .keyFace {
-  outline: 3px solid var(--cream);
-  outline-offset: 3px;
 }
 .loader {
   width: 24px;
@@ -611,62 +552,17 @@
   align-items: center;
   gap: 0.4rem;
 }
-.arrow {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.08);
-  color: var(--cream);
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    opacity var(--t-fast);
-}
-.arrow:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.18);
-}
-.arrow:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-/* on touch screens the row is simply swiped */
+/* the crate's arrows and «همه» are the site's keys (.btn); on touch screens the row is simply
+   swiped, so the arrows step aside */
 @media (hover: none) {
-  .arrow:not(.sheetClose) {
+  .arrow {
     display: none;
   }
 }
 .toggle {
-  display: inline-flex;
-  align-items: center;
   gap: 0.4rem;
-  min-height: var(--tap);
   padding-inline: 0.85rem 1rem;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.08);
-  color: var(--cream);
-  font: inherit;
   font-size: var(--step--1);
-  font-weight: 800;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--t-fast);
-}
-.toggle:hover {
-  background: rgb(255 255 255 / 0.18);
-}
-.toggle[aria-pressed='true'] {
-  background: var(--cream);
-  color: var(--abi-950);
-}
-.arrow:focus-visible,
-.toggle:focus-visible {
-  outline: 3px solid var(--cream);
-  outline-offset: 2px;
 }
 /* the panel takes focus itself when it opens (no ring on its close key after a tap) */
 .sheet:focus {
@@ -676,6 +572,8 @@
 .railWrap {
   --lift: 2.4rem;
   position: relative;
+  /* the sleeves are drawn up to z 1000: they stay inside this box, under the page's header */
+  isolation: isolate;
 }
 @media (max-width: 599px) {
   .railWrap {
@@ -1027,46 +925,6 @@
   }
 }
 
-/* ─── the crate's arrows and «همه» are keys too, like the deck's: a night-blue face on a
-   darker base that lifts, sinks when pressed and leans toward the mouse (data-key) */
-.arrow,
-.toggle {
-  --depth: 4px;
-  --kbase: #060922;
-  background: var(--abi-800);
-  box-shadow: 0 var(--depth) 0 var(--kbase);
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    background-color var(--t-fast),
-    opacity var(--t-fast),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-.arrow:hover:not(:disabled),
-.toggle:hover {
-  background: var(--abi-700);
-  transform: translateY(-2px);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--kbase);
-}
-.arrow:active:not(:disabled),
-.toggle:active {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 var(--kbase);
-  transition-duration: 70ms;
-}
-.toggle[aria-pressed='true'] {
-  --kbase: #a8925f;
-  background: var(--cream);
-  box-shadow: 0 var(--depth) 0 var(--kbase);
-}
-.toggle[aria-pressed='true']:hover {
-  background: var(--cream);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--kbase);
-}
-.arrow:disabled {
-  box-shadow: none;
-}
-
 /* ─── the whole crate, in its own panel: «همه» opens it over the page, so nothing below moves.
    A night-blue box of shelves; a tap on a sleeve puts that record on; Escape, the close key or
    a tap outside put the crate away. */
@@ -1111,12 +969,10 @@
   padding: 1rem 1.25rem 0.75rem;
   border-block-end: 1px solid rgb(244 229 191 / 0.1);
 }
-/* the close key: the crate's arrow key, the same on every screen (touch screens too) */
+/* the close key: a round key of the site's, the same on every screen (touch screens too) */
 .sheetClose {
-  flex: none;
   -webkit-appearance: none;
   appearance: none;
-  -webkit-tap-highlight-color: transparent;
 }
 .sheetTitle {
   font-family: var(--font-display);

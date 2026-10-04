@@ -55,6 +55,12 @@ const toPlayable = (rec: RecordVM): Playable => ({
   artwork: rec.sleeve?.src,
 })
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/**
+ * The horn breathes with the music only where there is a mouse: on a phone the music skips the
+ * Web Audio graph and the analyser altogether (the waves keep their own gentle rhythm), which
+ * keeps the phone cool.
+ */
+const breathes = () => matchMedia('(pointer: fine)').matches
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /**
@@ -106,7 +112,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
     const waves = wavesRef.current
     if (!waves) return
     cancelAnimationFrame(rafRef.current)
-    if (!playing || !near || reduced()) {
+    if (!playing || !near || reduced() || !breathes()) {
       waves.style.setProperty('--amp', '0')
       return
     }
@@ -186,7 +192,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
 
   const choose = async (rec: RecordVM, from?: HTMLElement | null) => {
     if (busy.current) return
-    getAnalyser() // create the audio graph inside the user gesture
+    if (breathes()) getAnalyser() // create the audio graph inside the user gesture
     unlockAudio() // …and let the record start after its flight (Safari asks for the gesture)
     if (placed === rec.id) {
       toggleAudio(toPlayable(rec))
@@ -218,7 +224,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
   const n = records.length
   const play = (e: React.MouseEvent<HTMLElement>) => {
     if (current) {
-      getAnalyser()
+      if (breathes()) getAnalyser()
       toggleAudio(toPlayable(current))
     } else if (records[0]) void choose(records[0], e.currentTarget)
   }
@@ -406,7 +412,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
   )
 }
 
-/** A round key on its own base, like the hero's keys: it sinks onto the base when pressed. */
+/** A round key of the site's own (.btn--round): navy-blue, or cream for play / pause. */
 function Key({
   label,
   big,
@@ -421,9 +427,15 @@ function Key({
   children: React.ReactNode
 }) {
   return (
-    <button type="button" className={styles.key} data-key data-big={big || undefined} aria-label={label} disabled={disabled} onClick={onClick}>
-      <span className={styles.keyBase} aria-hidden="true" />
-      <span className={styles.keyFace}>{children}</span>
+    <button
+      type="button"
+      className={`btn btn--round ${big ? 'btn--cream' : 'btn--blue'} ${styles.key}`}
+      data-big={big || undefined}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
     </button>
   )
 }
@@ -637,16 +649,16 @@ const Crate = memo(function Crate({
         <div className={styles.tools}>
           {overflow && (
             <>
-              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
+              <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
                 <ChevronStart size={20} />
               </button>
-              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
+              <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
                 <ChevronEnd size={20} />
               </button>
             </>
           )}
           {overflow && (
-            <button type="button" className={styles.toggle} data-key aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <button type="button" className={`btn btn--blue ${styles.toggle}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
               <GridIcon />
               <span>همه</span>
             </button>
@@ -721,7 +733,7 @@ const Crate = memo(function Crate({
             <h3 id="crate-all-title" className={styles.sheetTitle}>
               همه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
             </h3>
-            <button type="button" className={`${styles.arrow} ${styles.sheetClose}`} data-key aria-label="بستن جعبه" onClick={() => setOpen(false)}>
+            <button type="button" className={`btn btn--blue btn--round ${styles.sheetClose}`} aria-label="بستن جعبه" onClick={() => setOpen(false)}>
               <CloseIcon size={20} />
             </button>
           </header>

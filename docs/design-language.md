@@ -56,9 +56,11 @@ the admin (the seed does this automatically for files it finds).
 - **Every button is a key** (the hero's keys, `src/ui/HeroLinks`, are the model): a face on a
   darker base of the same ink, lifting a little on hover, sinking onto its base when pressed,
   a warm light passing over it, and leaning toward the mouse. The global `.btn` is such a key
-  (variants: navy, blue, clay/red, cream, ghost = cream face with an ink rim, ghost-light);
-  custom buttons (the menu's +, «به سینی اضافه کن», the die, the tray, the gramophone's keys,
-  the crate's arrows, the mini player, the journal's share) draw their own base with a
+  (variants: navy, blue, clay/red, cream, ghost = cream face with an ink rim, ghost-light;
+  `.btn--round` makes any of them a round icon key, sized by `--btn-size`: the gramophone's
+  deck, the crate's arrows and «همه», the mini player and its card use these, no styles of their
+  own); custom buttons (the menu's +, «به سینی اضافه کن», the die, the tray, the journal's
+  share) draw their own base with a
   `box-shadow` and add `data-key`; `ui/KeyMagnet` (one listener for the site) gives every
   `.btn` and `[data-key]` the lean. Chips and filters are toggles, not keys.
 - **Drawings stand on their own**: a drink is shown as its drawing alone, no coaster, plate or
@@ -177,9 +179,12 @@ the admin (the seed does this automatically for files it finds).
   stack flips that way; «همه» opens the whole crate in its own night-blue panel over the page
   (centred on a phone too, with the same close key), so nothing below moves; picking a record there puts it on. The
   playing sleeve wears dancing bars. The records are a queue: when one ends the next goes
-  on. On phones and tablets the gramophone and the deck stand side by side (the gramophone at the
-  reading start, as on a desktop) with the crate under both, so the whole section fits about one
-  screen on every phone. The crate's row is not scrolled: every sleeve places itself in CSS from
+  on. On phones and tablets the gramophone stands at the reading start beside the section's words
+  (as on a desktop), and the deck and the crate run the whole width under them, so the section
+  stays short on every phone and the keys stay big. The crate's sleeves are drawn inside their
+  own stacking context, never over the page's header. On a phone the music skips the Web Audio
+  analyser (the horn's waves keep their own rhythm), and the drawing and its moving overlay sit on
+  layers of their own, so the turning record never repaints the picture: the phone stays cool. The crate's row is not scrolled: every sleeve places itself in CSS from
   its index and the crate's first sleeve (--f); while a hand drags, --f follows the finger
   exactly (sleeves and the meter move with it, nothing re-renders); let go, and it settles on the
   nearest sleeve by a CSS transition (a flick goes one further). A sleeve leaving the row always

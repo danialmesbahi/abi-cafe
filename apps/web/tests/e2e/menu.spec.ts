@@ -42,6 +42,7 @@ test.describe('QR → menu', () => {
   test('Persian-aware search finds items across spelling variants and handles no results', async ({ page }) => {
     await page.goto('/menu')
     await expect(page.getByText(/بخیر/).first()).toBeVisible() // the greeting is set once the page is interactive
+    await page.getByRole('button', { name: 'جستجو', exact: true }).click()
     const box = page.getByRole('searchbox', { name: 'جستجو در منو' })
     const results = page.getByRole('region', { name: 'نتیجه جستجو' })
     await box.fill('لته') // matches لته, آیس لته
@@ -53,12 +54,20 @@ test.describe('QR → menu', () => {
     await expect(page.getByText('در منو نیست')).toBeVisible()
   })
 
-  test('the table serves the drink of the hour, and its tag opens it', async ({ page }) => {
+  test('the table follows the hour: navy at night, and the hour’s own greeting', async ({ page }) => {
+    await page.goto('/menu?hour=night')
+    await expect(page.getByText('شب بخیر')).toBeVisible()
+    await expect(page.locator('header[data-part="night"]')).toBeVisible()
     await page.goto('/menu?hour=evening')
     await expect(page.getByText('عصر بخیر')).toBeVisible()
-    await page.getByRole('button', { name: /پیشنهاد این ساعت\s*چای کرک/ }).click()
-    await expect(page.getByRole('dialog', { name: 'چای کرک' })).toBeVisible()
-    await expect(page).toHaveURL(/\?.*item=karak/)
+  })
+
+  test('a seasonal drink sits in its own quiet line and opens', async ({ page }) => {
+    await page.goto('/menu')
+    const line = page.getByRole('region', { name: 'فقط این فصل' })
+    test.skip((await line.count()) === 0, 'no seasonal item today')
+    await line.getByRole('button').first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
   })
 
   test('the die opens a real item', async ({ page }) => {

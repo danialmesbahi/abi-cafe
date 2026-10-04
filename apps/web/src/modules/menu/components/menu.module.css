@@ -12,76 +12,49 @@
   --rail-top: 0px;
 }
 
-/* where the hero's «بریم سراغ منو» lands: just under the header */
-.start {
-  display: block;
-  scroll-margin-top: calc(var(--header-space) - 8px);
-}
+/* ─────────── the menu's bar: the categories, the search, the flavour map and the die in one navy
+   bar that stays at hand (sticky under the header). On a phone the search is a key that opens a
+   field over the categories; on a desktop the field is always there. */
 
-/* tools: they lie on the table, so they take its ink (--on, set by menuHero.module.css) */
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-block-start: var(--s2);
+.bar {
+  position: sticky;
+  top: var(--rail-top);
+  z-index: 20;
+  background: var(--abi-900);
+  color: var(--cream);
+  box-shadow: 0 12px 24px -16px rgb(14 18 56 / 0.8);
+  transition: top 420ms var(--ease-slide);
 }
-.search {
-  flex: 1 1 100%;
+.barInner {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding-inline: 1rem 0.5rem;
-  border-radius: var(--r-pill);
-  border: 1.5px solid rgb(27 37 99 / 0.14);
-  background: #fff;
-  color: var(--abi-900);
+  gap: 6px;
+  padding: 6px var(--gutter);
 }
-.search svg {
+@media (min-width: 900px) {
+  .bar {
+    width: min(100% - 2 * var(--gutter), 76rem);
+    margin-inline: auto;
+    border-radius: var(--r-pill);
+  }
+  .barInner {
+    padding: 6px;
+    gap: 8px;
+  }
+}
+.barKey {
   flex: none;
-  color: var(--abi-600);
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--step-0);
-  color: inherit;
-  outline: none;
-}
-.search input::placeholder {
-  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
-}
-.search:focus-within {
-  outline: 3px solid var(--abi-400);
-  outline-offset: 2px;
-}
-/* the search takes its own row; the view switch and the die share the next */
-.viewSwitch button,
-.die span {
-  white-space: nowrap;
-}
-.viewSwitch {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: color-mix(in oklab, var(--on, var(--abi-900)) 7%, transparent);
-  border: 1px solid color-mix(in oklab, var(--on, var(--abi-900)) 16%, transparent);
-}
-.viewSwitch button,
-.die {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  min-height: 44px;
-  padding: 0 1rem;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
   border-radius: var(--r-pill);
-  background: none;
-  color: var(--on, var(--abi-900));
+  background: rgb(255 255 255 / 0.08);
+  color: var(--cream);
   font: inherit;
   font-size: var(--step--1);
   font-weight: 800;
@@ -91,34 +64,192 @@
     color var(--t-fast);
   -webkit-tap-highlight-color: transparent;
 }
-.viewSwitch button[aria-pressed='true'] {
-  background: var(--on, var(--abi-900));
-  color: var(--table, var(--cream));
+.barKey:hover {
+  background: rgb(255 255 255 / 0.16);
 }
-.die {
-  background: var(--red);
-  color: #fff;
-  padding-inline: 0.5rem 1rem;
-  box-shadow: 0 8px 20px -10px rgb(216 65 47 / 0.8);
-}
-.die svg {
+.barKey[aria-pressed='true'] {
+  background: var(--cream);
   color: var(--abi-900);
 }
-/* a phone keeps the die to its face, so the switch and the die share one row */
-@media (max-width: 520px) {
-  .die {
-    justify-content: center;
-    width: 52px;
-    min-height: 52px;
-    padding: 0;
-    border-radius: 50%;
+.barLabel {
+  display: none;
+}
+@media (min-width: 900px) {
+  .barKey:has(.barLabel) {
+    padding-inline: 0.9rem 1rem;
   }
-  .die span {
-    display: none;
+  .barLabel {
+    display: inline;
+    white-space: nowrap;
   }
 }
-.die:active {
-  transform: scale(0.96);
+
+/* search: a key on a phone, a field on a desktop */
+.search {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.searchField {
+  display: none;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 1rem 2.6rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--abi-900);
+  font: inherit;
+  font-size: var(--step-0);
+  outline: none;
+}
+.searchField::placeholder {
+  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+}
+.searchField:focus-visible {
+  outline: 3px solid var(--abi-400);
+  outline-offset: 2px;
+}
+.searchClose {
+  position: absolute;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-100);
+  color: var(--abi-900);
+  cursor: pointer;
+}
+/* searching on a phone: the field takes the whole bar */
+.bar[data-searching] .search {
+  flex: 1;
+  gap: 6px;
+}
+.bar[data-searching] .searchField {
+  display: block;
+}
+.bar[data-searching] .search > .barKey {
+  display: none;
+}
+.bar[data-searching] .railScroll,
+.bar[data-searching] .search ~ .barKey,
+.bar[data-searching] .die {
+  display: none;
+}
+@media (min-width: 900px) {
+  .search {
+    order: 9;
+    width: 15rem;
+  }
+  .search > .barKey {
+    display: none;
+  }
+  .searchField {
+    display: block;
+  }
+  .bar[data-searching] .search {
+    flex: none;
+  }
+  .bar[data-searching] .railScroll,
+  .bar[data-searching] .search ~ .barKey {
+    display: flex;
+  }
+  .bar[data-searching] .die {
+    display: grid;
+  }
+}
+
+/* the categories: chips that scroll, fading at the edges so you can tell there are more */
+.railScroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask: linear-gradient(to left, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask: linear-gradient(to left, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.railScroll::-webkit-scrollbar {
+  display: none;
+}
+.railList {
+  list-style: none;
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  margin: 0;
+  padding: 0 8px;
+}
+.coasterLink {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding-block: 4px;
+  padding-inline: 4px 14px;
+  border-radius: var(--r-pill);
+  color: color-mix(in oklab, var(--cream) 80%, transparent);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: var(--step--1);
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.coasterDisc {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--abi-800) 70%, var(--abi-600));
+  box-shadow: inset 0 0 0 1.5px rgb(244 229 191 / 0.25);
+  overflow: hidden;
+  transition: transform var(--t-base) var(--ease-stamp);
+}
+.coasterDisc img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  scale: 1.3;
+  translate: 0 2px;
+}
+.coasterLink:hover {
+  color: var(--cream);
+  background: rgb(255 255 255 / 0.08);
+}
+.coasterLink[aria-current='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.coasterLink[aria-current='true'] .coasterDisc {
+  background: var(--abi-400);
+  box-shadow: none;
+  transform: rotate(-12deg);
+}
+
+/* the die: a red key on its base, for the undecided */
+.die {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--abi-900);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .die[data-rolling] svg {
   animation: roll 700ms var(--ease-stamp);
@@ -138,10 +269,98 @@
   }
 }
 
-/* ─────────── this hour */
+/* ─────────── only this season: one quiet line, never louder than the menu */
+
+.season {
+  padding-block: var(--s3) 0;
+}
+.seasonTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-block-end: 0.5rem;
+  font-weight: 900;
+  font-size: var(--step--1);
+  color: var(--red-ink);
+}
+.seasonDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.18);
+}
+.seasonList {
+  list-style: none;
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.seasonList::-webkit-scrollbar {
+  display: none;
+}
+.seasonList li {
+  flex: none;
+}
+.seasonItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding-block: 0.25rem;
+  padding-inline: 0.3rem 1rem;
+  border: 1.5px solid color-mix(in oklab, var(--red-ink) 30%, transparent);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    transform var(--t-base) var(--ease-stamp);
+  -webkit-tap-highlight-color: transparent;
+}
+.seasonItem:hover {
+  border-color: var(--red-ink);
+  transform: translateY(-2px);
+}
+.seasonArt {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+.seasonArt img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.seasonWords b {
+  display: block;
+  font-weight: 900;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.seasonWords small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--red-ink);
+  white-space: nowrap;
+}
+
+/* ─────────── this hour: small cards on a shelf you swipe, each drink standing on its own */
 
 .picks {
-  padding-block: var(--s5) var(--s1);
+  padding-block: var(--s4) 0;
 }
 .picksTitle {
   display: flex;
@@ -162,9 +381,9 @@
 .picksList {
   list-style: none;
   display: flex;
-  gap: var(--s2);
+  gap: 0.75rem;
   margin: 0;
-  padding-block: var(--s1) var(--s2);
+  padding-block: 1.9rem 0.6rem;
   padding-inline: max(var(--gutter), calc((100% - 76rem) / 2));
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -178,58 +397,68 @@
   flex: none;
   scroll-snap-align: start;
 }
-.picksList button {
+.pick {
   display: grid;
   justify-items: center;
-  gap: 0.2rem;
-  width: 112px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
+  align-content: start;
+  width: 132px;
+  /* the same height as its placeholder, so nothing moves when the hour's drinks arrive */
+  height: 150px;
+  padding: 0 0.6rem 0.75rem;
+  border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
+  border-radius: 22px;
+  background: #fff;
   color: var(--abi-900);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    transform var(--t-base) var(--ease-stamp);
   -webkit-tap-highlight-color: transparent;
 }
+.pick:hover {
+  border-color: color-mix(in oklab, var(--abi-600) 50%, transparent);
+  transform: translateY(-3px);
+}
 .pickArt {
-  position: relative;
   display: grid;
-  place-items: center;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #fff 0 34%, var(--abi-100) 35% 100%);
-  border: 2px solid var(--abi-200);
-  transition: transform var(--t-base) var(--ease-stamp);
+  place-items: end center;
+  width: 100%;
+  height: 106px;
+  margin-block-start: -1.5rem;
 }
 .pickArt img {
-  width: 96px;
-  height: 96px;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
   object-fit: contain;
-  translate: 0 -6px;
+  transition: transform 420ms var(--ease-stamp);
+  transform-origin: 50% 90%;
 }
-.picksList button:hover .pickArt,
-.picksList button:focus-visible .pickArt {
-  transform: translateY(-4px) rotate(-4deg);
-}
-.pickGhost {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-  width: 112px;
-}
-.pickGhost .pickArt {
-  border-style: dashed;
-  background: var(--abi-50);
+.pick:hover .pickArt img {
+  transform: translateY(-4px) rotate(-3deg);
 }
 .pickName {
-  font-weight: 800;
-  font-size: var(--step--1);
-  text-align: center;
+  margin-block-start: 0.4rem;
+  font-weight: 900;
+  font-size: 0.86rem;
   line-height: 1.5;
 }
+.pickPrice {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+.pickGhost {
+  width: 132px;
+  height: 150px;
+  border-radius: 22px;
+  border: 1.5px dashed var(--abi-200);
+  background: var(--abi-50);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .picksList li {
+  .picksList li:not(.pickGhost) {
     animation: dropIn 560ms var(--ease-stamp) both;
     animation-delay: calc(var(--i) * 70ms);
   }
@@ -239,94 +468,6 @@
     opacity: 0;
     transform: translateY(-18px) scale(0.9);
   }
-}
-
-/* ─────────── the coaster rail: a navy bar of its own, never confused with the drinks */
-
-.rail {
-  position: sticky;
-  top: var(--rail-top);
-  z-index: 20;
-  margin-block-start: var(--s2);
-  background: var(--abi-900);
-  box-shadow: 0 12px 24px -16px rgb(14 18 56 / 0.8);
-  transition: top 420ms var(--ease-slide);
-}
-@media (min-width: 900px) {
-  .rail {
-    width: min(100% - 2 * var(--gutter), 76rem);
-    margin-inline: auto;
-    border-radius: var(--r-pill);
-  }
-}
-.railScroll {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.railScroll::-webkit-scrollbar {
-  display: none;
-}
-.railList {
-  list-style: none;
-  display: flex;
-  gap: 4px;
-  width: max-content;
-  margin: 0 auto;
-  padding: 7px var(--gutter);
-}
-@media (min-width: 900px) {
-  .railList {
-    padding-inline: 7px;
-  }
-}
-.coasterLink {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 46px;
-  padding-block: 3px;
-  padding-inline: 3px 14px;
-  border-radius: var(--r-pill);
-  color: color-mix(in oklab, var(--cream) 78%, transparent);
-  text-decoration: none;
-  font-weight: 800;
-  font-size: var(--step--1);
-  white-space: nowrap;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.coasterDisc {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--abi-800);
-  overflow: hidden;
-  transition: transform var(--t-base) var(--ease-stamp);
-}
-.coasterDisc img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  scale: 1.25;
-  translate: 0 2px;
-}
-.coasterLink:hover {
-  color: var(--cream);
-  background: rgb(255 255 255 / 0.08);
-}
-.coasterLink[aria-current='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.coasterLink[aria-current='true'] .coasterDisc {
-  background: var(--abi-400);
-  transform: rotate(-12deg);
 }
 
 /* ─────────── sections */
@@ -393,27 +534,27 @@
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s2) 0.8rem;
+  gap: var(--s5) 0.8rem;
   margin: 0;
-  padding: var(--s3) 0 0;
+  padding: var(--s4) 0 0;
 }
 @media (min-width: 640px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s3) var(--s2);
+    gap: var(--s5) var(--s2);
   }
 }
 @media (min-width: 1000px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s4) var(--s3);
+    gap: var(--s6) var(--s3);
   }
 }
 .cardLi {
   min-width: 0;
 }
-/* a white card, flat with a fine edge: the drawing in a panel of its own on top, the words below
-   with room to breathe, the price on the card's foot beside the + key */
+/* a white card, flat with a fine edge; the drawing stands on its own and rises a little past the
+   card's top, the words sit under it, the price and the + key on its foot */
 .card {
   position: relative;
   height: 100%;
@@ -430,7 +571,7 @@
   grid-template-rows: auto 1fr auto;
   width: 100%;
   height: 100%;
-  padding: 0;
+  padding: 0 0.9rem 0.8rem;
   border: 0;
   border-radius: inherit;
   background: none;
@@ -440,47 +581,45 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* the panel: the category's own tint, every drawing at the same size on the same line */
+/* every drawing in the same box, standing on the same line */
 .cardArt {
   position: relative;
   display: grid;
-  place-items: center;
-  aspect-ratio: 1 / 0.86;
+  place-items: end center;
   min-width: 0;
-  margin: 7px 7px 0;
-  border-radius: 18px;
-  background:
-    radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 0.75), transparent 70%),
-    color-mix(in oklab, var(--cat-soft, var(--abi-100)) 70%, var(--paper));
-  overflow: hidden;
+  height: clamp(132px, 36vw, 210px);
+  margin: calc(-1 * var(--s4)) -0.3rem 0;
 }
 .cardImg {
-  width: 100%;
+  width: auto;
   height: 100%;
+  max-width: 100%;
   object-fit: contain;
-  scale: 1.16;
-  translate: 0 1%;
   transition: transform 460ms var(--ease-stamp);
-  transform-origin: 50% 85%;
+  transform-origin: 50% 88%;
 }
 .cardEmblem {
   display: grid;
   place-items: center;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cat-soft, var(--abi-100));
   color: var(--cat, var(--abi-900));
 }
 @media (hover: hover) {
   .card:hover .cardImg {
-    transform: translateY(-6px) rotate(-3deg);
+    transform: translateY(-8px) rotate(-3deg);
   }
 }
 .cardHit:active .cardImg {
-  transform: translateY(-3px) scale(0.97);
+  transform: translateY(-4px) scale(0.97);
 }
 .cardBody {
   display: grid;
   align-content: start;
   min-width: 0;
-  padding: 0.75rem 0.85rem 0;
+  padding-block-start: 0.65rem;
 }
 .cardName {
   font-weight: 900;
@@ -492,42 +631,46 @@
 }
 .cardSub {
   font-size: 0.78rem;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--fg-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* taste: hot or cold, and how strong in coffee beans */
+/* taste, quietly: hot or cold, and how strong in coffee beans */
 .cardTaste {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem 0.5rem;
-  margin-block-start: 0.45rem;
+  gap: 0.25rem 0.55rem;
+  margin-block-start: 0.4rem;
   font-size: 0.7rem;
   font-weight: 800;
+  color: var(--fg-soft);
 }
-.cardTaste [data-temp] {
-  padding: 0 0.45rem;
-  border-radius: var(--r-pill);
-  line-height: 1.6;
+.cardTaste [data-temp]::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 0.3rem;
+  border-radius: 50%;
+  vertical-align: 0.1em;
+  background: currentColor;
 }
 .cardTaste [data-temp='hot'] {
-  background: #fbe9e5;
   color: var(--red-ink);
 }
 .cardTaste [data-temp='cold'] {
-  background: var(--abi-100);
-  color: var(--abi-700);
+  color: var(--abi-600);
 }
 .beans {
   display: inline-flex;
   gap: 1.5px;
 }
 .beans svg {
-  fill: color-mix(in oklab, var(--walnut) 22%, transparent);
+  fill: color-mix(in oklab, var(--walnut) 20%, transparent);
 }
 .beans svg[data-on] {
   fill: #6b3f22;
@@ -543,11 +686,9 @@
 .cardFoot {
   display: flex;
   align-items: center;
-  min-height: 46px;
-  margin: 0.6rem 0.85rem 0.7rem;
-  padding-block-start: 0.55rem;
-  padding-inline-end: 58px;
-  border-top: 1px solid color-mix(in oklab, var(--abi-900) 8%, transparent);
+  min-height: 44px;
+  margin-block-start: 0.55rem;
+  padding-inline-end: 52px;
 }
 .cardPrice {
   font-weight: 900;
@@ -571,14 +712,11 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .cardFoot {
-    padding-inline-end: 52px;
-  }
 }
 .add {
   position: absolute;
-  inset-block-end: 0.75rem;
-  inset-inline-end: 0.7rem;
+  inset-block-end: 0.8rem;
+  inset-inline-end: 0.75rem;
   display: grid;
   place-items: center;
   width: 44px;
@@ -600,7 +738,6 @@
 .cardPick,
 .cardNew {
   justify-self: start;
-  margin-block-end: 0.1rem;
   font-size: 0.7rem;
   font-weight: 900;
   line-height: 1.5;
@@ -619,13 +756,13 @@
   font-size: 0.6em;
   vertical-align: 0.15em;
 }
-/* «ویژه» is a rubber stamp pressed on the panel's corner */
+/* «ویژه» is a rubber stamp pressed on the card's corner */
 .cardRubber {
   position: absolute;
-  inset-block-start: 0.7rem;
-  inset-inline-start: 0.7rem;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
   font-size: 0.78rem;
-  background: rgb(255 255 255 / 0.85);
+  background: rgb(255 255 255 / 0.9);
   rotate: -8deg;
 }
 /* a seasonal item: a red calendar tab, and a red rim around the card */
@@ -663,30 +800,23 @@
   text-decoration: line-through;
 }
 @media (min-width: 1000px) {
-  .cardArt {
-    margin: 9px 9px 0;
-    border-radius: 20px;
-  }
-  .cardBody {
-    padding: 0.95rem 1.1rem 0;
+  .cardHit {
+    padding: 0 1.1rem 1rem;
   }
   .cardName {
     font-size: var(--step-1);
   }
   .cardSub {
-    font-size: 0.86rem;
+    font-size: 0.84rem;
   }
   .cardTaste {
-    font-size: 0.76rem;
-  }
-  .cardFoot {
-    margin: 0.75rem 1.1rem 0.85rem;
+    font-size: 0.74rem;
   }
   .cardPrice {
     font-size: var(--step-1);
   }
   .add {
-    inset-block-end: 0.95rem;
+    inset-block-end: 1rem;
     inset-inline-end: 0.95rem;
     width: 48px;
     height: 48px;

@@ -4,12 +4,12 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '@/modules/analytics/client'
-import { searchKey, toFaDigits } from '@/lib/persian'
+import { formatPrice, searchKey, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { MenuCategoryVM, MenuItemVM, MenuSettingsVM } from '../queries'
 import { ItemCard } from './ItemCard'
 import { ItemSheet } from './ItemSheet'
-import { MenuHero, TABLE_CUP, type Daypart } from './MenuHero'
+import { MenuHero, type Daypart } from './MenuHero'
 import { Tray } from './Tray'
 import { addToTray } from './trayStore'
 import styles from './menu.module.css'
@@ -26,11 +26,12 @@ const DAYPART: Record<Daypart, { hello: string; line: string }> = {
   night: { hello: 'شب بخیر', line: 'بی‌کافئین، برای خواب راحت' },
 }
 
+/** Bushehr's own day: morning till 11, noon till 4, the late afternoon till 7 (sunset), then night. */
 function daypartNow(): Daypart {
   const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Tehran' }).format(new Date()))
   if (h >= 5 && h < 11) return 'morning'
-  if (h >= 11 && h < 17) return 'noon'
-  if (h >= 17 && h < 21) return 'evening'
+  if (h >= 11 && h < 16) return 'noon'
+  if (h >= 16 && h < 19) return 'evening'
   return 'night'
 }
 
@@ -67,6 +68,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   const [view, setView] = useState<'list' | 'map'>('list')
   const [part, setPart] = useState<Daypart | null>(null)
   const [rolling, setRolling] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
@@ -90,7 +92,10 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   // `?hour=night` (morning | noon | evening | night) previews another hour.
   useEffect(() => {
     const forced = new URLSearchParams(location.search).get('hour') as Daypart | null
-    setPart(forced && forced in DAYPART ? forced : daypartNow())
+    if (forced && forced in DAYPART) return setPart(forced)
+    setPart(daypartNow())
+    const t = setInterval(() => setPart(daypartNow()), 5 * 60_000)
+    return () => clearInterval(t)
   }, [])
   // The box is uncontrolled, so anything typed before the page finished loading (slow phones) is kept.
   useEffect(() => {
@@ -230,20 +235,23 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     }
   }, [active])
 
-  /* ---------- the hero's key: down into the menu */
-  const startRef = useRef<HTMLSpanElement>(null)
-  const browse = () => {
-    if (view !== 'list') switchView('list')
-    startRef.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
-  }
-
   const goToCategory = (slug: string) => {
     railClicked.current = Date.now()
     setActive(slug)
-    const el = document.getElementById(`cat-${slug}`)
-    if (!el) return
-    el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
-    history.replaceState(history.state, '', `#${slug}`)
+    const go = () => {
+      const el = document.getElementById(`cat-${slug}`)
+      if (!el) return
+      el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
+      history.replaceState(history.state, '', `#${slug}`)
+    }
+    // From the map or a search, the list comes back first, then the page goes to the section.
+    if (view !== 'list' || query) {
+      if (searchRef.current) searchRef.current.value = ''
+      setQuery('')
+      setSearchOpen(false)
+      setView('list')
+      setTimeout(go, 60)
+    } else go()
   }
 
   /* ---------- search */
@@ -283,78 +291,123 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     setView(v)
     if (searchRef.current) searchRef.current.value = ''
     setQuery('')
+    setSearchOpen(false)
     if (v === 'map') track('menu_flavor_map', {})
+  }
+
+  /* ---------- the bar's search: a key that opens a field over the categories (always open on a desktop) */
+  const openSearch = () => {
+    setSearchOpen(true)
+    requestAnimationFrame(() => searchRef.current?.focus())
+  }
+  const closeSearch = () => {
+    if (searchRef.current) searchRef.current.value = ''
+    setQuery('')
+    setSearchOpen(false)
   }
 
   const openItemVM = openSlug ? bySlug.get(openSlug) ?? null : null
   const hasAnyItems = items.length > 0
   const emblemOf = (i: MenuItemVM) => catBySlug.get(i.categorySlug)?.emblem ?? 'cup'
   const railArt = (c: MenuCategoryVM) => c.items.find((i) => i.image)?.image
-  const cupItem = part ? bySlug.get(TABLE_CUP[part]) ?? null : null
+  const seasonal = useMemo(() => items.filter((i) => i.season && i.status === 'available'), [items])
 
   return (
     <div className={styles.menu}>
       {/* ─────────── «میز آبی»: the café table from above, the drink of this hour on it */}
-      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} cupItem={cupItem} onOpenCup={(s) => openItem(s, 'hero')} onBrowse={browse}>
-        <div className={styles.tools}>
+      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} />
+
+      {/* ─────────── the menu's bar: search, the categories, the flavour map and the die, together and always at hand */}
+      <nav className={styles.bar} aria-label="دسته‌های منو" data-searching={searchOpen || undefined}>
+        <div className={styles.barInner}>
           <div className={styles.search} role="search">
+            <button type="button" className={styles.barKey} aria-label="جستجو" aria-expanded={searchOpen} aria-controls="menu-q" onClick={openSearch}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5L21 21" strokeLinecap="round" />
+              </svg>
+            </button>
             <label htmlFor="menu-q" className="sr-only">
               جستجو در منو
             </label>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="M15.5 15.5L21 21" strokeLinecap="round" />
-            </svg>
             <input
               ref={searchRef}
               id="menu-q"
+              className={styles.searchField}
               type="search"
               inputMode="search"
               enterKeyHint="search"
               placeholder="جستجو: لته، زعفران، سرد…"
               autoComplete="off"
               defaultValue=""
+              onFocus={() => setSearchOpen(true)}
               onChange={(e) => {
                 setQuery(e.target.value)
                 if (view !== 'list') setView('list')
               }}
               onKeyDown={(e) => {
-                if (e.key !== 'Escape') return
-                e.currentTarget.value = ''
-                setQuery('')
+                if (e.key === 'Escape') closeSearch()
               }}
             />
+            {searchOpen && (
+              <button type="button" className={styles.searchClose} aria-label="بستن جستجو" onClick={closeSearch}>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+              </button>
+            )}
           </div>
-          <div className={styles.viewSwitch} role="group" aria-label="نمایش منو">
-            <button type="button" aria-pressed={view === 'list'} onClick={() => switchView('list')}>
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-              فهرست
-            </button>
-            <button type="button" aria-pressed={view === 'map'} onClick={() => switchView('map')}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
-                <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
-              </svg>
+
+          <div className={styles.railScroll} ref={railRef}>
+            <ol className={styles.railList}>
+              {categories.map((c) => {
+                const art = railArt(c)
+                return (
+                  <li key={c.slug}>
+                    <a
+                      href={`#${c.slug}`}
+                      data-slug={c.slug}
+                      data-ink={c.ink}
+                      className={styles.coasterLink}
+                      aria-current={view === 'list' && active === c.slug ? 'true' : undefined}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        goToCategory(c.slug)
+                      }}
+                    >
+                      <span className={styles.coasterDisc} aria-hidden="true">
+                        {art ? <Image src={art.src} alt="" width={96} height={96} sizes="36px" /> : <Emblem name={c.emblem} size={24} />}
+                      </span>
+                      <span className={styles.coasterLabel}>{c.title}</span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+
+          <button type="button" className={styles.barKey} aria-pressed={view === 'map'} aria-label="نقشه طعم" title="نقشه طعم" onClick={() => switchView(view === 'map' ? 'list' : 'map')}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
+              <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
+            </svg>
+            <span className={styles.barLabel} aria-hidden="true">
               نقشه طعم
-            </button>
-          </div>
+            </span>
+          </button>
           {hasAnyItems && (
-            <button type="button" className={styles.die} data-key data-rolling={rolling || undefined} aria-label="انتخاب با تاس" onClick={roll}>
-              <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <button type="button" className={styles.die} data-key data-rolling={rolling || undefined} aria-label="انتخاب با تاس" title="انتخاب با تاس" onClick={roll}>
+              <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
                 <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
                 <circle cx="10" cy="10" r="2.6" fill="#d8412f" />
                 <circle cx="16" cy="16" r="2.6" fill="currentColor" />
                 <circle cx="22" cy="22" r="2.6" fill="#d8412f" />
               </svg>
-              <span aria-hidden="true">انتخاب با تاس</span>
             </button>
           )}
         </div>
-      </MenuHero>
-      <span id="menu-start" ref={startRef} className={styles.start} aria-hidden="true" />
+      </nav>
 
       {/* ─────────── search results */}
       {searching && (
@@ -382,68 +435,60 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
 
       {!searching && view === 'list' && (
         <>
-          {/* ─────────── this hour */}
+          {/* ─────────── only this season: one quiet line of drinks that leave when their days end */}
+          {seasonal.length > 0 && (
+            <section className={`wrap ${styles.season}`} aria-labelledby="season-title">
+              <h2 id="season-title" className={styles.seasonTitle}>
+                <span className={styles.seasonDot} aria-hidden="true" />
+                فقط این فصل
+              </h2>
+              <ul className={styles.seasonList}>
+                {seasonal.map((it) => (
+                  <li key={it.slug}>
+                    <button type="button" className={styles.seasonItem} onClick={() => openItem(it.slug, 'season')}>
+                      <span className={styles.seasonArt} aria-hidden="true">
+                        {it.image ? <Image src={it.image.src} alt="" width={120} height={120} sizes="48px" /> : <Emblem name={emblemOf(it)} size={26} />}
+                      </span>
+                      <span className={styles.seasonWords}>
+                        <b>{it.title}</b>
+                        <small>
+                          {it.season!.label}، تا {it.season!.lastDay}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* ─────────── this hour: the drinks that suit it, small cards on a shelf you swipe */}
           {/* The strip keeps its place in the first HTML (no layout shift); the drinks fill in once the hour is known. */}
           {canPick && (part === null || picks.length > 0) && (
             <section className={styles.picks} aria-labelledby="picks-title" aria-busy={part === null || undefined}>
               <div className="wrap">
                 <h2 id="picks-title" className={styles.picksTitle}>
                   <span>پیشنهاد این ساعت</span>
-                  <small>{part ? DAYPART[part].line : ' '}</small>
+                  <small>{part ? DAYPART[part].line : ' '}</small>
                 </h2>
               </div>
               <ul className={styles.picksList}>
                 {part === null
-                  ? Array.from({ length: 5 }, (_, k) => (
-                      <li key={k} aria-hidden="true" className={styles.pickGhost}>
-                        <span className={styles.pickArt} />
-                        <span className={styles.pickName}>{' '}</span>
-                      </li>
-                    ))
+                  ? Array.from({ length: 5 }, (_, k) => <li key={k} aria-hidden="true" className={styles.pickGhost} />)
                   : picks.map((it, k) => (
                       <li key={it.slug} style={{ '--i': k } as React.CSSProperties}>
-                        <button type="button" onClick={() => openItem(it.slug, 'picks')}>
-                          <span className={styles.pickArt}>
-                            <Image src={it.image!.src} alt="" width={200} height={200} sizes="110px" />
+                        <button type="button" className={styles.pick} onClick={() => openItem(it.slug, 'picks')}>
+                          <span className={styles.pickArt} aria-hidden="true">
+                            <Image src={it.image!.src} alt="" width={240} height={240} sizes="120px" />
                           </span>
                           <span className={styles.pickName}>{it.title}</span>
+                          {settings.showPrices && formatPrice(it.price) && <span className={`num ${styles.pickPrice}`}>{formatPrice(it.price)}</span>}
                         </button>
                       </li>
                     ))}
               </ul>
             </section>
           )}
-
-          {/* ─────────── the coaster rail */}
-          <nav className={styles.rail} aria-label="دسته‌های منو">
-            <div className={styles.railScroll} ref={railRef}>
-              <ol className={styles.railList}>
-                {categories.map((c) => {
-                  const art = railArt(c)
-                  return (
-                    <li key={c.slug}>
-                      <a
-                        href={`#${c.slug}`}
-                        data-slug={c.slug}
-                        data-ink={c.ink}
-                        className={styles.coasterLink}
-                        aria-current={active === c.slug ? 'true' : undefined}
-                        onClick={(e) => {
-                          e.preventDefault()
-                          goToCategory(c.slug)
-                        }}
-                      >
-                        <span className={styles.coasterDisc} aria-hidden="true">
-                          {art ? <Image src={art.src} alt="" width={96} height={96} sizes="40px" /> : <Emblem name={c.emblem} size={28} />}
-                        </span>
-                        <span className={styles.coasterLabel}>{c.title}</span>
-                      </a>
-                    </li>
-                  )
-                })}
-              </ol>
-            </div>
-          </nav>
 
           <div className={`wrap ${styles.sections}`}>
             {!hasAnyItems && (

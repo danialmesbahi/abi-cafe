@@ -202,13 +202,16 @@ the admin (the seed does this automatically for files it finds).
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a
   cream rim fills as you read down the page); it steps up above the menu's tray.
-- **Mini player**: away from the gramophone, a little record in the corner across from the
-  back-to-top key, so it covers nothing: its label is the sleeve and turns under a cream
-  tonearm while the music plays (the arm lifts and a pause mark shows when it stops), and a thin
-  cream groove around it fills as the record plays. It always appears folded. A tap opens a
-  night-glass card out of the record: the title (back to the gramophone), a cream play/pause,
-  next, close. It folds back by itself after a few seconds, as soon as the page scrolls, with a
-  tap elsewhere or Escape.
+- **Mini player**: away from the gramophone, a round key in the corner across from the
+  back-to-top key and its twin (same size, same line, same navy face on its base, same cream
+  rim, here filling as the record plays), so it covers nothing: a little record turns on it
+  under a cream tonearm while the music plays (the arm lifts and a pause mark shows when it
+  stops). It always appears folded. A tap opens a small night-blue card just above it (never
+  across the page): the title (back to the gramophone), a cream play/pause, next, close. It folds
+  back by itself after a few seconds, as soon as the page scrolls, with a tap elsewhere or Escape.
+- **The gramophone rests when out of sight**: scrolled away, the music plays on but the record on
+  the platter, the horn's waves and the analyser stop; the time ticking on the deck never
+  re-renders the crate, and swiping the crate re-renders nothing (phones stay cool).
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
 - **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.

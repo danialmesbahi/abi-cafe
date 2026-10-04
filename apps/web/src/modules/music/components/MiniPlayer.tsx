@@ -12,9 +12,10 @@ const FOLD_AFTER = 4500
 
 /**
  * When a record is on (or paused) and the gramophone is out of sight, it follows you around the
- * site as a little record in the corner: it turns under its tonearm while the music plays, and a
- * thin cream groove around it fills as the record plays. Nothing else covers the page.
- * A tap opens it into a small card (the title back to the gramophone, play / pause, next, close);
+ * site as a round key in the corner, the twin of the back-to-top key across the page (same size,
+ * same line, same navy face on its base and cream rim): a little record turns on it under its
+ * tonearm while the music plays, and the rim fills as the record plays. Nothing else covers the page.
+ * A tap opens a small card just above it (the title back to the gramophone, play / pause, next, close);
  * it folds back on its own after a few seconds, as soon as the page scrolls, or with a tap
  * elsewhere. It always appears folded, so browsing on is never in its way.
  */
@@ -86,20 +87,20 @@ export function MiniPlayer() {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
     >
       <div className={styles.card} id="mini-card" inert={!open}>
-        <div className={styles.cardIn}>
-          <Link href="/#music" className={styles.info} aria-label={`رفتن به گرامافون: «${title}»`}>
-            <span className={styles.title}>{title}</span>
-            <span className={styles.sub}>{sub}</span>
-          </Link>
-          <button type="button" className={styles.play} aria-label={p.playing ? 'توقف موسیقی' : 'پخش موسیقی'} onClick={togglePause}>
-            {p.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+        <Link href="/#music" className={styles.info} aria-label={`رفتن به گرامافون: «${title}»`}>
+          <span className={styles.title}>{title}</span>
+          <span className={styles.sub}>{sub}</span>
+        </Link>
+        <div className={styles.keys}>
+          <button type="button" className={styles.play} data-key aria-label={p.playing ? 'توقف موسیقی' : 'پخش موسیقی'} onClick={togglePause}>
+            {p.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
           </button>
           {p.queueSize > 1 && (
-            <button type="button" className={styles.btn} aria-label="صفحه بعدی" onClick={nextTrack}>
-              <NextIcon size={18} />
+            <button type="button" className={styles.btn} data-key aria-label="صفحه بعدی" onClick={nextTrack}>
+              <NextIcon size={20} />
             </button>
           )}
-          <button type="button" className={styles.btn} aria-label="بستن پخش‌کننده" onClick={stopAndClear}>
+          <button type="button" className={`${styles.btn} ${styles.close}`} data-key aria-label="بستن پخش‌کننده" onClick={stopAndClear}>
             <CloseIcon size={16} />
           </button>
         </div>
@@ -108,15 +109,17 @@ export function MiniPlayer() {
       <button
         type="button"
         data-puck
+        data-key
         className={styles.puck}
         aria-expanded={open}
         aria-controls="mini-card"
         aria-label={`«${title}»، ${p.playing ? 'در حال پخش' : 'مکث'}`}
         onClick={() => setOpen((o) => !o)}
       >
-        <svg className={styles.groove} viewBox="0 0 64 64" aria-hidden="true">
-          <circle className={styles.grooveTrack} cx="32" cy="32" r="30" />
-          <circle className={styles.grooveFill} cx="32" cy="32" r="30" pathLength={1} style={{ strokeDashoffset: 1 - p.progress }} />
+        {/* how far the record has played: the same cream rim as the back-to-top key's */}
+        <svg className={styles.ring} viewBox="0 0 48 48" aria-hidden="true">
+          <circle className={styles.track} cx="24" cy="24" r="21" pathLength={1} />
+          <circle className={styles.fill} cx="24" cy="24" r="21" pathLength={1} style={{ strokeDashoffset: 1 - p.progress }} />
         </svg>
         <span className={styles.vinyl} aria-hidden="true">
           <span className={styles.label} style={p.artwork ? { backgroundImage: `url("${p.artwork}")` } : undefined} />
@@ -124,7 +127,7 @@ export function MiniPlayer() {
         <span className={styles.arm} aria-hidden="true" />
         {!p.playing && !p.loading && (
           <span className={styles.paused} aria-hidden="true">
-            <PauseIcon size={12} />
+            <PauseIcon size={10} />
           </span>
         )}
       </button>

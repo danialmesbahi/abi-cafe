@@ -1,7 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import {
   elapsed,
@@ -72,7 +72,18 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
   const stageRef = useRef<HTMLDivElement>(null)
   const platterRef = useRef<SVGEllipseElement>(null)
   const crateRef = useRef<HTMLUListElement>(null)
+  const wavesRef = useRef<SVGGElement>(null)
   const rafRef = useRef(0)
+  // the stage is on screen (or nearly): only then do its record turn, its horn breathe and the
+  // analyser run; scrolled away, the music plays on and the drawing rests (phones stay cool)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setNear(Boolean(e?.isIntersecting)), { rootMargin: '120px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => setQueue(records.map(toPlayable)), [records])
 
@@ -89,30 +100,35 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
     if (p.kind === 'track' && p.id && p.id !== placed && records.some((r) => r.id === p.id)) setPlaced(p.id)
   }, [p.kind, p.id, placed, records])
 
-  // The horn breathes: read the analyser once per frame and write one CSS variable (no re-render).
+  // The horn breathes: read the analyser every other frame and write one CSS variable on the
+  // waves alone (no re-render, nothing else restyled); only while the stage is in sight.
   useEffect(() => {
-    const stage = stageRef.current
-    if (!stage) return
+    const waves = wavesRef.current
+    if (!waves) return
     cancelAnimationFrame(rafRef.current)
-    if (!playing || reduced()) {
-      stage.style.setProperty('--amp', '0')
+    if (!playing || !near || reduced()) {
+      waves.style.setProperty('--amp', '0')
       return
     }
     const an = getAnalyser()
     if (!an) return
     const data = new Uint8Array(an.frequencyBinCount)
     let smooth = 0
+    let odd = false
+    let last = ''
     const loop = () => {
+      rafRef.current = requestAnimationFrame(loop)
+      if ((odd = !odd)) return
       an.getByteFrequencyData(data)
       let sum = 0
       for (let i = 2; i < 40; i++) sum += data[i]!
-      smooth = smooth * 0.8 + (sum / 38 / 255) * 0.2
-      stage.style.setProperty('--amp', smooth.toFixed(3))
-      rafRef.current = requestAnimationFrame(loop)
+      smooth = smooth * 0.7 + (sum / 38 / 255) * 0.3
+      const v = smooth.toFixed(2)
+      if (v !== last) waves.style.setProperty('--amp', (last = v))
     }
     rafRef.current = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(rafRef.current)
-  }, [playing])
+  }, [playing, near])
 
   /** On a phone the crate sits below the gramophone: bring the platter into view first. */
   const showStage = async () => {
@@ -195,6 +211,12 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
     }
   }
 
+  // one function for the crate's whole life (it is memoised: the time ticking on the deck
+  // does not re-render the sleeves); it always calls the latest choose
+  const chooseRef = useRef(choose)
+  chooseRef.current = choose
+  const [onChoose] = useState(() => (rec: RecordVM, el: HTMLElement) => void chooseRef.current(rec, el))
+
   const n = records.length
   const play = (e: React.MouseEvent<HTMLElement>) => {
     if (current) {
@@ -225,7 +247,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
 
   return (
     <div className={styles.gramophone}>
-      <div className={styles.stage} ref={stageRef} data-playing={playing || undefined}>
+      <div className={styles.stage} ref={stageRef} data-playing={playing || undefined} data-away={!near || undefined}>
         <img className={styles.body} src="/brand/gramophone.webp" alt="گرامافون کافه آبی: جعبه چوبی و بوق آبی" width={760} height={760} loading="lazy" decoding="async" />
         <svg className={styles.overlay} viewBox="0 0 1400 1400" aria-hidden="true">
           <defs>
@@ -242,7 +264,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
           {/* sound leaving the horn's mouth: arcs centred on the horn's neck, along its axis, as
               wide as the mouth; each one widens out of the bell and fades (scaled from the neck) */}
           <g transform={`translate(${HORN.x} ${HORN.y}) rotate(${HORN.axis})`}>
-            <g className={styles.waves}>
+            <g className={styles.waves} ref={wavesRef}>
               {[0, 1, 2].map((i) => (
                 <path key={i} className={styles.wave} d={WAVE} />
               ))}
@@ -380,7 +402,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
           )}
         </section>
 
-        <Crate records={records} placed={placed} playing={playing} listRef={crateRef} onChoose={(rec, el) => void choose(rec, el)} />
+        <Crate records={records} placed={placed} playing={playing} listRef={crateRef} onChoose={onChoose} />
       </div>
     </div>
   )
@@ -417,7 +439,7 @@ function Key({
  * panel over the page (nothing below moves); picking a record there puts it on.
  * The record on the platter stays in sight and wears the dancing bars.
  */
-function Crate({
+const Crate = memo(function Crate({
   records,
   placed,
   playing,
@@ -432,7 +454,8 @@ function Crate({
 }) {
   const [open, setOpen] = useState(false)
   const sheet = useRef<HTMLDialogElement>(null)
-  const [view, setView] = useState({ start: true, end: true, size: 100, at: 0, before: 0, after: 0, top: 0, h: 0 })
+  const [view, setView] = useState({ start: true, end: true, before: 0, after: 0, top: 0, h: 0 })
+  const meterRef = useRef<HTMLSpanElement>(null)
   const count = records.length
 
   // Which part of the row is in sight (arrows, the stacks' counts and the little meter follow it),
@@ -468,6 +491,9 @@ function Crate({
         if (d > 0.5) outL > 0.5 ? left++ : right++
         const sink = 6 * Math.min(d, 4)
         const tx = out === 0 ? 0 : outL > 0.5 ? outL - sink : -(outR - sink)
+        const was = li.dataset.out !== undefined
+        if (d === 0 && !was) continue // in the row, and it was already: nothing to touch
+        li.toggleAttribute('data-out', d > 0)
         li.style.setProperty('--d', d.toFixed(3))
         li.style.setProperty('--tx', `${tx.toFixed(1)}px`)
         li.style.setProperty('--o', outL > 0.5 ? 'left' : 'right')
@@ -476,16 +502,22 @@ function Crate({
         li.style.visibility = d > 5 ? 'hidden' : ''
       }
       const cover = list.querySelector<HTMLElement>('[data-cover]')
-      setView({
+      // the little meter moves with the row directly; React hears only when something it shows
+      // changes (an arrow, a stack's count), not on every frame of a swipe
+      const m = meterRef.current
+      if (m) {
+        m.style.insetInlineStart = `${(pos / w) * 100}%`
+        m.style.width = `${Math.min(100, (list.clientWidth / w) * 100)}%`
+      }
+      const next = {
         start: pos < 4,
         end: pos + list.clientWidth >= list.scrollWidth - 4,
-        size: Math.min(100, (list.clientWidth / w) * 100),
-        at: (pos / w) * 100,
         before: rtl ? right : left,
         after: rtl ? left : right,
-        top: cover ? cover.getBoundingClientRect().top - box.top : 0,
+        top: Math.round(cover ? cover.getBoundingClientRect().top - box.top : 0),
         h: cover?.offsetHeight ?? 0,
-      })
+      }
+      setView((v) => ((Object.keys(next) as (keyof typeof next)[]).every((k) => v[k] === next[k]) ? v : next))
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(read)
@@ -691,7 +723,7 @@ function Crate({
       </div>
       {overflow && (
         <div className={styles.meter} aria-hidden="true">
-          <span style={{ insetInlineStart: `${view.at}%`, width: `${view.size}%` }} />
+          <span ref={meterRef} />
         </div>
       )}
 
@@ -740,4 +772,4 @@ function Crate({
       </dialog>
     </div>
   )
-}
+})

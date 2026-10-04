@@ -124,6 +124,11 @@
 .spin[data-on] {
   animation-play-state: running;
 }
+/* scrolled away (the music plays on): the drawing rests, so a phone does no work for it */
+.stage[data-away] .spin,
+.stage[data-away] .wave {
+  animation-play-state: paused;
+}
 @keyframes spin {
   to {
     transform: rotate(1turn);
@@ -813,7 +818,7 @@
   --tx: 0px;
   --o: center;
 }
-.rail li > .sleeve {
+.rail li[data-out] > .sleeve {
   transform-origin: var(--o) 40%;
   transform: translateX(var(--tx)) translateY(calc(min(var(--d), 3) * 5px)) scale(calc(1 - min(var(--d), 4) * 0.08));
   filter: brightness(calc(1 - min(var(--d), 4) * 0.16));
@@ -821,9 +826,9 @@
 .rail li[data-stacked] > .sleeve {
   pointer-events: none;
 }
-.rail li .peek,
-.rail li .sleeveTitle,
-.rail li .badge {
+.rail li[data-out] .peek,
+.rail li[data-out] .sleeveTitle,
+.rail li[data-out] .badge {
   opacity: max(0, calc(1 - var(--d) * 2));
 }
 .rail:has(> li:nth-child(4)) {

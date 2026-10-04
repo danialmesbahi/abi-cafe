@@ -106,8 +106,9 @@ the admin (the seed does this automatically for files it finds).
   behind away from it; on a phone they shift as the card travels up the screen; the garland
   sways slowly (none of it with reduced motion). The panel has a fine dashed stitch inside its
   edge, like a hand-made card; the season's word sits on a ribbon across its top; the drink
-  stands large in a soft light of its own beside its name (on a phone the card is a small
-  poster: the ribbon, the drink large in the middle, its name in big letters under it); under them the clock is one little
+  stands large in a soft light of its own beside its name (on a phone, kept short: the
+  name in big letters on the start side with the season's ribbon under it, just «فقط مهرماه»,
+  and the drink large beside them, lifted toward the garland; the key and the price share a row); under them the clock is one little
   frame of four windows (days, hours, minutes, seconds, each a number over its word, the days in
   the month's colour), then the countdown's line, its last day, the key and the price on a tag
   (a wide card sets all of it beside the drink). The key and the line wear the month's own

@@ -375,9 +375,12 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
         {/* the season's word on its ribbon, across the top of the panel */}
         <p className={s.kicker}>
           <span className={s.dot} aria-hidden="true" />
-          آیتم فصلی
-          <span className={s.sep} aria-hidden="true">
-            •
+          {/* a narrow card says only its season on the ribbon (the words stay for screen readers) */}
+          <span className={s.kickWord}>
+            آیتم فصلی
+            <span className={s.sep} aria-hidden="true">
+              •
+            </span>
           </span>
           <strong>{pick.season.label}</strong>
         </p>

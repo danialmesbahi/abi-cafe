@@ -36,8 +36,7 @@
 .card {
   position: relative;
   background: var(--bone);
-  border: 1px solid var(--rule);
-  box-shadow: var(--shadow-lift);
+  border: 1.5px solid var(--rule);
   outline: none;
 }
 .card::before {

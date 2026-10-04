@@ -166,7 +166,7 @@
   justify-self: center;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 0 0 10px #fff, var(--shadow-lift);
+  box-shadow: 0 0 0 10px #fff;
   rotate: -3deg;
 }
 .phoneArt img {
@@ -208,7 +208,7 @@
   padding: 0 var(--s3);
   border-radius: var(--r-3);
   background: #fff;
-  box-shadow: var(--shadow-paper);
+  border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
 }
 
 /* ─── 6 · journal */

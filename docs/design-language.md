@@ -99,9 +99,13 @@ the admin (the seed does this automatically for files it finds).
   card puts the print across the top; a wide one (a single item on a desktop) sets the print
   beside the pair. Several items never pile up: on a phone two or more ride a rail swiped by
   hand (one card in view, the next peeking in, dots under it); on a desktop two or three
-  share the row and four or more ride a rail that reads as one: three whole cards and the
-  next peeking in under a soft fade, round keys on the rail's sides (only where it can move),
-  a mouse can pull it, and a bar under it says which part is in view («۱ تا ۳ از ۶»).
+  share the row, and four or more become **the season's deck**: the card in hand lies on top
+  and the next ones under it, turned a little like postcards on the café's table (their own
+  colours show at the edges, so you see that there are more and how many). Beside it, the
+  season's list names every one (its colour with its drink, name, season, days left), the one
+  in hand in night blue, with «۲ از ۴» and two keys under it. A row, a key, a card's edge,
+  the arrow keys or a throw with the mouse deal: the top card slides off to the side and slips
+  under the deck while the rest move up (no motion with reduced motion).
   Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
   drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
@@ -142,10 +146,18 @@ the admin (the seed does this automatically for files it finds).
   words (`[data-selectable]`) can be selected and copied (its pictures can't). The raw panel
   `/admin` follows the same rule in CSS: only its fields, rich-text editor and code select. Hover lifts happen
   only where there is a real hover, so a tap never leaves a card raised.
+- **Cards never cast shadows** (`.lift-card` in `global.css`): they are paper on the table,
+  flat with a fine edge. Under the mouse a card rises a little on a soft spring and its edge
+  takes its section's ink; pressed, it settles. Only the special cards (the seasonal ones,
+  `.lift-card--shine`) also have a warm light pass over them once, like over a key; everyday
+  cards you pass over all the time stay quiet. Panels (the voices box, the survey postcard) keep a fine edge too.
+  Only keys keep their solid base, which is their depth, not a shadow.
 - **Two apps on the home screen**: the site installs as «کافه آبی» (the logo on cream) and the
   staff space as «پیشخوان» (the blue door with its brass lock, on night blue), each with its own
   name and colours. The install key sits in the site's footer and on the staff space's first
   page; offline, each shows a night-blue page in its own words with a cream «دوباره امتحان کن».
+  The installed site opens on the homepage; with no browser bars, the hero keeps the browser's
+  proportions instead of growing a fifth taller.
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a
   cream rim fills as you read down the page); it steps up above the mini player and the tray.

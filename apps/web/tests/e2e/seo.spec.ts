@@ -54,7 +54,7 @@ test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
   expect(text).toContain('اسپرسو')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest.dir).toBe('rtl')
-  expect(manifest.start_url).toBe('/menu')
+  expect(manifest.start_url).toBe('/')
 })
 
 test('explicit default-locale prefix redirects to the clean URL', async ({ request }) => {

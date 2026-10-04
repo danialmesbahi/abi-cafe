@@ -22,6 +22,14 @@
   --sky: linear-gradient(180deg, #8fc0ea 0%, #bfdcf3 55%, #e3f0f9 100%);
   transition: background 1.2s ease;
 }
+/* Installed as an app (the PWA) a phone has no browser bars, so «one screen» is about a fifth
+   taller and that height would all be empty sky. The app keeps the browser's proportions: the
+   harbour and the words fill the view and the next section's edge shows below. */
+@media (display-mode: standalone) and (max-width: 759px), (display-mode: standalone) and (max-aspect-ratio: 1/1) {
+  .hero {
+    height: max(calc(var(--front-h) + 12.5rem), calc(100svh - 10rem));
+  }
+}
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
   .hero {
     /* One screen tall, always. On wide screens the café and the palm get smaller (sized by

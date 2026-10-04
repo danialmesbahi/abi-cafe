@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'کافه هنری در بوشهر: منو، مجله، صداها.',
     lang: 'fa',
     dir: 'rtl',
-    start_url: '/menu',
+    start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',

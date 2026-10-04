@@ -38,7 +38,7 @@ export function ItemCard({
 
   return (
     <li className={styles.cardLi}>
-      <article className={styles.card} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
+      <article className={`${styles.card} lift-card`} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
             {item.image ? (

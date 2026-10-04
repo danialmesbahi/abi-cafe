@@ -9,7 +9,7 @@ export function PostCard({ post, variant = 'default', priority }: { post: Post; 
   const cat = typeof post.category === 'object' ? (post.category as JournalCategory | null) : null
   return (
     <article className={styles.card} data-variant={variant}>
-      <Link href={`/journal/${post.slug}`} className={styles.link}>
+      <Link href={`/journal/${post.slug}`} className={`${styles.link} lift-card`}>
         <div className={styles.media}>
           {post.cover ? (
             <MediaImage

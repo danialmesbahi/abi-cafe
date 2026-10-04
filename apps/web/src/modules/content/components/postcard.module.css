@@ -8,15 +8,9 @@
   border-radius: var(--r-3);
   overflow: hidden;
   background: #fff;
-  box-shadow: var(--shadow-paper);
+  /* paper with a fine edge, no shadow: the lift and the passing light are .lift-card's */
+  border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
   text-decoration: none;
-  transition:
-    transform var(--t-base) var(--ease-slide),
-    box-shadow var(--t-base);
-}
-.link:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
 }
 .link:focus-visible {
   outline-offset: 4px;

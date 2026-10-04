@@ -128,7 +128,7 @@ Abi installs as **two separate apps**, each with its own manifest, icon, service
 
 | | The site «کافه آبی» | The staff space «پشت پیشخوان» |
 |---|---|---|
-| Manifest | `app/manifest.ts` → `/manifest.webmanifest` (start `/menu`) | `app/(counter)/counter/manifest.webmanifest/route.ts` |
+| Manifest | `app/manifest.ts` → `/manifest.webmanifest` (opens on the homepage `/`) | `app/(counter)/counter/manifest.webmanifest/route.ts` |
 | Worker | `/sw.js` (scope `/`) | `/counter/sw.js` (scope `/counter/`) |
 | Pages | network first (4 s), the last copy of each page seen kept for offline; `/`, `/menu` warmed | never stored (live and private); offline page |
 | Build files | `/_next/static` cache first, per build | the same |

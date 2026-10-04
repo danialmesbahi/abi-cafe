@@ -20,7 +20,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 0 0 6px var(--cream), var(--shadow-lift);
+  box-shadow: 0 0 0 6px var(--cream);
   rotate: -6deg;
 }
 .phone img {
@@ -75,5 +75,5 @@
   padding: var(--s4) clamp(var(--s2), 4vw, var(--s5));
   border-radius: var(--r-3);
   background: #fff;
-  box-shadow: var(--shadow-lift);
+  border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
 }

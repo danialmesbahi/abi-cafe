@@ -513,14 +513,9 @@
   border-radius: 22px;
   background: var(--paper);
   border: 1.5px solid color-mix(in oklab, var(--abi-900) 12%, transparent);
-  box-shadow: 0 1px 0 rgb(14 18 56 / 0.04);
-  transition:
-    box-shadow var(--t-base),
-    border-color var(--t-base);
-}
-.card:hover {
-  border-color: color-mix(in oklab, var(--cat, var(--abi-600)) 50%, transparent);
-  box-shadow: 0 18px 30px -22px rgb(14 18 56 / 0.5);
+  /* no shadow: under the mouse it rises, its edge takes its category's ink and a light passes
+     over it (.lift-card in global.css) */
+  --lift-edge: color-mix(in oklab, var(--cat, var(--abi-600)) 55%, transparent);
 }
 .cardHit {
   display: grid;

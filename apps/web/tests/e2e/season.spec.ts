@@ -12,6 +12,7 @@ test.describe.configure({ mode: 'serial' })
 
 const SLUG = 'mocha'
 const SECOND = 'espresso'
+const MORE = ['latte', 'cappuccino']
 const now = toJalali(tehranDate())
 const thisMonth = monthsRange(now.jy, now.jm)
 const lastYear = (() => {
@@ -30,8 +31,7 @@ async function setSeason(data: Record<string, unknown>, slug = SLUG) {
 
 const OFF = { seasonal: false, seasonStart: null, seasonEnd: null, seasonLabel: null, seasonNote: null }
 test.afterAll(async () => {
-  await setSeason(OFF)
-  await setSeason(OFF, SECOND)
+  for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(OFF, slug)
 })
 
 test('in its month: its seasonal card counts down on the homepage, the menu card wears its label', async ({ page }) => {
@@ -71,6 +71,34 @@ test('several at once ride a rail on a phone: side by side, swiped, with dots', 
   await dots.nth(1).click()
   await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true')
   await setSeason(OFF, SECOND)
+})
+
+test.describe('a desktop with four or more', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false })
+
+  test("they become the season's deck: the list names every card, a key or a row deals the next", async ({ page }) => {
+    const on = { seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end }
+    for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(on, slug)
+    await page.goto('/')
+    const list = page.getByRole('navigation', { name: 'فهرست آیتم‌های فصلی' })
+    await expect(list).toBeVisible()
+    const rows = list.getByRole('listitem')
+    expect(await rows.count()).toBeGreaterThan(3)
+    const first = list.locator('[aria-current]')
+    const name = await first.locator('strong').textContent()
+    // the card in hand is the marked row's; the others lie under it
+    await expect(page.locator('[data-pos="0"] h3')).toHaveText(name!)
+    await list.getByRole('button', { name: 'کارت بعدی' }).click()
+    await expect(page.locator('[data-pos="0"] h3')).not.toHaveText(name!)
+    await expect(list.getByText(/^۲ از /)).toBeVisible()
+    // a row brings its own card to the top
+    const last = rows.last().getByRole('button')
+    const lastName = await last.locator('strong').textContent()
+    await last.click()
+    await expect(last).toHaveAttribute('aria-current', 'true')
+    await expect(page.locator('[data-pos="0"] h3')).toHaveText(lastName!)
+    for (const slug of [SECOND, ...MORE]) await setSeason(OFF, slug)
+  })
 })
 
 test('after its last day it is gone from the menu and the homepage', async ({ page }) => {

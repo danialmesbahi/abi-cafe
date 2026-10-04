@@ -45,6 +45,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // `npm run preview:main` builds the next version beside the live one (.next-a / .next-b).
+  distDir: process.env.ABI_DIST_DIR || '.next',
   outputFileTracingRoot: path.resolve(dirname, '../..'),
   poweredByHeader: false,
   // Let phones on the same Wi-Fi open the dev server (http://<this-PC's-IP>:3000). Without this,

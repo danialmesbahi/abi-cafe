@@ -51,7 +51,7 @@ design/              references, generation prompts, patterns (not shipped)
 | Infra (Postgres :5433, S3 :8333) | `docker compose up -d` |
 | Seed (first admin, menu, art; `SEED_DEMO=true` adds demo content) | `npm run seed` |
 | Dev server (http://localhost:3000) | `npm run dev` |
-| The real, fast site locally (production build, http://localhost:3000; dev mode compiles every page on demand and feels slow) | `npm run preview` |
+| The main site on :3000: production build of the latest pushed `dev` (see "The main site on :3000") | `npm run preview:main` |
 | Typecheck | `npm run typecheck` |
 | Unit tests (vitest) | `npm test` |
 | E2E (Playwright; starts dev if none is running) | `npm run test:e2e`, add `-- --project=desktop` etc. |
@@ -111,6 +111,18 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - Dev uses schema **push**; production uses **migrations**. Any collection or field change needs a migration in the same commit.
 - Phones on the LAN (`http://<pc-ip>:3000`) work only because of `allowedDevOrigins` in `next.config.ts`.
 - `apps/web/next-env.d.ts` is generated and git-ignored; `npm run typecheck` regenerates it.
+
+## The main site on :3000 (what the user and their phone open)
+
+- `http://localhost:3000` is always a **production build of the latest pushed `origin/dev`**. Never run `npm run dev`, `npm run start` or `npm run preview` on 3000.
+- **After every push to `dev`, run `npm run preview:main`.** It:
+  - fetches `origin/dev` and does nothing if :3000 already serves that commit (`-- --force` rebuilds anyway);
+  - builds in its own git worktree outside the repo (`%LOCALAPPDATA%\abi-cafe-preview\site`), so other sessions' uncommitted work in this folder is never touched or shipped;
+  - builds into the slot that is not live (`.next-a`/`.next-b`), then swaps the server, so :3000 stays up during the build;
+  - waits if another session is already refreshing, then prints the URLs for this PC and the phone.
+- The phone URL is `http://<this PC's IPv4>:3000`. The IP changes with the network (cable vs Wi-Fi), so read it from the script's output, not from memory. Phone and PC must be on the same network (or both on Tailscale).
+- The server log is `%LOCALAPPDATA%\abi-cafe-preview\server.log`.
+- Your own work in progress is previewed on a dev server on another port (e.g. 3300, `.claude/launch.json`), never on 3000.
 
 ## Secrets and local data
 

@@ -43,10 +43,12 @@ test('in its month: its seasonal card counts down on the homepage, the menu card
   await expect(sheet.getByText('آیتم فصلی')).toBeVisible()
   await expect(sheet.getByRole('timer')).toBeVisible()
   await expect(sheet.getByText('دیگر سرو نمی‌شود')).toBeVisible()
-  // one month: the card wears that month's print
+  // one month: the card wears that month's decorations around its empty panel (a fan behind it,
+  // the garland, a sprig in each corner, its things on the panel's edge, the bottom strip)
   const theme = MONTH_THEMES[now.jm - 1]!
   await expect(sheet).toHaveAttribute('data-theme', theme)
-  await expect(sheet.locator('img').first()).toHaveAttribute('src', new RegExp(`seasons(%2F|/)${theme}\\.webp`))
+  for (const piece of ['garland', 'perch', 'back', 'strip']) await expect(sheet.locator(`img[data-piece="${piece}"]`)).toHaveAttribute('src', `/brand/seasons/layers/${theme}/${piece}.webp`)
+  await expect(sheet.locator('img[data-piece="corner"]')).toHaveCount(4)
   // it is not repeated among the day's picks (the menu's own cards) below
   await expect(page.locator(`section[data-slot="today"] article[data-slug="${SLUG}"]`)).toHaveCount(0)
 

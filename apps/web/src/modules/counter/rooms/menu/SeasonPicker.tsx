@@ -3,6 +3,7 @@
 import { JALALI_MONTHS, addMonths, daysBetween, jalaliDayMonth, monthsRange, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
+import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
 import kit from '../rooms.module.css'
@@ -120,13 +121,13 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
             <p className={kit.hint}>یک ماه را بزن.</p>
           )}
 
-          {/* the card's design follows the dates: the month's print, or the season's */}
+          {/* the card's design follows the dates: the month's decorations, or the season's */}
           {theme && (
             <div className={`${styles.seasonTheme} ${t.theme}`} data-theme={theme}>
-              <img src={`/brand/seasons/${theme}.webp`} alt="" />
+              <SeasonMini theme={theme} />
               <span>
                 <strong>طرح کارت: {seasonThemeName(theme)}</strong>
-                <small>خودکار از روی تاریخ‌ها؛ روی صفحه‌ی اول همین طرح پشت نوشیدنی می‌آید.</small>
+                <small>خودکار از روی تاریخ‌ها؛ روی صفحه‌ی اول همین طرح دور کارت می‌آید.</small>
               </span>
             </div>
           )}

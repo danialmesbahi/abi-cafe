@@ -86,18 +86,30 @@ the admin (the seed does this automatically for files it finds).
   the pointer and scroll.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
-  wear their month** inside the content width (`SeasonFeature`). Each card has the print of its
-  month (twelve) or its season (four) in a frame of its own, sharp and whole, on a ground of the
-  print's own sky colour; the drink never sits on the picture: it stands on the card's ground
-  beside it, with a soft shadow (`public/brand/seasons/<theme>.webp`, colours in
-  `seasonThemes.module.css`, chosen from the dates by `seasonTheme`: one month → that month,
-  inside one season → the season, across seasons → its middle day, so Yalda wears Azar's
-  pomegranates). Every print is the same composition: an open field of sky on its left two
-  fifths, the month's motifs on the right; no cup in the picture. The drink and its words
-  are one pair: the drink stands beside its season, name and clock, as tall as they are and
-  centred on them; the countdown's line, its last day and the key run underneath. A narrow
-  card puts the print across the top; a wide one (a single item on a desktop) sets the print
-  beside the pair. Several items never pile up: on a phone two or more ride a rail swiped by
+  wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a
+  hand-made card, never a picture behind it: an empty inner panel in the month's own sky holds
+  the drink and the words, and nothing is ever laid over them. Around that panel, on a frame of
+  the same sky a step deeper, the card wears its month's (twelve) or season's (four) own
+  decorations (`SeasonLayer`, `public/brand/seasons/layers/<theme>/`, cut from one Codex sheet
+  per month and a strip sheet per season by `design/generated/v2/slice_season_layers.py`): a
+  garland of its leaves and fruit hung across the top with little pendants, a sprig bursting
+  from each top corner, two or three of its things sitting on the panel's top edge, a fan of
+  its leaves peeking out from behind the panel, and a strip of its leaves and fruit laid along
+  the bottom edge between two sprigs growing up from the bottom corners (colours in `seasonThemes.module.css`; the design is chosen from the dates by
+  `seasonTheme`: one month → that month, inside one season → the season, across seasons → its
+  middle day, so Yalda wears Azar's pomegranates). No decoration is ever a cup. Under the mouse
+  the decorations part a little from the panel, the front ones toward the pointer and the fan
+  behind away from it; on a phone they shift as the card travels up the screen; the garland
+  sways slowly (none of it with reduced motion). The panel has a fine dashed stitch inside its
+  edge, like a hand-made card; the season's word sits on a ribbon of the month's colour across
+  its top, the drink stands in a soft light of its own, the clock's time is on a small tile, the
+  price on a tag, and the key and the countdown's line wear the month's accent (deep on light
+  skies with cream words, light on dark skies with navy words). Inside the panel the drink and
+  its words are one pair: the drink stands beside its season, name and clock, as tall as they are and centred
+  on them; the countdown's line, its last day and the key run underneath (a wide card sets them
+  under the head, beside the drink). The staff rooms show the same garland and sprig on their
+  small previews (`SeasonMini`).
+  Several items never pile up: on a phone two or more ride a rail swiped by
   hand (one card in view, the next peeking in, dots under it); on a desktop two or three
   share the row, and four or more become **the season's deck**: the card in hand lies on top
   and the next ones under it, turned a little like postcards on the café's table (their own

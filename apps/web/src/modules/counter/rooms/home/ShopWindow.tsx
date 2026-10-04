@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import { useEffect, useState, useTransition } from 'react'
 import { normalizeFa } from '@/lib/persian'
+import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { Sheet, faNum, useToast } from '../kit'
@@ -83,7 +84,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           <ul className={styles.seasons} aria-label="آیتم‌های فصلی">
             {shelf.seasons.map((s) => (
               <li key={s.id} className={`${styles.season} ${t.theme}`} data-theme={s.theme} data-phase={s.phase}>
-                <img className={styles.seasonArt} src={`/brand/seasons/${s.theme}.webp`} alt="" />
+                <SeasonMini theme={s.theme} />
                 <span className={styles.seasonBand}>{s.label}</span>
                 <span className={styles.seasonBody}>
                   {s.thumb ? <img src={s.thumb} alt="" /> : <span className={styles.empty} />}

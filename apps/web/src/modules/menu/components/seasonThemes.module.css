@@ -1,18 +1,18 @@
-/* ═══════ The seasonal cards' designs: twelve month prints and four season prints.
-   The picture is public/brand/seasons/<theme>.webp (house style, made with Codex from
-   design/generated/v2/prompt-seasons-*.txt); these are its colours. Which one a card wears
-   comes from its dates (`seasonTheme` in modules/menu/season.ts).
+/* ═══════ The seasonal cards' designs: twelve months and four seasons.
+   The pieces are public/brand/seasons/layers/<theme>/ (house style, made with Codex from
+   design/generated/v2/prompt-season-layers-*.txt, see SeasonLayer.tsx); these are their
+   colours. Which one a card wears comes from its dates (`seasonTheme` in modules/menu/season.ts).
 
-   Every print leaves an open field of sky (or wall) on its left two fifths, where the drink
-   stands; the card's ground is that sky's colour, so the framed print sits in its own light.
-     --st-sky     the print's own field, measured from the picture
+   The card's ground is the month's own sky, so its pieces stand in their own light.
+     --st-sky     the month's own field
      --st-deep    the same colour a step deeper, at the far edge of the card
      --st-ink     names, numbers          --st-soft   kicker, note, labels
      --st-accent  the season's word: the month's own fruit or light
      --st-line    the countdown's track   --st-warn   the last three days
-     --st-go*     the key «تا هست، بچشش»
-   Light skies take the café's navy ink and a navy key; dark skies take cream words and a cream
-   key. Both keep text at AA contrast. */
+     --st-go*     the key «تا هست، بچشش», in the month's accent
+     --st-halo    the soft light behind the drink
+   Light skies take the café's navy ink, a deep accent and cream on the key; dark skies take
+   cream words, a light accent and navy on the key. Both keep text at AA contrast. */
 .theme {
   --st-sky: #24316f;
   --st-deep: #0e1238;
@@ -22,9 +22,12 @@
   --st-accent: var(--saffron);
   --st-line: rgb(251 243 220 / 0.2);
   --st-warn: #ffb0a2;
-  --st-go: var(--cream);
+  /* the key wears the month's own colour: dark skies have a light accent and a navy word */
+  --st-go: var(--st-accent);
   --st-go-ink: var(--abi-900);
-  --st-go-base: #b9a678;
+  --st-go-base: color-mix(in srgb, var(--st-accent) 55%, #000);
+  /* the light behind the drink: a warm glow of the month's colour on a dark sky */
+  --st-halo: color-mix(in srgb, var(--st-accent) 30%, transparent);
 }
 
 /* light skies: navy ink, a navy key */
@@ -44,9 +47,8 @@
   --st-soft: rgb(27 37 99 / 0.8);
   --st-line: rgb(27 37 99 / 0.2);
   --st-warn: #a8231b;
-  --st-go: var(--abi-900);
   --st-go-ink: var(--cream);
-  --st-go-base: #060922;
+  --st-halo: rgb(255 255 255 / 0.6);
 }
 
 /* ─── spring: Nowruz on the windowsill, Damask roses, the first fruit */

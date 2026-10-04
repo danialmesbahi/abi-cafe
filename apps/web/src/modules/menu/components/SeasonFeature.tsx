@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { timeLeft, type SeasonVM } from '../season'
+import { SeasonLayer } from './SeasonLayer'
 import s from './season.module.css'
 import t from './seasonThemes.module.css'
 
@@ -35,8 +36,10 @@ function useNow() {
 /**
  * «فقط تیرماه»: seasonal items as compact cards under the section's title. The hero stays the
  * only full-width moment of the page; there may be several seasonal items at once, so each is
- * one calm card: its month's (or season's) own print (see `seasonTheme`), the drink beside its
- * season, name and clock, and the way to the menu. When a season closes, its card is gone.
+ * one card decorated for its month (or season, see `seasonTheme`): its garland hung across the
+ * top between two corner sprigs, its things sitting on the edge of an empty panel and a fan of
+ * its leaves behind it; in the panel, nothing but the drink beside its season, name and clock,
+ * and the way to the menu. When a season closes, its card is gone.
  *
  * Several at once never pile up:
  *  - a phone: two or more ride a rail swiped by hand (the next card peeks in, dots under it);
@@ -247,6 +250,64 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
   )
 }
 
+/**
+ * The decorations part a little from the panel, like the hero's layers: under the mouse they
+ * follow the pointer across the card; on a phone they shift as the card travels up the screen.
+ * Writes two CSS variables (--tx, --ty, from -1 to 1) per frame at most, and only while the card
+ * is on screen.
+ */
+function useDepth(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches
+    let raf = 0
+    let visible = false
+    let tx = 0
+    let ty = 0
+    const apply = () => {
+      raf = 0
+      if (!mouse) {
+        const r = el.getBoundingClientRect()
+        ty = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2)))
+      }
+      el.style.setProperty('--tx', tx.toFixed(3))
+      el.style.setProperty('--ty', ty.toFixed(3))
+    }
+    const kick = () => {
+      if (visible && !raf) raf = requestAnimationFrame(apply)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      const r = el.getBoundingClientRect()
+      tx = ((e.clientX - r.left) / r.width) * 2 - 1
+      ty = ((e.clientY - r.top) / r.height) * 2 - 1
+      kick()
+    }
+    const onLeave = () => {
+      tx = 0
+      ty = 0
+      kick()
+    }
+    const io = new IntersectionObserver(([en]) => {
+      visible = Boolean(en?.isIntersecting)
+      kick()
+    })
+    io.observe(el)
+    if (mouse) {
+      el.addEventListener('pointermove', onMove, { passive: true })
+      el.addEventListener('pointerleave', onLeave)
+    } else addEventListener('scroll', kick, { passive: true })
+    return () => {
+      io.disconnect()
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerleave', onLeave)
+      removeEventListener('scroll', kick)
+      cancelAnimationFrame(raf)
+    }
+  }, [ref])
+}
+
 function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null; showPrices: boolean }) {
   const left = now === null ? null : timeLeft(pick.season.closesAt, now)
   const open = Date.parse(pick.season.opensAt)
@@ -254,18 +315,20 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
   const gone = now === null ? 0 : Math.min(1, Math.max(0, (now - open) / (close - open)))
   const final = left !== null && left.days < 3
   const href = `/menu?item=${encodeURIComponent(pick.slug)}`
+  const theme = pick.season.theme
+  const ref = useRef<HTMLElement>(null)
+  useDepth(ref)
   return (
-    <article className={`${s.card} ${t.theme} lift-card lift-card--shine`} data-theme={pick.season.theme} data-key-zone data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
-      {/* the month's (or the season's) own print, in its own frame (nothing is laid over it) */}
-      <div className={s.scene} aria-hidden="true">
-        <Image src={`/brand/seasons/${pick.season.theme}.webp`} alt="" fill sizes="(min-width: 900px) 40rem, 92vw" className={s.sceneImg} />
-      </div>
-      <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
-        <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 11rem, 8rem" className={s.img} />
-      </div>
-
-      {/* the drink and its words are one pair: season, name and clock beside the drink */}
-      <div className={s.head}>
+    <article ref={ref} className={`${s.card} ${t.theme} lift-card lift-card--shine`} data-theme={theme} data-key-zone data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
+      {/* the month's (or the season's) decorations around the card's edges: a fan of leaves and
+          two sprigs at the bottom corners behind the panel, then (after the panel) the garland,
+          the top corner sprigs, its things on the panel's edge and the bottom strip in front of
+          it; the panel itself stays empty for the drink and the words */}
+      <SeasonLayer theme={theme} piece="back" className={s.back} />
+      <SeasonLayer theme={theme} piece="corner" className={s.foot1} />
+      <SeasonLayer theme={theme} piece="corner" className={s.foot2} />
+      <div className={s.panel}>
+        {/* the season's word on its ribbon, across the top of the panel */}
         <p className={s.kicker}>
           <span className={s.dot} aria-hidden="true" />
           آیتم فصلی
@@ -274,48 +337,62 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
           </span>
           <strong>{pick.season.label}</strong>
         </p>
-        <h3 id={`season-${pick.slug}`} className={s.name}>
-          <Link href={href} className={s.nameLink}>
-            {pick.title}
-          </Link>
-        </h3>
-        {pick.season.note && <p className={s.note}>{pick.season.note}</p>}
+        <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
+          <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 11rem, 8rem" className={s.img} />
+        </div>
 
-        <div className={s.clock} role="timer" aria-label={left ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده` : 'زمان باقی‌مانده'}>
-          <span className={s.days} aria-hidden="true" suppressHydrationWarning>
-            {left ? toFaDigits(left.days) : '–'}
-          </span>
-          <span className={s.daysLabel} aria-hidden="true">
-            روز
-          </span>
-          <span className={s.hms} dir="ltr" aria-hidden="true" suppressHydrationWarning>
-            {left ? `${two(left.hours)}:${two(left.minutes)}:${two(left.seconds)}` : '--:--:--'}
-          </span>
-          <span className={s.daysLabel} aria-hidden="true">
-            مانده
-          </span>
+        {/* the drink and its words are one pair: name and clock beside the drink */}
+        <div className={s.head}>
+          <h3 id={`season-${pick.slug}`} className={s.name}>
+            <Link href={href} className={s.nameLink}>
+              {pick.title}
+            </Link>
+          </h3>
+          {pick.season.note && <p className={s.note}>{pick.season.note}</p>}
+
+          <div className={s.clock} role="timer" aria-label={left ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده` : 'زمان باقی‌مانده'}>
+            <span className={s.days} aria-hidden="true" suppressHydrationWarning>
+              {left ? toFaDigits(left.days) : '–'}
+            </span>
+            <span className={s.daysLabel} aria-hidden="true">
+              روز
+            </span>
+            <span className={s.hms} dir="ltr" aria-hidden="true" suppressHydrationWarning>
+              {left ? `${two(left.hours)}:${two(left.minutes)}:${two(left.seconds)}` : '--:--:--'}
+            </span>
+            <span className={s.daysLabel} aria-hidden="true">
+              مانده
+            </span>
+          </div>
+        </div>
+
+        <div className={s.body}>
+          {/* the season from its first day to its last: how much of it is already gone */}
+          <div className={s.track} aria-hidden="true">
+            <span className={s.gone} style={{ '--gone': gone } as React.CSSProperties} suppressHydrationWarning />
+          </div>
+          <p className={s.never}>بعد از {pick.season.lastDay} دیگر سرو نمی‌شود.</p>
+
+          <div className={s.foot}>
+            {/* the name's link covers the whole card; this is its visible handle */}
+            <span className={s.go} data-key aria-hidden="true">
+              تا هست، بچشش
+              <span className="arrow arrow--fwd" />
+            </span>
+            {showPrices && pick.price && (
+              <span className={`num ${s.price}`}>
+                {pick.price} <small>تومان</small>
+              </span>
+            )}
+          </div>
         </div>
       </div>
-
-      <div className={s.body}>
-        {/* the season from its first day to its last: how much of it is already gone */}
-        <div className={s.track} aria-hidden="true">
-          <span className={s.gone} style={{ '--gone': gone } as React.CSSProperties} suppressHydrationWarning />
-        </div>
-        <p className={s.never}>بعد از {pick.season.lastDay} دیگر سرو نمی‌شود.</p>
-
-        <div className={s.foot}>
-          {/* the name's link covers the whole card; this is its visible handle */}
-          <span className={s.go} data-key aria-hidden="true">
-            تا هست، بچشش
-            <span className="arrow arrow--fwd" />
-          </span>
-          {showPrices && pick.price && (
-            <span className={`num ${s.price}`}>
-              {pick.price} <small>تومان</small>
-            </span>
-          )}
-        </div>
+      <div className={s.trim} aria-hidden="true">
+        <SeasonLayer theme={theme} piece="garland" className={s.garland} />
+        <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerR}`} />
+        <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerL}`} />
+        <SeasonLayer theme={theme} piece="perch" className={s.perch} />
+        <SeasonLayer theme={theme} piece="strip" className={s.strip} />
       </div>
     </article>
   )

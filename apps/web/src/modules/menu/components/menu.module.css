@@ -12,6 +12,12 @@
   --rail-top: 0px;
 }
 
+/* where the hero's «بریم سراغ منو» lands: just under the header */
+.start {
+  display: block;
+  scroll-margin-top: calc(var(--header-space) - 8px);
+}
+
 /* tools: they lie on the table, so they take its ink (--on, set by menuHero.module.css) */
 .tools {
   display: flex;

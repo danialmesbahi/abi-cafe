@@ -136,14 +136,14 @@ the admin (the seed does this automatically for files it finds).
   The drink of this hour stands on it on a cream saucer with a sky-blue band (morning a
   cappuccino with a whale in its foam, noon an iced latte, evening karak in an estekan, night a
   hot chocolate with a cocoa whale; `public/brand/table/<slug>.webp`, `TABLE_CUP`), with a few
-  coffee beans, cardamom, a sugar cube and the dhow stamp as a coaster around it. The awning's
-  striped shadow falls across the table and follows the hour (steep at noon, long and warm in
-  the evening; at night the table turns navy under a lamp). The words, the day's chalkboard,
-  the search, the list / flavour-map switch and the die sit on the open table; on a phone the cup
-  comes first, on a desktop it sits beside the words. The cup is served once the guest's hour is
-  known (it slides onto the table and settles), steams, turns a little with the scroll, and its
-  navy tag «پیشنهاد این ساعت» opens that drink. `?hour=night` previews an hour. The awning's
-  trim closes the table.
+  coffee beans, cardamom, a sugar cube and the dhow stamp as a coaster around it. The table is
+  plain and quiet (warmer in the evening; at night it turns navy under a lamp). The words, the
+  day's chalkboard, the search, the list / flavour-map switch and the die sit on the open table;
+  on a phone the cup comes first, on a desktop it sits beside the words. The cup is served once
+  the guest's hour is known (it slides onto the table and settles), steams, turns a little with
+  the scroll, and its navy tag «پیشنهاد این ساعت» opens that drink. At the table's edge a navy
+  key «بریم سراغ منو», its arrow nudging down, takes the guest into the menu. `?hour=night`
+  previews an hour. The awning's trim closes the table.
   Below it: drawn drinks on **white cards**: the drawing in a light panel of its category's tint,
   then a small flag («✦ پیشنهاد باریستا»، «● تازه»), the name, one line about it, its taste
   (hot or cold, and how strong in five coffee beans), and on the card's foot the price and a +

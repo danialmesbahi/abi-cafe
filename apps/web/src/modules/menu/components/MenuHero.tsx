@@ -19,10 +19,10 @@ export const TABLE_CUP: Record<Daypart, string> = {
 /**
  * «میز آبی»: the café table seen from above. The drink of this hour stands in front of you (a
  * cappuccino with a whale in its foam in the morning, an iced latte at noon, karak in an estekan in
- * the evening, a hot chocolate at night), a few things lie around it, the striped shadow of the
- * awning falls across the table and follows the hour; the words and the tools sit on the open table.
- * The cup is served once the guest's hour is known (the HTML stays cacheable), turns a little as the
- * page scrolls, and its tag opens that drink. Only transforms and opacity move.
+ * the evening, a hot chocolate at night under a lamp), a few things lie around it; the words and the
+ * tools sit on the open table, and a key at its edge leads down into the menu. The cup is served once
+ * the guest's hour is known (the HTML stays cacheable), turns a little as the page scrolls, and its
+ * tag opens that drink. Only transforms and opacity move.
  */
 export function MenuHero({
   part,
@@ -30,6 +30,7 @@ export function MenuHero({
   announcement,
   cupItem,
   onOpenCup,
+  onBrowse,
   children,
 }: {
   part: Daypart | null
@@ -37,6 +38,7 @@ export function MenuHero({
   announcement?: string | null
   cupItem: MenuItemVM | null
   onOpenCup: (slug: string) => void
+  onBrowse: () => void
   children: ReactNode
 }) {
   const ref = useRef<HTMLElement>(null)
@@ -82,7 +84,7 @@ export function MenuHero({
 
   return (
     <header ref={ref} className={styles.table} data-part={part ?? undefined}>
-      <span className={styles.shade} aria-hidden="true" />
+      <span className={styles.lamp} aria-hidden="true" />
       <div className={`wrap ${styles.scene}`}>
         <div className={styles.words}>
           <p className={styles.hello} aria-live="polite">
@@ -128,6 +130,13 @@ export function MenuHero({
           )}
         </div>
       </div>
+      {/* the way down: the menu starts right under the table */}
+      <button type="button" className={styles.browse} data-key onClick={onBrowse}>
+        <span>بریم سراغ منو</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M12 5v13M6 12l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
       <span className={styles.trim} aria-hidden="true" />
     </header>
   )

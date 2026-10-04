@@ -230,6 +230,13 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     }
   }, [active])
 
+  /* ---------- the hero's key: down into the menu */
+  const startRef = useRef<HTMLSpanElement>(null)
+  const browse = () => {
+    if (view !== 'list') switchView('list')
+    startRef.current?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
+  }
+
   const goToCategory = (slug: string) => {
     railClicked.current = Date.now()
     setActive(slug)
@@ -288,7 +295,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   return (
     <div className={styles.menu}>
       {/* ─────────── «میز آبی»: the café table from above, the drink of this hour on it */}
-      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} cupItem={cupItem} onOpenCup={(s) => openItem(s, 'hero')}>
+      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} cupItem={cupItem} onOpenCup={(s) => openItem(s, 'hero')} onBrowse={browse}>
         <div className={styles.tools}>
           <div className={styles.search} role="search">
             <label htmlFor="menu-q" className="sr-only">
@@ -347,6 +354,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
           )}
         </div>
       </MenuHero>
+      <span id="menu-start" ref={startRef} className={styles.start} aria-hidden="true" />
 
       {/* ─────────── search results */}
       {searching && (

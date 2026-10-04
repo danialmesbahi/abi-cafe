@@ -33,14 +33,14 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(2 3 16 / 0.55), transparent);
 }
-/* phones and tablets: the deck and the gramophone stand side by side (the deck at the reading
-   start, the gramophone beside it, its horn toward the page's edge), the crate under both, so
+/* phones and tablets: the gramophone and the deck stand side by side, the gramophone at the
+   reading start (on the right, as on a desktop), the deck beside it, the crate under both, so
    the section stays short on every phone (iPhone SE to Pro Max, browser or installed app) */
 @media (max-width: 959px) {
   .gramophone {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
     grid-template-areas:
-      'deck stage'
+      'stage deck'
       'crate crate';
     gap: var(--s2) 0.35rem;
   }
@@ -59,8 +59,9 @@
     max-width: 22rem;
     justify-self: center;
     margin: -8% -6% -10%;
-    translate: 3% 0;
-    --wave-to: 1.06;
+    translate: 4% 0;
+    /* its sound stays short of the deck beside it */
+    --wave-to: 1.03;
   }
 }
 /* on a desktop the whole section (title, gramophone, controls, crate) fits one screen */
@@ -685,19 +686,27 @@
     font-size: 0.8rem;
   }
 }
-/* The row: every sleeve stands in the same grid cell and is moved into its place by a transform
-   (Gramophone.tsx sets --s, its slot in the row; --k, how deep in a stack it stands, 0 in the
-   row; --push, the stack's little offset; --o, the edge it pivots on). Changing the first
-   sleeve only changes those numbers, so the move is a CSS transition on the compositor: smooth
-   on any phone, and a sleeve leaving the row always passes under its neighbour (lower z).
-   In a stack a sleeve sits lower, smaller and darker; its record, number and title fade. The
-   row keeps a gutter at each end for the stacks (only when the crate holds more than a row). */
-.rail {
+/* The row: every sleeve stands in the same grid cell and places itself from two numbers: its
+   own index (--i) and the crate's first sleeve (--f, on .crate: whole numbers at rest, fractional
+   while a hand drags the row, so the row follows the finger exactly). From them it knows its
+   slot in the row (--s) and how deep it stands in either stack (--kb before, --ka after). In a
+   stack a sleeve sits lower, smaller and darker, a little out toward the row's edge; its record,
+   number and title fade; the deeper, the lower it is drawn, so a sleeve leaving the row always
+   passes under its neighbour. At rest every change is a CSS transition on the compositor.
+   The row keeps a gutter at each end for the stacks (only when the crate holds more than a row). */
+.crate {
+  --f: 0;
   --n: 3;
+}
+@media (min-width: 600px) {
+  .crate {
+    --n: 4;
+  }
+}
+.rail {
   --gap: var(--s1);
   --g: 3px;
   --dir: 1;
-  --drag: 0px;
   list-style: none;
   display: grid;
   margin: 0;
@@ -714,9 +723,6 @@
   --g: 30px;
 }
 @media (min-width: 600px) {
-  .rail {
-    --n: 4;
-  }
   .rail[data-overflow] {
     --g: 34px;
   }
@@ -726,49 +732,54 @@
     cursor: grab;
   }
 }
-.rail[data-drag] {
+.crate[data-drag] .rail {
   cursor: grabbing;
   user-select: none;
 }
 .rail li {
-  --s: 0;
-  --k: 0;
-  --push: 0px;
-  --o: center;
+  --i: 0;
+  --rel: calc(var(--i) - var(--f));
+  --s: clamp(0, var(--rel), calc(var(--n) - 1));
+  --kb: max(0, calc(0 - var(--rel)));
+  --ka: max(0, calc(var(--rel) - var(--n) + 1));
+  --kr: calc(var(--kb) + var(--ka));
+  --k: min(4, var(--kr));
   grid-area: 1 / 1;
   justify-self: start;
   width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
   min-width: 0;
-  z-index: calc(10 - var(--k));
-  transform-origin: var(--o) 40%;
-  transform: translateX(calc(var(--dir) * (var(--s) * (100% + var(--gap)) + var(--push)) + var(--drag)))
+  z-index: calc(1000 - var(--kr) * 100);
+  opacity: clamp(0, calc(5 - var(--kr)), 1);
+  filter: brightness(calc(1 - var(--k) * 0.16));
+  transform: translateX(
+      calc(
+        var(--dir) *
+          (var(--s) * (100% + var(--gap)) + (clamp(-4, var(--ka), 4) - clamp(-4, var(--kb), 4)) * (7px + 4%))
+      )
+    )
     translateY(calc(var(--k) * 5px)) scale(calc(1 - var(--k) * 0.08));
+  transform-origin: center 40%;
   transition:
     transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 460ms ease,
     opacity 300ms ease;
 }
-.rail[data-drag] li {
+.crate[data-drag] .rail li {
   transition: none;
 }
 .rail li[data-side] {
-  filter: brightness(calc(1 - var(--k) * 0.16));
-}
-.rail li[data-side] .sleeve {
   pointer-events: none;
-}
-.rail li[data-deep] {
-  opacity: 0;
 }
 .rail li .peek,
 .rail li .sleeveTitle,
 .rail li .badge {
+  opacity: clamp(0, calc(1 - var(--k) * 2), 1);
   transition: opacity 300ms ease, transform var(--t-base) var(--ease-slide);
 }
-.rail li[data-side] .peek,
-.rail li[data-side] .sleeveTitle,
-.rail li[data-side] .badge {
-  opacity: 0;
+.crate[data-drag] .rail li .peek,
+.crate[data-drag] .rail li .sleeveTitle,
+.crate[data-drag] .rail li .badge {
+  transition: none;
 }
 
 .sleeve {
@@ -927,7 +938,8 @@
 }
 .gutter {
   position: absolute;
-  z-index: 12;
+  /* above every sleeve (they are drawn 1000 down to 100 by their depth) */
+  z-index: 1100;
   top: var(--lift);
   width: 32px;
   cursor: pointer;
@@ -982,10 +994,21 @@
   overflow: hidden;
 }
 .meter span {
+  --dir: 1;
   position: absolute;
   inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--n) / var(--count, 1) * 100%);
   border-radius: 3px;
   background: var(--abi-300);
+  transform: translateX(calc(var(--dir) * var(--f) / var(--n) * 100%));
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.meter span:dir(rtl) {
+  --dir: -1;
+}
+.crate[data-drag] .meter span {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

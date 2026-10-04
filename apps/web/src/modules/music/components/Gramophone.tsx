@@ -458,13 +458,15 @@ const Crate = memo(function Crate({
   // the two stacks. A swipe or a drag steps it; the row follows the hand a little meanwhile.
   const [first, setFirst] = useState(0)
   const [n, setN] = useState(3) // sleeves in the row: the CSS decides (--n), 3 on a phone, 4 up
-  const [rtl, setRtl] = useState(true)
   const [coverH, setCoverH] = useState(0)
   const max = Math.max(0, count - n)
   const at = Math.min(first, max)
   const overflow = count > n
   const maxRef = useRef(max)
   maxRef.current = max
+  const atRef = useRef(at)
+  atRef.current = at
+  const crateEl = useRef<HTMLDivElement>(null)
   const go = (to: number) => setFirst(Math.max(0, Math.min(maxRef.current, to)))
 
   useEffect(() => {
@@ -473,7 +475,6 @@ const Crate = memo(function Crate({
     const read = () => {
       const cs = getComputedStyle(list)
       setN(parseInt(cs.getPropertyValue('--n'), 10) || 3)
-      setRtl(cs.direction === 'rtl')
       setCoverH(Math.round(list.querySelector('li')?.getBoundingClientRect().width ?? 0))
     }
     read()
@@ -489,14 +490,23 @@ const Crate = memo(function Crate({
   }, [placed, records, n])
 
   // Swipe (touch) or drag (mouse): horizontal moves belong to the row, vertical ones to the page.
+  // While the hand is on it the row follows it exactly: --f (the first sleeve, fractional) is
+  // written straight onto the crate, every sleeve and the meter place themselves from it in CSS,
+  // and nothing re-renders. Let go, and it settles on the nearest sleeve (a flick carries on).
   useEffect(() => {
     const list = listRef.current
-    if (!list) return
+    const root = crateEl.current
+    if (!list || !root) return
     let id = -1
     let x0 = 0
     let y0 = 0
-    let dx = 0
     let moving = false
+    let f = 0
+    let step = 100
+    let sign = 1
+    let lastX = 0
+    let lastT = 0
+    let v = 0
     const swallow = (e: Event) => {
       e.stopPropagation()
       e.preventDefault()
@@ -504,40 +514,52 @@ const Crate = memo(function Crate({
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return
       id = e.pointerId
-      x0 = e.clientX
+      x0 = lastX = e.clientX
       y0 = e.clientY
-      dx = 0
+      lastT = e.timeStamp
+      v = 0
       moving = false
     }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return
-      dx = e.clientX - x0
+      const dx = e.clientX - x0
       if (!moving) {
-        if (Math.abs(dx) < 8) return
+        if (Math.abs(dx) < 6) return
         if (Math.abs(e.clientY - y0) > Math.abs(dx)) {
           id = -1 // the page is being scrolled
           return
         }
         moving = true
         list.setPointerCapture(id)
-        list.dataset.drag = ''
+        root.dataset.drag = ''
+        const li = list.querySelector('li')
+        step = (li?.getBoundingClientRect().width || 100) + (parseFloat(getComputedStyle(list).columnGap) || 12)
+        // RTL: the sleeves still to come wait on the left, so a hand moving right brings them on
+        sign = getComputedStyle(list).direction === 'rtl' ? 1 : -1
+        x0 = e.clientX
       }
-      list.style.setProperty('--drag', `${Math.max(-56, Math.min(56, dx * 0.4)).toFixed(1)}px`)
+      const dt = e.timeStamp - lastT
+      if (dt > 0) v = v * 0.6 + ((e.clientX - lastX) / dt) * 0.4
+      lastX = e.clientX
+      lastT = e.timeStamp
+      const mx = maxRef.current
+      f = atRef.current + ((e.clientX - x0) * sign) / step
+      // past either end it gives a little, like a real crate
+      if (f < 0) f *= 0.3
+      else if (f > mx) f = mx + (f - mx) * 0.3
+      root.style.setProperty('--f', f.toFixed(4))
     }
     const up = (e: PointerEvent) => {
       if (e.pointerId !== id) return
       id = -1
       if (!moving) return
       moving = false
-      delete list.dataset.drag
-      list.style.setProperty('--drag', '0px')
-      // RTL: the sleeves still to come wait on the left, so a hand moving right brings them on
-      const w = list.querySelector('li')?.getBoundingClientRect().width || 100
-      const sign = getComputedStyle(list).direction === 'rtl' ? 1 : -1
-      if (Math.abs(dx) > 24) {
-        const steps = Math.max(1, Math.round(Math.abs(dx) / (w * 0.55)))
-        setFirst((f) => Math.max(0, Math.min(maxRef.current, f + Math.sign(dx) * sign * steps)))
-      }
+      // a flick goes one sleeve further than where the hand stopped
+      const flick = Math.abs(v) > 0.45 ? Math.sign(v) * sign * 0.6 : 0
+      const to = Math.max(0, Math.min(maxRef.current, Math.round(f + flick)))
+      delete root.dataset.drag
+      root.style.setProperty('--f', String(to))
+      setFirst(to)
       // the click that ends a drag must not put a record on
       list.addEventListener('click', swallow, { capture: true, once: true })
       setTimeout(() => list.removeEventListener('click', swallow, { capture: true }), 0)
@@ -607,7 +629,7 @@ const Crate = memo(function Crate({
   const before = at
   const after = Math.max(0, count - at - n)
   return (
-    <div className={styles.crate}>
+    <div ref={crateEl} className={styles.crate} style={{ '--f': at, '--count': count } as React.CSSProperties}>
       <div className={styles.crateHead}>
         <p className={styles.crateTitle}>
           جعبه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
@@ -636,26 +658,10 @@ const Crate = memo(function Crate({
         <ul ref={listRef} className={styles.rail} data-overflow={overflow || undefined} aria-label="صفحه‌های موسیقی آبی" onKeyDown={onKey}>
           {records.map((rec, i) => {
             const on = rec.id === placed
-            // where this sleeve stands: in the row (slot 0…n-1), or k deep in a stack
-            const slot = i - at
-            const side = slot < 0 ? 'before' : slot >= n ? 'after' : undefined
-            const k = side === 'before' ? -slot : side === 'after' ? slot - n + 1 : 0
-            const toRight = (side === 'before') === rtl // which physical edge its stack is on
+            // in a stack (not in the row): its sleeve takes no taps; the CSS places it from --i
+            const side = i < at ? 'before' : i >= at + n ? 'after' : undefined
             return (
-              <li
-                key={rec.id}
-                data-side={side}
-                data-deep={k > 4 || undefined}
-                style={
-                  {
-                    '--label': TONE[rec.tone].label,
-                    '--s': side === 'before' ? 0 : side === 'after' ? n - 1 : slot,
-                    '--k': Math.min(k, 4),
-                    '--push': `${side === 'before' ? -7 * Math.min(k, 4) : 7 * Math.min(k, 4)}px`,
-                    '--o': side ? (toRight ? 'right' : 'left') : 'center',
-                  } as React.CSSProperties
-                }
-              >
+              <li key={rec.id} data-side={side} style={{ '--label': TONE[rec.tone].label, '--i': i } as React.CSSProperties}>
                 <button
                   onFocus={() => (i < at ? go(i) : i >= at + n ? go(i - n + 1) : undefined)}
                   type="button"
@@ -696,7 +702,7 @@ const Crate = memo(function Crate({
       </div>
       {overflow && (
         <div className={styles.meter} aria-hidden="true">
-          <span style={{ insetInlineStart: `${(at / count) * 100}%`, width: `${(n / count) * 100}%` }} />
+          <span />
         </div>
       )}
 

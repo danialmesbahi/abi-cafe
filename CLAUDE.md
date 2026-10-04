@@ -5,7 +5,7 @@ The digital platform of Cafe Abi, an art café in Bushehr, Iran. It covers:
 - **The public site**: homepage «بندر آبی», QR menu with tray and flavour map, journal, surveys, guest voice messages, gramophone.
 - **The staff space «پشت پیشخوان»** (`/counter`): one designed room per job, opened by per-person access keys.
 
-Persian-first and RTL. Two developers work on it in parallel, each with Claude, each on their own branch (see "Team workflow").
+Persian-first and RTL. Two developers work on it in parallel, each with Claude, both on the `dev` branch (see "Team workflow").
 
 ## Start here (cheap context first)
 
@@ -122,9 +122,10 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 
 ## Team workflow (short version; details in `docs/team-workflow-fa.md`)
 
-**Branches**
-- `main` always works. Work on `feat/<area>-<topic>` or `fix/<area>-<topic>`, branched from fresh `main`.
-- Merge `main` into your branch often. Open a PR to `main`. No direct pushes to `main` once branches are in use.
+**Branches: only `main` and `dev`** (the user's rule since 2026-10-04)
+- `main` is the approved, working site. Nobody works on it or pushes to it directly.
+- `dev` is where the site is built, by everyone, until it is finished. Pull before you start (`git pull --rebase`), commit small, push often, never force-push, never delete `dev`.
+- No other branches. When the user approves a stage, open a PR `dev` → `main`, let CI pass, merge it with a merge commit, and keep `dev`.
 
 **One area per person at a time** (e.g. the public menu vs a staff room), so you rarely touch the same files.
 
@@ -134,9 +135,9 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - `next.config.ts`, `src/proxy.ts`, `package.json` / lockfile
 
 **Migrations**
-- Create one only after merging the latest `main`.
-- If two branches both add one, the second to merge deletes theirs and runs `migrate:create` again on top of `main`.
-- Never edit a migration that is already on `main`.
+- Create one only after pulling the latest `dev`.
+- If two people add one at the same time, the second to push deletes theirs, pulls, and runs `migrate:create` again on top.
+- Never edit a migration that is already pushed.
 
 **Generated files**
 - `payload-types.ts` and `admin/importMap.js`: regenerate them (`generate:types`, `generate:importmap`), don't hand-merge.

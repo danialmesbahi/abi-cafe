@@ -108,6 +108,23 @@
   margin-block-start: 0;
 }
 
+/* small phones (iPhone SE): a smaller chalkboard, so the menu's bar shows on the first screen */
+@media (max-width: 380px), (max-height: 680px) and (max-width: 899px) {
+  .table {
+    padding-block-end: var(--s3);
+  }
+  .note > * {
+    padding: 6px 12px 8px;
+    border-width: 4px;
+  }
+  .note > * > :last-child {
+    font-size: 1rem;
+  }
+  .line {
+    line-height: 1.7;
+  }
+}
+
 /* ─── the drink of this hour, and a few things beside it */
 .spot {
   position: relative;

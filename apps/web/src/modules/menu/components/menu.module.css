@@ -701,6 +701,54 @@
   font-weight: 800;
   color: var(--fg-muted);
 }
+/* a phone: a compact card (about 240px), one line about the drink, the foot close under it */
+@media (max-width: 639px) {
+  .grid {
+    gap: var(--s4) 0.7rem;
+  }
+  .cardHit {
+    padding: 0 0.75rem 0.65rem;
+  }
+  .cardArt {
+    height: clamp(104px, 28vw, 132px);
+    margin-block-start: calc(-1 * var(--s3));
+  }
+  .cardBody {
+    padding-block-start: 0.45rem;
+  }
+  .cardSub {
+    -webkit-line-clamp: 1;
+    font-size: 0.74rem;
+  }
+  .cardTaste {
+    margin-block-start: 0.25rem;
+  }
+  .cardFoot {
+    margin-block-start: 0.35rem;
+    min-height: 40px;
+  }
+  .add {
+    inset-block-end: 0.65rem;
+    inset-inline-end: 0.6rem;
+  }
+}
+/* the smallest phones (iPhone SE): a smaller price and key so the two never touch */
+@media (max-width: 380px) {
+  .cardHit {
+    padding-inline: 0.65rem;
+  }
+  .cardPrice {
+    font-size: 0.86rem;
+  }
+  .cardFoot {
+    padding-inline-end: 44px;
+  }
+  .add {
+    width: 40px;
+    height: 40px;
+    inset-inline-end: 0.5rem;
+  }
+}
 /* on a narrow two-up card the unit would crowd the key: it stays for screen readers only
    (the menu's foot says the unit once) */
 @media (max-width: 639px) {

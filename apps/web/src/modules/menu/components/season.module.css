@@ -664,8 +664,46 @@
   }
 }
 
-/* phones: a little tighter, so two or three specials never fill the screen */
+/* phones: tighter, so a card stays near 400px tall and the screen keeps room around it (a
+   lower crown, a smaller drink, a slimmer clock, the price beside the key without its tag) */
 @media (max-width: 639px) {
+  .card {
+    --band: clamp(3.5rem, 18cqi, 4.6rem);
+    --drink: clamp(6.5rem, 35cqi, 9rem);
+    --floor: clamp(1.5rem, 7cqi, 2rem);
+  }
+  .card .panel {
+    padding: 1.15rem 0.85rem 1.2rem;
+  }
+  .card .art {
+    margin-block: -0.9rem 0;
+  }
+  .card .head {
+    padding-block: 0.1rem 0.35rem;
+  }
+  .card .clock {
+    margin-block-end: 0.25rem;
+    padding-block: 0.35rem 0.3rem;
+  }
+  .card .unit {
+    grid-template-rows: 1.45rem 0.9rem;
+  }
+  .card .unit b {
+    font-size: 1.2rem;
+  }
+  .card .unit small {
+    font-size: 0.66rem;
+  }
+  .card .body {
+    gap: 0.3rem;
+    margin-block-start: 0.3rem;
+  }
+  .card .never {
+    font-size: 0.74rem;
+  }
+  .card .foot {
+    margin-block-start: 0.25rem;
+  }
   .card .name {
     font-size: 1.85rem;
     line-height: 1.25;
@@ -680,7 +718,8 @@
     font-size: 0.84rem;
   }
   .card .price {
-    padding: 0.15rem 0.5rem;
+    padding: 0;
+    background: none;
     font-size: 0.86rem;
   }
 }

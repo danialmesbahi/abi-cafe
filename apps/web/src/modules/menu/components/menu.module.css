@@ -46,7 +46,7 @@
   .barShell[data-stuck] .search input {
     min-height: 44px;
   }
-  .barShell[data-stuck] .die {
+  .barShell[data-stuck] .die.die {
     width: 46px;
     height: 46px;
   }
@@ -109,13 +109,17 @@
   color: var(--fg-muted);
   cursor: pointer;
 }
-.die {
+/* a round red .btn: doubled class so it wins over global.css whatever the build's order */
+.die.die {
   flex: none;
   width: 52px;
   height: 52px;
   padding: 0;
   border-radius: 50%;
   color: var(--abi-900);
+}
+.die svg {
+  flex: none;
 }
 .dieCount {
   position: absolute;
@@ -553,11 +557,11 @@
   font-weight: 700;
   opacity: 0.8;
 }
-.moodHint {
+.moodHint.moodHint {
   margin-block-end: var(--s2);
   font-size: 0.86rem;
 }
-.folded {
+.folded.folded {
   justify-content: space-between;
   width: 100%;
   margin-block-start: var(--s3);

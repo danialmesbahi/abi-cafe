@@ -1,35 +1,35 @@
-'use client'
+"use client";
 
-import Image from 'next/image'
-import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { toFaDigits } from '@/lib/persian'
-import { timeLeft, type SeasonVM } from '../season'
-import s from './season.module.css'
-import t from './seasonThemes.module.css'
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toFaDigits } from "@/lib/persian";
+import { timeLeft, type SeasonVM } from "../season";
+import s from "./season.module.css";
+import t from "./seasonThemes.module.css";
 
 export interface SeasonPick {
-  slug: string
-  title: string
-  category: string
-  art: string
+  slug: string;
+  title: string;
+  category: string;
+  art: string;
   /** a drawn drink stands on its own; scene art fills a round window */
-  drawn: boolean
-  price?: string
-  season: SeasonVM
+  drawn: boolean;
+  price?: string;
+  season: SeasonVM;
 }
 
-const two = (n: number) => toFaDigits(String(n).padStart(2, '0'))
+const two = (n: number) => toFaDigits(String(n).padStart(2, "0"));
 
 /** Ticks once a second (the page itself may be cached for minutes; the clock never is). */
 function useNow() {
-  const [now, setNow] = useState<number | null>(null)
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    setNow(Date.now())
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
-  return now
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
 }
 
 /**
@@ -39,111 +39,207 @@ function useNow() {
  * season, name and clock, and the way to the menu. When a season closes, its card is gone.
  *
  * Several at once never pile up: on a phone two or more sit side by side in a rail you swipe
- * (the next card peeks in), on a desktop two share the row and three or more become the same
- * rail, with arrow keys; dots under the rail say which one is in view and jump to any.
+ * (the next card peeks in); on a desktop two or three share the row and four or more ride a
+ * rail of three whole cards, with a key at each end; dots under the rail say which one is in
+ * view and jump to any.
  */
-export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; showPrices: boolean }) {
-  const now = useNow()
-  const live = now === null ? picks : picks.filter((p) => timeLeft(p.season.closesAt, now))
-  const rail = useRef<HTMLUListElement>(null)
-  const [at, setAt] = useState(0)
-  const [ends, setEnds] = useState({ start: true, end: false })
+export function SeasonFeature({
+  picks,
+  showPrices,
+}: {
+  picks: SeasonPick[];
+  showPrices: boolean;
+}) {
+  const now = useNow();
+  const live =
+    now === null
+      ? picks
+      : picks.filter((p) => timeLeft(p.season.closesAt, now));
+  const rail = useRef<HTMLUListElement>(null);
+  const [at, setAt] = useState(0);
+  const [ends, setEnds] = useState({ start: true, end: false });
 
   // which card is in view, and whether the rail can still move either way
   const measure = useCallback(() => {
-    const ul = rail.current
-    if (!ul) return
-    const rtl = getComputedStyle(ul).direction === 'rtl'
-    const box = ul.getBoundingClientRect()
-    const edge = (r: DOMRect) => (rtl ? box.right - r.right : r.left - box.left)
-    let best = 0
-    let bestD = Infinity
+    const ul = rail.current;
+    if (!ul) return;
+    const rtl = getComputedStyle(ul).direction === "rtl";
+    const box = ul.getBoundingClientRect();
+    const edge = (r: DOMRect) =>
+      rtl ? box.right - r.right : r.left - box.left;
+    let best = 0;
+    let bestD = Infinity;
     Array.from(ul.children).forEach((li, i) => {
-      const d = Math.abs(edge(li.getBoundingClientRect()) - parseFloat(getComputedStyle(ul).paddingInlineStart || '0'))
+      const d = Math.abs(
+        edge(li.getBoundingClientRect()) -
+          parseFloat(getComputedStyle(ul).paddingInlineStart || "0"),
+      );
       if (d < bestD) {
-        bestD = d
-        best = i
+        bestD = d;
+        best = i;
       }
-    })
-    setAt(best)
-    const max = ul.scrollWidth - ul.clientWidth
-    const pos = Math.abs(ul.scrollLeft)
-    setEnds({ start: pos < 4, end: max - pos < 4 })
-  }, [])
+    });
+    setAt(best);
+    const max = ul.scrollWidth - ul.clientWidth;
+    const pos = Math.abs(ul.scrollLeft);
+    setEnds({ start: pos < 4, end: max - pos < 4 });
+  }, []);
   useEffect(() => {
-    measure()
-    const ul = rail.current
-    if (!ul) return
-    const ro = new ResizeObserver(measure)
-    ro.observe(ul)
-    return () => ro.disconnect()
-  }, [measure, live.length])
+    measure();
+    const ul = rail.current;
+    if (!ul) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(ul);
+    return () => ro.disconnect();
+  }, [measure, live.length]);
 
   // bring card i to the rail's start edge (the rail moves; the page never does)
   const go = (i: number) => {
-    const ul = rail.current
-    const li = ul?.children[Math.max(0, Math.min(live.length - 1, i))] as HTMLElement | undefined
-    if (!ul || !li) return
-    const rtl = getComputedStyle(ul).direction === 'rtl'
-    const pad = parseFloat(getComputedStyle(ul).paddingInlineStart || '0')
-    const box = ul.getBoundingClientRect()
-    const r = li.getBoundingClientRect()
-    const delta = rtl ? r.right - (box.right - pad) : r.left - (box.left + pad)
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
-    ul.scrollBy({ left: delta, behavior: smooth ? 'smooth' : 'auto' })
-  }
+    const ul = rail.current;
+    const li = ul?.children[Math.max(0, Math.min(live.length - 1, i))] as
+      HTMLElement | undefined;
+    if (!ul || !li) return;
+    const rtl = getComputedStyle(ul).direction === "rtl";
+    const pad = parseFloat(getComputedStyle(ul).paddingInlineStart || "0");
+    const box = ul.getBoundingClientRect();
+    const r = li.getBoundingClientRect();
+    const delta = rtl ? r.right - (box.right - pad) : r.left - (box.left + pad);
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ul.scrollBy({ left: delta, behavior: smooth ? "smooth" : "auto" });
+  };
 
-  if (!live.length) return null
-  const many = live.length > 1
+  if (!live.length) return null;
+  const many = live.length > 1;
   return (
-    <div className={s.season} data-count={Math.min(live.length, 3)} data-many={live.length > 2 || undefined}>
-      <ul ref={rail} className={s.cards} aria-label="آیتم‌های فصلی" onScroll={measure}>
+    <div
+      className={s.season}
+      data-count={Math.min(live.length, 3)}
+      data-many={live.length > 3 || undefined}
+    >
+      <ul
+        ref={rail}
+        className={s.cards}
+        aria-label="آیتم‌های فصلی"
+        onScroll={measure}
+      >
         {live.map((p, i) => (
-          <li key={p.slug} aria-label={many ? `${toFaDigits(i + 1)} از ${toFaDigits(live.length)}` : undefined}>
+          <li
+            key={p.slug}
+            aria-label={
+              many
+                ? `${toFaDigits(i + 1)} از ${toFaDigits(live.length)}`
+                : undefined
+            }
+          >
             <Card pick={p} now={now} showPrices={showPrices} />
           </li>
         ))}
       </ul>
       {many && (
         <div className={s.railNav}>
+          <button
+            type="button"
+            className={s.arrowKey}
+            data-key
+            aria-label="کارت قبلی"
+            disabled={ends.start}
+            onClick={() => go(at - 1)}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="M9 6l6 6-6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
           <div className={s.dots} role="group" aria-label="کارت‌های فصلی">
             {live.map((p, i) => (
-              <button key={p.slug} type="button" className={s.dotKey} aria-label={`کارت ${toFaDigits(i + 1)}: ${p.title}`} aria-current={i === at || undefined} onClick={() => go(i)} />
+              <button
+                key={p.slug}
+                type="button"
+                className={s.dotKey}
+                aria-label={`کارت ${toFaDigits(i + 1)}: ${p.title}`}
+                aria-current={i === at || undefined}
+                onClick={() => go(i)}
+              />
             ))}
           </div>
-          <div className={s.arrows}>
-            <button type="button" className={s.arrowKey} data-key aria-label="کارت قبلی" disabled={ends.start} onClick={() => go(at - 1)}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <button type="button" className={s.arrowKey} data-key aria-label="کارت بعدی" disabled={ends.end} onClick={() => go(at + 1)}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </div>
+          <button
+            type="button"
+            className={s.arrowKey}
+            data-key
+            aria-label="کارت بعدی"
+            disabled={ends.end}
+            onClick={() => go(at + 1)}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="M15 6l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
         </div>
       )}
     </div>
-  )
+  );
 }
 
-function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null; showPrices: boolean }) {
-  const left = now === null ? null : timeLeft(pick.season.closesAt, now)
-  const open = Date.parse(pick.season.opensAt)
-  const close = Date.parse(pick.season.closesAt)
-  const gone = now === null ? 0 : Math.min(1, Math.max(0, (now - open) / (close - open)))
-  const final = left !== null && left.days < 3
-  const href = `/menu?item=${encodeURIComponent(pick.slug)}`
+function Card({
+  pick,
+  now,
+  showPrices,
+}: {
+  pick: SeasonPick;
+  now: number | null;
+  showPrices: boolean;
+}) {
+  const left = now === null ? null : timeLeft(pick.season.closesAt, now);
+  const open = Date.parse(pick.season.opensAt);
+  const close = Date.parse(pick.season.closesAt);
+  const gone =
+    now === null ? 0 : Math.min(1, Math.max(0, (now - open) / (close - open)));
+  const final = left !== null && left.days < 3;
+  const href = `/menu?item=${encodeURIComponent(pick.slug)}`;
   return (
-    <article className={`${s.card} ${t.theme}`} data-theme={pick.season.theme} data-key-zone data-final={final || undefined} aria-labelledby={`season-${pick.slug}`}>
+    <article
+      className={`${s.card} ${t.theme}`}
+      data-theme={pick.season.theme}
+      data-key-zone
+      data-final={final || undefined}
+      aria-labelledby={`season-${pick.slug}`}
+    >
       {/* the month's (or the season's) own print, in its own frame (nothing is laid over it) */}
       <div className={s.scene} aria-hidden="true">
-        <Image src={`/brand/seasons/${pick.season.theme}.webp`} alt="" fill sizes="(min-width: 900px) 40rem, 92vw" className={s.sceneImg} />
+        <Image
+          src={`/brand/seasons/${pick.season.theme}.webp`}
+          alt=""
+          fill
+          sizes="(min-width: 900px) 40rem, 92vw"
+          className={s.sceneImg}
+        />
       </div>
-      <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
-        <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 11rem, 8rem" className={s.img} />
+      <div
+        className={s.art}
+        data-drawn={pick.drawn || undefined}
+        aria-hidden="true"
+      >
+        <Image
+          src={pick.art}
+          alt=""
+          width={320}
+          height={320}
+          sizes="(min-width: 640px) 11rem, 8rem"
+          className={s.img}
+        />
       </div>
 
       {/* the drink and its words are one pair: season, name and clock beside the drink */}
@@ -163,15 +259,30 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
         </h3>
         {pick.season.note && <p className={s.note}>{pick.season.note}</p>}
 
-        <div className={s.clock} role="timer" aria-label={left ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده` : 'زمان باقی‌مانده'}>
+        <div
+          className={s.clock}
+          role="timer"
+          aria-label={
+            left
+              ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده`
+              : "زمان باقی‌مانده"
+          }
+        >
           <span className={s.days} aria-hidden="true" suppressHydrationWarning>
-            {left ? toFaDigits(left.days) : '–'}
+            {left ? toFaDigits(left.days) : "–"}
           </span>
           <span className={s.daysLabel} aria-hidden="true">
             روز
           </span>
-          <span className={s.hms} dir="ltr" aria-hidden="true" suppressHydrationWarning>
-            {left ? `${two(left.hours)}:${two(left.minutes)}:${two(left.seconds)}` : '--:--:--'}
+          <span
+            className={s.hms}
+            dir="ltr"
+            aria-hidden="true"
+            suppressHydrationWarning
+          >
+            {left
+              ? `${two(left.hours)}:${two(left.minutes)}:${two(left.seconds)}`
+              : "--:--:--"}
           </span>
           <span className={s.daysLabel} aria-hidden="true">
             مانده
@@ -182,9 +293,15 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
       <div className={s.body}>
         {/* the season from its first day to its last: how much of it is already gone */}
         <div className={s.track} aria-hidden="true">
-          <span className={s.gone} style={{ '--gone': gone } as React.CSSProperties} suppressHydrationWarning />
+          <span
+            className={s.gone}
+            style={{ "--gone": gone } as React.CSSProperties}
+            suppressHydrationWarning
+          />
         </div>
-        <p className={s.never}>بعد از {pick.season.lastDay} دیگر سرو نمی‌شود.</p>
+        <p className={s.never}>
+          بعد از {pick.season.lastDay} دیگر سرو نمی‌شود.
+        </p>
 
         <div className={s.foot}>
           {/* the name's link covers the whole card; this is its visible handle */}
@@ -200,13 +317,13 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
         </div>
       </div>
     </article>
-  )
+  );
 }
 
 /** One line for the menu's item sheet: «۱۲ روز و ۵ ساعت مانده؛ بعد از ۳۱ تیر دیگر سرو نمی‌شود.» */
 export function SeasonLeft({ season }: { season: SeasonVM }) {
-  const now = useNow()
-  const left = now === null ? null : timeLeft(season.closesAt, now)
+  const now = useNow();
+  const left = now === null ? null : timeLeft(season.closesAt, now);
   return (
     <div className={s.sheetLine}>
       <strong className={s.sheetLabel}>
@@ -220,10 +337,10 @@ export function SeasonLeft({ season }: { season: SeasonVM }) {
             ? left.days > 0
               ? `${toFaDigits(left.days)} روز و ${toFaDigits(left.hours)} ساعت مانده`
               : `فقط ${toFaDigits(left.hours)} ساعت و ${toFaDigits(left.minutes)} دقیقه مانده`
-            : 'فصلش تمام شد'}
+            : "فصلش تمام شد"}
         ؛ بعد از {season.lastDay} دیگر سرو نمی‌شود.
       </span>
       {season.note && <p className={s.sheetNote}>{season.note}</p>}
     </div>
-  )
+  );
 }

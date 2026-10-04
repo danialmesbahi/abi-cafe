@@ -35,6 +35,30 @@
   height: 0;
 }
 
+/* an app, not a document: a long press or a drag picks nothing up. No text selection, no
+   iOS «save / open» callout, no dragging pictures or links out (ui/AppFeel.tsx blocks the
+   touch long-press menu and native drags too). Form fields keep selecting and pasting. */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img,
+svg,
+a,
+video {
+  -webkit-user-drag: none;
+}
+input,
+textarea,
+select,
+[contenteditable]:not([contenteditable='false']) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

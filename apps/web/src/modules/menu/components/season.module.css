@@ -5,10 +5,11 @@
    ground (never on the picture), and the words sit on that ground too. Bold enough to be seen,
    calm enough not to compete with the harbour above.
 
-   Several at once never pile up. One card spans the row. On a desktop two share the row; three
-   or more ride a rail (two in view and the next one peeking, arrow keys and dots under it).
-   On a phone two or more ride the rail too: one card in view, the next peeking in from the
-   edge, swiped by hand. */
+   Several at once never pile up. One card spans the row. On a desktop two or three share the
+   row; four or more ride a rail that shows three whole cards at a time (never a sliver of the
+   next), moved by two keys at its ends. On a phone two or more ride the rail: one card in
+   view, the next peeking in from the edge, swiped by hand. Dots under the rail say which one
+   is in view and jump to any. */
 .season {
   margin-block: var(--s1) var(--s5);
 }
@@ -21,8 +22,12 @@
   .season[data-count='2'] .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .season[data-count='3']:not([data-many]) .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-/* the rail: cards side by side, swiped (or moved by the keys); it scrolls, the page doesn't */
+/* the rail: cards side by side, swiped (or moved by the keys); it scrolls, the page doesn't.
+   It keeps room under the cards for their shadows (cut off, a shadow would leave a line). */
 @media (max-width: 899px) {
   .season:not([data-count='1']) .cards {
     grid-auto-flow: column;
@@ -31,34 +36,33 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
-    /* the rail runs to the screen's edges; room under the cards for their shadows */
     margin-inline: calc(-1 * var(--gutter));
-    padding: 4px var(--gutter) 26px;
-    margin-block-end: -22px;
+    padding: 6px var(--gutter) 48px;
+    margin-block: -6px -44px;
   }
 }
 @media (min-width: 900px) {
   .season[data-many] .cards {
     grid-auto-flow: column;
-    grid-auto-columns: calc((100% - var(--s3)) / 2.12);
+    grid-auto-columns: calc((100% - 2 * var(--s3)) / 3);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    padding-block: 4px 26px;
-    margin-block-end: -22px;
+    padding-block: 6px 48px;
+    margin-block: -6px -44px;
   }
 }
 .cards > li {
   scroll-snap-align: start;
 }
 
-/* under the rail: a dot per card (the one in view is a short bar) and, with a mouse, two keys */
+/* under the rail: the previous key, a dot per card (the one in view is a short bar), the next key */
 .railNav {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
   align-items: center;
-  justify-content: space-between;
   gap: var(--s2);
-  margin-block-start: var(--s2);
+  margin-block-start: var(--s3);
 }
 @media (min-width: 900px) {
   .season:not([data-many]) .railNav {
@@ -67,6 +71,7 @@
 }
 .dots {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 2px;
 }
@@ -99,10 +104,6 @@
   outline: 2px solid var(--abi-500);
   outline-offset: 1px;
   border-radius: 8px;
-}
-.arrows {
-  display: flex;
-  gap: 0.55rem;
 }
 /* the keys: a navy face on a darker base, like every key on the site */
 .arrowKey {
@@ -141,13 +142,13 @@
   outline: 3px solid var(--abi-500);
   outline-offset: 3px;
 }
-/* touch screens swipe: dots only, centred */
+/* touch screens swipe: dots only */
 @media (hover: none) {
-  .arrows {
-    display: none;
-  }
   .railNav {
-    justify-content: center;
+    grid-template-columns: 1fr;
+  }
+  .arrowKey {
+    display: none;
   }
 }
 
@@ -173,9 +174,11 @@
     transform var(--t-base) var(--ease-slide),
     box-shadow var(--t-base);
 }
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 24px 40px -22px rgb(14 18 56 / 0.8);
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 24px 40px -22px rgb(14 18 56 / 0.8);
+  }
 }
 
 /* Three parts that never overlap: the month's print in its own frame, the drink on the card's
@@ -234,8 +237,10 @@
   object-position: 62% 60%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
-.card:hover .sceneImg {
-  transform: scale(1.03);
+@media (hover: hover) {
+  .card:hover .sceneImg {
+    transform: scale(1.03);
+  }
 }
 
 /* the drink itself, nothing under it but its shadow, standing on the card's own ground */
@@ -269,8 +274,10 @@
   transform-origin: 50% 92%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
-.card:hover .img {
-  transform: translateY(-5px) rotate(-2deg);
+@media (hover: hover) {
+  .card:hover .img {
+    transform: translateY(-5px) rotate(-2deg);
+  }
 }
 .art:not([data-drawn]) .img {
   width: 88%;
@@ -490,9 +497,11 @@
     box-shadow 160ms var(--ease-light),
     translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
-.card:hover .go {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--st-go-base);
+@media (hover: hover) {
+  .card:hover .go {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--st-go-base);
+  }
 }
 .card:active .go {
   transform: translateY(4px);

@@ -98,8 +98,9 @@ the admin (the seed does this automatically for files it finds).
   centred on them; the countdown's line, its last day and the key run underneath. A narrow
   card puts the print across the top; a wide one (a single item on a desktop) sets the print
   beside the pair. Several items never pile up: on a phone two or more ride a rail swiped by
-  hand (one card in view, the next peeking in, dots under it); on a desktop two share the
-  row and three or more ride the same rail with two arrow keys.
+  hand (one card in view, the next peeking in, dots under it); on a desktop two or three
+  share the row and four or more ride a rail of three whole cards (never a sliver of the
+  next), with a key at each end and the dots between them.
   Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
   drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
@@ -133,6 +134,11 @@ the admin (the seed does this automatically for files it finds).
   brushwork up close, following you while you hold. On a touch screen the finger only moves
   the light (no glass). The picture can't be dragged out, selected or saved
   with a long press.
+- **An app, not a document** (site and staff space): a long press or a drag picks nothing up.
+  No text selection, no «save image / open link» menu on a touch screen, no dragging pictures
+  or links out, no grey tap flash (`global.css`, `ui/AppFeel.tsx`); a mouse's right click and
+  everything inside form fields (typing, selecting, pasting) still work. Hover lifts happen
+  only where there is a real hover, so a tap never leaves a card raised.
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a
   cream rim fills as you read down the page); it steps up above the mini player and the tray.

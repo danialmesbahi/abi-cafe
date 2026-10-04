@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { fontVariables } from '@/app/fonts'
 import styles from '@/modules/counter/components/counter.module.css'
 import '@/styles/global.css'
+import { AppFeel } from '@/ui/AppFeel'
 
 export const metadata: Metadata = {
   title: { default: 'پشت پیشخوان', template: '%s | پشت پیشخوان' },
@@ -21,7 +22,10 @@ export const viewport: Viewport = {
 export default function CounterLayout({ children }: { children: React.ReactNode }) {
   return (
     <html data-scroll-behavior="smooth" lang="fa-IR" dir="rtl" className={fontVariables}>
-      <body className={styles.body}>{children}</body>
+      <body className={styles.body}>
+        <AppFeel />
+        {children}
+      </body>
     </html>
   )
 }

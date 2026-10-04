@@ -148,27 +148,32 @@ the admin (the seed does this automatically for files it finds).
   minutes, and `?hour=night` previews an hour. The words and the day's chalkboard sit on the open
   table (the cup beside the title on a phone, on the left on a desktop); the cup is served once the
   guest's hour is known, steams and turns a little with the scroll. No keys on the table.
-  The **meals** are on the table too: under the words, a row of the day («صبحانه ۸ تا ۱۲»،
-  «کافه همه روز»، «شام ۱۹ تا ۲۳»; the one being served now filled, with a red «الان»). The café's
-  menu is there all day; a kitchen meal (breakfast, lunch, dinner: a category's «کی سرو می‌شود؟»,
-  hours shared by the meal's categories, Tehran time) joins it only in its hours, its categories
-  first (saffron chips, then a divider, then the café's). Pressing a meal on the hero goes to it;
-  out of its hours it shows its items to look at, with no + (`mood.ts` `mealsNow`; `?at=09:30`
-  previews a time; `scripts/demo-meals.ts` with SEED_DEMO=true puts a sample breakfast and dinner
-  on a local menu, `--clear` takes them down). The row comes from the data, so it is in the first
-  HTML; only «الان» waits for the guest's clock.
-  Then **the menu's bar**, which stays at the top while reading (under the header, or at the very
-  top while the header is tucked away) and gets more compact once it sticks, hiding nothing:
+  The **meals**: the café's menu is there all day; a kitchen meal (breakfast, lunch, dinner: a
+  category's «کی سرو می‌شود؟», hours shared by the meal's categories, Tehran time) is a group of its
+  own. The menu reads in groups, each under a navy head with its sign, name and hours: the meal
+  being served now first («الان سرو می‌شود • تا ساعت ۱۲», a red «الان»), then the café («از صبح تا
+  شب»), then the meals out of their hours (a dashed head, «فردا از ساعت ۸ تا ۱۲؛ الان سرو نمی‌شود،
+  ولی می‌توانی ببینی…», their cards with no +). In the bar the meals are tabs above the categories
+  (breakfast, café, dinner with their hours; «الان» on the one being served): pressing one opens its
+  categories under it and goes to its head on the page; reading down, the tab follows the group in
+  view (`mood.ts` `mealsNow`; `?at=09:30` previews a time; `scripts/demo-meals.ts` with
+  SEED_DEMO=true puts a sample breakfast and dinner on a local menu, `--clear` takes them down).
+  The hero shows no meals.
+  Then **the menu's bar**. On a phone it stays at the top while reading (under the header, or at
+  the very top while the header is tucked away) and gets more compact once it sticks, hiding
+  nothing. On a desktop (from 1000px) it is a side menu on the start side (the right) that stays
+  beside the menu while the page scrolls (a white card with a fine edge; it scrolls on its own if
+  taller than the screen), the categories as a list with their counts. In it:
   «دلت چی می‌خواد؟» (the search, the site's `.input`) with the die beside it (a red `.btn`),
   «یا بگو چه حالی داری:» and the moods (خنک، داغ، بی‌کافئین، شیرین، قوی, each with its little
   drawing, read from the menu's own data; they add up) with the flavour map at the end, then the
-  categories with their counts. With moods on, the menu follows at once: «۵ مورد خنک و شیرین •
+  meal tabs and the categories. With moods on, the menu follows at once: «۵ مورد خنک و شیرین •
   پاک کردن», each category keeps its matches (their moods under the name) and folds the rest into
-  one line, empty categories fade; when moods cannot meet, it offers which to drop and how many that
-  finds, never an empty page. Typing a mood («سرد») offers it. The die rolls only among the
-  matches (their number on it) and shows its pick on a card at the thumb: «+ همین رو بذار روی
-  سینی»، «یه بار دیگه»، «ببینمش». Nothing of the menu sits at the bottom edge (it belongs to the
-  tray and the mini player).
+  one line, empty categories fade, meals out of their hours step aside; when moods cannot meet, it
+  offers which to drop and how many that finds, never an empty page. Typing a mood («سرد») offers
+  it. The die rolls only among what can be ordered now and matches (their number on it) and shows
+  its pick on a card at the thumb: «+ همین رو بذار روی سینی»، «یه بار دیگه»، «ببینمش». Nothing of
+  the menu sits at the bottom edge (it belongs to the tray and the mini player).
   Then **«فقط این فصل»** and **«پیشنهاد این ساعت»** (hidden while moods are on).
   Then the categories: drawn drinks on **white cards**, each drawing standing on its own and
   rising past the card's top, then a small flag («✦ پیشنهاد باریستا»، «● تازه»), the name, one

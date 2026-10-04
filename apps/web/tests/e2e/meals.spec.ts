@@ -30,22 +30,26 @@ test.afterAll(async () => {
   await api.dispose()
 })
 
-test('in its hours: the hero marks it «الان», and its categories come first', async ({ page }) => {
+test('in its hours: the meal comes first, marked «الان», its categories open under it', async ({ page }) => {
   await page.goto('/menu?at=09:30&hour=morning')
-  const day = page.getByRole('list', { name: 'وعده‌های امروز' })
-  await expect(day.getByRole('button', { name: /صبحانه/ })).toContainText('الان')
-  await expect(day.getByRole('button', { name: /کافه/ })).toContainText('همه روز')
-  await expect(page.getByRole('navigation', { name: 'دسته‌های منو' }).getByRole('link', { name: new RegExp(TITLE) })).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'دسته‌های منو' })
+  const tab = nav.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /صبحانه/ })
+  await expect(tab).toContainText('الان')
+  await expect(tab).toHaveAttribute('aria-pressed', 'true')
+  await expect(nav.getByRole('link', { name: new RegExp(TITLE) })).toBeVisible()
   await expect(page.locator('section[data-meal="breakfast"]').getByText(ITEM)).toBeVisible()
+  await expect(page.locator('[id^="meal-"]').first()).toHaveAttribute('id', 'meal-breakfast')
 })
 
-test('out of its hours: pressing it on the hero shows it, with no +', async ({ page }) => {
+test('out of its hours: pressing the meal opens its categories and goes to it, with no +', async ({ page }) => {
   await page.goto('/menu?at=15:00')
-  await expect(page.locator('section[data-meal="breakfast"]')).toHaveCount(0)
-  await page.getByRole('list', { name: 'وعده‌های امروز' }).getByRole('button', { name: /صبحانه/ }).click()
-  const peek = page.getByRole('region', { name: /صبحانه/ })
-  await expect(peek.getByText(ITEM)).toBeVisible()
-  await expect(peek.getByRole('button', { name: new RegExp(`افزودن ${ITEM}`) })).toHaveCount(0)
+  const nav = page.getByRole('navigation', { name: 'دسته‌های منو' })
+  await nav.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /صبحانه/ }).click()
+  await expect(nav.getByRole('link', { name: new RegExp(TITLE) })).toBeVisible()
+  await expect(page.locator('#meal-breakfast')).toBeInViewport()
+  const section = page.locator('section[data-meal="breakfast"]')
+  await expect(section.getByText(ITEM)).toBeVisible()
+  await expect(section.getByRole('button', { name: new RegExp(`افزودن ${ITEM}`) })).toHaveCount(0)
 })
 
 test('the bar stays at the top while reading', async ({ page }) => {

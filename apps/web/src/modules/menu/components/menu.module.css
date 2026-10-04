@@ -36,37 +36,39 @@
 .moodBar {
   padding-block: var(--s3) var(--s1);
 }
-.barShell[data-stuck] .moodBar {
-  padding-block: 0.5rem 0.3rem;
-}
-.barShell[data-stuck] .askMood {
-  display: none;
-}
-.barShell[data-stuck] .search input {
-  min-height: 44px;
-}
-.barShell[data-stuck] .die {
-  width: 46px;
-  height: 46px;
-}
-.barShell[data-stuck] .moods {
-  margin-block-start: 0.45rem;
-}
-.barShell[data-stuck] .mood {
-  min-height: 38px;
-  font-size: 0.8rem;
-}
-.barShell[data-stuck] .cats {
-  margin-block-start: 0.35rem;
-  padding-block-start: 0.35rem;
-}
-.barShell[data-stuck] .catChip {
-  min-height: 40px;
-}
-.barShell[data-stuck] .catDisc,
-.barShell[data-stuck] .catDisc img {
-  width: 30px;
-  height: 30px;
+@media (max-width: 999px) {
+  .barShell[data-stuck] .moodBar {
+    padding-block: 0.5rem 0.3rem;
+  }
+  .barShell[data-stuck] .askMood {
+    display: none;
+  }
+  .barShell[data-stuck] .search input {
+    min-height: 44px;
+  }
+  .barShell[data-stuck] .die {
+    width: 46px;
+    height: 46px;
+  }
+  .barShell[data-stuck] .moods {
+    margin-block-start: 0.45rem;
+  }
+  .barShell[data-stuck] .mood {
+    min-height: 38px;
+    font-size: 0.8rem;
+  }
+  .barShell[data-stuck] .cats {
+    margin-block-start: 0.35rem;
+    padding-block-start: 0.35rem;
+  }
+  .barShell[data-stuck] .catChip {
+    min-height: 40px;
+  }
+  .barShell[data-stuck] .catDisc,
+  .barShell[data-stuck] .catDisc img {
+    width: 30px;
+    height: 30px;
+  }
 }
 .ask {
   display: flex;
@@ -293,13 +295,220 @@
   opacity: 0.35;
   pointer-events: none;
 }
-.catSep {
+
+/* the meals (when the kitchen has any): breakfast, the café, dinner; pressing one opens its
+   categories under it and goes to it on the page */
+.mealTabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin-block-end: 0.5rem;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--abi-50);
+}
+.mealTab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--abi-800);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.mealTab svg {
   flex: none;
-  width: 1.5px;
-  height: 26px;
-  margin-inline: 4px;
-  border-radius: 2px;
-  background: rgb(27 37 99 / 0.2);
+  width: 24px;
+  height: 24px;
+}
+.mealTab b {
+  display: block;
+  font-weight: 900;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.mealTab small {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.mealTab[aria-pressed='true'] {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.mealTab[data-closed]:not([aria-pressed='true']) {
+  color: var(--fg-muted);
+}
+.mealTab em {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: 4px;
+  padding: 0 0.4rem;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  color: #fff;
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 900;
+  line-height: 1.6;
+}
+@media (max-width: 999px) {
+  .barShell[data-stuck] .mealTabs {
+    margin-block-end: 0.25rem;
+  }
+  .barShell[data-stuck] .mealTab {
+    min-height: 40px;
+  }
+  .barShell[data-stuck] .mealTab small {
+    display: none;
+  }
+}
+
+/* a meal's head on the page: its sign, its name, its hours */
+.mealGroup + .mealGroup {
+  margin-block-start: var(--s5);
+}
+.mealHead {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block-start: var(--s4);
+  padding: 0.9rem 1rem;
+  border-radius: 22px;
+  background: var(--abi-900);
+  color: var(--cream);
+  scroll-margin-top: calc(var(--rail-top) + 200px);
+}
+.mealHead svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.mealTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.2;
+}
+.mealHead p {
+  font-size: var(--step--1);
+  color: var(--abi-300);
+}
+.mealNow {
+  margin-inline-start: auto;
+  padding: 0 0.6rem;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.mealHead[data-closed] {
+  background: var(--abi-50);
+  color: var(--abi-900);
+  border: 1.5px dashed var(--abi-300);
+}
+.mealHead[data-closed] p {
+  color: var(--fg-muted);
+}
+
+
+/* ─────────── a desktop: the bar is a side menu that stays beside the menu while it scrolls */
+.body {
+  position: relative;
+}
+@media (min-width: 1000px) {
+  .body {
+    display: grid;
+    grid-template-columns: 19.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s5);
+    width: min(100% - 2 * var(--gutter), 86rem);
+    margin-inline: auto;
+    padding-block-start: var(--s4);
+  }
+  .body :global(.wrap) {
+    width: 100%;
+  }
+  .barShell {
+    top: calc(var(--rail-top) + 1rem);
+    max-height: calc(100dvh - var(--rail-top) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 1.5px solid rgb(27 37 99 / 0.1);
+    border-radius: 26px;
+    background: #fff;
+  }
+  .moodBar {
+    padding: 1rem;
+  }
+  .ask {
+    max-width: none;
+  }
+  .moods {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .mood {
+    min-height: 40px;
+  }
+  .catScroll {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .catChip {
+    padding-inline-end: 0.5rem;
+    white-space: normal;
+  }
+  .catCount {
+    margin-inline-start: auto;
+  }
+  .mealTab {
+    flex-direction: column;
+    gap: 0.1rem;
+    text-align: center;
+    min-height: 64px;
+  }
+  .main .section,
+  .main .mealHead {
+    scroll-margin-top: calc(var(--header-space) + 1rem);
+  }
+  .main .picksList,
+  .main .seasonList {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .main .results,
+  .main .found,
+  .main .noMatch {
+    margin-block-start: 0;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .main .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ─────────── filtered: how many, and never a dead end */
@@ -358,42 +567,6 @@
   opacity: 0.85;
 }
 
-/* a meal that is not being served now, opened to look at */
-.peek {
-  margin-block-start: var(--s5);
-  padding-block-start: var(--s3);
-  border-top: 2px dashed rgb(27 37 99 / 0.12);
-}
-.peekNote {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-  padding: var(--s3);
-  border: 1.5px dashed rgb(27 37 99 / 0.18);
-  border-radius: 22px;
-  text-align: center;
-  color: var(--abi-700);
-}
-.peekNote b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-1);
-  color: var(--abi-900);
-}
-.peekNote span {
-  font-size: var(--step--1);
-  color: var(--fg-muted);
-}
-.peekTitle {
-  margin-block: var(--s4) 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-2);
-  color: #85600a;
-}
-.peek .grid {
-  opacity: 0.8;
-}
 
 /* ─────────── the die's pick: a card at the thumb */
 
@@ -738,16 +911,6 @@
   font-size: 0.78rem;
   font-weight: 800;
 }
-.sectionMeal {
-  grid-column: 2 / -1;
-  justify-self: start;
-  padding: 0 0.6rem;
-  border-radius: var(--r-pill);
-  background: #fbf1d6;
-  color: #85600a;
-  font-size: 0.74rem;
-  font-weight: 900;
-}
 .sectionIntro {
   grid-column: 2 / -1;
   font-size: var(--step--1);
@@ -1034,7 +1197,7 @@
 .cardClosed {
   font-size: 0.74rem;
   font-weight: 800;
-  color: var(--fg-soft);
+  color: var(--fg-muted);
 }
 /* flags read as words above the name, never over the drawing */
 .cardPick,

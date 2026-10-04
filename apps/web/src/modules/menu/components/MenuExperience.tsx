@@ -11,8 +11,6 @@ import { ItemCard } from './ItemCard'
 import { ItemSheet } from './ItemSheet'
 import { MenuHero, type Daypart } from './MenuHero'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
-/** The day's order on the hero: breakfast, the café, lunch, dinner. */
-const MEAL_SPOT: Record<string, number> = { breakfast: 0, always: 1, lunch: 2, dinner: 3 }
 import type { Meal } from '../constants'
 import { Tray } from './Tray'
 import { addToTray } from './trayStore'
@@ -54,6 +52,8 @@ function suggest(items: MenuItemVM[], part: Daypart): MenuItemVM[] {
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, 6)
 }
+
+type Group = { key: string; label: string; meal: MealNow | null; categories: MenuCategoryVM[] }
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -105,7 +105,6 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     const v = searchRef.current?.value
     if (v) setQuery(v)
   }, [])
-  const picks = useMemo(() => (part ? suggest(items, part) : []), [items, part])
   const canPick = useMemo(() => items.some((i) => i.status === 'available' && i.image), [items])
 
   /* ---------- item card: URL-addressable, Back closes it */
@@ -219,12 +218,25 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   }, [])
   // Known from the data on the server already (no shift on the hero); which one is open waits for the clock.
   const meals = useMemo(() => mealsNow(categories, now), [categories, now])
-  const openMeals = meals.filter((m) => m.open)
-  const [peek, setPeek] = useState<string | null>(null)
   const cafe = useMemo(() => categories.filter((c) => c.meal === 'always'), [categories])
-  // What the guest sees: the meal being served first, then the café's menu (always there).
-  const shown = useMemo(() => [...openMeals.flatMap((m) => m.categories), ...cafe], [openMeals, cafe])
-  const mealOf = useMemo(() => new Map(meals.flatMap((m) => m.categories.map((c) => [c.slug, m] as const))), [meals])
+  // The menu in groups: the meal being served now, the café (all day), then the meals out of their
+  // hours (there to look at and choose for later). Without kitchen meals it is just the café.
+  const groups = useMemo<Group[]>(() => {
+    const g = (m: MealNow): Group => ({ key: m.meal, label: m.label, meal: m, categories: m.categories })
+    const cafeGroup: Group[] = cafe.length ? [{ key: 'always', label: 'کافه', meal: null, categories: cafe }] : []
+    return [...meals.filter((m) => m.open).map(g), ...cafeGroup, ...meals.filter((m) => !m.open).map(g)]
+  }, [meals, cafe])
+  const grouped = meals.length > 0
+  const shown = useMemo(() => groups.flatMap((g) => g.categories), [groups])
+  const groupOf = useMemo(() => new Map(groups.flatMap((g) => g.categories.map((c) => [c.slug, g] as const))), [groups])
+  const isClosed = (g?: Group) => Boolean(g?.meal && !g.meal.open)
+  const closedSlugs = useMemo(() => new Set(groups.filter((g) => isClosed(g)).flatMap((g) => g.categories.map((c) => c.slug))), [groups])
+  const picks = useMemo(() => (part ? suggest(items.filter((i) => !closedSlugs.has(i.categorySlug)), part) : []), [items, part, closedSlugs])
+  // Once the guest's hour is known the meal being served moves first: the bar follows it until the guest scrolls or picks.
+  const firstShown = shown[0]?.slug ?? ''
+  useEffect(() => {
+    if (!railClicked.current && scrollY < 200) setActive(firstShown)
+  }, [firstShown])
 
   /* ---------- moods: they add up, and the whole menu follows at once */
   const [moods, setMoods] = useState<Mood[]>([])
@@ -239,7 +251,8 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     setMoods([])
     setUnfolded(new Set())
   }
-  const shownItems = useMemo(() => shown.flatMap((c) => c.items), [shown])
+  // what can be ordered now: the moods and the die look only at these
+  const shownItems = useMemo(() => shown.filter((c) => !closedSlugs.has(c.slug)).flatMap((c) => c.items), [shown, closedSlugs])
   const matches = useMemo(() => (filtering ? shownItems.filter((i) => fitsAll(i, moods)) : shownItems), [shownItems, moods, filtering])
   const matchCount = (c: MenuCategoryVM) => (filtering ? c.items.filter((i) => fitsAll(i, moods)).length : c.items.length)
   const moodWords = moods.map(moodLabel).join(' و ')
@@ -299,14 +312,18 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     return () => io.disconnect()
   }, [])
 
-  const goToCategory = (slug: string) => {
+  const scrollToEl = (el: HTMLElement) => {
+    const side = matchMedia('(min-width: 1000px)').matches
+    const off = side ? (el.getBoundingClientRect().top > 0 ? 24 : 100) : (barRef.current?.offsetHeight ?? 0) + 12
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - off, behavior: reduced() ? 'auto' : 'smooth' })
+  }
+  const goToCategory = (slug: string, target?: string) => {
     railClicked.current = Date.now()
     setActive(slug)
     const go = () => {
-      const el = document.getElementById(`cat-${slug}`)
+      const el = document.getElementById(target ?? `cat-${slug}`)
       if (!el) return
-      const bar = barRef.current?.offsetHeight ?? 0
-      scrollTo({ top: el.getBoundingClientRect().top + scrollY - bar - 12, behavior: reduced() ? 'auto' : 'smooth' })
+      scrollToEl(el)
       history.replaceState(history.state, '', `#${slug}`)
     }
     // From the map or a search, the list comes back first, then the page goes to the section.
@@ -343,11 +360,11 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   /* ---------- the die: it rolls among what the guest chose, and shows its pick on a card */
   const [rolled, setRolled] = useState<MenuItemVM | null>(null)
   const diePool = useMemo(() => {
-    const ok = (i: MenuItemVM) => i.status === 'available'
+    const ok = (i: MenuItemVM) => i.status === 'available' && !closedSlugs.has(i.categorySlug)
     if (filtering) return matches.filter(ok)
     const pool = picks.length ? picks : shownItems.filter((i) => ok(i) && (i.isSpecial || i.isRecommended))
     return pool.length ? pool : shownItems.filter(ok)
-  }, [filtering, matches, picks, shownItems])
+  }, [filtering, matches, picks, shownItems, closedSlugs])
   const roll = () => {
     if (!diePool.length) return
     const others = diePool.length > 1 && rolled ? diePool.filter((i) => i.slug !== rolled.slug) : diePool
@@ -375,36 +392,19 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     if (v === 'map') track('menu_flavor_map', {})
   }
 
-  // The day on the hero's table: the kitchen's meals with their hours, and the café all day.
-  const dayMeals = useMemo(
-    () =>
-      meals.length === 0
-        ? []
-        : [
-            ...meals.map((m) => ({ key: m.meal, label: m.label, hours: `${hourFa(m.from)} تا ${hourFa(m.to)}`, open: m.open })),
-            { key: 'always', label: 'کافه', hours: 'همه روز', open: true },
-          ].sort((a, b) => MEAL_SPOT[a.key] - MEAL_SPOT[b.key]),
-    [meals],
-  )
-  const pickMeal = (key: string) => {
-    const m = meals.find((x) => x.meal === key)
-    const first = key === 'always' ? cafe[0] : m?.open ? m.categories[0] : null
-    if (first) return goToCategory(first.slug)
-    if (m) {
-      setPeek(m.meal)
-      setTimeout(() => document.getElementById('menu-peek')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }), 60)
-    }
-  }
-
   const openItemVM = openSlug ? bySlug.get(openSlug) ?? null : null
   const hasAnyItems = items.length > 0
   const emblemOf = (i: MenuItemVM) => catBySlug.get(i.categorySlug)?.emblem ?? 'cup'
   const railArt = (c: MenuCategoryVM) => c.items.find((i) => i.image)?.image
   const seasonal = useMemo(() => items.filter((i) => i.season && i.status === 'available'), [items])
-  const activeCat = catBySlug.get(active)
-  const activeIndex = shown.findIndex((c) => c.slug === active)
-  const peekMeal = peek ? meals.find((m) => m.meal === peek && !m.open) ?? null : null
   const whenOpen = (m: MealNow) => `${m.tomorrow ? 'فردا ' : ''}از ساعت ${hourFa(m.from)}`
+  // the group whose categories the bar shows: the one being read (or just picked)
+  const navGroup = groupOf.get(active) ?? groups[0]
+  const goToGroup = (g: Group) => {
+    const first = g.categories.find((c) => !filtering || matchCount(c) > 0) ?? g.categories[0]
+    if (first) goToCategory(first.slug, grouped ? `meal-${g.key}` : undefined)
+  }
+  const hoursOf = (g: Group) => (g.meal ? `${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)}` : 'همه روز')
 
   const dieIcon = (size: number) => (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
@@ -463,24 +463,31 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
       </a>
     )
   }
-  const catChips = () => {
-    const meal = shown.filter((c) => c.meal !== 'always')
-    return (
-      <>
-        {meal.map((c) => catChip(c))}
-        {meal.length > 0 && cafe.length > 0 && <span className={styles.catSep} aria-hidden="true" />}
-        {cafe.map((c) => catChip(c))}
-      </>
-    )
-  }
+  const catChips = () => (navGroup ? navGroup.categories : shown).map((c) => catChip(c))
+  const mealTabs = grouped && (
+    <div className={styles.mealTabs} role="group" aria-label="وعده‌ها">
+      {groups.map((g) => (
+        <button key={g.key} type="button" className={styles.mealTab} data-meal={g.key} aria-pressed={navGroup?.key === g.key} data-closed={isClosed(g) || undefined} onClick={() => goToGroup(g)}>
+          <MealGlyph meal={g.key as Meal} />
+          <span>
+            <b>{g.label}</b>
+            <small>{hoursOf(g)}</small>
+          </span>
+          {g.meal?.open && <em>الان</em>}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
     <div className={styles.menu}>
       {/* ─────────── «میز آبی»: the café table from above, the drink of this hour on it */}
-      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} meals={dayMeals} onMeal={pickMeal} />
+      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} />
 
       {/* ─────────── the menu's bar: a question, the moods, the categories */}
       <span ref={stickRef} className={styles.stickMark} aria-hidden="true" />
+      {/* on a phone the bar sticks to the top; on a desktop it is a side menu that stays beside the menu */}
+      <div className={styles.body}>
       <div ref={barRef} className={styles.barShell} data-stuck={stuck || undefined}>
       <div className={`wrap ${styles.moodBar}`}>
         <div className={styles.ask}>
@@ -525,6 +532,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
         <p className={styles.askMood}>یا بگو چه حالی داری:</p>
         {moodChips}
         <nav className={styles.cats} aria-label="دسته‌های منو">
+          {mealTabs}
           <div className={styles.catScroll} ref={railRef}>
             {catChips()}
           </div>
@@ -532,6 +540,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
       </div>
       </div>
 
+      <div className={styles.main}>
       {/* ─────────── search results */}
       {searching && (
         <section className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
@@ -555,7 +564,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
               <p className={styles.resultsCount}>{toFaDigits(results.length)} مورد پیدا شد</p>
               <ul className={styles.grid}>
                 {results.map((it) => {
-                  const m = mealOf.get(it.categorySlug)
+                  const m = groupOf.get(it.categorySlug)?.meal
                   return <ItemCard key={it.id} item={it} emblem={emblemOf(it)} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'search')} onAdd={quickAdd} closed={m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined} />
                 })}
               </ul>
@@ -664,14 +673,36 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
                 <p>چند دقیقه دیگر سر بزنید، یا از پیشخوان بپرسید امروز چه داریم.</p>
               </div>
             )}
-            {shown.map((c, ci) => {
+            {groups.map((g) => {
+              const closed = isClosed(g)
+              if (filtering && (closed || !g.categories.some((c) => matchCount(c) > 0))) return null
+              return (
+                <div key={g.key} className={styles.mealGroup} data-meal={grouped ? g.key : undefined}>
+                  {grouped && (
+                    <header id={`meal-${g.key}`} className={styles.mealHead} data-closed={closed || undefined}>
+                      <MealGlyph meal={g.key as Meal} />
+                      <div>
+                        <h2 className={styles.mealTitle}>{g.label}</h2>
+                        <p>
+                          {g.meal
+                            ? g.meal.open
+                              ? `الان سرو می‌شود • تا ساعت ${hourFa(g.meal.to)}`
+                              : `${whenOpen(g.meal)} تا ${hourFa(g.meal.to)}؛ الان سرو نمی‌شود، ولی می‌توانی ببینی و برای بعد انتخاب کنی.`
+                            : 'از صبح تا شب'}
+                        </p>
+                      </div>
+                      {g.meal?.open && <span className={styles.mealNow}>الان</span>}
+                    </header>
+                  )}
+                  {g.categories.map((c) => {
+              const ci = shown.indexOf(c)
               const fitting = filtering ? c.items.filter((i) => fitsAll(i, moods)) : c.items
               if (filtering && fitting.length === 0) return null
               const rest = filtering ? c.items.filter((i) => !fitsAll(i, moods)) : []
               const open = unfolded.has(c.slug)
-              const meal = mealOf.get(c.slug)
+              const closedNote = closed && g.meal ? `${g.label} ${whenOpen(g.meal)}` : undefined
               return (
-                <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} data-meal={meal ? meal.meal : undefined} aria-labelledby={`h-${c.slug}`}>
+                <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} data-meal={g.meal ? g.key : undefined} aria-labelledby={`h-${c.slug}`}>
                   <span id={c.slug} className={styles.anchor} aria-hidden="true" />
                   <header className={styles.sectionHead}>
                     <span className={styles.sectionNum} aria-hidden="true">
@@ -685,14 +716,13 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
                         {filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)}` : `${toFaDigits(c.items.length)} مورد`}
                       </span>
                     )}
-                    {meal && <span className={styles.sectionMeal}>{meal.label}</span>}
                     {c.intro && <p className={styles.sectionIntro}>{c.intro}</p>}
                   </header>
 
                   {fitting.length > 0 ? (
                     <ul className={styles.grid}>
                       {fitting.map((it, k) => (
-                        <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} why={filtering ? moods.map(moodLabel) : undefined} />
+                        <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} why={filtering ? moods.map(moodLabel) : undefined} closed={closedNote} />
                       ))}
                     </ul>
                   ) : (
@@ -735,33 +765,10 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
                     ))}
                 </section>
               )
-            })}
-
-            {/* a meal that is not being served now, opened from its line under the hero: to look and choose for later */}
-            {peekMeal && !filtering && (
-              <section id="menu-peek" className={styles.peek} aria-label={`${peekMeal.label}، ${whenOpen(peekMeal)}`}>
-                <div className={styles.peekNote}>
-                  <MealGlyph meal={peekMeal.meal} />
-                  <b>
-                    {peekMeal.label} {whenOpen(peekMeal)} تا {hourFa(peekMeal.to)}
-                  </b>
-                  <span>منو را ببین و برای بعد انتخاب کن.</span>
-                  <button type="button" className="btn btn--ghost" onClick={() => setPeek(null)}>
-                    بستن
-                  </button>
+                  })}
                 </div>
-                {peekMeal.categories.map((c) => (
-                  <div key={c.slug} className={styles.peekCat}>
-                    <h3 className={styles.peekTitle}>{c.title}</h3>
-                    <ul className={styles.grid}>
-                      {c.items.map((it) => (
-                        <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'peek')} onAdd={quickAdd} closed={whenOpen(peekMeal)} />
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </section>
-            )}
+              )
+            })}
 
             {(settings.offMenuNote || (settings.showPrices && settings.priceUnitNote)) && (
               <footer className={styles.menuFoot}>
@@ -772,6 +779,8 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
           </div>
         </>
       )}
+      </div>
+      </div>
 
       {/* ─────────── the die's pick */}
       <dialog
@@ -897,7 +906,7 @@ function MoodGlyph({ mood }: { mood: Mood }) {
 }
 
 /** A meal's sign: the sun on the horizon (breakfast), a bowl (lunch), the moon over a plate (dinner). */
-function MealGlyph({ meal }: { meal: Exclude<Meal, 'always'> }) {
+function MealGlyph({ meal }: { meal: Meal }) {
   const p = { width: 32, height: 32, viewBox: '0 0 40 40', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, 'aria-hidden': true }
   if (meal === 'breakfast')
     return (
@@ -909,6 +918,12 @@ function MealGlyph({ meal }: { meal: Exclude<Meal, 'always'> }) {
     return (
       <svg {...p}>
         <path d="M7 20h26a13 9 0 0 1-26 0zM13 33h14M17 14c-1.5-2 1.5-3 0-5M23 14c-1.5-2 1.5-3 0-5" />
+      </svg>
+    )
+  if (meal === 'always')
+    return (
+      <svg {...p}>
+        <path d="M9 17h18v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM27 19h2a3 3 0 0 1 0 6h-2M15 12c-1.5-2 1.5-3 0-5M21 12c-1.5-2 1.5-3 0-5" />
       </svg>
     )
   return (

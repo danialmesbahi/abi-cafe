@@ -16,6 +16,9 @@ test.describe('QR → menu', () => {
   test('coaster rail jumps to a section and marks it current', async ({ page }) => {
     await page.goto('/menu')
     const rail = page.getByRole('navigation', { name: 'دسته‌های منو' })
+    // with the kitchen's meals on, the café's categories open under «کافه»
+    const cafe = rail.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /کافه/ })
+    if (await cafe.count()) await cafe.click()
     const tea = rail.getByRole('link', { name: /^چای\s/ })
     await tea.click()
     await expect(tea).toHaveAttribute('aria-current', 'true')

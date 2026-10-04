@@ -181,9 +181,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
     const list = crateRef.current
     const el = list?.querySelector<HTMLElement>(`[data-record="${id}"]`)
     if (!list || !el) return null
-    const l = list.getBoundingClientRect()
-    const r = el.getBoundingClientRect()
-    return r.right > l.left + 8 && r.left < l.right - 8 ? el : null
+    return el.closest('li')?.dataset.side ? null : el
   }
 
   const choose = async (rec: RecordVM, from?: HTMLElement | null) => {
@@ -454,132 +452,92 @@ const Crate = memo(function Crate({
 }) {
   const [open, setOpen] = useState(false)
   const sheet = useRef<HTMLDialogElement>(null)
-  const [view, setView] = useState({ start: true, end: true, before: 0, after: 0, top: 0, h: 0 })
-  const meterRef = useRef<HTMLSpanElement>(null)
   const count = records.length
+  // The row is a deck of sleeves moved by CSS transitions (on the compositor: smooth on any
+  // phone), never by scroll events: `first` is the first sleeve in the row and the rest stand in
+  // the two stacks. A swipe or a drag steps it; the row follows the hand a little meanwhile.
+  const [first, setFirst] = useState(0)
+  const [n, setN] = useState(3) // sleeves in the row: the CSS decides (--n), 3 on a phone, 4 up
+  const [rtl, setRtl] = useState(true)
+  const [coverH, setCoverH] = useState(0)
+  const max = Math.max(0, count - n)
+  const at = Math.min(first, max)
+  const overflow = count > n
+  const maxRef = useRef(max)
+  maxRef.current = max
+  const go = (to: number) => setFirst(Math.max(0, Math.min(maxRef.current, to)))
 
-  // Which part of the row is in sight (arrows, the stacks' counts and the little meter follow it),
-  // and the two stacks at its ends: a sleeve that leaves the row slides under its neighbour into
-  // a stack at the row's edge (each one deeper in the stack a little lower, smaller and darker);
-  // swiping on, the sleeve on top of the coming stack rises into the row. The sleeves only move
-  // (transforms on the button; the row's own layout and scrolling stay native).
   useEffect(() => {
     const list = listRef.current
     if (!list) return
-    let frame = 0
     const read = () => {
-      frame = 0
-      // RTL: scrollLeft runs from 0 (start, right edge) to negative values (end)
-      const pos = Math.abs(list.scrollLeft)
-      const w = list.scrollWidth || 1
-      const box = list.getBoundingClientRect()
       const cs = getComputedStyle(list)
-      const gutter = parseFloat(cs.paddingLeft) || 0
-      const gap = parseFloat(cs.columnGap) || 0
-      const wl = box.left + gutter
-      const wr = box.right - gutter
-      const rtl = cs.direction === 'rtl'
-      let left = 0
-      let right = 0
-      for (const li of Array.from(list.children) as HTMLElement[]) {
-        const r = li.getBoundingClientRect()
-        const step = r.width + gap
-        const outL = wl - r.left
-        const outR = r.right - wr
-        const out = outL > 0.5 ? outL : outR > 0.5 ? outR : 0
-        const d = out / step
-        if (d > 0.5) outL > 0.5 ? left++ : right++
-        const sink = 6 * Math.min(d, 4)
-        const tx = out === 0 ? 0 : outL > 0.5 ? outL - sink : -(outR - sink)
-        const was = li.dataset.out !== undefined
-        if (d === 0 && !was) continue // in the row, and it was already: nothing to touch
-        li.toggleAttribute('data-out', d > 0)
-        li.style.setProperty('--d', d.toFixed(3))
-        li.style.setProperty('--tx', `${tx.toFixed(1)}px`)
-        li.style.setProperty('--o', outL > 0.5 ? 'left' : 'right')
-        li.style.zIndex = String(10 - Math.ceil(d))
-        li.toggleAttribute('data-stacked', d > 0.35)
-        li.style.visibility = d > 5 ? 'hidden' : ''
-      }
-      const cover = list.querySelector<HTMLElement>('[data-cover]')
-      // the little meter moves with the row directly; React hears only when something it shows
-      // changes (an arrow, a stack's count), not on every frame of a swipe
-      const m = meterRef.current
-      if (m) {
-        m.style.insetInlineStart = `${(pos / w) * 100}%`
-        m.style.width = `${Math.min(100, (list.clientWidth / w) * 100)}%`
-      }
-      const next = {
-        start: pos < 4,
-        end: pos + list.clientWidth >= list.scrollWidth - 4,
-        before: rtl ? right : left,
-        after: rtl ? left : right,
-        top: Math.round(cover ? cover.getBoundingClientRect().top - box.top : 0),
-        h: cover?.offsetHeight ?? 0,
-      }
-      setView((v) => ((Object.keys(next) as (keyof typeof next)[]).every((k) => v[k] === next[k]) ? v : next))
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(read)
+      setN(parseInt(cs.getPropertyValue('--n'), 10) || 3)
+      setRtl(cs.direction === 'rtl')
+      setCoverH(Math.round(list.querySelector('li')?.getBoundingClientRect().width ?? 0))
     }
     read()
-    list.addEventListener('scroll', onScroll, { passive: true })
-    const ro = new ResizeObserver(onScroll)
+    const ro = new ResizeObserver(read)
     ro.observe(list)
-    return () => {
-      list.removeEventListener('scroll', onScroll)
-      ro.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [count, listRef])
+    return () => ro.disconnect()
+  }, [listRef])
 
-  // Keep the record on the platter in sight (next / previous / the end of a record move it).
+  // Keep the record on the platter in the row (next / previous / the end of a record move it).
   useEffect(() => {
-    const list = listRef.current
-    if (!list || !placed) return
-    const el = list.querySelector(`[data-record="${placed}"]`)?.closest('li')
-    if (!el) return
-    const l = list.getBoundingClientRect()
-    const r = el.getBoundingClientRect()
-    const behavior = reduced() ? 'auto' : 'smooth'
-    if (r.right > l.right) list.scrollBy({ left: r.right - l.right + 4, behavior })
-    else if (r.left < l.left) list.scrollBy({ left: r.left - l.left - 4, behavior })
-  }, [placed, listRef])
+    const i = records.findIndex((r) => r.id === placed)
+    if (i >= 0) setFirst((f) => (i < f ? i : i > f + n - 1 ? i - n + 1 : f))
+  }, [placed, records, n])
 
-  // With a mouse, the row can be dragged like a crate being flipped through.
+  // Swipe (touch) or drag (mouse): horizontal moves belong to the row, vertical ones to the page.
   useEffect(() => {
     const list = listRef.current
     if (!list) return
     let id = -1
     let x0 = 0
-    let s0 = 0
-    let moved = false
+    let y0 = 0
+    let dx = 0
+    let moving = false
     const swallow = (e: Event) => {
       e.stopPropagation()
       e.preventDefault()
     }
     const down = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      if (e.button !== 0) return
       id = e.pointerId
       x0 = e.clientX
-      s0 = list.scrollLeft
-      moved = false
+      y0 = e.clientY
+      dx = 0
+      moving = false
     }
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return
-      const dx = e.clientX - x0
-      if (!moved && Math.abs(dx) > 6) {
-        moved = true
+      dx = e.clientX - x0
+      if (!moving) {
+        if (Math.abs(dx) < 8) return
+        if (Math.abs(e.clientY - y0) > Math.abs(dx)) {
+          id = -1 // the page is being scrolled
+          return
+        }
+        moving = true
         list.setPointerCapture(id)
         list.dataset.drag = ''
       }
-      if (moved) list.scrollLeft = s0 - dx
+      list.style.setProperty('--drag', `${Math.max(-56, Math.min(56, dx * 0.4)).toFixed(1)}px`)
     }
     const up = (e: PointerEvent) => {
       if (e.pointerId !== id) return
       id = -1
-      if (!moved) return
+      if (!moving) return
+      moving = false
       delete list.dataset.drag
+      list.style.setProperty('--drag', '0px')
+      // RTL: the sleeves still to come wait on the left, so a hand moving right brings them on
+      const w = list.querySelector('li')?.getBoundingClientRect().width || 100
+      const sign = getComputedStyle(list).direction === 'rtl' ? 1 : -1
+      if (Math.abs(dx) > 24) {
+        const steps = Math.max(1, Math.round(Math.abs(dx) / (w * 0.55)))
+        setFirst((f) => Math.max(0, Math.min(maxRef.current, f + Math.sign(dx) * sign * steps)))
+      }
       // the click that ends a drag must not put a record on
       list.addEventListener('click', swallow, { capture: true, once: true })
       setTimeout(() => list.removeEventListener('click', swallow, { capture: true }), 0)
@@ -616,20 +574,15 @@ const Crate = memo(function Crate({
   const pickFromSheet = (rec: RecordVM) => {
     setOpen(false)
     const btn = listRef.current?.querySelector<HTMLElement>(`[data-record="${rec.id}"]`)
-    if (!btn) return
+    const i = records.indexOf(rec)
+    if (!btn || i < 0) return
     // bring its sleeve into the row first, so it flies onto the platter from where it stands
-    const list = listRef.current!
-    const l = list.getBoundingClientRect()
-    const r = btn.getBoundingClientRect()
-    if (r.right > l.right) list.scrollBy({ left: r.right - l.right + 4 })
-    else if (r.left < l.left) list.scrollBy({ left: r.left - l.left - 4 })
-    requestAnimationFrame(() => onChoose(rec, btn))
+    const inRow = i >= at && i < at + n
+    if (!inRow) go(i < at ? i : i - n + 1)
+    setTimeout(() => onChoose(rec, btn), inRow || reduced() ? 0 : 480)
   }
 
-  const flip = (dir: 1 | -1) => {
-    const list = listRef.current
-    if (list) list.scrollBy({ left: -dir * list.clientWidth * 0.8, behavior: reduced() ? 'auto' : 'smooth' })
-  }
+  const flip = (dir: 1 | -1) => go(at + dir)
 
   // Arrow keys walk the sleeves in reading order (RTL: ← is the next one).
   const onKey = (e: React.KeyboardEvent<HTMLUListElement>) => {
@@ -651,9 +604,10 @@ const Crate = memo(function Crate({
     btns[Math.max(0, Math.min(btns.length - 1, j))]?.focus()
   }
 
-  const overflow = !(view.start && view.end)
+  const before = at
+  const after = Math.max(0, count - at - n)
   return (
-    <div className={styles.crate} data-start={view.start || undefined} data-end={view.end || undefined}>
+    <div className={styles.crate}>
       <div className={styles.crateHead}>
         <p className={styles.crateTitle}>
           جعبه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
@@ -661,10 +615,10 @@ const Crate = memo(function Crate({
         <div className={styles.tools}>
           {overflow && (
             <>
-              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های قبلی" disabled={view.start} onClick={() => flip(-1)}>
+              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
                 <ChevronStart size={20} />
               </button>
-              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های بعدی" disabled={view.end} onClick={() => flip(1)}>
+              <button type="button" className={styles.arrow} data-key aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
                 <ChevronEnd size={20} />
               </button>
             </>
@@ -679,12 +633,31 @@ const Crate = memo(function Crate({
       </div>
 
       <div className={styles.railWrap}>
-        <ul ref={listRef} className={styles.rail} aria-label="صفحه‌های موسیقی آبی" onKeyDown={onKey}>
+        <ul ref={listRef} className={styles.rail} data-overflow={overflow || undefined} aria-label="صفحه‌های موسیقی آبی" onKeyDown={onKey}>
           {records.map((rec, i) => {
             const on = rec.id === placed
+            // where this sleeve stands: in the row (slot 0…n-1), or k deep in a stack
+            const slot = i - at
+            const side = slot < 0 ? 'before' : slot >= n ? 'after' : undefined
+            const k = side === 'before' ? -slot : side === 'after' ? slot - n + 1 : 0
+            const toRight = (side === 'before') === rtl // which physical edge its stack is on
             return (
-              <li key={rec.id} style={{ '--label': TONE[rec.tone].label } as React.CSSProperties}>
+              <li
+                key={rec.id}
+                data-side={side}
+                data-deep={k > 4 || undefined}
+                style={
+                  {
+                    '--label': TONE[rec.tone].label,
+                    '--s': side === 'before' ? 0 : side === 'after' ? n - 1 : slot,
+                    '--k': Math.min(k, 4),
+                    '--push': `${side === 'before' ? -7 * Math.min(k, 4) : 7 * Math.min(k, 4)}px`,
+                    '--o': side ? (toRight ? 'right' : 'left') : 'center',
+                  } as React.CSSProperties
+                }
+              >
                 <button
+                  onFocus={() => (i < at ? go(i) : i >= at + n ? go(i - n + 1) : undefined)}
                   type="button"
                   data-record={rec.id}
                   data-title={rec.title}
@@ -710,20 +683,20 @@ const Crate = memo(function Crate({
           })}
         </ul>
         {/* the stacks' edges: how many sleeves each holds; a tap flips that way */}
-        {view.before > 0 && (
-          <span className={styles.gutter} data-side="start" aria-hidden="true" style={{ top: view.top, height: view.h }} onClick={() => flip(-1)}>
-            <span className={styles.more}>{toFaDigits(view.before)}</span>
+        {before > 0 && (
+          <span className={styles.gutter} data-side="start" aria-hidden="true" style={{ height: coverH }} onClick={() => flip(-1)}>
+            <span className={styles.more}>{toFaDigits(before)}</span>
           </span>
         )}
-        {view.after > 0 && (
-          <span className={styles.gutter} data-side="end" aria-hidden="true" style={{ top: view.top, height: view.h }} onClick={() => flip(1)}>
-            <span className={styles.more}>+{toFaDigits(view.after)}</span>
+        {after > 0 && (
+          <span className={styles.gutter} data-side="end" aria-hidden="true" style={{ height: coverH }} onClick={() => flip(1)}>
+            <span className={styles.more}>+{toFaDigits(after)}</span>
           </span>
         )}
       </div>
       {overflow && (
         <div className={styles.meter} aria-hidden="true">
-          <span ref={meterRef} />
+          <span style={{ insetInlineStart: `${(at / count) * 100}%`, width: `${(n / count) * 100}%` }} />
         </div>
       )}
 

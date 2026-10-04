@@ -177,7 +177,11 @@ the admin (the seed does this automatically for files it finds).
   stack flips that way; «همه» opens the whole crate in its own night-blue panel over the page
   (centred on a phone too, with the same close key), so nothing below moves; picking a record there puts it on. The
   playing sleeve wears dancing bars. The records are a queue: when one ends the next goes
-  on. On a phone the gramophone, the deck and the crate share one screen.
+  on. On phones and tablets the deck and the gramophone stand side by side (the deck at the
+  reading start, the horn toward the page's edge) with the crate under both, so the whole section
+  fits about one screen on every phone. The crate's row is not scrolled: a swipe or a drag steps
+  it, the row follows the hand a little, and the sleeves move by CSS transitions alone (smooth on
+  any phone; a sleeve leaving the row always passes under its neighbour).
 - **The wall «دیوار را روشن کن»**: the portrait wall in the dark under a warm lamp that
   follows the hand (and drifts by itself when idle). With a mouse, press and hold inside the
   light and you lean in: a round glass with a cream rim opens under the lamp and shows the

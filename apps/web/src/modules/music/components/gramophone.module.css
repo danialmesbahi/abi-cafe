@@ -10,8 +10,6 @@
 .stage {
   position: relative;
   isolation: isolate;
-  /* on a phone the gramophone and its deck share one screen, even on the smallest (iPhone SE)
-     and in the installed app; the crate follows just below */
   width: min(100%, 34rem, 40svh);
   justify-self: center;
   aspect-ratio: 1;
@@ -34,6 +32,36 @@
   height: 9%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(2 3 16 / 0.55), transparent);
+}
+/* phones and tablets: the deck and the gramophone stand side by side (the deck at the reading
+   start, the gramophone beside it, its horn toward the page's edge), the crate under both, so
+   the section stays short on every phone (iPhone SE to Pro Max, browser or installed app) */
+@media (max-width: 959px) {
+  .gramophone {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-areas:
+      'deck stage'
+      'crate crate';
+    gap: var(--s2) 0.35rem;
+  }
+  .gramophone .side {
+    display: contents;
+  }
+  .deck {
+    grid-area: deck;
+  }
+  .crate {
+    grid-area: crate;
+  }
+  .stage {
+    grid-area: stage;
+    width: 112%;
+    max-width: 22rem;
+    justify-self: center;
+    margin: -8% -6% -10%;
+    translate: 3% 0;
+    --wave-to: 1.06;
+  }
 }
 /* on a desktop the whole section (title, gramophone, controls, crate) fits one screen */
 @media (min-width: 960px) {
@@ -316,6 +344,47 @@
   color: var(--abi-200);
 }
 
+@media (max-width: 599px) {
+  .deck {
+    gap: 0.25rem;
+    padding: 0.75rem 0.8rem 0.6rem;
+    border-radius: var(--r-2);
+  }
+  .kicker {
+    font-size: 0.74rem;
+  }
+  .pos,
+  .note {
+    display: none;
+  }
+  .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 1.15rem;
+  }
+  .deck[data-state='empty'] .title {
+    font-size: 0.98rem;
+  }
+  .artist {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.78rem;
+  }
+  .deck .time {
+    min-width: 1.9rem;
+    font-size: 0.7rem;
+  }
+  .deck .player {
+    column-gap: 0.35rem;
+  }
+  .deck .transport {
+    gap: 0.45rem;
+  }
+}
+
 /* groove + keys (LTR: time runs left to right). Phone: the times either side of the groove,
    then the keys centred under it (fits a 320px screen). Desktop: one row, the keys at the
    reading start. */
@@ -449,13 +518,15 @@
   --fg: var(--abi-950);
   --ring: transparent;
 }
-/* phones: slightly smaller keys (still past 44px), so the deck stays short */
+/* phones: smaller keys (still 44px), so the deck fits its column */
 @media (max-width: 599px) {
   .key {
-    --size: 46px;
+    --size: 44px;
+    --depth: 3px;
   }
   .key[data-big] {
-    --size: 58px;
+    --size: 54px;
+    --depth: 4px;
   }
 }
 .keyBase {
@@ -524,6 +595,11 @@
   font-size: var(--step--1);
   font-weight: 800;
   color: var(--abi-200);
+}
+@media (max-width: 359px) {
+  .crateTitle .crateCount {
+    display: none;
+  }
 }
 .crateCount {
   font-weight: 700;
@@ -597,78 +673,102 @@
 }
 
 .railWrap {
+  --lift: 2.4rem;
   position: relative;
 }
-/* fades on the sides that still hide records */
-.railWrap::before,
-.railWrap::after {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  inset-block: 0;
-  width: 2.5rem;
-  pointer-events: none;
-  transition: opacity var(--t-base);
+@media (max-width: 599px) {
+  .railWrap {
+    --lift: 2rem;
+  }
+  .rail .sleeveTitle {
+    -webkit-line-clamp: 1;
+    font-size: 0.8rem;
+  }
 }
-.railWrap::before {
-  inset-inline-start: 0;
-  background: linear-gradient(to left, var(--abi-950), transparent);
-}
-.railWrap::after {
-  inset-inline-end: 0;
-  background: linear-gradient(to right, var(--abi-950), transparent);
-}
-.crate[data-start] .railWrap::before,
-.crate[data-end] .railWrap::after {
-  opacity: 0;
-}
-/* the row holds whole sleeves only, so no edge is faded (a fade over a whole sleeve made it
-   look cut in half) */
-.railWrap::before,
-.railWrap::after {
-  display: none;
-}
-
+/* The row: every sleeve stands in the same grid cell and is moved into its place by a transform
+   (Gramophone.tsx sets --s, its slot in the row; --k, how deep in a stack it stands, 0 in the
+   row; --push, the stack's little offset; --o, the edge it pivots on). Changing the first
+   sleeve only changes those numbers, so the move is a CSS transition on the compositor: smooth
+   on any phone, and a sleeve leaving the row always passes under its neighbour (lower z).
+   In a stack a sleeve sits lower, smaller and darker; its record, number and title fade. The
+   row keeps a gutter at each end for the stacks (only when the crate holds more than a row). */
 .rail {
+  --n: 3;
   --gap: var(--s1);
+  --g: 3px;
+  --dir: 1;
+  --drag: 0px;
   list-style: none;
   display: grid;
-  grid-auto-flow: column;
-  /* whole sleeves only (three on a phone, four from a tablet up): a sleeve cut at the edge
-     reads as a mistake; the count, the arrows and the meter say there are more */
-  grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
-  gap: var(--s3) var(--gap);
   margin: 0;
-  /* room above for the records rising out of their sleeves; a gutter at each end for the
-     stacks */
-  padding: 2.4rem var(--g, 3px) 4px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--g, 3px);
-  scrollbar-width: none;
+  /* room above for the records rising out of their sleeves */
+  padding: var(--lift) var(--g) 4px;
+  overflow: hidden;
+  /* horizontal moves are the row's (a swipe), vertical ones still scroll the page */
+  touch-action: pan-y;
 }
-.rail::-webkit-scrollbar {
-  display: none;
+.rail:dir(rtl) {
+  --dir: -1;
+}
+.rail[data-overflow] {
+  --g: 30px;
 }
 @media (min-width: 600px) {
   .rail {
-    grid-auto-columns: calc((100% - 3 * var(--gap)) / 4);
+    --n: 4;
+  }
+  .rail[data-overflow] {
+    --g: 34px;
   }
 }
 @media (hover: hover) {
-  .rail {
+  .rail[data-overflow] {
     cursor: grab;
   }
 }
 .rail[data-drag] {
-  scroll-snap-type: none;
   cursor: grabbing;
   user-select: none;
 }
 .rail li {
+  --s: 0;
+  --k: 0;
+  --push: 0px;
+  --o: center;
+  grid-area: 1 / 1;
+  justify-self: start;
+  width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
   min-width: 0;
-  scroll-snap-align: start;
+  z-index: calc(10 - var(--k));
+  transform-origin: var(--o) 40%;
+  transform: translateX(calc(var(--dir) * (var(--s) * (100% + var(--gap)) + var(--push)) + var(--drag)))
+    translateY(calc(var(--k) * 5px)) scale(calc(1 - var(--k) * 0.08));
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 460ms ease,
+    opacity 300ms ease;
+}
+.rail[data-drag] li {
+  transition: none;
+}
+.rail li[data-side] {
+  filter: brightness(calc(1 - var(--k) * 0.16));
+}
+.rail li[data-side] .sleeve {
+  pointer-events: none;
+}
+.rail li[data-deep] {
+  opacity: 0;
+}
+.rail li .peek,
+.rail li .sleeveTitle,
+.rail li .badge {
+  transition: opacity 300ms ease, transform var(--t-base) var(--ease-slide);
+}
+.rail li[data-side] .peek,
+.rail li[data-side] .sleeveTitle,
+.rail li[data-side] .badge {
+  opacity: 0;
 }
 
 .sleeve {
@@ -825,42 +925,10 @@
     transform: scaleY(1);
   }
 }
-/* the two stacks at the row's ends (laid out in Gramophone.tsx: --d is how many sleeves deep
-   in a stack a sleeve is, --tx holds it at the row's edge, --o is the edge it pivots on). In a
-   stack a sleeve sits lower, smaller and darker, its record and title fade; the row keeps a
-   gutter at each end for the stacks' edges (only when the crate holds more than one row). */
-.rail li {
-  --d: 0;
-  --tx: 0px;
-  --o: center;
-}
-.rail li[data-out] > .sleeve {
-  transform-origin: var(--o) 40%;
-  transform: translateX(var(--tx)) translateY(calc(min(var(--d), 3) * 5px)) scale(calc(1 - min(var(--d), 4) * 0.08));
-  filter: brightness(calc(1 - min(var(--d), 4) * 0.16));
-}
-.rail li[data-stacked] > .sleeve {
-  pointer-events: none;
-}
-.rail li[data-out] .peek,
-.rail li[data-out] .sleeveTitle,
-.rail li[data-out] .badge {
-  opacity: max(0, calc(1 - var(--d) * 2));
-}
-.rail:has(> li:nth-child(4)) {
-  --g: 30px;
-}
-@media (min-width: 600px) {
-  .rail:has(> li:nth-child(4)):not(:has(> li:nth-child(5))) {
-    --g: 3px;
-  }
-  .rail:has(> li:nth-child(5)) {
-    --g: 34px;
-  }
-}
 .gutter {
   position: absolute;
   z-index: 12;
+  top: var(--lift);
   width: 32px;
   cursor: pointer;
 }

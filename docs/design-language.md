@@ -110,7 +110,7 @@ the admin (the seed does this automatically for files it finds).
   and the drink large beside them, lifted toward the garland; the key and the price share a row); under them the clock is one little
   frame of four windows (days, hours, minutes, seconds, each a number over its word, the days in
   the month's colour), then the countdown's line, its last day, the key and the price on a tag
-  (a wide card sets all of it beside the drink). The key and the line wear the month's own
+  (a wide card sets all of it beside the drink). The key is the site's own `.btn`; it and the line wear the month's own
   colour, taken from its things and never an alarm: on a blue sky the key is the sun, an apricot,
   a lime or green leaves, not a red; red is kept for the last three days only (the day count and
   the last day). Light skies take navy words, dark skies cream ones, every pair at AA contrast.

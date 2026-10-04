@@ -423,7 +423,7 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
 
           <div className={s.foot}>
             {/* the name's link covers the whole card; this is its visible handle */}
-            <span className={s.go} data-key aria-hidden="true">
+            <span className={`btn ${s.go}`} aria-hidden="true">
               تا هست، بچشش
               <span className="arrow arrow--fwd" />
             </span>

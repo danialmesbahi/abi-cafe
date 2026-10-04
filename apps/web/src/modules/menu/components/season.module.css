@@ -713,9 +713,7 @@
     gap: 0.4rem 0.6rem;
   }
   .card .go {
-    min-height: 38px;
-    padding-inline: 0.8rem 0.65rem;
-    font-size: 0.84rem;
+    font-size: 0.86rem;
   }
   .card .price {
     padding: 0;
@@ -886,35 +884,24 @@
   gap: 0.5rem 1rem;
   margin-block-start: 0.45rem;
 }
+/* the key «تا هست، بچشش» is the site's own key (.btn in global.css) in the month's colours;
+   it is the card's handle, so it rises and sinks with the whole card */
 .go {
+  --btn-bg: var(--st-go);
+  --btn-fg: var(--st-go-ink);
+  --btn-base: var(--st-go-base);
   white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 40px;
-  padding-inline: 1rem 0.85rem;
-  border-radius: 999px;
-  background: var(--st-go);
-  color: var(--st-go-ink);
-  font-size: 0.92rem;
-  font-weight: 900;
-  box-shadow: 0 4px 0 var(--st-go-base);
-}
-.go {
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 @media (hover: hover) {
   .card:hover .go {
     transform: translateY(-2px);
-    box-shadow: 0 6px 0 var(--st-go-base);
+    box-shadow: 0 calc(var(--depth) + 2px) 0 var(--btn-base);
+    background-position: 160% 0, 0 0;
   }
 }
 .card:active .go {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 var(--st-go-base);
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--btn-base);
   transition-duration: 70ms;
 }
 /* the price on a small tag */

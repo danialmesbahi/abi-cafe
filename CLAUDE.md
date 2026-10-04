@@ -108,7 +108,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - Server components can't import values from `'use client'` files. Split shared constants into a plain module (e.g. `rooms/settings/week.ts`).
 - Zod must never reach the browser. Use `@abi/contracts/constants` on the client.
 - `revalidatePath` is stale-while-revalidate. CMS hooks call it on change.
-- Dev uses schema **push**; production uses **migrations**. Any collection or field change needs a migration in the same PR.
+- Dev uses schema **push**; production uses **migrations**. Any collection or field change needs a migration in the same commit.
 - Phones on the LAN (`http://<pc-ip>:3000`) work only because of `allowedDevOrigins` in `next.config.ts`.
 - `apps/web/next-env.d.ts` is generated and git-ignored; `npm run typecheck` regenerates it.
 
@@ -126,6 +126,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - `main` is the approved, working site. Nobody works on it or pushes to it directly.
 - `dev` is where the site is built, by everyone, until it is finished. Pull before you start (`git pull --rebase`), commit small, push often, never force-push, never delete `dev`.
 - No other branches. When the user approves a stage, open a PR `dev` → `main`, let CI pass, merge it with a merge commit, and keep `dev`.
+- Claude sessions follow the same rule: commit and push to `dev`, even when the session was handed another branch name (e.g. `claude/…`). Don't open a PR to `main` unless the user asks for that stage to go out.
 
 **One area per person at a time** (e.g. the public menu vs a staff room), so you rarely touch the same files.
 

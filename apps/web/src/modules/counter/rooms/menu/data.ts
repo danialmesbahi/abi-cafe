@@ -50,6 +50,9 @@ export interface DeskCategory {
   visible: boolean
   order: number
   notes: { title: string; body: string }[]
+  meal: string
+  servedFrom: string
+  servedTo: string
 }
 export interface Desk {
   categories: DeskCategory[]
@@ -88,6 +91,9 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       visible: c.visible !== false,
       order: c.order ?? 10,
       notes: (c.notes ?? []).map((n) => ({ title: n.title, body: n.body })),
+      meal: (c as { meal?: string }).meal ?? 'always',
+      servedFrom: (c as { servedFrom?: string | null }).servedFrom ?? '',
+      servedTo: (c as { servedTo?: string | null }).servedTo ?? '',
     })),
     items: items.docs.map((i) => ({
       id: i.id,

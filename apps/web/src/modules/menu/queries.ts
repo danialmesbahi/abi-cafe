@@ -3,7 +3,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
 import type { MenuCategory, MenuItem } from '@/payload-types'
 import { tehranDate } from '@/lib/tehran'
-import type { DietTag, Emblem, Ingredient, Ink } from './constants'
+import type { DietTag, Emblem, Ingredient, Ink, Meal } from './constants'
 import { offSeason, toSeasonVM, type SeasonVM } from './season'
 
 /** Serializable view model sent to the menu client: only what the UI needs. */
@@ -42,6 +42,10 @@ export interface MenuCategoryVM {
   ink: Ink
   notes: { title: string; body: string }[]
   items: MenuItemVM[]
+  /** «always» is the café's menu; a meal shows only between its hours (Tehran, «08:00») */
+  meal: Meal
+  servedFrom?: string
+  servedTo?: string
 }
 
 export interface MenuSettingsVM {
@@ -122,6 +126,9 @@ export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategory
     ink: (c.ink ?? 'clay') as Ink,
     notes: (c.notes ?? []).map((n) => ({ title: n.title, body: n.body })),
     items: (byCat.get(String(c.id)) ?? []).map((i) => toItemVM(i, c.slug ?? String(c.id))),
+    meal: ((c as { meal?: Meal }).meal ?? 'always') as Meal,
+    servedFrom: (c as { servedFrom?: string | null }).servedFrom || undefined,
+    servedTo: (c as { servedTo?: string | null }).servedTo || undefined,
   }))
 
   return {

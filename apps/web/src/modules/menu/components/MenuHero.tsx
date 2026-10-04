@@ -23,7 +23,27 @@ export const TABLE_CUP: Record<Daypart, string> = {
  * bar and the first drinks already show under it. The cup is served once the guest's hour is known
  * (the HTML stays cacheable) and turns a little as the page scrolls. Only transforms and opacity move.
  */
-export function MenuHero({ part, hello, announcement }: { part: Daypart | null; hello: string; announcement?: string | null }) {
+export interface DayMeal {
+  key: string
+  label: string
+  hours: string
+  open: boolean
+}
+
+export function MenuHero({
+  part,
+  hello,
+  announcement,
+  meals = [],
+  onMeal,
+}: {
+  part: Daypart | null
+  hello: string
+  announcement?: string | null
+  /** the day's meals with their hours (breakfast, the café all day, dinner); empty when the kitchen has none */
+  meals?: DayMeal[]
+  onMeal?: (key: string) => void
+}) {
   const ref = useRef<HTMLElement>(null)
 
   // The scroll writes one CSS variable per frame, at most.
@@ -66,6 +86,22 @@ export function MenuHero({ part, hello, announcement }: { part: Daypart | null; 
           </p>
           <h1 className={styles.title}>منوی آبی</h1>
           <p className={styles.line}>بنشین، نگاه کن، روی سینی بچین؛ آخر کار سینی را به باریستا نشان بده.</p>
+          {meals.length > 0 && (
+            <ul className={styles.day} aria-label="وعده‌های امروز">
+              {meals.map((m) => (
+                <li key={m.key}>
+                  <button type="button" className={styles.meal} data-open={m.open || undefined} data-meal={m.key} onClick={() => onMeal?.(m.key)}>
+                    <MealMark meal={m.key} />
+                    <span>
+                      <b>{m.label}</b>
+                      <small>{m.hours}</small>
+                    </span>
+                    {m.open && m.key !== 'always' && <em>الان</em>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className={styles.spot} aria-hidden="true">
@@ -91,5 +127,33 @@ export function MenuHero({ part, hello, announcement }: { part: Daypart | null; 
         )}
       </div>
     </header>
+  )
+}
+
+/** The day's signs: the sun on the horizon (breakfast), a cup (the café), a bowl (lunch), the moon over a plate (dinner). */
+function MealMark({ meal }: { meal: string }) {
+  const p = { width: 26, height: 26, viewBox: '0 0 40 40', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+  if (meal === 'breakfast')
+    return (
+      <svg {...p}>
+        <path d="M6 27h28M12 27a8 8 0 0 1 16 0M20 10v4M9 15l3 3M31 15l-3 3" />
+      </svg>
+    )
+  if (meal === 'lunch')
+    return (
+      <svg {...p}>
+        <path d="M7 20h26a13 9 0 0 1-26 0zM13 33h14M17 14c-1.5-2 1.5-3 0-5M23 14c-1.5-2 1.5-3 0-5" />
+      </svg>
+    )
+  if (meal === 'dinner')
+    return (
+      <svg {...p}>
+        <path d="M27 21a8 8 0 0 1-10-10 8 8 0 1 0 10 10zM7 33h26M12 33c0-4 3-6 8-6s8 2 8 6" />
+      </svg>
+    )
+  return (
+    <svg {...p}>
+      <path d="M9 17h18v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM27 19h2a3 3 0 0 1 0 6h-2M15 12c-1.5-2 1.5-3 0-5M21 12c-1.5-2 1.5-3 0-5" />
+    </svg>
   )
 }

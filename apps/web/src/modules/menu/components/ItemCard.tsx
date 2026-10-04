@@ -23,6 +23,8 @@ export function ItemCard({
   onOpen,
   onAdd,
   eager,
+  why,
+  closed,
 }: {
   item: MenuItemVM
   emblem: EmblemKey
@@ -30,6 +32,10 @@ export function ItemCard({
   onOpen: (slug: string) => void
   onAdd: (item: MenuItemVM, from: HTMLElement | null) => void
   eager?: boolean
+  /** the moods it matches, shown under its name while the menu is filtered («خنک»، «شیرین») */
+  why?: string[]
+  /** a meal that is not being served right now: the card shows when, and has no + */
+  closed?: string
 }) {
   const price = showPrices ? formatPrice(item.price) : null
   const soldOut = item.status === 'soldOut'
@@ -61,6 +67,13 @@ export function ItemCard({
             {flag === 'new' && <span className={styles.cardNew}>تازه</span>}
             <span className={styles.cardName}>{item.title}</span>
             {sub && <span className={styles.cardSub}>{sub}</span>}
+            {why && why.length > 0 && (
+              <span className={styles.cardWhy}>
+                {why.map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </span>
+            )}
             {(item.temp || strength > 0) && (
               <span className={styles.cardTaste}>
                 {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
@@ -79,7 +92,9 @@ export function ItemCard({
             )}
           </span>
           <span className={styles.cardFoot}>
-            {soldOut ? (
+            {closed ? (
+              <span className={styles.cardClosed}>{closed}</span>
+            ) : soldOut ? (
               <span className={styles.soldOut}>فعلاً تمام شد</span>
             ) : price ? (
               <span className={`num ${styles.cardPrice}`}>
@@ -91,7 +106,7 @@ export function ItemCard({
             )}
           </span>
         </button>
-        {!soldOut && (
+        {!soldOut && !closed && (
           <button type="button" className={styles.add} data-key aria-label={item.variants.length > 1 ? `انتخاب نسخه ${item.title}` : `افزودن ${item.title} به سینی`} onClick={(e) => onAdd(item, e.currentTarget.closest('article')?.querySelector('[data-art]') as HTMLElement | null)}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />

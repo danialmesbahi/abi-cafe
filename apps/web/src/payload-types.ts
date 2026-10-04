@@ -356,6 +356,12 @@ export interface MenuCategory {
     ('cup' | 'iced' | 'estekan' | 'pot' | 'bottle' | 'cake' | 'sandwich' | 'dhow' | 'whaleshark' | 'palm') | null;
   ink?: ('clay' | 'tile' | 'ink' | 'palm' | 'vermilion' | 'saffron') | null;
   visible?: boolean | null;
+  /**
+   * Meals show only in their hours.
+   */
+  meal: 'always' | 'breakfast' | 'lunch' | 'dinner';
+  servedFrom?: string | null;
+  servedTo?: string | null;
   notes?:
     | {
         title: string;
@@ -1238,6 +1244,9 @@ export interface MenuCategoriesSelect<T extends boolean = true> {
   emblem?: T;
   ink?: T;
   visible?: T;
+  meal?: T;
+  servedFrom?: T;
+  servedTo?: T;
   notes?:
     | T
     | {

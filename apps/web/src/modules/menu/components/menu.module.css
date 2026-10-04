@@ -12,247 +12,127 @@
   --rail-top: 0px;
 }
 
-/* ─────────── the menu's bar: the categories, the search, the flavour map and the die in one navy
-   bar that stays at hand (sticky under the header). On a phone the search is a key that opens a
-   field over the categories; on a desktop the field is always there. */
+/* ─────────── the menu's bar: a question, the moods, the categories. It stays at the top while
+   reading (under the header, or at the very top while the header is tucked away) and gets more
+   compact once it sticks: the question line and the labels shrink, nothing is hidden. */
 
-.bar {
+.stickMark {
+  display: block;
+  height: 0;
+}
+.barShell {
   position: sticky;
   top: var(--rail-top);
   z-index: 20;
-  background: var(--abi-900);
-  color: var(--cream);
-  box-shadow: 0 12px 24px -16px rgb(14 18 56 / 0.8);
-  transition: top 420ms var(--ease-slide);
-}
-.barInner {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px var(--gutter);
-}
-@media (min-width: 900px) {
-  .bar {
-    width: min(100% - 2 * var(--gutter), 76rem);
-    margin-inline: auto;
-    border-radius: var(--r-pill);
-  }
-  .barInner {
-    padding: 6px;
-    gap: 8px;
-  }
-}
-.barKey {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.08);
-  color: var(--cream);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
-  cursor: pointer;
+  background: var(--paper);
+  border-bottom: 1px solid rgb(27 37 99 / 0.08);
   transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-  -webkit-tap-highlight-color: transparent;
+    top 420ms var(--ease-slide),
+    box-shadow var(--t-base);
 }
-.barKey:hover {
-  background: rgb(255 255 255 / 0.16);
+.barShell[data-stuck] {
+  box-shadow: 0 14px 24px -20px rgb(14 18 56 / 0.7);
 }
-.barKey[aria-pressed='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
+.moodBar {
+  padding-block: var(--s3) var(--s1);
 }
-.barLabel {
+.barShell[data-stuck] .moodBar {
+  padding-block: 0.5rem 0.3rem;
+}
+.barShell[data-stuck] .askMood {
   display: none;
 }
-@media (min-width: 900px) {
-  .barKey:has(.barLabel) {
-    padding-inline: 0.9rem 1rem;
-  }
-  .barLabel {
-    display: inline;
-    white-space: nowrap;
-  }
+.barShell[data-stuck] .search input {
+  min-height: 44px;
 }
-
-/* search: a key on a phone, a field on a desktop */
+.barShell[data-stuck] .die {
+  width: 46px;
+  height: 46px;
+}
+.barShell[data-stuck] .moods {
+  margin-block-start: 0.45rem;
+}
+.barShell[data-stuck] .mood {
+  min-height: 38px;
+  font-size: 0.8rem;
+}
+.barShell[data-stuck] .cats {
+  margin-block-start: 0.35rem;
+  padding-block-start: 0.35rem;
+}
+.barShell[data-stuck] .catChip {
+  min-height: 40px;
+}
+.barShell[data-stuck] .catDisc,
+.barShell[data-stuck] .catDisc img {
+  width: 30px;
+  height: 30px;
+}
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
 .search {
   position: relative;
-  flex: none;
+  flex: 1;
   display: flex;
   align-items: center;
-}
-.searchField {
-  display: none;
-  width: 100%;
   min-width: 0;
-  height: 44px;
-  padding-inline: 1rem 2.6rem;
-  border: 0;
+}
+.search > svg {
+  position: absolute;
+  inset-inline-start: 0.95rem;
+  color: var(--abi-600);
+  pointer-events: none;
+}
+.search input {
+  min-height: 52px;
+  padding-inline: 2.8rem;
   border-radius: var(--r-pill);
-  background: var(--paper);
-  color: var(--abi-900);
-  font: inherit;
   font-size: var(--step-0);
-  outline: none;
 }
-.searchField::placeholder {
-  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+.search input::-webkit-search-cancel-button {
+  display: none;
 }
-.searchField:focus-visible {
-  outline: 3px solid var(--abi-400);
-  outline-offset: 2px;
-}
-.searchClose {
+.searchClear {
   position: absolute;
   inset-inline-end: 4px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--abi-100);
-  color: var(--abi-900);
-  cursor: pointer;
-}
-/* searching on a phone: the field takes the whole bar */
-.bar[data-searching] .search {
-  flex: 1;
-  gap: 6px;
-}
-.bar[data-searching] .searchField {
-  display: block;
-}
-.bar[data-searching] .search > .barKey {
-  display: none;
-}
-.bar[data-searching] .railScroll,
-.bar[data-searching] .search ~ .barKey,
-.bar[data-searching] .die {
-  display: none;
-}
-@media (min-width: 900px) {
-  .search {
-    order: 9;
-    width: 15rem;
-  }
-  .search > .barKey {
-    display: none;
-  }
-  .searchField {
-    display: block;
-  }
-  .bar[data-searching] .search {
-    flex: none;
-  }
-  .bar[data-searching] .railScroll,
-  .bar[data-searching] .search ~ .barKey {
-    display: flex;
-  }
-  .bar[data-searching] .die {
-    display: grid;
-  }
-}
-
-/* the categories: chips that scroll, fading at the edges so you can tell there are more */
-.railScroll {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  -webkit-mask: linear-gradient(to left, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  mask: linear-gradient(to left, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-}
-.railScroll::-webkit-scrollbar {
-  display: none;
-}
-.railList {
-  list-style: none;
-  display: flex;
-  gap: 2px;
-  width: max-content;
-  margin: 0;
-  padding: 0 8px;
-}
-.coasterLink {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding-block: 4px;
-  padding-inline: 4px 14px;
-  border-radius: var(--r-pill);
-  color: color-mix(in oklab, var(--cream) 80%, transparent);
-  text-decoration: none;
-  font-weight: 800;
-  font-size: var(--step--1);
-  white-space: nowrap;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.coasterDisc {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--abi-800) 70%, var(--abi-600));
-  box-shadow: inset 0 0 0 1.5px rgb(244 229 191 / 0.25);
-  overflow: hidden;
-  transition: transform var(--t-base) var(--ease-stamp);
-}
-.coasterDisc img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-  scale: 1.3;
-  translate: 0 2px;
-}
-.coasterLink:hover {
-  color: var(--cream);
-  background: rgb(255 255 255 / 0.08);
-}
-.coasterLink[aria-current='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.coasterLink[aria-current='true'] .coasterDisc {
-  background: var(--abi-400);
-  box-shadow: none;
-  transform: rotate(-12deg);
-}
-
-/* the die: a red key on its base, for the undecided */
-.die {
-  flex: none;
-  display: grid;
-  place-items: center;
   width: 44px;
   height: 44px;
-  padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--red);
-  color: var(--abi-900);
+  background: none;
+  color: var(--fg-muted);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+}
+.die {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--abi-900);
+}
+.dieCount {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-start: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 5px;
+  border: 2px solid var(--paper);
+  border-radius: 12px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font-size: 0.72rem;
+  font-weight: 900;
 }
 .die[data-rolling] svg {
-  animation: roll 700ms var(--ease-stamp);
+  animation: roll 650ms var(--ease-stamp);
 }
 @keyframes roll {
   0% {
@@ -266,6 +146,347 @@
   }
   100% {
     transform: rotate(-360deg) scale(1);
+  }
+}
+@media (min-width: 900px) {
+  .ask {
+    max-width: 44rem;
+  }
+}
+.askMood {
+  margin: 0.8rem 0.2rem 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: var(--fg-soft);
+}
+.moods {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+.moods::-webkit-scrollbar {
+  display: none;
+}
+.mood {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.85rem 0 0.65rem;
+  border: 1.5px solid rgb(27 37 99 / 0.15);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.mood[aria-pressed='true'] {
+  background: var(--abi-900);
+  border-color: var(--abi-900);
+  color: var(--cream);
+}
+.mood[aria-pressed='true']:not(.moodMap)::after {
+  content: '✕';
+  font-size: 0.66rem;
+  opacity: 0.7;
+}
+.moodMap {
+  border-style: dashed;
+  background: transparent;
+  color: var(--abi-700);
+}
+.cats {
+  margin-block-start: 0.8rem;
+  padding-block-start: 0.7rem;
+  border-top: 1px dashed rgb(27 37 99 / 0.14);
+}
+.catScroll {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+.catScroll::-webkit-scrollbar {
+  display: none;
+}
+.catChip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding-block: 3px;
+  padding-inline: 3px 0.6rem;
+  border-radius: var(--r-pill);
+  color: var(--abi-800);
+  text-decoration: none;
+  font-weight: 900;
+  font-size: var(--step--1);
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    opacity var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.catChip:hover {
+  background: var(--abi-50);
+}
+.catDisc {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--abi-100);
+  color: var(--abi-700);
+  overflow: hidden;
+}
+.catDisc img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  scale: 1.25;
+  translate: 0 2px;
+}
+.catCount {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: 11px;
+  background: var(--abi-100);
+  font-size: 0.7rem;
+}
+.catChip[data-meal] .catDisc,
+.catChip[data-meal] .catCount {
+  background: #fbf1d6;
+  color: #85600a;
+}
+.catChip[aria-current='true'] {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.catChip[aria-current='true'] .catCount {
+  background: var(--abi-400);
+  color: var(--abi-950);
+}
+.catChip[aria-disabled='true'] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.catSep {
+  flex: none;
+  width: 1.5px;
+  height: 26px;
+  margin-inline: 4px;
+  border-radius: 2px;
+  background: rgb(27 37 99 / 0.2);
+}
+
+/* ─────────── filtered: how many, and never a dead end */
+
+.found {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-block-start: var(--s3);
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--abi-200);
+  border-radius: 16px;
+  background: var(--abi-50);
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+.found button {
+  font-size: 0.82rem;
+}
+.noMatch {
+  margin-block-start: var(--s3);
+  padding: var(--s3);
+  border: 1.5px solid rgb(27 37 99 / 0.1);
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+}
+.noMatch p {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.noMatch div {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: var(--s2);
+}
+.noMatch button {
+  justify-content: space-between;
+}
+.noMatch small {
+  font-weight: 700;
+  opacity: 0.8;
+}
+.moodHint {
+  margin-block-end: var(--s2);
+  font-size: 0.86rem;
+}
+.folded {
+  justify-content: space-between;
+  width: 100%;
+  margin-block-start: var(--s3);
+  font-size: 0.86rem;
+}
+.gridRest {
+  opacity: 0.85;
+}
+
+/* a meal that is not being served now, opened to look at */
+.peek {
+  margin-block-start: var(--s5);
+  padding-block-start: var(--s3);
+  border-top: 2px dashed rgb(27 37 99 / 0.12);
+}
+.peekNote {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: var(--s3);
+  border: 1.5px dashed rgb(27 37 99 / 0.18);
+  border-radius: 22px;
+  text-align: center;
+  color: var(--abi-700);
+}
+.peekNote b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+  color: var(--abi-900);
+}
+.peekNote span {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.peekTitle {
+  margin-block: var(--s4) 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  color: #85600a;
+}
+.peek .grid {
+  opacity: 0.8;
+}
+
+/* ─────────── the die's pick: a card at the thumb */
+
+.sheet.dieSheet {
+  overflow: visible;
+}
+.dieCard {
+  display: grid;
+  justify-items: center;
+  padding: 0 var(--gutter) calc(1.2rem + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.dieArt {
+  display: grid;
+  place-items: end center;
+  height: 190px;
+  margin-block-start: -86px;
+}
+.dieArt img {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgb(14 18 56 / 0.25));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dieArt {
+    animation: dieLand 620ms var(--ease-stamp) both;
+  }
+}
+@keyframes dieLand {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(-12deg) scale(0.8);
+  }
+}
+.dieFrom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-block-start: 0.6rem;
+}
+.dieFrom span {
+  padding: 0 0.55rem;
+  border-radius: 8px;
+  background: var(--abi-100);
+  color: var(--abi-700);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.dieName {
+  margin-block-start: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.3;
+}
+.dieMeta {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.dieActions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.5rem;
+  width: 100%;
+  margin-block-start: var(--s3);
+}
+.dieActions :global(.btn) {
+  padding-inline: 0.8em;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.dieSee {
+  min-height: 44px;
+  margin-block-start: 0.4rem;
+  padding: 0 1rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .dieSheet {
+    inset: auto 0 0 0;
+    width: min(32rem, 100% - 2rem);
+    height: auto;
+    max-height: 92dvh;
+    margin-inline: auto;
+    border-radius: 26px 26px 0 0;
+  }
+  .dieSheet[open] {
+    animation-name: sheetUp;
   }
 }
 
@@ -478,7 +699,7 @@
 .section {
   position: relative;
   padding-block: var(--s5) var(--s2);
-  scroll-margin-top: calc(var(--rail-top) + 70px);
+  scroll-margin-top: calc(var(--rail-top) + 190px);
 }
 .anchor {
   position: absolute;
@@ -516,6 +737,16 @@
   color: var(--abi-900);
   font-size: 0.78rem;
   font-weight: 800;
+}
+.sectionMeal {
+  grid-column: 2 / -1;
+  justify-self: start;
+  padding: 0 0.6rem;
+  border-radius: var(--r-pill);
+  background: #fbf1d6;
+  color: #85600a;
+  font-size: 0.74rem;
+  font-weight: 900;
 }
 .sectionIntro {
   grid-column: 2 / -1;
@@ -584,8 +815,9 @@
 /* every drawing in the same box, standing on the same line */
 .cardArt {
   position: relative;
-  display: grid;
-  place-items: end center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   min-width: 0;
   height: clamp(132px, 36vw, 210px);
   margin: calc(-1 * var(--s4)) -0.3rem 0;
@@ -781,6 +1013,28 @@
 }
 .add:hover {
   background: var(--abi-700);
+}
+/* filtered: the moods it matches, under its name */
+.cardWhy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block-start: 0.3rem;
+}
+.cardWhy span {
+  padding: 0 0.45rem;
+  border-radius: 8px;
+  background: var(--abi-100);
+  color: var(--abi-700);
+  font-size: 0.66rem;
+  font-weight: 900;
+  line-height: 1.6;
+}
+/* a meal not served now: when it is, instead of a price and a key */
+.cardClosed {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--fg-soft);
 }
 /* flags read as words above the name, never over the drawing */
 .cardPick,
@@ -1997,7 +2251,6 @@
    (data-key + ui/KeyMagnet). */
 .add,
 .addBig,
-.die,
 .trayBtn {
   --depth: 4px;
   --base: var(--abi-950);
@@ -2041,21 +2294,5 @@
     0 0 0 var(--base),
     0 0 0 4px var(--paper),
     0 10px 24px -14px rgb(14 18 56 / 0.8);
-  transition-duration: 70ms;
-}
-/* the die on the table: a red key on a deep red base */
-.die {
-  --base: #7c1f12;
-}
-.die[data-key] {
-  box-shadow: 0 var(--depth) 0 var(--base);
-}
-.die:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--base);
-}
-.die:active {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 var(--base);
   transition-duration: 70ms;
 }

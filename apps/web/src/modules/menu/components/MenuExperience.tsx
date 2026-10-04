@@ -10,6 +10,10 @@ import type { MenuCategoryVM, MenuItemVM, MenuSettingsVM } from '../queries'
 import { ItemCard } from './ItemCard'
 import { ItemSheet } from './ItemSheet'
 import { MenuHero, type Daypart } from './MenuHero'
+import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
+/** The day's order on the hero: breakfast, the café, lunch, dinner. */
+const MEAL_SPOT: Record<string, number> = { breakfast: 0, always: 1, lunch: 2, dinner: 3 }
+import type { Meal } from '../constants'
 import { Tray } from './Tray'
 import { addToTray } from './trayStore'
 import styles from './menu.module.css'
@@ -68,7 +72,6 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   const [view, setView] = useState<'list' | 'map'>('list')
   const [part, setPart] = useState<Daypart | null>(null)
   const [rolling, setRolling] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
@@ -204,13 +207,62 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     add(item, v?.label, v?.price ?? item.price, from, 'card')
   }
 
+  /* ---------- the kitchen's meals: which are being served at this minute in Bushehr */
+  // `?at=08:30` previews another time (with `?hour=` for the table); otherwise Bushehr's clock.
+  const [now, setNow] = useState<number | null>(null)
+  useEffect(() => {
+    const at = new URLSearchParams(location.search).get('at')
+    if (at && /^\d{1,2}:\d{2}$/.test(at)) return setNow(Number(at.split(':')[0]) * 60 + Number(at.split(':')[1]))
+    setNow(tehranMinutes())
+    const t = setInterval(() => setNow(tehranMinutes()), 60_000)
+    return () => clearInterval(t)
+  }, [])
+  // Known from the data on the server already (no shift on the hero); which one is open waits for the clock.
+  const meals = useMemo(() => mealsNow(categories, now), [categories, now])
+  const openMeals = meals.filter((m) => m.open)
+  const [peek, setPeek] = useState<string | null>(null)
+  const cafe = useMemo(() => categories.filter((c) => c.meal === 'always'), [categories])
+  // What the guest sees: the meal being served first, then the café's menu (always there).
+  const shown = useMemo(() => [...openMeals.flatMap((m) => m.categories), ...cafe], [openMeals, cafe])
+  const mealOf = useMemo(() => new Map(meals.flatMap((m) => m.categories.map((c) => [c.slug, m] as const))), [meals])
+
+  /* ---------- moods: they add up, and the whole menu follows at once */
+  const [moods, setMoods] = useState<Mood[]>([])
+  const [unfolded, setUnfolded] = useState<Set<string>>(new Set())
+  const filtering = moods.length > 0
+  const toggleMood = (m: Mood) => {
+    setMoods((all) => (all.includes(m) ? all.filter((x) => x !== m) : [...all, m]))
+    setUnfolded(new Set())
+    if (view !== 'list') setView('list')
+  }
+  const clearMoods = () => {
+    setMoods([])
+    setUnfolded(new Set())
+  }
+  const shownItems = useMemo(() => shown.flatMap((c) => c.items), [shown])
+  const matches = useMemo(() => (filtering ? shownItems.filter((i) => fitsAll(i, moods)) : shownItems), [shownItems, moods, filtering])
+  const matchCount = (c: MenuCategoryVM) => (filtering ? c.items.filter((i) => fitsAll(i, moods)).length : c.items.length)
+  const moodWords = moods.map(moodLabel).join(' و ')
+  // No dead ends: when the moods cannot meet, offer the ones that do (each mood alone, with its count).
+  const ways = useMemo(
+    () =>
+      filtering && matches.length === 0
+        ? moods
+            .map((m) => ({ keep: moods.filter((x) => x !== m), drop: m }))
+            .map((w) => ({ ...w, n: shownItems.filter((i) => fitsAll(i, w.keep)).length }))
+            .filter((w) => w.n > 0 && w.keep.length > 0)
+            .sort((a, b) => b.n - a.n)
+        : [],
+    [filtering, matches.length, moods, shownItems],
+  )
+
   /* ---------- scroll spy: which category is under the reader's eye */
   useEffect(() => {
     if (view !== 'list') return
-    const sections = categories.map((c) => document.getElementById(`cat-${c.slug}`)).filter(Boolean) as HTMLElement[]
+    const sections = shown.map((c) => document.getElementById(`cat-${c.slug}`)).filter(Boolean) as HTMLElement[]
     const io = new IntersectionObserver(
       (entries) => {
-        if (Date.now() - railClicked.current < 900) return
+        if (Date.now() - railClicked.current < 1500) return
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
         if (hit) setActive(hit.target.id.replace(/^cat-/, ''))
       },
@@ -218,13 +270,13 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     )
     sections.forEach((s) => io.observe(s))
     return () => io.disconnect()
-  }, [categories, view])
+  }, [shown, view, moods])
 
   useEffect(() => {
     if (!active) return
-    const rail = railRef.current
-    const btn = rail?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(active)}"]`)
-    if (btn && rail) {
+    for (const rail of [railRef.current]) {
+      const btn = rail?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(active)}"]`)
+      if (!btn || !rail) continue
       const r = btn.getBoundingClientRect()
       const rr = rail.getBoundingClientRect()
       if (r.left < rr.left + 8 || r.right > rr.right - 8) rail.scrollBy({ left: r.left + r.width / 2 - (rr.left + rr.width / 2), behavior: reduced() ? 'auto' : 'smooth' })
@@ -235,20 +287,32 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     }
   }, [active])
 
+  /* ---------- the bar stays at the top while reading; once it sticks it gets more compact */
+  const barRef = useRef<HTMLDivElement>(null)
+  const stickRef = useRef<HTMLSpanElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    const el = stickRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([en]) => setStuck(Boolean(en && !en.isIntersecting && en.boundingClientRect.top < 120)), { rootMargin: '-120px 0px 0px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   const goToCategory = (slug: string) => {
     railClicked.current = Date.now()
     setActive(slug)
     const go = () => {
       const el = document.getElementById(`cat-${slug}`)
       if (!el) return
-      el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
+      const bar = barRef.current?.offsetHeight ?? 0
+      scrollTo({ top: el.getBoundingClientRect().top + scrollY - bar - 12, behavior: reduced() ? 'auto' : 'smooth' })
       history.replaceState(history.state, '', `#${slug}`)
     }
     // From the map or a search, the list comes back first, then the page goes to the section.
     if (view !== 'list' || query) {
       if (searchRef.current) searchRef.current.value = ''
       setQuery('')
-      setSearchOpen(false)
       setView('list')
       setTimeout(go, 60)
     } else go()
@@ -262,6 +326,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     return index.filter((x) => terms.every((t) => x.key.includes(t))).map((x) => x.item)
   }, [query, index])
   const searching = query.trim().length > 0
+  const typedMood = searching ? moodInWords(query) : null
 
   useEffect(() => {
     const q = query.trim()
@@ -270,40 +335,65 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     return () => clearTimeout(t)
   }, [query, results.length])
 
-  /* ---------- the die, for the undecided */
+  const clearSearch = () => {
+    if (searchRef.current) searchRef.current.value = ''
+    setQuery('')
+  }
+
+  /* ---------- the die: it rolls among what the guest chose, and shows its pick on a card */
+  const [rolled, setRolled] = useState<MenuItemVM | null>(null)
+  const diePool = useMemo(() => {
+    const ok = (i: MenuItemVM) => i.status === 'available'
+    if (filtering) return matches.filter(ok)
+    const pool = picks.length ? picks : shownItems.filter((i) => ok(i) && (i.isSpecial || i.isRecommended))
+    return pool.length ? pool : shownItems.filter(ok)
+  }, [filtering, matches, picks, shownItems])
   const roll = () => {
-    const available = items.filter((i) => i.status === 'available')
-    const pool = picks.length ? picks : available.filter((i) => i.isSpecial || i.isRecommended)
-    const from = pool.length ? pool : available
-    if (!from.length) return
-    const pick = from[Math.floor(Math.random() * from.length)]!
+    if (!diePool.length) return
+    const others = diePool.length > 1 && rolled ? diePool.filter((i) => i.slug !== rolled.slug) : diePool
+    const pick = others[Math.floor(Math.random() * others.length)]!
     setRolling(true)
     setTimeout(
       () => {
         setRolling(false)
-        openItem(pick.slug, 'surprise')
+        setRolled(pick)
       },
-      reduced() ? 0 : 700,
+      reduced() ? 0 : 650,
     )
   }
+  const dieRef = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = dieRef.current
+    if (!d) return
+    if (rolled && !d.open) d.showModal()
+    if (!rolled && d.open) d.close()
+  }, [rolled])
 
   const switchView = (v: 'list' | 'map') => {
     setView(v)
-    if (searchRef.current) searchRef.current.value = ''
-    setQuery('')
-    setSearchOpen(false)
+    clearSearch()
     if (v === 'map') track('menu_flavor_map', {})
   }
 
-  /* ---------- the bar's search: a key that opens a field over the categories (always open on a desktop) */
-  const openSearch = () => {
-    setSearchOpen(true)
-    requestAnimationFrame(() => searchRef.current?.focus())
-  }
-  const closeSearch = () => {
-    if (searchRef.current) searchRef.current.value = ''
-    setQuery('')
-    setSearchOpen(false)
+  // The day on the hero's table: the kitchen's meals with their hours, and the café all day.
+  const dayMeals = useMemo(
+    () =>
+      meals.length === 0
+        ? []
+        : [
+            ...meals.map((m) => ({ key: m.meal, label: m.label, hours: `${hourFa(m.from)} تا ${hourFa(m.to)}`, open: m.open })),
+            { key: 'always', label: 'کافه', hours: 'همه روز', open: true },
+          ].sort((a, b) => MEAL_SPOT[a.key] - MEAL_SPOT[b.key]),
+    [meals],
+  )
+  const pickMeal = (key: string) => {
+    const m = meals.find((x) => x.meal === key)
+    const first = key === 'always' ? cafe[0] : m?.open ? m.categories[0] : null
+    if (first) return goToCategory(first.slug)
+    if (m) {
+      setPeek(m.meal)
+      setTimeout(() => document.getElementById('menu-peek')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }), 60)
+    }
   }
 
   const openItemVM = openSlug ? bySlug.get(openSlug) ?? null : null
@@ -311,116 +401,163 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   const emblemOf = (i: MenuItemVM) => catBySlug.get(i.categorySlug)?.emblem ?? 'cup'
   const railArt = (c: MenuCategoryVM) => c.items.find((i) => i.image)?.image
   const seasonal = useMemo(() => items.filter((i) => i.season && i.status === 'available'), [items])
+  const activeCat = catBySlug.get(active)
+  const activeIndex = shown.findIndex((c) => c.slug === active)
+  const peekMeal = peek ? meals.find((m) => m.meal === peek && !m.open) ?? null : null
+  const whenOpen = (m: MealNow) => `${m.tomorrow ? 'فردا ' : ''}از ساعت ${hourFa(m.from)}`
+
+  const dieIcon = (size: number) => (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
+      <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
+      <circle cx="10" cy="10" r="2.6" fill="#d8412f" />
+      <circle cx="16" cy="16" r="2.6" fill="currentColor" />
+      <circle cx="22" cy="22" r="2.6" fill="#d8412f" />
+    </svg>
+  )
+  const findIcon = (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L21 21" strokeLinecap="round" />
+    </svg>
+  )
+  const moodChips = (
+    <div className={styles.moods} role="group" aria-label="حال‌وهوا">
+      {MOODS.map((m) => (
+        <button key={m.value} type="button" className={styles.mood} aria-pressed={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
+          <MoodGlyph mood={m.value} />
+          {m.label}
+        </button>
+      ))}
+      <button type="button" className={`${styles.mood} ${styles.moodMap}`} aria-pressed={view === 'map'} onClick={() => switchView(view === 'map' ? 'list' : 'map')}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
+          <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
+        </svg>
+        نقشه طعم
+      </button>
+    </div>
+  )
+  const catChip = (c: MenuCategoryVM) => {
+    const art = railArt(c)
+    const n = matchCount(c)
+    return (
+      <a
+        key={c.slug}
+        href={`#${c.slug}`}
+        data-slug={c.slug}
+        data-meal={c.meal !== 'always' ? c.meal : undefined}
+        className={styles.catChip}
+        aria-current={view === 'list' && active === c.slug ? 'true' : undefined}
+        aria-disabled={n === 0 || undefined}
+        onClick={(e) => {
+          e.preventDefault()
+          if (n > 0) goToCategory(c.slug)
+        }}
+      >
+        <span className={styles.catDisc} aria-hidden="true">
+          {art ? <Image src={art.src} alt="" width={96} height={96} sizes="32px" /> : <Emblem name={c.emblem} size={22} />}
+        </span>
+        <span>{c.title}</span>
+        <span className={styles.catCount}>{toFaDigits(n)}</span>
+      </a>
+    )
+  }
+  const catChips = () => {
+    const meal = shown.filter((c) => c.meal !== 'always')
+    return (
+      <>
+        {meal.map((c) => catChip(c))}
+        {meal.length > 0 && cafe.length > 0 && <span className={styles.catSep} aria-hidden="true" />}
+        {cafe.map((c) => catChip(c))}
+      </>
+    )
+  }
 
   return (
     <div className={styles.menu}>
       {/* ─────────── «میز آبی»: the café table from above, the drink of this hour on it */}
-      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} />
+      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} meals={dayMeals} onMeal={pickMeal} />
 
-      {/* ─────────── the menu's bar: search, the categories, the flavour map and the die, together and always at hand */}
-      <nav className={styles.bar} aria-label="دسته‌های منو" data-searching={searchOpen || undefined}>
-        <div className={styles.barInner}>
+      {/* ─────────── the menu's bar: a question, the moods, the categories */}
+      <span ref={stickRef} className={styles.stickMark} aria-hidden="true" />
+      <div ref={barRef} className={styles.barShell} data-stuck={stuck || undefined}>
+      <div className={`wrap ${styles.moodBar}`}>
+        <div className={styles.ask}>
           <div className={styles.search} role="search">
-            <button type="button" className={styles.barKey} aria-label="جستجو" aria-expanded={searchOpen} aria-controls="menu-q" onClick={openSearch}>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <path d="M15.5 15.5L21 21" strokeLinecap="round" />
-              </svg>
-            </button>
+            {findIcon}
             <label htmlFor="menu-q" className="sr-only">
               جستجو در منو
             </label>
             <input
               ref={searchRef}
               id="menu-q"
-              className={styles.searchField}
+              className="input"
               type="search"
               inputMode="search"
               enterKeyHint="search"
-              placeholder="جستجو: لته، زعفران، سرد…"
+              placeholder="دلت چی می‌خواد؟ لته، زعفران…"
               autoComplete="off"
               defaultValue=""
-              onFocus={() => setSearchOpen(true)}
               onChange={(e) => {
                 setQuery(e.target.value)
                 if (view !== 'list') setView('list')
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Escape') closeSearch()
+                if (e.key === 'Escape') clearSearch()
               }}
             />
-            {searchOpen && (
-              <button type="button" className={styles.searchClose} aria-label="بستن جستجو" onClick={closeSearch}>
+            {searching && (
+              <button type="button" className={styles.searchClear} aria-label="پاک کردن جستجو" onClick={clearSearch}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>
               </button>
             )}
           </div>
-
-          <div className={styles.railScroll} ref={railRef}>
-            <ol className={styles.railList}>
-              {categories.map((c) => {
-                const art = railArt(c)
-                return (
-                  <li key={c.slug}>
-                    <a
-                      href={`#${c.slug}`}
-                      data-slug={c.slug}
-                      data-ink={c.ink}
-                      className={styles.coasterLink}
-                      aria-current={view === 'list' && active === c.slug ? 'true' : undefined}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        goToCategory(c.slug)
-                      }}
-                    >
-                      <span className={styles.coasterDisc} aria-hidden="true">
-                        {art ? <Image src={art.src} alt="" width={96} height={96} sizes="36px" /> : <Emblem name={c.emblem} size={24} />}
-                      </span>
-                      <span className={styles.coasterLabel}>{c.title}</span>
-                    </a>
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-
-          <button type="button" className={styles.barKey} aria-pressed={view === 'map'} aria-label="نقشه طعم" title="نقشه طعم" onClick={() => switchView(view === 'map' ? 'list' : 'map')}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
-              <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
-            </svg>
-            <span className={styles.barLabel} aria-hidden="true">
-              نقشه طعم
-            </span>
-          </button>
           {hasAnyItems && (
-            <button type="button" className={styles.die} data-key data-rolling={rolling || undefined} aria-label="انتخاب با تاس" title="انتخاب با تاس" onClick={roll}>
-              <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-                <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
-                <circle cx="10" cy="10" r="2.6" fill="#d8412f" />
-                <circle cx="16" cy="16" r="2.6" fill="currentColor" />
-                <circle cx="22" cy="22" r="2.6" fill="#d8412f" />
-              </svg>
+            <button type="button" className={`btn btn--red ${styles.die}`} data-rolling={rolling || undefined} aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'} title="انتخاب با تاس" onClick={roll} disabled={!diePool.length}>
+              {dieIcon(26)}
+              {filtering && diePool.length > 0 && <span className={styles.dieCount}>{toFaDigits(diePool.length)}</span>}
             </button>
           )}
         </div>
-      </nav>
+        <p className={styles.askMood}>یا بگو چه حالی داری:</p>
+        {moodChips}
+        <nav className={styles.cats} aria-label="دسته‌های منو">
+          <div className={styles.catScroll} ref={railRef}>
+            {catChips()}
+          </div>
+        </nav>
+      </div>
+      </div>
 
       {/* ─────────── search results */}
       {searching && (
         <section className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
+          {typedMood && !moods.includes(typedMood) && (
+            <button
+              type="button"
+              className={`btn btn--ghost ${styles.moodHint}`}
+              onClick={() => {
+                clearSearch()
+                toggleMood(typedMood)
+              }}
+            >
+              <MoodGlyph mood={typedMood} />
+              حال‌وهوای «{moodLabel(typedMood)}» ({toFaDigits(shownItems.filter((i) => fits(i, typedMood)).length)} مورد)
+            </button>
+          )}
           {results.length === 0 ? (
             <p className={styles.noResults}>«{query}» در منو نیست. شاید در کافه باشد؛ از پیشخوان بپرسید.</p>
           ) : (
             <>
               <p className={styles.resultsCount}>{toFaDigits(results.length)} مورد پیدا شد</p>
               <ul className={styles.grid}>
-                {results.map((it) => (
-                  <ItemCard key={it.id} item={it} emblem={emblemOf(it)} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'search')} onAdd={quickAdd} />
-                ))}
+                {results.map((it) => {
+                  const m = mealOf.get(it.categorySlug)
+                  return <ItemCard key={it.id} item={it} emblem={emblemOf(it)} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'search')} onAdd={quickAdd} closed={m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined} />
+                })}
               </ul>
             </>
           )}
@@ -435,8 +572,38 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
 
       {!searching && view === 'list' && (
         <>
+          {/* ─────────── filtered: how many, and a way back */}
+          {filtering && (
+            <div className={`wrap ${styles.found}`} role="status">
+              <span>
+                {matches.length > 0 ? `${toFaDigits(matches.length)} مورد ${moodWords}` : `چیزی ${moodWords} نداریم`}
+              </span>
+              <button type="button" className="btn btn--ghost" onClick={clearMoods}>
+                پاک کردن
+              </button>
+            </div>
+          )}
+          {filtering && matches.length === 0 && (
+            <div className={`wrap ${styles.noMatch}`}>
+              <p>این‌ها با هم جور نمی‌شوند. یکی را بردار:</p>
+              <div>
+                {ways.map((w) => (
+                  <button key={w.drop} type="button" className="btn" onClick={() => toggleMood(w.drop)}>
+                    <span>فقط {w.keep.map(moodLabel).join(' و ')}</span>
+                    <small>{toFaDigits(w.n)} مورد</small>
+                  </button>
+                ))}
+                {ways.length === 0 && (
+                  <button type="button" className="btn btn--ghost" onClick={clearMoods}>
+                    <span>همه منو</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* ─────────── only this season: one quiet line of drinks that leave when their days end */}
-          {seasonal.length > 0 && (
+          {!filtering && seasonal.length > 0 && (
             <section className={`wrap ${styles.season}`} aria-labelledby="season-title">
               <h2 id="season-title" className={styles.seasonTitle}>
                 <span className={styles.seasonDot} aria-hidden="true" />
@@ -464,7 +631,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
 
           {/* ─────────── this hour: the drinks that suit it, small cards on a shelf you swipe */}
           {/* The strip keeps its place in the first HTML (no layout shift); the drinks fill in once the hour is known. */}
-          {canPick && (part === null || picks.length > 0) && (
+          {!filtering && canPick && (part === null || picks.length > 0) && (
             <section className={styles.picks} aria-labelledby="picks-title" aria-busy={part === null || undefined}>
               <div className="wrap">
                 <h2 id="picks-title" className={styles.picksTitle}>
@@ -497,38 +664,104 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
                 <p>چند دقیقه دیگر سر بزنید، یا از پیشخوان بپرسید امروز چه داریم.</p>
               </div>
             )}
-            {categories.map((c, ci) => (
-              <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} aria-labelledby={`h-${c.slug}`}>
-                <span id={c.slug} className={styles.anchor} aria-hidden="true" />
-                <header className={styles.sectionHead}>
-                  <span className={styles.sectionNum} aria-hidden="true">
-                    {toFaDigits(String(ci + 1).padStart(2, '0'))}
-                  </span>
-                  <h2 id={`h-${c.slug}`} className={styles.sectionTitle}>
-                    {c.title}
-                  </h2>
-                  {c.items.length > 0 && <span className={styles.sectionCount}>{toFaDigits(c.items.length)} مورد</span>}
-                  {c.intro && <p className={styles.sectionIntro}>{c.intro}</p>}
-                </header>
+            {shown.map((c, ci) => {
+              const fitting = filtering ? c.items.filter((i) => fitsAll(i, moods)) : c.items
+              if (filtering && fitting.length === 0) return null
+              const rest = filtering ? c.items.filter((i) => !fitsAll(i, moods)) : []
+              const open = unfolded.has(c.slug)
+              const meal = mealOf.get(c.slug)
+              return (
+                <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} data-meal={meal ? meal.meal : undefined} aria-labelledby={`h-${c.slug}`}>
+                  <span id={c.slug} className={styles.anchor} aria-hidden="true" />
+                  <header className={styles.sectionHead}>
+                    <span className={styles.sectionNum} aria-hidden="true">
+                      {toFaDigits(String(ci + 1).padStart(2, '0'))}
+                    </span>
+                    <h2 id={`h-${c.slug}`} className={styles.sectionTitle}>
+                      {c.title}
+                    </h2>
+                    {c.items.length > 0 && (
+                      <span className={styles.sectionCount}>
+                        {filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)}` : `${toFaDigits(c.items.length)} مورد`}
+                      </span>
+                    )}
+                    {meal && <span className={styles.sectionMeal}>{meal.label}</span>}
+                    {c.intro && <p className={styles.sectionIntro}>{c.intro}</p>}
+                  </header>
 
-                {c.items.length > 0 ? (
-                  <ul className={styles.grid}>
-                    {c.items.map((it, k) => (
-                      <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} />
+                  {fitting.length > 0 ? (
+                    <ul className={styles.grid}>
+                      {fitting.map((it, k) => (
+                        <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} why={filtering ? moods.map(moodLabel) : undefined} />
+                      ))}
+                    </ul>
+                  ) : (
+                    !c.notes.length && <p className={styles.emptyCat}>امروز چیزی در این بخش نداریم.</p>
+                  )}
+                  {rest.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        className={`btn btn--ghost ${styles.folded}`}
+                        aria-expanded={open}
+                        onClick={() =>
+                          setUnfolded((s) => {
+                            const n = new Set(s)
+                            if (open) n.delete(c.slug)
+                            else n.add(c.slug)
+                            return n
+                          })
+                        }
+                      >
+                        <span>{toFaDigits(rest.length)} تای دیگر این دسته</span>
+                        <b>{open ? 'بستن' : 'نشان بده'}</b>
+                      </button>
+                      {open && (
+                        <ul className={`${styles.grid} ${styles.gridRest}`}>
+                          {rest.map((it) => (
+                            <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} />
+                          ))}
+                        </ul>
+                      )}
+                    </>
+                  )}
+
+                  {!filtering &&
+                    c.notes.map((n, k) => (
+                      <aside key={k} className={styles.note}>
+                        <h3 className={styles.noteTitle}>{n.title}</h3>
+                        <p>{n.body}</p>
+                      </aside>
                     ))}
-                  </ul>
-                ) : (
-                  !c.notes.length && <p className={styles.emptyCat}>امروز چیزی در این بخش نداریم.</p>
-                )}
+                </section>
+              )
+            })}
 
-                {c.notes.map((n, k) => (
-                  <aside key={k} className={styles.note}>
-                    <h3 className={styles.noteTitle}>{n.title}</h3>
-                    <p>{n.body}</p>
-                  </aside>
+            {/* a meal that is not being served now, opened from its line under the hero: to look and choose for later */}
+            {peekMeal && !filtering && (
+              <section id="menu-peek" className={styles.peek} aria-label={`${peekMeal.label}، ${whenOpen(peekMeal)}`}>
+                <div className={styles.peekNote}>
+                  <MealGlyph meal={peekMeal.meal} />
+                  <b>
+                    {peekMeal.label} {whenOpen(peekMeal)} تا {hourFa(peekMeal.to)}
+                  </b>
+                  <span>منو را ببین و برای بعد انتخاب کن.</span>
+                  <button type="button" className="btn btn--ghost" onClick={() => setPeek(null)}>
+                    بستن
+                  </button>
+                </div>
+                {peekMeal.categories.map((c) => (
+                  <div key={c.slug} className={styles.peekCat}>
+                    <h3 className={styles.peekTitle}>{c.title}</h3>
+                    <ul className={styles.grid}>
+                      {c.items.map((it) => (
+                        <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'peek')} onAdd={quickAdd} closed={whenOpen(peekMeal)} />
+                      ))}
+                    </ul>
+                  </div>
                 ))}
               </section>
-            ))}
+            )}
 
             {(settings.offMenuNote || (settings.showPrices && settings.priceUnitNote)) && (
               <footer className={styles.menuFoot}>
@@ -539,6 +772,65 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
           </div>
         </>
       )}
+
+      {/* ─────────── the die's pick */}
+      <dialog
+        ref={dieRef}
+        className={`${styles.sheet} ${styles.dieSheet}`}
+        aria-label={rolled ? `تاس: ${rolled.title}` : 'تاس'}
+        onClose={() => setRolled(null)}
+        onClick={(e) => {
+          if (e.target === dieRef.current) setRolled(null)
+        }}
+      >
+        {rolled && (
+          <div className={styles.dieCard} key={rolled.slug}>
+            <span className={styles.dieArt} data-art>
+              {rolled.image ? <Image src={rolled.image.src} alt="" width={400} height={400} sizes="200px" /> : <Emblem name={emblemOf(rolled)} size={90} />}
+            </span>
+            <p className={styles.dieFrom}>
+              <span>از {toFaDigits(diePool.length)} مورد</span>
+              {moods.map((m) => (
+                <span key={m}>{moodLabel(m)}</span>
+              ))}
+            </p>
+            <h2 className={styles.dieName}>{rolled.title}</h2>
+            <p className={styles.dieMeta}>
+              {catBySlug.get(rolled.categorySlug)?.title}
+              {settings.showPrices && formatPrice(rolled.price) && <> • {formatPrice(rolled.price)} تومان</>}
+            </p>
+            <div className={styles.dieActions}>
+              <button
+                type="button"
+                className="btn"
+                onClick={(e) => {
+                  const it = rolled
+                  const art = e.currentTarget.closest('dialog')?.querySelector('[data-art]') as HTMLElement | null
+                  setRolled(null)
+                  quickAdd(it, art)
+                }}
+              >
+                {rolled.variants.length > 1 ? 'انتخاب نسخه' : '+ همین رو بذار روی سینی'}
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={roll}>
+                {dieIcon(20)}
+                یه بار دیگه
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`link-ink ${styles.dieSee}`}
+              onClick={() => {
+                const s = rolled.slug
+                setRolled(null)
+                openItem(s, 'surprise')
+              }}
+            >
+              ببینمش
+            </button>
+          </div>
+        )}
+      </dialog>
 
       <p className={styles.toast} role="status" aria-live="polite" data-visible={toast ? true : undefined} key={toast?.id}>
         {toast?.text}
@@ -564,5 +856,64 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
         }}
       />
     </div>
+  )
+}
+
+/** The moods' little drawings: an ice cube, steam, a moon, a sugar cube, a coffee bean. */
+function MoodGlyph({ mood }: { mood: Mood }) {
+  const p = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+  if (mood === 'cold')
+    return (
+      <svg {...p}>
+        <path d="M5 9l7-4 7 4v7l-7 4-7-4z" />
+        <path d="M5 9l7 4 7-4M12 13v7" opacity=".6" />
+      </svg>
+    )
+  if (mood === 'hot')
+    return (
+      <svg {...p}>
+        <path d="M8 18c-2.4-2.6 2.4-4.4 0-8M12 18c-2.4-2.6 2.4-4.4 0-8M16 18c-2.4-2.6 2.4-4.4 0-8" />
+      </svg>
+    )
+  if (mood === 'calm')
+    return (
+      <svg {...p}>
+        <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
+      </svg>
+    )
+  if (mood === 'sweet')
+    return (
+      <svg {...p}>
+        <rect x="5" y="7" width="11" height="11" rx="2" />
+        <path d="M5 7l3-3h11v11l-3 3M16 7l3-3" />
+      </svg>
+    )
+  return (
+    <svg {...p} stroke="none">
+      <ellipse cx="12" cy="12" rx="6" ry="8.5" fill="currentColor" />
+      <path d="M11 4.5c3 3-1.5 8 1.8 15" stroke="var(--paper)" strokeWidth="1.6" fill="none" />
+    </svg>
+  )
+}
+
+/** A meal's sign: the sun on the horizon (breakfast), a bowl (lunch), the moon over a plate (dinner). */
+function MealGlyph({ meal }: { meal: Exclude<Meal, 'always'> }) {
+  const p = { width: 32, height: 32, viewBox: '0 0 40 40', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, 'aria-hidden': true }
+  if (meal === 'breakfast')
+    return (
+      <svg {...p}>
+        <path d="M6 27h28M12 27a8 8 0 0 1 16 0M20 10v4M9 15l3 3M31 15l-3 3" />
+      </svg>
+    )
+  if (meal === 'lunch')
+    return (
+      <svg {...p}>
+        <path d="M7 20h26a13 9 0 0 1-26 0zM13 33h14M17 14c-1.5-2 1.5-3 0-5M23 14c-1.5-2 1.5-3 0-5" />
+      </svg>
+    )
+  return (
+    <svg {...p}>
+      <path d="M27 21a8 8 0 0 1-10-10 8 8 0 1 0 10 10zM7 33h26M12 33c0-4 3-6 8-6s8 2 8 6" />
+    </svg>
   )
 }

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { normalizeFa } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
-import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
+import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
 import type { MenuItemVM } from '@/modules/menu/queries'
 import { ItemCard } from '@/modules/menu/components/ItemCard'
 import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
@@ -163,7 +163,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                     <Emblem name={c.emblem as EmblemKey} size={46} />
                   </span>
                   <span className={styles.stampName}>{c.title}</span>
-                  <span className={styles.stampCount}>{c.visible ? `${faNum(count)} آیتم` : 'پنهان'}</span>
+                  <span className={styles.stampCount}>
+                    {c.visible ? `${c.meal && c.meal !== 'always' ? `${MEALS.find((m) => m.value === c.meal)?.label} • ` : ''}${faNum(count)} آیتم` : 'پنهان'}
+                  </span>
                 </button>
                 {arranging && c.id === catId && (
                   <span className={styles.catMove}>
@@ -287,7 +289,10 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         count={catEditing && catEditing !== 'new' ? items.filter((i) => i.category === catEditing.id).length : 0}
         onClose={() => setCatEditing(null)}
         onSaved={(c, isNew) => {
-          setCats((all) => (isNew ? [...all, c] : all.map((x) => (x.id === c.id ? c : x))))
+          // a meal's hours are shared: the other categories of the same meal take them too
+          setCats((all) =>
+            (isNew ? [...all, c] : all.map((x) => (x.id === c.id ? c : x))).map((x) => (c.meal !== 'always' && x.meal === c.meal && x.id !== c.id ? { ...x, servedFrom: c.servedFrom, servedTo: c.servedTo } : x)),
+          )
           setCatId(c.id)
           setCatEditing(null)
           toast.say(isNew ? `دسته‌ی «${c.title}» ساخته شد.` : `دسته‌ی «${c.title}» ذخیره شد.`)
@@ -727,7 +732,7 @@ function CategoryEditor({
   onDeleted: (id: number, title: string) => void
   onError: (t: string) => void
 }) {
-  const fresh: DeskCategory = { id: 0, title: '', intro: '', emblem: 'cup', ink: 'clay', visible: true, order: 999, notes: [] }
+  const fresh: DeskCategory = { id: 0, title: '', intro: '', emblem: 'cup', ink: 'clay', visible: true, order: 999, notes: [], meal: 'always', servedFrom: '', servedTo: '' }
   const [d, setD] = useState<DeskCategory>(fresh)
   const [last, setLast] = useState<DeskCategory | 'new' | null>(null)
   const [busy, start] = useTransition()
@@ -775,6 +780,31 @@ function CategoryEditor({
         </div>
       </div>
       <Toggle on={d.visible} onChange={(v) => set('visible', v)} label="روی منوی مهمان‌ها" hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند" />
+      <label className={kit.field}>
+        <span className={kit.label}>کی سرو می‌شود؟</span>
+        <select className={kit.select} value={d.meal} onChange={(e) => set('meal', e.target.value)}>
+          {MEALS.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+        <span className={kit.hint}>
+          {d.meal === 'always' ? 'همیشه روی منو، از صبح تا شب.' : `فقط در ساعت‌های زیر، بالای منو و با کارت خودش. ساعت برای همه‌ی دسته‌های ${MEALS.find((m) => m.value === d.meal)?.label} یکی است.`}
+        </span>
+      </label>
+      {d.meal !== 'always' && (
+        <>
+          <label className={kit.field}>
+            <span className={kit.label}>از ساعت</span>
+            <input className={kit.input} type="time" value={d.servedFrom} onChange={(e) => set('servedFrom', e.target.value)} />
+          </label>
+          <label className={kit.field}>
+            <span className={kit.label}>تا ساعت</span>
+            <input className={kit.input} type="time" value={d.servedTo} onChange={(e) => set('servedTo', e.target.value)} />
+          </label>
+        </>
+      )}
       <div className={kit.field}>
         <span className={kit.label}>کادرهای توضیح (مثل «سیروپ‌های انتخابی»)</span>
         {d.notes.map((n, k) => (
@@ -816,7 +846,7 @@ function CategoryEditor({
           disabled={busy || !d.title.trim()}
           onClick={() =>
             start(async () => {
-              const r = await saveCategoryAction(isNew ? null : d.id, { title: d.title, intro: d.intro, emblem: d.emblem as never, ink: d.ink as never, visible: d.visible, notes: d.notes })
+              const r = await saveCategoryAction(isNew ? null : d.id, { title: d.title, intro: d.intro, emblem: d.emblem as never, ink: d.ink as never, visible: d.visible, notes: d.notes, meal: d.meal as never, servedFrom: d.servedFrom, servedTo: d.servedTo })
               if (!r.ok) return onError(r.error)
               onSaved({ ...d, id: r.id }, isNew)
             })

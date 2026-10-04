@@ -24,6 +24,20 @@ export const INKS = [
 ] as const
 export type Ink = (typeof INKS)[number]['value']
 
+/**
+ * When a category is served. The café's menu («always») is on all day; the kitchen's meals join it
+ * only in their own hours (set by the manager on the category, the same for every category of a meal).
+ */
+export const MEALS = [
+  { value: 'always', label: 'منوی کافه (همه روز)' },
+  { value: 'breakfast', label: 'صبحانه' },
+  { value: 'lunch', label: 'ناهار' },
+  { value: 'dinner', label: 'شام' },
+] as const
+export type Meal = (typeof MEALS)[number]['value']
+/** Hours like «08:30» (24h, Tehran time). */
+export const HOUR_RE = /^([01]\d|2[0-3]):[0-5]\d$/
+
 export const DIET_TAGS = [
   { value: 'hot', label: 'گرم' },
   { value: 'cold', label: 'سرد' },

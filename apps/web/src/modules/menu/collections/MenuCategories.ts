@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { allow } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
-import { EMBLEMS, INKS } from '../constants'
+import { EMBLEMS, HOUR_RE, INKS, MEALS } from '../constants'
 
 export const MenuCategories: CollectionConfig = {
   slug: 'menu-categories',
@@ -38,6 +38,33 @@ export const MenuCategories: CollectionConfig = {
       ],
     },
     { name: 'visible', type: 'checkbox', defaultValue: true, label: { fa: 'در منو نمایش داده شود', en: 'Visible' } },
+    {
+      name: 'meal',
+      type: 'select',
+      options: [...MEALS],
+      defaultValue: 'always',
+      required: true,
+      label: { fa: 'کی سرو می‌شود', en: 'Served' },
+      admin: { description: { fa: 'منوی کافه همه روز هست؛ صبحانه، ناهار و شام فقط در ساعت خودشان روی منو می‌آیند.', en: 'Meals show only in their hours.' } },
+    },
+    {
+      type: 'row',
+      admin: { condition: (data) => Boolean(data?.meal) && data.meal !== 'always' },
+      fields: [
+        {
+          name: 'servedFrom',
+          type: 'text',
+          label: { fa: 'از ساعت (مثل 08:00)', en: 'From (HH:MM)' },
+          validate: (v: unknown) => !v || HOUR_RE.test(String(v)) || 'ساعت را به شکل 08:00 بنویس.',
+        },
+        {
+          name: 'servedTo',
+          type: 'text',
+          label: { fa: 'تا ساعت (مثل 12:00)', en: 'To (HH:MM)' },
+          validate: (v: unknown) => !v || HOUR_RE.test(String(v)) || 'ساعت را به شکل 12:00 بنویس.',
+        },
+      ],
+    },
     {
       name: 'notes',
       type: 'array',

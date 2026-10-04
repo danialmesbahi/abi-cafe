@@ -16,7 +16,7 @@ test.describe('QR → menu', () => {
   test('coaster rail jumps to a section and marks it current', async ({ page }) => {
     await page.goto('/menu')
     const rail = page.getByRole('navigation', { name: 'دسته‌های منو' })
-    const tea = rail.getByRole('link', { name: 'چای', exact: true })
+    const tea = rail.getByRole('link', { name: /^چای\s/ })
     await tea.click()
     await expect(tea).toHaveAttribute('aria-current', 'true')
     await expect(page.locator('#cat-tea')).toBeInViewport({ ratio: 0.1 })
@@ -42,7 +42,6 @@ test.describe('QR → menu', () => {
   test('Persian-aware search finds items across spelling variants and handles no results', async ({ page }) => {
     await page.goto('/menu')
     await expect(page.getByText(/بخیر/).first()).toBeVisible() // the greeting is set once the page is interactive
-    await page.getByRole('button', { name: 'جستجو', exact: true }).click()
     const box = page.getByRole('searchbox', { name: 'جستجو در منو' })
     const results = page.getByRole('region', { name: 'نتیجه جستجو' })
     await box.fill('لته') // matches لته, آیس لته
@@ -70,10 +69,12 @@ test.describe('QR → menu', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
   })
 
-  test('the die opens a real item', async ({ page }) => {
+  test('the die shows its pick on a card, and the card opens the item', async ({ page }) => {
     await page.goto('/menu')
-    await page.getByRole('button', { name: 'انتخاب با تاس' }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('button', { name: 'انتخاب با تاس' }).first().click()
+    const card = page.getByRole('dialog', { name: /^تاس:/ })
+    await expect(card).toBeVisible()
+    await card.getByRole('button', { name: 'ببینمش' }).click()
     await expect(page).toHaveURL(/\?item=/)
   })
 })

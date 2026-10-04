@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { getPayloadClient } from '@/lib/payload'
 import { holds } from '@/modules/identity/keys'
-import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS } from '@/modules/menu/constants'
+import { DIET_TAGS, EMBLEMS, HOUR_RE, INGREDIENTS, INKS, MEALS } from '@/modules/menu/constants'
 import { actor, logRoom, say, type Done } from '../server'
 
 const money = z.number().int().min(0).max(100_000_000).nullable()
@@ -123,7 +123,10 @@ const CategoryDraft = z.object({
   ink: z.enum(INKS.map((i) => i.value) as [string, ...string[]]),
   visible: z.boolean(),
   notes: z.array(z.object({ title: z.string().trim().min(1, 'عنوان کادر را بنویس.').max(60), body: z.string().trim().min(1, 'متن کادر را بنویس.').max(300) })).max(4),
-})
+  meal: z.enum(MEALS.map((m) => m.value) as [string, ...string[]]).default('always'),
+  servedFrom: z.string().trim().regex(HOUR_RE, 'ساعت شروع را درست بنویس.').or(z.literal('')).default(''),
+  servedTo: z.string().trim().regex(HOUR_RE, 'ساعت پایان را درست بنویس.').or(z.literal('')).default(''),
+}).refine((d) => d.meal === 'always' || (d.servedFrom && d.servedTo), { message: 'برای این وعده ساعت شروع و پایان را بنویس.' })
 export type CategoryDraftInput = z.input<typeof CategoryDraft>
 
 export async function saveCategoryAction(id: number | null, input: CategoryDraftInput): Promise<Done<{ id: number }>> {
@@ -133,7 +136,8 @@ export async function saveCategoryAction(id: number | null, input: CategoryDraft
     if (!parsed.success) return { ok: false, error: first(parsed.error) }
     const d = parsed.data
     const payload = await getPayloadClient()
-    const data = { title: d.title, intro: d.intro || null, emblem: d.emblem, ink: d.ink, visible: d.visible, notes: d.notes } as never
+    const kitchen = d.meal !== 'always'
+    const data = { title: d.title, intro: d.intro || null, emblem: d.emblem, ink: d.ink, visible: d.visible, notes: d.notes, meal: d.meal, servedFrom: kitchen ? d.servedFrom : null, servedTo: kitchen ? d.servedTo : null } as never
     let doc
     if (id === null) {
       const last = await payload.find({ collection: 'menu-categories', sort: '-order', limit: 1, depth: 0, overrideAccess: true })
@@ -141,6 +145,15 @@ export async function saveCategoryAction(id: number | null, input: CategoryDraft
       await logRoom('menu', `دسته‌ی تازه: ${d.title}`, me)
     } else {
       doc = await payload.update({ collection: 'menu-categories', id, data, user: me, overrideAccess: false })
+    }
+    // A meal has one set of hours: the other categories of the same meal follow.
+    if (kitchen) {
+      const same = await payload.find({ collection: 'menu-categories', where: { meal: { equals: d.meal }, id: { not_equals: doc.id } }, limit: 100, depth: 0, user: me, overrideAccess: false })
+      for (const c of same.docs) {
+        const cc = c as { servedFrom?: string | null; servedTo?: string | null }
+        if (cc.servedFrom === d.servedFrom && cc.servedTo === d.servedTo) continue
+        await payload.update({ collection: 'menu-categories', id: c.id, data: { servedFrom: d.servedFrom, servedTo: d.servedTo } as never, user: me, overrideAccess: false })
+      }
     }
     revalidatePath('/counter/menu')
     return { ok: true, id: doc.id }

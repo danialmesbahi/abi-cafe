@@ -187,7 +187,7 @@ export function Logbook({ data }: { data: Data }) {
           )}
           {data.devices.length > 0 && (
             <p className={styles.devices}>
-              {data.devices.map((d) => `${DEVICE[d.device] ?? d.device} ${fa(Math.round((d.count / totalDevices) * 100))}٪`).join(' · ')}
+              {data.devices.map((d) => `${DEVICE[d.device] ?? d.device} ${fa(Math.round((d.count / totalDevices) * 100))}٪`).join(' • ')}
             </p>
           )}
         </section>

@@ -18,12 +18,12 @@ import { MUSIC } from './music.manifest'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const ctx = () => ({ disableRevalidate: true })
 const ARTIST = 'کافه آبی'
-const DEMO_ARTIST = 'نمونهٔ آزمایشی'
+const DEMO_ARTIST = 'نمونه آزمایشی'
 
 async function sleeveImage(payload: Payload, slug: string, title: string) {
   const file = path.resolve(dirname, '../public/brand/sleeves', `${slug}.webp`)
   if (!fs.existsSync(file)) return null
-  const alt = `طرح جلد صفحهٔ «${title}»`
+  const alt = `طرح جلد صفحه «${title}»`
   const found = await payload.find({ collection: 'media', where: { alt: { equals: alt } }, limit: 1, overrideAccess: true })
   if (found.docs[0]) return found.docs[0]
   return payload.create({ collection: 'media', data: { alt, credit: ARTIST }, filePath: file, overrideAccess: true, context: ctx() })

@@ -20,6 +20,16 @@
   --font-body: 'Vazirmatn', system-ui, sans-serif;
 }
 
+/* like the rest of Abi: no visible scrollbars anywhere; scrolling itself is unchanged */
+* {
+  scrollbar-width: none !important;
+}
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 html[data-theme='light'] {
   --theme-elevation-0: #fbf8f2;
   --theme-bg: #f6efe4;

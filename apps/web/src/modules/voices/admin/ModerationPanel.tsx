@@ -69,7 +69,7 @@ export function ModerationPanel() {
             color: consent ? '#2f6b3f' : '#b3261e',
           }}
         >
-          {consent ? 'اجازهٔ انتشار دارد' : 'فقط برای کافه (قابل انتشار نیست)'}
+          {consent ? 'اجازه انتشار دارد' : 'فقط برای کافه (قابل انتشار نیست)'}
         </span>
         {doc?.source && <span style={{ fontSize: 12, opacity: 0.7 }}>منبع: {doc.source}</span>}
         {doc?.filesize ? <span style={{ fontSize: 12, opacity: 0.7 }}>{Math.round(doc.filesize / 1024)} KB | {doc.mimeType}</span> : null}
@@ -113,7 +113,7 @@ export function ModerationPanel() {
               key={a.status}
               type="button"
               disabled={disabled}
-              title={a.needsConsent && !consent ? 'فرستنده اجازهٔ انتشار نداده است' : undefined}
+              title={a.needsConsent && !consent ? 'فرستنده اجازه انتشار نداده است' : undefined}
               onClick={() => {
                 if (a.status === 'rejected' && !window.confirm('این صدا رد شود؟')) return
                 setPending(a.status)

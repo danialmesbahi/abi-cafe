@@ -19,13 +19,13 @@ export const SLEEVE_TONES = [
  */
 export const Tracks: CollectionConfig = {
   slug: 'tracks',
-  labels: { singular: { fa: 'صفحهٔ موسیقی', en: 'Track' }, plural: { fa: 'موسیقی آبی (گرامافون)', en: 'Tracks' } },
+  labels: { singular: { fa: 'صفحه موسیقی', en: 'Track' }, plural: { fa: 'موسیقی آبی (گرامافون)', en: 'Tracks' } },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'artist', 'published', 'order'],
     group: { fa: 'سایت', en: 'Site' },
     description: {
-      fa: 'هر صفحه روی گرامافون صفحهٔ اول نمایش داده می‌شود. فایل صوتی (mp3، m4a، ogg، wav) و یک طرح جلد بگذارید.',
+      fa: 'هر صفحه روی گرامافون صفحه اول نمایش داده می‌شود. فایل صوتی (mp3، m4a، ogg، wav) و یک طرح جلد بگذارید.',
       en: 'Records on the homepage gramophone.',
     },
   },
@@ -56,7 +56,7 @@ export const Tracks: CollectionConfig = {
       type: 'textarea',
       localized: true,
       maxLength: 200,
-      label: { fa: 'یک جمله دربارهٔ این آهنگ', en: 'Short note' },
+      label: { fa: 'یک جمله درباره این آهنگ', en: 'Short note' },
     },
     { name: 'sleeve', type: 'upload', relationTo: 'media', label: { fa: 'طرح جلد صفحه', en: 'Sleeve art' } },
     {

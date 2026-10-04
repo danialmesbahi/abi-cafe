@@ -51,6 +51,7 @@ design/              references, generation prompts, patterns (not shipped)
 | Infra (Postgres :5433, S3 :8333) | `docker compose up -d` |
 | Seed (first admin, menu, art; `SEED_DEMO=true` adds demo content) | `npm run seed` |
 | Dev server (http://localhost:3000) | `npm run dev` |
+| The real, fast site locally (production build, http://localhost:3000; dev mode compiles every page on demand and feels slow) | `npm run preview` |
 | Typecheck | `npm run typecheck` |
 | Unit tests (vitest) | `npm test` |
 | E2E (Playwright; starts dev if none is running) | `npm run test:e2e`, add `-- --project=desktop` etc. |
@@ -79,17 +80,29 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - Never letter-space Persian.
   - Persian digits in UI (`toFaDigits`, `faNum`/`faMoney`).
   - Separators are «،» or «•», never «·» (it reads as the Persian zero).
+  - No hamza on ه: «همه منو», «صفحه اول», never «همهٔ» or «همۀ». Persian ی/ک, never Arabic ي/ك.
+    Stored text is cleaned on every save (`lib/persianText.ts`, `cleanFa`).
 - **Layout:** logical CSS properties only (`inline-start`, not `left`), CSS modules, tokens from `@abi/tokens`.
 - **Images:**
   - No photographs on the public site. Every illustration is generated with Codex CLI in the house style; prompts are in `design/generated/v2/prompt-*.txt`.
   - Ask the user before generating new art.
 - Background patterns come from `design/patterns/` (sea, dhow, cafe notebook). They stay faint and never compete with content.
 
+**Keep the whole project in sync** (the user's standing rule)
+- Every change to something guests see also updates every place that shows, edits or describes it:
+  - the staff rooms of `/counter` (their previews, hints, limits and wording),
+  - the Payload schema and the raw panel (`globals.ts`, collections: labels, `maxLength`),
+  - the server actions (validation, trimming),
+  - the e2e tests and the docs (`staff-guide-fa.md`, `design-language.md`).
+- Example: the day's announcement is one 70-character line. It lives on the hero's sidewalk chalkboard and the menu, in two rooms (the chalkboard «امروز» and the shop window «صفحه اول»), and in the `home-page` global. All of these agree.
+- Before saying a change is done, search the repo for the other places it touches.
+
 **Content and facts**
 - Never invent facts about the café: prices, address, hours, phone, names, history.
   - Demo prices exist only with `SEED_DEMO=true`.
   - The real values are entered by the manager in the rooms.
 - Dates are Tehran dates (`lib/tehran.ts`). "Today only" things expire by date, never by a cron.
+  Seasonal items («فقط تیرماه») likewise: stored as Gregorian Tehran days, shown in Jalali (`lib/jalali.ts`, rules in `modules/menu/season.ts`).
 
 **Next.js and Payload gotchas**
 - Server components can't import values from `'use client'` files. Split shared constants into a plain module (e.g. `rooms/settings/week.ts`).

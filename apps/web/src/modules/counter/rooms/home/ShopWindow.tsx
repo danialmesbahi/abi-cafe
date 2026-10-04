@@ -1,12 +1,17 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
+import Link from 'next/link'
 import { useEffect, useState, useTransition } from 'react'
 import { normalizeFa } from '@/lib/persian'
+import t from '@/modules/menu/components/seasonThemes.module.css'
+import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { saveWindowAction } from './actions'
 import type { Pick, Shelf, Window } from './data'
+import o from './order.module.css'
+import { SectionOrder } from './SectionOrder'
 import styles from './window.module.css'
 
 /**
@@ -37,9 +42,11 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
     <div className={styles.room}>
       <p className={styles.lead}>صفحه‌ی اول، همان‌طور که مهمان از بالا به پایین می‌بیند. روی هر چیز بزن و همان‌جا عوضش کن.</p>
 
-      {/* 1 · the harbour headline */}
-      <section className={`${styles.pane} ${styles.hero}`} aria-label="تیتر بزرگ">
-        <img src="/brand/hero/front-wide-1600.webp" alt="" className={styles.heroArt} />
+      <SectionOrder order={w.sections} onChange={(next) => set('sections', next)} say={toast.say} />
+
+      {/* 1 · the harbour, as guests see it: the words in the sky, the café below, and the
+            day's line on the sidewalk chalkboard in front of it */}
+      <section className={`${styles.pane} ${styles.hero}`} aria-label="بالای صفحه‌ی اول">
         <div className={styles.heroText}>
           <label className={styles.inline}>
             <span className="sr-only">تیتر بزرگ</span>
@@ -50,25 +57,55 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             <span className="sr-only">جمله‌ی زیر تیتر</span>
             <textarea className={styles.lede} value={w.lede} maxLength={220} rows={2} placeholder="یک جمله زیر تیتر…" onChange={(e) => set('lede', e.target.value)} />
           </label>
+          <div className={styles.keys} aria-hidden="true">
+            <span className={styles.keySolid}>منوی امروز</span>
+            <span className={styles.keyLine}>صدا بگذار، صدا بشنو</span>
+          </div>
+        </div>
+        <div className={styles.heroScene}>
+          <img src="/brand/hero/front-wide-1600.webp" alt="" className={styles.heroArt} />
+          <label className={styles.chalk}>
+            <span className={styles.chalkLabel}>امروز در آبی (اختیاری)</span>
+            <textarea className={styles.chalkText} value={w.announcement} maxLength={70} rows={2} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value)} />
+            <span className={styles.chalkCount}>{faNum(w.announcement.length)}/۷۰</span>
+          </label>
         </div>
       </section>
 
-      {/* 2 · the day's line */}
-      <section className={`${styles.pane} ${styles.chalk}`} aria-label="اعلان امروز">
-        <span className={styles.chalkLabel}>امروز در آبی (اختیاری)</span>
-        <input className={styles.chalkText} value={w.announcement} maxLength={120} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value)} />
-      </section>
+      {/* below the harbour, the panes in the order chosen above */}
+      <HomeFlow order={w.sections} className={o.panes}>
 
-      {/* 3 · the counter's four plates */}
-      <section className={styles.pane} aria-label="پیشنهادهای پیشخوان">
-        <input className={styles.paneTitle} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} aria-label="عنوان بخش پیشنهادها" />
-        <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار بشقابی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
+      {/* 3 · today's picks: the seasonal cards, then four cards as on the menu */}
+      <section data-slot="today" className={styles.pane} aria-label="پیشنهاد امروز">
+        <p className={styles.paneKicker}>پیشنهاد امروز</p>
+        <input className={styles.paneTitle} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} aria-label="تیتر بخش پیشنهاد امروز" />
+        {shelf.seasons.length > 0 ? (
+          <ul className={styles.seasons} aria-label="آیتم‌های فصلی">
+            {shelf.seasons.map((s) => (
+              <li key={s.id} className={`${styles.season} ${t.theme}`} data-theme={s.theme} data-phase={s.phase}>
+                <img className={styles.seasonArt} src={`/brand/seasons/${s.theme}.webp`} alt="" />
+                <span className={styles.seasonBand}>{s.label}</span>
+                <span className={styles.seasonBody}>
+                  {s.thumb ? <img src={s.thumb} alt="" /> : <span className={styles.empty} />}
+                  <span>
+                    <strong>{s.title}</strong>
+                    <small>{s.phase === 'live' ? `روی صفحه‌ی اول با شمارش معکوس؛ ${faNum(s.days)} روز مانده (تا ${s.day})` : `از ${s.day} خودش می‌آید (${faNum(s.days)} روز دیگر)`}</small>
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className={styles.paneHint}>
+          آیتم‌های فصلی (مثل «فقط تیرماه») هر کدام روی یک کارت زیر تیتر همین بخش می‌آیند، با شمارش معکوس؛ هر کارت طرح ماه یا فصل خودش را دارد (خودکار از روی تاریخ‌ها). از <Link href="/counter/menu">اتاق منو</Link>، زبانه‌ی «فصلی» گذاشته می‌شوند.
+        </p>
+        <p className={styles.paneHint}>{w.featuredItems.length ? 'چهار کارتی که خودت چیدی.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. بزن تا خودت بچینی.'}</p>
         <ul className={styles.plates}>
           {Array.from({ length: 4 }, (_, n) => {
             const it = plates[n]
             return (
               <li key={n}>
-                <button type="button" className={styles.plate} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `بشقاب ${n + 1}: ${it.title}. بزن تا عوض شود` : `بشقاب ${n + 1}: خالی`}>
+                <button type="button" className={styles.plate} onClick={() => setPicking({ kind: 'item', slot: n })} aria-label={it ? `کارت ${n + 1}: ${it.title}. بزن تا عوض شود` : `کارت ${n + 1}: خالی`}>
                   <span className={styles.plateArt}>{it?.thumb ? <img src={it.thumb} alt="" /> : <span className={styles.empty}>+</span>}</span>
                   <span className={styles.plateName}>{it?.title ?? 'خالی'}</span>
                 </button>
@@ -84,7 +121,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       </section>
 
       {/* 4 · the wall */}
-      <section className={`${styles.pane} ${styles.wall}`} aria-label="روی دیوار">
+      <section data-slot="wall" className={`${styles.pane} ${styles.wall}`} aria-label="روی دیوار">
         <img src="/brand/scenes/wall-720.webp" alt="" className={styles.wallArt} />
         <div className={styles.wallText}>
           <input className={styles.paneTitle} value={w.wallTitle} maxLength={60} onChange={(e) => set('wallTitle', e.target.value)} aria-label="عنوان دیوار" />
@@ -97,7 +134,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       </section>
 
       {/* 5 · stories on the shelf */}
-      <section className={styles.pane} aria-label="از مجله">
+      <section data-slot="journal" className={styles.pane} aria-label="از مجله">
         <h3 className={styles.paneTitleStatic}>از مجله</h3>
         <p className={styles.paneHint}>{w.featuredPosts.length ? 'نوشته‌هایی که خودت انتخاب کردی.' : 'خودکار: تازه‌ترین نوشته‌ها.'}</p>
         <ul className={styles.stories}>
@@ -121,7 +158,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       </section>
 
       {/* 6 · the survey by the door */}
-      <section className={styles.pane} aria-label="دعوت به نظرسنجی">
+      <section data-slot="visit" className={styles.pane} aria-label="دعوت به نظرسنجی">
         <h3 className={styles.paneTitleStatic}>دعوت کنار در</h3>
         <div className={styles.choices}>
           <button type="button" className={styles.choice} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>
@@ -135,6 +172,21 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           {!shelf.surveys.length && <span className={styles.paneHint}>نظرسنجی بازی نیست؛ دعوت به گذاشتن صدا نشان داده می‌شود.</span>}
         </div>
       </section>
+
+      {/* the gramophone and the red phone are filled in their own rooms; here they only take their place */}
+      <section data-slot="music" className={o.elsewhere} data-k="music" aria-label="گرامافون">
+        <h3 className={o.elsewhereTitle}>گرامافون آبی</h3>
+        <p>
+          صفحه‌های گرامافون در اتاق <Link href="/counter/music">گرامافون</Link> گذاشته می‌شوند.
+        </p>
+      </section>
+      <section data-slot="phone" className={o.elsewhere} data-k="phone" aria-label="تلفن قرمز">
+        <h3 className={o.elsewhereTitle}>تلفن قرمز</h3>
+        <p>
+          دعوت به گذاشتن پیام صوتی، با سه صدای تازه‌ای که در اتاق <Link href="/counter/voices">صداها</Link> برای همه گذاشته شده‌اند.
+        </p>
+      </section>
+      </HomeFlow>
 
       <div className={styles.saveBar} data-dirty={dirty || undefined}>
         <span>{dirty ? 'ویترین عوض شده؛ هنوز روی سایت نرفته.' : 'ویترین همان است که روی سایت است.'}</span>

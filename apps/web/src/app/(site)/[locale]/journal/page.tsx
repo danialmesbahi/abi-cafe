@@ -9,19 +9,19 @@ export const revalidate = 1800
 
 export const metadata: Metadata = {
   title: 'مجله',
-  description: 'مجلهٔ کافه آبی: روایت‌ها، معرفی هنرمندان، فرهنگ و طعم‌های بوشهر.',
+  description: 'مجله کافه آبی: روایت‌ها، معرفی هنرمندان، فرهنگ و طعم‌های بوشهر.',
   alternates: { canonical: '/journal' },
 }
 
-export default async function JournalPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  const sp = await searchParams
-  const page = Math.max(1, Number(sp.page) || 1)
+// Later pages live at /journal/page/2… (not ?page=), so every list is built ahead and opens at once.
+export default async function JournalPage() {
+  const page = 1
   const [posts, categories] = await Promise.all([getPosts({ page, limit: 12 }), getJournalCategories()])
 
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: 'مجلهٔ کافه آبی',
+    name: 'مجله کافه آبی',
     url: absolute('/journal'),
     inLanguage: 'fa-IR',
     publisher: { '@id': ORG_ID },

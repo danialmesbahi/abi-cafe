@@ -34,6 +34,12 @@ export interface DeskItem {
   specialNote: string
   tags: string[]
   sortOrder: number
+  /** «فقط تیرماه»: Tehran days (YYYY-MM-DD), empty when not seasonal */
+  seasonal: boolean
+  seasonStart: string
+  seasonEnd: string
+  seasonLabel: string
+  seasonNote: string
 }
 export interface DeskCategory {
   id: number
@@ -105,6 +111,11 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       specialNote: i.specialNote ?? '',
       tags: (i.tags ?? []) as string[],
       sortOrder: i.sortOrder ?? 10,
+      seasonal: Boolean(i.seasonal),
+      seasonStart: i.seasonStart ?? '',
+      seasonEnd: i.seasonEnd ?? '',
+      seasonLabel: i.seasonLabel ?? '',
+      seasonNote: i.seasonNote ?? '',
     })),
     canPrices: holds(staff, 'prices'),
     showPrices: site.showPrices !== false,

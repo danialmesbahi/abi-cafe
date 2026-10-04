@@ -1,4 +1,4 @@
-/** The foreground drawing is the hero's largest paint: the page preloads the matching one. */
+/** The foreground drawing's files (the hero's largest paint; its <img> asks for high priority). */
 export const HERO_ART = {
   tallAvif: '/brand/hero/front-tall-720.avif 720w, /brand/hero/front-tall-900.avif 900w, /brand/hero/front-tall.avif 1200w',
   tallWebp: '/brand/hero/front-tall-720.webp 720w, /brand/hero/front-tall-900.webp 900w, /brand/hero/front-tall.webp 1200w',

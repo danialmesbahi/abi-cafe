@@ -16,6 +16,9 @@ a clean paper white and one red (the barista's shirt, the rotary phone) keep it 
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
 | Red rotary telephone | the voice recorder, and the single red of the dice / tray badge |
 | «آبی منتظرته» (the café's own line) | the homepage headline, editable |
+| The walls: expressionist portraits on saffron, cobalt and vermilion grounds in black frames; white-matted frames; track lights (`design/references/11.jpg`) | the accent inks (saffron, cobalt, vermilion) and the spotlight wall |
+| Live-edge walnut slab tables, a cream and a red rotary phone, a brass lamp, a ceramic head with fish, a fiddle-leaf fig, a walnut bookcase with turquoise cubbies, an orange retro TV, a leather suitcase, a palm painting (`design/references/9.jpg`, `10.jpg`, `12.jpg`–`14.jpg`) | warm accents (walnut, brass, cream) and the objects future rooms and scenes can draw from |
+| The humpback whale hanging under the cobalt beams (`design/references/11.jpg`) | the whale motif (necklace, journal covers) |
 
 ## Illustration, not photography
 
@@ -25,7 +28,7 @@ reads as one piece of work:
 - flat fills in sky blue, cobalt, cream and whitewash; loose navy ink outlines; a little
   risograph texture; warm accents only where the subject needs them
 - menu items: one object, three-quarter view, same scale, **transparent PNG** (they stand
-  on CSS coasters and fly into the tray)
+  on their own on the cards and fly into the tray)
 - scenes: 16:10 journal covers, the 4:5 portrait wall, the hero's parallax layers
 
 The art is generated with Codex CLI from prompts kept in `design/generated/v2/prompt-*.txt`,
@@ -38,8 +41,10 @@ the admin (the seed does this automatically for files it finds).
 
 - **Type**: Lalezar for display, Vazirmatn for UI and reading. Never letter-space Persian.
   Persian digits in prose. Separators are «،» or «•», never «·» (it reads as the Persian zero).
-- **Navigation**: one header on every screen size: a floating navy capsule that tucks away
-  while you scroll down and returns when you scroll up. There is no second, bottom bar.
+- **Navigation**: one header on every screen size: a floating navy capsule with every section
+  always visible (no hidden menu), that tucks away while you scroll down and returns when you
+  scroll up. A small lenj rides its lower edge and sails to the section you are in (under the
+  logo on the homepage). There is no second, bottom bar.
   The bottom edge belongs to the page's own action (the menu's tray, the mini player).
 - **Contrast**: category colours never carry small text on their own tint; small labels
   are navy on the tint. Sticky bars are navy so they never blend with content.
@@ -47,18 +52,103 @@ the admin (the seed does this automatically for files it finds).
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
 - **Phones first**: every control is at least 44px, sticky UI follows the header's state,
   and Safari/WebKit is part of the test suite (`--project=iphone`).
+- **Every button is a key** (the hero's keys, `src/ui/HeroLinks`, are the model): a face on a
+  darker base of the same ink, lifting a little on hover, sinking onto its base when pressed,
+  a warm light passing over it, and leaning toward the mouse. The global `.btn` is such a key
+  (variants: navy, blue, clay/red, cream, ghost = cream face with an ink rim, ghost-light);
+  custom buttons (the menu's +, «به سینی اضافه کن», the die, the tray, the gramophone's keys,
+  the crate's arrows, the mini player, the journal's share) draw their own base with a
+  `box-shadow` and add `data-key`; `ui/KeyMagnet` (one listener for the site) gives every
+  `.btn` and `[data-key]` the lean. Chips and filters are toggles, not keys.
+- **Drawings stand on their own**: a drink is shown as its drawing alone, no coaster, plate or
+  disc under it (menu cards, the item sheet, the homepage, seasonal cards, staff previews).
+
+## Page hierarchy
+
+- The hero is the only full-width, full-screen moment. Nothing below it may read as a second
+  hero: no full-bleed banners, no screen-tall feature blocks. Features are contained cards
+  inside the content width, under their section's title, and must still work when there are
+  several of them.
+- The same thing looks the same everywhere: an item on the homepage is the menu's card, a
+  section's preview in a staff room is what guests see.
 
 ## Signature interactions
 
-- **Hero «بندر آبی»**: the storefront on the Bushehr seafront. The sky follows the hour in
+- **Hero «بندر آبی»**: one screen tall on every device, one wide drawing everywhere (palm on
+  the left, the shop with its door on the right; phones see it cut to their width). The words
+  sit in the open sky; two keys: «منوی امروز» (a navy key, a cup whose steam rises) and
+  «صدا بگذار، صدا بشنو» (a cream key to the voices, the red phone's handset lifts; at night a
+  navy key with a cream rim, never see-through). Keys sit on a
+  base and sink onto it when pressed; on desktop they lean toward the pointer. The day's line
+  stands on the sidewalk chalkboard in front of the café.
+- **Hero «بندر آبی»** (scene): the storefront on the Bushehr seafront. The sky follows the hour in
   Bushehr (dawn, sun, golden hour, moon and stars); a lenj sails across; layers drift with
   the pointer and scroll.
-- **The menu «منوی آبی»**: drawn drinks standing on coasters; + puts one on the table's
+- **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
+  key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
+  wear their month** inside the content width (`SeasonFeature`). Each card has the print of its
+  month (twelve) or its season (four) in a frame of its own, sharp and whole, on a ground of the
+  print's own sky colour; the drink never sits on the picture: it stands on the card's ground
+  beside it, with a soft shadow (`public/brand/seasons/<theme>.webp`, colours in
+  `seasonThemes.module.css`, chosen from the dates by `seasonTheme`: one month → that month,
+  inside one season → the season, across seasons → its middle day, so Yalda wears Azar's
+  pomegranates). Every print is the same composition: an open field of sky on its left two
+  fifths, the month's motifs on the right; no cup in the picture. The drink and its words
+  are one pair: the drink stands beside its season, name and clock, as tall as they are and
+  centred on them; the countdown's line, its last day and the key run underneath. A narrow
+  card puts the print across the top; a wide one (a single item on a desktop) sets the print
+  beside the pair. Several items never pile up: on a phone two or more ride a rail swiped by
+  hand (one card in view, the next peeking in, dots under it); on a desktop two share the
+  row and three or more ride the same rail with two arrow keys.
+  Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
+  drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
+  line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
+  نمی‌شود», and a cream «تا هست، بچشش». The whole card is one link. One card spans the row;
+  two or three sit side by side; phones stack them, each about a third of the screen. Then the
+  day's picks as **the menu's own cards** (`HomePicks` renders `ItemCard`), so the homepage and
+  the menu read as one place; + puts the drink on the same tray the menu shows. On the menu, a
+  seasonal card wears a red tab and a red rim; its sheet says how long is left.
+
+- **The menu «منوی آبی»**: drawn drinks standing on their own; + puts one on the table's
   **tray** (it flies there); the tray becomes a big card to show the barista. A **flavour map**
   (strong ↔ gentle × bitter ↔ sweet) with a draggable pin; suggestions for this hour; a die
   for the undecided; each drink's card shows taste beans / sugar cubes and "what's in the cup".
-- **Gramophone**: pick a record from the crate, it flies onto the platter and plays; a mini
-  player keeps it spinning across pages.
+- **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
+  over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
+  wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into
+  the words beside it). On a desktop the gramophone stands on the same line as the crate's shelf and fills its
+  whole column (no dark gap at the section's edge); the section keeps the same top and bottom
+  room as every other section. Under it a
+  deck: an «on air» red dot, the title, a groove for the time (playback controls always run
+  left to right) and round keys on their own bases, like the hero's (previous, a cream
+  play/pause, next). The crate is a row of whole sleeves standing on a walnut shelf (three on
+  a phone, four from a tablet up; never a sleeve cut at the edge; swipe, drag with a mouse,
+  arrows or arrow keys); «همه» opens the whole crate in its own night-blue panel over the page
+  (centred on a phone too, with the same close key), so nothing below moves; picking a record there puts it on. The
+  playing sleeve wears dancing bars. The records are a queue: when one ends the next goes
+  on. On a phone the gramophone, the deck and the crate share one screen.
+- **The wall «دیوار را روشن کن»**: the portrait wall in the dark under a warm lamp that
+  follows the hand (and drifts by itself when idle). With a mouse, press and hold inside the
+  light and you lean in: a round glass with a cream rim opens under the lamp and shows the
+  brushwork up close, following you while you hold. On a touch screen the finger only moves
+  the light (no glass). The picture can't be dragged out, selected or saved
+  with a long press.
+- **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
+  page, once you are a screen and a half down, a round navy key appears in the corner (a
+  cream rim fills as you read down the page); it steps up above the mini player and the tray.
+- **Mini player**: away from the gramophone, a navy capsule like the header and the tray
+  (spanning the bottom edge on a phone, in the corner on a desktop): a little record whose
+  label is the sleeve and whose centre is play/pause, the title (back to the gramophone),
+  next, close, and a thin groove along its foot for how far the record has played.
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
 - **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.
+- **Moving between pages** (it must feel like an app: no full reloads, no loading screens):
+  every public page is built ahead (static or ISR; the journal's later pages are
+  `/journal/page/2`, never `?page=`) and its links are prefetched, so a press shows the next
+  page at once and the old page stays until then. The only sign of travel on the site is the
+  header's lenj, which sets sail to the pressed section immediately. In «پشت پیشخوان» (rooms are
+  read live) the pressed door answers instead: its key turns on its shaft until the room is in
+  (`ui/Pending`, also on the side nav and the back link). No page-wide loaders, no progress
+  bars. Internal links are always `next/link`, never a bare `<a>`. Dev mode (`npm run dev`)
+  compiles pages on demand and is never the place to judge speed: use `npm run preview`.

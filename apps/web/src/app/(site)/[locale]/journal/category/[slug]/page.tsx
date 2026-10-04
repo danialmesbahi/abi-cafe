@@ -22,13 +22,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: `${cat.title} | مجله`, description: cat.description ?? undefined, alternates: { canonical: `/journal/category/${cat.slug}` } }
 }
 
-export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {
+export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const sp = await searchParams
   const categories = await getJournalCategories()
   const cat = categories.find((c) => c.slug === decodeURIComponent(slug))
   if (!cat) notFound()
-  const page = Math.max(1, Number(sp.page) || 1)
+  const page = 1
   const posts = await getPosts({ page, limit: 12, category: cat.slug! })
   return (
     <>

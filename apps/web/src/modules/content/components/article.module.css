@@ -539,3 +539,25 @@
   justify-self: center;
   margin-block-start: var(--s2);
 }
+
+/* ─── the share buttons are keys like every button on the site: a face on a darker base that
+   lifts, sinks when pressed and leans toward the mouse (data-key) */
+.shareBtn {
+  --depth: 4px;
+  box-shadow: 0 var(--depth) 0 rgb(6 9 34 / 0.55);
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    background-color var(--t-fast),
+    opacity var(--t-fast),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.shareBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 rgb(6 9 34 / 0.55);
+}
+.shareBtn:active {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 rgb(6 9 34 / 0.55);
+  transition-duration: 70ms;
+}

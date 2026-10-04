@@ -2,6 +2,7 @@ import { createHash } from 'crypto'
 import { cookies } from 'next/headers'
 import { surveyResponseSchema, validateAnswers } from '@abi/contracts'
 import { getPayloadClient } from '@/lib/payload'
+import { SECURE_COOKIES } from '@/lib/site'
 import { LIMIT_SCALE, ipHash, json, rateLimit, sameOrigin, verifyFormToken } from '@/lib/security'
 import { isSurveyOpen } from '@/modules/surveys/queries'
 import { toQuestionShapes, type StoredQuestion } from '@/modules/surveys/shape'
@@ -61,6 +62,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ slug: string }
   const count = await payload.count({ collection: 'survey-responses', overrideAccess: true, where: { survey: { equals: survey.id } } })
   await payload.update({ collection: 'surveys', id: survey.id, overrideAccess: true, data: { responseCount: count.totalDocs }, context: { disableRevalidate: true } })
 
-  jar.set(cookieName, '1', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 60 * 24 * 365, path: '/' })
+  jar.set(cookieName, '1', { httpOnly: true, sameSite: 'lax', secure: SECURE_COOKIES, maxAge: 60 * 60 * 24 * 365, path: '/' })
   return json({ ok: true }, 201)
 }

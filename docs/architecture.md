@@ -18,7 +18,7 @@ apps/web/src/
     voices/     voice uploads + moderation, player, recorder, listening room, admin panel
     music/      the gramophone: tracks, sleeves, the player that keeps spinning across pages
     analytics/  first-party events, insights queries, dashboard, tracker
-    site/       globals (café facts, homepage content), chrome (header/nav/dock/footer)
+    site/       globals (café facts, homepage content and section order: `sections.ts`), chrome (header/nav/dock/footer)
     jobs.ts     background tasks
   app/
     (site)/[locale]/…   public pages (Persian default, no URL prefix)
@@ -75,6 +75,17 @@ can be extracted behind the same contracts.
   and Latin are separate families so pages only download what they use.
 - Zod never reaches the browser (`@abi/contracts/constants` is zod-free).
 - Third-party media (YouTube/Aparat/Vimeo/Instagram) are click-to-load facades.
+- **Every public page is static or ISR**, the journal's lists included (later pages are
+  `/journal/page/N`, never `?page=`, which would make the page dynamic). Links are prefetched,
+  so moving between pages takes a few tens of ms with no reload and no loading screen.
+- **Staff rooms** are rendered per request (live data, per-person keys): on the production
+  build a room arrives in ~70 ms and a save round-trips in ~50 ms; the pressed door shows it
+  is working (`ui/Pending`). Sign-in opens the staff space in-app, without a page reload.
+- **One download per picture**: the hero's palm layer reuses the same `<picture>` sources
+  as the drawing (identical `srcset`/`sizes`, so the browser fetches one file); no React
+  `preload()` hints in pages, since they ride along every prefetch of that page; decorative
+  art in rooms goes through `next/image` at its displayed size.
+- Judge speed only on the production build (`npm run preview`); dev mode compiles on demand.
 - Measured on the production build with slow 4G + 4× CPU: menu LCP ≈ 1.2 s, homepage ≈ 2.5 s,
   CLS 0. Lighthouse (mobile): accessibility 99, best practices 100, SEO 100.
 
@@ -88,7 +99,7 @@ add the locale to both configs + a dictionary; routes become `/en/menu`.
 ## Security summary
 
 CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone self only);
-staff sessions with lockout (only wrong passwords count); per-person keys; CSRF (Payload csrf list + origin checks on public
+staff sessions with lockout (only wrong passwords count; session cookies are `Secure` exactly when the site runs on HTTPS, `SECURE_COOKIES` in `lib/site.ts`, so a local production run still lets staff phones sign in over the café Wi-Fi); per-person keys; CSRF (Payload csrf list + origin checks on public
 POSTs); honeypot + signed form tokens with minimum age; in-process burst limits + durable
 per-visitor caps in Postgres; audio magic-byte sniffing (MIME never trusted); random
 server-side filenames; daily-rotating salted IP hashes (raw IPs never stored); CSV export

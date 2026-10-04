@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { allow } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
 import { guardFields } from '@/lib/fields/keyAccess'
+import { HOME_SECTIONS, HOME_SECTION_LABELS } from './sections'
 
 const group = { fa: 'سایت', en: 'Site' }
 
@@ -97,15 +98,15 @@ export const SiteSettings: GlobalConfig = {
 }
 
 /**
- * Homepage: curated composition with editable *content*, not an editable layout.
- * Staff choose words, photographs and which items/stories/voices appear; the art
- * direction stays intact.
+ * Homepage: curated composition with editable *content* and the order of its sections.
+ * Staff choose words, photographs, which items/stories/voices appear and which section
+ * comes after which (the harbour always stays first); the art direction stays intact.
  */
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
-  label: { fa: 'صفحهٔ اول', en: 'Homepage' },
+  label: { fa: 'صفحه اول', en: 'Homepage' },
   admin: { group },
-  // «صفحهٔ اول» owns the page; the person behind the bar may write the day's announcement.
+  // «صفحه اول» owns the page; the person behind the bar may write the day's announcement.
   access: { read: () => true, update: allow('home', 'today') },
   hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu'], req), doc)] },
   fields: guardFields([
@@ -116,20 +117,21 @@ export const HomePage: GlobalConfig = {
           label: { fa: 'آغاز', en: 'Opening' },
           fields: [
             { name: 'headline', type: 'text', required: true, defaultValue: 'آبی منتظرته', localized: true, maxLength: 28, label: { fa: 'تیتر بزرگ', en: 'Headline' } },
-            { name: 'lede', type: 'textarea', localized: true, maxLength: 220, label: { fa: 'جملهٔ زیر تیتر', en: 'Lede' } },
+            { name: 'lede', type: 'textarea', localized: true, maxLength: 220, label: { fa: 'جمله زیر تیتر', en: 'Lede' } },
             { name: 'heroImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس آغاز', en: 'Hero photo' } },
-            { name: 'announcement', type: 'text', localized: true, maxLength: 120, label: { fa: 'اعلان کوتاه (اختیاری)', en: 'Announcement' } },
+            { name: 'announcement', type: 'text', localized: true, maxLength: 70, label: { fa: 'اعلان کوتاه (اختیاری)', en: 'Announcement' } },
           ],
         },
         {
-          label: { fa: 'پیشخوان', en: 'Counter' },
+          label: { fa: 'پیشنهاد امروز', en: 'Picks' },
           fields: [
             {
               name: 'counterTitle',
               type: 'text',
               localized: true,
-              defaultValue: 'امروز پشت پیشخوان',
-              label: { fa: 'عنوان بخش پیشنهادها', en: 'Counter title' },
+              defaultValue: 'امروز این‌ها را بچش',
+              maxLength: 60,
+              label: { fa: 'تیتر بخش «پیشنهاد امروز» (زیر آغاز صفحه)', en: 'Picks title' },
             },
             {
               name: 'featuredItems',
@@ -148,7 +150,19 @@ export const HomePage: GlobalConfig = {
             { name: 'wallText', type: 'textarea', localized: true, label: { fa: 'متن', en: 'Text' } },
             { name: 'wallImage', type: 'upload', relationTo: 'media', label: { fa: 'عکس', en: 'Photo' } },
             { name: 'wallArtist', type: 'text', localized: true, label: { fa: 'نام هنرمند (اختیاری)', en: 'Artist' } },
-            { name: 'wallLink', type: 'relationship', relationTo: 'posts', label: { fa: 'نوشتهٔ مرتبط', en: 'Related story' } },
+            { name: 'wallLink', type: 'relationship', relationTo: 'posts', label: { fa: 'نوشته مرتبط', en: 'Related story' } },
+          ],
+        },
+        {
+          label: { fa: 'چیدمان', en: 'Layout' },
+          fields: [
+            {
+              name: 'sections',
+              type: 'select',
+              hasMany: true,
+              options: HOME_SECTIONS.map((value) => ({ value, label: HOME_SECTION_LABELS[value] })),
+              label: { fa: 'ترتیب بخش‌ها زیر آغاز صفحه (از بالا به پایین؛ خالی = ترتیب اصلی)', en: 'Section order below the opening' },
+            },
           ],
         },
         {

@@ -1,0 +1,549 @@
+/* ═══════ «فقط تیرماه»: seasonal items as compact cards (SeasonFeature.tsx).
+   The hero is the page's only full-width moment, so these stay inside the content width, under
+   the section's title. Each card wears its month's or season's print (seasonThemes.module.css:
+   the picture and its colours) in a frame of its own; the drink stands beside it on the card's
+   ground (never on the picture), and the words sit on that ground too. Bold enough to be seen,
+   calm enough not to compete with the harbour above.
+
+   Several at once never pile up. One card spans the row. On a desktop two share the row; three
+   or more ride a rail (two in view and the next one peeking, arrow keys and dots under it).
+   On a phone two or more ride the rail too: one card in view, the next peeking in from the
+   edge, swiped by hand. */
+.season {
+  margin-block: var(--s1) var(--s5);
+}
+.cards {
+  list-style: none;
+  display: grid;
+  gap: var(--s3);
+}
+@media (min-width: 900px) {
+  .season[data-count='2'] .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* the rail: cards side by side, swiped (or moved by the keys); it scrolls, the page doesn't */
+@media (max-width: 899px) {
+  .season:not([data-count='1']) .cards {
+    grid-auto-flow: column;
+    grid-auto-columns: min(88%, 27rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    /* the rail runs to the screen's edges; room under the cards for their shadows */
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter) 26px;
+    margin-block-end: -22px;
+  }
+}
+@media (min-width: 900px) {
+  .season[data-many] .cards {
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--s3)) / 2.12);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-block: 4px 26px;
+    margin-block-end: -22px;
+  }
+}
+.cards > li {
+  scroll-snap-align: start;
+}
+
+/* under the rail: a dot per card (the one in view is a short bar) and, with a mouse, two keys */
+.railNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-block-start: var(--s2);
+}
+@media (min-width: 900px) {
+  .season:not([data-many]) .railNav {
+    display: none;
+  }
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.dotKey {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dotKey::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.25);
+  transition:
+    width var(--t-base) var(--ease-slide),
+    background-color var(--t-base);
+}
+.dotKey[aria-current]::before {
+  width: 22px;
+  background: var(--abi-900);
+}
+.dotKey:focus-visible {
+  outline: 2px solid var(--abi-500);
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+.arrows {
+  display: flex;
+  gap: 0.55rem;
+}
+/* the keys: a navy face on a darker base, like every key on the site */
+.arrowKey {
+  --depth: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream);
+  box-shadow: 0 var(--depth) 0 #060922;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    opacity var(--t-fast),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.arrowKey:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 #060922;
+}
+.arrowKey:active:not(:disabled) {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 #060922;
+  transition-duration: 70ms;
+}
+.arrowKey:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.arrowKey:focus-visible {
+  outline: 3px solid var(--abi-500);
+  outline-offset: 3px;
+}
+/* touch screens swipe: dots only, centred */
+@media (hover: none) {
+  .arrows {
+    display: none;
+  }
+  .railNav {
+    justify-content: center;
+  }
+}
+
+/* each card measures itself: narrow cards stack, a wide one lays its print beside the rest */
+.cards > li {
+  container-type: inline-size;
+}
+.card {
+  --drink: clamp(5rem, 22cqi, 8.5rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  color: var(--st-ink);
+  /* the print's own sky, a step deeper, under the words and around the framed print */
+  background: linear-gradient(to bottom, var(--st-sky), var(--st-deep) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 18px 36px -24px rgb(14 18 56 / 0.75);
+  transition:
+    transform var(--t-base) var(--ease-slide),
+    box-shadow var(--t-base);
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 40px -22px rgb(14 18 56 / 0.8);
+}
+
+/* Three parts that never overlap: the month's print in its own frame, the drink on the card's
+   ground, and the words. The drink and its words are one pair: the drink stands beside its
+   season, name and clock (the head), as tall as they are and centred on them; the countdown's
+   line, its last day and the key run underneath (the body). A narrow card puts the print
+   across the top; a wide one sets it beside the pair. */
+.card {
+  grid-template-columns: var(--drink) minmax(0, 1fr);
+  grid-template-areas:
+    'scene scene'
+    'art head'
+    'body body';
+  grid-template-rows: auto auto 1fr;
+  column-gap: 1rem;
+  align-content: start;
+  padding: 10px 1.1rem 1.15rem;
+}
+.head {
+  grid-area: head;
+  display: grid;
+  align-content: center;
+  align-self: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding-block: 0.7rem 0.2rem;
+}
+.body {
+  grid-area: body;
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-block-start: 0.45rem;
+}
+
+/* the month's print, framed: sharp and whole, nothing laid over it (10px from the card's edge) */
+.scene {
+  grid-area: scene;
+  position: relative;
+  height: clamp(6.75rem, 32cqi, 9.5rem);
+  margin-inline: calc(10px - 1.1rem);
+  overflow: hidden;
+  border-radius: 15px;
+  pointer-events: none;
+}
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+}
+.sceneImg {
+  object-fit: cover;
+  object-position: 62% 60%;
+  transition: transform var(--t-slow) var(--ease-slide);
+}
+.card:hover .sceneImg {
+  transform: scale(1.03);
+}
+
+/* the drink itself, nothing under it but its shadow, standing on the card's own ground */
+.art {
+  grid-area: art;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  align-self: center;
+  width: var(--drink);
+  aspect-ratio: 1;
+  margin-block-start: 0.7rem;
+}
+.art::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: 4%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(6 9 34 / 0.38), transparent);
+}
+.img {
+  position: relative;
+  width: 96%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgb(6 9 34 / 0.25));
+  transform-origin: 50% 92%;
+  transition: transform var(--t-slow) var(--ease-slide);
+}
+.card:hover .img {
+  transform: translateY(-5px) rotate(-2deg);
+}
+.art:not([data-drawn]) .img {
+  width: 88%;
+  height: 88%;
+  margin: 0 auto 6%;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 4px var(--cream);
+}
+.art:not([data-drawn])::before {
+  display: none;
+}
+
+/* a wide card (one seasonal item on a tablet or a desktop): the print on one side, the pair
+   (drink and head) beside it, the body under the pair */
+@container (min-width: 700px) {
+  .card {
+    --drink: clamp(9rem, 17cqi, 11.5rem);
+    grid-template-columns: minmax(0, 0.9fr) var(--drink) minmax(0, 1.1fr);
+    grid-template-areas:
+      'scene art head'
+      'scene body body';
+    grid-template-rows: auto 1fr;
+    column-gap: 1.6rem;
+    padding: 12px;
+    padding-inline-end: 2rem;
+    min-height: 15rem;
+    background: linear-gradient(to left, var(--st-sky), var(--st-deep) 75%);
+  }
+  .card:dir(ltr) {
+    background: linear-gradient(to right, var(--st-sky), var(--st-deep) 75%);
+  }
+  .scene {
+    height: auto;
+    margin: 0;
+  }
+  .art {
+    margin-block-start: 0.6rem;
+  }
+  .head {
+    padding-block: 1rem 0;
+  }
+  .body {
+    padding-block-end: 0.6rem;
+  }
+}
+
+/* phones: a little tighter, so two or three specials never fill the screen */
+@media (max-width: 639px) {
+  .card .name {
+    font-size: 1.4rem;
+  }
+  .card .days {
+    font-size: 1.55rem;
+  }
+  .card .hms {
+    margin-inline-start: 0.15rem;
+    font-size: 0.9rem;
+  }
+  .card .foot {
+    gap: 0.4rem 0.8rem;
+  }
+  .card .go {
+    min-height: 36px;
+    padding-inline: 0.85rem 0.7rem;
+    font-size: 0.86rem;
+  }
+}
+
+/* the words */
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--st-soft);
+}
+.kicker strong {
+  color: var(--st-accent);
+  font-weight: 900;
+}
+.sep {
+  opacity: 0.5;
+}
+/* the café's one red, as a small signal light */
+.dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.28);
+  animation: signal 2.4s ease-in-out infinite;
+}
+@keyframes signal {
+  50% {
+    box-shadow: 0 0 0 6px rgb(216 65 47 / 0.08);
+  }
+}
+.name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 4.6vw, 2rem);
+  line-height: 1.2;
+}
+.nameLink {
+  color: var(--st-ink);
+  text-decoration: none;
+}
+/* the whole card follows the name's link */
+.nameLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.nameLink:focus-visible {
+  outline: none;
+}
+.card:has(.nameLink:focus-visible) {
+  outline: 3px solid var(--abi-500);
+  outline-offset: 3px;
+}
+.note {
+  font-size: var(--step--1);
+  line-height: 1.8;
+  color: var(--st-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* the clock, in one line: «۱۸ روز ۲۲:۵۸:۴۴ مانده» */
+.clock {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.4rem;
+  margin-block-start: 0.35rem;
+}
+.days {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--st-ink);
+}
+.daysLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--st-soft);
+}
+.hms {
+  margin-inline-start: 0.35rem;
+  font-weight: 800;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-ink);
+}
+.track {
+  position: relative;
+  height: 3px;
+  margin-block-start: 0.2rem;
+  border-radius: 999px;
+  background: var(--st-line);
+  overflow: hidden;
+}
+.gone {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(var(--gone, 0) * 100%);
+  border-radius: inherit;
+  background: var(--st-ink);
+  transition: width 1s linear;
+}
+.never {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--st-warn);
+}
+/* its last three days: the day count and the line turn red */
+.card[data-final] .days {
+  color: var(--st-warn);
+}
+.card[data-final] .gone {
+  background: var(--red);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-block-start: 0.45rem;
+}
+.go {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding-inline: 1rem 0.85rem;
+  border-radius: 999px;
+  background: var(--st-go);
+  color: var(--st-go-ink);
+  font-size: 0.92rem;
+  font-weight: 900;
+  box-shadow: 0 4px 0 var(--st-go-base);
+}
+.go {
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.card:hover .go {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--st-go-base);
+}
+.card:active .go {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--st-go-base);
+  transition-duration: 70ms;
+}
+.price {
+  white-space: nowrap;
+  font-weight: 900;
+  color: var(--st-ink);
+}
+.price small {
+  font-weight: 600;
+  color: var(--st-soft);
+}
+
+/* the menu's item sheet: one line about the season */
+.sheetLine {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.8;
+}
+.sheetLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  color: var(--cream);
+}
+.sheetNote {
+  font-weight: 500;
+  color: rgb(244 229 191 / 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+  .card,
+  .img,
+  .sceneImg,
+  .go,
+  .gone {
+    transition: none;
+  }
+}

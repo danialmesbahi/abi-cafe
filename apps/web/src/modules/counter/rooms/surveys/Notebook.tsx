@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Sheet, faNum, useToast } from '../kit'
@@ -76,8 +77,8 @@ export function Notebook({ surveys: initial, qr, site }: { surveys: NoteSurvey[]
             <button key={x.id} type="button" className={styles.tab} aria-current={x.id === selected || undefined} data-status={x.status} onClick={() => setSelected(x.id)}>
               <span className={styles.tabTitle}>{x.title}</span>
               <span className={styles.tabMeta}>
-                <em>{STATUS.find((t) => t.v === x.status)?.label}</em> · {faNum(x.results.total)} پاسخ
-                {x.results.last7Days > 0 && ` · ${faNum(x.results.last7Days)} این هفته`}
+                <em>{STATUS.find((t) => t.v === x.status)?.label}</em> • {faNum(x.results.total)} پاسخ
+                {x.results.last7Days > 0 && ` • ${faNum(x.results.last7Days)} این هفته`}
               </span>
             </button>
           ))}
@@ -155,7 +156,7 @@ export function Notebook({ surveys: initial, qr, site }: { surveys: NoteSurvey[]
                           <span className={styles.barLabel}>{q.type === 'mood' ? (MOOD_LABELS[c.value as keyof typeof MOOD_LABELS] ?? c.label) : c.label}</span>
                           <span className={styles.bar} aria-hidden="true" />
                           <span className={styles.barNum}>
-                            {faNum(c.count)} · {faNum(pct(c.count, Math.max(1, q.answered)))}٪
+                            {faNum(c.count)} • {faNum(pct(c.count, Math.max(1, q.answered)))}٪
                           </span>
                         </li>
                       ))}
@@ -193,7 +194,7 @@ export function Notebook({ surveys: initial, qr, site }: { surveys: NoteSurvey[]
                 {q.type === 'voice' && (
                   <p className={styles.none}>
                     {q.answered ? `${faNum(q.answered)} صدا رسیده؛ در «صداها» شنیده می‌شوند.` : 'هنوز صدایی نرسیده.'}{' '}
-                    {q.answered > 0 && <a href="/counter/voices">رفتن به صداها</a>}
+                    {q.answered > 0 && <Link href="/counter/voices">رفتن به صداها</Link>}
                   </p>
                 )}
               </section>

@@ -399,6 +399,11 @@ export interface MenuItem {
   specialNote?: string | null;
   tags?: ('hot' | 'cold' | 'caffeine-free' | 'dairy' | 'nuts' | 'gluten' | 'vegan' | 'local')[] | null;
   sortOrder?: number | null;
+  seasonal?: boolean | null;
+  seasonStart?: string | null;
+  seasonEnd?: string | null;
+  seasonLabel?: string | null;
+  seasonNote?: string | null;
   /**
    * Auto-generated from title when empty.
    */
@@ -1165,6 +1170,11 @@ export interface MenuItemsSelect<T extends boolean = true> {
   specialNote?: T;
   tags?: T;
   sortOrder?: T;
+  seasonal?: T;
+  seasonStart?: T;
+  seasonEnd?: T;
+  seasonLabel?: T;
+  seasonNote?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1565,6 +1575,7 @@ export interface HomePage {
   wallImage?: (number | null) | Media;
   wallArtist?: string | null;
   wallLink?: (number | null) | Post;
+  sections?: ('today' | 'music' | 'wall' | 'phone' | 'journal' | 'visit')[] | null;
   featuredPosts?: (number | Post)[] | null;
   survey?: (number | null) | Survey;
   updatedAt?: string | null;
@@ -1634,6 +1645,7 @@ export interface HomePageSelect<T extends boolean = true> {
   wallImage?: T;
   wallArtist?: T;
   wallLink?: T;
+  sections?: T;
   featuredPosts?: T;
   survey?: T;
   updatedAt?: T;

@@ -36,7 +36,7 @@ export function JournalIndex({
             <span aria-hidden="true">/</span>
             {activeCategory ? <Link href="/journal">مجله</Link> : <span aria-current="page">مجله</span>}
           </nav>
-          <h1 className={`display ${styles.title}`}>{activeCategory ? activeCategory.title : 'مجلهٔ آبی'}</h1>
+          <h1 className={`display ${styles.title}`}>{activeCategory ? activeCategory.title : 'مجله آبی'}</h1>
           <p className={styles.lede}>{activeCategory?.description || 'روایت‌های کافه، معرفی هنرمندان، و فرهنگ و طعم‌های بوشهر.'}</p>
         </div>
       </header>
@@ -60,7 +60,7 @@ export function JournalIndex({
             <p className="empty__title">هنوز نوشته‌ای در این بخش نیست.</p>
             <p>به‌زودی. تا آن موقع، سری به بخش‌های دیگر بزنید.</p>
             <Link href="/journal" className="btn btn--blue">
-              همهٔ نوشته‌ها
+              همه نوشته‌ها
             </Link>
           </div>
         ) : (
@@ -83,17 +83,17 @@ export function JournalIndex({
         {totalPages > 1 && (
           <nav className={styles.pager} aria-label="صفحه‌ها">
             {page > 1 && (
-              <Link href={page === 2 ? basePath : `${basePath}?page=${page - 1}`} rel="prev" className={styles.pageBtn}>
+              <Link href={page === 2 ? basePath : `${basePath}/page/${page - 1}`} rel="prev" className={styles.pageBtn}>
                 تازه‌تر
               </Link>
             )}
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <Link key={n} href={n === 1 ? basePath : `${basePath}?page=${n}`} className={styles.pageNum} aria-current={n === page ? 'page' : undefined}>
+              <Link key={n} href={n === 1 ? basePath : `${basePath}/page/${n}`} className={styles.pageNum} aria-current={n === page ? 'page' : undefined}>
                 {toFaDigits(n)}
               </Link>
             ))}
             {page < totalPages && (
-              <Link href={`${basePath}?page=${page + 1}`} rel="next" className={styles.pageBtn}>
+              <Link href={`${basePath}/page/${page + 1}`} rel="next" className={styles.pageBtn}>
                 قدیمی‌تر
               </Link>
             )}

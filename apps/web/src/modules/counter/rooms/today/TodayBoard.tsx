@@ -134,7 +134,7 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
             <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
               <span className={styles.announceLabel}>اعلان امروز</span>
               <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ اینجا بنویس.'}</span>
-              <span className={styles.announceHint}>{announcement ? 'روی منو و صفحه‌ی اول دیده می‌شود · برای تغییر بزن' : 'روی منو و صفحه‌ی اول دیده می‌شود'}</span>
+              <span className={styles.announceHint}>{announcement ? 'روی تخته‌ی جلوی کافه در صفحه‌ی اول و بالای منو؛ برای تغییر بزن' : 'روی تخته‌ی جلوی کافه در صفحه‌ی اول و بالای منو'}</span>
             </button>
           )}
 
@@ -212,6 +212,7 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
                         <button type="button" className={styles.tile} aria-pressed={out} onClick={() => toggleOut(i)} aria-label={`${i.title}: ${out ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
                           <span className={styles.plate}>{i.thumb ? <img src={i.thumb} alt="" loading="lazy" /> : <span className={styles.plateEmpty} />}</span>
                           <span className={styles.tileName}>{i.title}</span>
+                          {i.season && <span className={styles.tileSeason}>{i.season}</span>}
                           <span className={styles.tileState}>{out ? (live[i.id]!.outLasting && !live[i.id]!.outToday ? 'فعلاً تمام' : 'تموم شد') : live[i.id]!.special ? 'ویژه' : 'هست'}</span>
                           <svg className={styles.strike} viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
                             <path d="M6 30 C 30 22, 70 30, 114 10" />
@@ -309,7 +310,7 @@ function NoteSheet({ item, note, onClose, onSave }: { item: BoardItem | null; no
         <>
           <label className={kit.field}>
             <span className={kit.label}>زیر نامش روی منو و صفحه‌ی اول نوشته می‌شود</span>
-            <input className={kit.input} value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus />
+            <input className={kit.input} value={text} maxLength={70} onChange={(e) => setText(e.target.value)} autoFocus />
             <span className={kit.counter}>{faNum(text.length)} / ۹۰</span>
           </label>
           <div className={kit.sheetActions}>

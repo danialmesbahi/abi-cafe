@@ -12,7 +12,7 @@ type Filter = 'all' | 'hot' | 'cold' | 'nocaf'
 const toPos = (sweet: number, strength: number) => ({ x: 8 + sweet * 8.4, y: 92 - strength * 8.4 })
 
 /**
- * «نقشهٔ طعم». Every drink placed by how strong and how sweet it is, drawn like an old sea
+ * «نقشه طعم». Every drink placed by how strong and how sweet it is, drawn like an old sea
  * chart. Drag the pin to where your taste is today; the three nearest drinks light up.
  * The same items are always available in the list view: this is a way to discover, not
  * the only way in.
@@ -81,7 +81,7 @@ export function FlavorMap({ items, onOpen }: { items: MenuItemVM[]; onOpen: (slu
     <section className={styles.map} aria-labelledby="map-title">
       <header className={styles.mapHead}>
         <h2 id="map-title" className={styles.mapTitle}>
-          نقشهٔ طعم
+          نقشه طعم
         </h2>
         <p className={styles.fine}>سنجاق را جایی بگذار که امروز دلت می‌خواهد؛ سه نوشیدنیِ نزدیک روشن می‌شوند.</p>
         <div className={styles.mapFilters} role="group" aria-label="صافی">
@@ -158,7 +158,7 @@ export function FlavorMap({ items, onOpen }: { items: MenuItemVM[]; onOpen: (slu
           style={{ insetInlineStart: `${pinPos.x}%`, top: `${pinPos.y}%` }}
           role="slider"
           tabIndex={0}
-          aria-label="سلیقهٔ من"
+          aria-label="سلیقه من"
           aria-valuetext={`قدرت ${toFaDigits(Math.round(pin.strength))}، شیرینی ${toFaDigits(Math.round(pin.sweet))} از ۱۰`}
           onKeyDown={(e) => {
             const d = 0.5
@@ -180,7 +180,7 @@ export function FlavorMap({ items, onOpen }: { items: MenuItemVM[]; onOpen: (slu
       </div>
 
       <div className={styles.nearList} aria-live="polite">
-        <p className={styles.miniHead}>نزدیک به سلیقهٔ تو</p>
+        <p className={styles.miniHead}>نزدیک به سلیقه تو</p>
         <ul>
           {nearest.map((i) => (
             <li key={i.slug}>

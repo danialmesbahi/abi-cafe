@@ -24,7 +24,7 @@ export function VoiceRoom({ voices }: { voices: PublicVoice[] }) {
       <div className={styles.filters} role="group" aria-label="صافی صداها">
         <div className={styles.filterRow}>
           <button type="button" className={styles.filter} aria-pressed={!mood} onClick={() => setMood(null)}>
-            همهٔ حال‌ها
+            همه حال‌ها
           </button>
           {moodsPresent.map((m) => (
             <button key={m} type="button" className={styles.filter} aria-pressed={mood === m} onClick={() => setMood(mood === m ? null : m)} style={{ '--m': MOOD_INK[m] } as React.CSSProperties}>
@@ -36,7 +36,7 @@ export function VoiceRoom({ voices }: { voices: PublicVoice[] }) {
         {themesPresent.length > 1 && (
           <div className={styles.filterRow}>
             <button type="button" className={styles.filter} aria-pressed={!theme} onClick={() => setTheme(null)}>
-              همهٔ موضوع‌ها
+              همه موضوع‌ها
             </button>
             {themesPresent.map((t) => (
               <button key={t} type="button" className={styles.filter} aria-pressed={theme === t} onClick={() => setTheme(theme === t ? null : t)}>
@@ -58,7 +58,7 @@ export function VoiceRoom({ voices }: { voices: PublicVoice[] }) {
           ))}
         </section>
       )}
-      <section aria-label="همهٔ صداها">
+      <section aria-label="همه صداها">
         {rest.map((v, i) => (
           <VoiceLine key={v.id} voice={v} index={i} />
         ))}

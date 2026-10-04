@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration, formatPrice, normalizeFa, readingMinutes, searchKey, toFaDigits, toLatinDigits } from '@/lib/persian'
+import { cleanFa, formatDuration, formatPrice, normalizeFa, readingMinutes, searchKey, toFaDigits, toLatinDigits } from '@/lib/persian'
 import { slugify } from '@/lib/slugify'
 
 describe('Persian normalisation', () => {
+  it('stores Persian the café way: no hamza on ه, Persian ی and ک', () => {
+    expect(cleanFa('همهٔ منو، صفحۀ اول')).toBe('همه منو، صفحه اول')
+    expect(cleanFa('كافه آبي')).toBe('کافه آبی')
+    expect(cleanFa('مثلاً می‌خواهم ۱۲')).toBe('مثلاً می‌خواهم ۱۲')
+  })
   it('unifies Arabic and Persian letter variants', () => {
     expect(normalizeFa('كافه آبي')).toBe(normalizeFa('کافه آبی'))
   })

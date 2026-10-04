@@ -33,17 +33,19 @@ import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
 import { Surveys } from './modules/surveys/collections/Surveys'
 import { Voices } from './modules/voices/collections/Voices'
 import { migrations } from './migrations'
+import { SECURE_COOKIES } from './lib/site'
+import { persianText } from './lib/persianText'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 
 /**
- * In development, staff test on their phones over the café Wi-Fi (http://<this PC's IP>:3000):
- * Payload only trusts session cookies from listed origins, so list this machine's LAN addresses.
- * Production trusts the site's own URL only.
+ * Locally (dev, or `npm run preview` on plain http), staff test on their phones over the café
+ * Wi-Fi (http://<this PC's IP>:3000): Payload only trusts session cookies from listed origins,
+ * so list this machine's LAN addresses. The real site (production on HTTPS) trusts its own URL only.
  */
 const devOrigins =
-  process.env.NODE_ENV === 'production'
+  SECURE_COOKIES
     ? []
     : Object.values(networkInterfaces())
         .flat()
@@ -136,10 +138,11 @@ export default buildConfig({
     }),
   },
   plugins: [
+    persianText(),
     seoPlugin({
       collections: ['posts'],
       uploadsCollection: 'media',
-      generateTitle: ({ doc }) => `${(doc as { title?: string }).title ?? ''} | مجلهٔ کافه آبی`,
+      generateTitle: ({ doc }) => `${(doc as { title?: string }).title ?? ''} | مجله کافه آبی`,
       generateDescription: ({ doc }) => (doc as { excerpt?: string }).excerpt ?? '',
       generateURL: ({ doc }) => `${siteUrl}/journal/${(doc as { slug?: string }).slug ?? ''}`,
     }),

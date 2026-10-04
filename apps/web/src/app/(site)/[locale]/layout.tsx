@@ -9,6 +9,8 @@ import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { getSiteSettings } from '@/modules/site/queries'
+import { BackToTop } from '@/ui/BackToTop'
+import { KeyMagnet } from '@/ui/KeyMagnet'
 import '@/styles/global.css'
 
 // Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const name = site.name || 'کافه آبی'
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: `${name} | کافهٔ هنری در بوشهر`, template: `%s | ${name}` },
+    title: { default: `${name} | کافه هنری در بوشهر`, template: `%s | ${name}` },
     description: site.description || undefined,
     applicationName: name,
     alternates: { canonical: '/' },
@@ -56,13 +58,15 @@ export default async function SiteLayout({ children, params }: { children: React
         <a className="skip-link" href="#main">
           پرش به محتوای اصلی
         </a>
-        <SiteHeader instagram={site.instagram} />
+        <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
         <SiteFooter site={site} />
         <MiniPlayer />
         <AnalyticsTracker />
+        <KeyMagnet />
+        <BackToTop />
         <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />
       </body>
     </html>

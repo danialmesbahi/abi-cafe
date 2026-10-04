@@ -13,7 +13,7 @@ export default function NotFound() {
           منو
         </Link>
         <Link href="/" className="btn btn--ghost">
-          صفحهٔ اول
+          صفحه اول
         </Link>
       </div>
     </div>

@@ -1,0 +1,22 @@
+/* the link holding a <Pending /> while its page is on its way */
+.mark {
+  display: none;
+}
+:global(a):has(> .mark[data-on]),
+:global(a):has(> * > .mark[data-on]) {
+  animation: wait 900ms ease-in-out 120ms infinite;
+  transform: scale(0.98);
+  transition: transform 120ms var(--ease-light);
+}
+@keyframes wait {
+  50% {
+    opacity: 0.72;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(a):has(> .mark[data-on]),
+  :global(a):has(> * > .mark[data-on]) {
+    animation: none;
+    opacity: 0.8;
+  }
+}

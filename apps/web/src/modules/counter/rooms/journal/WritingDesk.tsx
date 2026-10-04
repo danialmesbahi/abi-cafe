@@ -144,7 +144,7 @@ export function WritingDesk({ desk }: { desk: Desk }) {
         {s.excerpt && <span className={styles.sheetExcerpt}>{s.excerpt}</span>}
         <span className={styles.sheetMeta}>
           {s.status === 'published' && s.publishedAt ? `منتشر شده در ${dayOf(s.publishedAt)}` : `آخرین دست‌خط ${dayOf(s.updatedAt)}`}
-          {s.readingTime ? ` · ${faNum(s.readingTime)} دقیقه خواندن` : ''}
+          {s.readingTime ? ` • ${faNum(s.readingTime)} دقیقه خواندن` : ''}
         </span>
         {s.status === 'published' && <span className={styles.pubStamp}>{s.hasDraft ? 'تغییر منتظر' : 'منتشر شده'}</span>}
       </button>
@@ -290,7 +290,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
         </button>
         <span className={styles.state} data-s={status}>
           {status === 'published' ? 'منتشر شده' : 'پیش‌نویس'}
-          {dirty && ' · تغییر نگه‌داشته‌نشده'}
+          {dirty && ' • تغییر نگه‌داشته‌نشده'}
         </span>
         <span className={styles.barGrow} />
         <button type="button" className={styles.detailsBtn} aria-expanded={details} onClick={() => setDetails((d) => !d)}>

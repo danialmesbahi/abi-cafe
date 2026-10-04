@@ -9,6 +9,7 @@ import { Shell } from '@/modules/counter/components/Shell'
 import styles from '@/modules/counter/components/counter.module.css'
 import { doorsFor } from '@/modules/counter/doors'
 import { requireStaff } from '@/modules/counter/session'
+import { Pending } from '@/ui/Pending'
 
 export const metadata: Metadata = { title: 'امروز' }
 export const dynamic = 'force-dynamic'
@@ -77,7 +78,10 @@ export default async function TodayPage() {
             <ul className={styles.urgent} aria-label="منتظر تو">
               {urgent.map((d) => (
                 <li key={d.key}>
-                  <Link href={d.href}>{d.line}</Link>
+                  <Link href={d.href}>
+                    {d.line}
+                    <Pending />
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -108,6 +112,7 @@ export default async function TodayPage() {
             ) : (
               <Link key={d.key} href={d.href} className={styles.doorCard} data-urgent={d.urgent || undefined}>
                 {inner}
+                <Pending />
               </Link>
             )
           })}

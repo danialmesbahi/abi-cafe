@@ -43,7 +43,7 @@ test.describe('QR → menu', () => {
     await page.goto('/menu')
     await expect(page.getByText(/بخیر/).first()).toBeVisible() // the greeting is set once the page is interactive
     const box = page.getByRole('searchbox', { name: 'جستجو در منو' })
-    const results = page.getByRole('region', { name: 'نتیجهٔ جستجو' })
+    const results = page.getByRole('region', { name: 'نتیجه جستجو' })
     await box.fill('لته') // matches لته, آیس لته
     await expect(results.locator(card('latte'))).toBeVisible()
     await expect(results.locator(card('iced-latte'))).toBeVisible()
@@ -72,7 +72,7 @@ test.describe('the tray', () => {
     await expect(tray).toBeVisible()
 
     // A drink with versions asks which one first.
-    await page.getByRole('button', { name: 'انتخاب نسخهٔ اسپرسو' }).click()
+    await page.getByRole('button', { name: 'انتخاب نسخه اسپرسو' }).click()
     const sheet = page.getByRole('dialog', { name: 'اسپرسو' })
     await sheet.getByRole('radio', { name: '۵۰/۵۰' }).click()
     await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
@@ -98,16 +98,16 @@ test.describe('the tray', () => {
 test.describe('flavour map', () => {
   test('switch view, move the pin with the keyboard, open a drink from the map', async ({ page }) => {
     await page.goto('/menu')
-    await page.getByRole('button', { name: 'نقشهٔ طعم' }).click()
-    await expect(page.getByRole('heading', { name: 'نقشهٔ طعم' })).toBeVisible()
+    await page.getByRole('button', { name: 'نقشه طعم' }).click()
+    await expect(page.getByRole('heading', { name: 'نقشه طعم' })).toBeVisible()
     // every drawing on the map really loads (a broken image URL only shows up in a production build)
     await expect
       .poll(async () => page.locator('button[data-token] img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
       .toBe(0)
-    const near = page.locator('[aria-live="polite"]', { hasText: 'نزدیک به سلیقهٔ تو' })
+    const near = page.locator('[aria-live="polite"]', { hasText: 'نزدیک به سلیقه تو' })
     const before = await near.innerText()
 
-    const pin = page.getByRole('slider', { name: 'سلیقهٔ من' })
+    const pin = page.getByRole('slider', { name: 'سلیقه من' })
     await pin.focus()
     for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp') // strongest
     await expect(pin).toHaveAttribute('aria-valuetext', /قدرت ۱۰/)

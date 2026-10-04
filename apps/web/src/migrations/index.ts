@@ -3,6 +3,8 @@ import * as migration_20260930_015645_v2_music from './20260930_015645_v2_music'
 import * as migration_20260930_022547_v2_menu_taste from './20260930_022547_v2_menu_taste';
 import * as migration_20261001_224607_v3_staff_keys from './20261001_224607_v3_staff_keys';
 import * as migration_20261002_131854_v4_counter_rooms from './20261002_131854_v4_counter_rooms';
+import * as migration_20261003_204607_v5_seasonal_items from './20261003_204607_v5_seasonal_items';
+import * as migration_20261003_212156_v6_home_sections from './20261003_212156_v6_home_sections';
 
 export const migrations = [
   {
@@ -28,6 +30,16 @@ export const migrations = [
   {
     up: migration_20261002_131854_v4_counter_rooms.up,
     down: migration_20261002_131854_v4_counter_rooms.down,
-    name: '20261002_131854_v4_counter_rooms'
+    name: '20261002_131854_v4_counter_rooms',
+  },
+  {
+    up: migration_20261003_204607_v5_seasonal_items.up,
+    down: migration_20261003_204607_v5_seasonal_items.down,
+    name: '20261003_204607_v5_seasonal_items',
+  },
+  {
+    up: migration_20261003_212156_v6_home_sections.up,
+    down: migration_20261003_212156_v6_home_sections.down,
+    name: '20261003_212156_v6_home_sections'
   },
 ];

@@ -65,7 +65,7 @@ const MENU: {
 }[] = [
   {
     slug: 'hot-coffee',
-    title: 'بار گرم بر پایهٔ قهوه',
+    title: 'بار گرم بر پایه قهوه',
     intro: 'از اسپرسوی تلخ تا موکای شکلاتی.',
     emblem: 'cup',
     ink: 'ink',
@@ -80,7 +80,7 @@ const MENU: {
   },
   {
     slug: 'cold-coffee',
-    title: 'بار سرد بر پایهٔ قهوه',
+    title: 'بار سرد بر پایه قهوه',
     intro: 'برای ظهرهای شرجی بوشهر.',
     emblem: 'iced',
     ink: 'tile',
@@ -146,7 +146,7 @@ const MENU: {
     title: 'ساندویچ‌های آماده',
     emblem: 'sandwich',
     ink: 'ink',
-    notes: [{ title: 'از ویترین', body: 'ساندویچ‌های آمادهٔ امروز را در ویترین کنار پیشخوان ببینید.' }],
+    notes: [{ title: 'از ویترین', body: 'ساندویچ‌های آماده امروز را در ویترین کنار پیشخوان ببینید.' }],
     items: [],
   },
 ]
@@ -231,11 +231,11 @@ async function run() {
   }
 
   // --- media: drawn scenes in the café's illustration style (no photography is published)
-  const interior = await image(payload, 'scenes/hero-interior.webp', 'تصویرسازی فضای داخل کافه آبی: مبل آبی، دیوار پرتره‌ها، قفسهٔ کتاب و گلدان‌ها زیر قاب نور آبی سقف')
-  const wall = await image(payload, 'scenes/wall.webp', 'تصویرسازی دیوار پرتره‌ها: نُه پرترهٔ رنگی روی زمینه‌های زرد، آبی و قرمز')
-  const espressoArt = await image(payload, 'scenes/cover-espresso.webp', 'تصویرسازی یک فنجان اسپرسو میان دو کاسه دانهٔ قهوه')
-  const cornerArt = await image(payload, 'scenes/cover-walls.webp', 'تصویرسازی گوشهٔ نخل: تابلوی نخل، دو صندلی چوبی و تلفن قرمز قدیمی')
-  const whaleArt = await image(payload, 'scenes/cover-whale.webp', 'تصویرسازی گردنبند چوبی دم نهنگ جلوی مجسمهٔ نهنگ')
+  const interior = await image(payload, 'scenes/hero-interior.webp', 'تصویرسازی فضای داخل کافه آبی: مبل آبی، دیوار پرتره‌ها، قفسه کتاب و گلدان‌ها زیر قاب نور آبی سقف')
+  const wall = await image(payload, 'scenes/wall.webp', 'تصویرسازی دیوار پرتره‌ها: نه پرتره رنگی روی زمینه‌های زرد، آبی و قرمز')
+  const espressoArt = await image(payload, 'scenes/cover-espresso.webp', 'تصویرسازی یک فنجان اسپرسو میان دو کاسه دانه قهوه')
+  const cornerArt = await image(payload, 'scenes/cover-walls.webp', 'تصویرسازی گوشه نخل: تابلوی نخل، دو صندلی چوبی و تلفن قرمز قدیمی')
+  const whaleArt = await image(payload, 'scenes/cover-whale.webp', 'تصویرسازی گردنبند چوبی دم نهنگ جلوی مجسمه نهنگ')
 
   // --- menu
     let catOrder = 10
@@ -301,7 +301,7 @@ async function run() {
   ] as const) {
     sections[slug] = await upsert<Doc>(payload, 'journal-categories', slug, { title, description })
   }
-  const team = await upsert<Doc>(payload, 'authors', 'abi-team', { name: 'تحریریهٔ آبی', role: 'کافه آبی' })
+  const team = await upsert<Doc>(payload, 'authors', 'abi-team', { name: 'تحریریه آبی', role: 'کافه آبی' })
 
   const para = (text: string) => ({ type: 'paragraph', version: 1, direction: 'rtl', format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text, format: 0, detail: 0, mode: 'normal', style: '' }] })
   const h2 = (text: string) => ({ type: 'heading', tag: 'h2', version: 1, direction: 'rtl', format: '', indent: 0, children: [{ type: 'text', version: 1, text, format: 0, detail: 0, mode: 'normal', style: '' }] })
@@ -317,7 +317,7 @@ async function run() {
       data: {
         title: 'اسپرسو را چطور بخواهیم؟',
         slug: 'espresso-ratios',
-        excerpt: 'در منوی آبی، اسپرسو سه نسخه دارد. فرقشان در نسبت دو دانهٔ قهوه است: عربیکا و روبوستا.',
+        excerpt: 'در منوی آبی، اسپرسو سه نسخه دارد. فرقشان در نسبت دو دانه قهوه است: عربیکا و روبوستا.',
         layout: 'essay',
         category: sections.stories!.id,
         authors: [team.id],
@@ -325,13 +325,13 @@ async function run() {
         _status: 'published',
         publishedAt: new Date(Date.now() - 3 * 864e5).toISOString(),
         content: doc([
-          para('اگر منوی چاپی آبی را دیده باشید، کنار اسپرسو سه عدد نوشته شده: ۱۰۰ عربیکا، ۵۰/۵۰ و ۳۰/۷۰. این عددها نسبت دو گونهٔ اصلی قهوه در ترکیب دانه است.'),
+          para('اگر منوی چاپی آبی را دیده باشید، کنار اسپرسو سه عدد نوشته شده: ۱۰۰ عربیکا، ۵۰/۵۰ و ۳۰/۷۰. این عددها نسبت دو گونه اصلی قهوه در ترکیب دانه است.'),
           h2('عربیکا'),
-          para('عربیکا معمولاً اسیدیته و عطر بیشتری دارد و طعمش لطیف‌تر است. اسپرسوی صددرصد عربیکا برای کسی است که می‌خواهد نت‌های میوه‌ای و گل‌گونهٔ قهوه را بشنود.'),
+          para('عربیکا معمولاً اسیدیته و عطر بیشتری دارد و طعمش لطیف‌تر است. اسپرسوی صددرصد عربیکا برای کسی است که می‌خواهد نت‌های میوه‌ای و گل‌گونه قهوه را بشنود.'),
           h2('روبوستا'),
-          para('روبوستا کافئین بیشتری دارد، تلخ‌تر و پرقدرت‌تر است و کرمای ضخیم‌تری می‌سازد. ترکیب ۳۰/۷۰ (هفتاد درصد روبوستا) برای کسی است که قهوهٔ کوبنده می‌خواهد.'),
+          para('روبوستا کافئین بیشتری دارد، تلخ‌تر و پرقدرت‌تر است و کرمای ضخیم‌تری می‌سازد. ترکیب ۳۰/۷۰ (هفتاد درصد روبوستا) برای کسی است که قهوه کوبنده می‌خواهد.'),
           block({ blockType: 'pullQuote', quote: 'ترکیب ۵۰/۵۰ جایی وسط این دو است؛ اگر نمی‌دانید کدام را بخواهید، از همین شروع کنید.', attribution: 'پیشخوان آبی' }),
-          para('هر سه را می‌شود پایهٔ نوشیدنی‌های دیگر هم کرد. کافی است به باریستا بگویید.'),
+          para('هر سه را می‌شود پایه نوشیدنی‌های دیگر هم کرد. کافی است به باریستا بگویید.'),
         ]),
       },
     })
@@ -343,7 +343,7 @@ async function run() {
       data: {
         title: 'روی دیوارهای آبی',
         slug: 'on-the-walls',
-        excerpt: 'پرتره‌های پرشور روی زمینهٔ زرد و آبی، و نخلی آرام روی کاغذ کرافت. دیوارهای کافه جای کار هنرمندهاست.',
+        excerpt: 'پرتره‌های پرشور روی زمینه زرد و آبی، و نخلی آرام روی کاغذ کرافت. دیوارهای کافه جای کار هنرمندهاست.',
         layout: 'photo',
         category: sections.artists!.id,
         authors: [team.id],
@@ -351,7 +351,7 @@ async function run() {
         _status: 'published',
         publishedAt: new Date(Date.now() - 864e5).toISOString(),
         content: doc([
-          para('آبی پیش از هر چیز یک کافهٔ هنری است. دیوارها سفید مانده‌اند تا کار هنرمندان رویشان بنشیند و نور آبی سقف، مثل قاب دومی دورشان باشد.'),
+          para('آبی پیش از هر چیز یک کافه هنری است. دیوارها سفید مانده‌اند تا کار هنرمندان رویشان بنشیند و نور آبی سقف، مثل قاب دومی دورشان باشد.'),
           block({ blockType: 'figure', image: wall.id, caption: 'دیوار پرتره‌ها', size: 'full' }),
           para('در این بخش از مجله، هنرمندانی را معرفی می‌کنیم که آثارشان در کافه به نمایش درآمده است؛ با گفت‌وگو، عکس و روایت کارشان.'),
           block({ blockType: 'figure', image: interior.id, caption: 'یک عصر در آبی', size: 'wide' }),
@@ -377,7 +377,7 @@ async function run() {
           publishedAt: new Date().toISOString(),
           content: doc([
             para('ظرافتی به وسعت اقیانوس، در دستان شما. گردنبند چوبی دم نهنگ را در کافه ببینید.'),
-            para('[نمونهٔ محتوا: این نوشته را با اطلاعات واقعی محصول جایگزین کنید.]'),
+            para('[نمونه محتوا: این نوشته را با اطلاعات واقعی محصول جایگزین کنید.]'),
           ]),
         },
       })
@@ -430,16 +430,16 @@ async function run() {
       headline: 'آبی منتظرته',
       lede: 'کافه‌ای برای قهوه، هنر و آدم‌ها؛ در بوشهر.',
       heroImage: interior.id,
-      counterTitle: 'امروز پشت پیشخوان',
+      counterTitle: 'امروز این‌ها را بچش',
       wallTitle: 'روی دیوار',
-      wallText: 'دیوارهای آبی جای کار هنرمندهاست؛ از پرتره‌های پرشور روی زمینهٔ زرد، تا نخلی آرام روی کاغذ کرافت. هر اثر برچسب خودش را دارد.',
+      wallText: 'دیوارهای آبی جای کار هنرمندهاست؛ از پرتره‌های پرشور روی زمینه زرد، تا نخلی آرام روی کاغذ کرافت. هر اثر برچسب خودش را دارد.',
       wallImage: wall.id,
     },
   })
 
   // --- gramophone records (DEMO: synthesized samples, only while the café's own songs are not there;
   // the real ones come from `npm run music:import`)
-  const realTracks = await payload.count({ collection: 'tracks', where: { artist: { not_equals: 'نمونهٔ آزمایشی' } }, overrideAccess: true })
+  const realTracks = await payload.count({ collection: 'tracks', where: { artist: { not_equals: 'نمونه آزمایشی' } }, overrideAccess: true })
   if (DEMO && realTracks.totalDocs === 0) {
     const samples = [
       { file: 'sample-1.wav', art: 'dhow', title: 'غروب لنج', tone: 'sky' },
@@ -450,14 +450,14 @@ async function run() {
     for (const t of samples) {
       const exists = await payload.find({ collection: 'tracks', where: { title: { equals: t.title } }, limit: 1, overrideAccess: true })
       if (exists.docs[0]) continue
-      const sleeve = await image(payload, `art/${t.art}.webp`, `طرح جلد صفحهٔ «${t.title}»`, 'کافه آبی')
+      const sleeve = await image(payload, `art/${t.art}.webp`, `طرح جلد صفحه «${t.title}»`, 'کافه آبی')
       await payload.create({
         collection: 'tracks',
         overrideAccess: true,
         context: ctx(),
         data: {
           title: t.title,
-          artist: 'نمونهٔ آزمایشی',
+          artist: 'نمونه آزمایشی',
           note: 'آهنگ نمونه؛ به‌زودی با موسیقی خود آبی جایگزین می‌شود.',
           sleeve: sleeve.id,
           tone: t.tone as 'sky',

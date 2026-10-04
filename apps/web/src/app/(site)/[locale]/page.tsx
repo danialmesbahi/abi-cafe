@@ -1,24 +1,26 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { preload } from 'react-dom'
 import { formatPrice } from '@/lib/persian'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
+import { HomePicks } from '@/modules/menu/components/HomePicks'
+import { SeasonFeature, type SeasonPick } from '@/modules/menu/components/SeasonFeature'
 import { getMenu, type MenuItemVM } from '@/modules/menu/queries'
 import { Gramophone } from '@/modules/music/components/Gramophone'
 import { getRecords } from '@/modules/music/queries'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
-import { ChalkNote } from '@/modules/site/components/ChalkNote'
 import { HarborHero } from '@/modules/site/components/HarborHero'
-import { HERO_ART } from '@/modules/site/components/heroArt'
+import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
+import { homeOrder } from '@/modules/site/sections'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 import { VoiceLine } from '@/modules/voices/components/VoiceLine'
 import { getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
+import { MenuKey } from '@/ui/HeroLinks'
 import styles from './home.module.css'
 
 export const revalidate = 600
@@ -42,9 +44,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const allItems = menu.categories.flatMap((c) => c.items.map((i) => ({ ...i, emblem: c.emblem, category: c.title })))
   const chosenIds = (home.featuredItems ?? []).map((i) => String(i && typeof i === 'object' ? i.id : i))
   type Featured = MenuItemVM & { emblem: (typeof allItems)[number]['emblem']; category: string }
+  // Seasonal items in their days get their own cards above the picks, so they never repeat below.
+  const seasonal = allItems.filter((i) => i.season) as Featured[]
   const featured = (
     chosenIds.length ? chosenIds.map((id) => allItems.find((i) => i.id === id)).filter(Boolean) : allItems.filter((i) => i.isSpecial || i.isRecommended)
-  ).slice(0, 4) as Featured[]
+  )
+    .filter((i) => !i!.season)
+    .slice(0, 4) as Featured[]
 
   // Give each pick its own illustration (fall back through the set so none repeats).
   const ART_POOL = ['/brand/art/counter.webp', '/brand/art/karak.webp', '/brand/art/whaleshark.webp', '/brand/art/dhow.webp', '/brand/art/palm.webp', '/brand/art/phone.webp']
@@ -55,72 +61,60 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     usedArt.add(art)
     return art
   }
-  // Each drink shows its own drawing on a tiled plate; the scene art is only a fallback.
-  const pickArt = featured.map((it) => ({ src: it.image?.src ?? artFor(it), drawn: Boolean(it.image) }))
-
+  const seasonPicks: SeasonPick[] = seasonal.map((it) => ({
+    slug: it.slug,
+    title: it.title,
+    category: it.category,
+    art: it.image?.src ?? artFor(it),
+    drawn: Boolean(it.image),
+    price: formatPrice(it.price) ?? undefined,
+    season: it.season!,
+  }))
   const chosenPosts = (home.featuredPosts ?? []).filter((p): p is Post => Boolean(p) && typeof p === 'object')
   const journal = (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3)
   const invitedSurvey =
     (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
 
-  // The hero's foreground is the largest paint: fetch the right one (phone / wide) straight away.
-  preload('/brand/hero/front-tall.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.tallAvif, imageSizes: '100vw', media: '(max-width: 759px)', fetchPriority: 'high' })
-  preload('/brand/hero/front-wide.avif', { as: 'image', type: 'image/avif', imageSrcSet: HERO_ART.wideAvif, imageSizes: '100vw', media: '(min-width: 760px)', fetchPriority: 'high' })
+  // No preload hint for the hero drawing: the <img> is in the first HTML with fetchPriority=high,
+  // and a hint here would ride along every prefetch of «/» and make every page download it.
 
   return (
     <>
       {/* 1 · The door */}
-      <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} />
-      {home.announcement && (
-        <div className="wrap" style={{ marginTop: 'var(--s3)' }}>
-          <ChalkNote text={home.announcement} />
-        </div>
-      )}
+      <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} note={home.announcement} />
 
-      {/* 2 · Today at the counter */}
-      <section className={styles.today} aria-labelledby="today-title">
+      {/* Everything below the door, in the order «صفحه اول» chose (the numbers are the default order) */}
+      <HomeFlow order={homeOrder(home.sections)} className={styles.flow}>
+
+      {/* 2 · Today's picks: seasonal items as compact night-blue cards under the title, then the
+          day's choices as the menu's own cards (the hero stays the only full-width moment) */}
+      <section data-slot="today" className={styles.today} aria-labelledby="today-title">
         <div className="wrap">
           <header className={styles.head}>
-            <div>
-              <p className="kicker">پیشخوان</p>
-              <h2 id="today-title" className={styles.h2}>
-                {home.counterTitle || 'امروز پشت پیشخوان'}
+            <div className={styles.headText}>
+              <p className="kicker">پیشنهاد امروز</p>
+              <h2 id="today-title" className={`display ${styles.h2}`}>
+                {home.counterTitle || 'امروز این‌ها را بچش'}
               </h2>
             </div>
-            <Link href="/menu" className="btn btn--blue">
-              همهٔ منو <span className="arrow arrow--fwd" aria-hidden="true" />
-            </Link>
+            <MenuKey href="/menu" className={styles.menuKey}>
+              همه منو
+            </MenuKey>
           </header>
+
+          {seasonPicks.length > 0 && <SeasonFeature picks={seasonPicks} showPrices={menu.settings.showPrices} />}
+
           {featured.length > 0 ? (
-            <ul className={styles.picks}>
-              {featured.map((it, i) => (
-                <li key={it.id} style={{ '--i': i } as React.CSSProperties}>
-                  <Link href={`/menu?item=${encodeURIComponent(it.slug)}`} className={styles.pick}>
-                    <span className={styles.pickArt} data-drawn={pickArt[i]!.drawn || undefined}>
-                      <Image src={pickArt[i]!.src} alt="" width={400} height={400} sizes="(min-width: 960px) 18vw, 42vw" />
-                      {it.isSpecial && <span className={`rubber ${styles.pickRubber}`}>ویژه</span>}
-                    </span>
-                    <span className={styles.pickCat}>{it.category}</span>
-                    <span className={styles.pickName}>{it.title}</span>
-                    {it.specialNote && <span className={styles.pickNote}>{it.specialNote}</span>}
-                    {menu.settings.showPrices && formatPrice(it.price) && (
-                      <span className={`num ${styles.pickPrice}`}>
-                        {formatPrice(it.price)} <small>تومان</small>
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <HomePicks items={featured} showPrices={menu.settings.showPrices} />
           ) : (
-            <p className={styles.muted}>منوی کامل را ببینید؛ پیشنهادهای امروز به‌زودی اینجا می‌آیند.</p>
+            seasonPicks.length === 0 && <p className={styles.muted}>منوی کامل را ببینید؛ پیشنهادهای امروز به‌زودی اینجا می‌آیند.</p>
           )}
         </div>
       </section>
 
       {/* 3 · The gramophone */}
-      <section id="music" className={styles.music} aria-labelledby="music-title">
-        <div className="wrap">
+      <section data-slot="music" id="music" className={styles.music} aria-labelledby="music-title">
+        <div className={`wrap ${styles.musicWrap}`}>
           <header className={styles.musicHead}>
             <p className={styles.musicKicker}>گرامافون آبی</p>
             <h2 id="music-title" className={`display ${styles.musicTitle}`}>
@@ -135,9 +129,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 4 · Light the wall */}
-      <section className={styles.wallSection} aria-labelledby="wall-title">
+      <section data-slot="wall" className={styles.wallSection} aria-labelledby="wall-title">
         <div className={`wrap ${styles.wallGrid}`}>
-          <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نُه پرترهٔ رنگی روی زمینه‌های زرد، آبی و قرمز" />
+          <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نه پرتره رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
             <p className={styles.wallKicker}>روی دیوار</p>
             <h2 id="wall-title" className={styles.wallTitle}>
@@ -156,7 +150,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 5 · The red phone */}
-      <section className={styles.phone} aria-labelledby="phone-title">
+      <section data-slot="phone" className={styles.phone} aria-labelledby="phone-title">
         <div className={`wrap ${styles.phoneGrid}`}>
           <div className={styles.phoneArt}>
             <Image src="/brand/art/phone.webp" alt="تلفن قرمز قدیمی روی میز چوبی" width={600} height={600} sizes="(min-width: 960px) 32vw, 80vw" />
@@ -190,7 +184,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 6 · Journal */}
       {journal.length > 0 && (
-        <section className={styles.journal} aria-labelledby="journal-title">
+        <section data-slot="journal" className={styles.journal} aria-labelledby="journal-title">
           <div className="wrap">
             <header className={styles.head}>
               <div>
@@ -200,7 +194,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </h2>
               </div>
               <Link href="/journal" className="btn btn--ghost">
-                همهٔ نوشته‌ها
+                همه نوشته‌ها
               </Link>
             </header>
             <div className={styles.journalGrid}>
@@ -213,7 +207,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {/* 7 · Visit + survey */}
-      <section className={styles.visit} aria-labelledby="visit-title">
+      <section data-slot="visit" className={styles.visit} aria-labelledby="visit-title">
         <div className={`wrap ${styles.visitGrid}`}>
           <div className={styles.visitCard}>
             <p className={styles.visitKicker}>سر بزنید</p>
@@ -245,6 +239,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+      </HomeFlow>
     </>
   )
 }

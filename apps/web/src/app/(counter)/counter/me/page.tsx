@@ -20,7 +20,7 @@ export default async function MePage() {
         <div>
           <h1 className={styles.boardTitle}>{staff.name}</h1>
           <p className={styles.boardLine}>
-            {staff.title ? `${staff.title} · ` : ''}
+            {staff.title ? `${staff.title} • ` : ''}
             <span dir="ltr">{staff.username ?? staff.email}</span>
           </p>
         </div>

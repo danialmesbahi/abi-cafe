@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache'
 import type { PayloadRequest } from 'payload'
 import { locales, href } from '@/i18n/config'
 
+const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category/[slug]', '/[locale]/journal/category/[slug]/page/[n]']
+
 /**
  * Invalidate statically generated pages after CMS changes.
  * Paths are site paths without the locale prefix ('/menu', '/journal/x').
@@ -25,6 +27,15 @@ export function revalidateSite(paths: string[], req?: PayloadRequest) {
       } catch {
         return // outside Next.js runtime (CLI / seed): nothing to revalidate
       }
+    }
+  }
+  // The journal's other lists (its sections and later pages) are built ahead too: whenever the
+  // journal changes, every one of them is made fresh.
+  if (paths.includes('/journal')) {
+    try {
+      for (const route of JOURNAL_LISTS) revalidatePath(route, 'page')
+    } catch {
+      /* outside Next.js runtime */
     }
   }
   try {

@@ -127,7 +127,7 @@ export function KeyBoard({ people: initial, loginUrl }: { people: PersonVM[]; lo
               <li key={p.id}>
                 <span>
                   {p.name}
-                  {p.title ? ` · ${p.title}` : ''}
+                  {p.title ? ` • ${p.title}` : ''}
                 </span>
                 <button type="button" className={styles.ghostBtn} style={{ color: 'var(--cream)', borderColor: 'var(--cream)' }} onClick={() => void setActive(p, true)}>
                   برگرداندن به تابلو
@@ -277,7 +277,7 @@ function RingSheet({
               })
             }
           >
-            ذخیرهٔ برچسب
+            ذخیره برچسب
           </button>
         )}
 
@@ -319,7 +319,7 @@ function RingSheet({
                       void onKeys(
                         p,
                         held ? p.keys.filter((x) => x !== k.key) : [...p.keys, k.key],
-                        held ? `کلید «${label(k.key)}» از دستهٔ ${p.name} برداشته شد.` : `کلید «${label(k.key)}» به دستهٔ ${p.name} آویزان شد.`,
+                        held ? `کلید «${label(k.key)}» از دسته ${p.name} برداشته شد.` : `کلید «${label(k.key)}» به دسته ${p.name} آویزان شد.`,
                       )
                     }
                   >

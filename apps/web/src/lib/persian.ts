@@ -46,6 +46,19 @@ export function normalizeFa(s: string, opts: { keepCase?: boolean; foldAlef?: bo
   return out.replace(/\s+/g, ' ').trim()
 }
 
+/**
+ * The way the café writes Persian, applied to text before it is stored: no hamza on ه
+ * («همه منو», never «همهٔ منو» or «همۀ منو») and Persian ی / ک instead of the Arabic letters.
+ * Everything else (ZWNJ, tanwin in «مثلاً», digits, spacing) is left exactly as typed.
+ */
+export function cleanFa(s: string): string {
+  return s
+    .replace(/هٔ/g, 'ه')
+    .replace(/ۀ/g, 'ه')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+}
+
 /** Loose search key: also folds آ→ا so «اب» finds «آب». */
 export const searchKey = (s: string) => normalizeFa(s, { foldAlef: true })
 

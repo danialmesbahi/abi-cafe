@@ -1,6 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
+import { useRouter } from 'next/navigation'
 import { useActionState, useEffect, useState } from 'react'
 import { loginAction, type ActionResult } from '../actions'
 import { Eye } from './Eye'
@@ -32,20 +33,24 @@ export function DoorLogin({ art, next = '/counter' }: { art: string | null; next
   const [shake, setShake] = useState(0)
   const [show, setShow] = useState(false)
   const [filled, setFilled] = useState({ id: false, pw: false })
+  const router = useRouter()
 
   useEffect(() => {
     if (!state) return
     if (state.ok) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
       setOpen(true)
-      // A full navigation: the fresh session cookie travels with a plain document request.
-      const t = setTimeout(() => window.location.assign(next), reduce ? 0 : 820)
+      // In-app: the room is fetched while the door is still swinging open (the fresh session
+      // cookie travels with it), so the light pours out straight into «امروز», no reload.
+      // The raw panel is another app: that one is a plain page load.
+      const go = () => (next.startsWith('/admin') ? window.location.assign(next) : router.replace(next))
+      const t = setTimeout(go, reduce ? 0 : 560)
       return () => clearTimeout(t)
     }
     setShake((n) => n + 1)
     const t = setTimeout(() => setShake(0), 450)
     return () => clearTimeout(t)
-  }, [state, next])
+  }, [state, next, router])
 
   const ready = filled.id && filled.pw
 

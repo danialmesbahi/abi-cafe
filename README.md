@@ -50,6 +50,11 @@ npm run dev
 - Site: http://localhost:3000 (menu: `/menu`, QR entry: `/m/t1`)
 - Staff space: http://localhost:3000/counter (sign in with the seeded admin)
 - Raw CMS panel (keeper only): http://localhost:3000/admin
+
+Dev mode compiles each page the first time it is opened and skips caching, so it feels slow.
+To feel the real speed (static pages in a few milliseconds, instant navigation), run the
+production build locally: `npm run preview` (it builds, then serves on port 3000 against
+your dev database without running migrations).
 - On your phone (same Wi-Fi): `http://<this computer's IP>:3000`. Private network addresses
   are allowed in `next.config.ts` (`allowedDevOrigins`); without that, Next.js blocks its dev
   scripts for the phone and nothing on the page responds to taps.

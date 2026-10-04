@@ -47,7 +47,7 @@ export function auditHooks(collection: string, opts: AuditOptions = {}) {
         action: operation,
         collectionSlug: collection,
         docId: String(doc.id),
-        summary: [opts.label?.(doc) ?? String(doc.id), ...changes].join(' · ').slice(0, 480),
+        summary: [opts.label?.(doc) ?? String(doc.id), ...changes].join(' • ').slice(0, 480),
         actorId: String(req.user.id),
         actorName: String((req.user as { name?: string }).name ?? req.user.email ?? ''),
       },

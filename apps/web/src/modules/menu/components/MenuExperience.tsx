@@ -345,11 +345,11 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
                   <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
                   <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
                 </svg>
-                نقشهٔ طعم
+                نقشه طعم
               </button>
             </div>
             {hasAnyItems && (
-              <button type="button" className={styles.die} data-rolling={rolling || undefined} onClick={roll}>
+              <button type="button" className={styles.die} data-key data-rolling={rolling || undefined} onClick={roll}>
                 <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
                   <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
                   <circle cx="10" cy="10" r="2.6" fill="#d8412f" />
@@ -373,7 +373,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
 
       {/* ─────────── search results */}
       {searching && (
-        <section className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجهٔ جستجو">
+        <section className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
           {results.length === 0 ? (
             <p className={styles.noResults}>«{query}» در منو نیست. شاید در کافه باشد؛ از پیشخوان بپرسید.</p>
           ) : (
@@ -464,7 +464,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
             {!hasAnyItems && (
               <div className="empty">
                 <p className="empty__title">منو در حال چیدن است</p>
-                <p>چند دقیقهٔ دیگر سر بزنید، یا از پیشخوان بپرسید امروز چه داریم.</p>
+                <p>چند دقیقه دیگر سر بزنید، یا از پیشخوان بپرسید امروز چه داریم.</p>
               </div>
             )}
             {categories.map((c, ci) => (

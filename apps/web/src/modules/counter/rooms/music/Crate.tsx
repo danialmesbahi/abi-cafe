@@ -313,7 +313,7 @@ function AddSheet({ open, onClose, onAdded, onError }: { open: boolean; onClose:
         <button type="button" className={kit.btn} onClick={() => input.current?.click()}>
           {file ? 'فایل دیگر' : 'انتخاب فایل آهنگ'}
         </button>
-        <span className={styles.fileName}>{file ? `${file.name} · ${faNum(Math.round(file.size / 1024 / 102.4) / 10)} مگابایت` : 'mp3، m4a، ogg یا wav، تا ۱۴ مگابایت'}</span>
+        <span className={styles.fileName}>{file ? `${file.name} • ${faNum(Math.round(file.size / 1024 / 102.4) / 10)} مگابایت` : 'mp3، m4a، ogg یا wav، تا ۱۴ مگابایت'}</span>
         <input
           ref={input}
           type="file"

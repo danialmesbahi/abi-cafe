@@ -43,7 +43,7 @@ export const GalleryBlock: Block = {
       defaultValue: 'strip',
       options: [
         { value: 'strip', label: { fa: 'نوار افقی', en: 'Strip' } },
-        { value: 'contact', label: { fa: 'برگهٔ کنتاکت (شبکه)', en: 'Contact sheet' } },
+        { value: 'contact', label: { fa: 'برگه کنتاکت (شبکه)', en: 'Contact sheet' } },
       ],
     },
   ],

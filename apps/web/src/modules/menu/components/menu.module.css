@@ -545,18 +545,6 @@
   aspect-ratio: 1;
   margin: calc(-1 * var(--s3)) -0.35rem 0;
 }
-.coaster {
-  position: absolute;
-  left: 50%;
-  bottom: 13%;
-  width: 72%;
-  aspect-ratio: 3.2;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: var(--cat-soft, var(--abi-100));
-  border: 2px solid color-mix(in oklab, var(--cat, var(--abi-600)) 30%, transparent);
-  transition: scale var(--t-base) var(--ease-stamp);
-}
 .cardImg {
   position: relative;
   width: 100%;
@@ -577,9 +565,6 @@
 @media (hover: hover) {
   .card:hover .cardImg {
     transform: translateY(-8px) rotate(-3deg);
-  }
-  .card:hover .coaster {
-    scale: 0.88;
   }
 }
 .cardHit:active .cardImg {
@@ -662,6 +647,27 @@
 .cardNew {
   background: var(--abi-400);
   color: var(--abi-950);
+}
+/* a seasonal item: a red calendar tab, and a red rim around the card */
+.cardSeason {
+  position: absolute;
+  inset-block-start: -0.55rem;
+  inset-inline-end: 0.6rem;
+  padding: 0.1rem 0.6rem 0.2rem;
+  border-radius: 6px;
+  background: var(--red-ink);
+  color: #fbf1d9;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  box-shadow: 0 2px 0 #7c1f12;
+}
+.card[data-season] {
+  border-color: var(--red-ink);
+  box-shadow: 0 0 0 1px var(--red-ink);
+}
+.card[data-season] .cardSub {
+  color: var(--red-ink);
+  font-weight: 700;
 }
 .cardPick ~ .cardNew {
   inset-block-start: 2.3rem;
@@ -880,17 +886,6 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--paper);
-}
-.stageCoaster {
-  position: absolute;
-  left: 50%;
-  bottom: 12%;
-  width: 78%;
-  aspect-ratio: 3.2;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: var(--cream);
-  box-shadow: 0 10px 0 -2px var(--abi-700);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sheet[open] .stageImg {
@@ -1810,4 +1805,72 @@
   border-radius: 50%;
   background: var(--abi-100);
   object-fit: contain;
+}
+
+/* ─────────── every button is a key (as .btn in global.css and the hero's keys): a face on a
+   darker base, lifting on hover, sinking onto the base when pressed, leaning toward the mouse
+   (data-key + ui/KeyMagnet). */
+.add,
+.addBig,
+.die,
+.trayBtn {
+  --depth: 4px;
+  --base: var(--abi-950);
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    background-color var(--t-fast),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.add,
+.addBig {
+  box-shadow: 0 var(--depth) 0 var(--base);
+}
+.trayBtn {
+  box-shadow:
+    0 var(--depth) 0 var(--base),
+    0 0 0 4px var(--paper),
+    0 18px 36px -14px rgb(14 18 56 / 0.8);
+}
+.add:hover,
+.addBig:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--base);
+}
+.trayBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 calc(var(--depth) + 2px) 0 var(--base),
+    0 0 0 4px var(--paper),
+    0 20px 36px -14px rgb(14 18 56 / 0.8);
+}
+.add:active,
+.addBig:active {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--base);
+  transition-duration: 70ms;
+}
+.trayBtn:active:not(:disabled) {
+  transform: translateY(var(--depth));
+  box-shadow:
+    0 0 0 var(--base),
+    0 0 0 4px var(--paper),
+    0 10px 24px -14px rgb(14 18 56 / 0.8);
+  transition-duration: 70ms;
+}
+/* the die on the navy masthead: a red key on a deep red base */
+.die {
+  --base: #7c1f12;
+}
+.die[data-key] {
+  box-shadow: 0 var(--depth) 0 var(--base);
+}
+.die:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--base);
+}
+.die:active {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--base);
+  transition-duration: 70ms;
 }

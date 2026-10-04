@@ -140,7 +140,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
       </h2>
       <div className={styles.share}>
         {native && (
-          <button type="button" className={styles.shareBtn} onClick={() => void navigator.share({ title, url }).catch(() => {})}>
+          <button type="button" className={styles.shareBtn} data-key onClick={() => void navigator.share({ title, url }).catch(() => {})}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6" />
             </svg>
@@ -149,7 +149,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
         )}
         <button
           type="button"
-          className={styles.shareBtn}
+          className={styles.shareBtn} data-key
           onClick={() =>
             void navigator.clipboard?.writeText(url).then(() => {
               setCopied(true)
@@ -162,13 +162,13 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
           </svg>
           <span aria-live="polite">{copied ? 'رونوشت شد' : 'رونوشت پیوند'}</span>
         </button>
-        <a className={styles.shareBtn} href={`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer">
+        <a className={styles.shareBtn} data-key href={`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 4 3 11l6 2 2 6 3-4 5 4z" />
           </svg>
           تلگرام
         </a>
-        <a className={styles.shareBtn} href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer">
+        <a className={styles.shareBtn} data-key href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" />
           </svg>

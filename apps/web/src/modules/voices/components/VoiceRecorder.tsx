@@ -240,7 +240,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
       if (err === 'token') tokenRef.current = await fetchToken('voice')
       setPhase({ k: 'error', message })
     } catch (e) {
-      setPhase({ k: 'error', message: (e as Error).message === 'aborted' ? 'ارسال لغو شد.' : 'اتصال در میانهٔ ارسال قطع شد. صدا نگه داشته شده؛ دوباره بفرست.' })
+      setPhase({ k: 'error', message: (e as Error).message === 'aborted' ? 'ارسال لغو شد.' : 'اتصال در میانه ارسال قطع شد. صدا نگه داشته شده؛ دوباره بفرست.' })
     }
   }
 
@@ -295,7 +295,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
 
       {!take && !embedded && (
         <fieldset className={styles.themes} disabled={recording}>
-          <legend className={styles.legend}>دربارهٔ چه می‌خواهی بگویی؟</legend>
+          <legend className={styles.legend}>درباره چه می‌خواهی بگویی؟</legend>
           <div className={styles.chips}>
             {VOICE_THEMES.map((t) => (
               <label key={t} className={styles.chip}>
@@ -323,8 +323,8 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           </RotaryDial>
 
           <div className={styles.status} aria-live="polite">
-            {phase.k === 'idle' && <p>دکمهٔ قرمز را بزن و حرف بزن. تا {toFaDigits(3)} دقیقه.</p>}
-            {phase.k === 'requesting' && <p>مرورگر اجازهٔ استفاده از میکروفون را می‌پرسد…</p>}
+            {phase.k === 'idle' && <p>دکمه قرمز را بزن و حرف بزن. تا {toFaDigits(3)} دقیقه.</p>}
+            {phase.k === 'requesting' && <p>مرورگر اجازه استفاده از میکروفون را می‌پرسد…</p>}
             {recording && (
               <p className={styles.timer}>
                 <span className={styles.redDot} aria-hidden="true" /> در حال ضبط، <span className="num">{formatDuration(elapsed)}</span>
@@ -335,7 +335,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
             {phase.k === 'denied' && (
               <div className="notice notice--error">
                 <p>
-                  <strong>اجازهٔ میکروفون داده نشد.</strong> از تنظیمات مرورگر (نماد قفل کنار نشانی) میکروفون را برای این سایت روشن کن و دوباره بزن. می‌توانی به‌جایش یک فایل صوتی هم بفرستی.
+                  <strong>اجازه میکروفون داده نشد.</strong> از تنظیمات مرورگر (نماد قفل کنار نشانی) میکروفون را برای این سایت روشن کن و دوباره بزن. می‌توانی به‌جایش یک فایل صوتی هم بفرستی.
                 </p>
               </div>
             )}

@@ -1,9 +1,8 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { Logo } from '@/ui/Logo'
+import { MenuKey, PhoneKey } from '@/ui/HeroLinks'
 import { HERO_ART } from './heroArt'
 import styles from './harbor.module.css'
 
@@ -29,7 +28,7 @@ const GREETING: Record<Daypart, string> = {
  * storefront in front. The layers drift apart a little with the pointer and the scroll.
  * Only transforms and opacity move: no clipping, no layout work, nothing that can trap a tap.
  */
-export function HarborHero({ headline, lede }: { headline: string; lede?: string | null }) {
+export function HarborHero({ headline, lede, note }: { headline: string; lede?: string | null; note?: string | null }) {
   const [part, setPart] = useState<Daypart>('day')
   const ref = useRef<HTMLElement>(null)
 
@@ -101,37 +100,54 @@ export function HarborHero({ headline, lede }: { headline: string; lede?: string
         </h1>
         {lede && <p className={styles.lede}>{lede}</p>}
         <div className={styles.ctas}>
-          <Link href="/menu" className={`btn btn--big ${styles.primary}`}>
-            منوی امروز <span className="arrow arrow--fwd" aria-hidden="true" />
-          </Link>
-          <a href="#music" className={`btn ${styles.secondary}`}>
-            یک صفحه بگذار
-          </a>
+          <MenuKey href="/menu" className={styles.primary}>
+            منوی امروز
+          </MenuKey>
+          <PhoneKey href="/voices" className={styles.secondary}>
+            صدا بگذار، صدا بشنو
+          </PhoneKey>
         </div>
       </div>
 
+      {note && (
+        <aside className={styles.aboard} aria-label="امروز در آبی">
+          <div className={styles.board}>
+            <span className={styles.boardKicker}>امروز در آبی</span>
+            <p className={styles.boardText}>{note}</p>
+          </div>
+          <span className={styles.legs} aria-hidden="true" />
+        </aside>
+      )}
       <div className={styles.scene} aria-hidden="true">
         <div className={styles.sea}>
-          <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} />
+          <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) and (min-aspect-ratio: 1/1) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} />
           <span className={styles.dhowTrack}>
             <img src="/brand/hero/dhow.webp" alt="" className={styles.dhow} width={900} height={700} />
           </span>
           <span className={styles.glint} />
         </div>
         <div className={styles.front}>
+          {/* phones: the palm, cut from the very same drawing (same files and sizes, so the
+              browser fetches the picture once) */}
+          <span className={styles.palm} aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcSet={HERO_ART.wideAvif} sizes="(min-width: 760px) 100vw, 170vw" />
+              <img src="/brand/hero/front-wide.webp" srcSet={HERO_ART.wideWebp} sizes="(min-width: 760px) 100vw, 170vw" alt="" className={styles.palmImg} width={2400} height={1100} />
+            </picture>
+          </span>
+          <div className={styles.art}>
+          {/* one drawing everywhere: the wide one (phones see its shop side, ~170vw wide) */}
           <picture>
-            <source media="(min-width: 760px)" type="image/avif" srcSet={HERO_ART.wideAvif} sizes="100vw" />
-            <source media="(min-width: 760px)" type="image/webp" srcSet={HERO_ART.wideWebp} sizes="100vw" />
-            <source type="image/avif" srcSet={HERO_ART.tallAvif} sizes="100vw" />
-            <img src="/brand/hero/front-tall.webp" srcSet={HERO_ART.tallWebp} sizes="100vw" alt="" className={styles.frontImg} width={1200} height={1500} fetchPriority="high" />
+            <source type="image/avif" srcSet={HERO_ART.wideAvif} sizes="(min-width: 760px) 100vw, 170vw" />
+            <img src="/brand/hero/front-wide.webp" srcSet={HERO_ART.wideWebp} sizes="(min-width: 760px) 100vw, 170vw" alt="" className={styles.frontImg} width={2400} height={1100} fetchPriority="high" />
           </picture>
           <span className={styles.sign}>
-            <Logo variant="mark" height={40} decorative />
             <span>کافه آبی</span>
           </span>
           <span className={styles.windowGlow} />
           <span className={`${styles.lamp} ${styles.lampA}`} />
           <span className={`${styles.lamp} ${styles.lampB}`} />
+          </div>
         </div>
       </div>
     </section>

@@ -115,3 +115,21 @@
     display: none;
   }
 }
+
+/* touch screens: the finger moves the light, nothing more; the glass (and its second copy of the
+   picture) is never loaded there */
+.hintTouch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .loupe,
+  .glass {
+    display: none;
+  }
+  .hintMouse {
+    display: none;
+  }
+  .hintTouch {
+    display: inline;
+  }
+}

@@ -519,11 +519,21 @@ function Crate({
   }, [listRef])
 
   // the whole crate, in its own panel (a modal dialog: Escape and a tap outside close it)
+  // The panel itself takes focus when it opens (Tab then reaches the close key), and a tap that
+  // closes it leaves no focus ring behind on «همه»; Escape still hands focus back to it.
+  const byPointer = useRef(false)
   useEffect(() => {
     const d = sheet.current
     if (!d) return
-    if (open && !d.open) d.showModal()
+    if (open && !d.open) {
+      d.showModal()
+      d.focus({ preventScroll: true })
+    }
     if (!open && d.open) d.close()
+    if (!open && byPointer.current) {
+      byPointer.current = false
+      ;(document.activeElement as HTMLElement | null)?.blur()
+    }
   }, [open])
   const pickFromSheet = (rec: RecordVM) => {
     setOpen(false)
@@ -633,6 +643,9 @@ function Crate({
         ref={sheet}
         className={styles.sheet}
         aria-labelledby="crate-all-title"
+        tabIndex={-1}
+        onPointerDown={() => (byPointer.current = true)}
+        onKeyDown={() => (byPointer.current = false)}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === e.currentTarget && setOpen(false)}
       >

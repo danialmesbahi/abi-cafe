@@ -87,14 +87,15 @@ the admin (the seed does this automatically for files it finds).
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card has the print of its
-  month (twelve) or its season (four) in a framed window, sharp and whole, on a ground of the
-  print's own sky colour; the drink stands on the window's lower edge in front of the print's
-  open sky (never on its fruit and flowers), with its shadow on the sill (`public/brand/seasons/<theme>.webp`, colours in
+  month (twelve) or its season (four) in a frame of its own, sharp and whole, on a ground of the
+  print's own sky colour; the drink never sits on the picture: it stands on the card's ground
+  beside it, with a soft shadow (`public/brand/seasons/<theme>.webp`, colours in
   `seasonThemes.module.css`, chosen from the dates by `seasonTheme`: one month → that month,
   inside one season → the season, across seasons → its middle day, so Yalda wears Azar's
   pomegranates). Every print is the same composition: an open field of sky on its left two
-  fifths (where the drink stands), the month's motifs on the right; no cup in the picture.
-  Narrow cards put the window on top and the words below; a wide card sets them side by side.
+  fifths, the month's motifs on the right; no cup in the picture. A narrow card is three
+  bands: the print across the top, the drink beside its season and name, then the countdown
+  and the key across the whole width. A wide one sets print, drink and words side by side.
   Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
   drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
@@ -111,7 +112,8 @@ the admin (the seed does this automatically for files it finds).
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into
-  the words beside it). On a desktop the gramophone stands on the same line as the crate's shelf. Under it a
+  the words beside it). On a desktop the gramophone stands on the same line as the crate's shelf, stepped a little
+  left so the air at the section's edge matches the air in front of its horn. Under it a
   deck: an «on air» red dot, the title, a groove for the time (playback controls always run
   left to right) and round keys on their own bases, like the hero's (previous, a cream
   play/pause, next). The crate is a row of whole sleeves standing on a walnut shelf (three on
@@ -121,9 +123,10 @@ the admin (the seed does this automatically for files it finds).
   playing sleeve wears dancing bars. The records are a queue: when one ends the next goes
   on. On a phone the gramophone, the deck and the crate share one screen.
 - **The wall «دیوار را روشن کن»**: the portrait wall in the dark under a warm lamp that
-  follows the hand (and drifts by itself when idle). Press and hold inside the light and you
-  lean in: a round glass with a cream rim opens under the lamp and shows the brushwork up
-  close, following you while you hold. The picture can't be dragged out, selected or saved
+  follows the hand (and drifts by itself when idle). With a mouse, press and hold inside the
+  light and you lean in: a round glass with a cream rim opens under the lamp and shows the
+  brushwork up close, following you while you hold. On a touch screen the finger only moves
+  the light (no glass). The picture can't be dragged out, selected or saved
   with a long press.
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a

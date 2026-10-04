@@ -2,8 +2,8 @@
    The hero is the page's only full-width moment, so these stay inside the content width, under
    the section's title. One card spans the row; two or three sit side by side; phones stack them.
    Each card wears its month's or season's print (seasonThemes.module.css: the picture and its
-   colours) in a framed window; the drink stands in front of the print's open sky, the words
-   sit on the card's ground of the same colour. Bold enough to be seen, calm enough not to compete with the harbour above. */
+   colours) in a frame of its own; the drink stands beside it on the card's ground (never on
+   the picture), and the words sit on that ground too. Bold enough to be seen, calm enough not to compete with the harbour above. */
 .cards {
   list-style: none;
   display: grid;
@@ -23,12 +23,10 @@
   container-type: inline-size;
 }
 .card {
-  --drink: clamp(6.75rem, 32cqi, 9rem);
+  --drink: clamp(5.5rem, 25cqi, 7rem);
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-areas: 'scene' 'text';
-  grid-template-rows: auto 1fr;
   height: 100%;
   overflow: hidden;
   border-radius: 22px;
@@ -47,13 +45,56 @@
   box-shadow: 0 24px 40px -22px rgb(14 18 56 / 0.8);
 }
 
-/* the month's print, framed: a window across the top of a narrow card, sharp and whole (no
-   fade), on the card's ground a step deeper than its sky */
+/* Three parts that never overlap: the month's print in its own frame, the drink on the card's
+   ground, and the words. A narrow card stacks them in bands: the print across the top; the
+   drink beside its season and name; then the countdown and the key across the whole width.
+   A wide one sets print, drink and words side by side. */
+.card {
+  grid-template-columns: var(--drink) minmax(0, 1fr);
+  grid-auto-rows: auto;
+  column-gap: 0.9rem;
+  align-content: start;
+  padding: 10px 1.1rem 1.15rem;
+}
+.card .text {
+  display: contents;
+}
+.card .kicker {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  margin-block-start: 0.6rem;
+}
+.card .name {
+  grid-column: 2;
+  grid-row: 3;
+}
+.card .note {
+  grid-column: 2;
+  grid-row: 4;
+  align-self: start;
+}
+.card .clock,
+.card .track,
+.card .never,
+.card .foot {
+  grid-column: 1 / -1;
+}
+.card .clock {
+  margin-block-start: 0.55rem;
+}
+.card .track,
+.card .never {
+  margin-block-start: 0.3rem;
+}
+
+/* the month's print, framed: sharp and whole, nothing laid over it (10px from the card's edge) */
 .scene {
-  grid-area: scene;
+  grid-column: 1 / -1;
+  grid-row: 1;
   position: relative;
-  height: clamp(7.75rem, 38cqi, 10.5rem);
-  margin: 10px 10px 0;
+  height: clamp(6.75rem, 32cqi, 9.5rem);
+  margin-inline: calc(10px - 1.1rem);
   overflow: hidden;
   border-radius: 15px;
   pointer-events: none;
@@ -67,48 +108,42 @@
 }
 .sceneImg {
   object-fit: cover;
-  object-position: 50% 62%;
+  object-position: 62% 60%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
 .card:hover .sceneImg {
   transform: scale(1.03);
 }
 
-/* the drink itself, nothing under it, standing on the window's lower edge in front of the
-   print's open sky: every print keeps its first two fifths (from the left) empty, so the drink
-   never lands on the month's fruit and flowers, whatever the item. The picture is never
-   mirrored, so the drink is placed with physical left, like the picture. */
+/* the drink itself, nothing under it but its shadow, standing on the card's own ground */
 .art {
-  grid-area: scene;
+  grid-column: 1;
+  grid-row: 2 / span 3;
   position: relative;
-  z-index: 1;
   display: grid;
   place-items: end center;
   align-self: end;
-  justify-self: left;
   width: var(--drink);
   aspect-ratio: 1;
-  margin-left: calc(10px + 21% - var(--drink) / 2);
-  margin-block-end: 4px;
+  margin-block-start: 0.5rem;
 }
-/* its shadow on the window's sill */
 .art::before {
   content: '';
   position: absolute;
   z-index: -1;
   left: 16%;
   right: 16%;
-  bottom: 1%;
+  bottom: 4%;
   height: 12%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(6 9 34 / 0.45), transparent);
+  background: radial-gradient(closest-side, rgb(6 9 34 / 0.38), transparent);
 }
 .img {
   position: relative;
   width: 96%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 6px 8px rgb(6 9 34 / 0.3));
+  filter: drop-shadow(0 6px 8px rgb(6 9 34 / 0.25));
   transform-origin: 50% 92%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
@@ -126,41 +161,45 @@
 .art:not([data-drawn])::before {
   display: none;
 }
-.text {
-  grid-area: text;
-  padding: 0.7rem 1.1rem 1.1rem;
-}
 
-/* a wide card (one seasonal item on a tablet or a desktop): the framed print on the drink's
-   side, the words on the card's own ground beside it */
+/* a wide card (one seasonal item on a tablet or a desktop): print, drink, words, side by side */
 @container (min-width: 600px) {
   .card {
-    --drink: clamp(8.5rem, 22cqi, 11.5rem);
-    grid-template-areas: 'scene text';
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    --drink: clamp(8.5rem, 19cqi, 11rem);
+    grid-template-areas: 'scene art text';
+    grid-template-columns: minmax(0, 0.95fr) var(--drink) minmax(0, 1fr);
     grid-template-rows: auto;
-    min-height: 16rem;
+    column-gap: 1.5rem;
+    align-content: stretch;
+    padding: 0;
+    min-height: 15rem;
     background: linear-gradient(to left, var(--st-sky), var(--st-deep) 75%);
   }
   .card:dir(ltr) {
     background: linear-gradient(to right, var(--st-sky), var(--st-deep) 75%);
   }
   .scene {
+    grid-area: scene;
     height: auto;
     margin: 12px;
     margin-inline-end: 0;
   }
   .art {
-    margin-left: calc(12px + 22% - var(--drink) / 2);
-    margin-block-end: 16px;
+    grid-area: art;
+    align-self: center;
+    margin: 0;
   }
-  .card:dir(ltr) .art {
-    margin-left: calc(22% - var(--drink) / 2);
-  }
-  .text {
+  .card .text {
+    grid-area: text;
+    display: grid;
     align-self: center;
     padding-block: 1.4rem 1.5rem;
-    padding-inline: 1.75rem 2rem;
+    padding-inline-end: 2rem;
+  }
+  .card .text > * {
+    grid-column: auto;
+    grid-row: auto;
+    margin-block-start: 0;
   }
 }
 

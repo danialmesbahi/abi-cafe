@@ -41,15 +41,17 @@
     display: contents;
   }
   /* it stands on the same line as the crate's shelf (the drawing's base is 7% above the
-     picture's bottom edge), as tall as the section allows, centred in its column */
+     picture's bottom edge). The drawing's weight is its wooden box, on the picture's right,
+     so the stage steps left (physical: the picture is never mirrored) to leave the same air
+     at the section's edge as between the horn's waves and the words. */
   .stage {
     grid-column: 1;
     grid-row: 1 / span 2;
     align-self: end;
-    width: min(100%, 37rem, calc(100svh - 9rem));
+    width: min(100%, 34rem, calc(100svh - 10rem));
     margin-block: 0 -5.5%;
-    translate: none;
-    --wave-to: 1.28;
+    translate: -6% 0;
+    --wave-to: 1.16;
   }
   .side {
     grid-column: 2;
@@ -568,6 +570,10 @@
   outline: 3px solid var(--cream);
   outline-offset: 2px;
 }
+/* the panel takes focus itself when it opens (no ring on its close key after a tap) */
+.sheet:focus {
+  outline: none;
+}
 
 .railWrap {
   position: relative;
@@ -848,9 +854,7 @@
   --depth: 4px;
   --kbase: #060922;
   background: var(--abi-800);
-  box-shadow:
-    inset 0 0 0 1.5px rgb(244 229 191 / 0.22),
-    0 var(--depth) 0 var(--kbase);
+  box-shadow: 0 var(--depth) 0 var(--kbase);
   transition:
     transform 160ms var(--ease-light),
     box-shadow 160ms var(--ease-light),
@@ -862,16 +866,12 @@
 .toggle:hover {
   background: var(--abi-700);
   transform: translateY(-2px);
-  box-shadow:
-    inset 0 0 0 1.5px rgb(244 229 191 / 0.3),
-    0 calc(var(--depth) + 2px) 0 var(--kbase);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--kbase);
 }
 .arrow:active:not(:disabled),
 .toggle:active {
   transform: translateY(var(--depth));
-  box-shadow:
-    inset 0 0 0 1.5px rgb(244 229 191 / 0.22),
-    0 0 0 var(--kbase);
+  box-shadow: 0 0 0 var(--kbase);
   transition-duration: 70ms;
 }
 .toggle[aria-pressed='true'] {
@@ -884,7 +884,7 @@
   box-shadow: 0 calc(var(--depth) + 2px) 0 var(--kbase);
 }
 .arrow:disabled {
-  box-shadow: inset 0 0 0 1.5px rgb(244 229 191 / 0.22);
+  box-shadow: none;
 }
 
 /* ─── the whole crate, in its own panel: «همه» opens it over the page, so nothing below moves.

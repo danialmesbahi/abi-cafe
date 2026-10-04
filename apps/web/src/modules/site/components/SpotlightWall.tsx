@@ -7,8 +7,9 @@ import styles from './spotlight.module.css'
 /**
  * «دیوار را روشن کن». The portrait wall in the dark; a warm spotlight follows your finger or
  * cursor like a gallery lamp. Idle, the light drifts across the paintings by itself.
- * Press and hold inside the light and you lean in: a round glass opens under the lamp and the
- * brushwork comes up close; it follows you while you hold, and lets go when you do.
+ * With a mouse, press and hold inside the light and you lean in: a round glass opens under the
+ * lamp and the brushwork comes up close; it follows you while you hold, and lets go when you do.
+ * On a touch screen the finger only moves the light (no glass).
  * The picture itself can't be dragged out, selected or saved by a long press.
  * One CSS gradient and one clipped layer, updated once per frame: no canvas, no layout work.
  */
@@ -61,12 +62,12 @@ export function SpotlightWall({ src, alt, blur }: { src: string; alt: string; bl
       kick()
     }
     const move = (e: PointerEvent) => at(e)
-    // press and hold: lean in (a mouse at once, a finger after a beat, so a swipe still scrolls)
+    // press and hold with a mouse: lean in. A finger only moves the light.
     const down = (e: PointerEvent) => {
       at(e)
-      if (e.button > 0) return
+      if (e.button > 0 || e.pointerType !== 'mouse') return
       clearTimeout(hold)
-      hold = window.setTimeout(() => (el.dataset.loupe = ''), e.pointerType === 'mouse' ? 120 : 260)
+      hold = window.setTimeout(() => (el.dataset.loupe = ''), 120)
     }
     const noMenu = (e: Event) => e.preventDefault()
     const io = new IntersectionObserver(([en]) => {
@@ -108,7 +109,8 @@ export function SpotlightWall({ src, alt, blur }: { src: string; alt: string; bl
       </div>
       <span className={styles.glass} aria-hidden="true" />
       <p className={styles.hint} aria-hidden="true">
-        روی دیوار بکش؛ نگه دار تا نزدیک‌تر ببینی
+        <span className={styles.hintMouse}>روی دیوار بکش؛ نگه دار تا نزدیک‌تر ببینی</span>
+        <span className={styles.hintTouch}>انگشتت را روی دیوار بکش</span>
       </p>
     </div>
   )

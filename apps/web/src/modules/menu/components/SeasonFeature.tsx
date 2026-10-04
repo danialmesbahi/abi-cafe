@@ -154,9 +154,9 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
   // the season turns over by itself: every few seconds the next card (the deck deals, the rail
   // slides). It waits while the mouse is over it, while a key inside has focus, while it is off
   // screen or the tab is hidden, for a while after a finger touches it, and never moves with
-  // reduced motion; the guest's own key stops and starts it.
+  // reduced motion. Nothing to press: the rows (the dots on a phone) and the card's edges still
+  // deal by hand.
   const box = useRef<HTMLDivElement>(null)
-  const [paused, setPaused] = useState(false)
   const [still, setStill] = useState(true)
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
@@ -176,7 +176,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
       document.removeEventListener('visibilitychange', vis)
     }
   }, [n])
-  const running = n > 1 && (deck || !wide) && !paused && !still && !hover && !focus && seen && awake
+  const running = n > 1 && (deck || !wide) && !still && !hover && !focus && seen && awake
   const next = useRef(() => {})
   next.current = () => (deck ? deal(top + 1) : go(at + 1 >= n ? 0 : at + 1))
   useEffect(() => {
@@ -279,32 +279,6 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
               </li>
             ))}
           </ol>
-          <div className={s.indexFoot}>
-            <button type="button" className={s.pageKey} data-key aria-label="کارت قبلی" onClick={() => deal(top - 1)}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <span className={s.whereText} aria-live="polite">
-              {toFaDigits(top + 1)} از {toFaDigits(n)}
-            </span>
-            <button type="button" className={s.pageKey} data-key aria-label="کارت بعدی" onClick={() => deal(top + 1)}>
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <button type="button" className={s.pauseKey} aria-label={paused ? 'ادامه ورق خوردن خودکار' : 'نگه داشتن ورق خوردن خودکار'} aria-pressed={paused} onClick={() => setPaused((v) => !v)} hidden={still}>
-              {paused ? (
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                  <path d="M8 5.5v13l10-6.5z" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                  <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" />
-                </svg>
-              )}
-            </button>
-          </div>
         </nav>
       )}
 
@@ -314,17 +288,6 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
           {live.map((p, i) => (
             <button key={i === at ? `${p.slug}-${at}` : p.slug} type="button" className={s.dotKey} aria-label={`کارت ${toFaDigits(i + 1)}: ${p.title}`} aria-current={i === at || undefined} onClick={() => go(i)} />
           ))}
-          <button type="button" className={s.pauseKey} aria-label={paused ? 'ادامه ورق خوردن خودکار' : 'نگه داشتن ورق خوردن خودکار'} aria-pressed={paused} onClick={() => setPaused((v) => !v)} hidden={still}>
-              {paused ? (
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                  <path d="M8 5.5v13l10-6.5z" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                  <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" />
-                </svg>
-              )}
-            </button>
         </div>
       )}
     </div>

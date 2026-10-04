@@ -106,7 +106,8 @@ the admin (the seed does this automatically for files it finds).
   behind away from it; on a phone they shift as the card travels up the screen; the garland
   sways slowly (none of it with reduced motion). The panel has a fine dashed stitch inside its
   edge, like a hand-made card; the season's word sits on a ribbon across its top; the drink
-  stands large in a soft light of its own beside its name; under them the clock is one little
+  stands large in a soft light of its own beside its name (on a phone the card is a small
+  poster: the ribbon, the drink large in the middle, its name in big letters under it); under them the clock is one little
   frame of four windows (days, hours, minutes, seconds, each a number over its word, the days in
   the month's colour), then the countdown's line, its last day, the key and the price on a tag
   (a wide card sets all of it beside the drink). The key and the line wear the month's own
@@ -122,15 +123,14 @@ the admin (the seed does this automatically for files it finds).
   colours show at the edges, so you see that there are more and how many). Beside it, the
   season's list is a cream card of its own, «این فصل در آبی», every item a row in its card's
   colours (its drink on a round tile of its sky, name, season, days left on a small pill); the
-  one in hand is lit in its card's sky and edged in its colour, with «۲ از ۴», the last and next
-  keys and a round pause key under it. A row, a key, a card's edge, the arrow keys or a throw
-  with the mouse deal: the top card slides off to the side and slips under the deck while the
+  one in hand is lit in its card's sky and edged in its colour; no keys or counter under it. A
+  row, a card's edge, the arrow keys or a throw with the mouse deal: the top card slides off to the side and slips under the deck while the
   rest move up. **The season turns over by itself**: every six and a half seconds the deck deals
   the next card (on a phone the rail slides to it), a thin line along the lit row (on a phone,
   the dot in view) filling until it does. It waits while the mouse is over it, while a key
   inside has keyboard focus, while it is off screen or the tab is hidden, and for a while after
-  a finger touches it; the round key stops and starts it, and with reduced motion it never
-  moves by itself. The whole card is one link. One card spans the row;
+  a finger touches it, and with reduced motion it never moves by itself (nothing to press: on a
+  phone the dots only show which card is in view and how long until the next). The whole card is one link. One card spans the row;
   two or three sit side by side; phones stack them, each about a third of the screen. Then the
   day's picks as **the menu's own cards** (`HomePicks` renders `ItemCard`), so the homepage and
   the menu read as one place; + puts the drink on the same tray the menu shows. On the menu, a

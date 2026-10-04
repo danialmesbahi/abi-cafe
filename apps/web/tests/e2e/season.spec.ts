@@ -78,7 +78,7 @@ test('several at once ride a rail on a phone: side by side, swiped, with dots', 
 test.describe('a desktop with four or more', () => {
   test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false })
 
-  test("they become the season's deck: the list names every card, a key or a row deals the next", async ({ page }) => {
+  test("they become the season's deck: the list names every card, a row brings its card up", async ({ page }) => {
     const on = { seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end }
     for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(on, slug)
     await page.goto('/')
@@ -90,10 +90,8 @@ test.describe('a desktop with four or more', () => {
     const name = await first.locator('strong').textContent()
     // the card in hand is the marked row's; the others lie under it
     await expect(page.locator('[data-pos="0"] h3')).toHaveText(name!)
-    await list.getByRole('button', { name: 'کارت بعدی' }).click()
-    await expect(page.locator('[data-pos="0"] h3')).not.toHaveText(name!)
-    await expect(list.getByText(/^۲ از /)).toBeVisible()
-    // a row brings its own card to the top
+    // no keys under the list: it deals by itself, and a row brings its own card to the top
+    await expect(list.getByRole('button', { name: 'کارت بعدی' })).toHaveCount(0)
     const last = rows.last().getByRole('button')
     const lastName = await last.locator('strong').textContent()
     await last.click()
@@ -102,7 +100,7 @@ test.describe('a desktop with four or more', () => {
     for (const slug of [SECOND, ...MORE]) await setSeason(OFF, slug)
   })
 
-  test('the deck deals by itself every few seconds, waits under the mouse, and its key stops it', async ({ page }) => {
+  test('the deck deals by itself every few seconds and waits under the mouse', async ({ page }) => {
     const on = { seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end }
     for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(on, slug)
     await page.goto('/')
@@ -115,12 +113,6 @@ test.describe('a desktop with four or more', () => {
     // under the mouse it waits
     await page.locator('[data-pos="0"]').hover()
     const held = await top.textContent()
-    await page.waitForTimeout(7_500)
-    await expect(top).toHaveText(held!)
-    // the round key stops it, even with the mouse away
-    await list.getByRole('button', { name: 'نگه داشتن ورق خوردن خودکار' }).click()
-    await expect(list.getByRole('button', { name: 'ادامه ورق خوردن خودکار' })).toHaveAttribute('aria-pressed', 'true')
-    await page.mouse.move(2, 2)
     await page.waitForTimeout(7_500)
     await expect(top).toHaveText(held!)
     for (const slug of [SECOND, ...MORE]) await setSeason(OFF, slug)

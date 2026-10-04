@@ -151,8 +151,8 @@
 /* the season's list (a desktop's deck): a cream card of its own, «این فصل در آبی», every
    item a row in its own card's colours (a round tile with its drink, its name, its season and
    the days left); the one in hand is lit in its card's sky, edged in its colour, and a thin line
-   under it fills until the next card is dealt. The keys under it deal the last or the next,
-   and the round key stops or starts the dealing. */
+   under it fills until the next card is dealt. No keys under it: the deck deals by itself,
+   and a row brings its own card up. */
 .index {
   display: none;
 }
@@ -311,88 +311,6 @@
     transform: scaleX(1);
   }
 }
-.indexFoot {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding-inline: 0.4rem;
-}
-.whereText {
-  min-width: 3.5rem;
-  text-align: center;
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--abi-700);
-  white-space: nowrap;
-}
-/* the round key that stops or starts the dealing: quiet, at the far end */
-.pauseKey {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-inline-start: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(27 37 99 / 0.08);
-  color: var(--abi-900);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 200ms ease;
-}
-.pauseKey[hidden] {
-  display: none;
-}
-@media (hover: hover) {
-  .pauseKey:hover {
-    background: rgb(27 37 99 / 0.14);
-  }
-}
-.pauseKey:focus-visible {
-  outline: 3px solid var(--abi-500);
-  outline-offset: 2px;
-}
-.dots .pauseKey {
-  width: 36px;
-  height: 36px;
-  margin-inline-start: 0.5rem;
-}
-/* the keys: a navy face on a darker base, like every key on the site */
-.pageKey {
-  --depth: 4px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--abi-900);
-  color: var(--cream);
-  box-shadow: 0 var(--depth) 0 #060922;
-  cursor: pointer;
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-@media (hover: hover) {
-  .pageKey:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 calc(var(--depth) + 2px) 0 #060922;
-  }
-}
-.pageKey:active {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 #060922;
-  transition-duration: 70ms;
-}
-.pageKey:focus-visible {
-  outline: 3px solid var(--abi-500);
-  outline-offset: 3px;
-}
-
 /* a phone: under the rail a dot per card (the one in view is a short bar) */
 .dots {
   position: relative;
@@ -459,7 +377,6 @@
   border-radius: 8px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pageKey,
   .row,
   .dotKey::before,
   .season[data-many] .cards > li {
@@ -512,21 +429,24 @@
 .card {
   /* the crown above the panel, where the garland hangs */
   --band: clamp(4.4rem, 21cqi, 6.5rem);
-  --drink: clamp(7.5rem, 40cqi, 11.5rem);
+  --drink: clamp(9rem, 54cqi, 14rem);
   /* the floor under the panel, where the bottom strip lies */
   --floor: clamp(1.7rem, 8cqi, 2.6rem);
   align-content: stretch;
   padding: var(--band) 9px var(--floor);
   background: var(--st-deep);
 }
+/* a narrow card (a phone) is a small poster: the ribbon, then the drink large in the middle,
+   its name in big letters under it, then the clock and the rest */
 .panel {
   display: grid;
-  grid-template-columns: var(--drink) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'kick kick'
-    'art head'
-    'body body';
-  grid-template-rows: auto auto 1fr;
+    'kick'
+    'art'
+    'head'
+    'body';
+  grid-template-rows: auto auto auto 1fr;
   column-gap: 0.85rem;
   align-content: start;
   padding: 1.5rem 0.95rem 1.7rem;
@@ -547,7 +467,8 @@
   align-self: center;
   gap: 0.3rem;
   min-width: 0;
-  padding-block: 0.4rem 0.2rem;
+  padding-block: 0.15rem 0.5rem;
+  text-align: center;
 }
 .body {
   grid-area: body;
@@ -658,8 +579,10 @@
   display: grid;
   place-items: end center;
   align-self: center;
+  justify-self: center;
   width: var(--drink);
   aspect-ratio: 1;
+  margin-block-start: 0.5rem;
   /* a soft light behind the drink, so it reads first */
   background: radial-gradient(closest-side, var(--st-halo), transparent);
 }
@@ -718,18 +641,22 @@
     column-gap: 1.6rem;
     padding: 1.6rem 2rem 2rem;
   }
+  .kicker {
+    justify-self: start;
+  }
   .art {
-    justify-self: center;
+    margin-block-start: 0;
   }
   .head {
     padding-block: 0.6rem 0;
+    text-align: start;
   }
 }
 
 /* phones: a little tighter, so two or three specials never fill the screen */
 @media (max-width: 639px) {
   .card .name {
-    font-size: 1.6rem;
+    font-size: 2rem;
   }
   .card .foot {
     gap: 0.4rem 0.8rem;
@@ -749,6 +676,7 @@
   align-items: center;
   gap: 0.4rem;
   grid-area: kick;
+  justify-self: center;
   width: fit-content;
   padding: 0.2rem 0.7rem 0.2rem 0.6rem;
   border-radius: 999px;

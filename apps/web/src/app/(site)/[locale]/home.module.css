@@ -11,6 +11,12 @@
   font-size: clamp(2rem, 7vw, 3rem);
   line-height: 1.2;
 }
+/* a narrow phone keeps «امروز این‌ها را بچش» and the «همه منو» key on one line */
+@media (max-width: 399px) {
+  .h2:global(.display) {
+    font-size: 1.75rem;
+  }
+}
 .muted {
   color: var(--fg-muted);
 }
@@ -286,4 +292,19 @@
 .surveyTitle {
   font-size: var(--step-2);
   font-weight: 900;
+}
+
+/* ─── phones: every section breathes a little less, so the homepage stays a short walk */
+@media (max-width: 759px) {
+  .today,
+  .music,
+  .wallSection,
+  .phone,
+  .journal,
+  .visit {
+    padding-block: var(--s5);
+  }
+  .phoneArt {
+    width: min(62%, 16rem);
+  }
 }

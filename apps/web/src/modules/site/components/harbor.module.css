@@ -16,7 +16,10 @@
   isolation: isolate;
   overflow: hidden;
   margin-block-start: calc(-1 * var(--header-space));
-  height: max(100svh, calc(var(--front-h) + 12.5rem));
+  /* --copy-room: the sky the words need above the drawing (header, chip, headline, line and
+     keys), so a short screen grows the hero instead of setting the keys on the shop's sign */
+  --copy-room: 16.5rem;
+  height: max(100svh, calc(var(--front-h) + var(--copy-room)));
   color: var(--abi-900);
   background: var(--sky);
   --sky: linear-gradient(180deg, #8fc0ea 0%, #bfdcf3 55%, #e3f0f9 100%);
@@ -27,7 +30,13 @@
    harbour and the words fill the view and the next section's edge shows below. */
 @media (display-mode: standalone) and (max-width: 759px), (display-mode: standalone) and (max-aspect-ratio: 1/1) {
   .hero {
-    height: max(calc(var(--front-h) + 12.5rem), calc(100svh - 10rem));
+    height: max(calc(var(--front-h) + var(--copy-room)), calc(100svh - 10rem));
+  }
+}
+/* below 370px the two keys stack, so the words need one key's height more */
+@media (max-width: 369px) {
+  .hero {
+    --copy-room: 20.5rem;
   }
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {

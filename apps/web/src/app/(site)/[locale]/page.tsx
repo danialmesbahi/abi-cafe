@@ -198,8 +198,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </Link>
             </header>
             <div className={styles.journalGrid}>
-              {journal.map((p) => (
-                <PostCard key={p.id} post={p} />
+              {journal.map((p, i) => (
+                <PostCard key={p.id} post={p} variant={i === 0 ? 'default' : 'row'} />
               ))}
             </div>
           </div>

@@ -5,7 +5,7 @@ import { MediaImage } from '@/ui/MediaImage'
 import styles from './postcard.module.css'
 
 /** One journal story as a card: image, section, title, standfirst, date and reading time. */
-export function PostCard({ post, variant = 'default', priority }: { post: Post; variant?: 'default' | 'lead' | 'compact'; priority?: boolean }) {
+export function PostCard({ post, variant = 'default', priority }: { post: Post; variant?: 'default' | 'lead' | 'compact' | 'row'; priority?: boolean }) {
   const cat = typeof post.category === 'object' ? (post.category as JournalCategory | null) : null
   return (
     <article className={styles.card} data-variant={variant}>

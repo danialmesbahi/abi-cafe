@@ -121,3 +121,27 @@
 .card[data-variant='compact'] .title {
   font-size: var(--step-0);
 }
+
+/* row: a full card from 700px; on a phone, a thumbnail beside the title (the homepage's
+   second and third stories, so three stories stay one short stack) */
+@media (max-width: 699px) {
+  .card[data-variant='row'] .link {
+    grid-template-columns: 7rem 1fr;
+    grid-template-rows: auto;
+    border-radius: var(--r-2);
+  }
+  .card[data-variant='row'] .media {
+    aspect-ratio: auto;
+    min-height: 7rem;
+  }
+  .card[data-variant='row'] .body {
+    padding: var(--s1) var(--s2);
+    align-content: center;
+  }
+  .card[data-variant='row'] .title {
+    font-size: var(--step-0);
+  }
+  .card[data-variant='row'] .excerpt {
+    display: none;
+  }
+}

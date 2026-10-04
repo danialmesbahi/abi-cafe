@@ -28,6 +28,7 @@ import { Tracks } from './modules/music/collections/Tracks'
 import { MenuCategories } from './modules/menu/collections/MenuCategories'
 import { PriceChanges } from './modules/menu/collections/PriceChanges'
 import { MenuItems } from './modules/menu/collections/MenuItems'
+import { StaffPhotos } from './modules/identity/collections/StaffPhotos'
 import { HomePage, SiteSettings } from './modules/site/globals'
 import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
 import { Surveys } from './modules/surveys/collections/Surveys'
@@ -91,6 +92,7 @@ export default buildConfig({
   collections: [
     // identity
     Users,
+    StaffPhotos,
     AuditLog,
     // media
     Media,
@@ -152,6 +154,7 @@ export default buildConfig({
       enabled: useS3,
       collections: {
         media: { prefix: 'media' },
+        'staff-photos': { prefix: 'staff-photos' },
         voices: { prefix: 'voices' },
         'voice-photos': { prefix: 'voice-photos' },
         tracks: { prefix: 'tracks' },

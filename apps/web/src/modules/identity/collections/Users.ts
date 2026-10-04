@@ -115,6 +115,14 @@ export const Users: CollectionConfig = {
       access: { create: allowField('staff'), update: allowField('staff') },
     },
     {
+      name: 'photo',
+      type: 'upload',
+      relationTo: 'staff-photos',
+      label: { fa: 'عکس', en: 'Photo' },
+      admin: { description: { fa: 'هر کس عکس خودش را از صفحه‌ی «من» می‌گذارد.', en: 'Set by each person from «من».' } },
+      access: { update: selfOrKeeper },
+    },
+    {
       name: 'tagInk',
       type: 'select',
       defaultValue: 'sky',

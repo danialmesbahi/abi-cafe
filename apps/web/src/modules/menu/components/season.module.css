@@ -6,10 +6,10 @@
    calm enough not to compete with the harbour above.
 
    Several at once never pile up. One card spans the row. On a desktop two or three share the
-   row; four or more ride a rail that shows three whole cards at a time (never a sliver of the
-   next), moved by two keys at its ends. On a phone two or more ride the rail: one card in
-   view, the next peeking in from the edge, swiped by hand. Dots under the rail say which one
-   is in view and jump to any. */
+   row; four or more ride a rail that reads as one: three whole cards and the next peeking in
+   under a soft fade, round keys on its sides, a mouse can pull it, and a bar under it shows
+   which part is in view. On a phone two or more ride the rail: one card in view, the next
+   peeking in from the edge, swiped by hand, dots under it. */
 .season {
   margin-block: var(--s1) var(--s5);
 }
@@ -42,31 +42,132 @@
   }
 }
 @media (min-width: 900px) {
+  /* three whole cards and the next one peeking in under a soft fade, so the rail reads as one */
   .season[data-many] .cards {
+    --fade-s: 0px;
+    --fade-e: 0px;
     grid-auto-flow: column;
-    grid-auto-columns: calc((100% - 2 * var(--s3)) / 3);
+    grid-auto-columns: calc((100% - 2 * var(--s3)) / 3 - 1.6rem);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     padding-block: 6px 48px;
     margin-block: -6px -44px;
+    -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent);
+    mask-image: linear-gradient(to left, transparent, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent);
+    cursor: grab;
+  }
+  .season[data-many] .cards:dir(ltr) {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-s), #000 calc(100% - var(--fade-e)), transparent);
+  }
+  .season[data-many][data-more-start] .cards {
+    --fade-s: 4rem;
+  }
+  .season[data-many][data-more-end] .cards {
+    --fade-e: 4rem;
+  }
+  /* a mouse pulling the rail: it follows the hand, then settles on a card */
+  .season[data-many] .cards[data-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none;
   }
 }
 .cards > li {
   scroll-snap-align: start;
 }
+.cards[data-dragging] > li {
+  pointer-events: none;
+}
 
-/* under the rail: the previous key, a dot per card (the one in view is a short bar), the next key */
+/* the rail's two keys, on its sides at the cards' middle; a key shows only where the rail can
+   still move. A mouse sees them; a touch screen swipes. */
+.railBox {
+  position: relative;
+}
+.sideKey {
+  --depth: 4px;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  margin-top: -30px;
+  display: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream);
+  box-shadow:
+    0 var(--depth) 0 #060922,
+    0 14px 26px -12px rgb(14 18 56 / 0.6);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    opacity var(--t-base),
+    scale var(--t-base) var(--ease-slide),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.sideKey[data-side='start'] {
+  inset-inline-start: -20px;
+}
+.sideKey[data-side='end'] {
+  inset-inline-end: -20px;
+}
+@media (hover: hover) {
+  .season:not([data-count='1']) .sideKey {
+    display: grid;
+  }
+  .sideKey:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+      0 calc(var(--depth) + 2px) 0 #060922,
+      0 16px 28px -12px rgb(14 18 56 / 0.6);
+  }
+}
+@media (hover: hover) and (min-width: 900px) {
+  .season:not([data-many]) .sideKey {
+    display: none;
+  }
+}
+.sideKey:active:not(:disabled) {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 #060922;
+  transition-duration: 70ms;
+}
+.sideKey:disabled {
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+}
+.sideKey:focus-visible {
+  outline: 3px solid var(--abi-500);
+  outline-offset: 3px;
+}
+
+/* under the rail: on a phone a dot per card (the one in view is a short bar); on a desktop
+   which part of the rail is in view, in words and as a bar */
 .railNav {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  /* above the rail's room for shadows, which reaches down under it */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: var(--s2);
   margin-block-start: var(--s3);
 }
 @media (min-width: 900px) {
   .season:not([data-many]) .railNav {
     display: none;
+  }
+  .season[data-many] .dots {
+    display: none;
+  }
+  .season[data-many] .where {
+    display: flex;
   }
 }
 .dots {
@@ -105,50 +206,41 @@
   outline-offset: 1px;
   border-radius: 8px;
 }
-/* the keys: a navy face on a darker base, like every key on the site */
-.arrowKey {
-  --depth: 4px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
+.where {
+  display: none;
+  align-items: center;
+  gap: var(--s2);
+}
+.whereText {
+  min-width: 6.5rem;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--abi-800);
+  white-space: nowrap;
+}
+.whereBar {
+  position: relative;
+  width: 16rem;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.14);
+  overflow: hidden;
+}
+.whereThumb {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--off, 0) * 100%);
+  width: calc(var(--w, 1) * 100%);
+  border-radius: inherit;
   background: var(--abi-900);
-  color: var(--cream);
-  box-shadow: 0 var(--depth) 0 #060922;
-  cursor: pointer;
   transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    opacity var(--t-fast),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    inset-inline-start 220ms var(--ease-slide),
+    width 220ms var(--ease-slide);
 }
-.arrowKey:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 #060922;
-}
-.arrowKey:active:not(:disabled) {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 #060922;
-  transition-duration: 70ms;
-}
-.arrowKey:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.arrowKey:focus-visible {
-  outline: 3px solid var(--abi-500);
-  outline-offset: 3px;
-}
-/* touch screens swipe: dots only */
-@media (hover: none) {
-  .railNav {
-    grid-template-columns: 1fr;
-  }
-  .arrowKey {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  .whereThumb,
+  .sideKey {
+    transition: none;
   }
 }
 

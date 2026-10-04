@@ -99,8 +99,9 @@ the admin (the seed does this automatically for files it finds).
   card puts the print across the top; a wide one (a single item on a desktop) sets the print
   beside the pair. Several items never pile up: on a phone two or more ride a rail swiped by
   hand (one card in view, the next peeking in, dots under it); on a desktop two or three
-  share the row and four or more ride a rail of three whole cards (never a sliver of the
-  next), with a key at each end and the dots between them.
+  share the row and four or more ride a rail that reads as one: three whole cards and the
+  next peeking in under a soft fade, round keys on the rail's sides (only where it can move),
+  a mouse can pull it, and a bar under it says which part is in view («۱ تا ۳ از ۶»).
   Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
   drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
@@ -137,8 +138,14 @@ the admin (the seed does this automatically for files it finds).
 - **An app, not a document** (site and staff space): a long press or a drag picks nothing up.
   No text selection, no «save image / open link» menu on a touch screen, no dragging pictures
   or links out, no grey tap flash (`global.css`, `ui/AppFeel.tsx`); a mouse's right click and
-  everything inside form fields (typing, selecting, pasting) still work. Hover lifts happen
+  everything inside form fields (typing, selecting, pasting) still work, and a journal article's
+  words (`[data-selectable]`) can be selected and copied (its pictures can't). The raw panel
+  `/admin` follows the same rule in CSS: only its fields, rich-text editor and code select. Hover lifts happen
   only where there is a real hover, so a tap never leaves a card raised.
+- **Two apps on the home screen**: the site installs as «کافه آبی» (the logo on cream) and the
+  staff space as «پیشخوان» (the blue door with its brass lock, on night blue), each with its own
+  name and colours. The install key sits in the site's footer and on the staff space's first
+  page; offline, each shows a night-blue page in its own words with a cream «دوباره امتحان کن».
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a
   cream rim fills as you read down the page); it steps up above the mini player and the tray.

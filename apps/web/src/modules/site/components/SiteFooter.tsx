@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { InstallApp } from '@/ui/InstallApp'
 import { Logo } from '@/ui/Logo'
 import type { SiteSetting } from '@/payload-types'
 import { NAV } from './nav'
@@ -15,6 +16,7 @@ export function SiteFooter({ site }: { site: SiteSetting }) {
         <div className={styles.footerBrand}>
           <Logo variant="paper" height={84} lazy />
           <p>{site.description}</p>
+          <InstallApp app="site" />
         </div>
 
         <address className={styles.footerVisit}>

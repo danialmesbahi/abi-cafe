@@ -90,10 +90,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
       <header className={styles.head}>
         <BackToJournal category={category ? { title: category.title, slug: category.slug ?? String(category.id) } : null} />
-        <h1 id="article-title" className={styles.title}>
+        <h1 id="article-title" className={styles.title} data-selectable>
           {post.title}
         </h1>
-        {post.excerpt && <p className={styles.dek}>{post.excerpt}</p>}
+        {post.excerpt && (
+          <p className={styles.dek} data-selectable>
+            {post.excerpt}
+          </p>
+        )}
         <div className={styles.byline}>
           <span className={styles.avatar} aria-hidden="true">
             {(authors[0]?.name ?? 'آ').trim().charAt(0)}
@@ -113,7 +117,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </figure>
       )}
 
-      <div className={styles.body}>
+      {/* the article's words can be selected and copied (the rest of the site is an app: it can't) */}
+      <div className={styles.body} data-selectable>
         <RichText data={post.content} />
       </div>
       <p className={styles.end} aria-hidden="true">

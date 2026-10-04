@@ -9,6 +9,7 @@ import { Shell } from '@/modules/counter/components/Shell'
 import styles from '@/modules/counter/components/counter.module.css'
 import { doorsFor } from '@/modules/counter/doors'
 import { requireStaff } from '@/modules/counter/session'
+import { InstallApp } from '@/ui/InstallApp'
 import { Pending } from '@/ui/Pending'
 
 export const metadata: Metadata = { title: 'امروز' }
@@ -133,6 +134,9 @@ export default async function TodayPage() {
           </span>
         ))}
       </div>
+
+      {/* «پیشخوان» as its own app on this phone (shown only where it isn't installed yet) */}
+      <InstallApp app="counter" />
     </Shell>
   )
 }

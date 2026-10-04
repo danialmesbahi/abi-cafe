@@ -3,12 +3,15 @@ import { fontVariables } from '@/app/fonts'
 import styles from '@/modules/counter/components/counter.module.css'
 import '@/styles/global.css'
 import { AppFeel } from '@/ui/AppFeel'
+import { ServiceWorker } from '@/ui/ServiceWorker'
 
 export const metadata: Metadata = {
   title: { default: 'پشت پیشخوان', template: '%s | پشت پیشخوان' },
   robots: { index: false, follow: false },
-  icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/apple-touch-icon.png' },
-  appleWebApp: { title: 'پشت پیشخوان', statusBarStyle: 'black-translucent' },
+  // its own installable app, apart from the café's site (app/(counter)/counter/manifest.webmanifest)
+  manifest: '/counter/manifest.webmanifest',
+  icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/app/counter-apple-touch.png' },
+  appleWebApp: { capable: true, title: 'پیشخوان', statusBarStyle: 'black-translucent' },
 }
 
 export const viewport: Viewport = {
@@ -24,6 +27,7 @@ export default function CounterLayout({ children }: { children: React.ReactNode 
     <html data-scroll-behavior="smooth" lang="fa-IR" dir="rtl" className={fontVariables}>
       <body className={styles.body}>
         <AppFeel />
+        <ServiceWorker url="/counter/sw.js" scope="/counter/" mode="ask" />
         {children}
       </body>
     </html>

@@ -12,6 +12,7 @@ import { getSiteSettings } from '@/modules/site/queries'
 import { AppFeel } from '@/ui/AppFeel'
 import { BackToTop } from '@/ui/BackToTop'
 import { KeyMagnet } from '@/ui/KeyMagnet'
+import { ServiceWorker } from '@/ui/ServiceWorker'
 import '@/styles/global.css'
 
 // Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
@@ -44,6 +45,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     twitter: { card: 'summary_large_image' },
     icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/apple-touch-icon.png' },
     formatDetection: { telephone: false },
+    // installed from the home screen it opens as its own app (manifest.ts, /sw.js)
+    appleWebApp: { capable: true, title: 'کافه آبی', statusBarStyle: 'default' },
   }
 }
 
@@ -67,6 +70,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <MiniPlayer />
         <AnalyticsTracker />
         <AppFeel />
+        <ServiceWorker url="/sw.js" scope="/" mode="auto" />
         <KeyMagnet />
         <BackToTop />
         <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />

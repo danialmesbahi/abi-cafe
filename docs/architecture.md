@@ -122,6 +122,30 @@ in `modules/identity/keys.ts`, a door in `modules/counter/doors.ts` and a room u
 `modules/counter/rooms/`. Shared pieces already exist: media, authors (→ artists),
 rich-text blocks, JSON-LD helpers, analytics events, audit log, keys.
 
+## Two installable apps (PWA)
+
+Abi installs as **two separate apps**, each with its own manifest, icon, service worker and scope:
+
+| | The site «کافه آبی» | The staff space «پشت پیشخوان» |
+|---|---|---|
+| Manifest | `app/manifest.ts` → `/manifest.webmanifest` (start `/menu`) | `app/(counter)/counter/manifest.webmanifest/route.ts` |
+| Worker | `/sw.js` (scope `/`) | `/counter/sw.js` (scope `/counter/`) |
+| Pages | network first (4 s), the last copy of each page seen kept for offline; `/`, `/menu` warmed | never stored (live and private); offline page |
+| Build files | `/_next/static` cache first, per build | the same |
+| Pictures | `/brand`, `/_next/image` refreshed in the background (240 kept) | not stored |
+| Never touched | `/api`, `/admin`, `/counter` | everything but navigations and build files |
+| New release | reloads itself when nobody is typing, recording or in a dialog (or once in the background) | a strip «نسخه‌ی تازه آمد • تازه کن» (a room may hold unsaved work) |
+
+- Both workers are built in `lib/pwa.ts` and carry the build id (`.next/BUILD_ID`), so every
+  release is a new worker; they `skipWaiting` and claim their pages; `ui/ServiceWorker.tsx`
+  registers them (production and secure contexts only: `localhost` or HTTPS, not a LAN IP over
+  http) and checks for a release whenever the app comes back to the front.
+- `ui/InstallApp.tsx` offers the browser's install sheet (Android, desktop Chrome/Edge) or the
+  iPhone's «Add to Home Screen» steps: in the site's footer and on the staff space's first page.
+- **The staff space on its own subdomain later** (e.g. `pishkhan.<domain>`): serve the same app
+  there and send `/` to `/counter`; the manifest, worker and every link already live under
+  `/counter`, so nothing else changes. Its cookies then stay on that host.
+
 ## Deployment
 
 1. Provision Postgres 15+ and an S3-compatible bucket (private; e.g. ArvanCloud Object Storage).

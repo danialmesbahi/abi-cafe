@@ -37,7 +37,8 @@
 
 /* an app, not a document: a long press or a drag picks nothing up. No text selection, no
    iOS «save / open» callout, no dragging pictures or links out (ui/AppFeel.tsx blocks the
-   touch long-press menu and native drags too). Form fields keep selecting and pasting. */
+   touch long-press menu and native drags too). Form fields keep selecting and pasting, and
+   reading text marked [data-selectable] (a journal article's words) can be selected and copied. */
 html {
   -webkit-user-select: none;
   user-select: none;
@@ -53,10 +54,17 @@ video {
 input,
 textarea,
 select,
-[contenteditable]:not([contenteditable='false']) {
+[contenteditable]:not([contenteditable='false']),
+[data-selectable] {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
+}
+/* reading text that may be quoted (a journal article): its words select, its pictures don't */
+[data-selectable] img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 html {

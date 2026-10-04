@@ -10,8 +10,9 @@
 .stage {
   position: relative;
   isolation: isolate;
-  /* on a phone the gramophone, its controls and the crate share one screen */
-  width: min(100%, 34rem, 50svh);
+  /* on a phone the gramophone and its deck share one screen, even on the smallest (iPhone SE)
+     and in the installed app; the crate follows just below */
+  width: min(100%, 34rem, 40svh);
   justify-self: center;
   aspect-ratio: 1;
   /* the drawing has air above and below it: let the deck come closer */
@@ -209,14 +210,19 @@
 
 .side {
   display: grid;
-  gap: var(--s2);
+  gap: var(--s1);
   min-width: 0;
+}
+@media (min-width: 600px) {
+  .side {
+    gap: var(--s2);
+  }
 }
 
 .deck {
   display: grid;
-  gap: var(--s0);
-  padding: var(--s2) var(--s2) var(--s1);
+  gap: 0.35rem;
+  padding: 0.9rem var(--s2) 0.75rem;
   border-radius: var(--r-3);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.025));
   box-shadow:
@@ -310,16 +316,17 @@
   color: var(--abi-200);
 }
 
-/* groove + keys (LTR: time runs left to right). Phone: the groove, then the times either side
-   of the keys. Desktop: one row, the keys at the reading start. */
+/* groove + keys (LTR: time runs left to right). Phone: the times either side of the groove,
+   then the keys centred under it (fits a 320px screen). Desktop: one row, the keys at the
+   reading start. */
 .player {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'groove groove groove'
-    'played keys total';
+    'played groove total'
+    'keys keys keys';
   align-items: center;
-  column-gap: var(--s1);
+  column-gap: 0.6rem;
 }
 @media (min-width: 960px) {
   .player {
@@ -385,7 +392,7 @@
   opacity: 0;
 }
 .time {
-  min-width: 2.6rem;
+  min-width: 2.2rem;
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--abi-200);
@@ -441,6 +448,15 @@
   --base: #a8925f;
   --fg: var(--abi-950);
   --ring: transparent;
+}
+/* phones: slightly smaller keys (still past 44px), so the deck stays short */
+@media (max-width: 599px) {
+  .key {
+    --size: 46px;
+  }
+  .key[data-big] {
+    --size: 58px;
+  }
 }
 .keyBase {
   position: absolute;

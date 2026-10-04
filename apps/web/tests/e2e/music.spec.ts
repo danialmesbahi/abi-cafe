@@ -50,6 +50,7 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   await puck.press('Enter')
   await expect(puck).toHaveAttribute('aria-expanded', 'true')
   await expect(mini).toContainText(second)
+  await expect(mini.getByRole('button', { name: 'صفحه قبلی' })).toBeVisible()
   await expect(mini.getByRole('button', { name: 'صفحه بعدی' })).toBeVisible()
   await expect(mini.getByRole('link', { name: /^رفتن به گرامافون/ })).toHaveAttribute('href', '/#music')
   await mini.getByRole('button', { name: /^توقف/ }).click()
@@ -59,8 +60,9 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   await expect(puck).toHaveAttribute('aria-expanded', 'false')
   await puck.press('Enter')
   await expect(puck).toHaveAttribute('aria-expanded', 'true')
-  await mini.getByRole('button', { name: 'بستن پخش‌کننده' }).press('Enter')
-  await expect(mini).toBeHidden()
+  // a tap on the record folds it too (no close key: it folds by itself)
+  await puck.press('Enter')
+  await expect(puck).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('journal: index with sections and lead story; article reads cleanly', async ({ page }) => {

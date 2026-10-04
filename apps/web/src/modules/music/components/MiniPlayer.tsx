@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useSitePath } from '@/i18n/useSitePath'
-import { nextTrack, stopAndClear, togglePause, usePlayer } from '@/modules/voices/components/player'
-import { CloseIcon, NextIcon, PauseIcon, PlayIcon } from './icons'
+import { nextTrack, prevTrack, togglePause, usePlayer } from '@/modules/voices/components/player'
+import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons'
 import styles from './mini.module.css'
 
 /** How long the open card waits, untouched, before it folds back into the little record. */
@@ -15,7 +15,7 @@ const FOLD_AFTER = 4500
  * site as a round key in the corner, the twin of the back-to-top key across the page (same size,
  * same line, same navy face on its base and cream rim): a little record turns on it under its
  * tonearm while the music plays, and the rim fills as the record plays. Nothing else covers the page.
- * A tap opens a small card just above it (the title back to the gramophone, play / pause, next, close);
+ * A tap opens a small card just above it (the title back to the gramophone; previous, play / pause, next);
  * it folds back on its own after a few seconds, as soon as the page scrolls, or with a tap
  * elsewhere. It always appears folded, so browsing on is never in its way.
  */
@@ -91,17 +91,16 @@ export function MiniPlayer() {
           <span className={styles.title}>{title}</span>
           <span className={styles.sub}>{sub}</span>
         </Link>
+        {/* like the deck's keys, left to right in every language: previous, play / pause, next */}
         <div className={styles.keys}>
-          <button type="button" className={styles.play} data-key aria-label={p.playing ? 'توقف موسیقی' : 'پخش موسیقی'} onClick={togglePause}>
-            {p.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+          <button type="button" className={styles.btn} data-key aria-label="صفحه قبلی" disabled={p.queueSize < 2} onClick={prevTrack}>
+            <PrevIcon size={20} />
           </button>
-          {p.queueSize > 1 && (
-            <button type="button" className={styles.btn} data-key aria-label="صفحه بعدی" onClick={nextTrack}>
-              <NextIcon size={20} />
-            </button>
-          )}
-          <button type="button" className={`${styles.btn} ${styles.close}`} data-key aria-label="بستن پخش‌کننده" onClick={stopAndClear}>
-            <CloseIcon size={16} />
+          <button type="button" className={styles.play} data-key aria-label={p.playing ? 'توقف موسیقی' : 'پخش موسیقی'} onClick={togglePause}>
+            {p.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
+          </button>
+          <button type="button" className={styles.btn} data-key aria-label="صفحه بعدی" disabled={p.queueSize < 2} onClick={nextTrack}>
+            <NextIcon size={20} />
           </button>
         </div>
       </div>

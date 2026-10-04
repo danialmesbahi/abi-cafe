@@ -211,8 +211,9 @@ the admin (the seed does this automatically for files it finds).
   rim, here filling as the record plays), so it covers nothing: a little record turns on it
   under a cream tonearm while the music plays (the arm lifts and a pause mark shows when it
   stops). It always appears folded. A tap opens a small night-blue card just above it (never
-  across the page): the title (back to the gramophone), a cream play/pause, next, close. It folds
-  back by itself after a few seconds, as soon as the page scrolls, with a tap elsewhere or Escape.
+  across the page): the title (back to the gramophone) and, left to right like the deck's keys,
+  previous, a cream play/pause, next. No close key: it folds back by itself after a few seconds,
+  as soon as the page scrolls, with a tap on the record or elsewhere, or Escape.
 - **The gramophone rests when out of sight**: scrolled away, the music plays on but the record on
   the platter, the horn's waves and the analyser stop; the time ticking on the deck never
   re-renders the crate, and swiping the crate re-renders nothing (phones stay cool).

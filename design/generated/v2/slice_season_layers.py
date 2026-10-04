@@ -143,6 +143,7 @@ def main() -> None:
         '   size [width, height] (files in public/brand/seasons/layers/<theme>/). Do not edit. */\n'
         f'export const SEASON_LAYERS = {json.dumps(data, separators=(",", ":"))} as const\n',
         encoding='utf-8',
+        newline='\n',
     )
 
 

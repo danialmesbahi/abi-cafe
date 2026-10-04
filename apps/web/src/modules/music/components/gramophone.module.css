@@ -41,16 +41,16 @@
     display: contents;
   }
   /* it stands on the same line as the crate's shelf (the drawing's base is 7% above the
-     picture's bottom edge). The drawing's weight is its wooden box, on the picture's right,
-     so the stage steps left (physical: the picture is never mirrored) to leave the same air
-     at the section's edge as between the horn's waves and the words. */
+     picture's bottom edge) and fills its whole column, so no dark gap is left at the
+     section's edge; its waves stay inside the picture, clear of the words */
   .stage {
     grid-column: 1;
     grid-row: 1 / span 2;
     align-self: end;
-    width: min(100%, 34rem, calc(100svh - 10rem));
+    justify-self: center;
+    width: min(100%, 42rem, calc(100svh - 8rem));
     margin-block: 0 -5.5%;
-    translate: -6% 0;
+    translate: none;
     --wave-to: 1.16;
   }
   .side {

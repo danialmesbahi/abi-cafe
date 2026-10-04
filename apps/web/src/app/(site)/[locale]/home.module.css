@@ -76,11 +76,12 @@
 .musicEmpty {
   color: var(--abi-200);
 }
-/* desktop: the gramophone stands beside the words and the crate, so the section fits one
-   screen (the gramophone's own grid steps aside with display: contents) */
+/* desktop: the gramophone stands beside the words and the crate (the gramophone's own grid
+   steps aside with display: contents) */
 @media (min-width: 960px) {
+  /* the same breathing room above and below as every other section */
   .music {
-    padding-block: var(--s4);
+    padding-block: var(--s6);
   }
   .musicWrap {
     display: grid;

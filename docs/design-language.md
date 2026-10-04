@@ -93,9 +93,13 @@ the admin (the seed does this automatically for files it finds).
   `seasonThemes.module.css`, chosen from the dates by `seasonTheme`: one month → that month,
   inside one season → the season, across seasons → its middle day, so Yalda wears Azar's
   pomegranates). Every print is the same composition: an open field of sky on its left two
-  fifths, the month's motifs on the right; no cup in the picture. A narrow card is three
-  bands: the print across the top, the drink beside its season and name, then the countdown
-  and the key across the whole width. A wide one sets print, drink and words side by side.
+  fifths, the month's motifs on the right; no cup in the picture. The drink and its words
+  are one pair: the drink stands beside its season, name and clock, as tall as they are and
+  centred on them; the countdown's line, its last day and the key run underneath. A narrow
+  card puts the print across the top; a wide one (a single item on a desktop) sets the print
+  beside the pair. Several items never pile up: on a phone two or more ride a rail swiped by
+  hand (one card in view, the next peeking in, dots under it); on a desktop two share the
+  row and three or more ride the same rail with two arrow keys.
   Light skies take navy words and a navy key, dark skies cream words and a cream key. Then the
   drink itself, a small red signal light, the season in the month's own accent, the name, «۱۸ روز ۲۲:۴۸:۵۷ مانده» ticking, a thin
   line from its first day to its last (red in its last three days), «بعد از … دیگر سرو
@@ -112,8 +116,9 @@ the admin (the seed does this automatically for files it finds).
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into
-  the words beside it). On a desktop the gramophone stands on the same line as the crate's shelf, stepped a little
-  left so the air at the section's edge matches the air in front of its horn. Under it a
+  the words beside it). On a desktop the gramophone stands on the same line as the crate's shelf and fills its
+  whole column (no dark gap at the section's edge); the section keeps the same top and bottom
+  room as every other section. Under it a
   deck: an «on air» red dot, the title, a groove for the time (playback controls always run
   left to right) and round keys on their own bases, like the hero's (previous, a cream
   play/pause, next). The crate is a row of whole sleeves standing on a walnut shelf (three on

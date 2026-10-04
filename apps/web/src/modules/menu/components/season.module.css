@@ -1,29 +1,162 @@
 /* ═══════ «فقط تیرماه»: seasonal items as compact cards (SeasonFeature.tsx).
    The hero is the page's only full-width moment, so these stay inside the content width, under
-   the section's title. One card spans the row; two or three sit side by side; phones stack them.
-   Each card wears its month's or season's print (seasonThemes.module.css: the picture and its
-   colours) in a frame of its own; the drink stands beside it on the card's ground (never on
-   the picture), and the words sit on that ground too. Bold enough to be seen, calm enough not to compete with the harbour above. */
+   the section's title. Each card wears its month's or season's print (seasonThemes.module.css:
+   the picture and its colours) in a frame of its own; the drink stands beside it on the card's
+   ground (never on the picture), and the words sit on that ground too. Bold enough to be seen,
+   calm enough not to compete with the harbour above.
+
+   Several at once never pile up. One card spans the row. On a desktop two share the row; three
+   or more ride a rail (two in view and the next one peeking, arrow keys and dots under it).
+   On a phone two or more ride the rail too: one card in view, the next peeking in from the
+   edge, swiped by hand. */
+.season {
+  margin-block: var(--s1) var(--s5);
+}
 .cards {
   list-style: none;
   display: grid;
   gap: var(--s3);
-  margin-block: var(--s1) var(--s5);
 }
 @media (min-width: 900px) {
-  .cards[data-count='2'] {
+  .season[data-count='2'] .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .cards[data-count='3'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* the rail: cards side by side, swiped (or moved by the keys); it scrolls, the page doesn't */
+@media (max-width: 899px) {
+  .season:not([data-count='1']) .cards {
+    grid-auto-flow: column;
+    grid-auto-columns: min(88%, 27rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    /* the rail runs to the screen's edges; room under the cards for their shadows */
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter) 26px;
+    margin-block-end: -22px;
   }
 }
-/* each card measures itself: narrow cards stack, a wide one lays its print beside its words */
+@media (min-width: 900px) {
+  .season[data-many] .cards {
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--s3)) / 2.12);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-block: 4px 26px;
+    margin-block-end: -22px;
+  }
+}
+.cards > li {
+  scroll-snap-align: start;
+}
+
+/* under the rail: a dot per card (the one in view is a short bar) and, with a mouse, two keys */
+.railNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-block-start: var(--s2);
+}
+@media (min-width: 900px) {
+  .season:not([data-many]) .railNav {
+    display: none;
+  }
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.dotKey {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dotKey::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.25);
+  transition:
+    width var(--t-base) var(--ease-slide),
+    background-color var(--t-base);
+}
+.dotKey[aria-current]::before {
+  width: 22px;
+  background: var(--abi-900);
+}
+.dotKey:focus-visible {
+  outline: 2px solid var(--abi-500);
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+.arrows {
+  display: flex;
+  gap: 0.55rem;
+}
+/* the keys: a navy face on a darker base, like every key on the site */
+.arrowKey {
+  --depth: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream);
+  box-shadow: 0 var(--depth) 0 #060922;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    opacity var(--t-fast),
+    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.arrowKey:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 #060922;
+}
+.arrowKey:active:not(:disabled) {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 #060922;
+  transition-duration: 70ms;
+}
+.arrowKey:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.arrowKey:focus-visible {
+  outline: 3px solid var(--abi-500);
+  outline-offset: 3px;
+}
+/* touch screens swipe: dots only, centred */
+@media (hover: none) {
+  .arrows {
+    display: none;
+  }
+  .railNav {
+    justify-content: center;
+  }
+}
+
+/* each card measures itself: narrow cards stack, a wide one lays its print beside the rest */
 .cards > li {
   container-type: inline-size;
 }
 .card {
-  --drink: clamp(5.5rem, 25cqi, 7rem);
+  --drink: clamp(5rem, 22cqi, 8.5rem);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -46,52 +179,42 @@
 }
 
 /* Three parts that never overlap: the month's print in its own frame, the drink on the card's
-   ground, and the words. A narrow card stacks them in bands: the print across the top; the
-   drink beside its season and name; then the countdown and the key across the whole width.
-   A wide one sets print, drink and words side by side. */
+   ground, and the words. The drink and its words are one pair: the drink stands beside its
+   season, name and clock (the head), as tall as they are and centred on them; the countdown's
+   line, its last day and the key run underneath (the body). A narrow card puts the print
+   across the top; a wide one sets it beside the pair. */
 .card {
   grid-template-columns: var(--drink) minmax(0, 1fr);
-  grid-auto-rows: auto;
-  column-gap: 0.9rem;
+  grid-template-areas:
+    'scene scene'
+    'art head'
+    'body body';
+  grid-template-rows: auto auto 1fr;
+  column-gap: 1rem;
   align-content: start;
   padding: 10px 1.1rem 1.15rem;
 }
-.card .text {
-  display: contents;
+.head {
+  grid-area: head;
+  display: grid;
+  align-content: center;
+  align-self: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding-block: 0.7rem 0.2rem;
 }
-.card .kicker {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: end;
-  margin-block-start: 0.6rem;
-}
-.card .name {
-  grid-column: 2;
-  grid-row: 3;
-}
-.card .note {
-  grid-column: 2;
-  grid-row: 4;
-  align-self: start;
-}
-.card .clock,
-.card .track,
-.card .never,
-.card .foot {
-  grid-column: 1 / -1;
-}
-.card .clock {
-  margin-block-start: 0.55rem;
-}
-.card .track,
-.card .never {
-  margin-block-start: 0.3rem;
+.body {
+  grid-area: body;
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-block-start: 0.45rem;
 }
 
 /* the month's print, framed: sharp and whole, nothing laid over it (10px from the card's edge) */
 .scene {
-  grid-column: 1 / -1;
-  grid-row: 1;
+  grid-area: scene;
   position: relative;
   height: clamp(6.75rem, 32cqi, 9.5rem);
   margin-inline: calc(10px - 1.1rem);
@@ -117,15 +240,14 @@
 
 /* the drink itself, nothing under it but its shadow, standing on the card's own ground */
 .art {
-  grid-column: 1;
-  grid-row: 2 / span 3;
+  grid-area: art;
   position: relative;
   display: grid;
   place-items: end center;
-  align-self: end;
+  align-self: center;
   width: var(--drink);
   aspect-ratio: 1;
-  margin-block-start: 0.5rem;
+  margin-block-start: 0.7rem;
 }
 .art::before {
   content: '';
@@ -162,16 +284,19 @@
   display: none;
 }
 
-/* a wide card (one seasonal item on a tablet or a desktop): print, drink, words, side by side */
-@container (min-width: 600px) {
+/* a wide card (one seasonal item on a tablet or a desktop): the print on one side, the pair
+   (drink and head) beside it, the body under the pair */
+@container (min-width: 700px) {
   .card {
-    --drink: clamp(8.5rem, 19cqi, 11rem);
-    grid-template-areas: 'scene art text';
-    grid-template-columns: minmax(0, 0.95fr) var(--drink) minmax(0, 1fr);
-    grid-template-rows: auto;
-    column-gap: 1.5rem;
-    align-content: stretch;
-    padding: 0;
+    --drink: clamp(9rem, 17cqi, 11.5rem);
+    grid-template-columns: minmax(0, 0.9fr) var(--drink) minmax(0, 1.1fr);
+    grid-template-areas:
+      'scene art head'
+      'scene body body';
+    grid-template-rows: auto 1fr;
+    column-gap: 1.6rem;
+    padding: 12px;
+    padding-inline-end: 2rem;
     min-height: 15rem;
     background: linear-gradient(to left, var(--st-sky), var(--st-deep) 75%);
   }
@@ -179,40 +304,31 @@
     background: linear-gradient(to right, var(--st-sky), var(--st-deep) 75%);
   }
   .scene {
-    grid-area: scene;
     height: auto;
-    margin: 12px;
-    margin-inline-end: 0;
-  }
-  .art {
-    grid-area: art;
-    align-self: center;
     margin: 0;
   }
-  .card .text {
-    grid-area: text;
-    display: grid;
-    align-self: center;
-    padding-block: 1.4rem 1.5rem;
-    padding-inline-end: 2rem;
+  .art {
+    margin-block-start: 0.6rem;
   }
-  .card .text > * {
-    grid-column: auto;
-    grid-row: auto;
-    margin-block-start: 0;
+  .head {
+    padding-block: 1rem 0;
+  }
+  .body {
+    padding-block-end: 0.6rem;
   }
 }
 
 /* phones: a little tighter, so two or three specials never fill the screen */
 @media (max-width: 639px) {
   .card .name {
-    font-size: 1.45rem;
+    font-size: 1.4rem;
   }
   .card .days {
-    font-size: 1.7rem;
+    font-size: 1.55rem;
   }
   .card .hms {
-    font-size: 0.92rem;
+    margin-inline-start: 0.15rem;
+    font-size: 0.9rem;
   }
   .card .foot {
     gap: 0.4rem 0.8rem;
@@ -225,12 +341,6 @@
 }
 
 /* the words */
-.text {
-  display: grid;
-  align-content: start;
-  gap: 0.3rem;
-  min-width: 0;
-}
 .kicker {
   display: flex;
   flex-wrap: wrap;

@@ -10,6 +10,8 @@ import type { MenuCategoryVM, MenuItemVM, MenuSettingsVM } from '../queries'
 import { ItemCard } from './ItemCard'
 import { ItemSheet } from './ItemSheet'
 import { MenuHero, type Daypart } from './MenuHero'
+import { SeasonMini } from './SeasonLayer'
+import themes from './seasonThemes.module.css'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
 import { Tray } from './Tray'
@@ -304,6 +306,8 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   const barRef = useRef<HTMLDivElement>(null)
   const stickRef = useRef<HTMLSpanElement>(null)
   const [stuck, setStuck] = useState(false)
+  // stuck beside the meals on a phone, the search is a key until it is pressed
+  const [searchOpen, setSearchOpen] = useState(false)
   useEffect(() => {
     const el = stickRef.current
     if (!el) return
@@ -353,6 +357,13 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     return index.filter((x) => terms.every((t) => x.key.includes(t))).map((x) => x.item)
   }, [query, index])
   const searching = query.trim().length > 0
+  // a search started far down the page brings its results up under the bar
+  const resultsRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = resultsRef.current
+    if (searching && el && el.getBoundingClientRect().top < 0) scrollToEl(el)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searching])
   const typedMood = searching ? moodInWords(query) : null
 
   useEffect(() => {
@@ -433,12 +444,12 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
   const moodChips = (
     <div className={styles.moods} role="group" aria-label="حال‌وهوا">
       {MOODS.map((m) => (
-        <button key={m.value} type="button" className={styles.mood} aria-pressed={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
+        <button key={m.value} type="button" className={`toggle ${styles.mood}`} aria-pressed={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
           <MoodGlyph mood={m.value} />
           {m.label}
         </button>
       ))}
-      <button type="button" className={`${styles.mood} ${styles.moodMap}`} aria-pressed={view === 'map'} onClick={() => switchView(view === 'map' ? 'list' : 'map')}>
+      <button type="button" className={`toggle ${styles.mood} ${styles.moodMap}`} aria-pressed={view === 'map'} onClick={() => switchView(view === 'map' ? 'list' : 'map')}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
           <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
@@ -498,9 +509,20 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
       <span ref={stickRef} className={styles.stickMark} aria-hidden="true" />
       {/* on a phone the bar sticks to the top; on a desktop it is a side menu that stays beside the menu */}
       <div className={styles.body}>
-      <div ref={barRef} className={styles.barShell} data-stuck={stuck || undefined}>
-      <div className={`wrap ${styles.moodBar}`}>
+      <div ref={barRef} className={`signboard ${styles.barShell}`} data-stuck={stuck || undefined} data-meals={grouped || undefined} data-searching={searchOpen || searching || undefined}>
+      <div className={styles.moodBar}>
         <div className={styles.ask}>
+          <button
+            type="button"
+            className={`btn btn--ghost btn--round ${styles.searchKey}`}
+            aria-label="باز کردن جستجو"
+            onClick={() => {
+              setSearchOpen(true)
+              requestAnimationFrame(() => searchRef.current?.focus())
+            }}
+          >
+            {findIcon}
+          </button>
           <div className={styles.search} role="search">
             {findIcon}
             <label htmlFor="menu-q" className="sr-only">
@@ -509,7 +531,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
             <input
               ref={searchRef}
               id="menu-q"
-              className="input"
+              className="input input--slot"
               type="search"
               inputMode="search"
               enterKeyHint="search"
@@ -523,6 +545,9 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
               onKeyDown={(e) => {
                 if (e.key === 'Escape') clearSearch()
               }}
+              onBlur={(e) => {
+                if (!e.target.value.trim()) setSearchOpen(false)
+              }}
             />
             {searching && (
               <button type="button" className={styles.searchClear} aria-label="پاک کردن جستجو" onClick={clearSearch}>
@@ -533,7 +558,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
             )}
           </div>
           {hasAnyItems && (
-            <button type="button" className={`btn btn--red ${styles.die}`} data-rolling={rolling || undefined} aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'} title="انتخاب با تاس" onClick={roll} disabled={!diePool.length}>
+            <button type="button" className={`btn btn--red btn--round ${styles.die}`} data-rolling={rolling || undefined} aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'} title="انتخاب با تاس" onClick={roll} disabled={!diePool.length}>
               {dieIcon(26)}
               {filtering && diePool.length > 0 && <span className={styles.dieCount}>{toFaDigits(diePool.length)}</span>}
             </button>
@@ -541,8 +566,8 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
         </div>
         <p className={styles.askMood}>یا بگو چه حالی داری:</p>
         {moodChips}
+        {mealTabs}
         <nav className={styles.cats} aria-label="دسته‌های منو">
-          {mealTabs}
           <div className={styles.catScroll} ref={railRef}>
             {catChips()}
           </div>
@@ -553,7 +578,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
       <div className={styles.main}>
       {/* ─────────── search results */}
       {searching && (
-        <section className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
+        <section ref={resultsRef} className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
           {typedMood && !moods.includes(typedMood) && (
             <button
               type="button"
@@ -621,25 +646,28 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
             </div>
           )}
 
-          {/* ─────────── only this season: one quiet line of drinks that leave when their days end */}
+          {/* ─────────── only this season: small cards in the homepage's seasonal style (the month's
+              sky, its garland and sprig, a stitched panel, the season on its ribbon), on one line */}
           {!filtering && seasonal.length > 0 && (
             <section className={`wrap ${styles.season}`} aria-labelledby="season-title">
-              <h2 id="season-title" className={styles.seasonTitle}>
+              <h2 id="season-title" className={`kicker ${styles.seasonTitle}`}>
                 <span className={styles.seasonDot} aria-hidden="true" />
                 فقط این فصل
               </h2>
               <ul className={styles.seasonList}>
                 {seasonal.map((it) => (
                   <li key={it.slug}>
-                    <button type="button" className={styles.seasonItem} onClick={() => openItem(it.slug, 'season')}>
-                      <span className={styles.seasonArt} aria-hidden="true">
-                        {it.image ? <Image src={it.image.src} alt="" width={120} height={120} sizes="48px" /> : <Emblem name={emblemOf(it)} size={26} />}
-                      </span>
-                      <span className={styles.seasonWords}>
-                        <b>{it.title}</b>
-                        <small>
-                          {it.season!.label}، تا {it.season!.lastDay}
-                        </small>
+                    <button type="button" className={`lift-card lift-card--shine ${themes.theme} ${styles.seasonItem}`} data-theme={it.season!.theme} onClick={() => openItem(it.slug, 'season')}>
+                      <SeasonMini theme={it.season!.theme} />
+                      <span className={styles.seasonPanel}>
+                        <span className={styles.seasonArt} aria-hidden="true">
+                          {it.image ? <Image src={it.image.src} alt="" width={120} height={120} sizes="56px" /> : <Emblem name={emblemOf(it)} size={26} />}
+                        </span>
+                        <span className={styles.seasonWords}>
+                          <b>{it.title}</b>
+                          <span className={styles.seasonRibbon}>{it.season!.label}</span>
+                          <small>تا {it.season!.lastDay}</small>
+                        </span>
                       </span>
                     </button>
                   </li>
@@ -653,9 +681,9 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
           {!filtering && canPick && (part === null || picks.length > 0) && (
             <section className={styles.picks} aria-labelledby="picks-title" aria-busy={part === null || undefined}>
               <div className="wrap">
-                <h2 id="picks-title" className={styles.picksTitle}>
-                  <span>پیشنهاد این ساعت</span>
-                  <small>{part ? DAYPART[part].line : ' '}</small>
+                <p className="kicker">{part ? DAYPART[part].line : ' '}</p>
+                <h2 id="picks-title" className={`display ${styles.picksTitle}`}>
+                  پیشنهاد این ساعت
                 </h2>
               </div>
               <ul className={styles.picksList}>
@@ -714,18 +742,17 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
               return (
                 <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} data-meal={g.meal ? g.key : undefined} aria-labelledby={`h-${c.slug}`}>
                   <span id={c.slug} className={styles.anchor} aria-hidden="true" />
+                  {/* the homepage's head: a small kicker, the title in Lalezar, its line under it */}
                   <header className={styles.sectionHead}>
-                    <span className={styles.sectionNum} aria-hidden="true">
-                      {toFaDigits(String(ci + 1).padStart(2, '0'))}
-                    </span>
-                    <h2 id={`h-${c.slug}`} className={styles.sectionTitle}>
+                    <p className={`kicker ${styles.sectionKicker}`}>
+                      <span className={styles.sectionDisc} aria-hidden="true">
+                        {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="28px" /> : <Emblem name={c.emblem} size={18} />}
+                      </span>
+                      {[grouped ? g.label : null, c.items.length > 0 ? (filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)}` : `${toFaDigits(c.items.length)} مورد`) : null].filter(Boolean).join(' • ')}
+                    </p>
+                    <h2 id={`h-${c.slug}`} className={`display ${styles.sectionTitle}`}>
                       {c.title}
                     </h2>
-                    {c.items.length > 0 && (
-                      <span className={styles.sectionCount}>
-                        {filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)}` : `${toFaDigits(c.items.length)} مورد`}
-                      </span>
-                    )}
                     {c.intro && <p className={styles.sectionIntro}>{c.intro}</p>}
                   </header>
 

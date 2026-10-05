@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════ «میز آبی»
-   The menu's hero: the café table from above, small and quiet. The drink of this hour stands on
-   it with a few beans and the dhow stamp; the words sit on the open table. It stays shorter than a
-   screen so the menu's bar and the first drinks show under it. --on is the ink of the words
+   The menu's hero: the café table from above, with the whole day on it at one scale. The words
+   sit on the start side and the table beside them (on a phone too, with fewer things), so it stays
+   short and the menu's bar and the first drinks show under it. --on is the ink of the words
    (navy by day, cream at night). */
 
 .table {
@@ -13,7 +13,8 @@
   isolation: isolate;
   overflow: clip;
   margin-block-start: calc(-1 * var(--header-space));
-  padding-block: calc(var(--header-space) + var(--s2)) var(--s4);
+  /* the menu's bar lies over the last --s3 of it, like a sign set down on the table's edge */
+  padding-block: calc(var(--header-space) + var(--s1)) calc(var(--s3) + var(--s3));
   background: var(--table);
   color: var(--on);
   transition: background-color 1.2s ease;
@@ -62,32 +63,33 @@
 .scene {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* the words on the start side, the table beside them */
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
-  gap: var(--s1) var(--s2);
+  gap: var(--s2);
 }
 
 /* ─── the words, on the open table */
 .words {
   display: grid;
   justify-items: start;
-  gap: 0.2rem;
+  gap: 0.25rem;
   min-width: 0;
 }
 .hello {
-  padding: 0.05rem 0.75rem;
+  padding: 0.05rem 0.7rem;
   border-radius: var(--r-pill);
   background: var(--on);
   color: var(--table);
   font-weight: 800;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   transition: background-color 1.2s ease;
 }
 .title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.8rem, 12.5vw, 6.2rem);
-  line-height: 1.05;
+  font-size: clamp(2.3rem, 10.5vw, 6.2rem);
+  line-height: 1.1;
   color: var(--on);
   text-shadow: 0.04em 0.045em 0 var(--abi-300);
 }
@@ -98,45 +100,42 @@
   max-width: 28rem;
   color: var(--on-soft);
   font-size: var(--step--1);
-  line-height: 1.85;
+  line-height: 1.8;
 }
-/* the day's chalkboard: under the words and the cup on a phone, under the words on a desktop */
+/* the day's chalkboard, under the words */
 .note {
-  grid-column: 1 / -1;
+  justify-self: stretch;
+  margin-block-start: 0.35rem;
 }
 .note > * {
   margin-block-start: 0;
 }
-
-/* small phones (iPhone SE): a smaller chalkboard, so the menu's bar shows on the first screen */
-@media (max-width: 380px), (max-height: 680px) and (max-width: 899px) {
-  .table {
-    padding-block-end: var(--s3);
+@media (max-width: 899px) {
+  .line {
+    font-size: 0.8rem;
+    line-height: 1.75;
   }
   .note > * {
-    padding: 6px 12px 8px;
+    padding: 6px 10px 8px;
     border-width: 4px;
   }
-  .note > * > :last-child {
-    font-size: 1rem;
+  .note > * > :first-child {
+    font-size: 0.66rem;
   }
-  .line {
-    line-height: 1.7;
+  .note > * > :last-child {
+    font-size: 0.95rem;
   }
 }
 
-/* ─── the whole day on one table: each thing a layer that drifts with the pointer and the scroll
-   (--d: how near it is), the drink of this hour in the middle */
+/* ─── the whole day on one table, at one scale (a cup and saucer is about half a plate): each thing
+   a layer that drifts with the pointer and the scroll (--d: how near it is). A phone shows only a
+   few of them beside the words; positions are a phone's first, then a desktop's. */
 .spot {
   --px: 0;
   --py: 0;
   position: relative;
-  grid-column: 1 / -1;
-  justify-self: center;
   width: 100%;
-  max-width: 34rem;
-  aspect-ratio: 1.5;
-  margin-block: var(--s2) var(--s1);
+  aspect-ratio: 0.92;
 }
 .spot img {
   display: block;
@@ -153,68 +152,46 @@
   transition: transform 600ms var(--ease-light);
 }
 .layer img {
-  filter: drop-shadow(6px 9px 7px rgb(27 37 99 / 0.18));
+  filter: drop-shadow(5px 8px 6px rgb(27 37 99 / 0.18));
+}
+.layer[data-desk-only] {
+  display: none;
 }
 .layer[data-layer='breakfast'] {
   --r: -9deg;
-  width: 31%;
-  inset-inline-start: -1%;
-  inset-block-start: -3%;
-}
-.layer[data-layer='honey'] {
-  --r: 12deg;
-  width: 21%;
-  inset-inline-start: 4%;
-  inset-block-start: 66%;
+  width: 46%;
+  inset-inline-start: 0;
+  inset-block-start: -2%;
 }
 .layer[data-layer='tea'] {
   --r: 8deg;
-  width: 19%;
-  inset-inline-start: 74%;
-  inset-block-start: -2%;
+  width: 31%;
+  inset-inline-start: 64%;
+  inset-block-start: 6%;
 }
-.layer[data-layer='dates'] {
-  --r: -14deg;
-  width: 13%;
-  inset-inline-start: 27%;
-  inset-block-start: 64%;
-}
-/* the café's dinner: a ciabatta sandwich, pasta, a salad */
 .layer[data-layer='sandwich'] {
   --r: -8deg;
-  width: 23%;
-  inset-inline-start: 77%;
-  inset-block-start: 26%;
+  width: 38%;
+  inset-inline-start: -2%;
+  inset-block-start: 68%;
 }
 .layer[data-layer='pasta'] {
   --r: 6deg;
-  width: 28%;
-  inset-inline-start: 58%;
-  inset-block-start: 60%;
+  width: 46%;
+  inset-inline-start: 50%;
+  inset-block-start: 66%;
+}
+.layer[data-layer='dates'] {
+  --r: -14deg;
 }
 .layer[data-layer='salad'] {
   --r: -10deg;
-  width: 16%;
-  inset-inline-start: 85%;
-  inset-block-start: 68%;
 }
 .layer[data-layer='candle'] {
   --r: -6deg;
-  width: 14%;
-  inset-inline-start: 43%;
-  inset-block-start: 78%;
-}
-.layer[data-layer='beans'] {
-  --r: 20deg;
-  width: 8%;
-  inset-inline-start: 30%;
-  inset-block-start: -2%;
 }
 .layer[data-layer='coaster'] {
   --r: -10deg;
-  width: 11%;
-  inset-inline-start: 57%;
-  inset-block-start: -6%;
 }
 /* at night the candle is lit: a warm pool around it */
 .table[data-part='night'] .layer[data-layer='candle']::before {
@@ -227,19 +204,19 @@
 .cup {
   position: absolute;
   z-index: 1;
-  width: 36%;
-  inset-inline-start: 32%;
-  inset-block-start: 14%;
+  width: 32%;
+  inset-inline-start: 34%;
+  inset-block-start: 37%;
   rotate: calc(var(--s) * 30deg - 8deg);
   translate: calc(var(--px) * -6px) calc(var(--py) * -5px);
   transition: translate 600ms var(--ease-light);
 }
 .cup img {
   width: 100%;
-  filter: drop-shadow(10px 14px 10px rgb(27 37 99 / 0.2));
+  filter: drop-shadow(8px 11px 8px rgb(27 37 99 / 0.2));
 }
 .table[data-part='night'] .cup img {
-  filter: drop-shadow(10px 14px 14px rgb(5 8 30 / 0.55));
+  filter: drop-shadow(8px 11px 11px rgb(5 8 30 / 0.55));
 }
 .steam {
   position: absolute;
@@ -278,6 +255,11 @@
   .steam path {
     opacity: 0.5;
   }
+  .layer,
+  .cup {
+    transform: none;
+    translate: none;
+  }
 }
 @keyframes serve {
   from {
@@ -299,32 +281,71 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .layer,
-  .cup {
-    transform: none;
-    translate: none;
-  }
-}
-
+/* ─── a desktop: the words and the chalkboard on the start side, the whole table beside them */
 @media (min-width: 900px) {
   .table {
     padding-block: calc(var(--header-space) + var(--s3)) var(--s4);
   }
   .scene {
     width: min(100% - 2 * var(--gutter), 76rem);
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     column-gap: var(--s5);
   }
-  .spot {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    max-width: 44rem;
-    margin: 0;
-  }
   .note {
-    grid-column: 1;
     justify-self: start;
+    margin-block-start: var(--s3);
+  }
+  .spot {
+    max-width: 44rem;
+    aspect-ratio: 1.55;
+    justify-self: end;
+  }
+  .layer[data-desk-only] {
+    display: block;
+  }
+  .layer[data-layer='breakfast'] {
+    width: 27%;
+    inset-inline-start: 2%;
+    inset-block-start: 0;
+  }
+  .layer[data-layer='tea'] {
+    width: 16%;
+    inset-inline-start: 71%;
+    inset-block-start: 2%;
+  }
+  .layer[data-layer='coaster'] {
+    width: 9%;
+    inset-inline-start: 56%;
+    inset-block-start: -4%;
+  }
+  .layer[data-layer='dates'] {
+    width: 11%;
+    inset-inline-start: 31%;
+    inset-block-start: 72%;
+  }
+  .layer[data-layer='candle'] {
+    width: 11%;
+    inset-inline-start: 12%;
+    inset-block-start: 62%;
+  }
+  .layer[data-layer='sandwich'] {
+    width: 21%;
+    inset-inline-start: 78%;
+    inset-block-start: 32%;
+  }
+  .layer[data-layer='pasta'] {
+    width: 25%;
+    inset-inline-start: 52%;
+    inset-block-start: 58%;
+  }
+  .layer[data-layer='salad'] {
+    width: 14%;
+    inset-inline-start: 84%;
+    inset-block-start: 74%;
+  }
+  .cup {
+    width: 20%;
+    inset-inline-start: 36%;
+    inset-block-start: 20%;
   }
 }

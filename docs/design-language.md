@@ -48,7 +48,8 @@ the admin (the seed does this automatically for files it finds).
   The bottom edge belongs to the page's own action (the menu's tray); the mini player is only a
   little record in a corner.
 - **Contrast**: category colours never carry small text on their own tint; small labels
-  are navy on the tint. Sticky bars are navy so they never blend with content.
+  are navy on the tint. Sticky bars never blend with content: they are navy, or the café's
+  cream signboard with its navy ink outline (the header, the menu's bar).
 - **Motion**: only transforms and opacity. Things that land overshoot a little (stamp);
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
 - **Phones first**: every control is at least 44px, sticky UI follows the header's state,
@@ -62,7 +63,12 @@ the admin (the seed does this automatically for files it finds).
   own); custom buttons (the menu's +, «به سینی اضافه کن», the die, the tray, the journal's
   share) draw their own base with a
   `box-shadow` and add `data-key`; `ui/KeyMagnet` (one listener for the site) gives every
-  `.btn` and `[data-key]` the lean. Chips and filters are toggles, not keys.
+  `.btn` and `[data-key]` the lean. Chips and filters are **toggles** (`.toggle`): a small key that
+  stays down while it is on (a cream face with an ink rim on its ink base; pressed, it sinks onto
+  the base and takes the ink). Boards that hold controls are the café's **signboard** (`.signboard`:
+  the header's cream board, navy ink outline and thin painted frame), and a field on one is a
+  **slot** (`.input .input--slot`: a pale cream slot with the board's navy rim). Never one-off
+  controls: a new one is added to `styles/global.css` and used everywhere.
 - **Drawings stand on their own**: a drink is shown as its drawing alone, no coaster, plate or
   disc under it (menu cards, the item sheet, the homepage, seasonal cards, staff previews). The
   one exception is the menu's table (below), where the drink of the hour is drawn from above on
@@ -140,48 +146,58 @@ the admin (the seed does this automatically for files it finds).
 
 - **The menu «منوی آبی»** opens on **«میز آبی»** (`MenuHero`): the café table seen from above with
   the whole day on it, each thing a layer of its own (`public/brand/table/<name>.webp`, drawn from
-  above with Codex, sources and prompts in `design/generated/v2/menu-hero/`): a Persian breakfast
-  plate with honey and jam, tea with mint, dates, the café's dinner (café food, never rice and
-  kebab: a ciabatta sandwich, pasta with its napkin and fork, a salad), a
-  brass candle (lit, with a warm pool, at night), the beans and the dhow stamp, and in the middle the
+  above with Codex, sources and prompts in `design/generated/v2/menu-hero/`), all at one scale (a cup
+  and saucer is about half a plate): a Persian breakfast plate, tea with mint, dates, the café's
+  dinner (café food, never rice and kebab: a ciabatta sandwich, pasta with its napkin and fork, a
+  salad), a brass candle (lit, with a warm pool, at night) and the dhow stamp, and in the middle the
   drink of this hour on its cream saucer with a sky-blue band (morning a cappuccino with a whale in
   its foam, noon an iced latte, the late afternoon karak in an estekan, night a hot chocolate with a
   cocoa whale; `TABLE_CUP`). Each layer drifts with the pointer and the scroll by its own depth
   (near things more), so the table has depth; the cup is served once the guest's hour is known and
   turns a little with the scroll. The hours are Bushehr's: morning till 11, noon till 16, the late
   afternoon till 19 (warmer table), then night (the table turns navy under a lamp); `?hour=night`
-  previews an hour. The words and the day's chalkboard sit on the open table (on a desktop beside
-  the table, on a phone above it). No keys and no meals on the hero.
+  previews an hour. The words and the day's chalkboard sit on the start side and the table beside
+  them, on a phone too, where the table keeps only a few things (breakfast, tea, the cup, pasta, the
+  sandwich), so the hero stays short. No keys and no meals on the hero.
   The **meals**: the café's menu is there all day; a kitchen meal (breakfast, lunch, dinner: a
   category's «کی سرو می‌شود؟», hours shared by the meal's categories, Tehran time) is a group of its
-  own. The menu reads in groups, each under a navy head with its sign, name and hours: the meal
+  own. The menu reads in groups, each under a navy signboard with its sign, name and hours: the meal
   being served now first («الان سرو می‌شود • تا ساعت ۱۲», a red «الان»), then the café («از صبح تا
-  شب»), then the meals out of their hours (a dashed head, «فردا از ساعت ۸ تا ۱۲؛ الان سرو نمی‌شود،
-  ولی می‌توانی ببینی…», their cards with no +). In the bar the meals are tabs above the categories
-  (breakfast, café, dinner with their hours; «الان» on the one being served): pressing one opens its
+  شب»), then the meals out of their hours (the cream board with a dashed frame, «فردا از ساعت ۸ تا ۱۲؛
+  الان سرو نمی‌شود، ولی می‌توانی ببینی…», their cards with no +). In the bar the meals are a navy
+  track above the categories (breakfast, café, dinner with their hours; the one you are in a cream
+  key standing on it; «الان» on the one being served): pressing one opens its
   categories under it and goes to its head on the page; reading down, the tab follows the group in
   view (`mood.ts` `mealsNow`; `?at=09:30` previews a time; `scripts/demo-meals.ts` with
   SEED_DEMO=true puts a sample breakfast and dinner on a local menu, `--clear` takes them down).
   The hero shows no meals.
-  Then **the menu's bar**. On a phone it stays at the top while reading and gets more compact once
-  it sticks, hiding nothing: it takes the header's place (the header stays tucked away until you are
-  back at the table, `html[data-header-hold]`, so it never drops in over the bar when you scroll up),
-  one hairline under it and no shadow, and the meal tabs become a small sign at the start of the
-  categories' line (the one you are in keeps its name, the others their drawing, «الان» a red dot).
-  On a desktop (from 1000px) it is a side menu on the start side (the right) that stays
-  beside the menu while the page scrolls (a white card with a fine edge; it scrolls on its own if
-  taller than the screen), the categories as a list with their counts. In it:
-  «دلت چی می‌خواد؟» (the search, the site's `.input`) with the die beside it (a red `.btn`),
-  «یا بگو چه حالی داری:» and the moods (خنک، داغ، بی‌کافئین، شیرین، قوی, each with its little
-  drawing, read from the menu's own data; they add up) with the flavour map at the end, then the
-  meal tabs and the categories. With moods on, the menu follows at once: «۵ مورد خنک و شیرین •
+  Then **the menu's bar**: the header's own signboard (`.signboard`), every control in it from the
+  design system. On a phone it lies on the table's edge under the hero, then stays at the top while
+  reading and gets more compact once it sticks: it takes the header's place (the header stays tucked
+  away until you are back at the table, `html[data-header-hold]`, so it never drops in over the bar
+  when you scroll up), with no shadow. With the kitchen's meals, the stuck bar sets the search as a
+  round ghost key beside the meals' track and the die (a press opens the field there again, and a
+  search under way keeps it open), so the moods and the categories each keep a whole line; nothing
+  is hidden. A search started far down the page brings its results up under the bar. On a desktop
+  (from 1000px) it is a side menu on the start side (the right) that stays beside the menu while
+  the page scrolls (it scrolls on its own if taller than the screen), the categories as a list
+  with their counts. In it: «دلت چی می‌خواد؟» (the search, `.input--slot`) with the die beside it
+  (a round red `.btn`), «یا بگو چه حالی داری:» and the moods (`.toggle` keys: خنک، داغ، بی‌کافئین،
+  شیرین، قوی, each with its little drawing, read from the menu's own data; they add up) with the
+  flavour map at the end (a dashed toggle), then the meals' track and the categories under a
+  painted dashed rule (the one you are reading a navy pill). With moods on, the menu follows at once: «۵ مورد خنک و شیرین •
   پاک کردن», each category keeps its matches (their moods under the name) and folds the rest into
   one line, empty categories fade, meals out of their hours step aside; when moods cannot meet, it
   offers which to drop and how many that finds, never an empty page. Typing a mood («سرد») offers
   it. The die rolls only among what can be ordered now and matches (their number on it) and shows
   its pick on a card at the thumb: «+ همین رو بذار روی سینی»، «یه بار دیگه»، «ببینمش». Nothing of
   the menu sits at the bottom edge (it belongs to the tray and the mini player).
-  Then **«فقط این فصل»** and **«پیشنهاد این ساعت»** (hidden while moods are on).
+  Then **«فقط این فصل»**: small cards in the homepage's seasonal style on one line (the month's frame
+  with its garland and sprig, `SeasonMini`; the stitched panel in its sky with the drink, its name
+  in Lalezar, the season on its ribbon and its last day; colours from `seasonThemes.module.css`),
+  and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
+  a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
+  Lalezar (`.display`), its line under it.
   Then the categories: drawn drinks on **white cards**, each drawing standing on its own and
   rising past the card's top, then a small flag («✦ پیشنهاد باریستا»، «● تازه»), the name, one
   line about it, its taste (hot or cold, and how strong in five coffee beans), and on the card's

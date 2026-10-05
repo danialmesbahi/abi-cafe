@@ -33,7 +33,7 @@ test.afterAll(async () => {
 test('in its hours: the meal comes first, marked «الان», its categories open under it', async ({ page }) => {
   await page.goto('/menu?at=09:30&hour=morning')
   const nav = page.getByRole('navigation', { name: 'دسته‌های منو' })
-  const tab = nav.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /صبحانه/ })
+  const tab = page.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /صبحانه/ })
   await expect(tab).toContainText('الان')
   await expect(tab).toHaveAttribute('aria-pressed', 'true')
   await expect(nav.getByRole('link', { name: new RegExp(TITLE) })).toBeVisible()
@@ -44,7 +44,7 @@ test('in its hours: the meal comes first, marked «الان», its categories op
 test('out of its hours: pressing the meal opens its categories and goes to it, with no +', async ({ page }) => {
   await page.goto('/menu?at=15:00')
   const nav = page.getByRole('navigation', { name: 'دسته‌های منو' })
-  await nav.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /صبحانه/ }).click()
+  await page.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /صبحانه/ }).click()
   await expect(nav.getByRole('link', { name: new RegExp(TITLE) })).toBeVisible()
   await expect(page.locator('#meal-breakfast')).toBeInViewport()
   const section = page.locator('section[data-meal="breakfast"]')
@@ -55,6 +55,10 @@ test('out of its hours: pressing the meal opens its categories and goes to it, w
 test('the bar stays at the top while reading', async ({ page }) => {
   await page.goto('/menu')
   await page.mouse.wheel(0, 2400)
+  // beside the kitchen's meals on a phone the search folds into a key; a press opens it again
+  const key = page.getByRole('button', { name: 'باز کردن جستجو' })
+  await page.waitForTimeout(400)
+  if (await key.isVisible()) await key.click()
   await expect(page.getByRole('searchbox', { name: 'جستجو در منو' })).toBeInViewport()
   await expect(page.getByRole('navigation', { name: 'دسته‌های منو' })).toBeInViewport()
 })

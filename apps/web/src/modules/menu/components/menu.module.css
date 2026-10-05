@@ -12,10 +12,13 @@
   --rail-top: 0px;
 }
 
-/* ─────────── the menu's bar: a question, the moods, the categories. It stays at the top while
-   reading and gets more compact once it sticks: the question line and the labels shrink, nothing is
-   hidden. On a phone it takes the header's place once it sticks (the menu holds the header tucked
-   away, HeaderShell), so nothing drops in over it when you scroll back up; one hairline, no shadow. */
+/* ─────────── the menu's bar: the header's own signboard (global .signboard) holding the search,
+   the die, the moods, the meals and the categories, every control from the design system (the
+   search is a .input--slot, the die a round red .btn, the moods .toggle keys that stay down).
+   On a phone it lies on the table's edge under the hero, then stays at the top while reading in
+   the header's place (the menu holds the header tucked away, HeaderShell), a little more compact
+   and with no shadow. With the kitchen's meals the search then folds into a key beside them (a
+   press opens it again), so the categories keep a whole line. On a desktop it is a side menu. */
 
 .stickMark {
   display: block;
@@ -23,98 +26,44 @@
 }
 .barShell {
   position: sticky;
-  top: var(--rail-top);
+  top: calc(var(--rail-top) + 8px);
   z-index: 20;
-  background: var(--paper);
-  border-bottom: 1px solid rgb(27 37 99 / 0.08);
-  transition:
-    top 420ms var(--ease-slide),
-    box-shadow var(--t-base);
-}
-.barShell[data-stuck] {
-  box-shadow: 0 14px 24px -20px rgb(14 18 56 / 0.7);
+  margin: calc(-1 * var(--s3)) max(10px, (100% - 60rem) / 2) 0;
+  border-radius: 20px;
+  transition: top 420ms var(--ease-slide);
 }
 .moodBar {
-  padding-block: var(--s3) var(--s1);
-}
-@media (max-width: 999px) {
-  .barShell[data-stuck] {
-    box-shadow: none;
-    border-bottom-color: rgb(27 37 99 / 0.16);
-  }
-  .barShell[data-stuck] .moodBar {
-    padding-block: 0.45rem 0.4rem;
-  }
-  .barShell[data-stuck] .askMood {
-    display: none;
-  }
-  .barShell[data-stuck] .search input {
-    min-height: 44px;
-    font-size: 0.95rem;
-  }
-  .barShell[data-stuck] .die.die {
-    width: 44px;
-    height: 44px;
-  }
-  .barShell[data-stuck] .die svg {
-    scale: 0.85;
-  }
-  .barShell[data-stuck] .moods {
-    gap: 0.35rem;
-    margin-block-start: 0.4rem;
-  }
-  .barShell[data-stuck] .mood {
-    min-height: 36px;
-    padding-inline: 0.55rem 0.7rem;
-    border-radius: 12px;
-    font-size: 0.78rem;
-  }
-  /* the meals become a small sign at the start of the categories' line: the one you are in keeps its
-     name, the others their drawing (their names stay for screen readers) */
-  .barShell[data-stuck] .cats {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-block-start: 0.4rem;
-    padding-block-start: 0.4rem;
-  }
-  .barShell[data-stuck] .catScroll {
-    flex: 1;
-    min-width: 0;
-    margin-inline-start: 0;
-    padding-inline-start: 0;
-  }
-  .barShell[data-stuck] .catChip {
-    min-height: 40px;
-  }
-  .barShell[data-stuck] .catDisc,
-  .barShell[data-stuck] .catDisc img {
-    width: 30px;
-    height: 30px;
-  }
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'search search die'
+    'ask ask ask'
+    'moods moods moods'
+    'meals meals meals'
+    'cats cats cats';
+  align-items: center;
+  column-gap: 8px;
+  padding: 12px 12px 10px;
 }
 .ask {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  display: contents;
 }
 .search {
+  grid-area: search;
   position: relative;
-  flex: 1;
   display: flex;
   align-items: center;
   min-width: 0;
 }
 .search > svg {
   position: absolute;
-  inset-inline-start: 0.95rem;
-  color: var(--abi-600);
+  inset-inline-start: 1rem;
+  color: var(--abi-900);
   pointer-events: none;
 }
 .search input {
-  min-height: 52px;
+  min-height: 50px;
   padding-inline: 2.8rem;
-  border-radius: var(--r-pill);
   font-size: var(--step-0);
 }
 .search input::-webkit-search-cancel-button {
@@ -129,16 +78,20 @@
   height: 44px;
   border: 0;
   background: none;
-  color: var(--fg-muted);
+  color: var(--abi-900);
   cursor: pointer;
 }
-/* a round red .btn: doubled class so it wins over global.css whatever the build's order */
+/* the search folded into a round key (only while stuck beside the meals) */
+.searchKey.searchKey {
+  grid-area: skey;
+  display: none;
+  --btn-size: 44px;
+  --depth: 3px;
+}
+/* the die: a round red key (doubled class so it wins over global.css whatever the build's order) */
 .die.die {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border-radius: 50%;
+  grid-area: die;
+  --btn-size: 50px;
   color: var(--abi-900);
 }
 .die svg {
@@ -153,7 +106,7 @@
   min-width: 24px;
   height: 24px;
   padding-inline: 5px;
-  border: 2px solid var(--paper);
+  border: 2px solid #f8f1df;
   border-radius: 12px;
   background: var(--abi-900);
   color: var(--cream);
@@ -177,54 +130,30 @@
     transform: rotate(-360deg) scale(1);
   }
 }
-@media (min-width: 900px) {
-  .ask {
-    max-width: 44rem;
-  }
-}
 .askMood {
-  margin: 0.8rem 0.2rem 0.45rem;
+  grid-area: ask;
+  margin: 0.75rem 0.2rem 0.4rem;
   font-size: 0.76rem;
   font-weight: 900;
-  color: var(--fg-soft);
+  color: rgb(27 37 99 / 0.72);
 }
+/* the moods: .toggle keys that stay down while they are on */
 .moods {
+  grid-area: moods;
   display: flex;
   gap: 0.45rem;
   overflow-x: auto;
   scrollbar-width: none;
-  margin-inline: calc(-1 * var(--gutter));
-  padding-inline: var(--gutter);
+  margin-inline: -12px;
+  padding: 1px 12px 5px;
 }
 .moods::-webkit-scrollbar {
   display: none;
 }
 .mood {
   flex: none;
-  display: flex;
-  align-items: center;
   gap: 0.35rem;
-  min-height: 44px;
-  padding: 0 0.85rem 0 0.65rem;
-  border: 1.5px solid rgb(27 37 99 / 0.15);
-  border-radius: 15px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast),
-    border-color var(--t-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.mood[aria-pressed='true'] {
-  background: var(--abi-900);
-  border-color: var(--abi-900);
-  color: var(--cream);
+  padding-inline: 0.6rem 0.8rem;
 }
 .mood[aria-pressed='true']:not(.moodMap)::after {
   content: '✕';
@@ -233,13 +162,93 @@
 }
 .moodMap {
   border-style: dashed;
-  background: transparent;
-  color: var(--abi-700);
 }
+
+/* the meals (when the kitchen has any): breakfast, the café, dinner, on a navy track; the one you
+   are in is a cream key standing on it. Pressing one opens its categories and goes to it. */
+.mealTabs {
+  grid-area: meals;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-block-start: 0.7rem;
+  padding: 4px 4px 6px;
+  border-radius: 16px;
+  background: var(--abi-900);
+}
+.mealTab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 46px;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: rgb(251 243 220 / 0.85);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    transform 140ms var(--ease-light),
+    box-shadow 140ms var(--ease-light);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mealTab:hover {
+  color: var(--cream);
+  background: rgb(255 255 255 / 0.08);
+}
+.mealTab[aria-pressed='true'] {
+  background: #f8f1df;
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 #b9a678;
+  transform: translateY(-1px);
+}
+.mealTab svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.mealTab b {
+  display: block;
+  font-weight: 900;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.mealTab small {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.3;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.mealTab em {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: 4px;
+  padding: 0 0.4rem;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  color: #fff;
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 900;
+  line-height: 1.6;
+}
+
+/* the categories: a whole line of their own under a painted dashed rule */
 .cats {
-  margin-block-start: 0.8rem;
-  padding-block-start: 0.7rem;
-  border-top: 1px dashed rgb(27 37 99 / 0.14);
+  grid-area: cats;
+  margin-block-start: 0.65rem;
+  padding-block-start: 0.55rem;
+  border-top: 1.5px dashed rgb(27 37 99 / 0.22);
 }
 .catScroll {
   display: flex;
@@ -248,8 +257,8 @@
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  margin-inline: calc(-1 * var(--gutter));
-  padding-inline: var(--gutter);
+  margin-inline: -12px;
+  padding-inline: 12px;
 }
 .catScroll::-webkit-scrollbar {
   display: none;
@@ -263,7 +272,7 @@
   padding-block: 3px;
   padding-inline: 3px 0.6rem;
   border-radius: var(--r-pill);
-  color: var(--abi-800);
+  color: var(--abi-900);
   text-decoration: none;
   font-weight: 900;
   font-size: var(--step--1);
@@ -275,7 +284,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .catChip:hover {
-  background: var(--abi-50);
+  background: rgb(27 37 99 / 0.07);
 }
 .catDisc {
   display: grid;
@@ -284,7 +293,8 @@
   height: 36px;
   flex: none;
   border-radius: 50%;
-  background: var(--abi-100);
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.28);
   color: var(--abi-700);
   overflow: hidden;
 }
@@ -302,7 +312,7 @@
   height: 22px;
   padding-inline: 6px;
   border-radius: 11px;
-  background: var(--abi-100);
+  background: rgb(27 37 99 / 0.09);
   font-size: 0.7rem;
 }
 .catChip[data-meal] .catDisc,
@@ -314,6 +324,9 @@
   background: var(--abi-900);
   color: var(--cream);
 }
+.catChip[aria-current='true'] .catDisc {
+  box-shadow: inset 0 0 0 1.5px var(--cream);
+}
 .catChip[aria-current='true'] .catCount {
   background: var(--abi-400);
   color: var(--abi-950);
@@ -323,105 +336,45 @@
   pointer-events: none;
 }
 
-/* the meals (when the kitchen has any): breakfast, the café, dinner; pressing one opens its
-   categories under it and goes to it on the page */
-.mealTabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 0.35rem;
-  margin-block-end: 0.5rem;
-  padding: 4px;
-  border-radius: 18px;
-  background: var(--abi-50);
-}
-.mealTab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-height: 48px;
-  padding: 0.25rem 0.4rem;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: var(--abi-800);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.mealTab svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
-.mealTab b {
-  display: block;
-  font-weight: 900;
-  font-size: 0.86rem;
-  line-height: 1.3;
-}
-.mealTab small {
-  display: block;
-  font-size: 0.66rem;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-.mealTab[aria-pressed='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.mealTab[data-closed]:not([aria-pressed='true']) {
-  color: var(--fg-muted);
-}
-.mealTab em {
-  position: absolute;
-  inset-block-start: -7px;
-  inset-inline-end: 4px;
-  padding: 0 0.4rem;
-  border-radius: var(--r-pill);
-  background: var(--red);
-  color: #fff;
-  font-style: normal;
-  font-size: 0.6rem;
-  font-weight: 900;
-  line-height: 1.6;
-}
+/* ─── stuck to the top of a phone: more compact, nothing hidden */
 @media (max-width: 999px) {
+  .barShell[data-stuck] .moodBar {
+    padding: 8px 10px 6px;
+  }
+  .barShell[data-stuck] .askMood {
+    display: none;
+  }
+  .barShell[data-stuck] .search input {
+    min-height: 44px;
+    font-size: 0.95rem;
+  }
+  .barShell[data-stuck] .die.die {
+    --btn-size: 44px;
+    --depth: 3px;
+  }
+  .barShell[data-stuck] .die svg {
+    scale: 0.85;
+  }
+  .barShell[data-stuck] .moods {
+    margin-block-start: 0.5rem;
+    gap: 0.35rem;
+  }
+  .barShell[data-stuck] .mood {
+    min-height: 36px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+  }
   .barShell[data-stuck] .mealTabs {
-    display: flex;
-    flex: none;
-    gap: 2px;
-    margin: 0;
-    padding: 3px;
-    border-radius: 15px;
+    margin-block-start: 0.5rem;
+    padding: 3px 3px 5px;
+    border-radius: 14px;
   }
   .barShell[data-stuck] .mealTab {
-    min-width: 40px;
-    min-height: 40px;
-    padding: 0 0.5rem;
-    border-radius: 12px;
-  }
-  .barShell[data-stuck] .mealTab svg {
-    width: 22px;
-    height: 22px;
+    min-height: 36px;
+    border-radius: 11px;
   }
   .barShell[data-stuck] .mealTab small {
     display: none;
-  }
-  .barShell[data-stuck] .mealTab:not([aria-pressed='true']) > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   /* «الان» becomes a red dot on the meal being served */
   .barShell[data-stuck] .mealTab em {
@@ -433,9 +386,44 @@
     overflow: hidden;
     color: transparent;
   }
+  .barShell[data-stuck] .cats {
+    margin-block-start: 0.45rem;
+    padding-block-start: 0.35rem;
+  }
+  .barShell[data-stuck] .catChip {
+    min-height: 40px;
+  }
+  .barShell[data-stuck] .catDisc,
+  .barShell[data-stuck] .catDisc img {
+    width: 30px;
+    height: 30px;
+  }
+  /* with the kitchen's meals: the search folds into a key beside them, the categories keep their
+     whole line; a press on the key (or a search under way) opens the field again in its place */
+  .barShell[data-stuck][data-meals]:not([data-searching]) .moodBar {
+    grid-template-areas:
+      'skey meals die'
+      'moods moods moods'
+      'cats cats cats';
+  }
+  .barShell[data-stuck][data-meals]:not([data-searching]) .search {
+    display: none;
+  }
+  .barShell[data-stuck][data-meals]:not([data-searching]) .searchKey {
+    display: inline-flex;
+  }
+  .barShell[data-stuck][data-meals]:not([data-searching]) .mealTabs {
+    margin-block-start: 0;
+  }
+  .barShell[data-stuck][data-meals]:not([data-searching]) .mealTab svg {
+    display: none;
+  }
+  .barShell[data-stuck][data-meals][data-searching] .mealTabs {
+    display: none;
+  }
 }
 
-/* a meal's head on the page: its sign, its name, its hours */
+/* a meal's head on the page: a navy signboard with its sign, its name, its hours */
 .mealGroup + .mealGroup {
   margin-block-start: var(--s5);
 }
@@ -444,10 +432,13 @@
   align-items: center;
   gap: 0.8rem;
   margin-block-start: var(--s4);
-  padding: 0.9rem 1rem;
-  border-radius: 22px;
+  padding: 1rem 1.15rem;
+  border-radius: 20px;
   background: var(--abi-900);
   color: var(--cream);
+  box-shadow:
+    inset 0 0 0 4px var(--abi-900),
+    inset 0 0 0 5px rgb(251 243 220 / 0.35);
   scroll-margin-top: calc(var(--rail-top) + 200px);
 }
 .mealHead svg {
@@ -474,15 +465,17 @@
   font-size: 0.72rem;
   font-weight: 900;
 }
+/* a meal out of its hours: the cream board, its frame dashed */
 .mealHead[data-closed] {
-  background: var(--abi-50);
+  background: #f8f1df;
   color: var(--abi-900);
-  border: 1.5px dashed var(--abi-300);
+  box-shadow: 0 0 0 2px var(--abi-900);
+  outline: 1.5px dashed rgb(27 37 99 / 0.4);
+  outline-offset: -7px;
 }
 .mealHead[data-closed] p {
   color: var(--fg-muted);
 }
-
 
 /* ─────────── a desktop: the bar is a side menu that stays beside the menu while it scrolls */
 .body {
@@ -504,27 +497,20 @@
   .barShell {
     top: calc(var(--rail-top) + 1rem);
     max-height: calc(100dvh - var(--rail-top) - 2rem);
+    margin: 0;
+    border-radius: 22px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    border: 1.5px solid rgb(27 37 99 / 0.1);
-    border-radius: 26px;
-    background: #fff;
   }
   .moodBar {
     padding: 1rem;
   }
-  .ask {
-    max-width: none;
-  }
   .moods {
     flex-wrap: wrap;
     margin: 0;
-    padding: 0;
+    padding: 0 0 4px;
     overflow: visible;
-  }
-  .mood {
-    min-height: 40px;
   }
   .catScroll {
     flex-direction: column;
@@ -729,10 +715,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  margin-block-end: 0.5rem;
-  font-weight: 900;
-  font-size: var(--step--1);
-  color: var(--red-ink);
+  margin-block-end: 0.6rem;
 }
 .seasonDot {
   width: 8px;
@@ -744,10 +727,10 @@
 .seasonList {
   list-style: none;
   display: flex;
-  gap: 0.6rem;
+  gap: 0.7rem;
   margin: 0;
   margin-inline: calc(-1 * var(--gutter));
-  padding: 2px var(--gutter) 4px;
+  padding: 4px var(--gutter) 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -757,77 +740,88 @@
 .seasonList li {
   flex: none;
 }
+/* a small card in the homepage's seasonal style: the month's frame with its garland across the top
+   and a sprig in the corner (SeasonMini), the stitched panel in its sky holding the drink, its name,
+   the season on its ribbon and its last day (colours from seasonThemes.module.css) */
 .seasonItem {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 56px;
-  padding-block: 0.25rem;
-  padding-inline: 0.3rem 1rem;
-  border: 1.5px solid color-mix(in oklab, var(--red-ink) 30%, transparent);
-  border-radius: var(--r-pill);
-  background: #fff;
-  color: var(--abi-900);
+  --mini-band: 2.1rem;
+  display: block;
+  width: 15.5rem;
+  padding: calc(var(--mini-band) + 2px) 7px 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--st-bg);
+  color: var(--st-ink);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition:
-    border-color var(--t-fast),
-    transform var(--t-base) var(--ease-stamp);
   -webkit-tap-highlight-color: transparent;
 }
-.seasonItem:hover {
-  border-color: var(--red-ink);
-  transform: translateY(-2px);
+.seasonPanel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem 0.6rem;
+  border-radius: 12px;
+  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  outline: 1.5px dashed var(--st-line);
+  outline-offset: -5px;
 }
 .seasonArt {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 56px;
+  height: 56px;
   flex: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--st-halo), transparent);
 }
 .seasonArt img {
-  width: 46px;
-  height: 46px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
 }
+.seasonWords {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  min-width: 0;
+}
 .seasonWords b {
-  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--st-ink);
+  white-space: nowrap;
+}
+.seasonRibbon {
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
+  font-size: 0.7rem;
   font-weight: 900;
-  font-size: 0.9rem;
-  line-height: 1.5;
+  color: var(--st-accent);
   white-space: nowrap;
 }
 .seasonWords small {
-  display: block;
   font-size: 0.7rem;
   font-weight: 700;
-  line-height: 1.4;
-  color: var(--red-ink);
+  color: var(--st-soft);
   white-space: nowrap;
 }
-
 /* ─────────── this hour: small cards on a shelf you swipe, each drink standing on its own */
 
 .picks {
   padding-block: var(--s4) 0;
 }
 .picksTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.7rem;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-2);
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.2;
   color: var(--abi-900);
-}
-.picksTitle small {
-  font-family: var(--font-text);
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--abi-600);
 }
 .picksList {
   list-style: none;
@@ -937,39 +931,42 @@
 }
 .sectionHead {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  column-gap: 0.8rem;
+  justify-items: start;
+  gap: 0.15rem;
   margin-block-end: var(--s3);
-  color: var(--cat, var(--abi-900));
 }
-.sectionNum {
+/* the homepage's kicker: the category's own little drawing, its meal and how many */
+.sectionKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.sectionDisc {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 28px;
+  height: 28px;
+  flex: none;
   border-radius: 50%;
-  border: 2px solid currentColor;
-  font-family: var(--font-display);
-  font-size: var(--step-0);
-  line-height: 1;
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.25);
+  color: var(--abi-700);
+  overflow: hidden;
+}
+.sectionDisc img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  scale: 1.25;
+  translate: 0 2px;
 }
 .sectionTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.9rem, 7vw, 3rem);
+  font-size: clamp(2rem, 7vw, 3rem);
   line-height: 1.2;
-}
-.sectionCount {
-  padding: 0.1rem 0.7rem;
-  border-radius: var(--r-pill);
-  background: var(--cat-soft, var(--abi-100));
   color: var(--abi-900);
-  font-size: 0.78rem;
-  font-weight: 800;
 }
 .sectionIntro {
-  grid-column: 2 / -1;
+  max-width: 40rem;
   font-size: var(--step--1);
   color: var(--fg-muted);
   line-height: 1.9;

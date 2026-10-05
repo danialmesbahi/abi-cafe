@@ -1,0 +1,15 @@
+Use your image generation tool (gpt-image) with a TRANSPARENT background. Match EXACTLY the style, line weight, colours and the strict TOP-DOWN viewpoint (seen exactly from above, like a flat-lay) of the first attached reference (a cappuccino on a cream saucer with a sky-blue band, drawn for Cafe Abi, an art cafe in Bushehr, Iran). Flat fills, loose hand-drawn navy ink outlines #1b2563, sky blue #6fa5d4, cream #f4e5bf, warm food colours where needed, subtle risograph texture, soft daylight from the upper left. No gradients, no photorealism, no 3D, no text, no letters, no logos, no people, no hands.
+
+These are separate pieces that will be LAYERED around that cup on a cafe table in the hero of the menu page, to say the cafe serves breakfast, coffee all day and dinner. Same scale as the reference (the reference saucer is about 20 cm across).
+
+Create ONE sheet, design/generated/v2/menu-hero/meals-sheet-2.png, 2400x1600, FULLY TRANSPARENT background, an invisible 3 x 2 grid of 800x800 cells. Each piece is centred in its cell and SMALL: at most 62% of the cell's width and height (about 500 px), with at least 140 px of empty transparent space on every side, so no piece is ever cut by a cell edge and no piece touches another. The second attached image is a first attempt whose pieces were too big and got cut at the cell edges; draw the same six pieces, the same way, but smaller and whole:
+ row 1:
+ (a) a Persian breakfast on a round blue-and-white ceramic plate: a folded piece of flatbread, a block of white cheese, a few walnut halves, fresh green herbs, two cucumber slices, a soft-boiled egg in a small cup;
+ (b) a small round dish of honey with a wooden dipper beside it and a little bowl of sour-cherry jam, side by side;
+ (c) a dinner plate (cream with a thin navy rim) with a warm plated dish under a few green herbs (stew and saffron rice), a folded cream napkin with a thin blue stripe and a fork and knife laid on it beside the plate.
+ row 2:
+ (d) a brass candle holder with a lit white candle, a soft warm glow ring around the flame (drawn, flat), from above;
+ (e) a small blue ceramic dish of dates;
+ (f) a clear glass estekan of red tea on a small saucer with two sugar cubes, a sprig of fresh mint beside it.
+
+Save the final PNG exactly at that path (copy it from wherever the tool writes images; make sure it is 2400x1600 and transparent around the pieces; regenerate once if it comes back on a filled background). Work only on this file; do not touch anything else in the repository. Reply only with the saved path.

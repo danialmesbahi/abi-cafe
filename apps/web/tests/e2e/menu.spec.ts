@@ -122,6 +122,8 @@ test.describe('flavour map', () => {
     await page.getByRole('button', { name: 'نقشه طعم' }).click()
     await expect(page.getByRole('heading', { name: 'نقشه طعم' })).toBeVisible()
     // every drawing on the map really loads (a broken image URL only shows up in a production build)
+    // (the map sits under the hero's table on a phone: bring it into view so its lazy drawings load)
+    await page.locator('button[data-token]').last().scrollIntoViewIfNeeded()
     await expect
       .poll(async () => page.locator('button[data-token] img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
       .toBe(0)

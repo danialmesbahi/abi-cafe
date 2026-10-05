@@ -138,16 +138,19 @@ the admin (the seed does this automatically for files it finds).
   the menu read as one place; + puts the drink on the same tray the menu shows. On the menu, a
   seasonal card wears a red tab and a red rim; its sheet says how long is left.
 
-- **The menu «منوی آبی»** opens on **«میز آبی»** (`MenuHero`): the café table seen from above,
-  small and quiet, shorter than a screen so the menu shows under it. The drink of this hour stands
-  on it on a cream saucer with a sky-blue band (morning a cappuccino with a whale in its foam, noon
-  an iced latte, the late afternoon karak in an estekan, night a hot chocolate with a cocoa whale;
-  `public/brand/table/<slug>.webp`, `TABLE_CUP`), with a few coffee beans and the dhow stamp beside
-  it. The hours are Bushehr's: morning till 11, noon till 16, the late afternoon till 19 (warmer
-  table), then night (the table turns navy under a lamp); the page checks again every five
-  minutes, and `?hour=night` previews an hour. The words and the day's chalkboard sit on the open
-  table (the cup beside the title on a phone, on the left on a desktop); the cup is served once the
-  guest's hour is known, steams and turns a little with the scroll. No keys on the table.
+- **The menu «منوی آبی»** opens on **«میز آبی»** (`MenuHero`): the café table seen from above with
+  the whole day on it, each thing a layer of its own (`public/brand/table/<name>.webp`, drawn from
+  above with Codex, sources and prompts in `design/generated/v2/menu-hero/`): a Persian breakfast
+  plate with honey and jam, tea with mint, dates, a dinner plate with its napkin and cutlery, a
+  brass candle (lit, with a warm pool, at night), the beans and the dhow stamp, and in the middle the
+  drink of this hour on its cream saucer with a sky-blue band (morning a cappuccino with a whale in
+  its foam, noon an iced latte, the late afternoon karak in an estekan, night a hot chocolate with a
+  cocoa whale; `TABLE_CUP`). Each layer drifts with the pointer and the scroll by its own depth
+  (near things more), so the table has depth; the cup is served once the guest's hour is known and
+  turns a little with the scroll. The hours are Bushehr's: morning till 11, noon till 16, the late
+  afternoon till 19 (warmer table), then night (the table turns navy under a lamp); `?hour=night`
+  previews an hour. The words and the day's chalkboard sit on the open table (on a desktop beside
+  the table, on a phone above it). No keys and no meals on the hero.
   The **meals**: the café's menu is there all day; a kitchen meal (breakfast, lunch, dinner: a
   category's «کی سرو می‌شود؟», hours shared by the meal's categories, Tehran time) is a group of its
   own. The menu reads in groups, each under a navy head with its sign, name and hours: the meal

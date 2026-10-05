@@ -62,7 +62,7 @@
 .scene {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 38vw;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--s1) var(--s2);
 }
@@ -125,39 +125,101 @@
   }
 }
 
-/* ─── the drink of this hour, and a few things beside it */
+/* ─── the whole day on one table: each thing a layer that drifts with the pointer and the scroll
+   (--d: how near it is), the drink of this hour in the middle */
 .spot {
+  --px: 0;
+  --py: 0;
   position: relative;
+  grid-column: 1 / -1;
   justify-self: center;
   width: 100%;
-  max-width: 340px;
-  aspect-ratio: 1;
+  max-width: 34rem;
+  aspect-ratio: 1.5;
+  margin-block: var(--s2) var(--s1);
 }
 .spot img {
+  display: block;
+  width: 100%;
   height: auto;
 }
-.beans,
-.coaster {
+.layer {
+  --d: 1;
+  --r: 0deg;
   position: absolute;
   pointer-events: none;
-  filter: drop-shadow(4px 5px 4px rgb(27 37 99 / 0.14));
+  rotate: var(--r);
+  transform: translate3d(calc(var(--px) * var(--d) * -12px), calc(var(--py) * var(--d) * -9px + var(--s) * var(--d) * -40px), 0);
+  transition: transform 600ms var(--ease-light);
 }
-.beans {
-  width: 26%;
-  inset-block-start: -10%;
-  inset-inline-end: -8%;
-  rotate: 20deg;
+.layer img {
+  filter: drop-shadow(6px 9px 7px rgb(27 37 99 / 0.18));
 }
-.coaster {
-  width: 24%;
-  inset-block-end: -6%;
-  inset-inline-start: -6%;
-  rotate: -10deg;
+.layer[data-layer='breakfast'] {
+  --r: -9deg;
+  width: 31%;
+  inset-inline-start: -1%;
+  inset-block-start: -3%;
+}
+.layer[data-layer='honey'] {
+  --r: 12deg;
+  width: 21%;
+  inset-inline-start: 4%;
+  inset-block-start: 66%;
+}
+.layer[data-layer='tea'] {
+  --r: 8deg;
+  width: 19%;
+  inset-inline-start: 74%;
+  inset-block-start: -2%;
+}
+.layer[data-layer='dates'] {
+  --r: -14deg;
+  width: 15%;
+  inset-inline-start: 80%;
+  inset-block-start: 40%;
+}
+.layer[data-layer='dinner'] {
+  --r: 7deg;
+  width: 31%;
+  inset-inline-start: 62%;
+  inset-block-start: 58%;
+}
+.layer[data-layer='candle'] {
+  --r: -6deg;
+  width: 15%;
+  inset-inline-start: 47%;
+  inset-block-start: 76%;
+}
+.layer[data-layer='beans'] {
+  --r: 20deg;
+  width: 10%;
+  inset-inline-start: 28%;
+  inset-block-start: 56%;
+}
+.layer[data-layer='coaster'] {
+  --r: -10deg;
+  width: 11%;
+  inset-inline-start: 57%;
+  inset-block-start: -6%;
+}
+/* at night the candle is lit: a warm pool around it */
+.table[data-part='night'] .layer[data-layer='candle']::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 140 / 0.35), transparent);
 }
 .cup {
   position: absolute;
-  inset: 0;
+  z-index: 1;
+  width: 36%;
+  inset-inline-start: 32%;
+  inset-block-start: 14%;
   rotate: calc(var(--s) * 30deg - 8deg);
+  translate: calc(var(--px) * -6px) calc(var(--py) * -5px);
+  transition: translate 600ms var(--ease-light);
 }
 .cup img {
   width: 100%;
@@ -224,20 +286,29 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .cup {
+    transform: none;
+    translate: none;
+  }
+}
+
 @media (min-width: 900px) {
   .table {
-    padding-block: calc(var(--header-space) + var(--s4)) var(--s5);
+    padding-block: calc(var(--header-space) + var(--s3)) var(--s4);
   }
   .scene {
-    width: min(100% - 2 * var(--gutter), 62rem);
-    grid-template-columns: minmax(0, 1fr) 300px;
+    width: min(100% - 2 * var(--gutter), 76rem);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     grid-template-rows: auto auto;
-    column-gap: var(--s6);
+    column-gap: var(--s5);
   }
   .spot {
     grid-row: 1 / span 2;
     grid-column: 2;
-    max-width: 300px;
+    max-width: 44rem;
+    margin: 0;
   }
   .note {
     grid-column: 1;

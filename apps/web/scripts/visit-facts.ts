@@ -2,8 +2,9 @@ import type { Payload } from 'payload'
 
 /**
  * The café's visit facts as its public listings showed them on 2026-10-05, so a fresh site is
- * not blank for search and answer engines. Sources: the café's Instagram bio (@abicafebar:
- * hours, street), Google Maps (place, coordinates, hours) and Neshan. The manager corrects them
+ * not blank for search and answer engines. Sources: the Instagram bio of @abicafebar (hours,
+ * street), Google Maps (place, coordinates, hours) and Neshan. The café's own Instagram on the
+ * site stays @abicafeart (site-settings `instagram`). The manager corrects them
  * in «تنظیمات کافه»; these are written only into empty fields and never over staff edits.
  */
 const MAP = 'https://maps.google.com/?cid=4010606940539202526'
@@ -22,7 +23,7 @@ export const VISIT_FACTS = {
     { question: 'صبحانه و شام هم دارید؟', answer: 'بله. منوی کافه همه روز سرو می‌شود و صبح‌ها صبحانه و شب‌ها شام هم به آن اضافه می‌شود.' },
     { question: 'منوی کافه را کجا ببینم؟', answer: 'منوی کامل کافه در صفحه منوی همین سایت است.' },
   ],
-  profiles: [MAP, 'https://www.instagram.com/abicafebar/', 'https://neshan.org/maps/places/0224cec92eeb14bbe84b1324141ee1ec'],
+  profiles: [MAP, 'https://neshan.org/maps/places/0224cec92eeb14bbe84b1324141ee1ec'],
 }
 
 /** Fill only what is still empty in «اطلاعات کافه». */

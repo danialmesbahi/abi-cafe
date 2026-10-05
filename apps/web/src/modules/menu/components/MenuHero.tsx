@@ -107,7 +107,8 @@ export function MenuHero({ part, hello, announcement }: { part: Daypart | null; 
         <div className={styles.spot} aria-hidden="true">
           {LAYERS.map((l) => (
             <span key={l.name} className={styles.layer} data-layer={l.name} data-desk-only={l.phone ? undefined : ''} style={{ '--d': l.d } as React.CSSProperties}>
-              <Image src={`/brand/table/${l.name}.webp`} alt="" width={l.w} height={l.h} sizes="(min-width: 900px) 200px, 25vw" />
+              {/* the breakfast plate is the first thing painted on a phone: fetched first, never lazily */}
+              <Image src={`/brand/table/${l.name}.webp`} alt="" width={l.w} height={l.h} sizes="(min-width: 900px) 200px, 25vw" priority={l.name === 'breakfast'} loading={l.phone ? 'eager' : 'lazy'} />
             </span>
           ))}
           {/* The cup waits for the guest's hour; its place is kept so nothing moves when it is served. */}

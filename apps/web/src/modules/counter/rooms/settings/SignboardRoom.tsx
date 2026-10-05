@@ -210,6 +210,54 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
           </div>
         </section>
 
+        {/* «درباره آبی»: what guests, Google and AI assistants read about the café (/about) */}
+        <section className={styles.card} aria-labelledby="about-title">
+          <h2 id="about-title" className={styles.cardTitle}>
+            درباره آبی
+          </h2>
+          <label className={kit.field}>
+            <span className={kit.label}>داستان کافه</span>
+            <textarea className={kit.textarea} rows={6} value={b.aboutStory} maxLength={1500} onChange={(e) => set('aboutStory', e.target.value)} placeholder="از کی، چه کسانی، چه چیزی آبی را آبی می‌کند. بندها را با یک خط خالی جدا کن." />
+            <span className={kit.hint}>روی صفحه «درباره آبی» می‌آید؛ فقط واقعیت بنویس، همین را دستیارهای هوش مصنوعی نقل می‌کنند.</span>
+          </label>
+
+          <div className={styles.list}>
+            <span className={kit.label}>پرسش‌های پرتکرار</span>
+            {b.faq.map((q, i) => (
+              <div key={i} className={styles.qa}>
+                <input className={kit.input} value={q.question} maxLength={120} aria-label={`پرسش ${fa(String(i + 1))}`} placeholder="مثلاً: وای‌فای دارید؟" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)))} />
+                <textarea className={kit.textarea} rows={2} value={q.answer} maxLength={500} aria-label={`جواب ${fa(String(i + 1))}`} placeholder="جواب کوتاه و دقیق" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))} />
+                <button type="button" className={styles.remove} aria-label={`برداشتن پرسش ${fa(String(i + 1))}`} onClick={() => set('faq', b.faq.filter((_, j) => j !== i))}>
+                  ×
+                </button>
+              </div>
+            ))}
+            {b.faq.length < 12 && (
+              <button type="button" className={styles.mini} onClick={() => set('faq', [...b.faq, { question: '', answer: '' }])}>
+                + پرسش
+              </button>
+            )}
+          </div>
+
+          <div className={styles.list}>
+            <span className={kit.label}>صفحه کافه در جاهای دیگر</span>
+            {b.profiles.map((u, i) => (
+              <div key={i} className={styles.link}>
+                <input className={kit.input} dir="ltr" value={u} aria-label={`پیوند ${fa(String(i + 1))}`} placeholder="https://" onChange={(e) => set('profiles', b.profiles.map((x, j) => (j === i ? e.target.value : x)))} />
+                <button type="button" className={styles.remove} aria-label={`برداشتن پیوند ${fa(String(i + 1))}`} onClick={() => set('profiles', b.profiles.filter((_, j) => j !== i))}>
+                  ×
+                </button>
+              </div>
+            ))}
+            {b.profiles.length < 8 && (
+              <button type="button" className={styles.mini} onClick={() => set('profiles', [...b.profiles, ''])}>
+                + پیوند
+              </button>
+            )}
+            <span className={kit.hint}>صفحه آبی در گوگل مپ، نشان، بلد یا تلگرام؛ موتورها با این‌ها می‌فهمند همه یک کافه‌اند.</span>
+          </div>
+        </section>
+
         <section className={styles.card}>
           <h2 className={styles.cardTitle}>منوی مهمان‌ها</h2>
           <button type="button" role="switch" aria-checked={b.showPrices} className={kit.switch} onClick={() => set('showPrices', !b.showPrices)}>

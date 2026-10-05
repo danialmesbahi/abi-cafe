@@ -11,7 +11,8 @@ export const revalidate = 1800
 export const metadata: Metadata = {
   title: 'مجله',
   description: 'مجله کافه آبی: روایت‌ها، معرفی هنرمندان، فرهنگ و طعم‌های بوشهر.',
-  alternates: { canonical: '/journal' }, openGraph: og('/journal'),
+  alternates: { canonical: '/journal' },
+  openGraph: og('/journal'),
 }
 
 // Later pages live at /journal/page/2… (not ?page=), so every list is built ahead and opens at once.

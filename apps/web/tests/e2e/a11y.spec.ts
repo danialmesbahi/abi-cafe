@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const pages = ['/', '/menu', '/journal', '/journal/espresso-ratios', '/voices', '/voices/record', '/surveys', '/privacy', '/counter/login']
+const pages = ['/', '/menu', '/journal', '/journal/espresso-ratios', '/voices', '/voices/record', '/surveys', '/privacy', '/about', '/counter/login']
 
 for (const path of pages) {
   test(`a11y: ${path} has no serious or critical axe violations`, async ({ page }) => {

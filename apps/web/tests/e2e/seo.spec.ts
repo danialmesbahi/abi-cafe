@@ -47,6 +47,18 @@ test('journal: story titles sit right under the page title (h1 → h2)', async (
   expect(await page.locator('main article h2').count()).toBeGreaterThan(0)
 })
 
+test('about: the café in its own words, linked from the footer', async ({ page }) => {
+  await page.goto('/about')
+  await expect(page.locator('h1')).toHaveText('درباره آبی')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/about$/)
+  const data = await ld(page)
+  expect(data.find((d) => d['@type'] === 'AboutPage')?.about['@id']).toMatch(/#cafe$/)
+  // a FAQ is only claimed when the café has written one
+  const faq = data.find((d) => d['@type'] === 'FAQPage')
+  expect(Boolean(faq)).toBe((await page.locator('#faq details').count()) > 0)
+  await expect(page.locator('footer a[href="/about"]')).toBeVisible()
+})
+
 test('article: BlogPosting + breadcrumbs', async ({ page }) => {
   await page.goto('/journal/espresso-ratios')
   const data = await ld(page)

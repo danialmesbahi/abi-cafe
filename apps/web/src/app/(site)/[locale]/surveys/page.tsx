@@ -9,7 +9,8 @@ export const revalidate = 300
 export const metadata: Metadata = {
   title: 'نظر بده',
   description: 'نظرسنجی‌های کوتاه کافه آبی و پیام صوتی برای ما.',
-  alternates: { canonical: '/surveys' }, openGraph: og('/surveys'),
+  alternates: { canonical: '/surveys' },
+  openGraph: og('/surveys'),
 }
 
 export default async function SurveysPage() {

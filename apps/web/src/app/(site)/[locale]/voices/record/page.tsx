@@ -7,7 +7,8 @@ import styles from './record.module.css'
 export const metadata: Metadata = {
   title: 'صدایت را بگذار',
   description: 'یک پیام صوتی کوتاه برای کافه آبی ضبط کن: از تجربه‌ات، یک حس، یک خاطره یا یک پیشنهاد.',
-  alternates: { canonical: '/voices/record' }, openGraph: og('/voices/record'),
+  alternates: { canonical: '/voices/record' },
+  openGraph: og('/voices/record'),
 }
 
 export default function RecordPage() {

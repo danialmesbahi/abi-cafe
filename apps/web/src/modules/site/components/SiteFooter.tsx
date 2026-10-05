@@ -63,6 +63,11 @@ export function SiteFooter({ site }: { site: SiteSetting }) {
               </li>
             ))}
             <li>
+              <Link href="/about" className="link-ink">
+                درباره آبی
+              </Link>
+            </li>
+            <li>
               <Link href="/privacy" className="link-ink">
                 حریم خصوصی
               </Link>

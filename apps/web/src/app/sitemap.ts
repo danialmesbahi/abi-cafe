@@ -23,11 +23,12 @@ const newest = (...dates: (Date | undefined)[]) => {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = (dates: Partial<Record<'home' | 'menu' | 'journal' | 'voices', Date>> = {}): MetadataRoute.Sitemap => [
+  const base = (dates: Partial<Record<'home' | 'menu' | 'journal' | 'voices' | 'about', Date>> = {}): MetadataRoute.Sitemap => [
     { url: absolute('/'), lastModified: dates.home, changeFrequency: 'daily', priority: 1 },
     { url: absolute('/menu'), lastModified: dates.menu, changeFrequency: 'daily', priority: 0.9 },
     { url: absolute('/journal'), lastModified: dates.journal, changeFrequency: 'weekly', priority: 0.7 },
     { url: absolute('/voices'), lastModified: dates.voices, changeFrequency: 'weekly', priority: 0.6 },
+    { url: absolute('/about'), lastModified: dates.about, changeFrequency: 'monthly', priority: 0.7 },
     { url: absolute('/surveys'), changeFrequency: 'monthly', priority: 0.3 },
     { url: absolute('/privacy'), changeFrequency: 'yearly', priority: 0.2 },
   ]
@@ -46,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ])
     const menu = newest(menuItems, menuCats, settings)
     return [
-      ...base({ home: newest(home, settings, menu, journal), menu, journal, voices }),
+      ...base({ home: newest(home, settings, menu, journal), menu, journal, voices, about: settings }),
       ...cats.docs.map((c) => ({ url: absolute(`/journal/category/${c.slug}`), lastModified: new Date(c.updatedAt), changeFrequency: 'weekly' as const, priority: 0.5 })),
       ...posts.docs.map((p) => {
         const cover = typeof p.cover === 'object' && p.cover?.url ? p.cover.url : null

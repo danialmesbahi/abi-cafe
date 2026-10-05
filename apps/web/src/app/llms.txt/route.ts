@@ -41,6 +41,7 @@ export async function GET() {
   }
 
   lines.push('## Pages')
+  lines.push(`- [About](${absolute('/about')}): the café, where and when, questions guests ask`)
   lines.push(`- [Menu](${absolute('/menu')}): full drinks and food menu`)
   lines.push(`- [Journal](${absolute('/journal')}): stories, artists, Bushehr culture`)
   lines.push(`- [Voices](${absolute('/voices')}): moderated voice messages from guests`, '')

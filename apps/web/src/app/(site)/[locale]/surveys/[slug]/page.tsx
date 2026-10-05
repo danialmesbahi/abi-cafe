@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: s.title,
     description: s.intro,
-    alternates: { canonical: `/surveys/${s.slug}` }, openGraph: og(`/surveys/${s.slug}`),
+    alternates: { canonical: `/surveys/${s.slug}` },
+    openGraph: og(`/surveys/${s.slug}`),
     // Surveys are for guests, not search results.
     robots: { index: false, follow: true },
   }

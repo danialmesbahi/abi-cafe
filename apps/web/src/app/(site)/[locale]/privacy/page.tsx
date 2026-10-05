@@ -4,7 +4,8 @@ import { og } from '@/lib/seo'
 export const metadata: Metadata = {
   title: 'حریم خصوصی و شرایط صداها',
   description: 'کافه آبی با صداها، پاسخ‌ها و آمار بازدید چه می‌کند.',
-  alternates: { canonical: '/privacy' }, openGraph: og('/privacy'),
+  alternates: { canonical: '/privacy' },
+  openGraph: og('/privacy'),
 }
 
 /**

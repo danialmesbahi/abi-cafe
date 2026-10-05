@@ -13,6 +13,7 @@ import { fileURLToPath } from 'url'
 import { getPayload, type Payload } from 'payload'
 import { CreateBucketCommand, HeadBucketCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import config from '../src/payload.config'
+import { fillVisitFacts } from './visit-facts'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const brand = (f: string) => path.resolve(dirname, '../public/brand', f)
@@ -275,7 +276,7 @@ async function run() {
     }
   }
 
-  // --- site facts (only what we actually know; address/hours left for staff)
+  // --- site facts (only what we actually know; visit facts from the café's public listings, only into empty fields)
   await payload.updateGlobal({
     slug: 'site-settings',
     context: ctx(),
@@ -290,6 +291,8 @@ async function run() {
       offMenuNote: 'آبمیوه‌های طبیعی، شیک‌ها (نوتلا، بادام‌زمینی)، لیموناد، موهیتو و ماکتل آبی در منو نوشته نشده‌اند، ولی در کافه هستند.',
     },
   })
+  const filled = await fillVisitFacts(payload, ctx())
+  if (filled.length) payload.logger.info(`Visit facts filled: ${filled.join(', ')}`)
 
   // --- journal taxonomy
   const sections: Record<string, Doc> = {}

@@ -30,7 +30,15 @@ export async function GET() {
   if (site.phone) lines.push(`- Phone: ${site.phone}`)
   if (site.instagram) lines.push(`- Instagram: https://www.instagram.com/${site.instagram}/`)
   if (site.hours?.length) lines.push(`- Opening hours: ${site.hours.map((h) => `${(h.days ?? []).join(', ')} ${h.opens}-${h.closes}`).join('; ')}`)
+  for (const p of site.profiles ?? []) lines.push(`- Profile: ${p.url}`)
   lines.push(`- Website language: Persian (fa-IR)`, '')
+
+  if (site.aboutStory) lines.push('## About', site.aboutStory, '')
+  if (site.faq?.length) {
+    lines.push('## Questions guests ask')
+    for (const q of site.faq) lines.push(`### ${q.question}`, q.answer)
+    lines.push('')
+  }
 
   lines.push('## Pages')
   lines.push(`- [Menu](${absolute('/menu')}): full drinks and food menu`)

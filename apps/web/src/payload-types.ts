@@ -1716,6 +1716,23 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Facts only.
+   */
+  aboutStory?: string | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  profiles?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
   showPrices?: boolean | null;
   priceUnitNote?: string | null;
   offMenuNote?: string | null;
@@ -1784,6 +1801,20 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         days?: T;
         opens?: T;
         closes?: T;
+        id?: T;
+      };
+  aboutStory?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  profiles?:
+    | T
+    | {
+        url?: T;
         id?: T;
       };
   showPrices?: T;

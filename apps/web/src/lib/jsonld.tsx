@@ -11,7 +11,8 @@ export const SITE_ID = `${SITE_URL}/#website`
 const DAY_MAP = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
 export function cafeJsonLd(site: SiteSetting) {
-  const sameAs = [site.instagram && `https://www.instagram.com/${site.instagram}/`].filter(Boolean)
+  // the café's own pages elsewhere (Instagram, Google Maps, Neshan, Balad…): one place, many profiles
+  const sameAs = [site.instagram && `https://www.instagram.com/${site.instagram}/`, ...(site.profiles ?? []).map((p) => p.url)].filter(Boolean)
   return {
     '@context': 'https://schema.org',
     '@type': 'CafeOrCoffeeShop',

@@ -17,8 +17,8 @@ export const TABLE_CUP: Record<Daypart, string> = {
 
 /**
  * The whole day on one table, each a layer of its own (public/brand/table/<name>.webp): a Persian
- * breakfast with honey and jam, tea with mint, dates, a dinner plate with its napkin and cutlery, a
- * candle, the beans and the dhow stamp. `d` is how far a layer drifts with the pointer and the scroll
+ * breakfast with honey and jam, tea with mint, dates, the café's dinner (a ciabatta sandwich, pasta
+ * with its napkin and fork, a salad), a candle, the beans and the dhow stamp. `d` is how far a layer drifts with the pointer and the scroll
  * (near things move more), so the table has depth.
  */
 const LAYERS = [
@@ -26,7 +26,9 @@ const LAYERS = [
   { name: 'honey', w: 300, h: 196, d: 0.8 },
   { name: 'tea', w: 300, h: 269, d: 1 },
   { name: 'dates', w: 300, h: 296, d: 0.7 },
-  { name: 'dinner', w: 300, h: 233, d: 1.3 },
+  { name: 'sandwich', w: 300, h: 232, d: 1.1 },
+  { name: 'pasta', w: 300, h: 240, d: 1.3 },
+  { name: 'salad', w: 300, h: 252, d: 0.9 },
   { name: 'candle', w: 300, h: 231, d: 0.9 },
   { name: 'beans', w: 300, h: 283, d: 0.6 },
   { name: 'coaster', w: 291, h: 300, d: 0.5 },
@@ -36,7 +38,7 @@ const LAYERS = [
  * «میز آبی»: the café table seen from above, with the whole day on it: breakfast, tea and dates, the
  * drink of this hour in the middle (a cappuccino with a whale in its foam in the morning, an iced latte
  * at noon, karak in the late afternoon, a hot chocolate at night when the table turns navy under a
- * lamp), and dinner with a candle. Each thing is a layer that drifts a little with the pointer and the
+ * lamp), and the café's dinner (pasta, a ciabatta sandwich, a salad) with a candle. Each thing is a layer that drifts a little with the pointer and the
  * scroll. The words sit on the open table. The cup is served once the guest's hour is known (the HTML
  * stays cacheable). Only transforms and opacity move.
  */

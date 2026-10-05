@@ -311,6 +311,16 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
     io.observe(el)
     return () => io.disconnect()
   }, [])
+  // On a phone the stuck bar takes the header's place: the header stays tucked away until the bar
+  // lets go (back at the table), so it never drops in over the bar when you scroll up.
+  useEffect(() => {
+    const html = document.documentElement
+    if (stuck && matchMedia('(max-width: 999px)').matches) html.dataset.headerHold = ''
+    else delete html.dataset.headerHold
+    return () => {
+      delete html.dataset.headerHold
+    }
+  }, [stuck])
 
   const scrollToEl = (el: HTMLElement) => {
     const side = matchMedia('(min-width: 1000px)').matches

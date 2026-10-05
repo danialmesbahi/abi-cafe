@@ -141,7 +141,8 @@ the admin (the seed does this automatically for files it finds).
 - **The menu «منوی آبی»** opens on **«میز آبی»** (`MenuHero`): the café table seen from above with
   the whole day on it, each thing a layer of its own (`public/brand/table/<name>.webp`, drawn from
   above with Codex, sources and prompts in `design/generated/v2/menu-hero/`): a Persian breakfast
-  plate with honey and jam, tea with mint, dates, a dinner plate with its napkin and cutlery, a
+  plate with honey and jam, tea with mint, dates, the café's dinner (café food, never rice and
+  kebab: a ciabatta sandwich, pasta with its napkin and fork, a salad), a
   brass candle (lit, with a warm pool, at night), the beans and the dhow stamp, and in the middle the
   drink of this hour on its cream saucer with a sky-blue band (morning a cappuccino with a whale in
   its foam, noon an iced latte, the late afternoon karak in an estekan, night a hot chocolate with a
@@ -162,9 +163,12 @@ the admin (the seed does this automatically for files it finds).
   view (`mood.ts` `mealsNow`; `?at=09:30` previews a time; `scripts/demo-meals.ts` with
   SEED_DEMO=true puts a sample breakfast and dinner on a local menu, `--clear` takes them down).
   The hero shows no meals.
-  Then **the menu's bar**. On a phone it stays at the top while reading (under the header, or at
-  the very top while the header is tucked away) and gets more compact once it sticks, hiding
-  nothing. On a desktop (from 1000px) it is a side menu on the start side (the right) that stays
+  Then **the menu's bar**. On a phone it stays at the top while reading and gets more compact once
+  it sticks, hiding nothing: it takes the header's place (the header stays tucked away until you are
+  back at the table, `html[data-header-hold]`, so it never drops in over the bar when you scroll up),
+  one hairline under it and no shadow, and the meal tabs become a small sign at the start of the
+  categories' line (the one you are in keeps its name, the others their drawing, «الان» a red dot).
+  On a desktop (from 1000px) it is a side menu on the start side (the right) that stays
   beside the menu while the page scrolls (a white card with a fine edge; it scrolls on its own if
   taller than the screen), the categories as a list with their counts. In it:
   «دلت چی می‌خواد؟» (the search, the site's `.input`) with the die beside it (a red `.btn`),

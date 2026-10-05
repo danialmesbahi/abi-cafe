@@ -74,6 +74,7 @@ test.describe('QR → menu', () => {
 
   test('the die shows its pick on a card, and the card opens the item', async ({ page }) => {
     await page.goto('/menu')
+    await expect(page.getByText(/بخیر/).first()).toBeVisible() // interactive before the die is thrown
     await page.getByRole('button', { name: 'انتخاب با تاس' }).first().click()
     const card = page.getByRole('dialog', { name: /^تاس:/ })
     await expect(card).toBeVisible()

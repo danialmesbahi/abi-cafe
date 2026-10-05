@@ -175,27 +175,40 @@
 }
 .layer[data-layer='dates'] {
   --r: -14deg;
-  width: 15%;
-  inset-inline-start: 80%;
-  inset-block-start: 40%;
+  width: 13%;
+  inset-inline-start: 27%;
+  inset-block-start: 64%;
 }
-.layer[data-layer='dinner'] {
-  --r: 7deg;
-  width: 31%;
-  inset-inline-start: 62%;
-  inset-block-start: 58%;
+/* the café's dinner: a ciabatta sandwich, pasta, a salad */
+.layer[data-layer='sandwich'] {
+  --r: -8deg;
+  width: 23%;
+  inset-inline-start: 77%;
+  inset-block-start: 26%;
+}
+.layer[data-layer='pasta'] {
+  --r: 6deg;
+  width: 28%;
+  inset-inline-start: 58%;
+  inset-block-start: 60%;
+}
+.layer[data-layer='salad'] {
+  --r: -10deg;
+  width: 16%;
+  inset-inline-start: 85%;
+  inset-block-start: 68%;
 }
 .layer[data-layer='candle'] {
   --r: -6deg;
-  width: 15%;
-  inset-inline-start: 47%;
-  inset-block-start: 76%;
+  width: 14%;
+  inset-inline-start: 43%;
+  inset-block-start: 78%;
 }
 .layer[data-layer='beans'] {
   --r: 20deg;
-  width: 10%;
-  inset-inline-start: 28%;
-  inset-block-start: 56%;
+  width: 8%;
+  inset-inline-start: 30%;
+  inset-block-start: -2%;
 }
 .layer[data-layer='coaster'] {
   --r: -10deg;

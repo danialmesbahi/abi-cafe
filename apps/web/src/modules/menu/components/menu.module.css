@@ -13,8 +13,9 @@
 }
 
 /* ─────────── the menu's bar: a question, the moods, the categories. It stays at the top while
-   reading (under the header, or at the very top while the header is tucked away) and gets more
-   compact once it sticks: the question line and the labels shrink, nothing is hidden. */
+   reading and gets more compact once it sticks: the question line and the labels shrink, nothing is
+   hidden. On a phone it takes the header's place once it sticks (the menu holds the header tucked
+   away, HeaderShell), so nothing drops in over it when you scroll back up; one hairline, no shadow. */
 
 .stickMark {
   display: block;
@@ -37,29 +38,51 @@
   padding-block: var(--s3) var(--s1);
 }
 @media (max-width: 999px) {
+  .barShell[data-stuck] {
+    box-shadow: none;
+    border-bottom-color: rgb(27 37 99 / 0.16);
+  }
   .barShell[data-stuck] .moodBar {
-    padding-block: 0.5rem 0.3rem;
+    padding-block: 0.45rem 0.4rem;
   }
   .barShell[data-stuck] .askMood {
     display: none;
   }
   .barShell[data-stuck] .search input {
     min-height: 44px;
+    font-size: 0.95rem;
   }
   .barShell[data-stuck] .die.die {
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
+  }
+  .barShell[data-stuck] .die svg {
+    scale: 0.85;
   }
   .barShell[data-stuck] .moods {
-    margin-block-start: 0.45rem;
+    gap: 0.35rem;
+    margin-block-start: 0.4rem;
   }
   .barShell[data-stuck] .mood {
-    min-height: 38px;
-    font-size: 0.8rem;
+    min-height: 36px;
+    padding-inline: 0.55rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
   }
+  /* the meals become a small sign at the start of the categories' line: the one you are in keeps its
+     name, the others their drawing (their names stay for screen readers) */
   .barShell[data-stuck] .cats {
-    margin-block-start: 0.35rem;
-    padding-block-start: 0.35rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-block-start: 0.4rem;
+    padding-block-start: 0.4rem;
+  }
+  .barShell[data-stuck] .catScroll {
+    flex: 1;
+    min-width: 0;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
   }
   .barShell[data-stuck] .catChip {
     min-height: 40px;
@@ -372,13 +395,43 @@
 }
 @media (max-width: 999px) {
   .barShell[data-stuck] .mealTabs {
-    margin-block-end: 0.25rem;
+    display: flex;
+    flex: none;
+    gap: 2px;
+    margin: 0;
+    padding: 3px;
+    border-radius: 15px;
   }
   .barShell[data-stuck] .mealTab {
+    min-width: 40px;
     min-height: 40px;
+    padding: 0 0.5rem;
+    border-radius: 12px;
+  }
+  .barShell[data-stuck] .mealTab svg {
+    width: 22px;
+    height: 22px;
   }
   .barShell[data-stuck] .mealTab small {
     display: none;
+  }
+  .barShell[data-stuck] .mealTab:not([aria-pressed='true']) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* «الان» becomes a red dot on the meal being served */
+  .barShell[data-stuck] .mealTab em {
+    inset-block-start: 3px;
+    inset-inline-end: 3px;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
   }
 }
 

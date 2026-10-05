@@ -5,6 +5,9 @@ import { formatPrice } from '@/lib/persian'
 
 export const revalidate = 3600
 
+const MEAL_EN = { always: 'all day', breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner' } as const
+const TAG_EN = { vegan: 'vegan', 'caffeine-free': 'caffeine-free', local: 'Bushehri flavour' } as const
+
 /**
  * /llms.txt: a factual, plain-text map of the café for answer engines.
  * Everything here comes straight from the CMS: no marketing claims, no invented facts.
@@ -35,11 +38,14 @@ export async function GET() {
   lines.push(`- [Voices](${absolute('/voices')}): moderated voice messages from guests`, '')
 
   lines.push('## Menu')
+  lines.push('The café menu is served all day; meal sections (breakfast, lunch, dinner) are served only in their listed hours (Tehran time).', '')
   for (const c of menu.categories) {
-    lines.push(`### ${c.title}`)
+    lines.push(`### ${c.title}${c.meal !== 'always' ? ` (${MEAL_EN[c.meal]}${c.servedFrom && c.servedTo ? `, ${c.servedFrom}-${c.servedTo}` : ''})` : ''}`)
+    if (c.intro) lines.push(c.intro)
     for (const i of c.items) {
       const price = menu.settings.showPrices ? formatPrice(i.price) : null
-      lines.push(`- ${i.title}${i.latinName ? ` (${i.latinName})` : ''}${price ? `: ${price} تومان` : ''}${i.status === 'soldOut' ? ' [currently unavailable]' : ''}${i.description ? `. ${i.description}` : ''}`)
+      const tags = i.tags.filter((t) => t in TAG_EN).map((t) => TAG_EN[t as keyof typeof TAG_EN])
+      lines.push(`- ${i.title}${i.latinName ? ` (${i.latinName})` : ''}${price ? `: ${price} تومان` : ''}${tags.length ? ` [${tags.join(', ')}]` : ''}${i.status === 'soldOut' ? ' [currently unavailable]' : ''}${i.description ? `. ${i.description}` : ''}`)
     }
     for (const n of c.notes) lines.push(`- ${n.title}: ${n.body}`)
   }

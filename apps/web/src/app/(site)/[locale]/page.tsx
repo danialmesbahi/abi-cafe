@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/persian'
+import { og } from '@/lib/seo'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
@@ -26,7 +27,7 @@ import styles from './home.module.css'
 export const revalidate = 600
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { alternates: { canonical: '/' } }
+  return { alternates: { canonical: '/' }, openGraph: og('/') }
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
+import { og } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { VoiceRoom } from '@/modules/voices/components/VoiceRoom'
 import { getPublicVoices } from '@/modules/voices/queries'
@@ -11,7 +12,7 @@ export const revalidate = 600
 export const metadata: Metadata = {
   title: 'صداهای آبی',
   description: 'پیام‌های صوتی آدم‌های کافه آبی: از حال‌شان، خاطره‌شان و آبی. گوش کن، و صدای خودت را بگذار.',
-  alternates: { canonical: '/voices' },
+  alternates: { canonical: '/voices' }, openGraph: og('/voices'),
 }
 
 export default async function VoicesPage() {

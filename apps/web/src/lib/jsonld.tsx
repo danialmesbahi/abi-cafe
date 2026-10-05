@@ -34,6 +34,8 @@ export function cafeJsonLd(site: SiteSetting) {
     },
     containedInPlace: { '@type': 'City', name: 'Bushehr', alternateName: 'بوشهر' },
     geo: site.lat && site.lng ? { '@type': 'GeoCoordinates', latitude: site.lat, longitude: site.lng } : undefined,
+    hasMap: site.mapUrl || (site.lat && site.lng ? `https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lng}` : undefined),
+    currenciesAccepted: 'IRR',
     telephone: site.phone || undefined,
     openingHoursSpecification: site.hours?.length
       ? site.hours.map((h) => ({

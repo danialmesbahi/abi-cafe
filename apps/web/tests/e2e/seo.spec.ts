@@ -32,6 +32,21 @@ test('menu: Menu schema with sections and items, canonical /menu even from QR al
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/menu$/)
 })
 
+test('every page keeps the share card: picture, name and its own address', async ({ page }) => {
+  for (const path of ['/menu', '/journal', '/voices', '/journal/espresso-ratios']) {
+    await page.goto(path)
+    await expect(page.locator('meta[property="og:image"]').first(), path).toHaveAttribute('content', /^https?:\/\//)
+    await expect(page.locator('meta[property="og:site_name"]'), path).toHaveAttribute('content', 'کافه آبی')
+    await expect(page.locator('meta[property="og:url"]'), path).toHaveAttribute('content', new RegExp(`${path}$`))
+  }
+})
+
+test('journal: story titles sit right under the page title (h1 → h2)', async ({ page }) => {
+  await page.goto('/journal')
+  await expect(page.locator('main h3')).toHaveCount(0)
+  expect(await page.locator('main article h2').count()).toBeGreaterThan(0)
+})
+
 test('article: BlogPosting + breadcrumbs', async ({ page }) => {
   await page.goto('/journal/espresso-ratios')
   const data = await ld(page)
@@ -67,4 +82,6 @@ test('unknown page: on-brand 404', async ({ page }) => {
   const res = await page.goto('/this-does-not-exist')
   expect(res?.status()).toBe(404)
   await expect(page.getByText('این صفحه روی دیوار نیست')).toBeVisible()
+  // what crawlers read: its own title, not the homepage's
+  expect(await res!.text()).toMatch(/<title>[^<]*پیدا نشد/)
 })

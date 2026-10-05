@@ -5,6 +5,7 @@ import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
 import { asMedia, mediaAbsoluteUrl } from '@/lib/media'
 import { formatDate, toFaDigits } from '@/lib/persian'
 import { getPayloadClient } from '@/lib/payload'
+import { og } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { ArticleBar, BackToJournal, ReadSentinel, ShareBar } from '@/modules/content/components/ArticleTools'
 import { PostCard } from '@/modules/content/components/PostCard'
@@ -38,15 +39,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: meta?.title || post.title,
     description: meta?.description || post.excerpt || lexicalToPlainText(post.content).slice(0, 160),
     alternates: { canonical: `/journal/${post.slug}` },
-    openGraph: {
+    openGraph: og(`/journal/${post.slug}`, {
       type: 'article',
       title: post.title,
       description: post.excerpt ?? undefined,
       publishedTime: post.publishedAt ?? undefined,
       modifiedTime: post.updatedAt,
       authors: authors.map((a) => a.name),
-      images: image ? [{ url: image, width: 1200, height: 630 }] : undefined,
-    },
+      ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: post.title }] } : {}),
+    }),
   }
 }
 

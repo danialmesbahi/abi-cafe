@@ -89,6 +89,18 @@ can be extracted behind the same contracts.
 - Measured on the production build with slow 4G + 4× CPU: menu LCP ≈ 1.2 s, homepage ≈ 2.5 s,
   CLS 0. Lighthouse (mobile): accessibility 99, best practices 100, SEO 100.
 
+## Search and answer engines (SEO / GEO)
+
+- Every public page sets `alternates.canonical` and `openGraph: og(path)` (`lib/seo.ts`). A page's
+  own `openGraph` replaces the layout's as a whole in Next.js, so `og()` carries the share card,
+  site name and locale, and adds the page's `og:url`.
+- JSON-LD (`lib/jsonld.tsx`) only states facts entered in the CMS: the café (address, hours,
+  geo, map link), the menu (sections with meal hours, items with picture, vegan tag, prices and
+  variants), articles and breadcrumbs. `/llms.txt` is the same facts as plain text for AI engines.
+- `sitemap.xml` gives real `lastmod` dates (newest change of the menu, journal, voices, globals).
+- Search Console / Bing ownership: `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` (build time).
+- Audits and proposals live in the project files, `seo/audit-NN.md`.
+
 ## i18n / RTL
 
 Persian is the default locale with clean URLs (`/menu`); `/fa/*` 308-redirects to them.

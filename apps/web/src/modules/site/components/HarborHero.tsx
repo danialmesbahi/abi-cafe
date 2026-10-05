@@ -120,7 +120,7 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
       )}
       <div className={styles.scene} aria-hidden="true">
         <div className={styles.sea}>
-          <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) and (min-aspect-ratio: 1/1) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} />
+          <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) and (min-aspect-ratio: 1/1) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} fetchPriority="high" />
           <span className={styles.dhowTrack}>
             <img src="/brand/hero/dhow.webp" alt="" className={styles.dhow} width={900} height={700} />
           </span>

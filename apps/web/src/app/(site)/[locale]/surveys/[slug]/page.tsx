@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
+import { og } from '@/lib/seo'
 import { SurveyRunner } from '@/modules/surveys/components/SurveyRunner'
 import { getSurveyBySlug } from '@/modules/surveys/queries'
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: s.title,
     description: s.intro,
-    alternates: { canonical: `/surveys/${s.slug}` },
+    alternates: { canonical: `/surveys/${s.slug}` }, openGraph: og(`/surveys/${s.slug}`),
     // Surveys are for guests, not search results.
     robots: { index: false, follow: true },
   }

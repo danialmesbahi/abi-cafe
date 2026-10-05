@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { breadcrumbJsonLd, JsonLd } from '@/lib/jsonld'
+import { og } from '@/lib/seo'
 import { JournalIndex } from '@/modules/content/components/JournalIndex'
 import { getJournalCategories, getPosts } from '@/modules/content/queries'
 import type { Post } from '@/payload-types'
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const cat = (await getJournalCategories()).find((c) => c.slug === decodeURIComponent(slug))
   if (!cat) return {}
-  return { title: `${cat.title} | مجله`, description: cat.description ?? undefined, alternates: { canonical: `/journal/category/${cat.slug}` } }
+  return { title: `${cat.title} | مجله`, description: cat.description ?? undefined, alternates: { canonical: `/journal/category/${cat.slug}` }, openGraph: og(`/journal/category/${cat.slug}`) }
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
+import { og } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { JournalIndex } from '@/modules/content/components/JournalIndex'
 import { getJournalCategories, getPosts } from '@/modules/content/queries'
@@ -10,7 +11,7 @@ export const revalidate = 1800
 export const metadata: Metadata = {
   title: 'مجله',
   description: 'مجله کافه آبی: روایت‌ها، معرفی هنرمندان، فرهنگ و طعم‌های بوشهر.',
-  alternates: { canonical: '/journal' },
+  alternates: { canonical: '/journal' }, openGraph: og('/journal'),
 }
 
 // Later pages live at /journal/page/2… (not ?page=), so every list is built ahead and opens at once.

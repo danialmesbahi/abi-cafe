@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { flushSync } from 'react-dom'
 import Image from 'next/image'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '@/modules/analytics/client'
@@ -619,9 +620,12 @@ export function MenuExperience({
                 setSearchOpen(false)
                 return
               }
-              setMoodsOpen(false)
-              setSearchOpen(true)
-              requestAnimationFrame(() => searchRef.current?.focus())
+              // the field is shown and focused within the tap itself, so a phone opens its keyboard
+              flushSync(() => {
+                setMoodsOpen(false)
+                setSearchOpen(true)
+              })
+              searchRef.current?.focus()
             }}
           >
             {searchOpen || searching ? (

@@ -5,13 +5,15 @@ import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
 import { asMedia, mediaAbsoluteUrl } from '@/lib/media'
 import { formatDate, toFaDigits } from '@/lib/persian'
 import { getPayloadClient } from '@/lib/payload'
-import { og } from '@/lib/seo'
+import { og, shareCard } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { ArticleBar, BackToJournal, ReadSentinel, ShareBar } from '@/modules/content/components/ArticleTools'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { RichText } from '@/modules/content/components/RichText'
 import { lexicalToPlainText } from '@/modules/content/lexical-text'
+import { itemsInText } from '@/modules/content/mentions'
 import { getPostBySlug, getRelatedPosts } from '@/modules/content/queries'
+import { getMenu } from '@/modules/menu/queries'
 import type { Author, JournalCategory, Tag } from '@/payload-types'
 import { MediaImage } from '@/ui/MediaImage'
 import styles from '@/modules/content/components/article.module.css'
@@ -46,8 +48,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       publishedTime: post.publishedAt ?? undefined,
       modifiedTime: post.updatedAt,
       authors: authors.map((a) => a.name),
-      ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: post.title }] } : {}),
+      images: [image ? { url: image, width: 1200, height: 630, alt: post.title } : shareCard(`/journal/${post.slug}`, post.title)],
     }),
+  }
+}
+
+/**
+ * Who wrote it, as search engines judge expertise (E-E-A-T): a real person with their bio, picture and
+ * own pages, working for the café. The café's own desk («تحریریه آبی») is the café itself, not a person.
+ */
+function authorLd(a: Author) {
+  if (/تحریریه|کافه آبی/.test(a.name)) return { '@id': ORG_ID }
+  const avatar = mediaAbsoluteUrl(a.avatar as never, 'card')
+  const sameAs = (a.links ?? []).map((l) => l.url).filter((u) => /^https:\/\//.test(u))
+  return {
+    '@type': 'Person',
+    name: a.name,
+    jobTitle: a.role ?? undefined,
+    description: a.bio ?? undefined,
+    image: avatar ?? undefined,
+    sameAs: sameAs.length ? sameAs : undefined,
+    worksFor: { '@id': ORG_ID },
   }
 }
 
@@ -59,7 +80,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const category = post.category && typeof post.category === 'object' ? (post.category as JournalCategory) : null
   const authors = (post.authors ?? []).filter((a): a is Author => Boolean(a) && typeof a === 'object')
   const tags = (post.tags ?? []).filter((t): t is Tag => Boolean(t) && typeof t === 'object')
-  const related = await getRelatedPosts(post)
+  const [related, menu] = await Promise.all([getRelatedPosts(post), getMenu('fa').catch(() => null)])
+  const plain = lexicalToPlainText(post.content)
+  // the menu items this story names, linked to their own cards on the menu
+  const onMenu = itemsInText([post.title, post.excerpt, plain].filter(Boolean).join('\n'), menu?.categories.flatMap((c) => c.items) ?? [])
   const cover = asMedia(post.cover)
   const url = absolute(`/journal/${post.slug}`)
   const layout = post.layout ?? 'essay'
@@ -74,13 +98,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     url,
     datePublished: post.publishedAt ?? post.createdAt,
     dateModified: post.updatedAt,
-    image: mediaAbsoluteUrl(cover, 'og') ?? undefined,
-    author: authors.length ? authors.map((a) => ({ '@type': 'Person', name: a.name, jobTitle: a.role ?? undefined })) : { '@id': ORG_ID },
+    image: mediaAbsoluteUrl(cover, 'og') ?? absolute(shareCard(`/journal/${post.slug}`, post.title).url),
+    author: authors.length ? authors.map(authorLd) : { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
     articleSection: category?.title,
     keywords: tags.map((t) => t.title).join(', ') || undefined,
-    wordCount: lexicalToPlainText(post.content).split(/\s+/).filter(Boolean).length,
+    wordCount: plain.split(/\s+/).filter(Boolean).length,
     about: { '@id': ORG_ID },
+    mentions: onMenu.length ? onMenu.map((i) => ({ '@type': 'MenuItem', name: i.title, url: absolute(`/menu?item=${encodeURIComponent(i.slug)}`) })) : undefined,
   }
 
   const [next, ...more] = related
@@ -130,6 +155,20 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <ReadSentinel slug={post.slug ?? String(post.id)} />
 
       <footer className={styles.foot}>
+        {onMenu.length > 0 && (
+          <nav className={styles.onMenu} aria-labelledby="on-menu-title">
+            <h2 id="on-menu-title" className={styles.onMenuTitle}>
+              در منوی آبی
+            </h2>
+            <ul>
+              {onMenu.map((i) => (
+                <li key={i.slug}>
+                  <Link href={`/menu?item=${encodeURIComponent(i.slug)}`}>{i.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         {tags.length > 0 && (
           <ul className={styles.tags} aria-label="برچسب‌ها">
             {tags.map((t) => (

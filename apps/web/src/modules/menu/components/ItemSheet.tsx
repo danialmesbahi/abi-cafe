@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { formatPrice } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
@@ -19,6 +20,7 @@ const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) a
 export function ItemSheet({
   item,
   category,
+  story,
   showPrices,
   onClose,
   onOpenOther,
@@ -26,6 +28,7 @@ export function ItemSheet({
 }: {
   item: MenuItemVM | null
   category: MenuCategoryVM | null
+  story?: { title: string; slug: string }
   showPrices: boolean
   onClose: () => void
   onOpenOther: (slug: string) => void
@@ -112,6 +115,14 @@ export function ItemSheet({
             {item.season && <SeasonLeft season={item.season} />}
             {item.specialNote && (item.isSpecial || item.isRecommended) && <p className={styles.sheetNote}>«{item.specialNote}»</p>}
             {item.description && <p className={styles.sheetDesc}>{item.description}</p>}
+            {story && (
+              <p className={styles.sheetStory}>
+                داستانش در مجله:{' '}
+                <Link href={`/journal/${story.slug}`} className="link-ink">
+                  {story.title}
+                </Link>
+              </p>
+            )}
 
             <TasteMeter strength={item.strength} sweetness={item.sweetness} />
 

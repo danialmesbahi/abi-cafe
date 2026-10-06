@@ -1636,6 +1636,12 @@
 .sheetDesc {
   line-height: 2;
 }
+/* a journal story that names this item (modules/content/mentions.ts) */
+.sheetStory {
+  margin-block-start: 0.35rem;
+  font-size: var(--step--1);
+  line-height: 2;
+}
 .miniHead {
   font-size: 0.8rem;
   font-weight: 800;

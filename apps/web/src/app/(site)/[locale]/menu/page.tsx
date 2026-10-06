@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
-import { og } from '@/lib/seo'
+import { clip, og, shareCard } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { MenuExperience } from '@/modules/menu/components/MenuExperience'
 import { MEALS } from '@/modules/menu/constants'
+import { storiesForItems, storyTexts } from '@/modules/content/mentions'
+import { menuHighlights } from '@/modules/menu/highlights'
 import { getMenu } from '@/modules/menu/queries'
 
 const MEAL_LABEL = Object.fromEntries(MEALS.map((m) => [m.value, m.label])) as Record<(typeof MEALS)[number]['value'], string>
@@ -13,19 +15,25 @@ export const revalidate = 3600
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
-  const { categories } = await getMenu(locale)
-  const names = categories.map((c) => c.title).join('، ')
+  const { categories, settings } = await getMenu(locale)
+  const names = categories.filter((c) => c.items.length).map((c) => c.title)
+  const highlights = menuHighlights(categories)
+  const head = `منوی کافه آبی بوشهر${settings.showPrices ? ' با قیمت' : ''}`
+  const description = clip(`منوی کامل و به‌روز کافه آبی در بوشهر${settings.showPrices ? '، با قیمت به تومان' : ''}: ${names.join('، ')}.`)
   return {
-    title: 'منو',
-    description: `منوی کافه آبی در بوشهر: ${names}.`,
+    // the brand is already in it, so it skips the «| کافه آبی» template
+    title: { absolute: highlights.length ? `${head} | ${highlights.join('، ')}` : head },
+    description,
     alternates: { canonical: '/menu' },
-    openGraph: og('/menu', { title: 'منوی کافه آبی' }),
+    openGraph: og('/menu', { title: head, images: [shareCard('/menu', head)] }),
   }
 }
 
 export default async function MenuPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  const { categories, settings } = await getMenu(locale)
+  // read side by side, so the menu is rebuilt as fast as before when the manager saves
+  const [{ categories, settings }, texts] = await Promise.all([getMenu(locale), storyTexts().catch(() => [])])
+  const stories = storiesForItems(categories.flatMap((c) => c.items), texts)
 
   const menuLd = {
     '@context': 'https://schema.org',
@@ -47,6 +55,8 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
           '@type': 'MenuItem',
           name: i.title,
           alternateName: i.latinName,
+          // opens this item's own card on the menu, so an answer can point straight at it
+          url: absolute(`/menu?item=${encodeURIComponent(i.slug)}`),
           description: i.description,
           image: i.image ? absolute(i.image.src) : undefined,
           suitableForDiet: i.tags.includes('vegan') ? 'https://schema.org/VeganDiet' : undefined,
@@ -60,7 +70,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <MenuExperience categories={categories} settings={settings} />
+      <MenuExperience categories={categories} settings={settings} stories={stories} />
       <JsonLd data={[menuLd, breadcrumbJsonLd([{ name: 'کافه آبی', path: '/' }, { name: 'منو', path: '/menu' }])]} />
     </>
   )

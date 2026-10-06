@@ -67,7 +67,16 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  *  - suggestions for this hour, Persian-aware search, a die for the undecided
  *  - ?item=slug deep links; Back closes the card
  */
-export function MenuExperience({ categories, settings }: { categories: MenuCategoryVM[]; settings: MenuSettingsVM }) {
+export function MenuExperience({
+  categories,
+  settings,
+  stories = {},
+}: {
+  categories: MenuCategoryVM[]
+  settings: MenuSettingsVM
+  /** the newest journal story that names each item (by item slug), linked from its card */
+  stories?: Record<string, { title: string; slug: string }>
+}) {
   const [active, setActive] = useState(categories[0]?.slug ?? '')
   const [openSlug, setOpenSlug] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -887,6 +896,7 @@ export function MenuExperience({ categories, settings }: { categories: MenuCateg
       <ItemSheet
         item={openItemVM}
         category={openItemVM ? catBySlug.get(openItemVM.categorySlug) ?? null : null}
+        story={openItemVM ? stories[openItemVM.slug] : undefined}
         showPrices={settings.showPrices}
         onClose={closeItem}
         onOpenOther={(s) => {

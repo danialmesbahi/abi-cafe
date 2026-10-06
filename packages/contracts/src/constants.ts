@@ -79,6 +79,8 @@ export const ANALYTICS_EVENTS = [
   'music_play',
   'article_read',
   'nav_click',
+  // Core Web Vitals from guests' own phones (props: metric LCP | INP | CLS, value, rating)
+  'web_vital',
 ] as const
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number]
 

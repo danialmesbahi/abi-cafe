@@ -21,6 +21,8 @@ export interface Logbook {
   searches: { q: string; count: number }[]
   qrCodes: { code: string; opens: number }[]
   devices: { device: string; count: number }[]
+  /** Google's page-experience numbers on guests' phones: the 75th percentile, as Google judges */
+  vitals: { metric: 'LCP' | 'INP' | 'CLS'; p75: number; count: number }[]
 }
 
 /** The café's logbook for the last `days` days: first-party, cookieless counts only. */
@@ -29,7 +31,7 @@ export async function getLogbook(days: number): Promise<Logbook> {
   const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
   const q = (query: unknown) => db.execute(query).then((r) => r.rows)
   const since = sql`now() - make_interval(days => ${days})`
-  const [totals, hours, daily, items, searches, qr, devices, surveys, voices] = await Promise.all([
+  const [totals, hours, daily, items, searches, qr, devices, surveys, voices, vitals] = await Promise.all([
     q(sql`select count(*) filter (where name = 'page_view')::int as views,
                  count(distinct sid)::int as sessions,
                  count(*) filter (where name = 'qr_open')::int as qr,
@@ -54,6 +56,9 @@ export async function getLogbook(days: number): Promise<Logbook> {
           from analytics_events where created_at > ${since} group by 1 order by 2 desc`),
     q(sql`select count(*)::int as n from survey_responses where created_at > ${since}`),
     q(sql`select count(*)::int as n from voices where created_at > ${since}`),
+    q(sql`select props->>'metric' as metric, percentile_cont(0.75) within group (order by (props->>'value')::float) as p75, count(*)::int as count
+          from analytics_events where name = 'web_vital' and created_at > ${since} and props->>'metric' in ('LCP', 'INP', 'CLS')
+          group by 1`),
   ])
   const slugs = items.map((r) => String(r.slug)).filter(Boolean)
   const menu = slugs.length ? await payload.find({ collection: 'menu-items', where: { slug: { in: slugs } }, depth: 1, limit: slugs.length, pagination: false, overrideAccess: true, select: { slug: true, image: true } }) : { docs: [] }
@@ -75,5 +80,9 @@ export async function getLogbook(days: number): Promise<Logbook> {
     searches: searches.map((r) => ({ q: String(r.q), count: Number(r.count) })),
     qrCodes: qr.map((r) => ({ code: String(r.code), opens: Number(r.opens) })),
     devices: devices.map((r) => ({ device: String(r.device), count: Number(r.count) })),
+    vitals: (['LCP', 'INP', 'CLS'] as const).flatMap((metric) => {
+      const r = vitals.find((v) => v.metric === metric)
+      return r ? [{ metric, p75: Number(r.p75), count: Number(r.count) }] : []
+    }),
   }
 }

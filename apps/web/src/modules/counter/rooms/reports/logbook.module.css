@@ -283,6 +283,39 @@
   gap: 10px;
   font-weight: 800;
 }
+.vitals {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.vitals li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+}
+.vitals b {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.verdict {
+  padding: 0.05rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--cream);
+}
+.verdict[data-verdict='good'] {
+  background: var(--palm);
+}
+.verdict[data-verdict='fair'] {
+  background: var(--saffron);
+  color: var(--abi-900);
+}
+.verdict[data-verdict='poor'] {
+  background: var(--vermilion);
+  color: #fff; /* cream on vermilion is under 4.5:1 */
+}
 .devices {
   margin-top: 12px;
   font-size: 0.82rem;

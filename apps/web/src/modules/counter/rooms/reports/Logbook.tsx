@@ -9,6 +9,14 @@ const dayLabel = (iso: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', 
 const weekday = (iso: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'short', timeZone: 'Asia/Tehran' }).format(new Date(`${iso}T12:00:00Z`))
 const DEVICE: Record<string, string> = { mobile: 'گوشی', tablet: 'تبلت', desktop: 'رایانه' }
 
+/** Google's page-experience numbers in the café's words, with Google's own good / poor lines. */
+const VITAL = {
+  LCP: { label: 'آمدن صفحه', good: 2500, poor: 4000, say: (v: number) => `${faD((v / 1000).toFixed(1)).replace('.', '٫')} ثانیه` },
+  INP: { label: 'پاسخ به لمس', good: 200, poor: 500, say: (v: number) => `${fa(Math.round(v))} میلی‌ثانیه` },
+  CLS: { label: 'ثابت ماندن صفحه', good: 0.1, poor: 0.25, say: (v: number) => faD(v.toFixed(2)).replace('.', '٫') },
+} as const
+const VERDICT = { good: 'خوب', fair: 'قابل قبول', poor: 'کند' } as const
+
 /** A smooth line through points (Catmull-Rom → Bézier): the tide, not a zig-zag. */
 function smooth(pts: [number, number][]) {
   if (pts.length < 2) return ''
@@ -189,6 +197,32 @@ export function Logbook({ data }: { data: Data }) {
             <p className={styles.devices}>
               {data.devices.map((d) => `${DEVICE[d.device] ?? d.device} ${fa(Math.round((d.count / totalDevices) * 100))}٪`).join(' • ')}
             </p>
+          )}
+        </section>
+
+        <section className={styles.card} aria-labelledby="speed-title">
+          <div className={styles.cardHead}>
+            <h2 id="speed-title">سرعت روی گوشی مهمان‌ها</h2>
+            <p>همان سه عددی که گوگل برای رتبه می‌سنجد، از گوشی خود مهمان‌ها</p>
+          </div>
+          {data.vitals.length ? (
+            <ul className={styles.vitals}>
+              {data.vitals.map((v) => {
+                const k = VITAL[v.metric]
+                const verdict = v.p75 <= k.good ? 'good' : v.p75 <= k.poor ? 'fair' : 'poor'
+                return (
+                  <li key={v.metric}>
+                    <span>{k.label}</span>
+                    <b>{k.say(v.p75)}</b>
+                    <span className={styles.verdict} data-verdict={verdict}>
+                      {VERDICT[verdict]}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className={styles.none}>هنوز اندازه‌ای نرسیده؛ با اولین بازدیدها پر می‌شود.</p>
           )}
         </section>
       </div>

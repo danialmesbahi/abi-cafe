@@ -6,10 +6,11 @@ import { cafeJsonLd, JsonLd, websiteJsonLd } from '@/lib/jsonld'
 import { OG_IMAGE } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site'
 import { AnalyticsTracker } from '@/modules/analytics/AnalyticsTracker'
+import { WebVitals } from '@/modules/analytics/WebVitals'
 import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
-import { getSiteSettings } from '@/modules/site/queries'
+import { getPriceRange, getSiteSettings } from '@/modules/site/queries'
 import { AppFeel } from '@/ui/AppFeel'
 import { BackToTop } from '@/ui/BackToTop'
 import { KeyMagnet } from '@/ui/KeyMagnet'
@@ -60,7 +61,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const meta = localeMeta[locale]
-  const site = await getSiteSettings(locale)
+  const [site, priceRange] = await Promise.all([getSiteSettings(locale), getPriceRange(locale).catch(() => undefined)])
 
   return (
     <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
@@ -75,11 +76,12 @@ export default async function SiteLayout({ children, params }: { children: React
         <SiteFooter site={site} />
         <MiniPlayer />
         <AnalyticsTracker />
+        <WebVitals />
         <AppFeel />
         <ServiceWorker url="/sw.js" scope="/" mode="auto" />
         <KeyMagnet />
         <BackToTop />
-        <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />
+        <JsonLd data={[cafeJsonLd(site, { priceRange }), websiteJsonLd(site)]} />
       </body>
     </html>
   )

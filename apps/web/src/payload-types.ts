@@ -832,7 +832,8 @@ export interface AnalyticsEvent {
     | 'voice_play'
     | 'music_play'
     | 'article_read'
-    | 'nav_click';
+    | 'nav_click'
+    | 'web_vital';
   path: string;
   sid?: string | null;
   source?: string | null;

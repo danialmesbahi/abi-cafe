@@ -111,7 +111,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   // the staff space, the CMS and the APIs (sound, uploads, forms) are never handled here
-  if (url.origin !== location.origin || /^\\/(api|admin|counter)(\\/|$)/.test(url.pathname)) return
+  if (url.origin !== location.origin || /^\\/(api|admin|counter|games)(\\/|$)/.test(url.pathname)) return
   if (url.pathname.startsWith('/_next/static/')) return e.respondWith(cacheFirst(req, STATIC))
   if (url.pathname.startsWith('/brand/') || url.pathname.startsWith('/_next/image')) return e.respondWith(revalidate(req, e))
   if (req.mode === 'navigate' || req.headers.get('RSC') === '1') return e.respondWith(fresh(req, e))

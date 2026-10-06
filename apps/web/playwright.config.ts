@@ -29,5 +29,9 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: 'npm run dev', url: baseURL, reuseExistingServer: true, timeout: 180_000 },
+    : [
+        { command: 'npm run dev', url: baseURL, reuseExistingServer: true, timeout: 180_000 },
+        // the game server («بازی‌های آبی»), for games.spec.ts
+        { command: 'npx tsx ../games/src/index.ts', url: 'http://localhost:2567/health', reuseExistingServer: true, timeout: 60_000 },
+      ],
 })

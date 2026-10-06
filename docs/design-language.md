@@ -305,6 +305,14 @@ the admin (the seed does this automatically for files it finds).
   screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
 - Art in `public/brand/` is cached for a year: changed art gets a new file name.
 - **Surveys as postcards**.
+- **«بازی‌های آبی»** (`/games`): the door is a cream ticket with a stub (the code field is the
+  voices search field); the guest picks a name and one of the menu's drinks as their face; the
+  hall lists who is here as `lift-card`s («آزاد» / «در بازی») over a shelf of games (the ones not
+  ready yet dashed, «به‌زودی»). An invite rises as a signboard at the thumb with a line that
+  empties as it waits. The دوز board is the café's signboard: dashed painted lines, navy crosses
+  and red rings stamped in, a saffron brush stroke through the winning three. In the counter,
+  the room «بلیت بازی» is a ticket booth: a navy machine that prints one stubbed ticket per
+  person, shown large for scanning, with an «اسکن شد» stamp.
 - **The staff space's first page («خانه»)**: no doors or keys any more, plain sections. Quiet
   night surfaces with a hairline edge; each section is known by its mark (its glyph in its ink
   lifted for the dark, `INK_LIGHT`, on a soft tile of that ink) and its live number in Lalezar,

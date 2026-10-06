@@ -31,6 +31,14 @@ services:
       - s3data:/data
       - ./infra/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
 
+  # Redis for the game server (optional: without REDIS_URL it keeps everything in its own memory).
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no
+    ports:
+      - "6379:6379"
+
 volumes:
   pgdata:
   s3data:

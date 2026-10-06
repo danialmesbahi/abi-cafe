@@ -4,6 +4,7 @@ The digital platform of Cafe Abi, an art café in Bushehr, Iran. It covers:
 
 - **The public site**: homepage «بندر آبی», QR menu with tray and flavour map, journal, surveys, guest voice messages, gramophone.
 - **The staff space «پشت پیشخوان»** (`/counter`): one designed room per job, opened by per-person access keys.
+- **The games «بازی‌های آبی»** (`/games`): guests with a ticket from the counter play together in real time, on a separate game server (`apps/games`).
 
 Persian-first and RTL. Two developers work on it in parallel, each with Claude, both on the `dev` branch (see "Team workflow").
 
@@ -23,6 +24,7 @@ Persian-first and RTL. Two developers work on it in parallel, each with Claude, 
 
 - Monorepo with npm workspaces.
 - `apps/web`: Next.js 16 (App Router, `src/proxy.ts`, not middleware) and Payload 3.90 in one process.
+- `apps/games`: the game server (Colyseus 0.18, WebSocket on :2567; Redis when `REDIS_URL` is set). It trusts only tickets the site signed; see `docs/architecture.md` → Games.
 - Postgres via the Drizzle adapter. S3-compatible storage (SeaweedFS locally).
 
 ```
@@ -32,7 +34,7 @@ apps/web/src/
   app/(payload)/…           generated Payload admin + REST (do not hand-edit importMap.js)
   app/api/public/…          the ONLY public write endpoints (validated, rate limited)
   modules/<domain>/         collections + queries (view models) + components, per domain:
-    identity  menu  content  surveys  voices  music  analytics  media  site  counter
+    identity  menu  content  surveys  voices  music  analytics  media  site  counter  games
   modules/counter/rooms/<room>/   data.ts (server reads) · actions.ts ('use server') ·
                                   <Room>.tsx (client) · <room>.module.css
   lib/        persian text, security, tehran date, SEO/JSON-LD, revalidate, payload client
@@ -48,9 +50,10 @@ design/              references, generation prompts, patterns (not shipped)
 | What | Command |
 |---|---|
 | Install | `npm install` |
-| Infra (Postgres :5433, S3 :8333) | `docker compose up -d` |
+| Infra (Postgres :5433, S3 :8333, Redis :6379) | `docker compose up -d` |
 | Seed (first admin, menu, art; `SEED_DEMO=true` adds demo content) | `npm run seed` |
 | Dev server (http://localhost:3000) | `npm run dev` |
+| Game server (ws://localhost:2567, for `/games`) | `npm run games` |
 | The main site on :3000: production build of the latest pushed `dev` (see "The main site on :3000") | `npm run preview:main` |
 | Typecheck | `npm run typecheck` |
 | Unit tests (vitest) | `npm test` |

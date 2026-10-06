@@ -85,6 +85,13 @@ export function rateLimit(key: string, baseLimit: number, windowMs: number, now 
   return { ok: true, retryAfter: 0 }
 }
 
+/** Whether a key is already over its limit, without counting this look as a hit. */
+export function overLimit(key: string, baseLimit: number, windowMs: number, now = Date.now()): { over: boolean; retryAfter: number } {
+  const hits = (windows.get(key) ?? []).filter((t) => now - t < windowMs)
+  if (hits.length < baseLimit * LIMIT_SCALE) return { over: false, retryAfter: 0 }
+  return { over: true, retryAfter: Math.ceil((windowMs - (now - hits[0]!)) / 1000) }
+}
+
 /** Forget a key's hits (e.g. a successful sign-in: only failed attempts should count against an IP). */
 export function forgetRate(key: string) {
   windows.delete(key)

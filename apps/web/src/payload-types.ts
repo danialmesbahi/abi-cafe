@@ -82,6 +82,7 @@ export interface Config {
     'survey-responses': SurveyResponse;
     voices: Voice;
     'voice-photos': VoicePhoto;
+    'game-passes': GamePass;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'payload-kv': PayloadKv;
@@ -107,6 +108,7 @@ export interface Config {
     'survey-responses': SurveyResponsesSelect<false> | SurveyResponsesSelect<true>;
     voices: VoicesSelect<false> | VoicesSelect<true>;
     'voice-photos': VoicePhotosSelect<false> | VoicePhotosSelect<true>;
+    'game-passes': GamePassesSelect<false> | GamePassesSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -199,6 +201,7 @@ export interface User {
         | 'home'
         | 'voices'
         | 'surveys'
+        | 'games'
         | 'reports'
         | 'settings'
         | 'staff'
@@ -240,8 +243,6 @@ export interface User {
 export interface StaffPhoto {
   id: number;
   owner?: (number | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -289,8 +290,6 @@ export interface Media {
   caption?: string | null;
   credit?: string | null;
   blurDataURL?: string | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -746,8 +745,6 @@ export interface Voice {
   moderatedBy?: (number | null) | User;
   moderatedAt?: string | null;
   ipHash?: string | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -770,8 +767,6 @@ export interface VoicePhoto {
    * Follows its voice.
    */
   public?: boolean | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -795,6 +790,26 @@ export interface VoicePhoto {
   };
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "game-passes".
+ */
+export interface GamePass {
+  id: number;
+  codeHash: string;
+  codeSealed?: string | null;
+  batch?: string | null;
+  seat?: number | null;
+  issuedBy?: (number | null) | User;
+  status: 'new' | 'active' | 'revoked';
+  activatedAt?: string | null;
+  expiresAt: string;
+  deviceHash?: string | null;
+  guestName?: string | null;
+  avatar?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Records on the homepage gramophone.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -809,8 +824,6 @@ export interface Track {
   tone?: ('sky' | 'cream' | 'navy' | 'red' | 'palm' | 'sand') | null;
   order?: number | null;
   published?: boolean | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1049,6 +1062,10 @@ export interface PayloadLockedDocument {
         value: number | VoicePhoto;
       } | null)
     | ({
+        relationTo: 'game-passes';
+        value: number | GamePass;
+      } | null)
+    | ({
         relationTo: 'tracks';
         value: number | Track;
       } | null)
@@ -1136,8 +1153,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface StaffPhotosSelect<T extends boolean = true> {
   owner?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1187,8 +1202,6 @@ export interface MediaSelect<T extends boolean = true> {
   caption?: T;
   credit?: T;
   blurDataURL?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1544,8 +1557,6 @@ export interface VoicesSelect<T extends boolean = true> {
   moderatedBy?: T;
   moderatedAt?: T;
   ipHash?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1564,8 +1575,6 @@ export interface VoicesSelect<T extends boolean = true> {
  */
 export interface VoicePhotosSelect<T extends boolean = true> {
   public?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1594,6 +1603,25 @@ export interface VoicePhotosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "game-passes_select".
+ */
+export interface GamePassesSelect<T extends boolean = true> {
+  codeHash?: T;
+  codeSealed?: T;
+  batch?: T;
+  seat?: T;
+  issuedBy?: T;
+  status?: T;
+  activatedAt?: T;
+  expiresAt?: T;
+  deviceHash?: T;
+  guestName?: T;
+  avatar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tracks_select".
  */
 export interface TracksSelect<T extends boolean = true> {
@@ -1604,8 +1632,6 @@ export interface TracksSelect<T extends boolean = true> {
   tone?: T;
   order?: T;
   published?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

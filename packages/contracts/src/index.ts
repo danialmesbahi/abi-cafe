@@ -16,6 +16,7 @@ import {
   type AnswerValue,
   type QuestionShape,
 } from './constants'
+import { AVATARS, NAME_MAX, type AvatarSlug } from './games'
 
 export * from './constants'
 
@@ -140,3 +141,20 @@ export const analyticsEventSchema = z.object({
 })
 
 export const analyticsBatchSchema = z.object({ events: z.array(analyticsEventSchema).min(1).max(20) })
+
+/* ------------------------------------------------------------------- games */
+
+export const passClaimSchema = z.object({ code: z.string().trim().min(1).max(40) })
+
+/** A guest's name in the games section: a nickname, never a link or a phone number. */
+export const guestNameSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(NAME_MAX)
+    .refine((s) => !/(https?:|www\.|@|\.(com|ir|net|org)\b)/i.test(s), 'link')
+    .refine((s) => (s.match(/[0-9۰-۹٠-٩]/g) ?? []).length <= 3, 'digits'),
+  avatar: z.enum(AVATARS.map((a) => a.slug) as [AvatarSlug, ...AvatarSlug[]]),
+})
+export type GuestNameInput = z.infer<typeof guestNameSchema>

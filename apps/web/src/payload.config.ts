@@ -19,6 +19,7 @@ import { fileURLToPath } from 'url'
 
 import { AnalyticsEvents } from './modules/analytics/collections/AnalyticsEvents'
 import { Posts } from './modules/content/collections/Posts'
+import { GamePasses } from './modules/games/collections/GamePasses'
 import { Authors, JournalCategories, Tags } from './modules/content/collections/Taxonomy'
 import { AuditLog } from './modules/identity/collections/AuditLog'
 import { Users } from './modules/identity/collections/Users'
@@ -110,6 +111,8 @@ export default buildConfig({
     SurveyResponses,
     Voices,
     VoicePhotos,
+    // games
+    GamePasses,
     // music
     Tracks,
     // analytics

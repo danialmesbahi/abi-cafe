@@ -18,6 +18,7 @@ apps/web/src/
     voices/     voice uploads + moderation, player, recorder, listening room, admin panel
     music/      the gramophone: tracks, sleeves, the player that keeps spinning across pages
     analytics/  first-party events, insights queries, dashboard, tracker
+    games/      «بازی‌های آبی»: game passes (the counter's tickets), the guest page, hall and tables UI
     site/       globals (café facts, homepage content and section order: `sections.ts`), chrome (header/nav/dock/footer)
     jobs.ts     background tasks
   app/
@@ -29,6 +30,7 @@ apps/web/src/
   ui/           design-system primitives (Emblem, Logo, Postmark, Waveform, MediaImage)
 packages/contracts  schemas shared by browser, server and tests
 packages/tokens     colour/type/space/motion tokens
+apps/games          the game server (Colyseus): the hall and the tables, real time over WebSocket
 ```
 
 Rules the code follows:
@@ -108,6 +110,30 @@ All layout uses logical properties (`inline-start`, `block-end`…), and `dir`/`
 from `src/i18n/config.ts`. Payload localization is enabled with `fa`. Adding English =
 add the locale to both configs + a dictionary; routes become `/en/menu`.
 
+## Games («بازی‌های آبی»)
+
+Guests who ordered play together in real time: دوز now; منچ, تخته‌نرد, chat and a TV page next
+(plan: `/mnt/project-files/games/plan.md` in the project, not in the repo).
+
+- **The pass.** The cashier issues one ticket per person in the room «بلیت بازی» (`games` key):
+  an 8-digit code and a QR to `/games/join#<code>` (after `#`, so the code never reaches a server
+  log). Only an HMAC of the code is stored (`game-passes`); the code itself is kept sealed
+  (AES-GCM) until it is used, so the booth can show it again. The first phone that claims it
+  (`/api/public/games/claim`) binds it to itself with an httpOnly cookie (`abi_pass`, a random
+  device secret, stored hashed), and the 24 hours start then. Wrong codes count per address
+  (20 per 10 minutes); right ones never do, since a whole café shares one Wi‑Fi address.
+- **The ticket.** The page asks `/api/public/games/ticket` for a short-lived signed guest
+  ticket (`@abi/contracts/game-token`, HMAC with `GAMES_SECRET`, or one derived from
+  `PAYLOAD_SECRET`). The game server checks only that signature: it never touches the database.
+- **The game server** (`apps/games`, Colyseus 0.18, port 2567): the `hall` room (who is here,
+  invites, one connection per pass) and one room per table (`dooz`). The server referees every
+  move; a dropped phone gets a few seconds to come back. With `REDIS_URL` set, presence and the
+  room list live in Redis, so several processes can share one café behind the same address
+  (scale, not speed: on one machine it is no faster). The browser reaches it at
+  `GAMES_PUBLIC_URL`, or the page's own host on :2567; CSP `connect-src` allows that origin.
+- Run it with `npm run games` (dev, reads `apps/web/.env`); `preview:main` and the Playwright
+  config start it too; in production it is the Dockerfile's `games` target.
+
 ## Security summary
 
 CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone self only);
@@ -166,5 +192,9 @@ Abi installs as **two separate apps**, each with its own manifest, icon, service
 3. Run the image with the same env vars at runtime (see `apps/web/.env.example`), behind a
    TLS reverse proxy; set `TRUSTED_PROXY_HOPS` to the number of proxies in front.
 4. Create the first admin (`SEED_ADMIN_*` + `npm run seed`, or the admin's first-user screen).
-5. Configure an email adapter in `payload.config.ts` when SMTP is available (moderation
+5. Run the game server beside it: `docker build --target games -t abi-games .`, with
+   `GAMES_SECRET` (or the same `PAYLOAD_SECRET`), optionally `REDIS_URL`, and its address for
+   browsers in the site's `GAMES_PUBLIC_URL` (e.g. `wss://games.<domain>`, or a `/games-ws` path
+   on the same proxy).
+6. Configure an email adapter in `payload.config.ts` when SMTP is available (moderation
    notifications are logged until then).

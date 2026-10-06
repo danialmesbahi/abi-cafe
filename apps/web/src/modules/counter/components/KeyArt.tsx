@@ -65,6 +65,12 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
       <path d="M8.5 10.5h7" />
     </>
   ),
+  games: (
+    <>
+      <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" />
+      <path d="M14.5 8v1.6M14.5 11.2v1.6M14.5 14.4V16" />
+    </>
+  ),
   reports: <path d="M5 19.5V13M10 19.5V8.5M15 19.5v-6M20 19.5V5" />,
   settings: (
     <>

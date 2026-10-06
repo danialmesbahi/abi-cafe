@@ -8,11 +8,13 @@
  * It never touches the shared working tree. It keeps its own git worktree (detached, no branch)
  * outside the repo, builds there into the slot that is not live (.next-a / .next-b), and only then
  * swaps the server, so :3000 keeps serving the old build while the new one compiles.
+ * Beside it, the game server («بازی‌های آبی», apps/games) runs on :2567 from the same worktree.
  *
  * Layout (ABI_PREVIEW_DIR overrides the root):
  *   <root>/site/        the worktree at origin/dev
  *   <root>/state.json   live commit, slot, lockfile hash
  *   <root>/server.log   output of the running `next start`
+ *   <root>/games.log    output of the running game server
  *   <root>/lock/        held while a refresh runs; a second caller waits for it
  */
 import { spawn, spawnSync } from 'node:child_process'
@@ -23,6 +25,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const PORT = 3000
+const GAMES_PORT = 2567
 const BRANCH = 'dev'
 const force = process.argv.includes('--force')
 const isWin = process.platform === 'win32'
@@ -37,6 +40,7 @@ const site = path.join(root, 'site')
 const web = path.join(site, 'apps', 'web')
 const stateFile = path.join(root, 'state.json')
 const logFile = path.join(root, 'server.log')
+const gamesLog = path.join(root, 'games.log')
 const lockDir = path.join(root, 'lock')
 
 const log = (msg) => console.log(`[preview:main] ${msg}`)
@@ -84,29 +88,57 @@ async function responds() {
 }
 
 /** PIDs listening on the port, whoever started them. */
-function listeners() {
+function listeners(port = PORT) {
   if (isWin) {
     const txt = spawnSync('netstat', ['-ano', '-p', 'TCP'], { encoding: 'utf8' }).stdout ?? ''
     const v6 = spawnSync('netstat', ['-ano', '-p', 'TCPv6'], { encoding: 'utf8' }).stdout ?? ''
     const pids = new Set()
     for (const line of (txt + v6).split(/\r?\n/)) {
       const m = line.trim().split(/\s+/)
-      if (m[3] === 'LISTENING' && m[1]?.endsWith(`:${PORT}`)) pids.add(Number(m[4]))
+      if (m[3] === 'LISTENING' && m[1]?.endsWith(`:${port}`)) pids.add(Number(m[4]))
     }
     return [...pids].filter(Boolean)
   }
-  const r = spawnSync('lsof', ['-ti', `tcp:${PORT}`, '-sTCP:LISTEN'], { encoding: 'utf8' })
+  const r = spawnSync('lsof', ['-ti', `tcp:${port}`, '-sTCP:LISTEN'], { encoding: 'utf8' })
   return (r.stdout ?? '').split(/\s+/).filter(Boolean).map(Number)
 }
 
-async function stopServer() {
-  for (const pid of listeners()) {
-    log(`stopping the old server on :${PORT} (pid ${pid})`)
+async function stopServer(port = PORT) {
+  for (const pid of listeners(port)) {
+    log(`stopping the old server on :${port} (pid ${pid})`)
     if (isWin) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
     else process.kill(pid, 'SIGTERM')
   }
-  for (let i = 0; i < 40 && listeners().length; i++) await sleep(250)
-  if (listeners().length) die(`port ${PORT} is still taken`)
+  for (let i = 0; i < 40 && listeners(port).length; i++) await sleep(250)
+  if (listeners(port).length) die(`port ${port} is still taken`)
+}
+
+async function gamesUp() {
+  try {
+    const res = await fetch(`http://127.0.0.1:${GAMES_PORT}/health`, { signal: AbortSignal.timeout(3000) })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+/** (Re)start the game server from the worktree; it reads apps/web/.env there itself. */
+async function startGames() {
+  if (!fs.existsSync(path.join(site, 'apps', 'games', 'src', 'index.ts'))) return
+  await stopServer(GAMES_PORT)
+  const fd = fs.openSync(gamesLog, 'a')
+  fs.writeSync(fd, `\n---- ${new Date().toISOString()}\n`)
+  const child = spawn(process.execPath, ['--import', 'tsx', 'apps/games/src/index.ts'], {
+    cwd: site,
+    env: { ...process.env, NODE_ENV: 'production', GAMES_PORT: String(GAMES_PORT), NODE_OPTIONS: '--no-deprecation' },
+    detached: true,
+    windowsHide: true,
+    stdio: ['ignore', fd, fd],
+  })
+  child.unref()
+  for (let i = 0; i < 30 && !(await gamesUp()); i++) await sleep(500)
+  if (await gamesUp()) log(`game server on :${GAMES_PORT}`)
+  else log(`the game server did not come up; see ${gamesLog} (the site still works without it)`)
 }
 
 async function acquireLock() {
@@ -158,6 +190,7 @@ async function main() {
 
   if (!force && state.sha === sha && (await responds())) {
     log(`already serving ${sha.slice(0, 7)} «${subject}»`)
+    if (!(await gamesUp())) await startGames()
     printUrls()
     return
   }
@@ -181,6 +214,7 @@ async function main() {
   const lockHash = createHash('sha1').update(fs.readFileSync(path.join(site, 'package-lock.json'))).digest('hex')
   if (lockHash !== state.lockHash || !fs.existsSync(path.join(site, 'node_modules'))) {
     await stopServer()
+    await stopServer(GAMES_PORT)
     log('installing dependencies (npm ci)')
     run('npm', ['ci', '--no-audit', '--no-fund'], { cwd: site })
   }
@@ -214,6 +248,7 @@ async function main() {
   if (!(await responds())) die(`the server did not come up; see ${logFile}`)
   fs.writeFileSync(stateFile, JSON.stringify({ sha, slot, lockHash, pid: child.pid, at: new Date().toISOString() }, null, 2))
   log(`serving ${sha.slice(0, 7)} «${subject}»`)
+  await startGames()
   printUrls()
 }
 

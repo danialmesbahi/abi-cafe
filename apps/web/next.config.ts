@@ -15,6 +15,25 @@ const httpsSite = (process.env.NEXT_PUBLIC_SITE_URL ?? '').startsWith('https://'
  * the QR → menu path, so we allow 'self' + inline and lock everything else down.
  * Frames: only privacy-friendly video hosts used by the editorial embeds.
  */
+/**
+ * The game server («بازی‌های آبی», apps/games): on the real site behind the same address
+ * ('self'), or on its own address named by GAMES_PUBLIC_URL; on a local run beside the page
+ * on port 2567 (phones on the café Wi-Fi reach it by this PC's address).
+ */
+function gamesSources(): string {
+  const out: string[] = []
+  const url = process.env.GAMES_PUBLIC_URL
+  if (url) {
+    try {
+      const u = new URL(url)
+      const http = u.protocol === 'wss:' ? 'https:' : 'http:'
+      out.push(`${u.protocol}//${u.host}`, `${http}//${u.host}`)
+    } catch {}
+  }
+  if (!httpsSite) out.push('http://*:2567', 'ws://*:2567')
+  return out.length ? ` ${out.join(' ')}` : ''
+}
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
@@ -22,7 +41,7 @@ const csp = [
   "img-src 'self' data: blob: https://i.ytimg.com https://*.aparat.com https://*.aparatcdn.com",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  `connect-src 'self'${gamesSources()}`,
   'frame-src https://www.youtube-nocookie.com https://www.aparat.com https://player.vimeo.com',
   "frame-ancestors 'self'",
   "object-src 'none'",

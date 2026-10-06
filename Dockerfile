@@ -19,6 +19,7 @@ COPY package.json package-lock.json .npmrc ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/tokens/package.json packages/tokens/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
+COPY apps/games/package.json apps/games/package.json
 RUN npm ci --no-audit --no-fund
 
 FROM node:${NODE_VERSION} AS build
@@ -43,6 +44,20 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     S3_FORCE_PATH_STYLE=${S3_FORCE_PATH_STYLE}
 # Bring the schema up to date first: the build renders pages from the database.
 RUN npm run migrate -w @abi/web && npm run build -w @abi/web
+
+# The game server («بازی‌های آبی»): build it with `--target games`. It needs GAMES_SECRET (or the
+# site's PAYLOAD_SECRET) and, to share the café across processes, REDIS_URL.
+FROM node:${NODE_VERSION} AS games
+WORKDIR /repo
+ENV NODE_ENV=production GAMES_PORT=2567
+COPY --from=deps /repo/node_modules ./node_modules
+COPY package.json ./
+COPY packages/contracts packages/contracts
+COPY apps/games apps/games
+USER node
+EXPOSE 2567
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD wget -qO- http://127.0.0.1:2567/health >/dev/null || exit 1
+CMD ["node", "--import", "tsx", "apps/games/src/index.ts"]
 
 FROM node:${NODE_VERSION} AS run
 WORKDIR /app

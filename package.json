@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @abi/web",
+    "games": "npm run dev -w @abi/games",
     "build": "npm run build -w @abi/web",
     "start": "npm run start -w @abi/web",
     "preview": "npm run preview -w @abi/web",

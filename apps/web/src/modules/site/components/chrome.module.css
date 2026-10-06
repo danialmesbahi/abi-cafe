@@ -1,4 +1,4 @@
-/* ═══════════════ Site chrome v3: the navy capsule, and a lenj that sails to where you are */
+/* ═══════════════ Site chrome v3: the navy capsule, and a whale that swims to where you are */
 
 /* ─────────── header */
 
@@ -110,72 +110,122 @@
   }
 }
 
-/* the lenj rides the capsule's lower edge: hull below the line, sail above it */
-.boatLane {
+/* the café's humpback swims along the capsule's lower edge: its back breaks the line, the
+   throat and the long flipper hang below it, and it blows up into the board now and then */
+.whaleLane {
   position: absolute;
   inset-inline: 0;
   bottom: -12px;
   height: 24px;
   pointer-events: none;
 }
-.boat {
+.whale {
   position: absolute;
   left: 0;
-  bottom: 0;
-  transform: translateX(calc(var(--bx) - 14px));
+  bottom: 1px;
+  transform: translateX(calc(var(--wx) - 19px));
 }
-.bar:not([data-ready]) .boat {
+.bar:not([data-ready]) .whale {
   opacity: 0;
 }
-.bar[data-afloat] .boat {
+.bar[data-afloat] .whale {
   transition: transform 900ms cubic-bezier(0.45, 0.05, 0.25, 1);
 }
-.boatHeel {
+.whaleSwim {
   display: block;
-  transform-origin: 50% 100%;
+  transform-origin: 50% 60%;
   animation:
-    heel 900ms ease-in-out,
-    bob 3.2s ease-in-out 900ms infinite;
+    dive 900ms ease-in-out,
+    drift 3.6s ease-in-out 900ms infinite;
 }
-/* a page is on its way: the boat rocks at its new mooring */
-.bar[data-busy] .boatHeel {
-  animation: rock 640ms ease-in-out infinite;
-}
-@keyframes rock {
-  0%,
-  100% {
-    rotate: -6deg;
-    translate: 0 0;
-  }
-  50% {
-    rotate: 5deg;
-    translate: 0 -2px;
-  }
-}
-.boatHeel svg {
+.whaleSwim svg {
   display: block;
+  overflow: visible;
   transform: scaleX(var(--face, 1));
 }
-@keyframes heel {
+/* the fluke turns about its stock (see ui/Whale) */
+.whaleSwim [data-part='fluke'] {
+  transform-box: view-box;
+  transform-origin: 36.8px 10.4px;
+  animation:
+    kick 300ms ease-in-out 3,
+    flick 2.8s ease-in-out 900ms infinite;
+}
+.whaleSwim [data-part='spout'] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: blow 7s ease-out 1.6s infinite;
+}
+/* a page is on its way: the whale keeps kicking at its new spot */
+.bar[data-busy] .whaleSwim {
+  animation: drift 1.2s ease-in-out infinite;
+}
+.bar[data-busy] .whaleSwim [data-part='fluke'] {
+  animation: kick 300ms ease-in-out infinite;
+}
+/* setting off: a dip of the head, then up again */
+@keyframes dive {
   30% {
-    rotate: -7deg;
+    rotate: -6deg;
+    translate: 0 1.5px;
   }
   75% {
     rotate: 3deg;
+    translate: 0 -1px;
   }
 }
-@keyframes bob {
+@keyframes drift {
   50% {
     translate: 0 -1.5px;
-    rotate: -2.5deg;
+    rotate: 1.5deg;
+  }
+}
+@keyframes kick {
+  50% {
+    rotate: -22deg;
+  }
+}
+@keyframes flick {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  40% {
+    rotate: -12deg;
+  }
+  70% {
+    rotate: 5deg;
+  }
+}
+@keyframes blow {
+  0%,
+  64% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  70% {
+    opacity: 1;
+    scale: 1;
+  }
+  84% {
+    opacity: 0;
+    scale: 1.2;
+    translate: 0 -2px;
+  }
+  100% {
+    opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .boatHeel,
-  .bar[data-busy] .boatHeel {
+  .whaleSwim,
+  .whaleSwim [data-part='fluke'],
+  .whaleSwim [data-part='spout'],
+  .bar[data-busy] .whaleSwim,
+  .bar[data-busy] .whaleSwim [data-part='fluke'] {
     animation: none;
   }
-  .bar[data-afloat] .boat {
+  .bar[data-afloat] .whale {
     transition-duration: 1ms;
   }
 }

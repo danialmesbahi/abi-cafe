@@ -43,8 +43,9 @@ the admin (the seed does this automatically for files it finds).
   Persian digits in prose. Separators are «،» or «•», never «·» (it reads as the Persian zero).
 - **Navigation**: one header on every screen size: a floating navy capsule with every section
   always visible (no hidden menu), that tucks away while you scroll down and returns when you
-  scroll up. A small lenj rides its lower edge and sails to the section you are in (under the
-  logo on the homepage). There is no second, bottom bar.
+  scroll up. The café's little humpback (`ui/Whale`) swims along its lower edge to the section
+  you are in (under the logo on the homepage), flicking its fluke and now and then blowing.
+  There is no second, bottom bar.
   The bottom edge belongs to the page's own action (the menu's tray); the mini player is only a
   little record in a corner.
 - **Contrast**: category colours never carry small text on their own tint; small labels
@@ -305,7 +306,7 @@ the admin (the seed does this automatically for files it finds).
   every public page is built ahead (static or ISR; the journal's later pages are
   `/journal/page/2`, never `?page=`) and its links are prefetched, so a press shows the next
   page at once and the old page stays until then. The only sign of travel on the site is the
-  header's lenj, which sets sail to the pressed section immediately. In «پشت پیشخوان» (rooms are
+  header's whale, which swims to the pressed section immediately. In «پشت پیشخوان» (rooms are
   read live) the pressed door answers instead: its key turns on its shaft until the room is in
   (`ui/Pending`, also on the side nav and the back link). No page-wide loaders, no progress
   bars. Internal links are always `next/link`, never a bare `<a>`. Dev mode (`npm run dev`)

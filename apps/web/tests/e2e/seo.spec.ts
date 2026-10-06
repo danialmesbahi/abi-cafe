@@ -69,6 +69,9 @@ test('article: BlogPosting + breadcrumbs', async ({ page }) => {
 test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
   const robots = await (await request.get('/robots.txt')).text()
   expect(robots).toContain('Disallow: /admin')
+  // uploaded pictures (menu drawings, covers) stay crawlable while the rest of /api is closed
+  expect(robots).toContain('Allow: /api/media/file/')
+  expect(robots).not.toContain('Disallow: /voices/record')
   expect(robots).toContain('Sitemap:')
   expect(robots).not.toMatch(/Disallow: \/m\n/) // must not block /menu by prefix
   const sitemap = await (await request.get('/sitemap.xml')).text()
@@ -79,6 +82,10 @@ test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
   const text = await llms.text()
   expect(text).toContain('## Menu')
   expect(text).toContain('اسپرسو')
+  expect(text).toContain('/llms-full.txt')
+  const full = await (await request.get('/llms-full.txt')).text()
+  expect(full).toMatch(/\/menu\?item=/)
+  expect(full).toContain('## Journal')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest.dir).toBe('rtl')
   expect(manifest.start_url).toBe('/')
@@ -96,4 +103,35 @@ test('unknown page: on-brand 404', async ({ page }) => {
   await expect(page.getByText('این صفحه روی دیوار نیست')).toBeVisible()
   // what crawlers read: its own title, not the homepage's
   expect(await res!.text()).toMatch(/<title>[^<]*پیدا نشد/)
+})
+
+test('menu: searchable title, item links and the café price range', async ({ page }) => {
+  await page.goto('/menu')
+  await expect(page).toHaveTitle(/منوی کافه آبی بوشهر/)
+  const data = await ld(page)
+  const item = data.find((d) => d['@type'] === 'Menu').hasMenuSection[0].hasMenuItem[0]
+  expect(item.url).toMatch(/\/menu\?item=/)
+  const cafe = data.find((d) => d['@type'] === 'CafeOrCoffeeShop')
+  expect(cafe.logo.url).toMatch(/\.png$/)
+  if (cafe.priceRange) expect(cafe.priceRange).toMatch(/تومان$/)
+  await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute('content', /\/card\/menu\.png$/)
+})
+
+test('share cards are drawn for known pages only', async ({ request }) => {
+  for (const path of ['/card/menu.png', '/card/about.png', '/card/journal/espresso-ratios.png']) {
+    const res = await request.get(path)
+    expect(res.status(), path).toBe(200)
+    expect(res.headers()['content-type'], path).toBe('image/png')
+  }
+  expect((await request.get('/card/anything-you-like.png')).status()).toBe(404)
+})
+
+test('recorder: shareable but kept out of search results', async ({ page }) => {
+  await page.goto('/voices/record')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+})
+
+test('home: the title says who and where', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('h1')).toContainText('بوشهر')
 })

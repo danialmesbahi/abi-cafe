@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import type { CollectionSlug, GlobalSlug, Where } from 'payload'
 import { getPayloadClient } from '@/lib/payload'
 import { absolute } from '@/lib/site'
+import { getMenu } from '@/modules/menu/queries'
 
 export const revalidate = 3600
 
@@ -23,9 +24,10 @@ const newest = (...dates: (Date | undefined)[]) => {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = (dates: Partial<Record<'home' | 'menu' | 'journal' | 'voices' | 'about', Date>> = {}): MetadataRoute.Sitemap => [
+  const base = (dates: Partial<Record<'home' | 'menu' | 'journal' | 'voices' | 'about', Date>> = {}, menuImages?: string[]): MetadataRoute.Sitemap => [
     { url: absolute('/'), lastModified: dates.home, changeFrequency: 'daily', priority: 1 },
-    { url: absolute('/menu'), lastModified: dates.menu, changeFrequency: 'daily', priority: 0.9 },
+    // the menu's drawings, so «چای کرک» or «آفوگاتو» in image search can lead to the café
+    { url: absolute('/menu'), lastModified: dates.menu, changeFrequency: 'daily', priority: 0.9, images: menuImages?.length ? menuImages : undefined },
     { url: absolute('/journal'), lastModified: dates.journal, changeFrequency: 'weekly', priority: 0.7 },
     { url: absolute('/voices'), lastModified: dates.voices, changeFrequency: 'weekly', priority: 0.6 },
     { url: absolute('/about'), lastModified: dates.about, changeFrequency: 'monthly', priority: 0.7 },
@@ -35,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const payload = await getPayloadClient()
     const published: Where = { _status: { equals: 'published' } }
-    const [posts, cats, menuItems, menuCats, settings, home, voices, journal] = await Promise.all([
+    const [posts, cats, menuItems, menuCats, settings, home, voices, journal, menuNow] = await Promise.all([
       payload.find({ collection: 'posts', where: published, limit: 1000, depth: 1, select: { slug: true, updatedAt: true, cover: true } }),
       payload.find({ collection: 'journal-categories', limit: 100, depth: 0, select: { slug: true, updatedAt: true } }),
       lastChange(payload, 'menu-items'),
@@ -44,10 +46,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       globalChange(payload, 'home-page'),
       lastChange(payload, 'voices', undefined, false),
       lastChange(payload, 'posts', published),
+      getMenu('fa').catch(() => null),
     ])
+    const menuImages = [...new Set((menuNow?.categories ?? []).flatMap((c) => c.items.map((i) => i.image?.src)).filter((src): src is string => Boolean(src)))].map((src) =>
+      src.startsWith('http') ? src : absolute(src),
+    )
     const menu = newest(menuItems, menuCats, settings)
     return [
-      ...base({ home: newest(home, settings, menu, journal), menu, journal, voices, about: settings }),
+      ...base({ home: newest(home, settings, menu, journal), menu, journal, voices, about: settings }, menuImages),
       ...cats.docs.map((c) => ({ url: absolute(`/journal/category/${c.slug}`), lastModified: new Date(c.updatedAt), changeFrequency: 'weekly' as const, priority: 0.5 })),
       ...posts.docs.map((p) => {
         const cover = typeof p.cover === 'object' && p.cover?.url ? p.cover.url : null

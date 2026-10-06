@@ -10,7 +10,8 @@ export const SITE_ID = `${SITE_URL}/#website`
 
 const DAY_MAP = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
-export function cafeJsonLd(site: SiteSetting) {
+/** `priceRange` is worked out from the menu's own prices (modules/site/queries), never typed in. */
+export function cafeJsonLd(site: SiteSetting, extra: { priceRange?: string } = {}) {
   // the café's own pages elsewhere (Instagram, Google Maps, Neshan, Balad…): one place, many profiles
   const sameAs = [site.instagram && `https://www.instagram.com/${site.instagram}/`, ...(site.profiles ?? []).map((p) => p.url)].filter(Boolean)
   return {
@@ -21,7 +22,8 @@ export function cafeJsonLd(site: SiteSetting) {
     alternateName: [site.latinName, 'Abi Cafe', 'کافه آبی'].filter(Boolean),
     description: site.description || undefined,
     url: SITE_URL,
-    logo: absolute('/brand/logo-full.svg'),
+    // a square raster logo: Google's logo guidelines ask for a crawlable bitmap of at least 112px
+    logo: { '@type': 'ImageObject', url: absolute('/brand/icon-512.png'), width: 512, height: 512 },
     image: [absolute('/brand/og.jpg'), absolute('/brand/hero/front-wide-1600.webp'), absolute('/brand/scenes/hero-interior.webp')],
     hasMenu: absolute('/menu'),
     servesCuisine: ['Coffee', 'Tea', 'قهوه', 'چای'],
@@ -37,6 +39,7 @@ export function cafeJsonLd(site: SiteSetting) {
     geo: site.lat && site.lng ? { '@type': 'GeoCoordinates', latitude: site.lat, longitude: site.lng } : undefined,
     hasMap: site.mapUrl || (site.lat && site.lng ? `https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lng}` : undefined),
     currenciesAccepted: 'IRR',
+    priceRange: extra.priceRange,
     telephone: site.phone || undefined,
     openingHoursSpecification: site.hours?.length
       ? site.hours.map((h) => ({

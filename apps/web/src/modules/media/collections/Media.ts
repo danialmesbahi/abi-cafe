@@ -34,6 +34,12 @@ export const Media: CollectionConfig = {
       { name: 'og', width: 1200, height: 630, fit: 'cover', formatOptions: { format: 'jpeg', options: { quality: 82 } } },
     ],
     adminThumbnail: 'thumb',
+    // Pictures are read far more than they change: a day in the browser, then refreshed quietly
+    // in the background, so a second visit to the menu does not ask for every drawing again.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+      return headers
+    },
   },
   hooks: { beforeChange: [blurPlaceholder] },
   fields: [

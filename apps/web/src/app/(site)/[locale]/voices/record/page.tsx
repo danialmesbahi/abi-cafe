@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: 'یک پیام صوتی کوتاه برای کافه آبی ضبط کن: از تجربه‌ات، یک حس، یک خاطره یا یک پیشنهاد.',
   alternates: { canonical: '/voices/record' },
   openGraph: og('/voices/record'),
+  // A recorder, not something to read: shareable, but kept out of search results.
+  robots: { index: false, follow: true },
 }
 
 export default function RecordPage() {

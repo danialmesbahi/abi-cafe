@@ -275,15 +275,32 @@ the admin (the seed does this automatically for files it finds).
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
 - **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.
-- **«درها», the staff space's first page**: a lane of Bushehri arched doorways in lime plaster,
-  each leaf painted in its key's ink, planked, with a sunburst fanlight and a brass-rimmed
-  knocker carrying the room's glyph; the live number is set big in Lalezar. Aimed at or pressed,
-  the leaf swings on its hinge and lamplight shows behind it; a door with something waiting wears
-  a red lantern at its keystone. Rooms not built yet are a quiet dashed line, not doors.
-  Getting anywhere: on phones the bar at the thumb is «درها», the brass key ring and «من»; the
-  ring spreads every room as bows on a cream sheet. On laptops the side panel hangs every room on
-  a brass rod, by ring, under a «برو به…» search (Ctrl K or «/») that also matches what is done
-  in a room (`KEYS[].hint`). All three read one list: `modules/counter/roomList.ts`.
+- **The staff space's first page («خانه»)**: no doors or keys any more, plain sections. Quiet
+  night surfaces with a hairline edge; each section is known by its mark (its glyph in its ink
+  lifted for the dark, `INK_LIGHT`, on a soft tile of that ink) and its live number in Lalezar,
+  and its ink glows faintly from the mark's corner. Aimed at, a card lifts and its edge takes its
+  ink; a section with someone waiting is edged in red with «منتظر تو». Sections not built yet are a
+  quiet dashed line, not cards. The frame lives in the layout and stays while pages change; a
+  page on its way shows its outline (`loading.tsx`), and a pressed link simply takes the light.
+  Getting anywhere: on phones a slim top bar (the café's «آبی» mark goes home, your photo or
+  initial is «من»; it steps aside while you scroll down) and one round cream «بخش‌ها» key at the
+  thumb (an icon only, phones only) that spreads every section in a sheet. On
+  laptops the side panel lists every section by group, with no scrollbar (its edges fade and small
+  arrows say there is more above or below); the current section wears a thin sky light, a small window at the foot
+  shows the sky over the sea at this hour, and the panel folds to a strip of marks (names float
+  beside them; the hour stays under the sky window), remembered per device. Everyone may put up
+  their own photo and write their own name from «من» (photos: the `staff-photos` collection, seen
+  only by staff). All read one list: `modules/counter/roomList.ts`.
+- **The way in and «من»**: the sign-in is one night card (the café's mark, a greeting beside a
+  small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
+  are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white
+  pill with a 2px ink rim on a hard base, a mark at its start, small round keys inside (the eye,
+  ✓/×), a sky halo when pressed. A missing or wrong field is outlined red and said in one
+  line under it (and focused); an answer about the whole try is a notice above the fields with a
+  title and what to do next; Caps Lock gets an amber heads-up. «من» is a card of me (photo, name,
+  title, username, the way out; the photo's own keys sit on the circle: a camera, and a × that
+  asks once) beside the password, folded to one row until «عوض کردن», whose
+  rules tick as you type, and «بخش‌های من», each section a shortcut.
 - **Moving between pages** (it must feel like an app: no full reloads, no loading screens):
   every public page is built ahead (static or ISR; the journal's later pages are
   `/journal/page/2`, never `?page=`) and its links are prefetched, so a press shows the next

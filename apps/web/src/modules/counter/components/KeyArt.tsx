@@ -118,3 +118,47 @@ export function KeyArt({ name, held = true, size = 64, title }: { name: KeyName;
     </svg>
   )
 }
+
+/** Just the key's bow: its ink, its glyph. The small mark of a room in the side panel and the key-ring sheet. */
+export function KeyBow({ name, size = 30 }: { name: KeyName; size?: number }) {
+  const k = KEY_BY_NAME[name]
+  return (
+    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
+      <circle cx="20" cy="20" r="18.5" fill={INK_HEX[k.ink] ?? INK_HEX.sky} />
+      <circle cx="20" cy="20" r="14" fill="none" stroke="rgb(255 255 255 / .3)" strokeWidth="1" />
+      <g transform="translate(8 8)" fill="none" stroke={k.ink === 'saffron' ? '#1b2563' : '#fff'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        {GLYPH[name]}
+      </g>
+    </svg>
+  )
+}
+
+/** A room's glyph on its own, drawn in currentColor (24×24). */
+export function KeyGlyph({ name, size = 24, strokeWidth = 1.9 }: { name: KeyName; size?: number; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {GLYPH[name]}
+    </svg>
+  )
+}
+
+/** The same inks, lifted to read on the night wall (icons, glows and hairlines on dark surfaces). */
+export const INK_LIGHT: Record<string, string> = {
+  sky: '#8cc2f0',
+  tile: '#6ea8e6',
+  ink: '#a7b2ff',
+  vermilion: '#ff8a72',
+  saffron: '#f3c463',
+  palm: '#86c79f',
+  cream: '#f4e5bf',
+}
+
+/** A room's mark on the night wall: its glyph in its lifted ink, on a soft tile of the same ink. */
+export function KeyChip({ name, className }: { name: KeyName; className?: string }) {
+  const ink = INK_LIGHT[KEY_BY_NAME[name].ink] ?? INK_LIGHT.sky
+  return (
+    <span className={className} style={{ '--chip': ink } as React.CSSProperties} aria-hidden="true">
+      <KeyGlyph name={name} size={22} strokeWidth={1.9} />
+    </span>
+  )
+}

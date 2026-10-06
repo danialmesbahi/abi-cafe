@@ -17,7 +17,24 @@ export type Staff = User & { keysHeld: KeyName[] }
 export const getStaff = cache(async (): Promise<Staff | null> => {
   const payload = await getPayloadClient()
   // (plain-http LAN reads get their same-origin marker in proxy.ts)
-  const { user } = await payload.auth({ headers: await headers() })
+  const h = new Headers(await headers())
+  // A form or action posted from this very address: Next has already checked that a server
+  // action comes from its own host. Payload's list of trusted origins is fixed when the server
+  // starts, so a phone on an address that changed since (another Wi-Fi, the café's hotspot) was
+  // signed out on its first save. Same host means same origin: say so plainly.
+  const origin = h.get('origin')
+  const host = h.get('x-forwarded-host') ?? h.get('host')
+  if (origin && host) {
+    try {
+      if (new URL(origin).host === host) {
+        h.delete('origin')
+        h.set('sec-fetch-site', 'same-origin')
+      }
+    } catch {
+      // a malformed Origin is left for Payload to refuse
+    }
+  }
+  const { user } = await payload.auth({ headers: h })
   if (!user || user.collection !== 'users' || (user as User).active === false) return null
   const u = user as User
   return { ...u, keysHeld: [...keysOf(u)] }
@@ -61,4 +78,28 @@ export async function currentSessionId(): Promise<string | null> {
   } catch {
     return null
   }
+}
+
+/**
+ * A file URL as a path on this site. Payload writes uploads' URLs with the configured site
+ * origin; a phone on the LAN (or the café's own domain) must load them from where it is.
+ */
+export const onThisSite = (url: string | null | undefined): string | null => {
+  if (!url) return null
+  try {
+    const u = new URL(url, 'http://x')
+    return u.pathname + u.search
+  } catch {
+    return url
+  }
+}
+
+/** The small square of a person's own photo, when they have put one up (served to staff only). */
+export async function photoOf(person: { photo?: unknown }): Promise<string | null> {
+  const p = person.photo as number | { sizes?: { face?: { url?: string | null } }; url?: string | null } | null | undefined
+  if (!p) return null
+  if (typeof p === 'object') return onThisSite(p.sizes?.face?.url ?? p.url)
+  const payload = await getPayloadClient()
+  const doc = await payload.findByID({ collection: 'staff-photos', id: p, depth: 0, overrideAccess: true }).catch(() => null)
+  return onThisSite(doc?.sizes?.face?.url ?? doc?.url)
 }

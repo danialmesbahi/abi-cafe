@@ -3,16 +3,16 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { KEY_BY_NAME } from '@/modules/identity/keys'
-import { KeyArt } from '@/modules/counter/components/KeyArt'
+import { INK_LIGHT, KeyChip, KeyGlyph } from '@/modules/counter/components/KeyArt'
 import { Shell } from '@/modules/counter/components/Shell'
 import styles from '@/modules/counter/components/counter.module.css'
 import { doorsFor } from '@/modules/counter/doors'
 import { requireStaff } from '@/modules/counter/session'
 import { InstallApp } from '@/ui/InstallApp'
 import { Pending } from '@/ui/Pending'
+import { onHover } from '@/modules/counter/components/now'
 
-export const metadata: Metadata = { title: 'امروز' }
+export const metadata: Metadata = { title: 'خانه' }
 export const dynamic = 'force-dynamic'
 
 const TZ = 'Asia/Tehran'
@@ -42,9 +42,11 @@ export default async function TodayPage() {
   const banner = art(night ? '/brand/counter/counter-night.webp' : '/brand/counter/counter-dawn.webp')
   const first = staff.name.trim().split(/\s+/)[0]
   const urgent = doors.filter((d) => d.urgent)
+  const open = doors.filter((d) => !d.soon)
+  const soon = doors.filter((d) => d.soon)
 
   return (
-    <Shell staff={staff} here="today">
+    <Shell staff={staff}>
       <section className={styles.banner} data-night={night || undefined} aria-label="سلام">
         {/* the counter, alive: the lamp breathes, a cup steams, the sea glints, stars come out at night */}
         <div className={styles.scene} aria-hidden="true">
@@ -80,7 +82,7 @@ export default async function TodayPage() {
               {urgent.map((d) => (
                 <li key={d.key}>
                   <Link href={d.href}>
-                    {d.line}
+                    {d.stat} {d.line}
                     <Pending />
                   </Link>
                 </li>
@@ -91,49 +93,53 @@ export default async function TodayPage() {
       </section>
 
       <h2 className={styles.sectionTitle}>
-        درهای امروز
-        <small>هر دری که کلیدش دست توست</small>
+        بخش‌ها
+        <small>هر چه امروز به آن دسترسی داری</small>
       </h2>
-      {doors.length ? (
+      {open.length ? (
         <div className={styles.doors}>
-          {doors.map((d) => {
-            const inner = (
-              <>
-                <span className={styles.doorKey}>
-                  <KeyArt name={d.key} size={64} held={!d.soon} />
-                </span>
-                <span className={styles.doorName}>{d.title}</span>
+          {open.map((d, i) => (
+            <Link
+              key={d.key}
+              href={d.href}
+              className={styles.doorCard}
+              {...onHover}
+              data-urgent={d.urgent || undefined}
+              style={{ '--ink': INK_LIGHT[d.ink] ?? INK_LIGHT.sky, '--i': i } as React.CSSProperties}
+            >
+              <span className={styles.cardTop}>
+                <KeyChip name={d.key} className={styles.doorKey} />
+                {d.urgent ? (
+                  <span className={styles.flag}>منتظر تو</span>
+                ) : (
+                  <svg className={styles.go} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M14 7l-5 5 5 5" />
+                  </svg>
+                )}
+              </span>
+              <span className={styles.doorName}>{d.title}</span>
+              <span className={styles.doorLive}>
+                {d.stat && <b className={styles.doorStat}>{d.stat}</b>}
                 <span className={styles.doorLine2}>{d.line}</span>
-              </>
-            )
-            return d.soon ? (
-              <div key={d.key} className={styles.doorCard} data-soon>
-                {inner}
-              </div>
-            ) : (
-              <Link key={d.key} href={d.href} className={styles.doorCard} data-urgent={d.urgent || undefined}>
-                {inner}
-                <Pending />
-              </Link>
-            )
-          })}
+              </span>
+              <Pending />
+            </Link>
+          ))}
         </div>
       ) : (
-        <p className={styles.boardLine}>هنوز کلیدی به دسته‌ات آویزان نشده. از مدیر کافه بخواه.</p>
+        <p className={styles.boardLine}>هنوز به بخشی دسترسی نداری. از مدیر کافه بخواه.</p>
       )}
-
-      <h2 className={styles.sectionTitle}>
-        دسته‌کلید تو
-        <small>{staff.keysHeld.length ? `${staff.keysHeld.length.toLocaleString('fa-IR')} کلید` : 'خالی'}</small>
-      </h2>
-      <div className={styles.ring}>
-        {staff.keysHeld.map((k, i) => (
-          <span key={k} className={styles.ringKey} style={{ '--i': i } as React.CSSProperties}>
-            <KeyArt name={k} size={60} />
-            {KEY_BY_NAME[k].label}
-          </span>
-        ))}
-      </div>
+      {soon.length > 0 && (
+        <p className={styles.soonRow}>
+          <span>به‌زودی:</span>
+          {soon.map((d) => (
+            <span key={d.key} className={styles.soonDoor}>
+              <KeyGlyph name={d.key} size={18} />
+              {d.title}
+            </span>
+          ))}
+        </p>
+      )}
 
       {/* «پیشخوان» as its own app on this phone (shown only where it isn't installed yet) */}
       <InstallApp app="counter" />

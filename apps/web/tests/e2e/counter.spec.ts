@@ -2,7 +2,7 @@ import { expect, request, test, type Page } from '@playwright/test'
 import { adminApi, BASE, KEEPER } from './helpers'
 
 /**
- * «پشت پیشخوان»: the door, the key board and the keys enforced on the server.
+ * «پشت پیشخوان»: the sign-in, the staff page and access enforced on the server.
  * Runs as the test keeper (see helpers) and creates throwaway staff.
  */
 const ADMIN = KEEPER
@@ -11,15 +11,16 @@ async function signIn(page: Page, id: string, password: string, { expectOpen = t
   await page.goto('/counter/login', { waitUntil: 'networkidle' }) // dev compiles a page on first visit
   await page.getByLabel('نام کاربری').fill(id)
   await page.getByLabel('رمز', { exact: true }).fill(password)
-  await page.getByRole('button', { name: 'بچرخان' }).click()
-  // the door opens (light, then «امروز») or the tag shakes with a reason
+  await page.getByRole('button', { name: 'ورود' }).click()
+  // the card lifts away (then «خانه»), or it is nudged with a reason
   if (expectOpen) await expect(page).not.toHaveURL(/\/counter\/login$/, { timeout: 15_000 })
-  else await expect(page.locator('#door-error')).toBeVisible()
+  if (expectOpen) await page.waitForLoadState('networkidle') // the frame draws itself for whoever came in
+  else await expect(page.locator('#login-error')).toBeVisible()
 }
 
 async function signOut(page: Page) {
   // through the app's own «من» tab, as a person would (no full-page navigation racing a refresh)
-  await page.getByRole('navigation', { name: 'پشت پیشخوان' }).getByRole('link', { name: 'من' }).click()
+  await page.getByRole('navigation', { name: 'پشت پیشخوان' }).getByRole('link', { name: /^من(،|$)/ }).click()
   await expect(page).toHaveURL(/\/counter\/me/)
   await page.getByRole('button', { name: 'خروج از این دستگاه' }).click()
   await expect(page).toHaveURL(/\/counter\/login$/)
@@ -35,35 +36,43 @@ test.beforeAll(async () => {
   for (const u of old) await admin.delete(`/api/users/${u.id}`)
 })
 
-test('the door: a wrong key shakes, the right key opens «امروز»', async ({ page }) => {
+test('the sign-in: a wrong password is nudged back, the right one opens «خانه»', async ({ page }) => {
   await page.goto('/counter')
-  await expect(page).toHaveURL(/\/counter\/login$/) // not signed in → the door
+  await expect(page).toHaveURL(/\/counter\/login$/) // not signed in → the sign-in
+
+  // an empty field is said under that field, before anything is sent
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('button', { name: 'ورود' }).click()
+  await expect(page.locator('#si-id-msg')).toContainText('نام کاربری را بنویس')
+  await expect(page.getByLabel('نام کاربری')).toBeFocused()
+  await page.getByLabel('نام کاربری').fill('someone')
+  await expect(page.locator('#si-id-msg')).toHaveCount(0)
 
   await signIn(page, ADMIN.id, 'not-the-password', { expectOpen: false })
-  await expect(page.locator('#door-error')).toContainText('این کلید در را باز نکرد')
+  await expect(page.locator('#login-error')).toContainText('نام کاربری یا رمز درست نیست')
 
   await signIn(page, ADMIN.id, ADMIN.password)
   await expect(page).toHaveURL(/\/counter$/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('بخیر')
-  await expect(page.getByRole('link', { name: /تابلوی کلیدها/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /کارکنان و دسترسی‌ها/ })).toBeVisible()
 })
 
-test('a new barista: one-time key, own password, only their own doors, server-enforced keys', async ({ page }) => {
+test('a new barista: one-time password, own password, only their own sections, access enforced on the server', async ({ page }) => {
   const username = `t${Date.now().toString(36)}`
 
-  // the manager makes a key
+  // the manager makes an account
   await signIn(page, ADMIN.id, ADMIN.password)
   await page.goto('/counter/keys')
-  await page.getByRole('button', { name: 'کلید تازه برای یک نفر جدید' }).click()
-  const sheet = page.getByRole('dialog', { name: 'کلید تازه' })
+  await page.getByRole('button', { name: 'حساب تازه برای یک نفر جدید' }).click()
+  const sheet = page.getByRole('dialog', { name: 'نفر تازه' })
   await sheet.getByLabel('نام', { exact: true }).fill(TEST_NAME)
   await sheet.getByLabel('نام کاربری (انگلیسی)').fill(username)
   await sheet.getByRole('button', { name: 'باریستا' }).click()
-  await sheet.getByRole('button', { name: 'کلید را بساز' }).click()
-  const ticket = page.getByRole('dialog', { name: 'کلید آماده است' })
+  await sheet.getByRole('button', { name: 'ساختن حساب' }).click()
+  const ticket = page.getByRole('dialog', { name: 'حساب آماده است' })
   const temp = (await ticket.locator('span[dir="ltr"] + span').innerText()).trim()
   expect(temp).toMatch(/^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/)
-  await ticket.getByRole('button', { name: 'روی تابلو آویزانش کن' }).click()
+  await ticket.getByRole('button', { name: 'تمام' }).click()
   await expect(page.getByRole('button', { name: /سارای آزمایشی/ })).toBeVisible()
   await signOut(page)
 
@@ -72,14 +81,14 @@ test('a new barista: one-time key, own password, only their own doors, server-en
   await expect(page).toHaveURL(/\/counter\/me\?first=1$/)
   await page.goto('/counter') // cannot skip it
   await expect(page).toHaveURL(/\/counter\/me\?first=1$/)
-  await page.getByLabel('رمز تازه').fill('a-new-secret-1')
-  await page.getByLabel('دوباره').fill('a-new-secret-1')
-  await page.getByRole('button', { name: 'بساز و برو تو' }).click()
+  await page.getByLabel('رمز تازه', { exact: true }).fill('a-new-secret-1')
+  await page.getByLabel('رمز تازه، یک بار دیگر').fill('a-new-secret-1')
+  await page.getByRole('button', { name: 'بساز و برو به خانه' }).click()
   await expect(page).toHaveURL(/\/counter$/)
 
   // only the doors their keys open
   await expect(page.getByText('امروز پشت پیشخوان')).toBeVisible()
-  await expect(page.getByRole('link', { name: /تابلوی کلیدها/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /کارکنان/ })).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: 'پشت پیشخوان' }).getByRole('link', { name: 'کلیدها' })).toHaveCount(0)
   await page.goto('/counter/keys')
   await expect(page).toHaveURL(/\/counter$/)
@@ -106,21 +115,21 @@ test('a new barista: one-time key, own password, only their own doors, server-en
   expect(still.keys).toEqual(['today'])
   await signOut(page)
 
-  // the manager takes the tag off the board: that key no longer opens the door
+  // the manager sets them aside: that account no longer signs in
   await signIn(page, ADMIN.id, ADMIN.password)
   await page.goto('/counter/keys')
   await page.getByRole('button', { name: /سارای آزمایشی/ }).click()
-  const ring = page.getByRole('dialog', { name: /دسته‌کلید سارای آزمایشی/ })
+  const ring = page.getByRole('dialog', { name: /دسترسی‌های سارای آزمایشی/ })
   await ring.getByRole('switch', { name: /قیمت‌ها/ }).click()
-  await expect(page.getByRole('status')).toContainText('آویزان شد')
+  await expect(page.getByRole('status')).toContainText('داده شد')
   await expect(ring.getByRole('switch', { name: /قیمت‌ها/ })).toHaveAttribute('aria-checked', 'true')
-  await ring.getByRole('button', { name: 'برداشتن از تابلو' }).click()
-  await ring.getByRole('button', { name: 'مطمئنم، برچسب را بردار' }).click()
-  await expect(page.getByText(/از تابلو برداشته شد/)).toBeVisible()
+  await ring.getByRole('button', { name: 'کنار گذاشتن' }).click()
+  await ring.getByRole('button', { name: 'مطمئنم، کنار بگذار' }).click()
+  await expect(page.getByText(/کنار گذاشته شد/)).toBeVisible()
   await signOut(page)
 
   await signIn(page, username, 'a-new-secret-1', { expectOpen: false })
-  await expect(page.locator('#door-error')).toContainText('این کلید دیگر باز نمی‌کند')
+  await expect(page.locator('#login-error')).toContainText('این حساب دیگر فعال نیست')
 
   // tidy up
   await admin.delete(`/api/users/${me.id}`)
@@ -130,9 +139,9 @@ test('the keeper cannot lock themselves out', async ({ page }) => {
   await signIn(page, ADMIN.id, ADMIN.password)
   await page.goto('/counter/keys')
   await page.getByRole('button', { name: /خودت/ }).click()
-  const ring = page.getByRole('dialog', { name: /دسته‌کلید/ })
+  const ring = page.getByRole('dialog', { name: /دسترسی‌های/ })
   await expect(ring.getByRole('switch', { name: /کارکنان/ })).toBeDisabled()
-  await expect(ring.getByRole('button', { name: 'برداشتن از تابلو' })).toHaveCount(0)
+  await expect(ring.getByRole('button', { name: 'کنار گذاشتن' })).toHaveCount(0)
 
   const admin = await adminApi()
   const me = (await (await admin.get('/api/users/me')).json()).user
@@ -140,7 +149,7 @@ test('the keeper cannot lock themselves out', async ({ page }) => {
   expect(res.status()).toBe(400)
 })
 
-test('a11y: «امروز», the key board with an open ring, and «من» have no serious or critical axe violations', async ({ page }) => {
+test('a11y: «خانه», the staff page with someone open, and «من» have no serious or critical axe violations', async ({ page }) => {
   const { default: AxeBuilder } = await import('@axe-core/playwright')
   const check = async () => {
     const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -152,9 +161,71 @@ test('a11y: «امروز», the key board with an open ring, and «من» have n
   await check()
   await page.goto('/counter/keys')
   await page.getByRole('button', { name: /خودت/ }).click()
-  await page.getByRole('dialog', { name: /دسته‌کلید/ }).waitFor()
+  await page.getByRole('dialog', { name: /دسترسی‌های/ }).waitFor()
   await check()
   await page.keyboard.press('Escape')
   await page.goto('/counter/me')
   await check()
+})
+
+test('«من»: a photo of my own, on the counter and gone again', async ({ page }) => {
+  // a tiny PNG; the page squares and shrinks it on the phone before it travels
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGPYOJEBK2IYlRAAAP2SFUGtk6UqAAAAAElFTkSuQmCC', 'base64')
+  await signIn(page, ADMIN.id, ADMIN.password)
+  await page.goto('/counter/me', { waitUntil: 'networkidle' })
+  await page.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
+  await expect(page.getByRole('status')).toContainText('عکست گذاشته شد')
+  await page.reload({ waitUntil: 'networkidle' })
+  const face = page.getByRole('navigation', { name: 'پشت پیشخوان' }).locator('img')
+  await expect(face).toHaveCount(1)
+  expect(await face.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  // the × on the circle asks first; closing the question keeps it, «بله» takes it off
+  await page.getByRole('button', { name: 'برداشتن عکس من' }).click()
+  const ask = page.getByRole('dialog', { name: 'عکست برداشته شود؟' })
+  await ask.getByRole('button', { name: 'بستن' }).click()
+  await expect(ask).toBeHidden()
+  await page.getByRole('button', { name: 'برداشتن عکس من' }).click()
+  await ask.getByRole('button', { name: 'بله، بردار' }).click()
+  await expect(page.getByRole('status')).toContainText('عکس برداشته شد')
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(page.getByRole('navigation', { name: 'پشت پیشخوان' }).locator('img')).toHaveCount(0)
+})
+
+test('«من»: the password folds open with its rules, and my sections are shortcuts', async ({ page }) => {
+  await signIn(page, ADMIN.id, ADMIN.password)
+  await page.goto('/counter/me', { waitUntil: 'networkidle' })
+  const change = page.getByRole('button', { name: 'عوض کردن', exact: true })
+  await expect(change).toHaveAttribute('aria-expanded', 'false')
+  await change.click()
+  await expect(page.getByLabel('رمز فعلی')).toBeFocused()
+  await page.getByLabel('رمز فعلی').fill('whatever-it-is')
+  await page.getByLabel('رمز تازه', { exact: true }).fill('long-enough-1')
+  await page.getByLabel('رمز تازه، یک بار دیگر').fill('long-enough-2')
+  await page.getByRole('button', { name: 'ثبت رمز تازه' }).click()
+  await expect(page.locator('#pw-again-msg')).toContainText('با رمز تازه یکی نیست')
+  await expect(page.getByLabel('رمز تازه، یک بار دیگر')).toBeFocused()
+  await page.getByRole('button', { name: 'بی‌خیال' }).click()
+  await expect(page.getByLabel('رمز فعلی')).toBeHidden()
+
+  await page.getByRole('region', { name: 'بخش‌های من' }).getByRole('link', { name: 'قیمت‌ها' }).click()
+  await expect(page).toHaveURL(/\/counter\/prices$/)
+})
+
+test('«من»: my name is written in place, kept with Enter', async ({ page }) => {
+  await signIn(page, ADMIN.id, ADMIN.password)
+  await page.goto('/counter/me', { waitUntil: 'networkidle' })
+  const h1 = page.getByRole('heading', { level: 1 })
+  const before = (await h1.textContent())!.trim()
+  await page.getByRole('button', { name: 'نوشتن نام من' }).click()
+  await expect(page.getByLabel('نام من')).toBeFocused()
+  await page.getByLabel('نام من').press('Escape')
+  await expect(h1).toHaveText(before)
+  await page.getByRole('button', { name: 'نوشتن نام من' }).click()
+  await page.getByLabel('نام من').fill(before + ' ب')
+  await page.getByLabel('نام من').press('Enter')
+  await expect(h1).toHaveText(before + ' ب')
+  await page.getByRole('button', { name: 'نوشتن نام من' }).click()
+  await page.getByLabel('نام من').fill(before)
+  await page.getByRole('button', { name: 'ثبت نام' }).click()
+  await expect(h1).toHaveText(before)
 })

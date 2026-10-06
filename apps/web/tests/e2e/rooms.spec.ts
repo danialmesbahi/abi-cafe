@@ -11,8 +11,9 @@ async function signIn(page: Page, id = KEEPER.id, password = KEEPER.password) {
   await page.goto('/counter/login', { waitUntil: 'networkidle' })
   await page.getByLabel('نام کاربری').fill(id)
   await page.getByLabel('رمز', { exact: true }).fill(password)
-  await page.getByRole('button', { name: 'بچرخان' }).click()
+  await page.getByRole('button', { name: 'ورود' }).click()
   await expect(page).not.toHaveURL(/\/counter\/login$/, { timeout: 20_000 })
+  await page.waitForLoadState('networkidle') // the frame draws itself for whoever came in
 }
 
 const ROOMS: [string, string][] = [
@@ -33,6 +34,7 @@ test('every door opens its own room, none opens the raw panel', async ({ page })
   page.on('pageerror', (e) => errors.push(e.message))
   await signIn(page)
   const doors = page.locator('a[class*="doorCard"]')
+  await doors.first().waitFor() // the page's outline shows first, its cards a blink later
   const hrefs = await doors.evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))
   expect(hrefs.length).toBeGreaterThan(5)
   for (const h of hrefs) expect(h).toMatch(/^\/counter\//)
@@ -144,11 +146,42 @@ test('a11y: the rooms have no serious or critical axe violations', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await signIn(page)
   const found: string[] = []
-  for (const [path] of ROOMS) {
+  for (const path of ['/counter', ...ROOMS.map(([p]) => p)]) {
     await page.goto(path, { waitUntil: 'networkidle' })
     const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
     const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     found.push(...bad.map((v) => `${path} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`))
   }
   expect(found).toEqual([])
+})
+
+test('the «بخش‌ها» key at the thumb spreads every section and opens one', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/counter/today', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /بخش‌ها/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'بخش‌ها' })
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByRole('link', { name: 'امروز' })).toHaveAttribute('aria-current', 'page')
+  await sheet.getByRole('link', { name: 'گرامافون' }).click()
+  await expect(page).toHaveURL(/\/counter\/music$/)
+  await expect(sheet).toBeHidden()
+})
+
+test.describe('on a laptop', () => {
+  test.use({ viewport: { width: 1360, height: 900 } })
+  test('the side panel lists every room and folds to its marks (remembered)', async ({ page }) => {
+    await signIn(page)
+    const rail = page.getByRole('navigation', { name: 'پشت پیشخوان' })
+    await expect(rail.getByRole('link', { name: 'خانه' })).toHaveAttribute('aria-current', 'page')
+    await expect(rail.getByRole('link', { name: 'کارکنان' })).toBeAttached()
+    const fold = page.getByRole('button', { name: 'جمع کردن منو' })
+    await fold.click()
+    await expect(fold).toHaveAttribute('aria-pressed', 'true')
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect(page.locator('[data-shell][data-slim]')).toHaveCount(1)
+    await rail.getByRole('link', { name: 'امروز' }).click()
+    await expect(page).toHaveURL(/\/counter\/today$/)
+    await page.getByRole('button', { name: 'جمع کردن منو' }).click()
+    await expect(page.locator('[data-shell][data-slim]')).toHaveCount(0)
+  })
 })

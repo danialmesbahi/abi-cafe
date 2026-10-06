@@ -31,20 +31,31 @@
   gap: 6px 14px;
   margin-top: 14px;
 }
+/* the section's mark: its glyph in its own ink, on a soft tile of that ink */
 .headKey {
   flex: none;
-  transform: rotate(-14deg);
-  transform-origin: 20% 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--chip) 15%, transparent);
+  color: var(--chip);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chip) 24%, transparent);
+}
+.headKey svg {
+  width: 28px;
+  height: 28px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .headKey {
-    animation: keyIn 900ms var(--ease-stamp) both;
+    animation: markIn 520ms var(--ease-slide) both;
   }
 }
-@keyframes keyIn {
+@keyframes markIn {
   from {
     opacity: 0;
-    transform: rotate(-60deg) translateX(14px);
+    transform: translateY(6px) scale(0.94);
   }
 }
 .headText {
@@ -404,7 +415,7 @@
 @media (min-width: 1024px) {
   .toast {
     bottom: 24px;
-    inset-inline-start: 276px;
+    inset-inline-start: calc(var(--rail-w, 252px) + 24px);
   }
 }
 .toast[data-tone='error'] {

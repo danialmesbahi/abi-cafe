@@ -1,5 +1,5 @@
 /* ═══════════════════ «پشت پیشخوان»: the café's back room.
-   A navy wall with faint tiles, brass hooks and keys, cardboard tags in the café's inks,
+   A navy wall with the faint sea pattern; quiet night surfaces, the site's own keys and fields,
    cream receipts. Phone-first, one hand, every action answered at once. */
 
 .body {
@@ -8,7 +8,8 @@
   --brass: #d9b26a;
   --brass-deep: #a9823c;
   --receipt: #fbf6ea;
-  --nav-h: 68px;
+  /* the floating «اتاق‌ها» key at the thumb (phones): receipts and bars of the rooms sit above it */
+  --nav-h: 70px;
   min-height: 100dvh;
   margin: 0;
   background:
@@ -24,336 +25,15 @@
   outline-offset: 3px;
 }
 
-/* ─────────── the door (sign in)
-   The drawing sits in an "art box" with the drawing's own proportions, placed so the keyhole
-   lands at --kh (a fixed height on screen); every overlay inside is in % of the drawing, so
-   lamp, light and keyhole stay put on any screen. The tag hangs from the keyhole by a string. */
-
-.door {
-  --kh: 52dvh; /* where the keyhole sits on screen */
-  --artW: max(100vw, 72dvh); /* phones: cover the screen */
-  position: relative;
-  min-height: 100dvh;
-  overflow: hidden;
-  overflow: clip; /* clips the wide drawing but can never be scrolled sideways by a focused field */
-  isolation: isolate;
-  background: #fbf1da; /* the wall around the drawn door */
-}
-@media (min-aspect-ratio: 3/4) {
-  /* tablets in landscape, laptops, monitors: the whole door standing in its wall */
-  .door {
-    --artW: 64dvh;
-    --kh: 54dvh;
-  }
-}
-.artBox {
-  position: absolute;
-  z-index: -2;
-  left: 50%;
-  top: calc(var(--kh) - var(--artW) * 1.5 * 0.542);
-  width: var(--artW);
-  aspect-ratio: 1024 / 1536;
-  translate: -50% 0;
-  transition: transform 900ms var(--ease-slide);
-  transform-origin: 49.6% 54.2%;
-}
-@media (min-aspect-ratio: 3/4) {
-  .artBox {
-    /* the drawing's side edges melt into the wall */
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  }
-}
-.doorArt,
-.doorFallback {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.doorFallback {
-  background: linear-gradient(90deg, transparent 0 28%, #2b5690 28% 72%, transparent 72%), #e9e2d3;
-}
-.door[data-open] .artBox {
-  transform: scale(1.14);
-}
-.door[data-open] .doorArt {
-  filter: brightness(1.12);
-  transition: filter 900ms ease;
-}
-.doorShade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, transparent 62%, rgb(11 16 51 / 0.5));
-  pointer-events: none;
-}
-
-/* the lamp above the door breathes; dust floats in its light */
-.lampGlow {
-  position: absolute;
-  left: 50%;
-  top: 27%;
-  width: 70%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 214 140 / 0.55), rgb(255 205 120 / 0.18) 40%, transparent 68%);
-  mix-blend-mode: screen;
-  opacity: 0.7;
-}
-.motes {
-  position: absolute;
-  left: 34%;
-  top: 26%;
-  width: 32%;
-  height: 26%;
-  pointer-events: none;
-}
-.motes i {
-  position: absolute;
-  left: calc(8% + var(--m) * 13%);
-  top: calc(20% + var(--m) * 9%);
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #fff3cf;
-  box-shadow: 0 0 6px 2px rgb(255 228 160 / 0.55);
-  opacity: 0;
-}
-.gapLight {
-  position: absolute;
-  left: 31%;
-  top: 85%;
-  width: 40%;
-  height: 2.2%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 50%, rgb(255 216 140 / 0.95), rgb(255 190 100 / 0.35) 55%, transparent 75%);
-  mix-blend-mode: screen;
-  opacity: 0.75;
-}
-/* the keyhole warms while you type, glows when the tag is filled */
-.keyGlow {
-  position: absolute;
-  left: 49.6%;
-  top: 54.2%;
-  width: 9%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 236 180 / 0.95), rgb(255 200 110 / 0.4) 45%, transparent 70%);
-  mix-blend-mode: screen;
-  opacity: 0;
-  transition:
-    opacity 600ms ease,
-    transform 600ms var(--ease-stamp);
-}
-.door:has(input:focus) .keyGlow {
-  opacity: 0.45;
-}
-.door[data-ready] .keyGlow {
-  opacity: 0.9;
-  transform: scale(1.35);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lampGlow {
-    animation: breathe 4.8s ease-in-out infinite;
-  }
-  .gapLight {
-    animation: flicker 3.6s ease-in-out infinite;
-  }
-  .motes i {
-    animation: float 9s ease-in-out infinite;
-    animation-delay: calc(var(--m) * -1.3s);
-  }
-}
+/* the lamp in the home page's picture breathes */
 @keyframes breathe {
   50% {
     opacity: 1;
     transform: scale(1.08);
   }
 }
-@keyframes flicker {
-  30% {
-    opacity: 0.55;
-  }
-  45% {
-    opacity: 0.9;
-  }
-  70% {
-    opacity: 0.68;
-  }
-}
-@keyframes float {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  20%,
-  70% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(14px, -46px);
-  }
-}
-/* the light that pours out of the keyhole when the door opens */
-.spill {
-  position: absolute;
-  left: 49.6%;
-  top: 54.2%;
-  width: 6%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff6dc 0%, #ffd98a 35%, rgb(255 200 110 / 0) 70%);
-  opacity: 0;
-  pointer-events: none;
-}
-.door[data-open] .spill {
-  animation: spill 900ms var(--ease-slide) forwards;
-}
-@keyframes spill {
-  15% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: scale(60);
-  }
-}
 
-.doorHead {
-  position: relative;
-  padding: calc(env(safe-area-inset-top) + 22px) 22px 0;
-  text-align: center;
-}
-.doorTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.3rem, 10vw, 3.6rem);
-  line-height: 1.1;
-  color: var(--abi-900);
-  text-shadow: 0.05em 0.05em 0 var(--abi-300);
-}
-.doorLine {
-  margin-top: 4px;
-  color: var(--abi-800);
-  font-weight: 700;
-}
-
-/* the tag hangs from the keyhole: the string runs from --kh down to the tag */
-.tagWrap {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--kh) + 1.2dvh);
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 16px calc(env(safe-area-inset-bottom) + 16px);
-  pointer-events: none;
-}
-.tagWrap > * {
-  pointer-events: auto;
-}
-.string {
-  flex: 1 1 auto;
-  min-height: 14px;
-  width: 2px;
-  background: repeating-linear-gradient(180deg, #8f7b55 0 3px, #c9b48a 3px 6px);
-}
-/* phones in landscape (wide and short): the door on one side, title and tag on the other */
-@media (max-height: 600px) and (min-aspect-ratio: 1/1) {
-  .door {
-    --artW: 60dvh;
-    --kh: 54dvh;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-content: center;
-  }
-  .artBox {
-    left: 25%;
-  }
-  .doorHead,
-  .tagWrap {
-    grid-column: 1;
-    position: relative;
-    inset: auto;
-    padding-top: 8px;
-  }
-  .doorHead {
-    padding-top: calc(env(safe-area-inset-top) + 10px);
-  }
-  .doorTitle {
-    font-size: 2rem;
-  }
-  .string,
-  .doorLine {
-    display: none;
-  }
-  .tag {
-    padding-top: 22px;
-  }
-  .field {
-    margin-bottom: 8px;
-  }
-}
-.tag {
-  position: relative;
-  width: min(100%, 390px);
-  padding: 30px 18px 16px;
-  border-radius: 14px 14px 22px 22px;
-  background:
-    radial-gradient(circle at 50% 15px, rgb(11 16 51 / 0.85) 0 6px, #c9a25a 6.5px 9px, transparent 9.5px),
-    var(--receipt);
-  color: var(--abi-900);
-  box-shadow:
-    0 24px 44px -20px rgb(11 16 51 / 0.75),
-    inset 0 0 0 1.5px rgb(27 37 99 / 0.08);
-  transform-origin: 50% -30px;
-  transition: transform 420ms var(--ease-stamp);
-}
-.tag:focus-within {
-  transform: translateY(-4px);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tag {
-    animation: settle 1.4s var(--ease-slide) both;
-  }
-}
-@keyframes settle {
-  0% {
-    rotate: -7deg;
-    opacity: 0;
-  }
-  35% {
-    rotate: 4deg;
-    opacity: 1;
-  }
-  65% {
-    rotate: -1.5deg;
-  }
-  100% {
-    rotate: 0deg;
-  }
-}
-.door[data-shake] .tag {
-  animation: shake 420ms ease;
-}
-@keyframes shake {
-  20%,
-  60% {
-    transform: translateX(-9px) rotate(-1deg);
-  }
-  40%,
-  80% {
-    transform: translateX(9px) rotate(1deg);
-  }
-}
-
-/* fields: one box holds the icon, the input and (for passwords) the eye: nothing overlaps */
+/* fields */
 .field {
   display: grid;
   gap: 6px;
@@ -369,76 +49,9 @@
 .field:focus-within label {
   color: var(--abi-900);
 }
-.box {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 54px;
-  padding-inline: 12px 6px;
-  border: 2px solid rgb(27 37 99 / 0.14);
-  border-radius: 16px;
-  background: #fff;
-  transition:
-    border-color var(--t-fast),
-    box-shadow var(--t-base) var(--ease-light);
-}
-.box:hover {
-  border-color: rgb(27 37 99 / 0.3);
-}
-.box:focus-within {
-  border-color: var(--abi-900);
-  box-shadow: 0 0 0 4px rgb(111 165 212 / 0.38);
-}
-.boxIcon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  color: rgb(27 37 99 / 0.45);
-  transition:
-    color var(--t-fast),
-    transform var(--t-base) var(--ease-stamp);
-}
-.box:focus-within .boxIcon {
-  color: var(--brass-deep);
-  transform: scale(1.08);
-}
-.boxInput {
-  flex: 1;
-  min-width: 0;
-  height: 50px;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 1.05rem; /* ≥16px: iOS does not zoom into the field */
-  text-align: left;
-}
-/* the box draws the focus ring; the input inside must not add the site-wide outline */
-.boxInput:focus,
-.boxInput:focus-visible,
+/* the field draws the focus ring; the input must not add the site-wide outline */
 .input:focus-visible {
   outline: none;
-}
-.boxInput[type='password'] {
-  letter-spacing: 0.18em;
-}
-.eyeBtn {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--abi-800);
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.eyeBtn:hover {
-  background: var(--abi-50);
 }
 .eye {
   overflow: visible;
@@ -485,88 +98,6 @@
   }
 }
 
-/* the button: a navy key-plate; the key slides toward its keyhole when you aim, turns when you press */
-.turn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 58px;
-  margin-top: 6px;
-  padding-inline: 6px 18px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #24307a, var(--abi-900));
-  color: var(--cream);
-  font: inherit;
-  font-weight: 900;
-  font-size: 1.12rem;
-  cursor: pointer;
-  overflow: hidden;
-  box-shadow:
-    0 5px 0 #070b26,
-    0 14px 26px -12px rgb(11 16 51 / 0.9);
-  transition:
-    transform 120ms ease,
-    box-shadow 120ms ease;
-}
-.turn:active:not(:disabled) {
-  transform: translateY(4px);
-  box-shadow:
-    0 1px 0 #070b26,
-    0 8px 16px -10px rgb(11 16 51 / 0.9);
-}
-.turn::after {
-  /* a slow sheen once the tag is filled in */
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
-  translate: -120% 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .door[data-ready] .turn::after {
-    animation: sheen 2.6s ease-in-out 300ms infinite;
-  }
-}
-@keyframes sheen {
-  60%,
-  100% {
-    translate: 120% 0;
-  }
-}
-.plate {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #f0cf8a, var(--brass) 45%, var(--brass-deep));
-  color: var(--abi-950);
-  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
-  overflow: hidden;
-}
-.turnKey {
-  transition: transform 520ms var(--ease-stamp);
-}
-.turn:hover .turnKey,
-.turn:focus-visible .turnKey {
-  transform: translateX(4px);
-}
-.turn[data-turning] .turnKey {
-  transform: rotate(-90deg);
-}
-.turnText {
-  flex: 1;
-  text-align: center;
-  padding-inline-end: 40px; /* optically centre against the plate */
-}
-.turn:disabled {
-  cursor: default;
-}
 .error {
   margin: 0 0 12px;
   padding: 10px 14px;
@@ -582,26 +113,6 @@
   color: rgb(27 37 99 / 0.65);
   text-align: center;
 }
-@media (max-height: 820px) {
-  .hint {
-    display: none;
-  }
-}
-/* a big monitor: the tag and its words grow with the door */
-@media (min-width: 1700px) and (min-height: 1000px) {
-  .tag {
-    zoom: 1.22;
-  }
-  .doorTitle {
-    font-size: 4.4rem;
-  }
-}
-@media (min-width: 2300px) and (min-height: 1300px) {
-  .tag {
-    zoom: 1.45;
-  }
-}
-
 /* other forms (sheets, «من») share the same field language */
 .input {
   width: 100%;
@@ -630,112 +141,307 @@
 }
 
 /* ─────────── the shell (signed in)
-   Phones & tablets: a top bar (brand, me) + one floating bar at the thumb.
-   ≥1024px (laptops, a monitor on the counter): the same pieces form a side panel. */
+   The night wall of the back room, and on it only quiet, solid surfaces with hairline edges.
+   Colour lives in each room's mark (its glyph in its ink, on a soft tile of that ink) and in
+   a thin sky light on the section you are in.
+   Phones & tablets: a slim top bar (brand, me) + one floating «بخش‌ها» key at the thumb that
+   spreads every section in a sheet.
+   ≥1024px: a side panel with every section by group, folding to a strip of marks. */
 
 .shell {
   min-height: 100dvh;
-  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px);
+  --rail-w: 252px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
 }
-.side {
+.top {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-  /* solid, no backdrop-filter: a filter would trap the fixed bottom bar inside this header */
-  background: linear-gradient(180deg, var(--wall-deep) 70%, color-mix(in oklab, var(--wall-deep) 0%, transparent));
+  min-height: 60px;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px 8px;
+  background: rgb(11 16 51 / 0.9);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  transition: transform 320ms var(--ease-slide);
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--cream);
-  text-decoration: none;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  white-space: nowrap;
+/* scrolling down: the bar steps aside; scrolling up brings it back */
+.top[data-away] {
+  transform: translateY(-110%);
 }
-.brand svg {
-  color: var(--brass);
-}
-.meChip {
+.topNav {
   margin-inline-start: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-block: 4px;
-  padding-inline: 4px 12px;
+  gap: 6px;
+}
+/* the key at the thumb (phones only): the site's round cream key, its icon only. It sinks out
+   of the way while you scroll down and comes back as you scroll up; open, its squares turn. */
+.body .quick {
+  --btn-size: 58px;
+  --depth: 4px;
+  position: fixed;
+  z-index: 30;
+  inset-inline: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  transition:
+    translate 360ms var(--ease-slide),
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light);
+}
+.body .quick[data-away] {
+  translate: 0 calc(100% + 30px);
+}
+.quickIcon {
+  transition: transform 420ms var(--ease-stamp);
+}
+.quick[aria-expanded='true'] .quickIcon {
+  transform: rotate(45deg) scale(0.9);
+}
+.ringDot {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--red-ink);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  box-shadow: 0 0 0 2px var(--cream);
+}
+.topMe {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.dot {
+  object-fit: cover;
+}
+.topMe[aria-current='page'] .dot {
+  box-shadow: 0 0 0 2px #0b1033, 0 0 0 3.5px var(--abi-300);
+}
+@media (prefers-reduced-motion: reduce) {
+  .top,
+  .body .quick {
+    transition: none;
+  }
+}
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   color: var(--cream);
   text-decoration: none;
-  font-weight: 800;
-  font-size: 0.9rem;
-  transition: background-color var(--t-fast);
 }
-.meChip:hover {
-  background: rgb(255 255 255 / 0.14);
+.brandMark {
+  flex: none;
+  width: 28px;
+  height: auto;
 }
-.meText {
+.brandText {
   display: grid;
-  line-height: 1.3;
+  line-height: 1.15;
+  white-space: nowrap;
 }
-.meText small {
-  display: none;
-  font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--abi-300);
+.brandText b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+}
+.brandText small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
 }
 .dot {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   font-family: var(--font-display);
   color: var(--abi-950);
 }
-.nav {
-  position: fixed;
-  z-index: 30;
-  inset-inline: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  display: flex;
-  justify-content: space-around;
-  height: var(--nav-h);
-  max-width: 480px;
-  margin-inline: auto;
-  padding: 6px;
-  border-radius: 26px;
-  background: var(--receipt);
-  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.75);
+.side {
+  display: none;
 }
-.navItem {
+
+/* the key-ring sheet: every room you hold, by ring, on the same night surface */
+.ringSheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 560px;
+  max-height: 86dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: linear-gradient(180deg, #141c4c, #0d1338 40%);
+  color: var(--cream);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 -20px 60px -20px rgb(0 0 0 / 0.7);
+}
+.ringSheet::backdrop {
+  background: rgb(5 8 28 / 0.66);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.ringSheetIn {
+  display: grid;
+  gap: 4px;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 26px);
+}
+.ringHandle {
+  justify-self: center;
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+}
+.ringSheetTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 4px;
+}
+.ringSheetTitle {
   flex: 1;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+}
+.ringGroupSheet h3 {
+  margin: 10px 6px 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+}
+.ringKeys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.ringKeyLink {
+  position: relative;
   display: grid;
   justify-items: center;
-  align-content: center;
-  gap: 2px;
-  border-radius: 20px;
-  color: var(--abi-800);
+  align-content: start;
+  gap: 7px;
+  min-height: 88px;
+  padding: 10px 2px 8px;
+  border-radius: 18px;
+  color: color-mix(in oklab, var(--cream) 86%, transparent);
   text-decoration: none;
+  text-align: center;
   font-size: 0.78rem;
-  font-weight: 800;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
+  font-weight: 700;
+  line-height: 1.4;
+  transition: background-color var(--t-fast);
 }
-.navItem:hover {
-  background: var(--abi-50);
+.ringKeyLink:active {
+  background: rgb(255 255 255 / 0.06);
 }
-.navItem[aria-current='page'] {
-  background: var(--abi-900);
-  color: var(--cream);
+.ringKeyLink[aria-current='page'] {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
 }
+.ringKeyBow {
+  position: relative;
+  display: grid;
+}
+.sheetChip {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--chip) 15%, transparent);
+  color: var(--chip);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chip) 24%, transparent);
+}
+.sheetHome {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: rgb(152 191 226 / 0.15);
+  color: var(--abi-300);
+  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.28);
+}
+.sheetHome svg {
+  width: 24px;
+  height: 24px;
+}
+.ringKeyLink[aria-current='page'] .sheetHome {
+  box-shadow: inset 0 0 0 1.5px var(--abi-300);
+}
+.sheetChip svg {
+  width: 24px;
+  height: 24px;
+}
+.ringKeyLink[aria-current='page'] .sheetChip {
+  box-shadow: inset 0 0 0 1.5px var(--abi-300);
+}
+.ringKeyBow .badge {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -8px;
+  box-shadow: 0 0 0 2px #0d1338;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ringSheet[open] {
+    transform-origin: 50% 100%;
+    animation: sheetRise 460ms cubic-bezier(0.2, 1.1, 0.3, 1);
+  }
+  .ringSheet[open]::backdrop {
+    animation: backdropIn 300ms ease-out;
+  }
+  .ringSheet[data-closing] {
+    animation: sheetSink 200ms ease-in forwards;
+  }
+  .ringSheet[data-closing]::backdrop {
+    animation: backdropOut 200ms ease-in forwards;
+  }
+  .ringSheet[open] .ringKeyLink {
+    animation: tilePop 420ms var(--ease-stamp) backwards;
+    animation-delay: calc(90ms + var(--i, 0) * 45ms);
+  }
+}
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--red-ink);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
 .page {
   width: min(100% - 32px, 960px);
   margin: 0 auto;
@@ -749,67 +455,37 @@
 @media (min-width: 1024px) {
   .shell {
     display: grid;
-    grid-template-columns: 252px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     padding-bottom: 0;
   }
+  .shell[data-slim] {
+    /* the folded strip is exactly one mark wide (with its padding), so every mark sits centred */
+    --rail-w: 70px;
+  }
+  .top,
+  .body .quick {
+    display: none;
+  }
   .side {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: var(--rail-w);
     height: 100dvh;
+    display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 28px 16px 20px;
-    background: rgb(7 11 38 / 0.55);
-    border-inline-end: 1px solid rgb(255 255 255 / 0.07);
+    gap: 16px;
+    padding: 26px 12px 14px;
+    background:
+      radial-gradient(140% 26% at 50% 0%, rgb(152 191 226 / 0.08), transparent 70%),
+      #0a0f2e;
+    box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.06);
   }
-  .brand {
-    padding: 0 10px 22px;
-    font-size: 1.6rem;
+  .brandMark {
+    width: 32px;
   }
-  .nav {
-    position: static;
-    flex-direction: column;
-    justify-content: start;
-    gap: 4px;
-    height: auto;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .navItem {
-    flex: none;
-    grid-auto-flow: column;
-    justify-content: start;
-    align-items: center;
-    gap: 12px;
-    min-height: 50px;
-    padding: 0 14px;
-    border-radius: 16px;
-    color: color-mix(in oklab, var(--cream) 80%, transparent);
-    font-size: 1rem;
-  }
-  .navItem:hover {
-    background: rgb(255 255 255 / 0.07);
-    color: var(--cream);
-  }
-  .navItem[aria-current='page'] {
-    background: var(--cream);
-    color: var(--abi-900);
-  }
-  .meChip {
-    margin-top: auto;
-    margin-inline-start: 0;
-    padding: 8px;
-    border-radius: 18px;
-  }
-  .meText small {
-    display: block;
-  }
-  .dot {
-    width: 40px;
-    height: 40px;
-    font-size: 1.15rem;
+  .brandText b {
+    font-size: 1.3rem;
   }
   .page {
     width: min(100% - 64px, 1240px);
@@ -817,6 +493,545 @@
     padding-bottom: 48px;
   }
 }
+
+.sideHead {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline: 7px 0;
+}
+.body .slimBtn {
+  --btn-size: 32px;
+  --depth: 3px;
+  position: absolute;
+  z-index: 30;
+  top: 32px;
+  inset-inline-end: -16px;
+}
+.slimArrow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--t-base) var(--ease-slide);
+}
+/* the list scrolls with no bar: its edges fade, and a small arrow says there is more below */
+.railFrame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.railFrame[data-below] .railList {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 64px), transparent 96%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 64px), transparent 96%);
+}
+.railFrame[data-above] .railList {
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 48px);
+  mask-image: linear-gradient(180deg, transparent 4%, #000 48px);
+}
+.railFrame[data-above][data-below] .railList {
+  -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 48px, #000 calc(100% - 64px), transparent 96%);
+  mask-image: linear-gradient(180deg, transparent 4%, #000 48px, #000 calc(100% - 64px), transparent 96%);
+}
+.more {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 20px;
+  margin-inline: auto;
+  border: 0;
+  border-radius: 999px;
+  background: #141b47;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.8);
+  color: var(--cream);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity var(--t-base);
+}
+.railFrame[data-below] .more,
+.railFrame[data-above] .moreUp {
+  opacity: 1;
+  pointer-events: auto;
+}
+.moreUp {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 20px;
+  margin-inline: auto;
+  border: 0;
+  border-radius: 999px;
+  background: #141b47;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.8);
+  color: var(--cream);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity var(--t-base);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .railFrame[data-below] .more svg {
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  .railFrame[data-above] .moreUp svg {
+    animation: bob 1.8s ease-in-out infinite reverse;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(2px);
+  }
+}
+.tip {
+  position: absolute;
+  z-index: 40;
+  inset-inline-start: calc(100% + 8px);
+  translate: 0 -50%;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.8);
+}
+.rail {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.railList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 22px;
+  scrollbar-width: none;
+}
+.railList::-webkit-scrollbar {
+  display: none;
+}
+.railRing {
+  display: grid;
+  /* one column exactly as wide as the panel: long names are cut, never widen the rows */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-top: 12px;
+}
+.railRingName {
+  position: relative;
+  display: block;
+  height: 26px;
+  padding-inline: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 26px;
+  white-space: nowrap;
+  /* never wider than the strip, so the hairline that takes its place stays centred */
+  overflow: hidden;
+  text-overflow: clip;
+  color: color-mix(in oklab, var(--abi-300) 62%, transparent);
+}
+.railRingName::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  width: 24px;
+  margin-inline: auto;
+  top: 50%;
+  height: 1px;
+  background: rgb(255 255 255 / 0.1);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.railItem {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 42px;
+  padding: 0 8px;
+  border-radius: 12px;
+  color: color-mix(in oklab, var(--cream) 72%, transparent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.94rem;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.railItem .badge {
+  flex: none;
+  margin-inline-start: -3px;
+}
+.railItem:hover {
+  background: rgb(255 255 255 / 0.045);
+  color: var(--cream);
+}
+.railItem:focus-visible {
+  outline-offset: -2px;
+}
+/* the room you are in: a brass light at its edge */
+.railItem[aria-current='page'] {
+  background: rgb(255 255 255 / 0.075);
+  color: #fff;
+  font-weight: 800;
+}
+.railItem[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 20px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.6);
+}
+.railBow,
+.railHome {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  transition: transform var(--t-base) var(--ease-stamp);
+}
+.railBow {
+  background: color-mix(in oklab, var(--chip) 14%, transparent);
+  color: var(--chip);
+}
+.railBow svg {
+  width: 18px;
+  height: 18px;
+}
+.railHome {
+  background: rgb(152 191 226 / 0.14);
+  color: var(--abi-300);
+}
+.railHome svg {
+  width: 19px;
+  height: 19px;
+}
+.railItem[aria-current='page'] .railBow {
+  background: color-mix(in oklab, var(--chip) 24%, transparent);
+}
+.railItem:hover .railBow,
+.railItem:hover .railHome {
+  transform: scale(1.06);
+}
+.railMark {
+  position: relative;
+  flex: none;
+  display: grid;
+}
+.railDot {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  display: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 2px #0a0f2e;
+}
+
+/* folded: a strip of marks. The panel narrows in one smooth slide; every mark stays exactly where
+   it was (anchored at the start), and the words beside them fade away (they stay for screen
+   readers, and float beside a mark while it is pointed at). */
+@media (min-width: 1024px) {
+  .side {
+    transition: width 320ms var(--ease-slide);
+  }
+  .brandText,
+  .railName,
+  .meText,
+  .nowText,
+  .railItem .badge,
+  .railRingName {
+    transition: opacity 200ms ease 80ms;
+  }
+  .railItem,
+  .meChip {
+    transition: background-color 200ms;
+  }
+  .railItem::before {
+    transition: opacity 200ms;
+  }
+  .nowMini {
+    transition:
+      grid-template-rows 320ms var(--ease-slide),
+      opacity 200ms;
+  }
+  .shell[data-slim] .nowMini {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-delay: 0ms, 120ms;
+  }
+  .shell[data-slim] .brandText,
+  .shell[data-slim] .railName,
+  .shell[data-slim] .meText,
+  .shell[data-slim] .meGo,
+  .shell[data-slim] .nowText,
+  .shell[data-slim] .railItem .badge {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+  .shell[data-slim] .railRingName {
+    color: transparent;
+    transition: color 160ms;
+  }
+  .shell[data-slim] .railRingName::after {
+    opacity: 1;
+  }
+  .shell[data-slim] .railDot {
+    display: block;
+  }
+  .shell[data-slim] .railItem,
+  .shell[data-slim] .railItem:hover,
+  .shell[data-slim] .railItem[aria-current='page'],
+  .shell[data-slim] .railItem:has(> [data-on]) {
+    background: transparent;
+  }
+  .shell[data-slim] .railItem[aria-current='page']::before {
+    opacity: 0;
+  }
+  .shell[data-slim] .railItem:hover .railBow,
+  .shell[data-slim] .railItem:hover .railHome {
+    transform: none;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+  }
+  .shell[data-slim] .railItem[aria-current='page'] .railBow,
+  .shell[data-slim] .railItem[aria-current='page'] .railHome {
+    box-shadow:
+      inset 0 0 0 1.5px var(--abi-300),
+      0 0 12px -2px rgb(152 191 226 / 0.55);
+  }
+  .shell[data-slim] .meChip,
+  .shell[data-slim] .meChip:hover,
+  .shell[data-slim] .meChip[aria-current='page'] {
+    background: transparent;
+  }
+  .shell[data-slim] .meChip:hover .dot,
+  .shell[data-slim] .meChip[aria-current='page'] .dot {
+    box-shadow: 0 0 0 2px var(--abi-300);
+  }
+  .shell[data-slim] .slimArrow {
+    transform: scaleX(-1);
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .side {
+    transition: none;
+  }
+}
+.railName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.railNone {
+  padding: 16px 10px;
+  font-size: 0.86rem;
+  color: var(--abi-300);
+}
+/* the foot of the panel: the hour (a small window on the sea, the time, the day) and you. Two
+   plain rows on the same grid as the sections above, no boxes: a square picture beside its words,
+   and your round face beside yours. A hairline sets them apart from the list. Folded, only the
+   picture and the face stay, each centred in the strip. */
+.now,
+.meChip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 5px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.now {
+  margin-top: 6px;
+}
+.now::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  inset-inline: 0;
+  width: calc(100% - 10px);
+  height: 1px;
+  margin-inline: auto;
+  background: rgb(255 255 255 / 0.1);
+}
+.nowPic {
+  display: grid;
+  flex: none;
+  justify-items: center;
+}
+/* the hour under the picture: closed (no height) while the panel is open, it slides out when
+   the panel folds and its words are gone */
+.nowMini {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.nowMini > span {
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 5px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--cream);
+}
+.nowSky {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #5d97cf, #b9daf5);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.now[data-part='dawn'] .nowSky {
+  background: linear-gradient(180deg, #8bb3dc, #f6c99a 62%, #f4e5bf);
+}
+.now[data-part='dusk'] .nowSky {
+  background: linear-gradient(180deg, #2b4f8a, #d98a3a 66%, #e0a73a);
+}
+.now[data-part='night'] .nowSky {
+  background:
+    radial-gradient(circle at 70% 26%, #fff 0 0.7px, transparent 1.2px),
+    radial-gradient(circle at 52% 12%, #fff 0 0.6px, transparent 1.1px),
+    radial-gradient(circle at 84% 46%, #fff 0 0.5px, transparent 1px),
+    linear-gradient(180deg, #060a24, #1b2563);
+}
+.nowOrb {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffe39a;
+  box-shadow: 0 0 9px 3px rgb(255 220 140 / 0.7);
+}
+.now[data-part='dawn'] .nowOrb,
+.now[data-part='dusk'] .nowOrb {
+  top: 17px;
+  background: #ffd27a;
+}
+/* at night the moon: a crescent lit on its left, cut by the sky's own colour */
+.now[data-part='night'] .nowOrb {
+  background: transparent;
+  box-shadow: inset 3px 1px 0 0 #f4e5bf;
+  filter: drop-shadow(0 0 3px rgb(244 229 191 / 0.5));
+}
+.nowSea {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 11px;
+  fill: #1f4f8f;
+}
+.now[data-part='night'] .nowSea {
+  fill: #23397a;
+}
+.nowText,
+.meText {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  flex: 1;
+}
+.nowTime,
+.meText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--cream);
+}
+.nowTime {
+  font-variant-numeric: tabular-nums;
+}
+.nowDate,
+.meText small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nowSea {
+    animation: swell 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes swell {
+  to {
+    transform: translateX(-12%) scaleX(1.25);
+  }
+}
+.meChip {
+  color: var(--cream);
+  text-decoration: none;
+  transition: background-color var(--t-fast);
+}
+.meChip:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.meChip[aria-current='page'] {
+  background: rgb(255 255 255 / 0.075);
+}
+.meChip .dot {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12);
+  transition: box-shadow var(--t-fast);
+}
+.meGo {
+  flex: none;
+  margin-inline-end: 4px;
+  color: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  transition:
+    transform var(--t-base) var(--ease-stamp),
+    color var(--t-fast);
+}
+.meChip:hover .meGo {
+  color: var(--cream);
+  transform: translateX(-3px);
+}
+
 /* a big monitor on the counter, read from a step away: the whole space scales up */
 @media (min-width: 1700px) {
   .shell {
@@ -848,7 +1063,8 @@
   overflow: clip;
   width: 100%;
   aspect-ratio: 4 / 3;
-  max-height: 380px;
+  /* short phones (and the installed app) keep room for the sections below it */
+  max-height: min(380px, 44dvh);
   background: linear-gradient(160deg, #2b5690, #1b2563);
   container-type: size;
   isolation: isolate;
@@ -864,7 +1080,8 @@
   z-index: -1;
   left: 50%;
   top: 50%;
-  width: max(100cqw, calc(100cqh * 16 / 9));
+  /* a little taller than the banner, so the drawing sits a touch low and still covers the top */
+  width: max(100cqw, calc(100cqh * 1.17 * 16 / 9));
   aspect-ratio: 16 / 9;
   translate: -50% -42%;
 }
@@ -1138,6 +1355,10 @@
     transform: rotate(-30deg) translateY(-10px);
   }
 }
+/* the doors: quiet night surfaces with a hairline edge. Each room is known by its mark (its
+   glyph in its own ink, on a soft tile of that ink) and its live number; the room's ink also
+   glows faintly from the corner where its mark sits. Aimed at, the door lifts, its edge takes
+   its ink and the glow warms; a door with someone waiting behind it is edged in red. */
 .doors {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1145,56 +1366,171 @@
 }
 @media (min-width: 760px) {
   .doors {
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
   }
 }
 .doorCard {
+  --ink: #8cc2f0;
+  --edge: rgb(255 255 255 / 0.08);
   position: relative;
+  isolation: isolate;
   display: grid;
-  align-content: start;
-  gap: 4px;
-  min-height: 132px;
-  padding: 14px 14px 12px;
+  grid-template-rows: auto 1fr auto;
+  min-height: 138px;
+  padding: 14px;
+  overflow: hidden;
   border-radius: 20px;
-  background: var(--receipt);
-  color: var(--abi-900);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02)), #10173f;
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 18px 32px -24px rgb(0 0 0 / 0.95);
+  color: var(--cream);
   text-decoration: none;
-  box-shadow: 0 14px 28px -18px rgb(0 0 0 / 0.8);
-  transition: transform var(--t-base) var(--ease-stamp);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 260ms var(--ease-slide),
+    box-shadow 260ms var(--ease-slide);
+}
+/* the room's own light, from the corner of its mark (the right, in Persian) */
+.doorCard::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(85% 75% at 100% 0%, color-mix(in oklab, var(--ink) 17%, transparent), transparent 72%);
+  opacity: 0.75;
+  transition: opacity 260ms var(--ease-slide);
+}
+.doorCard[data-urgent] {
+  --ink: #ff8a72;
+  --edge: rgb(255 120 98 / 0.5);
 }
 .doorCard:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 @media (hover: hover) {
   .doorCard:hover {
-    transform: translateY(-3px) rotate(-0.4deg);
+    --edge: color-mix(in oklab, var(--ink) 42%, transparent);
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1px var(--edge),
+      0 24px 40px -24px rgb(0 0 0 / 1);
+  }
+  .doorCard:hover::before {
+    opacity: 1;
   }
 }
-.doorCard[data-soon] {
-  background: rgb(255 255 255 / 0.06);
-  color: var(--abi-200);
-  box-shadow: none;
-  border: 1.5px dashed rgb(255 255 255 / 0.18);
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 .doorKey {
-  margin-bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--chip) 15%, transparent);
+  color: var(--chip);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chip) 22%, transparent);
+}
+.go {
+  color: rgb(255 255 255 / 0.22);
+  transition:
+    color var(--t-fast),
+    transform var(--t-base) var(--ease-stamp);
+}
+.doorCard:hover .go {
+  color: var(--ink);
+  transform: translateX(-3px);
+}
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #ff9d88;
+}
+.flag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.25);
 }
 .doorName {
-  font-weight: 900;
-  font-size: 1.05rem;
+  margin-top: 12px;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cream);
+}
+.doorLive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  align-self: end;
+}
+.doorStat {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: #fff6e0;
 }
 .doorLine2 {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   line-height: 1.6;
-  color: rgb(27 37 99 / 0.7);
+  color: color-mix(in oklab, var(--abi-300) 92%, transparent);
 }
-.doorCard[data-soon] .doorLine2 {
+.doorCard[data-urgent] .doorStat,
+.doorCard[data-urgent] .doorLine2 {
+  color: #ff9d88;
+}
+@media (min-width: 760px) {
+  .doorCard {
+    min-height: 150px;
+    padding: 16px;
+  }
+  .doorName {
+    font-size: 1.06rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doors .doorCard {
+    animation: rise 520ms var(--ease-slide) backwards;
+    animation-delay: calc(var(--i, 0) * 30ms);
+  }
+  .flag::before {
+    animation: twinkle 1.6s ease-in-out infinite;
+  }
+}
+/* rooms still being built: a quiet line under the lane, not doors you could press */
+.soonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
   color: var(--abi-300);
 }
-.doorCard[data-urgent] .doorLine2 {
-  color: var(--red-ink);
-  font-weight: 800;
+.soonDoor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px dashed rgb(255 255 255 / 0.2);
+  color: var(--abi-200);
 }
 .advanced {
   position: absolute;
@@ -1209,7 +1545,7 @@
   color: var(--abi-700);
 }
 
-/* ─────────── «تابلوی کلیدها» */
+/* ─────────── page heads of «کارکنان و دسترسی‌ها» and «من» */
 
 .boardHead {
   display: flex;
@@ -1229,211 +1565,204 @@
   color: var(--abi-200);
   font-weight: 600;
 }
-.boardArt {
-  display: block;
-  width: min(100%, 560px);
-  height: auto;
-  margin: 4px auto -8px;
-  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.45));
-}
-.plank {
-  position: relative;
-  margin: 18px 0 0;
-  padding: 0 10px 26px;
-}
-.hooks {
-  position: relative;
+/* ─────────── «کارکنان و دسترسی‌ها»: a card for everyone who works here */
+.crew {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-  grid-auto-rows: 214px;
-  margin: 0 -4px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
   padding: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='214'%3E %3Cdefs%3E %3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c99560'/%3E%3Cstop offset='.45' stop-color='%23ad7745'/%3E%3Cstop offset='1' stop-color='%238a5a31'/%3E%3C/linearGradient%3E %3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.42'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect y='34' width='260' height='12' fill='url(%23s)'/%3E %3Crect width='260' height='34' fill='url(%23w)'/%3E %3Cg fill='none' stroke='%235e3a1c' stroke-linecap='round'%3E %3Cpath d='M0 9c40-3 70 4 110 1s80-5 150 0' stroke-opacity='.45' stroke-width='1.3'/%3E %3Cpath d='M0 17c30 3 60-2 96 1 22 2 30 6 52 5 40-2 70-6 112-3' stroke-opacity='.35' stroke-width='1.1'/%3E %3Cpath d='M0 25c50-4 90 3 140 0s70-2 120 2' stroke-opacity='.4' stroke-width='1.2'/%3E %3Cellipse cx='176' cy='16' rx='9' ry='4.2' stroke-opacity='.55' stroke-width='1.3'/%3E %3Cellipse cx='176' cy='16' rx='4.5' ry='1.8' stroke-opacity='.5' stroke-width='1.1'/%3E %3Cpath d='M158 13c6-4 30-4 36 0M158 20c8 4 28 4 36 0' stroke-opacity='.35' stroke-width='1'/%3E %3C/g%3E %3Cpath d='M0 1.5H260' stroke='%23e4b98a' stroke-opacity='.7' stroke-width='2'/%3E %3Cpath d='M0 33H260' stroke='%234a2b12' stroke-opacity='.65' stroke-width='2'/%3E %3Cpath d='M259 0v34' stroke='%234a2b12' stroke-opacity='.55' stroke-width='2'/%3E %3Cg fill='%23d9b26a' stroke='%236b4a1c' stroke-width='1'%3E %3Ccircle cx='248' cy='17' r='3.2'/%3E%3Ccircle cx='10' cy='17' r='3.2'/%3E %3C/g%3E %3Cpath d='M246 17h4M8 17h4' stroke='%236b4a1c' stroke-width='1.1'/%3E %3C/svg%3E") 0 0 / 260px 214px repeat;
-  border-radius: 6px;
 }
-/* every row of hooks hangs from its own wooden plank, nailed to the wall, full width */
-.hook {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  height: 214px;
-}
-/* the brass hook screwed into the plank */
-.hook::before {
-  content: '';
-  width: 14px;
-  height: 26px;
-  margin-top: 8px;
-  border: 3px solid var(--brass);
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
-  box-shadow: 0 2px 0 var(--brass-deep);
-}
-.personTag {
+.member {
   position: relative;
   display: grid;
-  justify-items: center;
-  gap: 2px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
   width: 100%;
-  max-width: 176px;
-  height: 160px;
-  margin-top: -8px;
-  padding: 26px 12px 12px;
-  overflow: hidden;
+  min-height: 112px;
+  padding: 14px;
   border: 0;
-  border-radius: 10px 10px 18px 18px;
-  background:
-    radial-gradient(circle at 50% 12px, var(--wall-deep) 0 5px, rgb(0 0 0 / 0.18) 5.5px 7px, transparent 7.5px),
-    var(--tag, var(--abi-400));
-  color: var(--abi-950);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02)), #10173f;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 18px 32px -24px rgb(0 0 0 / 0.95);
+  color: var(--cream);
   font: inherit;
-  text-align: center;
+  text-align: start;
   cursor: pointer;
-  transform-origin: 50% -10px;
-  box-shadow: 0 16px 24px -14px rgb(0 0 0 / 0.8);
-  transition: transform var(--t-base) var(--ease-stamp);
+  transition:
+    transform 260ms var(--ease-slide),
+    box-shadow 260ms var(--ease-slide);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .personTag:hover {
-    animation: swing 900ms ease-in-out;
+.member:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) {
+  .member:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1px rgb(152 191 226 / 0.45),
+      0 24px 40px -24px rgb(0 0 0 / 1);
   }
 }
-@keyframes swing {
-  25% {
-    transform: rotate(5deg);
-  }
-  60% {
-    transform: rotate(-3deg);
-  }
-}
-.personTag:active {
-  transform: scale(0.97);
-}
-.personTag[data-ink='sky'] {
-  --tag: #6fa5d4;
-}
-.personTag[data-ink='cream'] {
-  --tag: #f4e5bf;
-}
-.personTag[data-ink='vermilion'] {
-  --tag: #e3624f;
-}
-.personTag[data-ink='tile'] {
-  --tag: #5d8fc4;
-}
-.personTag[data-ink='saffron'] {
-  --tag: #ecbd5d;
-}
-.personTag[data-ink='palm'] {
-  --tag: #8db596;
-}
-.personName,
-.personTitle {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.personName {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.25;
-}
-.personTitle {
-  font-size: 0.78rem;
-  font-weight: 700;
-  opacity: 0.8;
-  min-height: 1.2em;
-}
-.bows {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 3px;
-  margin-top: 6px;
-}
-.bow {
-  width: 10px;
-  height: 10px;
+.memberFace {
+  flex: none;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  border: 1.5px solid var(--abi-950);
-}
-.youBadge,
-.firstBadge {
-  position: absolute;
-  top: 6px;
-  padding: 0 6px;
-  border-radius: 999px;
-  font-size: 0.66rem;
-  font-weight: 900;
-}
-.youBadge {
-  inset-inline-start: 6px;
-  background: var(--abi-950);
-  color: var(--cream);
-}
-.firstBadge {
-  inset-inline-end: 6px;
-  background: #fff;
-  color: var(--red-ink);
-}
-.newTag {
-  --tag: transparent;
-  border: 2px dashed rgb(244 229 191 / 0.45);
-  color: var(--cream);
-  box-shadow: none;
-  min-height: 132px;
-  align-content: center;
-}
-.newPlus {
+  object-fit: cover;
   font-family: var(--font-display);
-  font-size: 2.2rem;
-  line-height: 1;
+  font-size: 1.4rem;
+  color: var(--abi-950);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12);
 }
-.drawer {
-  margin-top: 26px;
-  border-radius: 22px;
-  background: rgb(255 255 255 / 0.04);
-  border: 1px solid rgb(255 255 255 / 0.08);
+.memberWho {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
 }
-.drawer > summary {
+.memberName {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  cursor: pointer;
+  gap: 8px;
   font-weight: 800;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.memberBadge,
+.memberWait {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.memberBadge {
+  background: rgb(152 191 226 / 0.18);
+  color: var(--cream);
+}
+.memberWait {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  background: rgb(255 120 98 / 0.15);
+  color: #ffb3a4;
+}
+.memberRole {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--abi-300) 92%, transparent);
+}
+.memberMarks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+.memberMark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--chip) 15%, transparent);
+  color: var(--chip);
+}
+.memberMark svg {
+  width: 15px;
+  height: 15px;
+}
+.memberMore {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--abi-300);
+}
+.memberNew {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.16);
+  border: 1.5px dashed transparent;
+}
+.memberPlus {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgb(152 191 226 / 0.14);
+  color: var(--abi-300);
+}
+.away {
+  margin-top: 18px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+.away > summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 16px;
+  font-weight: 800;
+  color: var(--abi-200);
+  cursor: pointer;
   list-style: none;
 }
-.drawer > summary::-webkit-details-marker {
+.away > summary::-webkit-details-marker {
   display: none;
 }
-.drawerArt {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
+.away > summary::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 10px;
+  border-inline-start: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--t-base) var(--ease-slide);
 }
-.drawerList {
+.away[open] > summary::before {
+  transform: rotate(-135deg);
+}
+.away ul {
   list-style: none;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
-  padding: 0 16px 16px;
+  padding: 0 12px 12px;
 }
-.drawerList li {
+.away li {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 0.05);
+  color: var(--cream);
+  font-weight: 700;
 }
-.drawerList li span {
+.away li > span:not(.memberFace) {
   flex: 1;
+  min-width: 0;
+}
+.awayBack {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-/* ─────────── sheets (a person's ring, a new key, a temporary card) */
+/* ─────────── sheets (a person, someone new, a one-time password) */
 
 .sheet {
   position: fixed;
@@ -1559,39 +1888,83 @@
 }
 .keys {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 8px;
 }
 .keySwitch {
+  position: relative;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 2px 8px;
+  gap: 1px 10px;
   min-height: 64px;
   padding: 8px 12px;
-  border: 1.5px dashed rgb(27 37 99 / 0.25);
+  border: 0;
   border-radius: 16px;
-  background: transparent;
-  color: rgb(27 37 99 / 0.55);
+  background: rgb(27 37 99 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.12);
+  color: rgb(27 37 99 / 0.6);
   font: inherit;
   text-align: start;
   cursor: pointer;
   transition:
     background-color var(--t-fast),
-    border-color var(--t-fast),
+    box-shadow var(--t-fast),
     color var(--t-fast);
 }
-.keySwitch svg {
+.switchMark {
   grid-row: span 2;
-  transition: transform 460ms var(--ease-stamp);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgb(27 37 99 / 0.07);
+  color: rgb(27 37 99 / 0.45);
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.switchMark svg {
+  width: 20px;
+  height: 20px;
+}
+.switchKnob {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.16);
+  transition: background-color var(--t-fast);
+}
+.switchKnob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform 240ms var(--ease-stamp);
 }
 .keySwitch[aria-checked='true'] {
-  border: 1.5px solid var(--abi-900);
   background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--abi-900);
   color: var(--abi-900);
 }
-.keySwitch[aria-checked='true'] svg {
-  transform: rotate(-12deg);
+.keySwitch[aria-checked='true'] .switchMark {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.keySwitch[aria-checked='true'] .switchKnob {
+  background: var(--abi-900);
+}
+.keySwitch[aria-checked='true'] .switchKnob::after {
+  transform: translateX(-16px);
 }
 .keySwitch strong {
   font-size: 0.95rem;
@@ -1674,40 +2047,501 @@
 
 /* ─────────── «من» */
 
-.meCard {
+/* two columns on a wide screen (the card of me beside what I look after), one on a phone. The
+   boxes are the night cards of «خانه»: a hairline edge on a deep blue. */
+.mePage {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  max-width: 980px;
+  margin-top: 8px;
+}
+@media (min-width: 900px) {
+  .mePage {
+    grid-template-columns: minmax(280px, 330px) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .meCardMe {
+    position: sticky;
+    top: 24px;
+  }
+}
+.meMain {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.meBox {
+  position: relative;
   display: grid;
   gap: 14px;
-  padding: 20px;
+  padding: 18px;
   border-radius: 22px;
-  background: var(--receipt);
-  color: var(--abi-900);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02)), #10173f;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 18px 32px -24px rgb(0 0 0 / 0.95);
+  color: var(--cream);
 }
-.firstNote {
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--abi-100);
-  color: var(--abi-900);
+.meBoxHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.meBoxHead h2,
+.meRowText h2,
+.meRowText strong {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.meBoxHead small,
+.meRowText small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--abi-300) 88%, transparent);
+}
+
+/* the card of me: the photo, the name, the title, the username, and the way out */
+.meCardMe {
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 20px 18px;
+  text-align: center;
+}
+.meRole {
+  max-width: 30ch;
+  margin-top: -2px;
+  color: var(--abi-200);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.8;
+}
+.meUser {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding-inline: 12px 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  font-size: 0.74rem;
   font-weight: 700;
+  color: var(--abi-300);
+}
+.meUser bdi {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--cream);
+  font-size: 0.84rem;
+}
+.meOut {
+  display: grid;
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.meOutEnd {
+  display: grid;
+  margin-top: 4px;
+}
+.meOut :global(.btn),
+.meOutEnd :global(.btn) {
+  gap: 8px;
+}
+/* one way out per screen: in the card of me on a wide screen, at the very end on a phone */
+@media (max-width: 899px) {
+  .meOut {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .meOutEnd {
+    display: none;
+  }
+}
+
+/* a row: a mark, its words, and its button (my password; the technical panel) */
+.meRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.meRowMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: rgb(140 194 240 / 0.12);
+  color: #8cc2f0;
+}
+.meRowText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.body .meRowBtn {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 0.88rem;
+}
+.meSaved {
+  color: #8fd6a6;
+  font-weight: 800;
+}
+
+/* the password, unfolded under its row */
+@media (prefers-reduced-motion: no-preference) {
+  .meFold:not([hidden]) {
+    animation: meUnfold 300ms var(--ease-slide) both;
+  }
+}
+@keyframes meUnfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.mePwForm {
+  display: grid;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.meRules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meRules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding-inline: 8px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  color: var(--abi-300);
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.meRules li::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.meRules li[data-ok] {
+  background: rgb(143 214 166 / 0.14);
+  color: #8fd6a6;
+}
+.meRules li[data-ok]::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.5 7.2 6 9.5l4.5-5' fill='none' stroke='%230b1033' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 100% no-repeat,
+    #8fd6a6;
+  box-shadow: none;
+}
+.mePwGo {
+  width: 100%;
+  min-height: 48px;
+  gap: 10px;
+}
+.meNote {
+  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+/* my sections: each one a shortcut */
+.meRooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.meRoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px;
+  padding-inline-end: 12px;
+  border-radius: 15px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  color: var(--cream);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast),
+    transform var(--t-fast);
+}
+.meRoom > span:not(.meRoomMark) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+a.meRoom:hover {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+a.meRoom:active {
+  transform: scale(0.98);
+}
+a.meRoom:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 2px;
+}
+.meRoom[data-soon] {
+  color: color-mix(in oklab, var(--cream) 55%, transparent);
+}
+.meRoom small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--abi-300);
+}
+.meRoomMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--chip) 15%, transparent);
+  color: var(--chip);
+}
+.meRoomMark svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 420px) {
+  .meRooms {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* the technical panel: a quiet row at the end */
+.meLink {
+  display: flex;
+  color: var(--cream);
+  text-decoration: none;
+  transition: background-color var(--t-fast);
+}
+.meLink:hover {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03)), #10173f;
+}
+.meLink .meRowMark {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--abi-200);
+}
+.meLinkGo {
+  flex: none;
+  color: var(--abi-300);
+}
+
+/* my name: a title with a pen; writing, a field with «ثبت» and «بی‌خیال» */
+.nameRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.nameRow .boardTitle {
+  min-width: 0;
+  font-size: clamp(1.7rem, 6vw, 2.1rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.body .namePen {
+  --btn-size: 38px;
+  flex: none;
+}
+.nameForm {
+  width: 100%;
+}
+.nameForm .nightBox {
+  gap: 4px;
+}
+.nameInput {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+.nameOk {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream);
+  cursor: pointer;
+}
+.nameOk:hover {
+  background: var(--abi-800);
+}
+.nameOk:focus-visible {
+  outline: 2px solid var(--abi-600);
+  outline-offset: 1px;
+}
+
+/* my photo: a round face with a camera; under it, change or take it off */
+.face {
+  position: relative;
+  flex: none;
+  display: grid;
+  margin-bottom: 4px;
+}
+.faceRing {
+  position: relative;
+  display: grid;
+  width: 112px;
+  height: 112px;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #f4e5bf, #c9d9ee);
+  cursor: pointer;
+  box-shadow: 0 16px 30px -16px rgb(0 0 0 / 0.9);
+  transition: transform var(--t-base) var(--ease-stamp);
+}
+.faceRing:hover .faceCam {
+  transform: scale(1.08);
+}
+.faceRing:active {
+  transform: scale(0.96);
+}
+.faceRing:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 4px;
+}
+.facePhoto,
+.faceInitial {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #10173f;
+}
+.facePhoto {
+  object-fit: cover;
+}
+.faceInitial {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  color: var(--abi-950);
+}
+.face[data-busy] .facePhoto {
+  opacity: 0.55;
+}
+.faceCam {
+  position: absolute;
+  bottom: 2px;
+  inset-inline-start: 2px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: 0 0 0 3px #10173f;
+  transition: transform var(--t-fast) var(--ease-stamp);
+}
+/* the × at the circle's other side, only while there is a photo */
+.faceOff {
+  position: absolute;
+  bottom: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f6d5ce;
+  color: #a3301f;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px #10173f;
+  transition:
+    transform var(--t-fast) var(--ease-stamp),
+    background-color var(--t-fast);
+}
+.faceOff::after {
+  /* a 44px target around the small key */
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+.faceOff:hover {
+  transform: scale(1.08);
+  background: #ffc4b8;
+}
+.faceOff:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 3px;
+}
+.faceAsk {
+  color: var(--abi-200);
+  font-weight: 600;
   line-height: 1.9;
 }
-.ok {
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #e5f1e8;
-  color: #2c5b3a;
-  font-weight: 800;
+.body .faceAskGo {
+  width: 100%;
+  min-height: 48px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .face[data-busy] .faceRing {
+    animation: turnRing 1.2s ease-in-out infinite;
+  }
+}
+@keyframes turnRing {
+  50% {
+    opacity: 0.6;
+  }
 }
 
 /* ─────────── receipt toast with undo */
 
 @media (min-width: 1024px) {
   .doors {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 18px 16px;
   }
   .banner {
-    aspect-ratio: 16 / 5.4;
-    max-height: 400px;
+    aspect-ratio: 16 / 4.6;
+    max-height: 330px;
   }
   .bannerText {
     padding: 80px 32px 26px;
@@ -1727,7 +2561,7 @@
 }
 @media (min-width: 1600px) {
   .doors {
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   }
 }
 
@@ -1756,7 +2590,7 @@
 @media (min-width: 1024px) {
   .toast {
     bottom: 24px;
-    inset-inline-start: 276px;
+    inset-inline-start: calc(var(--rail-w, 252px) + 24px);
   }
 }
 .toast[data-tone='error'] {
@@ -1777,18 +2611,482 @@
   cursor: pointer;
 }
 
-/* a door pressed while its room is on its way: the key turns in the lock (see ui/Pending) */
-.doorCard:has(> [data-on]) .doorKey {
-  animation: keyTurn 760ms ease-in-out infinite;
+/* pressed while its page is on its way (see ui/Pending): it simply takes the light at once;
+   the page's outline (loading.tsx) follows in a blink */
+.railItem:has(> [data-on]),
+.ringKeyLink:has(> [data-on]) {
+  background: rgb(255 255 255 / 0.09);
+  color: #fff;
 }
-/* a key turning on its own shaft: seen from the front it narrows and opens again */
-@keyframes keyTurn {
-  50% {
-    scale: 1 0.25;
+.doorCard:has(> [data-on]) {
+  --edge: color-mix(in oklab, var(--ink) 55%, transparent);
+}
+
+/* ─────────── the outline of a page on its way (see PageLoading): it only fades in when the page
+   takes a moment, so a quick page never flashes an empty box; then it breathes, gently */
+.skel {
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+.skelBanner,
+.skelMe,
+.skelRow,
+.skelTall,
+.skelLine,
+.skelCard {
+  display: block;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.045);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+.skelBanner {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: min(380px, 44dvh);
+  margin: 6px 0 14px;
+  border-radius: 26px;
+}
+.skelMe,
+.skelRow,
+.skelTall {
+  border-radius: 22px;
+}
+.skelMe {
+  height: 380px;
+}
+.skelRow {
+  height: 78px;
+}
+.skelTall {
+  height: 330px;
+}
+.skelLine {
+  width: min(360px, 70%);
+  height: 22px;
+  margin: 6px 0 8px;
+  border-radius: 999px;
+}
+.skelGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.skel[data-kind='rows'] .skelGrid {
+  grid-template-columns: 1fr;
+}
+.skelCard {
+  height: 138px;
+  border-radius: 20px;
+}
+.skel[data-kind='rows'] .skelCard {
+  height: 64px;
+  border-radius: 16px;
+}
+@media (min-width: 760px) {
+  .skelGrid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .skel[data-kind='home'] .skelBanner {
+    aspect-ratio: 16 / 4.6;
+    max-height: 330px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skel {
+    animation: skelIn 320ms ease-out 260ms both;
+  }
+  .skelBanner,
+  .skelMe,
+  .skelRow,
+  .skelTall,
+  .skelLine,
+  .skelCard {
+    animation: skelBreathe 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 90ms);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .doorCard:has(> [data-on]) .doorKey {
-    animation: none;
+  .skel {
+    animation: skelIn 1ms linear 260ms both;
+  }
+}
+@keyframes skelIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skelBreathe {
+  50% {
+    background-color: rgb(255 255 255 / 0.075);
+  }
+}
+
+/* ─────────── the way in (SignIn), in the staff space's own night: one quiet card with a hairline
+   edge, like the cards of «خانه»; the café's mark, a greeting beside a small window on the sky
+   (the side panel's own), the site's fields and its cream key. */
+.signIn {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 24px);
+  background: radial-gradient(60% 45% at 50% 38%, rgb(111 165 212 / 0.12), transparent 70%);
+}
+.siCard {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 400px);
+  padding: 32px 28px 26px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02)), #10173f;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 40px 80px -36px rgb(0 0 0 / 0.95);
+  color: var(--cream);
+}
+.siMark {
+  justify-self: center;
+  width: 40px;
+  height: auto;
+}
+.siTitle {
+  margin-top: -4px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.siLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -8px;
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--abi-300) 90%, transparent);
+}
+/* the side panel's window on the sky, small: day, dawn and dusk light, or the moon and stars */
+.siSky {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #5d97cf, #b9daf5);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.siSky[data-part='dawn'] {
+  background: linear-gradient(180deg, #8bb3dc, #f6c99a 62%, #f4e5bf);
+}
+.siSky[data-part='dusk'] {
+  background: linear-gradient(180deg, #2b4f8a, #d98a3a 66%, #e0a73a);
+}
+.siSky[data-part='night'] {
+  background:
+    radial-gradient(circle at 72% 30%, #fff 0 0.5px, transparent 0.9px),
+    radial-gradient(circle at 56% 62%, #fff 0 0.5px, transparent 0.9px),
+    linear-gradient(180deg, #060a24, #1b2563);
+}
+.siSky i {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffe39a;
+  box-shadow: 0 0 6px 2px rgb(255 220 140 / 0.7);
+}
+.siSky[data-part='night'] i {
+  background: transparent;
+  box-shadow: inset -2px 1px 0 0 #f4e5bf;
+}
+/* the answer about the whole try: a notice above the fields, a round mark, a title and one line.
+   An empty slot holds its place in the grid without a gap (it only speaks to screen readers). */
+.siNotice:empty {
+  display: none;
+}
+.siAlert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgb(216 65 47 / 0.13);
+  box-shadow: inset 0 0 0 1px rgb(255 128 106 / 0.38);
+  color: #ffc9be;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.75;
+}
+.siAlert strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffe2db;
+}
+.siAlertMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #e2553f;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .siAlert {
+    animation: siDrop 280ms var(--ease-slide) both;
+  }
+}
+@keyframes siDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* a field on the night cards (NightField: the sign-in, «من»), drawn like the site's own search
+   fields (the shelf of «صداها», the menu): a white pill with a 2px ink rim standing on a hard
+   base, a mark at its start, the words borderless inside, and one line under it. Pressed, it
+   takes a soft sky halo; wrong, its rim and base turn red. */
+.nightField label {
+  color: var(--abi-200);
+}
+.nightBox {
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding-inline: 1rem 0.35rem;
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 #04071c;
+  transition:
+    box-shadow var(--t-fast),
+    border-color var(--t-fast);
+}
+.nightBox:focus-within {
+  box-shadow:
+    0 3px 0 #04071c,
+    0 0 0 4px rgb(152 191 226 / 0.45);
+}
+.nightIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--abi-600);
+  transition: color var(--t-fast);
+}
+.nightBox:focus-within .nightIcon {
+  color: var(--abi-900);
+}
+.nightInput {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: inherit;
+  outline: none;
+}
+/* no ring on the words themselves: the pill's halo is the sign it is pressed */
+.nightInput:focus,
+.nightInput:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* an eye-less field keeps its words clear of the pill's round end */
+.nightField:not([data-eye]) .nightBox {
+  padding-inline-end: 1rem;
+}
+.nightField[data-invalid] label {
+  color: #ffc9be;
+}
+.nightField[data-invalid] .nightBox {
+  border-color: #c8402c;
+  box-shadow: 0 3px 0 #6e1b10;
+}
+.nightField[data-invalid] .nightBox:focus-within {
+  box-shadow:
+    0 3px 0 #6e1b10,
+    0 0 0 4px rgb(226 85 63 / 0.35);
+}
+.nightField[data-invalid] .nightIcon {
+  color: #c8402c;
+}
+.nightMsg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline-start: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.nightMsg svg {
+  flex: none;
+}
+.nightMsg[data-tone='error'] {
+  color: #ffb3a4;
+}
+.nightMsg[data-tone='info'] {
+  color: #f4d58a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nightMsg {
+    animation: siDrop 220ms var(--ease-slide) both;
+  }
+}
+/* the eye: a small round key at the pill's far end, like the search field's clear button */
+.nightEye {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-50);
+  color: var(--abi-800);
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.nightEye:hover {
+  background: var(--abi-100);
+}
+.nightEye:focus-visible {
+  outline: 2px solid var(--abi-600);
+  outline-offset: 1px;
+}
+.nightEye svg {
+  width: 24px;
+  height: 18px;
+}
+/* the sign-in's key: the site's cream key at its everyday size, across the card */
+.body .siGo,
+.signIn .siGo {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  gap: 10px;
+  font-size: 1rem;
+}
+/* a small turning ring while the server checks */
+.siSpin {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: siTurn 700ms linear infinite;
+}
+@keyframes siTurn {
+  to {
+    rotate: 1turn;
+  }
+}
+.siHint {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+}
+/* a wrong sign-in nudges the card; a good one settles it */
+.siCard[data-nudge] {
+  animation: nudge 420ms var(--ease-stamp);
+}
+@keyframes nudge {
+  25% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+.siCard[data-done] {
+  transform: translateY(-6px);
+  transition: transform 420ms var(--ease-slide);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* cardIn stays in the list while the card is nudged, so it never plays again afterwards */
+  .siCard {
+    animation: cardIn 520ms var(--ease-slide) both;
+  }
+  .siCard[data-nudge] {
+    animation:
+      cardIn 520ms var(--ease-slide) both,
+      nudge 420ms var(--ease-stamp);
+  }
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (max-width: 420px) {
+  .siCard {
+    padding-inline: 20px;
+  }
+}
+
+.sheetClose {
+  flex: none;
+}
+/* the site's fields on the staff space: dark text in a white field wherever it sits */
+.body :global(.input) {
+  color: var(--abi-900);
+}
+
+@keyframes sheetRise {
+  from {
+    opacity: 0.4;
+    transform: translateY(70%) scale(0.82);
+    border-radius: 60px 60px 0 0;
+  }
+}
+@keyframes sheetSink {
+  to {
+    opacity: 0;
+    transform: translateY(40%) scale(0.9);
+  }
+}
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes backdropOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes tilePop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.86);
   }
 }

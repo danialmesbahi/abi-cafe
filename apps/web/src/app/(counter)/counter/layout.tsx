@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import { fontVariables } from '@/app/fonts'
 import styles from '@/modules/counter/components/counter.module.css'
+import { FrameGate } from '@/modules/counter/components/FrameGate'
+import { Frame } from '@/modules/counter/components/Shell'
+import { getStaff } from '@/modules/counter/session'
 import '@/styles/global.css'
 import { AppFeel } from '@/ui/AppFeel'
+import { KeyMagnet } from '@/ui/KeyMagnet'
 import { ServiceWorker } from '@/ui/ServiceWorker'
 
 export const metadata: Metadata = {
@@ -21,14 +25,19 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
-/** «پشت پیشخوان»: the staff space. Its own root layout: no public header, footer or tracking. */
-export default function CounterLayout({ children }: { children: React.ReactNode }) {
+/**
+ * «پشت پیشخوان»: the staff space. Its own root layout: no public header, footer or tracking.
+ * The frame (side panel, top bar, «بخش‌ها») is drawn here once and stays while pages change.
+ */
+export default async function CounterLayout({ children }: { children: React.ReactNode }) {
+  const staff = await getStaff()
   return (
     <html data-scroll-behavior="smooth" lang="fa-IR" dir="rtl" className={fontVariables}>
       <body className={styles.body}>
         <AppFeel />
+        <KeyMagnet />
         <ServiceWorker url="/counter/sw.js" scope="/counter/" mode="ask" />
-        {children}
+        {staff ? <Frame staff={staff}>{children}</Frame> : <FrameGate signedIn={false}>{children}</FrameGate>}
       </body>
     </html>
   )

@@ -86,7 +86,7 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeLogin: [
       ({ user }) => {
-        if ((user as Person).active === false) throw new APIError('این کلید دیگر باز نمی‌کند؛ با مدیر کافه صحبت کنید.', 403, undefined, true)
+        if ((user as Person).active === false) throw new APIError('این حساب دیگر فعال نیست؛ با مدیر کافه صحبت کنید.', 403, undefined, true)
         return user
       },
     ],

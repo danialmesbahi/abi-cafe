@@ -18,7 +18,7 @@ import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { homeOrder } from '@/modules/site/sections'
 import { getOpenSurveys } from '@/modules/surveys/queries'
-import { VoiceLine } from '@/modules/voices/components/VoiceLine'
+import { VoicePeek } from '@/modules/voices/components/VoicePeek'
 import { getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
@@ -174,9 +174,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
             {voices.length > 0 && (
               <div className={styles.phoneVoices}>
-                {voices.map((v, i) => (
-                  <VoiceLine key={v.id} voice={v} index={i} compact />
-                ))}
+                <VoicePeek voices={voices} />
               </div>
             )}
           </div>

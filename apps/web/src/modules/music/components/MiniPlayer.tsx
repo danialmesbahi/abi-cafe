@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useSitePath } from '@/i18n/useSitePath'
-import { nextTrack, prevTrack, togglePause, usePlayer } from '@/modules/voices/components/player'
+import { nextTrack, prevTrack, togglePause, usePlayer, voiceStep } from '@/modules/voices/components/player'
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons'
 import styles from './mini.module.css'
 
@@ -18,6 +18,8 @@ const FOLD_AFTER = 4500
  * A tap opens a small card just above it (the title back to the gramophone; previous, play / pause, next);
  * it folds back on its own after a few seconds, as soon as the page scrolls, or with a tap
  * elsewhere. It always appears folded, so browsing on is never in its way.
+ * A voice playing gets the same key with a little cassette on it in the tape's colour, once the
+ * voices page's recorder is out of sight (previous / next go along that page's tapes).
  */
 export function MiniPlayer() {
   const p = usePlayer()
@@ -26,16 +28,17 @@ export function MiniPlayer() {
   const [open, setOpen] = useState(false)
   const [held, setHeld] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const shown = p.kind === 'track' && Boolean(p.id) && !gramophoneInView
+  const voice = p.kind === 'voice'
+  const shown = Boolean(p.kind && p.id) && !gramophoneInView
 
-  // The full gramophone is on screen: no need for the small one.
+  // The full gramophone (or, for a voice, the voices page's recorder) is on screen: no need for the small one.
   useEffect(() => {
-    const el = document.getElementById('music')
+    const el = document.getElementById(voice ? 'tapes-player' : 'music')
     if (!el) return setInView(false)
     const io = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)), { threshold: 0.25 })
     io.observe(el)
     return () => io.disconnect()
-  }, [path])
+  }, [path, voice])
 
   // Out of sight, it starts folded again.
   useEffect(() => {
@@ -69,8 +72,9 @@ export function MiniPlayer() {
   }, [open])
 
   if (!shown) return null
-  const title = p.title ?? 'موسیقی آبی'
-  const sub = p.error ? p.error : p.loading ? 'سوزن روی صفحه…' : p.playing ? p.artist || 'گرامافون آبی' : 'مکث'
+  const title = p.title ?? (voice ? 'صدایی از آبی' : 'موسیقی آبی')
+  const sub = p.error ? p.error : p.loading ? (voice ? 'نوار در ضبط صوت…' : 'سوزن روی صفحه…') : p.playing ? (voice ? `از ${p.artist || 'بی‌نام'}` : p.artist || 'گرامافون آبی') : 'مکث'
+  const steps = voice ? p.voiceSteps : p.queueSize > 1
   return (
     <div
       ref={root}
@@ -80,26 +84,26 @@ export function MiniPlayer() {
       data-loading={p.loading || undefined}
       data-error={p.error ? true : undefined}
       role="region"
-      aria-label="پخش‌کننده موسیقی"
+      aria-label={voice ? 'پخش‌کننده صداها' : 'پخش‌کننده موسیقی'}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
     >
       <div className={styles.card} id="mini-card" inert={!open}>
-        <Link href="/#music" className={styles.info} aria-label={`رفتن به گرامافون: «${title}»`}>
+        <Link href={voice ? `/voices#v-${p.id}` : '/#music'} className={styles.info} aria-label={voice ? `رفتن به ضبط صوت: «${title}»` : `رفتن به گرامافون: «${title}»`}>
           <span className={styles.title}>{title}</span>
           <span className={styles.sub}>{sub}</span>
         </Link>
         {/* like the deck's keys, left to right in every language: previous, play / pause, next */}
         <div className={styles.keys}>
-          <button type="button" className="btn btn--blue btn--round" aria-label="صفحه قبلی" disabled={p.queueSize < 2} onClick={prevTrack}>
+          <button type="button" className="btn btn--blue btn--round" aria-label={voice ? 'نوار قبلی' : 'صفحه قبلی'} disabled={!steps} onClick={() => (voice ? voiceStep(-1) : prevTrack())}>
             <PrevIcon size={20} />
           </button>
-          <button type="button" className={`btn btn--cream btn--round ${styles.play}`} aria-label={p.playing ? 'توقف موسیقی' : 'پخش موسیقی'} onClick={togglePause}>
+          <button type="button" className={`btn btn--cream btn--round ${styles.play}`} aria-label={p.playing ? (voice ? 'مکث' : 'توقف موسیقی') : voice ? 'پخش' : 'پخش موسیقی'} onClick={togglePause}>
             {p.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
           </button>
-          <button type="button" className="btn btn--blue btn--round" aria-label="صفحه بعدی" disabled={p.queueSize < 2} onClick={nextTrack}>
+          <button type="button" className="btn btn--blue btn--round" aria-label={voice ? 'نوار بعدی' : 'صفحه بعدی'} disabled={!steps} onClick={() => (voice ? voiceStep(1) : nextTrack())}>
             <NextIcon size={20} />
           </button>
         </div>
@@ -119,10 +123,19 @@ export function MiniPlayer() {
           <circle className={styles.track} cx="24" cy="24" r="21" pathLength={1} />
           <circle className={styles.fill} cx="24" cy="24" r="21" pathLength={1} style={{ strokeDashoffset: 1 - p.progress }} />
         </svg>
-        <span className={styles.vinyl} aria-hidden="true">
-          <span className={styles.label} style={p.artwork ? { backgroundImage: `url("${p.artwork}")` } : undefined} />
-        </span>
-        <span className={styles.arm} aria-hidden="true" />
+        {voice ? (
+          <span className={styles.tape} style={p.tint ? ({ '--shell': p.tint } as React.CSSProperties) : undefined} aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        ) : (
+          <>
+            <span className={styles.vinyl} aria-hidden="true">
+              <span className={styles.label} style={p.artwork ? { backgroundImage: `url("${p.artwork}")` } : undefined} />
+            </span>
+            <span className={styles.arm} aria-hidden="true" />
+          </>
+        )}
         {!p.playing && !p.loading && (
           <span className={styles.paused} aria-hidden="true">
             <PauseIcon size={10} />

@@ -277,7 +277,23 @@ the admin (the seed does this automatically for files it finds).
   re-renders the crate, and swiping the crate re-renders nothing (phones stay cool).
 - **Journal**: a calm reading page: a real back button, a reading bar that replaces the header
   while you read, one clear share box, and "read next".
-- **Voices as ink lines**; **rotary dial recorder**; **surveys as postcards**.
+- **Voices as cassettes** («کاست‌های آبی», `/voices`): a quiet player card (the blue cassette
+  radio with the tape in its window, washed in the colour of the tape's feeling; title, «از …»,
+  feeling, plays; previous / play / next) beside a plain list to search and narrow (all, the
+  café's choices, one theme; newest or most heard; «✓ شنیده‌ای» and a red dot for what this
+  device has not heard). No accounts, so nothing pretends to know a guest's taste. A guest's
+  photo opens large in one fixed 4:5 print frame. Out of sight, a voice keeps playing in the
+  site's corner key (the mini player) with a little cassette on it in the tape's colour.
+- **Twelve feelings, twelve tape colours** (`MOOD_TAPE`): joy, love, grateful, hopeful, playful,
+  inspired, amazed, tender, calm, thoughtful, nostalgic, sad; each tape's feeling is always named
+  beside its colour.
+- **Recording on the red phone** (`/voices/record`): the café's own red phone (drawn from
+  design/references/14.jpg) wired to «پیغام‌گیر آبی», an answering machine of one family with the
+  blue radio. Lift the handset (its coiled cord is drawn in code and follows it), the machine
+  says its line, a beep, the tape turns; hang up and the tape is ejected. Then one question a
+  screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
+- Art in `public/brand/` is cached for a year: changed art gets a new file name.
+- **Surveys as postcards**.
 - **The staff space's first page («خانه»)**: no doors or keys any more, plain sections. Quiet
   night surfaces with a hairline edge; each section is known by its mark (its glyph in its ink
   lifted for the dark, `INK_LIGHT`, on a soft tile of that ink) and its live number in Lalezar,

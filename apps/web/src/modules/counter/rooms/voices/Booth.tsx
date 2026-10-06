@@ -6,7 +6,7 @@ import { Waveform } from '@/ui/Waveform'
 import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { decideVoiceAction, eraseVoiceAction, voiceWordsAction } from './actions'
+import { decideVoiceAction, dropVoicePhotoAction, eraseVoiceAction, voiceWordsAction } from './actions'
 import type { BoothVoice, VoiceStatus } from './data'
 import styles from './booth.module.css'
 
@@ -66,6 +66,20 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
     })
   }
 
+  function dropPhoto(v: BoothVoice) {
+    const was = v.photo
+    setVoices((all) => all.map((x) => (x.id === v.id ? { ...x, photo: null } : x)))
+    setOpen((o) => (o && o.id === v.id ? { ...o, photo: null } : o))
+    start(async () => {
+      const r = await dropVoicePhotoAction(v.id)
+      if (!r.ok) {
+        setVoices((all) => all.map((x) => (x.id === v.id ? { ...x, photo: was } : x)))
+        return toast.fail(r.error)
+      }
+      toast.say('عکس برداشته شد؛ صدا سر جایش ماند.')
+    })
+  }
+
   function saveWords(v: BoothVoice, caption: string, notes: string) {
     setVoices((all) => all.map((x) => (x.id === v.id ? { ...x, caption, notes } : x)))
     start(async () => {
@@ -107,7 +121,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
       {pile === 'waiting' &&
         (current ? (
           <div className={styles.desk}>
-            <Slip key={current.id} v={current} audio={audio} stamped={stamped?.id === current.id ? stamped.status : null} big onWords={saveWords} />
+            <Slip key={current.id} v={current} audio={audio} stamped={stamped?.id === current.id ? stamped.status : null} big onWords={saveWords} onDropPhoto={dropPhoto} />
             <p className={styles.queue}>
               {faNum(1)} از {faNum(waiting.length)}
               {waiting.length > 1 && ' • بعدی زیرش منتظر است'}
@@ -156,7 +170,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
       <Sheet open={Boolean(open)} onClose={() => (audio.stop(), setOpen(null))} title={open ? open.title || (open.name ? `صدای ${open.name}` : 'صدایی از آبی') : ''}>
         {open && (
           <>
-            <Slip v={open} audio={audio} onWords={saveWords} />
+            <Slip v={open} audio={audio} onWords={saveWords} onDropPhoto={dropPhoto} />
             <div className={styles.stamps} role="group" aria-label="تصمیم">
               {STAMPS.map((s) => (
                 <button key={s.status} type="button" className={styles.stampBtn} aria-pressed={open.status === s.status} style={{ '--ink': s.ink } as React.CSSProperties} disabled={s.needsConsent && !open.consent} onClick={() => decide(open, s.status)}>
@@ -185,6 +199,7 @@ function Slip({
   stamped,
   onOpen,
   onWords,
+  onDropPhoto,
 }: {
   v: BoothVoice
   audio: ReturnType<typeof useAudio>
@@ -192,6 +207,7 @@ function Slip({
   stamped?: VoiceStatus | null
   onOpen?: () => void
   onWords?: (v: BoothVoice, caption: string, notes: string) => void
+  onDropPhoto?: (v: BoothVoice) => void
 }) {
   const playing = audio.id === v.id && audio.playing
   const ink = MOOD_HEX[v.mood] ?? '#3a70a6'
@@ -231,6 +247,20 @@ function Slip({
       <div className={styles.wave} dir="ltr" onPointerDown={(e) => audio.id === v.id && audio.seek((e.clientX - e.currentTarget.getBoundingClientRect().left) / e.currentTarget.clientWidth)}>
         <Waveform peaks={v.peaks} progress={audio.id === v.id ? audio.progress : 0} color={ink} rest={`color-mix(in oklab, ${ink} 24%, transparent)`} height={big ? 90 : 52} />
       </div>
+      {v.photo && (
+        <figure className={styles.photo}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={v.photo} alt="عکسی که مهمان کنار صدایش گذاشته" loading="lazy" />
+          <figcaption>
+            عکس مهمان؛ روی دیوار به رنگ حالش چاپ می‌شود.
+            {onDropPhoto && (
+              <button type="button" className={styles.openBtn} onClick={() => onDropPhoto(v)}>
+                برداشتن عکس
+              </button>
+            )}
+          </figcaption>
+        </figure>
+      )}
       <p className={styles.consent} data-ok={v.consent || undefined}>
         {v.consent ? '✓ فرستنده اجازه‌ی انتشار داده' : 'فرستنده فقط برای کافه فرستاده (انتشار ممکن نیست)'}
       </p>

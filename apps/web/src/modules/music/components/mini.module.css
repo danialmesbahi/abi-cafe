@@ -84,6 +84,43 @@
 
 /* the tonearm: pivots on the record's upper right (the drawing is never mirrored); it rests on
    the grooves while the music plays and lifts off when it stops */
+/* a voice: a little cassette in its tape's colour, its two reels turning while it plays */
+.tape {
+  --shell: var(--abi-300);
+  position: absolute;
+  inset: 15px 10px;
+  border: 2px solid var(--cream);
+  border-radius: 4px;
+  background: var(--shell);
+}
+.tape::before {
+  content: '';
+  position: absolute;
+  inset: 2px 3px auto;
+  height: 5px;
+  border-radius: 1px;
+  background: #fbf3df;
+}
+.tape i {
+  position: absolute;
+  inset-block-end: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: conic-gradient(var(--abi-900) 0 25%, #fbf3df 0 50%, var(--abi-900) 0 75%, #fbf3df 0);
+  border: 1.5px solid var(--abi-900);
+  animation: spin 1.6s linear infinite;
+  animation-play-state: paused;
+}
+.tape i:first-child {
+  inset-inline-start: 4px;
+}
+.tape i:last-child {
+  inset-inline-end: 4px;
+}
+.mini[data-playing] .tape i {
+  animation-play-state: running;
+}
 .arm {
   position: absolute;
   top: 6px;
@@ -241,14 +278,10 @@
   --btn-size: 50px;
 }
 
-/* On the menu the tray owns the bottom edge: the key steps up with the back-to-top key. */
-:global(html:has(#abi-tray[data-visible])) .mini {
-  inset-block-end: calc(92px + env(safe-area-inset-bottom));
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mini,
   .label,
+  .tape i,
   .mini[data-loading] .ring {
     animation: none;
   }

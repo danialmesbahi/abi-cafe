@@ -708,7 +708,19 @@ export interface Voice {
   consentPublish?: boolean | null;
   title?: string | null;
   displayName?: string | null;
-  mood: 'calm' | 'joy' | 'nostalgic' | 'inspired' | 'tender' | 'playful';
+  mood:
+    | 'calm'
+    | 'joy'
+    | 'nostalgic'
+    | 'inspired'
+    | 'tender'
+    | 'playful'
+    | 'love'
+    | 'grateful'
+    | 'hopeful'
+    | 'amazed'
+    | 'thoughtful'
+    | 'sad';
   theme: 'experience' | 'feeling' | 'memory' | 'feedback' | 'story' | 'letter';
   /**
    * Remove it if unsuitable; the voice stays.

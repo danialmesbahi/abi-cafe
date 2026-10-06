@@ -1,0 +1,11 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached images (the official Cafe Abi drawings: the red phone and the gramophone): flat fills, warm cream (#f4e5bf), sky blue (#6fa5d4), deeper blue (#3a70a6), a little red (#d8412f) and walnut (#7a4a2a), loose confident hand-drawn navy ink outlines (#1b2563), subtle risograph print texture and paper grain, charming, slightly caricatured and friendly, not photorealistic, no gradients, no 3D render.
+
+Draw ONE vintage portable cassette tape recorder (a 1970s mono cassette recorder, like the ones families used to record voices at home), seen straight from the FRONT, slightly from above, centered, on a fully TRANSPARENT background (PNG with alpha), image 1600x1200:
+- a chunky rounded cream body with a sky-blue front panel and a navy outline,
+- a big round speaker grille on the left of the front panel (cream dots on blue),
+- a carrying handle on top,
+- in the middle-right of the front, the cassette compartment: a large RECTANGULAR window, about 44 percent of the body's width, with a cream frame; INSIDE the window draw only a flat, plain, dark navy (#141834) rectangle with nothing in it (a cassette will be drawn there in code),
+- a small round red light and a tiny volume dial near the window,
+- NO keys or buttons along the top edge (they are made in code), no text, no letters, no numbers, no logos, no table, no shadow on the ground, no people.
+
+Save the final PNG exactly at design/generated/v2/voices/deck.png (copy it from wherever the tool writes images). Reply with the path.

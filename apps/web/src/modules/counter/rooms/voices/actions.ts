@@ -40,6 +40,19 @@ export async function voiceWordsAction(id: number, words: { caption: string; not
   }
 }
 
+/** Take an unsuitable photo off a voice; the voice stays (the photo itself is deleted by the collection). */
+export async function dropVoicePhotoAction(id: number): Promise<Done> {
+  try {
+    const me = await actor('voices')
+    const payload = await getPayloadClient()
+    await payload.update({ collection: 'voices', id, data: { photo: null }, user: me, overrideAccess: false })
+    revalidatePath('/counter/voices')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
 /** Erase a recording for good (the keeper only: e.g. a sender asked for it). */
 export async function eraseVoiceAction(id: number): Promise<Done> {
   try {

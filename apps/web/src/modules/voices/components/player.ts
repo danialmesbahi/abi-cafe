@@ -18,6 +18,8 @@ export interface Playable {
   artist?: string
   displayName?: string
   artwork?: string
+  /** A voice's tape colour (its mood), for the corner key's little cassette. */
+  tint?: string
 }
 
 type State = {
@@ -26,6 +28,7 @@ type State = {
   title: string | null
   artist: string | null
   artwork: string | null
+  tint: string | null
   playing: boolean
   progress: number
   duration: number
@@ -33,6 +36,8 @@ type State = {
   error: string | null
   /** How many records the gramophone has lined up (next / previous work from anywhere). */
   queueSize: number
+  /** The voices page is open and has lined up its tapes (next / previous work from the corner key). */
+  voiceSteps: boolean
 }
 
 const initial: State = {
@@ -41,12 +46,14 @@ const initial: State = {
   title: null,
   artist: null,
   artwork: null,
+  tint: null,
   playing: false,
   progress: 0,
   duration: 0,
   loading: false,
   error: null,
   queueSize: 0,
+  voiceSteps: false,
 }
 let audio: HTMLAudioElement | null = null
 let state: State = initial
@@ -197,6 +204,7 @@ export function toggleAudio(p: Playable) {
     title: p.title ?? null,
     artist: p.artist ?? p.displayName ?? null,
     artwork: p.artwork ?? null,
+    tint: p.tint ?? null,
     progress: 0,
     duration: 0,
     loading: true,
@@ -211,12 +219,12 @@ export function toggleAudio(p: Playable) {
       album: kind === 'track' ? 'گرامافون آبی' : 'صداهای آبی',
       artwork: [{ src: p.artwork || '/brand/icon-512.png', sizes: '512x512', type: 'image/png' }],
     })
-    const steps = kind === 'track' && queue.length > 1
+    const steps = kind === 'track' ? queue.length > 1 : Boolean(voiceSteps)
     const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
       ['pause', () => a.pause()],
       ['play', () => void a.play()],
-      ['nexttrack', steps ? () => nextTrack() : null],
-      ['previoustrack', steps ? () => prevTrack() : null],
+      ['nexttrack', steps ? () => (kind === 'track' ? nextTrack() : voiceStep(1)) : null],
+      ['previoustrack', steps ? () => (kind === 'track' ? prevTrack() : voiceStep(-1)) : null],
     ]
     for (const [action, handler] of handlers) {
       try {
@@ -253,6 +261,14 @@ export function prevTrack() {
   step(-1)
 }
 
+/** The voices page's line of tapes: while it is open, previous / next work from anywhere (the corner key, the lock screen). */
+let voiceSteps: ((dir: 1 | -1) => void) | null = null
+export function setVoiceSteps(fn: ((dir: 1 | -1) => void) | null) {
+  voiceSteps = fn
+  if (state.voiceSteps !== Boolean(fn)) set({ voiceSteps: Boolean(fn) })
+}
+export const voiceStep = (dir: 1 | -1) => voiceSteps?.(dir)
+
 /** Seconds played of the current sound (0 when nothing is loaded). */
 export const elapsed = () => audio?.currentTime ?? 0
 
@@ -279,7 +295,7 @@ export function stopAndClear() {
     audio.removeAttribute('src')
     audio.load()
   }
-  set({ ...initial, queueSize: queue.length })
+  set({ ...initial, queueSize: queue.length, voiceSteps: Boolean(voiceSteps) })
 }
 
 export function seekAudio(id: string, fraction: number) {
@@ -295,5 +311,9 @@ const subscribe = (l: () => void) => {
 }
 
 export function usePlayer(): State {
-  return useSyncExternalStore(subscribe, () => state, () => initial)
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => initial,
+  )
 }

@@ -17,6 +17,8 @@ export interface BoothVoice {
   consent: boolean
   status: VoiceStatus
   caption: string
+  /** The photo the guest pinned to it (staff see it in colour, to judge it). */
+  photo: string | null
   notes: string
   source: string
   at: string
@@ -25,7 +27,7 @@ export interface BoothVoice {
 
 export async function getBooth(staff: Staff): Promise<{ voices: BoothVoice[]; canErase: boolean }> {
   const payload = await getPayloadClient()
-  const res = await payload.find({ collection: 'voices', sort: '-createdAt', limit: 300, depth: 0, pagination: false, user: staff, overrideAccess: false })
+  const res = await payload.find({ collection: 'voices', sort: '-createdAt', limit: 300, depth: 1, populate: { 'voice-photos': { url: true, sizes: true } }, pagination: false, user: staff, overrideAccess: false })
   return {
     voices: res.docs
       .filter((v) => v.url)
@@ -41,6 +43,7 @@ export async function getBooth(staff: Staff): Promise<{ voices: BoothVoice[]; ca
         consent: Boolean(v.consentPublish),
         status: (v.status ?? 'pending') as VoiceStatus,
         caption: v.curatorCaption ?? '',
+        photo: v.photo && typeof v.photo === 'object' ? relativeUrl(v.photo.sizes?.frame?.url || v.photo.url) : null,
         notes: v.moderatorNotes ?? '',
         source: v.source ?? 'web',
         at: v.createdAt,

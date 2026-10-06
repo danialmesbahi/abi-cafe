@@ -1,0 +1,94 @@
+/* ─────────── a guest's photo, large: their print, as big as the screen allows */
+
+.view {
+  width: fit-content;
+  min-width: min(100% - 24px, 18rem);
+  max-width: none;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.view[open] {
+  display: grid;
+  gap: var(--s2);
+  justify-items: center;
+}
+.view::backdrop {
+  background: rgb(14 20 56 / 0.8);
+  backdrop-filter: blur(4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view[open] {
+    animation: lift 320ms var(--ease-slide);
+  }
+  .view::backdrop {
+    animation: dim 320ms ease;
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the print: a white border, the photo navy on cream as everywhere on the site */
+.print {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 12px 12px 14px;
+  border-radius: 6px;
+  background: #fffdf8;
+  box-shadow: 0 24px 40px -14px rgb(0 0 0 / 0.55);
+}
+/* one frame for every photo: the same size on every screen it fits, the photo whole inside it */
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100vw - 48px, 30rem, (100dvh - 260px) * 0.8);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #f4e5bf;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: url(#abi-duo);
+}
+.defs {
+  position: absolute;
+}
+.caption {
+  display: grid;
+  gap: 0.1rem;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.35;
+  color: var(--abi-900);
+}
+.name {
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--red-ink);
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s1);
+}

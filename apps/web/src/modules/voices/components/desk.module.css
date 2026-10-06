@@ -1,0 +1,276 @@
+/* ─────────── the café's red phone wired to «پیغام‌گیر آبی», one drawing; the handset apart (placed in cqi) */
+
+.desk {
+  position: relative;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  /* the drawing (100 × 35.6) and room above it for the handset when it is lifted */
+  aspect-ratio: 100 / 50;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* each casts its own shadow on the table, right under it: the phone, then the machine */
+.desk::before,
+.desk::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -1.4cqi;
+  z-index: -1;
+  height: 4cqi;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side at center, rgb(27 37 99 / 0.42), rgb(27 37 99 / 0.18) 55%, transparent);
+}
+.desk::before {
+  inset-inline-start: 5cqi;
+  width: 37cqi;
+}
+.desk::after {
+  inset-inline-start: 48.5cqi;
+  width: 51cqi;
+}
+/* the phone, its line and the answering machine: one drawing */
+.scene {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+}
+.sceneArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.window {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 4% / 12%;
+  background: #141834;
+}
+/* the tape lies under the lid: seen from above, so a little foreshortened */
+.slot {
+  position: absolute;
+  inset-inline: 12%;
+  inset-block-start: 9%;
+  transform: scaleY(0.58);
+  transform-origin: 50% 0;
+  transition:
+    transform 700ms var(--ease-slide),
+    opacity 700ms ease;
+}
+.slot[data-out] {
+  transform: translateY(-150%) scaleY(0.58);
+  opacity: 0;
+}
+.light {
+  position: absolute;
+  width: 1.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.light[data-on] {
+  background: #ff6a52;
+  box-shadow: 0 0 10px 4px rgb(255 106 82 / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .light[data-on] {
+    animation: blink 1.2s ease-in-out infinite;
+  }
+}
+@keyframes blink {
+  50% {
+    box-shadow: 0 0 3px 1px rgb(255 106 82 / 0.35);
+    opacity: 0.6;
+  }
+}
+/* the machine's one line, while the line opens */
+.bubble {
+  position: absolute;
+  inset-block-end: 96%;
+  inset-inline-end: 4%;
+  max-width: 54%;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--abi-900);
+  border-radius: 14px;
+  background: #fffaf0;
+  color: var(--abi-900);
+  font-size: clamp(0.72rem, 3.2cqi, 0.9rem);
+  font-weight: 800;
+  line-height: 1.7;
+  box-shadow: 0 3px 0 var(--abi-900);
+}
+.bubble span {
+  display: block;
+  text-align: start;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 30%;
+  border: 8px solid transparent;
+  border-block-start-color: var(--abi-900);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    animation: say 360ms var(--ease-stamp);
+  }
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+/* the handset: resting on its cradle, or lifted (and swaying a little while you speak) */
+/* the handset: its two ends resting in the phone's two cream cups, or lifted */
+.handset {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 7.43cqi;
+  inset-block-start: 7.95cqi;
+  width: 34.1cqi;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 85% 80%;
+  transition:
+    translate 520ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    rotate 520ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.hs {
+  position: relative;
+  display: block;
+}
+/* where the cord is plugged into the handset */
+.plug {
+  position: absolute;
+  inset-inline-start: 0.4%;
+  inset-block-start: 45%;
+  width: 1px;
+  height: 1px;
+}
+/* the coiled cord, drawn in code so it stays whole wherever the handset goes */
+.cord {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cord path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cordLine {
+  stroke: #141834;
+  stroke-width: var(--cord, 3px);
+}
+.cordShine {
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: calc(var(--cord, 3px) * 0.3);
+  translate: -0.6px -0.6px;
+}
+.handset:disabled {
+  cursor: default;
+}
+.handset img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .handset:not([data-up]):not(:disabled):hover {
+    translate: 0 -6%;
+  }
+}
+.handset[data-up] {
+  translate: -4% -48%;
+  rotate: 10deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk[data-state='recording'] .hs {
+    animation: sway 3.2s ease-in-out infinite;
+  }
+  .desk[data-state='idle'] .handset:not(:disabled) .hs {
+    animation: ring 4s ease-in-out infinite;
+  }
+}
+@keyframes sway {
+  50% {
+    transform: translateY(-3%) rotate(2deg);
+  }
+}
+/* now and then, a little tremble: it is waiting for you */
+@keyframes ring {
+  0%,
+  84%,
+  100% {
+    transform: none;
+  }
+  87% {
+    transform: rotate(-2.5deg);
+  }
+  90% {
+    transform: rotate(2.5deg);
+  }
+  93% {
+    transform: rotate(-2deg);
+  }
+  96% {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* your voice at the mouthpiece: arcs that open with how loud you speak */
+.voice {
+  position: absolute;
+  inset-inline-start: 4%;
+  inset-block-start: 52%;
+  width: 12%;
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.desk[data-state='recording'] .voice {
+  opacity: 1;
+}
+.voice i {
+  position: absolute;
+  inset: 0;
+  border: 2.5px solid var(--red);
+  border-color: transparent transparent transparent var(--red);
+  border-radius: 50%;
+  scale: calc(0.4 + var(--level, 0) * 0.5);
+  opacity: calc(0.35 + var(--level, 0) * 0.65);
+  transition:
+    scale 120ms linear,
+    opacity 120ms linear;
+}
+.voice i:nth-child(2) {
+  inset: -30%;
+}
+.voice i:nth-child(3) {
+  inset: -60%;
+  opacity: calc(var(--level, 0) * 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handset,
+  .slot {
+    transition: none;
+  }
+}

@@ -7,6 +7,10 @@
 export const MOODS = ['calm', 'joy', 'nostalgic', 'inspired', 'tender', 'playful'] as const
 export type Mood = (typeof MOODS)[number]
 
+/** The feelings a voice can carry: the six the surveys ask about, and six more only voices have. */
+export const VOICE_MOODS = [...MOODS, 'love', 'grateful', 'hopeful', 'amazed', 'thoughtful', 'sad'] as const
+export type VoiceMood = (typeof VOICE_MOODS)[number]
+
 export const VOICE_THEMES = ['experience', 'feeling', 'memory', 'feedback', 'story', 'letter'] as const
 export type VoiceTheme = (typeof VOICE_THEMES)[number]
 

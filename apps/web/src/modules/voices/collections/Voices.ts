@@ -1,6 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionBeforeChangeHook, CollectionConfig, FieldAccess, Where } from 'payload'
 import { APIError } from 'payload'
-import { AUDIO_MIME_TYPES, MOODS, VOICE_THEMES } from '@abi/contracts/constants'
+import { AUDIO_MIME_TYPES, VOICE_MOODS, VOICE_THEMES } from '@abi/contracts/constants'
 import { allow } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
 import { auditHooks } from '@/modules/identity/collections/AuditLog'
@@ -124,7 +124,7 @@ export const Voices: CollectionConfig = {
           name: 'mood',
           type: 'select',
           required: true,
-          options: MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })),
+          options: VOICE_MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })),
           label: { fa: 'حال', en: 'Mood' },
         },
         {

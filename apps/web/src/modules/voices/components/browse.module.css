@@ -1,0 +1,444 @@
+/* ─────────── «بگرد»: one search field, one row of parts, a plain list of tapes */
+
+.browse {
+  min-width: 0;
+  scroll-margin-top: var(--header-space);
+}
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.25;
+  color: var(--abi-900);
+}
+
+/* the site's own search field and chips (as on the menu) */
+.search {
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 54px;
+  margin-block: var(--s2) var(--s1);
+  padding-inline: 1rem 0.4rem;
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-900);
+}
+.search > svg {
+  flex: none;
+  color: var(--abi-600);
+}
+.search input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--step-0);
+  color: inherit;
+  outline: none;
+}
+.search input::placeholder {
+  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+/* no ring when it is pressed: the caret is enough (as on the menu) */
+.search input:focus,
+.search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--abi-100);
+  color: var(--abi-900);
+  cursor: pointer;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 4px var(--gutter);
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 960px) {
+  /* beside the recorder there is room: the parts wrap instead of scrolling */
+  .chips {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+.chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1.5px solid rgb(27 37 99 / 0.15);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.chip[aria-pressed='true'] {
+  background: var(--abi-900);
+  border-color: var(--abi-900);
+  color: var(--cream);
+}
+.chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.found {
+  margin-block: var(--s2) var(--s0);
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+
+/* the list: one tape a line */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li + li {
+  border-block-start: 1px solid var(--rule);
+}
+.row {
+  display: grid;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  color: var(--abi-900);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .row:hover {
+    background: rgb(27 37 99 / 0.05);
+  }
+}
+.row:active {
+  background: rgb(27 37 99 / 0.08);
+}
+.row:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.row[data-on] {
+  background: #fff4dc;
+}
+
+/* the cover: the guest's photo, printed navy on cream; or their tape, in its colour */
+.cover {
+  --shell: var(--abi-300);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--shell);
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.18);
+}
+.cover[data-photo] {
+  background: var(--abi-900);
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.08) brightness(1.12);
+  mix-blend-mode: screen;
+}
+.cover[data-photo]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f4e5bf;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+/* a sliver of the tape's colour under the photo */
+.cover[data-photo]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  height: 5px;
+  background: var(--shell);
+}
+.glyph {
+  width: 36px;
+  height: auto;
+  overflow: visible;
+}
+.glyph rect,
+.glyph circle {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 2;
+}
+.glyph .glyphLabel {
+  fill: #fbf3df;
+  stroke-width: 1.6;
+}
+/* the tape playing: three bars over its cover */
+.eq {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding-block-end: 16px;
+  background: rgb(27 37 99 / 0.55);
+}
+.eq i {
+  width: 4px;
+  height: 8px;
+  border-radius: 2px;
+  background: #fff8ec;
+}
+.eq i:nth-child(2) {
+  height: 16px;
+}
+.eq i:nth-child(3) {
+  height: 11px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eq[data-playing] i {
+    animation: bar 900ms ease-in-out infinite alternate;
+  }
+  .eq[data-playing] i:nth-child(2) {
+    animation-delay: -300ms;
+  }
+  .eq[data-playing] i:nth-child(3) {
+    animation-delay: -600ms;
+  }
+}
+@keyframes bar {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1.2);
+  }
+}
+.eq i {
+  transform-origin: bottom;
+}
+
+.words {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 800;
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8rem;
+  color: var(--abi-900);
+  opacity: 0.78;
+}
+.row[data-on] .meta {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.more {
+  display: flex;
+  margin: var(--s3) auto 0;
+}
+.none {
+  padding-block: var(--s3);
+  color: var(--fg-muted);
+}
+.reset {
+  min-height: var(--tap);
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--abi-700);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cover:has(.eq) .glyph {
+  opacity: 0;
+}
+/* how many, and the order */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  margin-block: var(--s2) var(--s0);
+}
+.bar .found {
+  margin: 0;
+}
+.sort {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: rgb(27 37 99 / 0.07);
+}
+.sort button {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--abi-900);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sort button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(27 37 99 / 0.2);
+  font-weight: 800;
+}
+.sort button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.heard {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.55rem 0.2rem 0.45rem;
+  border-radius: var(--r-pill);
+  background: var(--abi-100);
+  color: var(--abi-900);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+/* not heard yet on this device: a small red dot, like an unread letter */
+.fresh {
+  justify-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(217 57 31 / 0.15);
+}
+/* a heard tape reads a little quieter */
+.row:has(.heard):not([data-on]) .title {
+  color: color-mix(in oklab, var(--abi-900) 80%, transparent);
+}
+.item {
+  position: relative;
+}
+.row {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+}
+/* the photo opens large: a key over the cover, marked with a small corner */
+.coverKey {
+  position: absolute;
+  inset-inline-start: 6px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.coverKey:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.zoom {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgb(27 37 99 / 0.85);
+  color: #fff8ec;
+}
+/* the tape's feeling, named, with its colour beside it: so a colour can be read anywhere */
+.feel {
+  font-weight: 800;
+}
+.feel::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.3em;
+  border: 1.5px solid var(--abi-900);
+  border-radius: 3px;
+  background: var(--shell);
+  vertical-align: -0.05em;
+}
+.plays svg {
+  display: inline-block;
+  margin-inline-end: 0.2em;
+  vertical-align: -0.15em;
+}

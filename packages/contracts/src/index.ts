@@ -10,6 +10,7 @@ import {
   ANALYTICS_EVENTS,
   MOODS,
   VOICE_LIMITS,
+  VOICE_MOODS,
   VOICE_THEMES,
   ratingBounds,
   type AnswerValue,
@@ -30,7 +31,7 @@ const spamGuard = {
 export const voiceSubmissionSchema = z.object({
   displayName: z.string().trim().max(40).optional().default(''),
   title: z.string().trim().max(80).optional().default(''),
-  mood: z.enum(MOODS),
+  mood: z.enum(VOICE_MOODS),
   theme: z.enum(VOICE_THEMES),
   durationMs: z.coerce.number().int().min(VOICE_LIMITS.minDurationMs).max(VOICE_LIMITS.maxDurationMs),
   peaks: z

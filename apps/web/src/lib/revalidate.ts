@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 import type { PayloadRequest } from 'payload'
 import { locales, href } from '@/i18n/config'
 
+const WARM_DELAY_MS = 1500
 const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category/[slug]', '/[locale]/journal/category/[slug]/page/[n]']
 
 /**
@@ -10,7 +11,7 @@ const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category
  * Paths are site paths without the locale prefix ('/menu', '/journal/x').
  *
  * `revalidatePath` marks pages stale (stale-while-revalidate), so the next visitor would
- * still receive the old copy once. We therefore re-request the affected pages right after
+ * still receive the old copy once. We therefore re-request the affected pages shortly after
  * the response is sent (`after`), so the first guest scanning a table QR after an edit
  * already gets the fresh menu.
  *
@@ -41,6 +42,7 @@ export function revalidateSite(paths: string[], req?: PayloadRequest) {
   try {
     revalidatePath('/sitemap.xml')
     revalidatePath('/llms.txt')
+    revalidatePath('/llms-full.txt')
   } catch {
     /* noop */
   }
@@ -48,6 +50,10 @@ export function revalidateSite(paths: string[], req?: PayloadRequest) {
   const origin = process.env.INTERNAL_URL || `http://127.0.0.1:${process.env.PORT || 3000}`
   try {
     after(async () => {
+      // A render already under way when the next edit lands is joined by the requests after it and
+      // saved as fresh, with the data from before that edit (a new section, then its first item,
+      // saved a moment apart). So the warming waits a moment for edits that come together.
+      await new Promise((r) => setTimeout(r, WARM_DELAY_MS))
       await Promise.allSettled(warm.map((p) => fetch(`${origin}${p}`, { headers: { 'x-abi-warm': '1' }, cache: 'no-store' })))
     })
   } catch {

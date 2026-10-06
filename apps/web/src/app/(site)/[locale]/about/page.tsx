@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
-import { og } from '@/lib/seo'
+import { clip, og, shareCard } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { getSiteSettings } from '@/modules/site/queries'
@@ -11,10 +11,11 @@ export const revalidate = 3600
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const site = await getSiteSettings((await params).locale)
   return {
-    title: 'درباره آبی',
-    description: site.description || undefined,
+    title: `درباره آبی، کافه هنری در ${site.city || 'بوشهر'}`,
+    // its own words (the story's opening), not the homepage's line, so the two never compete
+    description: clip(site.aboutStory?.split(/\n\s*\n/)[0] || site.description || '') || undefined,
     alternates: { canonical: '/about' },
-    openGraph: og('/about'),
+    openGraph: og('/about', { images: [shareCard('/about', 'درباره آبی')] }),
   }
 }
 

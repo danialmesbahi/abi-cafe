@@ -21,3 +21,18 @@ export function og(path: string, extra: Partial<OpenGraph> & { type?: 'website' 
     ...extra,
   } as OpenGraph
 }
+
+/**
+ * A page's own share card (`/card/<path>.png`, app/card): its title in Lalezar on the café's
+ * paper under the striped awning, so a link sent in Telegram or WhatsApp says what it opens.
+ */
+export function shareCard(path: string, alt: string) {
+  return { url: `/card${path === '/' ? '/home' : path}.png`, width: 1200, height: 630, alt }
+}
+
+/** Shorten text for a description or a card at a word, never mid-word. */
+export function clip(text: string, max = 160): string {
+  const t = text.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  return `${t.slice(0, max - 1).replace(/[\s،,.؛:]+\S*$/, '')}…`
+}

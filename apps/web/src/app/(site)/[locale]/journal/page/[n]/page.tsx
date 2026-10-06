@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { breadcrumbJsonLd, JsonLd } from '@/lib/jsonld'
 import { toFaDigits } from '@/lib/persian'
-import { og } from '@/lib/seo'
+import { og, shareCard } from '@/lib/seo'
 import { JournalIndex } from '@/modules/content/components/JournalIndex'
 import { getJournalCategories, getPosts } from '@/modules/content/queries'
 import type { Post } from '@/payload-types'
@@ -15,7 +15,7 @@ const pageOf = (n: string) => (/^\d{1,4}$/.test(n) ? Number(n) : NaN)
 
 export async function generateMetadata({ params }: { params: Promise<{ n: string }> }): Promise<Metadata> {
   const n = pageOf((await params).n)
-  return { title: `مجله، صفحه ${toFaDigits(n)}`, alternates: { canonical: `/journal/page/${n}` }, openGraph: og(`/journal/page/${n}`) }
+  return { title: `مجله، صفحه ${toFaDigits(n)}`, alternates: { canonical: `/journal/page/${n}` }, openGraph: og(`/journal/page/${n}`, { images: [shareCard('/journal', 'مجله آبی')] }) }
 }
 
 /** /journal/page/2…: the journal's later pages. */

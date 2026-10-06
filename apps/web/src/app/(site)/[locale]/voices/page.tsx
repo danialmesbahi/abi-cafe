@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
-import { og } from '@/lib/seo'
+import { og, shareCard } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { VoiceRoom } from '@/modules/voices/components/VoiceRoom'
 import { getPublicVoices } from '@/modules/voices/queries'
@@ -10,10 +10,10 @@ import styles from './voices.module.css'
 export const revalidate = 600
 
 export const metadata: Metadata = {
-  title: 'صداهای آبی',
+  title: { absolute: 'صداهای کافه آبی بوشهر | پیام‌های صوتی مهمان‌ها' },
   description: 'پیام‌های صوتی آدم‌های کافه آبی: از حال‌شان، خاطره‌شان و آبی. گوش کن، و صدای خودت را بگذار.',
   alternates: { canonical: '/voices' },
-  openGraph: og('/voices'),
+  openGraph: og('/voices', { title: 'صداهای آبی', images: [shareCard('/voices', 'صداهای آبی')] }),
 }
 
 export default async function VoicesPage() {

@@ -111,7 +111,10 @@
 }
 
 /* the café's humpback swims along the capsule's lower edge: its back breaks the line, the
-   throat and the long flipper hang below it, and it blows up into the board now and then */
+   throat and the long flipper hang below it. At rest it drifts and flicks its fluke, and every
+   few seconds SailNav gives it one move from its repertoire (`data-move`): a blow, a leap out
+   of the water, a wave of the flipper or a short swim out and back. A tap
+   on it makes it blow big. */
 .whaleLane {
   position: absolute;
   inset-inline: 0;
@@ -138,12 +141,22 @@
     dive 900ms ease-in-out,
     drift 3.6s ease-in-out 900ms infinite;
 }
+/* the moves play on their own layer, so the drift and the arrival never restart under them */
+.whaleMove {
+  display: block;
+  transform-origin: 50% 60%;
+}
 .whaleSwim svg {
   display: block;
   overflow: visible;
   transform: scaleX(var(--face, 1));
 }
-/* the fluke turns about its stock (see ui/Whale) */
+/* only the body takes a tap, never the air above it where the section links are */
+.whaleSwim svg > path:not([data-part]) {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+/* the fluke turns about its stock and the flipper about its root (see ui/Whale) */
 .whaleSwim [data-part='fluke'] {
   transform-box: view-box;
   transform-origin: 36.8px 10.4px;
@@ -151,11 +164,14 @@
     kick 300ms ease-in-out 3,
     flick 2.8s ease-in-out 900ms infinite;
 }
+.whaleSwim [data-part='flipper'] {
+  transform-box: view-box;
+  transform-origin: 14px 18px;
+}
 .whaleSwim [data-part='spout'] {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   opacity: 0;
-  animation: blow 7s ease-out 1.6s infinite;
 }
 /* a page is on its way: the whale keeps kicking at its new spot */
 .bar[data-busy] .whaleSwim {
@@ -164,14 +180,48 @@
 .bar[data-busy] .whaleSwim [data-part='fluke'] {
   animation: kick 300ms ease-in-out infinite;
 }
-/* setting off: a dip of the head, then up again */
+
+/* the repertoire */
+.whaleMove[data-move='blow'] [data-part='spout'] {
+  animation: blow 1.6s ease-out;
+}
+.whaleMove[data-move='breach'] {
+  animation: breach 1.5s cubic-bezier(0.3, 0, 0.3, 1);
+}
+.whaleMove[data-move='breach'] [data-part='fluke'] {
+  animation: kick 300ms ease-in-out 5;
+}
+.whaleMove[data-move='breach'] [data-part='spout'] {
+  animation: blow 1.6s ease-out 1.1s;
+}
+.whaleMove[data-move='wave'] {
+  animation: hello 1.5s ease-in-out;
+}
+.whaleMove[data-move='wave'] [data-part='flipper'] {
+  animation: wave 1.5s ease-in-out;
+}
+.whaleMove[data-move='wander'] {
+  animation: wander 4.4s ease-in-out;
+}
+.whaleMove[data-move='wander'] [data-part='fluke'] {
+  animation: kick 300ms ease-in-out 14;
+}
+.whaleMove[data-move='play'] {
+  animation: wiggle 1.2s ease-in-out;
+}
+.whaleMove[data-move='play'] [data-part='spout'] {
+  animation: blowBig 1.4s ease-out;
+}
+
+/* turns are written head-up positive and multiplied by --face, so they read the same whichever
+   way the whale is swimming. Setting off: a dip of the head, then up again */
 @keyframes dive {
   30% {
-    rotate: -6deg;
+    rotate: calc(var(--face, 1) * -6deg);
     translate: 0 1.5px;
   }
   75% {
-    rotate: 3deg;
+    rotate: calc(var(--face, 1) * 3deg);
     translate: 0 -1px;
   }
 }
@@ -199,16 +249,15 @@
   }
 }
 @keyframes blow {
-  0%,
-  64% {
+  0% {
     opacity: 0;
     scale: 0.2;
   }
-  70% {
+  20% {
     opacity: 1;
     scale: 1;
   }
-  84% {
+  70% {
     opacity: 0;
     scale: 1.2;
     translate: 0 -2px;
@@ -217,10 +266,115 @@
     opacity: 0;
   }
 }
+@keyframes blowBig {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.7;
+  }
+  75% {
+    opacity: 0;
+    scale: 1.9;
+    translate: 0 -4px;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* up out of the water nose first, a turn in the air, and back in head down */
+@keyframes breach {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  12% {
+    translate: 0 2px;
+    rotate: calc(var(--face, 1) * -5deg);
+  }
+  38% {
+    translate: 0 -8px;
+    rotate: calc(var(--face, 1) * 18deg);
+  }
+  55% {
+    translate: 0 -9px;
+    rotate: 0deg;
+  }
+  76% {
+    translate: 0 2px;
+    rotate: calc(var(--face, 1) * -14deg);
+  }
+  90% {
+    translate: 0 -1px;
+    rotate: calc(var(--face, 1) * 2deg);
+  }
+}
+@keyframes wave {
+  20%,
+  60% {
+    rotate: -115deg;
+  }
+  40%,
+  80% {
+    rotate: -70deg;
+  }
+}
+/* rising a little to wave hello */
+@keyframes hello {
+  20%,
+  80% {
+    translate: 0 -3px;
+    rotate: calc(var(--face, 1) * 4deg);
+  }
+}
+/* a short swim forward, a turn, and back to its spot facing the same way as before */
+@keyframes wander {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+  38% {
+    translate: calc(var(--face, 1) * -12px) -1px;
+    scale: 1 1;
+  }
+  46% {
+    translate: calc(var(--face, 1) * -13px) 0;
+    scale: -1 1;
+  }
+  84% {
+    translate: 0 -1px;
+    scale: -1 1;
+  }
+  92% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+}
+@keyframes wiggle {
+  15%,
+  45% {
+    rotate: calc(var(--face, 1) * 9deg);
+    translate: 0 -2px;
+  }
+  30%,
+  60% {
+    rotate: calc(var(--face, 1) * -7deg);
+    translate: 0 -2px;
+  }
+  80% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .whaleSwim,
-  .whaleSwim [data-part='fluke'],
-  .whaleSwim [data-part='spout'],
+  .whaleMove,
+  .whaleSwim [data-part],
+  .whaleMove[data-move] [data-part],
   .bar[data-busy] .whaleSwim,
   .bar[data-busy] .whaleSwim [data-part='fluke'] {
     animation: none;

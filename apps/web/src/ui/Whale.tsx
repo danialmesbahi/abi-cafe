@@ -19,7 +19,7 @@ export function Whale({ size = 34, ink = 'currentColor', belly = 'var(--cream)',
       <path d="M1.6 16.6Q6.6 20.2 14.6 20.3Q21.4 20 26.4 17.2Q18 18.6 10.4 18.2Q4.6 17.8 1.6 16.6Z" fill={belly} />
       <path d="M1.8 16Q6.8 16.8 12 15.8" fill="none" stroke={belly} strokeWidth="0.8" strokeLinecap="round" />
       <path d="M24.6 11 27.2 9.4 27.8 11.6Z" fill={ink} />
-      <path d="M12.4 18.2Q16.8 22.6 24.2 24.6Q20.6 20.6 16.4 17.8Z" fill={ink} stroke={belly} strokeWidth="0.7" strokeLinejoin="round" />
+      <path data-part="flipper" d="M12.4 18.2Q16.8 22.6 24.2 24.6Q20.6 20.6 16.4 17.8Z" fill={ink} stroke={belly} strokeWidth="0.7" strokeLinejoin="round" />
       <circle cx="10.2" cy="14.2" r="0.7" fill={belly} />
       <g fill={belly} opacity="0.85">
         <circle cx="3.4" cy="14.2" r="0.55" />

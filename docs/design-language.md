@@ -44,7 +44,9 @@ the admin (the seed does this automatically for files it finds).
 - **Navigation**: one header on every screen size: a floating navy capsule with every section
   always visible (no hidden menu), that tucks away while you scroll down and returns when you
   scroll up. The café's little humpback (`ui/Whale`) swims along its lower edge to the section
-  you are in (under the logo on the homepage), flicking its fluke and now and then blowing.
+  you are in (under the logo on the homepage). At rest it drifts and flicks its fluke, and every
+  few seconds does one thing: blows, leaps out of the water, waves a flipper or
+  swims out and back. A tap on it makes it blow big. Reduced motion keeps it still.
   There is no second, bottom bar.
   The bottom edge belongs to the page's own action (the menu's tray); the mini player is only a
   little record in a corner.

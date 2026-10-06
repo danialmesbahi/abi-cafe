@@ -282,6 +282,19 @@
 .hero[data-daypart='night'] .headline {
   text-shadow: 0.04em 0.04em 0 var(--abi-700);
 }
+.place {
+  display: block;
+  margin-block-start: 0.35rem;
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 800;
+  line-height: 1.6;
+  text-shadow: none;
+  opacity: 0.85;
+}
+.hero[data-away] * {
+  animation-play-state: paused;
+}
 .lede {
   font-size: var(--step-0);
   font-weight: 700;
@@ -354,11 +367,14 @@
     width: 9vw;
   }
 }
+/* the voyage moves the whole track (a transform: % of the hero's width), not \`left\`, so the
+   browser glides it on the compositor instead of laying the page out again every frame */
 @media (prefers-reduced-motion: no-preference) {
+  .dhowTrack {
+    animation: sail 95s linear -30s infinite;
+  }
   .dhow {
-    animation:
-      sail 95s linear -30s infinite,
-      bob 4s ease-in-out infinite;
+    animation: bob 4s ease-in-out infinite;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -368,10 +384,10 @@
 }
 @keyframes sail {
   from {
-    left: -20%;
+    transform: translateX(-20%);
   }
   to {
-    left: 105%;
+    transform: translateX(105%);
   }
 }
 @keyframes bob {

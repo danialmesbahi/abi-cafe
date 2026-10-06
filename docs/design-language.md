@@ -15,7 +15,7 @@ a clean paper white and one red (the barista's shirt, the rotary phone) keep it 
 | Cobalt ceiling light frames | the navy frame of the flavour map, the barista card |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
 | Red rotary telephone | the voice recorder, and the single red of the dice / tray badge |
-| «آبی منتظرته» (the café's own line) | the homepage headline, editable |
+| «آبی منتظرته» (the café's own line) | the homepage headline, editable; under it, inside the same `<h1>`, the fixed line «کافه هنری در بوشهر» so search engines read who and where |
 | The walls: expressionist portraits on saffron, cobalt and vermilion grounds in black frames; white-matted frames; track lights (`design/references/11.jpg`) | the accent inks (saffron, cobalt, vermilion) and the spotlight wall |
 | Live-edge walnut slab tables, a cream and a red rotary phone, a brass lamp, a ceramic head with fish, a fiddle-leaf fig, a walnut bookcase with turquoise cubbies, an orange retro TV, a leather suitcase, a palm painting (`design/references/9.jpg`, `10.jpg`, `12.jpg`–`14.jpg`) | warm accents (walnut, brass, cream) and the objects future rooms and scenes can draw from |
 | The humpback whale hanging under the cobalt beams (`design/references/11.jpg`) | the whale motif (necklace, journal covers) |

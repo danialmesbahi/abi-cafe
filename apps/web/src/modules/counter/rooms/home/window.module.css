@@ -125,6 +125,12 @@
   outline: none;
   border-bottom-color: #f3dc8b;
 }
+.place {
+  margin-block: 0.2rem 0.35rem;
+  color: var(--abi-900);
+  font-weight: 800;
+  opacity: 0.85;
+}
 .count {
   position: absolute;
   inset-inline-end: 0;

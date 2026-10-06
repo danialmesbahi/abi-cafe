@@ -54,6 +54,8 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             <input className={styles.headline} value={w.headline} maxLength={28} onChange={(e) => set('headline', e.target.value)} />
             <span className={styles.count}>{faNum(w.headline.length)}/۲۸</span>
           </label>
+          {/* fixed, not edited here: the line under the headline that tells search engines who and where */}
+          <p className={styles.place}>کافه هنری در بوشهر</p>
           <label className={styles.inline}>
             <span className="sr-only">جمله‌ی زیر تیتر</span>
             <textarea className={styles.lede} value={w.lede} maxLength={220} rows={2} placeholder="یک جمله زیر تیتر…" onChange={(e) => set('lede', e.target.value)} />

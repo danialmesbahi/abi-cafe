@@ -28,7 +28,7 @@ const GREETING: Record<Daypart, string> = {
  * storefront in front. The layers drift apart a little with the pointer and the scroll.
  * Only transforms and opacity move: no clipping, no layout work, nothing that can trap a tap.
  */
-export function HarborHero({ headline, lede, note }: { headline: string; lede?: string | null; note?: string | null }) {
+export function HarborHero({ headline, place, lede, note }: { headline: string; place?: string; lede?: string | null; note?: string | null }) {
   const [part, setPart] = useState<Daypart>('day')
   const ref = useRef<HTMLElement>(null)
 
@@ -68,6 +68,8 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
     }
     const io = new IntersectionObserver(([en]) => {
       visible = Boolean(en?.isIntersecting)
+      // scrolled away: the clouds, gulls and lenj rest until the harbour is back in view
+      el.toggleAttribute('data-away', !visible)
       kick()
     })
     io.observe(el)
@@ -95,8 +97,10 @@ export function HarborHero({ headline, lede, note }: { headline: string; lede?: 
         <p className={styles.greeting} suppressHydrationWarning>
           {GREETING[part]}
         </p>
+        {/* the line under the headline is part of the title, so search engines read who and where */}
         <h1 id="hero-title" className={styles.headline}>
           {headline}
+          {place && <span className={styles.place}>{place}</span>}
         </h1>
         {lede && <p className={styles.lede}>{lede}</p>}
         <div className={styles.ctas}>

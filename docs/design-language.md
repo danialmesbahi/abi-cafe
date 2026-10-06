@@ -48,8 +48,9 @@ the admin (the seed does this automatically for files it finds).
   few seconds does one thing: blows, leaps out of the water, waves a flipper or
   swims out and back. A tap on it makes it blow big. Reduced motion keeps it still.
   There is no second, bottom bar.
-  The bottom edge belongs to the page's own action (the menu's tray); the mini player is only a
-  little record in a corner.
+  The bottom edge belongs to the page's own action (on a phone, the menu's dock: the flavour
+  map, the die and the tray); the back-to-top key and the mini player are only round keys in
+  the two corners, and nothing ever covers them.
 - **Contrast**: category colours never carry small text on their own tint; small labels
   are navy on the tint. Sticky bars never blend with content: they are navy, or the café's
   cream signboard with its navy ink outline (the header, the menu's bar).
@@ -176,12 +177,21 @@ the admin (the seed does this automatically for files it finds).
   The hero shows no meals.
   Then **the menu's bar**: the header's own signboard (`.signboard`), every control in it from the
   design system. On a phone it lies on the table's edge under the hero, then stays at the top while
-  reading and gets more compact once it sticks: it takes the header's place (the header stays tucked
-  away until you are back at the table, `html[data-header-hold]`, so it never drops in over the bar
-  when you scroll up), with no shadow. With the kitchen's meals, the stuck bar sets the search as a
-  round ghost key beside the meals' track and the die (a press opens the field there again, and a
-  search under way keeps it open), so the moods and the categories each keep a whole line; nothing
-  is hidden. A search started far down the page brings its results up under the bar. On a desktop
+  reading: it takes the header's place (the header stays tucked away until you are back at the
+  table, `html[data-header-hold]`, so it never drops in over the bar when you scroll up). It is two
+  tiers high and **always the same height**, stuck or not, so nothing under it ever moves. Above:
+  the search as a round ghost key, the meals' navy track (café, breakfast, dinner with their hours;
+  «الان» a red dot) and the moods' key (a round ghost key, the number of moods on in a red count).
+  The search key opens the field (`.input--slot`) in the track's place and becomes its ×. The moods'
+  key drops a signboard panel over the page (nothing under it moves): «چه حالی داری؟», the mood
+  toggles, «دیدن ۵ مورد» (a navy `.btn`) and «پاک کردن» (a ghost `.btn`); a tap outside or Escape
+  folds it. Below, under the painted dashed rule: **one rail of every meal's categories**, the
+  café's, then the breakfast's, then the dinner's, each meal's name (its sign, quiet ink) before its
+  own. Swiped by hand past the café's last category, the track turns to breakfast; once the page
+  scrolls, the bar follows the page again. Under the thumb, between the back-to-top key and the
+  mini player and on their line, sits **the dock**: a small signboard with the flavour map, the die
+  (its count when moods are on) and the tray (its navy key, asleep while empty, its count in red).
+  A search started far down the page brings its results up under the bar. On a desktop
   (from 1000px) it is a side menu on the start side (the right) that stays beside the menu while
   the page scrolls (it scrolls on its own if taller than the screen), the categories as a list
   with their counts. In it: «دلت چی می‌خواد؟» (the search, `.input--slot`) with the die beside it
@@ -193,8 +203,8 @@ the admin (the seed does this automatically for files it finds).
   one line, empty categories fade, meals out of their hours step aside; when moods cannot meet, it
   offers which to drop and how many that finds, never an empty page. Typing a mood («سرد») offers
   it. The die rolls only among what can be ordered now and matches (their number on it) and shows
-  its pick on a card at the thumb: «+ همین رو بذار روی سینی»، «یه بار دیگه»، «ببینمش». Nothing of
-  the menu sits at the bottom edge (it belongs to the tray and the mini player).
+  its pick on a card at the thumb: «+ همین رو بذار روی سینی»، «یه بار دیگه»، «ببینمش». On a phone
+  the bottom edge holds only the dock and the two corner keys.
   Then **«فقط این فصل»**: small cards in the homepage's seasonal style on one line (the month's frame
   with its garland and sprig, `SeasonMini`; the stitched panel in its sky with the drink, its name
   in Lalezar, the season on its ribbon and its last day; colours from `seasonThemes.module.css`),
@@ -263,7 +273,8 @@ the admin (the seed does this automatically for files it finds).
   proportions instead of growing a fifth taller.
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a
-  cream rim fills as you read down the page); it steps up above the menu's tray.
+  cream rim fills as you read down the page); it keeps its corner on the menu too, where the
+  menu's dock sits between it and the mini player on their line.
 - **Mini player**: away from the gramophone, a round key in the corner across from the
   back-to-top key and its twin (same size, same line, same navy face on its base, same cream
   rim, here filling as the record plays), so it covers nothing: a little record turns on it

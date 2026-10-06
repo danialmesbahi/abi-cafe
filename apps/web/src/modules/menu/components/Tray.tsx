@@ -7,7 +7,8 @@ import { clearTray, setQty, useTray } from './trayStore'
 import styles from './menu.module.css'
 
 /**
- * The table's tray. A bar floats above the thumb zone while there is something on it;
+ * The table's tray. On a phone it is a key on the dock at the thumb (always there, empty or not);
+ * on a desktop a bar floats above the bottom edge while there is something on it;
  * opening it shows the list with quantities and the total, and one tap turns it into a
  * large, high-contrast card to show the barista.
  */
@@ -32,7 +33,7 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
 
   return (
     <>
-      <div className={styles.trayBar} data-visible={count > 0 || undefined} id="abi-tray">
+      <div className={styles.trayBar} data-full={count > 0 || undefined} id="abi-tray">
         <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={count === 0}>
           <span className={styles.trayIcon} key={bump} aria-hidden="true" data-tray-target>
             <svg viewBox="0 0 32 24" width="30" height="22">

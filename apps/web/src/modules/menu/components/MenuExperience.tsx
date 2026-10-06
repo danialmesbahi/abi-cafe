@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '@/modules/analytics/client'
 import { formatPrice, searchKey, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
@@ -296,14 +296,46 @@ export function MenuExperience({
     return () => io.disconnect()
   }, [shown, view, moods])
 
+  /* ---------- on a phone the categories are one rail, every meal's one after another: swiped by
+     hand past the café's last category, the breakfast's begin and the meals on top follow the rail;
+     the page's own place takes over again as soon as the page scrolls */
+  const [railMeal, setRailMeal] = useState<string | null>(null)
+  const byHand = useRef(0)
+  const touchRail = () => {
+    byHand.current = Date.now()
+  }
+  const onRailScroll = () => {
+    const rail = railRef.current
+    if (!rail || !grouped || Date.now() - byHand.current > 1200 || matchMedia('(min-width: 1000px)').matches) return
+    byHand.current = Date.now()
+    // the category a third of the way in from the rail's start (the right, in Persian)
+    const rr = rail.getBoundingClientRect()
+    const x = document.dir === 'rtl' ? rr.right - rr.width / 3 : rr.left + rr.width / 3
+    const hit = [...rail.querySelectorAll<HTMLElement>('[data-in]')].find((el) => {
+      const b = el.getBoundingClientRect()
+      return b.left <= x && b.right >= x
+    })
+    if (hit?.dataset.in) setRailMeal(hit.dataset.in)
+  }
+  useEffect(() => {
+    if (!railMeal) return
+    const y0 = scrollY
+    const back = () => Math.abs(scrollY - y0) > 40 && setRailMeal(null)
+    addEventListener('scroll', back, { passive: true })
+    return () => removeEventListener('scroll', back)
+  }, [railMeal])
+
   useEffect(() => {
     if (!active) return
+    setRailMeal(null)
     for (const rail of [railRef.current]) {
       const btn = rail?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(active)}"]`)
       if (!btn || !rail) continue
       const r = btn.getBoundingClientRect()
       const rr = rail.getBoundingClientRect()
-      if (r.left < rr.left + 8 || r.right > rr.right - 8) rail.scrollBy({ left: r.left + r.width / 2 - (rr.left + rr.width / 2), behavior: reduced() ? 'auto' : 'smooth' })
+      // an absolute target (scrollTo), so a newer chip always wins over a glide still under way
+      const off = r.left < rr.left + 8 || r.right > rr.right - 8 ? r.left + r.width / 2 - (rr.left + rr.width / 2) : 0
+      rail.scrollTo({ left: rail.scrollLeft + off, behavior: reduced() || !off ? 'auto' : 'smooth' })
     }
     if (!seenCats.current.has(active)) {
       seenCats.current.add(active)
@@ -311,12 +343,28 @@ export function MenuExperience({
     }
   }, [active])
 
-  /* ---------- the bar stays at the top while reading; once it sticks it gets more compact */
+  /* ---------- the bar stays at the top while reading, always at the same height (nothing under it
+     ever moves when it sticks) */
   const barRef = useRef<HTMLDivElement>(null)
   const stickRef = useRef<HTMLSpanElement>(null)
   const [stuck, setStuck] = useState(false)
-  // stuck beside the meals on a phone, the search is a key until it is pressed
+  // on a phone beside the meals the search is a key until it is pressed
   const [searchOpen, setSearchOpen] = useState(false)
+  // a press on that key (now ×) closes the field: the field's own blur must not reopen it first
+  const keyDown = useRef(0)
+  // on a phone the moods open as a panel from their key, over the page
+  const [moodsOpen, setMoodsOpen] = useState(false)
+  useEffect(() => {
+    if (!moodsOpen) return
+    const away = (e: PointerEvent) => !(e.target as HTMLElement).closest('#menu-moods, [aria-controls="menu-moods"]') && setMoodsOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMoodsOpen(false)
+    addEventListener('pointerdown', away)
+    addEventListener('keydown', esc)
+    return () => {
+      removeEventListener('pointerdown', away)
+      removeEventListener('keydown', esc)
+    }
+  }, [moodsOpen])
   useEffect(() => {
     const el = stickRef.current
     if (!el) return
@@ -431,6 +479,7 @@ export function MenuExperience({
   // the group whose categories the bar shows: the one being read (or just picked)
   const navGroup = groupOf.get(active) ?? groups[0]
   const goToGroup = (g: Group) => {
+    setRailMeal(null)
     const first = g.categories.find((c) => !filtering || matchCount(c) > 0) ?? g.categories[0]
     if (first) goToCategory(first.slug, grouped ? `meal-${g.key}` : undefined)
   }
@@ -468,7 +517,27 @@ export function MenuExperience({
       </button>
     </div>
   )
-  const catChip = (c: MenuCategoryVM) => {
+  const mapGlyph = (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
+      <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
+    </svg>
+  )
+  // the moods' panel (a phone): «دیدن ۵ مورد» closes it and goes to what they found
+  const showMatches = () => {
+    setMoodsOpen(false)
+    const el = document.getElementById('menu-list')
+    if (el && (el.getBoundingClientRect().top < 0 || el.getBoundingClientRect().top > innerHeight / 2)) scrollToEl(el)
+  }
+  // the flavour map from the dock: the map takes the list's place, the page goes up to it
+  const toggleMap = () => {
+    const toMap = view !== 'map'
+    switchView(toMap ? 'map' : 'list')
+    if (toMap) requestAnimationFrame(() => document.getElementById('menu-list') && scrollToEl(document.getElementById('menu-list')!))
+  }
+  /** `other`: a category of another meal than the one in view (a desktop lists only that meal's) */
+  const catChip = (c: MenuCategoryVM, group?: string, other?: boolean) => {
     const art = railArt(c)
     const n = matchCount(c)
     return (
@@ -477,6 +546,8 @@ export function MenuExperience({
         href={`#${c.slug}`}
         data-slug={c.slug}
         data-meal={c.meal !== 'always' ? c.meal : undefined}
+        data-in={group}
+        data-other={other || undefined}
         className={styles.catChip}
         aria-current={view === 'list' && active === c.slug ? 'true' : undefined}
         aria-disabled={n === 0 || undefined}
@@ -493,11 +564,27 @@ export function MenuExperience({
       </a>
     )
   }
-  const catChips = () => (navGroup ? navGroup.categories : shown).map((c) => catChip(c))
+  // every meal's categories one after another, each meal's name before its own (a phone shows the
+  // whole rail; a desktop's side menu lists only the meal in view)
+  const catChips = () =>
+    grouped
+      ? groups.map((g) => (
+          <Fragment key={g.key}>
+            {/* the meal's name in the rail: a quiet label (its own key is the meal tab above) */}
+            <span className={styles.railMeal} data-in={g.key} aria-hidden="true" onClick={() => goToGroup(g)}>
+              <MealGlyph meal={g.key as Meal} />
+              {g.label}
+            </span>
+            {g.categories.map((c) => catChip(c, g.key, g.key !== navGroup?.key))}
+          </Fragment>
+        ))
+      : shown.map((c) => catChip(c))
+  // the meal the rail is showing (swiped by hand on a phone), else the one being read
+  const mealShown = railMeal ?? navGroup?.key
   const mealTabs = grouped && (
     <div className={styles.mealTabs} role="group" aria-label="وعده‌ها">
       {groups.map((g) => (
-        <button key={g.key} type="button" className={styles.mealTab} data-meal={g.key} aria-pressed={navGroup?.key === g.key} data-closed={isClosed(g) || undefined} onClick={() => goToGroup(g)}>
+        <button key={g.key} type="button" className={styles.mealTab} data-meal={g.key} aria-pressed={mealShown === g.key} data-closed={isClosed(g) || undefined} onClick={() => goToGroup(g)}>
           <MealGlyph meal={g.key as Meal} />
           <span>
             <b>{g.label}</b>
@@ -524,13 +611,26 @@ export function MenuExperience({
           <button
             type="button"
             className={`btn btn--ghost btn--round ${styles.searchKey}`}
-            aria-label="باز کردن جستجو"
+            aria-label={searchOpen || searching ? 'بستن جستجو' : 'باز کردن جستجو'}
+            onPointerDown={() => (keyDown.current = Date.now())}
             onClick={() => {
+              if (searchOpen || searching) {
+                clearSearch()
+                setSearchOpen(false)
+                return
+              }
+              setMoodsOpen(false)
               setSearchOpen(true)
               requestAnimationFrame(() => searchRef.current?.focus())
             }}
           >
-            {findIcon}
+            {searchOpen || searching ? (
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
+            ) : (
+              findIcon
+            )}
           </button>
           <div className={styles.search} role="search">
             {findIcon}
@@ -555,7 +655,7 @@ export function MenuExperience({
                 if (e.key === 'Escape') clearSearch()
               }}
               onBlur={(e) => {
-                if (!e.target.value.trim()) setSearchOpen(false)
+                if (!e.target.value.trim() && Date.now() - keyDown.current > 500) setSearchOpen(false)
               }}
             />
             {searching && (
@@ -572,19 +672,50 @@ export function MenuExperience({
               {filtering && diePool.length > 0 && <span className={styles.dieCount}>{toFaDigits(diePool.length)}</span>}
             </button>
           )}
+          {/* a phone: the moods behind one key beside the meals (how many are on, on it) */}
+          <button
+            type="button"
+            className={`btn btn--ghost btn--round ${styles.moodKey}`}
+            aria-label={filtering ? `حال‌وهوا: ${moodWords}` : 'حال‌وهوا'}
+            aria-expanded={moodsOpen}
+            aria-controls="menu-moods"
+            data-on={filtering || undefined}
+            onClick={() => setMoodsOpen((o) => !o)}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <circle cx="16" cy="7" r="2.2" />
+              <circle cx="10" cy="17" r="2.2" />
+            </svg>
+            {filtering && <span className={styles.moodCount}>{toFaDigits(moods.length)}</span>}
+          </button>
         </div>
         <p className={styles.askMood}>یا بگو چه حالی داری:</p>
-        {moodChips}
+        {/* on a desktop the moods sit in the side menu; on a phone they are a panel over the page */}
+        <div id="menu-moods" className={`signboard ${styles.moodPanel}`} data-open={moodsOpen || undefined}>
+          <p className={styles.moodPanelHead}>چه حالی داری؟</p>
+          {moodChips}
+          <div className={styles.moodPanelFoot}>
+            <button type="button" className="btn" onClick={showMatches}>
+              {filtering ? (matches.length ? `دیدن ${toFaDigits(matches.length)} مورد` : 'یکی را بردار') : 'دیدن همه منو'}
+            </button>
+            {filtering && (
+              <button type="button" className="btn btn--ghost" onClick={clearMoods}>
+                پاک کردن
+              </button>
+            )}
+          </div>
+        </div>
         {mealTabs}
         <nav className={styles.cats} aria-label="دسته‌های منو">
-          <div className={styles.catScroll} ref={railRef}>
+          <div className={styles.catScroll} ref={railRef} onScroll={onRailScroll} onPointerDown={touchRail} onTouchStart={touchRail} onTouchMove={touchRail} onWheel={touchRail}>
             {catChips()}
           </div>
         </nav>
       </div>
       </div>
 
-      <div className={styles.main}>
+      <div className={styles.main} id="menu-list">
       {/* ─────────── search results */}
       {searching && (
         <section ref={resultsRef} className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
@@ -891,7 +1022,35 @@ export function MenuExperience({
         {toast?.text}
       </p>
 
-      <Tray showPrices={settings.showPrices} />
+      {/* ─────────── at the thumb (a phone): the flavour map, the die and the tray, on one small
+          signboard between the back-to-top key and the mini player, on their line. A desktop keeps
+          the map and the die in its side menu and the tray as a bar. */}
+      <div className={styles.dock}>
+        <div className={`signboard ${styles.dockBoard}`} role="toolbar" aria-label="ابزار منو">
+          {hasAnyItems && (
+            <button type="button" className={styles.dockKey} data-key aria-pressed={view === 'map'} onClick={toggleMap}>
+              {mapGlyph}
+              <span>نقشه طعم</span>
+            </button>
+          )}
+          {hasAnyItems && (
+            <button
+              type="button"
+              className={`${styles.dockKey} ${styles.dockDie}`}
+              data-key
+              data-rolling={rolling || undefined}
+              aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'}
+              onClick={roll}
+              disabled={!diePool.length}
+            >
+              {dieIcon(22)}
+              <span aria-hidden="true">تاس</span>
+              {filtering && diePool.length > 0 && <span className={styles.dieCount}>{toFaDigits(diePool.length)}</span>}
+            </button>
+          )}
+          <Tray showPrices={settings.showPrices} />
+        </div>
+      </div>
 
       <ItemSheet
         item={openItemVM}

@@ -6,7 +6,7 @@ import s from './backtotop.module.css'
 /**
  * Back to the top: once the page has been read a little way down, a small navy key appears in
  * the corner; its rim fills as you go further down the page. One press sails back up.
- * It steps up above the menu's tray when it is showing (the mini player sits in the other corner).
+ * On the menu it keeps its corner: the menu's dock sits between it and the mini player, on their line.
  */
 export function BackToTop() {
   const [shown, setShown] = useState(false)

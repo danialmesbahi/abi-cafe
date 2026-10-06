@@ -16,9 +16,10 @@
    the die, the moods, the meals and the categories, every control from the design system (the
    search is a .input--slot, the die a round red .btn, the moods .toggle keys that stay down).
    On a phone it lies on the table's edge under the hero, then stays at the top while reading in
-   the header's place (the menu holds the header tucked away, HeaderShell), a little more compact
-   and with no shadow. With the kitchen's meals the search then folds into a key beside them (a
-   press opens it again), so the categories keep a whole line. On a desktop it is a side menu. */
+   the header's place (the menu holds the header tucked away, HeaderShell), two tiers high and
+   always the same height: the search key, the meals and the moods' key; then every meal's
+   categories on one rail. The flavour map, the die and the tray are on a dock at the thumb.
+   On a desktop it is a side menu. */
 
 .stickMark {
   display: block;
@@ -336,90 +337,336 @@
   pointer-events: none;
 }
 
-/* ─── stuck to the top of a phone: more compact, nothing hidden */
+/* ─── the parts a phone adds (a desktop's side menu shows none of them): the moods' key and panel,
+   the meals' names in the rail, and the dock at the thumb */
+.moodKey.moodKey {
+  grid-area: mkey;
+  display: none;
+  --btn-size: 46px;
+  --depth: 3px;
+}
+/* how many moods are on: the tray's own red count */
+.moodCount {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 5px;
+  border: 2px solid #f8f1df;
+  border-radius: 11px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.moodPanel {
+  display: contents;
+}
+.moodPanelHead,
+.moodPanelFoot,
+.railMeal {
+  display: none;
+}
+.dock,
+.dockBoard {
+  display: contents;
+}
+.dockKey {
+  display: none;
+}
+
+/* ─── a phone (and a tablet): two tiers that never change height, so nothing under the bar moves
+   when it sticks. Above: the search key, the meals' track and the moods' key (the search opens in
+   the meals' place, the key becoming its ×). Below: every meal's categories on one rail, each
+   meal's name before its own; swiped by hand into the breakfast's, the track turns to breakfast. */
 @media (max-width: 999px) {
-  .barShell[data-stuck] .moodBar {
-    padding: 8px 10px 6px;
+  .moodBar {
+    grid-template-areas:
+      'skey meals mkey'
+      'cats cats cats';
+    column-gap: 6px;
+    padding: 6px 8px 4px;
   }
-  .barShell[data-stuck] .askMood {
+  .barShell:not([data-meals]) .moodBar {
+    grid-template-areas:
+      'search search mkey'
+      'cats cats cats';
+  }
+  .barShell[data-meals][data-searching] .moodBar {
+    grid-template-areas:
+      'skey search search'
+      'cats cats cats';
+  }
+  .askMood,
+  .die.die {
     display: none;
   }
-  .barShell[data-stuck] .search input {
-    min-height: 44px;
+  .barShell[data-meals] .searchKey.searchKey {
+    display: inline-flex;
+    --btn-size: 46px;
+  }
+  .barShell[data-meals]:not([data-searching]) .search,
+  .barShell[data-searching] .mealTabs,
+  .barShell[data-meals][data-searching] .moodKey.moodKey {
+    display: none;
+  }
+  .moodKey.moodKey {
+    display: inline-flex;
+  }
+  .search input {
+    min-height: 46px;
     font-size: 0.95rem;
   }
-  .barShell[data-stuck] .die.die {
-    --btn-size: 44px;
-    --depth: 3px;
-  }
-  .barShell[data-stuck] .die svg {
-    scale: 0.85;
-  }
-  .barShell[data-stuck] .moods {
-    margin-block-start: 0.5rem;
-    gap: 0.35rem;
-  }
-  .barShell[data-stuck] .mood {
-    min-height: 36px;
-    border-radius: 12px;
-    font-size: 0.78rem;
-  }
-  .barShell[data-stuck] .mealTabs {
-    margin-block-start: 0.5rem;
-    padding: 3px 3px 5px;
+
+  /* the meals: their navy track, a line high; the one being read stands on it */
+  .mealTabs {
+    margin: 0;
+    padding: 3px;
     border-radius: 14px;
   }
-  .barShell[data-stuck] .mealTab {
-    min-height: 36px;
+  .mealTab {
+    min-height: 40px;
+    padding-inline: 4px;
     border-radius: 11px;
   }
-  .barShell[data-stuck] .mealTab small {
+  .mealTab svg {
     display: none;
   }
+  .mealTab small {
+    font-size: 0.6rem;
+    line-height: 1.2;
+  }
   /* «الان» becomes a red dot on the meal being served */
-  .barShell[data-stuck] .mealTab em {
-    inset-block-start: 3px;
-    inset-inline-end: 3px;
+  .mealTab em {
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
     width: 8px;
     height: 8px;
     padding: 0;
     overflow: hidden;
     color: transparent;
   }
-  .barShell[data-stuck] .cats {
-    margin-block-start: 0.45rem;
-    padding-block-start: 0.35rem;
+
+  /* the categories: one rail, the far end fading where more waits */
+  .cats {
+    margin-block-start: 6px;
+    padding-block-start: 4px;
   }
-  .barShell[data-stuck] .catChip {
-    min-height: 40px;
+  .catScroll {
+    margin-inline: -8px;
+    padding-inline: 8px;
+    mask-image: linear-gradient(to right, transparent 0, #000 18px);
   }
-  .barShell[data-stuck] .catDisc,
-  .barShell[data-stuck] .catDisc img {
-    width: 30px;
-    height: 30px;
+  .catChip {
+    min-height: 44px;
   }
-  /* with the kitchen's meals: the search folds into a key beside them, the categories keep their
-     whole line; a press on the key (or a search under way) opens the field again in its place */
-  .barShell[data-stuck][data-meals]:not([data-searching]) .moodBar {
-    grid-template-areas:
-      'skey meals die'
-      'moods moods moods'
-      'cats cats cats';
+  .catDisc,
+  .catDisc img {
+    width: 32px;
+    height: 32px;
   }
-  .barShell[data-stuck][data-meals]:not([data-searching]) .search {
-    display: none;
-  }
-  .barShell[data-stuck][data-meals]:not([data-searching]) .searchKey {
+  .railMeal {
+    flex: none;
     display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    margin-inline-start: 6px;
+    padding-inline: 10px 4px;
+    border-inline-start: 1.5px dashed rgb(27 37 99 / 0.3);
+    color: var(--fg-muted);
+    font-size: 0.72rem;
+    font-weight: 900;
+    white-space: nowrap;
+    cursor: pointer;
   }
-  .barShell[data-stuck][data-meals]:not([data-searching]) .mealTabs {
-    margin-block-start: 0;
+  .railMeal:first-child {
+    margin-inline-start: 0;
+    padding-inline-start: 2px;
+    border: 0;
   }
-  .barShell[data-stuck][data-meals]:not([data-searching]) .mealTab svg {
+  .railMeal svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* the moods: a signboard that drops from the bar over the page (nothing under it moves) */
+  .moodPanel {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 0;
+    top: calc(100% + 8px);
+    display: none;
+    gap: 0.8rem;
+    padding: 0.9rem;
+    box-shadow:
+      0 0 0 2px var(--abi-900),
+      inset 0 0 0 4px var(--board, #f8f1df),
+      inset 0 0 0 5px #1b25634d,
+      0 22px 40px -18px rgb(14 18 56 / 0.6);
+  }
+  .moodPanel[data-open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the bar's grid areas do not reach into the panel: its rows simply stack */
+  .moodPanel > * {
+    grid-area: auto;
+  }
+  .moodPanelHead {
+    display: block;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.4;
+    color: var(--abi-900);
+  }
+  .moodPanel .moods {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 0 4px;
+    overflow: visible;
+  }
+  .moodPanel .mood {
+    min-height: 44px;
+  }
+  .moodPanel .moodMap {
     display: none;
   }
-  .barShell[data-stuck][data-meals][data-searching] .mealTabs {
+  .moodPanelFoot {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .moodPanelFoot .btn:first-child {
+    flex: 1;
+  }
+
+  /* the dock: a small signboard between the back-to-top key (start) and the mini player (end),
+     on their line and their height; it never covers either */
+  .dock {
+    position: fixed;
+    z-index: 30;
+    inset-inline: 76px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .dockBoard {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 20px;
+    pointer-events: auto;
+  }
+  .dockKey,
+  .dockBoard .trayBtn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 1px;
+    width: 54px;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--abi-900);
+    font: inherit;
+    font-size: 0.6rem;
+    font-weight: 900;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition:
+      background-color var(--t-fast),
+      transform 120ms var(--ease-light);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .dockKey:active,
+  .dockBoard .trayBtn:active {
+    transform: translateY(1px);
+  }
+  .dockKey[aria-pressed='true'] {
+    background: var(--abi-900);
+    color: var(--cream);
+  }
+  .dockKey svg {
+    width: 22px;
+    height: 22px;
+  }
+  .dockDie .dieCount {
+    inset-block-start: -2px;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.66rem;
+  }
+  .dockDie[data-rolling] svg {
+    animation: roll 650ms var(--ease-stamp);
+  }
+  .dockKey:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  /* the tray on the dock: its navy key, always there; its count in red once something is on it */
+  .dockBoard .trayBar.trayBar {
+    position: static;
+    display: contents;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+  .dockBoard .trayBtn {
+    background: var(--abi-900);
+    color: var(--cream);
+  }
+  .dockBoard .trayBtn:disabled {
+    background: rgb(27 37 99 / 0.12);
+    color: var(--abi-900);
+    cursor: default;
+  }
+  .dockBoard .trayIcon {
+    width: 24px;
+    height: 22px;
+    background: none;
+    color: inherit;
+  }
+  .dockBoard .trayIcon svg {
+    width: 24px;
+    height: 18px;
+  }
+  .dockBoard .trayCount {
+    top: -8px;
+    inset-inline-end: -14px;
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.66rem;
+  }
+  .dockBoard .trayBtn:disabled .trayCount {
     display: none;
+  }
+  .dockBoard .trayLabel {
+    flex: none;
+  }
+  .dockBoard .trayTotal {
+    display: none;
+  }
+  /* narrow phones (360–380px): the keys close up so the dock keeps clear of both corner keys */
+  @media (max-width: 380px) {
+    .dockKey,
+    .dockBoard .trayBtn {
+      width: 50px;
+    }
   }
 }
 
@@ -1916,11 +2163,11 @@
   transform: translateY(150%);
   transition: transform 460ms var(--ease-stamp);
 }
-.trayBar[data-visible] {
+.trayBar[data-full] {
   transform: none;
   visibility: visible;
 }
-.trayBar:not([data-visible]) {
+.trayBar:not([data-full]) {
   visibility: hidden;
   transition:
     transform 460ms var(--ease-stamp),

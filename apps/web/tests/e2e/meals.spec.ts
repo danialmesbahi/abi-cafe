@@ -41,6 +41,15 @@ test('in its hours: the meal comes first, marked «الان», its categories op
   await expect(page.locator('[id^="meal-"]').first()).toHaveAttribute('id', 'meal-breakfast')
 })
 
+test('one rail for every meal: the café’s categories run on into the meal’s', async ({ page }) => {
+  await page.goto('/menu?at=15:00')
+  const nav = page.getByRole('navigation', { name: 'دسته‌های منو' })
+  const isPhone = (page.viewportSize()?.width ?? 1360) < 1000
+  test.skip(!isPhone, 'a desktop lists only the meal in view')
+  await expect(nav.getByRole('link', { name: /^چای\s/ })).toBeAttached()
+  await expect(nav.getByRole('link', { name: new RegExp(TITLE) })).toBeAttached()
+})
+
 test('out of its hours: pressing the meal opens its categories and goes to it, with no +', async ({ page }) => {
   await page.goto('/menu?at=15:00')
   const nav = page.getByRole('navigation', { name: 'دسته‌های منو' })
@@ -52,10 +61,15 @@ test('out of its hours: pressing the meal opens its categories and goes to it, w
   await expect(section.getByRole('button', { name: new RegExp(`افزودن ${ITEM}`) })).toHaveCount(0)
 })
 
-test('the bar stays at the top while reading', async ({ page }) => {
+test('the bar stays at the top while reading, at the same height', async ({ page }) => {
   await page.goto('/menu')
+  const bar = page.locator('[class*="barShell"]')
+  const before = (await bar.boundingBox())!.height
   await page.mouse.wheel(0, 2400)
-  // beside the kitchen's meals on a phone the search folds into a key; a press opens it again
+  await page.waitForTimeout(400)
+  // nothing under it moves when it sticks: its height never changes
+  expect(Math.abs((await bar.boundingBox())!.height - before)).toBeLessThan(2)
+  // beside the kitchen's meals on a phone the search is a key; a press opens it
   const key = page.getByRole('button', { name: 'باز کردن جستجو' })
   await page.waitForTimeout(400)
   if (await key.isVisible()) await key.click()
@@ -65,10 +79,17 @@ test('the bar stays at the top while reading', async ({ page }) => {
 
 test('moods filter the menu, never to a dead end, and the die rolls among them', async ({ page }) => {
   await page.goto('/menu')
-  await page.getByRole('group', { name: 'حال‌وهوا' }).first().getByRole('button', { name: 'خنک' }).click()
+  // on a phone the moods are a panel behind their key beside the meals
+  const key = page.getByRole('button', { name: /^حال‌وهوا/ })
+  const phone = await key.isVisible()
+  if (phone) await key.click()
+  const moods = page.getByRole('group', { name: 'حال‌وهوا' }).first()
+  await moods.getByRole('button', { name: 'خنک' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'مورد خنک' })).toBeVisible()
-  await page.getByRole('group', { name: 'حال‌وهوا' }).first().getByRole('button', { name: 'داغ' }).click()
+  if (phone) await expect(key).toContainText('۱')
+  await moods.getByRole('button', { name: 'داغ' }).click()
   await expect(page.getByText('این‌ها با هم جور نمی‌شوند')).toBeVisible()
+  if (phone) await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /^فقط خنک/ }).click()
   await expect(page.getByRole('status').filter({ hasText: 'مورد خنک' })).toBeVisible()
   await page.getByRole('button', { name: /انتخاب با تاس از میان/ }).first().click()

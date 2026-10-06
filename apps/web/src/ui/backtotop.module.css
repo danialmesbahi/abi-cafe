@@ -80,10 +80,6 @@
 .top:hover .arrow {
   transform: translateY(-2px);
 }
-/* above the menu's tray when it is showing (the mini player's record sits in the other corner) */
-:global(body:has(#abi-tray[data-visible])) .top {
-  inset-block-end: calc(92px + env(safe-area-inset-bottom));
-}
 @media (prefers-reduced-motion: reduce) {
   .top,
   .arrow {

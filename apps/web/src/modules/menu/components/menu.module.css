@@ -987,79 +987,16 @@
 .seasonList li {
   flex: none;
 }
-/* a small card in the homepage's seasonal style: the month's frame with its garland across the top
-   and a sprig in the corner (SeasonMini), the stitched panel in its sky holding the drink, its name,
-   the season on its ribbon and its last day (colours from seasonThemes.module.css) */
-.seasonItem {
-  --mini-band: 2.1rem;
-  display: block;
-  width: 15.5rem;
-  padding: calc(var(--mini-band) + 2px) 7px 7px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 18px;
-  background: var(--st-bg);
-  color: var(--st-ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+/* with a mouse there is no swipe: the cards wrap into rows that share the width, none cut off */
+@media (hover: hover) and (pointer: fine) {
+  .seasonList {
+    --tile-w: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    overflow: visible;
+  }
 }
-.seasonPanel {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0.7rem 0.6rem;
-  border-radius: 12px;
-  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
-  outline: 1.5px dashed var(--st-line);
-  outline-offset: -5px;
-}
-.seasonArt {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  flex: none;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--st-halo), transparent);
-}
-.seasonArt img {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-}
-.seasonWords {
-  display: grid;
-  justify-items: start;
-  gap: 0.15rem;
-  min-width: 0;
-}
-.seasonWords b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.15rem;
-  line-height: 1.3;
-  color: var(--st-ink);
-  white-space: nowrap;
-}
-.seasonRibbon {
-  padding: 0.05rem 0.55rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
-  font-size: 0.7rem;
-  font-weight: 900;
-  color: var(--st-accent);
-  white-space: nowrap;
-}
-.seasonWords small {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--st-soft);
-  white-space: nowrap;
-}
+
 /* ─────────── this hour: small cards on a shelf you swipe, each drink standing on its own */
 
 .picks {

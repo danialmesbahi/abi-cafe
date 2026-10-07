@@ -944,6 +944,147 @@
   color: rgb(244 229 191 / 0.8);
 }
 
+/* ─── the small card (SeasonTile: the menu's «فقط این فصل» line). The homepage card's own frame
+   and decorations in their same layers, read from the same rules above (.trim, .garland,
+   .corner, .perch, .strip behind/in front exactly as on the big card), only on a lower crown and
+   floor; they part from the panel half as far. The stitched panel holds the name, the season on
+   its ribbon (with the red signal) and its last day, the drink at its end. */
+.card.tile {
+  --band: 2.2rem;
+  --floor: 1rem;
+  display: block;
+  /* a rail keeps it small; a grid of rows (the menu with a mouse) lets it fill its column */
+  width: var(--tile-w, 15.5rem);
+  padding: var(--band) 7px var(--floor);
+  border: 0;
+  border-radius: 18px;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.card.tile:focus-visible {
+  outline: 3px solid var(--abi-500);
+  outline-offset: 2px;
+}
+.tile .trim img,
+.tile .back,
+.tile .foot1,
+.tile .foot2 {
+  translate: calc(var(--tx, 0) * var(--depth) / 2) calc(var(--ty, 0) * var(--depth) / 2);
+}
+.tile .trim .garland {
+  top: 1px;
+  height: calc(var(--band) + 0.6rem);
+}
+.tile .corner {
+  top: -4px;
+  width: calc(var(--band) * 1.25);
+}
+.tile .cornerR {
+  right: -4px;
+}
+.tile .cornerL {
+  left: -4px;
+}
+.tile .perch {
+  bottom: calc(100% - var(--band) - 5px);
+  inset-inline-start: 20%;
+  width: calc(var(--band) * 1.1);
+}
+.tile .back {
+  bottom: calc(100% - var(--band) - 1.1rem);
+  width: calc(var(--band) * 1.6);
+}
+.tile .foot1,
+.tile .foot2 {
+  bottom: -4px;
+  width: calc(var(--band) * 1.1);
+}
+.tile .strip {
+  bottom: 1px;
+  width: min(100% - 2.5rem, var(--floor) * 9);
+}
+.tilePanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.8rem 0.6rem;
+  border-radius: 12px;
+  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(6 9 34 / 0.1);
+  outline: 1.5px dashed var(--st-line);
+  outline-offset: -5px;
+}
+.tileArt {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  flex: none;
+  /* lifted toward the garland, as on the big card */
+  margin-block: -0.5rem 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--st-halo), transparent);
+}
+.tileArt img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgb(6 9 34 / 0.25));
+}
+.tileArt:not([data-drawn]) img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--cream);
+  filter: none;
+}
+.tileWords {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.tileWords b {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--st-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tileRibbon {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.55rem 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--st-accent);
+  white-space: nowrap;
+}
+.tileRibbon .dot {
+  width: 0.45rem;
+  height: 0.45rem;
+}
+.tileWords small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--st-soft);
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dot,
   .garland {

@@ -446,7 +446,47 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
   )
 }
 
-/** One line for the menu's item sheet: «۱۲ روز و ۵ ساعت مانده؛ بعد از ۳۱ تیر دیگر سرو نمی‌شود.» */
+/**
+ * The homepage's seasonal card made small, for the menu's «فقط این فصل» line: the same frame in
+ * its month's colours and the same decorations in the same layers (the fan and the bottom sprigs
+ * behind the panel; the garland between the two top sprigs, its things on the panel's edge and
+ * the bottom strip in front), only on a lower crown and floor. In the stitched panel, as on the
+ * big card: the name with the season on its ribbon and its last day on the start side, the drink
+ * at the end. The whole card opens the item.
+ */
+export function SeasonTile({ theme, title, label, lastDay, art, drawn, onOpen }: { theme: SeasonVM['theme']; title: string; label: string; lastDay: string; art: React.ReactNode; drawn: boolean; onOpen: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  useDepth(ref)
+  return (
+    <button ref={ref} type="button" className={`${s.card} ${s.tile} ${t.theme} lift-card lift-card--shine`} data-theme={theme} onClick={onOpen}>
+      <SeasonLayer theme={theme} piece="back" className={s.back} />
+      <SeasonLayer theme={theme} piece="corner" className={s.foot1} />
+      <SeasonLayer theme={theme} piece="corner" className={s.foot2} />
+      <span className={s.tilePanel}>
+        <span className={s.tileWords}>
+          <b>{title}</b>
+          <span className={s.tileRibbon}>
+            <span className={s.dot} aria-hidden="true" />
+            {label}
+          </span>
+          <small>تا {lastDay}</small>
+        </span>
+        <span className={s.tileArt} data-drawn={drawn || undefined} aria-hidden="true">
+          {art}
+        </span>
+      </span>
+      <span className={s.trim} aria-hidden="true">
+        <SeasonLayer theme={theme} piece="garland" className={s.garland} />
+        <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerR}`} />
+        <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerL}`} />
+        <SeasonLayer theme={theme} piece="perch" className={s.perch} />
+        <SeasonLayer theme={theme} piece="strip" className={s.strip} />
+      </span>
+    </button>
+  )
+}
+
+/** One line for the menu's item sheet:«۱۲ روز و ۵ ساعت مانده؛ بعد از ۳۱ تیر دیگر سرو نمی‌شود.» */
 export function SeasonLeft({ season }: { season: SeasonVM }) {
   const now = useNow()
   const left = now === null ? null : timeLeft(season.closesAt, now)

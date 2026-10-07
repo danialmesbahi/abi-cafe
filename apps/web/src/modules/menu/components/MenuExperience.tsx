@@ -11,8 +11,7 @@ import type { MenuCategoryVM, MenuItemVM, MenuSettingsVM } from '../queries'
 import { ItemCard } from './ItemCard'
 import { ItemSheet } from './ItemSheet'
 import { MenuHero, type Daypart } from './MenuHero'
-import { SeasonMini } from './SeasonLayer'
-import themes from './seasonThemes.module.css'
+import { SeasonTile } from './SeasonFeature'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
 import { Tray } from './Tray'
@@ -790,8 +789,8 @@ export function MenuExperience({
             </div>
           )}
 
-          {/* ─────────── only this season: small cards in the homepage's seasonal style (the month's
-              sky, its garland and sprig, a stitched panel, the season on its ribbon), on one line */}
+          {/* ─────────── only this season: the homepage's seasonal card made small (SeasonTile:
+              the same frame, garland, sprigs and layers), on one line */}
           {!filtering && seasonal.length > 0 && (
             <section className={`wrap ${styles.season}`} aria-labelledby="season-title">
               <h2 id="season-title" className={`kicker ${styles.seasonTitle}`}>
@@ -801,19 +800,15 @@ export function MenuExperience({
               <ul className={styles.seasonList}>
                 {seasonal.map((it) => (
                   <li key={it.slug}>
-                    <button type="button" className={`lift-card lift-card--shine ${themes.theme} ${styles.seasonItem}`} data-theme={it.season!.theme} onClick={() => openItem(it.slug, 'season')}>
-                      <SeasonMini theme={it.season!.theme} />
-                      <span className={styles.seasonPanel}>
-                        <span className={styles.seasonArt} aria-hidden="true">
-                          {it.image ? <Image src={it.image.src} alt="" width={120} height={120} sizes="56px" /> : <Emblem name={emblemOf(it)} size={26} />}
-                        </span>
-                        <span className={styles.seasonWords}>
-                          <b>{it.title}</b>
-                          <span className={styles.seasonRibbon}>{it.season!.label}</span>
-                          <small>تا {it.season!.lastDay}</small>
-                        </span>
-                      </span>
-                    </button>
+                    <SeasonTile
+                      theme={it.season!.theme}
+                      title={it.title}
+                      label={it.season!.label}
+                      lastDay={it.season!.lastDay}
+                      drawn={Boolean(it.image)}
+                      art={it.image ? <Image src={it.image.src} alt="" width={120} height={120} sizes="58px" /> : <Emblem name={emblemOf(it)} size={28} />}
+                      onOpen={() => openItem(it.slug, 'season')}
+                    />
                   </li>
                 ))}
               </ul>

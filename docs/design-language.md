@@ -205,9 +205,10 @@ the admin (the seed does this automatically for files it finds).
   it. The die rolls only among what can be ordered now and matches (their number on it) and shows
   its pick on a card at the thumb: «+ همین رو بذار روی سینی»، «یه بار دیگه»، «ببینمش». On a phone
   the bottom edge holds only the dock and the two corner keys.
-  Then **«فقط این فصل»**: small cards in the homepage's seasonal style on one line (the month's frame
-  with its garland and sprig, `SeasonMini`; the stitched panel in its sky with the drink, its name
-  in Lalezar, the season on its ribbon and its last day; colours from `seasonThemes.module.css`),
+  Then **«فقط این فصل»**: the homepage's seasonal card made small, on one line (`SeasonTile` in
+  `SeasonFeature.tsx`: the same frame and the same decorations in the same layers, from the same
+  rules, only on a lower crown and floor; in the stitched panel the name in Lalezar, the season on
+  its ribbon with the red signal and its last day, the drink at the end),
   and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
   a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
   Lalezar (`.display`), its line under it.

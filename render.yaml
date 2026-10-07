@@ -1,0 +1,23 @@
+# Render Blueprint: a free, self-contained DEMO of the site (demo data only; resets on every
+# restart). See infra/demo/Dockerfile. Deploy: https://render.com/deploy?repo=https://github.com/danialmesbahi/abi-cafe/tree/dev
+services:
+  - type: web
+    name: abi-cafe-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./infra/demo/Dockerfile
+    dockerContext: .
+    healthCheckPath: /robots.txt
+    # Rebuild only when the demo itself is touched, not on every push to dev.
+    buildFilter:
+      paths:
+        - infra/demo/**
+        - render.yaml
+    envVars:
+      - key: PAYLOAD_SECRET
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true

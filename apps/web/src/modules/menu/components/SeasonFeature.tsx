@@ -486,6 +486,39 @@ export function SeasonTile({ theme, title, label, lastDay, art, drawn, onOpen }:
   )
 }
 
+/** A menu item card (ItemCard) that is seasonal wears its month: this class on the card gives it
+ *  the frame and the stitched panel in the month's colours (season.module.css, .item). */
+export const seasonCardClass = `${s.item} ${t.theme} lift-card--shine`
+
+/** The seasonal card's decorations on a menu item card, from the same pieces and in the same
+ *  layers as the homepage card: the fan and the bottom sprigs behind the panel, the garland
+ *  between the two top sprigs and the strip along the bottom in front of it. */
+export function SeasonDress({ theme }: { theme: SeasonVM['theme'] }) {
+  return (
+    <>
+      <SeasonLayer theme={theme} piece="back" className={s.back} />
+      <SeasonLayer theme={theme} piece="corner" className={s.foot1} />
+      <SeasonLayer theme={theme} piece="corner" className={s.foot2} />
+      <span className={s.trim} aria-hidden="true">
+        <SeasonLayer theme={theme} piece="garland" className={s.garland} />
+        <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerR}`} />
+        <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerL}`} />
+        <SeasonLayer theme={theme} piece="strip" className={s.strip} />
+      </span>
+    </>
+  )
+}
+
+/** The season's word on its ribbon with the red signal, as on the big card. */
+export function SeasonRibbon({ label }: { label: string }) {
+  return (
+    <span className={s.itemRibbon}>
+      <span className={s.dot} aria-hidden="true" />
+      {label}
+    </span>
+  )
+}
+
 /** One line for the menu's item sheet:«۱۲ روز و ۵ ساعت مانده؛ بعد از ۳۱ تیر دیگر سرو نمی‌شود.» */
 export function SeasonLeft({ season }: { season: SeasonVM }) {
   const now = useNow()

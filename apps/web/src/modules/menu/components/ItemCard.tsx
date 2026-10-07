@@ -1,10 +1,14 @@
 'use client'
 
 import Image from 'next/image'
+import { useId, useRef } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
+import { needsChoice, type Pick } from '../choices'
+import { ChoicePop } from './ChoicePop'
+import { SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
 import styles from './menu.module.css'
 
 /** Strength 0–10 shown as up to five coffee beans (only when the item has a strength). */
@@ -14,6 +18,7 @@ const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength 
  * One item. The drawing stands in its own light panel (its category's tint, nothing under the
  * drink), the words sit below it with room to breathe: a small flag, the name, one line about
  * it, its taste (hot or cold, how strong), then the price and a + key to put it on the tray.
+ * A drink with choices raises a small card from the + key to pick them first.
  * The whole card opens the item.
  */
 export function ItemCard({
@@ -30,7 +35,8 @@ export function ItemCard({
   emblem: EmblemKey
   showPrices: boolean
   onOpen: (slug: string) => void
-  onAdd: (item: MenuItemVM, from: HTMLElement | null) => void
+  /** with a pick when the guest chose in the + key's card (which beans, which milk) */
+  onAdd: (item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => void
   eager?: boolean
   /** the moods it matches, shown under its name while the menu is filtered («خنک»، «شیرین») */
   why?: string[]
@@ -47,11 +53,15 @@ export function ItemCard({
         ? item.variants.map((v) => v.label).join('، ')
         : item.latinName
   const strength = item.strength ? beans(item.strength) : 0
+  const keyRef = useRef<HTMLButtonElement>(null)
+  const popId = useId()
+  const choose = needsChoice(item)
+  const art = () => keyRef.current?.closest('article')?.querySelector('[data-art]') as HTMLElement | null
   const flag = item.season ? null : !item.isSpecial && item.isRecommended ? 'pick' : item.isNew ? 'new' : null
 
   return (
     <li className={styles.cardLi}>
-      <article className={`${styles.card} lift-card`} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
+      <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : ''}`} data-theme={item.season?.theme} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
             {item.image ? (
@@ -63,6 +73,7 @@ export function ItemCard({
             )}
           </span>
           <span className={styles.cardBody}>
+            {item.season && <SeasonRibbon label={item.season.label} />}
             {flag === 'pick' && <span className={styles.cardPick}>پیشنهاد باریستا</span>}
             {flag === 'new' && <span className={styles.cardNew}>تازه</span>}
             <span className={styles.cardName}>{item.title}</span>
@@ -107,14 +118,23 @@ export function ItemCard({
           </span>
         </button>
         {!soldOut && !closed && (
-          <button type="button" className={styles.add} data-key aria-label={item.variants.length > 1 ? `انتخاب نسخه ${item.title}` : `افزودن ${item.title} به سینی`} onClick={(e) => onAdd(item, e.currentTarget.closest('article')?.querySelector('[data-art]') as HTMLElement | null)}>
+          <button
+            ref={keyRef}
+            type="button"
+            className={styles.add}
+            data-key
+            aria-label={choose ? `انتخاب‌های ${item.title}` : `افزودن ${item.title} به سینی`}
+            popoverTarget={choose ? popId : undefined}
+            onClick={choose ? undefined : () => onAdd(item, art())}
+          >
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
             </svg>
           </button>
         )}
+        {choose && <ChoicePop id={popId} item={item} anchor={keyRef} showPrices={showPrices} onPick={(pick) => onAdd(item, art(), pick)} />}
         {item.isSpecial && <span className={`rubber ${styles.cardRubber}`}>ویژه</span>}
-        {item.season && <span className={styles.cardSeason}>{item.season.label}</span>}
+        {item.season && <SeasonDress theme={item.season.theme} />}
       </article>
     </li>
   )

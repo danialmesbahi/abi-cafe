@@ -1,0 +1,12 @@
+Create these three files, each with a FULLY TRANSPARENT background (real alpha channel; no colour, no checkerboard, no paper, no shadow on the background):
+
+1) design/generated/v2/menu-hero/whale.png  (1600x800)
+The cafe's humpback whale sculpture, alone, floating, seen from slightly below, swimming towards the LEFT, its long pectoral fins spread, the grooved pale belly and darker blue-grey back, a gentle curve in its body. Drawn in the house style (flat blue-grey and cream fills, navy ink lines, print texture), friendly and majestic. No wires, no ceiling, nothing else.
+
+2) design/generated/v2/menu-hero/counter-wide.png  (2400x700)
+The front of the cafe counter across the FULL width, seen straight on from the guest side. Its top is a thick live-edge walnut slab whose top surface is a flat horizontal line at y=190. Below the slab, the counter front down to the bottom edge: whitewashed hand-laid bricks with one band of blue tiles. Standing ON the slab: at the far RIGHT end (x=1900 to 2400) a red espresso machine with brass details, two small cups on top of it; at the far LEFT end (x=0 to 480) a cobalt glass vase with red anthurium flowers and the red rotary phone beside it. The middle of the slab (x=500 to x=1880) stays COMPLETELY EMPTY (drinks are placed there in code). Everything above the slab and the objects on it is fully transparent.
+
+3) design/generated/v2/menu-hero/counter-tall.png  (1200x620)
+The same counter re-composed for a phone: the walnut slab's top surface a flat line at y=170, the brick front with the blue tile band below it to the bottom edge, a small red espresso machine at the far RIGHT end (x=930 to 1200), a small cobalt vase with red anthurium at the far LEFT end (x=0 to 220), the middle of the slab (x=230 to 920) COMPLETELY EMPTY. Everything above is fully transparent.
+
+Save each final PNG exactly at the given path (create the folder; copy it from wherever the tool writes images; make sure the size is right and that it really is transparent where requested; if a layer comes back with a filled background, generate it once more). Work only on these files; do not touch anything else in the repository. Reply only with the list of saved paths.

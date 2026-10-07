@@ -1,0 +1,9 @@
+Create these two files (both fully OPAQUE, no transparency):
+
+1) design/generated/v2/menu-hero/room-wide.png  (2400x1100, landscape)
+The back wall of the cafe interior seen straight on. Top 20%: the white ceiling with the two thick cobalt-blue rectangular light frames seen from below in gentle perspective, their undersides glowing with a white light strip, and a few small black track spotlights. LEFT third of the wall: the portrait wall, a loose grid of about nine small expressionist portraits in black frames on saffron, cobalt and vermilion grounds (abstract painterly faces, no detail that reads as a real person). RIGHT third: a walnut bookcase with turquoise cubbies, books, a small camera, a small orange retro TV on top, beside it a fiddle-leaf fig in a pot and a brass floor lamp with a pleated cream shade. The CENTER of the wall (from x=760 to x=1640, from y=250 to y=820) must stay a PLAIN, EMPTY whitewashed wall with only the faintest texture: nothing drawn there at all (a title and a menu board are placed there in code). Bottom 20%: the same wall continues down to a pale floor line (it will be hidden behind the counter layer).
+
+2) design/generated/v2/menu-hero/room-tall.png  (1200x1600, portrait, for phones)
+The same back wall re-composed for a phone. Top 16%: the ceiling with the two cobalt light frames in perspective. A narrow strip of the portrait wall at the LEFT edge (two columns of small framed portraits, x=0 to 230) and a narrow strip of the bookcase with turquoise cubbies and the fiddle-leaf fig at the RIGHT edge (x=970 to 1200). The CENTER (x=240 to x=960, y=260 to y=1150) stays a PLAIN, EMPTY whitewashed wall, nothing drawn there. Bottom 22%: wall down to the floor line.
+
+Save each final PNG exactly at the given path (create the folder; copy it from wherever the tool writes images; make sure the size is right). Work only on these files; do not touch anything else in the repository. Reply only with the list of saved paths.

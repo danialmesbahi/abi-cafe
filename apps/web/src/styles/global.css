@@ -657,6 +657,54 @@ button:hover .arrow--fwd {
     inset 0 3px 0 rgb(27 37 99 / 0.08),
     0 0 0 4px var(--abi-200);
 }
+/* the site's search field (the menu, the voices' shelf): a white pill with its navy ink rim on a
+   navy base, the glass in blue at its start, the field itself borderless inside. Pressed it shows
+   no ring (the caret is enough), and its text is 16px so a phone never zooms in on it. */
+.searchfield {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 52px;
+  padding-inline: 1rem 0.3rem;
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-900);
+}
+.searchfield > svg {
+  flex: none;
+  color: var(--abi-600);
+}
+.searchfield input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, var(--step-0));
+  font-weight: 700;
+  outline: none;
+}
+.searchfield input::placeholder {
+  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  font-weight: 600;
+}
+.searchfield input::-webkit-search-cancel-button {
+  display: none;
+}
+.searchfield input:focus,
+.searchfield input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 
 .check {
   display: flex;

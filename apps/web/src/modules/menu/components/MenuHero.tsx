@@ -16,31 +16,30 @@ export const TABLE_CUP: Record<Daypart, string> = {
 }
 
 /**
- * The whole day on one table, each a layer of its own (public/brand/table/<name>.webp): a Persian
- * breakfast, tea with mint, dates, the café's dinner (a ciabatta sandwich, pasta with its napkin and
- * fork, a salad), a candle and the dhow stamp, all at one scale (a cup and saucer is about half a
- * plate). `d` is how far a layer drifts with the pointer and the scroll (near things move more), so
- * the table has depth. A phone sets only the `phone` ones beside the words, so the hero stays short.
+ * The things on the cloth (public/brand/table/<name>.webp, drawn at one scale: a 26 cm plate is 474 px).
+ * The two plates, with the cup between them, are the café's whole day: a Persian breakfast, the drink
+ * of the hour and its dinner (pasta); a phone shows only these. A desktop lays the rest of a real table
+ * of the café (design/references/15.jpg): the napkin with its fork and knife, a saucer of dates, the
+ * glass of water with a pothos cutting and the bamboo napkin box. `d` is how far a layer drifts with
+ * the pointer and the scroll (near things move more), so the cloth has depth.
  */
 const LAYERS = [
-  { name: 'breakfast', w: 300, h: 289, d: 1.2, phone: true },
-  { name: 'tea', w: 300, h: 269, d: 1, phone: true },
-  { name: 'dates', w: 300, h: 296, d: 0.7, phone: false },
-  { name: 'sandwich', w: 300, h: 232, d: 1.1, phone: true },
-  { name: 'pasta', w: 300, h: 240, d: 1.3, phone: true },
-  { name: 'salad', w: 300, h: 252, d: 0.9, phone: false },
-  { name: 'candle', w: 300, h: 231, d: 0.9, phone: false },
-  { name: 'coaster', w: 291, h: 300, d: 0.5, phone: false },
+  { name: 'plate-breakfast', w: 478, h: 466, d: 1.1, phone: true },
+  { name: 'plate-pasta', w: 474, h: 465, d: 1.3, phone: true },
+  { name: 'napkin-cutlery', w: 321, h: 449, d: 1.2, phone: false },
+  { name: 'dates-saucer', w: 302, h: 298, d: 0.9, phone: false },
+  { name: 'pothos', w: 472, h: 443, d: 0.6, phone: false },
+  { name: 'napkin-box', w: 279, h: 278, d: 0.7, phone: false },
 ] as const
 
 /**
- * «میز آبی»: the café table seen from above, with the whole day on it: breakfast, tea and dates, the
- * drink of this hour in the middle at its true size beside the plates (a cappuccino with a whale in its foam in the morning, an iced latte
- * at noon, karak in the late afternoon, a hot chocolate at night when the table turns navy under a
- * lamp), and the café's dinner (pasta, a ciabatta sandwich, a salad) with a candle. Each thing is a layer that drifts a little with the pointer and the
- * scroll. The words (and the day's chalkboard) sit on the start side, the table beside them, on a
- * phone too, so the hero stays short. The cup is served once the guest's hour is known (the HTML
- * stays cacheable). Only transforms and opacity move.
+ * «رومیزی آبی»: the café's own tablecloth (sky-blue gingham with a crochet lace edge, drawn from
+ * design/references/15.jpg) seen from above, with the printed menu card and a table laid on it:
+ * breakfast, the drink of this hour in the middle (a cappuccino with a whale in its foam in the
+ * morning, an iced latte at noon, karak in the late afternoon, a hot chocolate at night when the cloth
+ * dims under a lamp) and the café's dinner. The menu's bar starts just under the lace. Each thing
+ * drifts a little with the pointer and the scroll. The cup is served once the guest's hour is known
+ * (the HTML stays cacheable). Only transforms and opacity move.
  */
 export function MenuHero({ part, hello, announcement }: { part: Daypart | null; hello: string; announcement?: string | null }) {
   const ref = useRef<HTMLElement>(null)
@@ -91,12 +90,15 @@ export function MenuHero({ part, hello, announcement }: { part: Daypart | null; 
       <span className={styles.lamp} aria-hidden="true" />
       <div className={`wrap ${styles.scene}`}>
         <div className={styles.words}>
-          <p className={styles.hello} aria-live="polite">
-            {hello}
-            <span aria-hidden="true"> ☼</span>
-          </p>
-          <h1 className={styles.title}>منوی آبی</h1>
-          <p className={styles.line}>بنشین، نگاه کن، روی سینی بچین؛ آخر کار سینی را به باریستا نشان بده.</p>
+          {/* the café's printed menu card, set down on the cloth */}
+          <div className={styles.card}>
+            <p className={styles.hello} aria-live="polite">
+              {hello}
+              <span aria-hidden="true"> ☼</span>
+            </p>
+            <h1 className={styles.title}>منوی آبی</h1>
+            <p className={styles.line}>روی سینی بچین و آخر کار به باریستا نشانش بده.</p>
+          </div>
           {announcement && (
             <div className={styles.note}>
               <ChalkNote text={announcement} />
@@ -108,13 +110,13 @@ export function MenuHero({ part, hello, announcement }: { part: Daypart | null; 
           {LAYERS.map((l) => (
             <span key={l.name} className={styles.layer} data-layer={l.name} data-desk-only={l.phone ? undefined : ''} style={{ '--d': l.d } as React.CSSProperties}>
               {/* the breakfast plate is the first thing painted on a phone: fetched first, never lazily */}
-              <Image src={`/brand/table/${l.name}.webp`} alt="" width={l.w} height={l.h} sizes="(min-width: 900px) 200px, 25vw" priority={l.name === 'breakfast'} loading={l.phone ? 'eager' : 'lazy'} />
+              <Image src={`/brand/table/${l.name}.webp`} alt="" width={l.w} height={l.h} sizes="(min-width: 900px) 200px, 30vw" priority={l.name === 'plate-breakfast'} loading={l.phone ? 'eager' : 'lazy'} />
             </span>
           ))}
           {/* The cup waits for the guest's hour; its place is kept so nothing moves when it is served. */}
           {cup && (
             <span key={cup} className={styles.cup}>
-              <Image src={`/brand/table/${cup}.webp`} alt="" width={1100} height={1100} sizes="(min-width: 900px) 180px, 20vw" priority />
+              <Image src={`/brand/table/${cup}.webp`} alt="" width={1100} height={1100} sizes="(min-width: 900px) 170px, 22vw" priority />
               <svg className={styles.steam} viewBox="0 0 100 100">
                 <path d="M40 70c-8-10 10-14 2-26s8-16 4-24" />
                 <path d="M56 74c-6-10 12-14 4-26s6-16 2-22" />
@@ -123,7 +125,6 @@ export function MenuHero({ part, hello, announcement }: { part: Daypart | null; 
             </span>
           )}
         </div>
-
       </div>
     </header>
   )

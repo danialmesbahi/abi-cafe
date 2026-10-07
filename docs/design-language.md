@@ -148,21 +148,24 @@ the admin (the seed does this automatically for files it finds).
   the menu read as one place; + puts the drink on the same tray the menu shows. On the menu, a
   seasonal card wears a red tab and a red rim; its sheet says how long is left.
 
-- **The menu «منوی آبی»** opens on **«میز آبی»** (`MenuHero`): the café table seen from above with
-  the whole day on it, each thing a layer of its own (`public/brand/table/<name>.webp`, drawn from
-  above with Codex, sources and prompts in `design/generated/v2/menu-hero/`), all at one scale (a cup
-  and saucer is about half a plate): a Persian breakfast plate, tea with mint, dates, the café's
-  dinner (café food, never rice and kebab: a ciabatta sandwich, pasta with its napkin and fork, a
-  salad), a brass candle (lit, with a warm pool, at night) and the dhow stamp, and in the middle the
-  drink of this hour on its cream saucer with a sky-blue band (morning a cappuccino with a whale in
-  its foam, noon an iced latte, the late afternoon karak in an estekan, night a hot chocolate with a
-  cocoa whale; `TABLE_CUP`). Each layer drifts with the pointer and the scroll by its own depth
-  (near things more), so the table has depth; the cup is served once the guest's hour is known and
-  turns a little with the scroll. The hours are Bushehr's: morning till 11, noon till 16, the late
-  afternoon till 19 (warmer table), then night (the table turns navy under a lamp); `?hour=night`
-  previews an hour. The words and the day's chalkboard sit on the start side and the table beside
-  them, on a phone too, where the table keeps only a few things (breakfast, tea, the cup, pasta, the
-  sandwich), so the hero stays short. No keys and no meals on the hero.
+- **The menu «منوی آبی»** opens on **«رومیزی آبی»** (`MenuHero`): the café's own tablecloth seen from
+  above (sky-blue gingham with a crochet lace edge, `design/references/15.jpg`), drawn with Codex in the
+  house style and cut into a gingham tile and a lace strip (`public/brand/table/cloth-gingham-2.webp`,
+  `cloth-lace-2.webp`; source and prompt in `design/generated/v2/menu-hero/`). The cloth keeps the real
+  one's scale beside the plates (a check is about 1.6 cm next to a 26 cm plate; the lace is a narrow
+  band, never a frieze). The lace runs just above the menu's bar. On it: the café's printed menu card
+  with the title (the day's chalkboard leans on it), and things drawn whole (no plate ever cut or
+  chipped) at one scale (a cup and saucer is about half a plate). A phone keeps the café's whole day in
+  three: a Persian breakfast plate, the dinner (pasta; café food, never rice and kebab), and between
+  them the cup. A desktop lays a real table of the café around them: the napkin with fork and knife, a
+  saucer of dates, and at the far end the glass of water with a pothos cutting and the bamboo napkin
+  box, as in the photo. The cup is the drink of this hour on its cream saucer
+  with a sky-blue band (morning a cappuccino with a whale in its foam, noon an iced latte, the late
+  afternoon karak in an estekan, night a hot chocolate with a cocoa whale; `TABLE_CUP`). Each thing
+  drifts with the pointer and the scroll by its own depth; the cup is served once the guest's hour is
+  known and turns a little with the scroll. The hours are Bushehr's: morning till 11, noon till 16, the
+  late afternoon till 19 (a warmer cloth), then night (the cloth dims under a warm lamp); `?hour=night`
+  previews an hour. A phone keeps the card to its title. No keys and no meals on the hero.
   The **meals**: the café's menu is there all day; a kitchen meal (breakfast, lunch, dinner: a
   category's «کی سرو می‌شود؟», hours shared by the meal's categories, Tehran time) is a group of its
   own. The menu reads in groups, each under a navy signboard with its sign, name and hours: the meal

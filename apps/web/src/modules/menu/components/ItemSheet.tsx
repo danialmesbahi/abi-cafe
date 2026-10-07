@@ -9,6 +9,8 @@ import { DIET_TAGS } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { CupDiagram, Steam, TasteMeter } from './CupArt'
 import styles from './menu.module.css'
+import pop from './choicePop.module.css'
+import { choiceRows, defaultPicks, pickOf, signedPrice } from '../choices'
 import { SeasonLeft } from './SeasonFeature'
 
 const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) as Record<string, string>
@@ -37,7 +39,7 @@ export function ItemSheet({
   const ref = useRef<HTMLDialogElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState(0)
-  const [variant, setVariant] = useState<string | undefined>(undefined)
+  const [picks, setPicks] = useState<number[]>([])
   const start = useRef<number | null>(null)
 
   useEffect(() => {
@@ -46,12 +48,12 @@ export function ItemSheet({
     if (item && !d.open) d.showModal()
     if (!item && d.open) d.close()
     setDrag(0)
-    setVariant(item?.variants[0]?.label)
+    setPicks(item ? defaultPicks(item) : [])
   }, [item])
 
   const related = item && category ? category.items.filter((i) => i.slug !== item.slug && i.status === 'available').slice(0, 4) : []
-  const chosen = item?.variants.find((v) => v.label === variant)
-  const unitPrice = chosen?.price ?? item?.price ?? null
+  const pick = item ? pickOf(item, picks) : null
+  const unitPrice = pick?.price ?? null
   const price = showPrices ? formatPrice(unitPrice) : null
 
   return (
@@ -177,16 +179,22 @@ export function ItemSheet({
               <p className={styles.soldOutNote}>این یکی فعلاً تمام شده. از پیشخوان بپرسید چه چیزی جایش را پر می‌کند.</p>
             ) : (
               <>
-                {item.variants.length > 0 && (
-                  <div className={styles.variants} role="radiogroup" aria-label="نسخه">
-                    {item.variants.map((v) => (
-                      <button key={v.label} type="button" role="radio" aria-checked={variant === v.label} onClick={() => setVariant(v.label)}>
-                        {v.label}
-                      </button>
-                    ))}
-                  </div>
+                {choiceRows(item).map((r, n) =>
+                  r.options.length < 2 ? null : (
+                    <div key={r.name} className={pop.sheetRow}>
+                      <span className={pop.sheetName}>{r.name}</span>
+                      <div className={styles.variants} role="radiogroup" aria-label={r.name}>
+                        {r.options.map((o, k) => (
+                          <button key={o.label} type="button" role="radio" aria-checked={picks[n] === k} disabled={o.out} onClick={() => setPicks((p) => p.map((x, m) => (m === n ? k : x)))}>
+                            {o.label}
+                            {o.out ? <small> تمام شد</small> : o.note && showPrices ? <small className="num"> {signedPrice(o.note)}</small> : null}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ),
                 )}
-                <button type="button" className={styles.addBig} data-key onClick={() => onAdd(item, variant, unitPrice, artRef.current)}>
+                <button type="button" className={styles.addBig} data-key onClick={() => onAdd(item, pick?.label, unitPrice, artRef.current)}>
                   <span>به سینی اضافه کن</span>
                   {price && <span className="num">{price} تومان</span>}
                 </button>

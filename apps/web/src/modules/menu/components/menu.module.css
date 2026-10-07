@@ -14,7 +14,7 @@
 
 /* ─────────── the menu's bar: the header's own signboard (global .signboard) holding the search,
    the die, the moods, the meals and the categories, every control from the design system (the
-   search is a .input--slot, the die a round red .btn, the moods .toggle keys that stay down).
+   search is the site's .searchfield, the moods .toggle keys that stay down).
    On a phone it lies on the table's edge under the hero, then stays at the top while reading in
    the header's place (the menu holds the header tucked away, HeaderShell), two tiers high and
    always the same height: the search key, the meals and the moods' key; then every meal's
@@ -37,9 +37,10 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'search search die'
+    'search search search'
     'ask ask ask'
     'moods moods moods'
+    'tools tools tools'
     'meals meals meals'
     'cats cats cats';
   align-items: center;
@@ -49,38 +50,48 @@
 .ask {
   display: contents;
 }
+/* the search: the site's own field (.searchfield, global.css) */
 .search {
   grid-area: search;
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.search > svg {
-  position: absolute;
-  inset-inline-start: 1rem;
-  color: var(--abi-900);
-  pointer-events: none;
-}
-.search input {
-  min-height: 50px;
-  padding-inline: 2.8rem;
-  font-size: var(--step-0);
-}
-.search input::-webkit-search-cancel-button {
-  display: none;
 }
 .searchClear {
-  position: absolute;
-  inset-inline-end: 4px;
+  flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border: 0;
-  background: none;
+  border-radius: 50%;
+  background: var(--abi-100);
   color: var(--abi-900);
   cursor: pointer;
+}
+/* a desktop's side menu: the flavour map and the die, a row of their own under the moods */
+.tools {
+  grid-area: tools;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-block-start: 0.9rem;
+  padding-block-start: 0.9rem;
+  border-top: 1.5px dashed rgb(27 37 99 / 0.22);
+}
+.tools :global(.btn) {
+  min-height: 46px;
+  padding-inline: 0.8em;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.tools :global(.btn)[aria-pressed='true'] {
+  --btn-face: var(--abi-900);
+  color: var(--cream);
+}
+.toolDie .dieCount {
+  inset-block-start: -8px;
+  inset-inline-start: -6px;
+}
+.toolDie[data-rolling] svg {
+  animation: roll 650ms var(--ease-stamp);
 }
 /* the search folded into a round key (only while stuck beside the meals) */
 .searchKey.searchKey {
@@ -89,15 +100,7 @@
   --btn-size: 44px;
   --depth: 3px;
 }
-/* the die: a round red key (doubled class so it wins over global.css whatever the build's order) */
-.die.die {
-  grid-area: die;
-  --btn-size: 50px;
-  color: var(--abi-900);
-}
-.die svg {
-  flex: none;
-}
+/* the die's count when moods are on (the dock's die, the side menu's) */
 .dieCount {
   position: absolute;
   inset-block-start: -6px;
@@ -114,8 +117,15 @@
   font-size: 0.72rem;
   font-weight: 900;
 }
-.die[data-rolling] svg {
-  animation: roll 650ms var(--ease-stamp);
+@keyframes fieldIn {
+  from {
+    opacity: 0.4;
+    clip-path: inset(0 0 0 82% round 26px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 26px);
+  }
 }
 @keyframes roll {
   0% {
@@ -156,13 +166,10 @@
   gap: 0.35rem;
   padding-inline: 0.6rem 0.8rem;
 }
-.mood[aria-pressed='true']:not(.moodMap)::after {
+.mood[aria-pressed='true']::after {
   content: '✕';
   font-size: 0.66rem;
   opacity: 0.7;
-}
-.moodMap {
-  border-style: dashed;
 }
 
 /* the meals (when the kitchen has any): breakfast, the café, dinner, on a navy track; the one you
@@ -285,7 +292,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .catChip:hover {
-  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-900);
 }
 .catDisc {
   display: grid;
@@ -293,11 +300,8 @@
   width: 36px;
   height: 36px;
   flex: none;
-  border-radius: 50%;
-  background: #fffaf0;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.28);
+  border-radius: 9px;
   color: var(--abi-700);
-  overflow: hidden;
 }
 .catDisc img {
   width: 36px;
@@ -306,31 +310,39 @@
   scale: 1.25;
   translate: 0 2px;
 }
+/* how many: a quiet number after the name */
 .catCount {
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding-inline: 6px;
-  border-radius: 11px;
-  background: rgb(27 37 99 / 0.09);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgb(27 37 99 / 0.55);
 }
-.catChip[data-meal] .catDisc,
-.catChip[data-meal] .catCount {
-  background: #fbf1d6;
+.catChip[data-meal] .catDisc {
   color: #85600a;
+}
+.catChip[data-meal][aria-current='true'] .catDisc {
+  color: #f6d48a;
+}
+.catChip[aria-current='true'] {
+  color: var(--abi-900);
+}
+/* the one being read: a navy tab with cream words, its drawing standing up out of it (as the menu's
+   drinks rise past their cards); the drawings stand on their own, on nothing */
+.catChip {
+  position: relative;
 }
 .catChip[aria-current='true'] {
   background: var(--abi-900);
   color: var(--cream);
 }
-.catChip[aria-current='true'] .catDisc {
-  box-shadow: inset 0 0 0 1.5px var(--cream);
-}
 .catChip[aria-current='true'] .catCount {
-  background: var(--abi-400);
-  color: var(--abi-950);
+  color: rgb(251 243 220 / 0.7);
+}
+.catDisc {
+  transition: transform 280ms var(--ease-stamp);
+}
+.catChip[aria-current='true'] .catDisc {
+  transform: translateY(-6px) scale(1.3);
+  filter: drop-shadow(0 4px 3px rgb(14 18 56 / 0.35));
 }
 .catChip[aria-disabled='true'] {
   opacity: 0.35;
@@ -383,12 +395,28 @@
    the meals' place, the key becoming its ×). Below: every meal's categories on one rail, each
    meal's name before its own; swiped by hand into the breakfast's, the track turns to breakfast. */
 @media (max-width: 999px) {
+  /* no board behind the bar: each part stands on its own over the page, the round keys at the
+     size and in the columns of the back-to-top key (under the search) and the mini player (under
+     the moods' key), the page showing between them */
+  .barShell.barShell {
+    margin-inline: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
   .moodBar {
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
     grid-template-areas:
       'skey meals mkey'
       'cats cats cats';
-    column-gap: 6px;
-    padding: 6px 8px 4px;
+    column-gap: 8px;
+    row-gap: 8px;
+    padding: 0 16px;
+  }
+  .moodBar > *,
+  .ask > * {
+    pointer-events: auto;
   }
   .barShell:not([data-meals]) .moodBar {
     grid-template-areas:
@@ -401,12 +429,18 @@
       'cats cats cats';
   }
   .askMood,
-  .die.die {
+  .tools {
     display: none;
   }
   .barShell[data-meals] .searchKey.searchKey {
     display: inline-flex;
-    --btn-size: 46px;
+  }
+  .searchKey.searchKey,
+  .moodKey.moodKey {
+    --btn-size: 52px;
+    box-shadow:
+      0 var(--depth) 0 var(--btn-base),
+      0 8px 14px -8px rgb(14 18 56 / 0.55);
   }
   .barShell[data-meals]:not([data-searching]) .search,
   .barShell[data-searching] .mealTabs,
@@ -417,20 +451,24 @@
     display: inline-flex;
   }
   .search input {
-    min-height: 46px;
-    font-size: 0.95rem;
+    font-size: 16px;
+  }
+  /* while a search shows its few results the page keeps a screen's height, so the bar stays put */
+  .main {
+    min-height: 100dvh;
   }
 
-  /* the meals: their navy track, a line high; the one being read stands on it */
+  /* the meals: their navy track, as high as the keys beside it; the one being read stands on it */
   .mealTabs {
     margin: 0;
-    padding: 3px;
-    border-radius: 14px;
+    padding: 4px 4px 5px;
+    border-radius: 16px;
+    box-shadow: 0 8px 14px -8px rgb(14 18 56 / 0.55);
   }
   .mealTab {
-    min-height: 40px;
+    min-height: 43px;
     padding-inline: 4px;
-    border-radius: 11px;
+    border-radius: 12px;
   }
   .mealTab svg {
     display: none;
@@ -450,36 +488,68 @@
     color: transparent;
   }
 
-  /* the categories: one rail, the far end fading where more waits */
+  /* the categories: their own small signboard, one rail, the far end fading where more waits */
   .cats {
-    margin-block-start: 6px;
-    padding-block-start: 4px;
+    margin: 0;
+    padding: 6px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--board, #f8f1df);
+    box-shadow:
+      0 0 0 2px var(--abi-900),
+      inset 0 0 0 4px var(--board, #f8f1df),
+      inset 0 0 0 5px #1b25634d,
+      0 14px 26px -14px rgb(14 18 56 / 0.6);
   }
   .catScroll {
-    margin-inline: -8px;
-    padding-inline: 8px;
+    margin: 0;
+    padding-inline: 2px;
+    border-radius: 14px;
     mask-image: linear-gradient(to right, transparent 0, #000 18px);
+  }
+  .catScroll {
+    gap: 2px;
   }
   .catChip {
     min-height: 44px;
+    gap: 6px;
+    padding-inline: 4px 8px;
+    border-radius: 0;
+    color: rgb(27 37 99 / 0.7);
+    font-size: 0.8rem;
+    font-weight: 800;
+    transition: color 160ms ease;
+  }
+  .catChip {
+    border-radius: 14px;
+  }
+  .catScroll {
+    padding-block-start: 8px;
+    margin-block-start: -8px;
   }
   .catDisc,
   .catDisc img {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
+  }
+
+  /* the search opens out of its key, the field growing from the start side */
+  .barShell[data-searching] .search {
+    animation: fieldIn 360ms var(--ease-slide) both;
   }
   .railMeal {
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     min-height: 44px;
-    margin-inline-start: 6px;
-    padding-inline: 10px 4px;
+    margin-inline: 14px 2px;
+    padding-inline: 12px 4px;
     border-inline-start: 1.5px dashed rgb(27 37 99 / 0.3);
-    color: var(--fg-muted);
-    font-size: 0.72rem;
-    font-weight: 900;
+    color: var(--abi-900);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1;
     white-space: nowrap;
     cursor: pointer;
   }
@@ -488,16 +558,19 @@
     padding-inline-start: 2px;
     border: 0;
   }
+  .railMeal[data-closed] {
+    color: rgb(27 37 99 / 0.6);
+  }
   .railMeal svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
   }
 
   /* the moods: a signboard that drops from the bar over the page (nothing under it moves) */
   .moodPanel {
     position: absolute;
     z-index: 2;
-    inset-inline: 0;
+    inset-inline: 16px;
     top: calc(100% + 8px);
     display: none;
     gap: 0.8rem;
@@ -534,24 +607,21 @@
   .moodPanel .mood {
     min-height: 44px;
   }
-  .moodPanel .moodMap {
-    display: none;
-  }
   .moodPanelFoot {
     display: flex;
     gap: 0.5rem;
   }
-  .moodPanelFoot .btn:first-child {
+  .moodPanelFoot :global(.btn):first-child {
     flex: 1;
   }
 
-  /* the dock: a small signboard between the back-to-top key (start) and the mini player (end),
-     on their line and their height; it never covers either */
+  /* the dock: three keys of their own (no board behind them), on the line and at the size of the
+     back-to-top key (start) and the mini player (end), between them: the map, the tray, the die */
   .dock {
     position: fixed;
     z-index: 30;
     inset-inline: 76px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(18px + env(safe-area-inset-bottom));
     display: flex;
     justify-content: center;
     pointer-events: none;
@@ -559,66 +629,38 @@
   .dockBoard {
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 4px;
-    border-radius: 20px;
+    gap: 10px;
+  }
+  /* the dock lets taps through between its keys; the tray's sheet (a dialog inside it) takes them */
+  .dock dialog {
     pointer-events: auto;
   }
-  .dockKey,
-  .dockBoard .trayBtn {
-    position: relative;
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 1px;
-    width: 54px;
-    min-height: 48px;
-    padding: 0;
-    border: 0;
-    border-radius: 14px;
-    background: none;
-    color: var(--abi-900);
-    font: inherit;
-    font-size: 0.6rem;
-    font-weight: 900;
-    line-height: 1.3;
-    white-space: nowrap;
-    cursor: pointer;
-    box-shadow: none;
-    transition:
-      background-color var(--t-fast),
-      transform 120ms var(--ease-light);
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
+  .dockKey.dockKey {
+    display: inline-flex;
+    --btn-size: 52px;
+    pointer-events: auto;
+    box-shadow:
+      0 var(--depth) 0 var(--btn-base),
+      0 8px 14px -8px rgb(14 18 56 / 0.55);
   }
-  .dockKey:active,
-  .dockBoard .trayBtn:active {
-    transform: translateY(1px);
+  .dockKey svg {
+    width: 24px;
+    height: 24px;
   }
-  .dockKey[aria-pressed='true'] {
+  .dockKey.dockKey[aria-pressed='true'] {
     background: var(--abi-900);
     color: var(--cream);
   }
-  .dockKey svg {
-    width: 22px;
-    height: 22px;
-  }
   .dockDie .dieCount {
-    inset-block-start: -2px;
+    inset-block-start: -6px;
     inset-inline-start: auto;
-    inset-inline-end: 0;
-    min-width: 20px;
-    height: 20px;
-    font-size: 0.66rem;
+    inset-inline-end: -6px;
   }
   .dockDie[data-rolling] svg {
     animation: roll 650ms var(--ease-stamp);
   }
-  .dockKey:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
-  /* the tray on the dock: its navy key, always there; its count in red once something is on it */
+  /* the tray in the middle: its navy key, a pill as high as the round keys; asleep while empty,
+     its count in red once something is on it */
   .dockBoard .trayBar.trayBar {
     position: static;
     display: contents;
@@ -627,30 +669,44 @@
     transition: none;
   }
   .dockBoard .trayBtn {
-    background: var(--abi-900);
-    color: var(--cream);
+    width: auto;
+    min-height: 52px;
+    gap: 6px;
+    padding-inline: 10px 14px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    box-shadow:
+      0 4px 0 var(--abi-950),
+      0 8px 14px -8px rgb(14 18 56 / 0.55);
+    transition: transform 120ms var(--ease-light);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .dockBoard .trayBtn:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--abi-950);
   }
   .dockBoard .trayBtn:disabled {
-    background: rgb(27 37 99 / 0.12);
-    color: var(--abi-900);
+    background: #f8f1df;
+    color: rgb(27 37 99 / 0.55);
+    box-shadow:
+      0 0 0 2px rgb(27 37 99 / 0.35),
+      0 4px 0 2px rgb(27 37 99 / 0.2);
     cursor: default;
   }
   .dockBoard .trayIcon {
-    width: 24px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
     background: none;
     color: inherit;
   }
   .dockBoard .trayIcon svg {
-    width: 24px;
-    height: 18px;
+    width: 26px;
+    height: 20px;
   }
   .dockBoard .trayCount {
-    top: -8px;
-    inset-inline-end: -14px;
-    min-width: 20px;
-    height: 20px;
-    font-size: 0.66rem;
+    top: -10px;
+    inset-inline-end: -8px;
   }
   .dockBoard .trayBtn:disabled .trayCount {
     display: none;
@@ -661,67 +717,132 @@
   .dockBoard .trayTotal {
     display: none;
   }
-  /* narrow phones (360–380px): the keys close up so the dock keeps clear of both corner keys */
+  /* narrow phones (360–380px): the tray keeps its drawing and count, its words go to the reader */
   @media (max-width: 380px) {
-    .dockKey,
+    .dockBoard .trayLabel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
     .dockBoard .trayBtn {
-      width: 50px;
+      padding-inline: 14px;
     }
   }
 }
 
-/* a meal's head on the page: a navy signboard with its sign, its name, its hours */
+/* a meal's head on the page: its chapter opens on its own table, drawn from above (the café's bar on
+   the wool runner, the breakfast on the gingham, the dinner on the walnut slab by candle), then its
+   sign in a medallion of its own light, its name large in Lalezar and its hours. The meal being
+   served wears a red «الان» stamp on its picture; one out of its hours is quieter, its picture's
+   colours softened under a dashed frame. */
 .mealGroup + .mealGroup {
-  margin-block-start: var(--s5);
+  margin-block-start: var(--s6);
 }
 .mealHead {
-  display: flex;
+  --mh-disc: var(--abi-900);
+  --mh-sign: var(--cream);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'art art'
+    'sign words';
   align-items: center;
-  gap: 0.8rem;
-  margin-block-start: var(--s4);
-  padding: 1rem 1.15rem;
-  border-radius: 20px;
-  background: var(--abi-900);
-  color: var(--cream);
-  box-shadow:
-    inset 0 0 0 4px var(--abi-900),
-    inset 0 0 0 5px rgb(251 243 220 / 0.35);
+  column-gap: 0.8rem;
+  row-gap: 0.9rem;
+  margin-block: var(--s5) var(--s2);
+  color: var(--abi-900);
   scroll-margin-top: calc(var(--rail-top) + 200px);
 }
+.mealArt {
+  grid-area: art;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 1;
+  border-radius: 22px;
+  /* its table's own colour while the drawing loads */
+  background: var(--mh-table, #d9b98c);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    0 18px 34px -24px rgb(14 18 56 / 0.7);
+}
+.mealArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .mealHead svg {
-  flex: none;
-  width: 34px;
-  height: 34px;
+  grid-area: sign;
+  box-sizing: content-box;
+  width: 30px;
+  height: 30px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--mh-disc);
+  color: var(--mh-sign);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    0 3px 0 2px var(--abi-950);
+}
+.mealHead > div {
+  grid-area: words;
+  display: grid;
+  justify-items: start;
+  min-width: 0;
 }
 .mealTitle {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--step-2);
-  line-height: 1.2;
+  font-size: var(--step-3);
+  line-height: 1.1;
+  text-shadow: 0.04em 0.045em 0 var(--abi-300);
 }
 .mealHead p {
   font-size: var(--step--1);
-  color: var(--abi-300);
+  font-weight: 700;
+  color: var(--fg-muted);
 }
 .mealNow {
-  margin-inline-start: auto;
-  padding: 0 0.6rem;
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  padding: 0.1rem 0.75rem;
   border-radius: var(--r-pill);
   background: var(--red);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 900;
+  rotate: -6deg;
+  box-shadow: 0 0 0 3px #fff;
 }
-/* a meal out of its hours: the cream board, its frame dashed */
-.mealHead[data-closed] {
-  background: #f8f1df;
-  color: var(--abi-900);
-  box-shadow: 0 0 0 2px var(--abi-900);
-  outline: 1.5px dashed rgb(27 37 99 / 0.4);
-  outline-offset: -7px;
+/* each meal's sign in its own light: the breakfast's sunrise, the dinner's night */
+.mealGroup[data-meal='breakfast'] .mealHead {
+  --mh-table: #8fbbe6;
+  --mh-disc: linear-gradient(180deg, #fbe2a6 0%, #f2a65e 100%);
+  --mh-sign: var(--abi-900);
 }
-.mealHead[data-closed] p {
-  color: var(--fg-muted);
+.mealGroup[data-meal='dinner'] .mealHead {
+  --mh-table: #4a2a18;
+  --mh-disc: radial-gradient(circle at 70% 30%, #3a4aa8 0%, #141a46 70%);
+  --mh-sign: #fde9b0;
+}
+/* out of its hours: the picture softened under a dashed frame, the name quieter */
+.mealHead[data-closed] .mealArt img {
+  filter: saturate(0.6) brightness(0.97);
+}
+.mealHead[data-closed] .mealArt::after {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 2px dashed rgb(251 243 220 / 0.85);
+  border-radius: 14px;
+}
+.mealHead[data-closed] .mealTitle {
+  color: rgb(27 37 99 / 0.75);
 }
 
 /* ─────────── a desktop: the bar is a side menu that stays beside the menu while it scrolls */
@@ -743,15 +864,33 @@
   }
   .barShell {
     top: calc(var(--rail-top) + 1rem);
-    max-height: calc(100dvh - var(--rail-top) - 2rem);
+    /* short: the controls and a window onto the categories (the list scrolls), never past the screen */
+    max-height: min(38rem, calc(100dvh - var(--rail-top) - 2rem));
     margin: 0;
     border-radius: 22px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    /* the controls stay put; only the list of categories under them scrolls (with no scrollbar:
+       the site shows none) */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
   .moodBar {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
     padding: 1rem;
+  }
+  .cats {
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    /* the list fades at its foot where more waits */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  }
+  .cats::-webkit-scrollbar {
+    display: none;
   }
   .moods {
     flex-wrap: wrap;
@@ -773,6 +912,53 @@
   }
   .catCount {
     margin-inline-start: auto;
+  }
+  /* the side menu, as an index: each meal a head in the display face, its categories under it */
+  .railMeal {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-block: 0.9rem 0.25rem;
+    padding-inline: 4px;
+    color: var(--abi-900);
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .railMeal:first-child {
+    margin-block-start: 0;
+  }
+  .railMeal[data-closed] {
+    color: rgb(27 37 99 / 0.6);
+  }
+  .railMeal svg {
+    width: 22px;
+    height: 22px;
+  }
+  .catChip {
+    margin-inline-start: 0.6rem;
+    padding-inline: 4px 0.6rem;
+    border-radius: 12px;
+    color: rgb(27 37 99 / 0.75);
+    font-weight: 800;
+    transition:
+      background-color var(--t-fast),
+      color var(--t-fast),
+      box-shadow var(--t-fast);
+  }
+  .catChip:hover {
+    background: rgb(27 37 99 / 0.05);
+  }
+  .catChip[aria-current='true'],
+  .catChip[aria-current='true']:hover {
+    background: var(--abi-900);
+  }
+
+  .catDisc,
+  .catDisc img {
+    width: 30px;
+    height: 30px;
   }
   .mealTab {
     flex-direction: column;
@@ -938,19 +1124,6 @@
   background: none;
   font: inherit;
   cursor: pointer;
-}
-@media (min-width: 900px) {
-  .dieSheet {
-    inset: auto 0 0 0;
-    width: min(32rem, 100% - 2rem);
-    height: auto;
-    max-height: 92dvh;
-    margin-inline: auto;
-    border-radius: 26px 26px 0 0;
-  }
-  .dieSheet[open] {
-    animation-name: sheetUp;
-  }
 }
 
 /* ─────────── only this season: one quiet line, never louder than the menu */
@@ -1213,20 +1386,22 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* every drawing in the same box, standing on the same line */
+/* every drawing in the same box, standing on the same line, inside the card (it never pokes past
+   the card's edge, not even when it lifts under the mouse) */
 .cardArt {
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  height: clamp(132px, 36vw, 210px);
-  margin: calc(-1 * var(--s4)) -0.3rem 0;
+  height: clamp(124px, 33vw, 196px);
+  margin: 0.7rem -0.3rem 0;
 }
 .cardImg {
   width: auto;
-  height: 100%;
-  max-width: 100%;
+  /* a little headroom for the lift under the mouse */
+  height: 94%;
+  max-width: 94%;
   object-fit: contain;
   transition: transform 460ms var(--ease-stamp);
   transform-origin: 50% 88%;
@@ -1242,7 +1417,7 @@
 }
 @media (hover: hover) {
   .card:hover .cardImg {
-    transform: translateY(-8px) rotate(-3deg);
+    transform: translateY(-5px) rotate(-2deg);
   }
 }
 .cardHit:active .cardImg {
@@ -1323,9 +1498,16 @@
   margin-block-start: 0.55rem;
   padding-inline-end: 52px;
 }
+/* the price never runs under the + key: when the card is narrow the unit drops under the number */
 .cardPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25rem;
+  min-width: 0;
   font-weight: 900;
   font-size: var(--step-0);
+  line-height: 1.25;
   color: var(--abi-900);
   white-space: nowrap;
 }
@@ -1343,8 +1525,8 @@
     padding: 0 0.75rem 0.65rem;
   }
   .cardArt {
-    height: clamp(104px, 28vw, 132px);
-    margin-block-start: calc(-1 * var(--s3));
+    height: clamp(100px, 27vw, 126px);
+    margin-block-start: 0.55rem;
   }
   .cardBody {
     padding-block-start: 0.45rem;
@@ -1608,33 +1790,37 @@
     transform: translateY(100%);
   }
 }
+/* a desktop: every sheet (a drink, the die's pick, the tray) is a card in the middle of the screen
+   over the dimmed page, as on a phone it is a sheet over it; it settles in softly */
 @media (min-width: 900px) {
   .sheet {
-    inset: 0 auto 0 0;
-    width: min(30rem, 42vw);
-    max-height: 100dvh;
-    height: 100dvh;
-    border-radius: 0 26px 26px 0;
-  }
-  [dir='ltr'] .sheet {
-    inset: 0 0 0 auto;
-    border-radius: 26px 0 0 26px;
+    inset: 0;
+    width: min(34rem, 92vw);
+    height: fit-content;
+    max-height: 88dvh;
+    margin: auto;
+    border-radius: 26px;
+    box-shadow: 0 30px 80px -30px rgb(14 18 56 / 0.6);
   }
   .sheet[open] {
-    animation-name: sheetSide;
+    animation-name: sheetPop;
   }
-  [dir='ltr'] .sheet[open] {
-    animation-name: sheetSideLtr;
+  .dieSheet {
+    width: min(30rem, 92vw);
+  }
+  /* the barista's card still takes the whole screen */
+  .traySheet[data-barista] {
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
   }
 }
-@keyframes sheetSide {
+@keyframes sheetPop {
   from {
-    transform: translateX(-100%);
-  }
-}
-@keyframes sheetSideLtr {
-  from {
-    transform: translateX(100%);
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
   }
 }
 .sheetBody {

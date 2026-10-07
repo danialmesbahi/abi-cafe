@@ -1,59 +1,66 @@
-/* ═══════════════════════════════════════ «میز آبی»
-   The menu's hero: the café table from above, with the whole day on it at one scale. The words
-   sit on the start side and the table beside them (on a phone too, with fewer things), so it stays
-   short and the menu's bar and the first drinks show under it. --on is the ink of the words
-   (navy by day, cream at night). */
+/* ═══════════════════════════════════════ «رومیزی آبی»
+   The menu's hero: the café's own gingham tablecloth from above, its crochet lace along the bottom
+   edge (the menu's bar starts just under it), the printed menu card on the start side and three things
+   on the end side: breakfast, the cup of this hour, dinner. Short, so the bar and the first drinks
+   show under it. */
 
 .table {
   --s: 0;
-  --table: #f3ead9;
-  --on: var(--abi-900);
-  --on-soft: var(--fg-muted);
   position: relative;
   isolation: isolate;
   overflow: clip;
   margin-block-start: calc(-1 * var(--header-space));
-  /* the menu's bar lies over the last --s3 of it, like a sign set down on the table's edge */
-  padding-block: calc(var(--header-space) + var(--s1)) calc(var(--s3) + var(--s3));
-  background: var(--table);
-  color: var(--on);
-  transition: background-color 1.2s ease;
+  /* --k: the cloth's scale (drawing px → screen px), set so a check is about 1.6 cm beside a 26 cm
+     plate, as on the real cloth; --gap: how much of the hero's foot the menu's bar covers, under the lace */
+  --k: 0.185;
+  --gap: 1.3rem;
+  --strip: calc(196px * var(--k));
+  padding-block: calc(var(--header-space) + var(--s0)) calc(var(--gap) + var(--strip));
+  background: var(--paper);
+  color: var(--abi-900);
 }
-/* plaster grain: the table's own surface */
-.table::before {
+/* the cloth itself, drawn in the house style (design/references/15.jpg) and cut into two pieces of the
+   same width that tile sideways: the gingham, which also tiles upwards, and the strip at its foot with
+   the lace, transparent under and through it so the page shows through. The gingham ends where the
+   strip begins, so the checks run on into it without a seam. */
+.table::before,
+.table::after {
   content: '';
   position: absolute;
-  inset: 0;
   z-index: -2;
-  opacity: 0.55;
-  mix-blend-mode: multiply;
+  inset-inline: 0;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .33  0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  transition: filter 1.2s ease;
+}
+.table::before {
+  inset-block: 0 calc(var(--gap) + var(--strip) - 1px);
+  background: url('/brand/table/cloth-gingham-2.webp') center bottom / calc(1098px * var(--k)) calc(176px * var(--k)) repeat;
+}
+.table::after {
+  inset-block-end: var(--gap);
+  height: var(--strip);
+  background: url('/brand/table/cloth-lace-2.webp') center bottom / calc(1098px * var(--k)) var(--strip) repeat-x;
 }
 
-/* the hours: warmer in the late afternoon; at night the table turns navy under a warm lamp */
-.table[data-part='evening'] {
-  --table: #f0dcc0;
+/* the hours: warmer in the late afternoon; at night the cloth dims a little under a warm lamp */
+.table[data-part='evening']::before,
+.table[data-part='evening']::after {
+  filter: sepia(0.18) saturate(1.05);
 }
-.table[data-part='night'] {
-  --table: #1d2a5c;
-  --on: var(--cream);
-  --on-soft: color-mix(in oklab, var(--cream) 80%, var(--abi-400));
-}
-.table[data-part='night']::before {
-  opacity: 0.3;
-  mix-blend-mode: overlay;
+.table[data-part='night']::before,
+.table[data-part='night']::after {
+  filter: brightness(0.86) saturate(0.92);
 }
 .lamp {
   display: none;
   position: absolute;
   z-index: -1;
-  inset-block-start: -20%;
+  inset-block-start: -30%;
   inset-inline-end: -10%;
-  width: 70%;
-  height: 140%;
+  width: 75%;
+  height: 150%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgb(255 214 140 / 0.28), transparent);
+  background: radial-gradient(closest-side, rgb(255 214 140 / 0.3), transparent);
   filter: blur(20px);
 }
 .table[data-part='night'] .lamp {
@@ -63,57 +70,77 @@
 .scene {
   position: relative;
   display: grid;
-  /* the words on the start side, the table beside them */
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  /* the card on the start side, the things beside it */
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   align-items: center;
-  gap: var(--s2);
+  gap: var(--s1);
 }
 
-/* ─── the words, on the open table */
+/* ─── the printed menu card, set down a little askew */
 .words {
   display: grid;
   justify-items: start;
-  gap: 0.25rem;
+  gap: var(--s0);
   min-width: 0;
 }
+.card {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  padding: 0.7rem 0.85rem 0.75rem;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--abi-900);
+  rotate: -1.6deg;
+  box-shadow:
+    0 1px 1px rgb(27 37 99 / 0.12),
+    4px 8px 14px -6px rgb(27 37 99 / 0.3);
+}
+/* the printer's double rule around the card */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in oklab, var(--abi-900) 28%, transparent);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px color-mix(in oklab, var(--abi-900) 14%, transparent);
+  pointer-events: none;
+}
 .hello {
-  padding: 0.05rem 0.7rem;
+  padding: 0.05rem 0.6rem;
   border-radius: var(--r-pill);
-  background: var(--on);
-  color: var(--table);
+  background: var(--abi-900);
+  color: var(--paper);
   font-weight: 800;
-  font-size: 0.76rem;
-  transition: background-color 1.2s ease;
+  font-size: 0.72rem;
 }
 .title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.3rem, 10.5vw, 6.2rem);
-  line-height: 1.1;
-  color: var(--on);
+  font-size: clamp(2rem, 9vw, 4.4rem);
+  line-height: 1.15;
+  color: var(--abi-900);
   text-shadow: 0.04em 0.045em 0 var(--abi-300);
 }
-.table[data-part='night'] .title {
-  text-shadow: 0.04em 0.045em 0 var(--abi-600);
-}
 .line {
-  max-width: 28rem;
-  color: var(--on-soft);
-  font-size: var(--step--1);
-  line-height: 1.8;
+  max-width: 22rem;
+  color: var(--fg-muted);
+  font-size: 0.78rem;
+  line-height: 1.7;
 }
-/* the day's chalkboard, under the words */
+/* the day's chalkboard, under the card */
 .note {
+  position: relative;
   justify-self: stretch;
-  margin-block-start: 0.35rem;
 }
 .note > * {
   margin-block-start: 0;
 }
 @media (max-width: 899px) {
+  /* a phone keeps the card to its title: the tray in the dock says the rest */
   .line {
-    font-size: 0.8rem;
-    line-height: 1.75;
+    display: none;
   }
   .note > * {
     padding: 6px 10px 8px;
@@ -127,15 +154,15 @@
   }
 }
 
-/* ─── the whole day on one table, at one scale (a cup and saucer is about half a plate): each thing
-   a layer that drifts with the pointer and the scroll (--d: how near it is). A phone shows only a
-   few of them beside the words; positions are a phone's first, then a desktop's. */
+/* ─── the three things on the cloth, at one scale (a cup and saucer is about half a plate): each a
+   layer that drifts with the pointer and the scroll (--d: how near it is). A phone's places first,
+   then a desktop's. */
 .spot {
   --px: 0;
   --py: 0;
   position: relative;
   width: 100%;
-  aspect-ratio: 0.92;
+  aspect-ratio: 0.9;
 }
 .spot img {
   display: block;
@@ -148,75 +175,44 @@
   position: absolute;
   pointer-events: none;
   rotate: var(--r);
-  transform: translate3d(calc(var(--px) * var(--d) * -12px), calc(var(--py) * var(--d) * -9px + var(--s) * var(--d) * -40px), 0);
+  transform: translate3d(calc(var(--px) * var(--d) * -12px), calc(var(--py) * var(--d) * -9px + var(--s) * var(--d) * -30px), 0);
   transition: transform 600ms var(--ease-light);
 }
 .layer img {
-  filter: drop-shadow(5px 8px 6px rgb(27 37 99 / 0.18));
+  filter: drop-shadow(4px 7px 5px rgb(27 37 99 / 0.22));
 }
 .layer[data-desk-only] {
   display: none;
 }
-.layer[data-layer='breakfast'] {
+.layer[data-layer='plate-breakfast'] {
   --r: -9deg;
-  width: 46%;
-  inset-inline-start: 0;
-  inset-block-start: -2%;
+  width: 62%;
+  inset-inline-start: 38%;
+  inset-block-start: -6%;
 }
-.layer[data-layer='tea'] {
-  --r: 8deg;
-  width: 31%;
-  inset-inline-start: 64%;
-  inset-block-start: 6%;
-}
-.layer[data-layer='sandwich'] {
-  --r: -8deg;
-  width: 38%;
-  inset-inline-start: -2%;
-  inset-block-start: 68%;
-}
-.layer[data-layer='pasta'] {
-  --r: 6deg;
-  width: 46%;
-  inset-inline-start: 50%;
-  inset-block-start: 66%;
-}
-.layer[data-layer='dates'] {
-  --r: -14deg;
-}
-.layer[data-layer='salad'] {
-  --r: -10deg;
-}
-.layer[data-layer='candle'] {
-  --r: -6deg;
-}
-.layer[data-layer='coaster'] {
-  --r: -10deg;
-}
-/* at night the candle is lit: a warm pool around it */
-.table[data-part='night'] .layer[data-layer='candle']::before {
-  content: '';
-  position: absolute;
-  inset: -60%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 214 140 / 0.35), transparent);
+.layer[data-layer='plate-pasta'] {
+  --r: 7deg;
+  width: 60%;
+  inset-inline-start: 30%;
+  inset-block-start: 50%;
 }
 .cup {
   position: absolute;
   z-index: 1;
-  width: 32%;
-  inset-inline-start: 34%;
-  inset-block-start: 37%;
+  width: 37%;
+  inset-inline-start: 0;
+  inset-block-start: 26%;
   rotate: calc(var(--s) * 30deg - 8deg);
   translate: calc(var(--px) * -6px) calc(var(--py) * -5px);
   transition: translate 600ms var(--ease-light);
 }
 .cup img {
   width: 100%;
-  filter: drop-shadow(8px 11px 8px rgb(27 37 99 / 0.2));
+  filter: drop-shadow(6px 9px 7px rgb(27 37 99 / 0.24));
 }
+.table[data-part='night'] .layer img,
 .table[data-part='night'] .cup img {
-  filter: drop-shadow(8px 11px 11px rgb(5 8 30 / 0.55));
+  filter: drop-shadow(6px 10px 10px rgb(5 8 30 / 0.6));
 }
 .steam {
   position: absolute;
@@ -226,7 +222,7 @@
 }
 .steam path {
   fill: none;
-  stroke: rgb(255 255 255 / 0.4);
+  stroke: rgb(255 255 255 / 0.55);
   stroke-width: 3.5;
   stroke-linecap: round;
   filter: blur(2px);
@@ -236,7 +232,7 @@
   display: none;
 }
 
-/* ─── motion: the cup is served (it slides onto the table and settles), then steams */
+/* ─── motion: the cup is served (it slides onto the cloth and settles), then steams */
 @media (prefers-reduced-motion: no-preference) {
   .cup {
     animation: serve 900ms var(--ease-stamp) both;
@@ -281,71 +277,85 @@
   }
 }
 
-/* ─── a desktop: the words and the chalkboard on the start side, the whole table beside them */
+/* ─── a desktop: the card and the chalkboard on the start side, the three things in a loose row */
 @media (min-width: 900px) {
+  /* the plates are bigger here, so is the cloth; the bar sits beside the menu, not over the lace */
   .table {
-    padding-block: calc(var(--header-space) + var(--s3)) var(--s4);
+    --k: 0.3;
+    --gap: 0px;
+    padding-block: calc(var(--header-space) + var(--s2)) calc(var(--strip) + var(--s1));
   }
   .scene {
-    width: min(100% - 2 * var(--gutter), 76rem);
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    column-gap: var(--s5);
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    column-gap: var(--s4);
   }
+  .card {
+    padding: 1.1rem 1.4rem 1.2rem;
+  }
+  .hello {
+    font-size: 0.8rem;
+  }
+  .line {
+    font-size: var(--step--1);
+  }
+  /* the chalkboard leans on the card's lower corner */
   .note {
-    justify-self: start;
-    margin-block-start: var(--s3);
+    justify-self: end;
+    max-width: 17rem;
+    margin-block-start: calc(-1 * var(--s2));
+    margin-inline-end: calc(-1 * var(--s3));
+    rotate: 2.5deg;
   }
+  /* a table laid for the whole day, at the real cloth's scale (a plate is a quarter of it): breakfast
+     beside the card, the cup and a saucer of dates, dinner with its napkin, and at the far end the
+     pothos glass and the napkin box, as on the café's tables */
   .spot {
-    max-width: 44rem;
-    aspect-ratio: 1.55;
+    max-width: 48rem;
+    aspect-ratio: 2.7;
     justify-self: end;
   }
   .layer[data-desk-only] {
     display: block;
   }
-  .layer[data-layer='breakfast'] {
-    width: 27%;
-    inset-inline-start: 2%;
-    inset-block-start: 0;
+  .layer[data-layer='plate-breakfast'] {
+    --r: -8deg;
+    width: 24%;
+    inset-inline-start: 0;
+    inset-block-start: 8%;
   }
-  .layer[data-layer='tea'] {
-    width: 16%;
-    inset-inline-start: 71%;
-    inset-block-start: 2%;
-  }
-  .layer[data-layer='coaster'] {
-    width: 9%;
-    inset-inline-start: 56%;
-    inset-block-start: -4%;
-  }
-  .layer[data-layer='dates'] {
+  .layer[data-layer='dates-saucer'] {
+    --r: 14deg;
     width: 11%;
-    inset-inline-start: 31%;
-    inset-block-start: 72%;
-  }
-  .layer[data-layer='candle'] {
-    width: 11%;
-    inset-inline-start: 12%;
+    inset-inline-start: 24%;
     inset-block-start: 62%;
   }
-  .layer[data-layer='sandwich'] {
-    width: 21%;
-    inset-inline-start: 78%;
-    inset-block-start: 32%;
-  }
-  .layer[data-layer='pasta'] {
-    width: 25%;
-    inset-inline-start: 52%;
-    inset-block-start: 58%;
-  }
-  .layer[data-layer='salad'] {
-    width: 14%;
-    inset-inline-start: 84%;
-    inset-block-start: 74%;
-  }
   .cup {
-    width: 20%;
-    inset-inline-start: 36%;
+    width: 14%;
+    inset-inline-start: 27%;
+    inset-block-start: 0;
+  }
+  .layer[data-layer='plate-pasta'] {
+    --r: 10deg;
+    width: 24%;
+    inset-inline-start: 43%;
+    inset-block-start: 22%;
+  }
+  .layer[data-layer='napkin-cutlery'] {
+    --r: 4deg;
+    width: 11%;
+    inset-inline-start: 67%;
     inset-block-start: 20%;
+  }
+  .layer[data-layer='pothos'] {
+    --r: -20deg;
+    width: 22%;
+    inset-inline-start: 79%;
+    inset-block-start: -8%;
+  }
+  .layer[data-layer='napkin-box'] {
+    --r: 6deg;
+    width: 10%;
+    inset-inline-start: 86%;
+    inset-block-start: 60%;
   }
 }

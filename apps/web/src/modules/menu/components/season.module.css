@@ -1085,6 +1085,148 @@
   white-space: nowrap;
 }
 
+/* ─── a seasonal item in the menu's list (ItemCard with seasonCardClass and SeasonDress): the
+   same size as every other item, but it wears its month like the homepage card. The frame in the
+   month's deeper colour, the stitched panel in its sky, the fan and the bottom sprigs behind the
+   panel, the garland between the two top sprigs and the strip along the bottom in front of it;
+   the drink stands in front of all of it, a little into the garland. Its words take the month's
+   ink, the season sits on its ribbon with the red signal, and the + key wears the month's colour.
+   (article.item outweighs the menu's own .card and .card[data-season] rules.) */
+article.item {
+  --band: 2.3rem;
+  --floor: 1.1rem;
+  --lift-edge: var(--st-mark);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--st-deep);
+}
+article.item[data-season] {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+article.item::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--band) 6px var(--floor);
+  border-radius: 16px;
+  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(6 9 34 / 0.1);
+  outline: 1.5px dashed var(--st-line);
+  outline-offset: -6px;
+}
+.item .back,
+.item .foot1,
+.item .foot2 {
+  z-index: -2;
+}
+.item .trim img,
+.item .back,
+.item .foot1,
+.item .foot2 {
+  translate: none;
+}
+.item .trim .garland {
+  top: 1px;
+  height: calc(var(--band) + 0.6rem);
+}
+.item .corner {
+  top: -4px;
+  width: calc(var(--band) * 1.2);
+}
+.item .cornerR {
+  right: -4px;
+}
+.item .cornerL {
+  left: -4px;
+}
+.item .back {
+  bottom: calc(100% - var(--band) - 1.1rem);
+  width: calc(var(--band) * 1.6);
+}
+.item .foot1,
+.item .foot2 {
+  bottom: -4px;
+  width: calc(var(--band) * 1.1);
+}
+.item .strip {
+  bottom: 1px;
+  width: min(100% - 2rem, var(--floor) * 9);
+}
+/* the words in the month's ink (the menu's own colours, redrawn inside the card) */
+.item > button:first-of-type {
+  --abi-900: var(--st-ink);
+  --abi-600: var(--st-accent);
+  --fg-muted: var(--st-soft);
+  --fg-soft: var(--st-soft);
+  --red-ink: var(--st-accent);
+  padding-block: calc(var(--band) + 0.15rem) calc(var(--floor) + 0.55rem);
+  color: var(--st-ink);
+}
+/* the drink in front of everything, lifted a little into the garland, on a lower box so the card
+   keeps its neighbours' height */
+.item [data-art] {
+  z-index: 3;
+  height: clamp(88px, 24vw, 112px);
+  margin-block-start: -0.9rem;
+}
+@media (min-width: 640px) {
+  .item [data-art] {
+    height: clamp(112px, 30vw, 176px);
+  }
+}
+/* under the mouse it only leans (it already stands in the garland; it never climbs out of the card) */
+@media (hover: hover) {
+  .item:hover [data-art] img {
+    transform: rotate(-2deg);
+  }
+}
+.item [data-art]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 10% 14% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--st-halo), transparent);
+}
+.itemRibbon {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-end: 0.2rem;
+  padding: 0.05rem 0.55rem 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: var(--st-accent);
+  white-space: nowrap;
+}
+.itemRibbon .dot {
+  width: 0.45rem;
+  height: 0.45rem;
+}
+/* the + key in the month's colour, and it stays the month's under the mouse (a step lighter) */
+article.item > [data-key] {
+  --base: var(--st-go-base);
+  z-index: 3;
+  inset-block-end: calc(var(--floor) + 0.3rem);
+  inset-inline-end: 0.95rem;
+  background: var(--st-go);
+  color: var(--st-go-ink);
+}
+article.item > [data-key]:hover {
+  background: color-mix(in srgb, var(--st-go) 86%, #fff);
+}
+.item > :global(.rubber) {
+  z-index: 3;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dot,
   .garland {

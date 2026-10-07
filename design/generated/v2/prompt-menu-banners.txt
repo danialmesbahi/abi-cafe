@@ -1,0 +1,18 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached official Cafe Abi illustrations (the breakfast plate and the pasta plate): flat fills, sky blue #6fa5d4, deeper blue #3a70a6, cobalt #2b5690, warm cream #f4e5bf, whitewash #fbf9f4, loose confident hand-drawn navy ink outlines #1b2563, warm accents (red #d8412f, amber, sand), subtle risograph print texture, charming, artistic, calm. No photorealism, no text, no letters, no numbers, no logos anywhere.
+
+The attached photos are the real Cafe Abi in Bushehr (Persian Gulf): its sky-blue and white gingham tablecloth with a white crochet lace border, its handwoven deep-teal-into-cream wool table runner, its live-edge walnut slab table with a brass lamp. Use them only as the source of the surfaces and objects; draw everything in the illustration style above.
+
+These are three wide BANNERS that open the three chapters of the cafe's menu page. Each one is a single scene seen straight from above (top-down, flat lay), a long horizontal strip, objects arranged along the strip with calm breathing room, nothing cut in half at the left or right edge, and the CENTER THIRD kept a little quieter (fewer objects) because the chapter's name is set beside the banner, never on it. Same scale, same line weight and same top-down view across all three, so they read as one family. Each fills the whole canvas (no transparency, no border, no rounded corners).
+
+Create these files, each exactly 1800x600 PNG:
+
+1) design/generated/v2/menu-banners/cafe.png
+The cafe's bar, all day long. Surface: the deep teal and cream handwoven wool runner across a light oak table. On it, spaced along the strip: an espresso in a cream cup with a sky-blue band on its saucer, an iced latte in a tall glass with a blue-and-white straw, a karak tea in a small Persian estekan on a saucer with a cardamom pod, two round cookies, a small glass of water. Soft neutral daylight.
+
+2) design/generated/v2/menu-banners/breakfast.png
+A Persian breakfast in the morning. Surface: the sky-blue and white gingham tablecloth with the white crochet lace border running along the bottom edge. On it, spaced along the strip: a plate of flat lavash/barbari bread, white feta cheese with fresh herbs and walnuts, a soft-boiled egg in a cup, a small bowl of honey with a dipper, a glass of tea in an estekan with a sugar cube, a few cucumber slices and tomatoes. Bright fresh morning light, the warmest whites.
+
+3) design/generated/v2/menu-banners/dinner.png
+The cafe's dinner at night (cafe food, never rice and kebab). Surface: the dark live-edge walnut slab table. On it, spaced along the strip: a plate of pasta with tomato and basil with its folded napkin and fork, a toasted ciabatta sandwich cut in two on a small board, a fresh green salad bowl, a lit brass candle holder throwing a warm small pool of light, a glass of a cold drink. Evening mood: the walnut deep and warm, the light warm and low, the ink lines still clear.
+
+Write each file to its exact path. Do not create any other files.

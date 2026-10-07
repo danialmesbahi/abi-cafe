@@ -1,10 +1,11 @@
 import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
-import type { MenuCategory, MenuItem } from '@/payload-types'
+import type { MenuCategory, MenuChoice, MenuItem } from '@/payload-types'
 import { tehranDate } from '@/lib/tehran'
 import type { DietTag, Emblem, Ingredient, Ink, Meal } from './constants'
 import { offSeason, toSeasonVM, type SeasonVM } from './season'
+import type { ChoiceGroupVM } from './choices'
 
 /** Serializable view model sent to the menu client: only what the UI needs. */
 export interface MenuItemVM {
@@ -16,6 +17,8 @@ export interface MenuItemVM {
   price: number | null
   priceNote?: string
   variants: { label: string; price: number | null }[]
+  /** groups of options picked at the + key: «دانه»، «شیر» */
+  choices: ChoiceGroupVM[]
   ingredients: string[]
   tags: DietTag[]
   status: 'available' | 'soldOut'
@@ -61,6 +64,15 @@ export function isSoldOut(i: Pick<MenuItem, 'status' | 'soldOutOn'>, today = teh
   return i.status === 'soldOut' || i.soldOutOn === today
 }
 
+/** The shelves an item takes, in their order; an option run out today shows as out. */
+export function toChoicesVM(shelves: MenuItem['choices'], today = tehranDate()): ChoiceGroupVM[] {
+  return (shelves ?? [])
+    .filter((s): s is MenuChoice => typeof s === 'object' && s !== null)
+    .sort((a, b) => (a.sortOrder ?? 10) - (b.sortOrder ?? 10))
+    .map((s) => ({ name: s.name, options: (s.options ?? []).map((o) => ({ label: o.label, extra: o.extra ?? null, ...(o.outOn === today ? { out: true } : {}) })) }))
+    .filter((g) => g.options.length > 0)
+}
+
 function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
   const img = asMedia(i.image)
   return {
@@ -72,6 +84,7 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
     price: i.price ?? null,
     priceNote: i.priceNote || undefined,
     variants: (i.variants ?? []).map((v) => ({ label: v.label, price: v.price ?? null })),
+    choices: toChoicesVM(i.choices),
     ingredients: (i.ingredients ?? []).map((x) => x.name),
     tags: (i.tags ?? []) as DietTag[],
     status: isSoldOut(i) ? 'soldOut' : 'available',

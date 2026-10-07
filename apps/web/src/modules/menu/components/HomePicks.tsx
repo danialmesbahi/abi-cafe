@@ -10,6 +10,7 @@ import { ItemCard } from './ItemCard'
 import styles from './menu.module.css'
 import p from './picks.module.css'
 import { addToTray } from './trayStore'
+import { defaultPicks, pickOf } from '../choices'
 
 /**
  * The day's picks on the homepage, as the very cards of the menu (same coaster, name, price, +),
@@ -27,10 +28,9 @@ export function HomePicks({ items, showPrices }: { items: (MenuItemVM & { emblem
   }, [added])
 
   const open = (slug: string) => router.push(`/menu?item=${encodeURIComponent(slug)}`)
-  const add = (item: MenuItemVM) => {
-    if (item.variants.length > 1) return open(item.slug)
-    addToTray({ slug: item.slug, title: item.title, variant: item.variants[0]?.label, price: item.variants[0]?.price ?? item.price, art: item.image?.thumb })
-    track('menu_tray_add', { slug: item.slug, variant: item.variants[0]?.label ?? '', via: 'home' })
+  const add = (item: MenuItemVM, _from: HTMLElement | null, pick = pickOf(item, defaultPicks(item))) => {
+    addToTray({ slug: item.slug, title: item.title, variant: pick.label, price: pick.price, art: item.image?.thumb })
+    track('menu_tray_add', { slug: item.slug, variant: pick.label ?? '', via: 'home' })
     setAdded({ id: Date.now(), title: item.title })
   }
 

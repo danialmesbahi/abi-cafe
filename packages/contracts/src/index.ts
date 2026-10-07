@@ -158,3 +158,13 @@ export const guestNameSchema = z.object({
   avatar: z.enum(AVATARS.map((a) => a.slug) as [AvatarSlug, ...AvatarSlug[]]),
 })
 export type GuestNameInput = z.infer<typeof guestNameSchema>
+
+/* ----------------------------------------------------------------- members */
+
+/** «کارت آبی»: ask for a code. */
+export const memberCodeSchema = z.object({ phone: z.string().trim().min(10).max(24), token: z.string().min(10).max(400) })
+/** «کارت آبی»: answer with the code. */
+export const memberVerifySchema = z.object({ phone: z.string().trim().min(10).max(24), code: z.string().trim().min(1).max(12) })
+/** The name and drink on a card: the same rules as a name at the games' tables, where it also shows. */
+export const memberProfileSchema = guestNameSchema
+export type MemberProfileInput = z.infer<typeof memberProfileSchema>

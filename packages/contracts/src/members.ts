@@ -1,0 +1,55 @@
+/**
+ * «کارت آبی»: a guest's own card (phone, a code by SMS, a name, a drink or a photo).
+ * Zod-free and client-safe; shared by the sign-in sheet, the routes and the tests.
+ */
+
+/** The code sent by SMS: this many digits, good for this long, and a new one only after the wait. */
+export const OTP_LENGTH = 5
+export const OTP_TTL_S = 120
+export const OTP_RESEND_S = 60
+/** Wrong tries one code survives before it is spent. */
+export const OTP_TRIES = 5
+/** Codes one number may receive in a day (each one costs an SMS). */
+export const OTP_PER_DAY = 5
+/** A card stays signed in on a phone this long after its last visit. */
+export const MEMBER_SESSION_DAYS = 180
+
+/** The face on a card: the browser crops it square and shrinks it before upload. */
+export const MEMBER_PHOTO = { maxBytes: 4 * 1024 * 1024, side: 640 } as const
+
+const latinDigits = (raw: string) =>
+  raw.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+
+/**
+ * An Iranian mobile number in any usual spelling (۰۹۱۲…، 0912…، +98912…، 0098912…، with spaces or
+ * dashes) → its 10 digits without the leading zero (`912…`), or null when it is not one.
+ */
+export function normalizeMobile(raw: string): string | null {
+  let d = latinDigits(raw).replace(/[\s\-().]/g, '')
+  if (d.startsWith('+')) d = d.slice(1)
+  if (d.startsWith('0098')) d = d.slice(4)
+  else if (d.startsWith('98') && d.length === 12) d = d.slice(2)
+  else if (d.startsWith('0')) d = d.slice(1)
+  return /^9\d{9}$/.test(d) ? d : null
+}
+
+/** `912…` → `0912…` (how people write it). */
+export const localMobile = (m: string) => `0${m}`
+
+/** `912…` → `۰۹۱۲ ••• ۴۵۶۷`-shaped (Latin digits here; the UI turns them Persian). */
+export const maskMobile = (m: string) => `0${m.slice(0, 3)} ••• ${m.slice(-4)}`
+
+/** Persian or Latin digits in, the code's Latin digits out (or null). */
+export function normalizeOtp(raw: string): string | null {
+  const d = latinDigits(raw).replace(/\s/g, '')
+  return new RegExp(`^\\d{${OTP_LENGTH}}$`).test(d) ? d : null
+}
+
+/** What the site's pages may know about the signed-in guest (also kept in a readable hint cookie). */
+export interface MemberView {
+  name: string
+  avatar: string
+  photo: string | null
+  since: string
+}
+export const MEMBER_HINT_COOKIE = 'abi_card'

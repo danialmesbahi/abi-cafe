@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./constants": "./src/constants.ts",
     "./games": "./src/games.ts",
-    "./game-token": "./src/gameToken.ts"
+    "./game-token": "./src/gameToken.ts",
+    "./members": "./src/members.ts"
   },
   "scripts": {
     "test": "vitest run"

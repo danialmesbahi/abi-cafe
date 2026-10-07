@@ -20,6 +20,7 @@ import { fileURLToPath } from 'url'
 import { AnalyticsEvents } from './modules/analytics/collections/AnalyticsEvents'
 import { Posts } from './modules/content/collections/Posts'
 import { GamePasses } from './modules/games/collections/GamePasses'
+import { memberCollections } from './modules/members/collections'
 import { Authors, JournalCategories, Tags } from './modules/content/collections/Taxonomy'
 import { AuditLog } from './modules/identity/collections/AuditLog'
 import { Users } from './modules/identity/collections/Users'
@@ -29,6 +30,7 @@ import { Tracks } from './modules/music/collections/Tracks'
 import { MenuCategories } from './modules/menu/collections/MenuCategories'
 import { PriceChanges } from './modules/menu/collections/PriceChanges'
 import { MenuItems } from './modules/menu/collections/MenuItems'
+import { MenuChoices } from './modules/menu/collections/MenuChoices'
 import { StaffPhotos } from './modules/identity/collections/StaffPhotos'
 import { HomePage, SiteSettings } from './modules/site/globals'
 import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
@@ -100,6 +102,7 @@ export default buildConfig({
     // menu
     MenuCategories,
     MenuItems,
+    MenuChoices,
     PriceChanges,
     // content
     Posts,
@@ -113,6 +116,8 @@ export default buildConfig({
     VoicePhotos,
     // games
     GamePasses,
+    // «کارت آبی» (guests' own cards)
+    ...memberCollections,
     // music
     Tracks,
     // analytics
@@ -160,6 +165,7 @@ export default buildConfig({
         'staff-photos': { prefix: 'staff-photos' },
         voices: { prefix: 'voices' },
         'voice-photos': { prefix: 'voice-photos' },
+        'member-photos': { prefix: 'member-photos' },
         tracks: { prefix: 'tracks' },
       },
       bucket: process.env.S3_BUCKET || 'unset',

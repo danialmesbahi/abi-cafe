@@ -73,6 +73,7 @@ export interface Config {
     media: Media;
     'menu-categories': MenuCategory;
     'menu-items': MenuItem;
+    'menu-choices': MenuChoice;
     'price-changes': PriceChange;
     posts: Post;
     'journal-categories': JournalCategory;
@@ -83,6 +84,10 @@ export interface Config {
     voices: Voice;
     'voice-photos': VoicePhoto;
     'game-passes': GamePass;
+    members: Member;
+    'member-sessions': MemberSession;
+    'member-codes': MemberCode;
+    'member-photos': MemberPhoto;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'payload-kv': PayloadKv;
@@ -99,6 +104,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'menu-categories': MenuCategoriesSelect<false> | MenuCategoriesSelect<true>;
     'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
+    'menu-choices': MenuChoicesSelect<false> | MenuChoicesSelect<true>;
     'price-changes': PriceChangesSelect<false> | PriceChangesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'journal-categories': JournalCategoriesSelect<false> | JournalCategoriesSelect<true>;
@@ -109,6 +115,10 @@ export interface Config {
     voices: VoicesSelect<false> | VoicesSelect<true>;
     'voice-photos': VoicePhotosSelect<false> | VoicePhotosSelect<true>;
     'game-passes': GamePassesSelect<false> | GamePassesSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
+    'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
+    'member-codes': MemberCodesSelect<false> | MemberCodesSelect<true>;
+    'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -243,6 +253,8 @@ export interface User {
 export interface StaffPhoto {
   id: number;
   owner?: (number | null) | User;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -290,6 +302,8 @@ export interface Media {
   caption?: string | null;
   credit?: string | null;
   blurDataURL?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -399,6 +413,10 @@ export interface MenuItem {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Picked by the guest at the + key.
+   */
+  choices?: (number | MenuChoice)[] | null;
   ingredients?:
     | {
         name: string;
@@ -452,6 +470,28 @@ export interface MenuItem {
    * Auto-generated from title when empty.
    */
   slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu-choices".
+ */
+export interface MenuChoice {
+  id: number;
+  name: string;
+  options?:
+    | {
+        label: string;
+        extra?: number | null;
+        /**
+         * Set from the «today» room
+         */
+        outOn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -745,6 +785,8 @@ export interface Voice {
   moderatedBy?: (number | null) | User;
   moderatedAt?: string | null;
   ipHash?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -767,6 +809,8 @@ export interface VoicePhoto {
    * Follows its voice.
    */
   public?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -810,6 +854,85 @@ export interface GamePass {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  phoneKey: string;
+  phoneSealed: string;
+  phoneMasked?: string | null;
+  name?: string | null;
+  avatar?: string | null;
+  photo?: (number | null) | MemberPhoto;
+  status: 'active' | 'blocked';
+  consentAt?: string | null;
+  consentVersion?: string | null;
+  marketingOptIn?: boolean | null;
+  lastSeenAt?: string | null;
+  staffNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-photos".
+ */
+export interface MemberPhoto {
+  id: number;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    face?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-sessions".
+ */
+export interface MemberSession {
+  id: number;
+  member: number | Member;
+  secretHash: string;
+  expiresAt: string;
+  lastSeenAt?: string | null;
+  device?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-codes".
+ */
+export interface MemberCode {
+  id: number;
+  phoneKey: string;
+  codeHash: string;
+  expiresAt: string;
+  tries?: number | null;
+  used?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Records on the homepage gramophone.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -824,6 +947,8 @@ export interface Track {
   tone?: ('sky' | 'cream' | 'navy' | 'red' | 'palm' | 'sand') | null;
   order?: number | null;
   published?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1026,6 +1151,10 @@ export interface PayloadLockedDocument {
         value: number | MenuItem;
       } | null)
     | ({
+        relationTo: 'menu-choices';
+        value: number | MenuChoice;
+      } | null)
+    | ({
         relationTo: 'price-changes';
         value: number | PriceChange;
       } | null)
@@ -1064,6 +1193,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'game-passes';
         value: number | GamePass;
+      } | null)
+    | ({
+        relationTo: 'members';
+        value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'member-sessions';
+        value: number | MemberSession;
+      } | null)
+    | ({
+        relationTo: 'member-codes';
+        value: number | MemberCode;
+      } | null)
+    | ({
+        relationTo: 'member-photos';
+        value: number | MemberPhoto;
       } | null)
     | ({
         relationTo: 'tracks';
@@ -1153,6 +1298,8 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface StaffPhotosSelect<T extends boolean = true> {
   owner?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1202,6 +1349,8 @@ export interface MediaSelect<T extends boolean = true> {
   caption?: T;
   credit?: T;
   blurDataURL?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1301,6 +1450,7 @@ export interface MenuItemsSelect<T extends boolean = true> {
         price?: T;
         id?: T;
       };
+  choices?: T;
   ingredients?:
     | T
     | {
@@ -1331,6 +1481,24 @@ export interface MenuItemsSelect<T extends boolean = true> {
   seasonLabel?: T;
   seasonNote?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu-choices_select".
+ */
+export interface MenuChoicesSelect<T extends boolean = true> {
+  name?: T;
+  options?:
+    | T
+    | {
+        label?: T;
+        extra?: T;
+        outOn?: T;
+        id?: T;
+      };
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1557,6 +1725,8 @@ export interface VoicesSelect<T extends boolean = true> {
   moderatedBy?: T;
   moderatedAt?: T;
   ipHash?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1575,6 +1745,8 @@ export interface VoicesSelect<T extends boolean = true> {
  */
 export interface VoicePhotosSelect<T extends boolean = true> {
   public?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1622,6 +1794,85 @@ export interface GamePassesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  phoneKey?: T;
+  phoneSealed?: T;
+  phoneMasked?: T;
+  name?: T;
+  avatar?: T;
+  photo?: T;
+  status?: T;
+  consentAt?: T;
+  consentVersion?: T;
+  marketingOptIn?: T;
+  lastSeenAt?: T;
+  staffNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-sessions_select".
+ */
+export interface MemberSessionsSelect<T extends boolean = true> {
+  member?: T;
+  secretHash?: T;
+  expiresAt?: T;
+  lastSeenAt?: T;
+  device?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-codes_select".
+ */
+export interface MemberCodesSelect<T extends boolean = true> {
+  phoneKey?: T;
+  codeHash?: T;
+  expiresAt?: T;
+  tries?: T;
+  used?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-photos_select".
+ */
+export interface MemberPhotosSelect<T extends boolean = true> {
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        face?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tracks_select".
  */
 export interface TracksSelect<T extends boolean = true> {
@@ -1632,6 +1883,8 @@ export interface TracksSelect<T extends boolean = true> {
   tone?: T;
   order?: T;
   published?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

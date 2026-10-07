@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSitePath } from '@/i18n/useSitePath'
 import { track } from '@/modules/analytics/client'
+import { CardStamp } from '@/modules/members/components/CardStamp'
 import { Logo } from '@/ui/Logo'
 import { Whale } from '@/ui/Whale'
 import { NAV } from './nav'
@@ -128,6 +129,8 @@ export function SailNav() {
           ))}
         </ul>
       </nav>
+
+      <CardStamp />
 
       <span className={styles.whaleLane} aria-hidden="true">
         <span className={styles.whale}>

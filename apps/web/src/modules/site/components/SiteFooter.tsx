@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { InstallApp } from '@/ui/InstallApp'
 import { Logo } from '@/ui/Logo'
+import { membersEnabled } from '@/modules/members/sms'
 import type { SiteSetting } from '@/payload-types'
 import { NAV } from './nav'
 import { OpeningHours } from './OpeningHours'
@@ -67,6 +68,13 @@ export function SiteFooter({ site }: { site: SiteSetting }) {
                 درباره آبی
               </Link>
             </li>
+            {membersEnabled() && (
+              <li>
+                <Link href="/me" className="link-ink">
+                  کارت آبی
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/privacy" className="link-ink">
                 حریم خصوصی

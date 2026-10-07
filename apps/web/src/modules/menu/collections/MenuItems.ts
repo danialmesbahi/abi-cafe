@@ -102,6 +102,14 @@ export const MenuItems: CollectionConfig = {
               ],
             },
             {
+              name: 'choices',
+              type: 'relationship',
+              relationTo: 'menu-choices',
+              hasMany: true,
+              label: { fa: 'انتخاب‌ها از قفسه (مثل دانه قهوه، شیر)', en: 'Choices' },
+              admin: { description: { fa: 'مهمان کنار دکمه‌ی + انتخاب می‌کند؛ قفسه‌ها در «قفسه انتخاب‌ها» تعریف می‌شوند.', en: 'Picked by the guest at the + key.' } },
+            },
+            {
               name: 'ingredients',
               type: 'array',
               label: { fa: 'ترکیبات', en: 'Ingredients' },

@@ -14,10 +14,11 @@ import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
 import menuStyles from '@/modules/menu/components/menu.module.css'
 import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
+import { Shelves } from './Shelves'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction } from './actions'
-import type { Desk, DeskCategory, DeskItem } from './data'
+import type { Desk, DeskCategory, DeskItem, DeskShelf } from './data'
 import styles from './menudesk.module.css'
 
 const INK_HEX: Record<string, string> = { clay: '#c8693f', tile: '#3a70a6', ink: '#1b2563', palm: '#4f7d5b', vermilion: '#d8412f', saffron: '#e0a73a' }
@@ -38,6 +39,7 @@ const blank = (category: number): DeskItem => ({
   price: null,
   priceNote: '',
   variants: [],
+  choices: [],
   ingredients: [],
   image: null,
   strength: null,
@@ -58,7 +60,7 @@ const blank = (category: number): DeskItem => ({
 })
 
 /** The guest's own view of an item, built from whatever is on the desk right now. */
-function toVM(d: DeskItem): MenuItemVM {
+function toVM(d: DeskItem, shelves: DeskShelf[], today: string): MenuItemVM {
   return {
     id: String(d.id),
     slug: d.slug || 'preview',
@@ -68,6 +70,9 @@ function toVM(d: DeskItem): MenuItemVM {
     price: d.price,
     priceNote: d.priceNote || undefined,
     variants: d.variants.map((v) => ({ label: v.label, price: v.price })),
+    choices: shelves
+      .filter((s) => d.choices.includes(s.id))
+      .map((s) => ({ name: s.name, options: s.options.map((o) => ({ label: o.label, extra: o.extra, out: o.outOn === today })) })),
     ingredients: d.ingredients,
     tags: d.tags as MenuItemVM['tags'],
     status: d.status === 'soldOut' ? 'soldOut' : 'available',
@@ -94,6 +99,8 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const router = useRouter()
   const [cats, setCats] = useState(desk.categories)
   const [items, setItems] = useState(desk.items)
+  const [shelves, setShelves] = useState(desk.shelves)
+  const [shelving, setShelving] = useState(false)
   const [catId, setCatId] = useState<number | null>(desk.categories[0]?.id ?? null)
   const [editing, setEditing] = useState<DeskItem | null>(null)
   const today = tehranDate()
@@ -106,6 +113,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   useEffect(() => {
     setItems(desk.items)
     setCats(desk.categories)
+    setShelves(desk.shelves)
   }, [desk])
 
   const cat = cats.find((c) => c.id === catId) ?? null
@@ -203,6 +211,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         <button type="button" className={styles.arrange} aria-pressed={arranging} onClick={() => setArranging((a) => !a)}>
           {arranging ? 'چیدمان تمام شد' : 'چیدن ترتیب'}
         </button>
+        <button type="button" className={styles.arrange} aria-haspopup="dialog" onClick={() => setShelving(true)}>
+          قفسه انتخاب‌ها
+        </button>
       </div>
 
       {cat && !needle && (
@@ -267,6 +278,8 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       <ItemEditor
         item={editing}
         categories={cats}
+        shelves={shelves}
+        onShelves={() => setShelving(true)}
         canPrices={desk.canPrices}
         showPrices={desk.showPrices}
         onClose={() => setEditing(null)}
@@ -282,6 +295,20 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           setEditing(null)
           toast.say(`«${title}» از منو حذف شد.`)
         }}
+        onError={toast.fail}
+      />
+      <Shelves
+        open={shelving}
+        shelves={shelves}
+        canPrices={desk.canPrices}
+        onClose={() => setShelving(false)}
+        onChange={(next) => {
+          setShelves(next)
+          // a shelf taken away leaves every drink that had it
+          setItems((all) => all.map((i) => ({ ...i, choices: i.choices.filter((id) => next.some((s) => s.id === id)) })))
+          router.refresh()
+        }}
+        onSay={toast.say}
         onError={toast.fail}
       />
       <CategoryEditor
@@ -325,6 +352,8 @@ const TABS: { id: Tab; label: string }[] = [
 function ItemEditor({
   item,
   categories,
+  shelves,
+  onShelves,
   canPrices,
   showPrices,
   onClose,
@@ -334,6 +363,8 @@ function ItemEditor({
 }: {
   item: DeskItem | null
   categories: DeskCategory[]
+  shelves: DeskShelf[]
+  onShelves: () => void
   canPrices: boolean
   showPrices: boolean
   onClose: () => void
@@ -370,6 +401,7 @@ function ItemEditor({
         price: d.price,
         priceNote: d.priceNote,
         variants: d.variants.map((v) => ({ id: v.id, label: v.label, price: v.price })),
+        choices: d.choices.filter((id) => shelves.some((s) => s.id === id)),
         ingredients: d.ingredients,
         image: d.image?.id ?? null,
         strength: d.strength,
@@ -400,7 +432,7 @@ function ItemEditor({
     })
   }
 
-  const vm = d ? toVM(d) : null
+  const vm = d ? toVM(d, shelves, tehranDate()) : null
   const preview = vm && category && (
     <div className={styles.preview} data-peek={peek || undefined}>
       <p className={styles.previewLabel}>مهمان این را می‌بیند</p>
@@ -499,7 +531,7 @@ function ItemEditor({
                   </label>
                 </div>
                 <div className={kit.field}>
-                  <span className={kit.label}>نسخه‌ها (مثل کلاسیک / سودا، یا نوع دانه)</span>
+                  <span className={kit.label}>نسخه‌ها (مثل کلاسیک / سودا؛ هر کدام با قیمت خودش)</span>
                   <ul className={styles.variantList}>
                     {d.variants.map((v, n) => (
                       <li key={v.id}>
@@ -516,6 +548,22 @@ function ItemEditor({
                       + نسخه
                     </button>
                   )}
+                </div>
+                <div className={kit.field}>
+                  <span className={kit.label}>انتخاب‌ها از قفسه (مهمان کنار دکمه‌ی + انتخاب می‌کند)</span>
+                  <div className={styles.tagRow}>
+                    {shelves.map((s) => {
+                      const on = d.choices.includes(s.id)
+                      return (
+                        <button key={s.id} type="button" className={styles.tagChip} aria-pressed={on} onClick={() => set('choices', on ? d.choices.filter((x) => x !== s.id) : [...d.choices, s.id])}>
+                          {s.name}
+                        </button>
+                      )
+                    })}
+                    <button type="button" className={kit.btnGhost} onClick={onShelves}>
+                      {shelves.length ? 'چیدن قفسه' : '+ ساختن قفسه'}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

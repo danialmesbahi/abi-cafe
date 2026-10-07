@@ -16,6 +16,7 @@ const ItemDraft = z.object({
   price: money,
   priceNote: z.string().trim().max(60),
   variants: z.array(z.object({ id: z.string().optional(), label: z.string().trim().min(1, 'نام هر نسخه را بنویس.').max(40), price: money })).max(8),
+  choices: z.array(z.number().int()).max(6),
   ingredients: z.array(z.string().trim().min(1).max(40)).max(12),
   image: z.number().int().nullable(),
   strength: z.number().int().min(0).max(10).nullable(),
@@ -54,6 +55,7 @@ export async function saveItemAction(id: number | null, input: ItemDraftInput): 
       description: d.description || null,
       category: d.category,
       priceNote: d.priceNote || null,
+      choices: d.choices,
       ingredients: d.ingredients.map((name) => ({ name })),
       image: d.image,
       strength: d.strength,
@@ -184,6 +186,56 @@ export async function reorderCategoriesAction(ids: number[]): Promise<Done> {
     for (const [n, id] of ids.entries()) {
       await payload.update({ collection: 'menu-categories', id, data: { order: (n + 1) * 10 }, user: me, overrideAccess: false, context: { disableRevalidate: n < ids.length - 1 } })
     }
+    revalidatePath('/counter/menu')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+const ShelfDraft = z.object({
+  name: z.string().trim().min(1, 'نام قفسه را بنویس.').max(30),
+  options: z
+    .array(z.object({ id: z.string().optional(), label: z.string().trim().min(1, 'نام هر گزینه را بنویس.').max(30), extra: z.number().int().min(-100_000_000).max(100_000_000).nullable(), outOn: z.string().max(10).optional() }))
+    .min(2, 'یک قفسه دست‌کم دو گزینه دارد.')
+    .max(8),
+})
+export type ShelfDraftInput = z.input<typeof ShelfDraft>
+
+/** «قفسه انتخاب‌ها»: a shelf of choices many drinks share. What an option changes in the price travels only with the prices key. */
+export async function saveShelfAction(id: number | null, input: ShelfDraftInput): Promise<Done<{ id: number; options: { id: string; label: string; extra: number | null; outOn: string }[] }>> {
+  try {
+    const me = await actor('menu')
+    const parsed = ShelfDraft.safeParse(input)
+    if (!parsed.success) return { ok: false, error: first(parsed.error) }
+    const d = parsed.data
+    const payload = await getPayloadClient()
+    const canPrices = holds(me, 'prices') || id === null
+    const data = {
+      name: d.name,
+      options: d.options.map((o) => ({ ...(o.id && !o.id.startsWith('new') ? { id: o.id } : {}), label: o.label, outOn: o.outOn || null, ...(canPrices ? { extra: o.extra } : {}) })),
+    }
+    let doc
+    if (id === null) {
+      const last = await payload.find({ collection: 'menu-choices', sort: '-sortOrder', limit: 1, depth: 0, overrideAccess: true })
+      doc = await payload.create({ collection: 'menu-choices', data: { ...data, sortOrder: (last.docs[0]?.sortOrder ?? 0) + 10 } as never, user: me, overrideAccess: false })
+      await logRoom('menu', `قفسه‌ی انتخاب تازه: ${d.name}`, me)
+    } else {
+      doc = await payload.update({ collection: 'menu-choices', id, data: data as never, user: me, overrideAccess: false })
+    }
+    revalidatePath('/counter/menu')
+    return { ok: true, id: doc.id, options: (doc.options ?? []).map((o, n) => ({ id: o.id ?? `o${n}`, label: o.label, extra: o.extra ?? null, outOn: o.outOn ?? '' })) }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+export async function deleteShelfAction(id: number): Promise<Done> {
+  try {
+    const me = await actor('menu')
+    const payload = await getPayloadClient()
+    const doc = await payload.delete({ collection: 'menu-choices', id, user: me, overrideAccess: false })
+    await logRoom('menu', `قفسه‌ی انتخاب حذف شد: ${doc.name}`, me)
     revalidatePath('/counter/menu')
     return { ok: true }
   } catch (e) {

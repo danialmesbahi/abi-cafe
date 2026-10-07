@@ -25,8 +25,15 @@ export interface BoardCategory {
   ink: string
   items: BoardItem[]
 }
+/** a shelf of choices («شیر»): one option can run out for today, from every drink at once */
+export interface BoardShelf {
+  id: number
+  name: string
+  options: { id: string; label: string; outToday: boolean }[]
+}
 export interface Board {
   categories: BoardCategory[]
+  shelves: BoardShelf[]
   announcement: string
   canAnnounce: boolean
 }
@@ -35,7 +42,7 @@ export interface Board {
 export async function getBoard(staff: Staff): Promise<Board> {
   const payload = await getPayloadClient()
   const today = tehranDate()
-  const [cats, items, home] = await Promise.all([
+  const [cats, items, home, shelves] = await Promise.all([
     payload.find({ collection: 'menu-categories', sort: 'order', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
     payload.find({
       collection: 'menu-items',
@@ -49,6 +56,7 @@ export async function getBoard(staff: Staff): Promise<Board> {
       select: { title: true, image: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true, seasonal: true, seasonStart: true, seasonEnd: true, seasonLabel: true },
     }),
     payload.findGlobal({ slug: 'home-page', depth: 0, user: staff, overrideAccess: false, select: { announcement: true } }),
+    payload.find({ collection: 'menu-choices', sort: 'sortOrder', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
   ])
   const byCat = new Map<number, BoardItem[]>()
   for (const i of items.docs) {
@@ -74,6 +82,7 @@ export async function getBoard(staff: Staff): Promise<Board> {
       .filter((c) => c.visible !== false)
       .map((c) => ({ id: c.id, title: c.title, ink: c.ink ?? 'clay', items: byCat.get(c.id) ?? [] }))
       .filter((c) => c.items.length),
+    shelves: shelves.docs.map((s) => ({ id: s.id, name: s.name, options: (s.options ?? []).map((o, n) => ({ id: o.id ?? `o${n}`, label: o.label, outToday: o.outOn === today })) })),
     announcement: home.announcement ?? '',
     canAnnounce: holds(staff, 'home', 'today'),
   }

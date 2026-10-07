@@ -8,6 +8,7 @@ import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOutAction, setSpecialAction } from './actions'
 import styles from './today.module.css'
+import { ShelfTiles } from './ShelfTiles'
 
 type Live = Pick<BoardItem, 'outToday' | 'outLasting' | 'special' | 'note'>
 
@@ -228,6 +229,7 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
           ) : (
             <p className={styles.nothing}>{cat === 'out' ? 'همه‌چیز هست. تخته تمیز است.' : 'چیزی با این نام روی تخته نیست.'}</p>
           )}
+          {cat === 'all' && !q && <ShelfTiles shelves={board.shelves} />}
 
           {/* the chalk ledge */}
           <div className={styles.ledge} aria-hidden="true">

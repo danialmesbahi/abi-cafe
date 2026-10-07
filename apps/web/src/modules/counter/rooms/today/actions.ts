@@ -63,3 +63,21 @@ export async function setAnnouncementAction(text: string): Promise<Done> {
     return { ok: false, error: say(e) }
   }
 }
+
+/** «شیر بادام تموم شد»: one option of a shelf, out for today only, from every drink that takes it. */
+export async function setOptionOutAction(shelf: number, option: string, out: boolean): Promise<Done> {
+  try {
+    const me = await actor('today', 'menu')
+    const payload = await getPayloadClient()
+    const doc = await payload.findByID({ collection: 'menu-choices', id: shelf, depth: 0, user: me, overrideAccess: false })
+    const today = tehranDate()
+    const options = (doc.options ?? []).map((o) => ({ ...o, outOn: o.id === option ? (out ? today : null) : o.outOn === today ? o.outOn : null }))
+    await payload.update({ collection: 'menu-choices', id: shelf, data: { options }, user: me, overrideAccess: false })
+    const label = doc.options?.find((o) => o.id === option)?.label ?? ''
+    await logRoom('today', `${doc.name}، ${label}: ${out ? 'امروز تموم شد' : 'دوباره هست'}`, me)
+    revalidatePath('/counter/today')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}

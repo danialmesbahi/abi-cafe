@@ -45,6 +45,36 @@ test('every door opens its own room, none opens the raw panel', async ({ page })
   expect(errors).toEqual([])
 })
 
+test('the menu room keeps a shelf of choices, and a drink ticks the shelves it takes', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/counter/menu', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'قفسه انتخاب‌ها' }).click()
+  const shelf = page.getByRole('dialog', { name: 'قفسه انتخاب‌ها' })
+  await expect(shelf.getByRole('button', { name: '+ قفسه‌ی تازه' })).toBeVisible()
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelves.png` })
+  await shelf.getByRole('button', { name: '+ قفسه‌ی تازه' }).click()
+  await expect(shelf.getByLabel('نام قفسه')).toBeFocused()
+  await shelf.getByRole('button', { name: 'برگشت به قفسه' }).click()
+  await shelf.getByRole('button', { name: 'بستن' }).click()
+
+  await page.getByPlaceholder('جستجو در همه‌ی منو').fill('لته کلاسیک')
+  await page.locator('button[class*="card"]', { hasText: 'لته کلاسیک' }).first().click()
+  const editor = page.getByRole('dialog', { name: 'لته کلاسیک' })
+  await editor.getByRole('tab', { name: /قیمت/ }).click()
+  await expect(editor.getByText('انتخاب‌ها از قفسه')).toBeVisible()
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/item-shelves.png` })
+
+
+  // the price room keeps what each choice adds or takes off, with its own register
+  await page.goto('/counter/prices', { waitUntil: 'networkidle' })
+  const back = page.getByRole('article', { name: 'فرق قیمت انتخاب‌ها' })
+  await back.scrollIntoViewIfNeeded()
+  await back.getByRole('button', { name: /^شیر، / }).first().click()
+  const register = page.getByRole('dialog', { name: 'شیر: فرق قیمت' })
+  await expect(register.getByRole('button', { name: 'ثبت فرق قیمت‌ها' })).toBeDisabled()
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelf-register.png` })
+})
+
 test('a barista: only the chalkboard; the panel and other rooms send them back', async ({ page }) => {
   const admin = await adminApi()
   const username = `r${Date.now().toString(36)}`

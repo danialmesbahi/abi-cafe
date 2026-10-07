@@ -23,6 +23,18 @@ const ctx = () => ({ disableRevalidate: true })
 
 type Doc = { id: number }
 
+/**
+ * «قفسه انتخاب‌ها»: choices many drinks share, picked by the guest at the + key. The lines of
+ * beans are the espresso's own; milks are Dani's list; syrups are the cold bar's note.
+ * What each option adds or takes off is the manager's (the «قیمت‌ها» key); demo numbers only with SEED_DEMO.
+ */
+type Shelf = 'beans' | 'milk' | 'syrup'
+const SHELVES: { key: Shelf; name: string; options: string[]; demoExtra: number[] }[] = [
+  { key: 'beans', name: 'لاین قهوه', options: ['۱۰۰ عربیکا', '۵۰/۵۰', '۳۰/۷۰ (۷۰ روبوستا)'], demoExtra: [0, -5000, -10000] },
+  { key: 'milk', name: 'شیر', options: ['شیر معمولی', 'شیر بادام', 'شیر فندق', 'شیر زیرو'], demoExtra: [0, 25000, 25000, 5000] },
+  { key: 'syrup', name: 'سیروپ', options: ['بدون سیروپ', 'کارامل', 'فندق', 'وانیل', 'نارگیل', 'آیریش'], demoExtra: [0, 15000, 15000, 15000, 15000, 20000] },
+]
+
 async function upsert<T extends Doc>(payload: Payload, collection: string, slug: string, data: Record<string, unknown>): Promise<T> {
   const found = await payload.find({ collection: collection as never, where: { slug: { equals: slug } }, limit: 1, depth: 0, overrideAccess: true })
   if (found.docs[0]) {
@@ -62,7 +74,7 @@ const MENU: {
   emblem: string
   ink: string
   notes?: { title: string; body: string }[]
-  items: { slug: string; title: string; latin?: string; description?: string; variants?: string[]; tags?: string[]; ingredients?: string[]; demoPrice?: number; demo?: 'special' | 'recommended'; note?: string }[]
+  items: { slug: string; title: string; latin?: string; description?: string; variants?: string[]; choices?: Shelf[]; tags?: string[]; ingredients?: string[]; demoPrice?: number; demo?: 'special' | 'recommended'; note?: string }[]
 }[] = [
   {
     slug: 'hot-coffee',
@@ -71,12 +83,12 @@ const MENU: {
     emblem: 'cup',
     ink: 'ink',
     items: [
-      { slug: 'espresso', title: 'اسپرسو', latin: 'Espresso', description: 'دانه‌ات را انتخاب کن: صددرصد عربیکا، ترکیب پنجاه‌پنجاه، یا سی‌هفتاد با هفتاد درصد روبوستا برای طعمی پرقدرت‌تر.', variants: ['۱۰۰ عربیکا', '۵۰/۵۰', '۳۰/۷۰ (۷۰ روبوستا)'], tags: ['hot'], demoPrice: 85000 },
-      { slug: 'americano', title: 'آمریکانو', latin: 'Americano', description: 'اسپرسو و آب داغ؛ ملایم‌تر و طولانی‌تر.', tags: ['hot'], demoPrice: 90000 },
-      { slug: 'latte', title: 'لته کلاسیک', latin: 'Latte', description: 'اسپرسو با شیر بخارداده و لایه‌ای نازک از فوم.', variants: ['کلاسیک', 'با سیروپ انتخابی'], tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شیر بخارداده', 'فوم شیر'], demoPrice: 120000, demo: 'recommended', note: 'اگر اولین بار است، از همین شروع کن.' },
-      { slug: 'cappuccino', title: 'کاپوچینو کلاسیک', latin: 'Cappuccino', description: 'اسپرسو، شیر و فومی ضخیم‌تر از لته.', variants: ['کلاسیک', 'با سیروپ انتخابی'], tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شیر', 'فوم ضخیم'], demoPrice: 115000 },
-      { slug: 'cortado', title: 'کورتادو', latin: 'Cortado', description: 'اسپرسو با کمی شیر گرم؛ نسبت برابر.', tags: ['hot', 'dairy'], demoPrice: 100000 },
-      { slug: 'mocha', title: 'موکا', latin: 'Mocha', description: 'اسپرسو، شکلات و شیر.', tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شکلات', 'شیر'], demoPrice: 130000 },
+      { slug: 'espresso', title: 'اسپرسو', latin: 'Espresso', description: 'دانه‌ات را انتخاب کن: صددرصد عربیکا، ترکیب پنجاه‌پنجاه، یا سی‌هفتاد با هفتاد درصد روبوستا برای طعمی پرقدرت‌تر.', choices: ['beans'], tags: ['hot'], demoPrice: 85000 },
+      { slug: 'americano', title: 'آمریکانو', latin: 'Americano', description: 'اسپرسو و آب داغ؛ ملایم‌تر و طولانی‌تر.', choices: ['beans'], tags: ['hot'], demoPrice: 90000 },
+      { slug: 'latte', title: 'لته کلاسیک', latin: 'Latte', description: 'اسپرسو با شیر بخارداده و لایه‌ای نازک از فوم.', choices: ['beans', 'milk', 'syrup'], tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شیر بخارداده', 'فوم شیر'], demoPrice: 120000, demo: 'recommended', note: 'اگر اولین بار است، از همین شروع کن.' },
+      { slug: 'cappuccino', title: 'کاپوچینو کلاسیک', latin: 'Cappuccino', description: 'اسپرسو، شیر و فومی ضخیم‌تر از لته.', choices: ['beans', 'milk', 'syrup'], tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شیر', 'فوم ضخیم'], demoPrice: 115000 },
+      { slug: 'cortado', title: 'کورتادو', latin: 'Cortado', description: 'اسپرسو با کمی شیر گرم؛ نسبت برابر.', choices: ['beans', 'milk'], tags: ['hot', 'dairy'], demoPrice: 100000 },
+      { slug: 'mocha', title: 'موکا', latin: 'Mocha', description: 'اسپرسو، شکلات و شیر.', choices: ['beans', 'milk'], tags: ['hot', 'dairy'], ingredients: ['اسپرسو', 'شکلات', 'شیر'], demoPrice: 130000 },
     ],
   },
   {
@@ -87,10 +99,10 @@ const MENU: {
     ink: 'tile',
     notes: [{ title: 'سیروپ‌های انتخابی', body: 'کارامل، فندق، وانیل، نارگیل، آیریش' }],
     items: [
-      { slug: 'iced-americano', title: 'آیس آمریکانو', latin: 'Iced Americano', variants: ['کلاسیک', 'سودا'], tags: ['cold'], demoPrice: 95000 },
-      { slug: 'iced-latte', title: 'آیس لته', latin: 'Iced Latte', variants: ['کلاسیک', 'با سیروپ انتخابی'], tags: ['cold', 'dairy'], ingredients: ['اسپرسو', 'شیر سرد', 'یخ'], demoPrice: 125000, demo: 'recommended' },
+      { slug: 'iced-americano', title: 'آیس آمریکانو', latin: 'Iced Americano', variants: ['کلاسیک', 'سودا'], choices: ['beans'], tags: ['cold'], demoPrice: 95000 },
+      { slug: 'iced-latte', title: 'آیس لته', latin: 'Iced Latte', choices: ['beans', 'milk', 'syrup'], tags: ['cold', 'dairy'], ingredients: ['اسپرسو', 'شیر سرد', 'یخ'], demoPrice: 125000, demo: 'recommended' },
       { slug: 'affogato', title: 'آفوگاتو', latin: 'Affogato', description: 'یک اسکوپ بستنی وانیلی زیر یک شات اسپرسوی داغ.', tags: ['cold', 'dairy'], ingredients: ['بستنی وانیلی', 'اسپرسو'], demoPrice: 140000, demo: 'special', note: 'داغ و سرد، هم‌زمان.' },
-      { slug: 'iced-mocha', title: 'آیس موکا', latin: 'Iced Mocha', tags: ['cold', 'dairy'], demoPrice: 135000 },
+      { slug: 'iced-mocha', title: 'آیس موکا', latin: 'Iced Mocha', choices: ['beans', 'milk'], tags: ['cold', 'dairy'], demoPrice: 135000 },
     ],
   },
   {
@@ -238,6 +250,14 @@ async function run() {
   const cornerArt = await image(payload, 'scenes/cover-walls.webp', 'تصویرسازی گوشه نخل: تابلوی نخل، دو صندلی چوبی و تلفن قرمز قدیمی')
   const whaleArt = await image(payload, 'scenes/cover-whale.webp', 'تصویرسازی گردنبند چوبی دم نهنگ جلوی مجسمه نهنگ')
 
+  // --- the shelves of choices (by name; options are only filled in when the shelf is new)
+  const shelfId: Partial<Record<Shelf, number>> = {}
+  for (const [n, sh] of SHELVES.entries()) {
+    const found = await payload.find({ collection: 'menu-choices', where: { name: { equals: sh.name } }, limit: 1, depth: 0, overrideAccess: true })
+    const doc = found.docs[0] ?? (await payload.create({ collection: 'menu-choices', data: { name: sh.name, options: sh.options.map((label, k) => ({ label, extra: DEMO && sh.demoExtra[k] ? sh.demoExtra[k] : null })), sortOrder: (n + 1) * 10 }, overrideAccess: true, context: ctx() }))
+    shelfId[sh.key] = doc.id
+  }
+
   // --- menu
     let catOrder = 10
   for (const c of MENU) {
@@ -259,6 +279,7 @@ async function run() {
         category: cat.id,
         description: it.description ?? '',
         variants: (it.variants ?? []).map((label) => ({ label })),
+        choices: (it.choices ?? []).map((k) => shelfId[k]).filter(Boolean),
         ingredients: (it.ingredients ?? []).map((name) => ({ name })),
         tags: it.tags ?? [],
         status: 'available',

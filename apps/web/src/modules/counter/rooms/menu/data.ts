@@ -22,6 +22,8 @@ export interface DeskItem {
   price: number | null
   priceNote: string
   variants: { id: string; label: string; price: number | null }[]
+  /** the shelves it takes («دانه قهوه»، «شیر»), by id */
+  choices: number[]
   ingredients: string[]
   image: DeskImage | null
   strength: number | null
@@ -54,9 +56,16 @@ export interface DeskCategory {
   servedFrom: string
   servedTo: string
 }
+/** «قفسه انتخاب‌ها»: choices many drinks share */
+export interface DeskShelf {
+  id: number
+  name: string
+  options: { id: string; label: string; extra: number | null; outOn: string }[]
+}
 export interface Desk {
   categories: DeskCategory[]
   items: DeskItem[]
+  shelves: DeskShelf[]
   canPrices: boolean
   showPrices: boolean
 }
@@ -76,10 +85,11 @@ export const toDeskImage = (m: unknown): DeskImage | null => {
 
 export async function getDesk(staff: Staff): Promise<Desk> {
   const payload = await getPayloadClient()
-  const [cats, items, site] = await Promise.all([
+  const [cats, items, site, shelves] = await Promise.all([
     payload.find({ collection: 'menu-categories', sort: 'order', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
     payload.find({ collection: 'menu-items', sort: 'sortOrder', limit: 500, depth: 1, pagination: false, user: staff, overrideAccess: false }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, select: { showPrices: true } }),
+    payload.find({ collection: 'menu-choices', sort: 'sortOrder', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
   ])
   return {
     categories: cats.docs.map((c) => ({
@@ -105,6 +115,7 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       price: i.price ?? null,
       priceNote: i.priceNote ?? '',
       variants: (i.variants ?? []).map((v, n) => ({ id: v.id ?? `v${n}`, label: v.label, price: v.price ?? null })),
+      choices: (i.choices ?? []).map((c) => (typeof c === 'object' ? c.id : c)),
       ingredients: (i.ingredients ?? []).map((x) => x.name),
       image: toDeskImage(i.image),
       strength: i.strength ?? null,
@@ -123,6 +134,7 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       seasonLabel: i.seasonLabel ?? '',
       seasonNote: i.seasonNote ?? '',
     })),
+    shelves: shelves.docs.map((s) => ({ id: s.id, name: s.name, options: (s.options ?? []).map((o, n) => ({ id: o.id ?? `o${n}`, label: o.label, extra: o.extra ?? null, outOn: o.outOn ?? '' })) })),
     canPrices: holds(staff, 'prices'),
     showPrices: site.showPrices !== false,
   }

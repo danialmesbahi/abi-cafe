@@ -9,6 +9,7 @@ import kit from '../rooms.module.css'
 import { bulkPriceAction, setPriceAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog } from './data'
 import styles from './prices.module.css'
+import { ShelfPrices } from './ShelfPrices'
 
 type Prices = { price: number | null; variants: Record<string, number | null> }
 const pricesOf = (l: PriceLine): Prices => ({ price: l.price, variants: Object.fromEntries(l.variants.map((v) => [v.id, v.price])) })
@@ -147,6 +148,7 @@ export function PricesRoom({ book }: { book: PriceBook }) {
           {!sections.length && <p className={styles.none}>قیمتی با این نام روی منو نیست.</p>}
         </div>
       </article>
+      {!needle && <ShelfPrices shelves={book.shelves} />}
 
       <Register line={editing} prices={editing ? live[editing.id]! : null} onClose={() => setEditing(null)} onSave={save} />
       <BulkSheet

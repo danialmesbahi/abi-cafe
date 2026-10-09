@@ -86,7 +86,9 @@ export function MenuExperience({
   /** the newest journal story that names each item (by item slug), linked from its card */
   stories?: Record<string, { title: string; slug: string }>
 }) {
-  const [active, setActive] = useState(categories[0]?.slug ?? '')
+  // The page's first category, as the server lays it out (the café first: no meal is open until the
+  // guest's clock is known), so the bar never starts on a meal further down.
+  const [active, setActive] = useState(() => (categories.find((c) => c.meal === 'always') ?? categories[0])?.slug ?? '')
   const [openSlug, setOpenSlug] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [view, setView] = useState<'list' | 'map'>('list')
@@ -303,7 +305,18 @@ export function MenuExperience({
       { rootMargin: '-30% 0px -60% 0px' },
     )
     sections.forEach((s) => io.observe(s))
-    return () => io.disconnect()
+    // Above the first category (the top of the page, after a reload or a jump up from the footer) no
+    // section crosses the line, so the last one read would stay lit: there it is the first one.
+    const first = sections[0]
+    const atTop = () => {
+      if (first && Date.now() - railClicked.current > 1500 && first.getBoundingClientRect().top > innerHeight * 0.4) setActive(first.id.replace(/^cat-/, ''))
+    }
+    atTop()
+    addEventListener('scroll', atTop, { passive: true })
+    return () => {
+      io.disconnect()
+      removeEventListener('scroll', atTop)
+    }
   }, [shown, view, moods])
 
   /* ---------- on a phone the categories are one rail, every meal's one after another: swiped by

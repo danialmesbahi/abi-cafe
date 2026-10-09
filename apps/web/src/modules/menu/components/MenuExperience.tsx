@@ -897,16 +897,19 @@ export function MenuExperience({
                           <img src={`${MEAL_ART[g.key]}-1.webp`} srcSet={`${MEAL_ART[g.key]}-1-sm.webp 800w, ${MEAL_ART[g.key]}-1.webp 1600w`} sizes="(min-width: 1000px) 60rem, 100vw" alt="" width={1600} height={533} loading="lazy" decoding="async" />
                         </span>
                       )}
-                      <MealGlyph meal={g.key as Meal} />
-                      <div>
-                        <h2 className={styles.mealTitle}>{g.label}</h2>
-                        <p>
-                          {g.meal
-                            ? g.meal.open
-                              ? `الان سرو می‌شود • تا ساعت ${hourFa(g.meal.to)}`
-                              : `${whenOpen(g.meal)} تا ${hourFa(g.meal.to)}؛ الان سرو نمی‌شود، ولی می‌توانی ببینی و برای بعد انتخاب کنی.`
-                            : 'از صبح تا شب'}
-                        </p>
+                      {/* the meal's place card, set down on its own table */}
+                      <div className={styles.mealCard}>
+                        <MealGlyph meal={g.key as Meal} />
+                        <div>
+                          <h2 className={styles.mealTitle}>{g.label}</h2>
+                          <p>
+                            {g.meal
+                              ? g.meal.open
+                                ? `الان سرو می‌شود • تا ساعت ${hourFa(g.meal.to)}`
+                                : `${g.meal.tomorrow ? 'فردا ' : ''}${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)} • الان سرو نمی‌شود`
+                              : 'از صبح تا شب'}
+                          </p>
+                        </div>
                       </div>
                       {g.meal?.open && <span className={styles.mealNow}>الان</span>}
                     </header>

@@ -168,10 +168,12 @@ the admin (the seed does this automatically for files it finds).
   previews an hour. A phone keeps the card to its title. No keys and no meals on the hero.
   The **meals**: the café's menu is there all day; a kitchen meal (breakfast, lunch, dinner: a
   category's «کی سرو می‌شود؟», hours shared by the meal's categories, Tehran time) is a group of its
-  own. The menu reads in groups, each under a navy signboard with its sign, name and hours: the meal
-  being served now first («الان سرو می‌شود • تا ساعت ۱۲», a red «الان»), then the café («از صبح تا
-  شب»), then the meals out of their hours (the cream board with a dashed frame, «فردا از ساعت ۸ تا ۱۲؛
-  الان سرو نمی‌شود، ولی می‌توانی ببینی…», their cards with no +). In the bar the meals are a navy
+  own. The menu reads in groups, each under one low strip of its own table drawn from above (the
+  café's wool runner, the breakfast's gingham, the dinner's walnut slab; `/brand/meals/*`, about
+  90px tall on a phone and 120px on a desktop) with the meal's cream place card set on it: its sign,
+  name and hours. The meal being served now comes first («الان سرو می‌شود • تا ساعت ۱۲», a red «الان»
+  stamp at the strip's far end), then the café («از صبح تا شب»), then the meals out of their hours
+  (the table softened under a dashed frame, «فردا ۸ تا ۱۲ • الان سرو نمی‌شود», their cards with no +). In the bar the meals are a navy
   track above the categories (breakfast, café, dinner with their hours; the one you are in a cream
   key standing on it; «الان» on the one being served): pressing one opens its
   categories under it and goes to its head on the page; reading down, the tab follows the group in

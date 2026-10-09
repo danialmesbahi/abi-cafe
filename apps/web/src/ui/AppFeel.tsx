@@ -13,13 +13,20 @@ const isWords = (el: Element) => el.closest(WORDS) !== null && !el.closest('img,
  * links), and on a touch screen a long press opens no «save image / open link» menu (a mouse's
  * right click still does). Text selection and the iOS callout are off in global.css; form
  * fields are left alone, and a journal article's words ([data-selectable]) can be selected and
- * copied. Mounted once per root layout (the site and the staff space).
+ * copied. Focus rings are for the keyboard: they show once Tab or an arrow key is used and hide
+ * again at the next touch or click (html[data-keys], global.css), so a tap never leaves a red rim
+ * on a key or a card. Mounted once per root layout (the site and the staff space).
  */
 export function AppFeel() {
   useEffect(() => {
     let touch = false
+    const html = document.documentElement
     const pointer = (e: PointerEvent) => {
       touch = e.pointerType !== 'mouse'
+      delete html.dataset.keys
+    }
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow')) html.dataset.keys = ''
     }
     const drag = (e: DragEvent) => {
       const el = e.target instanceof Element ? e.target : e.target instanceof Node ? e.target.parentElement : null
@@ -35,7 +42,9 @@ export function AppFeel() {
     document.addEventListener('pointerdown', pointer, { capture: true, passive: true })
     document.addEventListener('dragstart', drag, { capture: true })
     document.addEventListener('contextmenu', menu, { capture: true })
+    document.addEventListener('keydown', keys, { capture: true })
     return () => {
+      document.removeEventListener('keydown', keys, { capture: true })
       document.removeEventListener('pointerdown', pointer, { capture: true })
       document.removeEventListener('dragstart', drag, { capture: true })
       document.removeEventListener('contextmenu', menu, { capture: true })

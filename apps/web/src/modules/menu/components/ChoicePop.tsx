@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { formatPrice } from '@/lib/persian'
+import { lockScroll, unlockScroll } from '@/lib/scrollLock'
 import { choiceRows, defaultPicks, pickOf, signedPrice, type Pick } from '../choices'
 import type { MenuItemVM } from '../queries'
 import { centerInk } from '../inkCenter'
@@ -67,6 +68,12 @@ export function ChoicePop({
       el.toggleAttribute('data-below', below)
     }
     let raf = 0
+    // a phone's sheet holds the page still: touches move the slip, never the menu under it
+    let locked = false
+    const release = () => {
+      if (locked) unlockScroll()
+      locked = false
+    }
     const again = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(place)
@@ -75,11 +82,16 @@ export function ChoicePop({
       if ((e as ToggleEvent).newState === 'open') {
         setPicks(defaultPicks(item))
         el.removeAttribute('data-torn')
+        if (matchMedia(SHEET).matches && !locked) {
+          lockScroll()
+          locked = true
+        }
         place()
         ;(el.querySelector('[aria-pressed="true"]:not(:disabled)') as HTMLElement | null)?.focus({ preventScroll: true })
         window.addEventListener('scroll', again, { passive: true, capture: true })
         window.addEventListener('resize', again)
       } else {
+        release()
         window.removeEventListener('scroll', again, { capture: true })
         window.removeEventListener('resize', again)
       }
@@ -87,6 +99,7 @@ export function ChoicePop({
     el.addEventListener('toggle', toggled)
     return () => {
       cancelAnimationFrame(raf)
+      release()
       el.removeEventListener('toggle', toggled)
       window.removeEventListener('scroll', again, { capture: true })
       window.removeEventListener('resize', again)

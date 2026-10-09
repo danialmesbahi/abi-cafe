@@ -6,7 +6,7 @@ import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
-import { needsChoice, type Pick } from '../choices'
+import { choiceRows, needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
 import { SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
@@ -16,11 +16,11 @@ import styles from './menu.module.css'
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
 
 /**
- * One item. The drawing stands in its own light panel (its category's tint, nothing under the
- * drink), the words sit below it with room to breathe: a small flag, the name, one line about
- * it, its taste (hot or cold, how strong), then the price and a + key to put it on the tray.
- * A drink with choices raises a small card from the + key to pick them first.
- * The whole card opens the item.
+ * One item, the same card on a phone and a desktop (only its size changes). The drawing stands
+ * in the middle of its plate, the words sit below it in a fixed order: a small flag, the name and
+ * its latin name, up to two lines about it, its details on one quiet line (hot or cold, how
+ * strong, which choices it has), then the price and a + key to put it on the tray. A drink with
+ * choices raises the order slip from the + key to pick them first. The whole card opens the item.
  */
 export function ItemCard({
   item,
@@ -50,9 +50,11 @@ export function ItemCard({
     ? `تا ${item.season.lastDay}؛ بعد از آن هرگز`
     : item.specialNote && (item.isSpecial || item.isRecommended)
       ? item.specialNote
-      : item.variants.length
-        ? item.variants.map((v) => v.label).join('، ')
-        : item.latinName
+      : item.description || (item.variants.length ? item.variants.map((v) => v.label).join('، ') : undefined)
+  // which choices it has (a row of two or more options), named on the card
+  const chooses = choiceRows(item)
+    .filter((r) => r.options.length > 1 && (r.name !== 'نسخه' || item.description))
+    .map((r) => r.name)
   const strength = item.strength ? beans(item.strength) : 0
   const keyRef = useRef<HTMLButtonElement>(null)
   const popId = useId()
@@ -78,6 +80,7 @@ export function ItemCard({
             {flag === 'pick' && <span className={styles.cardPick}>پیشنهاد باریستا</span>}
             {flag === 'new' && <span className={styles.cardNew}>تازه</span>}
             <span className={styles.cardName}>{item.title}</span>
+            {item.latinName && <span className={`latin ${styles.cardLatin}`}>{item.latinName}</span>}
             {sub && <span className={styles.cardSub}>{sub}</span>}
             {why && why.length > 0 && (
               <span className={styles.cardWhy}>
@@ -86,7 +89,7 @@ export function ItemCard({
                 ))}
               </span>
             )}
-            {(item.temp || strength > 0) && (
+            {(item.temp || strength > 0 || chooses.length > 0) && (
               <span className={styles.cardTaste}>
                 {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
                 {strength > 0 && (
@@ -100,6 +103,7 @@ export function ItemCard({
                     ))}
                   </span>
                 )}
+                {chooses.length > 0 && <span className={styles.cardChoices}>{chooses.join('، ')}</span>}
               </span>
             )}
           </span>

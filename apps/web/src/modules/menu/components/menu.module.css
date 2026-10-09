@@ -304,11 +304,9 @@
   color: var(--abi-700);
 }
 .catDisc img {
-  width: 36px;
-  height: 36px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  scale: 1.25;
-  translate: 0 2px;
 }
 /* how many: a quiet number after the name */
 .catCount {
@@ -325,8 +323,8 @@
 .catChip[aria-current='true'] {
   color: var(--abi-900);
 }
-/* the one being read: a navy tab with cream words, its drawing standing up out of it (as the menu's
-   drinks rise past their cards); the drawings stand on their own, on nothing */
+/* the one being read: a navy tab with cream words, its drawing on a small cream disc inside the
+   tab (never larger, never past the tab's edge) */
 .catChip {
   position: relative;
 }
@@ -338,11 +336,15 @@
   color: rgb(251 243 220 / 0.7);
 }
 .catDisc {
-  transition: transform 280ms var(--ease-stamp);
+  overflow: hidden;
+  border-radius: 50%;
+  transition: background-color var(--t-fast);
 }
 .catChip[aria-current='true'] .catDisc {
-  transform: translateY(-6px) scale(1.3);
-  filter: drop-shadow(0 4px 3px rgb(14 18 56 / 0.35));
+  background: var(--cream);
+}
+.catDisc:has(img) {
+  padding: 3px;
 }
 .catChip[aria-disabled='true'] {
   opacity: 0.35;
@@ -527,8 +529,7 @@
     padding-block-start: 8px;
     margin-block-start: -8px;
   }
-  .catDisc,
-  .catDisc img {
+  .catDisc {
     width: 28px;
     height: 28px;
   }
@@ -962,8 +963,7 @@
     background: var(--abi-900);
   }
 
-  .catDisc,
-  .catDisc img {
+  .catDisc {
     width: 30px;
     height: 30px;
   }
@@ -1314,8 +1314,9 @@
   border-radius: 20px;
   background: #fff;
   border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
-  /* no shadow: under the mouse it rises, its edge takes its category's ink (.lift-card) */
-  --lift-edge: color-mix(in oklab, var(--cat, var(--abi-600)) 55%, transparent);
+  /* no shadow: under the mouse it rises and its edge darkens to navy (.lift-card); never a
+     category's red, which would read as an error */
+  --lift-edge: color-mix(in oklab, var(--abi-900) 30%, transparent);
 }
 .cardHit {
   display: grid;
@@ -1393,7 +1394,19 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.cardLatin {
+  justify-self: start;
+  max-width: 100%;
+  margin-block-start: -0.15rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--fg-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .cardSub {
+  margin-block-start: 0.2rem;
   font-size: 0.78rem;
   line-height: 1.7;
   color: var(--fg-muted);
@@ -1412,6 +1425,15 @@
   font-size: 0.7rem;
   font-weight: 800;
   color: var(--fg-soft);
+}
+/* which choices it has, quietly, on what is left of the line */
+.cardChoices {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
 }
 .cardTaste [data-temp]::before {
   content: '';
@@ -1488,7 +1510,6 @@
     padding-block-start: 0.45rem;
   }
   .cardSub {
-    -webkit-line-clamp: 1;
     font-size: 0.74rem;
   }
   .cardTaste {
@@ -1520,18 +1541,6 @@
     width: 36px;
     height: 36px;
     inset-inline-end: 0.5rem;
-  }
-}
-/* on a narrow two-up card the unit would crowd the key: it stays for screen readers only
-   (the menu's foot says the unit once) */
-@media (max-width: 639px) {
-  .cardPrice small {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 .add {

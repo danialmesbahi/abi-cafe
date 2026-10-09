@@ -221,9 +221,12 @@ the admin (the seed does this automatically for files it finds).
   Then the categories: drawn drinks on **white cards** set like a printed menu, each drawing in the
   middle of a plate of its category's ink (`data-ink`, 6% on white; no shadow; `inkCenter.ts`
   moves every drawing so its ink, not its file, is centred and stands on the same line), then a
-  small flag («✦ پیشنهاد باریستا»، «● تازه»), the name, one line about it, its taste (hot or cold,
-  and how strong in five coffee beans), and on the card's foot the price and a small navy + key
-  level with it. A drink with choices raises the **barista's order slip** from its + (the drink
+  small flag («✦ پیشنهاد باریستا»، «● تازه»), the name and its latin name, up to two lines about
+  it, one quiet line of details (hot or cold, how strong in five coffee beans, which choices it
+  has: «لاین قهوه، شیر، سیروپ»), and on the card's foot the price with «تومان» and a small navy
+  + key level with it. The same card on a phone and a desktop; only its size changes. On a
+  phone the open slip holds the page still (`lib/scrollLock.ts`). Focus rings are for the
+  keyboard only (html[data-keys], `ui/AppFeel`): a tap never leaves a rim. A drink with choices raises the **barista's order slip** from its + (the drink
   on its plate and its name at the head, then one row per choice of even tiles, the site's
   `.toggle` keys with what each adds under its name, rows parted by fine rules, and one navy
   `.btn` «روی سینی» with the total); on a phone it is a sheet from the bottom with a grip over a

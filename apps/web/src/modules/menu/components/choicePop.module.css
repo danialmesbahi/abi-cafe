@@ -1,19 +1,19 @@
 /* ─── a drink's choices: the barista's order slip, raised by the + key. Reading paper with a navy
-   rule, a dashed tear line under its head and over its key; each pick is the site's toggle key,
-   and the one chosen gets the counter's red rubber stamp. On a phone it rises from the bottom of
-   the screen (the thumb's reach); with a mouse it stands over the key, its tail pointing at it. */
+   rule and fine dividers: the drink on its plate and its name at the head, one row of tiles per
+   choice (the site's toggle keys, what each adds under its name), and one navy key with the total.
+   On a phone it rises from the bottom of the screen (the thumb's reach); with a mouse it stands
+   over the key, its tail pointing at it. */
 .pop {
-  --slip-rule: rgb(27 37 99 / 0.28);
   position: fixed;
   inset: auto;
   margin: 0;
-  gap: 0.85rem;
-  width: min(25rem, calc(100vw - 32px));
+  gap: 0;
+  width: min(26rem, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   overflow: visible;
-  padding: 1rem 1rem 1.05rem;
+  padding: 1rem 1.1rem 1.1rem;
   border: 0;
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--paper);
   color: var(--abi-900);
   box-shadow:
@@ -26,7 +26,7 @@
 }
 .pop:popover-open {
   display: grid;
-  animation: rise 240ms var(--ease-stamp);
+  animation: rise 220ms var(--ease-slide);
 }
 .pop::backdrop {
   background: transparent;
@@ -34,7 +34,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.94);
+    transform: translateY(6px) scale(0.97);
   }
 }
 /* the small tail pointing at the key */
@@ -62,41 +62,57 @@
   box-shadow: -2px -2px 0 0 var(--abi-900);
 }
 
-/* the slip's head: what it is, the drink's name in Lalezar, its drawing at the far end */
+/* the head: the drink on a plate of its category's tint, its name in Lalezar and its latin name */
 .head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
   align-items: center;
-  column-gap: 0.75rem;
-  padding-block-end: 0.75rem;
-  border-block-end: 2px dashed var(--slip-rule);
+  column-gap: 0.85rem;
+  padding-block-end: 0.9rem;
 }
-.kicker {
-  grid-column: 1;
-  font-size: 0.74rem;
-  color: var(--red-ink);
+.plate {
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding-block-end: 6px;
+  border-radius: 16px;
+  background: var(--cat-soft, var(--abi-50));
+}
+.plate img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
 }
 .title {
-  grid-column: 1;
+  grid-column: 2;
+  align-self: end;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-2);
-  line-height: 1.15;
+  line-height: 1.2;
 }
-.thumb {
+.latin {
   grid-column: 2;
-  grid-row: 1 / span 2;
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  rotate: -6deg;
+  align-self: start;
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+.head:not(:has(.plate)) .title,
+.head:not(:has(.plate)) .latin {
+  grid-column: 1 / -1;
 }
 
-/* one line per choice: its name over its keys, every key in sight (they wrap) */
+/* one row per choice: its name, then its tiles in an even grid (every tile in sight) */
 .row {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.5rem;
+  padding-block: 0.85rem;
+  border-block-start: 1px solid var(--rule);
 }
 .name {
   font-size: var(--step--1);
@@ -104,39 +120,21 @@
   color: var(--fg-muted);
 }
 .keys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem 0.5rem;
-  padding-block: 4px 3px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: 0.5rem;
+  padding-block-end: 3px;
 }
 .keys :global(.toggle) {
-  flex: none;
-  min-height: 44px;
-  padding-inline: 0.9em;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-height: 48px;
+  padding: 0.35em 0.6em;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
 }
-/* the chosen one: the counter's red rubber stamp with a tick, set down at its corner */
-.keys :global(.toggle[aria-pressed='true'])::after {
-  content: '';
-  position: absolute;
-  inset-block-start: -9px;
-  inset-inline-end: -7px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--red)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 14px no-repeat;
-  box-shadow: 0 0 0 2px var(--paper);
-  rotate: -12deg;
-  animation: stamp 280ms var(--ease-stamp);
-}
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: scale(1.9);
-  }
-}
-/* the keyboard's place: a stitched line inside the key, like a postmark's edge */
+/* the keyboard's place: a stitched line inside the tile, like a postmark's edge */
 .keys :global(.toggle:focus-visible) {
   outline: 1.5px dashed currentColor;
   outline-offset: -6px;
@@ -149,13 +147,13 @@
 .keys small {
   font-size: 0.7rem;
   font-weight: 700;
-  opacity: 0.8;
+  opacity: 0.75;
 }
 
-/* the foot: the tear line, then the key that puts it on the tray with its total */
+/* the foot: the key that puts it on the tray, with its total */
 .foot {
-  padding-block-start: 0.85rem;
-  border-block-start: 2px dashed var(--slip-rule);
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--rule);
 }
 .put {
   justify-content: space-between;
@@ -167,7 +165,7 @@
   outline-offset: -7px;
 }
 
-/* a phone: the slip rises from the bottom, the page dimmed behind it */
+/* a phone: the slip rises from the bottom with a grip at its top, the page dimmed behind it */
 @media (max-width: 639px) {
   .pop {
     inset: auto 0 0;
@@ -175,8 +173,8 @@
     max-height: calc(100dvh - 48px);
     overflow: auto;
     overscroll-behavior: contain;
-    padding: 1.15rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
-    border-radius: 22px 22px 0 0;
+    padding: 1.6rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
     box-shadow:
       0 -2px 0 0 var(--abi-900),
       0 -18px 40px -20px rgb(5 7 26 / 0.55);
@@ -184,6 +182,16 @@
   }
   .pop:popover-open {
     animation: slideUp 320ms var(--ease-slide);
+  }
+  .pop::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.6rem;
+    inset-inline-start: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: var(--rule-strong);
   }
   .pop::after {
     display: none;
@@ -212,8 +220,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pop:popover-open,
-  .pop:popover-open::backdrop,
-  .keys :global(.toggle[aria-pressed='true'])::after {
+  .pop:popover-open::backdrop {
     animation: none;
   }
 }

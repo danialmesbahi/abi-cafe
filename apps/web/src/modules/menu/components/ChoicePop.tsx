@@ -4,16 +4,17 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { formatPrice } from '@/lib/persian'
 import { choiceRows, defaultPicks, pickOf, signedPrice, type Pick } from '../choices'
 import type { MenuItemVM } from '../queries'
+import { centerInk } from '../inkCenter'
 import styles from './choicePop.module.css'
 
 /** a phone: the slip rises from the bottom of the screen, within the thumb's reach */
 const SHEET = '(max-width: 639px)'
 
 /**
- * The barista's order slip, raised by a drink's + key: the drink's drawing and name at its head,
- * one line per choice (which version, which beans, which milk) whose pick is rubber-stamped, the
- * first one already stamped, and a navy key that tears the slip off and puts it on the tray with
- * its price. On a phone it rises from the bottom of the screen; elsewhere it stands over the key.
+ * The barista's order slip, raised by a drink's + key: the drink's drawing on its plate and its
+ * name at the head, one row of tiles per choice (which version, which beans, which milk; what each
+ * adds under its name), the first one already picked, and a navy key that puts it on the tray
+ * with its price. On a phone it rises from the bottom of the screen; elsewhere it stands over the key.
  * It is the key's popover (the page's top layer), so a card's edges never clip it; a tap outside
  * or Esc closes it.
  */
@@ -92,7 +93,7 @@ export function ChoicePop({
     }
   }, [anchor, item])
 
-  // the slip is torn off along its dashed line, then the drawing flies to the tray
+  // the slip slides away, then the drawing flies to the tray
   const put = () => {
     onPick(pick)
     const el = ref.current
@@ -113,12 +114,14 @@ export function ChoicePop({
   return (
     <div ref={ref} id={id} popover="auto" className={styles.pop} role="dialog" aria-label={`انتخاب‌های ${item.title}`}>
       <div className={styles.head}>
-        <span className={`kicker ${styles.kicker}`}>برگه سفارش</span>
-        <p className={styles.title}>{item.title}</p>
         {item.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.thumb} src={item.image.thumb} alt="" width={64} height={64} decoding="async" />
+          <span className={styles.plate}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.image.thumb} alt="" width={64} height={64} decoding="async" onLoad={(e) => centerInk(e.currentTarget)} />
+          </span>
         )}
+        <p className={styles.title}>{item.title}</p>
+        {item.latinName && <span className={`latin ${styles.latin}`}>{item.latinName}</span>}
       </div>
       {rows.map((r, n) =>
         r.options.length < 2 ? null : (
@@ -134,7 +137,7 @@ export function ChoicePop({
                   disabled={o.out}
                   onClick={() => setPicks((p) => p.map((x, m) => (m === n ? k : x)))}
                 >
-                  {o.label}
+                  <span>{o.label}</span>
                   {o.out ? <small>تمام شد</small> : o.note && showPrices ? <small className="num">{signedPrice(o.note)}</small> : null}
                 </button>
               ))}

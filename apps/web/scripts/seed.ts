@@ -14,6 +14,7 @@ import { getPayload, type Payload } from 'payload'
 import { CreateBucketCommand, HeadBucketCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import config from '../src/payload.config'
 import { fillVisitFacts } from './visit-facts'
+import { OFF_MENU } from './off-menu'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const brand = (f: string) => path.resolve(dirname, '../public/brand', f)
@@ -97,7 +98,6 @@ const MENU: {
     intro: 'برای ظهرهای شرجی بوشهر.',
     emblem: 'iced',
     ink: 'tile',
-    notes: [{ title: 'سیروپ‌های انتخابی', body: 'کارامل، فندق، وانیل، نارگیل، آیریش' }],
     items: [
       { slug: 'iced-americano', title: 'آیس آمریکانو', latin: 'Iced Americano', variants: ['کلاسیک', 'سودا'], choices: ['beans'], tags: ['cold'], demoPrice: 95000 },
       { slug: 'iced-latte', title: 'آیس لته', latin: 'Iced Latte', choices: ['beans', 'milk', 'syrup'], tags: ['cold', 'dairy'], ingredients: ['اسپرسو', 'شیر سرد', 'یخ'], demoPrice: 125000, demo: 'recommended' },
@@ -164,6 +164,9 @@ const MENU: {
   },
 ]
 
+
+// shakes, juice and mocktails, after the cold sherbets
+MENU.splice(MENU.findIndex((c) => c.slug === 'sherbets') + 1, 0, ...OFF_MENU)
 
 /** Drawn illustration for a menu item (public/brand/items/<slug>.webp), if it exists. */
 async function itemArt(payload: Payload, slug: string, title: string): Promise<Doc | null> {
@@ -309,7 +312,8 @@ async function run() {
       city: 'بوشهر',
       showPrices: true,
       priceUnitNote: 'قیمت‌ها به تومان است.',
-      offMenuNote: 'آبمیوه‌های طبیعی، شیک‌ها (نوتلا، بادام‌زمینی)، لیموناد، موهیتو و ماکتل آبی در منو نوشته نشده‌اند، ولی در کافه هستند.',
+      // everything the café serves is on the menu (scripts/off-menu.ts), so there is no «not on the menu» note
+      offMenuNote: '',
     },
   })
   const filled = await fillVisitFacts(payload, ctx())

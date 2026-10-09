@@ -218,14 +218,16 @@ the admin (the seed does this automatically for files it finds).
   and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
   a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
   Lalezar (`.display`), its line under it.
-  Then the categories: drawn drinks on **white cards** set like a printed menu, each drawing on a
-  plate of its category's ink (`data-ink`, 8% on paper) with its own soft shadow, then a small flag
-  («✦ پیشنهاد باریستا»، «● تازه»), the name, one line about it, its taste (hot or cold, and how
-  strong in five coffee beans), and on the card's foot, under a dotted rule, the price and a + key.
-  A drink with choices raises the **barista's order slip** from its + («برگه سفارش»: the drink's
-  drawing and name, one line per choice with the site's `.toggle` keys, the chosen one red
-  rubber-stamped, dashed tear lines, and one navy `.btn` «روی سینی» with the total that tears the
-  slip off); on a phone it is a sheet from the bottom over a dimmed page, with a mouse it stands
+  Then the categories: drawn drinks on **white cards** set like a printed menu, each drawing in the
+  middle of a plate of its category's ink (`data-ink`, 6% on white; no shadow; `inkCenter.ts`
+  moves every drawing so its ink, not its file, is centred and stands on the same line), then a
+  small flag («✦ پیشنهاد باریستا»، «● تازه»), the name, one line about it, its taste (hot or cold,
+  and how strong in five coffee beans), and on the card's foot the price and a small navy + key
+  level with it. A drink with choices raises the **barista's order slip** from its + (the drink
+  on its plate and its name at the head, then one row per choice of even tiles, the site's
+  `.toggle` keys with what each adds under its name, rows parted by fine rules, and one navy
+  `.btn` «روی سینی» with the total); on a phone it is a sheet from the bottom with a grip over a
+  dimmed page, with a mouse it stands
   over the key. + puts one on the table's **tray** (it flies there); the tray
   becomes a big card to show the barista. A **flavour map** (strong ↔ gentle × bitter ↔ sweet)
   with a draggable pin; a die for the undecided; the item sheet shows taste beans / sugar cubes

@@ -1287,7 +1287,7 @@
 /* each category's ink (set in its room), barely there on its cards' plates and edges */
 .section {
   --cat: var(--abi-600);
-  --cat-soft: color-mix(in oklab, var(--cat) 8%, var(--paper));
+  --cat-soft: color-mix(in oklab, var(--cat) 6%, #fff);
 }
 .section[data-ink='tile'] {
   --cat: var(--tile);
@@ -1304,9 +1304,9 @@
 .section[data-ink='saffron'] {
   --cat: var(--saffron);
 }
-/* a white card, flat with a fine edge, set like a good printed menu: the drawing stands on a plate
-   of its category's tint with its own soft shadow, the words sit under it, and the price and the
-   + key share the foot under a dotted rule */
+/* a white card, flat with a fine edge, set like a good printed menu: the drawing stands in the
+   middle of a plate of its category's tint, the words sit under it, and the price and a small +
+   key share the foot */
 .card {
   position: relative;
   height: 100%;
@@ -1343,18 +1343,9 @@
   min-width: 0;
   height: clamp(124px, 33vw, 196px);
   margin: 0.55rem -0.35rem 0;
+  padding-block-end: 7%;
   border-radius: 14px;
   background: var(--cat-soft, var(--abi-50));
-}
-/* the drawing's own shadow on the plate */
-.cardArt::before {
-  content: '';
-  position: absolute;
-  inset-inline: 22%;
-  inset-block-end: 5%;
-  height: 9%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(14 18 56 / 0.16), transparent);
 }
 .card[data-season] .cardArt {
   background: none;
@@ -1459,11 +1450,9 @@
 .cardFoot {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 40px;
   margin-block-start: 0.6rem;
-  padding-block-start: 0.5rem;
-  padding-inline-end: 52px;
-  border-block-start: 2px dotted color-mix(in oklab, var(--abi-900) 18%, transparent);
+  padding-inline-end: 48px;
 }
 /* the price never runs under the + key: when the card is narrow the unit drops under the number */
 .cardPrice {
@@ -1507,12 +1496,13 @@
   }
   .cardFoot {
     margin-block-start: 0.45rem;
-    padding-block-start: 0.4rem;
-    min-height: 40px;
+    min-height: 38px;
   }
   .add {
     inset-block-end: 0.65rem;
     inset-inline-end: 0.6rem;
+    width: 38px;
+    height: 38px;
   }
 }
 /* the smallest phones (iPhone SE): a smaller price and key so the two never touch */
@@ -1527,8 +1517,8 @@
     padding-inline-end: 44px;
   }
   .add {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     inset-inline-end: 0.5rem;
   }
 }
@@ -1550,8 +1540,8 @@
   inset-inline-end: 0.75rem;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 50%;
   background: var(--abi-900);
@@ -1564,6 +1554,13 @@
 }
 .add:hover {
   background: var(--abi-700);
+}
+/* a small key with a full-size touch: the press reaches past its rim */
+.add::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
 }
 /* filtered: the moods it matches, under its name */
 .cardWhy {
@@ -1671,8 +1668,11 @@
   .add {
     inset-block-end: 1rem;
     inset-inline-end: 0.95rem;
-    width: 48px;
-    height: 48px;
+    width: 42px;
+    height: 42px;
+  }
+  .cardFoot {
+    min-height: 42px;
   }
 }
 
@@ -2304,6 +2304,7 @@
     translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 .add {
+  --depth: 2px;
   box-shadow: 0 var(--depth) 0 var(--base);
 }
 .trayBtn {

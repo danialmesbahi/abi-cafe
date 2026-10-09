@@ -7,6 +7,7 @@ import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import { needsChoice, type Pick } from '../choices'
+import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
 import { SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
 import styles from './menu.module.css'
@@ -65,7 +66,7 @@ export function ItemCard({
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
             {item.image ? (
-              <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 1000px) 240px, (min-width: 640px) 30vw, 45vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} />
+              <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 1000px) 240px, (min-width: 640px) 30vw, 45vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} onLoad={(e) => centerInk(e.currentTarget)} />
             ) : (
               <span className={styles.cardEmblem}>
                 <Emblem name={emblem} size={64} />

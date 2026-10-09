@@ -273,7 +273,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
           </label>
           <label className={kit.field}>
             <span className={kit.label}>یادداشت پایین منو</span>
-            <textarea className={kit.textarea} rows={3} value={b.offMenuNote} maxLength={600} onChange={(e) => set('offMenuNote', e.target.value)} placeholder="مثلاً: آبمیوه‌های طبیعی و شیک‌ها در منو نیستند ولی در کافه هستند." />
+            <textarea className={kit.textarea} rows={3} value={b.offMenuNote} maxLength={600} onChange={(e) => set('offMenuNote', e.target.value)} placeholder="مثلاً: نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
           </label>
         </section>
       </div>

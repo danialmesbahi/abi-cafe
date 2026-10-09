@@ -168,10 +168,10 @@ This project has a graphify knowledge graph in `graphify-out/` (committed: `grap
 **Rules**
 - For codebase or architecture questions, first run `graphify query "<question>"`, or `graphify path "<A>" "<B>"` / `graphify explain "<concept>"`. These return a scoped subgraph, usually much smaller than `GRAPH_REPORT.md` or raw grep output.
 - Read `graphify-out/GRAPH_REPORT.md` only for a broad architecture review, or when query/path/explain don't surface enough.
-- After modifying code files, run `graphify update .` to keep the graph current. It is AST-only, with no LLM cost. Commit the updated `graph.json` with your change.
+- The graph must always match `dev` (the user's standing rule). The pre-commit hook runs `graphify update .` (AST-only, no LLM cost) and stages `graph.json` and `GRAPH_REPORT.md` into every commit that touches code or docs. If it prints `[graph] ... WITHOUT a graph update`, run `graphify update .` yourself and commit the graph files before you push.
 - After changing docs (`*.md`), run `/graphify . --update` in Claude to re-extract them.
 
-**Once per clone:** run `graphify hook install`. It registers the graph.json merge driver (and post-commit/checkout rebuilds).
+**Once per clone:** run `sh scripts/install-git-hooks.sh`. It registers the graph.json merge driver and the post-checkout rebuild, and installs the pre-commit hook above (replacing graphify's post-commit rebuild, which left the graph uncommitted).
 
 **Shared hooks:** `.claude/settings.json` holds graphify's PreToolUse hooks (`graphify hook-guard`), which nudge searches and reads toward the graph.
 - They call `graphify` from PATH.

@@ -72,7 +72,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   2. add a door in `modules/counter/doors.ts`;
   3. add a room under `modules/counter/rooms/` and `app/(counter)/counter/`;
   4. add collection access via `allow(...)`/`guardFields`.
-- `/admin` (raw Payload) is the keeper's tool only (`staff` key). Staff never land there; never link a door to it.
+- `/admin` (raw Payload) is closed to everyone, the keeper included (proxy redirect + `access.admin: () => false`). Never link to it; anything staff need gets a room.
 - Public writes never use Payload's REST. They go through `app/api/public/*`: contract validation, origin check, signed form token, rate limit.
 
 **Design** (the user's bar is very high; see `docs/design-language.md`)

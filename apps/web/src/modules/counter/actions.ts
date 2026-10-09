@@ -102,7 +102,7 @@ export async function loginAction(_prev: LoginResult | null, form: FormData): Pr
   // Without JavaScript (or before the page has woken up) the form arrives as a plain POST:
   // go straight in. With JavaScript the sign-in card lifts away and the page goes in by itself.
   const next = String(form.get('next') ?? '')
-  const safe = /^\/(counter|admin)(\/|$|\?)/.test(next) && !next.startsWith('//') ? next : '/counter'
+  const safe = /^\/counter(\/|$|\?)/.test(next) && !next.startsWith('//') ? next : '/counter'
   if (form.get('js') !== '1') redirect(firstVisit ? '/counter/me?first=1' : safe)
   return { ok: true }
 }

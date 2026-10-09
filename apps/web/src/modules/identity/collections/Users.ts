@@ -80,8 +80,8 @@ export const Users: CollectionConfig = {
     create: allow('staff'),
     update: ({ req, id }) => holds(req.user, 'staff') || (Boolean(req.user) && String(req.user?.id) === String(id)),
     delete: allow('staff'),
-    // The raw panel (/admin) is the keeper's advanced tool only. Daily work happens in «پشت پیشخوان».
-    admin: ({ req }) => Boolean(req.user) && (req.user as unknown as Person).active !== false && holds(req.user, 'staff'),
+    // The raw panel (/admin) is closed to everyone; all work happens in «پشت پیشخوان».
+    admin: () => false,
   },
   hooks: {
     beforeLogin: [

@@ -46,8 +46,8 @@ Rules the code follows:
 - Staff work happens in the rooms of `/counter`, never in the raw Payload panel. Every room
   action re-checks the person's keys on the server (`actor(...)`) and then writes through
   the Local API as that person (`overrideAccess: false`), so collection and field rules have
-  the last word. `/admin` is reachable only with the `staff` key (proxy redirect +
-  `access.admin`).
+  the last word. The raw panel `/admin` is closed to everyone, the keeper included (proxy
+  redirect to `/counter` + `access.admin: () => false`); the REST API under `/api` stays.
 
 ### Why no NestJS (yet)
 

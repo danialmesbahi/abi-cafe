@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { holds } from '@/modules/identity/keys'
 import { logoutAction } from '@/modules/counter/actions'
 import { INK_HEX, KeyChip } from '@/modules/counter/components/KeyArt'
 import { NameEditor } from '@/modules/counter/components/NameEditor'
@@ -75,25 +74,6 @@ export default async function MePage() {
                 <p className={styles.meNote}>هنوز به بخشی دسترسی نداری؛ از مدیر کافه بخواه برایت باز کند.</p>
               )}
             </section>
-          )}
-
-          {!first && holds(staff, 'staff') && (
-            <a href="/admin" className={`${styles.meBox} ${styles.meRow} ${styles.meLink}`}>
-              <span className={styles.meRowMark} aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-                  <circle cx="16" cy="7" r="2" />
-                  <circle cx="8" cy="17" r="2" />
-                </svg>
-              </span>
-              <span className={styles.meRowText}>
-                <strong>پنل فنی</strong>
-                <small>برای کارهای خیلی کم‌پیش‌آمد؛ فقط با دسترسی «کارکنان»</small>
-              </span>
-              <svg className={styles.meLinkGo} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M14 6l-6 6 6 6" />
-              </svg>
-            </a>
           )}
 
           {/* on a phone the way out comes last, after everything else on the page */}

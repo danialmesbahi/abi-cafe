@@ -224,6 +224,17 @@ the admin (the seed does this automatically for files it finds).
   becomes a big card to show the barista. A **flavour map** (strong ↔ gentle × bitter ↔ sweet)
   with a draggable pin; a die for the undecided; the item sheet shows taste beans / sugar cubes
   and "what's in the cup".
+  **The menu's windows are pieces of the table** («تکه‌ای از میز», `popups.module.css`): the item,
+  the die's pick and the tray share one base. On top, the hero's own gingham cloth with its lace
+  edge over the paper; what the window is about stands on the cloth with a soft table shadow (the
+  drink; the die's pick, which tumbles in and lands; the round enamel tray from above, with up to
+  four of its drawings). Under it, the paper: the name in Lalezar, its parts divided by dotted
+  rules as on a printed page, and one `.btn` at the thumb. On a phone it is a sheet from the bottom
+  whose cloth folds, as it is read, into a thin bar with the name on a paper tag and the close key
+  (`popFold.tsx`); on a desktop it is a card in the middle, and the item's whole card is cloth,
+  the cup on the start side and the paper lying beside it like the hero's printed menu. The
+  seasonal item's page is the same window with its season line. No scrollbar shows, the card takes
+  the focus when it opens (no ring), and the barista's card stays the whole screen, navy and cream.
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into

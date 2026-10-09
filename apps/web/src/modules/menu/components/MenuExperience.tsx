@@ -10,6 +10,7 @@ import { Emblem } from '@/ui/Emblem'
 import type { MenuCategoryVM, MenuItemVM, MenuSettingsVM } from '../queries'
 import { ItemCard } from './ItemCard'
 import { ItemSheet } from './ItemSheet'
+import { DieCard } from './DieCard'
 import { MenuHero, type Daypart } from './MenuHero'
 import { SeasonTile } from './SeasonFeature'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
@@ -486,13 +487,6 @@ export function MenuExperience({
       reduced() ? 0 : 650,
     )
   }
-  const dieRef = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = dieRef.current
-    if (!d) return
-    if (rolled && !d.open) d.showModal()
-    if (!rolled && d.open) d.close()
-  }, [rolled])
 
   const switchView = (v: 'list' | 'map') => {
     setView(v)
@@ -1001,64 +995,35 @@ export function MenuExperience({
       </div>
       </div>
 
-      {/* ─────────── the die's pick */}
-      <dialog
-        ref={dieRef}
-        className={`${styles.sheet} ${styles.dieSheet}`}
-        aria-label={rolled ? `تاس: ${rolled.title}` : 'تاس'}
-        onClose={() => setRolled(null)}
-        onClick={(e) => {
-          if (e.target === dieRef.current) setRolled(null)
-        }}
-      >
-        {rolled && (
-          <div className={styles.dieCard} key={rolled.slug}>
-            <span className={styles.dieArt} data-art>
-              {rolled.image ? <Image src={rolled.image.src} alt="" width={400} height={400} sizes="200px" /> : <Emblem name={emblemOf(rolled)} size={90} />}
-            </span>
-            <p className={styles.dieFrom}>
-              <span>از {toFaDigits(diePool.length)} مورد</span>
-              {moods.map((m) => (
-                <span key={m}>{moodLabel(m)}</span>
-              ))}
-            </p>
-            <h2 className={styles.dieName}>{rolled.title}</h2>
-            <p className={styles.dieMeta}>
+      {/* ─────────── the die's pick: a piece of the table (DieCard) */}
+      <DieCard
+        rolled={rolled}
+        art={rolled && <Emblem name={emblemOf(rolled)} size={80} />}
+        poolSize={diePool.length}
+        moods={moods.map(moodLabel)}
+        meta={
+          rolled && (
+            <>
               {catBySlug.get(rolled.categorySlug)?.title}
               {settings.showPrices && formatPrice(rolled.price) && <> • {formatPrice(rolled.price)} تومان</>}
-            </p>
-            <div className={styles.dieActions}>
-              <button
-                type="button"
-                className="btn"
-                onClick={(e) => {
-                  const it = rolled
-                  const art = e.currentTarget.closest('dialog')?.querySelector('[data-art]') as HTMLElement | null
-                  setRolled(null)
-                  quickAdd(it, art)
-                }}
-              >
-                {needsChoice(rolled) ? 'انتخاب نسخه' : '+ همین رو بذار روی سینی'}
-              </button>
-              <button type="button" className="btn btn--ghost" onClick={roll}>
-                {dieIcon(20)}
-                یه بار دیگه
-              </button>
-            </div>
-            <button
-              type="button"
-              className={`link-ink ${styles.dieSee}`}
-              onClick={() => {
-                const s = rolled.slug
-                setRolled(null)
-                openItem(s, 'surprise')
-              }}
-            >
-              ببینمش
-            </button>
-          </div>
-        )}
-      </dialog>
+            </>
+          )
+        }
+        addLabel={rolled && needsChoice(rolled) ? 'انتخاب نسخه' : '+ همین رو بذار روی سینی'}
+        dieIcon={dieIcon(20)}
+        onAdd={(art) => {
+          const it = rolled
+          setRolled(null)
+          if (it) quickAdd(it, art)
+        }}
+        onRoll={roll}
+        onSee={() => {
+          const s = rolled?.slug
+          setRolled(null)
+          if (s) openItem(s, 'surprise')
+        }}
+        onClose={() => setRolled(null)}
+      />
 
       <p className={styles.toast} role="status" aria-live="polite" data-visible={toast ? true : undefined} key={toast?.id}>
         {toast?.text}

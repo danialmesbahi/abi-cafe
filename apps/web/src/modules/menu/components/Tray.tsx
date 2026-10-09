@@ -5,12 +5,15 @@ import { useEffect, useRef, useState } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { clearTray, setQty, useTray } from './trayStore'
 import styles from './menu.module.css'
+import p from './popups.module.css'
+import { closeIcon, useFold } from './popFold'
 
 /**
  * The table's tray. On a phone it is a key on the dock at the thumb (always there, empty or not);
- * on a desktop a bar floats above the bottom edge while there is something on it;
- * opening it shows the list with quantities and the total, and one tap turns it into a
- * large, high-contrast card to show the barista.
+ * on a desktop a bar floats above the bottom edge while there is something on it.
+ * Opening it shows a piece of the table (popups.module.css): the round tray from above with what is
+ * on it, the list with quantities and the total under it; one tap turns it into a large,
+ * high-contrast card to show the barista.
  */
 export function Tray({ showPrices }: { showPrices: boolean }) {
   const { items, count, total, hasUnpriced } = useTray()
@@ -25,10 +28,17 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
     if (count === 0 && ref.current?.open) ref.current.close()
   }, [count])
 
+  const [isOpen, setOpen] = useState(false)
+  useFold(ref, isOpen && !barista)
   const open = () => {
     setBarista(false)
     ref.current?.showModal()
+    ref.current?.focus()
+    setOpen(true)
   }
+  // the tray from above holds up to four drawings; the rest is a number in the middle
+  const onPlatter = items.filter((l): l is typeof l & { art: string } => !!l.art).slice(0, 4)
+  const rest = items.length - onPlatter.length
   const totalText = showPrices && total > 0 ? `${formatPrice(total)} تومان${hasUnpriced ? ' +' : ''}` : null
 
   return (
@@ -49,20 +59,22 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
 
       <dialog
         ref={ref}
-        className={`${styles.sheet} ${styles.traySheet}`}
+        className={`${p.pop} ${p.tray}`}
+        tabIndex={-1}
         aria-label="سینی"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close()
         }}
+        onClose={() => setOpen(false)}
         data-barista={barista || undefined}
       >
         {barista ? (
-          <div className={styles.barista}>
-            <p className={styles.baristaHello}>سلام! لطفاً این‌ها را برای ما آماده کنید:</p>
+          <div className={p.barista}>
+            <p>سلام! لطفاً این‌ها را برای ما آماده کنید:</p>
             <ul>
               {items.map((l) => (
                 <li key={l.key}>
-                  <span className={`num ${styles.baristaQty}`}>{toFaDigits(l.qty)}×</span>
+                  <span className="num">{toFaDigits(l.qty)}×</span>
                   <span>
                     {l.title}
                     {l.variant && <small>{l.variant}</small>}
@@ -70,58 +82,66 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
                 </li>
               ))}
             </ul>
-            {totalText && <p className={`num ${styles.baristaTotal}`}>جمع: {totalText}</p>}
+            {totalText && <p className="num">جمع: {totalText}</p>}
             <button type="button" className="btn btn--cream" onClick={() => setBarista(false)}>
               بازگشت به سینی
             </button>
           </div>
         ) : (
-          <div className={styles.trayBody}>
-            <div className={styles.trayHead}>
-              <h2 className={styles.sheetTitle}>سینی من</h2>
-              <button type="button" className={styles.sheetClose} onClick={() => ref.current?.close()} aria-label="بستن">
-                ×
-              </button>
+          <>
+            {/* the tray itself, from above, on the cloth: what is on it, as it was drawn */}
+            <div className={p.cloth} data-cloth>
+              <div className={p.bar}>
+                <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={() => ref.current?.close()} aria-label="بستن">
+                  {closeIcon}
+                </button>
+              </div>
+              <div className={p.platter} aria-hidden="true">
+                {onPlatter.map((l, i) => (
+                  <img key={l.key} src={l.art} alt="" width={64} height={64} style={{ '--a': `${(i * 360) / onPlatter.length + 30}deg`, '--r': onPlatter.length > 1 ? '-52%' : '0px' } as React.CSSProperties} />
+                ))}
+                {rest > 0 && <span className="num">+{toFaDigits(rest)}</span>}
+              </div>
             </div>
-            <p className={styles.fine}>این سفارش جایی ثبت نمی‌شود؛ یادداشتی است برای شما و هم‌میزی‌هایتان. آخر کار آن را به باریستا نشان دهید.</p>
-            <ul className={styles.trayList}>
-              {items.map((l) => (
-                <li key={l.key}>
-                  {l.art ? <img src={l.art} alt="" width={52} height={52} className={styles.trayArt} /> : <span className={styles.trayArt} />}
-                  <span className={styles.trayName}>
-                    {l.title}
-                    {l.variant && <small>{l.variant}</small>}
-                    {showPrices && l.price !== null && <small className="num">{formatPrice(l.price * l.qty)} تومان</small>}
-                  </span>
-                  <span className={styles.qty} role="group" aria-label={`تعداد ${l.title}`}>
-                    <button type="button" onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر">
-                      +
-                    </button>
-                    <span className="num" aria-live="polite">
-                      {toFaDigits(l.qty)}
+            <div className={p.paper}>
+              <div className={p.trayHead}>
+                <h2 className={p.title}>سینی من</h2>
+                {totalText && <span className={`num ${p.total}`}>{totalText}</span>}
+              </div>
+              <p className={p.fine}>این سفارش جایی ثبت نمی‌شود؛ یادداشتی است برای شما و هم‌میزی‌هایتان. آخر کار آن را به باریستا نشان دهید.</p>
+              <ul className={p.list}>
+                {items.map((l) => (
+                  <li key={l.key}>
+                    {l.art ? <img src={l.art} alt="" width={44} height={44} className={p.thumb} /> : <span className={p.thumb} />}
+                    <span className={p.name}>
+                      {l.title}
+                      {l.variant && <small>{l.variant}</small>}
+                      {showPrices && l.price !== null && <small className="num">{formatPrice(l.price * l.qty)} تومان</small>}
                     </span>
-                    <button type="button" onClick={() => setQty(l.key, l.qty - 1)} aria-label={l.qty === 1 ? 'حذف' : 'یکی کمتر'}>
-                      {l.qty === 1 ? '×' : '−'}
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className={styles.trayFooter}>
-              {totalText && (
-                <p className={styles.trayTotalRow}>
-                  <span>جمع</span>
-                  <span className="num">{totalText}</span>
-                </p>
-              )}
-              <button type="button" className={styles.addBig} data-key onClick={() => setBarista(true)}>
-                نشان دادن به باریستا
-              </button>
-              <button type="button" className={styles.clearBtn} onClick={clearTray}>
-                خالی کردن سینی
-              </button>
+                    <span className={p.qty} role="group" aria-label={`تعداد ${l.title}`}>
+                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر">
+                        +
+                      </button>
+                      <span className="num" aria-live="polite">
+                        {toFaDigits(l.qty)}
+                      </span>
+                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty - 1)} aria-label={l.qty === 1 ? 'حذف' : 'یکی کمتر'}>
+                        {l.qty === 1 ? '×' : '−'}
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className={p.action}>
+                <button type="button" className={`btn ${p.go}`} data-key onClick={() => setBarista(true)}>
+                  نشان دادن به باریستا
+                </button>
+                <button type="button" className={p.clear} onClick={clearTray}>
+                  خالی کردن سینی
+                </button>
+              </div>
             </div>
-          </div>
+          </>
         )}
       </dialog>
     </>

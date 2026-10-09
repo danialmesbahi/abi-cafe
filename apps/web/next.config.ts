@@ -70,7 +70,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Let phones on the same Wi-Fi open the dev server (http://<this-PC's-IP>:3000). Without this,
   // Next.js blocks its dev resources for that origin and the page never becomes interactive.
-  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', ...Array.from({ length: 16 }, (_, i) => `172.${16 + i}.*.*`), '*.local'],
+  // Tailscale too: its 100.x addresses, and the https://<pc>.<tailnet>.ts.net name that
+  // `tailscale serve` puts in front of the dev server (the mic needs HTTPS on a phone).
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', ...Array.from({ length: 16 }, (_, i) => `172.${16 + i}.*.*`), '100.*.*.*', '*.local', '**.ts.net'],
   reactStrictMode: true,
   // Rooms in «پشت پیشخوان» send pictures (already shrunk on the phone) through server actions.
   experimental: { serverActions: { bodySizeLimit: '14mb' } },

@@ -15,7 +15,7 @@ export const color = {
   abi900: '#1b2563',
   abi950: '#0e1238',
   cream: '#f4e5bf',
-  paper: '#fbf9f4',
+  paper: '#f6f1e6',
   sand: '#efe7d6',
   red: '#d8412f',
   redInk: '#b8321f',

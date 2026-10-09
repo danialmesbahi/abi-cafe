@@ -18,7 +18,7 @@
   /* companions */
   --cream: #f4e5bf; /* the big «آ» shape of the avatar */
   --cream-soft: #faf2dc;
-  --paper: #fbf9f4; /* clean reading paper */
+  --paper: #f6f1e6; /* reading paper, a shade warm so white cards stand out on it */
   --sand: #efe7d6;
   --red: #d8412f; /* barista shirt, rotary phone */
   --red-ink: #b8321f; /* red, AA on paper */
@@ -44,7 +44,7 @@
   --bg-raised: #ffffff;
   --fg: var(--abi-900);
   --fg-muted: #46507d;
-  --fg-soft: #6a7196;
+  --fg-soft: #646b90;
   --accent: var(--abi-600);
   --rule: rgb(27 37 99 / 0.12);
   --rule-strong: rgb(27 37 99 / 0.28);

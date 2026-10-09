@@ -2,7 +2,8 @@
 
 Blue is the protagonist. The café is literally called "blue": the sky of its own
 illustration, the cobalt of its ceiling light frames and the indigo of its logo. Cream,
-a clean paper white and one red (the barista's shirt, the rotary phone) keep it company.
+a warm reading paper (`--paper` #f6f1e6, the page on every screen, with white cards standing
+out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 
 ## Where it comes from (the café's own DNA)
 

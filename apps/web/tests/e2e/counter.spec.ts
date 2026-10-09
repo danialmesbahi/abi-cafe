@@ -191,7 +191,7 @@ test('«من»: a photo of my own, on the counter and gone again', async ({ page
   await expect(page.getByRole('navigation', { name: 'پشت پیشخوان' }).locator('img')).toHaveCount(0)
 })
 
-test('«من»: the password folds open with its rules, and my sections are shortcuts', async ({ page }) => {
+test('«من»: the password folds open with its rules, and my keys hang on the badge', async ({ page }) => {
   await signIn(page, ADMIN.id, ADMIN.password)
   await page.goto('/counter/me', { waitUntil: 'networkidle' })
   const change = page.getByRole('button', { name: 'عوض کردن', exact: true })
@@ -207,8 +207,8 @@ test('«من»: the password folds open with its rules, and my sections are shor
   await page.getByRole('button', { name: 'بی‌خیال' }).click()
   await expect(page.getByLabel('رمز فعلی')).toBeHidden()
 
-  await page.getByRole('region', { name: 'بخش‌های من' }).getByRole('link', { name: 'قیمت‌ها' }).click()
-  await expect(page).toHaveURL(/\/counter\/prices$/)
+  await expect(page.getByRole('list', { name: 'کلیدهای من' }).getByRole('listitem').filter({ hasText: 'قیمت‌ها' })).toHaveCount(1)
+  await expect(page.locator('a[href="/admin"]')).toHaveCount(0)
 })
 
 test('«من»: my name is written in place, kept with Enter', async ({ page }) => {

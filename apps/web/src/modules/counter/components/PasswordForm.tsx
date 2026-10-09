@@ -83,7 +83,7 @@ export function PasswordForm({ first }: { first: boolean }) {
   }
 
   return (
-    <section className={styles.meBox} aria-labelledby="pw-title" data-open={open || undefined}>
+    <div className={styles.meItem} role="group" aria-labelledby="pw-title" data-open={open || undefined}>
       <div className={styles.meRow}>
         <span className={styles.meRowMark} aria-hidden="true">
           <LockIcon />
@@ -159,6 +159,6 @@ export function PasswordForm({ first }: { first: boolean }) {
         </form>
       </div>
       {view}
-    </section>
+    </div>
   )
 }

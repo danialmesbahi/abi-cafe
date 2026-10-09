@@ -2047,29 +2047,13 @@
 
 /* ─────────── «من» */
 
-/* two columns on a wide screen (the card of me beside what I look after), one on a phone. The
-   boxes are the night cards of «خانه»: a hairline edge on a deep blue. */
+/* one narrow column, the same on a phone and a wide screen: the badge, then the account list.
+   The boxes are the night cards of «خانه»: a hairline edge on a deep blue. */
 .mePage {
   display: grid;
   gap: 16px;
-  align-items: start;
-  max-width: 980px;
-  margin-top: 8px;
-}
-@media (min-width: 900px) {
-  .mePage {
-    grid-template-columns: minmax(280px, 330px) minmax(0, 1fr);
-    gap: 20px;
-  }
-  .meCardMe {
-    position: sticky;
-    top: 24px;
-  }
-}
-.meMain {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
+  max-width: 640px;
+  margin-top: 26px;
 }
 .meBox {
   position: relative;
@@ -2083,21 +2067,11 @@
     0 18px 32px -24px rgb(0 0 0 / 0.95);
   color: var(--cream);
 }
-.meBoxHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-.meBoxHead h2,
-.meRowText h2,
-.meRowText strong {
-  font-size: 1.02rem;
+.meRowText h2 {
+  font-size: 1rem;
   font-weight: 800;
   color: var(--cream);
 }
-.meBoxHead small,
 .meRowText small {
   font-size: 0.78rem;
   font-weight: 600;
@@ -2105,16 +2079,71 @@
   color: color-mix(in oklab, var(--abi-300) 88%, transparent);
 }
 
-/* the card of me: the photo, the name, the title, the username, and the way out */
-.meCardMe {
-  justify-items: center;
-  gap: 10px;
-  padding: 26px 20px 18px;
-  text-align: center;
+/* the badge on its lanyard: a slot punched at the top, the strap rising out of it */
+.meBadge {
+  gap: 16px;
+  padding-top: 30px;
+}
+.meSlot {
+  position: absolute;
+  top: 12px;
+  inset-inline: 0;
+  width: 44px;
+  margin-inline: auto;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--abi-950);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.8);
+}
+.meSlot::before {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  inset-inline: 0;
+  width: 20px;
+  margin-inline: auto;
+  height: 34px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, var(--abi-700), var(--abi-600) 50%, var(--abi-700));
+}
+.meBadgeTop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.meBadge .face {
+  margin: 0;
+}
+.meBadge .faceRing {
+  width: 96px;
+  height: 96px;
+}
+.meBadge .faceInitial {
+  font-size: 2.4rem;
+}
+.meWho {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+.meWho .nameRow {
+  justify-content: flex-start;
+}
+.meWho .nameRow .boardTitle {
+  font-size: clamp(1.45rem, 5vw, 1.8rem);
+}
+@media (max-width: 359px) {
+  .meBadgeTop {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 .meRole {
   max-width: 30ch;
-  margin-top: -2px;
+  margin-top: -4px;
   color: var(--abi-200);
   font-size: 0.86rem;
   font-weight: 600;
@@ -2140,34 +2169,70 @@
   color: var(--cream);
   font-size: 0.84rem;
 }
-.meOut {
-  display: grid;
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 16px;
+/* my keys, hung on the badge (the sections themselves are in the side panel) */
+.meKeys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding-top: 14px;
   border-top: 1px solid rgb(255 255 255 / 0.08);
 }
-.meOutEnd {
+.meKeysHead {
   display: grid;
-  margin-top: 4px;
+  font-size: 0.9rem;
+  font-weight: 800;
 }
-.meOut :global(.btn),
-.meOutEnd :global(.btn) {
-  gap: 8px;
+.meKeysHead small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--abi-300);
 }
-/* one way out per screen: in the card of me on a wide screen, at the very end on a phone */
-@media (max-width: 899px) {
-  .meOut {
-    display: none;
-  }
+.meKeyRing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-@media (min-width: 900px) {
-  .meOutEnd {
-    display: none;
-  }
+.meKeyRing li[data-soon] {
+  opacity: 0.45;
+}
+.meKey {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--chip) 15%, transparent);
+  color: var(--chip);
+}
+.meKey svg {
+  width: 18px;
+  height: 18px;
 }
 
-/* a row: a mark, its words, and its button (my password; the technical panel) */
+/* the account list: my password, then the way out, each a row split by a hairline */
+.meList {
+  gap: 0;
+  padding-block: 4px;
+}
+.meList > * {
+  padding-block: 14px;
+}
+.meList > * + * {
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.meItem {
+  display: grid;
+}
+.meList form {
+  flex: none;
+}
+
+/* a row: a mark, its words, and its button (my password; the way out) */
 .meRow {
   display: flex;
   align-items: center;
@@ -2268,100 +2333,6 @@
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.8;
-}
-
-/* my sections: each one a shortcut */
-.meRooms {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.meRoom {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 6px;
-  padding-inline-end: 12px;
-  border-radius: 15px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
-  color: var(--cream);
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    box-shadow var(--t-fast),
-    transform var(--t-fast);
-}
-.meRoom > span:not(.meRoomMark) {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-a.meRoom:hover {
-  background: rgb(255 255 255 / 0.07);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
-}
-a.meRoom:active {
-  transform: scale(0.98);
-}
-a.meRoom:focus-visible {
-  outline: 2px solid var(--abi-300);
-  outline-offset: 2px;
-}
-.meRoom[data-soon] {
-  color: color-mix(in oklab, var(--cream) 55%, transparent);
-}
-.meRoom small {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--abi-300);
-}
-.meRoomMark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: color-mix(in oklab, var(--chip) 15%, transparent);
-  color: var(--chip);
-}
-.meRoomMark svg {
-  width: 20px;
-  height: 20px;
-}
-@media (max-width: 420px) {
-  .meRooms {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* the technical panel: a quiet row at the end */
-.meLink {
-  display: flex;
-  color: var(--cream);
-  text-decoration: none;
-  transition: background-color var(--t-fast);
-}
-.meLink:hover {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03)), #10173f;
-}
-.meLink .meRowMark {
-  background: rgb(255 255 255 / 0.06);
-  color: var(--abi-200);
-}
-.meLinkGo {
-  flex: none;
-  color: var(--abi-300);
 }
 
 /* my name: a title with a pen; writing, a field with «ثبت» and «بی‌خیال» */

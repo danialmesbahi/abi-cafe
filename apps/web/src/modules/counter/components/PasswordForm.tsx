@@ -5,6 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState, type FormEvent } fr
 import { changePasswordAction, type PasswordResult } from '../actions'
 import { useToast } from '../rooms/kit'
 import { JsFlag } from './JsFlag'
+import { PenIcon } from './NameEditor'
 import { LockIcon, NewLockIcon, NightField, PasswordInput } from './NightField'
 import styles from './counter.module.css'
 
@@ -89,7 +90,7 @@ export function PasswordForm({ first }: { first: boolean }) {
           <LockIcon />
         </span>
         <div className={styles.meRowText}>
-          <h2 id="pw-title">{first ? 'رمز خودت را بساز' : 'رمز ورود'}</h2>
+          <h3 id="pw-title">{first ? 'رمز خودت را بساز' : 'رمز ورود'}</h3>
           <small>
             {saved ? (
               <span className={styles.meSaved}>✓ رمز تازه ثبت شد</span>
@@ -102,6 +103,7 @@ export function PasswordForm({ first }: { first: boolean }) {
         </div>
         {!first && (
           <button type="button" className={`btn ${open ? 'btn--ghost-light' : 'btn--cream'} ${styles.meRowBtn}`} onClick={toggle} aria-expanded={open} aria-controls={panel}>
+            {!open && <PenIcon />}
             {open ? 'بی‌خیال' : 'عوض کردن'}
           </button>
         )}

@@ -191,7 +191,7 @@ test('«من»: a photo of my own, on the counter and gone again', async ({ page
   await expect(page.getByRole('navigation', { name: 'پشت پیشخوان' }).locator('img')).toHaveCount(0)
 })
 
-test('«من»: the password folds open with its rules, and my keys hang on the badge', async ({ page }) => {
+test('«من»: the password folds open with its rules, and each of my sections says what it is and opens', async ({ page }) => {
   await signIn(page, ADMIN.id, ADMIN.password)
   await page.goto('/counter/me', { waitUntil: 'networkidle' })
   const change = page.getByRole('button', { name: 'عوض کردن', exact: true })
@@ -207,8 +207,11 @@ test('«من»: the password folds open with its rules, and my keys hang on the 
   await page.getByRole('button', { name: 'بی‌خیال' }).click()
   await expect(page.getByLabel('رمز فعلی')).toBeHidden()
 
-  await expect(page.getByRole('list', { name: 'کلیدهای من' }).getByRole('listitem').filter({ hasText: 'قیمت‌ها' })).toHaveCount(1)
   await expect(page.locator('a[href="/admin"]')).toHaveCount(0)
+  const prices = page.getByRole('region', { name: 'دسترسی‌های من' }).getByRole('link', { name: /^قیمت‌ها/ })
+  await expect(prices).toContainText('تغییر قیمت')
+  await prices.click()
+  await expect(page).toHaveURL(/\/counter\/prices$/)
 })
 
 test('«من»: my name is written in place, kept with Enter', async ({ page }) => {
@@ -216,15 +219,15 @@ test('«من»: my name is written in place, kept with Enter', async ({ page }) 
   await page.goto('/counter/me', { waitUntil: 'networkidle' })
   const h1 = page.getByRole('heading', { level: 1 })
   const before = (await h1.textContent())!.trim()
-  await page.getByRole('button', { name: 'نوشتن نام من' }).click()
+  await page.getByRole('button', { name: 'ویرایش نام' }).click()
   await expect(page.getByLabel('نام من')).toBeFocused()
   await page.getByLabel('نام من').press('Escape')
   await expect(h1).toHaveText(before)
-  await page.getByRole('button', { name: 'نوشتن نام من' }).click()
+  await page.getByRole('button', { name: 'ویرایش نام' }).click()
   await page.getByLabel('نام من').fill(before + ' ب')
   await page.getByLabel('نام من').press('Enter')
   await expect(h1).toHaveText(before + ' ب')
-  await page.getByRole('button', { name: 'نوشتن نام من' }).click()
+  await page.getByRole('button', { name: 'ویرایش نام' }).click()
   await page.getByLabel('نام من').fill(before)
   await page.getByRole('button', { name: 'ثبت نام' }).click()
   await expect(h1).toHaveText(before)

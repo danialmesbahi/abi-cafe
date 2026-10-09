@@ -357,11 +357,12 @@ the admin (the seed does this automatically for files it finds).
   pill with a 2px ink rim on a hard base, a mark at its start, small round keys inside (the eye,
   ✓/×), a sky halo when pressed. A missing or wrong field is outlined red and said in one
   line under it (and focused); an answer about the whole try is a notice above the fields with a
-  title and what to do next; Caps Lock gets an amber heads-up. «من» is one narrow column: a staff badge on
-  its lanyard (photo, name, title, username, and the keys the manager gave as small chips; the
-  photo's own keys sit on the circle: a camera, and a × that asks once), then one list of two
-  rows: the password, folded until «عوض کردن», whose rules tick as you type, and the way out.
-  The sections are not repeated there; they live in the side panel.
+  title and what to do next; Caps Lock gets an amber heads-up. «من» speaks the side panel's language
+  (night boxes of flat rows: a tinted mark, its words, its action; quiet group names): me (photo
+  with its camera and ×, name, title); «حساب من» (name with «ویرایش» in place, username, and the
+  password folded until «عوض کردن», whose rules tick as you type); «دسترسی‌های من», every section
+  by group with what it is for, each row opening it; and a red «خروج از این دستگاه». On a wide
+  screen the access list is its own column.
 - **Moving between pages** (it must feel like an app: no full reloads, no loading screens):
   every public page is built ahead (static or ISR; the journal's later pages are
   `/journal/page/2`, never `?page=`) and its links are prefetched, so a press shows the next

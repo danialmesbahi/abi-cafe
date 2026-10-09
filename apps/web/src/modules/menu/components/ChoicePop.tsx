@@ -6,19 +6,17 @@ import { choiceRows, defaultPicks, pickOf, signedPrice, type Pick } from '../cho
 import type { MenuItemVM } from '../queries'
 import styles from './choicePop.module.css'
 
-/**
- * The little navy card that rises from a drink's + key, like the gramophone's controller:
- * one row of keys per choice (which version, which beans, which milk), the first one already
- * picked, and one cream key that puts it on the tray with its price. It is the key's popover
- * (the page's top layer), so a card's edges never clip it; a tap outside or Esc closes it.
- */
-/** A rail fades at whichever edge has more keys past it (RTL: scrollLeft runs negative). */
-function edges(rail: HTMLElement) {
-  const x = Math.abs(rail.scrollLeft)
-  rail.toggleAttribute('data-more-start', x > 2)
-  rail.toggleAttribute('data-more-end', x + rail.clientWidth < rail.scrollWidth - 2)
-}
+/** a phone: the slip rises from the bottom of the screen, within the thumb's reach */
+const SHEET = '(max-width: 639px)'
 
+/**
+ * The barista's order slip, raised by a drink's + key: the drink's drawing and name at its head,
+ * one line per choice (which version, which beans, which milk) whose pick is rubber-stamped, the
+ * first one already stamped, and a navy key that tears the slip off and puts it on the tray with
+ * its price. On a phone it rises from the bottom of the screen; elsewhere it stands over the key.
+ * It is the key's popover (the page's top layer), so a card's edges never clip it; a tap outside
+ * or Esc closes it.
+ */
 export function ChoicePop({
   id,
   item,
@@ -45,13 +43,19 @@ export function ChoicePop({
     const place = () => {
       const key = anchor.current
       if (!key) return
+      if (matchMedia(SHEET).matches) {
+        el.style.left = el.style.top = ''
+        el.removeAttribute('data-below')
+        el.removeAttribute('data-over')
+        return
+      }
       const r = key.getBoundingClientRect()
       const w = el.offsetWidth
       const h = el.offsetHeight
       const mid = r.left + r.width / 2
       const left = Math.min(Math.max(16, mid - w / 2), window.innerWidth - w - 16)
       const below = r.top - h - 14 < 8
-      // too tall for either side (a short phone held sideways): it sits over the key, no tail
+      // too tall for either side (a short screen): it sits over the key, no tail
       const over = below && r.bottom + 14 + h > window.innerHeight - 8
       const x = Math.min(Math.max(18, mid - left), w - 18)
       el.style.left = `${left}px`
@@ -69,8 +73,8 @@ export function ChoicePop({
     const toggled = (e: Event) => {
       if ((e as ToggleEvent).newState === 'open') {
         setPicks(defaultPicks(item))
+        el.removeAttribute('data-torn')
         place()
-        el.querySelectorAll<HTMLElement>('[data-rail]').forEach(edges)
         ;(el.querySelector('[aria-pressed="true"]:not(:disabled)') as HTMLElement | null)?.focus({ preventScroll: true })
         window.addEventListener('scroll', again, { passive: true, capture: true })
         window.addEventListener('resize', again)
@@ -88,14 +92,39 @@ export function ChoicePop({
     }
   }, [anchor, item])
 
+  // the slip is torn off along its dashed line, then the drawing flies to the tray
+  const put = () => {
+    onPick(pick)
+    const el = ref.current
+    const done = () => {
+      el?.hidePopover()
+      anchor.current?.focus({ preventScroll: true })
+    }
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
+    el.setAttribute('data-torn', '')
+    el.animate(
+      matchMedia(SHEET).matches
+        ? [{ transform: 'none' }, { transform: 'translateY(105%) rotate(-2deg)' }]
+        : [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px) rotate(-4deg)', opacity: 0 }],
+      { duration: 240, easing: 'cubic-bezier(.5,0,.75,0)' },
+    ).finished.then(done, done)
+  }
+
   return (
     <div ref={ref} id={id} popover="auto" className={styles.pop} role="dialog" aria-label={`انتخاب‌های ${item.title}`}>
-      <p className={styles.title}>{item.title}</p>
+      <div className={styles.head}>
+        <span className={`kicker ${styles.kicker}`}>برگه سفارش</span>
+        <p className={styles.title}>{item.title}</p>
+        {item.image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className={styles.thumb} src={item.image.thumb} alt="" width={64} height={64} decoding="async" />
+        )}
+      </div>
       {rows.map((r, n) =>
         r.options.length < 2 ? null : (
           <div key={r.name} className={styles.row} role="group" aria-label={r.name}>
             <span className={styles.name}>{r.name}</span>
-            <div className={styles.keys} data-rail onScroll={(e) => edges(e.currentTarget)}>
+            <div className={styles.keys}>
               {r.options.map((o, k) => (
                 <button
                   key={o.label}
@@ -113,22 +142,16 @@ export function ChoicePop({
           </div>
         ),
       )}
-      <button
-        type="button"
-        className={`btn btn--cream ${styles.put}`}
-        onClick={() => {
-          onPick(pick)
-          ref.current?.hidePopover()
-          anchor.current?.focus({ preventScroll: true })
-        }}
-      >
-        <span>روی سینی</span>
-        {price && (
-          <span key={price} className={`num ${styles.total}`}>
-            {price} تومان
-          </span>
-        )}
-      </button>
+      <div className={styles.foot}>
+        <button type="button" className={`btn ${styles.put}`} onClick={put}>
+          <span>روی سینی</span>
+          {price && (
+            <span key={price} className={`num ${styles.total}`}>
+              {price} تومان
+            </span>
+          )}
+        </button>
+      </div>
     </div>
   )
 }

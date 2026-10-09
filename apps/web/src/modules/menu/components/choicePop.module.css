@@ -1,21 +1,24 @@
-/* ─── a drink's choices: the gramophone controller's navy card, risen from the + key */
+/* ─── a drink's choices: the barista's order slip, raised by the + key. Reading paper with a navy
+   rule, a dashed tear line under its head and over its key; each pick is the site's toggle key,
+   and the one chosen gets the counter's red rubber stamp. On a phone it rises from the bottom of
+   the screen (the thumb's reach); with a mouse it stands over the key, its tail pointing at it. */
 .pop {
+  --slip-rule: rgb(27 37 99 / 0.28);
   position: fixed;
   inset: auto;
   margin: 0;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.55rem 0.6rem;
-  width: min(21rem, calc(100vw - 32px));
+  gap: 0.85rem;
+  width: min(25rem, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   overflow: visible;
-  padding: 0.8rem 0.8rem 0.85rem;
+  padding: 1rem 1rem 1.05rem;
   border: 0;
   border-radius: 18px;
-  background: var(--abi-900);
-  color: #fff;
+  background: var(--paper);
+  color: var(--abi-900);
   box-shadow:
-    inset 0 0 0 1px rgb(244 229 191 / 0.14),
-    0 18px 36px -16px rgb(5 7 26 / 0.75);
+    0 0 0 2px var(--abi-900),
+    0 22px 40px -18px rgb(5 7 26 / 0.6);
   transform-origin: var(--tail-x, 50%) 100%;
 }
 .pop[data-below] {
@@ -38,13 +41,13 @@
 .pop::after {
   content: '';
   position: absolute;
-  inset-block-end: -6px;
+  inset-block-end: -7px;
   inset-inline-start: calc(var(--tail, 50%) - 6px);
   width: 12px;
   height: 12px;
   border-radius: 2px;
-  background: var(--abi-900);
-  box-shadow: inset -1px -1px 0 rgb(244 229 191 / 0.14);
+  background: var(--paper);
+  box-shadow: 2px 2px 0 0 var(--abi-900);
   rotate: 45deg;
 }
 .pop[data-over] {
@@ -55,109 +58,88 @@
   display: none;
 }
 .pop[data-below]::after {
-  inset-block: -6px auto;
-  box-shadow: inset 1px 1px 0 rgb(244 229 191 / 0.14);
+  inset-block: -7px auto;
+  box-shadow: -2px -2px 0 0 var(--abi-900);
 }
 
-.title {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding-inline: 0.2rem;
-  font-size: var(--step--1);
-  font-weight: 800;
-  line-height: 1.55;
-}
-
-/* one line per choice: its name, then its keys on a rail that slides when they don't fit */
-.row {
-  grid-column: 1 / -1;
+/* the slip's head: what it is, the drink's name in Lalezar, its drawing at the far end */
+.head {
   display: grid;
-  grid-template-columns: subgrid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: 0.75rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 2px dashed var(--slip-rule);
+}
+.kicker {
+  grid-column: 1;
+  font-size: 0.74rem;
+  color: var(--red-ink);
+}
+.title {
+  grid-column: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+.thumb {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  rotate: -6deg;
+}
+
+/* one line per choice: its name over its keys, every key in sight (they wrap) */
+.row {
+  display: grid;
+  gap: 0.4rem;
 }
 .name {
-  padding-inline-start: 0.2rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--abi-200);
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--fg-muted);
 }
 .keys {
   display: flex;
-  gap: 0.4rem;
-  margin-block: -2px -6px;
-  padding-block: 2px 6px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  /* a key fades at whichever edge has more keys past it */
-  --fade-start: #000;
-  --fade-end: #000;
-  mask-image: linear-gradient(to left, var(--fade-start), #000 1.4rem, #000 calc(100% - 1.4rem), var(--fade-end));
+  flex-wrap: wrap;
+  gap: 0.55rem 0.5rem;
+  padding-block: 4px 3px;
 }
-:global([dir='ltr']) .keys {
-  mask-image: linear-gradient(to right, var(--fade-start), #000 1.4rem, #000 calc(100% - 1.4rem), var(--fade-end));
-}
-.keys[data-more-start] {
-  --fade-start: transparent;
-}
-.keys[data-more-end] {
-  --fade-end: transparent;
-}
-.keys::-webkit-scrollbar {
-  display: none;
-}
-/* a mouse can't slide a rail: on a desktop every key is in sight, rows wrap, the card widens */
-@media (hover: hover) and (pointer: fine) {
-  .pop {
-    width: min(27rem, calc(100vw - 32px));
-  }
-  .row {
-    align-items: start;
-  }
-  .name {
-    padding-block-start: 0.75rem;
-  }
-  .keys {
-    flex-wrap: wrap;
-    row-gap: 0.45rem;
-    overflow: visible;
-    mask-image: none;
-  }
-  :global([dir='ltr']) .keys {
-    mask-image: none;
-  }
-}
-/* the site's toggle keys, turned for the navy card: cream rim, a cream face when picked */
 .keys :global(.toggle) {
-  --tg-ink: var(--abi-950);
   flex: none;
   min-height: 44px;
-  padding-inline: 0.75em;
-  border-color: rgb(244 229 191 / 0.4);
-  background: var(--abi-800);
-  color: var(--cream);
+  padding-inline: 0.9em;
 }
-.keys :global(.toggle[aria-pressed='true']) {
-  border-color: var(--cream);
-  background: var(--cream);
-  color: var(--abi-900);
+/* the chosen one: the counter's red rubber stamp with a tick, set down at its corner */
+.keys :global(.toggle[aria-pressed='true'])::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -9px;
+  inset-inline-end: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--red)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 14px no-repeat;
+  box-shadow: 0 0 0 2px var(--paper);
+  rotate: -12deg;
+  animation: stamp 280ms var(--ease-stamp);
 }
-@media (hover: hover) {
-  .keys :global(.toggle:not([aria-pressed='true']):not(:disabled):hover) {
-    border-color: rgb(244 229 191 / 0.85);
-    background: var(--abi-700);
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
   }
 }
-/* the keyboard's place: a stitched line inside the key, like a postmark's edge (never a ring
-   that the rail would cut) */
+/* the keyboard's place: a stitched line inside the key, like a postmark's edge */
 .keys :global(.toggle:focus-visible) {
   outline: 1.5px dashed currentColor;
   outline-offset: -6px;
-  border-radius: 14px;
-}
-.put:focus-visible {
-  outline: 1.5px dashed var(--abi-900);
-  outline-offset: -7px;
 }
 .keys :global(.toggle:disabled) {
   opacity: 0.45;
@@ -170,15 +152,68 @@
   opacity: 0.8;
 }
 
+/* the foot: the tear line, then the key that puts it on the tray with its total */
+.foot {
+  padding-block-start: 0.85rem;
+  border-block-start: 2px dashed var(--slip-rule);
+}
 .put {
-  grid-column: 1 / -1;
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
 }
+.put:focus-visible {
+  outline: 1.5px dashed var(--cream);
+  outline-offset: -7px;
+}
+
+/* a phone: the slip rises from the bottom, the page dimmed behind it */
+@media (max-width: 639px) {
+  .pop {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - 48px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1.15rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+    box-shadow:
+      0 -2px 0 0 var(--abi-900),
+      0 -18px 40px -20px rgb(5 7 26 / 0.55);
+    transform-origin: 50% 100%;
+  }
+  .pop:popover-open {
+    animation: slideUp 320ms var(--ease-slide);
+  }
+  .pop::after {
+    display: none;
+  }
+  .pop::backdrop {
+    background: rgb(14 18 56 / 0.35);
+  }
+  .pop:popover-open::backdrop {
+    animation: dim 320ms ease;
+  }
+  .pop[data-torn]::backdrop {
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .pop:popover-open {
+  .pop:popover-open,
+  .pop:popover-open::backdrop,
+  .keys :global(.toggle[aria-pressed='true'])::after {
     animation: none;
   }
 }

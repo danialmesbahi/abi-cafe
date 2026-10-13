@@ -14,6 +14,7 @@ retry() {
 
 main() {
   cd "$(dirname "$0")"
+  if [ "${1:-}" = "--deploy" ]; then deploy "$2"; return; fi
   exec 9>/tmp/abi-demo-update.lock
   flock -n 9 || { echo "another update is running"; exit 0; }
   local branch repo old new
@@ -27,6 +28,13 @@ main() {
   echo "[$(date -Is)] deploying $branch ${new:0:7} (was ${old:0:7})"
   git -C "$repo" checkout -q -B "$branch" "origin/$branch"
   git -C "$repo" reset -q --hard "origin/$branch"
+  # Continue in the script just pulled (bash has already read this one), keeping the lock.
+  exec ./update.sh --deploy "$new"
+}
+
+deploy() {
+  local new=$1 repo
+  repo=$(cd ../.. && pwd)
   docker compose up -d postgres s3 redis
   retry docker compose build web games
   docker compose up -d --remove-orphans --wait

@@ -194,9 +194,7 @@
   z-index: 5;
   display: flex;
   gap: 8px;
-  margin: 0 -4px;
-  padding: 6px 4px 10px;
-  background: linear-gradient(180deg, var(--wall-deep, #0b1033) 78%, transparent);
+  padding: 6px 0 8px;
 }
 @media (min-width: 1024px) {
   .finder {
@@ -212,16 +210,20 @@
   min-height: 54px;
   padding: 0 16px;
   border-radius: 18px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  background: #1b2356;
+  box-shadow:
+    inset 0 0 0 1px var(--panel-edge),
+    0 12px 24px -16px rgb(0 0 0 / 0.9);
   color: var(--abi-300);
   transition:
     background-color var(--t-fast),
     box-shadow var(--t-fast);
 }
 .search:focus-within {
-  background: rgb(255 255 255 / 0.11);
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 55%, transparent);
+  background: #212a63;
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 55%, transparent),
+    0 12px 24px -16px rgb(0 0 0 / 0.9);
 }
 .search input {
   flex: 1;
@@ -247,7 +249,8 @@
   width: 54px;
   border: 0;
   border-radius: 18px;
-  background: rgb(255 255 255 / 0.08);
+  background: #1b2356;
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
   color: var(--cream);
   font: inherit;
   font-size: 1.5rem;
@@ -675,41 +678,139 @@ img.mark {
   font-size: 1.2rem;
 }
 
-/* ─────────── inside the sheets (on paper) */
+/* ─────────── inside the sheets (night) */
 
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.slot {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px dashed color-mix(in oklab, var(--brass) 45%, transparent);
+  object-fit: cover;
+}
+img.slot,
+.slot[data-full] {
+  border: 0;
+  background: var(--abi-100);
+  box-shadow: 0 0 0 2px var(--brass);
+}
+.slotsText {
+  flex: 1 1 160px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--cream) 70%, transparent);
+}
+.sheetSearch {
+  position: sticky;
+  top: 52px;
+  z-index: 1;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 0 0 8px #0f1640;
+}
 .pickList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
+  gap: 2px;
   list-style: none;
+}
+.pickGroup {
+  margin: 12px 8px 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+}
+.pickItem[data-open] {
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brass) 40%, transparent);
 }
 .pick {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   width: 100%;
-  min-height: 60px;
-  padding: 8px 10px;
-  border: 1.5px solid rgb(27 37 99 / 0.14);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--cream);
   font: inherit;
-  font-weight: 800;
   text-align: start;
   cursor: pointer;
+  transition: background-color var(--t-fast);
 }
 .pick:hover {
-  border-color: var(--abi-600);
+  background: rgb(255 255 255 / 0.05);
 }
-.pick img,
-.pick > span {
+.pickPlus {
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  object-fit: cover;
-  background: var(--abi-100);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--brass) 16%, transparent);
+  color: var(--brass);
+  font-size: 1.3rem;
+  font-weight: 700;
+  transition: rotate var(--t-base) var(--ease-stamp);
+}
+.pick[aria-expanded='true'] .pickPlus {
+  rotate: 45deg;
+}
+.pickNote {
+  display: grid;
+  gap: 10px;
+  padding: 4px 10px 12px;
+}
+.noteField {
+  display: grid;
+  gap: 6px;
+}
+.noteField > span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--cream) 78%, transparent);
+}
+.noteField input,
+.noteField textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.8;
+  resize: none;
+}
+.noteField input:focus,
+.noteField textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 60%, transparent);
+}
+.noteField input::placeholder,
+.noteField textarea::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.noteField small {
+  justify-self: end;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--cream) 60%, transparent);
 }
 .ideas {
   display: flex;
@@ -719,12 +820,29 @@ img.mark {
 .idea {
   min-height: 44px;
   padding: 0 14px;
-  border: 1.5px dashed rgb(27 37 99 / 0.3);
+  border: 1.5px dashed rgb(255 255 255 / 0.22);
   border-radius: 999px;
   background: transparent;
-  color: var(--abi-800);
+  color: var(--abi-100);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
+  cursor: pointer;
+}
+.sheetKeys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.wipe {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid rgb(255 138 114 / 0.7);
+  border-radius: 999px;
+  background: transparent;
+  color: #ff8a72;
+  font: inherit;
+  font-weight: 800;
   cursor: pointer;
 }

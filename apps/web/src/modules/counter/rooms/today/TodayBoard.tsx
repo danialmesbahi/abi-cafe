@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
-import { normalizeFa } from '@/lib/persian'
+import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
@@ -11,8 +11,8 @@ import styles from './today.module.css'
 
 /** One thing that can run out today: a drink or dish, or one option of a shelf («شیر بادام»). */
 type Entry =
-  | { kind: 'item'; key: string; id: number; title: string; thumb: string | null; group: number; season?: string }
-  | { kind: 'opt'; key: string; shelf: number; id: string; title: string; group: number }
+  | { kind: 'item'; key: string; id: number; title: string; thumb: string | null; group: number; hay: Haystack; season?: string }
+  | { kind: 'opt'; key: string; shelf: number; id: string; title: string; group: number; hay: Haystack }
 type Group = { key: number; title: string; ink: string; entries: Entry[] }
 type Out = { today: boolean; lasting: boolean }
 
@@ -44,13 +44,13 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
         key: c.id,
         title: c.title,
         ink: c.ink,
-        entries: c.items.map((i): Entry => ({ kind: 'item', key: `i${i.id}`, id: i.id, title: i.title, thumb: i.thumb, group: c.id, ...(i.season ? { season: i.season } : {}) })),
+        entries: c.items.map((i): Entry => ({ kind: 'item', key: `i${i.id}`, id: i.id, title: i.title, thumb: i.thumb, group: c.id, hay: haystack(i.title, i.latin), ...(i.season ? { season: i.season } : {}) })),
       })),
       ...board.shelves.map((s) => ({
         key: -s.id,
         title: s.name,
         ink: 'tile',
-        entries: s.options.map((o): Entry => ({ kind: 'opt', key: `o${s.id}:${o.id}`, shelf: s.id, id: o.id, title: o.label, group: -s.id })),
+        entries: s.options.map((o): Entry => ({ kind: 'opt', key: `o${s.id}:${o.id}`, shelf: s.id, id: o.id, title: o.label, group: -s.id, hay: haystack(o.label, s.name) })),
       })),
     ],
     [board],
@@ -58,6 +58,7 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
   const entries = useMemo(() => groups.flatMap((g) => g.entries), [groups])
   const groupOf = useMemo(() => new Map(groups.map((g) => [g.key, g])), [groups])
   const items = useMemo(() => board.categories.flatMap((c) => c.items), [board])
+  const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items])
   const firstShelf = board.shelves[0] ? -board.shelves[0].id : 0
 
   const [out, setOut] = useState<Record<string, Out>>(() => {
@@ -172,8 +173,15 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
     })
   }
 
-  const needle = normalizeFa(q.trim())
-  const found = needle ? entries.filter((e) => normalizeFa(e.title).includes(needle) || (e.kind === 'opt' && normalizeFa(groupOf.get(e.group)!.title).includes(needle))) : []
+  // Persian, English or Finglish: the words themselves first, then what only sounds the same
+  const needle = q.trim()
+  const found = needle
+    ? entries
+        .map((e) => ({ e, score: matchScore(e.hay, needle) }))
+        .filter((m) => m.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((m) => m.e)
+    : []
 
   const row = (e: Entry, withGroup = false) => {
     const off = isOut(e.key)
@@ -276,7 +284,7 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
                   e.currentTarget.select()
                 }
               }}
-              placeholder="چی تموم شد؟ لته، کیک، شیر بادام…"
+              placeholder="چی تموم شد؟ لته، latte، chai…"
             />
           </label>
           {q && (
@@ -373,7 +381,8 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
 
       <PinSheet
         open={pinOpen}
-        items={items.filter((i) => !specials[i.id]!.on)}
+        pinned={pinned}
+        choices={entries.flatMap((e) => (e.kind === 'item' && !specials[e.id]!.on ? [{ item: byId.get(e.id)!, hay: e.hay, group: groupOf.get(e.group)!.title, out: isOut(e.key) }] : []))}
         onClose={() => setPinOpen(false)}
         onPick={(i, note) => {
           setPinOpen(false)
@@ -406,45 +415,104 @@ function Star() {
   )
 }
 
-function PinSheet({ open, items, onClose, onPick }: { open: boolean; items: BoardItem[]; onClose: () => void; onPick: (i: BoardItem, note: string) => void }) {
+/**
+ * «ویژه‌ی امروز»: the four places on the guests' menu, then the menu itself as rows. Tap a row
+ * and it opens right there for its one line; one more tap and it is a special. No second page.
+ */
+function PinSheet({
+  open,
+  choices,
+  pinned,
+  onClose,
+  onPick,
+}: {
+  open: boolean
+  choices: { item: BoardItem; hay: Haystack; group: string; out: boolean }[]
+  pinned: BoardItem[]
+  onClose: () => void
+  onPick: (i: BoardItem, note: string) => void
+}) {
   const [q, setQ] = useState('')
-  const [chosen, setChosen] = useState<BoardItem | null>(null)
+  const [chosen, setChosen] = useState<number | null>(null)
   const [note, setNote] = useState('')
-  const needle = normalizeFa(q)
-  const list = items.filter((i) => !needle || normalizeFa(i.title).includes(needle))
-  const close = () => (setChosen(null), setNote(''), setQ(''), onClose())
+  const reset = () => (setChosen(null), setNote(''), setQ(''))
+  const close = () => (reset(), onClose())
+  const pick = (i: BoardItem) => (onPick(i, note.trim()), reset())
+  const needle = q.trim()
+  const list = needle
+    ? choices
+        .map((c) => ({ c, score: matchScore(c.hay, needle) }))
+        .filter((m) => m.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((m) => m.c)
+    : choices
   return (
-    <Sheet open={open} onClose={close} title={chosen ? `«${chosen.title}» ویژه‌ی امروز` : 'کدام ویژه‌ی امروز است؟'}>
-      {chosen ? (
-        <>
-          <label className={kit.field}>
-            <span className={kit.label}>یک جمله برای مهمان‌ها (اختیاری)</span>
-            <input className={kit.input} value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus />
-            <span className={kit.counter}>{faNum(note.length)} / ۹۰</span>
-          </label>
-          <div className={kit.sheetActions}>
-            <button type="button" className={kit.btnGhost} onClick={() => setChosen(null)}>
-              یکی دیگر
-            </button>
-            <button type="button" className={kit.btn} onClick={() => (onPick(chosen, note), setChosen(null), setNote(''), setQ(''))}>
-              ویژه‌اش کن
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <input className={kit.input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو در منو" aria-label="جستجو در منو" />
-          <ul className={styles.pickList}>
-            {list.map((i) => (
-              <li key={i.id}>
-                <button type="button" className={styles.pick} onClick={() => setChosen(i)}>
-                  {i.thumb ? <img src={i.thumb} alt="" loading="lazy" /> : <span />}
-                  {i.title}
+    <Sheet open={open} onClose={close} title="ویژه‌ی امروز" tone="night">
+      <div className={styles.slots} aria-label={`${faNum(pinned.length)} از ۴ جای ویژه پر است`}>
+        {[0, 1, 2, 3].map((n) => {
+          const p = pinned[n]
+          return p ? (
+            p.thumb ? <img key={n} src={p.thumb} alt="" className={styles.slot} /> : <span key={n} className={styles.slot} data-full />
+          ) : (
+            <span key={n} className={styles.slot} />
+          )
+        })}
+        <span className={styles.slotsText}>
+          {pinned.length ? `${faNum(4 - pinned.length)} جای خالی؛ بالای منو و در صفحه‌ی اول دیده می‌شوند` : 'تا چهار ویژه بالای منو و در صفحه‌ی اول دیده می‌شوند'}
+        </span>
+      </div>
+
+      <label className={`${styles.search} ${styles.sheetSearch}`}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <span className="sr-only">جستجو در منو</span>
+        <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
+      </label>
+
+      {list.length ? (
+        <ul className={styles.pickList}>
+          {list.map(({ item, group, out }, n) => {
+            const isOpen = chosen === item.id
+            const head = !needle && (n === 0 || list[n - 1]!.group !== group)
+            return (
+              <li key={item.id} className={styles.pickItem} data-open={isOpen || undefined}>
+                {head && <p className={styles.pickGroup}>{group}</p>}
+                <button type="button" className={styles.pick} aria-expanded={isOpen} onClick={() => (setChosen(isOpen ? null : item.id), setNote(''))}>
+                  {item.thumb ? <img src={item.thumb} alt="" loading="lazy" className={styles.mark} /> : <span className={styles.mark}>{item.title.trim().charAt(0)}</span>}
+                  <span className={styles.rowText}>
+                    <span className={styles.rowName}>{item.title}</span>
+                    {(needle || out) && <small className={styles.rowSub}>{[needle && group, out && 'امروز تموم شده'].filter(Boolean).join(' • ')}</small>}
+                  </span>
+                  <span className={styles.pickPlus} aria-hidden="true">
+                    +
+                  </span>
                 </button>
+                {isOpen && (
+                  <form
+                    className={styles.pickNote}
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      pick(item)
+                    }}
+                  >
+                    <label className={styles.noteField}>
+                      <span>یک جمله زیر نامش برای مهمان‌ها (اختیاری)</span>
+                      <input value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
+                      <small>{faNum(note.length)} / ۹۰</small>
+                    </label>
+                    <button type="submit" className={kit.btnCream}>
+                      ویژه‌اش کن
+                    </button>
+                  </form>
+                )}
               </li>
-            ))}
-          </ul>
-        </>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className={styles.nothing}>«{needle}» روی منو نیست.</p>
       )}
     </Sheet>
   )
@@ -458,20 +526,24 @@ function NoteSheet({ item, note, onClose, onSave }: { item: BoardItem | null; no
     setText(note)
   }
   return (
-    <Sheet open={Boolean(item)} onClose={onClose} title={item ? `یادداشت «${item.title}»` : ''}>
+    <Sheet open={Boolean(item)} onClose={onClose} title={item ? `«${item.title}»` : ''} tone="night">
       {item && (
-        <>
-          <label className={kit.field}>
-            <span className={kit.label}>زیر نامش روی منو و صفحه‌ی اول نوشته می‌شود</span>
-            <input className={kit.input} value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus />
-            <span className={kit.counter}>{faNum(text.length)} / ۹۰</span>
+        <form
+          className={styles.pickNote}
+          onSubmit={(e) => {
+            e.preventDefault()
+            onSave(item, text.trim())
+          }}
+        >
+          <label className={styles.noteField}>
+            <span>یک جمله زیر نامش، روی منو و صفحه‌ی اول</span>
+            <input value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
+            <small>{faNum(text.length)} / ۹۰</small>
           </label>
-          <div className={kit.sheetActions}>
-            <button type="button" className={kit.btn} onClick={() => onSave(item, text)}>
-              بنویس
-            </button>
-          </div>
-        </>
+          <button type="submit" className={kit.btnCream}>
+            بنویس
+          </button>
+        </form>
       )}
     </Sheet>
   )
@@ -485,12 +557,11 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
     if (open) setValue(text)
   }
   return (
-    <Sheet open={open} onClose={onClose} title="اعلان امروز">
-      <p className={kit.hint}>یک خط کوتاه که بالای منو و صفحه‌ی اول دیده می‌شود. فردا هم می‌ماند، تا وقتی پاکش کنی.</p>
-      <label className={kit.field}>
-        <span className="sr-only">متن اعلان</span>
-        <textarea className={kit.textarea} value={value} maxLength={70} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
-        <span className={kit.counter}>{faNum(value.length)} / ۷۰</span>
+    <Sheet open={open} onClose={onClose} title="اعلان امروز" tone="night">
+      <label className={styles.noteField}>
+        <span>یک خط کوتاه بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول؛ تا وقتی پاکش کنی می‌ماند</span>
+        <textarea value={value} maxLength={70} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
+        <small>{faNum(value.length)} / ۷۰</small>
       </label>
       <div className={styles.ideas} role="group" aria-label="پیشنهادها">
         {IDEAS.map((idea) => (
@@ -499,13 +570,13 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
           </button>
         ))}
       </div>
-      <div className={kit.sheetActions}>
+      <div className={styles.sheetKeys}>
         {text && (
-          <button type="button" className={kit.btnDanger} onClick={() => onSave('')}>
+          <button type="button" className={styles.wipe} onClick={() => onSave('')}>
             پاک کردن
           </button>
         )}
-        <button type="button" className={kit.btn} onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
+        <button type="button" className={kit.btnCream} onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
           بنویس
         </button>
       </div>

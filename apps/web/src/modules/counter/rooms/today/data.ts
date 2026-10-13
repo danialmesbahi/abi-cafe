@@ -9,6 +9,8 @@ import type { Staff } from '../../session'
 export interface BoardItem {
   id: number
   title: string
+  /** the English name and the slug, so «latte» finds «لته» */
+  latin: string
   thumb: string | null
   /** «تموم شد» for today only (comes back by itself tomorrow) */
   outToday: boolean
@@ -53,7 +55,7 @@ export async function getBoard(staff: Staff): Promise<Board> {
       pagination: false,
       user: staff,
       overrideAccess: false,
-      select: { title: true, image: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true, seasonal: true, seasonStart: true, seasonEnd: true, seasonLabel: true },
+      select: { title: true, latinName: true, slug: true, image: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true, seasonal: true, seasonStart: true, seasonEnd: true, seasonLabel: true },
     }),
     payload.findGlobal({ slug: 'home-page', depth: 0, user: staff, overrideAccess: false, select: { announcement: true } }),
     payload.find({ collection: 'menu-choices', sort: 'sortOrder', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
@@ -68,6 +70,7 @@ export async function getBoard(staff: Staff): Promise<Board> {
     const row: BoardItem = {
       id: i.id,
       title: i.title,
+      latin: [i.latinName, i.slug].filter(Boolean).join(' '),
       thumb: relativeUrl(img?.sizes?.thumb?.url || img?.url) ?? null,
       outToday: i.soldOutOn === today,
       outLasting: i.status === 'soldOut',

@@ -3,6 +3,7 @@
 # inside a clone of the repo). See docs/demo-server-fa.md.
 #   DEMO_DOMAIN=1-2-3-4.sslip.io GAMES_DOMAIN=games.1-2-3-4.sslip.io ./setup.sh
 # Safe to run again: it keeps an existing .env and data.
+#   ./setup.sh --prepare   only packages, swap, firewall, .env (the site is not started)
 set -euo pipefail
 
 main() {
@@ -57,6 +58,7 @@ main() {
 JSON
   chmod 600 s3.json
   mkdir -p auth
+  if [ "${1:-}" = "--prepare" ]; then echo "prepared; run ./setup.sh again to start the site"; exit 0; fi
 
   echo "== database, storage, first seed"
   docker compose up -d --wait postgres

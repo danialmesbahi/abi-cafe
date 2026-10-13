@@ -40,7 +40,7 @@ main() {
     rnd() { openssl rand -hex "$1"; }
     sed -e "s|^DEMO_DOMAIN=.*|DEMO_DOMAIN=$DEMO_DOMAIN|" \
         -e "s|^GAMES_DOMAIN=.*|GAMES_DOMAIN=$GAMES_DOMAIN|" \
-        -e "s|^REDIRECT_DOMAINS=.*|REDIRECT_DOMAINS=${REDIRECT_DOMAINS:-}|" \
+        -e "s|^REDIRECT_DOMAINS=.*|REDIRECT_DOMAINS=\"${REDIRECT_DOMAINS:-}\"|" \
         -e "s|^NPM_REGISTRY=.*|NPM_REGISTRY=${NPM_REGISTRY:-}|" \
         -e "s|^SEED_ADMIN_PASSWORD=.*|SEED_ADMIN_PASSWORD=$(rnd 12)|" \
         -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(rnd 16)|" \

@@ -30,6 +30,7 @@ const ROOM: Record<KeyName, { title: string; short?: string; href: string; soon?
   games: { title: 'بلیت بازی', short: 'بلیت بازی', href: '/counter/games' },
   reports: { title: 'آمار', href: '/counter/reports' },
   settings: { title: 'تنظیمات کافه', short: 'تنظیمات', href: '/counter/settings' },
+  tasks: { title: 'کارها و یادداشت‌ها', short: 'کارها', href: '/counter/tasks' },
   staff: { title: 'کارکنان و دسترسی‌ها', short: 'کارکنان', href: '/counter/keys' },
 }
 

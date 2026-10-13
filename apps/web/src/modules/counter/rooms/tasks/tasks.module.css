@@ -1,0 +1,432 @@
+/* ═══════════════════ «کارها و یادداشت‌ها»: one line for the people behind the counter.
+   The counter's own surfaces: night panels on the navy wall, brass for a task, sky for a note,
+   faces from the side panel. Write on top (or beside, on a wide screen); below, who saw what. */
+
+.room {
+  --panel: rgb(22 31 82 / 0.94);
+  --panel-edge: rgb(255 255 255 / 0.08);
+  --task: var(--brass, #d9b26a);
+  --note: #8cc2f0;
+  --done: #86c79f;
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 1024px) {
+  .room {
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+  .composer {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+/* ─────────── the composer */
+
+.composer {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  color: color-mix(in oklab, var(--cream) 70%, transparent);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast),
+    color var(--t-fast);
+}
+.kind span {
+  display: grid;
+  line-height: 1.35;
+}
+.kind b {
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+.kind small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.kind[aria-checked='true'] {
+  color: var(--cream);
+  background: color-mix(in oklab, var(--k) 14%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--k) 70%, transparent);
+}
+.kind[data-kind='task'] {
+  --k: var(--task);
+}
+.kind[data-kind='note'] {
+  --k: var(--note);
+}
+.kind[aria-checked='true'] svg {
+  color: var(--k);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.8;
+  resize: none;
+}
+.field textarea {
+  font-weight: 600;
+}
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 60%, transparent);
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgb(255 255 255 / 0.4);
+  font-weight: 600;
+}
+.field small {
+  justify-self: end;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--cream) 60%, transparent);
+}
+.more {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--abi-300);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.forWho {
+  display: grid;
+  gap: 8px;
+}
+.label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--abi-300) 90%, transparent);
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  padding-inline-start: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  color: color-mix(in oklab, var(--cream) 82%, transparent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.person[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: none;
+}
+.all {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--abi-700);
+  color: var(--cream);
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+
+.repeat {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.2);
+}
+.repeat button {
+  display: grid;
+  place-content: center;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: color-mix(in oklab, var(--cream) 70%, transparent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.repeat small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.repeat button[aria-checked='true'] {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--cream);
+}
+.send {
+  width: 100%;
+  min-height: 52px;
+}
+
+/* ─────────── what is up */
+
+.list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.listHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.listTitle {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.count {
+  min-width: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--abi-300);
+  font-size: 0.82rem;
+  font-weight: 900;
+  line-height: 26px;
+  text-align: center;
+}
+.cards {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+@media (min-width: 1400px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.card {
+  --k: var(--task);
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.card[data-kind='note'] {
+  --k: var(--note);
+}
+/* the kind's light at the edge, like the room you are in on the side panel */
+.card::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 20px;
+  width: 3px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--k);
+  box-shadow: 0 0 10px 1px color-mix(in oklab, var(--k) 55%, transparent);
+}
+.cardTop {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.cardIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--k) 15%, transparent);
+  color: var(--k);
+}
+.cardText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.cardLine {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.7;
+  color: var(--cream);
+}
+.cardDetail {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: color-mix(in oklab, var(--cream) 75%, transparent);
+}
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--abi-300) 90%, transparent);
+}
+.daily {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--k) 18%, transparent);
+  color: var(--k);
+  line-height: 22px;
+}
+.remove {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: color-mix(in oklab, var(--cream) 55%, transparent);
+  font: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.remove:hover {
+  color: var(--cream);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--cream) 75%, transparent);
+}
+.bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--done);
+  transition: inline-size var(--t-base);
+}
+
+.who {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
+.whoRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.025);
+}
+.whoName {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cream);
+}
+.state {
+  flex: none;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 26px;
+  color: color-mix(in oklab, var(--cream) 50%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.whoRow[data-state='seen'] .state {
+  color: var(--note);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--note) 45%, transparent);
+}
+.whoRow[data-state='done'] .state {
+  background: color-mix(in oklab, var(--done) 18%, transparent);
+  color: var(--done);
+  box-shadow: none;
+}
+.empty {
+  padding: 22px 16px;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.9;
+  color: color-mix(in oklab, var(--cream) 70%, transparent);
+}

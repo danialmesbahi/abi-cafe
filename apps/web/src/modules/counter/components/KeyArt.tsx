@@ -78,6 +78,12 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
+  tasks: (
+    <>
+      <path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v13.5l-3-2-3 2-3-2-3 2V6A1.5 1.5 0 0 1 7 4.5z" />
+      <path d="m9 10 1.6 1.6L14.5 8M9.5 14.5h5" />
+    </>
+  ),
   staff: (
     <>
       <circle cx="9" cy="9" r="2.6" />

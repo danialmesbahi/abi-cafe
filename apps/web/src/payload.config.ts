@@ -39,6 +39,7 @@ import { VoicePhotos } from './modules/voices/collections/VoicePhotos'
 import { Voices } from './modules/voices/collections/Voices'
 import { migrations } from './migrations'
 import { SECURE_COOKIES } from './lib/site'
+import { StaffNoteMarks, StaffNotes } from './modules/team/collections/StaffNotes'
 import { persianText } from './lib/persianText'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -97,6 +98,8 @@ export default buildConfig({
     Users,
     StaffPhotos,
     AuditLog,
+    StaffNotes,
+    StaffNoteMarks,
     // media
     Media,
     // menu

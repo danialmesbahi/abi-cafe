@@ -70,6 +70,8 @@ export interface Config {
     users: User;
     'staff-photos': StaffPhoto;
     'audit-log': AuditLog;
+    'staff-notes': StaffNote;
+    'staff-note-marks': StaffNoteMark;
     media: Media;
     'menu-categories': MenuCategory;
     'menu-items': MenuItem;
@@ -101,6 +103,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     'staff-photos': StaffPhotosSelect<false> | StaffPhotosSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
+    'staff-notes': StaffNotesSelect<false> | StaffNotesSelect<true>;
+    'staff-note-marks': StaffNoteMarksSelect<false> | StaffNoteMarksSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'menu-categories': MenuCategoriesSelect<false> | MenuCategoriesSelect<true>;
     'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
@@ -214,6 +218,7 @@ export interface User {
         | 'games'
         | 'reports'
         | 'settings'
+        | 'tasks'
         | 'staff'
       )[]
     | null;
@@ -289,6 +294,37 @@ export interface AuditLog {
   summary?: string | null;
   actorId?: string | null;
   actorName?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-notes".
+ */
+export interface StaffNote {
+  id: number;
+  kind: 'task' | 'note';
+  text: string;
+  detail?: string | null;
+  everyone?: boolean | null;
+  people?: (number | User)[] | null;
+  repeat: 'once' | 'daily';
+  active?: boolean | null;
+  author?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-note-marks".
+ */
+export interface StaffNoteMark {
+  id: number;
+  note?: (number | null) | StaffNote;
+  person?: (number | null) | User;
+  day: string;
+  seenAt?: string | null;
+  doneAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1139,6 +1175,14 @@ export interface PayloadLockedDocument {
         value: number | AuditLog;
       } | null)
     | ({
+        relationTo: 'staff-notes';
+        value: number | StaffNote;
+      } | null)
+    | ({
+        relationTo: 'staff-note-marks';
+        value: number | StaffNoteMark;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -1337,6 +1381,35 @@ export interface AuditLogSelect<T extends boolean = true> {
   summary?: T;
   actorId?: T;
   actorName?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-notes_select".
+ */
+export interface StaffNotesSelect<T extends boolean = true> {
+  kind?: T;
+  text?: T;
+  detail?: T;
+  everyone?: T;
+  people?: T;
+  repeat?: T;
+  active?: T;
+  author?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-note-marks_select".
+ */
+export interface StaffNoteMarksSelect<T extends boolean = true> {
+  note?: T;
+  person?: T;
+  day?: T;
+  seenAt?: T;
+  doneAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

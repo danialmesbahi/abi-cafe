@@ -7,6 +7,8 @@ import { INK_LIGHT, KeyChip, KeyGlyph } from '@/modules/counter/components/KeyAr
 import { Shell } from '@/modules/counter/components/Shell'
 import styles from '@/modules/counter/components/counter.module.css'
 import { doorsFor } from '@/modules/counter/doors'
+import { ForYou } from '@/modules/counter/components/ForYou'
+import { notesForMe } from '@/modules/team/notes'
 import { requireStaff } from '@/modules/counter/session'
 import { InstallApp } from '@/ui/InstallApp'
 import { Pending } from '@/ui/Pending'
@@ -35,7 +37,7 @@ const art = (name: string) => (fs.existsSync(path.join(process.cwd(), 'public', 
 
 export default async function TodayPage() {
   const staff = await requireStaff()
-  const doors = await doorsFor(staff)
+  const [doors, forMe] = await Promise.all([doorsFor(staff), notesForMe(staff)])
   const h = hourNow()
   const part = partOf(h)
   const night = !(h >= 5 && h < 17)
@@ -91,6 +93,9 @@ export default async function TodayPage() {
           )}
         </div>
       </section>
+
+      {/* what the manager left for this person: ticked or read right here */}
+      <ForYou items={forMe} />
 
       <h2 className={styles.sectionTitle}>
         بخش‌ها

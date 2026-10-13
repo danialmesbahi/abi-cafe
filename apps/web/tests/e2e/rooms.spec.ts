@@ -27,6 +27,7 @@ const ROOMS: [string, string][] = [
   ['/counter/home', 'صفحه اول'],
   ['/counter/reports', 'آمار'],
   ['/counter/settings', 'تنظیمات کافه'],
+  ['/counter/tasks', 'کارها و یادداشت‌ها'],
 ]
 
 test('every door opens its own room, none opens the raw panel', async ({ page }) => {
@@ -99,6 +100,45 @@ test('a barista: only the chalkboard; the panel and other rooms send them back',
     const users = (await (await asBarista.get('/api/users?depth=0&limit=50')).json()).docs as { id: number }[]
     expect(users.map((u) => u.id)).toEqual([id])
     expect((await asBarista.get('/api/audit-log?limit=1')).status()).toBe(403)
+  } finally {
+    await admin.delete(`/api/users/${id}`)
+  }
+})
+
+test('tasks: a note for one person reaches their home page, and the manager sees it read', async ({ page }) => {
+  const admin = await adminApi()
+  const username = `t${Date.now().toString(36)}`
+  const password = `pw-${Math.random().toString(36).slice(2)}-x`
+  const name = 'باریستای آزمایشی کارها'
+  const created = await admin.post('/api/users', { data: { name, username, password, keys: ['today'], active: true, mustChangePassword: false } })
+  expect(created.ok()).toBeTruthy()
+  const id = (await created.json()).doc.id as number
+  const line = `یادداشت آزمایشی ${Date.now().toString(36)}`
+  try {
+    await signIn(page)
+    await page.goto('/counter/tasks', { waitUntil: 'networkidle' })
+    await page.getByRole('radio', { name: /یادداشت/ }).click()
+    await page.getByPlaceholder(/مثلاً: از امروز/).fill(line)
+    await page.getByRole('form', { name: 'نوشتن کار یا یادداشت' }).getByRole('button', { name, exact: true }).click()
+    await page.getByRole('button', { name: `بفرست برای ${name}` }).click()
+    await expect(page.getByRole('status')).toContainText('روی صفحه‌شان نشست')
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect(page.getByRole('listitem').filter({ hasText: line }).first()).toContainText('هنوز ندیده')
+
+    await page.context().clearCookies()
+    await signIn(page, username, password)
+    const box = page.getByRole('region', { name: 'برای تو' })
+    await expect(box).toContainText(line)
+    await box.getByRole('button', { name: 'خواندم' }).click()
+    await expect(page.getByRole('status')).toContainText('خوانده شد')
+
+    await page.context().clearCookies()
+    await signIn(page)
+    await page.goto('/counter/tasks', { waitUntil: 'networkidle' })
+    const card = page.getByRole('listitem').filter({ hasText: line }).first()
+    await expect(card).toContainText(`${name}خواند`)
+    await card.getByRole('button', { name: /^برداشتن/ }).click()
+    await expect(page.getByRole('status')).toContainText('برداشته شد')
   } finally {
     await admin.delete(`/api/users/${id}`)
   }

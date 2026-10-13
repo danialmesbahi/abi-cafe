@@ -29,7 +29,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
   const count = (collection: Parameters<typeof payload.count>[0]['collection'], where?: object) =>
     payload.count({ collection, where: where as never, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
 
-  const [soldOut, items, pending, responses, views, people, posts, tracks, playing] = await Promise.all([
+  const [soldOut, items, pending, responses, views, people, posts, tracks, playing, notes] = await Promise.all([
     has('today') ? count('menu-items', { or: [{ status: { equals: 'soldOut' } }, { soldOutOn: { equals: tehranDate() } }] }) : 0,
     has('menu') || has('prices') ? count('menu-items', { status: { not_equals: 'hidden' } }) : 0,
     has('voices') ? count('voices', { status: { equals: 'pending' } }) : 0,
@@ -39,6 +39,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     has('journal') ? count('posts', { _status: { equals: 'draft' } }) : 0,
     has('music') ? count('tracks', { published: { equals: true } }) : 0,
     has('games') ? count('game-passes', { and: [{ status: { equals: 'active' } }, { expiresAt: { greater_than: new Date().toISOString() } }] }) : 0,
+    has('tasks') ? count('staff-notes', { active: { equals: true } }) : 0,
   ])
 
   const live: Record<KeyName, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
@@ -55,6 +56,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     home: { line: 'ترکیب و متن‌ها' },
     reports: { stat: fa(views), line: 'بازدید از نیمه‌شب' },
     settings: { line: 'ساعت، آدرس، تعطیلی‌ها' },
+    tasks: notes ? { stat: fa(notes), line: 'کار و یادداشت روی صفحه‌ی افراد' } : { line: 'برای کسی کاری بگذار' },
     staff: { stat: fa(people), line: 'نفر در کافه' },
   }
   return roomsOf(staff).map((r) => ({ ...r, ...live[r.key] }))

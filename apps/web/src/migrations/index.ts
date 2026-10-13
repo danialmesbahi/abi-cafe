@@ -14,6 +14,8 @@ import * as migration_20261006_192307_v12_voice_moods from './20261006_192307_v1
 import * as migration_20261006_233000_v13_game_passes from './20261006_233000_v13_game_passes';
 import * as migration_20261007_004153_v14_menu_choices from './20261007_004153_v14_menu_choices';
 import * as migration_20261007_015741_v15_members from './20261007_015741_v15_members';
+import * as migration_20261013_041521_v16_staff_notes from './20261013_041521_v16_staff_notes';
+import * as migration_20261013_041522_v17_tasks_key from './20261013_041522_v17_tasks_key';
 
 export const migrations = [
   {
@@ -94,6 +96,16 @@ export const migrations = [
   {
     up: migration_20261007_015741_v15_members.up,
     down: migration_20261007_015741_v15_members.down,
-    name: '20261007_015741_v15_members'
+    name: '20261007_015741_v15_members',
+  },
+  {
+    up: migration_20261013_041521_v16_staff_notes.up,
+    down: migration_20261013_041521_v16_staff_notes.down,
+    name: '20261013_041521_v16_staff_notes'
+  },
+  {
+    up: migration_20261013_041522_v17_tasks_key.up,
+    down: migration_20261013_041522_v17_tasks_key.down,
+    name: '20261013_041522_v17_tasks_key'
   },
 ];

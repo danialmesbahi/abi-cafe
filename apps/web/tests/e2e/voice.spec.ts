@@ -14,19 +14,49 @@ test.afterAll(async () => {
   for (const id of created) await admin.delete(`/api/voices/${id}`)
 })
 
-/** Press REC on the recorder, speak for a moment after the beep, stop, say what the tape is about (one tap) and pick its feeling (one tap). */
-async function call(page: Page, theme: string, mood: string, ms = 3200) {
+/** Press REC on the recorder, speak for a moment after the beep, stop. */
+async function speak(page: Page, ms = 3200) {
   await page.goto('/voices/record')
   await page.getByRole('button', { name: 'گوشی را بردار' }).click()
   await expect(page.getByRole('heading', { name: 'در حال ضبط…' })).toBeVisible()
   await page.waitForTimeout(ms)
   await page.getByRole('button', { name: 'گوشی را بگذار' }).click()
   await expect(page.getByRole('heading', { name: 'نوارت درباره‌ی چیست؟' })).toBeVisible()
+}
+
+/** Record, then say what the tape is about and pick its feeling; a pick stays put until «بعدی». */
+async function call(page: Page, theme: string, mood: string, ms = 3200) {
+  await speak(page, ms)
   await page.getByRole('button', { name: new RegExp(`^${theme}`) }).click()
+  await expect(page.getByRole('button', { name: new RegExp(`^${theme}`) })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { name: 'نوارت درباره‌ی چیست؟' })).toBeVisible()
+  await page.getByRole('button', { name: 'بعدی' }).click()
   await expect(page.getByRole('heading', { name: 'حالت چه رنگی است؟' })).toBeVisible()
   await page.getByRole('button', { name: mood, exact: true }).click()
+  await page.getByRole('button', { name: 'بعدی' }).click()
   await expect(page.getByRole('heading', { name: 'برچسبش را بنویس' })).toBeVisible()
 }
+
+test('listening back to the tape, and stepping back and forth meanwhile, keeps the flow', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await speak(page)
+  await page.getByRole('button', { name: 'شنیدن نوارت' }).click()
+  await expect(page.getByRole('button', { name: 'مکث' })).toBeVisible()
+  await page.waitForTimeout(1200)
+  await page.getByRole('button', { name: /^یک قصه/ }).click()
+  await page.getByRole('button', { name: 'بعدی' }).click()
+  await expect(page.getByRole('heading', { name: 'حالت چه رنگی است؟' })).toBeVisible()
+  await page.getByRole('button', { name: 'برگشت' }).click()
+  await expect(page.getByRole('button', { name: /^یک قصه/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'بعدی' }).click()
+  await page.getByRole('button', { name: 'آرام', exact: true }).click()
+  await page.getByRole('button', { name: 'بعدی' }).click()
+  await expect(page.getByRole('heading', { name: 'برچسبش را بنویس' })).toBeVisible()
+  await page.getByRole('button', { name: /موضوع$/ }).click()
+  await expect(page.getByRole('heading', { name: 'نوارت درباره‌ی چیست؟' })).toBeVisible()
+  expect(errors).toEqual([])
+})
 
 test('record a tape → write its label with a photo → send → pending → approved → in the list and in the recorder', async ({ page }) => {
   const title = `صدای آزمون ${Date.now()}`
@@ -36,6 +66,7 @@ test('record a tape → write its label with a photo → send → pending → ap
   await page.getByRole('button', { name: 'برگشت' }).click()
   await expect(page.getByRole('button', { name: 'شاد', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'عاشق', exact: true }).click()
+  await page.getByRole('button', { name: 'بعدی' }).click()
   await expect(page.getByRole('heading', { name: 'برچسبش را بنویس' })).toBeVisible()
 
   await page.getByLabel('عنوان روی برچسب').fill(title)

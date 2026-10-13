@@ -38,7 +38,8 @@ type Photo = { blob: Blob; url: string; width: number; height: number }
  *      speak (three minutes of tape). Put the handset back: the machine ejects the tape.
  *   2. Its label, one question a screen, the tape in the window taking each answer as it is given:
  *      what it is about (one tap), the colour of its shell (your feeling: one tap), then a title,
- *      your name and a photo if you like. Listen back whenever you want.
+ *      your name and a photo if you like. A pick never moves on by itself: the guest presses «بعدی».
+ *      Listen back whenever you want.
  *   3. A last look (each answer can be changed from there), the consents, and eject: the tape
  *      comes out of the recorder and goes to the café; heard first, then shared.
  */
@@ -92,8 +93,6 @@ export function RecordFlow() {
     setStage(to)
     requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }))
   }
-  // a choice made by one tap moves on by itself, a moment later (so the choice is seen landing)
-  const next = (to: Stage) => setTimeout(() => go(to), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280)
   const forward = () => go(stage === 'about' ? 'mood' : stage === 'mood' ? 'label' : 'check')
   const back = () => go(stage === 'check' ? 'label' : stage === 'label' ? 'mood' : 'about')
 
@@ -352,7 +351,15 @@ export function RecordFlow() {
                   preload="auto"
                   onPlay={() => setListen((l) => ({ ...l, playing: true }))}
                   onPause={() => setListen((l) => ({ ...l, playing: false }))}
-                  onTimeUpdate={(e) => setListen((l) => ({ ...l, progress: e.currentTarget.duration ? e.currentTarget.currentTime / e.currentTarget.duration : 0 }))}
+                  onTimeUpdate={(e) => {
+                    // read the element now: when React runs the updater later, the event's currentTarget is
+                    // already null (reading it there threw and took the whole flow down). A recorded webm
+                    // has no duration (Infinity), so the take's measured length stands in.
+                    const a = e.currentTarget
+                    const total = Number.isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : t.take?.durationMs
+                    const progress = total ? Math.min(1, (a.currentTime * 1000) / total) : 0
+                    setListen((l) => ({ ...l, progress }))
+                  }}
                   onEnded={() => setListen({ playing: false, progress: 0 })}
                   className="sr-only"
                 />
@@ -370,7 +377,7 @@ export function RecordFlow() {
                   </header>
                   <div className={styles.tiles} role="group" aria-labelledby="label-title">
                     {THEME_ORDER.map((th) => (
-                      <button key={th} type="button" className={styles.tile} aria-pressed={theme === th} onClick={() => (setTheme(th), next('mood'))}>
+                      <button key={th} type="button" className={styles.tile} aria-pressed={theme === th} onClick={() => setTheme(th)}>
                         <span className={styles.tileName}>{THEME_LABELS[th]}</span>
                         <span className={styles.tileHint}>{THEME_WORDS[th].about}</span>
                       </button>
@@ -396,7 +403,7 @@ export function RecordFlow() {
                         className={styles.mood}
                         style={{ '--shell': MOOD_TAPE[m] } as React.CSSProperties}
                         aria-pressed={mood === m}
-                        onClick={() => (setMood(m), next('label'))}
+                        onClick={() => setMood(m)}
                       >
                         <span className={styles.moodTape} aria-hidden="true">
                           <i />

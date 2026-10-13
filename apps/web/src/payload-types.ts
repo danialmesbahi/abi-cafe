@@ -1023,7 +1023,10 @@ export interface AnalyticsEvent {
     | 'music_play'
     | 'article_read'
     | 'nav_click'
-    | 'web_vital';
+    | 'web_vital'
+    | 'client_error'
+    | 'not_found'
+    | 'server_error';
   path: string;
   sid?: string | null;
   source?: string | null;

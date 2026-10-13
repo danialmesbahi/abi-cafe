@@ -54,6 +54,9 @@ test('the owner opens the panel with the second code and a switch reaches guests
   await page.getByLabel('کد شش‌رقمی برنامه‌ی Authenticator').fill(totpAt(base32(SECRET!), step))
   await page.getByRole('button', { name: 'باز کن' }).click()
   await expect(page.getByRole('heading', { name: 'دفتر موتورخانه' })).toBeVisible({ timeout: 20_000 })
+  // the lookout's deck: who is aboard, the guest's path, speed, errors, closed doors, health
+  await expect(page.getByRole('heading', { name: 'دیدبانی' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'سلامت موتور' })).toBeVisible()
 
   // voices under repair for guests: the page answers 503 with the door sign, its API refuses
   const voices = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'صداها' }) })
@@ -78,7 +81,7 @@ test('the owner opens the panel with the second code and a switch reaches guests
 
   // every pull is in the log
   await page.reload({ waitUntil: 'networkidle' })
-  await expect(page.locator('ol li').first()).toContainText('کلید')
+  await expect(page.getByRole('region', { name: 'دفتر موتورخانه' }).locator('li').first()).toContainText('کلید')
 
   // and locking sends you out
   await page.getByRole('button', { name: 'قفل کن و برو' }).click()

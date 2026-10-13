@@ -170,6 +170,12 @@ The journal starts off (`DEFAULT_MODES`).
   `/counter/engine`, SameSite strict. Every action re-checks all of it. Every entry, wrong
   code and switch is written to the log (time, IP, browser) shown in the panel.
 - Without both env values the panel does not exist on that server.
+- «دیدبانی», the panel's watch (`engine/watch.ts`), reads the same analytics log: visitors in the
+  last 5 minutes and their pages, today's totals, the QR → menu → item → tray path (7 days),
+  Web Vitals p75 per page, script errors (`client_error`, from `ErrorWatch`), server errors
+  (`server_error`, written by `instrumentation.ts` `onRequestError`, never accepted from a
+  browser), 404s (`not_found`), and health (database ping, game server `/health`, active
+  passes, locked accounts). No IPs, no replay of guests' screens.
 
 ## Analytics
 

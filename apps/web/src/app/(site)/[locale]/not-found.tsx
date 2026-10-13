@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { TrackNotFound } from '@/modules/analytics/ErrorWatch'
 
 export const metadata: Metadata = { title: 'این صفحه پیدا نشد', robots: { index: false, follow: true } }
 
 export default function NotFound() {
   return (
     <div className="wrap empty" style={{ minHeight: '60vh', alignContent: 'center' }}>
+      <TrackNotFound />
       <p className="display tile-cut" style={{ fontSize: 'clamp(5rem, 30vw, 14rem)', lineHeight: 1, color: 'var(--ink)' }}>
         ۴۰۴
       </p>

@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EngineDoor } from '@/modules/engine/components/EngineDoor'
 import { EngineRoom } from '@/modules/engine/components/EngineRoom'
+import { WatchDeck } from '@/modules/engine/components/WatchDeck'
 import { engineLog, engineOwner, engineSession, loadEngine } from '@/modules/engine/server'
+import { getWatch } from '@/modules/engine/watch'
 
 export const metadata: Metadata = { title: 'موتورخانه', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
@@ -17,6 +19,10 @@ export default async function EnginePage() {
   if (!owner) notFound()
   const open = await engineSession()
   if (!open) return <EngineDoor />
-  const [modes, log] = await Promise.all([loadEngine(), engineLog(30)])
-  return <EngineRoom initial={modes} log={log} until={open.engineUntil} forced={(process.env.ENGINE_FORCE_OFF ?? '').split(',').map((s) => s.trim()).filter(Boolean)} />
+  const [modes, log, watch] = await Promise.all([loadEngine(), engineLog(30), getWatch()])
+  return (
+    <EngineRoom initial={modes} log={log} until={open.engineUntil} forced={(process.env.ENGINE_FORCE_OFF ?? '').split(',').map((s) => s.trim()).filter(Boolean)}>
+      <WatchDeck data={watch} />
+    </EngineRoom>
+  )
 }

@@ -29,7 +29,8 @@ export async function POST(req: Request) {
   const payload = await getPayloadClient()
   const device = deviceOf(ua)
   await Promise.all(
-    parsed.data.events.map((e) =>
+    // server errors are written by the server itself (instrumentation.ts), never taken from a browser
+    parsed.data.events.filter((e) => e.name !== 'server_error').map((e) =>
       payload
         .create({
           collection: 'analytics-events',

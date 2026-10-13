@@ -33,7 +33,20 @@ function lampOf(m: Modes, s: Section): GuestMode {
  * guests' side and one for the counter's. A pull takes effect at once, with an undo; every pull is
  * written in the engine room's log below.
  */
-export function EngineRoom({ initial, log, until, forced }: { initial: Modes; log: LogLine[]; until: number; forced: string[] }) {
+export function EngineRoom({
+  initial,
+  log,
+  until,
+  forced,
+  children,
+}: {
+  initial: Modes
+  log: LogLine[]
+  until: number
+  forced: string[]
+  /** the lookout's deck (server-drawn), between the board and the log */
+  children?: React.ReactNode
+}) {
   const router = useRouter()
   const [modes, setModes] = useState(initial)
   // the switches as they stand now, for an undo pressed after later pulls
@@ -122,6 +135,8 @@ export function EngineRoom({ initial, log, until, forced }: { initial: Modes; lo
           )
         })}
       </div>
+
+      {children}
 
       <section className={styles.logbook} aria-labelledby="engine-log-title">
         <h2 id="engine-log-title" className={styles.logTitle}>

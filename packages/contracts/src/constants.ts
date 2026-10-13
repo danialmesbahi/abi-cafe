@@ -85,6 +85,11 @@ export const ANALYTICS_EVENTS = [
   'nav_click',
   // Core Web Vitals from guests' own phones (props: metric LCP | INP | CLS, value, rating)
   'web_vital',
+  // for «موتورخانه»'s watch: a script error on a guest's page (props: msg, at), a 404 (the path),
+  // and an error the server hit while answering (props: msg, digest, kind; sid 'server')
+  'client_error',
+  'not_found',
+  'server_error',
 ] as const
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number]
 

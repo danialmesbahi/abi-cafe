@@ -10,6 +10,7 @@ import { WebVitals } from '@/modules/analytics/WebVitals'
 import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
+import { ErrorWatch } from '@/modules/analytics/ErrorWatch'
 import { offSections } from '@/modules/engine/server'
 import { getPriceRange, getSiteSettings } from '@/modules/site/queries'
 import { AppFeel } from '@/ui/AppFeel'
@@ -79,6 +80,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <MiniPlayer />
         <AnalyticsTracker />
         <WebVitals />
+        <ErrorWatch />
         <AppFeel />
         <ServiceWorker url="/sw.js" scope="/" mode="auto" />
         <KeyMagnet />

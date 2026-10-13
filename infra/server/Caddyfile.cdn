@@ -19,6 +19,11 @@
 
 	@main host {$DEMO_DOMAIN}
 	handle @main {
+		# Resized images are WebP only, so they need no Vary: Accept; without it (and with
+		# an inline disposition) the CDN caches them instead of bypassing every request.
+		@img path /_next/image
+		header @img -Vary
+		header @img >Content-Disposition inline
 		encode zstd gzip
 		import /etc/caddy/auth/*.caddy
 		reverse_proxy web:3000

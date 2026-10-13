@@ -90,8 +90,25 @@ OnUnitActiveSec=10min
 [Install]
 WantedBy=timers.target
 UNIT
+  cat > /etc/systemd/system/abi-demo-backup.service <<UNIT
+[Unit]
+Description=Nightly backup of the Cafe Abi database and uploads
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=$dir/backup.sh
+UNIT
+  cat > /etc/systemd/system/abi-demo-backup.timer <<UNIT
+[Unit]
+Description=Back up Cafe Abi every night
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+[Install]
+WantedBy=timers.target
+UNIT
   systemctl daemon-reload
-  systemctl enable --now abi-demo-update.timer
+  systemctl enable --now abi-demo-update.timer abi-demo-backup.timer
   echo "done: https://$DEMO_DOMAIN  (staff login: $SEED_ADMIN_EMAIL, password in $dir/.env)"
 }
 

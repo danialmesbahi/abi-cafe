@@ -102,7 +102,7 @@ export function PasswordForm({ first }: { first: boolean }) {
           </small>
         </div>
         {!first && (
-          <button type="button" className={`btn ${open ? 'btn--ghost-light' : 'btn--cream'} ${styles.meRowBtn}`} onClick={toggle} aria-expanded={open} aria-controls={panel}>
+          <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={toggle} aria-expanded={open} aria-controls={panel}>
             {!open && <PenIcon />}
             {open ? 'بی‌خیال' : 'عوض کردن'}
           </button>
@@ -153,7 +153,7 @@ export function PasswordForm({ first }: { first: boolean }) {
             <li data-ok={same || undefined}>هر دو بار یکی</li>
           </ul>
 
-          <button type="submit" className={`btn btn--cream ${styles.mePwGo}`} disabled={pending} aria-busy={pending || undefined}>
+          <button type="submit" className={`${styles.cBtn} ${styles.mePwGo}`} data-tone="brass" data-solid="" disabled={pending} aria-busy={pending || undefined}>
             {pending && <span className={styles.siSpin} aria-hidden="true" />}
             {pending ? 'در حال ثبت' : first ? 'بساز و برو به خانه' : 'ثبت رمز تازه'}
           </button>

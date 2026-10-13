@@ -51,7 +51,7 @@ export function NameEditor({ name }: { name: string }) {
           {!editing && <p className={styles.meValue}>{shown}</p>}
         </div>
         {!editing && (
-          <button type="button" className={`btn btn--ghost-light ${styles.meRowBtn}`} onClick={open} aria-label="ویرایش نام">
+          <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={open} aria-label="ویرایش نام">
             <PenIcon />
             ویرایش
           </button>

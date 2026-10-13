@@ -23,6 +23,13 @@ async function signOut(page: Page) {
   await page.getByRole('navigation', { name: 'پشت پیشخوان' }).getByRole('link', { name: /^من(،|$)/ }).click()
   await expect(page).toHaveURL(/\/counter\/me/)
   await page.getByRole('button', { name: 'خروج از این دستگاه' }).click()
+  // it asks first: «بمون» keeps you in, the red «خروج» lets you go
+  const ask = page.getByRole('dialog', { name: 'از این دستگاه خارج می‌شوی؟' })
+  await ask.getByRole('button', { name: 'بمون' }).click()
+  await expect(ask).toBeHidden()
+  await expect(page).toHaveURL(/\/counter\/me/)
+  await page.getByRole('button', { name: 'خروج از این دستگاه' }).click()
+  await ask.getByRole('button', { name: 'خروج', exact: true }).click()
   await expect(page).toHaveURL(/\/counter\/login$/)
 }
 

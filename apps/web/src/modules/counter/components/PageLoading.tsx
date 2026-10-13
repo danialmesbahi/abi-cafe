@@ -20,15 +20,15 @@ export function PageLoading({ section, body = 'cards' }: { section: KeyName; bod
 }
 
 export function SkeletonBody({ kind = 'cards' }: { kind?: 'cards' | 'rows' | 'home' | 'me' }) {
-  // «من»: the card of me beside the password row and the sections, as the page lays them out
+  // «من»: me and my account in one column, my sections beside them, as the page lays them out
   if (kind === 'me')
     return (
       <div className={`${styles.skel} ${styles.mePage}`} data-kind="me" aria-hidden="true">
-        <span className={styles.skelMe} />
-        <div className={styles.meMain}>
+        <div className={styles.meSide}>
+          <span className={styles.skelMe} />
           <span className={styles.skelRow} />
-          <span className={styles.skelTall} />
         </div>
+        <span className={styles.skelTall} />
       </div>
     )
   return (

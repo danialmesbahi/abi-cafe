@@ -100,7 +100,7 @@ export function PhotoPicker({ name, ink, photo }: { name: string; ink: string; p
       <Sheet open={asking} onClose={() => setAsking(false)} title="عکست برداشته شود؟" tone="night">
         <p className={styles.faceAsk}>جای عکس، حرف اول نامت روی پیشخوان می‌آید. هر وقت خواستی، با دوربین روی دایره دوباره عکس بگذار.</p>
         {/* one key: the sheet's own × (or Esc) keeps the photo */}
-        <button type="button" className={`btn btn--red ${styles.faceAskGo}`} onClick={remove}>
+        <button type="button" className={`${styles.cBtn} ${styles.faceAskGo}`} data-tone="red" data-solid="" onClick={remove}>
           بله، بردار
         </button>
       </Sheet>

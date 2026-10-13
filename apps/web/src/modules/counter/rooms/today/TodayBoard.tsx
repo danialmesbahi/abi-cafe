@@ -1,79 +1,155 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useMemo, useState, useTransition } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { normalizeFa } from '@/lib/persian'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
-import { setAnnouncementAction, setOutAction, setSpecialAction } from './actions'
+import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
 import styles from './today.module.css'
-import { ShelfTiles } from './ShelfTiles'
 
-type Live = Pick<BoardItem, 'outToday' | 'outLasting' | 'special' | 'note'>
+/** One thing that can run out today: a drink or dish, or one option of a shelf («شیر بادام»). */
+type Entry =
+  | { kind: 'item'; key: string; id: number; title: string; thumb: string | null; group: number; season?: string }
+  | { kind: 'opt'; key: string; shelf: number; id: string; title: string; group: number }
+type Group = { key: number; title: string; ink: string; entries: Entry[] }
+type Out = { today: boolean; lasting: boolean }
 
 const IDEAS = ['امشب موسیقی زنده داریم', 'کیک امروز: ', 'امروز تا ۹ شب بازیم', 'شیر گیاهی هم داریم', 'قهوه‌ی دمی تازه رسید']
+const OPEN_KEY = 'abi.today.open'
+
+const wideQuery = () => window.matchMedia('(min-width: 1024px)')
+function useWide() {
+  return useSyncExternalStore(
+    (on) => {
+      const m = wideQuery()
+      m.addEventListener('change', on)
+      return () => m.removeEventListener('change', on)
+    },
+    () => wideQuery().matches,
+    () => false,
+  )
+}
 
 /**
- * «تخته‌ی امروز»: the café's chalkboard. One tap writes «تموم شد» across a drink in chalk,
- * another tap rubs it out. Specials are paper notes pinned with brass pins; the day's
- * announcement is the line written at the top. Everything answers at once; the server follows.
+ * «امروز»: what is different today, first. A tray of what ran out (one tap brings it back),
+ * one field that asks «چی تموم شد؟», and the whole menu folded by category under it.
+ * The day's announcement and the specials sit beside it. Everything answers at once; the server follows.
  */
 export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }) {
-  const all = useMemo(() => board.categories.flatMap((c) => c.items), [board])
-  const [live, setLive] = useState<Record<number, Live>>(() => Object.fromEntries(all.map((i) => [i.id, { outToday: i.outToday, outLasting: i.outLasting, special: i.special, note: i.note }])))
+  const groups = useMemo<Group[]>(
+    () => [
+      ...board.categories.map((c) => ({
+        key: c.id,
+        title: c.title,
+        ink: c.ink,
+        entries: c.items.map((i): Entry => ({ kind: 'item', key: `i${i.id}`, id: i.id, title: i.title, thumb: i.thumb, group: c.id, ...(i.season ? { season: i.season } : {}) })),
+      })),
+      ...board.shelves.map((s) => ({
+        key: -s.id,
+        title: s.name,
+        ink: 'tile',
+        entries: s.options.map((o): Entry => ({ kind: 'opt', key: `o${s.id}:${o.id}`, shelf: s.id, id: o.id, title: o.label, group: -s.id })),
+      })),
+    ],
+    [board],
+  )
+  const entries = useMemo(() => groups.flatMap((g) => g.entries), [groups])
+  const groupOf = useMemo(() => new Map(groups.map((g) => [g.key, g])), [groups])
+  const items = useMemo(() => board.categories.flatMap((c) => c.items), [board])
+  const firstShelf = board.shelves[0] ? -board.shelves[0].id : 0
+
+  const [out, setOut] = useState<Record<string, Out>>(() => {
+    const o: Record<string, Out> = {}
+    for (const c of board.categories) for (const i of c.items) o[`i${i.id}`] = { today: i.outToday, lasting: i.outLasting }
+    for (const s of board.shelves) for (const p of s.options) o[`o${s.id}:${p.id}`] = { today: p.outToday, lasting: false }
+    return o
+  })
+  const [specials, setSpecials] = useState<Record<number, { on: boolean; note: string }>>(() => Object.fromEntries(items.map((i) => [i.id, { on: i.special, note: i.note }])))
   const [announcement, setAnnouncement] = useState(board.announcement)
-  const [cat, setCat] = useState<number | 'all' | 'out'>('all')
   const [q, setQ] = useState('')
+  const [open, setOpen] = useState<number[]>([])
   const [pinOpen, setPinOpen] = useState(false)
   const [noteFor, setNoteFor] = useState<BoardItem | null>(null)
   const [writing, setWriting] = useState(false)
   const [, start] = useTransition()
   const toast = useToast()
+  const wide = useWide()
+  const field = useRef<HTMLInputElement>(null)
 
-  const isOut = (id: number) => live[id]!.outToday || live[id]!.outLasting
-  const outCount = all.filter((i) => isOut(i.id)).length
-  const specials = all.filter((i) => live[i.id]!.special)
+  // the categories you keep open on the phone stay open next time
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]')
+      if (Array.isArray(saved)) setOpen(saved.filter((n) => typeof n === 'number'))
+    } catch {}
+  }, [])
+  const fold = (key: number) =>
+    setOpen((s) => {
+      const next = s.includes(key) ? s.filter((k) => k !== key) : [...s, key]
+      try {
+        localStorage.setItem(OPEN_KEY, JSON.stringify(next))
+      } catch {}
+      return next
+    })
 
-  const patch = (id: number, p: Partial<Live>) => setLive((s) => ({ ...s, [id]: { ...s[id]!, ...p } }))
+  // «/» finds, from anywhere on the page (keyboards at the counter)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.key !== '/' || t.closest('input, textarea, [contenteditable], dialog')) return
+      e.preventDefault()
+      field.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
-  function toggleOut(item: BoardItem) {
-    const was = live[item.id]!
-    const out = !(was.outToday || was.outLasting)
-    patch(item.id, out ? { outToday: true } : { outToday: false, outLasting: false })
-    if (navigator.vibrate) navigator.vibrate(out ? [12, 40, 12] : 10)
+  const isOut = (key: string) => Boolean(out[key]?.today || out[key]?.lasting)
+  const outList = entries.filter((e) => isOut(e.key))
+  const pinned = items.filter((i) => specials[i.id]!.on)
+
+  function toggle(e: Entry) {
+    const was = out[e.key]!
+    const goingOut = !(was.today || was.lasting)
+    const set = (v: Out) => setOut((s) => ({ ...s, [e.key]: v }))
+    const send = (o: boolean) => (e.kind === 'item' ? setOutAction(e.id, o) : setOptionOutAction(e.shelf, e.id, o))
+    set(goingOut ? { today: true, lasting: false } : { today: false, lasting: false })
+    if (navigator.vibrate) navigator.vibrate(goingOut ? [12, 40, 12] : 10)
     start(async () => {
-      const r = await setOutAction(item.id, out)
+      const r = await send(goingOut)
       if (!r.ok) {
-        patch(item.id, was)
+        set(was)
         toast.fail(r.error)
         return
       }
-      toast.say(out ? `«${item.title}» امروز تموم شد.` : `«${item.title}» دوباره هست.`, () => {
-        patch(item.id, was)
+      toast.say(goingOut ? `«${e.title}» امروز تموم شد.` : `«${e.title}» دوباره هست.`, () => {
+        set(was)
         start(async () => {
-          const back = await setOutAction(item.id, !out)
+          const back = await send(!goingOut)
           if (!back.ok) toast.fail(back.error)
         })
       })
     })
   }
 
-  function setSpecial(item: BoardItem, special: boolean, note?: string) {
-    const was = live[item.id]!
-    patch(item.id, { special, ...(note !== undefined ? { note } : {}) })
+  function setSpecial(item: BoardItem, on: boolean, note?: string) {
+    const was = specials[item.id]!
+    const set = (v: { on: boolean; note: string }) => setSpecials((s) => ({ ...s, [item.id]: v }))
+    set({ on, note: note ?? was.note })
     start(async () => {
-      const r = await setSpecialAction(item.id, special, note)
+      const r = await setSpecialAction(item.id, on, note)
       if (!r.ok) {
-        patch(item.id, was)
+        set(was)
         toast.fail(r.error)
         return
       }
-      if (note !== undefined && special === was.special) toast.say('یادداشت ویژه نوشته شد.')
+      if (note !== undefined && on === was.on) toast.say('یادداشت ویژه نوشته شد.')
       else
-        toast.say(special ? `«${item.title}» به ویژه‌ها سنجاق شد.` : `«${item.title}» از ویژه‌ها برداشته شد.`, () => {
-          patch(item.id, was)
-          start(async () => void (await setSpecialAction(item.id, was.special)))
+        toast.say(on ? `«${item.title}» ویژه‌ی امروز شد.` : `«${item.title}» از ویژه‌ها برداشته شد.`, () => {
+          set(was)
+          start(async () => void (await setSpecialAction(item.id, was.on)))
         })
     })
   }
@@ -96,162 +172,237 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
     })
   }
 
-  const needle = normalizeFa(q)
-  const shown = board.categories
-    .map((c) => ({
-      ...c,
-      items: c.items.filter((i) => (cat === 'all' || cat === c.id || (cat === 'out' && isOut(i.id))) && (!needle || normalizeFa(i.title).includes(needle))),
-    }))
-    .filter((c) => c.items.length)
+  const needle = normalizeFa(q.trim())
+  const found = needle ? entries.filter((e) => normalizeFa(e.title).includes(needle) || (e.kind === 'opt' && normalizeFa(groupOf.get(e.group)!.title).includes(needle))) : []
+
+  const row = (e: Entry, withGroup = false) => {
+    const off = isOut(e.key)
+    const g = groupOf.get(e.group)!
+    const special = e.kind === 'item' && specials[e.id]?.on
+    return (
+      <li key={e.key}>
+        <button type="button" className={styles.row} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
+          <Mark e={e} ink={g.ink} />
+          <span className={styles.rowText}>
+            <span className={styles.rowName}>
+              {special && <Star />}
+              {e.title}
+            </span>
+            {(withGroup || (e.kind === 'item' && e.season) || (off && out[e.key]!.lasting)) && (
+              <small className={styles.rowSub}>{[withGroup && g.title, e.kind === 'item' && e.season, off && out[e.key]!.lasting && 'تا وقتی برگردانی'].filter(Boolean).join(' • ')}</small>
+            )}
+          </span>
+          <span className={styles.state} aria-hidden="true">
+            {off && <span className={styles.stateText}>تموم شد</span>}
+            <span className={styles.lever} />
+          </span>
+        </button>
+      </li>
+    )
+  }
 
   return (
-    <>
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
-        <filter id="chalk-edge">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" />
-        </filter>
-      </svg>
+    <div className={styles.room}>
+      {/* the day in one line: what is on, what ran out, what is pinned */}
+      <header className={styles.day}>
+        <p className={styles.date}>{dayLine}</p>
+        <p className={styles.tally} aria-live="polite">
+          <span>
+            <b>{faNum(entries.length - outList.length)}</b> هست
+          </span>
+          <span data-out={outList.length > 0 || undefined}>
+            <b>{faNum(outList.length)}</b> تموم شد
+          </span>
+          <span>
+            <b>{faNum(pinned.length)}</b> ویژه
+          </span>
+        </p>
+      </header>
 
-      <div className={styles.frame}>
-        <section className={styles.board} aria-label="تخته‌ی امروز">
-          <header className={styles.boardTop}>
-            <p className={styles.date}>{dayLine}</p>
-            <div className={styles.tally} aria-live="polite">
-              <span>
-                <b>{faNum(all.length - outCount)}</b> هست
-              </span>
-              <span data-out={outCount > 0 || undefined}>
-                <b>{faNum(outCount)}</b> تموم شد
-              </span>
-              <span>
-                <b>{faNum(specials.length)}</b> ویژه
-              </span>
-            </div>
-          </header>
+      {/* the tray: everything that ran out today, one tap brings it back */}
+      <section className={styles.tray} data-empty={!outList.length || undefined} aria-labelledby="tray-title">
+        <div className={styles.panelHead}>
+          <h2 id="tray-title" className={styles.panelTitle}>
+            امروز نداریم
+          </h2>
+          {outList.length > 0 && <span className={styles.trayCount}>{faNum(outList.length)}</span>}
+        </div>
+        {outList.length ? (
+          <>
+            <ul className={styles.trayList}>
+              {outList.map((e) => (
+                <li key={e.key}>
+                  <button type="button" className={styles.chip} onClick={() => toggle(e)} aria-label={`برگرداندن «${e.title}»`}>
+                    <Mark e={e} ink={groupOf.get(e.group)!.ink} small />
+                    <span className={styles.chipText}>
+                      {e.kind === 'opt' && <small>{groupOf.get(e.group)!.title}</small>}
+                      {e.title}
+                    </span>
+                    <svg className={styles.chipBack} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9 14 4 9l5-5" />
+                      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.trayHint}>بزن تا دوباره روی منو باشد. فردا صبح همه خودشان برمی‌گردند.</p>
+          </>
+        ) : (
+          <p className={styles.trayNone}>همه‌چیز هست. چیزی که تموم شد، پایین پیدایش کن و بزن.</p>
+        )}
+      </section>
 
-          {/* the line written at the top of the board */}
-          {board.canAnnounce && (
-            <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
-              <span className={styles.announceLabel}>اعلان امروز</span>
-              <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ اینجا بنویس.'}</span>
-              <span className={styles.announceHint}>{announcement ? 'روی تخته‌ی جلوی کافه در صفحه‌ی اول و بالای منو؛ برای تغییر بزن' : 'روی تخته‌ی جلوی کافه در صفحه‌ی اول و بالای منو'}</span>
+      {/* the menu: one field, then every category folded */}
+      <section className={styles.menu} aria-label="منوی امروز">
+        <div className={styles.finder}>
+          <label className={styles.search}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <span className="sr-only">جستجو در منو</span>
+            <input
+              ref={field}
+              type="search"
+              enterKeyHint="done"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setQ('')
+                if (e.key === 'Enter' && found.length === 1) {
+                  e.preventDefault()
+                  toggle(found[0]!)
+                  e.currentTarget.select()
+                }
+              }}
+              placeholder="چی تموم شد؟ لته، کیک، شیر بادام…"
+            />
+          </label>
+          {q && (
+            <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
+              ×
             </button>
           )}
+        </div>
 
-          {/* pinned notes */}
-          <div className={styles.pinsHead}>
-            <h2 className={styles.chalkTitle}>ویژه‌ها</h2>
-            <small>تا چهار یادداشت روی تخته</small>
-          </div>
-          <ul className={styles.pins}>
-            {specials.map((i, n) => (
-              <li key={i.id} className={styles.note} style={{ '--tilt': `${[-2.4, 1.8, -1.2, 2.6][n % 4]}deg` } as React.CSSProperties}>
-                <span className={styles.pin} aria-hidden="true" />
-                {i.thumb ? <img src={i.thumb} alt="" className={styles.noteArt} /> : <span className={styles.noteArt} />}
-                <strong className={styles.noteTitle}>{i.title}</strong>
-                <button type="button" className={styles.noteLine} onClick={() => setNoteFor(i)}>
-                  {live[i.id]!.note || 'یک جمله برایش بنویس…'}
-                </button>
-                <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
-                  ×
-                </button>
-              </li>
-            ))}
-            {specials.length < 4 && (
-              <li>
-                <button type="button" className={styles.addPin} onClick={() => setPinOpen(true)}>
-                  <span aria-hidden="true">+</span>
-                  سنجاق کردن یک ویژه
-                </button>
-              </li>
-            )}
-          </ul>
-
-          {/* what's on today */}
-          <div className={styles.pinsHead}>
-            <h2 className={styles.chalkTitle}>چی امروز هست؟</h2>
-            <small>بزن تا «تموم شد» روی‌اش نوشته شود؛ فردا خودش پاک می‌شود</small>
-          </div>
-          <div className={styles.tools}>
-            <label className={styles.search}>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m16 16 4.5 4.5" />
-              </svg>
-              <span className="sr-only">جستجو</span>
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="پیدا کن: لته، کیک…" />
-            </label>
-            <div className={kit.chips} role="group" aria-label="دسته‌ها">
-              <button type="button" className={kit.chip} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>
-                همه
-              </button>
-              {outCount > 0 && (
-                <button type="button" className={kit.chip} aria-pressed={cat === 'out'} onClick={() => setCat('out')}>
-                  تموم‌شده‌ها ({faNum(outCount)})
-                </button>
-              )}
-              {board.categories.map((c) => (
-                <button key={c.id} type="button" className={kit.chip} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-                  {c.title}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {shown.length ? (
-            shown.map((c) => (
-              <section key={c.id} className={styles.group} aria-label={c.title}>
-                <h3 className={styles.groupTitle} data-ink={c.ink}>
-                  {c.title}
-                </h3>
-                <ul className={styles.tiles}>
-                  {c.items.map((i) => {
-                    const out = isOut(i.id)
-                    return (
-                      <li key={i.id}>
-                        <button type="button" className={styles.tile} aria-pressed={out} onClick={() => toggleOut(i)} aria-label={`${i.title}: ${out ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
-                          <span className={styles.plate}>{i.thumb ? <img src={i.thumb} alt="" loading="lazy" /> : <span className={styles.plateEmpty} />}</span>
-                          <span className={styles.tileName}>{i.title}</span>
-                          {i.season && <span className={styles.tileSeason}>{i.season}</span>}
-                          <span className={styles.tileState}>{out ? (live[i.id]!.outLasting && !live[i.id]!.outToday ? 'فعلاً تمام' : 'تموم شد') : live[i.id]!.special ? 'ویژه' : 'هست'}</span>
-                          <svg className={styles.strike} viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M6 30 C 30 22, 70 30, 114 10" />
-                            <path d="M10 12 C 40 20, 80 14, 112 32" />
-                          </svg>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </section>
-            ))
+        {needle ? (
+          found.length ? (
+            <ul className={styles.rows}>{found.map((e) => row(e, true))}</ul>
           ) : (
-            <p className={styles.nothing}>{cat === 'out' ? 'همه‌چیز هست. تخته تمیز است.' : 'چیزی با این نام روی تخته نیست.'}</p>
-          )}
-          {cat === 'all' && !q && <ShelfTiles shelves={board.shelves} />}
-
-          {/* the chalk ledge */}
-          <div className={styles.ledge} aria-hidden="true">
-            <span className={styles.chalkStick} />
-            <span className={styles.eraser} />
+            <p className={styles.nothing}>«{q.trim()}» روی منوی امروز نیست.</p>
+          )
+        ) : (
+          <div className={styles.groups}>
+            {groups.map((g) => {
+              const isOpen = wide || open.includes(g.key)
+              const offs = g.entries.filter((e) => isOut(e.key)).length
+              const head = (
+                <>
+                  <span className={styles.groupInk} aria-hidden="true" />
+                  <span className={styles.groupName}>{g.title}</span>
+                  {offs > 0 ? <b className={styles.groupOut}>{faNum(offs)} تموم</b> : <span className={styles.groupCount}>{faNum(g.entries.length)}</span>}
+                  {!wide && (
+                    <svg className={styles.chev} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  )}
+                </>
+              )
+              return (
+                <Fragment key={g.key}>
+                {g.key < 0 && g.key === firstShelf && <p className={styles.shelfLabel}>گزینه‌ها: از همه‌ی نوشیدنی‌ها با هم کم می‌شوند</p>}
+                <section className={styles.group} data-ink={g.ink} data-open={isOpen || undefined} aria-label={g.title}>
+                  {wide ? (
+                    <h3 className={styles.groupHead}>{head}</h3>
+                  ) : (
+                    <h3 className={styles.groupH}>
+                      <button type="button" className={styles.groupHead} aria-expanded={isOpen} onClick={() => fold(g.key)}>
+                        {head}
+                      </button>
+                    </h3>
+                  )}
+                  {isOpen && <ul className={styles.rows}>{g.entries.map((e) => row(e))}</ul>}
+                </section>
+                </Fragment>
+              )
+            })}
           </div>
-        </section>
-      </div>
+        )}
+      </section>
+
+      {/* what the guests read today: the announcement and the specials */}
+      <section className={styles.extras} aria-label="برای مهمان‌ها">
+        {board.canAnnounce && (
+          <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
+            <span className={styles.panelTitle}>اعلان امروز</span>
+            <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ بزن و بنویس.'}</span>
+            <small className={styles.announceHint}>بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول</small>
+          </button>
+        )}
+
+        <div className={styles.specials}>
+          <div className={styles.panelHead}>
+            <h2 className={styles.panelTitle}>ویژه‌ها</h2>
+            <small className={styles.panelNote}>{faNum(pinned.length)} از ۴</small>
+          </div>
+          {pinned.length > 0 && (
+            <ul className={styles.specialList}>
+              {pinned.map((i) => (
+                <li key={i.id} className={styles.special}>
+                  {i.thumb ? <img src={i.thumb} alt="" className={styles.specialArt} /> : <span className={styles.specialArt} />}
+                  <button type="button" className={styles.specialText} onClick={() => setNoteFor(i)} aria-label={`یادداشت «${i.title}»`}>
+                    <strong>{i.title}</strong>
+                    <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
+                  </button>
+                  <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {pinned.length < 4 && (
+            <button type="button" className={styles.addSpecial} onClick={() => setPinOpen(true)}>
+              <span aria-hidden="true">+</span>
+              {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
+            </button>
+          )}
+        </div>
+      </section>
 
       <PinSheet
         open={pinOpen}
-        items={all.filter((i) => !live[i.id]!.special)}
+        items={items.filter((i) => !specials[i.id]!.on)}
         onClose={() => setPinOpen(false)}
         onPick={(i, note) => {
           setPinOpen(false)
           setSpecial(i, true, note)
         }}
       />
-      <NoteSheet item={noteFor} note={noteFor ? live[noteFor.id]!.note : ''} onClose={() => setNoteFor(null)} onSave={(i, note) => (setNoteFor(null), setSpecial(i, true, note))} />
+      <NoteSheet item={noteFor} note={noteFor ? specials[noteFor.id]!.note : ''} onClose={() => setNoteFor(null)} onSave={(i, note) => (setNoteFor(null), setSpecial(i, true, note))} />
       <AnnounceSheet open={writing} text={announcement} onClose={() => setWriting(false)} onSave={announce} />
       {toast.view}
-    </>
+    </div>
+  )
+}
+
+/** The small square at the start of a row: the drawing, or the first letter on the category's ink. */
+function Mark({ e, ink, small }: { e: Entry; ink: string; small?: boolean }) {
+  const cls = `${styles.mark} ${small ? styles.markSmall : ''}`
+  if (e.kind === 'item' && e.thumb) return <img src={e.thumb} alt="" loading="lazy" className={cls} />
+  return (
+    <span className={cls} data-ink={ink} aria-hidden="true">
+      {e.title.trim().charAt(0)}
+    </span>
+  )
+}
+
+function Star() {
+  return (
+    <svg className={styles.star} viewBox="0 0 24 24" width="14" height="14" aria-label="ویژه" role="img">
+      <path fill="currentColor" d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />
+    </svg>
   )
 }
 
@@ -263,7 +414,7 @@ function PinSheet({ open, items, onClose, onPick }: { open: boolean; items: Boar
   const list = items.filter((i) => !needle || normalizeFa(i.title).includes(needle))
   const close = () => (setChosen(null), setNote(''), setQ(''), onClose())
   return (
-    <Sheet open={open} onClose={close} title={chosen ? `«${chosen.title}» روی تخته` : 'کدام را سنجاق کنیم؟'}>
+    <Sheet open={open} onClose={close} title={chosen ? `«${chosen.title}» ویژه‌ی امروز` : 'کدام ویژه‌ی امروز است؟'}>
       {chosen ? (
         <>
           <label className={kit.field}>
@@ -276,7 +427,7 @@ function PinSheet({ open, items, onClose, onPick }: { open: boolean; items: Boar
               یکی دیگر
             </button>
             <button type="button" className={kit.btn} onClick={() => (onPick(chosen, note), setChosen(null), setNote(''), setQ(''))}>
-              سنجاقش کن
+              ویژه‌اش کن
             </button>
           </div>
         </>
@@ -312,7 +463,7 @@ function NoteSheet({ item, note, onClose, onSave }: { item: BoardItem | null; no
         <>
           <label className={kit.field}>
             <span className={kit.label}>زیر نامش روی منو و صفحه‌ی اول نوشته می‌شود</span>
-            <input className={kit.input} value={text} maxLength={70} onChange={(e) => setText(e.target.value)} autoFocus />
+            <input className={kit.input} value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus />
             <span className={kit.counter}>{faNum(text.length)} / ۹۰</span>
           </label>
           <div className={kit.sheetActions}>
@@ -335,11 +486,11 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
   }
   return (
     <Sheet open={open} onClose={onClose} title="اعلان امروز">
-      <p className={kit.hint}>یک خط کوتاه که امروز بالای منو و صفحه‌ی اول دیده می‌شود. فردا هم می‌ماند، تا وقتی پاکش کنی.</p>
+      <p className={kit.hint}>یک خط کوتاه که بالای منو و صفحه‌ی اول دیده می‌شود. فردا هم می‌ماند، تا وقتی پاکش کنی.</p>
       <label className={kit.field}>
         <span className="sr-only">متن اعلان</span>
-        <textarea className={kit.textarea} value={value} maxLength={120} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
-        <span className={kit.counter}>{faNum(value.length)} / ۱۲۰</span>
+        <textarea className={kit.textarea} value={value} maxLength={70} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
+        <span className={kit.counter}>{faNum(value.length)} / ۷۰</span>
       </label>
       <div className={styles.ideas} role="group" aria-label="پیشنهادها">
         {IDEAS.map((idea) => (
@@ -355,7 +506,7 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
           </button>
         )}
         <button type="button" className={kit.btn} onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
-          روی تخته بنویس
+          بنویس
         </button>
       </div>
     </Sheet>

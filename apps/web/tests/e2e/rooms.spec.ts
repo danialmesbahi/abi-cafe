@@ -104,22 +104,25 @@ test('a barista: only the chalkboard; the panel and other rooms send them back',
   }
 })
 
-test('the chalkboard: «تموم شد» reaches the guests\' menu at once, and comes back', async ({ page }) => {
+test("today: «تموم شد» reaches the guests' menu at once, and the tray brings it back", async ({ page }) => {
   await signIn(page)
   await page.goto('/counter/today', { waitUntil: 'networkidle' })
-  const tile = page.getByRole('button', { name: /^لته کلاسیک:/ })
-  await expect(tile).toHaveAttribute('aria-pressed', 'false')
-  await tile.click()
+  const find = page.getByPlaceholder(/چی تموم شد/)
+  await find.fill('لته کلاسیک')
+  const row = page.getByRole('button', { name: /^لته کلاسیک:/ })
+  await expect(row).toHaveAttribute('aria-pressed', 'false')
+  await row.click()
   await expect(page.getByRole('status')).toContainText('امروز تموم شد')
-  await expect(tile).toHaveAttribute('aria-pressed', 'true')
+  await expect(row).toHaveAttribute('aria-pressed', 'true')
 
   await page.goto('/menu', { waitUntil: 'networkidle' })
   await expect(page.locator('[data-slug="latte"]').first()).toHaveAttribute('data-soldout', 'true')
 
   await page.goto('/counter/today', { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: /^لته کلاسیک:/ }).click()
+  await page.getByRole('button', { name: 'برگرداندن «لته کلاسیک»' }).click()
   await expect(page.getByRole('status')).toContainText('دوباره هست')
   await page.reload({ waitUntil: 'networkidle' })
+  await find.fill('لته کلاسیک')
   await expect(page.getByRole('button', { name: /^لته کلاسیک:/ })).toHaveAttribute('aria-pressed', 'false')
 })
 

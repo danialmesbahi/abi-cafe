@@ -38,7 +38,7 @@ export interface Board {
   canAnnounce: boolean
 }
 
-/** Everything on the café's chalkboard right now, read with the person's own permissions. */
+/** Everything on the café's «امروز» page right now, read with the person's own permissions. */
 export async function getBoard(staff: Staff): Promise<Board> {
   const payload = await getPayloadClient()
   const today = tehranDate()
@@ -60,7 +60,7 @@ export async function getBoard(staff: Staff): Promise<Board> {
   ])
   const byCat = new Map<number, BoardItem[]>()
   for (const i of items.docs) {
-    // the chalkboard holds what can be served today: seasonal items only in their days
+    // the page holds what can be served today: seasonal items only in their days
     if (offSeason(i, today)) continue
     const season = toSeasonVM(i)
     const cat = typeof i.category === 'object' && i.category ? i.category.id : (i.category as number)

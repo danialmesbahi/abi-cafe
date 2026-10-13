@@ -1223,9 +1223,17 @@ article.item > [data-key] {
   --base: var(--st-go-base);
   z-index: 3;
   inset-block-end: calc(var(--floor) + 0.3rem);
-  inset-inline-end: 0.95rem;
+  /* well inside the stitch, never on it */
+  inset-inline-end: 1.3rem;
   background: var(--st-go);
   color: var(--st-go-ink);
+}
+@media (max-width: 380px) {
+  article.item > [data-key] {
+    width: 34px;
+    height: 34px;
+    inset-inline-end: 1.15rem;
+  }
 }
 article.item > [data-key]:hover {
   background: color-mix(in srgb, var(--st-go) 86%, #fff);
@@ -1247,10 +1255,12 @@ article.item[data-theme='house'] {
 .item[data-theme='house'] > button:first-of-type {
   --red-ink: #b8321f;
 }
-/* the + key clear of the stitch on the low floor */
+/* the + key well inside the stitch on the low floor (the foot rises with it) */
+.item[data-theme='house'] > button:first-of-type {
+  padding-block-end: 1.35rem;
+}
 article.item[data-theme='house'] > [data-key] {
-  inset-block-end: 0.85rem;
-  inset-inline-end: 1rem;
+  inset-block-end: 1.35rem;
 }
 .item[data-theme='house'] [data-art] {
   height: clamp(122px, 33vw, 146px);

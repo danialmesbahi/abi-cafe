@@ -9,7 +9,7 @@ import type { MenuItemVM } from '../queries'
 import { choiceRows, needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
-import { SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
+import { houseCardClass, SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
 import styles from './menu.module.css'
 
 /** Strength 0–10 shown as up to five coffee beans (only when the item has a strength). */
@@ -64,7 +64,7 @@ export function ItemCard({
 
   return (
     <li className={styles.cardLi}>
-      <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : ''}`} data-theme={item.season?.theme} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
+      <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : houseCardClass}`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
             {item.image ? (
@@ -77,8 +77,8 @@ export function ItemCard({
           </span>
           <span className={styles.cardBody}>
             {item.season && <SeasonRibbon label={item.season.label} />}
-            {flag === 'pick' && <span className={styles.cardPick}>پیشنهاد باریستا</span>}
-            {flag === 'new' && <span className={styles.cardNew}>تازه</span>}
+            {flag === 'pick' && <span data-flag="pick">پیشنهاد باریستا</span>}
+            {flag === 'new' && <span data-flag="new">تازه</span>}
             <span className={styles.cardName}>{item.title}</span>
             {item.latinName && <span className={`latin ${styles.cardLatin}`}>{item.latinName}</span>}
             {sub && <span className={styles.cardSub}>{sub}</span>}

@@ -218,10 +218,12 @@ the admin (the seed does this automatically for files it finds).
   and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
   a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
   Lalezar (`.display`), its line under it.
-  Then the categories: drawn drinks on **white cards** set like a printed menu, each drawing in the
-  middle of a plate of its category's ink (`data-ink`, 6% on white; no shadow; `inkCenter.ts`
-  moves every drawing so its ink, not its file, is centred and stands on the same line), then a
-  small flag («✦ پیشنهاد باریستا»، «● تازه»), the name and its latin name, up to two lines about
+  Then the categories: every drink on the **seasonal card's own make without its decorations**
+  (theme «house», `houseCardClass`: a pale blue frame, a stitched paper panel lighter at its top,
+  the drawing in a soft light of its own; a seasonal item wears its month on the same make, with
+  its garland, strip and warm light; `inkCenter.ts` moves every drawing so its ink, not its file,
+  is centred and stands on the same line), then its flag on the season's ribbon («پیشنهاد
+  باریستا»، «تازه» in red), the name and its latin name, up to two lines about
   it, one quiet line of details (hot or cold, how strong in five coffee beans, which choices it
   has: «لاین قهوه، شیر، سیروپ»), and on the card's foot the price with «تومان» and a small navy
   + key level with it. The same card on a phone and a desktop; only its size changes. On a

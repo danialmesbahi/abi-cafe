@@ -1163,7 +1163,14 @@ article.item::before {
   --fg-soft: var(--st-soft);
   --red-ink: var(--st-accent);
   padding-block: calc(var(--band) + 0.15rem) calc(var(--floor) + 0.55rem);
+  /* the words keep a clear margin inside the stitch */
+  padding-inline: 1.05rem;
   color: var(--st-ink);
+}
+@media (max-width: 380px) {
+  .item > button:first-of-type {
+    padding-inline: 0.9rem;
+  }
 }
 /* the drink in front of everything, lifted a little into the garland, on a lower box so the card
    keeps its neighbours' height */
@@ -1225,6 +1232,67 @@ article.item > [data-key]:hover {
 }
 .item > :global(.rubber) {
   z-index: 3;
+}
+
+/* ─── every other item (houseCardClass, theme «house» in seasonThemes.module.css): the same
+   frame and stitched panel, without the garland or the strip, so its crown and floor are only a
+   rim; the drink keeps the seasonal card's height of card by standing taller, and still rises a
+   little over the panel's top edge. */
+article.item[data-theme='house'] {
+  --band: 0.85rem;
+  --floor: 6px;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+.item[data-theme='house'] > button:first-of-type {
+  --red-ink: #b8321f;
+}
+/* the + key clear of the stitch on the low floor */
+article.item[data-theme='house'] > [data-key] {
+  inset-block-end: 0.85rem;
+  inset-inline-end: 1rem;
+}
+.item[data-theme='house'] [data-art] {
+  height: clamp(122px, 33vw, 146px);
+}
+@media (min-width: 640px) {
+  .item[data-theme='house'] [data-art] {
+    height: clamp(146px, 34vw, 210px);
+  }
+}
+@media (hover: hover) {
+  .item[data-theme='house']:hover [data-art] img {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+/* its flags (the barista's pick, new) on the same ribbon as the season's word */
+.item[data-theme='house'] [data-flag] {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-end: 0.2rem;
+  padding: 0.05rem 0.55rem 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 30%, transparent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  line-height: 1.6;
+  color: var(--st-accent);
+  white-space: nowrap;
+}
+.item[data-theme='house'] [data-flag]::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.item[data-theme='house'] [data-flag='new'] {
+  --st-mark: var(--red);
+  color: #b8321f;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -490,6 +490,10 @@ export function SeasonTile({ theme, title, label, lastDay, art, drawn, onOpen }:
  *  the frame and the stitched panel in the month's colours (season.module.css, .item). */
 export const seasonCardClass = `${s.item} ${t.theme} lift-card--shine`
 
+/** Every other menu item card wears the same frame and stitched panel in the café's own blue
+ *  (theme «house»), without a season's decorations or the warm light that passes over a special card. */
+export const houseCardClass = `${s.item} ${t.theme}`
+
 /** The seasonal card's decorations on a menu item card, from the same pieces and in the same
  *  layers as the homepage card: the fan and the bottom sprigs behind the panel, the garland
  *  between the two top sprigs and the strip along the bottom in front of it. */

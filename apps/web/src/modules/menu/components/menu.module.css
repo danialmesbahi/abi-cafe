@@ -1304,9 +1304,9 @@
 .section[data-ink='saffron'] {
   --cat: var(--saffron);
 }
-/* a white card, flat with a fine edge, set like a good printed menu: the drawing stands in the
-   middle of a plate of its category's tint, the words sit under it, and the price and a small +
-   key share the foot */
+/* every card wears the seasonal card's frame and stitched panel (season.module.css .item; the
+   café's own blue for every item that is not seasonal): the drawing stands in its own light at the
+   top of the panel, the words sit under it, and the price and a small + key share the foot */
 .card {
   position: relative;
   height: 100%;
@@ -1345,11 +1345,6 @@
   height: clamp(124px, 33vw, 196px);
   margin: 0.55rem -0.35rem 0;
   padding-block-end: 7%;
-  border-radius: 14px;
-  background: var(--cat-soft, var(--abi-50));
-}
-.card[data-season] .cardArt {
-  background: none;
 }
 .card[data-season] .cardFoot {
   border-block-start: 0;
@@ -1592,28 +1587,6 @@
   font-size: 0.74rem;
   font-weight: 800;
   color: var(--fg-muted);
-}
-/* flags read as words above the name, never over the drawing */
-.cardPick,
-.cardNew {
-  justify-self: start;
-  font-size: 0.7rem;
-  font-weight: 900;
-  line-height: 1.5;
-}
-.cardPick {
-  color: var(--abi-600);
-}
-.cardPick::before {
-  content: '✦ ';
-}
-.cardNew {
-  color: var(--red-ink);
-}
-.cardNew::before {
-  content: '● ';
-  font-size: 0.6em;
-  vertical-align: 0.15em;
 }
 /* «ویژه» is a rubber stamp pressed on the card's corner */
 .cardRubber {

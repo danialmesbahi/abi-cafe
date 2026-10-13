@@ -182,3 +182,22 @@
   --st-mark: #ffb25e;
   --st-go: #ffb25e;
 }
+
+/* ═══ «خانه»: every other item on the menu wears the same frame and stitched panel without a
+   season's decorations, in the café's own blue: a pale sky, its frame a step deeper, the navy
+   ink and the navy + key. Hot stays the menu's red (the seasonal remap would turn it blue). */
+.theme[data-theme='house'] {
+  --st-sky: #e8f0f9;
+  --st-deep: #cddff1;
+  --st-lift: #fbfdff;
+  --st-ink: #1b2563;
+  --st-soft: rgb(27 37 99 / 0.8);
+  --st-line: rgb(27 37 99 / 0.17);
+  --st-accent: var(--abi-700);
+  --st-mark: var(--abi-500);
+  --st-warn: #a8231b;
+  --st-go: var(--abi-900);
+  --st-go-ink: var(--cream);
+  --st-go-base: var(--abi-950);
+  --st-halo: rgb(255 255 255 / 0.8);
+}

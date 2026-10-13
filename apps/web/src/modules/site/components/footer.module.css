@@ -1,10 +1,9 @@
 /* ═══════════════════════════════════════ «زیر نهنگ»
-   The page ends under the café's ceiling (design/references/11.jpg): the humpback hangs on two
-   wires that fade up into the page, in front of the cobalt light frame that holds the footer,
-   and the whale-tail necklace hangs from its head the way it does in the café
-   (design/references/6.jpg). The footer sits on the site's own paper; the frame is a white
-   card. After sunset (data-sky='night', the hero's hours) nothing goes dark: the frame's light
-   strip comes on, warm, and lights the whale from below. */
+   The page ends under the café's ceiling (design/references/11.jpg): the humpback swims free in
+   front of the cobalt light frame that holds the footer, and the whale-tail necklace
+   (design/references/6.jpg) hangs from the frame's far bottom corner. The footer sits on the
+   site's own paper; the frame is a white card. After sunset (data-sky='night', the hero's
+   hours) nothing goes dark: the frame's light strip comes on, warm, and lights the whale. */
 
 .footer {
   --ink: var(--abi-900);
@@ -12,7 +11,6 @@
   --link: var(--abi-600);
   --hair: #e3e9f1;
   --beam: var(--abi-700);
-  --wire: rgb(27 37 99 / 0.38);
   --beam-w: 10px;
   --frame-w: min(100% - 28px, 78rem);
   --drop: 56px;
@@ -33,9 +31,9 @@
   opacity: 0.72;
 }
 
-/* ─── the whale, hung on two wires that fade up into the page, rising out past the frame's
-   first corner and off the edge of the page. The drawing is never mirrored, so the wires sit at
-   physical (left) spots on it. */
+/* ─── the whale, swimming free: rising out past the frame's first corner, its tail off the edge
+   of the page. It swims slowly forward and back, up and down (transform only, still under
+   prefers-reduced-motion). */
 .ceiling {
   position: relative;
   z-index: 2;
@@ -45,33 +43,26 @@
 .hang {
   position: absolute;
   inset-block-start: var(--drop);
-  inset-inline-start: -9%;
+  inset-inline-start: -14%;
   width: min(106%, 440px);
   aspect-ratio: 1000 / 420;
-  transform-origin: 50% calc(-1 * var(--drop));
-  animation: drift 10s ease-in-out infinite alternate;
+  rotate: -5deg;
+  animation: swim 14s ease-in-out infinite;
 }
-@keyframes drift {
-  from {
-    rotate: -6deg;
+@keyframes swim {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -5deg;
   }
-  to {
-    rotate: -4deg;
+  30% {
+    translate: -14px -7px;
+    rotate: -3.5deg;
   }
-}
-.wire {
-  position: absolute;
-  inset-block-start: calc(-1 * var(--drop));
-  width: 1px;
-  background: linear-gradient(transparent, var(--wire) 55%);
-}
-.wire:nth-of-type(1) {
-  left: 30%;
-  height: calc(var(--drop) + 13%);
-}
-.wire:nth-of-type(2) {
-  left: 62%;
-  height: calc(var(--drop) + 30%);
+  65% {
+    translate: 8px 4px;
+    rotate: -6.5deg;
+  }
 }
 .whale {
   position: absolute;

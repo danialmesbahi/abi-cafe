@@ -19,7 +19,7 @@ Persian-first and RTL. Two developers work on it in parallel, each with Claude, 
    - `docs/phase2-design-fa.md`: the approved plan for the staff space, keys and future areas.
    - `docs/staff-guide-fa.md`: what each staff room does, from the user's side.
    - `docs/team-workflow-fa.md`: branches, areas, migrations, setup on a new machine (Persian, for the humans).
-   - `docs/demo-server-fa.md`: the rented server that runs `dev` online (`infra/server/`, auto-update every 10 min, indexed by Google).
+   - `docs/demo-server-fa.md`: the rented server that runs `dev` online (`infra/server/`, auto-update every 2 min, indexed by Google).
 
 ## Stack and layout
 

@@ -73,7 +73,7 @@ JSON
   echo "== build and start the site"
   ./update.sh --force
 
-  echo "== auto-update every 10 minutes from origin/$DEMO_BRANCH"
+  echo "== auto-update every 2 minutes from origin/$DEMO_BRANCH"
   dir=$(pwd)
   cat > /etc/systemd/system/abi-demo-update.service <<UNIT
 [Unit]
@@ -85,10 +85,10 @@ ExecStart=$dir/update.sh
 UNIT
   cat > /etc/systemd/system/abi-demo-update.timer <<UNIT
 [Unit]
-Description=Check the Cafe Abi demo branch every 10 minutes
+Description=Check the Cafe Abi branch every 2 minutes
 [Timer]
-OnBootSec=5min
-OnUnitActiveSec=10min
+OnBootSec=2min
+OnUnitActiveSec=2min
 [Install]
 WantedBy=timers.target
 UNIT

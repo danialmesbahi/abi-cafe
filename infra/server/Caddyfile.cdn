@@ -1,0 +1,27 @@
+# Behind the ArvanCloud CDN (./cdn-mode.sh on). The CDN edge holds the public certificate
+# and talks to this server over plain HTTP; Caddy only routes by host name.
+# Only the CDN's own ranges may pass on the visitor's address in X-Forwarded-For.
+{
+	servers {
+		trusted_proxies static {$CDN_RANGES}
+	}
+}
+
+http:// {
+	@games host {$GAMES_DOMAIN}
+	handle @games {
+		header X-Robots-Tag "noindex"
+		reverse_proxy games:2567
+	}
+
+	@main host {$DEMO_DOMAIN}
+	handle @main {
+		encode zstd gzip
+		import /etc/caddy/auth/*.caddy
+		reverse_proxy web:3000
+	}
+
+	handle {
+		redir https://{$DEMO_DOMAIN}{uri} permanent
+	}
+}

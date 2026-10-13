@@ -5,6 +5,13 @@
 # The running site keeps serving while the new build compiles; a failed build changes nothing.
 set -euo pipefail
 
+# The server's link abroad (GitHub, registries) comes and goes: retry a few times before giving up.
+retry() {
+  local n
+  for n in 1 2 3 4; do "$@" && return 0; echo "retry $n: $*"; sleep $((n * 20)); done
+  return 1
+}
+
 main() {
   cd "$(dirname "$0")"
   exec 9>/tmp/abi-demo-update.lock
@@ -13,7 +20,7 @@ main() {
   branch=$(sed -n 's/^DEMO_BRANCH=//p' .env | tail -1)
   branch=${branch:-demo}
   repo=$(cd ../.. && pwd)
-  git -C "$repo" fetch -q origin "$branch"
+  retry git -C "$repo" fetch -q origin "$branch"
   old=$(cat .deployed 2>/dev/null || echo none)
   new=$(git -C "$repo" rev-parse "origin/$branch")
   if [ "$old" = "$new" ] && [ "${1:-}" != "--force" ]; then exit 0; fi
@@ -21,7 +28,7 @@ main() {
   git -C "$repo" checkout -q -B "$branch" "origin/$branch"
   git -C "$repo" reset -q --hard "origin/$branch"
   docker compose up -d postgres s3 redis
-  docker compose build web games
+  retry docker compose build web games
   docker compose up -d --remove-orphans
   docker image prune -f >/dev/null
   echo "$new" > .deployed

@@ -1,16 +1,16 @@
-# Graph Report - Abi Cafe  (2026-10-10)
+# Graph Report - Abi Cafe  (2026-10-13)
 
 ## Corpus Check
-- 383 files · ~203,049 words
+- 383 files · ~203,080 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2288 nodes · 5647 edges · 141 communities (118 shown, 23 thin omitted)
+- 2288 nodes · 5647 edges · 142 communities (119 shown, 23 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 102 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1c5303b1`
+- Built from commit: `ff1789e8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -90,6 +90,7 @@
 - allow
 - SignboardRoom.tsx
 - games/package.json
+- Shelves.tsx
 - migrations/index.ts
 - Blue Card guest profile (کارت آبی)
 - Insights.tsx
@@ -162,7 +163,7 @@
 - **Adding a staff area: key, door, room, actor guard** — apps_web_src_modules_identity_keys, apps_web_src_modules_counter_doors, apps_web_src_modules_counter_rooms_server_actor, claude_adding_area_procedure, docs_architecture_adding_future_modules, docs_phase2_design_fa_access_keys [INFERRED 0.85]
 - **Today-only state that expires by Tehran date** — docs_phase2_design_fa_today_expiry_principle, docs_phase2_design_fa_menuitems_soldout, docs_phase2_design_fa_todayboard, docs_staff_guide_fa_chalkboard_room, apps_web_src_lib_tehran [INFERRED 0.85]
 
-## Communities (141 total, 23 thin omitted)
+## Communities (142 total, 23 thin omitted)
 
 ### Community 0 - "home/data.ts"
 Cohesion: 0.06
@@ -214,7 +215,7 @@ Nodes (14): Browse(), Finding, anyHeard(), CALM, inSection(), matches(), Section
 
 ### Community 12 - "TicketBooth.tsx"
 Cohesion: 0.10
-Nodes (28): issuePassesAction(), replacePassAction(), getTickets(), PassDoc, Ticket, ticketOf(), TicketState, at() (+20 more)
+Nodes (30): issuePassesAction(), replacePassAction(), getTickets(), PassDoc, Ticket, ticketOf(), TicketState, at() (+22 more)
 
 ### Community 13 - "[locale]/layout.tsx"
 Cohesion: 0.11
@@ -234,7 +235,7 @@ Nodes (33): compilerOptions, allowJs, baseUrl, esModuleInterop, incremental, iso
 
 ### Community 18 - "payload.ts"
 Cohesion: 0.08
-Nodes (45): LAYOUTS, openStoryAction(), saveStoryAction(), Story, Block, blockNode(), el(), FigureImage (+37 more)
+Nodes (43): LAYOUTS, openStoryAction(), saveStoryAction(), Story, Block, blockNode(), el(), FigureImage (+35 more)
 
 ### Community 19 - "Surveys.ts"
 Cohesion: 0.16
@@ -270,7 +271,7 @@ Nodes (16): AnalyticsEvents, Authors, group, JournalCategories, Tags, nobody(), 
 
 ### Community 27 - "faNum"
 Cohesion: 0.08
-Nodes (39): ShopWindow(), faNum(), Sheet(), Toast, useDialog(), useToast(), DeskShelf, LayerDesigner() (+31 more)
+Nodes (37): ShopWindow(), dayOf(), WritingDesk(), faNum(), Toast, useToast(), LayerDesigner(), Slider() (+29 more)
 
 ### Community 28 - "members/server.ts"
 Cohesion: 0.07
@@ -441,12 +442,16 @@ Cohesion: 0.15
 Nodes (14): readingMinutes(), articleBlocks, EmbedBlock, FigureBlock, GalleryBlock, PullQuoteBlock, QABlock, audit (+6 more)
 
 ### Community 73 - "SignboardRoom.tsx"
-Cohesion: 0.38
-Nodes (9): Signboard, fa(), SignboardRoom(), save(), weekLines(), Day, DAY_FA, Shift (+1 more)
+Cohesion: 0.64
+Nodes (5): Signboard, Day, DAY_FA, Shift, WEEK
 
 ### Community 74 - "games/package.json"
 Cohesion: 0.06
 Nodes (32): dependencies, @colyseus/core, @colyseus/redis-driver, @colyseus/redis-presence, @colyseus/schema, @colyseus/ws-transport, description, devDependencies (+24 more)
+
+### Community 75 - "Shelves.tsx"
+Cohesion: 0.43
+Nodes (6): DeskShelf, fresh(), newOption(), Shelves(), remove(), save()
 
 ### Community 77 - "Blue Card guest profile (کارت آبی)"
 Cohesion: 0.17
@@ -539,11 +544,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **What is the exact relationship between `Morning daily job (archive board, expire sold-out, roll up stats)` and `Today-only things expire by date (no cron)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `home/data.ts`, `session.ts`, `surveys/data.ts`, `security.ts`, `relativeUrl`, `[slug]/page/[n]/page.tsx`, `TicketBooth.tsx`, `PricesRoom.tsx`, `counter/actions.ts`, `payload.ts`, `[locale]/page.tsx`, `passes.ts`, `faNum`, `members/server.ts`, `llms.ts`, `Tapes.tsx`, `Crate.tsx`, `journal/[slug]/page.tsx`, `Shell.tsx`, `Booth.tsx`, `keys.ts`, `MenuDesk.tsx`, `SignboardRoom.tsx`, `jsonld.tsx`?**
-  _High betweenness centrality (0.113) - this node is a cross-community bridge._
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
 - **Why does `toFaDigits()` connect `toFaDigits` to `home/data.ts`, `Gramophone.tsx`, `surveys/data.ts`, `MyCard.tsx`, `[slug]/page/[n]/page.tsx`, `Browse.tsx`, `TicketBooth.tsx`, `PricesRoom.tsx`, `[locale]/menu/page.tsx`, `[locale]/page.tsx`, `RecordFlow.tsx`, `Tapes.tsx`, `MenuExperience.tsx`, `counter/me/page.tsx`, `src/constants.ts`, `ItemCard.tsx`, `HomePicks.tsx`, `journal/[slug]/page.tsx`, `Shell.tsx`, `persian.ts`, `track`, `keys.ts`, `MenuDesk.tsx`, `SeasonFeature.tsx`, `route.tsx`, `games.ts`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Why does `CLAUDE.md (project instructions for Claude)` connect `CLAUDE.md (project instructions for Claude)` to `home/data.ts`, `فاز ۲: داده، منطق و پنل کافه (Phase 2 design)`, `getPayloadClient`, `config.ts`, `payload.ts`, `faNum`, `Architecture doc`, `keys.ts`, `کار تیمی (Team workflow guide)`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
   _580 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `home/data.ts` be split into smaller, more focused modules?**

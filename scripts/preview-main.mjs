@@ -87,15 +87,17 @@ async function responds() {
   }
 }
 
-/** PIDs listening on the port, whoever started them. */
+/** PIDs listening on the port on every interface or loopback, whoever started them. Listeners on
+ *  one specific address are someone else's: tailscaled serves :2567 on the Tailscale IP. */
 function listeners(port = PORT) {
   if (isWin) {
     const txt = spawnSync('netstat', ['-ano', '-p', 'TCP'], { encoding: 'utf8' }).stdout ?? ''
     const v6 = spawnSync('netstat', ['-ano', '-p', 'TCPv6'], { encoding: 'utf8' }).stdout ?? ''
+    const ours = new Set(['0.0.0.0', '127.0.0.1', '[::]', '[::1]'].map((a) => `${a}:${port}`))
     const pids = new Set()
     for (const line of (txt + v6).split(/\r?\n/)) {
       const m = line.trim().split(/\s+/)
-      if (m[3] === 'LISTENING' && m[1]?.endsWith(`:${port}`)) pids.add(Number(m[4]))
+      if (m[3] === 'LISTENING' && ours.has(m[1])) pids.add(Number(m[4]))
     }
     return [...pids].filter(Boolean)
   }

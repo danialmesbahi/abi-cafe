@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring the demo up to date with the latest pushed branch (DEMO_BRANCH in .env, default dev).
+# Bring the demo up to date with the latest pushed branch (DEMO_BRANCH in .env: demo for now, main at launch).
 #   ./update.sh           rebuild + restart only if the branch moved (the timer runs this)
 #   ./update.sh --force   rebuild + restart anyway
 # The running site keeps serving while the new build compiles; a failed build changes nothing.
@@ -11,7 +11,7 @@ main() {
   flock -n 9 || { echo "another update is running"; exit 0; }
   local branch repo old new
   branch=$(sed -n 's/^DEMO_BRANCH=//p' .env | tail -1)
-  branch=${branch:-dev}
+  branch=${branch:-demo}
   repo=$(cd ../.. && pwd)
   git -C "$repo" fetch -q origin "$branch"
   old=$(cat .deployed 2>/dev/null || echo none)

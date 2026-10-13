@@ -19,7 +19,7 @@ Persian-first and RTL. Two developers work on it in parallel, each with Claude, 
    - `docs/phase2-design-fa.md`: the approved plan for the staff space, keys and future areas.
    - `docs/staff-guide-fa.md`: what each staff room does, from the user's side.
    - `docs/team-workflow-fa.md`: branches, areas, migrations, setup on a new machine (Persian, for the humans).
-   - `docs/demo-server-fa.md`: the rented server that runs `dev` online (`infra/server/`, auto-update every 2 min, indexed by Google).
+   - `docs/demo-server-fa.md`: the rented server that runs the `demo` branch online (`infra/server/`, auto-update every 2 min, indexed by Google).
 
 ## Stack and layout
 
@@ -139,9 +139,10 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 
 ## Team workflow (short version; details in `docs/team-workflow-fa.md`)
 
-**Branches: only `main` and `dev`** (the user's rule since 2026-10-04)
+**Branches: `main`, `dev` and `demo`** (the user's rule since 2026-10-04; `demo` added 2026-10-13)
 - `main` is the approved, working site. Nobody works on it or pushes to it directly.
 - `dev` is where the site is built, by everyone, until it is finished. Pull before you start (`git pull --rebase`), commit small, push often, never force-push, never delete `dev`.
+- `demo` is what the online server (abicafe.com) runs. Nobody commits to it; when the user asks, merge `dev` into it (fast-forward) and the server deploys itself within minutes (`docs/demo-server-fa.md`). At launch the server follows `main` instead.
 - No other branches. When the user approves a stage, open a PR `dev` → `main`, let CI pass, merge it with a merge commit, and keep `dev`.
 - Claude sessions follow the same rule: commit and push to `dev`, even when the session was handed another branch name (e.g. `claude/…`). Don't open a PR to `main` unless the user asks for that stage to go out.
 

@@ -1,0 +1,376 @@
+/* ═══════════════════════════════════════ «زیر نهنگ»
+   The page ends under the café's ceiling (design/references/11.jpg): the humpback hangs on two
+   wires that fade up into the page, in front of the cobalt light frame that holds the footer,
+   and the whale-tail necklace hangs from its head the way it does in the café
+   (design/references/6.jpg). The footer sits on the site's own paper; the frame is a white
+   card. After sunset (data-sky='night', the hero's hours) nothing goes dark: the frame's light
+   strip comes on, warm, and lights the whale from below. */
+
+.footer {
+  --ink: var(--abi-900);
+  --muted: #4f5a86;
+  --link: var(--abi-600);
+  --hair: #e3e9f1;
+  --beam: var(--abi-700);
+  --wire: rgb(27 37 99 / 0.38);
+  --beam-w: 10px;
+  --frame-w: min(100% - 28px, 78rem);
+  --drop: 64px;
+  --cord: 64px;
+
+  position: relative;
+  margin-block-start: var(--s3);
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+}
+.footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+.footer a:hover {
+  opacity: 0.72;
+}
+
+/* ─── the whale, hung on two wires that fade up into the page */
+.ceiling {
+  position: relative;
+  z-index: 2;
+  height: 186px;
+  pointer-events: none;
+}
+.hang {
+  position: absolute;
+  inset-block-start: var(--drop);
+  inset-inline-start: 6%;
+  width: min(82%, 330px);
+  aspect-ratio: 1000 / 420;
+  transform-origin: 50% calc(-1 * var(--drop));
+  animation: drift 10s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    rotate: -2.5deg;
+  }
+  to {
+    rotate: -0.5deg;
+  }
+}
+.wire {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--drop));
+  width: 1px;
+  background: linear-gradient(transparent, var(--wire) 55%);
+}
+.wire:nth-of-type(1) {
+  left: 30%;
+  height: calc(var(--drop) + 13%);
+}
+.wire:nth-of-type(2) {
+  left: 62%;
+  height: calc(var(--drop) + 30%);
+}
+.whale {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 16px rgb(14 18 56 / 0.13));
+  transition: filter 1.2s ease;
+}
+.footer[data-sky='night'] .whale {
+  filter: drop-shadow(0 12px 26px rgb(255 196 110 / 0.5));
+}
+
+/* the whale-tail necklace, looped over the whale's snout: pull it to go back up. The drawing is
+   never mirrored, so the wires and the necklace sit at physical (left) spots on it. */
+.pendant {
+  appearance: none;
+  position: absolute;
+  z-index: 2; /* looped over the tip of the snout, in front of the fin */
+  inset-block-start: 29%;
+  left: calc(5% - var(--tap) / 2);
+  width: var(--tap);
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+.pendant:hover {
+  animation-duration: 1.6s;
+}
+.pendant[data-pulled] {
+  animation: pull 0.6s var(--ease-stamp);
+}
+.cord {
+  width: 1.5px;
+  height: var(--cord);
+  background: #7a4a2a;
+}
+.pendant img {
+  width: 26px;
+  height: auto;
+  margin-block-start: -2px;
+  filter: drop-shadow(0 6px 5px rgb(14 18 56 / 0.18));
+}
+@keyframes sway {
+  from {
+    rotate: 3deg;
+  }
+  to {
+    rotate: -3deg;
+  }
+}
+@keyframes pull {
+  40% {
+    translate: 0 14px;
+  }
+}
+
+/* ─── the light frame: a cobalt beam round a white card. Its strip lights after sunset. */
+.frame {
+  position: relative;
+  z-index: 1;
+  width: var(--frame-w);
+  margin: -34px auto 0;
+  border: var(--beam-w) solid var(--beam);
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: var(--shadow-paper);
+  transition: box-shadow 1.2s ease;
+}
+.footer[data-sky='night'] .frame {
+  box-shadow:
+    inset 0 0 0 2px #fff3d4,
+    inset 0 0 38px rgb(255 210 130 / 0.22),
+    0 0 0 1px rgb(255 214 140 / 0.45),
+    0 0 56px 8px rgb(255 200 115 / 0.32);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'lead lead'
+    'hours where'
+    'pages pages';
+}
+.lead {
+  grid-area: lead;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 34px 22px 0;
+}
+.slogan {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.6em;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--link);
+  box-shadow: 0 0 0 3px rgb(58 112 166 / 0.14);
+}
+.dot[data-open='false'] {
+  background: var(--red-ink);
+  box-shadow: 0 0 0 3px rgb(184 50 31 / 0.12);
+}
+.footer[data-sky='night'] .dot[data-open='true'] {
+  background: #e7a53a;
+  box-shadow: 0 0 0 3px rgb(231 165 58 / 0.18);
+}
+.insta {
+  margin-block-start: 1.1rem;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-block: 1px solid var(--hair);
+  font-size: 0.93rem;
+}
+.instaName {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.insta .latin {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.cell {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  padding: 16px 22px;
+  font-style: normal;
+}
+.hours {
+  grid-area: hours;
+  padding-inline-end: 12px;
+  border-inline-end: 1px solid var(--hair);
+}
+.where {
+  grid-area: where;
+  padding-inline-start: 14px;
+}
+.label {
+  font: inherit;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.value {
+  font-size: 0.93rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.map {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 32px;
+  font-size: 0.86rem;
+  color: var(--link) !important;
+}
+
+.pages {
+  grid-area: pages;
+  padding: 12px 22px 18px;
+  border-block-start: 1px solid var(--hair);
+}
+.pages ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.1rem;
+}
+.pages a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: 0.93rem;
+}
+
+/* ─── under the frame: the signature and the small print */
+.foot {
+  width: var(--frame-w);
+  margin-inline: auto;
+  padding: 18px 4px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.sign {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.mark {
+  width: 20px;
+  height: auto;
+}
+.small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+}
+.small > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+/* ─── desktop: the frame spans the page, its four columns side by side */
+@media (min-width: 900px) {
+  .footer {
+    --beam-w: 12px;
+    --frame-w: min(100% - 128px, 78rem);
+    --drop: 72px;
+    --cord: 56px;
+  }
+  .ceiling {
+    height: 250px;
+  }
+  .hang {
+    inset-inline-start: auto;
+    inset-inline-end: 27%;
+    width: 500px;
+  }
+  .pendant img {
+    width: 32px;
+  }
+  .frame {
+    margin-block-start: -36px;
+  }
+  .grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+    grid-template-areas: 'lead hours where pages';
+    padding: 54px 44px 46px;
+  }
+  .lead {
+    padding: 0 0 0 36px;
+  }
+  .slogan {
+    font-size: 3rem;
+    line-height: 1.15;
+  }
+  .insta {
+    margin-block-start: 1.3rem;
+    justify-content: start;
+    border-block: 0;
+    min-height: var(--tap);
+  }
+  .hours,
+  .where,
+  .pages {
+    padding: 6px 28px 0;
+    border: 0;
+    border-inline-start: 1px solid var(--hair);
+  }
+  .label {
+    font-size: 0.8rem;
+  }
+  .value {
+    font-size: 1.02rem;
+  }
+  .pages a {
+    min-height: 38px;
+  }
+  .foot {
+    padding-block: 20px 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hang,
+  .pendant,
+  .pendant[data-pulled] {
+    animation: none;
+  }
+}

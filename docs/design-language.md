@@ -11,15 +11,15 @@ out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 |---|---|
 | Deep indigo calligraphic «آبی» logo | `--abi-900` #1b2563: header capsule, buttons, sheets, the menu's tray and rail |
 | The sky-blue / cream avatar illustration (barista at the counter) | the whole illustration system (see below) and `--abi-400` #6fa5d4 |
-| Storefront with a blue-and-white striped awning | scalloped awning trims: under the header capsule, above the footer |
+| Storefront with a blue-and-white striped awning | scalloped awning trims under the header capsule |
 | The whale-shark and dhow stamps on the paper menu, the whale-tail necklace, the logo's little fish | the pattern family (`design/patterns/`): «دریای آبی» on the staff wall, «دفترچه‌ی کافه» (estekan, cup, bean, steam) kept for the next surface that needs it, «لنج» behind a drink and on the homepage plates. Hand-scattered, faint (≈0.3), never a grid and never a star |
-| Cobalt ceiling light frames | the navy frame of the flavour map, the barista card |
+| Cobalt ceiling light frames | the navy frame of the flavour map, the barista card, the footer's light frame |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
 | Red rotary telephone | the voice recorder, and the single red of the dice / tray badge |
 | «آبی منتظرته» (the café's own line) | the homepage headline, editable; under it, inside the same `<h1>`, the fixed line «کافه هنری در بوشهر» so search engines read who and where |
 | The walls: expressionist portraits on saffron, cobalt and vermilion grounds in black frames; white-matted frames; track lights (`design/references/11.jpg`) | the accent inks (saffron, cobalt, vermilion) and the spotlight wall |
 | Live-edge walnut slab tables, a cream and a red rotary phone, a brass lamp, a ceramic head with fish, a fiddle-leaf fig, a walnut bookcase with turquoise cubbies, an orange retro TV, a leather suitcase, a palm painting (`design/references/9.jpg`, `10.jpg`, `12.jpg`–`14.jpg`) | warm accents (walnut, brass, cream) and the objects future rooms and scenes can draw from |
-| The humpback whale hanging under the cobalt beams (`design/references/11.jpg`) | the whale motif (necklace, journal covers) |
+| The humpback whale hanging under the cobalt beams (`design/references/11.jpg`) | the whale motif (necklace, journal covers) and the footer «زیر نهنگ» |
 
 ## Illustration, not photography
 
@@ -90,6 +90,15 @@ the admin (the seed does this automatically for files it finds).
 
 ## Signature interactions
 
+- **Footer «زیر نهنگ»** (`SiteFooter`, `footer.module.css`): the page ends under the café's ceiling.
+  The humpback (`/brand/footer/whale-*.webp`, lazy) hangs on two wires that fade up into the page and
+  sways a little, in front of a cobalt light frame round a white card. The frame holds the footer:
+  «آبی منتظرته», a live line («الان باز است، تا ۱۱ شب», computed in the browser from the hours in
+  site settings, Bushehr time), Instagram, hours, place and map, the pages; the signature and
+  privacy sit under it. The whale-tail necklace (`pendant.webp`, drawn from `references/6.jpg`) is
+  looped over the whale's snout and is the way back to the top. The footer stays on the site's
+  paper day and night; after sunset (the hero's hours, `?sky=night`) only the frame's strip comes
+  on, warm, and lights the whale from below. No rail, no spots: the ceiling is implied.
 - **Hero «بندر آبی»**: one screen tall on every device, one wide drawing everywhere (palm on
   the left, the shop with its door on the right; phones see it cut to their width). The words
   sit in the open sky; two keys: «منوی امروز» (a navy key, a cup whose steam rises) and

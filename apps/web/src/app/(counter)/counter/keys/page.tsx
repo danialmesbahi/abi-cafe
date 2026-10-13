@@ -4,7 +4,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { keysOf } from '@/modules/identity/keys'
 import { KeyBoard, type PersonVM } from '@/modules/counter/components/KeyBoard'
 import { Shell } from '@/modules/counter/components/Shell'
-import styles from '@/modules/counter/components/counter.module.css'
+import { RoomHead } from '@/modules/counter/rooms/RoomHead'
 import { onThisSite, requireStaff } from '@/modules/counter/session'
 
 export const metadata: Metadata = { title: 'کارکنان و دسترسی‌ها' }
@@ -38,14 +38,7 @@ export default async function KeysPage() {
 
   return (
     <Shell staff={staff}>
-      <div className={styles.boardHead}>
-        <div>
-          <h1 className={styles.boardTitle}>کارکنان و دسترسی‌ها</h1>
-          <p className={styles.boardLine}>
-            {onBoard.toLocaleString('fa-IR')} نفر در کافه. روی هر کس بزن تا دسترسی‌هایش را ببینی و عوض کنی.
-          </p>
-        </div>
-      </div>
+      <RoomHead keyName="staff" title="کارکنان و دسترسی‌ها" line={`${onBoard.toLocaleString('fa-IR')} نفر در کافه. روی هر کس بزن تا دسترسی‌هایش را ببینی و عوض کنی.`} />
       <KeyBoard people={people} loginUrl={`${origin}/counter/login`} />
     </Shell>
   )

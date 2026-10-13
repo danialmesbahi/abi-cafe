@@ -359,6 +359,12 @@ the admin (the seed does this automatically for files it finds).
   beside them; the hour stays under the sky window), remembered per device. Everyone may put up
   their own photo and write their own name from «من» (photos: the `staff-photos` collection, seen
   only by staff). All read one list: `modules/counter/roomList.ts`.
+- **The head of every staff page** (`RoomHead`, the staff board «کارکنان و دسترسی‌ها» too): one
+  slim row in the side panel's language, a hairline under it. On phones and tablets a small
+  night tile with a chevron leads home (on a laptop the side panel's «خانه» does, so it is gone);
+  then the section's mark on a 40px tile of its ink, its name in Vazirmatn (about 1.2rem, 800,
+  no display face) and one quiet line under it, at most two lines; the room's own keys sit at
+  the end. No big titles: the room's own world starts right under it.
 - **The way in and «من»**: the sign-in is one night card (the café's mark, a greeting beside a
   small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
   are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white

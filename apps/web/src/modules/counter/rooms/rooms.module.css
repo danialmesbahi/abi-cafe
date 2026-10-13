@@ -4,81 +4,91 @@
 
 /* ─────────── head */
 
+/* one slim row, in the side panel's language: (the way home) the section's mark, its name and
+   one quiet line, its own keys at the end; a hairline under it */
 .head {
-  margin: 4px 0 18px;
-}
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  padding: 0 14px 0 10px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.07);
-  color: var(--abi-100);
-  font-size: 0.88rem;
-  font-weight: 800;
-  text-decoration: none;
-  transition: background-color var(--t-fast);
-}
-.back:hover {
-  background: rgb(255 255 255 / 0.13);
-}
-.headRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  margin-top: 14px;
+  gap: 10px 12px;
+  margin: 4px 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
 }
-/* the section's mark: its glyph in its own ink, on a soft tile of that ink */
+/* the way home: a small night tile with a chevron (phones and tablets; the side panel has «خانه») */
+.back {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--abi-100);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast);
+}
+.back::after {
+  /* a 44px target around the tile */
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+.back:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.back:active {
+  transform: scale(0.95);
+}
+@media (min-width: 1024px) {
+  .back {
+    display: none;
+  }
+}
+/* the section's mark: its glyph in its own ink, on a soft tile of that ink (as in the panel) */
 .headKey {
   flex: none;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   background: color-mix(in oklab, var(--chip) 15%, transparent);
   color: var(--chip);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chip) 24%, transparent);
 }
 .headKey svg {
-  width: 28px;
-  height: 28px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .headKey {
-    animation: markIn 520ms var(--ease-slide) both;
-  }
-}
-@keyframes markIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.94);
-  }
+  width: 22px;
+  height: 22px;
 }
 .headText {
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   min-width: 0;
 }
 .title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2rem, 8vw, 3rem);
-  line-height: 1.15;
+  font-size: clamp(1.1rem, 4.4vw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.5;
   color: var(--cream);
 }
 .line {
-  margin-top: 4px;
-  color: var(--abi-200);
-  font-weight: 700;
-  line-height: 1.8;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: color-mix(in oklab, var(--abi-300) 88%, transparent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.65;
 }
 .headActions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-inline-start: auto;
 }
 
 /* ─────────── buttons */

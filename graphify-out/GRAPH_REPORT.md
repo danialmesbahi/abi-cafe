@@ -1,7 +1,7 @@
 # Graph Report - abi-cafe  (2026-10-13)
 
 ## Corpus Check
-- 432 files · ~224,951 words
+- 432 files · ~224,985 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 68 file(s) not represented in the graph (top: .css 60, (none) 6, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `885e84af`
+- Built from commit: `72d21514`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -626,11 +626,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `keys.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.08672699849170437 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `keys.ts`, `Gramophone.tsx`, `EngineRoom.tsx`, `surveys/data.ts`, `getPayloadClient`, `MenuDesk.tsx`, `next`, `session.ts`, `HallView.tsx`, `track`, `counter/me/page.tsx`, `WritingDesk.tsx`, `journal/[slug]/page.tsx`, `SeasonFeature.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `Browse.tsx`, `counter/actions.ts`, `PricesRoom.tsx`, `menu/actions.ts`, `passes.ts`, `MenuExperience.tsx`, `VoiceRecorder.tsx`, `[locale]/layout.tsx`, `HomePicks.tsx`, `toFaDigits`, `home/data.ts`, `menu/queries.ts`, `Booth.tsx`, `Shell.tsx`, `(payload)/layout.tsx`, `RecordFlow.tsx`, `SignboardRoom.tsx`, `Insights.tsx`, `TasksRoom.tsx`, `route.tsx`, `MyCard.tsx`, `SailNav.tsx`, `Crate.tsx`, `faNum`, `ItemSheet.tsx`, `web/package.json`, `engine/page.tsx`, `MenuHero.tsx`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08583959899749373 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `keys.ts`, `surveys/data.ts`, `security.ts`, `members/server.ts`, `next`, `seo.ts`, `session.ts`, `games/actions.ts`, `counter/me/page.tsx`, `WritingDesk.tsx`, `journal/[slug]/page.tsx`, `[locale]/page.tsx`, `counter/actions.ts`, `PricesRoom.tsx`, `menu/actions.ts`, `passes.ts`, `[locale]/menu/page.tsx`, `holds`, `src/constants.ts`, `engine/server.ts`, `[locale]/layout.tsx`, `home/data.ts`, `menu/queries.ts`, `SignboardRoom.tsx`, `llms.ts`, `TasksRoom.tsx`, `route.tsx`, `Crate.tsx`, `faNum`, `notes.ts`, `engine/page.tsx`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

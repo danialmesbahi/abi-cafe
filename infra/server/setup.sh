@@ -56,14 +56,15 @@ main() {
 { "identities": [ { "name": "abi", "credentials": [{ "accessKey": "$S3_ACCESS_KEY_ID", "secretKey": "$S3_SECRET_ACCESS_KEY" }],
   "actions": ["Admin", "Read", "Write", "List", "Tagging"] } ] }
 JSON
-  chmod 600 s3.json
+  # the seaweedfs image runs weed as user seaweed (uid 1000), which must read this file
+  chown 1000:1000 s3.json && chmod 600 s3.json
   mkdir -p auth
   if [ "${1:-}" = "--prepare" ]; then echo "prepared; run ./setup.sh again to start the site"; exit 0; fi
 
   echo "== database, storage, first seed"
   docker compose up -d --wait postgres
   docker compose up -d s3 redis
-  sleep 5
+  for _ in $(seq 30); do curl -s -o /dev/null 127.0.0.1:8333 && break; sleep 2; done
   if [ ! -f .seeded ]; then
     docker compose build tools
     docker compose run --rm tools

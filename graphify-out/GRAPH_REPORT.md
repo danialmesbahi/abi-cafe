@@ -1,7 +1,7 @@
 # Graph Report - abi-cafe  (2026-10-13)
 
 ## Corpus Check
-- 401 files · ~213,290 words
+- 401 files · ~213,322 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 65 file(s) not represented in the graph (top: .css 57, (none) 6, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `db26d9b6`
+- Built from commit: `f329587a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -585,17 +585,17 @@ Nodes (8): defaultLocale, Locale, localeMeta, locales, config, proxy(), withSess
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `Gramophone.tsx`, `notes.ts`, `security.ts`, `RecordFlow.tsx`, `getPayloadClient`, `MyCard.tsx`, `counter/page.tsx`, `jsonld.tsx`, `TicketBooth.tsx`, `[locale]/layout.tsx`, `PricesRoom.tsx`, `counter/actions.ts`, `WritingDesk.tsx`, `MenuDesk.tsx`, `[locale]/page.tsx`, `passes.ts`, `faNum`, `members/server.ts`, `surveys/queries.ts`, `site.ts`, `Tapes.tsx`, `MenuExperience.tsx`, `proxy.ts`, `CardStamp.tsx`, `Shell.tsx`, `react`, `ItemSheet.tsx`, `fonts.ts`, `menu/queries.ts`, `trayStore.ts`, `home/data.ts`, `journal/[slug]/page.tsx`, `server-only`, `SailNav.tsx`, `session.ts`, `Logbook.tsx`, `AnalyticsTracker.tsx`, `toFaDigits`, `payload`, `SeasonFeature.tsx`, `route.tsx`, `games.ts`, `SiteFooter.tsx`, `[locale]/menu/page.tsx`, `next.config.ts`, `(payload)/layout.tsx`, `web/package.json`, `MenuHero.tsx`, `Notebook.tsx`, `[locale]/not-found.tsx`?**
-  _High betweenness centrality (0.233) - this node is a cross-community bridge._
+  _High betweenness centrality (0.229) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _32 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08583959899749373 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `Gramophone.tsx`, `notes.ts`, `RecordFlow.tsx`, `getPayloadClient`, `MyCard.tsx`, `counter/page.tsx`, `Browse.tsx`, `TicketBooth.tsx`, `[locale]/layout.tsx`, `PricesRoom.tsx`, `counter/actions.ts`, `WritingDesk.tsx`, `MenuDesk.tsx`, `[locale]/page.tsx`, `faNum`, `site.ts`, `Tapes.tsx`, `MenuExperience.tsx`, `CardStamp.tsx`, `Shell.tsx`, `ItemSheet.tsx`, `menu/queries.ts`, `trayStore.ts`, `home/data.ts`, `journal/[slug]/page.tsx`, `InstallApp.tsx`, `Booth.tsx`, `SailNav.tsx`, `session.ts`, `AnalyticsTracker.tsx`, `SurveyResults.tsx`, `toFaDigits`, `SignboardRoom.tsx`, `Insights.tsx`, `SeasonFeature.tsx`, `games.ts`, `SiteFooter.tsx`, `(payload)/layout.tsx`, `web/package.json`, `MenuHero.tsx`, `Notebook.tsx`?**
-  _High betweenness centrality (0.165) - this node is a cross-community bridge._
+  _High betweenness centrality (0.164) - this node is a cross-community bridge._
 - **Should `next` be split into smaller, more focused modules?**
   _Cohesion score 0.0807909604519774 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `next`, `src/constants.ts`, `security.ts`, `notes.ts`, `jsonld.tsx`, `Browse.tsx`, `TicketBooth.tsx`, `[locale]/layout.tsx`, `PricesRoom.tsx`, `counter/actions.ts`, `MenuDesk.tsx`, `[locale]/page.tsx`, `passes.ts`, `faNum`, `members/server.ts`, `surveys/queries.ts`, `site.ts`, `Shell.tsx`, `react`, `menu/queries.ts`, `home/data.ts`, `journal/[slug]/page.tsx`, `server-only`, `session.ts`, `SignboardRoom.tsx`, `route.tsx`, `Notebook.tsx`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

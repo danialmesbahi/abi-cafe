@@ -32,15 +32,18 @@ export const MOOD_ORDER: VoiceMood[] = ['joy', 'love', 'grateful', 'hopeful', 'p
 export const MOOD_INK: Record<Mood, string> = {
   calm: 'var(--tile)',
   joy: 'var(--saffron)',
-  nostalgic: 'var(--clay)',
-  inspired: 'var(--vermilion)',
+  nostalgic: 'var(--walnut)',
+  inspired: 'var(--brick)',
   tender: 'var(--sky)',
   playful: 'var(--palm)',
 }
 
 /**
  * Mood → the colour of a voice's cassette shell (soft, so labels and ink stay readable on them).
- * Twelve hues spread round the wheel so no two feelings are mistaken for each other.
+ * Twelve feelings told apart without leaving the café: the sea and the tablecloth's sky, the
+ * runner's teals, saffron and ochre, walnut, and the portraits' vermilion and coral. Where two
+ * share a family they differ in lightness, never by a hue the café doesn't have (no violet, pink
+ * or lime).
  */
 export const MOOD_TAPE: Record<VoiceMood, string> = {
   calm: '#79b4c6',
@@ -48,12 +51,12 @@ export const MOOD_TAPE: Record<VoiceMood, string> = {
   nostalgic: '#d49a72',
   inspired: '#e2806f',
   tender: '#9fc3ea',
-  playful: '#86b98f',
-  love: '#d8667f',
-  grateful: '#6fc4a6',
-  hopeful: '#b5cc6a',
-  amazed: '#d985c2',
-  thoughtful: '#a596d6',
+  playful: '#5cbcb4',
+  love: '#d8574a',
+  grateful: '#3f8a87',
+  hopeful: '#e8d38f',
+  amazed: '#f0a35e',
+  thoughtful: '#8b97b5',
   sad: '#6f84b8',
 }
 

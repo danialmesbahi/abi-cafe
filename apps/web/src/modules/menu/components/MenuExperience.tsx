@@ -512,9 +512,9 @@ export function MenuExperience({
   const dieIcon = (size: number) => (
     <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
       <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
-      <circle cx="10" cy="10" r="2.6" fill="#d8412f" />
+      <circle cx="10" cy="10" r="2.6" fill="currentColor" />
       <circle cx="16" cy="16" r="2.6" fill="currentColor" />
-      <circle cx="22" cy="22" r="2.6" fill="#d8412f" />
+      <circle cx="22" cy="22" r="2.6" fill="currentColor" />
     </svg>
   )
   const findIcon = (
@@ -724,7 +724,7 @@ export function MenuExperience({
             </button>
             <button
               type="button"
-              className={`btn btn--red ${styles.toolDie}`}
+              className={`btn btn--ghost ${styles.toolDie}`}
               data-rolling={rolling || undefined}
               aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'}
               onClick={roll}
@@ -1044,7 +1044,7 @@ export function MenuExperience({
           {hasAnyItems && (
             <button
               type="button"
-              className={`btn btn--red btn--round ${styles.dockKey} ${styles.dockDie}`}
+              className={`btn btn--ghost btn--round ${styles.dockKey} ${styles.dockDie}`}
               data-rolling={rolling || undefined}
               aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'}
               onClick={roll}

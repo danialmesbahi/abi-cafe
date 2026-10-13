@@ -75,7 +75,7 @@
   background:
     radial-gradient(ellipse 90% 55% at 50% 24%, color-mix(in oklab, var(--mood) 30%, transparent), transparent 75%),
     var(--grain),
-    #fffaf0;
+    var(--cream-soft);
   overflow: clip;
   transition: --mood 900ms ease;
   scroll-margin-top: var(--header-space);

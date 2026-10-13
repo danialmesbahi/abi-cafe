@@ -34,7 +34,7 @@ export const MenuCategories: CollectionConfig = {
       fields: [
         { name: 'order', type: 'number', defaultValue: 10, required: true, label: { fa: 'ترتیب', en: 'Order' } },
         { name: 'emblem', type: 'select', options: [...EMBLEMS], defaultValue: 'cup', label: { fa: 'نقش تمبر', en: 'Stamp emblem' } },
-        { name: 'ink', type: 'select', options: [...INKS], defaultValue: 'clay', label: { fa: 'رنگ جوهر', en: 'Ink colour' } },
+        { name: 'ink', type: 'select', options: INKS.map(({ value, label }) => ({ value, label })), defaultValue: 'clay', label: { fa: 'رنگ جوهر', en: 'Ink colour' } },
       ],
     },
     { name: 'visible', type: 'checkbox', defaultValue: true, label: { fa: 'در منو نمایش داده شود', en: 'Visible' } },

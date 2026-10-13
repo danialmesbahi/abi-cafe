@@ -96,7 +96,7 @@
   padding: 0.5rem 0.8rem;
   border: 2px solid var(--abi-900);
   border-radius: 14px;
-  background: #fffaf0;
+  background: var(--cream-soft);
   color: var(--abi-900);
   font-size: clamp(0.72rem, 3.2cqi, 0.9rem);
   font-weight: 800;

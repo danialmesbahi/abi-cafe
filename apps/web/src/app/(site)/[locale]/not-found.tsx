@@ -12,7 +12,7 @@ export default function NotFound() {
       <p className="empty__title">این صفحه روی دیوار نیست.</p>
       <p>شاید جابه‌جا شده باشد. از اینجا ادامه بده:</p>
       <div style={{ display: 'flex', gap: 'var(--s2)', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <Link href="/menu" className="btn btn--clay">
+        <Link href="/menu" className="btn">
           منو
         </Link>
         <Link href="/" className="btn btn--ghost">

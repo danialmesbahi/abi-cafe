@@ -20,8 +20,11 @@ export const color = {
   red: '#d8412f',
   redInk: '#b8321f',
   saffron: '#e6b43f',
+  brass: '#85600a',
   palm: '#4c6b58',
   walnut: '#7a4a2a',
+  brick: '#aa4a3a',
+  siniz: '#1f7074',
 } as const
 
 export const motion = {

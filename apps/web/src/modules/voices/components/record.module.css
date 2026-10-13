@@ -166,7 +166,7 @@
   padding: var(--s2) var(--s3);
   border: 1px solid var(--rule);
   border-radius: var(--r-2);
-  background: #fffaf0;
+  background: var(--cream-soft);
 }
 .sparkHead {
   font-size: var(--step--1);
@@ -269,7 +269,7 @@
   padding: var(--s3) var(--s2);
   border: 2px dashed var(--rule-strong);
   border-radius: var(--r-2);
-  background: #fffaf0;
+  background: var(--cream-soft);
   color: var(--abi-700);
   text-align: center;
   cursor: pointer;
@@ -563,7 +563,7 @@
   margin: 0;
   border: 1px solid var(--rule);
   border-radius: var(--r-2);
-  background: #fffaf0;
+  background: var(--cream-soft);
 }
 .summary > div {
   display: grid;

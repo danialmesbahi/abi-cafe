@@ -318,11 +318,11 @@ html:not([data-keys]) :focus-visible {
    bar). */
 .signboard {
   border-radius: 18px;
-  background: var(--board, #f8f1df);
+  background: var(--board, var(--cream-soft));
   color: var(--abi-900);
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 4px var(--board, #f8f1df),
+    inset 0 0 0 4px var(--board, var(--cream-soft)),
     inset 0 0 0 5px rgb(27 37 99 / 0.3);
 }
 
@@ -403,7 +403,7 @@ html:not([data-keys]) :focus-visible {
 }
 /* an outlined key: a cream face with an ink rim on the same ink base (the hero's second key) */
 .btn--ghost {
-  --btn-face: #f8f1df;
+  --btn-face: var(--cream-soft);
   --btn-base: var(--btn-bg);
   color: var(--btn-bg);
 }
@@ -447,7 +447,7 @@ html:not([data-keys]) :focus-visible {
   padding: 0.25em 0.85em;
   border: 1.5px solid var(--tg-ink);
   border-radius: 14px;
-  background: #fffaf0;
+  background: var(--cream-soft);
   color: var(--tg-ink);
   font: inherit;
   font-size: 0.84rem;
@@ -647,7 +647,7 @@ button:hover .arrow--fwd {
 .input--slot {
   border: 2px solid var(--abi-900);
   border-radius: var(--r-pill);
-  background: #fffaf0;
+  background: var(--cream-soft);
   color: var(--abi-900);
   font-weight: 700;
   box-shadow: inset 0 3px 0 rgb(27 37 99 / 0.08);

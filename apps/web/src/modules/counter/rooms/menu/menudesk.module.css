@@ -30,7 +30,7 @@
   filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.35));
 }
 .stamp {
-  --ink: #c8693f;
+  --ink: #aa4a3a;
   display: grid;
   justify-items: center;
   gap: 4px;
@@ -182,7 +182,7 @@
 }
 
 .catHead {
-  --ink: #c8693f;
+  --ink: #aa4a3a;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -719,7 +719,7 @@
 /* ─────────── category editor */
 
 .catPreview {
-  --ink: #c8693f;
+  --ink: #aa4a3a;
   display: flex;
   align-items: center;
   gap: 12px;

@@ -15,7 +15,7 @@ out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 | The whale-shark and dhow stamps on the paper menu, the whale-tail necklace, the logo's little fish | the pattern family (`design/patterns/`): «دریای آبی» on the staff wall, «دفترچه‌ی کافه» (estekan, cup, bean, steam) kept for the next surface that needs it, «لنج» behind a drink and on the homepage plates. Hand-scattered, faint (≈0.3), never a grid and never a star |
 | Cobalt ceiling light frames | the navy frame of the flavour map, the barista card, the footer's light frame |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
-| Red rotary telephone | the voice recorder, and the single red of the dice / tray badge |
+| Red rotary telephone | the voice recorder, and the red of time: «الان», the season's signal, the tray's count |
 | «آبی منتظرته» (the café's own line) | the homepage headline, editable; under it, inside the same `<h1>`, the fixed line «کافه هنری در بوشهر» so search engines read who and where |
 | The walls: expressionist portraits on saffron, cobalt and vermilion grounds in black frames; white-matted frames; track lights (`design/references/11.jpg`) | the accent inks (saffron, cobalt, vermilion) and the spotlight wall |
 | Live-edge walnut slab tables, a cream and a red rotary phone, a brass lamp, a ceramic head with fish, a fiddle-leaf fig, a walnut bookcase with turquoise cubbies, an orange retro TV, a leather suitcase, a palm painting (`design/references/9.jpg`, `10.jpg`, `12.jpg`–`14.jpg`) | warm accents (walnut, brass, cream) and the objects future rooms and scenes can draw from |
@@ -37,6 +37,33 @@ always with existing illustrations attached as style references, then exported t
 `apps/web/public/brand/{items,scenes,hero,art}` as WebP. To add a drink: generate
 `items/<slug>.png` with the same prompt, export it, and upload it as the item's image in
 the admin (the seed does this automatically for files it finds).
+
+## Colour: «چهار رنگ، یک دیوار»
+
+Measured from the café's own art and photos (2026-10-13, OKLCH): the portraits' vermilion
+(h≈30), their saffron ground (h≈83), the navy and cobalt of the wall (h≈255–265), the counter's
+sky (h≈240) and the woods and linens of every photo (h≈70–90). Blue and saffron sit almost
+opposite on the wheel, the same cool/warm pair as the cobalt ceiling over the walnut tables.
+Four materials, each with one job and one share of a screen:
+
+| Material | Share | Job | Tokens |
+|---|---|---|---|
+| Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (the one warm off-white for faces, bars, ghost keys), `--cream`, `--sand` |
+| Blue | ~30% | the café itself | `--abi-900` ink for words and lines, `--abi-700`/`--abi-600` frames and links, sky fields and the menu's cards |
+| Saffron | ~8% | warmth and light | `--saffron` as a fill or a dot (never text: 1.9:1), `--brass` when it has to be words |
+| The phone's red | ~2% | time and voice only | `--red`/`--red-ink`: «الان», «فقط این فصل» and the last days, the tray's count, the «ویژه» stamp, leaving a voice, errors |
+
+- **Words in ink, meaning in a dot.** Labels stay navy; their meaning sits in a small dot beside
+  them: «داغ» a saffron dot, «سرد» a sky dot. Red never decorates and never marks a category.
+- **One warm white.** Off-whites are `--cream-soft`; no new near-white hex. A cool white
+  (`--abi-50`) is only for something that is meant to read as sky.
+- **Category inks** (`INKS` in `modules/menu/constants.ts`, the menu room's swatches): six inks of
+  one weight, all AA as text on paper: brick, tile blue, ink, siniz teal, walnut, brass. A drawing
+  not made yet shows its emblem in navy on a cream disc, the same on every card.
+- **Feelings** (`MOOD_TAPE`): told apart inside the café's gamut (sea, sky, teals, saffron and
+  ochre, walnut, vermilion and coral) by lightness, never by violet, pink or lime.
+- **Exempt:** the seasonal cards' monthly themes (`seasonThemes.module.css`) and the illustrations
+  carry their own colours inside their frames. The counter has its own system.
 
 ## Rules
 
@@ -210,7 +237,7 @@ the admin (the seed does this automatically for files it finds).
   (from 1000px) it is a side menu on the start side (the right) that stays beside the menu while
   the page scrolls (it scrolls on its own if taller than the screen), the categories as a list
   with their counts. In it: «دلت چی می‌خواد؟» (the search, `.input--slot`) with the die beside it
-  (a round red `.btn`), «یا بگو چه حالی داری:» and the moods (`.toggle` keys: خنک، داغ، بی‌کافئین،
+  (a round ghost `.btn`, like the dock's keys), «یا بگو چه حالی داری:» and the moods (`.toggle` keys: خنک، داغ، بی‌کافئین،
   شیرین، قوی, each with its little drawing, read from the menu's own data; they add up) with the
   flavour map at the end (a dashed toggle), then the meals' track and the categories under a
   painted dashed rule (the one you are reading a navy pill). With moods on, the menu follows at once: «۵ مورد خنک و شیرین •

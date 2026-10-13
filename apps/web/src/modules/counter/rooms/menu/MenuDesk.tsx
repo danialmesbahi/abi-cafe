@@ -21,7 +21,8 @@ import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorde
 import type { Desk, DeskCategory, DeskItem, DeskShelf } from './data'
 import styles from './menudesk.module.css'
 
-const INK_HEX: Record<string, string> = { clay: '#c8693f', tile: '#3a70a6', ink: '#1b2563', palm: '#4f7d5b', vermilion: '#d8412f', saffron: '#e0a73a' }
+/** the site's own category inks (menu/constants.ts), so the room shows what guests will see */
+const INK_HEX: Record<string, string> = Object.fromEntries(INKS.map((i) => [i.value, i.hex]))
 const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.value, i])) as Record<string, (typeof INGREDIENTS)[number]>
 const STATUS = [
   { v: 'available', label: 'روی منو', hint: 'مهمان‌ها می‌بینند و سفارش می‌دهند' },

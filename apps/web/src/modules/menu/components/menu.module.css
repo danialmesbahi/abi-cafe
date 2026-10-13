@@ -110,7 +110,7 @@
   min-width: 24px;
   height: 24px;
   padding-inline: 5px;
-  border: 2px solid #f8f1df;
+  border: 2px solid var(--cream-soft);
   border-radius: 12px;
   background: var(--abi-900);
   color: var(--cream);
@@ -213,7 +213,7 @@
   background: rgb(255 255 255 / 0.08);
 }
 .mealTab[aria-pressed='true'] {
-  background: #f8f1df;
+  background: var(--cream-soft);
   color: var(--abi-900);
   box-shadow: 0 3px 0 #b9a678;
   transform: translateY(-1px);
@@ -369,7 +369,7 @@
   min-width: 22px;
   height: 22px;
   padding-inline: 5px;
-  border: 2px solid #f8f1df;
+  border: 2px solid var(--cream-soft);
   border-radius: 11px;
   background: var(--red);
   color: #fff;
@@ -496,10 +496,10 @@
     padding: 6px;
     border: 0;
     border-radius: 18px;
-    background: var(--board, #f8f1df);
+    background: var(--board, var(--cream-soft));
     box-shadow:
       0 0 0 2px var(--abi-900),
-      inset 0 0 0 4px var(--board, #f8f1df),
+      inset 0 0 0 4px var(--board, var(--cream-soft)),
       inset 0 0 0 5px #1b25634d,
       0 14px 26px -14px rgb(14 18 56 / 0.6);
   }
@@ -578,7 +578,7 @@
     padding: 0.9rem;
     box-shadow:
       0 0 0 2px var(--abi-900),
-      inset 0 0 0 4px var(--board, #f8f1df),
+      inset 0 0 0 4px var(--board, var(--cream-soft)),
       inset 0 0 0 5px #1b25634d,
       0 22px 40px -18px rgb(14 18 56 / 0.6);
   }
@@ -688,7 +688,7 @@
     box-shadow: 0 0 0 var(--abi-950);
   }
   .dockBoard .trayBtn:disabled {
-    background: #f8f1df;
+    background: var(--cream-soft);
     color: rgb(27 37 99 / 0.55);
     box-shadow:
       0 0 0 2px rgb(27 37 99 / 0.35),
@@ -1231,7 +1231,7 @@
   height: 28px;
   flex: none;
   border-radius: 50%;
-  background: #fffaf0;
+  background: var(--cream-soft);
   box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.25);
   color: var(--abi-700);
   overflow: hidden;
@@ -1289,20 +1289,24 @@
   --cat: var(--abi-600);
   --cat-soft: color-mix(in oklab, var(--cat) 6%, #fff);
 }
+/* the café's inks, one weight (modules/menu/constants.ts INKS); no red: red means time */
+.section[data-ink='clay'] {
+  --cat: var(--brick);
+}
 .section[data-ink='tile'] {
-  --cat: var(--tile);
+  --cat: var(--abi-600);
 }
 .section[data-ink='ink'] {
   --cat: var(--abi-900);
 }
 .section[data-ink='palm'] {
-  --cat: var(--palm);
+  --cat: var(--siniz);
 }
 .section[data-ink='vermilion'] {
-  --cat: var(--vermilion);
+  --cat: var(--walnut);
 }
 .section[data-ink='saffron'] {
-  --cat: var(--saffron);
+  --cat: var(--brass);
 }
 /* every card wears the seasonal card's frame and stitched panel (season.module.css .item; the
    café's own blue for every item that is not seasonal): the drawing stands in its own light at the
@@ -1364,8 +1368,10 @@
   width: 60%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--cat-soft, var(--abi-100));
-  color: var(--cat, var(--abi-900));
+  /* a drawing not made yet: the «آ» cream and the café's ink, the same on every card */
+  background: var(--cream-soft);
+  color: var(--abi-800);
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
 }
 @media (hover: hover) {
   .card:hover .cardImg {
@@ -1433,18 +1439,23 @@
 .cardTaste [data-temp]::before {
   content: '';
   display: inline-block;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   margin-inline-end: 0.3rem;
   border-radius: 50%;
   vertical-align: 0.1em;
-  background: currentColor;
+  background: var(--temp);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--temp) 25%, transparent);
+}
+/* the word in ink, the warmth in its dot: hot is the lamp's saffron, cold the sky (red is time) */
+.cardTaste [data-temp] {
+  color: var(--abi-900);
 }
 .cardTaste [data-temp='hot'] {
-  color: var(--red-ink);
+  --temp: var(--saffron);
 }
 .cardTaste [data-temp='cold'] {
-  color: var(--abi-600);
+  --temp: var(--abi-400);
 }
 .beans {
   display: inline-flex;
@@ -1617,7 +1628,7 @@
   padding: 0.1rem 0.6rem 0.2rem;
   border-radius: 6px;
   background: var(--red-ink);
-  color: #fbf1d9;
+  color: var(--cream-soft);
   font-family: var(--font-display);
   font-size: 0.85rem;
   box-shadow: 0 2px 0 #7c1f12;

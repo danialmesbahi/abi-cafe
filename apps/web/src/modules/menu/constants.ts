@@ -13,14 +13,19 @@ export const EMBLEMS = [
 ] as const
 export type Emblem = (typeof EMBLEMS)[number]['value']
 
-/** Ink colours a category may wear (all pass AA on paper for large text). */
+/**
+ * Ink colours a category may wear: the café's own inks, one lightness and one strength so none
+ * shouts over the others, every one AA as text on paper and white (tokens.css: --brick, --walnut,
+ * --brass, --siniz, --abi-600, --abi-900). Red is not here: on the site it means time («الان»).
+ * The stored values stay as they were, so existing categories move to the new inks by themselves.
+ */
 export const INKS = [
-  { value: 'clay', label: 'سفالی' },
-  { value: 'tile', label: 'آبی کاشی' },
-  { value: 'ink', label: 'جوهری' },
-  { value: 'palm', label: 'نخلی' },
-  { value: 'vermilion', label: 'قرمز' },
-  { value: 'saffron', label: 'زعفرانی' },
+  { value: 'clay', label: 'سفالی', hex: '#aa4a3a' },
+  { value: 'tile', label: 'آبی کاشی', hex: '#3a70a6' },
+  { value: 'ink', label: 'جوهری', hex: '#1b2563' },
+  { value: 'palm', label: 'سینیزی', hex: '#1f7074' },
+  { value: 'vermilion', label: 'گردویی', hex: '#7a4a2a' },
+  { value: 'saffron', label: 'برنجی', hex: '#85600a' },
 ] as const
 export type Ink = (typeof INKS)[number]['value']
 

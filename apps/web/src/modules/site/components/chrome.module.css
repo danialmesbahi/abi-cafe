@@ -29,11 +29,11 @@
   /* a painted signboard, like the café's own sign in the hero: cream board, navy ink
      outline, a thin painted frame inside */
   border-radius: 16px;
-  background: #f8f1df;
+  background: var(--cream-soft);
   color: var(--abi-900);
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 4px #f8f1df,
+    inset 0 0 0 4px var(--cream-soft),
     inset 0 0 0 5px rgb(27 37 99 / 0.3),
     0 14px 30px -18px rgb(14 18 56 / 0.6);
   pointer-events: auto;
@@ -42,7 +42,7 @@
 .header[data-scrolled] .bar {
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 4px #f8f1df,
+    inset 0 0 0 4px var(--cream-soft),
     inset 0 0 0 5px rgb(27 37 99 / 0.3),
     0 18px 40px -18px rgb(14 18 56 / 0.7);
 }

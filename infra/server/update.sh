@@ -26,7 +26,8 @@ main() {
   new=$(git -C "$repo" rev-parse "origin/$branch")
   if [ "$old" = "$new" ] && [ "${1:-}" != "--force" ]; then exit 0; fi
   echo "[$(date -Is)] deploying $branch ${new:0:7} (was ${old:0:7})"
-  git -C "$repo" checkout -q -B "$branch" "origin/$branch"
+  # -f: the server's checkout follows git only; a hand edit there must not stop every deploy.
+  git -C "$repo" checkout -q -f -B "$branch" "origin/$branch"
   git -C "$repo" reset -q --hard "origin/$branch"
   # Continue in the script just pulled (bash has already read this one), keeping the lock.
   exec ./update.sh --deploy "$new"

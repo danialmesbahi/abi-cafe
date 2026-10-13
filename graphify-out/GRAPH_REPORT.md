@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-13)
 
 ## Corpus Check
-- 435 files · ~225,869 words
+- 435 files · ~225,930 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d81f3798`
+- Built from commit: `85ffe61c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -678,11 +678,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **What is the exact relationship between `Morning daily job (archive board, expire sold-out, roll up stats)` and `Today-only things expire by date (no cron)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `TasksRoom.tsx`, `holds`, `security.ts`, `today/data.ts`, `members/server.ts`, `requireStaff`, `og`, `TicketBooth.tsx`, `counter/page.tsx`, `keys.ts`, `counter/actions.ts`, `WritingDesk.tsx`, `journal/[slug]/page.tsx`, `[locale]/menu/page.tsx`, `relativeUrl`, `PasswordForm.tsx`, `MenuDesk.tsx`, `[locale]/page.tsx`, `passes.ts`, `llms.ts`, `Tapes.tsx`, `[locale]/layout.tsx`, `engine/server.ts`, `members/me/route.ts`, `home/data.ts`, `KeyBoard.tsx`, `route.tsx`, `Staff`, `SignboardRoom.tsx`, `reports/page.tsx`, `menu/queries.ts`, `engine/page.tsx`, `Shell.tsx`, `Notebook.tsx`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
 - **Why does `toFaDigits()` connect `toFaDigits` to `Gramophone.tsx`, `EngineRoom.tsx`, `holds`, `ItemSheet.tsx`, `og`, `TicketBooth.tsx`, `keys.ts`, `journal/[slug]/page.tsx`, `ItemCard.tsx`, `[locale]/page.tsx`, `Tapes.tsx`, `MenuExperience.tsx`, `contracts/src/index.ts`, `VoiceRecorder.tsx`, `trayStore.ts`, `home/data.ts`, `SeasonFeature.tsx`, `route.tsx`, `persian.ts`, `Surveys.ts`, `RecordFlow.tsx`, `src/constants.ts`, `MyCard.tsx`, `track`, `menu/queries.ts`, `Shell.tsx`, `games.ts`?**
   _High betweenness centrality (0.050) - this node is a cross-community bridge._
-- **Why does `Shared hot-spot files (coordinate before editing)` connect `keys.ts` to `CLAUDE.md (project instructions for Claude)`, `proxy.ts`, `payload.config.ts`, `اتاق‌ها (staff rooms, one per door)`, `next.config.ts`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `CLAUDE.md (project instructions for Claude)` connect `CLAUDE.md (project instructions for Claude)` to `README.md`, `proxy.ts`, `getPayloadClient`, `Architecture doc`, `requireStaff`, `Never invent café facts (prices, address, hours)`, `keys.ts`, `فاز ۲: داده، منطق و پنل کافه (Phase 2 design)`, `MenuDesk.tsx`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
   _642 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `access.ts` be split into smaller, more focused modules?**

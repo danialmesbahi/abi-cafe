@@ -70,6 +70,10 @@ services:
       TRUSTED_PROXY_HOPS: "1"
       GAMES_SECRET: ${GAMES_SECRET}
       GAMES_PUBLIC_URL: wss://${GAMES_DOMAIN}
+      # «موتورخانه» (./engine-setup.sh writes the first two)
+      ENGINE_OWNER: ${ENGINE_OWNER:-}
+      ENGINE_TOTP_SECRET: ${ENGINE_TOTP_SECRET:-}
+      ENGINE_FORCE_OFF: ${ENGINE_FORCE_OFF:-}
     depends_on:
       postgres: { condition: service_healthy }
       s3: { condition: service_started }

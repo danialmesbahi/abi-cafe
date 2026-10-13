@@ -85,7 +85,7 @@
 - Hall.ts
 - MenuDesk.tsx
 - games/actions.ts
-- Lab.tsx
+- menu/queries.ts
 - config.ts
 - سرور آنلاین سایت (در حال ساخت)
 - SignboardRoom.tsx
@@ -94,7 +94,7 @@
 - migrations/index.ts
 - 20261007_004153_v14_menu_choices.ts
 - Insights.tsx
-- menu/queries.ts
+- Lab.tsx
 - ItemCard.tsx
 - route.tsx
 - HallView.tsx
@@ -302,8 +302,8 @@ Cohesion: 0.14
 Nodes (29): formatDayMonth(), Finding, apps_web_src_modules_voices_components_browse_module, RowFace(), START, apps_web_src_modules_voices_components_listen_module, apps_web_src_modules_voices_components_photo_module, PhotoView() (+21 more)
 
 ### Community 32 - "MenuExperience.tsx"
-Cohesion: 0.15
-Nodes (24): DAYPART, daypartNow(), Group, MEAL_ART, MenuExperience(), reduced(), suggest(), Ink (+16 more)
+Cohesion: 0.16
+Nodes (23): DAYPART, daypartNow(), Group, MEAL_ART, MenuExperience(), reduced(), suggest(), Meal (+15 more)
 
 ### Community 33 - "فاز ۲: داده، منطق و پنل کافه (Phase 2 design)"
 Cohesion: 0.21
@@ -330,8 +330,8 @@ Cohesion: 0.16
 Nodes (13): SECURE_COOKIES, auditHooks(), AuditLog, AuditOptions, audit, guardDelete(), guardKeepers(), keepersAfter() (+5 more)
 
 ### Community 40 - "formatPrice"
-Cohesion: 0.24
-Nodes (17): formatPrice(), lockScroll(), unlockScroll(), ChoiceOptionVM, ChoiceRow, choiceRows(), Choosable, defaultPicks() (+9 more)
+Cohesion: 0.23
+Nodes (18): formatPrice(), lockScroll(), unlockScroll(), ChoiceOptionVM, ChoiceRow, choiceRows(), Choosable, defaultPicks() (+10 more)
 
 ### Community 41 - "Crate.tsx"
 Cohesion: 0.17
@@ -374,8 +374,8 @@ Cohesion: 0.25
 Nodes (7): Daypart, LAYERS, MenuHero(), apps_web_src_modules_menu_components_menuhero_module, TABLE_CUP, ChalkNote(), apps_web_src_modules_site_components_chalknote_module
 
 ### Community 51 - "persian.ts"
-Cohesion: 0.16
-Nodes (10): ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, weekday, clamp(), Filter, FlavorMap() (+2 more)
+Cohesion: 0.25
+Nodes (5): ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, weekday
 
 ### Community 52 - "contracts/package.json"
 Cohesion: 0.11
@@ -443,15 +443,15 @@ Nodes (17): port, server, Guest, GuestT, HallNotice, HallState, token(), until()
 
 ### Community 68 - "MenuDesk.tsx"
 Cohesion: 0.08
-Nodes (29): Desk, DeskCategory, DeskItem, blank(), ING, INK_HEX, LayerDesigner(), MoneyInput() (+21 more)
+Nodes (31): Desk, DeskCategory, DeskItem, blank(), ING, INK_HEX, LayerDesigner(), MoneyInput() (+23 more)
 
 ### Community 69 - "games/actions.ts"
 Cohesion: 0.27
 Nodes (13): issuePassesAction(), replacePassAction(), getTickets(), PassDoc, Ticket, ticketOf(), TicketState, joinBase() (+5 more)
 
-### Community 70 - "Lab.tsx"
-Cohesion: 0.19
-Nodes (10): Card(), flagOf(), Key(), Lab(), LabItem, noteOf(), dynamic, MenuLab() (+2 more)
+### Community 70 - "menu/queries.ts"
+Cohesion: 0.16
+Nodes (16): ChoiceGroupVM, clamp(), Filter, FlavorMap(), toPos(), FlavorMap, DietTag, Ingredient (+8 more)
 
 ### Community 71 - "config.ts"
 Cohesion: 0.23
@@ -481,9 +481,9 @@ Nodes (6): Handoff 2026-10-07: work awaiting Dani's approval, سؤال‌های�
 Cohesion: 0.27
 Nodes (9): box, fa(), Insights(), List(), Drizzle, getInsights(), Insights, Row (+1 more)
 
-### Community 79 - "menu/queries.ts"
-Cohesion: 0.20
-Nodes (13): ChoiceGroupVM, apps_web_src_modules_menu_components_picks_module, DietTag, Emblem, Ingredient, isSoldOut(), MenuItemVM, MenuSettingsVM (+5 more)
+### Community 79 - "Lab.tsx"
+Cohesion: 0.19
+Nodes (10): Card(), flagOf(), Key(), Lab(), LabItem, noteOf(), dynamic, MenuLab() (+2 more)
 
 ### Community 80 - "ItemCard.tsx"
 Cohesion: 0.20
@@ -607,9 +607,9 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Morning daily job (archive board, expire sold-out, roll up stats)` and `Today-only things expire by date (no cron)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `home/data.ts`, `session.ts`, `surveys/data.ts`, `security.ts`, `payload.ts`, `og`, `counter/layout.tsx`, `prices/data.ts`, `counter/actions.ts`, `WritingDesk.tsx`, `[locale]/menu/page.tsx`, `passes.ts`, `members/server.ts`, `llms.ts`, `Tapes.tsx`, `Shell.tsx`, `Crate.tsx`, `[locale]/page.tsx`, `journal/[slug]/page.tsx`, `Booth.tsx`, `keys.ts`, `games/actions.ts`, `SignboardRoom.tsx`, `menu/queries.ts`, `route.tsx`, `[locale]/layout.tsx`, `jsonld.tsx`?**
+- **Why does `getPayloadClient` connect `getPayloadClient` to `home/data.ts`, `session.ts`, `surveys/data.ts`, `security.ts`, `payload.ts`, `og`, `counter/layout.tsx`, `prices/data.ts`, `counter/actions.ts`, `WritingDesk.tsx`, `[locale]/menu/page.tsx`, `passes.ts`, `members/server.ts`, `llms.ts`, `Tapes.tsx`, `Shell.tsx`, `Crate.tsx`, `[locale]/page.tsx`, `journal/[slug]/page.tsx`, `Booth.tsx`, `keys.ts`, `games/actions.ts`, `menu/queries.ts`, `SignboardRoom.tsx`, `route.tsx`, `[locale]/layout.tsx`, `jsonld.tsx`?**
   _High betweenness centrality (0.102) - this node is a cross-community bridge._
-- **Why does `toFaDigits()` connect `toFaDigits` to `home/data.ts`, `Gramophone.tsx`, `surveys/data.ts`, `MyCard.tsx`, `og`, `tapes.ts`, `faNum`, `RecordFlow.tsx`, `passes.ts`, `TodayBoard.tsx`, `Tapes.tsx`, `MenuExperience.tsx`, `Shell.tsx`, `formatPrice`, `trayStore.ts`, `journal/[slug]/page.tsx`, `persian.ts`, `src/constants.ts`, `keys.ts`, `MenuDesk.tsx`, `Lab.tsx`, `ItemCard.tsx`, `route.tsx`, `jsonld.tsx`?**
+- **Why does `toFaDigits()` connect `toFaDigits` to `home/data.ts`, `Gramophone.tsx`, `surveys/data.ts`, `MyCard.tsx`, `og`, `tapes.ts`, `faNum`, `RecordFlow.tsx`, `passes.ts`, `TodayBoard.tsx`, `Tapes.tsx`, `MenuExperience.tsx`, `Shell.tsx`, `formatPrice`, `trayStore.ts`, `journal/[slug]/page.tsx`, `persian.ts`, `src/constants.ts`, `keys.ts`, `MenuDesk.tsx`, `menu/queries.ts`, `Lab.tsx`, `ItemCard.tsx`, `route.tsx`, `jsonld.tsx`?**
   _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Why does `CLAUDE.md (project instructions for Claude)` connect `CLAUDE.md (project instructions for Claude)` to `home/data.ts`, `فاز ۲: داده، منطق و پنل کافه (Phase 2 design)`, `kit.tsx`, `getPayloadClient`, `config.ts`, `Architecture doc`, `keys.ts`, `کار تیمی (Team workflow guide)`?**
   _High betweenness centrality (0.035) - this node is a cross-community bridge._

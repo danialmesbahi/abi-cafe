@@ -20,7 +20,17 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages/tokens/package.json packages/tokens/package.json
 COPY packages/contracts/package.json packages/contracts/package.json
 COPY apps/games/package.json apps/games/package.json
-RUN npm ci --no-audit --no-fund
+# Optional npm mirror (e.g. on a server in Iran where registry.npmjs.org is slow).
+ARG NPM_REGISTRY
+RUN npm ci --no-audit --no-fund ${NPM_REGISTRY:+--registry=$NPM_REGISTRY}
+
+# Migrations and the seed, without a Next build: `--target tools` (used by infra/server).
+FROM node:${NODE_VERSION} AS tools
+WORKDIR /repo
+COPY --from=deps /repo/node_modules ./node_modules
+COPY . .
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+CMD ["sh", "-c", "npm run migrate -w @abi/web && npm run seed -w @abi/web"]
 
 FROM node:${NODE_VERSION} AS build
 WORKDIR /repo
@@ -35,7 +45,10 @@ ARG S3_REGION
 ARG S3_ACCESS_KEY_ID
 ARG S3_SECRET_ACCESS_KEY
 ARG S3_FORCE_PATH_STYLE
+ARG GOOGLE_SITE_VERIFICATION
+ARG BING_SITE_VERIFICATION
 ENV NEXT_TELEMETRY_DISABLED=1 \
+    GOOGLE_SITE_VERIFICATION=${GOOGLE_SITE_VERIFICATION} BING_SITE_VERIFICATION=${BING_SITE_VERIFICATION} \
     DATABASE_URL=${DATABASE_URL} \
     PAYLOAD_SECRET=${PAYLOAD_SECRET} \
     NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \

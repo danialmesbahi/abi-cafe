@@ -30,3 +30,9 @@ design/generated/**/_mx/
 
 # personal Claude Code settings (shared ones live in .claude/settings.json)
 .claude/settings.local.json
+
+# demo server (infra/server): generated secrets and state
+infra/server/s3.json
+infra/server/auth/
+infra/server/.deployed
+infra/server/.seeded

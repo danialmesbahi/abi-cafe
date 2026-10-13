@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# First-time setup of the demo on a fresh Ubuntu 24.04 server (run as root, from this folder,
+# inside a clone of the repo). See docs/demo-server-fa.md.
+#   DEMO_DOMAIN=1-2-3-4.sslip.io GAMES_DOMAIN=games.1-2-3-4.sslip.io ./setup.sh
+# Safe to run again: it keeps an existing .env and data.
+set -euo pipefail
+
+main() {
+  cd "$(dirname "$0")"
+  [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
+
+  echo "== packages (Docker from Ubuntu's own archive)"
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -q
+  apt-get install -yq docker.io docker-compose-v2 docker-buildx git openssl ufw curl
+  # Docker Hub refuses servers in Iran; use a mirror when it does.
+  code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' https://registry-1.docker.io/v2/ || true)
+  if [ "$code" != 401 ]; then
+    mirror=${REGISTRY_MIRROR:-https://docker.arvancloud.ir}
+    echo "Docker Hub unreachable, using mirror $mirror"
+    printf '{ "registry-mirrors": ["%s"] }\n' "$mirror" > /etc/docker/daemon.json
+  fi
+  systemctl enable --now docker
+  systemctl restart docker
+
+  echo "== swap (the Next build needs memory)"
+  if ! swapon --show | grep -q .; then
+    fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+    grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  fi
+
+  echo "== firewall: ssh, http, https"
+  ufw allow OpenSSH >/dev/null && ufw allow 80/tcp >/dev/null && ufw allow 443 >/dev/null
+  ufw --force enable >/dev/null
+
+  echo "== .env (random secrets, never printed)"
+  if [ ! -f .env ]; then
+    : "${DEMO_DOMAIN:?set DEMO_DOMAIN}" "${GAMES_DOMAIN:?set GAMES_DOMAIN}"
+    rnd() { openssl rand -hex "$1"; }
+    sed -e "s|^DEMO_DOMAIN=.*|DEMO_DOMAIN=$DEMO_DOMAIN|" \
+        -e "s|^GAMES_DOMAIN=.*|GAMES_DOMAIN=$GAMES_DOMAIN|" \
+        -e "s|^REDIRECT_DOMAINS=.*|REDIRECT_DOMAINS=${REDIRECT_DOMAINS:-}|" \
+        -e "s|^NPM_REGISTRY=.*|NPM_REGISTRY=${NPM_REGISTRY:-}|" \
+        -e "s|^SEED_ADMIN_PASSWORD=.*|SEED_ADMIN_PASSWORD=$(rnd 12)|" \
+        -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(rnd 16)|" \
+        -e "s|^PAYLOAD_SECRET=.*|PAYLOAD_SECRET=$(rnd 32)|" \
+        -e "s|^IP_HASH_SALT=.*|IP_HASH_SALT=$(rnd 16)|" \
+        -e "s|^GAMES_SECRET=.*|GAMES_SECRET=$(rnd 32)|" \
+        -e "s|^S3_SECRET_ACCESS_KEY=.*|S3_SECRET_ACCESS_KEY=$(rnd 20)|" \
+        env.example > .env
+    chmod 600 .env
+  fi
+  set -a; . ./.env; set +a
+  cat > s3.json <<JSON
+{ "identities": [ { "name": "abi", "credentials": [{ "accessKey": "$S3_ACCESS_KEY_ID", "secretKey": "$S3_SECRET_ACCESS_KEY" }],
+  "actions": ["Admin", "Read", "Write", "List", "Tagging"] } ] }
+JSON
+  chmod 600 s3.json
+  mkdir -p auth
+
+  echo "== database, storage, first seed"
+  docker compose up -d --wait postgres
+  docker compose up -d s3 redis
+  sleep 5
+  if [ ! -f .seeded ]; then
+    docker compose build tools
+    docker compose run --rm tools
+    touch .seeded
+  fi
+
+  echo "== build and start the site"
+  ./update.sh --force
+
+  echo "== auto-update every 10 minutes from origin/$DEMO_BRANCH"
+  dir=$(pwd)
+  cat > /etc/systemd/system/abi-demo-update.service <<UNIT
+[Unit]
+Description=Update the Cafe Abi demo from git
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=$dir/update.sh
+UNIT
+  cat > /etc/systemd/system/abi-demo-update.timer <<UNIT
+[Unit]
+Description=Check the Cafe Abi demo branch every 10 minutes
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --now abi-demo-update.timer
+  echo "done: https://$DEMO_DOMAIN  (staff login: $SEED_ADMIN_EMAIL, password in $dir/.env)"
+}
+
+main "$@"
+exit

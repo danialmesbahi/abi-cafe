@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Bring the demo up to date with the latest pushed branch (DEMO_BRANCH in .env, default dev).
+#   ./update.sh           rebuild + restart only if the branch moved (the timer runs this)
+#   ./update.sh --force   rebuild + restart anyway
+# The running site keeps serving while the new build compiles; a failed build changes nothing.
+set -euo pipefail
+
+main() {
+  cd "$(dirname "$0")"
+  exec 9>/tmp/abi-demo-update.lock
+  flock -n 9 || { echo "another update is running"; exit 0; }
+  local branch repo old new
+  branch=$(sed -n 's/^DEMO_BRANCH=//p' .env | tail -1)
+  branch=${branch:-dev}
+  repo=$(cd ../.. && pwd)
+  git -C "$repo" fetch -q origin "$branch"
+  old=$(cat .deployed 2>/dev/null || echo none)
+  new=$(git -C "$repo" rev-parse "origin/$branch")
+  if [ "$old" = "$new" ] && [ "${1:-}" != "--force" ]; then exit 0; fi
+  echo "[$(date -Is)] deploying $branch ${new:0:7} (was ${old:0:7})"
+  git -C "$repo" checkout -q -B "$branch" "origin/$branch"
+  git -C "$repo" reset -q --hard "origin/$branch"
+  docker compose up -d postgres s3 redis
+  docker compose build web games
+  docker compose up -d --remove-orphans
+  docker image prune -f >/dev/null
+  echo "$new" > .deployed
+  echo "[$(date -Is)] live: $(git -C "$repo" log -1 --format='%h %s')"
+}
+
+main "$@"
+exit

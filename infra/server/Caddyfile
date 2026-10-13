@@ -1,0 +1,19 @@
+# HTTPS (Let's Encrypt, automatic) in front of the site. Search engines may index it (robots.txt
+# and the sitemap come from the app itself), so Google learns the site while it is being built.
+{$DEMO_DOMAIN} {
+	encode zstd gzip
+	# Optional password: ./setup-password.sh writes auth/site.caddy (no file, no password).
+	import /etc/caddy/auth/*.caddy
+	reverse_proxy web:3000
+}
+
+{$GAMES_DOMAIN} {
+	header X-Robots-Tag "noindex"
+	reverse_proxy games:2567
+}
+
+# The other names (www., the second domain) move permanently to the main one, so Google
+# credits a single address.
+{$REDIRECT_DOMAINS} {
+	redir https://{$DEMO_DOMAIN}{uri} permanent
+}

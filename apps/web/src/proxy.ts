@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { defaultLocale, locales } from '@/i18n/config'
+import { sectionOfPath } from '@/modules/engine/sections'
+import { guestModeNow, snapshot } from '@/modules/engine/state'
 
 /**
  * Routing proxy.
@@ -23,7 +25,31 @@ function withSessionHeaders(req: NextRequest, extra?: Record<string, string>) {
   return h
 }
 
-export function proxy(req: NextRequest) {
+/**
+ * «موتورخانه» (/counter/engine) answers a plain 404 to anyone but its owner, before any of the
+ * counter is drawn: the owner named on the server (ENGINE_OWNER), signed in. Asked of Payload
+ * itself on this machine; anything unexpected counts as "no".
+ */
+async function isEngineOwner(req: NextRequest): Promise<boolean> {
+  const owner = (process.env.ENGINE_OWNER ?? '').trim().toLowerCase()
+  const cookie = req.headers.get('cookie')
+  if (!owner || (process.env.ENGINE_TOTP_SECRET ?? '').length < 16 || !cookie) return false
+  try {
+    const res = await fetch(`http://127.0.0.1:${process.env.PORT || '3000'}/api/users/me`, {
+      headers: { cookie, 'sec-fetch-site': 'same-origin' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000),
+    })
+    if (!res.ok) return false
+    const { user } = (await res.json()) as { user?: { username?: string; email?: string; active?: boolean } | null }
+    if (!user || user.active === false) return false
+    return [user.username, user.email].some((v) => typeof v === 'string' && v.toLowerCase() === owner)
+  } catch {
+    return false
+  }
+}
+
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   // Public demo (PUBLIC_DEMO=true, e.g. shared through a tunnel): the CMS and its APIs are not
@@ -46,6 +72,12 @@ export function proxy(req: NextRequest) {
   // «پشت پیشخوان»: the staff space has its own layout; pages read their path for guards.
   if (pathname === '/counter' || pathname.startsWith('/counter/')) {
     if (process.env.PUBLIC_DEMO === 'true') return new NextResponse('Not found', { status: 404 })
+    if ((pathname === '/counter/engine' || pathname.startsWith('/counter/engine/')) && !(await isEngineOwner(req))) {
+      // the very same 404 as any other unknown counter address, so nothing tells it apart
+      const url = req.nextUrl.clone()
+      url.pathname = '/counter/__none'
+      return NextResponse.rewrite(url, { request: { headers: withSessionHeaders(req, { 'x-counter-path': '/counter/__none' }) } })
+    }
     return NextResponse.next({ request: { headers: withSessionHeaders(req, { 'x-counter-path': pathname }) } })
   }
 
@@ -75,6 +107,19 @@ export function proxy(req: NextRequest) {
 
   const url = req.nextUrl.clone()
   url.pathname = `/${defaultLocale}${target === '/' ? '' : target}`
+
+  // «موتورخانه»: a section switched off is not there (the site's own 404); one under repair answers
+  // 503 with Retry-After, so search engines keep it and come back. The switches live in this
+  // process (filled at start and on every change); until they are, the section's layout decides.
+  const section = snapshot() ? sectionOfPath(target) : null
+  if (section) {
+    const mode = guestModeNow(section)
+    if (mode === 'off') {
+      url.pathname = `/${defaultLocale}/__off`
+      return NextResponse.rewrite(url)
+    }
+    if (mode === 'maintenance') return NextResponse.rewrite(url, { status: 503, headers: { 'Retry-After': '3600' } })
+  }
   return NextResponse.rewrite(url)
 }
 

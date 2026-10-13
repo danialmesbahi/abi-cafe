@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
 import { keysOf } from '@/modules/identity/keys'
+import { offKeys } from '@/modules/engine/state'
 import { KeyBoard, type PersonVM } from '@/modules/counter/components/KeyBoard'
 import { Shell } from '@/modules/counter/components/Shell'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
@@ -39,7 +40,7 @@ export default async function KeysPage() {
   return (
     <Shell staff={staff}>
       <RoomHead keyName="staff" title="کارکنان و دسترسی‌ها" line={`${onBoard.toLocaleString('fa-IR')} نفر در کافه. روی هر کس بزن تا دسترسی‌هایش را ببینی و عوض کنی.`} />
-      <KeyBoard people={people} loginUrl={`${origin}/counter/login`} />
+      <KeyBoard people={people} loginUrl={`${origin}/counter/login`} hidden={[...offKeys()]} />
     </Shell>
   )
 }

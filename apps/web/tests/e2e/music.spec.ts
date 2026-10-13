@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
 test('gramophone: pick a record, it plays, keeps playing across pages, pauses', async ({ page }) => {
   await page.goto('/#music')
@@ -39,8 +40,10 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   // navigate away: the mini player keeps the record spinning
   // client-side navigation (through the header): audio must survive it
   await page.mouse.wheel(0, -400) // the header tucks away while scrolling down; scrolling up brings it back
-  await page.locator('a[href="/journal"]:visible').first().click()
-  await expect(page).toHaveURL(/\/journal$/)
+  // (the journal while it is open; while «موتورخانه» keeps it off, the voices)
+  const away = (await isOn('/journal')) ? '/journal' : '/voices'
+  await page.locator(`a[href="${away}"]:visible`).first().click()
+  await expect(page).toHaveURL(new RegExp(`${away}$`))
   const mini = page.getByRole('region', { name: 'پخش‌کننده موسیقی' })
   await expect(mini).toBeVisible()
   // a little record in the corner, folded; a tap opens its card
@@ -66,6 +69,7 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
 })
 
 test('journal: index with sections and lead story; article reads cleanly', async ({ page }) => {
+  test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
   await page.goto('/journal')
   await expect(page.getByRole('heading', { level: 1, name: 'مجله آبی' })).toBeVisible()
   const sections = page.getByRole('navigation', { name: 'بخش‌های مجله' })

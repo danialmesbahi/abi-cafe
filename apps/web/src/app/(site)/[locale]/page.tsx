@@ -18,6 +18,8 @@ import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { homeOrder } from '@/modules/site/sections'
 import { getOpenSurveys } from '@/modules/surveys/queries'
+import { offSections } from '@/modules/engine/server'
+import type { SectionId } from '@/modules/engine/sections'
 import { VoicePeek } from '@/modules/voices/components/VoicePeek'
 import { getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
@@ -32,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  const [home, site, menu, posts, voices, surveys, records] = await Promise.all([
+  const [home, site, menu, posts, voices, surveys, records, off] = await Promise.all([
     getHomePage(locale),
     getSiteSettings(locale),
     getMenu(locale),
@@ -40,7 +42,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getPublicVoices({ limit: 3 }),
     getOpenSurveys(),
     getRecords(locale),
+    offSections(),
   ])
+  // sections switched off in «موتورخانه» leave the home page too
+  const isOn = (id: SectionId) => !off.includes(id)
 
   const allItems = menu.categories.flatMap((c) => c.items.map((i) => ({ ...i, emblem: c.emblem, category: c.title })))
   const chosenIds = (home.featuredItems ?? []).map((i) => String(i && typeof i === 'object' ? i.id : i))
@@ -72,9 +77,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     season: it.season!,
   }))
   const chosenPosts = (home.featuredPosts ?? []).filter((p): p is Post => Boolean(p) && typeof p === 'object')
-  const journal = (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3)
-  const invitedSurvey =
-    (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
+  const journal = isOn('journal') ? (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3) : []
+  const invitedSurvey = !isOn('surveys')
+    ? undefined
+    : (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
 
   // No preload hint for the hero drawing: the <img> is in the first HTML with fetchPriority=high,
   // and a hint here would ride along every prefetch of «/» and make every page download it.
@@ -114,6 +120,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 3 · The gramophone */}
+      {isOn('music') && (
       <section data-slot="music" id="music" className={styles.music} aria-labelledby="music-title">
         <div className={`wrap ${styles.musicWrap}`}>
           <header className={styles.musicHead}>
@@ -128,6 +135,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {records.length > 0 ? <Gramophone records={records} /> : <p className={styles.musicEmpty}>صفحه‌های آبی به‌زودی می‌رسند.</p>}
         </div>
       </section>
+      )}
 
       {/* 4 · Light the wall */}
       <section data-slot="wall" className={styles.wallSection} aria-labelledby="wall-title">
@@ -140,17 +148,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </h2>
             {home.wallText && <p className={styles.wallBody}>{home.wallText}</p>}
             {home.wallArtist && <p className={styles.wallArtist}>{home.wallArtist}</p>}
+            {isOn('journal') && (
             <Link
               href={home.wallLink && typeof home.wallLink === 'object' && home.wallLink.slug ? `/journal/${home.wallLink.slug}` : '/journal/category/artists'}
               className="btn btn--cream"
             >
               هنرمندان آبی <span className="arrow arrow--fwd" aria-hidden="true" />
             </Link>
+            )}
           </div>
         </div>
       </section>
 
       {/* 5 · The red phone */}
+      {isOn('voices') && (
       <section data-slot="phone" className={styles.phone} aria-labelledby="phone-title">
         <div className={`wrap ${styles.phoneGrid}`}>
           <div className={styles.phoneArt}>
@@ -180,6 +191,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+      )}
 
       {/* 6 · Journal */}
       {journal.length > 0 && (
@@ -228,6 +240,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               )}
             </div>
           </div>
+          {(invitedSurvey || isOn('voices')) && (
           <div className={styles.surveyCard}>
             <p className="kicker">نظرت را بگو</p>
             <h2 className={styles.surveyTitle}>{invitedSurvey ? invitedSurvey.title : 'به آبی بگو'}</h2>
@@ -236,6 +249,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {invitedSurvey ? 'شروع؛ کمتر از یک دقیقه' : 'پیام صوتی'}
             </Link>
           </div>
+          )}
         </div>
       </section>
       </HomeFlow>

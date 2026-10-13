@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
 // Taps must work everywhere on a phone: the hero, the header, the journal.
 test('phone: every page hydrates and its main controls respond to taps', async ({ page }) => {
@@ -11,11 +12,14 @@ test('phone: every page hydrates and its main controls respond to taps', async (
     errors.push(e.message)
   })
 
+  // the journal while it is open (while «موتورخانه» keeps it off, the voices)
+  const journal = await isOn('/journal')
+  const [sectionName, sectionPath] = journal ? ['مجله', '/journal'] : ['صداها', '/voices']
   await page.goto('/')
   const sections = page.getByRole('navigation', { name: 'بخش‌های اصلی' })
-  await sections.getByRole('link', { name: 'مجله' }).tap()
-  await expect(page).toHaveURL(/\/journal$/)
-  await expect(sections.getByRole('link', { name: 'مجله' })).toHaveAttribute('aria-current', 'page')
+  await sections.getByRole('link', { name: sectionName }).tap()
+  await expect(page).toHaveURL(new RegExp(`${sectionPath}$`))
+  await expect(sections.getByRole('link', { name: sectionName })).toHaveAttribute('aria-current', 'page')
   await page.goto('/')
 
   await page.getByRole('link', { name: /منوی امروز/ }).first().tap()
@@ -23,9 +27,11 @@ test('phone: every page hydrates and its main controls respond to taps', async (
   await page.locator('article[data-slug="latte"] button[aria-haspopup="dialog"]').tap()
   await expect(page.getByRole('dialog', { name: 'لته کلاسیک' })).toBeVisible()
 
-  await page.goto('/journal')
-  await page.locator('article a').first().tap()
-  await expect(page).toHaveURL(/\/journal\/[a-z-]+$/)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  if (journal) {
+    await page.goto('/journal')
+    await page.locator('article a').first().tap()
+    await expect(page).toHaveURL(/\/journal\/[a-z-]+$/)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  }
   expect(errors).toEqual([])
 })

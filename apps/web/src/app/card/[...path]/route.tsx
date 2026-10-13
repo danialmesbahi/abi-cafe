@@ -5,6 +5,8 @@ import { ImageResponse } from 'next/og'
 import { toFaDigits } from '@/lib/persian'
 import { clip } from '@/lib/seo'
 import { getJournalCategories, getPostBySlug } from '@/modules/content/queries'
+import { offSections } from '@/modules/engine/server'
+import { sectionOfPath } from '@/modules/engine/sections'
 import { menuHighlights } from '@/modules/menu/highlights'
 import { getMenu } from '@/modules/menu/queries'
 import { getSiteSettings } from '@/modules/site/queries'
@@ -33,6 +35,9 @@ const drawable = (s: string) => toFaDigits(s).replace(/[^\p{Script=Arabic}\p{Scr
 
 async function cardFor(parts: string[]): Promise<Card | null> {
   const key = parts.join('/')
+  // a section switched off in «موتورخانه» has no card either
+  const section = sectionOfPath(`/${key}`)
+  if (section && (await offSections()).includes(section)) return null
   if (key === 'menu') {
     const { categories } = await getMenu('fa')
     const hi = menuHighlights(categories)

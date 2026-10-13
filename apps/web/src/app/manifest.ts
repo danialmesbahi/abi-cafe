@@ -1,10 +1,14 @@
 import type { MetadataRoute } from 'next'
+import { offSections } from '@/modules/engine/server'
+import type { SectionId } from '@/modules/engine/sections'
 
 /**
  * «کافه آبی» as an installable app (the site's own; the staff space has its own manifest at
  * /counter/manifest.webmanifest). Its service worker is /sw.js (lib/pwa.ts).
  */
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  // sections switched off in «موتورخانه» lose their home-screen shortcut
+  const off = await offSections()
   return {
     id: '/',
     name: 'کافه آبی',
@@ -27,9 +31,11 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/brand/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
     ],
     shortcuts: [
-      { name: 'منوی امروز', short_name: 'منو', url: '/menu' },
-      { name: 'صدا بگذار، صدا بشنو', short_name: 'صداها', url: '/voices' },
-      { name: 'مجله‌ی آبی', short_name: 'مجله', url: '/journal' },
-    ],
+      { name: 'منوی امروز', short_name: 'منو', url: '/menu', section: 'menu' },
+      { name: 'صدا بگذار، صدا بشنو', short_name: 'صداها', url: '/voices', section: 'voices' },
+      { name: 'مجله‌ی آبی', short_name: 'مجله', url: '/journal', section: 'journal' },
+    ]
+      .filter((s) => !off.includes(s.section as SectionId))
+      .map(({ section: _, ...s }) => s),
   }
 }

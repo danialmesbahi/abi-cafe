@@ -22,3 +22,11 @@ export async function adminApi(): Promise<APIRequestContext> {
   await ctx.dispose()
   return request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE, Authorization: `JWT ${token}` } })
 }
+
+/** «موتورخانه»: is this guest section switched on here? (The journal starts off until it is opened.) */
+export async function isOn(path: string): Promise<boolean> {
+  const ctx = await request.newContext({ baseURL: BASE })
+  const status = (await ctx.get(path)).status()
+  await ctx.dispose()
+  return status !== 404
+}

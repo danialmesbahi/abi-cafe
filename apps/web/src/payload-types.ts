@@ -92,6 +92,7 @@ export interface Config {
     'member-photos': MemberPhoto;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
+    'engine-log': EngineLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -125,6 +126,7 @@ export interface Config {
     'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
+    'engine-log': EngineLogSelect<false> | EngineLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -138,11 +140,13 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     'home-page': HomePage;
+    'engine-room': EngineRoom;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'engine-room': EngineRoomSelect<false> | EngineRoomSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'fa';
@@ -1039,6 +1043,22 @@ export interface AnalyticsEvent {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-log".
+ */
+export interface EngineLog {
+  id: number;
+  event: 'enter' | 'fail' | 'locked' | 'switch' | 'leave';
+  who?: string | null;
+  section?: string | null;
+  side?: string | null;
+  before?: string | null;
+  after?: string | null;
+  device?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1261,6 +1281,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'analytics-events';
         value: number | AnalyticsEvent;
+      } | null)
+    | ({
+        relationTo: 'engine-log';
+        value: number | EngineLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1987,6 +2011,21 @@ export interface AnalyticsEventsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-log_select".
+ */
+export interface EngineLogSelect<T extends boolean = true> {
+  event?: T;
+  who?: T;
+  section?: T;
+  side?: T;
+  before?: T;
+  after?: T;
+  device?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -2129,6 +2168,27 @@ export interface HomePage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-room".
+ */
+export interface EngineRoom {
+  id: number;
+  modes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastStep?: number | null;
+  fails?: number | null;
+  lockedUntil?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -2208,6 +2268,19 @@ export interface HomePageSelect<T extends boolean = true> {
   sections?: T;
   featuredPosts?: T;
   survey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-room_select".
+ */
+export interface EngineRoomSelect<T extends boolean = true> {
+  modes?: T;
+  lastStep?: T;
+  fails?: T;
+  lockedUntil?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

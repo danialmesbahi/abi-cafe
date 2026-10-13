@@ -74,6 +74,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   3. add a room under `modules/counter/rooms/` and `app/(counter)/counter/`;
   4. add collection access via `allow(...)`/`guardFields`.
 - `/admin` (raw Payload) is closed to everyone, the keeper included (proxy redirect + `access.admin: () => false`). Never link to it; anything staff need gets a room.
+- «موتورخانه» (`/counter/engine`, `modules/engine`, `docs/engine-room-fa.md`) is the developer's private switchboard: each section (`engine/sections.ts`) is on, read-only, under repair or off, for guests and for the counter separately. A new guest section or room gets an entry there, a `SectionGate` layout and `apiGate` in its public routes. The journal starts off. Only `ENGINE_OWNER` with a TOTP code (`ENGINE_TOTP_SECRET`) gets in; never add it to the keys.
 - Public writes never use Payload's REST. They go through `app/api/public/*`: contract validation, origin check, signed form token, rate limit.
 
 **Design** (the user's bar is very high; see `docs/design-language.md`)

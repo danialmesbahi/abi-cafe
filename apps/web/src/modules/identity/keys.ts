@@ -1,3 +1,5 @@
+import { offKeys } from '@/modules/engine/state'
+
 /**
  * «تابلوی کلیدها»: access is a set of keys per person, granted by whoever holds the
  * "staff" key. Role presets are only starting points. Client-safe (no server imports).
@@ -57,12 +59,19 @@ export interface KeyHolder {
   active?: boolean | null
 }
 
-/** The keys a person actually holds (explicit keys, or migrated from v1 roles). Inactive people hold none. */
-export function keysOf(user: KeyHolder | null | undefined): Set<KeyName> {
+/** The keys a person has been given (explicit keys, or migrated from v1 roles). Inactive people hold none. */
+export function grantedKeys(user: KeyHolder | null | undefined): Set<KeyName> {
   if (!user || user.active === false) return new Set()
   const explicit = (user.keys ?? []).filter((k): k is KeyName => KEY_NAMES.includes(k as KeyName))
   if (explicit.length) return new Set(explicit)
   return new Set((user.roles ?? []).flatMap((r) => (r ? LEGACY_ROLE_KEYS[r] ?? [] : [])))
+}
+
+/** The keys a person actually holds: those given, less any whose rooms «موتورخانه» has switched off. */
+export function keysOf(user: KeyHolder | null | undefined): Set<KeyName> {
+  const own = grantedKeys(user)
+  for (const k of offKeys()) own.delete(k)
+  return own
 }
 
 /** Does this person hold any of these keys? */

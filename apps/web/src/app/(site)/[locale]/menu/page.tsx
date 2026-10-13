@@ -5,6 +5,7 @@ import { absolute } from '@/lib/site'
 import { MenuExperience } from '@/modules/menu/components/MenuExperience'
 import { MEALS } from '@/modules/menu/constants'
 import { storiesForItems, storyTexts } from '@/modules/content/mentions'
+import { offSections } from '@/modules/engine/server'
 import { menuHighlights } from '@/modules/menu/highlights'
 import { getMenu } from '@/modules/menu/queries'
 
@@ -32,8 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function MenuPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   // read side by side, so the menu is rebuilt as fast as before when the manager saves
-  const [{ categories, settings }, texts] = await Promise.all([getMenu(locale), storyTexts().catch(() => [])])
-  const stories = storiesForItems(categories.flatMap((c) => c.items), texts)
+  const [{ categories, settings }, texts, off] = await Promise.all([getMenu(locale), storyTexts().catch(() => []), offSections()])
+  // with the journal switched off in «موتورخانه», no item links to a story
+  const stories = storiesForItems(categories.flatMap((c) => c.items), off.includes('journal') ? [] : texts)
 
   const menuLd = {
     '@context': 'https://schema.org',

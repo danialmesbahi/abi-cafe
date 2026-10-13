@@ -5,6 +5,7 @@ import { absolute } from '@/lib/site'
 import { lexicalToPlainText } from '@/modules/content/lexical-text'
 import { getMenu } from '@/modules/menu/queries'
 import { getPriceRange } from './queries'
+import { offSections } from '@/modules/engine/server'
 
 const MEAL_EN = { always: 'all day', breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner' } as const
 const TAG_EN = { vegan: 'vegan', 'caffeine-free': 'caffeine-free', local: 'Bushehri flavour' } as const
@@ -24,6 +25,7 @@ function hoursLine(hours: { days?: string[] | null; opens: string; closes: strin
  */
 export async function llmsText({ full = false } = {}) {
   const payload = await getPayloadClient()
+  const off = await offSections()
   const [site, menu, posts, priceRange] = await Promise.all([
     payload.findGlobal({ slug: 'site-settings', depth: 0 }),
     getMenu(),
@@ -63,10 +65,11 @@ export async function llmsText({ full = false } = {}) {
   }
 
   lines.push('## Pages')
-  lines.push(`- [About](${absolute('/about')}): the café, where and when, questions guests ask`)
-  lines.push(`- [Menu](${absolute('/menu')}): full drinks and food menu; ${absolute('/menu?item=<slug>')} opens one item`)
-  lines.push(`- [Journal](${absolute('/journal')}): stories, artists, Bushehr culture`)
-  lines.push(`- [Voices](${absolute('/voices')}): moderated voice messages from guests`)
+  // sections switched off in «موتورخانه» are not listed
+  if (!off.includes('about')) lines.push(`- [About](${absolute('/about')}): the café, where and when, questions guests ask`)
+  if (!off.includes('menu')) lines.push(`- [Menu](${absolute('/menu')}): full drinks and food menu; ${absolute('/menu?item=<slug>')} opens one item`)
+  if (!off.includes('journal')) lines.push(`- [Journal](${absolute('/journal')}): stories, artists, Bushehr culture`)
+  if (!off.includes('voices')) lines.push(`- [Voices](${absolute('/voices')}): moderated voice messages from guests`)
   if (!full) lines.push(`- [Full text](${absolute('/llms-full.txt')}): this file plus every menu item's link and every story in full`)
   lines.push('')
 
@@ -86,7 +89,7 @@ export async function llmsText({ full = false } = {}) {
   if (menu.settings.offMenuNote) lines.push('', menu.settings.offMenuNote)
   lines.push('')
 
-  if (posts.docs.length) {
+  if (posts.docs.length && !off.includes('journal')) {
     lines.push('## Journal')
     for (const p of posts.docs) {
       const url = absolute(`/journal/${p.slug}`)

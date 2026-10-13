@@ -1,0 +1,545 @@
+/* ═══════════════════ «موتورخانه‌ی لنج»: the developer's engine room.
+   Below deck of a Bushehr dhow: brass switch plates riveted to a night-blue bulkhead, a lamp on
+   each plate (palm = running, sky = read-only, saffron = under repair, red = off), levers
+   with a stop per mode, and the engine log kept in chalk at the end. */
+
+.room {
+  --brass: color-mix(in oklab, var(--saffron) 62%, var(--walnut));
+  --brass-hi: color-mix(in oklab, var(--saffron) 70%, var(--cream));
+  --brass-lo: color-mix(in oklab, var(--walnut) 80%, black);
+  display: grid;
+  gap: 20px;
+  padding-block-end: 96px;
+  color: var(--cream);
+}
+
+/* ─────────── head */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding-block-end: 14px;
+  border-block-end: 1px solid rgb(255 255 255 / 0.08);
+}
+/* a pressure gauge: brass ring, cream face, a needle resting in the green */
+.gauge {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--abi-900), var(--abi-900)) 50% 50% / 2px 18px no-repeat,
+    radial-gradient(circle, var(--cream) 0 58%, var(--brass-hi) 60% 72%, var(--brass-lo) 74%);
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.9);
+  transform: rotate(-38deg);
+}
+.gauge::after {
+  /* the green arc */
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-block-start-color: var(--palm);
+}
+.headText {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 6vw, 2.2rem);
+  line-height: 1.15;
+  font-weight: 400;
+  color: var(--brass-hi);
+}
+.line {
+  color: var(--abi-200);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.lock {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--brass);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--brass-hi);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast) var(--ease-stamp);
+}
+.lock:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+.lock:active {
+  transform: scale(0.96);
+}
+.forced {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--red) 22%, transparent);
+  color: var(--cream);
+  font-weight: 700;
+}
+
+/* ─────────── the board */
+
+.board {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 900px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1400px) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* a brass plate with four rivets */
+.plate {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px 18px 18px;
+  border-radius: 16px;
+  color: var(--abi-950);
+  background:
+    radial-gradient(circle at 12px 12px, var(--brass-lo) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 12px) 12px, var(--brass-lo) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 12px calc(100% - 12px), var(--brass-lo) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--brass-lo) 0 2.5px, transparent 3.5px),
+    linear-gradient(160deg, var(--brass-hi), var(--brass) 55%, color-mix(in oklab, var(--brass) 80%, var(--brass-lo)));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -2px 0 rgb(0 0 0 / 0.18),
+    0 14px 26px -18px rgb(0 0 0 / 0.95);
+}
+.plateHead {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+}
+.lamp {
+  grid-row: span 2;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--palm);
+  box-shadow:
+    0 0 0 3px var(--brass-lo),
+    0 0 14px 2px color-mix(in oklab, var(--palm) 70%, transparent);
+}
+.lamp[data-mode='readonly'] {
+  background: var(--sky);
+  box-shadow:
+    0 0 0 3px var(--brass-lo),
+    0 0 14px 2px color-mix(in oklab, var(--sky) 70%, transparent);
+}
+.lamp[data-mode='maintenance'] {
+  background: var(--saffron);
+  box-shadow:
+    0 0 0 3px var(--brass-lo),
+    0 0 14px 2px color-mix(in oklab, var(--saffron) 80%, transparent);
+}
+.lamp[data-mode='off'] {
+  background: var(--red);
+  box-shadow:
+    0 0 0 3px var(--brass-lo),
+    0 0 10px 1px color-mix(in oklab, var(--red) 60%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lamp[data-mode='maintenance'] {
+    animation: blink 1.6s ease-in-out infinite;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+.plateName {
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.plateHint {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--abi-950) 72%, transparent);
+}
+
+/* ─────────── a lever: a slot of stops on the plate */
+
+.lever {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.leverName {
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: color-mix(in oklab, var(--abi-950) 80%, transparent);
+}
+.stops {
+  display: grid;
+  grid-template-columns: repeat(var(--stops, 3), minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--abi-950);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.6);
+}
+.stop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  color: var(--abi-200);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.25;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-fast) var(--ease-stamp);
+}
+.stop:active {
+  transform: scale(0.96);
+}
+.stopInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.stop:has(.stopInput:focus-visible) {
+  outline: 3px solid var(--focus, var(--sky));
+  outline-offset: 2px;
+}
+/* the lit stop: the lever's brass knob sits here, its lamp colour on the edge */
+.stop:has(.stopInput:checked) {
+  background: linear-gradient(var(--brass-hi), var(--brass));
+  color: var(--abi-950);
+  box-shadow: inset 0 -3px 0 var(--palm);
+}
+.stop[data-mode='readonly']:has(.stopInput:checked) {
+  box-shadow: inset 0 -3px 0 var(--sky);
+}
+.stop[data-mode='maintenance']:has(.stopInput:checked) {
+  box-shadow: inset 0 -3px 0 var(--saffron);
+}
+.stop[data-mode='off']:has(.stopInput:checked) {
+  background: linear-gradient(color-mix(in oklab, var(--red) 70%, var(--cream)), var(--red));
+  color: var(--cream);
+  box-shadow: none;
+}
+.leverHint {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--abi-950) 75%, transparent);
+}
+
+/* ─────────── the engine log, in chalk */
+
+.logbook {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.logTitle {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--brass-hi);
+}
+.logHint {
+  color: var(--abi-200);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.log {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.logLine {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, auto) 1fr;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-block-end: 1px dashed rgb(255 255 255 / 0.1);
+  font-size: 0.9rem;
+}
+.logWhen {
+  color: var(--abi-300);
+  font-weight: 700;
+}
+.logWhat {
+  font-weight: 800;
+}
+.logLine[data-event='fail'] .logWhat,
+.logLine[data-event='locked'] .logWhat {
+  color: color-mix(in oklab, var(--red) 55%, var(--cream));
+}
+.logDevice {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+  color: var(--abi-300);
+  font-size: 0.75rem;
+  text-align: end;
+}
+.logHome {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--abi-100);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ─────────── toast (the rooms' own, on the bulkhead) */
+
+.toast {
+  position: fixed;
+  z-index: 80;
+  inset-inline: 16px;
+  bottom: calc(var(--nav-h, 68px) + env(safe-area-inset-bottom) + 24px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-weight: 700;
+  box-shadow: 0 16px 34px -14px rgb(0 0 0 / 0.8);
+}
+@media (min-width: 1024px) {
+  .toast {
+    bottom: 24px;
+    inset-inline-start: calc(var(--rail-w, 252px) + 24px);
+  }
+}
+.toast[data-tone='error'] {
+  background: #fbe9e5;
+  color: var(--red-ink);
+}
+.toast span {
+  flex: 1;
+}
+.undo {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--abi-700);
+  font: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* ─────────── the hatch: the engine room's round steel door */
+
+.doorRoom {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding-block: 24px;
+}
+.hatch {
+  --steel: color-mix(in oklab, var(--graphite) 60%, var(--abi-800));
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  width: min(340px, 88vw);
+  aspect-ratio: 1;
+  padding: 48px 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--abi-800) 0 60%, var(--steel) 61% 100%);
+  box-shadow:
+    inset 0 0 0 10px var(--steel),
+    inset 0 0 0 12px rgb(255 255 255 / 0.12),
+    0 30px 60px -30px rgb(0 0 0);
+  color: var(--cream);
+  text-align: center;
+}
+/* eight bolts round the rim */
+.bolts,
+.bolts::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.bolts {
+  background:
+    radial-gradient(circle at 50% 4%, var(--abi-200) 0 4px, transparent 5px),
+    radial-gradient(circle at 50% 96%, var(--abi-200) 0 4px, transparent 5px),
+    radial-gradient(circle at 4% 50%, var(--abi-200) 0 4px, transparent 5px),
+    radial-gradient(circle at 96% 50%, var(--abi-200) 0 4px, transparent 5px);
+}
+.bolts::before {
+  content: '';
+  transform: rotate(45deg);
+  background: inherit;
+}
+.hatchTitle {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: color-mix(in oklab, var(--saffron) 70%, var(--cream));
+}
+.hatchLabel {
+  color: var(--abi-200);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.code {
+  width: 9.5ch;
+  min-height: 52px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--abi-950);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.code:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 3px;
+}
+/* the hatch wheel */
+.wheel {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(color-mix(in oklab, var(--saffron) 70%, var(--cream)), color-mix(in oklab, var(--saffron) 62%, var(--walnut)));
+  color: var(--abi-950);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-stamp);
+}
+.wheel:active {
+  transform: scale(0.96);
+}
+.wheel:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.doorError {
+  color: color-mix(in oklab, var(--red) 45%, var(--cream));
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* ─────────── a room under repair (its door stays on the home page) */
+
+.closed {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 22px;
+  min-height: 60vh;
+  text-align: center;
+}
+.closedSign {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  max-width: 22rem;
+  margin-block-start: 56px;
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow:
+    inset 0 0 0 3px var(--cream),
+    inset 0 0 0 5px color-mix(in oklab, var(--abi-900) 25%, transparent),
+    0 18px 30px -18px rgb(0 0 0 / 0.9);
+  transform-origin: 50% -56px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .closedSign {
+    animation: sway 2.6s var(--ease-light) both;
+  }
+}
+@keyframes sway {
+  0% {
+    transform: rotate(-5deg);
+  }
+  35% {
+    transform: rotate(3deg);
+  }
+  65% {
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.closedChain {
+  position: absolute;
+  inset-inline: 22%;
+  top: -56px;
+  height: 58px;
+  border: 2px dashed var(--abi-300);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.closedTitle {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.closedLine {
+  font-weight: 700;
+}
+.closedHome {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--abi-100);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

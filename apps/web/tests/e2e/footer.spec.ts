@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
 // «زیر نهنگ»: the footer under the café's ceiling (modules/site/components/SiteFooter.tsx).
 test('footer: hours, place and links in the light frame; the necklace goes back up', async ({ page }) => {
@@ -12,9 +13,12 @@ test('footer: hours, place and links in the light frame; the necklace goes back 
   await expect(footer.getByText('ساعت‌ها')).toBeVisible()
   // the live line comes from the hours the manager entered, in Bushehr's time
   await expect(footer.getByText(/الان (باز|بسته) است|دقیقه تا بستن/)).toBeVisible()
-  for (const href of ['/menu', '/journal', '/voices', '/surveys', '/about', '/privacy']) {
+  // a section switched off in «موتورخانه» (the journal, at first) leaves the footer
+  const journal = await isOn('/journal')
+  for (const href of ['/menu', ...(journal ? ['/journal'] : []), '/voices', '/surveys', '/about', '/privacy']) {
     await expect(footer.locator(`a[href="${href}"]`)).toBeVisible()
   }
+  if (!journal) await expect(footer.locator('a[href="/journal"]')).toHaveCount(0)
 
   // no sideways scroll at any width the footer is drawn for
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

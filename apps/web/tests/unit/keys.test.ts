@@ -1,7 +1,7 @@
 import type { Field } from 'payload'
 import { describe, expect, it } from 'vitest'
 import { guardFields } from '@/lib/fields/keyAccess'
-import { holds, KEY_NAMES, keysOf, LEGACY_ROLE_KEYS, PRESETS, presetOf } from '@/modules/identity/keys'
+import { grantedKeys, holds, KEY_NAMES, keysOf, LEGACY_ROLE_KEYS, PRESETS, presetOf } from '@/modules/identity/keys'
 
 describe('«تابلوی کلیدها»: who holds which keys', () => {
   it('explicit keys win; unknown values are ignored', () => {
@@ -14,7 +14,7 @@ describe('«تابلوی کلیدها»: who holds which keys', () => {
   })
 
   it('v1 accounts keep working through the role mapping until their ring is first edited', () => {
-    expect([...keysOf({ roles: ['admin'] })]).toEqual(KEY_NAMES)
+    expect([...grantedKeys({ roles: ['admin'] })]).toEqual(KEY_NAMES)
     expect([...keysOf({ roles: ['moderator'] })]).toEqual(['voices', 'surveys'])
     expect(keysOf({ roles: ['editor'] }).has('staff')).toBe(false)
     expect([...keysOf({ keys: ['today'], roles: ['admin'] })]).toEqual(['today']) // explicit keys replace roles

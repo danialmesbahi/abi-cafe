@@ -8,7 +8,8 @@ import { cookies } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
 import { cleanFa } from '@/lib/persian'
 import { clientIp, forgetRate, rateLimit } from '@/lib/security'
-import { KEY_NAMES, TAG_INKS, type KeyName, type TagInk } from '@/modules/identity/keys'
+import { grantedKeys, KEY_NAMES, TAG_INKS, type KeyName, type TagInk } from '@/modules/identity/keys'
+import { offKeys } from '@/modules/engine/state'
 import { waitingVoices } from './doors'
 import { cookieName, currentSessionId, getStaff, onThisSite, setSessionCookie } from './session'
 
@@ -259,12 +260,16 @@ export async function createPersonAction(input: {
 
 export async function setKeysAction(id: number, keys: string[]): Promise<ActionResult<{ keys: KeyName[] }>> {
   const me = await keeper()
-  const clean = keys.filter((k): k is KeyName => KEY_NAMES.includes(k as KeyName))
+  const off = offKeys()
   const payload = await getPayloadClient()
   try {
+    // keys of rooms switched off in «موتورخانه» are not on the board: whoever had one keeps it for when it comes back
+    const before = await payload.findByID({ collection: 'users', id, depth: 0, user: me, overrideAccess: false })
+    const kept = [...grantedKeys(before)].filter((k) => off.has(k))
+    const clean = [...new Set([...keys.filter((k): k is KeyName => KEY_NAMES.includes(k as KeyName) && !off.has(k as KeyName)), ...kept])]
     const doc = await payload.update({ collection: 'users', id, data: { keys: clean }, user: me, overrideAccess: false })
     revalidatePath('/counter/keys')
-    return { ok: true, keys: (doc.keys ?? []) as KeyName[] }
+    return { ok: true, keys: ((doc.keys ?? []) as KeyName[]).filter((k) => !off.has(k)) }
   } catch (e) {
     return { ok: false, error: say(e) }
   }

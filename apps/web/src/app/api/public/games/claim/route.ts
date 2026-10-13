@@ -2,6 +2,7 @@ import { passClaimSchema } from '@abi/contracts'
 import { normalizePassCode } from '@abi/contracts/games'
 import { ipHash, json, overLimit, rateLimit, sameOrigin } from '@/lib/security'
 import { claimPass } from '@/modules/games/passes'
+import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,8 @@ export const dynamic = 'force-dynamic'
  */
 const MISSES = [20, 10 * 60_000] as const
 export async function POST(req: Request) {
+  const closed = await apiGate('games', req.method)
+  if (closed) return closed
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const ip = ipHash(req.headers)
   const flood = rateLimit(`pass:${ip}`, 200, 10 * 60_000)

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import { holds, type KeyName } from '@/modules/identity/keys'
 import { getStaff, type Staff } from '../session'
+import { pausedKeys } from '@/modules/engine/state'
 
 export type Done<T = object> = ({ ok: true } & T) | { ok: false; error: string }
 
@@ -15,6 +16,8 @@ export async function actor(...keys: KeyName[]): Promise<Staff> {
   const staff = await getStaff()
   if (!staff) redirect('/counter/login')
   if (keys.length && !holds(staff, ...keys)) throw new Error('این کار در دسترسی تو نیست.')
+  const paused = pausedKeys()
+  if (keys.length && keys.every((k) => paused.has(k))) throw new Error('این بخش فعلاً در دست تعمیر است.')
   return staff
 }
 

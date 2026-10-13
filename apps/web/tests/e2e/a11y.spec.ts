@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
 const pages = ['/', '/menu', '/journal', '/journal/espresso-ratios', '/voices', '/voices/record', '/surveys', '/privacy', '/about', '/counter/login']
 
 for (const path of pages) {
   test(`a11y: ${path} has no serious or critical axe violations`, async ({ page }) => {
+    if (path.startsWith('/journal')) test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path)
     await page.waitForLoadState('networkidle')

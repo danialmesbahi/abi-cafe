@@ -7,7 +7,7 @@ import { track } from '@/modules/analytics/client'
 import { CardStamp } from '@/modules/members/components/CardStamp'
 import { Logo } from '@/ui/Logo'
 import { Whale } from '@/ui/Whale'
-import { NAV } from './nav'
+import { NAV as ALL_NAV } from './nav'
 import styles from './chrome.module.css'
 
 /**
@@ -21,7 +21,8 @@ import styles from './chrome.module.css'
 const MOVES = { blow: 1600, breach: 1600, wave: 1500, wander: 4400 } as const
 type Move = keyof typeof MOVES | 'play'
 
-export function SailNav() {
+export function SailNav({ hidden = [] }: { hidden?: string[] }) {
+  const NAV = ALL_NAV.filter((n) => !hidden.includes(n.key))
   const path = useSitePath()
   const inMenu = path === '/m' || path.startsWith('/m/')
   const here = inMenu ? NAV.findIndex((n) => n.key === 'menu') : NAV.findIndex((n) => path === n.href || path.startsWith(`${n.href}/`))

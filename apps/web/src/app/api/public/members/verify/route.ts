@@ -3,6 +3,7 @@ import { normalizeMobile, normalizeOtp } from '@abi/contracts/members'
 import { ipHash, json, overLimit, rateLimit, sameOrigin } from '@/lib/security'
 import { verifyCode } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
+import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,8 @@ export const dynamic = 'force-dynamic'
  */
 const MISSES = [40, 3600_000] as const
 export async function POST(req: Request) {
+  const closed = await apiGate('members', req.method)
+  if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const ip = ipHash(req.headers)

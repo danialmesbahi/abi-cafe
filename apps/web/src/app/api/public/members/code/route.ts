@@ -3,6 +3,7 @@ import { normalizeMobile } from '@abi/contracts/members'
 import { ipHash, json, rateLimit, sameOrigin, verifyFormToken } from '@/lib/security'
 import { requestCode } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
+import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +13,8 @@ export const dynamic = 'force-dynamic'
  * limits (one a minute, five a day) an address may ask for 30 an hour (a whole café shares one).
  */
 export async function POST(req: Request) {
+  const closed = await apiGate('members', req.method)
+  if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const body = memberCodeSchema.safeParse(await req.json().catch(() => null))

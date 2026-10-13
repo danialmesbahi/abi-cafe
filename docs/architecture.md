@@ -142,7 +142,34 @@ POSTs); honeypot + signed form tokens with minimum age; in-process burst limits 
 per-visitor caps in Postgres; audio magic-byte sniffing (MIME never trusted); random
 server-side filenames; daily-rotating salted IP hashes (raw IPs never stored); CSV export
 formula-injection guard; consent enforced server-side (a voice without publication
-consent cannot be approved); audit log for moderation and publishing.
+consent cannot be approved); audit log for moderation and publishing. The one exception to "no raw IPs" is the
+engine room's own log below (only the owner's panel entries and wrong codes).
+
+## «موتورخانه»: the developer's switches
+
+`modules/engine`. One list of sections (`sections.ts`), each with a guest side (page paths, its
+public API) and/or a counter side (its keys). Guest modes: on, read-only (pages stay, public
+writes answer 503), under repair (proxy answers 503 + Retry-After with the door sign), off
+(404, and gone from header, footer, home page, sitemap, llms.txt, manifest shortcuts, share
+cards, menu story links). Counter modes: on, under repair (door stays, room and its writes
+closed), off (nobody holds the key: `keysOf()` drops it, so doors, rooms, actions and Payload
+access all close; the key board hides it and keeps it on people's rings for later).
+The journal starts off (`DEFAULT_MODES`).
+
+- Stored in the `engine-room` global and `engine-log` collection, both closed to every
+  Payload route (`access: false`); only `engine/server.ts` touches them, with `overrideAccess`.
+- In force per process in `globalThis` (`state.ts`): Payload's `onInit` loads it, every change
+  reloads it, and it is re-read at most a minute old, so the proxy, access rules and pages agree.
+  Each section's layout (`SectionGate`) and each public route (`apiGate`) check again.
+- `ENGINE_FORCE_OFF=journal,voices` on the server forces sections off above the panel.
+- The panel, `/counter/engine`, exists only for the account named in `ENGINE_OWNER` (username
+  or email), never a key: the proxy asks Payload who is signed in and answers everyone else
+  the same 404 as any unknown address. Entry needs a TOTP code (`ENGINE_TOTP_SECRET`, made by
+  `node scripts/engine-setup.mjs`), good once, five wrong codes lock it for 15 minutes; the
+  panel session is a 30-minute HMAC cookie bound to that sign-in's Payload session, path
+  `/counter/engine`, SameSite strict. Every action re-checks all of it. Every entry, wrong
+  code and switch is written to the log (time, IP, browser) shown in the panel.
+- Without both env values the panel does not exist on that server.
 
 ## Analytics
 

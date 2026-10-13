@@ -5,6 +5,8 @@ import { cache } from 'react'
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
 import { holds, keysOf, type KeyName } from '@/modules/identity/keys'
+import { pausedKeys } from '@/modules/engine/state'
+import { ensureEngine } from '@/modules/engine/server'
 import type { User } from '@/payload-types'
 
 /**
@@ -37,7 +39,11 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   const { user } = await payload.auth({ headers: h })
   if (!user || user.collection !== 'users' || (user as User).active === false) return null
   const u = user as User
-  return { ...u, keysHeld: [...keysOf(u)] }
+  await ensureEngine()
+  // keys of rooms switched off in «موتورخانه» are not held at all while off (here, in the side
+  // panel, on the doors and in every action), so they leave the object passed to the browser too
+  const held = [...keysOf(u)]
+  return { ...u, keys: held, roles: [], keysHeld: held }
 })
 
 /** Page guard: signed in (and, optionally, holding one of these keys); otherwise back to the door. */
@@ -49,6 +55,9 @@ export async function requireStaff(...keys: KeyName[]): Promise<Staff> {
     if (!path.startsWith('/counter/me')) redirect('/counter/me?first=1')
   }
   if (keys.length && !holds(staff, ...keys)) redirect('/counter')
+  // a room under repair in «موتورخانه»: its door stays, the room shows a closed sign
+  const paused = pausedKeys()
+  if (keys.length && keys.every((k) => paused.has(k))) redirect(`/counter/closed?room=${keys[0]}`)
   return staff
 }
 

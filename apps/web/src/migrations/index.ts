@@ -16,6 +16,7 @@ import * as migration_20261007_004153_v14_menu_choices from './20261007_004153_v
 import * as migration_20261007_015741_v15_members from './20261007_015741_v15_members';
 import * as migration_20261013_041521_v16_staff_notes from './20261013_041521_v16_staff_notes';
 import * as migration_20261013_041522_v17_tasks_key from './20261013_041522_v17_tasks_key';
+import * as migration_20261013_053221_v18_engine_room from './20261013_053221_v18_engine_room';
 
 export const migrations = [
   {
@@ -101,11 +102,16 @@ export const migrations = [
   {
     up: migration_20261013_041521_v16_staff_notes.up,
     down: migration_20261013_041521_v16_staff_notes.down,
-    name: '20261013_041521_v16_staff_notes'
+    name: '20261013_041521_v16_staff_notes',
   },
   {
     up: migration_20261013_041522_v17_tasks_key.up,
     down: migration_20261013_041522_v17_tasks_key.down,
-    name: '20261013_041522_v17_tasks_key'
+    name: '20261013_041522_v17_tasks_key',
+  },
+  {
+    up: migration_20261013_053221_v18_engine_room.up,
+    down: migration_20261013_053221_v18_engine_room.down,
+    name: '20261013_053221_v18_engine_room'
   },
 ];

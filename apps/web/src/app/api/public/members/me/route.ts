@@ -5,11 +5,14 @@ import { cleanFa } from '@/lib/persian'
 import { ipHash, json, rateLimit, sameOrigin, sniffImage } from '@/lib/security'
 import { currentMember, deleteMember, updateProfile, type ProfileChange } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
+import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
 /** GET /api/public/members/me: the card this phone holds (401 when none). */
 export async function GET() {
+  const closed = await apiGate('members', 'GET')
+  if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   const me = await currentMember()
   return me ? json({ member: me.view }) : json({ error: 'signed_out' }, 401)
@@ -20,6 +23,8 @@ export async function GET() {
  * The guest writes their own card. The photo is checked by its bytes, then re-encoded by Payload.
  */
 export async function POST(req: Request) {
+  const closed = await apiGate('members', req.method)
+  if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const burst = rateLimit(`member-me:${ipHash(req.headers)}`, 30, 10 * 60_000)

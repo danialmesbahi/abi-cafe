@@ -10,6 +10,7 @@ import { WebVitals } from '@/modules/analytics/WebVitals'
 import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
+import { offSections } from '@/modules/engine/server'
 import { getPriceRange, getSiteSettings } from '@/modules/site/queries'
 import { AppFeel } from '@/ui/AppFeel'
 import { BackToTop } from '@/ui/BackToTop'
@@ -62,7 +63,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const meta = localeMeta[locale]
-  const [site, priceRange] = await Promise.all([getSiteSettings(locale), getPriceRange(locale).catch(() => undefined)])
+  const [site, priceRange, hidden] = await Promise.all([getSiteSettings(locale), getPriceRange(locale).catch(() => undefined), offSections()])
 
   return (
     <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
@@ -70,11 +71,11 @@ export default async function SiteLayout({ children, params }: { children: React
         <a className="skip-link" href="#main">
           پرش به محتوای اصلی
         </a>
-        <SiteHeader />
+        <SiteHeader hidden={hidden} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <SiteFooter site={site} />
+        <SiteFooter site={site} hidden={hidden} />
         <MiniPlayer />
         <AnalyticsTracker />
         <WebVitals />

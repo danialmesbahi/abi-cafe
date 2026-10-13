@@ -3,6 +3,8 @@ import type { CollectionSlug, GlobalSlug, Where } from 'payload'
 import { getPayloadClient } from '@/lib/payload'
 import { absolute } from '@/lib/site'
 import { getMenu } from '@/modules/menu/queries'
+import { offSections } from '@/modules/engine/server'
+import { sectionOfPath } from '@/modules/engine/sections'
 
 export const revalidate = 3600
 
@@ -24,6 +26,16 @@ const newest = (...dates: (Date | undefined)[]) => {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // sections switched off in «موتورخانه» leave the sitemap (and so, in time, the search results)
+  const off = await offSections()
+  const open = (list: MetadataRoute.Sitemap) => list.filter((e) => {
+    const section = sectionOfPath(new URL(e.url).pathname)
+    return !section || !off.includes(section)
+  })
+  return open(await everything())
+}
+
+async function everything(): Promise<MetadataRoute.Sitemap> {
   const base = (dates: Partial<Record<'home' | 'menu' | 'journal' | 'voices' | 'about', Date>> = {}, menuImages?: string[]): MetadataRoute.Sitemap => [
     { url: absolute('/'), lastModified: dates.home, changeFrequency: 'daily', priority: 1 },
     // the menu's drawings, so «چای کرک» or «آفوگاتو» in image search can lead to the café

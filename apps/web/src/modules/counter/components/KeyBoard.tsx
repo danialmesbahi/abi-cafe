@@ -47,7 +47,7 @@ function Face({ p, size }: { p: Pick<PersonVM, 'name' | 'photo' | 'tagInk'>; siz
  * «کارکنان و دسترسی‌ها»: everyone who works at the café, as a card with their face, their role
  * and the marks of the sections they may open. Tap someone to change what they can do.
  */
-export function KeyBoard({ people: initial, loginUrl }: { people: PersonVM[]; loginUrl: string }) {
+export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: PersonVM[]; loginUrl: string; hidden?: KeyName[] }) {
   const router = useRouter()
   const [people, setPeople] = useState(initial)
   const [openId, setOpenId] = useState<number | null>(null)
@@ -163,6 +163,7 @@ export function KeyBoard({ people: initial, loginUrl }: { people: PersonVM[]; lo
       )}
 
       <PersonSheet
+        hidden={hidden}
         person={open}
         onClose={() => setOpenId(null)}
         onKeys={applyKeys}
@@ -230,6 +231,7 @@ function Swatches({ ink, onPick, labelledBy }: { ink: string; onPick: (t: string
 }
 
 function PersonSheet({
+  hidden,
   person,
   onClose,
   onKeys,
@@ -237,6 +239,8 @@ function PersonSheet({
   onSaved,
   onError,
 }: {
+  /** keys whose rooms are switched off in «موتورخانه»: not offered while off */
+  hidden: KeyName[]
   person: PersonVM | null
   onClose: () => void
   onKeys: (p: PersonVM, keys: KeyName[], text: string) => Promise<void>
@@ -336,7 +340,7 @@ function PersonSheet({
           <div key={ring.ring} className={styles.ringGroup}>
             <span className={styles.ringName}>{ring.label}</span>
             <div className={styles.keys}>
-              {KEYS.filter((k) => k.ring === ring.ring).map((k) => {
+              {KEYS.filter((k) => k.ring === ring.ring && !hidden.includes(k.key)).map((k) => {
                 const held = p.keys.includes(k.key)
                 const locked = p.isMe && k.key === 'staff'
                 return (

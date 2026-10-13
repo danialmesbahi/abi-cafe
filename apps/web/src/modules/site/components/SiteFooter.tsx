@@ -20,10 +20,15 @@ const Arrow = () => (
  * the whale-tail necklace hanging from the frame's far corner as the way back up. On the site's paper by day;
  * after sunset the frame's light strip comes on and lights the whale (FooterRoom).
  */
-export function SiteFooter({ site }: { site: SiteSetting }) {
+export function SiteFooter({ site, hidden = [] }: { site: SiteSetting; hidden?: string[] }) {
   const hours = site.hours ?? []
   const rows = hoursRows(hours)
-  const links = [...NAV.map((n) => ({ href: n.href, label: n.label })), { href: '/about', label: 'درباره آبی' }, ...(membersEnabled() ? [{ href: '/me', label: 'کارت آبی' }] : [])]
+  // sections switched off in «موتورخانه» leave the footer too
+  const links = [
+    ...NAV.filter((n) => !hidden.includes(n.key)).map((n) => ({ href: n.href, label: n.label })),
+    ...(hidden.includes('about') ? [] : [{ href: '/about', label: 'درباره آبی' }]),
+    ...(membersEnabled() && !hidden.includes('members') ? [{ href: '/me', label: 'کارت آبی' }] : []),
+  ]
 
   return (
     <FooterRoom>

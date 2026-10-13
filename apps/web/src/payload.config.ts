@@ -33,6 +33,8 @@ import { MenuItems } from './modules/menu/collections/MenuItems'
 import { MenuChoices } from './modules/menu/collections/MenuChoices'
 import { StaffPhotos } from './modules/identity/collections/StaffPhotos'
 import { HomePage, SiteSettings } from './modules/site/globals'
+import { EngineLog, EngineRoom } from './modules/engine/collections'
+import { bootEngine } from './modules/engine/boot'
 import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
 import { Surveys } from './modules/surveys/collections/Surveys'
 import { VoicePhotos } from './modules/voices/collections/VoicePhotos'
@@ -125,8 +127,14 @@ export default buildConfig({
     Tracks,
     // analytics
     AnalyticsEvents,
+    // «موتورخانه» (the developer's switches; closed to everyone through Payload)
+    EngineLog,
   ],
-  globals: [SiteSettings, HomePage],
+  globals: [SiteSettings, HomePage, EngineRoom],
+  // «موتورخانه»: the switches are in force from the first request on (proxy, access rules, pages)
+  onInit: async (payload) => {
+    await bootEngine(payload)
+  },
   editor: lexicalEditor(),
   graphQL: { disable: true },
   upload: { limits: { fileSize: 15 * 1024 * 1024 } },

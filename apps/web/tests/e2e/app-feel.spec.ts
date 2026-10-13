@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
 /**
  * Abi behaves like an app: a long press or a drag picks nothing up (no text selection, no
@@ -24,6 +25,7 @@ test('nothing is picked up by a long press or a drag; form fields still select',
 })
 
 test("a journal article's words can be selected and copied; its pictures still can't", async ({ page }) => {
+  test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
   await page.goto('/journal/espresso-ratios', { waitUntil: 'networkidle' })
   const body = page.locator('#article [data-selectable]').last()
   await expect(body).toHaveCSS('user-select', 'text')

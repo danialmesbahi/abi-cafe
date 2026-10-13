@@ -2,11 +2,14 @@ import { guestNameSchema } from '@abi/contracts'
 import { cleanFa } from '@/lib/persian'
 import { ipHash, json, rateLimit, sameOrigin } from '@/lib/security'
 import { currentPass, guestTicket, nameGuest } from '@/modules/games/passes'
+import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
 /** POST /api/public/games/me  { name, avatar }: the name and drink a guest plays under. */
 export async function POST(req: Request) {
+  const closed = await apiGate('games', req.method)
+  if (closed) return closed
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const burst = rateLimit(`pass-me:${ipHash(req.headers)}`, 20, 10 * 60_000)
   if (!burst.ok) return json({ error: 'rate_limited' }, 429)

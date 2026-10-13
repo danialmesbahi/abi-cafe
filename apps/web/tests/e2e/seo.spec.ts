@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
 const ld = async (page: import('@playwright/test').Page) =>
   (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => {
@@ -33,7 +34,8 @@ test('menu: Menu schema with sections and items, canonical /menu even from QR al
 })
 
 test('every page keeps the share card: picture, name and its own address', async ({ page }) => {
-  for (const path of ['/menu', '/journal', '/voices', '/journal/espresso-ratios']) {
+  const journal = await isOn('/journal')
+  for (const path of ['/menu', '/voices', ...(journal ? ['/journal', '/journal/espresso-ratios'] : [])]) {
     await page.goto(path)
     await expect(page.locator('meta[property="og:image"]').first(), path).toHaveAttribute('content', /^https?:\/\//)
     await expect(page.locator('meta[property="og:site_name"]'), path).toHaveAttribute('content', 'کافه آبی')
@@ -42,6 +44,7 @@ test('every page keeps the share card: picture, name and its own address', async
 })
 
 test('journal: story titles sit right under the page title (h1 → h2)', async ({ page }) => {
+  test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
   await page.goto('/journal')
   await expect(page.locator('main h3')).toHaveCount(0)
   expect(await page.locator('main article h2').count()).toBeGreaterThan(0)
@@ -60,6 +63,7 @@ test('about: the café in its own words, linked from the footer', async ({ page 
 })
 
 test('article: BlogPosting + breadcrumbs', async ({ page }) => {
+  test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
   await page.goto('/journal/espresso-ratios')
   const data = await ld(page)
   expect(data.find((d) => d['@type'] === 'BlogPosting')?.headline).toBe('اسپرسو را چطور بخواهیم؟')
@@ -76,7 +80,9 @@ test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
   expect(robots).not.toMatch(/Disallow: \/m\n/) // must not block /menu by prefix
   const sitemap = await (await request.get('/sitemap.xml')).text()
   expect(sitemap).toContain('/menu</loc>')
-  expect(sitemap).toContain('/journal/espresso-ratios</loc>')
+  // the journal is listed only while «موتورخانه» has it on
+  if (await isOn('/journal')) expect(sitemap).toContain('/journal/espresso-ratios</loc>')
+  else expect(sitemap).not.toContain('/journal')
   const llms = await request.get('/llms.txt')
   expect(llms.headers()['content-type']).toContain('text/plain')
   const text = await llms.text()
@@ -85,7 +91,8 @@ test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
   expect(text).toContain('/llms-full.txt')
   const full = await (await request.get('/llms-full.txt')).text()
   expect(full).toMatch(/\/menu\?item=/)
-  expect(full).toContain('## Journal')
+  if (await isOn('/journal')) expect(full).toContain('## Journal')
+  else expect(full).not.toContain('/journal')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest.dir).toBe('rtl')
   expect(manifest.start_url).toBe('/')
@@ -118,7 +125,7 @@ test('menu: searchable title, item links and the café price range', async ({ pa
 })
 
 test('share cards are drawn for known pages only', async ({ request }) => {
-  for (const path of ['/card/menu.png', '/card/about.png', '/card/journal/espresso-ratios.png']) {
+  for (const path of ['/card/menu.png', '/card/about.png', ...((await isOn('/journal')) ? ['/card/journal/espresso-ratios.png'] : [])]) {
     const res = await request.get(path)
     expect(res.status(), path).toBe(200)
     expect(res.headers()['content-type'], path).toBe('image/png')

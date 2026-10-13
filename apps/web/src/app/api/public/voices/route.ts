@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto'
 import { isAllowedAudioMime, isAllowedPhotoMime, VOICE_LIMITS, VOICE_PHOTO_LIMITS, voiceSubmissionSchema } from '@abi/contracts'
 import { getPayloadClient } from '@/lib/payload'
 import { CONTAINER_MIME, LIMIT_SCALE, ipHash, json, rateLimit, sameOrigin, sniffAudio, sniffImage, verifyFormToken } from '@/lib/security'
+import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -13,6 +14,8 @@ const DAILY_LIMIT_PER_VISITOR = 8
  * Every submission lands as `pending`; nothing becomes public without a moderator.
  */
 export async function POST(req: Request) {
+  const closed = await apiGate('voices', req.method)
+  if (closed) return closed
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
 
   const ip = ipHash(req.headers)

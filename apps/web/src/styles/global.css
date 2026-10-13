@@ -83,6 +83,8 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
+  /* the page's own layer: the footer sits under it (z-index -1) and stays clickable */
+  isolation: isolate;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-text);

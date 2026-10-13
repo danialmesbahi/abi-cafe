@@ -16,7 +16,12 @@
   --drop: 56px;
   --cord: 14px;
 
+  /* Under the page, never over it: fixed UI that lives inside an isolated part of <main> (the
+     menu's dock, tray and toasts) can't climb out of it, so as a later sibling on the same layer
+     the footer painted over it at the bottom of the page. Nothing in flow overlaps the footer,
+     and body is isolated (global.css), so it still paints over the page's paper and takes taps. */
   position: relative;
+  z-index: -1;
   margin-block-start: var(--s3);
   background: var(--paper);
   color: var(--ink);

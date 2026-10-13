@@ -74,6 +74,8 @@ services:
       ENGINE_OWNER: ${ENGINE_OWNER:-}
       ENGINE_TOTP_SECRET: ${ENGINE_TOTP_SECRET:-}
       ENGINE_FORCE_OFF: ${ENGINE_FORCE_OFF:-}
+    volumes:
+      - webcache:/app/apps/web/.next/cache
     depends_on:
       postgres: { condition: service_healthy }
       s3: { condition: service_started }
@@ -128,5 +130,6 @@ services:
 volumes:
   pgdata:
   s3data:
+  webcache:
   caddy_data:
   caddy_config:

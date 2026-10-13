@@ -78,7 +78,11 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: '14mb' } },
   transpilePackages: ['@abi/tokens', '@abi/contracts'],
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // WebP only: AVIF takes seconds per image to encode on the small server, so the first
+    // visitor after a deploy waited for every picture. One format also lets the CDN cache
+    // each image URL without varying on Accept.
+    formats: ['image/webp'],
+    minimumCacheTTL: 7 * 24 * 60 * 60,
     deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 2000],
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],
   },

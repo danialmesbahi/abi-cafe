@@ -29,10 +29,20 @@ main() {
   git -C "$repo" reset -q --hard "origin/$branch"
   docker compose up -d postgres s3 redis
   retry docker compose build web games
-  docker compose up -d --remove-orphans
+  docker compose up -d --remove-orphans --wait
   docker image prune -f >/dev/null
   echo "$new" > .deployed
   echo "[$(date -Is)] live: $(git -C "$repo" log -1 --format='%h %s')"
+  warm || true
+}
+
+# Resize the pictures of the busiest pages now, so the first visitor doesn't wait for them.
+warm() {
+  docker compose exec -T web sh -c '
+    for page in / /menu; do wget -qO- "http://127.0.0.1:3000$page"; done \
+      | grep -o "/_next/image?url=[^\" ,]*" | sed "s/&amp;/\&/g" | sort -u \
+      | while read -r u; do wget -qO /dev/null --header "Accept: image/webp" "http://127.0.0.1:3000$u"; done'
+  echo "[$(date -Is)] images warmed"
 }
 
 main "$@"

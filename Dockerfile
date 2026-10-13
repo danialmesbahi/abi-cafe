@@ -79,6 +79,8 @@ RUN addgroup -S abi && adduser -S abi -G abi
 COPY --from=build --chown=abi:abi /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=abi:abi /repo/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=abi:abi /repo/apps/web/public ./apps/web/public
+# Resized images are cached here; the server keeps it in a volume across deploys.
+RUN mkdir -p apps/web/.next/cache/images && chown -R abi:abi apps/web/.next/cache
 USER abi
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD wget -qO- http://127.0.0.1:3000/robots.txt >/dev/null || exit 1

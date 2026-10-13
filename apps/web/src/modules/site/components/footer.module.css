@@ -31,8 +31,8 @@
   opacity: 0.72;
 }
 
-/* ─── the whale, swimming free: rising out past the frame's first corner, its tail off the edge
-   of the page. It swims slowly forward and back, up and down (transform only, still under
+/* ─── the whale, swimming free: rising over the frame's first corner, whole on every screen.
+   It swims slowly forward and back, up and down (transform only, still under
    prefers-reduced-motion). */
 .ceiling {
   position: relative;
@@ -43,25 +43,29 @@
 .hang {
   position: absolute;
   inset-block-start: var(--drop);
-  inset-inline-start: -14%;
-  width: min(106%, 440px);
+  inset-inline-start: 5%;
+  width: min(86%, 360px);
   aspect-ratio: 1000 / 420;
-  rotate: -5deg;
+  /* how far it swims: a few pixels on a phone, more room on a desktop */
+  --sx: 5px;
+  --sy: 3px;
+  --sr: 0.7deg;
+  rotate: -4deg;
   animation: swim 14s ease-in-out infinite;
 }
 @keyframes swim {
   0%,
   100% {
     translate: 0 0;
-    rotate: -5deg;
+    rotate: -4deg;
   }
   30% {
-    translate: -14px -7px;
-    rotate: -3.5deg;
+    translate: calc(-1 * var(--sx)) calc(-1 * var(--sy));
+    rotate: calc(-4deg + var(--sr));
   }
   65% {
-    translate: 8px 4px;
-    rotate: -6.5deg;
+    translate: calc(0.6 * var(--sx)) calc(0.6 * var(--sy));
+    rotate: calc(-4deg - var(--sr));
   }
 }
 .whale {
@@ -160,7 +164,7 @@
   display: grid;
   align-content: start;
   gap: 0.3rem;
-  padding: 62px 22px 0;
+  padding: 52px 22px 0;
 }
 .slogan {
   font-family: var(--font-display);
@@ -314,6 +318,9 @@
   .hang {
     inset-inline-start: 1%;
     width: 600px;
+    --sx: 14px;
+    --sy: 7px;
+    --sr: 1.5deg;
   }
   .pendant img {
     width: 32px;

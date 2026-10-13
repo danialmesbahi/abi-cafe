@@ -92,7 +92,7 @@ the admin (the seed does this automatically for files it finds).
 
 - **Footer «زیر نهنگ»** (`SiteFooter`, `footer.module.css`): the page ends under the café's ceiling.
   The humpback (`/brand/footer/whale-*.webp`, lazy), large and rising, swims free and slowly, forward and back,
-   up and down; it crosses the frame's first corner and its tail leaves the page, in front of a cobalt light frame round a white card. The frame holds the footer:
+   up and down; it rises over the frame's first corner, whole on every screen, its swim a few pixels on a phone, in front of a cobalt light frame round a white card. The frame holds the footer:
   «آبی منتظرته», a live line («الان باز است، تا ۱۱ شب», computed in the browser from the hours in
   site settings, Bushehr time), Instagram, hours, place and map, the pages; the signature and
   privacy sit under it. The whale-tail necklace (`pendant.webp`, drawn from `references/6.jpg`) hangs

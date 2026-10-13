@@ -91,12 +91,12 @@ the admin (the seed does this automatically for files it finds).
 ## Signature interactions
 
 - **Footer «زیر نهنگ»** (`SiteFooter`, `footer.module.css`): the page ends under the café's ceiling.
-  The humpback (`/brand/footer/whale-*.webp`, lazy) hangs on two wires that fade up into the page and
-  sways a little, in front of a cobalt light frame round a white card. The frame holds the footer:
+  The humpback (`/brand/footer/whale-*.webp`, lazy), large and rising, hangs on two wires that fade up into the page and
+  sways a little; it crosses the frame's first corner and its tail leaves the page, in front of a cobalt light frame round a white card. The frame holds the footer:
   «آبی منتظرته», a live line («الان باز است، تا ۱۱ شب», computed in the browser from the hours in
   site settings, Bushehr time), Instagram, hours, place and map, the pages; the signature and
-  privacy sit under it. The whale-tail necklace (`pendant.webp`, drawn from `references/6.jpg`) is
-  looped over the whale's snout and is the way back to the top. The footer stays on the site's
+  privacy sit under it. The whale-tail necklace (`pendant.webp`, drawn from `references/6.jpg`) hangs
+  from the frame's far bottom corner, in its own corner of the last line, as the way back to the top. The footer stays on the site's
   paper day and night; after sunset (the hero's hours, `?sky=night`) only the frame's strip comes
   on, warm, and lights the whale from below. No rail, no spots: the ceiling is implied.
 - **Hero «بندر آبی»**: one screen tall on every device, one wide drawing everywhere (palm on

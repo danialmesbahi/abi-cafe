@@ -17,7 +17,7 @@ const Arrow = () => (
 /**
  * «زیر نهنگ»: the page ends under the café's own ceiling (design/references/11.jpg). The
  * humpback hangs on two wires in front of the cobalt light frame that holds the footer, with
- * the whale-tail necklace looped over its snout as the way back up. On the site's paper by day;
+ * the whale-tail necklace hanging from the frame's far corner as the way back up. On the site's paper by day;
  * after sunset the frame's light strip comes on and lights the whale (FooterRoom).
  */
 export function SiteFooter({ site }: { site: SiteSetting }) {
@@ -42,7 +42,6 @@ export function SiteFooter({ site }: { site: SiteSetting }) {
             loading="lazy"
             decoding="async"
           />
-          <Pendant />
         </div>
       </div>
 
@@ -110,6 +109,7 @@ export function SiteFooter({ site }: { site: SiteSetting }) {
             </ul>
           </nav>
         </div>
+        <Pendant />
       </div>
 
       <div className={styles.foot}>

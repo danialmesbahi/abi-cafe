@@ -15,8 +15,8 @@
   --wire: rgb(27 37 99 / 0.38);
   --beam-w: 10px;
   --frame-w: min(100% - 28px, 78rem);
-  --drop: 64px;
-  --cord: 64px;
+  --drop: 56px;
+  --cord: 14px;
 
   position: relative;
   margin-block-start: var(--s3);
@@ -33,28 +33,30 @@
   opacity: 0.72;
 }
 
-/* ─── the whale, hung on two wires that fade up into the page */
+/* ─── the whale, hung on two wires that fade up into the page, rising out past the frame's
+   first corner and off the edge of the page. The drawing is never mirrored, so the wires sit at
+   physical (left) spots on it. */
 .ceiling {
   position: relative;
   z-index: 2;
-  height: 186px;
+  height: 204px;
   pointer-events: none;
 }
 .hang {
   position: absolute;
   inset-block-start: var(--drop);
-  inset-inline-start: 6%;
-  width: min(82%, 330px);
+  inset-inline-start: -9%;
+  width: min(106%, 440px);
   aspect-ratio: 1000 / 420;
   transform-origin: 50% calc(-1 * var(--drop));
   animation: drift 10s ease-in-out infinite alternate;
 }
 @keyframes drift {
   from {
-    rotate: -2.5deg;
+    rotate: -6deg;
   }
   to {
-    rotate: -0.5deg;
+    rotate: -4deg;
   }
 }
 .wire {
@@ -84,20 +86,19 @@
   filter: drop-shadow(0 12px 26px rgb(255 196 110 / 0.5));
 }
 
-/* the whale-tail necklace, looped over the whale's snout: pull it to go back up. The drawing is
-   never mirrored, so the wires and the necklace sit at physical (left) spots on it. */
+/* the whale-tail necklace, hanging from the frame's far bottom corner into the page's last line:
+   the last thing on the page, and the way back up */
 .pendant {
   appearance: none;
   position: absolute;
-  z-index: 2; /* looped over the tip of the snout, in front of the fin */
-  inset-block-start: 29%;
-  left: calc(5% - var(--tap) / 2);
+  z-index: 3;
+  inset-block-start: calc(100% + var(--beam-w));
+  inset-inline-end: 18px;
   width: var(--tap);
   padding: 0 0 6px;
   border: 0;
   background: none;
   cursor: pointer;
-  pointer-events: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -116,7 +117,7 @@
   background: #7a4a2a;
 }
 .pendant img {
-  width: 26px;
+  width: 28px;
   height: auto;
   margin-block-start: -2px;
   filter: drop-shadow(0 6px 5px rgb(14 18 56 / 0.18));
@@ -168,7 +169,7 @@
   display: grid;
   align-content: start;
   gap: 0.3rem;
-  padding: 34px 22px 0;
+  padding: 62px 22px 0;
 }
 .slogan {
   font-family: var(--font-display);
@@ -280,8 +281,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
+  justify-content: start;
+  gap: 0.4rem 1.25rem;
+  min-height: 104px;
+  padding-inline-end: 72px;
   font-size: 0.78rem;
   color: var(--muted);
 }
@@ -311,16 +314,15 @@
   .footer {
     --beam-w: 12px;
     --frame-w: min(100% - 128px, 78rem);
-    --drop: 72px;
-    --cord: 56px;
+    --drop: 64px;
+    --cord: 20px;
   }
   .ceiling {
-    height: 250px;
+    height: 306px;
   }
   .hang {
-    inset-inline-start: auto;
-    inset-inline-end: 27%;
-    width: 500px;
+    inset-inline-start: 1%;
+    width: 600px;
   }
   .pendant img {
     width: 32px;
@@ -364,6 +366,7 @@
   }
   .foot {
     padding-block: 20px 30px;
+    padding-inline-end: 90px;
   }
 }
 

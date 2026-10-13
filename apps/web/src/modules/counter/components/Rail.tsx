@@ -289,7 +289,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
         </nav>
       </header>
 
-      <button type="button" className={`btn btn--cream btn--round ${styles.quick}`} data-away={(away && !open) || undefined} aria-haspopup="dialog" aria-expanded={open} aria-label="بخش‌ها" onClick={toggle}>
+      <button type="button" className={styles.quick} data-away={(away && !open) || undefined} aria-haspopup="dialog" aria-expanded={open} aria-label="بخش‌ها" onClick={toggle}>
         <svg className={styles.quickIcon} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="4" y="4" width="7" height="7" rx="2" />
           <rect x="13" y="4" width="7" height="7" rx="2" />
@@ -319,8 +319,8 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
           <span className={styles.ringHandle} aria-hidden="true" />
           <div className={styles.ringSheetTop}>
             <h2 className={styles.ringSheetTitle}>بخش‌ها</h2>
-            <button type="button" className={`btn btn--ghost-light btn--round ${styles.sheetClose}`} onClick={shut} aria-label="بستن">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <button type="button" className={styles.ringClose} onClick={shut} aria-label="بستن">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </button>
@@ -343,11 +343,9 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
                       // another page: the sheet stays until that page arrives
                       onClick={() => here(path, r.href) && shut()}
                     >
-                      <span className={styles.ringKeyBow}>
-                        {r.key === 'doors' ? <span className={styles.sheetHome}>{DOORS_ICON}</span> : <KeyChip name={r.key as KeyName} className={styles.sheetChip} />}
-                        {badges[r.key as KeyName] ? <span className={styles.badge}>{toFaDigits(badges[r.key as KeyName]!)}</span> : null}
-                      </span>
-                      <span>{r.short}</span>
+                      {r.key === 'doors' ? <span className={styles.sheetHome}>{DOORS_ICON}</span> : <KeyChip name={r.key as KeyName} className={styles.sheetChip} />}
+                      <span className={styles.ringKeyName}>{r.short}</span>
+                      {badges[r.key as KeyName] ? <span className={styles.badge}>{toFaDigits(badges[r.key as KeyName]!)}</span> : null}
                       <Pending />
                     </Link>
                   ))}

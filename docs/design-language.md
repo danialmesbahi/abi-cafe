@@ -360,8 +360,11 @@ the admin (the seed does this automatically for files it finds).
   quiet dashed line, not cards. The frame lives in the layout and stays while pages change; a
   page on its way shows its outline (`loading.tsx`), and a pressed link simply takes the light.
   Getting anywhere: on phones a slim top bar (the café's «آبی» mark goes home, your photo or
-  initial is «من»; it steps aside while you scroll down) and one round cream «بخش‌ها» key at the
-  thumb (an icon only, phones only) that spreads every section in a sheet. On
+  initial is «من»; it steps aside while you scroll down) and one «بخش‌ها» key at the thumb
+  (phones only): a rounded night tile in the side panel's own #0a0f2e with a hairline rim and sky
+  squares (never the site's cream `.btn`). It raises the side panel itself as a sheet: the same
+  night, quiet group names and flat rows (a 30px tinted mark, the name, a red count), two rows
+  abreast, the room you are in lit by the panel's sky edge, a small night tile to close. On
   laptops the side panel lists every section by group, with no scrollbar (its edges fade and small
   arrows say there is more above or below); the current section wears a thin sky light, a small window at the foot
   shows the sky over the sea at this hour, and the panel folds to a strip of marks (names float

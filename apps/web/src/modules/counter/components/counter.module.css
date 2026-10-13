@@ -178,34 +178,63 @@
   align-items: center;
   gap: 6px;
 }
-/* the key at the thumb (phones only): the site's round cream key, its icon only. It sinks out
-   of the way while you scroll down and comes back as you scroll up; open, its squares turn. */
-.body .quick {
-  --btn-size: 58px;
-  --depth: 4px;
+/* the key at the thumb (phones only), in the side panel's own language: a rounded night tile
+   (the panel's own #0a0f2e) with a hairline rim, its squares in sky, floating on a soft shadow.
+   It sinks out of the way while you scroll down and comes back as you scroll up; open, it lights
+   like the room you are in and its squares turn. */
+.quick {
   position: fixed;
   z-index: 30;
   inset-inline: 0;
   bottom: calc(16px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
   margin-inline: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgb(152 191 226 / 0.16), transparent 70%),
+    #0a0f2e;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 16px 32px -8px rgb(0 0 0 / 0.9),
+    0 4px 10px -2px rgb(0 0 0 / 0.5);
+  color: var(--abi-200);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     translate 360ms var(--ease-slide),
     transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light);
+    background-color 160ms,
+    color 160ms;
 }
-.body .quick[data-away] {
+.quick:active {
+  transform: scale(0.94);
+}
+.quick[aria-expanded='true'] {
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px var(--abi-300),
+    0 0 18px -2px rgb(152 191 226 / 0.45),
+    0 14px 30px -10px rgb(0 0 0 / 0.85);
+}
+.quick[data-away] {
   translate: 0 calc(100% + 30px);
 }
 .quickIcon {
   transition: transform 420ms var(--ease-stamp);
 }
 .quick[aria-expanded='true'] .quickIcon {
-  transform: rotate(45deg) scale(0.9);
+  transform: rotate(45deg) scale(0.88);
 }
 .ringDot {
   position: absolute;
-  top: -5px;
-  inset-inline-end: -4px;
+  top: -6px;
+  inset-inline-end: -6px;
   display: grid;
   place-items: center;
   min-width: 20px;
@@ -214,9 +243,10 @@
   border-radius: 999px;
   background: var(--red-ink);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 900;
-  box-shadow: 0 0 0 2px var(--cream);
+  line-height: 1;
+  box-shadow: 0 0 0 2.5px #0a0f2e;
 }
 .topMe {
   position: relative;
@@ -282,7 +312,9 @@
   display: none;
 }
 
-/* the key-ring sheet: every room you hold, by ring, on the same night surface */
+/* the sections sheet: the side panel itself, risen from the key. The panel's night (#0a0f2e),
+   its quiet group names, its flat rows (a 30px tinted mark and the name; two rows abreast so
+   every section fits without scrolling), the room you are in lit by the same sky edge. */
 .ringSheet {
   position: fixed;
   inset: auto 0 0 0;
@@ -292,127 +324,173 @@
   margin: 0 auto;
   padding: 0;
   border: 0;
-  border-radius: 28px 28px 0 0;
-  background: linear-gradient(180deg, #141c4c, #0d1338 40%);
+  border-radius: 22px 22px 0 0;
+  background:
+    radial-gradient(140% 22% at 50% 0%, rgb(152 191 226 / 0.09), transparent 70%),
+    #0a0f2e;
   color: var(--cream);
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
     0 -20px 60px -20px rgb(0 0 0 / 0.7);
 }
+.ringSheet::-webkit-scrollbar {
+  display: none;
+}
 .ringSheet::backdrop {
-  background: rgb(5 8 28 / 0.66);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgb(5 8 28 / 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 .ringSheetIn {
   display: grid;
-  gap: 4px;
-  padding: 10px 16px calc(env(safe-area-inset-bottom) + 26px);
+  padding: 8px 12px calc(env(safe-area-inset-bottom) + 18px);
 }
 .ringHandle {
   justify-self: center;
-  width: 40px;
+  width: 36px;
   height: 4px;
+  margin-bottom: 6px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.16);
 }
 .ringSheetTop {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-inline: 4px;
+  padding: 0 4px 6px 0;
 }
 .ringSheetTitle {
   flex: 1;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.6rem;
+  padding-inline-start: 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+/* close: a small night tile, as the counter's other keys */
+.ringClose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--abi-200);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast);
+}
+.ringClose:active {
+  transform: scale(0.94);
+  background: rgb(255 255 255 / 0.1);
+}
+/* a group: its quiet name (the panel's), with a hairline above every group after the first */
+.ringGroupSheet + .ringGroupSheet {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
 }
 .ringGroupSheet h3 {
-  margin: 10px 6px 4px;
-  font-size: 0.76rem;
+  height: 26px;
+  padding-inline: 8px;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  line-height: 26px;
+  color: color-mix(in oklab, var(--abi-300) 62%, transparent);
 }
 .ringKeys {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 6px;
 }
 .ringKeyLink {
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 7px;
-  min-height: 88px;
-  padding: 10px 2px 8px;
-  border-radius: 18px;
-  color: color-mix(in oklab, var(--cream) 86%, transparent);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 8px;
+  border-radius: 12px;
+  color: color-mix(in oklab, var(--cream) 78%, transparent);
   text-decoration: none;
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1.4;
-  transition: background-color var(--t-fast);
+  font-size: 0.9rem;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
 }
 .ringKeyLink:active {
   background: rgb(255 255 255 / 0.06);
+  color: var(--cream);
 }
+/* the room you are in: the panel's own sky light at its edge */
 .ringKeyLink[aria-current='page'] {
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.075);
   color: #fff;
+  font-weight: 800;
 }
-.ringKeyBow {
-  position: relative;
+.ringKeyLink[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 20px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.6);
+}
+.ringKeyName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ringKeyLink .badge {
+  flex: none;
+}
+.sheetChip,
+.sheetHome {
+  flex: none;
   display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
 }
 .sheetChip {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--chip) 15%, transparent);
+  background: color-mix(in oklab, var(--chip) 14%, transparent);
   color: var(--chip);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chip) 24%, transparent);
 }
 .sheetHome {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
-  background: rgb(152 191 226 / 0.15);
+  background: rgb(152 191 226 / 0.14);
   color: var(--abi-300);
-  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.28);
 }
+.sheetChip svg,
 .sheetHome svg {
-  width: 24px;
-  height: 24px;
-}
-.ringKeyLink[aria-current='page'] .sheetHome {
-  box-shadow: inset 0 0 0 1.5px var(--abi-300);
-}
-.sheetChip svg {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
 }
 .ringKeyLink[aria-current='page'] .sheetChip {
-  box-shadow: inset 0 0 0 1.5px var(--abi-300);
-}
-.ringKeyBow .badge {
-  position: absolute;
-  top: -6px;
-  inset-inline-end: -8px;
-  box-shadow: 0 0 0 2px #0d1338;
+  background: color-mix(in oklab, var(--chip) 24%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .ringSheet[open] {
     transform-origin: 50% 100%;
-    animation: sheetRise 460ms cubic-bezier(0.2, 1.1, 0.3, 1);
+    animation: sheetRise 420ms cubic-bezier(0.2, 1, 0.3, 1);
   }
   .ringSheet[open]::backdrop {
     animation: backdropIn 300ms ease-out;
@@ -424,8 +502,14 @@
     animation: backdropOut 200ms ease-in forwards;
   }
   .ringSheet[open] .ringKeyLink {
-    animation: tilePop 420ms var(--ease-stamp) backwards;
-    animation-delay: calc(90ms + var(--i, 0) * 45ms);
+    animation: rowIn 320ms var(--ease-slide) backwards;
+    animation-delay: calc(60ms + var(--i, 0) * 30ms);
+  }
+}
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 .badge {

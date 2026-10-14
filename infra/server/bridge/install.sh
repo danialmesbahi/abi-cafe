@@ -1,0 +1,28 @@
+#!/bin/sh
+# Set up (or refresh) the Germany bridge in /opt/abi-bridge from these files. Run as root on the
+# bridge. Keeps users.json (the tunnel's user and password). See docs/demo-server-fa.md.
+set -eu
+src=$(cd "$(dirname "$0")" && pwd)
+dst=/opt/abi-bridge
+mkdir -p "$dst/ir"
+cp "$src/Caddyfile" "$src/docker-compose.yml" "$src/ir-ranges.sh" "$dst/"
+chmod +x "$dst/ir-ranges.sh"
+[ -f "$dst/users.json" ] || { echo "$dst/users.json is missing (the tunnel's user and password)"; exit 1; }
+cd "$dst"
+
+docker compose version >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq docker-compose-v2; }
+
+# only ArvanCloud's edges may pass on the visitor's address
+ranges=$(curl -fsS --retry 3 https://www.arvancloud.ir/fa/ips.txt \
+  | tr -d '\r' | grep -E '^[0-9a-fA-F:.]+/[0-9]+$' | tr '\n' ' ' | sed 's/ $//')
+[ -n "$ranges" ] || { echo "could not read ArvanCloud's address list"; exit 1; }
+touch .env
+sed -i '/^CDN_RANGES=/d' .env
+printf 'CDN_RANGES="%s"\n' "$ranges" >> .env
+
+[ -s ir/ir.caddy ] || echo 'client_ip 127.0.0.2/32' > ir/ir.caddy
+docker rm -f abi-tunnel abi-front >/dev/null 2>&1 || true
+docker compose up -d
+./ir-ranges.sh
+( crontab -l 2>/dev/null | grep -v ir-ranges.sh; echo "0 5 * * 1 $dst/ir-ranges.sh >/dev/null 2>&1" ) | crontab -
+docker compose ps

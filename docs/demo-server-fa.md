@@ -63,16 +63,15 @@
 - service worker سایت (`lib/pwa.ts`) از بازدید دوم به بعد: اگر یکی از دو آدرس خطا بدهد، همان صفحه را از آدرس دیگر باز می‌کند. وقتی از .ir به .com می‌برد، `?abi_door=1` می‌گذارد تا پل چند ساعت او را برنگرداند.
 - تنها حالتی که بدون بسته «رشد» آروان بسته نمی‌شود: اولین بازدید با VPN روشن، با تایپ مستقیم abicafe.ir.
 
-**روی پل** (`/opt/abi-bridge`، فایل‌های `infra/server/bridge/`):
-- `docker compose up -d`: کانتینر `abi-tunnel` (سرور chisel روی پورت ۸۰۸۸، کاربر و رمزش در `users.json` که در مخزن نیست) و `abi-front` (Caddy روی ۸۰ و ۴۴۳ با گواهی داخلی).
-- `.env` پل: `CDN_RANGES` (همان فهرست آروان در `.env` سرور ایران).
-- `./ir-ranges.sh` فهرست IPهای ایران را از RIPE (رایگان و عمومی) در `ir/ir.caddy` می‌نویسد و Caddy را تازه می‌کند. یک بار دستی، بعد هفتگی با cron: `0 5 * * 1 /opt/abi-bridge/ir-ranges.sh`.
+**روی پل** (فایل‌های `infra/server/bridge/`، در `/opt/abi-bridge`):
+- از کامپیوتر خودتان، در پوشه مخزن: `git fetch origin dev`، بعد `git archive -o bridge.tar origin/dev infra/server/bridge`، `scp bridge.tar abi-bridge:/tmp/` و `ssh abi-bridge "cd /tmp && tar -xf bridge.tar && sh infra/server/bridge/install.sh"`.
+- `install.sh` فایل‌ها را در `/opt/abi-bridge` می‌گذارد، فهرست IPهای آروان را در `.env` پل می‌نویسد، کانتینرهای `abi-tunnel` (سرور chisel روی پورت ۸۰۸۸) و `abi-front` (Caddy روی ۸۰ و ۴۴۳ با گواهی داخلی) را بالا می‌آورد و `ir-ranges.sh` را هفتگی در cron می‌گذارد. `users.json` (کاربر و رمز تونل) در مخزن نیست و دست نمی‌خورد.
+- `ir-ranges.sh` فهرست IPهای ایران را از RIPE (رایگان و عمومی) در `ir/ir.caddy` می‌نویسد و Caddy را تازه می‌کند.
 
-**روی سرور ایران** (`.env`):
-- `ALT_DOMAINS="abicafe.ir"`، `ALT_SITE_URLS=https://abicafe.ir`، `ALT_GAMES_DOMAINS=games.abicafe.ir`، و `abicafe.ir` از `REDIRECT_DOMAINS` بیرون برود (`www.abicafe.ir` می‌ماند).
-- `COMPOSE_PROFILES=bridge`، `BRIDGE_URL=http://<IP پل>:8088`، `BRIDGE_AUTH=<کاربر>:<رمز>` تا کانتینر `abi-bridge-client` تونل را باز نگه دارد.
-- `Caddyfile.cdn` آدرس‌های خصوصی را هم معتمد می‌داند، چون تونل از خود سرور می‌آید. Caddy آدرس واقعی بازدیدکننده را یک بار حساب می‌کند و فقط همان را به سایت می‌دهد (`TRUSTED_PROXY_HOPS=1`).
-- بعد `./update.sh --force` (آدرس بازی‌ها در سیاست امنیتی صفحه، موقع build نوشته می‌شود).
+**روی سرور ایران**: `./two-doors.sh <IP پل>`. این اسکریپت در `.env` این‌ها را می‌گذارد و بعد `./update.sh --force` می‌زند (آدرس بازی‌ها موقع build در سیاست امنیتی صفحه نوشته می‌شود):
+- `ALT_DOMAINS="abicafe.ir"`، `ALT_SITE_URLS=https://abicafe.ir`، `ALT_GAMES_DOMAINS=games.abicafe.ir`، و `abicafe.ir` را از `REDIRECT_DOMAINS` بیرون می‌برد (`www.abicafe.ir` می‌ماند).
+- `COMPOSE_PROFILES=bridge`، `BRIDGE_URL=http://<IP پل>:8088` و `BRIDGE_AUTH` (از `/opt/abi-bridge/env`، بدون نمایش)، تا کانتینر `abi-bridge-client` تونل را باز نگه دارد.
+- `TRUSTED_PROXY_HOPS=1`: `Caddyfile.cdn` آدرس‌های خصوصی را هم معتمد می‌داند، چون تونل از خود سرور می‌آید. Caddy آدرس واقعی بازدیدکننده را یک بار حساب می‌کند و فقط همان را به سایت می‌دهد.
 
 **در پنل آروان**: رکوردهای `@`، `www` و `games` دامنه abicafe.com به IP پل (ابر روشن). رکوردهای abicafe.ir مثل قبل به سرور ایران.
 

@@ -79,6 +79,7 @@ export function TodayBoard({ board }: { board: Board }) {
   const toast = useToast()
   const wide = useWide()
   const field = useRef<HTMLInputElement>(null)
+  const menu = useRef<HTMLElement>(null)
 
   // the categories you keep open on the phone stay open next time
   useEffect(() => {
@@ -184,6 +185,17 @@ export function TodayBoard({ board }: { board: Board }) {
         .map((m) => m.e)
     : []
 
+  // the first letter typed brings the answers into view, even from deep down the menu
+  const searching = Boolean(needle)
+  useEffect(() => {
+    const m = menu.current
+    if (!searching || !m) return
+    const finder = field.current?.closest<HTMLElement>(`.${styles.finder}`)
+    // phones: under the field, counting the top bar that comes back as the page moves up
+    const under = wide ? 0 : (finder?.getBoundingClientRect().bottom ?? 0) + (document.querySelector('header[data-away]') ? 60 : 0)
+    if (m.getBoundingClientRect().top < under) window.scrollBy({ top: m.getBoundingClientRect().top - under - 8 })
+  }, [searching, wide])
+
   const row = (e: Entry, withGroup = false) => {
     const off = isOut(e.key)
     const g = groupOf.get(e.group)!
@@ -212,6 +224,9 @@ export function TodayBoard({ board }: { board: Board }) {
 
   return (
     <div className={styles.room}>
+      {/* the counter's side of the page. Phones: its parts sit in the page's own order (see the CSS);
+          wide screens: one column that stays put while only the menu beside it scrolls */}
+      <div className={styles.side}>
       {/* the day at a glance: what is on, what ran out, what is pinned (the date sits in the head) */}
       <p className={styles.tally} aria-live="polite">
         <span>
@@ -255,12 +270,26 @@ export function TodayBoard({ board }: { board: Board }) {
             <p className={styles.trayHint}>بزن تا دوباره روی منو باشد. فردا صبح همه خودشان برمی‌گردند.</p>
           </>
         ) : (
-          <p className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پایین پیدایش کن و بزن؛ منوی مهمان‌ها همان لحظه عوض می‌شود.</p>
+          <p className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پیدایش کن و بزن.</p>
         )}
       </section>
 
-      {/* the menu: one field, then every category folded */}
-      <section className={styles.menu} aria-label="منوی امروز">
+      {/* the day's line for the guests: a paper note on the night wall, so nobody misses that it exists */}
+      {board.canAnnounce && (
+        <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
+          <span className={styles.announceHead}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z" />
+              <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
+            </svg>
+            <span className={styles.announceTitle}>اعلان امروز</span>
+            <span className={styles.announceKey}>{announcement ? 'عوض کن' : 'بنویس'}</span>
+          </span>
+          <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ یک خط بنویس.'}</span>
+          <small className={styles.announceHint}>بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول</small>
+        </button>
+      )}
+
         <div className={styles.finder}>
           <div className={styles.search}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -294,6 +323,38 @@ export function TodayBoard({ board }: { board: Board }) {
           </div>
         </div>
 
+        <div className={styles.specials}>
+          <div className={styles.panelHead}>
+            <h2 className={styles.panelTitle}>ویژه‌ها</h2>
+            <small className={styles.panelNote}>{faNum(pinned.length)} از ۴</small>
+          </div>
+          {pinned.length > 0 && (
+            <ul className={styles.specialList}>
+              {pinned.map((i) => (
+                <li key={i.id} className={styles.special}>
+                  {i.thumb ? <img src={i.thumb} alt="" className={styles.specialArt} /> : <span className={styles.specialArt} />}
+                  <button type="button" className={styles.specialText} onClick={() => setNoteFor(i)} aria-label={`یادداشت «${i.title}»`}>
+                    <strong>{i.title}</strong>
+                    <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
+                  </button>
+                  <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {pinned.length < 4 && (
+            <button type="button" className={styles.addSpecial} onClick={() => setPinOpen(true)}>
+              <span aria-hidden="true">+</span>
+              {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* the menu: what the field found, or every category folded */}
+      <section ref={menu} className={styles.menu} aria-label="منوی امروز">
         {needle ? (
           found.length ? (
             <ul className={styles.rows}>{found.map((e) => row(e, true))}</ul>
@@ -337,46 +398,6 @@ export function TodayBoard({ board }: { board: Board }) {
             })}
           </div>
         )}
-      </section>
-
-      {/* what the guests read today: the announcement and the specials */}
-      <section className={styles.extras} aria-label="برای مهمان‌ها">
-        {board.canAnnounce && (
-          <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
-            <span className={styles.panelTitle}>اعلان امروز</span>
-            <span className={styles.announceText}>{announcement || 'امروز حرفی برای مهمان‌ها داری؟ بزن و بنویس.'}</span>
-            <small className={styles.announceHint}>بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول</small>
-          </button>
-        )}
-
-        <div className={styles.specials}>
-          <div className={styles.panelHead}>
-            <h2 className={styles.panelTitle}>ویژه‌ها</h2>
-            <small className={styles.panelNote}>{faNum(pinned.length)} از ۴</small>
-          </div>
-          {pinned.length > 0 && (
-            <ul className={styles.specialList}>
-              {pinned.map((i) => (
-                <li key={i.id} className={styles.special}>
-                  {i.thumb ? <img src={i.thumb} alt="" className={styles.specialArt} /> : <span className={styles.specialArt} />}
-                  <button type="button" className={styles.specialText} onClick={() => setNoteFor(i)} aria-label={`یادداشت «${i.title}»`}>
-                    <strong>{i.title}</strong>
-                    <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
-                  </button>
-                  <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {pinned.length < 4 && (
-            <button type="button" className={styles.addSpecial} onClick={() => setPinOpen(true)}>
-              <span aria-hidden="true">+</span>
-              {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
-            </button>
-          )}
-        </div>
       </section>
 
       <PinSheet

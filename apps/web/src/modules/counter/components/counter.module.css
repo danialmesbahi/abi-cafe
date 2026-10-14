@@ -311,7 +311,8 @@
 }
 .brandText {
   display: grid;
-  line-height: 1.15;
+  gap: 2px;
+  line-height: 1.25;
   white-space: nowrap;
 }
 .brandText b {

@@ -5,14 +5,15 @@
 /* ─────────── head */
 
 /* one slim row, in the side panel's language: (the way home) the section's mark, its name and
-   one quiet line, its own keys at the end; a hairline under it */
+   one quiet line, its own keys at the end; a hairline under it. Phones give it air under the
+   top bar and show only the way home (the mark would be a second tile beside it). */
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
-  margin: 4px 0 16px;
-  padding-bottom: 12px;
+  gap: 10px 14px;
+  margin: 18px 0 16px;
+  padding-bottom: 14px;
   border-bottom: 1px solid rgb(255 255 255 / 0.07);
 }
 /* the way home: a small night tile with a chevron (phones and tablets; the side panel has «خانه») */
@@ -21,9 +22,9 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   background: rgb(255 255 255 / 0.06);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   color: var(--abi-100);
@@ -32,12 +33,6 @@
     background-color var(--t-fast),
     transform var(--t-fast);
 }
-.back::after {
-  /* a 44px target around the tile */
-  content: '';
-  position: absolute;
-  inset: -2px;
-}
 .back:hover {
   background: rgb(255 255 255 / 0.1);
 }
@@ -45,6 +40,9 @@
   transform: scale(0.95);
 }
 @media (min-width: 1024px) {
+  .head {
+    margin-top: 4px;
+  }
   .back {
     display: none;
   }
@@ -64,14 +62,19 @@
   width: 22px;
   height: 22px;
 }
+@media (max-width: 1023px) {
+  .headKey {
+    display: none;
+  }
+}
 .headText {
-  flex: 1 1 200px;
+  flex: 1 1 180px;
   min-width: 0;
 }
 .title {
-  font-size: clamp(1.1rem, 4.4vw, 1.3rem);
+  font-size: clamp(1.15rem, 4.8vw, 1.3rem);
   font-weight: 800;
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--cream);
 }
 .line {
@@ -80,9 +83,10 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   color: color-mix(in oklab, var(--abi-300) 88%, transparent);
+  margin-top: 2px;
   font-size: 0.8rem;
   font-weight: 600;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 .headActions {
   display: flex;

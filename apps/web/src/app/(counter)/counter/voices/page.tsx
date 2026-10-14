@@ -14,7 +14,7 @@ export default async function VoicesRoom() {
   const waiting = voices.filter((v) => v.status === 'pending').length
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="voices" title="صداها" line={waiting ? `${waiting.toLocaleString('fa-IR')} پیام روی تلفن قرمز منتظر شنیدن است. گوش بده و مهر بزن.` : 'هر صدایی که مهمان‌ها روی تلفن قرمز می‌گذارند اینجا می‌رسد.'} />
+      <RoomHead keyName="voices" title="صداها" line={waiting ? `${waiting.toLocaleString('fa-IR')} پیام روی تلفن قرمز منتظر شنیدن است. گوش بده و تصمیمش را بگیر.` : 'هر صدایی که مهمان‌ها روی تلفن قرمز می‌گذارند اینجا می‌رسد؛ هر کدام را با جستجو پیدا کن.'} />
       <Booth voices={voices} canErase={canErase} />
     </Shell>
   )

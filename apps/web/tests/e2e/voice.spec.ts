@@ -1,7 +1,7 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { adminApi } from './helpers'
+import { adminApi, KEEPER } from './helpers'
 
 let admin: APIRequestContext
 const created: string[] = []
@@ -121,10 +121,36 @@ test('record a tape → write its label with a photo → send → pending → ap
   await page.reload()
   await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible()
 
-  // Set aside again → the photo goes private with its voice.
-  await admin.patch(`/api/voices/${voice.id}`, { data: { status: 'hidden' } })
+  // In the counter's «صداها», the voice is found by a Finglish word on the wall and set aside
+  // («فقط ما») → it leaves the site's pages at once (a voice with a photo used to stay), and
+  // its photo goes private with it.
+  await signIn(page)
+  await page.goto('/counter/voices')
+  await page.getByRole('tab', { name: /روی دیوار/ }).click()
+  await page.getByLabel('پیدا کردن صدا').fill('azmoon')
+  await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
+  const room = page.getByRole('region', { name: title })
+  await expect(room.getByRole('button', { name: 'روی دیوار' })).toHaveAttribute('aria-pressed', 'true')
+  await room.getByRole('button', { name: 'فقط ما' }).click()
+  await expect(page.getByRole('status')).toContainText('از سایت برداشته شد')
+  await expect(page.getByRole('tab', { name: /فقط ما/ })).toContainText('۱')
+  await expect.poll(async () => (await admin.get(`/api/voices/${voice.id}?depth=0`).then((r) => r.json())).status, { timeout: 10_000 }).toBe('hidden')
+  await expect(async () => {
+    await page.goto('/voices')
+    await expect(page.getByRole('main')).toBeVisible({ timeout: 2000 })
+    await expect(tape).toHaveCount(0, { timeout: 500 })
+  }).toPass({ timeout: 15_000 })
+  await page.context().clearCookies() // as a guest again: staff may still see it
   expect((await page.request.get(photoPath)).status()).toBe(403)
 })
+
+async function signIn(page: Page) {
+  await page.goto('/counter/login', { waitUntil: 'networkidle' })
+  await page.getByLabel('نام کاربری').fill(KEEPER.id)
+  await page.getByLabel('رمز', { exact: true }).fill(KEEPER.password)
+  await page.getByRole('button', { name: 'ورود' }).click()
+  await expect(page).not.toHaveURL(/\/counter\/login$/, { timeout: 20_000 })
+}
 
 test('a voice without publication consent can never be approved', async ({ page }) => {
   await call(page, 'یک حس', 'آرام', 2600)

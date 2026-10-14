@@ -168,3 +168,19 @@ export const memberVerifySchema = z.object({ phone: z.string().trim().min(10).ma
 /** The name and drink on a card: the same rules as a name at the games' tables, where it also shows. */
 export const memberProfileSchema = guestNameSchema
 export type MemberProfileInput = z.infer<typeof memberProfileSchema>
+
+/* -------------------------------------------------------------------- doors */
+
+/**
+ * The site has two addresses (abicafe.com, abicafe.ir). A page hands the server what this browser
+ * keeps under `abi.` (the tray, voices heard, surveys done), so moving to the other address
+ * brings it along (apps/web/src/modules/site/doors.ts).
+ */
+export const DOOR_LIMITS = { keys: 40, value: 12_000, total: 24_000 } as const
+export const doorSpareSchema = z.object({
+  state: z
+    .record(z.string().regex(/^abi\.[\w.:-]{1,80}$/), z.string().max(DOOR_LIMITS.value))
+    .refine((s) => Object.keys(s).length <= DOOR_LIMITS.keys, 'too many keys')
+    .refine((s) => Object.values(s).reduce((a, v) => a + v.length, 0) <= DOOR_LIMITS.total, 'too large'),
+})
+export type DoorSpare = z.infer<typeof doorSpareSchema>

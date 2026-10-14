@@ -1,7 +1,7 @@
 import 'server-only'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { ALT_URLS, SITE_URL } from './site'
+import { DOORS } from '@/modules/site/doors'
 
 /**
  * The two installable apps of Abi, each with its own service worker:
@@ -59,6 +59,66 @@ async function cacheFirst(req, name) {
 }
 `
 
+/**
+ * Moving between the site's two addresses (both workers). abicafe.ir behind a VPN, or abicafe.com
+ * with the international link cut, doesn't fail at once: the CDN edge holds the request for about
+ * 15 seconds, then answers 504. So a page that hasn't answered in 2.5 seconds makes the worker ask
+ * both addresses (/api/public/door/ping, never cached): if this one is dark and the other answers,
+ * the guest moves there, to the same page, carrying the spare ticket the page left in the
+ * `abi-door` cache (ui/DoorKey.tsx), so they arrive signed in and with their tray. A slow phone on
+ * a working address just keeps waiting.
+ */
+const doorLogic = `
+// The site's addresses: the canonical one first (abicafe.com, through the Germany bridge), then
+// abicafe.ir (straight to the Iran server). See docs/demo-server-fa.md → «پل آلمان».
+const DOORS = ${JSON.stringify(DOORS)}
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms, undefined))
+const down = (res) => !res || res.status >= 500
+const otherDoor = () => (DOORS.includes(location.origin) ? DOORS.find((d) => d !== location.origin) || null : null)
+async function answers(origin, ms) {
+  try {
+    const res = await Promise.race([fetch(origin + '/api/public/door/ping', { cache: 'no-store', credentials: 'omit' }), wait(ms)])
+    return Boolean(res && res.ok)
+  } catch { return false }
+}
+/** A tiny page that opens the same place on the other address, with the spare ticket if there is one. */
+async function cross(url, other) {
+  let to = url.pathname + url.search
+  // abi_door keeps the bridge from sending an Iranian visitor straight back
+  if (other === DOORS[0]) to += (url.search ? '&' : '?') + 'abi_door=1'
+  let href = other + to
+  try {
+    const c = await caches.open('abi-door')
+    const spare = await c.match('/__spare')
+    if (spare) {
+      href = other + '/api/public/door/in?t=' + encodeURIComponent(await spare.text()) + '&to=' + encodeURIComponent(to)
+      await c.delete('/__spare')
+    }
+  } catch {}
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><script>location.replace(' + JSON.stringify(href) + ')</script>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
+}
+/** A page: from the network; this address dark and the other answering → there; else the stored copy, or the offline page. */
+async function navigate(req, keep, stored) {
+  const url = new URL(req.url)
+  const other = otherDoor()
+  const net = fetch(req).catch(() => null)
+  let res = await Promise.race([net, wait(2500)])
+  if (res && !down(res)) return keep(res), res
+  if (other) {
+    if (res === undefined) {
+      const [here, there] = await Promise.all([answers(location.origin, 2500), answers(other, 2500)])
+      res = await Promise.race([net, wait(0)])
+      if (res && !down(res)) return keep(res), res
+      if (!here && there) return cross(url, other)
+      if (!here && !there) { const hit = await stored(); if (hit) return hit }
+    } else if (await answers(other, 2500)) return cross(url, other)
+  }
+  if (res === undefined) res = await Promise.race([net, wait(15000)])
+  if (res && !down(res)) return keep(res), res
+  return (await stored()) || res || offline(OFFLINE)
+}
+`
+
 /** The site's worker: network first for pages (with a short wait), the build's files kept, pictures refreshed in the background. */
 export function siteWorker(): string {
   const page = offlinePage('اینترنت در دسترس نیست', 'آبی هنوز اینجاست؛ همین که اتصال برگردد، صفحه را دوباره باز می‌کنیم. منویی که قبلاً دیده‌ای بدون اینترنت هم باز می‌شود.')
@@ -69,29 +129,15 @@ const STATIC = 'abi-static-' + BUILD
 const MEDIA = 'abi-media'
 const WARM = ['/', '/menu', '/brand/favicon.svg']
 const OFFLINE = ${JSON.stringify(page)}
-// The site's addresses: the canonical one first (abicafe.com, through the Germany bridge), then
-// abicafe.ir (straight to the Iran server). See docs/demo-server-fa.md → «پل آلمان».
-const DOORS = ${JSON.stringify([SITE_URL, ...ALT_URLS])}
 ${helpers}
-const late = (ms) => new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))
-const failed = (req, res) => req.mode === 'navigate' && res.status >= 502 && res.status <= 504
-/** The same page on the site's other address, if that one answers. abi_door keeps the bridge from sending an Iranian visitor back. */
-async function otherDoor(url) {
-  const other = DOORS.find((d) => d !== location.origin)
-  if (!other || !DOORS.includes(location.origin)) return null
-  try { await Promise.race([fetch(other + '/brand/favicon.svg', { mode: 'no-cors', cache: 'no-store' }), late(4000)]) } catch { return null }
-  const to = new URL(url.pathname + url.search, other)
-  if (other === DOORS[0]) to.searchParams.set('abi_door', '1')
-  const href = JSON.stringify(to.href)
-  return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace(' + href + ')</script>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
-}
+${doorLogic}
 self.addEventListener('install', (e) => {
   self.skipWaiting()
   e.waitUntil(caches.open(PAGES).then((c) => Promise.all(WARM.map((u) => fetch(u).then((r) => r.ok && c.put(u, r)).catch(() => {})))))
 })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    const keep = [PAGES, STATIC, MEDIA]
+    const keep = [PAGES, STATIC, MEDIA, 'abi-door']
     for (const k of await caches.keys()) if (k.startsWith('abi-') && !k.startsWith('abi-counter-') && !keep.includes(k)) await caches.delete(k)
     await self.clients.claim()
   })())
@@ -104,21 +150,14 @@ async function trim(name, max) {
 async function fresh(req, e) {
   const cache = await caches.open(PAGES)
   const url = new URL(req.url)
-  const net = fetch(req)
-  try {
-    const res = await Promise.race([net, late(4000)])
-    if (res.ok && res.type === 'basic') e.waitUntil(cache.put(req, res.clone()))
-    return failed(req, res) ? (await otherDoor(url)) || res : res
-  } catch {}
-  const hit = (await cache.match(req)) || (req.mode === 'navigate' ? await cache.match(url.pathname) : null)
-  if (hit) return hit
-  // a slow network still answers if it finally does; one that doesn't, the other address may
-  try {
-    const res = await Promise.race([net, late(8000)])
-    return failed(req, res) ? (await otherDoor(url)) || res : res
-  } catch {}
-  if (req.mode !== 'navigate') return Response.error()
-  return (await otherDoor(url)) || offline(OFFLINE)
+  const keep = (res) => { if (res.ok && res.type === 'basic') e.waitUntil(cache.put(req, res.clone())) }
+  const stored = async () => (await cache.match(req)) || (req.mode === 'navigate' ? await cache.match(url.pathname) : null)
+  if (req.mode === 'navigate') return navigate(req, keep, stored)
+  // a page's data on a client-side move: a quick answer or the stored copy; otherwise an error,
+  // and Next opens the page as a whole (a navigation, which can change address)
+  const res = await Promise.race([fetch(req).catch(() => null), wait(5000)])
+  if (res && res.status < 500) return keep(res), res
+  return (await stored()) || Response.error()
 }
 async function revalidate(req, e) {
   const cache = await caches.open(MEDIA)
@@ -150,6 +189,7 @@ const BUILD = ${JSON.stringify(buildId())}
 const STATIC = 'abi-counter-static-' + BUILD
 const OFFLINE = ${JSON.stringify(page)}
 ${helpers}
+${doorLogic}
 self.addEventListener('install', (e) => {
   self.skipWaiting()
   e.waitUntil(caches.open(STATIC).then((c) => c.add('/brand/favicon.svg')).catch(() => {}))
@@ -166,8 +206,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url)
   if (url.origin !== location.origin) return
   if (url.pathname.startsWith('/_next/static/') || url.pathname === '/brand/favicon.svg') return e.respondWith(cacheFirst(req, STATIC))
-  // rooms are always live: no copy is kept; without a network, a page that says so
-  if (req.mode === 'navigate') return e.respondWith(fetch(req).catch(() => offline(OFFLINE)))
+  // rooms are always live: no copy is kept; an address that stopped answering → the other one;
+  // without a network, a page that says so
+  if (req.mode === 'navigate') return e.respondWith(navigate(req, () => {}, async () => null))
 })
 `
 }

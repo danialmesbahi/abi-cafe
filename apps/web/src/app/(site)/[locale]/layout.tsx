@@ -18,6 +18,8 @@ import { BackToTop } from '@/ui/BackToTop'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import { LiveRefresh } from '@/ui/LiveRefresh'
 import { ServiceWorker } from '@/ui/ServiceWorker'
+import { DoorKey } from '@/ui/DoorKey'
+import { DOORS } from '@/modules/site/doors'
 import '@/styles/global.css'
 
 // Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
@@ -84,6 +86,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <ErrorWatch />
         <AppFeel />
         <ServiceWorker url="/sw.js" scope="/" mode="auto" />
+        {DOORS.length > 1 && <DoorKey doors={DOORS} />}
         <LiveRefresh />
         <KeyMagnet />
         <BackToTop />

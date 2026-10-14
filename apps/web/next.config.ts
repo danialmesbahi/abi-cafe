@@ -38,6 +38,19 @@ function gamesSources(): string {
   return out.length ? ` ${out.join(' ')}` : ''
 }
 
+/** The site's other addresses (abicafe.com ⇄ abicafe.ir): the service worker asks them whether they answer (lib/pwa.ts). */
+function doorSources(): string {
+  const alts = (process.env.ALT_SITE_URLS ?? '').split(',').map((a) => a.trim()).filter(Boolean)
+  if (!alts.length) return ''
+  const out = new Set<string>()
+  for (const a of [process.env.NEXT_PUBLIC_SITE_URL ?? '', ...alts]) {
+    try {
+      out.add(new URL(a).origin)
+    } catch {}
+  }
+  return ` ${[...out].join(' ')}`
+}
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}`,
@@ -45,7 +58,7 @@ const csp = [
   "img-src 'self' data: blob: https://i.ytimg.com https://*.aparat.com https://*.aparatcdn.com",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  `connect-src 'self'${gamesSources()}`,
+  `connect-src 'self'${doorSources()}${gamesSources()}`,
   'frame-src https://www.youtube-nocookie.com https://www.aparat.com https://player.vimeo.com',
   "frame-ancestors 'self'",
   "object-src 'none'",

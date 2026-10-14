@@ -38,9 +38,22 @@
 		not header Cookie *abi_door=1*
 		import /etc/caddy/ir/ir.caddy
 	}
+	# A returning visitor (signed in, or with a tray the page left a spare ticket for): the site
+	# itself redirects them (apps/web/src/app/api/public/door/out), so they arrive on abicafe.ir
+	# signed in and with the same tray. Everyone else is redirected right here.
+	@carry header_regexp Cookie (^|;\s*)(payload-token|abi_member|abi_pass|abi_spare)=
 	handle @iranPage {
 		header Cache-Control "private, no-store"
-		redir https://{$GUEST_DOMAIN}{uri} 302
+		handle @carry {
+			rewrite * /api/public/door/out
+			reverse_proxy 127.0.0.1:18080 {
+				header_up X-Forwarded-For {client_ip}
+				header_up X-Abi-To {http.request.orig_uri}
+			}
+		}
+		handle {
+			redir https://{$GUEST_DOMAIN}{uri} 302
+		}
 	}
 	# The game server of a guest abroad or on a VPN, through the same tunnel.
 	@games host {$GAMES_DOMAIN}

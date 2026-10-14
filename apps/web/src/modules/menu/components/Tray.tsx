@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
-import { clearTray, setQty, useTray } from './trayStore'
+import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStore'
 import styles from './menu.module.css'
 import p from './popups.module.css'
 import { closeIcon, useFold } from './popFold'
@@ -14,9 +14,11 @@ import { closeIcon, useFold } from './popFold'
  * Opening it shows a piece of the table (popups.module.css): the round tray from above with what is
  * on it, the list with quantities and the total under it; one tap turns it into a large,
  * high-contrast card to show the barista.
+ * `stock` is what the menu says now; a line that has sold out since it was picked is struck
+ * through and left out of the total and the barista's card.
  */
-export function Tray({ showPrices }: { showPrices: boolean }) {
-  const { items, count, total, hasUnpriced } = useTray()
+export function Tray({ showPrices, stock }: { showPrices: boolean; stock?: Map<string, TrayStock> }) {
+  const { items, live, count, total, hasUnpriced } = useTray()
   const ref = useRef<HTMLDialogElement>(null)
   const [barista, setBarista] = useState(false)
   const [bump, setBump] = useState(0)
@@ -25,8 +27,12 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
   useEffect(() => {
     if (count > prev.current) setBump((b) => b + 1)
     prev.current = count
-    if (count === 0 && ref.current?.open) ref.current.close()
-  }, [count])
+    if (items.length === 0 && ref.current?.open) ref.current.close()
+  }, [count, items.length])
+
+  useEffect(() => {
+    if (stock) syncTray(stock)
+  }, [stock, items.length])
 
   const [isOpen, setOpen] = useState(false)
   useFold(ref, isOpen && !barista)
@@ -43,8 +49,8 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
 
   return (
     <>
-      <div className={styles.trayBar} data-full={count > 0 || undefined} id="abi-tray">
-        <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={count === 0}>
+      <div className={styles.trayBar} data-full={items.length > 0 || undefined} id="abi-tray">
+        <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={items.length === 0}>
           <span className={styles.trayIcon} key={bump} aria-hidden="true" data-tray-target>
             <svg viewBox="0 0 32 24" width="30" height="22">
               <ellipse cx="16" cy="17" rx="14" ry="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
@@ -72,7 +78,7 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
           <div className={p.barista}>
             <p>سلام! لطفاً این‌ها را برای ما آماده کنید:</p>
             <ul>
-              {items.map((l) => (
+              {live.map((l) => (
                 <li key={l.key}>
                   <span className="num">{toFaDigits(l.qty)}×</span>
                   <span>
@@ -111,15 +117,19 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
               <p className={p.fine}>این سفارش جایی ثبت نمی‌شود؛ یادداشتی است برای شما و هم‌میزی‌هایتان. آخر کار آن را به باریستا نشان دهید.</p>
               <ul className={p.list}>
                 {items.map((l) => (
-                  <li key={l.key}>
+                  <li key={l.key} data-out={l.out || undefined}>
                     {l.art ? <img src={l.art} alt="" width={44} height={44} className={p.thumb} /> : <span className={p.thumb} />}
                     <span className={p.name}>
                       {l.title}
                       {l.variant && <small>{l.variant}</small>}
-                      {showPrices && l.price !== null && <small className="num">{formatPrice(l.price * l.qty)} تومان</small>}
+                      {l.out ? (
+                        <small className={p.out}>فعلاً تمام شد؛ از سینی برش دارید</small>
+                      ) : (
+                        showPrices && l.price !== null && <small className="num">{formatPrice(l.price * l.qty)} تومان</small>
+                      )}
                     </span>
                     <span className={p.qty} role="group" aria-label={`تعداد ${l.title}`}>
-                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر">
+                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر" disabled={l.out}>
                         +
                       </button>
                       <span className="num" aria-live="polite">
@@ -133,7 +143,7 @@ export function Tray({ showPrices }: { showPrices: boolean }) {
                 ))}
               </ul>
               <div className={p.action}>
-                <button type="button" className={`btn ${p.go}`} data-key onClick={() => setBarista(true)}>
+                <button type="button" className={`btn ${p.go}`} data-key onClick={() => setBarista(true)} disabled={count === 0}>
                   نشان دادن به باریستا
                 </button>
                 <button type="button" className={p.clear} onClick={clearTray}>

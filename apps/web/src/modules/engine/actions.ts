@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { revalidateSite } from '@/lib/revalidate'
 import { COUNTER_MODES, guestModesFor, SECTIONS, type Modes, type Section, type SectionId } from './sections'
 import { engineSession, ENGINE_PATH, lockEngine, unlockEngine, writeMode, type Unlock } from './server'
 
@@ -33,6 +34,8 @@ export async function setModeAction(id: string, side: string, mode: string): Pro
     revalidatePath('/', 'layout')
     revalidatePath('/[locale]', 'layout')
     for (const p of ['/sitemap.xml', '/llms.txt', '/llms-full.txt', '/manifest.webmanifest']) revalidatePath(p)
+    // the guest pages are built again now, and pages already open refresh themselves (lib/live.ts)
+    revalidateSite(['/', '/menu', '/voices', '/journal', '/surveys', '/about'])
     return { ok: true, modes }
   } catch {
     return { ok: false, error: 'کلید عوض نشد. دوباره امتحان کن.' }

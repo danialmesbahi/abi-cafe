@@ -71,6 +71,14 @@ can be extracted behind the same contracts.
 
 - Menu, homepage, articles, voices: **static HTML with on-demand revalidation**. CMS hooks call
   `revalidatePath` on change; a QR scan is served from cache (~5 ms TTFB locally).
+- Pages already open follow the counter live: after a change rebuilds its pages, `lib/live.ts`
+  moves an in-memory version number; `ui/LiveRefresh.tsx` (site layout) asks
+  `/api/public/live` every 10 s while the page is in front (and on focus, online, back/forward)
+  and calls `router.refresh()` when it moved, which also clears the router's 5-minute copies of
+  other pages. The first ask of a Tehran day rebuilds home and menu, so "today only" states
+  expire by date without a cron. The menu's tray (local only, never an order) re-checks its
+  lines against the refreshed menu: sold-out lines are struck and left out of the total and the
+  barista card, and plain or size prices follow the new price.
 - QR short links (`/m/<code>`, `/s/<survey>/<code>`) are **rewrites, not redirects**: no
   extra round trip on café wifi. The client records the scan and replaces the URL.
 - Fonts are self-hosted subsets (no Google Fonts: blocked or slow in Iran). Arabic-script

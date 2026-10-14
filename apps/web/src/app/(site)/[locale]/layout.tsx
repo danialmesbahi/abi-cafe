@@ -16,6 +16,7 @@ import { getPriceRange, getSiteSettings } from '@/modules/site/queries'
 import { AppFeel } from '@/ui/AppFeel'
 import { BackToTop } from '@/ui/BackToTop'
 import { KeyMagnet } from '@/ui/KeyMagnet'
+import { LiveRefresh } from '@/ui/LiveRefresh'
 import { ServiceWorker } from '@/ui/ServiceWorker'
 import '@/styles/global.css'
 
@@ -83,6 +84,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <ErrorWatch />
         <AppFeel />
         <ServiceWorker url="/sw.js" scope="/" mode="auto" />
+        <LiveRefresh />
         <KeyMagnet />
         <BackToTop />
         <JsonLd data={[cafeJsonLd(site, { priceRange }), websiteJsonLd(site)]} />

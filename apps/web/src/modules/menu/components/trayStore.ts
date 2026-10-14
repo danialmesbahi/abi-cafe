@@ -14,6 +14,8 @@ export interface TrayLine {
   price: number | null
   qty: number
   art?: string
+  /** sold out (or off the menu) since it was picked: shown struck, left out of the total and the barista's card */
+  out?: boolean
 }
 
 const KEY = 'abi.tray.v1'
@@ -54,6 +56,40 @@ export function setQty(key: string, qty: number) {
   lines = qty <= 0 ? lines.filter((l) => l.key !== key) : lines.map((l) => (l.key === key ? { ...l, qty: Math.min(20, qty) } : l))
   save()
 }
+/** What the menu says now about one item: whether it can be had, and its prices ('' is the plain price). */
+export interface TrayStock {
+  soldOut: boolean
+  prices: Record<string, number | null>
+}
+
+/**
+ * Brings the tray in step with the menu the page holds now (it refreshes itself when the counter
+ * changes something, ui/LiveRefresh.tsx): a line whose item has sold out or left the menu is marked
+ * out, and a plain price or a size's price follows the new one. A price made of picked options
+ * (beans, milk) keeps what it was.
+ */
+export function syncTray(stock: Map<string, TrayStock>) {
+  load()
+  if (!stock.size || !lines.length) return
+  let changed = false
+  lines = lines.map((l) => {
+    const now = stock.get(l.slug)
+    const out = !now || now.soldOut
+    const key = l.variant ?? ''
+    const price = now && key in now.prices ? now.prices[key] : l.price
+    if (out === Boolean(l.out) && price === l.price) return l
+    changed = true
+    return { ...l, out: out || undefined, price }
+  })
+  if (changed) save()
+}
+
+/** The lines as they stand (tests, and anything outside React). */
+export function trayLines(): readonly TrayLine[] {
+  load()
+  return lines
+}
+
 export function clearTray() {
   lines = []
   save()
@@ -74,8 +110,9 @@ export function useTray() {
     () => lines,
     () => empty,
   )
-  const count = items.reduce((a, l) => a + l.qty, 0)
-  const total = items.reduce((a, l) => a + (l.price ?? 0) * l.qty, 0)
-  const hasUnpriced = items.some((l) => l.price === null)
-  return { items, count, total, hasUnpriced }
+  const live = items.filter((l) => !l.out)
+  const count = live.reduce((a, l) => a + l.qty, 0)
+  const total = live.reduce((a, l) => a + (l.price ?? 0) * l.qty, 0)
+  const hasUnpriced = live.some((l) => l.price === null)
+  return { items, live, count, total, hasUnpriced }
 }

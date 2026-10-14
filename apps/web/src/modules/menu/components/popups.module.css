@@ -554,6 +554,21 @@
   font-weight: 600;
   font-size: 0.78rem;
 }
+/* sold out since it was picked (Tray.tsx): the drawing fades as on the menu's card, the name is struck */
+.list li[data-out] .thumb {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.list li[data-out] .name {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.name small.out {
+  color: var(--red-ink);
+  font-weight: 800;
+  text-decoration: none;
+}
 .qty {
   display: flex;
   align-items: center;

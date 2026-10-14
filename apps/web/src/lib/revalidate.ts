@@ -2,6 +2,7 @@ import { after } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import type { PayloadRequest } from 'payload'
 import { locales, href } from '@/i18n/config'
+import { bumpLive } from './live'
 
 const WARM_DELAY_MS = 1500
 const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category/[slug]', '/[locale]/journal/category/[slug]/page/[n]']
@@ -14,6 +15,9 @@ const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category
  * still receive the old copy once. We therefore re-request the affected pages shortly after
  * the response is sent (`after`), so the first guest scanning a table QR after an edit
  * already gets the fresh menu.
+ *
+ * Once the fresh pages are built, the live version moves (lib/live.ts), so pages guests already
+ * have open refresh themselves to the new copy.
  *
  * Safe to call from scripts (seed) where there is no Next.js request context.
  */
@@ -55,8 +59,10 @@ export function revalidateSite(paths: string[], req?: PayloadRequest) {
       // saved a moment apart). So the warming waits a moment for edits that come together.
       await new Promise((r) => setTimeout(r, WARM_DELAY_MS))
       await Promise.allSettled(warm.map((p) => fetch(`${origin}${p}`, { headers: { 'x-abi-warm': '1' }, cache: 'no-store' })))
+      bumpLive()
     })
   } catch {
     /* not inside a request scope */
+    bumpLive()
   }
 }

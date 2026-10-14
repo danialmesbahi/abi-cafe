@@ -68,6 +68,7 @@ services:
       DATABASE_URL: postgres://abi:${POSTGRES_PASSWORD}@postgres:5432/abi
       S3_ENDPOINT: http://s3:8333
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      ALT_SITE_URLS: ${ALT_SITE_URLS:-}
       GAMES_SECRET: ${GAMES_SECRET}
       GAMES_PUBLIC_URL: wss://${GAMES_DOMAIN}
       # «موتورخانه» (./engine-setup.sh writes the first two)
@@ -120,6 +121,7 @@ services:
       GAMES_DOMAIN: ${GAMES_DOMAIN}
       REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-www.${DEMO_DOMAIN}}
       CDN_RANGES: ${CDN_RANGES:-}
+      ALT_DOMAINS: ${ALT_DOMAINS:-}
     volumes:
       - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - ./auth:/etc/caddy/auth:ro

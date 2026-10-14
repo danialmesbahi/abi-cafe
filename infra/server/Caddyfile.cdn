@@ -17,7 +17,7 @@
 		reverse_proxy games:2567
 	}
 
-	@main host {$DEMO_DOMAIN}
+	@main host {$DEMO_DOMAIN} {$ALT_DOMAINS}
 	handle @main {
 		# Resized images are WebP only, so they need no Vary: Accept; without it (and with
 		# an inline disposition) the CDN caches them instead of bypassing every request.
@@ -34,7 +34,7 @@
 	}
 }
 
-{$DEMO_DOMAIN} {$GAMES_DOMAIN} {$REDIRECT_DOMAINS} {
+{$DEMO_DOMAIN} {$ALT_DOMAINS} {$GAMES_DOMAIN} {$REDIRECT_DOMAINS} {
 	tls internal
 	import routes
 }

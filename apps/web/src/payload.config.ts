@@ -60,6 +60,11 @@ const devOrigins =
         .filter((n) => n && n.family === 'IPv4' && !n.internal)
         .map((n) => `http://${n!.address}:${process.env.PORT || 3000}`)
 const useS3 = Boolean(process.env.S3_BUCKET)
+// Extra addresses that serve the same site (abicafe.ir for guests in Iran; canonical stays SITE_URL).
+const altOrigins = (process.env.ALT_SITE_URLS ?? '')
+  .split(',')
+  .map((u) => u.trim().replace(/\/$/, ''))
+  .filter(Boolean)
 
 if (process.env.NODE_ENV === 'production' && (process.env.PAYLOAD_SECRET ?? '').length < 32) {
   throw new Error('PAYLOAD_SECRET must be set to a random string of at least 32 characters in production.')
@@ -68,8 +73,8 @@ if (process.env.NODE_ENV === 'production' && (process.env.PAYLOAD_SECRET ?? '').
 export default buildConfig({
   serverURL: siteUrl,
   secret: process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret',
-  csrf: [siteUrl, ...devOrigins],
-  cors: [siteUrl],
+  csrf: [siteUrl, ...altOrigins, ...devOrigins],
+  cors: [siteUrl, ...altOrigins],
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },

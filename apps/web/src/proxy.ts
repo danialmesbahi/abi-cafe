@@ -49,6 +49,14 @@ async function isEngineOwner(req: NextRequest): Promise<boolean> {
   }
 }
 
+/**
+ * Guest pages: the browser keeps a copy but asks again every time (an unchanged page is a 304).
+ * Without this, Next's ISR header (`s-maxage=…, stale-while-revalidate=<a year>`) lets a phone's
+ * browser show its old copy of the menu, and the router's refresh, until a hard refresh.
+ * Next keeps a Cache-Control that is already set (send-payload), so this one wins.
+ */
+const PAGE_HEADERS = { 'Cache-Control': 'public, no-cache' }
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
@@ -87,7 +95,7 @@ export async function proxy(req: NextRequest) {
     url.pathname = pathname.slice(defaultLocale.length + 1) || '/'
     return NextResponse.redirect(url, 308)
   }
-  if (first && (locales as readonly string[]).includes(first)) return NextResponse.next()
+  if (first && (locales as readonly string[]).includes(first)) return NextResponse.next({ headers: PAGE_HEADERS })
 
   // The journal's later pages moved from ?page=2 to /page/2 (so they can be built ahead).
   const pageNo = req.nextUrl.searchParams.get('page')
@@ -116,11 +124,11 @@ export async function proxy(req: NextRequest) {
     const mode = guestModeNow(section)
     if (mode === 'off') {
       url.pathname = `/${defaultLocale}/__off`
-      return NextResponse.rewrite(url)
+      return NextResponse.rewrite(url, { headers: PAGE_HEADERS })
     }
-    if (mode === 'maintenance') return NextResponse.rewrite(url, { status: 503, headers: { 'Retry-After': '3600' } })
+    if (mode === 'maintenance') return NextResponse.rewrite(url, { status: 503, headers: { ...PAGE_HEADERS, 'Retry-After': '3600' } })
   }
-  return NextResponse.rewrite(url)
+  return NextResponse.rewrite(url, { headers: PAGE_HEADERS })
 }
 
 export const config = {

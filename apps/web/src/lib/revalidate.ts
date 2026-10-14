@@ -5,7 +5,22 @@ import { locales, href } from '@/i18n/config'
 import { bumpLive } from './live'
 
 const WARM_DELAY_MS = 1500
+const WARM_TRIES = 25
 const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category/[slug]', '/[locale]/journal/category/[slug]/page/[n]']
+
+/**
+ * Asks for a page until the fresh copy is saved. The first ask after a revalidation is answered
+ * with the old copy (`x-nextjs-cache: STALE`) while the new one renders, so open pages are told
+ * to refresh (bumpLive) only once the next ask is no longer stale.
+ */
+async function warmPage(url: string) {
+  for (let i = 0; i < WARM_TRIES; i++) {
+    const res = await fetch(url, { headers: { 'x-abi-warm': '1' }, cache: 'no-store' })
+    await res.arrayBuffer().catch(() => undefined)
+    if (res.headers.get('x-nextjs-cache') !== 'STALE') return
+    await new Promise((r) => setTimeout(r, 400))
+  }
+}
 
 /**
  * Invalidate statically generated pages after CMS changes.
@@ -58,7 +73,7 @@ export function revalidateSite(paths: string[], req?: PayloadRequest) {
       // saved as fresh, with the data from before that edit (a new section, then its first item,
       // saved a moment apart). So the warming waits a moment for edits that come together.
       await new Promise((r) => setTimeout(r, WARM_DELAY_MS))
-      await Promise.allSettled(warm.map((p) => fetch(`${origin}${p}`, { headers: { 'x-abi-warm': '1' }, cache: 'no-store' })))
+      await Promise.allSettled(warm.map((p) => warmPage(`${origin}${p}`)))
       bumpLive()
     })
   } catch {

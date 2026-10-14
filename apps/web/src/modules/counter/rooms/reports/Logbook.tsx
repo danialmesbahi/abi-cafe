@@ -89,20 +89,20 @@ export function Logbook({ data }: { data: Data }) {
         <svg viewBox={`0 0 ${W} ${H}`} className={styles.tideSvg} role="img" aria-label={`بازدید بر اساس ساعت روز. بیشترین: ساعت ${peak}`}>
           <defs>
             <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#6fa5d4" stopOpacity=".95" />
-              <stop offset="1" stopColor="#1b2563" stopOpacity=".95" />
+              <stop offset="0" stopColor="var(--abi-400)" stopOpacity=".95" />
+              <stop offset="1" stopColor="var(--abi-900)" stopOpacity=".95" />
             </linearGradient>
           </defs>
           {[0, 6, 12, 18].map((h) => (
             <line key={h} x1={xOf(h)} x2={xOf(h)} y1={10} y2={H - 26} stroke="rgb(255 255 255 / .08)" strokeDasharray="4 6" />
           ))}
           <path d={`${line} L${W},${H} L0,${H} Z`} fill="url(#sea)" className={styles.water} />
-          <path d={line} fill="none" stroke="#fbf1da" strokeWidth="2.5" strokeLinecap="round" className={styles.crest} />
+          <path d={line} fill="none" stroke="var(--cream-soft)" strokeWidth="2.5" strokeLinecap="round" className={styles.crest} />
           {hasData && (
             <g transform={`translate(${pts[peak]![0]} ${pts[peak]![1] - 4})`} className={styles.dhow}>
-              <path d="M-16-2C-9 6 9 6 15-4" fill="#8a5a31" stroke="#3b2a0c" strokeWidth="1.5" />
-              <path d="M-1-4V-28" stroke="#3b2a0c" strokeWidth="2" />
-              <path d="M-13-28C-6-24 2-16 9-9L-1-6Z" fill="#fbf1da" stroke="#3b2a0c" strokeWidth="1.2" />
+              <path d="M-16-2C-9 6 9 6 15-4" fill="var(--wood)" stroke="var(--abi-900)" strokeWidth="1.5" />
+              <path d="M-1-4V-28" stroke="var(--abi-900)" strokeWidth="2" />
+              <path d="M-13-28C-6-24 2-16 9-9L-1-6Z" fill="var(--cream-soft)" stroke="var(--abi-900)" strokeWidth="1.2" />
             </g>
           )}
           {[0, 3, 6, 9, 12, 15, 18, 21].map((h) => (

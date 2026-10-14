@@ -31,7 +31,7 @@
   border-radius: 22px;
   overflow: hidden;
   box-shadow:
-    0 0 0 3px #f8f1df,
+    0 0 0 3px var(--cream-soft),
     0 20px 40px -24px rgb(0 0 0 / 0.9);
 }
 .band {
@@ -49,7 +49,7 @@
 
 /* each band wears its section's colours on the homepage */
 .band[data-k='hero'] {
-  background: linear-gradient(180deg, #a9cfee, #e3f0f9);
+  background: linear-gradient(180deg, var(--abi-300), var(--abi-100));
 }
 .band[data-k='today'] {
   background: var(--paper);
@@ -63,7 +63,7 @@
 .band[data-k='wall'] {
   background:
     radial-gradient(circle at 18% 50%, rgb(244 229 191 / 0.26), transparent 38%),
-    #05071a;
+    var(--night-deep);
   color: #fff;
 }
 .band[data-k='phone'] {
@@ -131,7 +131,7 @@
   height: 44px;
   border: 0;
   border-radius: 14px;
-  background: #f8f1df;
+  background: var(--cream-soft);
   color: var(--abi-900);
   box-shadow:
     inset 0 0 0 1.5px var(--abi-900),
@@ -155,7 +155,7 @@
     0 1px 0 var(--abi-900);
 }
 .move:focus-visible {
-  outline: 3px solid #f3dc8b;
+  outline: 3px solid var(--gold-soft);
   outline-offset: 2px;
 }
 .move:disabled {

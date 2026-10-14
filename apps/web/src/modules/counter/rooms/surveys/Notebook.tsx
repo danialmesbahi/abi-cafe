@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { MOOD_LABELS } from '@/modules/voices/constants'
+import { MOOD_INK, MOOD_LABELS } from '@/modules/voices/constants'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteSurveyAction, saveSurveyAction, setSurveyStatusAction } from './actions'
@@ -24,7 +24,6 @@ const TYPES: { v: QType; label: string; hint: string; glyph: string }[] = [
   { v: 'text', label: 'نوشتن', hint: 'جواب آزاد', glyph: '✎' },
   { v: 'voice', label: 'صدا', hint: 'پاسخ با صدای خودش', glyph: '◎' },
 ]
-const MOOD_HEX: Record<string, string> = { calm: '#3a70a6', joy: '#e0a73a', nostalgic: '#c8693f', inspired: '#d8412f', tender: '#6fa5d4', playful: '#4f7d5b' }
 const dayOf = (iso: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', timeZone: 'Asia/Tehran' }).format(new Date(iso))
 const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0)
 const blankQ = (type: QType): DraftQuestion => ({
@@ -152,7 +151,7 @@ export function Notebook({ surveys: initial, qr, site }: { surveys: NoteSurvey[]
                     {[...q.counts]
                       .sort((a, b) => b.count - a.count)
                       .map((c) => (
-                        <li key={c.value} style={{ '--w': `${pct(c.count, Math.max(1, q.answered))}%`, '--c': q.type === 'mood' ? MOOD_HEX[c.value] : undefined } as React.CSSProperties}>
+                        <li key={c.value} style={{ '--w': `${pct(c.count, Math.max(1, q.answered))}%`, '--c': q.type === 'mood' ? MOOD_INK[c.value as keyof typeof MOOD_INK] : undefined } as React.CSSProperties}>
                           <span className={styles.barLabel}>{q.type === 'mood' ? (MOOD_LABELS[c.value as keyof typeof MOOD_LABELS] ?? c.label) : c.label}</span>
                           <span className={styles.bar} aria-hidden="true" />
                           <span className={styles.barNum}>

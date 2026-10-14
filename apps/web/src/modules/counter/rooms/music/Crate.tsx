@@ -138,12 +138,12 @@ function Turntable({ rec, spinning }: { rec: CrateRecord | null; spinning: boole
   const t = toneOf(rec?.tone ?? 'sky')
   return (
     <svg viewBox="0 0 220 170" className={styles.turntable} data-spinning={spinning || undefined} aria-hidden="true">
-      <rect x="6" y="14" width="208" height="150" rx="16" fill="#8a5a31" />
-      <rect x="6" y="10" width="208" height="146" rx="16" fill="#b5824f" />
+      <rect x="6" y="14" width="208" height="150" rx="16" fill="var(--wood-dark)" />
+      <rect x="6" y="10" width="208" height="146" rx="16" fill="var(--wood-light)" />
       <g className={styles.platter}>
-        <circle cx="92" cy="83" r="64" fill="#15172a" />
+        <circle cx="92" cy="83" r="64" fill="var(--night)" />
         {[56, 48, 40, 32].map((r) => (
-          <circle key={r} cx="92" cy="83" r={r} fill="none" stroke="#2a2d48" strokeWidth="1.2" />
+          <circle key={r} cx="92" cy="83" r={r} fill="none" stroke="var(--night-up)" strokeWidth="1.2" />
         ))}
         <circle cx="92" cy="83" r="22" fill={t.hex} />
         {rec?.sleeve && (
@@ -154,13 +154,13 @@ function Turntable({ rec, spinning }: { rec: CrateRecord | null; spinning: boole
             <image href={rec.sleeve.thumb} x="71" y="62" width="42" height="42" clipPath="url(#tt-label)" preserveAspectRatio="xMidYMid slice" />
           </>
         )}
-        <circle cx="92" cy="83" r="3" fill="#d9b26a" />
+        <circle cx="92" cy="83" r="3" fill="var(--gold)" />
         <path d="M60 50a46 46 0 0 1 22-12" stroke="#fff" strokeOpacity=".18" strokeWidth="5" strokeLinecap="round" fill="none" />
       </g>
       <g className={styles.arm} data-on={spinning || undefined}>
-        <circle cx="186" cy="34" r="10" fill="#d9b26a" />
-        <path d="M186 34 L176 112 L150 128" stroke="#d9b26a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <rect x="140" y="122" width="16" height="10" rx="2" fill="#1b2563" transform="rotate(-30 148 127)" />
+        <circle cx="186" cy="34" r="10" fill="var(--gold)" />
+        <path d="M186 34 L176 112 L150 128" stroke="var(--gold)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <rect x="140" y="122" width="16" height="10" rx="2" fill="var(--abi-900)" transform="rotate(-30 148 127)" />
       </g>
     </svg>
   )

@@ -1,7 +1,7 @@
 import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { tehranDate } from '@/lib/tehran'
-import { INK_HEX } from '@/modules/counter/components/KeyArt'
+import { TAG_FACE } from '@/modules/counter/components/KeyArt'
 import { photoOf, type Staff } from '@/modules/counter/session'
 import type { StaffNote } from '@/payload-types'
 
@@ -103,7 +103,7 @@ export async function getTasksBoard(staff: Staff): Promise<TasksBoard> {
     : { docs: [] }
   const names = new Map(users.docs.map((u) => [u.id, u.name]))
   const people = await Promise.all(
-    users.docs.map(async (u) => ({ id: u.id, name: u.name, title: u.title ?? '', ink: INK_HEX[u.tagInk ?? 'sky'] ?? INK_HEX.sky!, photo: await photoOf(u) })),
+    users.docs.map(async (u) => ({ id: u.id, name: u.name, title: u.title ?? '', ink: TAG_FACE[u.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo: await photoOf(u) })),
   )
   const daily = new Map(notes.docs.map((n) => [n.id, n.repeat === 'daily']))
   return {

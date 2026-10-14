@@ -17,7 +17,7 @@
   gap: 10px;
   padding: 18px;
   border-radius: 24px;
-  background: var(--receipt, #fbf6ea);
+  background: var(--receipt);
   color: var(--abi-900);
   box-shadow: 0 20px 40px -26px rgb(0 0 0 / 0.9);
   overflow: hidden;
@@ -62,7 +62,7 @@
   gap: 0;
   padding: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #a9cfee, #e3f0f9 80%);
+  background: linear-gradient(180deg, var(--abi-300), var(--abi-100) 80%);
   color: var(--abi-900);
 }
 .heroText {
@@ -99,7 +99,7 @@
   color: var(--cream);
 }
 .keyLine {
-  background: #f8f1df;
+  background: var(--cream-soft);
   color: var(--abi-900);
   box-shadow:
     inset 0 0 0 1.5px var(--abi-900),
@@ -123,7 +123,7 @@
 .headline:focus,
 .lede:focus {
   outline: none;
-  border-bottom-color: #f3dc8b;
+  border-bottom-color: var(--gold-soft);
 }
 .place {
   margin-block: 0.2rem 0.35rem;
@@ -176,7 +176,7 @@
 .chalkLabel {
   font-size: 0.72rem;
   font-weight: 900;
-  color: #f3dc8b;
+  color: var(--gold-soft);
 }
 .chalkText {
   border: 0;
@@ -403,7 +403,7 @@
   padding: 10px;
   padding-inline-start: 18px;
   border-radius: 999px;
-  background: #15172a;
+  background: var(--night);
   color: var(--abi-200);
   font-weight: 700;
   font-size: 0.84rem;
@@ -413,7 +413,7 @@
   flex: 1;
 }
 .saveBar[data-dirty] {
-  background: #2b5690;
+  background: var(--abi-700);
   color: #fff;
 }
 .view {
@@ -472,7 +472,7 @@
   height: 9px;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.25);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--red) 25%, transparent);
 }
 .season[data-phase='soon'] .seasonBand::before {
   background: var(--abi-400);

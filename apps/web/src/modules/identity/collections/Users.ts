@@ -9,10 +9,10 @@ type Person = KeyHolder & { id: number | string; name?: string | null }
 const TAG_LABEL: Record<(typeof TAG_INKS)[number], string> = {
   sky: 'آبی آسمانی',
   cream: 'کرم',
-  vermilion: 'قرمز',
+  vermilion: 'سفالی',
   tile: 'آبی کاشی',
   saffron: 'زعفرانی',
-  palm: 'سبز نخلی',
+  palm: 'سینیزی',
 }
 
 /** The key board must never end up without a keeper: at least one active person holds «کارکنان». */

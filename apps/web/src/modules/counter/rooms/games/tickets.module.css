@@ -131,9 +131,9 @@
   line-height: 1;
 }
 .iconDanger {
-  --btn-bg: #ffb4a6;
-  --btn-base: rgb(255 180 166 / 0.55);
-  color: #ffb4a6;
+  --btn-bg: var(--red-lit);
+  --btn-base: color-mix(in oklab, var(--red-lit) 55%, transparent);
+  color: var(--red-lit);
 }
 .rows {
   display: grid;
@@ -193,7 +193,7 @@
   color: var(--abi-100);
 }
 .on {
-  color: #a8d8b0;
+  color: var(--ok-lit);
 }
 .row[data-state='over'],
 .row[data-state='revoked'] {

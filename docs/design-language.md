@@ -63,7 +63,18 @@ Four materials, each with one job and one share of a screen:
 - **Feelings** (`MOOD_TAPE`): told apart inside the café's gamut (sea, sky, teals, saffron and
   ochre, walnut, vermilion and coral) by lightness, never by violet, pink or lime.
 - **Exempt:** the seasonal cards' monthly themes (`seasonThemes.module.css`) and the illustrations
-  carry their own colours inside their frames. The counter has its own system.
+  carry their own colours inside their frames.
+- **The counter** (`/counter`) is the same four materials set for a night room (vars on `.body` in
+  `counter.module.css`; every room uses them or the site's tokens, no hex of its own): the blue
+  hour `--abi-950` is every dark surface (`--night`: the wall, the side panel, sheets, tiles),
+  `--abi-900` raises a tile (`--night-up`); receipts are `--cream-soft` (`--receipt`); saffron is
+  the light (`--gold`: lamps, brass fittings, the key shanks); the phone's red only for time, voice
+  and errors (`--red-lit` on the night, `--red-wash` behind it on paper); done and open in the
+  runner's teal (`--ok-lit`), never green; wood is walnut (`--wood*`). Category and key inks are
+  lifted for the night as `--lit-*` (`INK_LIGHT`); a key's bow takes the site's inks (`INK_HEX`: the
+  voices' key alone in red, art in clay); a person's tag (`TAG_FACE`) is light enough for a navy
+  initial. Previews of guest surfaces (the hero's chalkboard, menu cards, seasonal themes, record
+  labels) keep the site's own colours.
 
 ## Rules
 
@@ -388,7 +399,7 @@ Four materials, each with one job and one share of a screen:
   page on its way shows its outline (`loading.tsx`), and a pressed link simply takes the light.
   Getting anywhere: on phones a slim top bar (the café's «آبی» mark goes home, your photo or
   initial is «من»; it steps aside while you scroll down) and one «بخش‌ها» key at the thumb
-  (phones only): a rounded night tile in the side panel's own #0a0f2e with a hairline rim and sky
+  (phones only): a rounded night tile (`--night`, as the side panel) with a hairline rim and sky
   squares (never the site's cream `.btn`). It raises the side panel itself as a sheet: the same
   night, quiet group names and flat rows (a 30px tinted mark, the name, a red count), two rows
   abreast, the room you are in lit by the panel's sky edge, a small night tile to close. On

@@ -11,7 +11,7 @@
   gap: 8px;
   margin: 0 -4px 14px;
   padding: 8px 4px;
-  background: linear-gradient(180deg, var(--wall-deep, #0b1033) 70%, transparent);
+  background: linear-gradient(180deg, var(--night) 70%, transparent);
 }
 @media (min-width: 1024px) {
   .toolbar {
@@ -62,7 +62,7 @@
   min-width: 26px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--brass, #d9b26a);
+  background: var(--gold);
   color: var(--abi-950);
   font-size: 0.8rem;
 }
@@ -70,8 +70,8 @@
   margin: 0 0 12px;
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgb(224 167 58 / 0.14);
-  color: #f3d79a;
+  background: color-mix(in oklab, var(--gold) 14%, transparent);
+  color: var(--gold-soft);
   font-weight: 700;
   font-size: 0.88rem;
   line-height: 1.8;
@@ -80,8 +80,8 @@
 /* ─────────── the paper */
 
 .paper {
-  --terra: #d06a3f;
-  --paper: #fbf5ea;
+  --terra: var(--brick);
+  --paper: var(--cream-soft);
   position: relative;
   padding: 26px 18px 30px;
   border-radius: 6px;
@@ -105,7 +105,7 @@
   gap: 4px;
   margin-bottom: 22px;
   padding-bottom: 18px;
-  border-bottom: 1.5px dashed rgb(208 106 63 / 0.45);
+  border-bottom: 1.5px dashed color-mix(in oklab, var(--brick) 45%, transparent);
   text-align: center;
 }
 .paperKicker {
@@ -155,7 +155,7 @@
 .columns {
   columns: 1;
   column-gap: 52px;
-  column-rule: 1.5px solid rgb(208 106 63 / 0.25);
+  column-rule: 1.5px solid color-mix(in oklab, var(--brick) 25%, transparent);
 }
 @media (min-width: 900px) {
   .columns {
@@ -195,10 +195,10 @@
   transition: background-color var(--t-fast);
 }
 .line:hover {
-  background: rgb(208 106 63 / 0.08);
+  background: color-mix(in oklab, var(--brick) 8%, transparent);
 }
 .line:active {
-  background: rgb(208 106 63 / 0.14);
+  background: color-mix(in oklab, var(--brick) 14%, transparent);
 }
 .line[data-out] .name {
   color: rgb(27 37 99 / 0.76);
@@ -243,9 +243,9 @@
   top: -2px;
   inset-inline-end: 54px;
   padding: 0 6px;
-  border: 2px solid var(--red-ink, #b8321f);
+  border: 2px solid var(--red-ink);
   border-radius: 4px;
-  color: var(--red-ink, #b8321f);
+  color: var(--red-ink);
   font-family: var(--font-display);
   font-size: 0.82rem;
   line-height: 1.5;
@@ -294,10 +294,10 @@
   gap: 12px;
   padding: 14px;
   border-radius: 22px;
-  background: linear-gradient(170deg, #e4c483, #c39a4f 55%, #a47d38);
+  background: linear-gradient(170deg, var(--gold), var(--gold-deep) 55%, var(--gold-deep));
   box-shadow:
-    inset 0 2px 0 rgb(255 245 215 / 0.7),
-    inset 0 -3px 0 rgb(90 62 18 / 0.45),
+    inset 0 2px 0 color-mix(in oklab, var(--cream-soft) 70%, transparent),
+    inset 0 -3px 0 color-mix(in oklab, var(--wood-dark) 45%, transparent),
     0 16px 30px -18px rgb(0 0 0 / 0.7);
 }
 .display {
@@ -307,7 +307,7 @@
   min-height: 84px;
   padding: 12px 18px;
   border-radius: 14px;
-  background: #0f1640;
+  background: var(--night);
   color: var(--cream);
   box-shadow: inset 0 4px 12px rgb(0 0 0 / 0.6);
 }
@@ -355,7 +355,7 @@
   font-size: 1.05rem;
 }
 .rowBtn[aria-checked='true'] {
-  background: #0f1640;
+  background: var(--night);
   color: var(--cream);
 }
 .keypad {
@@ -368,13 +368,13 @@
   min-height: 58px;
   border: 0;
   border-radius: 14px;
-  background: var(--receipt, #fbf6ea);
+  background: var(--receipt);
   color: var(--abi-900);
   font-family: var(--font-display);
   font-size: 1.6rem;
   cursor: pointer;
   box-shadow:
-    0 4px 0 #7d5d27,
+    0 4px 0 var(--wood),
     0 6px 10px -4px rgb(0 0 0 / 0.4);
   transition:
     transform 80ms,
@@ -384,7 +384,7 @@
 .keyWide:active {
   transform: translateY(4px);
   box-shadow:
-    0 0 0 #7d5d27,
+    0 0 0 var(--wood),
     0 2px 4px -2px rgb(0 0 0 / 0.4);
 }
 .key[data-k='back'] {
@@ -499,7 +499,7 @@
   margin: 10px 0 6px;
   font-size: 0.8rem;
   font-weight: 900;
-  color: var(--terra, #d06a3f);
+  color: var(--terra);
   text-align: center;
 }
 .roll ul {

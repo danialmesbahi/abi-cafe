@@ -44,10 +44,10 @@
   padding: 14px 14px 12px;
   padding-inline-start: 34px;
   border-radius: 12px 26px 26px 12px;
-  background: linear-gradient(160deg, #ecd08f, #c99f52 60%, #a47d38);
-  color: #3b2a0c;
+  background: linear-gradient(160deg, var(--gold-soft), var(--gold) 60%, var(--gold-deep));
+  color: var(--abi-900);
   box-shadow:
-    inset 0 2px 0 rgb(255 248 220 / 0.8),
+    inset 0 2px 0 color-mix(in oklab, var(--cream-soft) 80%, transparent),
     0 16px 26px -18px rgb(0 0 0 / 0.9);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -71,7 +71,7 @@
   height: 12px;
   translate: 0 -50%;
   border-radius: 50%;
-  background: var(--wall-deep, #0b1033);
+  background: var(--night);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
 }
 .tag b {
@@ -89,7 +89,7 @@
 .tide {
   padding: 18px 16px 10px;
   border-radius: 24px;
-  background: linear-gradient(180deg, #121a4a, #0f1640);
+  background: linear-gradient(180deg, var(--night-up), var(--night));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 .cardHead {
@@ -156,7 +156,7 @@
 .card {
   padding: 18px;
   border-radius: 22px;
-  background: var(--receipt, #fbf6ea);
+  background: var(--receipt);
   color: var(--abi-900);
 }
 .none {
@@ -194,7 +194,7 @@
 .tea {
   position: absolute;
   inset: auto 0 0 0;
-  background: linear-gradient(180deg, #d4733a, #8e3b16);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--saffron) 60%, var(--brick)), var(--wood-dark));
 }
 @media (prefers-reduced-motion: no-preference) {
   .tea {
@@ -230,7 +230,7 @@
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  background: radial-gradient(circle at 50% 60%, #9cc4e8, #4f80bd);
+  background: radial-gradient(circle at 50% 60%, var(--abi-300), var(--abi-500));
 }
 .rank {
   font-family: var(--font-display);
@@ -313,8 +313,8 @@
   color: var(--abi-900);
 }
 .verdict[data-verdict='poor'] {
-  background: var(--vermilion);
-  color: #fff; /* cream on vermilion is under 4.5:1 */
+  background: var(--brick);
+  color: #fff; /* cream on brick is under 4.5:1 */
 }
 .devices {
   margin-top: 12px;

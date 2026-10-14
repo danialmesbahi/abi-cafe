@@ -352,7 +352,7 @@
   }
 }
 .toast[data-tone='error'] {
-  background: #fbe9e5;
+  background: color-mix(in oklab, var(--red) 12%, #fff);
   color: var(--red-ink);
 }
 .toast span {

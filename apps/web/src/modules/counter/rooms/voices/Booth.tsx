@@ -3,22 +3,21 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { formatDuration } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
-import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
+import { MOOD_LABELS, MOOD_TAPE, THEME_LABELS } from '@/modules/voices/constants'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { decideVoiceAction, dropVoicePhotoAction, eraseVoiceAction, voiceWordsAction } from './actions'
 import type { BoothVoice, VoiceStatus } from './data'
 import styles from './booth.module.css'
 
-const MOOD_HEX: Record<string, string> = { calm: '#3a70a6', joy: '#e0a73a', nostalgic: '#c8693f', inspired: '#d8412f', tender: '#6fa5d4', playful: '#4f7d5b' }
 type Pile = 'waiting' | 'wall' | 'aside'
 const pileOf = (s: VoiceStatus): Pile => (s === 'pending' ? 'waiting' : s === 'approved' || s === 'featured' ? 'wall' : 'aside')
 
 const STAMPS: { status: VoiceStatus; label: string; ink: string; needsConsent?: boolean; said: string }[] = [
-  { status: 'approved', label: 'روی دیوار', ink: '#2f6b3f', needsConsent: true, said: 'روی دیوار صداها رفت.' },
-  { status: 'featured', label: 'برگزیده', ink: '#b8321f', needsConsent: true, said: 'برگزیده شد و اول دیوار نشست.' },
-  { status: 'hidden', label: 'فقط ما بشنویم', ink: '#46516f', said: 'پیش خودمان ماند.' },
-  { status: 'rejected', label: 'رد', ink: '#6b6658', said: 'کنار گذاشته شد.' },
+  { status: 'approved', label: 'روی دیوار', ink: 'var(--siniz)', needsConsent: true, said: 'روی دیوار صداها رفت.' },
+  { status: 'featured', label: 'برگزیده', ink: 'var(--red-ink)', needsConsent: true, said: 'برگزیده شد و اول دیوار نشست.' },
+  { status: 'hidden', label: 'فقط ما بشنویم', ink: 'var(--fg-muted)', said: 'پیش خودمان ماند.' },
+  { status: 'rejected', label: 'رد', ink: 'var(--fg-soft)', said: 'کنار گذاشته شد.' },
 ]
 const STATUS_WORD: Record<VoiceStatus, string> = { pending: 'منتظر', approved: 'روی دیوار', featured: 'برگزیده', hidden: 'فقط ما', rejected: 'رد شده' }
 const when = (iso: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(new Date(iso))
@@ -145,10 +144,10 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         ) : (
           <div className={styles.quiet}>
             <svg viewBox="0 0 120 90" width="140" aria-hidden="true">
-              <path d="M20 58c0-18 18-30 40-30s40 12 40 30v8H20z" fill="#d8412f" />
-              <path d="M30 40c-10-14 6-30 30-30s40 16 30 30" fill="none" stroke="#d8412f" strokeWidth="9" strokeLinecap="round" />
-              <circle cx="60" cy="56" r="13" fill="#fbf6ea" />
-              <circle cx="60" cy="56" r="4" fill="#1b2563" />
+              <path d="M20 58c0-18 18-30 40-30s40 12 40 30v8H20z" fill="var(--red)" />
+              <path d="M30 40c-10-14 6-30 30-30s40 16 30 30" fill="none" stroke="var(--red)" strokeWidth="9" strokeLinecap="round" />
+              <circle cx="60" cy="56" r="13" fill="var(--cream-soft)" />
+              <circle cx="60" cy="56" r="4" fill="var(--abi-900)" />
             </svg>
             <p>تلفن قرمز ساکت است. صدای تازه‌ای منتظر نیست.</p>
           </div>
@@ -210,7 +209,9 @@ function Slip({
   onDropPhoto?: (v: BoothVoice) => void
 }) {
   const playing = audio.id === v.id && audio.playing
-  const ink = MOOD_HEX[v.mood] ?? '#3a70a6'
+  // the voice's tape colour, as on the site's wall; the wave is drawn a shade deeper so it reads on paper
+  const ink = MOOD_TAPE[v.mood as keyof typeof MOOD_TAPE] ?? 'var(--abi-400)'
+  const wave = `color-mix(in oklab, ${ink} 70%, var(--abi-900))`
   const stamp = STAMPS.find((s) => s.status === (stamped ?? (big ? null : v.status)))
   const [caption, setCaption] = useState(v.caption)
   const [notes, setNotes] = useState(v.notes)
@@ -245,7 +246,7 @@ function Slip({
         </div>
       </div>
       <div className={styles.wave} dir="ltr" onPointerDown={(e) => audio.id === v.id && audio.seek((e.clientX - e.currentTarget.getBoundingClientRect().left) / e.currentTarget.clientWidth)}>
-        <Waveform peaks={v.peaks} progress={audio.id === v.id ? audio.progress : 0} color={ink} rest={`color-mix(in oklab, ${ink} 24%, transparent)`} height={big ? 90 : 52} />
+        <Waveform peaks={v.peaks} progress={audio.id === v.id ? audio.progress : 0} color={wave} rest={`color-mix(in oklab, ${wave} 24%, transparent)`} height={big ? 90 : 52} />
       </div>
       {v.photo && (
         <figure className={styles.photo}>

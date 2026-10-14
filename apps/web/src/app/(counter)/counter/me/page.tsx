@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { KEY_BY_NAME } from '@/modules/identity/keys'
-import { INK_HEX, KeyChip } from '@/modules/counter/components/KeyArt'
+import { KeyChip, TAG_FACE } from '@/modules/counter/components/KeyArt'
 import { LogoutKey } from '@/modules/counter/components/LogoutKey'
 import { NameEditor } from '@/modules/counter/components/NameEditor'
 import { PhotoPicker } from '@/modules/counter/components/PhotoPicker'
@@ -36,7 +36,7 @@ export default async function MePage() {
       <div className={styles.mePage} data-first={first || undefined}>
         <div className={styles.meSide}>
           <header className={`${styles.meBox} ${styles.meHead}`}>
-            <PhotoPicker name={staff.name} ink={INK_HEX[staff.tagInk ?? 'sky']} photo={await photoOf(staff)} />
+            <PhotoPicker name={staff.name} ink={TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!} photo={await photoOf(staff)} />
             <div className={styles.meWho}>
               <h1 className={styles.meName}>{staff.name}</h1>
               <p className={styles.meRole}>{staff.title || 'پشت پیشخوان کافه آبی'}</p>

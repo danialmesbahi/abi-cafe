@@ -1,3 +1,4 @@
+import { color } from '@abi/tokens'
 import type { Metadata, Viewport } from 'next'
 import { fontVariables } from '@/app/fonts'
 import styles from '@/modules/counter/components/counter.module.css'
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0b1033',
+  themeColor: color.abi950,
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

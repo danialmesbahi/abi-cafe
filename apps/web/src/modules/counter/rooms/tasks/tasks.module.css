@@ -3,11 +3,11 @@
    faces from the side panel. Write on top (or beside, on a wide screen); below, who saw what. */
 
 .room {
-  --panel: rgb(22 31 82 / 0.94);
+  --panel: color-mix(in oklab, var(--night-up) 94%, transparent);
   --panel-edge: rgb(255 255 255 / 0.08);
-  --task: var(--brass, #d9b26a);
-  --note: #8cc2f0;
-  --done: #86c79f;
+  --task: var(--gold);
+  --note: var(--abi-300);
+  --done: var(--ok-lit);
   display: grid;
   gap: 18px;
 }

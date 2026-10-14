@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
-import { KeyChip } from './KeyArt'
+import { KeyChip, TAG_FACE } from './KeyArt'
 import styles from './counter.module.css'
 
 export interface PersonVM {
@@ -24,8 +24,7 @@ export interface PersonVM {
 }
 
 type Toast = { text: string; tone?: 'error'; undo?: () => void }
-const TAG_HEX: Record<string, string> = { sky: '#6fa5d4', cream: '#f4e5bf', vermilion: '#e3624f', tile: '#5d8fc4', saffron: '#ecbd5d', palm: '#8db596' }
-const TAG_NAME: Record<string, string> = { sky: 'آبی آسمانی', cream: 'کرم', vermilion: 'قرمز', tile: 'آبی کاشی', saffron: 'زعفرانی', palm: 'سبز نخلی' }
+const TAG_NAME: Record<string, string> = { sky: 'آبی آسمانی', cream: 'کرم', vermilion: 'سفالی', tile: 'آبی کاشی', saffron: 'زعفرانی', palm: 'سینیزی' }
 const ordered = (keys: Iterable<KeyName>) => {
   const set = new Set(keys)
   return KEY_NAMES.filter((k) => set.has(k))
@@ -37,7 +36,7 @@ function Face({ p, size }: { p: Pick<PersonVM, 'name' | 'photo' | 'tagInk'>; siz
   return p.photo ? (
     <img className={styles.memberFace} src={p.photo} alt="" width={size} height={size} style={{ width: size, height: size }} />
   ) : (
-    <span className={styles.memberFace} style={{ width: size, height: size, background: TAG_HEX[p.tagInk] ?? TAG_HEX.sky }} aria-hidden="true">
+    <span className={styles.memberFace} style={{ width: size, height: size, background: TAG_FACE[p.tagInk] ?? TAG_FACE.sky }} aria-hidden="true">
       {p.name.trim().charAt(0)}
     </span>
   )
@@ -224,7 +223,7 @@ function Swatches({ ink, onPick, labelledBy }: { ink: string; onPick: (t: string
   return (
     <div className={styles.swatches} role="radiogroup" aria-labelledby={labelledBy}>
       {TAG_INKS.map((t) => (
-        <button key={t} type="button" role="radio" aria-checked={ink === t} aria-label={TAG_NAME[t]} className={styles.swatch} style={{ background: TAG_HEX[t] }} onClick={() => onPick(t)} />
+        <button key={t} type="button" role="radio" aria-checked={ink === t} aria-label={TAG_NAME[t]} className={styles.swatch} style={{ background: TAG_FACE[t] }} onClick={() => onPick(t)} />
       ))}
     </div>
   )

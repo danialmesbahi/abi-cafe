@@ -40,7 +40,7 @@
   color: var(--cream);
 }
 .pile[data-alert] span {
-  background: #d8412f;
+  background: var(--red-ink);
   color: #fff;
 }
 
@@ -60,7 +60,7 @@
 /* ─────────── the slip */
 
 .slip {
-  --mood: #3a70a6;
+  --mood: var(--abi-600);
   position: relative;
   display: grid;
   gap: 10px;
@@ -69,7 +69,7 @@
   border-radius: 6px 6px 16px 16px;
   background:
     repeating-linear-gradient(180deg, transparent 0 33px, rgb(27 37 99 / 0.08) 33px 34px),
-    #fbf6ea;
+    var(--cream-soft);
   color: var(--abi-900);
   box-shadow:
     0 1px 0 rgb(0 0 0 / 0.06),
@@ -107,7 +107,7 @@
   gap: 4px 12px;
   margin: 0 -16px;
   padding: 10px 16px;
-  background: #d8412f;
+  background: var(--red-ink);
   color: #fff;
 }
 .slip[data-big] .slipHead {
@@ -137,7 +137,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--mood);
-  color: #fff;
+  color: var(--abi-900);
   cursor: pointer;
   box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.6);
   transition: transform var(--t-fast) var(--ease-stamp);
@@ -173,8 +173,18 @@
   line-height: 1.8;
 }
 .mood {
-  color: var(--mood);
   font-weight: 900;
+}
+/* words in ink, the feeling in a dot of its tape colour */
+.mood::before {
+  content: '';
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-inline-end: 0.3em;
+  border-radius: 50%;
+  background: var(--mood);
+  box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.25);
 }
 .wave {
   padding: 4px 0;
@@ -201,20 +211,20 @@
   gap: 6px;
   justify-items: start;
   font-size: 0.8rem;
-  color: #6b6658;
+  color: var(--fg-muted);
 }
 .consent {
   justify-self: start;
   padding: 3px 12px;
   border-radius: 999px;
-  background: #ece8df;
-  color: #6b6658;
+  background: var(--sand);
+  color: var(--fg-muted);
   font-size: 0.76rem;
   font-weight: 800;
 }
 .consent[data-ok] {
-  background: #e5f1e8;
-  color: #2f6b3f;
+  background: var(--ok-wash);
+  color: var(--siniz);
 }
 .words summary {
   min-height: 40px;
@@ -252,7 +262,7 @@
 
 /* the stamp's impression on the paper */
 .impression {
-  --ink: #2f6b3f;
+  --ink: var(--siniz);
   position: absolute;
   top: 46%;
   left: 50%;
@@ -302,14 +312,14 @@
   width: 100%;
 }
 .stampBtn {
-  --ink: #2f6b3f;
+  --ink: var(--siniz);
   flex: 1 1 130px;
   min-height: 64px;
   padding: 6px;
   border: 0;
   border-radius: 16px;
   /* the wooden handle above the rubber */
-  background: linear-gradient(180deg, #b5824f, #8a5a31);
+  background: linear-gradient(180deg, var(--wood-light), var(--wood));
   cursor: pointer;
   box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.9);
   transition: transform 120ms var(--ease-stamp);
@@ -324,7 +334,7 @@
   min-height: 52px;
   border: 3px double var(--ink);
   border-radius: 10px;
-  background: #fbf6ea;
+  background: var(--cream-soft);
   color: var(--ink);
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -335,7 +345,7 @@
 }
 .stampBtn[aria-pressed='true'] .stampFace {
   background: var(--ink);
-  color: #fbf6ea;
+  color: var(--cream-soft);
 }
 .backBtn {
   flex: 1 1 100%;

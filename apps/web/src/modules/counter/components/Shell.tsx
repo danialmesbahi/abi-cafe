@@ -3,7 +3,7 @@ import { waitingVoices } from '../doors'
 import { roomsOf } from '../roomList'
 import { photoOf, type Staff } from '../session'
 import { FrameGate } from './FrameGate'
-import { INK_HEX } from './KeyArt'
+import { TAG_FACE } from './KeyArt'
 import { nowInTehran, SLIM_COOKIE } from './now'
 import { SideRail, TopBar } from './Rail'
 
@@ -17,7 +17,7 @@ export async function Frame({ staff, children }: { staff: Staff; children: React
   const rooms = roomsOf(staff).filter((r) => !r.soon)
   const [voices, jar, photo] = await Promise.all([waitingVoices(staff), cookies(), photoOf(staff)])
   const slim = jar.get(SLIM_COOKIE)?.value === '1'
-  const me = { name: staff.name, title: staff.title, ink: INK_HEX[staff.tagInk ?? 'sky'], photo }
+  const me = { name: staff.name, title: staff.title, ink: TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo }
   return (
     <FrameGate
       signedIn

@@ -1,14 +1,31 @@
+import { color } from '@abi/tokens'
 import { KEY_BY_NAME, type KeyName } from '@/modules/identity/keys'
 
-/** Bow colours: the café's category inks, drawn on brass. */
+/**
+ * Bow colours: the café's inks from the site's tokens, drawn on brass (SVG fills, so plain hex).
+ * The phone's red is only the voices' key; «vermilion» is the old name of the clay ink a person's tag
+ * can still carry (the portraits' vermilion as an ink), «palm» now draws the runner's teal.
+ */
 export const INK_HEX: Record<string, string> = {
-  sky: '#6fa5d4',
-  tile: '#3a70a6',
-  ink: '#1b2563',
-  vermilion: '#d8412f',
-  saffron: '#e0a73a',
-  palm: '#4f7d5b',
-  cream: '#f4e5bf',
+  sky: color.abi400,
+  tile: color.abi600,
+  ink: color.abi900,
+  red: color.red,
+  clay: color.brick,
+  vermilion: color.brick,
+  saffron: color.saffron,
+  palm: color.siniz,
+  cream: color.cream,
+}
+
+/** A person's tag on the night (face discs without a photo, the rail's dot): light enough for a navy initial. */
+export const TAG_FACE: Record<string, string> = {
+  sky: 'var(--lit-sky)',
+  tile: 'var(--lit-tile)',
+  cream: 'var(--cream)',
+  vermilion: 'var(--lit-clay)',
+  saffron: 'var(--lit-saffron)',
+  palm: 'var(--lit-palm)',
 }
 
 /** A tiny glyph inside each key's bow (24×24 space, stroke = white). */
@@ -100,8 +117,8 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
 export function KeyArt({ name, held = true, size = 64, title }: { name: KeyName; held?: boolean; size?: number; title?: string }) {
   const k = KEY_BY_NAME[name]
   const bow = INK_HEX[k.ink] ?? INK_HEX.sky
-  const brass = held ? '#d9b26a' : 'none'
-  const line = held ? '#1b2563' : 'currentColor'
+  const brass = held ? color.saffron : 'none'
+  const line = held ? color.abi900 : 'currentColor'
   return (
     <svg
       viewBox="0 0 96 40"
@@ -124,7 +141,7 @@ export function KeyArt({ name, held = true, size = 64, title }: { name: KeyName;
       {/* bow */}
       <circle cx="20" cy="20" r="17" fill={held ? bow : 'none'} stroke={line} strokeWidth="2.4" strokeDasharray={held ? undefined : '3 3'} />
       <circle cx="20" cy="20" r="12.5" fill="none" stroke={held ? 'rgb(255 255 255 / .35)' : 'none'} strokeWidth="1.2" />
-      <g transform="translate(8 8)" fill="none" stroke={held ? (k.ink === 'saffron' ? '#1b2563' : '#fff') : 'currentColor'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(8 8)" fill="none" stroke={held ? (k.ink === 'saffron' ? color.abi900 : '#fff') : 'currentColor'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         {GLYPH[name]}
       </g>
     </svg>
@@ -138,7 +155,7 @@ export function KeyBow({ name, size = 30 }: { name: KeyName; size?: number }) {
     <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
       <circle cx="20" cy="20" r="18.5" fill={INK_HEX[k.ink] ?? INK_HEX.sky} />
       <circle cx="20" cy="20" r="14" fill="none" stroke="rgb(255 255 255 / .3)" strokeWidth="1" />
-      <g transform="translate(8 8)" fill="none" stroke={k.ink === 'saffron' ? '#1b2563' : '#fff'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(8 8)" fill="none" stroke={k.ink === 'saffron' ? color.abi900 : '#fff'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         {GLYPH[name]}
       </g>
     </svg>
@@ -154,15 +171,17 @@ export function KeyGlyph({ name, size = 24, strokeWidth = 1.9 }: { name: KeyName
   )
 }
 
-/** The same inks, lifted to read on the night wall (icons, glows and hairlines on dark surfaces). */
+/** The same inks, lifted to read on the night wall (icons, glows and hairlines on dark surfaces): the counter's --lit-* tokens. */
 export const INK_LIGHT: Record<string, string> = {
-  sky: '#8cc2f0',
-  tile: '#6ea8e6',
-  ink: '#a7b2ff',
-  vermilion: '#ff8a72',
-  saffron: '#f3c463',
-  palm: '#86c79f',
-  cream: '#f4e5bf',
+  sky: 'var(--lit-sky)',
+  tile: 'var(--lit-tile)',
+  ink: 'var(--lit-ink)',
+  red: 'var(--lit-red)',
+  clay: 'var(--lit-clay)',
+  vermilion: 'var(--lit-clay)',
+  saffron: 'var(--lit-saffron)',
+  palm: 'var(--lit-palm)',
+  cream: 'var(--cream)',
 }
 
 /** A room's mark on the night wall: its glyph in its lifted ink, on a soft tile of the same ink. */

@@ -2,6 +2,8 @@
  * «پشت پیشخوان» installs as its own app, apart from the café's site: its own name, door icon,
  * night colours and scope (/counter/). Ready for its own subdomain later: the paths stay the same.
  */
+import { color } from '@abi/tokens'
+
 export const dynamic = 'force-static'
 
 export function GET() {
@@ -16,8 +18,8 @@ export function GET() {
     scope: '/counter/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#0b1033',
-    theme_color: '#0b1033',
+    background_color: color.abi950,
+    theme_color: color.abi950,
     icons: [
       { src: '/brand/app/counter-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/brand/app/counter-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

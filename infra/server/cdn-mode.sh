@@ -16,7 +16,7 @@ case "$mode" in
     [ -n "$ranges" ] || { echo "could not read ArvanCloud's address list"; exit 1; }
     setvar CADDYFILE Caddyfile.cdn
     setvar CDN_RANGES "\"$ranges\""
-    setvar TRUSTED_PROXY_HOPS 2
+    setvar TRUSTED_PROXY_HOPS 1
     ;;
   off)
     setvar CADDYFILE ""

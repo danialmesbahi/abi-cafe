@@ -1,12 +1,16 @@
 # Behind the ArvanCloud CDN (./cdn-mode.sh on). The CDN edge holds the public certificate.
 # It reaches this server over HTTPS with Caddy's own internal certificate (origin protocol
 # «خودکار» or HTTPS), or over plain HTTP; both routes below are the same.
-# Only the CDN's own ranges may pass on the visitor's address in X-Forwarded-For.
+# Only the CDN's own ranges may pass on the visitor's address in X-Forwarded-For, plus private
+# addresses: the Germany bridge's tunnel (infra/server/bridge) arrives from this host itself.
+# Caddy works out the visitor once and hands the app exactly one address (TRUSTED_PROXY_HOPS=1).
 {
 	auto_https disable_redirects
 	skip_install_trust
 	servers {
-		trusted_proxies static {$CDN_RANGES}
+		trusted_proxies static {$CDN_RANGES} private_ranges
+		client_ip_headers X-Forwarded-For
+		trusted_proxies_strict
 	}
 }
 
@@ -26,7 +30,9 @@
 		header @img >Content-Disposition inline
 		encode zstd gzip
 		import /etc/caddy/auth/*.caddy
-		reverse_proxy web:3000
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	handle {

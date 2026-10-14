@@ -1,0 +1,15 @@
+# The Germany bridge (abi-bridge): visitors who can't reach the Iran server come in here.
+# The Iran server keeps a tunnel open to this machine (chisel, port 8088), which lands on
+# 127.0.0.1:18080; this Caddy passes every request through it, Host unchanged.
+# Only the CDN's ranges may pass on the visitor's address; anyone else's X-Forwarded-For is replaced.
+{
+	auto_https off
+	servers {
+		trusted_proxies static {$CDN_RANGES}
+	}
+}
+
+:80 {
+	header X-Bridge abi-bridge
+	reverse_proxy 127.0.0.1:18080
+}

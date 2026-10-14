@@ -39,6 +39,9 @@ deploy() {
   docker compose up -d postgres s3 redis
   retry docker compose build web games
   docker compose up -d --remove-orphans --wait
+  # Caddy reads its Caddyfile (a mounted file) only on start: load the pulled one. A broken one
+  # is refused and the running config stays.
+  docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null || echo "caddy kept its old config"
   docker image prune -f >/dev/null
   echo "$new" > .deployed
   echo "[$(date -Is)] live: $(git -C "$repo" log -1 --format='%h %s')"

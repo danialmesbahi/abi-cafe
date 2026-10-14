@@ -35,6 +35,12 @@
 		}
 	}
 
+	# www of the second address stays on it (guests in Iran keep a domestic address)
+	@altwww host www.{$ALT_DOMAINS}
+	handle @altwww {
+		redir https://{$ALT_DOMAINS}{uri} permanent
+	}
+
 	handle {
 		redir https://{$DEMO_DOMAIN}{uri} permanent
 	}

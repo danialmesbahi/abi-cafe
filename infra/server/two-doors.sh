@@ -29,7 +29,9 @@ fi
 
 # the tunnel's client is now one of this compose project's services
 docker rm -f abi-bridge-client >/dev/null 2>&1 || true
-# rebuild: the game server addresses go into the page's security policy at build time
+# rebuild: the game server addresses go into the page's security policy at build time.
+# Wait for a deploy the timer may be running, or update.sh would skip ours.
+while ! flock -n /tmp/abi-demo-update.lock true; do echo "waiting for the running deploy…"; sleep 15; done
 ./update.sh --force
 docker compose ps bridge-client
 echo "two doors on: https://$alt served here, tunnel to $ip"

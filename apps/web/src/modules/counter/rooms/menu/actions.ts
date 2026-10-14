@@ -40,7 +40,11 @@ export type ItemDraftInput = z.input<typeof ItemDraft>
 
 const first = (e: z.ZodError) => e.issues[0]?.message ?? 'چیزی درست نوشته نشده.'
 
-/** Create or change one item. Prices travel only for someone holding the prices key. */
+/**
+ * Create or change one item. A new item takes its first prices here; after that the numbers
+ * belong to the «قیمت‌ها» room, so a change made here keeps the prices on file (a desk opened
+ * before a price changed never writes the old number back).
+ */
 export async function saveItemAction(id: number | null, input: ItemDraftInput): Promise<Done<{ id: number }>> {
   try {
     const me = await actor('menu')
@@ -48,7 +52,12 @@ export async function saveItemAction(id: number | null, input: ItemDraftInput): 
     if (!parsed.success) return { ok: false, error: first(parsed.error) }
     const d = parsed.data
     const payload = await getPayloadClient()
-    const canPrices = holds(me, 'prices') || id === null
+    const canPrices = id === null
+    const kept = new Map<string, number | null>()
+    if (id !== null) {
+      const cur = await payload.findByID({ collection: 'menu-items', id, depth: 0, user: me, overrideAccess: false })
+      for (const v of cur.variants ?? []) if (v.id) kept.set(v.id, v.price ?? null)
+    }
     const data = {
       title: d.title,
       latinName: d.latinName || null,
@@ -73,7 +82,10 @@ export async function saveItemAction(id: number | null, input: ItemDraftInput): 
       seasonLabel: d.seasonal ? d.seasonLabel || null : null,
       seasonNote: d.seasonal ? d.seasonNote || null : null,
       ...(canPrices ? { price: d.price } : {}),
-      variants: d.variants.map((v) => ({ ...(v.id && !v.id.startsWith('new') ? { id: v.id } : {}), label: v.label, ...(canPrices ? { price: v.price } : {}) })),
+      variants: d.variants.map((v) => {
+        const old = v.id && !v.id.startsWith('new') ? v.id : null
+        return { ...(old ? { id: old } : {}), label: v.label, price: canPrices ? v.price : old ? (kept.get(old) ?? null) : null }
+      }),
     }
     let doc
     if (id === null) {

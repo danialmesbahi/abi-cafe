@@ -13,7 +13,7 @@ export default async function MenuRoom() {
   const desk = await getDesk(staff)
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="menu" title="منو" line="دسته‌ها تمبرهای بالا هستند و آیتم‌ها کارت‌هایی که مهمان می‌بیند. هر کارت را باز کنی، نمای مهمان کنارت است." />
+      <RoomHead keyName="menu" title="منو" line="همه منو در یک فهرست؛ پیدا کن، باز کن، عوض کن. «تمام شد» و ویژه امروز در «امروز» است و عدد قیمت‌ها در «قیمت‌ها»." />
       <MenuDesk desk={desk} />
     </Shell>
   )

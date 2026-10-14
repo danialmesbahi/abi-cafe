@@ -1,16 +1,16 @@
 # Graph Report - Abi Cafe  (2026-10-14)
 
 ## Corpus Check
-- 437 files · ~230,244 words
+- 437 files · ~230,134 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2680 nodes · 6669 edges · 166 communities (143 shown, 23 thin omitted)
+- 2680 nodes · 6669 edges · 167 communities (144 shown, 23 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 105 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad75545f`
+- Built from commit: `ca004bed`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,7 +56,7 @@
 - VoiceRecorder.tsx
 - games.spec.ts
 - boot.ts
-- [locale]/page.tsx
+- [locale]/layout.tsx
 - trayStore.ts
 - [locale]/menu/page.tsx
 - home/data.ts
@@ -153,6 +153,7 @@
 - zod
 - SurveyResults.tsx
 - engine.test.ts
+- [locale]/page.tsx
 - موتورخانه: پنل خصوصی توسعه‌دهنده
 
 ## God Nodes (most connected - your core abstractions)
@@ -182,7 +183,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (166 total, 23 thin omitted)
+## Communities (167 total, 23 thin omitted)
 
 ### Community 0 - "menu/data.ts"
 Cohesion: 0.13
@@ -221,8 +222,8 @@ Cohesion: 0.11
 Nodes (20): dynamic, metadata, dynamic, metadata, dynamic, metadata, ReportsRoom(), Shell() (+12 more)
 
 ### Community 9 - "toFaDigits"
-Cohesion: 0.12
-Nodes (30): apps_web_src_app_site_locale_about_about_module, generateMetadata(), revalidate, generateMetadata(), generateStaticParams(), CategoryPageN(), generateMetadata(), pageOf() (+22 more)
+Cohesion: 0.19
+Nodes (19): CategoryPage(), generateStaticParams(), CategoryPageN(), generateMetadata(), pageOf(), revalidate, revalidate, generateMetadata() (+11 more)
 
 ### Community 10 - "dependencies"
 Cohesion: 0.08
@@ -257,12 +258,12 @@ Cohesion: 0.09
 Nodes (38): dynamic, JournalRoom(), metadata, LAYOUTS, openStoryAction(), saveStoryAction(), Story, Block (+30 more)
 
 ### Community 19 - "journal/[slug]/page.tsx"
-Cohesion: 0.07
-Nodes (43): ArticlePage(), authorLd(), generateMetadata(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike, ORIGIN (+35 more)
+Cohesion: 0.08
+Nodes (38): ArticlePage(), authorLd(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike, ORIGIN, relativeUrl() (+30 more)
 
 ### Community 20 - "jsonld.tsx"
-Cohesion: 0.17
-Nodes (18): robots(), AboutPage(), CategoryPage(), JournalPage(), metadata, revalidate, MenuPage(), metadata (+10 more)
+Cohesion: 0.19
+Nodes (16): robots(), AboutPage(), JournalPage(), metadata, revalidate, metadata, revalidate, VoicesPage() (+8 more)
 
 ### Community 21 - "HarborHero.tsx"
 Cohesion: 0.19
@@ -301,8 +302,8 @@ Cohesion: 0.15
 Nodes (17): dynamic, GET(), dynamic, GamesPage(), metadata, Claim, claimPass(), currentPass() (+9 more)
 
 ### Community 30 - "llms.ts"
-Cohesion: 0.24
-Nodes (9): GET(), revalidate, GET(), revalidate, hoursLine(), llmsText(), MEAL_EN, TAG_EN (+1 more)
+Cohesion: 0.15
+Nodes (19): GET(), revalidate, GET(), revalidate, MenuPage(), everything(), globalChange(), lastChange() (+11 more)
 
 ### Community 31 - "Browse.tsx"
 Cohesion: 0.18
@@ -344,17 +345,17 @@ Nodes (4): send(), codes, phone(), tag
 Cohesion: 0.40
 Nodes (9): bootEngine(), forcedOff(), storedModes(), withCeiling(), cleanModes(), loadEngine(), readStoredModes(), writeMode() (+1 more)
 
-### Community 41 - "[locale]/page.tsx"
-Cohesion: 0.13
-Nodes (19): apps_web_src_app_site_locale_home_module, generateMetadata(), SiteLayout(), viewport, generateMetadata(), HomePage(), revalidate, isLocale() (+11 more)
+### Community 41 - "[locale]/layout.tsx"
+Cohesion: 0.24
+Nodes (11): generateMetadata(), SiteLayout(), viewport, isLocale(), cafeJsonLd(), websiteJsonLd(), OG_IMAGE, getPriceRange (+3 more)
 
 ### Community 42 - "trayStore.ts"
 Cohesion: 0.19
 Nodes (17): DieCard(), closeIcon, useFold(), apps_web_src_modules_menu_components_popups_module, Tray(), addToTray(), clearTray(), empty (+9 more)
 
 ### Community 43 - "[locale]/menu/page.tsx"
-Cohesion: 0.19
-Nodes (10): MEAL_LABEL, revalidate, mentions(), Named, storiesForItems(), StoryLink, StoryText, storyTexts (+2 more)
+Cohesion: 0.11
+Nodes (24): apps_web_src_app_site_locale_about_about_module, generateMetadata(), revalidate, generateMetadata(), generateMetadata(), generateMetadata(), MEAL_LABEL, revalidate (+16 more)
 
 ### Community 44 - "home/data.ts"
 Cohesion: 0.06
@@ -545,8 +546,8 @@ Cohesion: 0.14
 Nodes (7): pages, adminApi(), BASE, isOn(), KEEPER, ROOMS, setSeason()
 
 ### Community 95 - "route.tsx"
-Cohesion: 0.13
-Nodes (23): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+15 more)
+Cohesion: 0.19
+Nodes (15): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+7 more)
 
 ### Community 96 - "MenuDesk.tsx"
 Cohesion: 0.07
@@ -644,6 +645,10 @@ Nodes (4): Bar(), fa(), MOOD_FA, SurveyResults()
 Cohesion: 0.17
 Nodes (9): base32(), totpAt(), RFC-6238, OWNED, RFC-6238, ref_node_crypto, ref_node_module, bytes (+1 more)
 
+### Community 164 - "[locale]/page.tsx"
+Cohesion: 0.20
+Nodes (10): apps_web_src_app_site_locale_home_module, generateMetadata(), HomePage(), revalidate, getRecords(), DAY_FA, OpeningHours(), apps_web_src_modules_site_components_spotlight_module (+2 more)
+
 ### Community 573 - "موتورخانه: پنل خصوصی توسعه‌دهنده"
 Cohesion: 0.29
 Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حالت‌ها, دیدبانی, راه‌اندازی (یک بار برای هر سرور), موتورخانه: پنل خصوصی توسعه‌دهنده
@@ -662,12 +667,12 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Morning daily job (archive board, expire sold-out, roll up stats)` and `Today-only things expire by date (no cron)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `menu/data.ts`, `notes.ts`, `security.ts`, `today/data.ts`, `members/server.ts`, `menu/queries.ts`, `toFaDigits`, `TicketBooth.tsx`, `counter/me/page.tsx`, `keys.ts`, `WritingDesk.tsx`, `journal/[slug]/page.tsx`, `jsonld.tsx`, `passes.ts`, `llms.ts`, `Browse.tsx`, `boot.ts`, `[locale]/page.tsx`, `[locale]/menu/page.tsx`, `home/data.ts`, `counter/actions.ts`, `session.ts`, `surveys/queries.ts`, `engine/server.ts`, `SignboardRoom.tsx`, `ForYou.tsx`, `route.tsx`, `doors.ts`, `PricesRoom.tsx`, `engine/page.tsx`, `Shell.tsx`, `contracts/src/index.ts`?**
-  _High betweenness centrality (0.111) - this node is a cross-community bridge._
-- **Why does `toFaDigits()` connect `toFaDigits` to `Gramophone.tsx`, `Tapes.tsx`, `TicketBooth.tsx`, `counter/me/page.tsx`, `journal/[slug]/page.tsx`, `formatPrice`, `SiteFooter.tsx`, `MenuCategories.ts`, `Browse.tsx`, `MenuExperience.tsx`, `games.ts`, `VoiceRecorder.tsx`, `games.spec.ts`, `trayStore.ts`, `home/data.ts`, `ItemCard.tsx`, `surveys/queries.ts`, `RecordFlow.tsx`, `persian.ts`, `MyCard.tsx`, `track`, `route.tsx`, `MenuDesk.tsx`, `doors.ts`, `engine/page.tsx`, `ref_vitest`, `Shell.tsx`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Why does `Blue Card guest profile (کارت آبی)` connect `Blue Card guest profile (کارت آبی)` to `ref_vitest`, `20261007_004153_v14_menu_choices.ts`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `getPayloadClient` connect `getPayloadClient` to `menu/data.ts`, `notes.ts`, `security.ts`, `today/data.ts`, `members/server.ts`, `menu/queries.ts`, `toFaDigits`, `TicketBooth.tsx`, `counter/me/page.tsx`, `keys.ts`, `WritingDesk.tsx`, `journal/[slug]/page.tsx`, `passes.ts`, `llms.ts`, `Browse.tsx`, `[locale]/page.tsx`, `boot.ts`, `[locale]/layout.tsx`, `[locale]/menu/page.tsx`, `home/data.ts`, `counter/actions.ts`, `session.ts`, `surveys/queries.ts`, `engine/server.ts`, `SignboardRoom.tsx`, `ForYou.tsx`, `route.tsx`, `doors.ts`, `PricesRoom.tsx`, `engine/page.tsx`, `Shell.tsx`, `contracts/src/index.ts`?**
+  _High betweenness centrality (0.112) - this node is a cross-community bridge._
+- **Why does `toFaDigits()` connect `toFaDigits` to `Gramophone.tsx`, `Tapes.tsx`, `TicketBooth.tsx`, `counter/me/page.tsx`, `journal/[slug]/page.tsx`, `formatPrice`, `SiteFooter.tsx`, `MenuCategories.ts`, `Browse.tsx`, `MenuExperience.tsx`, `games.ts`, `[locale]/page.tsx`, `VoiceRecorder.tsx`, `games.spec.ts`, `trayStore.ts`, `home/data.ts`, `ItemCard.tsx`, `surveys/queries.ts`, `RecordFlow.tsx`, `persian.ts`, `MyCard.tsx`, `track`, `route.tsx`, `MenuDesk.tsx`, `doors.ts`, `engine/page.tsx`, `ref_vitest`, `Shell.tsx`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Why does `members collection (phoneKey HMAC, phoneSealed AES-GCM)` connect `ref_vitest` to `Blue Card guest profile (کارت آبی)`, `members/collections.ts`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
   _644 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `menu/data.ts` be split into smaller, more focused modules?**

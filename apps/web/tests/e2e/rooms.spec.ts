@@ -60,11 +60,17 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   await shelf.getByRole('button', { name: 'برگشت به قفسه' }).click()
   await shelf.getByRole('button', { name: 'بستن' }).click()
 
-  await page.getByPlaceholder('جستجو در همه‌ی منو').fill('لته کلاسیک')
-  await page.locator('button[class*="card"]', { hasText: 'لته کلاسیک' }).first().click()
-  const editor = page.getByRole('dialog', { name: 'لته کلاسیک' })
-  await editor.getByRole('tab', { name: /قیمت/ }).click()
+  // «دفتر منو»: the search hears Finglish too, and Enter opens the first item found
+  const find = page.getByPlaceholder(/^جستجو:/)
+  await find.fill('latte')
+  await expect(page.locator('button[class*="rowMain"]', { hasText: 'لته کلاسیک' }).first()).toBeVisible()
+  await find.fill('لته کلاسیک')
+  await page.locator('button[class*="rowMain"]', { hasText: 'لته کلاسیک' }).first().click()
+  const editor = page.getByRole('region', { name: 'لته کلاسیک' }).or(page.getByRole('dialog', { name: 'لته کلاسیک' }))
+  await editor.getByRole('button', { name: 'قیمت و انتخاب‌ها' }).click()
   await expect(editor.getByText('انتخاب‌ها از قفسه')).toBeVisible()
+  // the price of an item already on the menu is changed in «قیمت‌ها», not here
+  await expect(editor.getByRole('link', { name: 'عوض کردن در «قیمت‌ها»' })).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/item-shelves.png` })
 
 

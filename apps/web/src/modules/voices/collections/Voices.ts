@@ -34,7 +34,10 @@ const syncPhoto: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) =
     await req.payload.delete({ collection: 'voice-photos', id: before, overrideAccess: true, req }).catch(() => undefined)
   }
   if (photo) {
-    await req.payload.update({ collection: 'voice-photos', id: photo, data: { public: isPublic }, overrideAccess: true, req, context: { disableRevalidate: true } }).catch(() => undefined)
+    // No `context` here: Payload merges an operation's context into the shared `req`, so a
+    // `disableRevalidate` set for the photo would also stop this voice's own revalidation below,
+    // and a voice taken off the wall would stay on the site.
+    await req.payload.update({ collection: 'voice-photos', id: photo, data: { public: isPublic }, overrideAccess: true, req }).catch(() => undefined)
   }
   return doc
 }

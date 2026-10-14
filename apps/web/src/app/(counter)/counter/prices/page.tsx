@@ -8,13 +8,15 @@ import { requireStaff } from '@/modules/counter/session'
 export const metadata: Metadata = { title: 'قیمت‌ها' }
 export const dynamic = 'force-dynamic'
 
-export default async function PricesPage() {
+/** `?item=12` (from the menu room): that item's price, ready to type */
+export default async function PricesPage({ searchParams }: { searchParams: Promise<{ item?: string }> }) {
   const staff = await requireStaff('prices', 'menu')
-  const book = await getPriceBook(staff)
+  const [book, { item }] = await Promise.all([getPriceBook(staff), searchParams])
+  const focusItem = Number(item) || undefined
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="prices" title="قیمت‌ها" line="منوی روی میزها، با قیمت‌هایی که می‌شود برداشت و عوض کرد. هر تغییر در دفتر قیمت‌ها نوشته می‌شود." />
-      <PricesRoom book={book} />
+      <RoomHead keyName="prices" title="قیمت‌ها" line="قیمت هر آیتم را همان‌جا بنویس، به هزار تومان. هر تغییر در دفتر قیمت‌ها می‌ماند." />
+      <PricesRoom book={book} focusItem={focusItem} />
     </Shell>
   )
 }

@@ -27,6 +27,8 @@ export interface PriceSection {
 }
 export interface PriceLog {
   id: number
+  /** the menu item it was about (null for old entries whose item is gone) */
+  itemId: number | null
   item: string
   variant: string
   from: number | null
@@ -63,7 +65,7 @@ export async function getPriceBook(staff: Staff): Promise<PriceBook> {
       overrideAccess: false,
       select: { title: true, latinName: true, price: true, priceNote: true, variants: true, status: true, soldOutOn: true, image: true, category: true },
     }),
-    payload.find({ collection: 'price-changes', sort: '-createdAt', limit: 60, depth: 0, user: staff, overrideAccess: false }),
+    payload.find({ collection: 'price-changes', sort: '-createdAt', limit: 120, depth: 0, user: staff, overrideAccess: false }),
     payload.findGlobal({ slug: 'site-settings', depth: 0, select: { showPrices: true, priceUnitNote: true } }),
     payload.find({ collection: 'menu-choices', sort: 'sortOrder', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
   ])
@@ -88,7 +90,7 @@ export async function getPriceBook(staff: Staff): Promise<PriceBook> {
   return {
     sections: cats.docs.map((c) => ({ id: c.id, title: c.title, ink: c.ink ?? 'clay', lines: byCat.get(c.id) ?? [] })).filter((s) => s.lines.length),
     shelves: shelves.docs.map((s) => ({ id: s.id, name: s.name, options: (s.options ?? []).map((o, n) => ({ id: o.id ?? String(n), label: o.label, extra: o.extra ?? null })) })),
-    log: log.docs.map((l) => ({ id: l.id, item: l.itemTitle, variant: l.variant ?? '', from: l.from ?? null, to: l.to ?? null, by: l.byName ?? '', at: l.createdAt })),
+    log: log.docs.map((l) => ({ id: l.id, itemId: typeof l.item === 'object' && l.item ? l.item.id : (l.item ?? null), item: l.itemTitle, variant: l.variant ?? '', from: l.from ?? null, to: l.to ?? null, by: l.byName ?? '', at: l.createdAt })),
     showPrices: site.showPrices !== false,
     unitNote: site.priceUnitNote ?? 'قیمت‌ها به تومان است.',
   }

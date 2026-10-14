@@ -68,14 +68,12 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/item-shelves.png` })
 
 
-  // the price room keeps what each choice adds or takes off, with its own register
+  // the price room keeps what each choice adds or takes off, on its own rows
   await page.goto('/counter/prices', { waitUntil: 'networkidle' })
-  const back = page.getByRole('article', { name: 'فرق قیمت انتخاب‌ها' })
+  const back = page.getByRole('region', { name: 'فرق قیمت انتخاب‌ها' })
   await back.scrollIntoViewIfNeeded()
-  await back.getByRole('button', { name: /^شیر، / }).first().click()
-  const register = page.getByRole('dialog', { name: 'شیر: فرق قیمت' })
-  await expect(register.getByRole('button', { name: 'ثبت فرق قیمت‌ها' })).toBeDisabled()
-  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelf-register.png` })
+  await expect(back.getByLabel(/^شیر، .*فرق قیمت/).first()).toBeVisible()
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelf-prices.png` })
 })
 
 test('a barista: only the chalkboard; the panel and other rooms send them back', async ({ page }) => {
@@ -193,27 +191,56 @@ test('the shop window: the gramophone moves to the bottom of the homepage, and b
   await expect.poll(async () => (await order()).indexOf('music'), { timeout: 20_000 }).toBe(1)
 })
 
-test('prices: the register changes a price, the price book writes it down', async ({ page }) => {
+test('prices: a price is written on its row, the price book writes it down', async ({ page }) => {
   await signIn(page)
   await page.goto('/counter/prices', { waitUntil: 'networkidle' })
-  const line = page.getByRole('button', { name: /^اسپرسو،/ })
-  const before = await line.getAttribute('aria-label')
-  await line.click()
-  await page.getByRole('button', { name: '+ ۵٬۰۰۰' }).click()
-  await page.getByRole('button', { name: 'ثبت قیمت' }).click()
+  const field = () => page.getByLabel(/^قیمت اسپرسو/)
+  const before = await field().inputValue()
+  const k = Number(before.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace('٫', '.'))
+  // in thousands: «۵» more is five thousand tomans more; Enter writes it and moves on
+  await field().fill(String(k + 5))
+  await field().press('Enter')
+  await expect(field()).not.toBeFocused()
   await expect(page.getByRole('status')).toContainText('←')
   await page.reload({ waitUntil: 'networkidle' })
-  expect(await page.getByRole('button', { name: /^اسپرسو،/ }).getAttribute('aria-label')).not.toBe(before)
-  await page.getByRole('button', { name: /دفتر قیمت‌ها/ }).click()
+  expect(await field().inputValue()).not.toBe(before)
+  await page.getByRole('button', { name: /^دفتر قیمت‌ها/ }).click()
   await expect(page.getByRole('dialog', { name: 'دفتر قیمت‌ها' })).toContainText('اسپرسو')
   await page.keyboard.press('Escape')
   // back as it was
-  await page.getByRole('button', { name: /^اسپرسو،/ }).click()
-  await page.getByRole('button', { name: '− ۵٬۰۰۰' }).click()
-  await page.getByRole('button', { name: 'ثبت قیمت' }).click()
+  await field().fill(String(k))
+  await field().press('Enter')
   await expect(page.getByRole('status')).toContainText('←')
   await page.reload({ waitUntil: 'networkidle' })
-  expect(await page.getByRole('button', { name: /^اسپرسو،/ }).getAttribute('aria-label')).toBe(before)
+  expect(await field().inputValue()).toBe(before)
+
+  // a link from the menu room opens the prices on that item, ready to type
+  const admin = await adminApi()
+  const found = (await (await admin.get(`/api/menu-items?where[title][equals]=${encodeURIComponent('اسپرسو')}&depth=0&limit=1`)).json()) as { docs: { id: number }[] }
+  await page.goto(`/counter/prices?item=${found.docs[0]!.id}`, { waitUntil: 'networkidle' })
+  await expect(field()).toBeFocused()
+  await field().blur()
+
+  // a whole category moves by a percentage, previewed on its own rows before anything is written
+  await page.getByRole('button', { name: /^تغییر گروهی بار گرم/ }).first().click()
+  const bulk = page.getByRole('region', { name: 'تغییر گروهی' })
+  await expect(bulk.getByRole('button', { name: /^ثبت .* قیمت تازه$/ })).toBeEnabled()
+  await expect(page.getByLabel(/^قیمت اسپرسو/)).toHaveCount(0)
+  if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/prices-bulk.png` })
+  await bulk.getByRole('button', { name: 'بستن تغییر گروهی' }).click()
+  await expect(field()).toBeVisible()
+
+  if (process.env.E2E_SHOTS) {
+    for (const [name, size] of [
+      ['se', { width: 375, height: 667 }],
+      ['promax', { width: 430, height: 932 }],
+      ['desktop', { width: 1440, height: 900 }],
+    ] as const) {
+      await page.setViewportSize(size)
+      await page.goto('/counter/prices', { waitUntil: 'networkidle' })
+      await page.screenshot({ path: `${process.env.E2E_SHOTS}/prices-${name}.png` })
+    }
+  }
 })
 
 test('a11y: the rooms have no serious or critical axe violations', async ({ page }) => {

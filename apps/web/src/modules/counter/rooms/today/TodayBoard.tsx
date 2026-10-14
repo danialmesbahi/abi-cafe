@@ -34,10 +34,11 @@ function useWide() {
 
 /**
  * «امروز»: what is different today, first. A tray of what ran out (one tap brings it back),
- * one field that asks «چی تموم شد؟», and the whole menu folded by category under it.
+ * one field that asks «چی تموم شد؟» (it stays under the top bar while you scroll), and the whole
+ * menu folded by category under it.
  * The day's announcement and the specials sit beside it. Everything answers at once; the server follows.
  */
-export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }) {
+export function TodayBoard({ board }: { board: Board }) {
   const groups = useMemo<Group[]>(
     () => [
       ...board.categories.map((c) => ({
@@ -211,21 +212,18 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
 
   return (
     <div className={styles.room}>
-      {/* the day in one line: what is on, what ran out, what is pinned */}
-      <header className={styles.day}>
-        <p className={styles.date}>{dayLine}</p>
-        <p className={styles.tally} aria-live="polite">
-          <span>
-            <b>{faNum(entries.length - outList.length)}</b> هست
-          </span>
-          <span data-out={outList.length > 0 || undefined}>
-            <b>{faNum(outList.length)}</b> تموم شد
-          </span>
-          <span>
-            <b>{faNum(pinned.length)}</b> ویژه
-          </span>
-        </p>
-      </header>
+      {/* the day at a glance: what is on, what ran out, what is pinned (the date sits in the head) */}
+      <p className={styles.tally} aria-live="polite">
+        <span>
+          <b>{faNum(entries.length - outList.length)}</b> هست
+        </span>
+        <span data-out={outList.length > 0 || undefined}>
+          <b>{faNum(outList.length)}</b> تموم شد
+        </span>
+        <span>
+          <b>{faNum(pinned.length)}</b> ویژه
+        </span>
+      </p>
 
       {/* the tray: everything that ran out today, one tap brings it back */}
       <section className={styles.tray} data-empty={!outList.length || undefined} aria-labelledby="tray-title">
@@ -257,22 +255,22 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
             <p className={styles.trayHint}>بزن تا دوباره روی منو باشد. فردا صبح همه خودشان برمی‌گردند.</p>
           </>
         ) : (
-          <p className={styles.trayNone}>همه‌چیز هست. چیزی که تموم شد، پایین پیدایش کن و بزن.</p>
+          <p className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پایین پیدایش کن و بزن؛ منوی مهمان‌ها همان لحظه عوض می‌شود.</p>
         )}
       </section>
 
       {/* the menu: one field, then every category folded */}
       <section className={styles.menu} aria-label="منوی امروز">
         <div className={styles.finder}>
-          <label className={styles.search}>
+          <div className={styles.search}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5" />
               <path d="m16 16 4.5 4.5" />
             </svg>
-            <span className="sr-only">جستجو در منو</span>
             <input
               ref={field}
               type="search"
+              aria-label="جستجو در منو"
               enterKeyHint="done"
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -286,12 +284,14 @@ export function TodayBoard({ board, dayLine }: { board: Board; dayLine: string }
               }}
               placeholder="چی تموم شد؟ لته، latte، chai…"
             />
-          </label>
-          {q && (
-            <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-              ×
-            </button>
-          )}
+            {q && (
+              <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
         {needle ? (

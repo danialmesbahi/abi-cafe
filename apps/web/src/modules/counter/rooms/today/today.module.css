@@ -17,7 +17,7 @@
     align-items: start;
     gap: 16px 22px;
   }
-  .day,
+  .tally,
   .tray,
   .extras {
     grid-column: 1;
@@ -28,29 +28,30 @@
   }
 }
 
-/* ─────────── the day in one line */
+/* ─────────── the day at a glance: three quiet cells in one row (the date is in the head above) */
 
-.day {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 14px;
-}
-.date {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  line-height: 1.3;
-  color: var(--cream);
-}
 .tally {
-  display: flex;
-  gap: 14px;
-  font-size: 0.86rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 0.82rem;
   font-weight: 700;
   color: color-mix(in oklab, var(--cream) 70%, transparent);
 }
+.tally > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  white-space: nowrap;
+}
 .tally b {
+  font-size: 1.05rem;
   font-weight: 900;
   color: var(--cream);
 }
@@ -188,54 +189,102 @@
   gap: 10px;
   min-width: 0;
 }
+/* the field rides in a strip of the top bar's own glass, edge to edge, so nothing scrolls by
+   above or behind it. Under the bar while the bar is there; when the bar steps aside on the way
+   down, the strip takes its place at the top (and covers the notch), on the same 320ms slide. */
 .finder {
   position: sticky;
-  top: calc(env(safe-area-inset-top) + 60px); /* under the phone's top bar */
+  top: calc(env(safe-area-inset-top) + 60px);
   z-index: 5;
-  display: flex;
-  gap: 8px;
-  padding: 6px 0 8px;
+  margin-inline: -16px;
+  padding: 8px 16px 10px;
+  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  transition:
+    top 320ms var(--ease-slide),
+    padding-top 320ms var(--ease-slide);
 }
-@media (min-width: 1024px) {
+:global(html):has(header[data-away]) .finder {
+  top: 0;
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+@media (min-width: 640px) {
   .finder {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+/* a wide screen has no top bar: the strip holds the top of the menu's column */
+@media (min-width: 1024px) {
+  .finder,
+  :global(html):has(header[data-away]) .finder {
     top: 0;
-    padding-top: 0;
+    margin-inline: 0;
+    padding: 12px 0 10px;
+    box-shadow: none;
+    transition: none;
+  }
+  /* where the browser can tell, the glass shows only once the field is stuck, not as a band at rest */
+  @supports (container-type: scroll-state) {
+    .finder {
+      container-type: scroll-state;
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .finder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      backdrop-filter: blur(14px) saturate(1.3);
+      opacity: 0;
+      transition: opacity var(--t-fast);
+    }
+    @container scroll-state(stuck: top) {
+      .finder::before {
+        opacity: 1;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder {
+    transition: none;
   }
 }
 .search {
-  flex: 1;
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 54px;
-  padding: 0 16px;
-  border-radius: 18px;
-  background: #1b2356;
-  box-shadow:
-    inset 0 0 0 1px var(--panel-edge),
-    0 12px 24px -16px rgb(0 0 0 / 0.9);
+  padding-inline: 14px 4px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   color: var(--abi-300);
-  transition:
-    background-color var(--t-fast),
-    box-shadow var(--t-fast);
+  transition: background-color var(--t-fast);
 }
 .search:focus-within {
-  background: #212a63;
-  box-shadow:
-    inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 55%, transparent),
-    0 12px 24px -16px rgb(0 0 0 / 0.9);
+  background: rgb(255 255 255 / 0.12);
+}
+.search svg {
+  flex: none;
 }
 .search input {
   flex: 1;
   min-width: 0;
+  min-height: 52px;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--cream);
   font: inherit;
   font-size: 1rem; /* 16px: the phone never zooms in */
   font-weight: 700;
-}
-.search input:focus {
   outline: none;
 }
 .search input::placeholder {
@@ -246,29 +295,38 @@
 }
 .clear {
   flex: none;
-  width: 54px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: 18px;
-  background: #1b2356;
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-  color: var(--cream);
-  font: inherit;
-  font-size: 1.5rem;
+  border-radius: 12px;
+  background: none;
+  color: var(--abi-300);
   cursor: pointer;
+}
+.clear:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--cream);
 }
 
 /* ─────────── the menu, folded by category */
 
+/* phones: one row per category, like the side panel's rows, so a long name stays on one line;
+   tablets: folded categories two by two, an open one takes the whole width */
 .groups {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-flow: row dense;
   gap: 8px;
 }
-/* phones: folded categories are keys two by two; an open one takes the whole width */
-.group[data-open],
-.shelfLabel {
-  grid-column: 1 / -1;
+@media (min-width: 640px) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  .group[data-open],
+  .shelfLabel {
+    grid-column: 1 / -1;
+  }
 }
 .shelfLabel {
   margin-top: 6px;
@@ -325,8 +383,8 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 14px;
+  min-height: 52px;
+  padding: 6px 14px;
   border: 0;
   background: none;
   color: var(--cream);
@@ -711,9 +769,13 @@ img.slot,
   position: sticky;
   top: 52px;
   z-index: 1;
+  background: color-mix(in oklab, #fff 8%, #0f1640); /* solid: the list scrolls under it */
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.1),
     0 0 0 8px #0f1640;
+}
+.sheetSearch:focus-within {
+  background: color-mix(in oklab, #fff 12%, #0f1640);
 }
 .pickList {
   display: grid;
@@ -800,7 +862,7 @@ img.slot,
 .noteField input:focus,
 .noteField textarea:focus {
   outline: none;
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 60%, transparent);
+  background: rgb(255 255 255 / 0.12);
 }
 .noteField input::placeholder,
 .noteField textarea::placeholder {

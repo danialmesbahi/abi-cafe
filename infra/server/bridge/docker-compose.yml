@@ -1,0 +1,30 @@
+# The Germany bridge (docs/demo-server-fa.md → «پل آلمان»). Lives in /opt/abi-bridge with this
+# folder's files, users.json (the tunnel's user and password, never in the repo) and a .env with
+# CDN_RANGES (ArvanCloud's ranges, the same list as the Iran server's .env).
+services:
+  tunnel:
+    image: jpillora/chisel:1.10.1
+    container_name: abi-tunnel
+    restart: unless-stopped
+    network_mode: host
+    command: server --port 8088 --reverse --authfile /users.json
+    volumes: [./users.json:/users.json:ro]
+
+  front:
+    image: caddy:2-alpine
+    container_name: abi-front
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      CDN_RANGES: ${CDN_RANGES:-}
+      SITE_DOMAINS: ${SITE_DOMAINS:-abicafe.com www.abicafe.com}
+      GUEST_DOMAIN: ${GUEST_DOMAIN:-abicafe.ir}
+      GAMES_DOMAIN: ${GAMES_DOMAIN:-games.abicafe.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./ir:/etc/caddy/ir:ro
+      - caddy_data:/data
+    depends_on: [tunnel]
+
+volumes:
+  caddy_data:

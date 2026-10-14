@@ -27,7 +27,11 @@ function gamesSources(): string {
     try {
       const u = new URL(url)
       const http = u.protocol === 'wss:' ? 'https:' : 'http:'
-      out.push(`${u.protocol}//${u.host}`, `${http}//${u.host}`)
+      // its twin on each other address of the site (games.abicafe.ir beside abicafe.ir)
+      const site = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost').host
+      const alts = (process.env.ALT_SITE_URLS ?? '').split(',').map((a) => a.trim()).filter(Boolean)
+      const hosts = [u.host, ...alts.map((a) => u.host.replace(site, new URL(a).host))]
+      for (const h of new Set(hosts)) out.push(`${u.protocol}//${h}`, `${http}//${h}`)
     } catch {}
   }
   if (!httpsSite) out.push('http://*:2567', 'ws://*:2567')

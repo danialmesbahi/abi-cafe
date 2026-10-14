@@ -60,6 +60,9 @@ services:
         S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
         S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
         S3_FORCE_PATH_STYLE: "true"
+        # The page's security policy lets the browser reach the game server only at this address.
+        GAMES_PUBLIC_URL: wss://${GAMES_DOMAIN}
+        ALT_SITE_URLS: ${ALT_SITE_URLS:-}
         GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
         BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
     restart: unless-stopped
@@ -94,6 +97,18 @@ services:
       REDIS_URL: redis://redis:6379
     depends_on: [redis]
 
+  # The Iran end of the Germany bridge's tunnel (docs/demo-server-fa.md → «پل آلمان»).
+  # Runs when .env has COMPOSE_PROFILES=bridge, BRIDGE_URL and BRIDGE_AUTH.
+  bridge-client:
+    image: jpillora/chisel:1.10.1
+    container_name: abi-bridge-client
+    profiles: [bridge]
+    restart: unless-stopped
+    command: client --keepalive 25s ${BRIDGE_URL:-http://bridge.invalid:8088} R:127.0.0.1:18080:caddy:80
+    environment:
+      AUTH: ${BRIDGE_AUTH:-}
+    depends_on: [caddy]
+
   # One-off: migrations + seed (`docker compose run --rm tools`). Not a running service.
   tools:
     image: abi-demo-tools
@@ -122,6 +137,7 @@ services:
       REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-www.${DEMO_DOMAIN}}
       CDN_RANGES: ${CDN_RANGES:-}
       ALT_DOMAINS: ${ALT_DOMAINS:-}
+      ALT_GAMES_DOMAINS: ${ALT_GAMES_DOMAINS:-}
     volumes:
       - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - ./auth:/etc/caddy/auth:ro

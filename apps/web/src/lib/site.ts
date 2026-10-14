@@ -1,4 +1,12 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
+/**
+ * Other addresses serving the same site, with no redirect: abicafe.ir for guests in Iran, which
+ * reaches the Iran server directly. Canonical links, the sitemap and structured data keep SITE_URL.
+ */
+export const ALT_URLS = (process.env.ALT_SITE_URLS ?? '')
+  .split(',')
+  .map((u) => u.trim().replace(/\/$/, ''))
+  .filter(Boolean)
 export const absolute = (path: string) => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
 
 /**

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { gamesUrl } from '@/modules/games/address'
 import { GamesApp } from '@/modules/games/components/GamesApp'
 import { currentPass } from '@/modules/games/passes'
 
@@ -14,5 +15,5 @@ export const metadata: Metadata = {
 
 export default async function GamesPage() {
   const pass = await currentPass()
-  return <GamesApp pass={pass} url={process.env.GAMES_PUBLIC_URL || null} />
+  return <GamesApp pass={pass} url={await gamesUrl()} />
 }

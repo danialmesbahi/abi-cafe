@@ -15,7 +15,7 @@
 }
 
 (routes) {
-	@games host {$GAMES_DOMAIN}
+	@games host {$GAMES_DOMAIN} {$ALT_GAMES_DOMAINS}
 	handle @games {
 		header X-Robots-Tag "noindex"
 		reverse_proxy games:2567
@@ -40,7 +40,7 @@
 	}
 }
 
-{$DEMO_DOMAIN} {$ALT_DOMAINS} {$GAMES_DOMAIN} {$REDIRECT_DOMAINS} {
+{$DEMO_DOMAIN} {$ALT_DOMAINS} {$GAMES_DOMAIN} {$ALT_GAMES_DOMAINS} {$REDIRECT_DOMAINS} {
 	tls internal
 	import routes
 }

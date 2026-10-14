@@ -1,11 +1,14 @@
 import 'server-only'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { ALT_URLS, SITE_URL } from './site'
 
 /**
  * The two installable apps of Abi, each with its own service worker:
  *  - the site («کافه آبی», scope `/`): pages come from the network first (always the newest),
  *    and the last copy of each page you saw (the menu first) is there when the network isn't;
+ *    when this address of the site fails, it opens the same page on the other one (abicafe.ir
+ *    with a VPN turned on, abicafe.com with the international link cut);
  *  - the staff space («پشت پیشخوان», scope `/counter/`): never stores a page or a reading
  *    (everything live, private), only the build's own files; offline it says so.
  * The worker's text carries the build id, so every release is a new worker: the browser installs
@@ -66,7 +69,22 @@ const STATIC = 'abi-static-' + BUILD
 const MEDIA = 'abi-media'
 const WARM = ['/', '/menu', '/brand/favicon.svg']
 const OFFLINE = ${JSON.stringify(page)}
+// The site's addresses: the canonical one first (abicafe.com, through the Germany bridge), then
+// abicafe.ir (straight to the Iran server). See docs/demo-server-fa.md → «پل آلمان».
+const DOORS = ${JSON.stringify([SITE_URL, ...ALT_URLS])}
 ${helpers}
+const late = (ms) => new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))
+const failed = (req, res) => req.mode === 'navigate' && res.status >= 502 && res.status <= 504
+/** The same page on the site's other address, if that one answers. abi_door keeps the bridge from sending an Iranian visitor back. */
+async function otherDoor(url) {
+  const other = DOORS.find((d) => d !== location.origin)
+  if (!other || !DOORS.includes(location.origin)) return null
+  try { await Promise.race([fetch(other + '/brand/favicon.svg', { mode: 'no-cors', cache: 'no-store' }), late(4000)]) } catch { return null }
+  const to = new URL(url.pathname + url.search, other)
+  if (other === DOORS[0]) to.searchParams.set('abi_door', '1')
+  const href = JSON.stringify(to.href)
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><script>location.replace(' + href + ')</script>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+}
 self.addEventListener('install', (e) => {
   self.skipWaiting()
   e.waitUntil(caches.open(PAGES).then((c) => Promise.all(WARM.map((u) => fetch(u).then((r) => r.ok && c.put(u, r)).catch(() => {})))))
@@ -85,17 +103,22 @@ async function trim(name, max) {
 }
 async function fresh(req, e) {
   const cache = await caches.open(PAGES)
+  const url = new URL(req.url)
+  const net = fetch(req)
   try {
-    const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))])
+    const res = await Promise.race([net, late(4000)])
     if (res.ok && res.type === 'basic') e.waitUntil(cache.put(req, res.clone()))
-    return res
-  } catch {
-    const hit = (await cache.match(req)) || (req.mode === 'navigate' ? await cache.match(new URL(req.url).pathname) : null)
-    if (hit) return hit
-    // a slow network still answers if it finally does
-    try { return await fetch(req) } catch {}
-    return req.mode === 'navigate' ? offline(OFFLINE) : Response.error()
-  }
+    return failed(req, res) ? (await otherDoor(url)) || res : res
+  } catch {}
+  const hit = (await cache.match(req)) || (req.mode === 'navigate' ? await cache.match(url.pathname) : null)
+  if (hit) return hit
+  // a slow network still answers if it finally does; one that doesn't, the other address may
+  try {
+    const res = await Promise.race([net, late(8000)])
+    return failed(req, res) ? (await otherDoor(url)) || res : res
+  } catch {}
+  if (req.mode !== 'navigate') return Response.error()
+  return (await otherDoor(url)) || offline(OFFLINE)
 }
 async function revalidate(req, e) {
   const cache = await caches.open(MEDIA)

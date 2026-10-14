@@ -1,4 +1,5 @@
 import 'server-only'
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { DOORS } from '@/modules/site/doors'
@@ -27,6 +28,12 @@ export function buildId(): string {
   build = 'dev'
   return build
 }
+
+/**
+ * The worker's address carries a fingerprint of its text (`/sw.js?v=…`): a CDN edge that kept an
+ * old copy of /sw.js can't hold a new release back, since every release asks for a new address.
+ */
+export const swUrl = (path: string, text: string) => `${path}?v=${createHash('sha256').update(text).digest('hex').slice(0, 10)}`
 
 export const swHeaders = {
   'Content-Type': 'application/javascript; charset=utf-8',

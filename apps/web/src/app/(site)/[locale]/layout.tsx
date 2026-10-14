@@ -19,6 +19,7 @@ import { KeyMagnet } from '@/ui/KeyMagnet'
 import { LiveRefresh } from '@/ui/LiveRefresh'
 import { ServiceWorker } from '@/ui/ServiceWorker'
 import { DoorKey } from '@/ui/DoorKey'
+import { siteWorker, swUrl } from '@/lib/pwa'
 import { DOORS } from '@/modules/site/doors'
 import '@/styles/global.css'
 
@@ -85,7 +86,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <WebVitals />
         <ErrorWatch />
         <AppFeel />
-        <ServiceWorker url="/sw.js" scope="/" mode="auto" />
+        <ServiceWorker url={swUrl('/sw.js', siteWorker())} scope="/" mode="auto" />
         {DOORS.length > 1 && <DoorKey doors={DOORS} />}
         <LiveRefresh />
         <KeyMagnet />

@@ -10,6 +10,7 @@ import { AppFeel } from '@/ui/AppFeel'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import { ServiceWorker } from '@/ui/ServiceWorker'
 import { DoorKey } from '@/ui/DoorKey'
+import { counterWorker, swUrl } from '@/lib/pwa'
 import { DOORS } from '@/modules/site/doors'
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
       <body className={styles.body}>
         <AppFeel />
         <KeyMagnet />
-        <ServiceWorker url="/counter/sw.js" scope="/counter/" mode="ask" />
+        <ServiceWorker url={swUrl('/counter/sw.js', counterWorker())} scope="/counter/" mode="ask" />
         {DOORS.length > 1 && <DoorKey doors={DOORS} />}
         {staff ? <Frame staff={staff}>{children}</Frame> : <FrameGate signedIn={false}>{children}</FrameGate>}
       </body>

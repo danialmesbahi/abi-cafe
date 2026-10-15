@@ -5,6 +5,9 @@ import { startTransition, useEffect, useRef } from 'react'
 
 const EVERY_MS = 10_000
 
+/** Fired on `window` when the counter changed something this page shows (modules/menu/components/useFreshMenu.ts). */
+export const LIVE_EVENT = 'abi:live'
+
 /**
  * Keeps an open page in step with the counter. While the page is in front it asks the site's
  * live version (`/api/public/live`, lib/live.ts) every few seconds, and at once when it comes back
@@ -13,7 +16,8 @@ const EVERY_MS = 10_000
  * place: the server's fresh copy flows in, while the tray, the scroll and an open card stay put.
  * The refresh also forgets the router's stored copies of the other pages, so the next tap is fresh.
  * A page the CDN edge kept from before the latest change (`rendered` is when the server made it)
- * refreshes the moment it opens.
+ * refreshes the moment it opens. A refresh may itself be answered from the edge, so pages whose
+ * live parts matter (the menu) also ask the server directly when LIVE_EVENT fires.
  * A game in play and a voice being recorded are never interrupted.
  */
 export function LiveRefresh({ rendered = 0 }: { rendered?: number }) {
@@ -33,6 +37,7 @@ export function LiveRefresh({ rendered = 0 }: { rendered?: number }) {
         return
       }
       stale = false
+      window.dispatchEvent(new Event(LIVE_EVENT))
       startTransition(() => router.refresh())
     }
     const ask = async () => {

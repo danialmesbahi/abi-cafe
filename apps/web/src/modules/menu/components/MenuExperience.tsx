@@ -17,6 +17,7 @@ import { SeasonTile } from './SeasonFeature'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
 import { Tray } from './Tray'
+import { useFreshMenu } from './useFreshMenu'
 import { addToTray, type TrayStock } from './trayStore'
 import { defaultPicks, needsChoice, pickOf, type Pick } from '../choices'
 import styles from './menu.module.css'
@@ -80,18 +81,22 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  *  - ?item=slug deep links; Back closes the card
  */
 export function MenuExperience({
-  categories,
-  settings,
+  categories: servedCategories,
+  settings: servedSettings,
+  rendered,
   stories = {},
   layout = 'cards',
 }: {
   categories: MenuCategoryVM[]
   settings: MenuSettingsVM
+  /** when the server made this copy (ms); the menu asks for anything changed since (useFreshMenu) */
+  rendered?: number
   /** the newest journal story that names each item (by item slug), linked from its card */
   stories?: Record<string, { title: string; slug: string }>
   /** cards (the menu's grid) or rows (a printed menu's lines, /menu/list) */
   layout?: 'cards' | 'rows'
 }) {
+  const { categories, settings } = useFreshMenu({ categories: servedCategories, settings: servedSettings }, rendered)
   // The page's first category, as the server lays it out (the café first: no meal is open until the
   // guest's clock is known), so the bar never starts on a meal further down.
   const [active, setActive] = useState(() => (categories.find((c) => c.meal === 'always') ?? categories[0])?.slug ?? '')

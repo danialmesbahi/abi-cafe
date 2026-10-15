@@ -18,5 +18,5 @@ export default async function MenuListPage({ params }: { params: Promise<{ local
   const { locale } = await params
   const [{ categories, settings }, texts, off] = await Promise.all([getMenu(locale), storyTexts().catch(() => []), offSections()])
   const stories = storiesForItems(categories.flatMap((c) => c.items), off.includes('journal') ? [] : texts)
-  return <MenuExperience categories={categories} settings={settings} stories={stories} layout="rows" />
+  return <MenuExperience categories={categories} settings={settings} rendered={Date.now()} stories={stories} layout="rows" />
 }

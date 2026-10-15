@@ -72,7 +72,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <MenuExperience categories={categories} settings={settings} stories={stories} />
+      <MenuExperience categories={categories} settings={settings} rendered={Date.now()} stories={stories} />
       <JsonLd data={[menuLd, breadcrumbJsonLd([{ name: 'کافه آبی', path: '/' }, { name: 'منو', path: '/menu' }])]} />
     </>
   )

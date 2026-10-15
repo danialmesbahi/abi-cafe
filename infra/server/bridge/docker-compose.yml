@@ -10,6 +10,16 @@ services:
     command: server --port 8088 --reverse --authfile /users.json
     volumes: [./users.json:/users.json:ro]
 
+  shelf:
+    image: nginx:1.27-alpine
+    container_name: abi-shelf
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - shelf_cache:/var/cache/abi
+    depends_on: [tunnel]
+
   front:
     image: caddy:2-alpine
     container_name: abi-front
@@ -22,7 +32,8 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
-    depends_on: [tunnel]
+    depends_on: [tunnel, shelf]
 
 volumes:
   caddy_data:
+  shelf_cache:

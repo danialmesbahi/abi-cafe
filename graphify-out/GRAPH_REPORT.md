@@ -1,9 +1,9 @@
 # Graph Report - abi-cafe  (2026-10-15)
 
 ## Corpus Check
-- 455 files · ~240,816 words
+- 455 files · ~240,934 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 73 file(s) not represented in the graph (top: .css 63, (none) 7, .example 2)
+- Unclassified: 74 file(s) not represented in the graph (top: .css 63, (none) 7, .example 2)
 
 ## Summary
 - 2767 nodes · 7747 edges · 139 communities (115 shown, 24 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e955bb2e`
+- Built from commit: `53054286`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

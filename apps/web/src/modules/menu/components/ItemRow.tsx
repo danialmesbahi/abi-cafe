@@ -15,10 +15,11 @@ import themes from './seasonThemes.module.css'
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
 
 /**
- * One item as a line of the café's printed menu card (the list view, `/menu/list`): its drawing
- * small at the line's start, the name in ink with a dotted leader running to its price, under them
- * a line about it and its details (hot or cold, how strong, which choices), and the + key at the
- * line's end. It wears the menu cards' dress (the house theme, or a seasonal item's month). Takes the same props as ItemCard, so the menu can lay out either.
+ * One item as a card laid out in a row (the list view, `/menu/list`): its drawing at the start,
+ * then the name, its latin name, a line about it and its details (hot or cold, how
+ * strong, which choices), and the price on the foot beside the + key, as on the cards. It wears the menu
+ * cards' dress (the house theme, or a seasonal item's month). Takes the same props as ItemCard,
+ * so the menu can lay out either.
  */
 export function ItemRow({
   item,
@@ -63,10 +64,10 @@ export function ItemRow({
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-art>
             {item.image ? (
-              <Image src={item.image.src} alt="" width={200} height={200} sizes="76px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget)} />
+              <Image src={item.image.src} alt="" width={200} height={200} sizes="112px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget)} />
             ) : (
               <span className={styles.emblem}>
-                <Emblem name={emblem} size={30} />
+                <Emblem name={emblem} size={36} />
               </span>
             )}
           </span>
@@ -76,14 +77,6 @@ export function ItemRow({
                 {item.title}
                 {flag === 'special' && <span className={`rubber ${styles.stamp}`}>ویژه</span>}
               </span>
-              <span className={styles.leader} aria-hidden="true" />
-              {closed ? (
-                <span className={styles.closed}>{closed}</span>
-              ) : soldOut ? (
-                <span className={styles.soldOut}>تمام شد</span>
-              ) : (
-                price && <span className={`num ${styles.price}`}>{price}</span>
-              )}
             </span>
             {(item.latinName || flag === 'pick' || flag === 'new' || flag === 'season') && (
               <span className={styles.meta}>
@@ -118,25 +111,37 @@ export function ItemRow({
                 {chooses.length > 0 && <span className={styles.choices}>{chooses.join('، ')}</span>}
               </span>
             )}
+            <span className={styles.foot}>
+              {closed ? (
+                <span className={styles.closed}>{closed}</span>
+              ) : soldOut ? (
+                <span className={styles.soldOut}>فعلاً تمام شد</span>
+              ) : (
+                price && (
+                  <span className={`num ${styles.price}`}>
+                    {price}
+                    <small> تومان</small>
+                  </span>
+                )
+              )}
+            </span>
           </span>
         </button>
-        <span className={styles.end}>
-          {canAdd && (
-            <button
-              ref={keyRef}
-              type="button"
-              className={styles.add}
-              data-key
-              aria-label={choose ? `انتخاب‌های ${item.title}` : `افزودن ${item.title} به سینی`}
-              popoverTarget={choose ? popId : undefined}
-              onClick={choose ? undefined : () => onAdd(item, art())}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-              </svg>
-            </button>
-          )}
-        </span>
+        {canAdd && (
+          <button
+            ref={keyRef}
+            type="button"
+            className={styles.add}
+            data-key
+            aria-label={choose ? `انتخاب‌های ${item.title}` : `افزودن ${item.title} به سینی`}
+            popoverTarget={choose ? popId : undefined}
+            onClick={choose ? undefined : () => onAdd(item, art())}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
         {choose && canAdd && <ChoicePop id={popId} item={item} anchor={keyRef} showPrices={showPrices} onPick={(pick) => onAdd(item, art(), pick)} />}
       </article>
     </li>

@@ -520,10 +520,9 @@ export function MenuExperience({
   // the items as cards on a grid, or as the lines of a printed menu sheet
   const rows = layout === 'rows'
   const Item = rows ? ItemRow : ItemCard
-  const itemList = (children: React.ReactNode, { rest = false, unit = false } = {}) =>
+  const itemList = (children: React.ReactNode, { rest = false } = {}) =>
     rows ? (
       <div className={rowStyles.sheet}>
-        {unit && settings.showPrices && <p className={rowStyles.unit}>قیمت‌ها به تومان</p>}
         <ul className={rowStyles.list}>{children}</ul>
       </div>
     ) : (
@@ -959,7 +958,6 @@ export function MenuExperience({
                       fitting.map((it, k) => (
                         <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} why={filtering ? moods.map(moodLabel) : undefined} closed={closedNote} />
                       )),
-                      { unit: true },
                     )
                   ) : (
                     !c.notes.length && <p className={styles.emptyCat}>امروز چیزی در این بخش نداریم.</p>

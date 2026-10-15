@@ -1,0 +1,249 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
+import { formatDuration } from '@/lib/persian'
+import { Waveform } from '@/ui/Waveform'
+import { MOOD_LABELS, MOOD_TAPE } from '../constants'
+import type { PublicVoice } from '../queries'
+import { lineUp, markHeard, readHeard } from '../tapes'
+import { setVoiceSteps, toggleVoice, usePlayer } from './player'
+import { nameOf, titleOf } from './TapeDeck'
+import s from './phonecorner.module.css'
+
+const playable = (v: PublicVoice) => ({ id: v.id, url: v.url, title: titleOf(v), displayName: v.displayName, tint: MOOD_TAPE[v.mood] })
+
+/* The drawing's own coordinates (corner-*.webp is 2400x1600): where the cord leaves the phone's
+   body, where it enters the handset, the handset's middle, and how the handset is lifted. */
+const W = 2400
+const H = 1600
+const CORD_FROM = { x: 996, y: 902 }
+const CORD_TO = { x: 976, y: 862 }
+const HANDSET = { x: 957, y: 806, w: 219, h: 75 }
+const HANDSET_MID = { x: HANDSET.x + HANDSET.w / 2, y: HANDSET.y + HANDSET.h / 2 }
+const LIFT = { x: -90, y: -150, turn: -16 }
+
+const lifted = (p: { x: number; y: number }) => {
+  const a = (LIFT.turn * Math.PI) / 180
+  const dx = p.x - HANDSET_MID.x
+  const dy = p.y - HANDSET_MID.y
+  return { x: HANDSET_MID.x + dx * Math.cos(a) - dy * Math.sin(a) + LIFT.x, y: HANDSET_MID.y + dx * Math.sin(a) + dy * Math.cos(a) + LIFT.y }
+}
+
+/** A coiled telephone cord between two points, hanging in a soft curve; the same number of
+ *  points in every state so the browser can stretch one into the other. */
+function cord(from: { x: number; y: number }, to: { x: number; y: number }, c: { x: number; y: number }) {
+  const at = (u: number) => ({
+    x: (1 - u) ** 2 * from.x + 2 * (1 - u) * u * c.x + u ** 2 * to.x,
+    y: (1 - u) ** 2 * from.y + 2 * (1 - u) * u * c.y + u ** 2 * to.y,
+  })
+  const pts: string[] = []
+  const N = 220
+  for (let i = 0; i <= N; i++) {
+    const u = i / N
+    const p = at(u)
+    const q = at(Math.min(1, u + 0.004))
+    const o = at(Math.max(0, u - 0.004))
+    const len = Math.hypot(q.x - o.x, q.y - o.y) || 1
+    const tx = (q.x - o.x) / len
+    const ty = (q.y - o.y) / len
+    const t = u * Math.PI * 2 * 12
+    const r = 9 * Math.min(1, u * 10, (1 - u) * 10)
+    pts.push(`${(p.x + r * (Math.cos(t) * -ty + Math.sin(t) * tx * 0.55)).toFixed(1)} ${(p.y + r * (Math.cos(t) * tx + Math.sin(t) * ty * 0.55)).toFixed(1)}`)
+  }
+  return `M${pts.join('L')}`
+}
+const CORD_DOWN = cord(CORD_FROM, CORD_TO, { x: 880, y: 975 })
+const CORD_UP = cord(CORD_FROM, lifted(CORD_TO), { x: 860, y: 1000 })
+
+const HandsetIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path
+      d="M6.6 3.2c.6-.4 1.4-.3 1.9.3l2 2.6c.4.6.4 1.4-.1 1.9l-1.2 1.2a12 12 0 0 0 5.6 5.6l1.2-1.2c.5-.5 1.3-.6 1.9-.1l2.6 2c.6.5.7 1.3.3 1.9l-1 1.6c-.6.9-1.7 1.4-2.8 1.1C10.9 18.6 5.4 13.1 3.9 7.1c-.3-1.1.2-2.2 1.1-2.8z"
+      fill="currentColor"
+    />
+  </svg>
+)
+
+/**
+ * «گوشه تلفن» (the homepage): the café's phone corner, drawn from the real one: two empty
+ * armchairs, the walnut slab table and the red phone between them. The phone rings with a guest
+ * on the line (the ones this device has not heard first); lifting the handset plays their voice
+ * through the site's one audio channel. When a voice ends nothing plays on its own: the empty
+ * chair asks the guest to answer with a voice of their own.
+ */
+export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
+  const p = usePlayer()
+  const [order, setOrder] = useState(voices)
+  const [at, setAt] = useState(0)
+  const [done, setDone] = useState<string | null>(null)
+  const ended = useRef<string | null>(null)
+
+  useEffect(() => {
+    setOrder(lineUp(voices, readHeard()))
+    setAt(0)
+  }, [voices])
+
+  const current = order[at] ?? null
+  const active = Boolean(current && p.kind === 'voice' && p.id === current.id)
+  const playing = active && p.playing
+  const finished = Boolean(current && done === current.id && !playing)
+
+  const play = (v: PublicVoice) => {
+    ended.current = null
+    setDone(null)
+    toggleVoice(playable(v))
+    markHeard(v.id)
+  }
+  const pickUp = () => {
+    if (!current) return
+    if (active && !finished) toggleVoice(playable(current))
+    else play(current)
+  }
+  const next = (dir: 1 | -1 = 1) => {
+    if (order.length < 2) return
+    const i = (at + dir + order.length) % order.length
+    setAt(i)
+    play(order[i]!)
+  }
+
+  // the corner key and the lock screen step through the callers too
+  const nextRef = useRef(next)
+  nextRef.current = next
+  useEffect(() => {
+    if (voices.length < 2) return
+    setVoiceSteps((dir) => nextRef.current(dir))
+    return () => setVoiceSteps(null)
+  }, [voices.length])
+
+  useEffect(() => {
+    if (!current || !active || p.playing || p.progress < 1) return
+    if (ended.current === current.id) return
+    ended.current = current.id
+    setDone(current.id)
+  }, [active, current, p.playing, p.progress])
+
+  const state = !current ? 'quiet' : finished ? 'done' : active ? (playing ? 'talking' : 'held') : 'ringing'
+  const up = state === 'talking' || state === 'held'
+  const name = current ? nameOf(current) : ''
+
+  return (
+    <div className={s.corner} data-state={state}>
+      <div className={s.scene}>
+        <div className={s.stage}>
+          <picture>
+            <source type="image/avif" srcSet="/brand/voices/corner2-1200.avif 1200w, /brand/voices/corner2-2000.avif 2000w" sizes="(min-width: 960px) 840px, 150vw" />
+            <img
+              src="/brand/voices/corner2-1200.webp"
+              srcSet="/brand/voices/corner2-1200.webp 1200w, /brand/voices/corner2-2000.webp 2000w"
+              sizes="(min-width: 960px) 840px, 150vw"
+              alt="گوشه تلفن کافه آبی: دو صندلی خالی رو‌به‌روی هم، میز گردو و تلفن قرمز"
+              className={s.room}
+              width={1200}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+          </picture>
+          {/* the handset and its cord, in the drawing's own coordinates; tapping them = «گوشی را بردار» */}
+          <svg viewBox={`0 0 ${W} ${H}`} className={s.layer} aria-hidden="true" onClick={pickUp}>
+            <path className={s.cord} d={up ? CORD_UP : CORD_DOWN} style={{ d: `path('${up ? CORD_UP : CORD_DOWN}')` } as React.CSSProperties} />
+            <g
+              className={s.handset}
+              style={
+                {
+                  transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px`,
+                  '--lift': `translate(${LIFT.x}px, ${LIFT.y}px) rotate(${LIFT.turn}deg)`,
+                } as React.CSSProperties
+              }
+            >
+              <image href="/brand/voices/corner2-handset.webp" x={HANDSET.x} y={HANDSET.y} width={HANDSET.w} height={HANDSET.h} />
+            </g>
+            <g className={s.rings} style={{ transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px` }}>
+              <path d={`M${HANDSET_MID.x - 140} ${HANDSET_MID.y - 30}c-18 18-18 52 0 70M${HANDSET_MID.x - 172} ${HANDSET_MID.y - 58}c-30 32-30 94 0 126M${HANDSET_MID.x + 140} ${HANDSET_MID.y - 30}c18 18 18 52 0 70M${HANDSET_MID.x + 172} ${HANDSET_MID.y - 58}c30 32 30 94 0 126`} />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div className={s.panel}>
+        <section className={s.line} aria-label="پشت خط">
+          {current ? (
+            <>
+              <p className={s.cue} role="status">
+                <span className={s.cueDot} aria-hidden="true" />
+                {state === 'ringing' && 'زنگ می‌زند…'}
+                {state === 'talking' && 'پشت خط است'}
+                {state === 'held' && 'گوشی دستت است'}
+                {state === 'done' && 'حرفش تمام شد'}
+              </p>
+              <p className={s.caller}>{name}</p>
+              <p className={s.about}>
+                <span className={s.title}>«{titleOf(current)}»</span>
+                <span className={s.mood} style={{ '--shell': MOOD_TAPE[current.mood] } as React.CSSProperties}>
+                  {MOOD_LABELS[current.mood]}
+                </span>
+                <span className="num">{formatDuration(current.durationMs)}</span>
+              </p>
+              {up && (
+                <div className={s.voice} dir="ltr">
+                  <Waveform peaks={current.peaks} progress={p.progress} height={36} color="var(--abi-900)" rest="rgb(27 37 99 / 0.16)" />
+                  <span className="num">{formatDuration(p.progress * current.durationMs)}</span>
+                </div>
+              )}
+              <div className={s.keys}>
+                <button type="button" className={`btn ${state === 'talking' ? 'btn--ghost' : ''}`} onClick={pickUp} aria-pressed={playing}>
+                  {state === 'talking' ? (
+                    <>
+                      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+                      </svg>
+                      یک لحظه
+                    </>
+                  ) : (
+                    <>
+                      <HandsetIcon />
+                      {state === 'held' ? 'ادامه بده' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
+                    </>
+                  )}
+                </button>
+                {order.length > 1 && (
+                  <button type="button" className={`link-ink ${s.textKey}`} onClick={() => next(1)}>
+                    {state === 'ringing' ? 'یک نفر دیگر' : 'نفر بعدی'}
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className={s.cue}>هنوز کسی زنگ نزده</p>
+              <p className={s.caller}>اولین صدا مال تو باشد</p>
+            </>
+          )}
+        </section>
+
+        {/* the empty chair: the guest's own turn */}
+        <section className={s.seat} aria-labelledby="seat-title">
+          <div className={s.seatWords}>
+            <p className={s.cue}>{state === 'done' ? `جواب ${name} را بده` : 'صندلی خالی'}</p>
+            <h3 id="seat-title" className={s.seatTitle}>
+              جای تو اینجاست
+            </h3>
+            <p className={s.seatText}>یک خاطره، یک حس، یا یک سلام به آبی؛ چند ثانیه کافی است.</p>
+          </div>
+          <Link href="/voices/record" className="btn btn--red">
+            <span className={s.recDot} aria-hidden="true" />
+            تو هم حرفت را بزن
+          </Link>
+        </section>
+
+        {order.length > 0 && (
+          <Link href="/voices" className={`link-ink ${s.all}`}>
+            همه صداها را بشنو
+          </Link>
+        )}
+      </div>
+    </div>
+  )
+}

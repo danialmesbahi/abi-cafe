@@ -149,6 +149,14 @@ Four materials, each with one job and one share of a screen:
 - **Hero «بندر آبی»** (scene): the storefront on the Bushehr seafront. The sky follows the hour in
   Bushehr (dawn, sun, golden hour, moon and stars); a lenj sails across; layers drift with
   the pointer and scroll.
+- **«گوشه تلفن»** (the homepage's voices, `modules/voices/components/PhoneCorner`): the café's real phone
+  corner drawn from `references/12-14.jpg` (`/brand/voices/corner2-*`, prompt `prompt-voices-corner-2.txt`): two
+  empty bentwood armchairs, the walnut slab, the palm painting, the red phone. The handset is its own layer cut
+  from the same drawing and the coiled cord is drawn in code, so it stays attached. The phone rings with a guest on
+  the line (unheard voices first, `readHeard` in `tapes.ts`); «گوشی را بردار» lifts the handset and plays the
+  voice in place. When it ends nothing plays on its own: the empty chair («جای تو اینجاست») asks the guest to
+  answer with their own voice. Phones see the drawing cut to 4:3 around the table; wide screens see it whole
+  beside the panel.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a

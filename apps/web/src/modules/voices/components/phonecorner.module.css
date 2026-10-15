@@ -1,0 +1,310 @@
+/* ─────────── «گوشه تلفن»: the café's phone corner on the homepage */
+
+.corner {
+  display: grid;
+  gap: var(--s3);
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .corner {
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--s5);
+  }
+}
+
+/* the drawing: 4:3 from its middle on phones, whole (3:2) on wide screens */
+.scene {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--abi-900);
+}
+@media (min-width: 960px) {
+  .scene {
+    aspect-ratio: 3 / 2;
+    border-radius: 32px;
+  }
+}
+/* a window into the drawing, closer than the whole of it so the phone reads: --z is the zoom,
+   --ox/--oy where the window starts (fractions of the drawing) */
+.stage {
+  --z: 1.5625;
+  --ox: 0.18;
+  --oy: 0.14;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--z) * 100%);
+  aspect-ratio: 3 / 2;
+  translate: calc(var(--ox) * -100%) calc(var(--oy) * -100%);
+}
+@media (min-width: 960px) {
+  .stage {
+    --z: 1.316;
+    --ox: 0.12;
+    --oy: 0.1;
+  }
+}
+.room {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.corner[data-state='quiet'] .layer {
+  cursor: default;
+}
+
+/* the handset (drawn in place on a canvas the size of the drawing) and its coiled cord */
+.handset {
+  transform-box: view-box;
+  transition: transform 620ms cubic-bezier(0.2, 0.9, 0.3, 1.12);
+}
+.corner[data-state='talking'] .handset,
+.corner[data-state='held'] .handset {
+  transform: var(--lift);
+}
+.cord {
+  fill: none;
+  stroke: #1d1f2e;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: d 620ms cubic-bezier(0.2, 0.9, 0.3, 1.12);
+}
+.rings {
+  transform-box: view-box;
+  opacity: 0;
+  pointer-events: none;
+}
+.rings path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.corner[data-state='ringing'] .rings {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='ringing'] .handset {
+    animation: rattle 3s ease-in-out infinite;
+  }
+  .corner[data-state='ringing'] .rings {
+    animation: ring 3s ease-out infinite;
+  }
+  .layer:hover .handset {
+    animation-play-state: paused;
+  }
+}
+@keyframes rattle {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+  8%,
+  16%,
+  24% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+@keyframes ring {
+  0% {
+    opacity: 0;
+    scale: 0.9;
+  }
+  6%,
+  26% {
+    opacity: 1;
+    scale: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+/* the panel: who is on the line, then the empty chair */
+.panel {
+  display: grid;
+  gap: var(--s2);
+}
+.line,
+.seat {
+  border-radius: 22px;
+  background: var(--cream-soft);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    inset 0 0 0 4px var(--cream-soft),
+    inset 0 0 0 5px rgb(27 37 99 / 0.22);
+  padding: var(--s3);
+}
+.line {
+  display: grid;
+  gap: 0.55rem;
+}
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+.cueDot {
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--red);
+}
+.corner[data-state='held'] .cueDot,
+.corner[data-state='done'] .cueDot,
+.corner[data-state='quiet'] .cueDot {
+  background: var(--sand);
+  box-shadow: 0 0 0 1.5px var(--abi-900);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='ringing'] .cueDot,
+  .corner[data-state='talking'] .cueDot {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(216 65 47 / 0.2);
+  }
+}
+.caller {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  line-height: 1.15;
+  color: var(--abi-900);
+  overflow-wrap: anywhere;
+}
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em 0.9em;
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.title {
+  font-weight: 700;
+  color: var(--abi-900);
+}
+.mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.mood::before {
+  content: '';
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--shell);
+  box-shadow: 0 0 0 1.5px var(--abi-900);
+}
+.voice {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+.voice svg {
+  flex: 1;
+  min-width: 0;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  margin-block-start: 0.35rem;
+}
+.textKey {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.seat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.seatWords {
+  display: grid;
+  gap: 0.2rem;
+  flex: 1 1 14rem;
+}
+.seatTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.25;
+  color: var(--abi-900);
+}
+.seatText {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.8;
+}
+.recDot {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #fff;
+}
+/* a voice just ended: the empty chair asks for an answer */
+.corner[data-state='done'] .seat {
+  box-shadow:
+    0 0 0 2px var(--red-ink),
+    inset 0 0 0 4px var(--cream-soft),
+    inset 0 0 0 5px rgb(184 50 31 / 0.28);
+}
+.corner[data-state='done'] .seat .cue {
+  color: var(--red-ink);
+}
+
+.all {
+  justify-self: start;
+  margin-inline-start: var(--s1);
+}
+
+@media (max-width: 759px) {
+  .line,
+  .seat {
+    padding: var(--s2) var(--s2) var(--s3);
+  }
+}

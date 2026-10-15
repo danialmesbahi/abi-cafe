@@ -102,3 +102,23 @@ export function matches(t: { displayName: string; title: string; caption?: strin
   if (!n) return true
   return [t.displayName, t.title, t.caption ?? ''].some((f) => norm(f).includes(n))
 }
+
+/** The tapes this device has heard (kept on the device; there are no accounts). Browser only. */
+const HEARD = 'abi.voices.heard'
+export function readHeard(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(HEARD) ?? '[]') as string[])
+  } catch {
+    return new Set()
+  }
+}
+export function markHeard(id: string): Set<string> {
+  const h = readHeard()
+  h.add(id)
+  try {
+    localStorage.setItem(HEARD, JSON.stringify([...h].slice(-500)))
+  } catch {
+    // a private window: nothing is remembered, nothing breaks
+  }
+  return h
+}

@@ -11,7 +11,7 @@ export const HOME_SECTION_LABELS: Record<HomeSection, { fa: string; en: string }
   today: { fa: 'پیشنهاد امروز', en: "Today's picks" },
   music: { fa: 'گرامافون', en: 'Gramophone' },
   wall: { fa: 'دیوار', en: 'The wall' },
-  phone: { fa: 'تلفن قرمز و صداها', en: 'Red phone & voices' },
+  phone: { fa: 'گوشه تلفن و صداها', en: 'Phone corner & voices' },
   journal: { fa: 'مجله', en: 'Journal' },
   visit: { fa: 'سر بزنید و نظرسنجی', en: 'Visit & survey' },
 }

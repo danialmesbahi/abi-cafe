@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/persian'
 import { og } from '@/lib/seo'
@@ -20,7 +19,7 @@ import { homeOrder } from '@/modules/site/sections'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 import { offSections } from '@/modules/engine/server'
 import type { SectionId } from '@/modules/engine/sections'
-import { VoicePeek } from '@/modules/voices/components/VoicePeek'
+import { PhoneCorner } from '@/modules/voices/components/PhoneCorner'
 import { getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
@@ -39,7 +38,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getSiteSettings(locale),
     getMenu(locale),
     getPosts({ limit: 3 }),
-    getPublicVoices({ limit: 3 }),
+    getPublicVoices({ limit: 12 }),
     getOpenSurveys(),
     getRecords(locale),
     offSections(),
@@ -160,35 +159,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* 5 · The red phone */}
+      {/* 5 · The phone corner: a guest on the line to hear, an empty chair to answer from */}
       {isOn('voices') && (
       <section data-slot="phone" className={styles.phone} aria-labelledby="phone-title">
-        <div className={`wrap ${styles.phoneGrid}`}>
-          <div className={styles.phoneArt}>
-            <Image src="/brand/art/phone.webp" alt="تلفن قرمز قدیمی روی میز چوبی" width={600} height={600} sizes="(min-width: 960px) 32vw, 80vw" />
-          </div>
-          <div className={styles.phoneText}>
-            <p className="kicker">تلفن قرمز</p>
-            <h2 id="phone-title" className={styles.h2}>
-              یک پیام برای آبی بگذار
-            </h2>
-            <p className={styles.phoneLede}>
-              از حالت، از یک خاطره، یا از چیزی که دوست داری به ما بگویی. همه را می‌شنویم؛ اگر خودت بخواهی، صدایت در «صداهای آبی» می‌ماند.
-            </p>
-            <div className={styles.phoneCtas}>
-              <Link href="/voices/record" className="btn btn--red btn--big">
-                پیام صوتی بگذار
-              </Link>
-              <Link href="/voices" className="link-ink">
-                صداهای آبی را بشنو
-              </Link>
+        <div className="wrap">
+          <header className={styles.head}>
+            <div className={styles.headText}>
+              <p className="kicker">صداهای آبی</p>
+              <h2 id="phone-title" className={`display ${styles.h2}`}>
+                یک نفر پشت خط است
+              </h2>
+              <p className={styles.phoneLede}>مهمان‌های آبی اینجا از دلشان گفته‌اند. گوشی را بردار و گوش کن؛ بعد اگر خواستی، تو هم چیزی بگو.</p>
             </div>
-            {voices.length > 0 && (
-              <div className={styles.phoneVoices}>
-                <VoicePeek voices={voices} />
-              </div>
-            )}
-          </div>
+          </header>
+          <PhoneCorner voices={voices} />
         </div>
       </section>
       )}

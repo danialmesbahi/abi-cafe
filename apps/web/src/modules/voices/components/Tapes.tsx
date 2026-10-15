@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
-import { lineUp } from '../tapes'
+import { lineUp, markHeard, readHeard } from '../tapes'
 import { Browse, START, type Finding } from './Browse'
 import { seekVoice, setVoiceSteps, toggleVoice, usePlayer } from './player'
 import { Stage } from './Stage'
@@ -12,7 +12,6 @@ import { PhotoView } from './PhotoView'
 import { NowPlaying, Recorder, titleOf, type Shared } from './TapeDeck'
 import styles from './listen.module.css'
 
-const HEARD = 'abi.voices.heard'
 const playable = (v: PublicVoice) => ({ id: v.id, url: v.url, title: titleOf(v), displayName: v.displayName, tint: MOOD_TAPE[v.mood] })
 
 async function copyText(text: string): Promise<boolean> {
@@ -36,14 +35,6 @@ async function copyText(text: string): Promise<boolean> {
     return ok
   } catch {
     return false
-  }
-}
-
-function readHeard(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(HEARD) ?? '[]') as string[])
-  } catch {
-    return new Set()
   }
 }
 
@@ -86,16 +77,7 @@ export function Tapes({ voices }: { voices: PublicVoice[] }) {
   const current = byId.get(list[at] ?? '') ?? null
   const active = Boolean(current && p.kind === 'voice' && p.id === current.id)
 
-  const remember = (id: string) => {
-    try {
-      const h = readHeard()
-      h.add(id)
-      localStorage.setItem(HEARD, JSON.stringify([...h].slice(-500)))
-      setHeard(h)
-    } catch {
-      // a private window: nothing is remembered, nothing breaks
-    }
-  }
+  const remember = (id: string) => setHeard(markHeard(id))
   const play = useCallback((v: PublicVoice) => {
     ended.current = null
     toggleVoice(playable(v))

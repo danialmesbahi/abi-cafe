@@ -183,10 +183,10 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           صفحه‌های گرامافون در اتاق <Link href="/counter/music">گرامافون</Link> گذاشته می‌شوند.
         </p>
       </section>
-      <section data-slot="phone" className={o.elsewhere} data-k="phone" aria-label="تلفن قرمز">
-        <h3 className={o.elsewhereTitle}>تلفن قرمز</h3>
+      <section data-slot="phone" className={o.elsewhere} data-k="phone" aria-label="گوشه تلفن">
+        <h3 className={o.elsewhereTitle}>گوشه تلفن</h3>
         <p>
-          دعوت به گذاشتن پیام صوتی، با سه صدای تازه‌ای که در اتاق <Link href="/counter/voices">صداها</Link> برای همه گذاشته شده‌اند.
+          تلفن قرمز گوشه کافه با صدای مهمان‌ها زنگ می‌زند (صداهایی که در اتاق <Link href="/counter/voices">صداها</Link> برای همه گذاشته شده‌اند) و صندلی خالی کنارش دعوت به گذاشتن پیام صوتی است.
         </p>
       </section>
       </HomeFlow>

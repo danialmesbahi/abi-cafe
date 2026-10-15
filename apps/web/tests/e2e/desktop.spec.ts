@@ -1,14 +1,16 @@
 import { expect, test } from '@playwright/test'
 
-test('desktop menu: coaster rail, four-up grid, side-panel card', async ({ page }) => {
+test('desktop menu: coaster rail, two-up horizontal cards, side-panel card', async ({ page }) => {
   await page.goto('/menu')
   const rail = page.getByRole('navigation', { name: 'دسته‌های منو' })
   await expect(rail).toBeVisible()
 
-  // four drinks per shelf on a wide screen
+  // two horizontal cards side by side once the list is wide, the third on the next row
   const first = await page.locator('#cat-hot-coffee article').nth(0).boundingBox()
-  const fourth = await page.locator('#cat-hot-coffee article').nth(3).boundingBox()
-  expect(Math.abs(first!.y - fourth!.y)).toBeLessThan(4)
+  const second = await page.locator('#cat-hot-coffee article').nth(1).boundingBox()
+  const third = await page.locator('#cat-hot-coffee article').nth(2).boundingBox()
+  expect(Math.abs(first!.y - second!.y)).toBeLessThan(4)
+  expect(third!.y).toBeGreaterThan(first!.y + first!.height - 4)
 
   await page.locator('article[data-slug="mocha"] button[aria-haspopup="dialog"]').click()
   const dlg = page.getByRole('dialog', { name: 'موکا' })
@@ -35,7 +37,11 @@ test('desktop menu: the search, moods and categories are a side menu that stays 
 test('desktop home: full composition renders every section', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  for (const name of ['امروز این‌ها را بچش', 'یک صفحه بگذار', 'دیوار را روشن کن', 'یک نفر پشت خط است', 'تازه‌ها از آبی']) {
+  for (const name of ['امروز این‌ها را بچش', 'یک صفحه بگذار', 'دیوار را روشن کن', 'یک نفر پشت خط است']) {
     await expect(page.getByRole('heading', { name })).toBeVisible()
+  }
+  // the journal starts off in the engine room and shows only with posts
+  if (await page.locator('section[data-slot="journal"]').count()) {
+    await expect(page.getByRole('heading', { name: 'تازه‌ها از آبی' })).toBeVisible()
   }
 })

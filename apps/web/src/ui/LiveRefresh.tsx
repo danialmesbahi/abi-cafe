@@ -8,6 +8,42 @@ const EVERY_MS = 10_000
 /** Fired on `window` when the counter changed something this page shows (modules/menu/components/useFreshMenu.ts). */
 export const LIVE_EVENT = 'abi:live'
 
+/** The site's live version as last heard from the server; null until the first answer. */
+let liveV: number | null = null
+let heard: () => void = () => {}
+const firstAnswer = new Promise<void>((r) => (heard = r))
+const FIRST_WAIT_MS = 1500
+
+/**
+ * The CDN edge keeps the shared pages for up to an hour (an Arvan page rule), and it may keep the
+ * router's data (`?_rsc=`) as well. So every router request carries the site's live version
+ * (`&_v=`): the edge keeps one copy per version, and a refresh after a change at the counter always
+ * reaches fresh data. Next checks only `_rsc` against its headers, so the extra key changes
+ * nothing else. Router requests at the very start wait briefly for the first live answer.
+ */
+if (typeof window !== 'undefined') {
+  const w = window as Window & { __abiVersioned?: boolean }
+  if (!w.__abiVersioned) {
+    w.__abiVersioned = true
+    const plain = window.fetch.bind(window)
+    // waited for once: with the live answer late or failing, router requests go out as before
+    const start = Promise.race([firstAnswer, new Promise((r) => setTimeout(r, FIRST_WAIT_MS))])
+    window.fetch = async (input, init) => {
+      if (typeof input === 'string' || input instanceof URL) {
+        const url = new URL(input, location.href)
+        if (url.origin === location.origin && url.searchParams.has('_rsc')) {
+          if (liveV === null) await start
+          if (liveV !== null) {
+            url.searchParams.set('_v', String(liveV))
+            return plain(url, init)
+          }
+        }
+      }
+      return plain(input, init)
+    }
+  }
+}
+
 /**
  * Keeps an open page in step with the counter. While the page is in front it asks the site's
  * live version (`/api/public/live`, lib/live.ts) every few seconds, and at once when it comes back
@@ -48,6 +84,8 @@ export function LiveRefresh({ rendered = 0 }: { rendered?: number }) {
         const res = await fetch('/api/public/live', { cache: 'no-store' })
         if (!res.ok) return
         const { v, at } = (await res.json()) as { v: number; at?: number }
+        liveV = v
+        heard()
         if (seen !== null ? v !== seen : rendered > 0 && (at ?? 0) > rendered) refresh()
         seen = v
       } catch {

@@ -2,7 +2,7 @@ import { after } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import type { PayloadRequest } from 'payload'
 import { locales, href } from '@/i18n/config'
-import { bumpLive } from './live'
+import { bumpLive, markChanged } from './live'
 
 const WARM_DELAY_MS = 1500
 const WARM_TRIES = 25
@@ -36,8 +36,10 @@ async function warmPage(url: string) {
  *
  * Safe to call from scripts (seed) where there is no Next.js request context.
  */
-export function revalidateSite(paths: string[], req?: PayloadRequest) {
+export function revalidateSite(paths: string[], req?: PayloadRequest, { mark = true }: { mark?: boolean } = {}) {
   if (req?.context?.disableRevalidate) return
+  // (not for the new day's rebuild: an edge copy from before midnight is at most a minute old)
+  if (mark) markChanged()
   const warm: string[] = []
   for (const locale of locales) {
     for (const p of paths) {

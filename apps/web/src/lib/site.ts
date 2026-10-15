@@ -7,6 +7,8 @@ export const ALT_URLS = (process.env.ALT_SITE_URLS ?? '')
   .split(',')
   .map((u) => u.trim().replace(/\/$/, ''))
   .filter(Boolean)
+/** Every address of the site, the canonical one first (the service worker moves between them, lib/pwa.ts). */
+export const DOORS = [SITE_URL, ...ALT_URLS]
 export const absolute = (path: string) => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
 
 /**

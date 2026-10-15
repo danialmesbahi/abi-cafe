@@ -18,11 +18,9 @@ services:
     environment:
       CDN_RANGES: ${CDN_RANGES:-}
       SITE_DOMAINS: ${SITE_DOMAINS:-abicafe.com www.abicafe.com}
-      GUEST_DOMAIN: ${GUEST_DOMAIN:-abicafe.ir}
       GAMES_DOMAIN: ${GAMES_DOMAIN:-games.abicafe.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./ir:/etc/caddy/ir:ro
       - caddy_data:/data
     depends_on: [tunnel]
 

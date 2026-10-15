@@ -13,16 +13,27 @@ import { tehranDate } from './tehran'
 interface LiveState {
   v: number
   day: string | null
+  /** when something guests see last changed (ms; 0 = nothing since this process started) */
+  at: number
 }
 
 const KEY = Symbol.for('abi.live')
 const g = globalThis as typeof globalThis & { [KEY]?: LiveState }
 
 function state(): LiveState {
-  return (g[KEY] ??= { v: Date.now(), day: null })
+  return (g[KEY] ??= { v: Date.now(), day: null, at: 0 })
 }
 
 export const liveVersion = () => state().v
+export const lastChange = () => state().at ?? 0
+
+/**
+ * Something guests see changed just now (called before its pages are rebuilt). A page rendered
+ * before this moment (a copy the CDN edge still holds) refreshes itself as soon as it opens.
+ */
+export function markChanged() {
+  state().at = Date.now()
+}
 
 /** Something guests see is fresh now: open pages pick it up on their next ask. */
 export function bumpLive() {

@@ -57,6 +57,22 @@ async function isEngineOwner(req: NextRequest): Promise<boolean> {
  */
 const PAGE_HEADERS = { 'Cache-Control': 'public, no-cache' }
 
+/**
+ * Pages that are the same for everyone are also kept for a minute by the CDN's edges (s-maxage;
+ * the browser still asks every time). A guest in Bushehr, a visitor abroad and Googlebot then get
+ * the page from the nearest ArvanCloud edge instead of the trip through the Germany bridge to the
+ * Iran server. A copy from before a change refreshes itself as it opens (ui/LiveRefresh.tsx).
+ * Never kept: the router's data for client-side moves, the sections whose page depends on who is
+ * looking (a game pass, «کارت آبی»), and a section switched off or under repair.
+ */
+const EDGE_HEADERS = { 'Cache-Control': 'public, max-age=0, s-maxage=60' }
+const PERSONAL = new Set(['games', 'members'])
+function pageHeaders(req: NextRequest, path: string) {
+  if (req.method !== 'GET' || req.headers.has('rsc') || req.headers.has('next-router-prefetch') || req.nextUrl.searchParams.has('_rsc')) return PAGE_HEADERS
+  const section = sectionOfPath(path)
+  return section && PERSONAL.has(section) ? PAGE_HEADERS : EDGE_HEADERS
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
@@ -95,7 +111,9 @@ export async function proxy(req: NextRequest) {
     url.pathname = pathname.slice(defaultLocale.length + 1) || '/'
     return NextResponse.redirect(url, 308)
   }
-  if (first && (locales as readonly string[]).includes(first)) return NextResponse.next({ headers: PAGE_HEADERS })
+  if (first && (locales as readonly string[]).includes(first)) {
+    return NextResponse.next({ headers: pageHeaders(req, pathname.slice(first.length + 1) || '/') })
+  }
 
   // The journal's later pages moved from ?page=2 to /page/2 (so they can be built ahead).
   const pageNo = req.nextUrl.searchParams.get('page')
@@ -128,7 +146,7 @@ export async function proxy(req: NextRequest) {
     }
     if (mode === 'maintenance') return NextResponse.rewrite(url, { status: 503, headers: { ...PAGE_HEADERS, 'Retry-After': '3600' } })
   }
-  return NextResponse.rewrite(url, { headers: PAGE_HEADERS })
+  return NextResponse.rewrite(url, { headers: pageHeaders(req, target) })
 }
 
 export const config = {

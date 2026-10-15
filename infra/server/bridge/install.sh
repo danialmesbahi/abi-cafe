@@ -4,9 +4,8 @@
 set -eu
 src=$(cd "$(dirname "$0")" && pwd)
 dst=/opt/abi-bridge
-mkdir -p "$dst/ir"
-cp "$src/Caddyfile" "$src/docker-compose.yml" "$src/ir-ranges.sh" "$dst/"
-chmod +x "$dst/ir-ranges.sh"
+mkdir -p "$dst"
+cp "$src/Caddyfile" "$src/docker-compose.yml" "$dst/"
 [ -f "$dst/users.json" ] || { echo "$dst/users.json is missing (the tunnel's user and password)"; exit 1; }
 cd "$dst"
 
@@ -20,9 +19,9 @@ touch .env
 sed -i '/^CDN_RANGES=/d' .env
 printf 'CDN_RANGES="%s"\n' "$ranges" >> .env
 
-[ -s ir/ir.caddy ] || echo 'client_ip 127.0.0.2/32' > ir/ir.caddy
 docker rm -f abi-tunnel abi-front >/dev/null 2>&1 || true
 docker compose up -d
-./ir-ranges.sh
-( crontab -l 2>/dev/null | grep -v ir-ranges.sh; echo "0 5 * * 1 $dst/ir-ranges.sh >/dev/null 2>&1" ) | crontab -
+# one address for everyone since 2026-10-15: the old weekly list of Iranian addresses is gone
+rm -rf ir ir-ranges.sh
+( crontab -l 2>/dev/null | grep -v ir-ranges.sh ) | crontab - || true
 docker compose ps

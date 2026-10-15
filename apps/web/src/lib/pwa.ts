@@ -2,7 +2,7 @@ import 'server-only'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { DOORS } from '@/modules/site/doors'
+import { DOORS } from './site'
 
 /**
  * The two installable apps of Abi, each with its own service worker:
@@ -71,9 +71,8 @@ async function cacheFirst(req, name) {
  * with the international link cut, doesn't fail at once: the CDN edge holds the request for about
  * 15 seconds, then answers 504. So a page that hasn't answered in 2.5 seconds makes the worker ask
  * both addresses (/api/public/door/ping, never cached): if this one is dark and the other answers,
- * the guest moves there, to the same page, carrying the spare ticket the page left in the
- * `abi-door` cache (ui/DoorKey.tsx), so they arrive signed in and with their tray. A slow phone on
- * a working address just keeps waiting.
+ * the guest moves there, to the same page. A slow phone on a working address just keeps waiting.
+ * With one address (ALT_SITE_URLS empty, the setup since 2026-10-15) only the waiting is left.
  */
 const doorLogic = `
 // The site's addresses: the canonical one first (abicafe.com, through the Germany bridge), then
@@ -88,20 +87,12 @@ async function answers(origin, ms) {
     return Boolean(res && res.ok)
   } catch { return false }
 }
-/** A tiny page that opens the same place on the other address, with the spare ticket if there is one. */
+/** A tiny page that opens the same place on the other address. */
 async function cross(url, other) {
   let to = url.pathname + url.search
   // abi_door keeps the bridge from sending an Iranian visitor straight back
   if (other === DOORS[0]) to += (url.search ? '&' : '?') + 'abi_door=1'
-  let href = other + to
-  try {
-    const c = await caches.open('abi-door')
-    const spare = await c.match('/__spare')
-    if (spare) {
-      href = other + '/api/public/door/in?t=' + encodeURIComponent(await spare.text()) + '&to=' + encodeURIComponent(to)
-      await c.delete('/__spare')
-    }
-  } catch {}
+  const href = other + to
   return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><script>location.replace(' + JSON.stringify(href) + ')</script>', { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
 }
 /** A page: from the network; this address dark and the other answering → there; else the stored copy, or the offline page. */
@@ -144,7 +135,7 @@ self.addEventListener('install', (e) => {
 })
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    const keep = [PAGES, STATIC, MEDIA, 'abi-door']
+    const keep = [PAGES, STATIC, MEDIA]
     for (const k of await caches.keys()) if (k.startsWith('abi-') && !k.startsWith('abi-counter-') && !keep.includes(k)) await caches.delete(k)
     await self.clients.claim()
   })())

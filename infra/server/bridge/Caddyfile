@@ -1,8 +1,8 @@
-# The Germany bridge (abi-bridge). abicafe.com comes in here (Arvan CDN → this server), so Google
-# and visitors abroad always reach the site. The Iran server keeps a tunnel open to this machine
+# The Germany bridge (abi-bridge). abicafe.com comes in here for everyone (Arvan CDN → this
+# server), in Iran and abroad, Google included. The Iran server keeps a tunnel open to this machine
 # (chisel, port 8088) that lands on 127.0.0.1:18080; requests go through it, Host unchanged.
-# A visitor from Iran is sent on their first page to the same page on abicafe.ir, which reaches
-# the Iran server directly: fast, and still up when the international link is cut.
+# When Iran's international link is cut, abicafe.com is pointed straight at the Iran server
+# instead (docs/demo-server-fa.md → «پل آلمان»), and this bridge simply gets no traffic.
 # Only the CDN's ranges may pass on the visitor's address; anyone else's X-Forwarded-For is replaced.
 {
 	auto_https disable_redirects
@@ -16,61 +16,8 @@
 
 (bridge) {
 	header X-Bridge abi-bridge
-
-	# The site's service worker sends a visitor here with ?abi_door=1 when abicafe.ir failed for
-	# them: remember it for a few hours, so they aren't sent straight back, and drop the marker.
-	@door query abi_door=1
-	handle @door {
-		header Set-Cookie "abi_door=1; Max-Age=21600; Path=/; Secure; SameSite=Lax"
-		header Cache-Control "private, no-store"
-		route {
-			uri query -abi_door
-			redir {uri} 302
-		}
-	}
-
-	# A page (not a file or an API call) asked for from an Iranian address.
-	# ir.caddy is one `client_ip …` line, written by ./ir-ranges.sh from RIPE's public list.
-	@iranPage {
-		method GET HEAD
-		header Accept *text/html*
-		not path /api/* /_next/* /brand/* /media/*
-		not header Cookie *abi_door=1*
-		import /etc/caddy/ir/ir.caddy
-	}
-	# A returning visitor (signed in, or with a tray the page left a spare ticket for): the site
-	# itself redirects them (apps/web/src/app/api/public/door/out), so they arrive on abicafe.ir
-	# signed in and with the same tray. Everyone else is redirected right here.
-	@carry header_regexp Cookie (^|;\s*)(payload-token|abi_member|abi_pass|abi_spare)=
-	handle @iranPage {
-		header Cache-Control "private, no-store"
-		handle @carry {
-			rewrite * /api/public/door/out
-			reverse_proxy 127.0.0.1:18080 {
-				header_up X-Forwarded-For {client_ip}
-				header_up X-Abi-To {http.request.orig_uri}
-			}
-		}
-		handle {
-			redir https://{$GUEST_DOMAIN}{uri} 302
-		}
-	}
-	# The game server of a guest abroad or on a VPN, through the same tunnel.
-	@games host {$GAMES_DOMAIN}
-	handle @games {
-		reverse_proxy 127.0.0.1:18080 {
-			header_up X-Forwarded-For {client_ip}
-		}
-	}
-
-	handle {
-		# Pages must not be kept by the CDN: a copy cached at an Iranian edge would keep Iranians
-		# on the bridge instead of sending them home to abicafe.ir.
-		@page header Accept *text/html*
-		header @page >Cache-Control "private, no-cache"
-		reverse_proxy 127.0.0.1:18080 {
-			header_up X-Forwarded-For {client_ip}
-		}
+	reverse_proxy 127.0.0.1:18080 {
+		header_up X-Forwarded-For {client_ip}
 	}
 }
 

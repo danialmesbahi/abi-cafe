@@ -12,9 +12,11 @@ const EVERY_MS = 10_000
  * has moved (an item sold out, a price, the day's board, a voice let in), the page refreshes in
  * place: the server's fresh copy flows in, while the tray, the scroll and an open card stay put.
  * The refresh also forgets the router's stored copies of the other pages, so the next tap is fresh.
+ * A page the CDN edge kept from before the latest change (`rendered` is when the server made it)
+ * refreshes the moment it opens.
  * A game in play and a voice being recorded are never interrupted.
  */
-export function LiveRefresh() {
+export function LiveRefresh({ rendered = 0 }: { rendered?: number }) {
   const router = useRouter()
   const pathname = usePathname()
   const path = useRef(pathname)
@@ -40,8 +42,8 @@ export function LiveRefresh() {
       try {
         const res = await fetch('/api/public/live', { cache: 'no-store' })
         if (!res.ok) return
-        const { v } = (await res.json()) as { v: number }
-        if (seen !== null && v !== seen) refresh()
+        const { v, at } = (await res.json()) as { v: number; at?: number }
+        if (seen !== null ? v !== seen : rendered > 0 && (at ?? 0) > rendered) refresh()
         seen = v
       } catch {
         /* offline: the next ask catches up */
@@ -62,7 +64,7 @@ export function LiveRefresh() {
       window.removeEventListener('online', onShow)
       window.removeEventListener('pageshow', onShow)
     }
-  }, [router])
+  }, [router, rendered])
 
   return null
 }

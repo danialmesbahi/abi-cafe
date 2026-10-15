@@ -9,9 +9,7 @@ import '@/styles/global.css'
 import { AppFeel } from '@/ui/AppFeel'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import { ServiceWorker } from '@/ui/ServiceWorker'
-import { DoorKey } from '@/ui/DoorKey'
 import { counterWorker, swUrl } from '@/lib/pwa'
-import { DOORS } from '@/modules/site/doors'
 
 export const metadata: Metadata = {
   title: { default: 'پشت پیشخوان', template: '%s | پشت پیشخوان' },
@@ -41,7 +39,6 @@ export default async function CounterLayout({ children }: { children: React.Reac
         <AppFeel />
         <KeyMagnet />
         <ServiceWorker url={swUrl('/counter/sw.js', counterWorker())} scope="/counter/" mode="ask" />
-        {DOORS.length > 1 && <DoorKey doors={DOORS} />}
         {staff ? <Frame staff={staff}>{children}</Frame> : <FrameGate signedIn={false}>{children}</FrameGate>}
       </body>
     </html>

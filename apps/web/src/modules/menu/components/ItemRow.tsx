@@ -16,7 +16,7 @@ import styles from './itemRow.module.css'
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
 
 /**
- * One item as a horizontal card (the list view, `/menu/list`) in the menu cards' own dress: the
+ * One item on the menu as a horizontal card (`/menu`, and the menu room's guest preview) in the menu cards' own dress: the
  * frame and stitched panel in the café's blue, and a seasonal item in its month with the garland,
  * the sprigs and the strip (houseCardClass / seasonCardClass + SeasonDress, as on ItemCard). In it
  * the drawing in its well at the start («ویژه» stamped on it), then
@@ -140,9 +140,7 @@ export function ItemRow({
                   <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>
               </button>
-              <output className="num" aria-live="polite">
-                {toFaDigits(line.qty)}
-              </output>
+              <span className={`num ${styles.qty}`}>{toFaDigits(line.qty)}</span>
               <button type="button" aria-label={line.qty > 1 ? `یکی کمتر ${item.title}` : `برداشتن ${item.title} از سینی`} onClick={() => setQty(line.key, line.qty - 1)}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                   <path d="M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />

@@ -267,15 +267,20 @@ Four materials, each with one job and one share of a screen:
   and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
   a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
   Lalezar (`.display`), its line under it.
-  Then the categories: every drink on the **seasonal card's own make without its decorations**
-  (theme «house», `houseCardClass`: a pale blue frame, a stitched paper panel lighter at its top,
-  the drawing in a soft light of its own; a seasonal item wears its month on the same make, with
-  its garland, strip and warm light; `inkCenter.ts` moves every drawing so its ink, not its file,
-  is centred and stands on the same line), then its flag on the season's ribbon («پیشنهاد
-  باریستا»، «تازه» in red), the name and its latin name, up to two lines about
-  it, one quiet line of details (hot or cold, how strong in five coffee beans, which choices it
-  has: «لاین قهوه، شیر، سیروپ»), and on the card's foot the price with «تومان» and a small navy
-  + key level with it. The same card on a phone and a desktop; only its size changes. On a
+  Then the categories: every drink is a **horizontal card** (`ItemRow`, chosen 2026-10-15 over
+  the grid of upright cards) on the **seasonal card's own make without its decorations** (theme
+  «house», `houseCardClass`: a pale blue frame and a stitched paper panel, here 6px in all round;
+  a seasonal item wears its month on the same make, with its garland, sprigs, strip, ribbon and
+  the month's key). One measure sets every card (`--in`, 20px on a phone): the words, the well and
+  the key keep it from the card's edge, clearing the stitch by the same 8px. At the start the
+  drawing stands in its **well** (a step deeper than the panel, the warm light behind the drink,
+  as tall as the words beside it, «ویژه» stamped on its corner; `inkCenter.ts` centres every
+  drawing's ink); beside it the name with its latin name under it and its flag at the row's end
+  («پیشنهاد باریستا»، «تازه», or the season's ribbon), one line about it, its taste (hot or cold,
+  how strong in five coffee beans), and on the foot the price with «تومان» level with a navy +
+  key. Once it is on the tray the key becomes **− count +** (a drink with choices keeps its +,
+  which raises the slip, with the tray's red count on it). One column on a phone, two once the
+  list is wide (a container query); the menu room's guest preview shows the same card. On a
   phone the open slip holds the page still (`lib/scrollLock.ts`). Focus rings are for the
   keyboard only (html[data-keys], `ui/AppFeel`): a tap never leaves a rim. A drink with choices raises the **barista's order slip** from its + (the drink
   on its plate and its name at the head, then one row per choice of even tiles, the site's

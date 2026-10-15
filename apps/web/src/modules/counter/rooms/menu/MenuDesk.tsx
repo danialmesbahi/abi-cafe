@@ -8,7 +8,8 @@ import { haystack, matchScore } from '@/lib/soundsLike'
 import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
 import type { MenuItemVM } from '@/modules/menu/queries'
-import { ItemCard } from '@/modules/menu/components/ItemCard'
+import { ItemRow } from '@/modules/menu/components/ItemRow'
+import rowStyles from '@/modules/menu/components/itemRow.module.css'
 import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
 import { tehranDate } from '@/lib/tehran'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
@@ -767,9 +768,11 @@ function ItemPanel({
   const preview = category && (
     <div className={styles.preview}>
       <p className={styles.previewLabel}>مهمان این را می‌بیند</p>
-      <ul className={menuStyles.grid} style={{ gridTemplateColumns: 'minmax(0, 220px)', justifyContent: 'center', padding: 0 }}>
-        <ItemCard item={vm} emblem={category.emblem as EmblemKey} showPrices={showPrices} onOpen={() => undefined} onAdd={() => undefined} />
-      </ul>
+      <div className={rowStyles.sheet} style={{ maxWidth: 380, marginInline: 'auto', marginBlockStart: 0 }}>
+        <ul className={rowStyles.list}>
+          <ItemRow item={vm} emblem={category.emblem as EmblemKey} showPrices={showPrices} onOpen={() => undefined} onAdd={() => undefined} />
+        </ul>
+      </div>
       <div className={styles.miniStage}>
         <div className={menuStyles.stage} data-temp={vm.temp ?? undefined} style={{ borderRadius: 22 }}>
           <div className={menuStyles.stageArt}>

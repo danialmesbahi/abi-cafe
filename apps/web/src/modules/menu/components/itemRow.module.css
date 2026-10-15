@@ -1,4 +1,4 @@
-/* ─────────── the list view (/menu/list): each item a horizontal card (ItemRow) in the menu cards'
+/* ─────────── the menu's items (/menu): each a horizontal card (ItemRow) in the menu cards'
    own dress (season.module.css article.item: the frame and stitched panel in the café's blue, a
    seasonal item in its month with its garland, sprigs and strip), one under the other with room
    between them. The drawing in its well at the start; the name with its latin name under it and its
@@ -361,7 +361,7 @@
 .stepper button:active {
   background: rgb(255 255 255 / 0.2);
 }
-.stepper output {
+.stepper .qty {
   min-width: 16px;
   font-weight: 900;
   font-size: 0.95rem;

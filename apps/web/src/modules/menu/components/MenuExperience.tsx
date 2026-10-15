@@ -85,7 +85,7 @@ export function MenuExperience({
   settings: servedSettings,
   rendered,
   stories = {},
-  layout = 'cards',
+  layout = 'rows',
 }: {
   categories: MenuCategoryVM[]
   settings: MenuSettingsVM
@@ -93,7 +93,7 @@ export function MenuExperience({
   rendered?: number
   /** the newest journal story that names each item (by item slug), linked from its card */
   stories?: Record<string, { title: string; slug: string }>
-  /** cards (the menu's grid) or rows (a printed menu's lines, /menu/list) */
+  /** rows (each item a horizontal card, ItemRow: the menu) or cards (the older grid of ItemCard) */
   layout?: 'cards' | 'rows'
 }) {
   const { categories, settings } = useFreshMenu({ categories: servedCategories, settings: servedSettings }, rendered)

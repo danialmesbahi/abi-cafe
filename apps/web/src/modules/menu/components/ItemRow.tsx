@@ -10,6 +10,7 @@ import { choiceRows, needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
 import styles from './itemRow.module.css'
+import themes from './seasonThemes.module.css'
 
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
 
@@ -17,7 +18,7 @@ const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength 
  * One item as a line of the café's printed menu card (the list view, `/menu/list`): its drawing
  * small at the line's start, the name in ink with a dotted leader running to its price, under them
  * a line about it and its details (hot or cold, how strong, which choices), and the + key at the
- * line's end. Takes the same props as ItemCard, so the menu can lay out either.
+ * line's end. It wears the menu cards' dress (the house theme, or a seasonal item's month). Takes the same props as ItemCard, so the menu can lay out either.
  */
 export function ItemRow({
   item,
@@ -58,7 +59,7 @@ export function ItemRow({
 
   return (
     <li className={styles.li}>
-      <article className={styles.row} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
+      <article className={`${styles.row} ${themes.theme} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-art>
             {item.image ? (

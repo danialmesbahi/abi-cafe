@@ -6,7 +6,7 @@ import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
-import { choiceRows, needsChoice, type Pick } from '../choices'
+import { needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
 import styles from './itemRow.module.css'
@@ -15,11 +15,11 @@ import themes from './seasonThemes.module.css'
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
 
 /**
- * One item as a card laid out in a row (the list view, `/menu/list`): its drawing at the start,
- * then the name, its latin name, a line about it and its details (hot or cold, how
- * strong, which choices), and the price on the foot beside the + key, as on the cards. It wears the menu
- * cards' dress (the house theme, or a seasonal item's month). Takes the same props as ItemCard,
- * so the menu can lay out either.
+ * One item as a card laid out in a row (the list view, `/menu/list`). The words read first, at the
+ * start: the name with its latin name beside it, up to two lines about it, its
+ * taste (hot or cold, how strong), and on the foot the price with the + key beside it. The drawing
+ * stands large at the end, its flag (the barista's pick, new, the season, «ویژه») on its corner. It wears the menu cards' dress (the house theme, or a seasonal item's
+ * month). Takes the same props as ItemCard, so the menu can lay out either.
  */
 export function ItemRow({
   item,
@@ -47,9 +47,6 @@ export function ItemRow({
     : item.specialNote && (item.isSpecial || item.isRecommended)
       ? item.specialNote
       : item.description || (item.variants.length ? item.variants.map((v) => v.label).join('، ') : undefined)
-  const chooses = choiceRows(item)
-    .filter((r) => r.options.length > 1 && (r.name !== 'نسخه' || item.description))
-    .map((r) => r.name)
   const strength = item.strength ? beans(item.strength) : 0
   const keyRef = useRef<HTMLButtonElement>(null)
   const popId = useId()
@@ -62,30 +59,11 @@ export function ItemRow({
     <li className={styles.li}>
       <article className={`${styles.row} ${themes.theme} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
-          <span className={styles.art} data-art>
-            {item.image ? (
-              <Image src={item.image.src} alt="" width={200} height={200} sizes="112px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget)} />
-            ) : (
-              <span className={styles.emblem}>
-                <Emblem name={emblem} size={36} />
-              </span>
-            )}
-          </span>
           <span className={styles.body}>
             <span className={styles.head}>
-              <span className={styles.name}>
-                {item.title}
-                {flag === 'special' && <span className={`rubber ${styles.stamp}`}>ویژه</span>}
-              </span>
+              <span className={styles.name}>{item.title}</span>
+              {item.latinName && <span className={`latin ${styles.latin}`}>{item.latinName}</span>}
             </span>
-            {(item.latinName || flag === 'pick' || flag === 'new' || flag === 'season') && (
-              <span className={styles.meta}>
-                {item.latinName && <span className={`latin ${styles.latin}`}>{item.latinName}</span>}
-                {flag === 'season' && <span data-flag="season">{item.season!.label}</span>}
-                {flag === 'pick' && <span data-flag="pick">پیشنهاد باریستا</span>}
-                {flag === 'new' && <span data-flag="new">تازه</span>}
-              </span>
-            )}
             {sub && <span className={styles.sub}>{sub}</span>}
             {why && why.length > 0 && (
               <span className={styles.why}>
@@ -94,7 +72,7 @@ export function ItemRow({
                 ))}
               </span>
             )}
-            {(item.temp || strength > 0 || chooses.length > 0) && (
+            {(item.temp || strength > 0) && (
               <span className={styles.taste}>
                 {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
                 {strength > 0 && (
@@ -108,7 +86,6 @@ export function ItemRow({
                     ))}
                   </span>
                 )}
-                {chooses.length > 0 && <span className={styles.choices}>{chooses.join('، ')}</span>}
               </span>
             )}
             <span className={styles.foot}>
@@ -126,6 +103,24 @@ export function ItemRow({
               )}
             </span>
           </span>
+          <span className={styles.art} data-art>
+            {item.image ? (
+              <Image src={item.image.src} alt="" width={280} height={280} sizes="(min-width: 1000px) 150px, 124px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget)} />
+            ) : (
+              <span className={styles.emblem}>
+                <Emblem name={emblem} size={40} />
+              </span>
+            )}
+          </span>
+          {flag === 'special' ? (
+            <span className={`rubber ${styles.stamp}`}>ویژه</span>
+          ) : (
+            flag && (
+              <span className={styles.flag} data-flag={flag}>
+                {flag === 'season' ? item.season!.label : flag === 'pick' ? 'پیشنهاد باریستا' : 'تازه'}
+              </span>
+            )
+          )}
         </button>
         {canAdd && (
           <button
@@ -137,7 +132,7 @@ export function ItemRow({
             popoverTarget={choose ? popId : undefined}
             onClick={choose ? undefined : () => onAdd(item, art())}
           >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
             </svg>
           </button>

@@ -83,9 +83,9 @@ export function HarborHero({ headline, place, lede, note }: { headline: string; 
       <div className={styles.sky} aria-hidden="true">
         <span className={styles.stars} />
         <span className={styles.orb} />
-        <img src="/brand/hero/cloud-1.webp" alt="" className={`${styles.cloud} ${styles.cloudA}`} width={1000} height={400} />
-        <img src="/brand/hero/cloud-2.webp" alt="" className={`${styles.cloud} ${styles.cloudB}`} width={1000} height={400} />
-        <img src="/brand/hero/gulls.webp" alt="" className={styles.gulls} width={600} height={300} />
+        <img src="/brand/hero/cloud-1.webp" alt="" className={`${styles.cloud} ${styles.cloudA}`} width={1000} height={400} loading="lazy" />
+        <img src="/brand/hero/cloud-2.webp" alt="" className={`${styles.cloud} ${styles.cloudB}`} width={1000} height={400} loading="lazy" />
+        <img src="/brand/hero/gulls.webp" alt="" className={styles.gulls} width={600} height={300} loading="lazy" />
       </div>
 
       <div className={styles.copy}>
@@ -127,7 +127,7 @@ export function HarborHero({ headline, place, lede, note }: { headline: string; 
         <div className={styles.sea}>
           <img src="/brand/hero/sea.webp" srcSet="/brand/hero/sea-1200.webp 1200w, /brand/hero/sea.webp 2400w" sizes="(min-width: 760px) and (min-aspect-ratio: 1/1) 100vw, 300vw" alt="" className={styles.seaImg} width={2400} height={900} fetchPriority="high" />
           <span className={styles.dhowTrack}>
-            <img src="/brand/hero/dhow.webp" alt="" className={styles.dhow} width={900} height={700} />
+            <img src="/brand/hero/dhow.webp" alt="" className={styles.dhow} width={900} height={700} loading="lazy" />
           </span>
           <span className={styles.glint} />
         </div>

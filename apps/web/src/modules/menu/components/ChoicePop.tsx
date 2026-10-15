@@ -129,8 +129,10 @@ export function ChoicePop({
       <div className={styles.head}>
         {item.image && (
           <span className={styles.plate}>
+            {/* small and lazy: the popover is in every card's page HTML, closed, and a plain eager
+                image there was preloaded at full size for each one with the page */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.image.thumb} alt="" width={64} height={64} decoding="async" onLoad={(e) => centerInk(e.currentTarget)} />
+            <img src={`/_next/image?url=${encodeURIComponent(item.image.src)}&w=128&q=75`} alt="" width={64} height={64} loading="lazy" decoding="async" onLoad={(e) => centerInk(e.currentTarget)} />
           </span>
         )}
         <p className={styles.title}>{item.title}</p>

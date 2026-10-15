@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
+import { preload } from 'react-dom'
 import { ChalkNote } from '@/modules/site/components/ChalkNote'
 import styles from './menuHero.module.css'
 
@@ -43,6 +44,9 @@ const LAYERS = [
  */
 export function MenuHero({ part, hello, announcement }: { part: Daypart | null; hello: string; announcement?: string | null }) {
   const ref = useRef<HTMLElement>(null)
+  // the cloth is the menu's largest paint (a CSS background, found late without this): fetched with the page
+  preload('/brand/table/cloth-gingham-2.webp', { as: 'image', fetchPriority: 'high' })
+  preload('/brand/table/cloth-lace-2.webp', { as: 'image' })
 
   // The scroll and (with a mouse) the pointer write three CSS variables per frame, at most.
   useEffect(() => {

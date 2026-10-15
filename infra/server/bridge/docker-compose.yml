@@ -29,6 +29,8 @@ services:
       CDN_RANGES: ${CDN_RANGES:-}
       SITE_DOMAINS: ${SITE_DOMAINS:-abicafe.com www.abicafe.com}
       GAMES_DOMAIN: ${GAMES_DOMAIN:-games.abicafe.com}
+      MAIN_DOMAIN: ${MAIN_DOMAIN:-abicafe.com}
+      REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-abicafe.ir www.abicafe.ir}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

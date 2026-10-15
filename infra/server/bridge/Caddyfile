@@ -16,6 +16,12 @@
 
 (bridge) {
 	header X-Bridge abi-bridge
+	# the old addresses (abicafe.ir, www) only send guests to the main one; answered right here,
+	# so they work from abroad too (Arvan's foreign edges can't reach the Iran server)
+	@old host {$REDIRECT_DOMAINS}
+	handle @old {
+		redir https://{$MAIN_DOMAIN}{uri} permanent
+	}
 	# files that never change come from the bridge's own shelf (nginx.conf, abi-shelf), so a slow
 	# or cut link to Iran doesn't stall a page's CSS, scripts, fonts and pictures
 	@shelf path /_next/static/* /_next/image /brand/*
@@ -32,7 +38,7 @@
 }
 
 # The CDN reaches us over HTTPS (origin protocol «خودکار») with this internal certificate, or over HTTP.
-{$SITE_DOMAINS} {$GAMES_DOMAIN} {
+{$SITE_DOMAINS} {$GAMES_DOMAIN} {$REDIRECT_DOMAINS} {
 	tls internal
 	import bridge
 }

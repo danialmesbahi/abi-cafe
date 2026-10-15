@@ -110,6 +110,12 @@ const nextConfig: NextConfig = {
         source: '/brand/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
+      // Crawlers' files: Next marks them must-revalidate, so every fetch crossed to the origin
+      // (1.5s from abroad; PageSpeed flagged robots.txt). An hour at the edge is fresh enough.
+      ...['/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=300, s-maxage=3600' }],
+      })),
     ]
   },
   webpack: (webpackConfig) => {
@@ -126,4 +132,21 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+const withCms = withPayload(nextConfig, { devBundleServerPackages: false })
+
+// Payload asks every page for the colour-scheme hint (for its admin's theme, which is closed
+// here) and marks it critical, so Chrome fetched each first visit twice. Drop those headers.
+const payloadHint = (h: { key: string; value: string }) => {
+  const k = h.key.toLowerCase()
+  return k === 'accept-ch' || k === 'critical-ch' || (k === 'vary' && h.value === 'Sec-CH-Prefers-Color-Scheme')
+}
+
+export default {
+  ...withCms,
+  async headers() {
+    const all = (await withCms.headers?.()) ?? []
+    return all
+      .map((r) => ({ ...r, headers: r.headers.filter((h) => !payloadHint(h)) }))
+      .filter((r) => r.headers.length)
+  },
+} satisfies NextConfig

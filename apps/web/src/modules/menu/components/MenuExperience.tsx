@@ -247,7 +247,9 @@ export function MenuExperience({
 
   /* ---------- the kitchen's meals: which are being served at this minute in Bushehr */
   // `?at=08:30` previews another time (with `?hour=` for the table); otherwise Bushehr's clock.
-  const [now, setNow] = useState<number | null>(null)
+  // Drawn first for the hour the page was made, so the meal being served is already on top and
+  // nothing jumps once the clock is read (an hour or two off at most, then corrected).
+  const [now, setNow] = useState<number | null>(rendered ? tehranMinutes(new Date(rendered)) : null)
   useEffect(() => {
     const at = new URLSearchParams(location.search).get('at')
     if (at && /^\d{1,2}:\d{2}$/.test(at)) return setNow(Number(at.split(':')[0]) * 60 + Number(at.split(':')[1]))

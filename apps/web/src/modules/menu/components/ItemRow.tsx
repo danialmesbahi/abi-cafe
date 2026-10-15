@@ -10,14 +10,16 @@ import { needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
 import { setQty, useTray } from './trayStore'
+import { houseCardClass, SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
 import styles from './itemRow.module.css'
-import themes from './seasonThemes.module.css'
 
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
 
 /**
- * One item as a horizontal card (the list view, `/menu/list`): a white card, the drawing in its
- * sky frame at the start (a seasonal item's frame in its month's sky, «ویژه» stamped on it), then
+ * One item as a horizontal card (the list view, `/menu/list`) in the menu cards' own dress: the
+ * frame and stitched panel in the café's blue, and a seasonal item in its month with the garland,
+ * the sprigs and the strip (houseCardClass / seasonCardClass + SeasonDress, as on ItemCard). In it
+ * the drawing in its well at the start («ویژه» stamped on it), then
  * the name with its latin name under it and its flag (the barista's pick, new, the season) at the
  * row's end, one line about it, its taste (hot or cold, how strong), and on the foot the price
  * with the + key. Once it is on the tray the key becomes − count + (a drink with choices keeps its
@@ -54,8 +56,9 @@ export function ItemRow({
   const rowRef = useRef<HTMLElement>(null)
   const popId = useId()
   const choose = needsChoice(item)
-  const art = () => rowRef.current?.querySelector('[data-art]') as HTMLElement | null
-  const flag = item.season ? 'season' : item.isRecommended && !item.isSpecial ? 'pick' : item.isNew ? 'new' : null
+  // (its own name for the drawing: the cards' [data-art] rules size a drawing for a card that stands up)
+  const art = () => rowRef.current?.querySelector('[data-fly]') as HTMLElement | null
+  const flag = item.season ? null : item.isRecommended && !item.isSpecial ? 'pick' : item.isNew ? 'new' : null
   const canAdd = !soldOut && !closed
   // how many are on the tray: a plain item counts its one line, a drink with choices all of its lines
   const { items: tray } = useTray()
@@ -65,9 +68,9 @@ export function ItemRow({
 
   return (
     <li className={styles.li}>
-      <article ref={rowRef} className={`${styles.row} ${themes.theme} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
+      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonCardClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
-          <span className={styles.art} data-art>
+          <span className={styles.art} data-fly>
             {item.image ? (
               <Image src={item.image.src} alt="" width={240} height={240} sizes="(min-width: 1000px) 124px, 104px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget)} />
             ) : (
@@ -83,10 +86,10 @@ export function ItemRow({
                 <span className={styles.name}>{item.title}</span>
                 {item.latinName && <span className={`latin ${styles.latin}`}>{item.latinName}</span>}
               </span>
-              {flag && (
-                <span className={styles.flag} data-flag={flag}>
-                  {flag === 'season' ? item.season!.label : flag === 'pick' ? 'پیشنهاد باریستا' : 'تازه'}
-                </span>
+              {item.season ? (
+                <SeasonRibbon label={item.season.label} />
+              ) : (
+                flag && <span data-flag={flag}>{flag === 'pick' ? 'پیشنهاد باریستا' : 'تازه'}</span>
               )}
             </span>
             {sub && <span className={styles.sub}>{sub}</span>}
@@ -131,8 +134,8 @@ export function ItemRow({
         </button>
         {canAdd &&
           (line ? (
-            <span className={styles.stepper} role="group" aria-label={`${item.title} روی سینی`}>
-              <button type="button" data-key aria-label={`یکی بیشتر ${item.title}`} onClick={() => setQty(line.key, line.qty + 1)}>
+            <span className={styles.stepper} data-key role="group" aria-label={`${item.title} روی سینی`}>
+              <button type="button" aria-label={`یکی بیشتر ${item.title}`} onClick={() => setQty(line.key, line.qty + 1)}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>
@@ -140,7 +143,7 @@ export function ItemRow({
               <output className="num" aria-live="polite">
                 {toFaDigits(line.qty)}
               </output>
-              <button type="button" data-key aria-label={line.qty > 1 ? `یکی کمتر ${item.title}` : `برداشتن ${item.title} از سینی`} onClick={() => setQty(line.key, line.qty - 1)}>
+              <button type="button" aria-label={line.qty > 1 ? `یکی کمتر ${item.title}` : `برداشتن ${item.title} از سینی`} onClick={() => setQty(line.key, line.qty - 1)}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                   <path d="M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>
@@ -162,6 +165,7 @@ export function ItemRow({
               {count > 0 && <span className={styles.count}>{toFaDigits(count)}</span>}
             </button>
           ))}
+        {item.season && <SeasonDress theme={item.season.theme} />}
         {choose && canAdd && <ChoicePop id={popId} item={item} anchor={keyRef} showPrices={showPrices} onPick={(pick) => onAdd(item, art(), pick)} />}
       </article>
     </li>

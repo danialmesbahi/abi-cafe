@@ -1,5 +1,7 @@
-/* ─────────── the list view (/menu/list): each item a horizontal white card (ItemRow), one under the
-   other with room between them. The drawing in its sky frame at the start; the name with its latin
+/* ─────────── the list view (/menu/list): each item a horizontal card (ItemRow) in the menu cards'
+   own dress (season.module.css article.item: the frame and stitched panel in the café's blue, a
+   seasonal item in its month with its garland, sprigs and strip), one under the other with room
+   between them. The drawing in its well at the start; the name with its latin
    name under it and its flag at the row's end; one line about it; its taste; on the foot the price
    with the + key (− count + once it is on the tray). Two columns once the list is wide enough. */
 
@@ -32,12 +34,7 @@
   position: relative;
   height: 100%;
   min-width: 0;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow:
-    0 1px 0 rgb(27 37 99 / 0.06),
-    0 10px 26px -18px rgb(27 37 99 / 0.45);
-  --lift-edge: color-mix(in oklab, var(--abi-900) 22%, transparent);
+  border-radius: 20px;
 }
 .hit {
   display: grid;
@@ -60,15 +57,20 @@
   outline-offset: -2px;
 }
 
-/* ─── the drawing in its frame: the café's sky (a seasonal item: its month's) */
+/* ─── the drawing in its well: a step deeper than the panel's sky, the frame's own colour showing
+   through, and the warm light behind the drink (the month's, on a seasonal item) */
 .art {
   position: relative;
   display: grid;
   place-items: center;
+  align-self: center;
   width: var(--tile);
   height: calc(var(--tile) + 8px);
-  border-radius: 16px;
-  background: var(--st-sky);
+  border-radius: 14px;
+  background:
+    radial-gradient(closest-side, var(--st-halo), transparent),
+    color-mix(in srgb, var(--st-deep) 55%, var(--st-sky));
+  box-shadow: inset 0 0 0 1px var(--st-line);
 }
 .img {
   width: 92%;
@@ -117,9 +119,10 @@
 }
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.15rem 0.5rem;
   min-width: 0;
 }
 .names {
@@ -142,37 +145,10 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* its flag at the row's end: words in ink, the meaning in its dot (the pick saffron, new and the
-   season the phone's red: they are about time) */
-.flag {
+/* its flag at the row's end: the cards' own flag (the barista's pick, new) or the season's ribbon */
+.head > :last-child:not(.names) {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-block-start: 0.15rem;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--saffron) 18%, #fff);
-  color: var(--abi-900);
-  font-size: 0.64rem;
-  font-weight: 900;
-  line-height: 1.6;
-  white-space: nowrap;
-}
-.flag::before {
-  content: '';
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--dot, var(--saffron));
-}
-.flag[data-flag='new'],
-.flag[data-flag='season'] {
-  --dot: var(--red);
-  background: color-mix(in oklab, var(--red) 9%, #fff);
-}
-.flag[data-flag='season'] {
-  color: var(--red-ink);
+  margin-block: 0.15rem 0;
 }
 .sub {
   margin-block-start: 0.25rem;
@@ -255,7 +231,7 @@
   margin-block-start: auto;
   padding-block-start: 0.35rem;
   /* room for the key, or the − count + key once it is on the tray */
-  padding-inline-end: calc(var(--key) * 2.4);
+  padding-inline-end: calc(var(--key) * 2.5 + 0.4rem);
 }
 .price {
   display: inline-flex;
@@ -283,16 +259,12 @@
   color: var(--fg-muted);
 }
 
-/* ─── the + key, and the − count + key it becomes (keys with their own base, as on the cards) */
+/* ─── the + key, and the − count + key it becomes: the cards' key (article.item > [data-key] places
+   it inside the stitch and gives it the month's colour), with its own base */
 .add,
 .stepper {
   position: absolute;
-  inset-block-end: var(--pad);
-  inset-inline-end: var(--pad);
   --depth: 3px;
-  --base: var(--abi-950);
-  background: var(--abi-900);
-  color: var(--cream);
   box-shadow: 0 var(--depth) 0 var(--base);
 }
 .add {
@@ -317,7 +289,6 @@
   border-radius: 50%;
 }
 .add:hover {
-  background: var(--abi-700);
   transform: translateY(-2px);
   box-shadow: 0 calc(var(--depth) + 2px) 0 var(--base);
 }
@@ -343,9 +314,11 @@
   font-weight: 900;
   box-shadow: 0 0 0 2px #fff;
 }
-.stepper {
+/* (the cards make a small phone's key a 34px circle: the stepper keeps its own size and shape) */
+.row.row > span.stepper {
   display: inline-flex;
   align-items: center;
+  width: auto;
   height: var(--key);
   border-radius: 999px;
   animation: stepIn 260ms var(--ease-stamp);
@@ -440,7 +413,7 @@
   .add {
     transition: none;
   }
-  .stepper {
+  .row.row > span.stepper {
     animation: none;
   }
 }

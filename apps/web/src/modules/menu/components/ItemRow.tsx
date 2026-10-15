@@ -68,7 +68,7 @@ export function ItemRow({
 
   return (
     <li className={styles.li}>
-      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonCardClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
+      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonCardClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-fly>
             {item.image ? (

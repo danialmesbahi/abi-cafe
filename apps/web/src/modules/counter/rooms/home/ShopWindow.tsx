@@ -49,16 +49,16 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             day's line on the sidewalk chalkboard in front of it */}
       <section className={`${styles.pane} ${styles.hero}`} aria-label="بالای صفحه‌ی اول">
         <div className={styles.heroText}>
+          {/* fixed, not edited here: the chip over the headline that tells search engines who and where */}
+          <p className={styles.place}>کافه هنری در بوشهر</p>
           <label className={styles.inline}>
             <span className="sr-only">تیتر بزرگ</span>
             <input className={styles.headline} value={w.headline} maxLength={28} onChange={(e) => set('headline', e.target.value)} />
             <span className={styles.count}>{faNum(w.headline.length)}/۲۸</span>
           </label>
-          {/* fixed, not edited here: the line under the headline that tells search engines who and where */}
-          <p className={styles.place}>کافه هنری در بوشهر</p>
           <label className={styles.inline}>
             <span className="sr-only">جمله‌ی زیر تیتر</span>
-            <textarea className={styles.lede} value={w.lede} maxLength={220} rows={2} placeholder="یک جمله زیر تیتر…" onChange={(e) => set('lede', e.target.value)} />
+            <textarea className={styles.lede} value={w.lede} maxLength={220} rows={2} placeholder="یک جمله کوتاه زیر تیتر؛ اسم کافه و شهر بالای تیتر آمده…" onChange={(e) => set('lede', e.target.value)} />
           </label>
           <div className={styles.keys} aria-hidden="true">
             <span className={styles.keySolid}>منوی امروز</span>

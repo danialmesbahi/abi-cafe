@@ -456,7 +456,7 @@ async function run() {
     context: ctx(),
     data: {
       headline: 'آبی منتظرته',
-      lede: 'کافه‌ای برای قهوه، هنر و آدم‌ها؛ در بوشهر.',
+      lede: 'برای قهوه، هنر و آدم‌ها.',
       heroImage: interior.id,
       counterTitle: 'امروز این‌ها را بچش',
       wallTitle: 'روی دیوار',

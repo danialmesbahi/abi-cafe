@@ -224,18 +224,23 @@
 }
 /* phone: the same rhythm, tighter */
 @media (max-width: 759px), (max-aspect-ratio: 1/1) {
+  /* a tall phone has sky to spare: the words come down a third of it, off the header */
   .copy {
     gap: 0;
+    padding-block-start: max(
+      calc(var(--header-space) + var(--s2)),
+      calc(var(--header-space) + (100svh - var(--front-h) - var(--header-space) - 15rem) / 3)
+    );
   }
-  .greeting {
-    margin-block-end: 0.6rem;
+  .place {
+    margin-block-end: 0.7rem;
   }
   .lede {
-    margin-block-start: 0.55rem;
+    margin-block-start: 0.75rem;
   }
   .ctas {
     gap: 0.6rem;
-    margin-block-start: 1.25rem;
+    margin-block-start: 1.5rem;
   }
 }
 /* desktop: a clear rhythm (chip, headline, line, buttons) and the words centred in the open
@@ -248,31 +253,63 @@
       calc(var(--header-space) + (100svh - var(--img-h) * 0.82 - var(--header-space) - 17rem) / 2)
     );
   }
-  .greeting {
-    margin-block-end: 0.85rem;
+  .place {
+    margin-block-end: 1rem;
   }
   .lede {
-    margin-block-start: 0.9rem;
+    margin-block-start: 1.1rem;
     font-size: var(--step-1);
   }
   .ctas {
     gap: 0.75rem;
-    margin-block-start: 1.6rem;
+    margin-block-start: 1.9rem;
   }
 }
-.greeting {
-  padding: 0.1rem 0.8rem;
+.title {
+  display: grid;
+  justify-items: start;
+  font-weight: 400;
+}
+/* who and where: a small chip over the headline, part of the <h1>. Its dot is the hour in
+   Bushehr, like the sky: a pale dawn, the sun, the golden hour, a crescent at night. */
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.55rem 0.15rem 0.85rem;
   border-radius: var(--r-pill);
   background: rgb(255 255 255 / 0.55);
   color: var(--abi-800);
+  font-family: var(--font-text);
   font-size: var(--step--1);
   font-weight: 800;
+  line-height: 1.8;
 }
-.hero[data-daypart='night'] .greeting {
+.hour {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: 0 0 0 0.18em rgb(255 255 255 / 0.6);
+}
+.hero[data-daypart='dawn'] .hour {
+  background: #f2a98a;
+}
+.hero[data-daypart='golden'] .hour {
+  background: #ec9a56;
+}
+.hero[data-daypart='night'] .place {
   background: rgb(255 255 255 / 0.12);
   color: var(--abi-200);
 }
+/* a crescent: a cream disc with the night sky taking a bite out of it */
+.hero[data-daypart='night'] .hour {
+  background: transparent;
+  box-shadow: inset -0.2em -0.05em 0 0 var(--cream);
+}
 .headline {
+  display: block;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(2.7rem, 11vw, 6rem);
@@ -281,16 +318,6 @@
 }
 .hero[data-daypart='night'] .headline {
   text-shadow: 0.04em 0.04em 0 var(--abi-700);
-}
-.place {
-  display: block;
-  margin-block-start: 0.35rem;
-  font-family: var(--font-text);
-  font-size: var(--step-0);
-  font-weight: 800;
-  line-height: 1.6;
-  text-shadow: none;
-  opacity: 0.85;
 }
 .hero[data-away] * {
   animation-play-state: paused;

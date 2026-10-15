@@ -14,12 +14,7 @@ function daypartNow(): Daypart {
   if (h >= 16 && h < 19) return 'golden'
   return 'night'
 }
-const GREETING: Record<Daypart, string> = {
-  dawn: 'صبح بوشهر هنوز خنک است',
-  day: 'بوشهر، زیر آفتاب',
-  golden: 'غروب روی خلیج فارس',
-  night: 'چراغ‌های آبی روشن است',
-}
+const DAYPARTS: readonly Daypart[] = ['dawn', 'day', 'golden', 'night']
 
 /**
  * «بندر آبی». The café on the Bushehr seafront, drawn in its own illustration style and
@@ -35,7 +30,7 @@ export function HarborHero({ headline, place, lede, note }: { headline: string; 
   useEffect(() => {
     // `?sky=night` (dawn | day | golden | night) previews another hour; otherwise Bushehr's clock.
     const forced = new URLSearchParams(location.search).get('sky') as Daypart | null
-    if (forced && forced in GREETING) return setPart(forced)
+    if (forced && DAYPARTS.includes(forced)) return setPart(forced)
     setPart(daypartNow())
     const t = setInterval(() => setPart(daypartNow()), 5 * 60_000)
     return () => clearInterval(t)
@@ -94,13 +89,19 @@ export function HarborHero({ headline, place, lede, note }: { headline: string; 
       </div>
 
       <div className={styles.copy}>
-        <p className={styles.greeting} suppressHydrationWarning>
-          {GREETING[part]}
-        </p>
-        {/* the line under the headline is part of the title, so search engines read who and where */}
-        <h1 id="hero-title" className={styles.headline}>
-          {headline}
-          {place && <span className={styles.place}>{place}</span>}
+        {/* One title, one line, two keys. Who and where («کافه هنری در بوشهر») is the small chip
+            above the headline and part of the same <h1>, so search engines read it once and
+            guests aren't told twice; its little sun or moon follows the hour like the sky. */}
+        <h1 id="hero-title" className={styles.title}>
+          {place && (
+            <>
+              <span className={styles.place}>
+                <span className={styles.hour} aria-hidden="true" />
+                {place}
+              </span>{' '}
+            </>
+          )}
+          <span className={styles.headline}>{headline}</span>
         </h1>
         {lede && <p className={styles.lede}>{lede}</p>}
         <div className={styles.ctas}>

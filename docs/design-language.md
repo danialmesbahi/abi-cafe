@@ -137,6 +137,8 @@ Four materials, each with one job and one share of a screen:
   from the frame's far bottom corner, in its own corner of the last line, as the way back to the top. The footer stays on the site's
   paper day and night; after sunset (the hero's hours, `?sky=night`) only the frame's strip comes
   on, warm, and lights the whale from below. No rail, no spots: the ceiling is implied.
+  Only the home page and the pages a guest reads (about, privacy, the journal) end under it
+  (`footerPages.ts`); task pages (the menu and tray, voices, surveys, the games, the visitor card) end with their own work.
 - **Hero «بندر آبی»**: one screen tall on every device, one wide drawing everywhere (palm on
   the left, the shop with its door on the right; phones see it cut to their width). The words
   sit in the open sky; two keys: «منوی امروز» (a navy key, a cup whose steam rises) and
@@ -344,7 +346,7 @@ Four materials, each with one job and one share of a screen:
   Only keys keep their solid base, which is their depth, not a shadow.
 - **Two apps on the home screen**: the site installs as «کافه آبی» (the logo on cream) and the
   staff space as «پیشخوان» (the blue door with its brass lock, on night blue), each with its own
-  name and colours. The install key sits in the site's footer and on the staff space's first
+  name and colours. The install key sits in the site's footer (home page) and on the staff space's first
   page; offline, each shows a night-blue page in its own words with a cream «دوباره امتحان کن».
   The installed site opens on the homepage; with no browser bars, the hero keeps the browser's
   proportions instead of growing a fifth taller.

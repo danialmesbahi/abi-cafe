@@ -36,3 +36,15 @@ test('footer: after sunset the frame lights up, the page stays on its paper', as
   const body = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
   expect(bg).toBe(body)
 })
+
+// only the home page and the pages a guest reads end under the footer (footerPages.ts)
+test('footer: on the home page, not on the task pages', async ({ page }) => {
+  // the site's footer, not a page's own <footer> (the menu's)
+  await page.goto('/')
+  await expect(page.locator('footer[data-sky]')).toHaveCount(1)
+  for (const path of ['/menu', '/voices', '/surveys']) {
+    await page.goto(path)
+    await expect(page.locator('main')).toBeVisible()
+    await expect(page.locator('footer[data-sky]')).toHaveCount(0)
+  }
+})

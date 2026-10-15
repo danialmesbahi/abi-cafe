@@ -8,6 +8,7 @@ import { SITE_URL } from '@/lib/site'
 import { AnalyticsTracker } from '@/modules/analytics/AnalyticsTracker'
 import { WebVitals } from '@/modules/analytics/WebVitals'
 import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
+import { FooterGate } from '@/modules/site/components/FooterGate'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { ErrorWatch } from '@/modules/analytics/ErrorWatch'
@@ -80,7 +81,10 @@ export default async function SiteLayout({ children, params }: { children: React
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <SiteFooter site={site} hidden={hidden} />
+        {/* only the home page and the pages a guest reads end under the footer (footerPages.ts) */}
+        <FooterGate>
+          <SiteFooter site={site} hidden={hidden} />
+        </FooterGate>
         <MiniPlayer />
         <AnalyticsTracker />
         <WebVitals />

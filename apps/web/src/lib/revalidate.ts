@@ -60,6 +60,14 @@ export function revalidateSite(paths: string[], req?: PayloadRequest, { mark = t
       /* outside Next.js runtime */
     }
   }
+  // the menu's list view (/menu/list) shows the same items
+  if (paths.includes('/menu')) {
+    try {
+      for (const locale of locales) revalidatePath(`/${locale}/menu/list`)
+    } catch {
+      /* outside Next.js runtime */
+    }
+  }
   try {
     revalidatePath('/sitemap.xml')
     revalidatePath('/llms.txt')

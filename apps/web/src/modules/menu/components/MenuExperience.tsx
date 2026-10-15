@@ -9,6 +9,7 @@ import { formatPrice, searchKey, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { MenuCategoryVM, MenuItemVM, MenuSettingsVM } from '../queries'
 import { ItemCard } from './ItemCard'
+import { ItemRow } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
 import { DieCard } from './DieCard'
 import { MenuHero, type Daypart } from './MenuHero'
@@ -19,6 +20,7 @@ import { Tray } from './Tray'
 import { addToTray, type TrayStock } from './trayStore'
 import { defaultPicks, needsChoice, pickOf, type Pick } from '../choices'
 import styles from './menu.module.css'
+import rowStyles from './itemRow.module.css'
 
 const FlavorMap = dynamic(() => import('./FlavorMap').then((m) => m.FlavorMap), {
   ssr: false,
@@ -81,11 +83,14 @@ export function MenuExperience({
   categories,
   settings,
   stories = {},
+  layout = 'cards',
 }: {
   categories: MenuCategoryVM[]
   settings: MenuSettingsVM
   /** the newest journal story that names each item (by item slug), linked from its card */
   stories?: Record<string, { title: string; slug: string }>
+  /** cards (the menu's grid) or rows (a printed menu's lines, /menu/list) */
+  layout?: 'cards' | 'rows'
 }) {
   // The page's first category, as the server lays it out (the café first: no meal is open until the
   // guest's clock is known), so the bar never starts on a meal further down.
@@ -512,6 +517,18 @@ export function MenuExperience({
     const first = g.categories.find((c) => !filtering || matchCount(c) > 0) ?? g.categories[0]
     if (first) goToCategory(first.slug, grouped ? `meal-${g.key}` : undefined)
   }
+  // the items as cards on a grid, or as the lines of a printed menu sheet
+  const rows = layout === 'rows'
+  const Item = rows ? ItemRow : ItemCard
+  const itemList = (children: React.ReactNode, { rest = false, unit = false } = {}) =>
+    rows ? (
+      <div className={rowStyles.sheet}>
+        {unit && settings.showPrices && <p className={rowStyles.unit}>قیمت‌ها به تومان</p>}
+        <ul className={rowStyles.list}>{children}</ul>
+      </div>
+    ) : (
+      <ul className={rest ? `${styles.grid} ${styles.gridRest}` : styles.grid}>{children}</ul>
+    )
   const hoursOf = (g: Group) => (g.meal ? `${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)}` : 'همه روز')
 
   const dieIcon = (size: number) => (
@@ -772,12 +789,12 @@ export function MenuExperience({
           ) : (
             <>
               <p className={styles.resultsCount}>{toFaDigits(results.length)} مورد پیدا شد</p>
-              <ul className={styles.grid}>
-                {results.map((it) => {
+              {itemList(
+                results.map((it) => {
                   const m = groupOf.get(it.categorySlug)?.meal
-                  return <ItemCard key={it.id} item={it} emblem={emblemOf(it)} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'search')} onAdd={quickAdd} closed={m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined} />
-                })}
-              </ul>
+                  return <Item key={it.id} item={it} emblem={emblemOf(it)} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'search')} onAdd={quickAdd} closed={m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined} />
+                }),
+              )}
             </>
           )}
         </section>
@@ -938,11 +955,12 @@ export function MenuExperience({
                   </header>
 
                   {fitting.length > 0 ? (
-                    <ul className={styles.grid}>
-                      {fitting.map((it, k) => (
-                        <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} why={filtering ? moods.map(moodLabel) : undefined} closed={closedNote} />
-                      ))}
-                    </ul>
+                    itemList(
+                      fitting.map((it, k) => (
+                        <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} why={filtering ? moods.map(moodLabel) : undefined} closed={closedNote} />
+                      )),
+                      { unit: true },
+                    )
                   ) : (
                     !c.notes.length && <p className={styles.emptyCat}>امروز چیزی در این بخش نداریم.</p>
                   )}
@@ -964,13 +982,13 @@ export function MenuExperience({
                         <span>{toFaDigits(rest.length)} تای دیگر این دسته</span>
                         <b>{open ? 'بستن' : 'نشان بده'}</b>
                       </button>
-                      {open && (
-                        <ul className={`${styles.grid} ${styles.gridRest}`}>
-                          {rest.map((it) => (
-                            <ItemCard key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} />
-                          ))}
-                        </ul>
-                      )}
+                      {open &&
+                        itemList(
+                          rest.map((it) => (
+                            <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} />
+                          )),
+                          { rest: true },
+                        )}
                     </>
                   )}
 

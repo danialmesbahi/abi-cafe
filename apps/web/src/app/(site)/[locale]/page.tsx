@@ -13,6 +13,7 @@ import { getRecords } from '@/modules/music/queries'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
 import { HarborHero } from '@/modules/site/components/HarborHero'
+import { daypartNow } from '@/modules/site/daypart'
 import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { homeOrder } from '@/modules/site/sections'
@@ -87,7 +88,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       {/* 1 · The door */}
-      <HarborHero headline={home.headline || 'آبی منتظرته'} place={`کافه هنری در ${site.city || 'بوشهر'}`} lede={home.lede} note={home.announcement} />
+      <HarborHero headline={home.headline || 'آبی منتظرته'} place={`کافه هنری در ${site.city || 'بوشهر'}`} lede={home.lede} note={home.announcement} initialPart={daypartNow()} />
 
       {/* Everything below the door, in the order «صفحه اول» chose (the numbers are the default order) */}
       <HomeFlow order={homeOrder(home.sections)} className={styles.flow}>

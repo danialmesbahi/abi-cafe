@@ -3,18 +3,10 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react'
 import { MenuKey, PhoneKey } from '@/ui/HeroLinks'
+import { DAYPARTS, daypartNow, type Daypart } from '../daypart'
 import { HERO_ART } from './heroArt'
 import styles from './harbor.module.css'
 
-type Daypart = 'dawn' | 'day' | 'golden' | 'night'
-function daypartNow(): Daypart {
-  const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Tehran' }).format(new Date()))
-  if (h >= 5 && h < 8) return 'dawn'
-  if (h >= 8 && h < 16) return 'day'
-  if (h >= 16 && h < 19) return 'golden'
-  return 'night'
-}
-const DAYPARTS: readonly Daypart[] = ['dawn', 'day', 'golden', 'night']
 
 /**
  * «بندر آبی». The café on the Bushehr seafront, drawn in its own illustration style and
@@ -23,8 +15,21 @@ const DAYPARTS: readonly Daypart[] = ['dawn', 'day', 'golden', 'night']
  * storefront in front. The layers drift apart a little with the pointer and the scroll.
  * Only transforms and opacity move: no clipping, no layout work, nothing that can trap a tap.
  */
-export function HarborHero({ headline, place, lede, note }: { headline: string; place?: string; lede?: string | null; note?: string | null }) {
-  const [part, setPart] = useState<Daypart>('day')
+export function HarborHero({
+  headline,
+  place,
+  lede,
+  note,
+  initialPart = 'day',
+}: {
+  headline: string
+  place?: string
+  lede?: string | null
+  note?: string | null
+  /** the hour when the server drew the page, so the sky (and the sun's place in it) does not jump once the page wakes */
+  initialPart?: Daypart
+}) {
+  const [part, setPart] = useState<Daypart>(initialPart)
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {

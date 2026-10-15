@@ -28,6 +28,17 @@
 		@img path /_next/image
 		header @img -Vary
 		header @img >Content-Disposition inline
+		# A page the site marks shareable (src/proxy.ts: s-maxage) also carries Next's Vary on its
+		# router headers (rsc, next-router-*), and ArvanCloud never caches a response that varies on
+		# those. A full page load is never router data (that always comes with ?_rsc=…, its own
+		# cache key), so for those requests only the encoding varies.
+		@page {
+			method GET
+			not header RSC *
+			not query _rsc=*
+			not path /api/* /_next/* /counter /counter/* /admin /admin/*
+		}
+		header @page >Vary "Accept-Encoding"
 		encode zstd gzip
 		import /etc/caddy/auth/*.caddy
 		reverse_proxy web:3000 {

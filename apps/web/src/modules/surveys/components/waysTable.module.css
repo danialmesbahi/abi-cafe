@@ -182,48 +182,23 @@
   outline-offset: 3px;
 }
 
-/* ─── the voice's recorder strip, at rest: what the key opens */
-.recorder {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  max-width: 22rem;
-  min-height: 2.6rem;
-  padding: 0.3rem 0.75rem;
-  border: 1.5px solid var(--abi-900);
-  border-radius: 999px;
-  background: var(--bone);
+/* ─── the voice: a line on what happens, and the blank tape the recorder will fill */
+.text {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 0.9rem;
+  line-height: 1.85;
+  opacity: 0.86;
 }
-.recDot {
-  flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 0 rgb(216 65 47 / 0.45);
+.tile[data-way='voice'] .text {
+  padding-inline-end: 0;
 }
-.wave {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 28px;
-  direction: ltr;
-}
-.wave svg {
-  position: absolute;
-  inset: 0;
-}
-.waveInk {
-  clip-path: inset(0 100% 0 0);
-}
-.recTime {
-  flex: none;
-  font-size: 0.78rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  direction: ltr;
-  opacity: 0.8;
+.tape {
+  width: min(12.5rem, 62%);
+  margin-block: 0.15rem;
+  rotate: -3deg;
+  filter: drop-shadow(0 8px 10px rgb(14 18 56 / 0.22));
+  transition: rotate 520ms var(--ease-stamp);
 }
 .keyDot {
   width: 0.55rem;
@@ -231,65 +206,26 @@
   border-radius: 50%;
   background: var(--cream-soft);
 }
-/* touching the tile starts the drawing of a voice: the dot breathes and the line fills with red */
+/* touching the tile starts the tape: its reels turn as they do on the voices page */
 @media (prefers-reduced-motion: no-preference) {
-  .tile[data-way='voice']:is(:hover, :focus-within) .recDot {
-    animation: rec 1.2s ease-out infinite;
+  .tile[data-way='voice']:is(:hover, :focus-within) .tape {
+    rotate: 0deg;
   }
-  .tile[data-way='voice']:is(:hover, :focus-within) .waveInk {
-    animation: speak 3.2s linear infinite;
+  .tile[data-way='voice']:is(:hover, :focus-within) .tape svg g[style] {
+    animation: reel 2.4s linear infinite;
   }
 }
-@keyframes rec {
+@keyframes reel {
   to {
-    box-shadow: 0 0 0 0.45rem rgb(216 65 47 / 0);
+    transform: rotate(-1turn);
   }
 }
-@keyframes speak {
-  from {
-    clip-path: inset(0 100% 0 0);
+@media (max-width: 599px) {
+  .tape {
+    width: min(8.75rem, 48%);
   }
-  90%,
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-/* the voice's three steps, numbered in order, the first in the phone's red (wide screens only) */
-.steps {
-  display: none;
-}
-@media (min-width: 900px) {
-  .steps {
-    display: grid;
-    gap: 0.3rem;
-    margin: 0.2rem 0 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step;
-    font-size: 0.88rem;
-    font-weight: 700;
-  }
-  .steps li {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    counter-increment: step;
-  }
-  .steps li::before {
-    content: counter(step, persian);
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 1.4rem;
-    height: 1.4rem;
-    border-radius: 50%;
-    background: var(--abi-900);
-    color: var(--cream-soft);
-    font-size: 0.72rem;
-  }
-  .steps li:first-child::before {
-    background: var(--red);
+  .tile[data-way='voice'] .text {
+    display: none;
   }
 }
 
@@ -391,7 +327,7 @@
   }
 }
 
-/* Instagram: its own glyph in the corner, and the café's real profile as Instagram shows it */
+/* Instagram: its own glyph in the corner, and a new direct message as Instagram opens one */
 .glyph {
   position: absolute;
   inset-inline-end: 1rem;
@@ -408,27 +344,29 @@
 .tile[data-way='insta'] {
   --clear: 3.75rem;
 }
-.profile {
+.dm {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.7rem;
   width: 100%;
-  padding: 0.75rem;
+  padding: 0.9rem 0.75rem 0.75rem;
   border: 1.5px solid rgb(27 37 99 / 0.12);
-  border-radius: 1.1rem;
+  border-radius: 1.2rem;
   background: var(--bone);
-  box-shadow: 0 10px 22px -20px rgb(14 18 56 / 0.5);
+  box-shadow: 0 12px 24px -22px rgb(14 18 56 / 0.55);
 }
-.profileTop {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
+/* the café as the top of an empty conversation shows it: picture, name, handle, its counts */
+.dmIntro {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  text-align: center;
 }
 .ring {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 3.6rem;
-  height: 3.6rem;
+  width: 4rem;
+  height: 4rem;
+  margin-block-end: 0.35rem;
   padding: 3px;
   border-radius: 50%;
   background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
@@ -441,55 +379,61 @@
   object-fit: cover;
   background: var(--bone);
 }
-/* Instagram's three counts: the number big, its word small under it */
-.stats {
-  display: flex;
-  justify-content: space-around;
-  gap: 0.4rem;
-  margin: 0;
-  padding-block: 0.45rem;
-  border-block: 1px solid rgb(27 37 99 / 0.1);
-}
-.stats div {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  line-height: 1.25;
-}
-.stats dd {
-  margin: 0;
-  font-size: 1.05rem;
+.dmName {
+  font-size: 1rem;
   font-weight: 900;
 }
-.stats dt {
-  font-size: 0.74rem;
-  opacity: 0.72;
-}
-.who {
-  display: grid;
-  min-width: 0;
-  margin: 0;
-  line-height: 1.45;
-}
-.who b {
-  font-size: 0.98rem;
-}
-.who small {
-  justify-self: start;
+.dmMeta {
   font-size: 0.78rem;
+  opacity: 0.68;
+}
+/* the message bar is the key: a pill with its own base, and the send arrow */
+.compose {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  padding-block: 0.3rem;
+  padding-inline: 1rem 0.3rem;
+  border: 1.5px solid var(--abi-900);
+  border-radius: 999px;
+  background: var(--cream-soft);
+  color: var(--abi-900);
+  text-decoration: none;
+  box-shadow: 0 3px 0 var(--abi-900);
+  transition: transform 140ms var(--ease-light), box-shadow 140ms var(--ease-light);
+}
+.compose:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--abi-900);
+}
+.composeText {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 0.7;
 }
-/* «پیام» and «دنبال کردن», side by side as on Instagram, in the site's own keys */
-.profileKeys {
+.send {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  place-items: center;
+  flex: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream-soft);
+  transition: transform 420ms var(--ease-stamp);
 }
-.igKey {
-  --depth: 3px;
-  min-height: var(--tap);
-  padding-inline: 0.6em;
-  font-size: 0.92rem;
+[dir='rtl'] .send svg {
+  transform: scaleX(-1);
+}
+@media (hover: hover) {
+  .tile:hover .send {
+    transform: translate(-3px, -3px) rotate(-8deg);
+  }
 }
 .keyGlyph {
   width: 1.15em;
@@ -594,7 +538,8 @@
 /* narrow phones: each way keeps its wish, name, facts and key */
 @media (max-width: 599px) {
   .tile:not([data-way='survey']) .next,
-  .tile[data-way='insta'] .glyph {
+  .tile[data-way='insta'] .glyph,
+  .tile[data-way='insta'] .dmMeta + .dmMeta {
     display: none;
   }
   .tile[data-way='insta'] {

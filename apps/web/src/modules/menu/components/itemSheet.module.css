@@ -882,10 +882,11 @@
 }
 /* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css) */
 @media (min-width: 900px) {
-  /* the season's garland hangs over the cloth only, not over the card beside it */
-  .cloth.cloth {
-    position: relative;
-    inset-block-start: auto;
+  /* the season's garland hangs over the cloth's column only (0.85fr of 1.85fr in popups.module.css),
+     not over the card beside it; the close key stays at the card's corner */
+  .garland {
+    inset-inline: 0 auto;
+    inline-size: calc(100% * 0.85 / 1.85);
   }
   .flags {
     inset-block-end: var(--s3);

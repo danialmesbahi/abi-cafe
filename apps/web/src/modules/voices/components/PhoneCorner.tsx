@@ -15,27 +15,29 @@ import s from './phonecorner.module.css'
 
 const playable = (v: PublicVoice) => ({ id: v.id, url: v.url, title: titleOf(v), displayName: v.displayName, tint: MOOD_TAPE[v.mood] })
 
-/* The drawing's own coordinates (corner-*.webp is 2400x1600): where the cord leaves the phone's
-   body (its right side), where it enters the handset (the mouthpiece, its right cup), the handset's
-   middle, and the earpiece (its left cup), where the voice comes out. */
+/* The drawing's own coordinates (corner-*.webp is 2400x1600). The phone is drawn over the painted
+   one from the café's real phone (phone3-*.webp): its body, and the handset resting in the cradle.
+   The cord leaves the body's left side for the handset's left cup (the mouthpiece); the right cup
+   is the earpiece, where the voice comes out. */
 const W = 2400
 const H = 1600
-const CORD_FROM = { x: 1138, y: 904 }
-const CORD_TO = { x: 1157, y: 862 }
-const HANDSET = { x: 957, y: 806, w: 219, h: 75 }
+const BODY = { x: 984.1, y: 814.5, w: 162.4, h: 131.1 }
+const HANDSET = { x: 948.7, y: 769, w: 234.6, h: 91.1 }
 const HANDSET_MID = { x: HANDSET.x + HANDSET.w / 2, y: HANDSET.y + HANDSET.h / 2 }
+const CORD_FROM = { x: 990, y: 884 }
+const CORD_TO = { x: 967, y: 853 }
 
 type Pose = { x: number; y: number; turn: number }
 /** Where the handset is at t (0 on the cradle, 1 held up): it comes straight up off the cradle,
- *  then turns until it is held the way the call icon draws it: the earpiece (left cup) high on the
- *  left, the mouthpiece low on the right with the cord, cups toward the face. A turn only, never a
- *  mirror, so the painted handset keeps its own light. */
+ *  then turns over until it is held exactly like the call key's icon: the earpiece high on the
+ *  left, the mouthpiece low on the right with the cord, the grip's back toward the lower left and
+ *  the cups open toward the upper right. A turn only, never a mirror. */
 function pose(t: number): Pose {
   const u = Math.max(0, Math.min(1, t))
   const b = 2 * (1 - u) * u
   const c = u ** 2
   const r = Math.max(0, Math.min(1, (u - 0.15) / 0.75))
-  return { x: b * 2 + c * -36, y: b * -150 + c * -228, turn: 48 * r * r * (3 - 2 * r) }
+  return { x: c * -166, y: b * -150 + c * -196, turn: -135 * r * r * (3 - 2 * r) }
 }
 const moved = (p: { x: number; y: number }, q: Pose) => {
   const a = (q.turn * Math.PI) / 180
@@ -67,11 +69,11 @@ function cord(from: { x: number; y: number }, to: { x: number; y: number }, c: {
   }
   return `M${pts.join('L')}`
 }
-const CORD_DOWN = cord(CORD_FROM, CORD_TO, { x: 1250, y: 975 })
+const CORD_DOWN = cord(CORD_FROM, CORD_TO, { x: 880, y: 975 })
 /** The cord for a pose: from the phone to wherever the handset is, sagging a little more as it goes. */
-const cordAt = (q: Pose, t: number) => cord(CORD_FROM, moved(CORD_TO, q), { x: 1250 - 30 * t, y: 975 - 20 * t })
+const cordAt = (q: Pose, t: number) => cord(CORD_FROM, moved(CORD_TO, q), { x: 880 + 30 * t, y: 975 - 60 * t })
 /** The earpiece end of the handset (the cord leaves from the other end). */
-const EARPIECE = { x: HANDSET.x + 10, y: HANDSET_MID.y + 6 }
+const EARPIECE = { x: HANDSET_MID.x + 97, y: HANDSET_MID.y + 40 }
 const transformAt = (q: Pose) => `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.turn.toFixed(2)} ${HANDSET_MID.x} ${HANDSET_MID.y})`
 
 const easeOut = (x: number) => 1 - (1 - x) ** 2.2
@@ -257,16 +259,17 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
           </picture>
           {/* the handset and its cord, in the drawing's own coordinates (only the call's key lifts it) */}
           <svg viewBox={`0 0 ${W} ${H}`} className={s.layer} aria-hidden="true">
+            <image href="/brand/voices/phone3-body.webp" x={BODY.x} y={BODY.y} width={BODY.w} height={BODY.h} />
             <path ref={wire} className={s.cord} d={CORD_DOWN} />
             <g ref={hand}>
               <g className={s.handset} style={{ transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px` }}>
-                <image href="/brand/voices/corner-handset-2.webp" x={HANDSET.x} y={HANDSET.y} width={HANDSET.w} height={HANDSET.h} />
+                <image href="/brand/voices/phone3-handset.webp" x={HANDSET.x} y={HANDSET.y} width={HANDSET.w} height={HANDSET.h} />
               </g>
             </g>
             {/* the voice coming out of the earpiece while it talks, along the handset */}
             <g ref={waves} className={s.waves}>
               {[30, 62, 94].map((r) => {
-                const d = `M${(-0.6 * r).toFixed(1)} ${(-0.8 * r).toFixed(1)}A${r} ${r} 0 0 0 ${(-0.6 * r).toFixed(1)} ${(0.8 * r).toFixed(1)}`
+                const d = `M${(-0.8 * r).toFixed(1)} ${(0.6 * r).toFixed(1)}A${r} ${r} 0 0 0 ${(0.8 * r).toFixed(1)} ${(0.6 * r).toFixed(1)}`
                 return (
                   <g key={r}>
                     <path d={d} className={s.waveInk} />

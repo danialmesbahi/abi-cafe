@@ -208,66 +208,10 @@
   }
 }
 
-/* ─── 7 · visit + survey */
+/* ─── 7 · your say (the napkin itself is modules/surveys/components/homeAsk.module.css) */
 .visit {
   padding-block: var(--s6);
   background: var(--bg);
-}
-/* on the same paper as the section above, the cards need no second gap */
-.today + .visit,
-.journal + .visit {
-  padding-block-start: 0;
-}
-.visitGrid {
-  display: grid;
-  gap: var(--s3);
-}
-@media (min-width: 900px) {
-  .visitGrid {
-    grid-template-columns: 1.3fr 1fr;
-  }
-}
-.visitCard {
-  display: grid;
-  gap: var(--s2);
-  align-content: start;
-  padding: var(--s5) var(--s4);
-  border-radius: var(--r-3);
-  background:
-    radial-gradient(circle at 90% 10%, rgb(244 229 191 / 0.35), transparent 40%),
-    var(--abi-600);
-  color: #fff;
-}
-.visitKicker {
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--cream);
-}
-.visitTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-4);
-  line-height: 1.1;
-}
-.visitLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1);
-  margin-block-start: var(--s1);
-}
-.surveyCard {
-  display: grid;
-  gap: var(--s2);
-  justify-items: start;
-  align-content: center;
-  padding: var(--s5) var(--s4);
-  border-radius: var(--r-3);
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.surveyTitle {
-  font-size: var(--step-2);
-  font-weight: 900;
 }
 
 /* ─── phones: every section breathes a little less, so the homepage stays a short walk */

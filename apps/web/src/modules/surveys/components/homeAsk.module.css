@@ -1,0 +1,214 @@
+/* «نظرت را بگو» on the home page: a napkin pulled from the bamboo box on the café's tables
+   (design/references/15.jpg), the survey's first question written on it by hand.
+   Phones: words, the napkin, then the keys. Wide: words and keys beside the napkin. */
+.ask {
+  display: grid;
+  grid-template-areas: 'copy' 'table' 'actions';
+  gap: var(--s4);
+}
+@media (min-width: 860px) {
+  .ask {
+    max-width: 64rem;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: '. table' 'copy table' 'actions table' '. table';
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--s6);
+    row-gap: var(--s3);
+    align-items: start;
+  }
+}
+
+.copy {
+  grid-area: copy;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.2;
+  color: var(--abi-900);
+  text-wrap: balance;
+}
+.lede {
+  margin: 0.2rem 0 0;
+  max-width: 40ch;
+  color: var(--abi-900);
+  opacity: 0.86;
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+}
+.fine {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--abi-900);
+  opacity: 0.7;
+}
+/* leaving a voice is the phone's red: a dot beside the words */
+.voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  font-weight: 800;
+  color: var(--abi-900);
+  text-decoration: none;
+}
+.voice:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.voiceDot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 4px rgb(216 65 47 / 0.16);
+}
+
+/* ─── the table: the napkin rising out of the box */
+.table {
+  grid-area: table;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-block: var(--s1) var(--s2);
+  isolation: isolate;
+}
+.table::after {
+  /* the box's soft shadow on the table */
+  content: '';
+  position: absolute;
+  inset: auto 12% 0.4rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: rgb(27 37 99 / 0.16);
+  filter: blur(10px);
+  z-index: -1;
+}
+
+.napkin {
+  --lift: 0px;
+  position: relative;
+  z-index: 0;
+  display: grid;
+  gap: var(--s1);
+  justify-items: start;
+  width: min(86%, 23.5rem);
+  padding: 1.8rem 1.25rem 6.6rem;
+  background:
+    /* the creases of a folded napkin */
+    linear-gradient(90deg, transparent calc(50% - 1px), rgb(27 37 99 / 0.05) 50%, transparent calc(50% + 1px)),
+    linear-gradient(transparent calc(38% - 1px), rgb(27 37 99 / 0.045) 38%, transparent calc(38% + 1px)),
+    var(--bone);
+  border-radius: 2px 2px 0 0;
+  box-shadow:
+    0 0 0 1px rgb(27 37 99 / 0.06),
+    0 22px 34px -26px rgb(14 18 56 / 0.55);
+  /* its torn-soft top edge */
+  -webkit-mask: radial-gradient(8px at 50% 0, #0000 96%, #000) 50% 0 / 16px 100% repeat-x;
+  mask: radial-gradient(8px at 50% 0, #0000 96%, #000) 50% 0 / 16px 100% repeat-x;
+  transform: translateY(var(--lift)) rotate(-2deg);
+  transition: transform 520ms var(--ease-slide);
+}
+@media (hover: hover) {
+  .table:hover .napkin {
+    --lift: -6px;
+  }
+}
+/* a tap answers: the napkin is pulled free before the survey opens */
+.napkin:has([aria-checked='true']) {
+  --lift: -16px;
+  transform: translateY(var(--lift)) rotate(1deg);
+  transition-timing-function: var(--ease-stamp);
+}
+.step {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--brass);
+}
+.hand {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 4.6vw, 1.85rem);
+  line-height: 1.45;
+  color: var(--abi-900);
+  text-wrap: balance;
+}
+/* the saffron pencil lying across the napkin's foot */
+.pencil {
+  position: absolute;
+  inset-inline-start: 1rem;
+  bottom: 5.1rem;
+  width: 7.5rem;
+  height: 0.7rem;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, var(--abi-900) 0 6%, var(--cream) 6% 17%, var(--saffron) 17% 92%, var(--brick) 92%);
+  box-shadow: 0 5px 7px -5px rgb(14 18 56 / 0.5);
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+
+.box {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 27rem);
+  height: auto;
+  margin-block-start: -4.6rem;
+}
+.boxFace {
+  fill: color-mix(in oklab, var(--saffron) 34%, var(--cream-soft));
+}
+.slatDark {
+  fill: color-mix(in oklab, var(--saffron) 50%, var(--sand));
+  opacity: 0.7;
+}
+.slatGap {
+  stroke: color-mix(in oklab, var(--walnut) 60%, var(--saffron));
+  stroke-width: 1.1;
+  opacity: 0.45;
+}
+.node {
+  stroke: var(--walnut);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.3;
+}
+.boxRim {
+  fill: var(--walnut);
+  opacity: 0.22;
+}
+.boxShade {
+  fill: var(--walnut);
+  opacity: 0.18;
+}
+.boxPaper {
+  fill: var(--bone);
+  stroke: rgb(27 37 99 / 0.2);
+  stroke-width: 1;
+}
+.boxLine {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .napkin {
+    transition: none;
+  }
+}

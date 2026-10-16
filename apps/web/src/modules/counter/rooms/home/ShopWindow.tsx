@@ -160,9 +160,12 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
         )}
       </section>
 
-      {/* 6 · the survey by the door */}
-      <section data-slot="visit" className={styles.pane} aria-label="دعوت به نظرسنجی">
-        <h3 className={styles.paneTitleStatic}>دعوت کنار در</h3>
+      {/* 6 · «نظرت را بگو»: the chosen survey's first question on a napkin */}
+      <section data-slot="visit" className={styles.pane} aria-label="نظرت را بگو">
+        <h3 className={styles.paneTitleStatic}>دستمال «نظرت را بگو»</h3>
+        <p className={styles.paneHint}>
+          پرسش اول نظرسنجی روی دستمال نوشته می‌شود و مهمان همان‌جا با یک ضربه جوابش را می‌دهد و از پرسش دوم ادامه می‌دهد. اگر پرسش اول حال، تک‌گزینه یا امتیاز نباشد، فقط کلید «شروع» نشان داده می‌شود.
+        </p>
         <div className={styles.choices}>
           <button type="button" className={styles.choice} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>
             خودکار (آخرین نظرسنجی باز)

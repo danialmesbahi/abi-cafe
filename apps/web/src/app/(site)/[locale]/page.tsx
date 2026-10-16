@@ -10,13 +10,13 @@ import { SeasonFeature, type SeasonPick } from '@/modules/menu/components/Season
 import { getMenu, type MenuItemVM } from '@/modules/menu/queries'
 import { Gramophone } from '@/modules/music/components/Gramophone'
 import { getRecords } from '@/modules/music/queries'
-import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
 import { HarborHero } from '@/modules/site/components/HarborHero'
 import { daypartNow } from '@/modules/site/daypart'
 import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { homeOrder } from '@/modules/site/sections'
+import { HomeAsk } from '@/modules/surveys/components/HomeAsk'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 import { offSections } from '@/modules/engine/server'
 import type { SectionId } from '@/modules/engine/sections'
@@ -202,41 +202,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* 7 · Visit + survey */}
-      <section data-slot="visit" className={styles.visit} aria-labelledby="visit-title">
-        <div className={`wrap ${styles.visitGrid}`} data-reveal-kids>
-          <div className={styles.visitCard}>
-            <p className={styles.visitKicker}>سر بزنید</p>
-            <h2 id="visit-title" className={styles.visitTitle}>
-              {site.name}، {site.city}
-            </h2>
-            {site.address && <p>{site.address}</p>}
-            <OpeningHours hours={site.hours ?? []} />
-            <div className={styles.visitLinks}>
-              {site.mapUrl && (
-                <a href={site.mapUrl} className="btn btn--cream" rel="noopener" target="_blank">
-                  مسیر روی نقشه
-                </a>
-              )}
-              {site.instagram && (
-                <a href={`https://instagram.com/${site.instagram}`} className="btn btn--ghost-light" rel="noopener" target="_blank">
-                  <span className="latin">@{site.instagram}</span>
-                </a>
-              )}
-            </div>
+      {/* 7 · Your say: the survey's first question on a napkin from the café's tables (the
+          address and hours live in the footer and the café's schema on every page) */}
+      {(invitedSurvey || isOn('voices')) && (
+        <section data-slot="visit" className={styles.visit} aria-labelledby="ask-title">
+          <div className="wrap" data-reveal>
+            <HomeAsk survey={invitedSurvey} voices={isOn('voices')} titleId="ask-title" />
           </div>
-          {(invitedSurvey || isOn('voices')) && (
-          <div className={styles.surveyCard}>
-            <p className="kicker">نظرت را بگو</p>
-            <h2 className={styles.surveyTitle}>{invitedSurvey ? invitedSurvey.title : 'به آبی بگو'}</h2>
-            <p>{invitedSurvey?.intro ?? 'نظرت را با یک پیام صوتی کوتاه برای ما بفرست.'}</p>
-            <Link href={invitedSurvey ? `/surveys/${invitedSurvey.slug}` : '/voices/record'} className="btn">
-              {invitedSurvey ? 'شروع؛ کمتر از یک دقیقه' : 'پیام صوتی'}
-            </Link>
-          </div>
-          )}
-        </div>
-      </section>
+        </section>
+      )}
       </HomeFlow>
     </>
   )

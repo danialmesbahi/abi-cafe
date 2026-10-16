@@ -13,7 +13,7 @@ export const HOME_SECTION_LABELS: Record<HomeSection, { fa: string; en: string }
   wall: { fa: 'دیوار', en: 'The wall' },
   phone: { fa: 'گوشه تلفن و صداها', en: 'Phone corner & voices' },
   journal: { fa: 'مجله', en: 'Journal' },
-  visit: { fa: 'سر بزنید و نظرسنجی', en: 'Visit & survey' },
+  visit: { fa: 'نظرت را بگو', en: 'Your say' },
 }
 
 /** A stored order made whole: unknown or repeated names dropped, missing ones back in their default place. */

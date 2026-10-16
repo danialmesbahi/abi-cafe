@@ -165,6 +165,13 @@ Four materials, each with one job and one share of a screen:
   voice in place. When it ends nothing plays on its own: the empty chair («جای تو اینجاست») asks the guest to
   answer with their own voice. Phones see the drawing cut to 4:3 around the table; wide screens see it whole
   beside the panel.
+- **«نظرت را بگو»** (the homepage's survey, `modules/surveys/components/HomeAsk`): the bamboo napkin box from
+  the café's tables (`references/15.jpg`), drawn in code, with one napkin pulled out and the chosen survey's first
+  question written on it in Lalezar, a saffron pencil across its foot. A mood, single-choice or rating question is
+  answered right there with the site's toggles (feelings as a dot beside the word); the napkin is pulled free and
+  the survey opens on its second question (`surveys/handoff.ts`). Any other first question gets the «شروع» key; with
+  no survey open the napkin asks for a voice. The café's address and hours are not repeated here: they live in the
+  footer and the café's schema on every page.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a

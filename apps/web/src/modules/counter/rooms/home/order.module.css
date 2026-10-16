@@ -75,10 +75,10 @@
     var(--paper);
 }
 .band[data-k='visit'] {
+  /* the napkin over its bamboo box */
   background:
-    radial-gradient(circle at 90% 10%, rgb(244 229 191 / 0.35), transparent 40%),
-    var(--abi-600);
-  color: #fff;
+    linear-gradient(180deg, transparent 72%, color-mix(in oklab, var(--saffron) 34%, var(--cream-soft)) 72%),
+    var(--bone);
 }
 
 /* the number, as a small postmark */

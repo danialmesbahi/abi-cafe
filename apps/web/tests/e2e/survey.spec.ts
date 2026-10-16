@@ -82,3 +82,19 @@ test('closed survey shows a calm closed state', async ({ page }) => {
   }).toPass({ timeout: 15_000 })
   await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'open' } })
 })
+
+test('the home page napkin answers the first question and the survey carries on from the second', async ({ page }) => {
+  await page.goto('/')
+  // the survey «صفحه اول» chose, else the newest open one
+  const keys = page.locator('[data-slot=visit]').getByRole('radio')
+  test.skip(!(await keys.count()), 'no survey with a one-tap first question on the home page')
+  await expect(page.locator('[data-slot=visit]').getByText(/پرسش ۱ از/)).toBeVisible()
+  const first = keys.first()
+  const label = (await first.innerText()).trim()
+  await first.click()
+  await expect(page).toHaveURL(/\/surveys\/[^/]+$/)
+  // straight on the second question, no intro
+  await expect(page.getByText(/^۲ \//)).toBeVisible()
+  await page.getByRole('button', { name: 'قبلی' }).click()
+  await expect(page.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true')
+})

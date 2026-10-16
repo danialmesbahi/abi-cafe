@@ -50,7 +50,11 @@ export function useToast() {
   return { say, fail, view }
 }
 
-/** A sheet: a drawer from the bottom on phones, a card in the middle on wide screens. */
+/**
+ * A sheet: a drawer from the bottom on phones, a card in the middle on wide screens. Its head
+ * stays put and only what is under it scrolls. «night» is the side panel itself, risen (as the
+ * sections sheet); «paper» is a receipt, for the forms.
+ */
 export function Sheet({
   open,
   onClose,
@@ -71,17 +75,21 @@ export function Sheet({
   return (
     <dialog className={styles.sheet} data-wide={wide || undefined} data-tone={tone} {...dialog} aria-labelledby={id}>
       {open && (
-        <div className={styles.sheetIn}>
+        <>
           <div className={styles.sheetTop}>
             <h2 id={id} className={styles.sheetTitle}>
               {title}
             </h2>
             <button type="button" className={styles.close} onClick={onClose} aria-label="بستن">
-              ×
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
             </button>
           </div>
-          {children}
-        </div>
+          <div className={styles.sheetBody}>
+            <div className={styles.sheetIn}>{children}</div>
+          </div>
+        </>
       )}
     </dialog>
   )

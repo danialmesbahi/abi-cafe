@@ -109,13 +109,13 @@
   gap: 10px;
   padding-inline: 14px 4px;
   border-radius: 16px;
-  background: color-mix(in oklab, #fff 6%, var(--night-up));
+  background: color-mix(in oklab, var(--cream) 6%, var(--night-up));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   color: var(--abi-300);
   transition: background-color var(--t-fast);
 }
 .search:focus-within {
-  background: color-mix(in oklab, #fff 11%, var(--night-up));
+  background: color-mix(in oklab, var(--cream) 11%, var(--night-up));
 }
 .search svg {
   flex: none;
@@ -193,7 +193,7 @@
   grid-column: span 3;
 }
 .shelf:hover {
-  background: color-mix(in oklab, #fff 5%, var(--panel));
+  background: color-mix(in oklab, var(--cream) 5%, var(--panel));
 }
 .shelf:active {
   transform: scale(0.97);
@@ -367,7 +367,7 @@
   padding: 12px 10px 6px;
   border-radius: 18px;
   /* the feeling's light falls on the shelf under its tape */
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 17%, var(--night-up)), var(--panel) 75%);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 10%, var(--night-up)), var(--panel) 70%);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 20%, var(--panel-edge));
   transition:
     box-shadow var(--t-fast),
@@ -375,10 +375,10 @@
 }
 .item[data-open],
 .item[data-playing] {
-  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--mood) 80%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 60%, transparent);
 }
 .item[data-open] {
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 30%, var(--night-up)), var(--night-up) 80%);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 18%, var(--night-up)), var(--night-up) 80%);
 }
 
 /* the tape is the play key */
@@ -426,33 +426,45 @@
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
   color: var(--abi-950);
 }
+@media (max-width: 639px) {
+  .tapeIcon {
+    width: 28px;
+    height: 28px;
+  }
+  .tapeIcon svg {
+    width: 13px;
+    height: 13px;
+  }
+}
 .tapeHit[aria-pressed='true'] .tapeIcon {
   background: var(--red-lit);
 }
-/* a rubber stamp on the tape's label: what to know before deciding (inside the card's edge) */
-.stamp {
-  position: absolute;
-  inset-inline-start: 4%;
-  inset-block-start: 3%;
-  z-index: 1;
-  padding: 2px 7px;
-  border: 1.5px solid currentColor;
-  border-radius: 6px;
-  background: #fbf3df;
-  color: var(--red-ink);
-  font-size: 0.68rem;
-  font-weight: 900;
-  line-height: 1.5;
-  white-space: nowrap;
-  transform: rotate(4deg);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+/* what to know before deciding, under the name: words in ink, meaning in a dot (sky for «only for
+   the café», the phone's red for a voice still waiting, saffron for the chosen) */
+.rowMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--abi-100);
 }
-.stamp[data-s='featured'] {
-  color: #8a5a00;
+.rowMark::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--abi-300);
 }
-.stamp[data-s='hidden'],
-.stamp[data-s='rejected'] {
-  color: #1b2563;
+.rowMark[data-s='pending']::before {
+  background: var(--red);
+}
+.rowMark[data-s='featured']::before {
+  background: var(--saffron);
+}
+.rowMark[data-s='hidden']::before,
+.rowMark[data-s='rejected']::before {
+  background: var(--abi-200);
 }
 
 .rowMain {
@@ -526,7 +538,7 @@
   border-radius: 20px;
   background: var(--night-up);
   box-shadow:
-    inset 0 0 0 2px color-mix(in oklab, var(--mood) 65%, transparent),
+    inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 45%, transparent),
     0 10px 30px rgb(0 0 0 / 0.3);
 }
 /* the drawer, kept short: the tape and its words in one row, the transport, the decision, then
@@ -662,7 +674,7 @@
   gap: 8px 12px;
   padding: 10px 12px;
   border-radius: 16px;
-  background: color-mix(in oklab, #000 18%, var(--night-up));
+  background: color-mix(in oklab, var(--night-deep) 45%, var(--night-up));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 @media (min-width: 640px) {
@@ -833,7 +845,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: rgb(0 0 0 / 0.2);
+  background: color-mix(in oklab, var(--night) 70%, transparent);
 }
 .tab {
   display: inline-flex;
@@ -877,9 +889,7 @@
   border-radius: 50%;
   background: var(--abi-300);
 }
-.panel {
-  min-height: 132px;
-}
+
 
 /* the numbers */
 .tiles {
@@ -1062,7 +1072,7 @@
   color: var(--cream);
 }
 .state[data-s='pending'] {
-  background: var(--red-lit);
+  background: var(--abi-300);
   color: var(--abi-950);
 }
 .state[data-s='approved'] {
@@ -1123,8 +1133,8 @@
 .fieldTag {
   padding: 1px 8px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--ok-lit) 18%, transparent);
-  color: var(--ok-lit);
+  background: color-mix(in oklab, var(--abi-300) 18%, transparent);
+  color: var(--abi-200);
   font-size: 0.7rem;
   font-weight: 800;
 }
@@ -1143,7 +1153,7 @@
   padding: 10px 14px;
   border: 0;
   border-radius: 14px;
-  background: rgb(0 0 0 / 0.18);
+  background: color-mix(in oklab, var(--night) 70%, transparent);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   color: var(--cream);
   font: inherit;
@@ -1162,7 +1172,7 @@ textarea.input {
   color: rgb(255 255 255 / 0.4);
 }
 .input:focus {
-  background: rgb(0 0 0 / 0.26);
+  background: var(--night);
   box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 70%, transparent);
 }
 .wordsKeys {
@@ -1238,8 +1248,8 @@ textarea.input {
   gap: 10px 16px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: color-mix(in oklab, var(--red-lit) 6%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-lit) 25%, transparent);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 .erase > div {
   flex: 1 1 200px;

@@ -284,17 +284,12 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
  *  the shell in the colour of its feeling, the label in their words, their photo), and under it
  *  its name and length. Pressing the tape plays it and opens its drawer; the words open it. */
 function TapeCard({ v, open, playing, progress, showStatus, showDay, onPlay, onOpen }: { v: BoothVoice; open: boolean; playing: boolean; progress: number; showStatus: boolean; showDay: boolean; onPlay: () => void; onOpen: () => void }) {
-  // a stamp on the tape: the shelf it sits on (when the list mixes shelves), or what to know before deciding
+  // a word under the name: the shelf it sits on (when the list mixes shelves), or what to know before deciding
   const mark = showStatus && v.status !== 'approved' ? { s: v.status, word: STATUS_WORD[v.status] } : !v.consent && v.status === 'pending' ? { s: 'private', word: 'فقط برای کافه' } : null
   return (
     <>
       <div className={styles.tapeKey}>
         <Cassette shell={inkOf(v)} title={v.title || undefined} name={v.name || undefined} photo={v.photo ?? undefined} playing={playing} progress={progress} className={styles.cassette} />
-        {mark && (
-          <span className={styles.stamp} data-s={mark.s} aria-hidden="true">
-            {mark.word}
-          </span>
-        )}
         {/* the whole tape is the key (a key may not hold the tape's own boxes, so it lies over it) */}
         <button type="button" className={styles.tapeHit} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
           <span className={styles.tapeIcon} aria-hidden="true">
@@ -314,8 +309,12 @@ function TapeCard({ v, open, playing, progress, showStatus, showDay, onPlay, onO
       <button type="button" className={styles.rowMain} onClick={onOpen} aria-expanded={open}>
         <span className={styles.rowTitle}>
           {nameOf(v)}
-          {mark && <span className="sr-only">، {mark.word}</span>}
         </span>
+        {mark && (
+          <span className={styles.rowMark} data-s={mark.s}>
+            {mark.word}
+          </span>
+        )}
         <span className={styles.rowMeta}>
           <span className={styles.feeling}>{MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}</span> <span className="num">{formatDuration(v.durationMs)}</span>
           <span className={styles.rowWhen}>

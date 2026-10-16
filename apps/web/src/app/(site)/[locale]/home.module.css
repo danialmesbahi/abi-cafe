@@ -183,7 +183,7 @@
 /* ─── 5 · the phone corner (modules/voices/components/PhoneCorner) */
 .phone {
   padding-block: var(--s6);
-  background: var(--abi-50);
+  background: var(--bg);
 }
 .phoneLede {
   margin: 0;
@@ -212,6 +212,11 @@
 .visit {
   padding-block: var(--s6);
   background: var(--bg);
+}
+
+/* sections on the same paper, one after another (in whatever order «ویترین» sets), share one gap */
+:is(.today, .phone, .journal, .visit) + :is(.today, .phone, .journal, .visit) {
+  padding-block-start: 0;
 }
 
 /* ─── phones: every section breathes a little less, so the homepage stays a short walk */

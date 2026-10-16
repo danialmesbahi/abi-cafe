@@ -410,7 +410,7 @@
   z-index: 1;
   height: 0;
   margin-inline: 18px;
-  border-block-start: 2px dashed var(--abi-50);
+  border-block-start: 2px dashed var(--bg);
   translate: 0 -1px;
 }
 

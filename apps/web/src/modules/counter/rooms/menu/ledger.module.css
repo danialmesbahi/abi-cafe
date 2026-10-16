@@ -1,26 +1,263 @@
 /* «دفتر منو»: the menu room as one list on the night wall, in the side panel's own language
    (quiet rows, a sky light on the one you are in, a soft tile of the category's ink), and the
-   open item on a paper receipt. Phones: the receipt covers the list. ≥1024px: list and receipt
-   side by side, and when the receipt is wide enough the guest's card stands beside the form. */
+   open item on a paper receipt. Laid out like «امروز»: ≥1024px the counter's side (the field,
+   the tally, what is missing, the categories) is one column that stays put, and the list beside
+   it takes the rest, one full line per item. An open item takes the list's place (the work
+   table), with the guest's card beside the form. Phones: the side's parts join the page in
+   their own order, and the receipt covers the list. */
 
 .room {
   --paper-ink: var(--abi-900);
   --hair: rgb(255 255 255 / 0.07);
+  --panel: color-mix(in oklab, var(--night-up) 94%, transparent);
+  --panel-edge: rgb(255 255 255 / 0.08);
   --lit-red: color-mix(in oklab, var(--red) 60%, #fff);
   --lit-teal: color-mix(in oklab, var(--siniz) 45%, #fff);
+  display: grid;
+  gap: 12px;
   min-width: 0;
+}
+/* phones and tablets: the side's parts join the page in this order; what only the wide side has stays out */
+.side {
+  display: contents;
+}
+.tally {
+  order: 1;
+}
+.tools {
+  order: 2;
+}
+.listCol {
+  order: 3;
+}
+.box,
+.sideKeys {
+  display: none;
 }
 @media (min-width: 1024px) {
   .room {
-    display: grid;
-    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+    gap: 22px;
     align-items: start;
+  }
+  /* the field first, then the menu at a glance; held in place, scrolling on its own only if taller than the screen */
+  .side {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 12px;
+    max-height: calc(100dvh - 32px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .tools,
+  .tally {
+    order: 0;
+  }
+  .box,
+  .sideKeys {
+    display: grid;
+  }
+  /* the list or the open item, never both: the work table takes the list's place */
+  .room[data-open] .listCol,
+  .room:not([data-open]) .editCol {
+    display: none;
   }
 }
 .listCol {
+  container: list / inline-size;
   min-width: 0;
   padding-bottom: 24px;
+}
+
+/* ─────────── the menu at a glance: three quiet cells, each also a filter */
+
+.tally {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tally button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  color: color-mix(in oklab, var(--cream) 70%, transparent);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.tally b {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.tally button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.tally button[aria-pressed='true'] b {
+  color: var(--abi-900);
+}
+@media (hover: hover) {
+  .tally button:not([aria-pressed='true']):hover {
+    background: color-mix(in oklab, #fff 8%, var(--night-up));
+  }
+}
+
+/* ─────────── the wide side: what is missing, the categories (or the list you are walking) */
+
+.box {
+  gap: 6px;
+  padding: 12px 10px 10px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.boxTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding-inline: 6px;
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.boxTitle small {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+}
+.boxNone {
+  margin: 0;
+  padding-inline: 6px;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: var(--abi-300);
+}
+.lines {
+  display: grid;
+  gap: 2px;
+}
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: color-mix(in oklab, var(--cream) 85%, transparent);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.lineName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.line i {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.line[data-need]::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lit-red);
+}
+.line[data-need] i {
+  color: var(--lit-red);
+}
+.line[data-hidden] .lineName {
+  color: color-mix(in oklab, var(--cream) 50%, transparent);
+}
+.ink {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 30%, transparent);
+}
+.line[aria-current] {
+  background: rgb(255 255 255 / 0.075);
+  color: var(--cream);
+}
+.line[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.6);
+}
+.line[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.line[aria-pressed='true'] i {
+  color: var(--abi-700);
+}
+@media (hover: hover) {
+  .line:not([aria-pressed='true']):hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--cream);
+  }
+}
+.sideKeys {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.sideKey {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.3);
+  color: var(--abi-200);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .sideKey:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--cream);
+  }
 }
 
 /* ─────────── the finder: rides under the top bar, takes its place when the bar steps aside */
@@ -51,15 +288,17 @@
     padding-inline: 24px;
   }
 }
+/* a wide screen has no top bar: the field simply heads the side column, which itself stays put */
 @media (min-width: 1024px) {
   .tools,
   :global(html):has(header[data-away]) .tools {
-    top: 0;
-    margin-inline: 0;
-    padding: 12px 0 10px;
-    background: var(--abi-950);
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    box-shadow: none;
     transition: none;
   }
 }
@@ -117,28 +356,41 @@
   color: var(--abi-300);
   cursor: pointer;
 }
-.newWide {
+/* «/» finds from anywhere (keyboards at the counter); only where there is a keyboard to press it */
+.slash {
   display: none;
 }
-@media (min-width: 1024px) {
-  .newWide {
+@media (hover: hover) and (pointer: fine) {
+  .slash {
     flex: none;
-    display: inline-flex;
-    align-items: center;
-    min-height: 52px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 16px;
-    background: var(--cream);
-    color: var(--abi-900);
-    font: inherit;
-    font-weight: 900;
-    font-size: 0.92rem;
-    cursor: pointer;
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    margin-inline-end: 10px;
+    border-radius: 7px;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--abi-300);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 800;
   }
-  .newWide:active {
-    transform: scale(0.96);
-  }
+}
+.newWide {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.newWide:active {
+  transform: scale(0.97);
 }
 
 .chips {
@@ -161,10 +413,10 @@
     padding-inline: 24px;
   }
 }
+/* wide: the side's own lists stand in for the chips */
 @media (min-width: 1024px) {
   .chips {
-    margin-inline: 0;
-    padding-inline: 0;
+    display: none;
   }
 }
 .chip {
@@ -470,6 +722,81 @@
     background: rgb(255 255 255 / 0.12);
   }
 }
+
+/* narrow: the flags under the name (or the Latin name when there are none);
+   wide (the list's own width, not the screen's): one full line per item, a column for each thing */
+.flagsCol,
+.has,
+.colHead {
+  display: none;
+}
+.latin[data-has-flags] {
+  display: none;
+}
+.has i {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--siniz) 26%, transparent);
+  color: var(--lit-teal);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.7rem;
+}
+.has i[data-miss] {
+  background: color-mix(in oklab, var(--red) 15%, transparent);
+  color: var(--lit-red);
+}
+@container list (min-width: 620px) {
+  .colHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 130px 112px;
+    gap: 12px;
+    margin-top: 10px;
+    padding-inline: 72px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: color-mix(in oklab, var(--abi-300) 75%, transparent);
+  }
+  .colHead span:last-child {
+    text-align: center;
+  }
+  .rows {
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--panel-edge);
+  }
+  .rowMain {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1.3fr) minmax(0, 1fr) 130px;
+    min-height: 58px;
+    padding-block: 6px;
+  }
+  .latin[data-has-flags] {
+    display: block;
+  }
+  .flagsIn {
+    display: none;
+  }
+  .flagsCol,
+  .has {
+    display: flex;
+    gap: 5px;
+  }
+  .row > .price,
+  .row > .move {
+    width: 112px;
+    justify-content: center;
+  }
+  .addRow {
+    margin-top: 2px;
+    box-shadow: none;
+  }
+}
 .move {
   flex: none;
   display: flex;
@@ -576,47 +903,24 @@
 @media (min-width: 1024px) {
   .editCol {
     position: sticky;
-    top: 12px;
-    height: calc(100dvh - 24px); /* trimmed to what is left of the screen as you scroll (MenuDesk) */
-    margin-top: 12px;
+    top: 16px;
+    height: calc(100dvh - 32px); /* trimmed to what is left of the screen as you scroll (MenuDesk) */
   }
 }
-.idle {
+.side > .keys {
   display: none;
 }
-@media (min-width: 1024px) {
-  .idle {
-    height: 100%;
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 10px;
-    padding: 24px;
-    border-radius: 22px;
-    box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.14);
-    text-align: center;
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .side > .keys {
+    display: flex;
   }
 }
-.idleTitle {
-  margin: 0;
-  font-weight: 900;
-  font-size: 1.05rem;
-  color: var(--cream);
-}
-.idleLine {
-  max-width: 36ch;
-  margin: 0;
-  color: var(--abi-300);
-  font-size: 0.88rem;
-  line-height: 1.9;
-}
 .keys {
-  display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 6px 8px;
-  margin: 8px 0 0;
+  margin: 2px 0 0;
   color: color-mix(in oklab, var(--abi-300) 75%, transparent);
   font-size: 0.8rem;
 }
@@ -952,6 +1256,11 @@
   }
 }
 
+/* a phone's bar keeps to the state and the save; «بعدی» is in the head */
+.saveBar .nextKey {
+  display: none;
+}
+
 /* a receipt wide enough: the guest's card stays beside the form, no need to peek */
 @container panel (min-width: 700px) {
   .panelMid {
@@ -967,6 +1276,62 @@
   }
   .saveBar .peekKey {
     display: none;
+  }
+  .saveBar .nextKey {
+    display: inline-flex;
+  }
+}
+/* the work table on a big screen: room for the guest's card at its own size */
+@container panel (min-width: 980px) {
+  .panelMid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+/* «۲ از ۱۶» and the two steps through the list you opened it from */
+.walk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.walk small {
+  margin-inline-end: 4px;
+  color: var(--abi-700);
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.walk button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-900);
+  cursor: pointer;
+}
+.walk button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (hover: hover) {
+  .walk button:not(:disabled):hover {
+    background: rgb(27 37 99 / 0.13);
+  }
+}
+/* a phone: the name keeps its room, the steps stay at the thumb's reach */
+@container panel (max-width: 460px) {
+  .walk small,
+  .panelTop:has(.walk) .panelThumb {
+    display: none;
+  }
+  .walk {
+    gap: 2px;
   }
 }
 

@@ -144,6 +144,9 @@
 .tile[data-way='insta'] .meta {
   color: var(--cream);
 }
+.tile[data-way='insta'] .body > :is(.meta, .h3) {
+  padding-inline-end: 5rem;
+}
 .redDot {
   width: 0.62rem;
   height: 0.62rem;
@@ -206,6 +209,23 @@
   .art {
     width: 8.5rem;
   }
+  .phone {
+    width: 9.5rem;
+  }
+  /* the map lies at the tile's top corner, clear of its long key */
+  .tile[data-way='map'] .art {
+    inset-block: 0.6rem auto;
+    width: 7.5rem;
+    rotate: 6deg;
+  }
+  .glyph {
+    inset-block: auto 50%;
+    translate: 0 50%;
+    inset-inline-end: 2rem;
+    width: 4.6rem;
+    height: 4.6rem;
+    border-radius: 1.35rem;
+  }
   .tile[data-way='survey'] .art {
     inset-block: auto -1rem;
     inset-inline-end: 0.4rem;
@@ -231,13 +251,156 @@
     grid-column: 1;
     padding-inline-end: 0;
   }
-  .tiles[data-n='4'] .tile:last-child .body > :is(.key, .keys),
-  .tiles[data-n='2'] .tile:last-child .body > :is(.key, .keys) {
+  .tiles[data-n='4'] .tile:last-child .body > :is(.key, .keys, .dm),
+  .tiles[data-n='2'] .tile:last-child .body > :is(.key, .keys, .dm) {
     grid-column: 2;
     grid-row: 1 / span 3;
     align-self: center;
     max-width: none;
+    width: 22rem;
   }
+}
+
+/* a tile with one way out is pressable all over (its key stretches over the tile) */
+.stretch {
+  position: static;
+}
+.stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.tile:has(.stretch) {
+  cursor: pointer;
+}
+.tile:has(.stretch:focus-visible) {
+  outline: 3px solid var(--saffron);
+  outline-offset: 3px;
+}
+
+/* ─── the voice: the red phone in two pieces; touching the tile lifts the handset off its cradle */
+.phone {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0.2rem;
+  bottom: -0.35rem;
+  width: 7.5rem;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.phoneBody,
+.handset {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.handset {
+  /* at rest it is already a little off the cradle: waiting to be picked up */
+  transform-origin: 70% 60%;
+  transform: translate(0, -7%) rotate(-6deg);
+  transition: transform 520ms var(--ease-stamp);
+}
+.tile:hover .handset,
+.tile:focus-within .handset,
+.tile:active .handset {
+  transform: translate(-3%, -20%) rotate(-15deg);
+}
+/* the line is open: two arcs at the earpiece */
+.waves {
+  position: absolute;
+  /* beside the lifted earpiece (the drawing is not mirrored, so this is its far side in RTL) */
+  inset-inline-end: 12%;
+  top: 10%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+  border-inline-start-color: var(--red);
+  box-shadow: -0.55rem 0 0 -0.32rem var(--cream-soft), -0.55rem 0 0 -0.18rem var(--red);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 220ms ease, transform 420ms var(--ease-stamp);
+}
+.tile:hover .waves,
+.tile:focus-within .waves,
+.tile:active .waves {
+  opacity: 0.9;
+  transform: scale(1);
+}
+
+/* ─── Instagram: its own glyph, and a message bar as its direct messages draw one */
+.glyph {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 1.1rem;
+  top: 1.1rem;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1.05rem;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  box-shadow: 0 10px 18px -10px rgb(0 0 0 / 0.55);
+  rotate: 8deg;
+  transition: transform 520ms var(--ease-stamp);
+}
+.glyph svg {
+  width: 62%;
+  height: 62%;
+}
+.tile:hover .glyph {
+  transform: rotate(-6deg) scale(1.06);
+}
+.dm {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(100%, 24rem);
+  min-height: 3.1rem;
+  margin-block-start: 0.4rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.4rem;
+  border: 1.5px solid rgb(250 242 220 / 0.35);
+  border-radius: 999px;
+  background: rgb(250 242 220 / 0.1);
+  color: var(--cream-soft);
+  text-decoration: none;
+}
+.dmAvatar {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0.35rem;
+  border-radius: 50%;
+  background: var(--cream-soft);
+}
+.dmText {
+  flex: 1;
+  min-width: 0;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dmSend {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--cream-soft);
+  color: var(--abi-900);
+  transition: transform 420ms var(--ease-stamp);
+}
+[dir='rtl'] .dmSend svg {
+  transform: scaleX(-1);
+}
+.tile:hover .dmSend,
+.dm:focus-visible .dmSend {
+  transform: translate(-3px, -3px) rotate(-8deg);
 }
 
 /* a narrow phone keeps each way to its name, its line and its key */
@@ -248,7 +411,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .art {
+  .art,
+  .handset,
+  .waves,
+  .glyph,
+  .dmSend {
     transition: none;
   }
 }

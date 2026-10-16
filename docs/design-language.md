@@ -181,16 +181,17 @@ Four materials, each with one job and one share of a screen:
   stands beside it, as tall as it.
 - **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`): a table of tiles, one for
   each real way to tell the café something (`surveys/ways.ts`), each the site's card (navy ink outline, 24px corner) on
-  one of the four materials and each with its own object drawn in the house style (`/brand/feedback/*.webp`, prompt
-  `prompt-feedback-objects.txt`): the survey on white with the postcard's airmail edge and an airmail postcard (its first
-  question answered in place with the site's toggles, then the survey opens on its second question,
-  `surveys/handoff.ts`), a voice on cream with the red phone's handset, a few lines on the maps (Neshan, Balad, Google
-  Maps, from the map link and profiles in «سر در») on sky with a folded map of the coast, and an Instagram direct
-  message on navy with the twin-lens camera from the turquoise shelf (`references/10.jpg`). A way that does not exist
-  has no tile. Wide screens: the survey is the tall tile and the others share the rest; phones: one column, each object
-  at its tile's far corner. All ways sit side by side: map reviews are never offered only to happy guests (Google
-  forbids review gating). The café's address and hours are not repeated here: they live in the footer and the café's
-  schema on every page.
+  one of the four materials with its own object in the house style (`/brand/feedback/*.webp`, prompts
+  `prompt-feedback-*.txt`). The survey: white with the postcard's airmail edge and an airmail postcard, its first
+  question answered in place with the site's toggles, then the survey opens on its second question
+  (`surveys/handoff.ts`). The voice: cream, with the red phone in two pieces; its handset rests a little off the cradle
+  and lifts (with two red arcs at the earpiece) when the tile is touched, «گوشی را بردار». Google Maps: sky, a folded
+  map of the coast, «نوشتن نظر در گوگل مپ» to the café's Google Maps page from «سر در» (else a search for it).
+  Instagram: navy, Instagram's own glyph on its own gradient (the one brand colour allowed here, because it says where
+  the message goes) and a message bar drawn like its direct messages, avatar, «یک پیام برای آبی…» and the send arrow.
+  Single-way tiles are pressable all over. A way that does not exist has no tile. Wide screens: the survey is the tall
+  tile; phones: one column. Map reviews are never offered only to happy guests (Google forbids review gating). The
+  café's address and hours are not repeated here: they live in the footer and the café's schema on every page.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a

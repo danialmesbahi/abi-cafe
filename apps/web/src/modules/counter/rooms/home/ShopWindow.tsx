@@ -164,7 +164,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       <section data-slot="visit" className={styles.pane} aria-label="نظرت را بگو">
         <h3 className={styles.paneTitleStatic}>به آبی بگو</h3>
         <p className={styles.paneHint}>
-          یک کاشی برای هر راه گفتن، هر کدام با شیء خودش: این نظرسنجی با کارت‌پستال (پرسش اولش همان‌جا با یک ضربه جواب داده می‌شود، اگر حال، تک‌گزینه یا امتیاز باشد)، پیام صوتی با گوشی تلفن قرمز، نوشتن نظر روی نقشه (از پیوند نقشه و پیوندهای نشان، بلد و گوگل مپ در اتاق <Link href="/counter/settings">سر در</Link>) و دایرکت اینستاگرام با دوربین کافه. هر راهی که نباشد، کاشی‌اش هم نیست.
+          یک کاشی برای هر راه گفتن، هر کدام با شیء خودش: این نظرسنجی با کارت‌پستال (پرسش اولش همان‌جا با یک ضربه جواب داده می‌شود، اگر حال، تک‌گزینه یا امتیاز باشد)، پیام صوتی با تلفن قرمزی که گوشی‌اش با لمس بلند می‌شود، نوشتن نظر در گوگل مپ (اگر پیوند گوگل مپ کافه در اتاق <Link href="/counter/settings">سر در</Link> باشد به همان صفحه، وگرنه به جست‌وجوی اسم کافه) و دایرکت اینستاگرام. هر راهی که نباشد، کاشی‌اش هم نیست.
         </p>
         <div className={styles.choices}>
           <button type="button" className={styles.choice} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>

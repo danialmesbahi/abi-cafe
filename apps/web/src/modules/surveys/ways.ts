@@ -1,7 +1,7 @@
 /**
  * The ways a guest can tell the café something, for «صندوق نظر» on the home page. Each one is
- * shown only when it really exists: an open survey, voices switched on, the café's Instagram,
- * and its pages on the maps (from the map link and the other profiles in «سر در»). All are shown
+ * shown only when it really exists: an open survey, voices switched on, the café's Instagram;
+ * a review on Google Maps is always there (its page from «سر در», else a search). All are shown
  * side by side: reviews on the maps are never offered only to happy guests (Google forbids
  * review gating), and they are what lifts the café in local search. Plain module.
  */
@@ -39,6 +39,15 @@ export function mapPlaces(urls: (string | null | undefined)[]): MapPlace[] {
     if (!found.has(hit.label)) found.set(hit.label, { label: hit.label, url: u.toString() })
   }
   return MAP_HOSTS.map((m) => found.get(m.label)).filter((p): p is MapPlace => Boolean(p))
+}
+
+/**
+ * Where a guest writes a review on Google Maps: the café's own Google Maps page when «سر در» has
+ * one, else a Google Maps search for the café by name and city.
+ */
+export function googleMapsReview(urls: (string | null | undefined)[], name: string, city: string): string {
+  const own = mapPlaces(urls).find((p) => p.label === 'گوگل مپ')
+  return own?.url ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${city}`)}`
 }
 
 /** Instagram's own link to a direct message with the café. */

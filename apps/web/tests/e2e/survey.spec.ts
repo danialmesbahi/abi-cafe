@@ -108,6 +108,8 @@ test('«به آبی بگو» has a tile for each way, each leading somewhere rea
     await expect(tile.getByRole('heading')).toBeVisible()
     expect(await tile.locator('a, button').count()).toBeGreaterThan(0)
   }
-  const record = table.getByRole('link', { name: 'ضبط پیام' })
+  const record = table.getByRole('link', { name: 'گوشی را بردار' })
   if (await record.count()) await expect(record).toHaveAttribute('href', '/voices/record')
+  // reviews go to Google Maps
+  await expect(table.getByRole('link', { name: 'نوشتن نظر در گوگل مپ' })).toHaveAttribute('href', /google\.|goo\.gl|g\.page/)
 })

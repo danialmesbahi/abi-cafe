@@ -447,28 +447,34 @@ button.groupHead {
   padding: 0 6px 8px;
 }
 
-/* ─────────── a row: tap it, and it ran out; tap again, and it is back */
+/* ─────────── a row: tap it, and it ran out; tap again, and it is back.
+   The drawing in a paper frame (big enough to know the drink at a glance), what staff are asked
+   about under the name, and one wide key that says the state in a word. Running out stamps «تموم»
+   across the drawing and tints the whole row, so the gaps in a category read from across the bar. */
 
 .rows {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   list-style: none;
 }
 .row {
+  --ok: var(--ok-lit);
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   width: 100%;
-  min-height: 54px;
+  min-height: 74px;
   padding: 6px 8px;
   border: 0;
-  border-radius: 13px;
+  border-radius: 14px;
   background: transparent;
   color: var(--cream);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: background-color var(--t-fast);
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
 }
 .row:hover {
   background: rgb(255 255 255 / 0.05);
@@ -494,6 +500,13 @@ button.groupHead {
   font-weight: 700;
   line-height: 1.5;
 }
+.row .rowName {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+.rowTitle {
+  min-width: 0;
+}
 .rowSub {
   font-size: 0.74rem;
   font-weight: 600;
@@ -503,68 +516,165 @@ button.groupHead {
   flex: none;
   color: var(--gold);
 }
-.state {
-  flex: none;
+
+/* what staff are asked about: the price as it is said («۱۲۰ هزار»), the versions, the menu's tags */
+.facts {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 3px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--abi-300);
 }
-.stateText {
-  font-size: 0.8rem;
+.facts:empty {
+  display: none;
+}
+.price {
+  color: var(--cream);
   font-weight: 800;
+}
+.tag {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tag[data-tone='gold'] {
+  background: color-mix(in oklab, var(--gold) 16%, transparent);
+  color: var(--gold);
+}
+.back {
+  color: color-mix(in oklab, var(--cream) 62%, transparent);
+}
+/* a shelf option ran out: the drinks that use it say so on their own row */
+.lacks {
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.6;
   color: var(--out);
 }
-/* the side panel's quiet lever: lit while it is on the menu, dark red once it ran out */
-.lever {
+
+/* the drawing, framed like a small menu card */
+.frame {
   position: relative;
-  width: 48px;
-  height: 28px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--abi-500) 70%, transparent);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
-  transition: background-color var(--t-base);
+  flex: none;
 }
-.lever::after {
-  content: '';
+.row .mark {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cat) 30%, transparent);
+}
+.row img.mark {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 3px 8px rgb(0 0 0 / 0.3);
+}
+.stamp {
   position: absolute;
-  top: 3px;
-  inset-inline-start: 23px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--cream);
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
-  transition:
-    inset-inline-start var(--t-base) var(--ease-stamp),
-    background-color var(--t-base);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
-.row[aria-pressed='true'] .rowName {
-  color: color-mix(in oklab, var(--cream) 55%, transparent);
+.stamp span {
+  padding: 0 6px;
+  border: 2px solid var(--out);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--night) 72%, transparent);
+  color: var(--out);
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 20px;
+  rotate: -14deg;
+}
+
+/* the key: «هست» with a small lamp while it is on the menu, a full red «تموم شد» once it ran out */
+.key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 86px;
+  height: 44px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 40%, transparent);
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast),
+    color var(--t-fast);
+}
+.key i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 22%, transparent);
+}
+.row:hover .key {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 70%, transparent);
+}
+
+.row[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--out) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--out) 26%, transparent);
+}
+.row[aria-pressed='true']:hover {
+  background: color-mix(in oklab, var(--out) 13%, transparent);
+}
+.row[aria-pressed='true'] .rowTitle {
+  color: color-mix(in oklab, var(--cream) 58%, transparent);
   text-decoration: line-through;
   text-decoration-color: color-mix(in oklab, var(--out) 80%, transparent);
   text-decoration-thickness: 2px;
 }
 .row[aria-pressed='true'] .mark {
-  filter: grayscale(1);
-  opacity: 0.5;
+  filter: grayscale(1) brightness(0.7);
 }
-.row[aria-pressed='true'] .lever {
-  background: color-mix(in oklab, var(--out) 22%, var(--night));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--out) 45%, transparent);
-}
-.row[aria-pressed='true'] .lever::after {
-  inset-inline-start: 3px;
+.row[aria-pressed='true'] .key {
   background: var(--out);
+  color: var(--night);
+  box-shadow: none;
+}
+
+/* the narrowest phones: a little less frame and key, so the name keeps its room */
+@media (max-width: 400px) {
+  .row {
+    gap: 10px;
+    padding-inline: 6px;
+  }
+  .row .mark {
+    width: 54px;
+    height: 54px;
+  }
+  .key {
+    min-width: 74px;
+    padding-inline: 10px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .stateText {
+  .stamp span {
     animation: stamp 260ms var(--ease-stamp);
   }
 }
 @keyframes stamp {
   from {
     opacity: 0;
-    transform: scale(1.2);
+    transform: scale(1.4);
   }
 }
 

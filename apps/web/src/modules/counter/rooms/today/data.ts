@@ -12,6 +12,15 @@ export interface BoardItem {
   /** the English name and the slug, so «latte» finds «لته» */
   latin: string
   thumb: string | null
+  /** whole tomans, or null when the menu shows no price */
+  price: number | null
+  /** the versions a guest picks between («کلاسیک», «سودا») */
+  variants: string[]
+  /** the shelves of choices this drink uses («شیر»), so a missing option shows on its row */
+  shelves: number[]
+  /** «پیشنهاد باریستا» and «تازه» on the guests' menu */
+  pick: boolean
+  fresh: boolean
   /** «تموم شد» for today only (comes back by itself tomorrow) */
   outToday: boolean
   /** marked out in the menu room, until someone puts it back */
@@ -55,7 +64,7 @@ export async function getBoard(staff: Staff): Promise<Board> {
       pagination: false,
       user: staff,
       overrideAccess: false,
-      select: { title: true, latinName: true, slug: true, image: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true, seasonal: true, seasonStart: true, seasonEnd: true, seasonLabel: true },
+      select: { title: true, latinName: true, slug: true, image: true, price: true, variants: true, choices: true, isRecommended: true, isNew: true, status: true, soldOutOn: true, isSpecial: true, specialNote: true, category: true, seasonal: true, seasonStart: true, seasonEnd: true, seasonLabel: true },
     }),
     payload.findGlobal({ slug: 'home-page', depth: 0, user: staff, overrideAccess: false, select: { announcement: true } }),
     payload.find({ collection: 'menu-choices', sort: 'sortOrder', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
@@ -72,6 +81,11 @@ export async function getBoard(staff: Staff): Promise<Board> {
       title: i.title,
       latin: [i.latinName, i.slug].filter(Boolean).join(' '),
       thumb: relativeUrl(img?.sizes?.thumb?.url || img?.url) ?? null,
+      price: typeof i.price === 'number' && i.price > 0 ? i.price : null,
+      variants: (i.variants ?? []).map((v) => v.label).filter(Boolean),
+      shelves: (i.choices ?? []).map((c) => (typeof c === 'object' && c ? c.id : c)),
+      pick: Boolean(i.isRecommended),
+      fresh: Boolean(i.isNew),
       outToday: i.soldOutOn === today,
       outLasting: i.status === 'soldOut',
       special: Boolean(i.isSpecial),

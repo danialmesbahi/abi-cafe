@@ -1,17 +1,17 @@
 # Graph Report - Abi Cafe  (2026-10-16)
 
 ## Corpus Check
-- 462 files · ~245,636 words
+- 462 files · ~245,815 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 77 file(s) not represented in the graph (top: .css 65, (none) 7, .example 2)
 
 ## Summary
-- 2791 nodes · 7823 edges · 143 communities (115 shown, 28 thin omitted)
+- 2791 nodes · 7826 edges · 142 communities (114 shown, 28 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `65e22a2c`
+- Built from commit: `2fedaab7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -57,7 +57,7 @@
 - VoiceRecorder.tsx
 - Posts.ts
 - seed.ts
-- seo-round2.test.ts
+- [locale]/menu/page.tsx
 - trayStore.ts
 - route.tsx
 - toFaDigits
@@ -85,7 +85,6 @@
 - کار تیمی (Team workflow guide)
 - reports/page.tsx
 - player.ts
-- [locale]/menu/page.tsx
 - RecordFlow.tsx
 - Architecture doc
 - سرور آنلاین سایت (در حال ساخت)
@@ -110,7 +109,7 @@
 - SectionGate.tsx
 - ping/route.ts
 - gameToken.ts
-- site.ts
+- llms.ts
 - Dooz
 - surveys/queries.ts
 - globals.ts
@@ -172,7 +171,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (143 total, 28 thin omitted)
+## Communities (142 total, 28 thin omitted)
 
 ### Community 0 - "notes.ts"
 Cohesion: 0.16
@@ -203,16 +202,16 @@ Cohesion: 0.12
 Nodes (49): getPayloadClient, saveWindowAction(), deleteStoryAction(), LAYOUTS, openStoryAction(), saveStoryAction(), Story, getStoryBody() (+41 more)
 
 ### Community 7 - "journal/[slug]/page.tsx"
-Cohesion: 0.08
-Nodes (40): ArticlePage(), authorLd(), generateMetadata(), generateStaticParams(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike (+32 more)
+Cohesion: 0.09
+Nodes (34): ArticlePage(), authorLd(), generateMetadata(), generateStaticParams(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike (+26 more)
 
 ### Community 8 - "SiteFooter.tsx"
 Cohesion: 0.10
 Nodes (25): clockFa(), DAY_FA, hoursRows(), FooterRoom(), Hours, OpenNow(), Pendant(), statusLine() (+17 more)
 
 ### Community 9 - "apps_web_src_payload_types"
-Cohesion: 0.19
-Nodes (20): AboutPage(), CategoryPage(), generateStaticParams(), CategoryPageN(), generateMetadata(), pageOf(), revalidate, revalidate (+12 more)
+Cohesion: 0.14
+Nodes (24): CategoryPage(), generateMetadata(), generateStaticParams(), CategoryPageN(), generateMetadata(), pageOf(), revalidate, revalidate (+16 more)
 
 ### Community 10 - "dependencies"
 Cohesion: 0.09
@@ -227,8 +226,8 @@ Cohesion: 0.12
 Nodes (31): issuePassesAction(), replacePassAction(), revokePassAction(), getTickets(), PassDoc, Ticket, ticketOf(), TicketState (+23 more)
 
 ### Community 13 - "keys.ts"
-Cohesion: 0.11
-Nodes (28): ClosedRoom(), dynamic, metadata, dynamic, KeysPage(), metadata, PersonVM, Door (+20 more)
+Cohesion: 0.09
+Nodes (42): ClosedRoom(), dynamic, metadata, dynamic, KeysPage(), metadata, Face(), KeyBoard() (+34 more)
 
 ### Community 14 - "PhoneCorner.tsx"
 Cohesion: 0.10
@@ -259,8 +258,8 @@ Cohesion: 0.12
 Nodes (15): ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, weekday, Bean(), Cube(), ING (+7 more)
 
 ### Community 21 - "[locale]/page.tsx"
-Cohesion: 0.16
-Nodes (15): generateMetadata(), HomePage(), revalidate, HarborHero(), HERO_ART, SpotlightWall(), Daypart, daypartNow() (+7 more)
+Cohesion: 0.12
+Nodes (23): HomePage(), revalidate, relativeUrl(), getPriceBook(), isSoldOut(), toChoicesVM(), toItemVM(), getRecords() (+15 more)
 
 ### Community 22 - "ItemCard.tsx"
 Cohesion: 0.19
@@ -295,12 +294,12 @@ Cohesion: 0.08
 Nodes (40): faMoney(), deleteItemAction(), deleteShelfAction(), reorderCategoriesAction(), reorderItemsAction(), Desk, DeskCategory, DeskItem (+32 more)
 
 ### Community 30 - "PasswordForm.tsx"
-Cohesion: 0.10
-Nodes (25): dynamic, MePage(), metadata, LoginResult, PasswordResult, Eye(), JsFlag(), ExitIcon() (+17 more)
+Cohesion: 0.09
+Nodes (27): dynamic, LoginPage(), metadata, safeNext(), dynamic, MePage(), metadata, Eye() (+19 more)
 
 ### Community 31 - "counter/actions.ts"
-Cohesion: 0.12
-Nodes (39): forgetRate(), ActionResult, audit(), changePasswordAction(), createPersonAction(), keeper(), loginAction(), logoutAction() (+31 more)
+Cohesion: 0.16
+Nodes (28): forgetRate(), ActionResult, audit(), changePasswordAction(), createPersonAction(), keeper(), loginAction(), LoginResult (+20 more)
 
 ### Community 32 - "MenuExperience.tsx"
 Cohesion: 0.11
@@ -338,17 +337,17 @@ Nodes (21): formatSlug(), slugField(), normalizeFa(), readingMinutes(), slugify(
 Cohesion: 0.17
 Nodes (17): brand(), ctx(), dirname, Doc, ensureBucket(), fileReachable(), image(), itemArt() (+9 more)
 
-### Community 41 - "seo-round2.test.ts"
-Cohesion: 0.11
-Nodes (15): MenuPage(), cafeJsonLd(), DAY_MAP, SITE_ID, LexNode, mentions(), Named, storiesForItems() (+7 more)
+### Community 41 - "[locale]/menu/page.tsx"
+Cohesion: 0.13
+Nodes (23): robots(), AboutPage(), revalidate, JournalPage(), MEAL_LABEL, MenuPage(), revalidate, metadata (+15 more)
 
 ### Community 42 - "trayStore.ts"
 Cohesion: 0.18
 Nodes (19): DieCard(), closeIcon, useFold(), Tray(), addToTray(), clearTray(), empty, lines (+11 more)
 
 ### Community 43 - "route.tsx"
-Cohesion: 0.18
-Nodes (16): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+8 more)
+Cohesion: 0.12
+Nodes (24): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+16 more)
 
 ### Community 44 - "toFaDigits"
 Cohesion: 0.07
@@ -450,10 +449,6 @@ Nodes (10): Logbook, dayLabel(), DEVICE, fa(), faD(), Logbook(), smooth(), VERDI
 Cohesion: 0.17
 Nodes (19): AudioKind, el(), idle(), initial, listeners, nextTrack(), Playable, prevTrack() (+11 more)
 
-### Community 69 - "[locale]/menu/page.tsx"
-Cohesion: 0.20
-Nodes (13): generateMetadata(), revalidate, generateMetadata(), generateMetadata(), generateMetadata(), MEAL_LABEL, revalidate, metadata (+5 more)
-
 ### Community 70 - "RecordFlow.tsx"
 Cohesion: 0.09
 Nodes (27): metadata, RecordPage(), coil(), CORD_IN, DeskState, LIGHT, PhoneDesk(), WINDOW (+19 more)
@@ -542,9 +537,9 @@ Nodes (3): dynamic, HEAD, headers
 Cohesion: 0.22
 Nodes (9): token(), until(), wait(), gamesSecret(), sign(), signGuestToken(), verifyGuestToken(), guestNameSchema (+1 more)
 
-### Community 96 - "site.ts"
-Cohesion: 0.12
-Nodes (18): GET(), revalidate, GET(), revalidate, robots(), metadata, revalidate, VoicesPage() (+10 more)
+### Community 96 - "llms.ts"
+Cohesion: 0.24
+Nodes (9): GET(), revalidate, GET(), revalidate, hoursLine(), llmsText(), MEAL_EN, TAG_EN (+1 more)
 
 ### Community 97 - "Dooz"
 Cohesion: 0.29
@@ -559,8 +554,8 @@ Cohesion: 0.33
 Nodes (6): group, HomePage, SiteSettings, HOME_SECTION_LABELS, HOME_SECTIONS, homeOrder()
 
 ### Community 100 - "counter/page.tsx"
-Cohesion: 0.10
-Nodes (33): dynamic, LoginPage(), metadata, safeNext(), art(), dayLine(), dynamic, HELLO (+25 more)
+Cohesion: 0.11
+Nodes (28): art(), dayLine(), dynamic, HELLO, hourNow(), LINE, metadata, Part (+20 more)
 
 ### Community 102 - "Three-stamp login sheet (phone, code, name/face)"
 Cohesion: 0.40
@@ -595,8 +590,8 @@ Cohesion: 0.27
 Nodes (7): Bar(), fa(), MOOD_FA, SurveyResults(), ACTIONS, VoiceDoc, @payloadcms/ui
 
 ### Community 114 - "Shell.tsx"
-Cohesion: 0.10
-Nodes (25): CounterLayout(), metadata, viewport, dynamic, displayFa, displayLatin, fontVariables, serifFa (+17 more)
+Cohesion: 0.09
+Nodes (27): CounterLayout(), metadata, viewport, dynamic, displayFa, displayLatin, fontVariables, serifFa (+19 more)
 
 ### Community 117 - "@playwright/test"
 Cohesion: 0.09
@@ -619,8 +614,8 @@ Cohesion: 0.40
 Nodes (5): scripts, dev, start, test, typecheck
 
 ### Community 126 - "[locale]/layout.tsx"
-Cohesion: 0.09
-Nodes (27): generateMetadata(), SiteLayout(), viewport, defaultLocale, isLocale(), Locale, localeMeta, locales (+19 more)
+Cohesion: 0.10
+Nodes (25): generateMetadata(), generateMetadata(), SiteLayout(), viewport, defaultLocale, isLocale(), Locale, localeMeta (+17 more)
 
 ### Community 128 - "logout/route.ts"
 Cohesion: 0.67
@@ -646,18 +641,18 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `Gramophone.tsx`, `security.ts`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `apps_web_src_payload_types`, `TicketBooth.tsx`, `keys.ts`, `PhoneCorner.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `faNum`, `ItemRow.tsx`, `track`, `MenuDesk.tsx`, `PasswordForm.tsx`, `counter/actions.ts`, `MenuExperience.tsx`, `useToast`, `Crate.tsx`, `VoiceRecorder.tsx`, `trayStore.ts`, `route.tsx`, `toFaDigits`, `members/me/route.ts`, `SurveyRunner.tsx`, `EngineRoom.tsx`, `passes.ts`, `engine/server.ts`, `web/package.json`, `reports/page.tsx`, `[locale]/menu/page.tsx`, `RecordFlow.tsx`, `SignboardRoom.tsx`, `ref_vitest`, `next.config.ts`, `SectionGate.tsx`, `site.ts`, `surveys/queries.ts`, `counter/page.tsx`, `engine/page.tsx`, `CardStamp.tsx`, `proxy.ts`, `Shell.tsx`, `serverErrors.ts`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.267) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `Gramophone.tsx`, `security.ts`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `apps_web_src_payload_types`, `TicketBooth.tsx`, `keys.ts`, `PhoneCorner.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `faNum`, `ItemRow.tsx`, `track`, `MenuDesk.tsx`, `PasswordForm.tsx`, `counter/actions.ts`, `MenuExperience.tsx`, `useToast`, `Crate.tsx`, `VoiceRecorder.tsx`, `[locale]/menu/page.tsx`, `trayStore.ts`, `route.tsx`, `toFaDigits`, `members/me/route.ts`, `SurveyRunner.tsx`, `EngineRoom.tsx`, `passes.ts`, `engine/server.ts`, `web/package.json`, `reports/page.tsx`, `RecordFlow.tsx`, `SignboardRoom.tsx`, `ref_vitest`, `next.config.ts`, `SectionGate.tsx`, `surveys/queries.ts`, `counter/page.tsx`, `engine/page.tsx`, `CardStamp.tsx`, `proxy.ts`, `Shell.tsx`, `serverErrors.ts`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.274) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.12222222222222222 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `PasswordForm.tsx` to `notes.ts`, `Gramophone.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `passes.ts`, `TicketBooth.tsx`, `PhoneCorner.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `persian.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `faNum`, `menu/queries.ts`, `ItemRow.tsx`, `track`, `MenuDesk.tsx`, `counter/actions.ts`, `MenuExperience.tsx`, `useToast`, `Crate.tsx`, `VoiceRecorder.tsx`, `seo-round2.test.ts`, `trayStore.ts`, `toFaDigits`, `Booth.tsx`, `SurveyRunner.tsx`, `next`, `Browse.tsx`, `EngineRoom.tsx`, `passes.ts`, `web/package.json`, `player.ts`, `RecordFlow.tsx`, `SignboardRoom.tsx`, `Insights.tsx`, `counter/page.tsx`, `engine/page.tsx`, `PricesRoom.tsx`, `CardStamp.tsx`, `SurveyResults.tsx`, `Shell.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
+- **Why does `react` connect `PasswordForm.tsx` to `notes.ts`, `Gramophone.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `passes.ts`, `TicketBooth.tsx`, `keys.ts`, `PhoneCorner.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `persian.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `faNum`, `menu/queries.ts`, `ItemRow.tsx`, `track`, `MenuDesk.tsx`, `counter/actions.ts`, `MenuExperience.tsx`, `useToast`, `Crate.tsx`, `VoiceRecorder.tsx`, `trayStore.ts`, `route.tsx`, `toFaDigits`, `Booth.tsx`, `SurveyRunner.tsx`, `next`, `Browse.tsx`, `EngineRoom.tsx`, `passes.ts`, `web/package.json`, `player.ts`, `RecordFlow.tsx`, `SignboardRoom.tsx`, `Insights.tsx`, `counter/page.tsx`, `engine/page.tsx`, `PricesRoom.tsx`, `CardStamp.tsx`, `SurveyResults.tsx`, `Shell.tsx`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
 - **Should `security.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10434782608695652 - nodes in this community are weakly interconnected._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `logout/route.ts`, `notes.ts`, `security.ts`, `members/server.ts`, `journal/[slug]/page.tsx`, `apps_web_src_payload_types`, `TicketBooth.tsx`, `keys.ts`, `WritingDesk.tsx`, `[locale]/page.tsx`, `faNum`, `menu/queries.ts`, `MenuDesk.tsx`, `counter/actions.ts`, `useToast`, `Crate.tsx`, `seo-round2.test.ts`, `route.tsx`, `toFaDigits`, `members/me/route.ts`, `next`, `passes.ts`, `engine/server.ts`, `src/constants.ts`, `SignboardRoom.tsx`, `site.ts`, `surveys/queries.ts`, `engine/page.tsx`, `PricesRoom.tsx`, `proxy.ts`, `Shell.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Why does `getPayloadClient` connect `getPayloadClient` to `logout/route.ts`, `notes.ts`, `security.ts`, `members/server.ts`, `journal/[slug]/page.tsx`, `apps_web_src_payload_types`, `TicketBooth.tsx`, `keys.ts`, `WritingDesk.tsx`, `[locale]/page.tsx`, `faNum`, `menu/queries.ts`, `MenuDesk.tsx`, `counter/actions.ts`, `useToast`, `Crate.tsx`, `[locale]/menu/page.tsx`, `route.tsx`, `toFaDigits`, `members/me/route.ts`, `next`, `passes.ts`, `engine/server.ts`, `src/constants.ts`, `SignboardRoom.tsx`, `llms.ts`, `surveys/queries.ts`, `engine/page.tsx`, `PricesRoom.tsx`, `proxy.ts`, `Shell.tsx`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

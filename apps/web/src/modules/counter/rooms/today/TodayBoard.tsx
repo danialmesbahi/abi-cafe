@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
-import { Sheet, faNum, useToast } from '../kit'
+import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
@@ -11,7 +11,7 @@ import styles from './today.module.css'
 
 /** One thing that can run out today: a drink or dish, or one option of a shelf («شیر بادام»). */
 type Entry =
-  | { kind: 'item'; key: string; id: number; title: string; thumb: string | null; group: number; hay: Haystack; season?: string }
+  | { kind: 'item'; key: string; id: number; title: string; thumb: string | null; group: number; hay: Haystack; season?: string; item: BoardItem }
   | { kind: 'opt'; key: string; shelf: number; id: string; title: string; group: number; hay: Haystack }
 type Group = { key: number; title: string; ink: string; entries: Entry[] }
 type Out = { today: boolean; lasting: boolean }
@@ -45,7 +45,7 @@ export function TodayBoard({ board }: { board: Board }) {
         key: c.id,
         title: c.title,
         ink: c.ink,
-        entries: c.items.map((i): Entry => ({ kind: 'item', key: `i${i.id}`, id: i.id, title: i.title, thumb: i.thumb, group: c.id, hay: haystack(i.title, i.latin), ...(i.season ? { season: i.season } : {}) })),
+        entries: c.items.map((i): Entry => ({ kind: 'item', key: `i${i.id}`, id: i.id, title: i.title, thumb: i.thumb, group: c.id, hay: haystack(i.title, i.latin), item: i, ...(i.season ? { season: i.season } : {}) })),
       })),
       ...board.shelves.map((s) => ({
         key: -s.id,
@@ -60,6 +60,12 @@ export function TodayBoard({ board }: { board: Board }) {
   const groupOf = useMemo(() => new Map(groups.map((g) => [g.key, g])), [groups])
   const items = useMemo(() => board.categories.flatMap((c) => c.items), [board])
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items])
+  // how many drinks lean on each shelf, so «شیر بادام» says how much of the menu it touches
+  const uses = useMemo(() => {
+    const m = new Map<number, number>()
+    for (const i of items) for (const s of i.shelves) m.set(s, (m.get(s) ?? 0) + 1)
+    return m
+  }, [items])
   const firstShelf = board.shelves[0] ? -board.shelves[0].id : 0
 
   const [out, setOut] = useState<Record<string, Out>>(() => {
@@ -196,26 +202,62 @@ export function TodayBoard({ board }: { board: Board }) {
     if (m.getBoundingClientRect().top < under) window.scrollBy({ top: m.getBoundingClientRect().top - under - 8 })
   }, [searching, wide])
 
+  // the options of its shelves that ran out today: «امروز بدون شیر بادام» on the latte's row
+  const missing = (i: BoardItem) =>
+    board.shelves.flatMap((s) => (i.shelves.includes(s.id) ? s.options.filter((o) => out[`o${s.id}:${o.id}`]?.today).map((o) => o.label) : []))
+
+  /* a row: the drawing in its frame, what staff are asked about (price, versions, the menu's tags),
+     and one wide key that says the state in a word. Running out stamps «تموم» on the drawing. */
   const row = (e: Entry, withGroup = false) => {
     const off = isOut(e.key)
+    const lasting = off && out[e.key]!.lasting
     const g = groupOf.get(e.group)!
-    const special = e.kind === 'item' && specials[e.id]?.on
+    const i = e.kind === 'item' ? e.item : null
+    const special = i && specials[i.id]?.on
+    const lacks = i && !off ? missing(i) : []
+    const used = e.kind === 'opt' ? (uses.get(e.shelf) ?? 0) : 0
     return (
       <li key={e.key}>
         <button type="button" className={styles.row} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
-          <Mark e={e} ink={g.ink} />
+          <span className={styles.frame}>
+            <Mark e={e} ink={g.ink} />
+            {off && (
+              <span className={styles.stamp} aria-hidden="true">
+                <span>تموم</span>
+              </span>
+            )}
+          </span>
           <span className={styles.rowText}>
             <span className={styles.rowName}>
               {special && <Star />}
-              {e.title}
+              <span className={styles.rowTitle}>{e.title}</span>
             </span>
-            {(withGroup || (e.kind === 'item' && e.season) || (off && out[e.key]!.lasting)) && (
-              <small className={styles.rowSub}>{[withGroup && g.title, e.kind === 'item' && e.season, off && out[e.key]!.lasting && 'تا وقتی برگردانی'].filter(Boolean).join(' • ')}</small>
-            )}
+            <span className={styles.facts}>
+              {withGroup && <span>{g.title}</span>}
+              {i?.price && <span className={styles.price}>{toman(i.price)}</span>}
+              {i && i.variants.length > 0 && <span>{i.variants.join(' • ')}</span>}
+              {e.kind === 'opt' && used > 0 && <span>در {faNum(used)} نوشیدنی</span>}
+              {off ? (
+                <span className={styles.back}>{lasting ? 'تا وقتی برگردانی' : 'فردا صبح خودش برمی‌گردد'}</span>
+              ) : (
+                <>
+                  {i?.pick && <span className={styles.tag} data-tone="gold">پیشنهاد باریستا</span>}
+                  {i?.fresh && <span className={styles.tag}>تازه</span>}
+                  {i?.season && <span className={styles.tag}>{i.season}</span>}
+                </>
+              )}
+            </span>
+            {lacks.length > 0 && <span className={styles.lacks}>امروز بدون {lacks.join('، ')}</span>}
           </span>
-          <span className={styles.state} aria-hidden="true">
-            {off && <span className={styles.stateText}>تموم شد</span>}
-            <span className={styles.lever} />
+          <span className={styles.key} aria-hidden="true">
+            {off ? (
+              'تموم شد'
+            ) : (
+              <>
+                <i />
+                هست
+              </>
+            )}
           </span>
         </button>
       </li>
@@ -427,6 +469,9 @@ function Mark({ e, ink, small }: { e: Entry; ink: string; small?: boolean }) {
     </span>
   )
 }
+
+/** The price the way it is said at the counter: «۱۲۰ هزار», or the whole number when it is not round. */
+const toman = (n: number) => (n % 1000 === 0 ? `${faNum(n / 1000)} هزار` : `${faMoney(n)} تومان`)
 
 function Star() {
   return (

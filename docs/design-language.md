@@ -165,14 +165,18 @@ Four materials, each with one job and one share of a screen:
   the line (unheard voices first, `readHeard` in `tapes.ts`). Who is calling sits on the drawing itself, in a
   dark incoming-call strip on the floor under the table (cue, name, title, mood, length). Only its round cream
   key lifts the handset (never a tap on the drawing); while it rings, two cream ripples spread from the key's
-  centre (red stays the phone's own). Picked up, the strip shows the waveform; when the voice ends it offers
-  «نفر بعدی», which makes the next guest ring. The empty armchair is named «جای تو» on the drawing.
-  Beside it (under it on phones) is one phone card torn in two, never two look-alike boxes: «نوبت توست» with
+  centre (red stays the phone's own). The handset's flight is drawn frame by frame with the cord following it:
+  straight up off the cradle with a soft lift click (`sfx.lift`), then out and turned; the same key («گوشی را
+  بگذار») puts it back, with a small bounce and the clack (`sfx.clack`) as it lands. A voice that ends or is
+  paused elsewhere hangs up too. Picked up, the strip shows the waveform; when the voice ends it offers «نفر
+  بعدی», which makes the next guest ring. Nothing is written on the armchairs (no one sits there).
+  Beside it (under it below 1200px) is one phone card torn in two, never two look-alike boxes: «نوبت توست» with
   the red «حرفت را بزن» key above the perforation, and below it a navy stub whose whole face links to
-  `/voices`, its cover the next three cassettes off that shelf fanned like cards, and under the title the
-  guests on exactly those cassettes plus how many more voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its
-  own; the chair label and the card ask for an answer. Phones see the drawing square around the table; wide
-  screens see it 3:2 with the card as tall as the drawing.
+  `/voices`, its cover the next three cassettes off that shelf fanned like cards (a record sleeve, cover over
+  words, beside the drawing), and under the title the guests on exactly those cassettes plus how many more
+  voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
+  answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
+  stands beside it, as tall as it.
 - **«صندوق نظر آبی»** (the homepage's «نظرت را بگو», `modules/surveys/components/FeedbackBox`): the suggestion
   box every Iranian shop has on its wall («صندوق انتقادات و پیشنهادات»), drawn in the house style in the café's cobalt
   with a brass slot and padlock (`/brand/feedback/box-*.webp`, prompt `prompt-feedback-box.txt`); its cream plate is

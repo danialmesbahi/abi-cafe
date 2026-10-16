@@ -44,6 +44,13 @@ test('desktop home: full composition renders every section', async ({ page }) =>
   const corner = page.locator('section[data-slot="phone"]')
   await expect(corner.getByRole('link', { name: 'حرفت را بزن' })).toHaveAttribute('href', '/voices/record')
   await expect(corner.getByRole('link', { name: /بقیه صداها را بشنو/ })).toHaveAttribute('href', '/voices')
+  // one key lifts the handset and puts it back
+  const answer = corner.getByRole('button', { name: 'گوشی را بردار' })
+  if (await answer.count()) {
+    await answer.click()
+    await corner.getByRole('button', { name: 'گوشی را بگذار' }).click()
+    await expect(corner.getByRole('button', { name: /دوباره بردار|گوشی را بردار/ })).toBeVisible()
+  }
   // the journal starts off in the engine room and shows only with posts
   if (await page.locator('section[data-slot="journal"]').count()) {
     await expect(page.getByRole('heading', { name: 'تازه‌ها از آبی' })).toBeVisible()

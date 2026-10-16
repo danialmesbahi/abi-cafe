@@ -7,7 +7,8 @@ import { Waveform } from '@/ui/Waveform'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { lineUp, markHeard, readHeard } from '../tapes'
-import { setVoiceSteps, toggleVoice, usePlayer } from './player'
+import { setVoiceSteps, stopVoice, toggleVoice, usePlayer } from './player'
+import { clack, lift } from './sfx'
 import { Cassette } from './Cassette'
 import { nameOf, titleOf } from './TapeDeck'
 import s from './phonecorner.module.css'
@@ -22,13 +23,21 @@ const CORD_FROM = { x: 996, y: 902 }
 const CORD_TO = { x: 976, y: 862 }
 const HANDSET = { x: 957, y: 806, w: 219, h: 75 }
 const HANDSET_MID = { x: HANDSET.x + HANDSET.w / 2, y: HANDSET.y + HANDSET.h / 2 }
-const LIFT = { x: -90, y: -150, turn: -16 }
 
-const lifted = (p: { x: number; y: number }) => {
-  const a = (LIFT.turn * Math.PI) / 180
+type Pose = { x: number; y: number; turn: number }
+/** Where the handset is at t (0 on the cradle, 1 at the ear): it comes straight up off the cradle
+ *  first, the ear end tipping up a little, then swings out to the side and turns. */
+function pose(t: number): Pose {
+  const u = Math.max(0, Math.min(1, t))
+  const b = 2 * (1 - u) * u
+  const c = u ** 2
+  return { x: b * 6 + c * -96, y: b * -150 + c * -158, turn: -18 * u ** 1.6 + 6 * Math.sin(Math.PI * u) * (1 - u) }
+}
+const moved = (p: { x: number; y: number }, q: Pose) => {
+  const a = (q.turn * Math.PI) / 180
   const dx = p.x - HANDSET_MID.x
   const dy = p.y - HANDSET_MID.y
-  return { x: HANDSET_MID.x + dx * Math.cos(a) - dy * Math.sin(a) + LIFT.x, y: HANDSET_MID.y + dx * Math.sin(a) + dy * Math.cos(a) + LIFT.y }
+  return { x: HANDSET_MID.x + dx * Math.cos(a) - dy * Math.sin(a) + q.x, y: HANDSET_MID.y + dx * Math.sin(a) + dy * Math.cos(a) + q.y }
 }
 
 /** A coiled telephone cord between two points, hanging in a soft curve; the same number of
@@ -55,10 +64,14 @@ function cord(from: { x: number; y: number }, to: { x: number; y: number }, c: {
   return `M${pts.join('L')}`
 }
 const CORD_DOWN = cord(CORD_FROM, CORD_TO, { x: 880, y: 975 })
-const CORD_UP = cord(CORD_FROM, lifted(CORD_TO), { x: 860, y: 1000 })
+/** The cord for a pose: from the phone to wherever the handset is, sagging a little more as it goes. */
+const cordAt = (q: Pose, t: number) => cord(CORD_FROM, moved(CORD_TO, q), { x: 880 - 20 * t, y: 975 + 25 * t })
+const transformAt = (q: Pose) => `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.turn.toFixed(2)} ${HANDSET_MID.x} ${HANDSET_MID.y})`
+const easeOut = (x: number) => 1 - (1 - x) ** 2.2
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
 
-const HandsetIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+const HandsetIcon = ({ down = false }: { down?: boolean }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style={down ? { rotate: '135deg' } : undefined}>
     <path
       d="M6.6 3.2c.6-.4 1.4-.3 1.9.3l2 2.6c.4.6.4 1.4-.1 1.9l-1.2 1.2a12 12 0 0 0 5.6 5.6l1.2-1.2c.5-.5 1.3-.6 1.9-.1l2.6 2c.6.5.7 1.3.3 1.9l-1 1.6c-.6.9-1.7 1.4-2.8 1.1C10.9 18.6 5.4 13.1 3.9 7.1c-.3-1.1.2-2.2 1.1-2.8z"
       fill="currentColor"
@@ -70,14 +83,16 @@ const HandsetIcon = () => (
  * «گوشه تلفن» (the homepage): the café's phone corner, drawn from the real one: two empty
  * armchairs, the walnut slab table and the red phone between them. The phone rings with a guest
  * on the line (the ones this device has not heard first); lifting the handset plays their voice
- * through the site's one audio channel. When a voice ends nothing plays on its own: the empty
- * chair asks the guest to answer with a voice of their own.
+ * through the site's one audio channel, and putting it down (the same key) stops them. The handset
+ * really comes off the cradle and goes back with a clack. When a voice ends nothing plays on its
+ * own: the card beside the drawing asks the guest to answer with a voice of their own.
  */
 export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: number }) {
   const p = usePlayer()
   const [order, setOrder] = useState(voices)
   const [at, setAt] = useState(0)
   const [done, setDone] = useState<string | null>(null)
+  const [lifted, setLifted] = useState(false)
   const ended = useRef<string | null>(null)
 
   useEffect(() => {
@@ -96,8 +111,16 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
     toggleVoice(playable(v))
     markHeard(v.id)
   }
+  // the one key: lift the handset (play, or carry on), or put it back down (stop)
   const pickUp = () => {
     if (!current) return
+    if (lifted) {
+      // put down before the voice has even started? it must not start after the handset is back
+      if (active) stopVoice()
+      setLifted(false)
+      return
+    }
+    setLifted(true)
     if (active && !finished) toggleVoice(playable(current))
     else play(current)
   }
@@ -112,6 +135,7 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
     if (order.length < 2) return
     const i = (at + dir + order.length) % order.length
     setAt(i)
+    setLifted(true)
     play(order[i]!)
   }
 
@@ -131,8 +155,58 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
     setDone(current.id)
   }, [active, current, p.playing, p.progress])
 
-  const state = !current ? 'quiet' : finished ? 'done' : active ? (playing ? 'talking' : 'held') : 'ringing'
-  const up = state === 'talking' || state === 'held'
+  // a voice that stops on its own (it ended, or the mini player paused it) hangs the handset up
+  const wasPlaying = useRef(false)
+  useEffect(() => {
+    if (wasPlaying.current && !playing) setLifted(false)
+    wasPlaying.current = playing
+  }, [playing])
+
+  // the handset's flight, frame by frame, with its cord drawn to wherever it is: up off the cradle
+  // with a lift click, down with a small bounce and the clack exactly as it lands
+  const hand = useRef<SVGGElement>(null)
+  const wire = useRef<SVGPathElement>(null)
+  const pos = useRef(0)
+  useEffect(() => {
+    const to = lifted ? 1 : 0
+    if (pos.current === to) return
+    const from = pos.current
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const ms = still ? 0 : (lifted ? 820 : 560) * Math.abs(to - from)
+    const draw = (t: number, dip = 0) => {
+      pos.current = t
+      const q = pose(t)
+      q.y += dip
+      hand.current?.setAttribute('transform', transformAt(q))
+      wire.current?.setAttribute('d', cordAt(q, t))
+    }
+    if (lifted) lift()
+    let raf = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const x = ms ? Math.min(1, (now - start) / ms) : 1
+      const e = lifted ? easeOut(x) : easeInOut(x)
+      draw(from + (to - from) * e)
+      if (x < 1) raf = requestAnimationFrame(tick)
+      else if (!lifted) {
+        clack()
+        if (still) return draw(0)
+        // the cradle gives a little under it, then settles
+        const land = performance.now()
+        const bounce = (n: number) => {
+          const y = Math.min(1, (n - land) / 160)
+          draw(0, 7 * Math.sin(Math.PI * y))
+          if (y < 1) raf = requestAnimationFrame(bounce)
+        }
+        raf = requestAnimationFrame(bounce)
+      }
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [lifted])
+
+  const state = !current ? 'quiet' : finished ? 'done' : lifted ? 'talking' : active ? 'held' : 'ringing'
+  const inCall = state === 'talking' || state === 'held'
   const name = current ? nameOf(current) : ''
 
   // the shelf's cover: the next three tapes on /voices in their own mood shells, and under it the
@@ -173,28 +247,17 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
           </picture>
           {/* the handset and its cord, in the drawing's own coordinates (only the call's key lifts it) */}
           <svg viewBox={`0 0 ${W} ${H}`} className={s.layer} aria-hidden="true">
-            <path className={s.cord} d={up ? CORD_UP : CORD_DOWN} style={{ d: `path('${up ? CORD_UP : CORD_DOWN}')` } as React.CSSProperties} />
-            <g
-              className={s.handset}
-              style={
-                {
-                  transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px`,
-                  '--lift': `translate(${LIFT.x}px, ${LIFT.y}px) rotate(${LIFT.turn}deg)`,
-                } as React.CSSProperties
-              }
-            >
-              <image href="/brand/voices/corner2-handset.webp" x={HANDSET.x} y={HANDSET.y} width={HANDSET.w} height={HANDSET.h} />
+            <path ref={wire} className={s.cord} d={CORD_DOWN} />
+            <g ref={hand}>
+              <g className={s.handset} style={{ transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px` }}>
+                <image href="/brand/voices/corner2-handset.webp" x={HANDSET.x} y={HANDSET.y} width={HANDSET.w} height={HANDSET.h} />
+              </g>
             </g>
             <g className={s.rings} style={{ transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px` }}>
               <path d={`M${HANDSET_MID.x - 140} ${HANDSET_MID.y - 30}c-18 18-18 52 0 70M${HANDSET_MID.x - 172} ${HANDSET_MID.y - 58}c-30 32-30 94 0 126M${HANDSET_MID.x + 140} ${HANDSET_MID.y - 30}c18 18 18 52 0 70M${HANDSET_MID.x + 172} ${HANDSET_MID.y - 58}c30 32 30 94 0 126`} />
             </g>
           </svg>
         </div>
-
-        {/* the empty chair across the table: the guest's own seat */}
-        <span className={s.chair} aria-hidden="true">
-          {state === 'done' ? 'جواب بده' : 'جای تو'}
-        </span>
 
         {/* the incoming call: who is on the line, on the drawing itself */}
         <section className={s.call} aria-label="پشت خط">
@@ -205,13 +268,10 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
                 type="button"
                 className={`btn btn--round ${state === 'talking' ? 'btn--ghost-light' : 'btn--cream'} ${s.answer}`}
                 onClick={pickUp}
-                aria-pressed={playing}
-                aria-label={state === 'talking' ? 'یک لحظه' : state === 'held' ? 'ادامه بده' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
+                aria-label={state === 'talking' ? 'گوشی را بگذار' : state === 'held' ? 'دوباره بردار' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
               >
                 {state === 'talking' ? (
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-                  </svg>
+                  <HandsetIcon down />
                 ) : state === 'done' ? (
                   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                     <path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z" fill="currentColor" />
@@ -226,11 +286,11 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
                   <span className={s.cueDot} aria-hidden="true" />
                   {state === 'ringing' && 'زنگ می‌زند…'}
                   {state === 'talking' && 'پشت خط است'}
-                  {state === 'held' && 'گوشی دستت است'}
+                  {state === 'held' && 'گوشی را گذاشتی'}
                   {state === 'done' && 'حرفش تمام شد'}
                 </p>
                 <p className={s.caller}>{name}</p>
-                {up ? (
+                {inCall ? (
                   <div className={s.voice} dir="ltr">
                     <Waveform peaks={current.peaks} progress={p.progress} height={26} color="#fff" rest="rgb(255 255 255 / 0.28)" />
                     <span className="num">{formatDuration(p.progress * current.durationMs)}</span>
@@ -263,7 +323,7 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
       {/* the phone card: your turn above the tear, the shelf of the other voices below it */}
       <div className={s.ticket}>
         <section className={s.turn} aria-labelledby="seat-title">
-          <p className={s.turnCue}>{state === 'done' ? `جواب ${name} را بده` : 'صندلی روبه‌رو خالی است'}</p>
+          <p className={s.turnCue}>{state === 'done' ? `جواب ${name} را بده` : 'حرفی داری؟'}</p>
           <h3 id="seat-title" className={s.turnTitle}>
             نوبت توست
           </h3>

@@ -2,7 +2,7 @@
 
 /**
  * The red phone's small sounds, made on the spot with Web Audio (no files): the dial's pulses
- * as it runs back, the beep before you speak, the clack of hanging up. Quiet, short, and only
+ * as it runs back, the beep before you speak, the lift and the clack of the handset. Quiet, short, and only
  * ever after a press (browsers allow sound only from a gesture anyway).
  */
 let ctx: AudioContext | null = null
@@ -63,6 +63,13 @@ export const beep = () => tone(1000, 0, 0.42, 0.06)
 
 /** Iran's dial tone (425 Hz), a short breath of it when the handset is lifted. */
 export const dialTone = () => tone(425, 0, 0.9, 0.035)
+
+/** The handset coming off its cradle: the hook switch springs up under it, a soft plastic knock. */
+export function lift() {
+  click(0, 0.05)
+  tone(150, 0.01, 0.07, 0.03, 'triangle')
+  click(0.045, 0.035)
+}
 
 /** The handset dropping back on its cradle. */
 export function clack() {

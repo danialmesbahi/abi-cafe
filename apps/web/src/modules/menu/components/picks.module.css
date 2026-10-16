@@ -1,5 +1,5 @@
-/* The homepage's picks (HomePicks.tsx): the menu's own grid and cards, plus a short note when
-   a drink goes on the tray from here. */
+/* The homepage's picks (HomePicks.tsx): the menu's own list of cards (itemRow.module.css), plus a
+   short note when a drink goes on the tray from here. */
 .grid {
   padding-block-start: var(--s4);
 }

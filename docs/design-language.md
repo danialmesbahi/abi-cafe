@@ -183,19 +183,20 @@ Four materials, each with one job and one share of a screen:
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
 - **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`): the ways to tell the
-  café something (`surveys/ways.ts`), laid out so a guest finds theirs at a glance. Every tile reads the same way:
-  the wish it answers in brass («یک دقیقه وقت داری؟», «حرفت در نوشتن جا نمی‌شود؟», «جواب می‌خواهی؟»), what you do
-  in Lalezar, short outlined facts (how long, who sees it), one key, and a line on what happens after it. Tiles are
-  the site's cards (navy ink outline, 24px corner) on the four materials. Telling the café: the survey (white, the
-  postcard's airmail edge and an airmail postcard, the tall tile on the reading side; its first question is answered
-  in place with the site's toggles and the survey opens on its second, `surveys/handoff.ts`), a voice (cream; the red
-  phone drawn twice, at rest and picked up, `phone-rest`/`phone-up`, crossfaded on hover or focus, and on touch as the
-  tile scrolls in; the three steps numbered, the first in the phone's red), and a direct message (sky; a little
-  Instagram thread: the café's avatar in Instagram's story ring, the only place its colours appear, a greeting bubble
-  and a message bar). Telling everyone closes the section as a navy band: a review on Google Maps, saffron stars,
-  a folded map of the coast, to the café's page from «سر در» (else a search). Single-way tiles are pressable all over.
-  A way that does not exist has no tile. Map reviews are never offered only to happy guests (Google forbids review
-  gating). The café's address and hours are not repeated here: they live in the footer and the schema on every page.
+  café something (`surveys/ways.ts`), kept short: on wide screens the three ways of telling the café stand in one
+  row and a slim navy band closes the section; phones get one compact column. Every tile reads the same way: the wish
+  it answers in brass («یک دقیقه وقت داری؟», «حرفت در نوشتن جا نمی‌شود؟», «جواب می‌خواهی؟»), what you do in Lalezar,
+  short outlined facts (how long, who sees it), one key, and a line on what happens after it; its object sits in the
+  far top corner. Tiles are the site's cards on the four materials. The survey: white with the postcard's airmail
+  edge, its first question answered in place with the site's toggles, then the survey opens on its second
+  (`surveys/handoff.ts`). The voice: cream; the red phone drawn twice, at rest and picked up (`phone-rest`/`phone-up`),
+  crossfaded on hover or focus and on touch as the tile scrolls in. Instagram: sky, its own glyph on its own gradient,
+  and the café's real profile as Instagram shows it, its picture in the story ring and its display name, read from the
+  public profile page (`modules/site/instagram.ts`, kept 12 hours, served from `/api/public/instagram/avatar` because
+  Instagram's links expire and Instagram is filtered in Iran; when it cannot be reached, the last saved copy stands in).
+  Telling everyone: a review on Google Maps, saffron stars, a folded map, to the café's page from «سر در» (else a
+  search). Single-way tiles are pressable all over; a way that does not exist has no tile. Map reviews are never
+  offered only to happy guests (Google forbids review gating). The address and hours live in the footer and schema.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a

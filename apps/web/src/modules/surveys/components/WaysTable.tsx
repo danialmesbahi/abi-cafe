@@ -7,17 +7,17 @@ import { FirstAsk } from './FirstAsk'
 import styles from './waysTable.module.css'
 
 export type Way =
-  | { key: 'survey'; surveyId: string; slug: string; title: string; count: number; first?: PublicQuestion; then: string[] }
+  | { key: 'survey'; surveyId: string; slug: string; title: string; count: number; first?: PublicQuestion }
   | { key: 'voice'; minutes: number }
   | { key: 'map'; href: string; city: string }
-  | { key: 'insta'; handle: string; href: string }
+  | { key: 'insta'; handle: string; href: string; name?: string; avatar?: string }
 
 /**
- * «به آبی بگو»: a tile for each real way to tell the café something. Every tile is read the same
- * way, so a guest can tell at a glance which one is theirs: the wish it answers («یک دقیقه وقت
- * داری؟»), what they will do, how long it takes and who will see it, then one key and what happens
- * after it. The first three are told to the café (the survey, a voice, a direct message); the last,
- * a review on Google Maps, is told to everyone, so it closes the section as its own band.
+ * «به آبی بگو»: a tile for each real way to tell the café something, side by side in one row so
+ * the section stays short. Every tile reads the same way, so a guest finds theirs at a glance: the
+ * wish it answers («یک دقیقه وقت داری؟»), what they do, how long and who sees it, one key, and
+ * what happens after it. The first three are told to the café; a review on Google Maps is told to
+ * everyone, so it closes the section as a slim band.
  * Server-rendered; only the survey's first question runs in the browser.
  */
 export function WaysTable({ ways, head }: { ways: Way[]; head: ReactNode }) {
@@ -27,7 +27,7 @@ export function WaysTable({ ways, head }: { ways: Way[]; head: ReactNode }) {
     <div className={styles.table}>
       {head}
       {toUs.length > 0 && (
-        <ul className={styles.tiles} data-n={toUs.length} data-survey={toUs[0].key === 'survey' || undefined}>
+        <ul className={styles.tiles} data-n={toUs.length}>
           {toUs.map((w) => (
             <li key={w.key} className={styles.tile} data-way={w.key}>
               <Tile way={w} />
@@ -51,45 +51,38 @@ function Facts({ items }: { items: string[] }) {
   )
 }
 
+const art = (name: string, cls: string, sizes = '(min-width: 900px) 112px, 88px') => (
+  <img className={cls} src={`/brand/feedback/${name}-480.webp`} srcSet={`/brand/feedback/${name}-480.webp 480w, /brand/feedback/${name}-800.webp 800w`} sizes={sizes} alt="" width={480} height={480} loading="lazy" decoding="async" />
+)
+
 function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
   switch (way.key) {
     case 'survey': {
       const promptId = 'way-survey-q'
       return (
         <>
-          <img className={styles.postcard} src="/brand/feedback/survey-480.webp" srcSet="/brand/feedback/survey-480.webp 480w, /brand/feedback/survey-800.webp 800w" sizes="(min-width: 900px) 240px, 120px" alt="" width={480} height={480} loading="lazy" decoding="async" />
-          <div className={styles.body}>
-            <p className={styles.wish}>یک دقیقه وقت داری؟</p>
-            <Facts items={[`${toFaDigits(way.count)} پرسش کوتاه`, 'بی‌نام', 'فقط ما می‌خوانیم']} />
-            {way.first ? (
-              <>
-                <h3 id={promptId} className={`${styles.h3} ${styles.big}`}>
-                  {way.first.prompt}
-                </h3>
-                <FirstAsk surveyId={way.surveyId} slug={way.slug} question={way.first} promptId={promptId} />
-                <p className={styles.next}>
-                  یکی را بزن؛ بقیه پرسش‌ها از همین‌جا ادامه دارد. <Link href={`/surveys/${way.slug}`}>از اول شروع کن</Link>
-                </p>
-                {way.then.length > 0 && (
-                  <div className={styles.then}>
-                    <p className={styles.thenHead}>بعدش می‌پرسیم</p>
-                    <ol start={2}>
-                      {way.then.map((q) => (
-                        <li key={q}>{q}</li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <h3 className={`${styles.h3} ${styles.big}`}>{way.title}</h3>
-                <Link href={`/surveys/${way.slug}`} className={`btn ${styles.key}`}>
-                  شروع <span className="arrow arrow--fwd" aria-hidden="true" />
-                </Link>
-              </>
-            )}
-          </div>
+          {art('survey', styles.art)}
+          <p className={styles.wish}>یک دقیقه وقت داری؟</p>
+          {way.first ? (
+            <h3 id={promptId} className={styles.h3}>
+              {way.first.prompt}
+            </h3>
+          ) : (
+            <h3 className={styles.h3}>{way.title}</h3>
+          )}
+          <Facts items={[`${toFaDigits(way.count)} پرسش کوتاه`, 'بی‌نام', 'فقط ما می‌خوانیم']} />
+          {way.first ? (
+            <>
+              <FirstAsk surveyId={way.surveyId} slug={way.slug} question={way.first} promptId={promptId} />
+              <p className={styles.next}>
+                یکی را بزن؛ بقیه پرسش‌ها از همین‌جا ادامه دارد. <Link href={`/surveys/${way.slug}`}>از اول</Link>
+              </p>
+            </>
+          ) : (
+            <Link href={`/surveys/${way.slug}`} className={`btn ${styles.key}`}>
+              شروع <span className="arrow arrow--fwd" aria-hidden="true" />
+            </Link>
+          )}
         </>
       )
     }
@@ -97,67 +90,54 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
       return (
         <>
           <Phone />
-          <div className={styles.body}>
-            <p className={styles.wish}>حرفت در نوشتن جا نمی‌شود؟</p>
-            <h3 className={styles.h3}>با صدای خودت بگو</h3>
-            <Facts items={[`تا ${toFaDigits(way.minutes)} دقیقه`, 'شنیده شدنش با خودت']} />
-            <ol className={styles.steps} aria-label="چطور">
-              <li>گوشی را بردار</li>
-              <li>حرفت را بزن</li>
-              <li>گوش بده و بفرست</li>
-            </ol>
-            <Link href="/voices/record" className={`btn btn--clay ${styles.key} ${styles.stretch}`}>
-              گوشی را بردار
-            </Link>
-          </div>
+          <p className={styles.wish}>حرفت در نوشتن جا نمی‌شود؟</p>
+          <h3 className={styles.h3}>با صدای خودت بگو</h3>
+          <Facts items={[`تا ${toFaDigits(way.minutes)} دقیقه`, 'شنیده شدنش با خودت']} />
+          <Link href="/voices/record" className={`btn btn--clay ${styles.key} ${styles.stretch}`}>
+            گوشی را بردار
+          </Link>
+          <p className={styles.next}>بردار، حرفت را بزن، گوش بده و بفرست.</p>
         </>
       )
     case 'insta':
       return (
-        <div className={styles.body}>
+        <>
+          <InstaGlyph className={styles.glyph} />
           <p className={styles.wish}>جواب می‌خواهی؟</p>
-          <h3 className={styles.h3}>در دایرکت اینستاگرام بپرس</h3>
-          {/* a direct message thread as Instagram draws one: who, their line, and a message to send */}
-          <div className={styles.dm} aria-hidden="true">
-            <div className={styles.dmHead}>
-              <span className={styles.ring}>
-                <img src="/brand/logo-mark.svg" alt="" width={22} height={24} />
-              </span>
-              <span className={styles.dmWho}>
-                <b className="latin" dir="ltr">
-                  {way.handle}
-                </b>
-                <small>کافه آبی</small>
-              </span>
-              <InstaGlyph className={styles.dmGlyph} />
-            </div>
-            <p className={styles.bubble}>سلام! سؤال، پیشنهاد یا هر حرفی داری همین‌جا بنویس.</p>
-            <p className={styles.compose}>
-              <span>پیام…</span>
-              <b>بفرست</b>
-            </p>
+          <h3 className={styles.h3}>در دایرکت بپرس</h3>
+          {/* the café's real profile, as Instagram shows it at the top of a direct message */}
+          <div className={styles.profile}>
+            <span className={styles.ring}>
+              <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={80} height={80} loading="lazy" decoding="async" data-own={!way.avatar || undefined} />
+            </span>
+            <span className={styles.who}>
+              <b>{way.name ?? 'کافه آبی'}</b>
+              <small className="latin" dir="ltr">
+                @{way.handle}
+              </small>
+            </span>
           </div>
           <a href={way.href} className={`btn ${styles.key} ${styles.stretch}`} rel="noopener" target="_blank">
             <InstaGlyph className={styles.keyGlyph} />
             پیام در دایرکت
           </a>
-          <p className={styles.next}>اینستاگرام باز می‌شود و پیامت مستقیم به خود ما می‌رسد.</p>
-        </div>
+          <p className={styles.next}>اینستاگرام باز می‌شود و پیامت به خود ما می‌رسد.</p>
+        </>
       )
   }
 }
 
-/** Telling everyone: a review on Google Maps, as the band that closes the section. */
+/** Telling everyone: a review on Google Maps, as the slim band that closes the section. */
 function MapBand({ way }: { way: Extract<Way, { key: 'map' }> }) {
   return (
     <section className={styles.band} aria-labelledby="way-map-title">
-      <img className={styles.map} src="/brand/feedback/map-480.webp" srcSet="/brand/feedback/map-480.webp 480w, /brand/feedback/map-800.webp 800w" sizes="(min-width: 900px) 220px, 140px" alt="" width={480} height={480} loading="lazy" decoding="async" />
-      <div className={styles.bandBody}>
+      {art('map', styles.map, '(min-width: 900px) 120px, 80px')}
+      <div className={styles.bandWords}>
         <p className={styles.wish}>دوست داری بقیه هم بدانند؟</p>
         <h3 id="way-map-title" className={styles.h3}>
           در گوگل مپ برای آبی بنویس
         </h3>
-        <p className={styles.text}>چند ستاره و چند خط از تجربه‌ات، به کسی که دنبال یک کافه در {way.city} می‌گردد کمک می‌کند ما را پیدا کند.</p>
+        <p className={styles.bandText}>چند ستاره و چند خط، به کسی که دنبال کافه‌ای در {way.city} می‌گردد کمک می‌کند ما را پیدا کند.</p>
       </div>
       <div className={styles.bandAct}>
         <span className={styles.stars} aria-hidden="true">
@@ -170,20 +150,19 @@ function MapBand({ way }: { way: Extract<Way, { key: 'map' }> }) {
         <a href={way.href} className={`btn btn--cream ${styles.key} ${styles.stretch}`} rel="noopener" target="_blank">
           نوشتن نظر در گوگل مپ
         </a>
-        <p className={styles.next}>گوگل مپ باز می‌شود؛ ستاره بده و بنویس.</p>
       </div>
     </section>
   )
 }
 
-/** The red phone: at rest on its cradle, and picked up, ready to talk (shown on touch, hover or focus). */
+/** The red phone: at rest on its cradle, and picked up, ready to talk (on touch, hover or focus). */
 function Phone() {
   const img = (state: 'rest' | 'up') => (
     <img
       className={state === 'rest' ? styles.phoneRest : styles.phoneUp}
       src={`/brand/feedback/phone-${state}-480.webp`}
       srcSet={`/brand/feedback/phone-${state}-480.webp 480w, /brand/feedback/phone-${state}-800.webp 800w`}
-      sizes="(min-width: 900px) 200px, 132px"
+      sizes="(min-width: 900px) 150px, 112px"
       alt=""
       width={480}
       height={480}

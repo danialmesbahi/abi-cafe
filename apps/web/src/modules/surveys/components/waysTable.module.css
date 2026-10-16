@@ -1,10 +1,9 @@
-/* «به آبی بگو»: the ways to tell the café something. Every tile reads the same way: the wish it
-   answers (brass), what you do (Lalezar), short facts (how long, who sees it), one key, and a
-   line on what happens next. Tiles are the site's cards: navy ink outline, 24px corner, each on
-   one of the four materials. Telling the café (survey, voice, direct message) sits in the table;
-   telling everyone (Google Maps) closes the section as a navy band.
-   Wide: the survey is the tall tile on the reading side, voice and DM stacked beside it, the band
-   under them. Phones: one column in the same order. */
+/* «به آبی بگو»: the ways to tell the café something, kept short. Every tile reads the same way:
+   the wish it answers (brass), what you do (Lalezar), short facts (how long, who sees it), one
+   key, and a line on what happens next; its object sits in the tile's far top corner. Tiles are
+   the site's cards (navy ink outline, 24px corner) on the four materials. The three ways of telling
+   the café stand in one row on wide screens; a slim navy band for telling everyone (Google Maps)
+   closes the section. Phones: one column, each tile compact. */
 
 /* ─── the head */
 .table {
@@ -13,75 +12,81 @@
 }
 .head {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.3rem;
   max-width: 46rem;
 }
 .title {
   margin: 0;
-  font-size: clamp(2rem, 7vw, 3rem);
+  font-size: clamp(1.9rem, 6.5vw, 2.8rem);
   line-height: 1.2;
   color: var(--abi-900);
   text-wrap: balance;
 }
 .lede {
-  margin: 0.15rem 0 0;
-  max-width: 48ch;
+  margin: 0.1rem 0 0;
+  max-width: 52ch;
   color: var(--abi-900);
   opacity: 0.86;
 }
 
-/* ─── the table */
+/* ─── the row of tiles */
 .tiles {
   display: grid;
-  gap: var(--s2);
+  gap: var(--s1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 @media (min-width: 900px) {
   .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s3);
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: var(--s2);
   }
-  .tiles[data-survey][data-n='3'] .tile[data-way='survey'] {
-    grid-row: span 2;
+  .tiles[data-n='3'] {
+    /* the survey answers in place, so it gets a little more room */
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
   }
-  .tiles:not([data-survey]) .tile:only-child,
-  .tiles[data-n='1'] .tile {
-    grid-column: 1 / -1;
+  .tiles[data-n='2'] {
+    --cols: 2;
+  }
+  .tiles[data-n='1'] {
+    --cols: 1;
   }
 }
 
 .tile {
   --ground: var(--bone);
   position: relative;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
   min-width: 0;
-  padding: var(--s3) var(--s2) var(--s2);
+  padding: var(--s2) var(--s2) calc(var(--s2) - 0.1rem);
   border: 2px solid var(--abi-900);
   border-radius: var(--r-3);
   background: var(--ground);
   color: var(--abi-900);
   overflow: hidden;
   isolation: isolate;
-  box-shadow: 0 20px 34px -28px rgb(14 18 56 / 0.6);
+  box-shadow: 0 18px 30px -26px rgb(14 18 56 / 0.6);
   transition: transform 320ms var(--ease-light), box-shadow 320ms var(--ease-light);
 }
 @media (hover: hover) {
   .tile:has(.stretch):hover {
     transform: translateY(-3px);
-    box-shadow: 0 26px 38px -28px rgb(14 18 56 / 0.7);
+    box-shadow: 0 24px 34px -26px rgb(14 18 56 / 0.7);
   }
 }
 .tile[data-way='survey'] {
-  padding-block-start: calc(var(--s3) + 8px);
+  padding-block-start: calc(var(--s2) + 7px);
 }
 .tile[data-way='survey']::before {
   /* the survey postcard's airmail edge */
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 8px;
+  height: 7px;
   background: repeating-linear-gradient(-45deg, var(--red) 0 7px, var(--bone) 7px 11px, var(--tile) 11px 18px, var(--bone) 18px 22px);
 }
 .tile[data-way='voice'] {
@@ -92,22 +97,21 @@
 }
 @media (min-width: 900px) {
   .tile {
-    padding: var(--s4) var(--s3) var(--s3);
+    padding: var(--s3) var(--s3) var(--s2);
   }
   .tile[data-way='survey'] {
-    padding-block-start: calc(var(--s4) + 8px);
+    padding-block-start: calc(var(--s3) + 7px);
+  }
+  /* the keys line up along the row's foot */
+  .tile .key {
+    margin-block-start: auto;
   }
 }
 
-/* ─── a tile's words */
-.body {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 0.6rem;
-  align-content: start;
-  justify-items: start;
-  min-width: 0;
+/* ─── a tile's words; the first two lines keep clear of the object in the corner */
+.wish,
+.h3 {
+  padding-inline-end: var(--clear, 5.5rem);
 }
 .wish {
   margin: 0;
@@ -119,47 +123,37 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.4rem, 4.2vw, 1.75rem);
+  font-size: clamp(1.35rem, 4vw, 1.6rem);
   line-height: 1.4;
   color: inherit;
   text-wrap: balance;
 }
-.big {
-  font-size: clamp(1.6rem, 5vw, 2.15rem);
-}
-.text {
-  margin: 0;
-  max-width: 44ch;
-  font-size: 0.95rem;
-  line-height: 1.8;
-  opacity: 0.88;
-}
-/* how long, and who sees it: small labels with a dot between, never a separate colour */
+/* how long, and who sees it: small outlined labels, never a colour of their own */
 .facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .facts li {
-  padding: 0.12rem 0.65rem;
+  padding: 0.05rem 0.6rem;
   border: 1.5px solid rgb(27 37 99 / 0.2);
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.7;
   white-space: nowrap;
 }
 .key {
-  margin-block-start: 0.35rem;
+  margin-block-start: 0.15rem;
 }
 .next {
   margin: 0;
-  font-size: var(--step--1);
-  line-height: 1.8;
-  opacity: 0.78;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  opacity: 0.75;
 }
 .next a {
   color: inherit;
@@ -188,97 +182,31 @@
   outline-offset: 3px;
 }
 
-/* what the survey asks next, so the guest sees where the path goes (wide screens only) */
-.then {
-  display: none;
-}
-@media (min-width: 900px) {
-  .then {
-    display: grid;
-    gap: 0.45rem;
-    width: 100%;
-    margin-block-start: 0.6rem;
-    padding-block-start: 0.9rem;
-    border-block-start: 1.5px dashed rgb(27 37 99 / 0.2);
-  }
-  .thenHead {
-    margin: 0;
-    font-size: var(--step--1);
-    font-weight: 800;
-    color: var(--brass);
-  }
-  .then ol {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: q 1;
-  }
-  .then li {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    counter-increment: q;
-    font-size: 0.95rem;
-    opacity: 0.72;
-  }
-  .then li::before {
-    content: counter(q, persian);
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 1.6rem;
-    height: 1.9rem;
-    border: 1.5px dashed rgb(27 37 99 / 0.35);
-    border-radius: 2px;
-    background: var(--bone);
-    font-size: 0.75rem;
-    font-weight: 800;
-    /* the survey's progress stamps */
-  }
-}
-
-/* ─── the survey: the airmail postcard lies at the tile's far corner */
-.postcard {
+/* ─── the object in each tile's far top corner */
+.art {
   position: absolute;
-  z-index: 0;
-  inset-inline-end: -0.3rem;
-  top: 0.1rem;
-  width: 6.5rem;
+  z-index: -1;
+  inset-inline-end: 0.4rem;
+  top: 0.55rem;
+  width: 5.5rem;
   height: auto;
   rotate: 8deg;
   pointer-events: none;
   transition: transform 520ms var(--ease-stamp);
 }
-.tile[data-way='survey'] .body > :is(.wish, .facts) {
-  padding-inline-end: 6.5rem;
-}
-@media (min-width: 900px) {
-  .tile[data-way='survey'] {
-    padding-block-end: 11.5rem;
-  }
-  .postcard {
-    inset-block: auto -1rem;
-    inset-inline-end: 0.6rem;
-    width: 13.5rem;
-    rotate: -5deg;
-  }
-  .tile[data-way='survey'] .body > :is(.wish, .facts) {
-    padding-inline-end: 0;
-  }
-  .tile[data-way='survey']:hover .postcard {
-    transform: translateY(-6px) rotate(2deg);
+@media (hover: hover) {
+  .tile:hover .art {
+    transform: translateY(-4px) rotate(-4deg);
   }
 }
 
-/* ─── the voice: the red phone; it is picked up when the tile is touched, hovered or focused */
+/* the red phone: picked up when its tile is touched, hovered or focused */
 .phone {
   position: absolute;
-  z-index: 0;
-  inset-inline-end: 0.2rem;
-  bottom: 0;
-  width: 8.25rem;
+  z-index: -1;
+  inset-inline-end: 0;
+  top: 0;
+  width: 6.75rem;
   aspect-ratio: 1;
   pointer-events: none;
 }
@@ -292,7 +220,7 @@
 }
 .phoneUp {
   opacity: 0;
-  transform: translateY(4%);
+  transform: translateY(5%);
 }
 .tile:hover .phoneUp,
 .tile:focus-within .phoneUp,
@@ -331,7 +259,7 @@
   0%,
   55% {
     opacity: 0;
-    transform: translateY(4%);
+    transform: translateY(5%);
   }
   100% {
     opacity: 1;
@@ -347,78 +275,40 @@
     opacity: 0;
   }
 }
-.tile[data-way='voice'] .body > :is(.wish, .h3, .facts, .steps) {
-  padding-inline-end: 7.5rem;
-}
-@media (min-width: 900px) {
-  .phone {
-    width: 13.5rem;
-    inset-inline-end: 0.6rem;
-    bottom: 0.2rem;
-  }
-  .tile[data-way='voice'] .body > :is(.wish, .h3, .facts, .steps) {
-    padding-inline-end: 12.5rem;
-  }
-}
-/* the three steps of leaving a voice, in order */
-.steps {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0.1rem 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-.steps li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  counter-increment: step;
-}
-.steps li::before {
-  content: counter(step, persian);
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.45rem;
-  height: 1.45rem;
-  border-radius: 50%;
-  background: var(--abi-900);
-  color: var(--cream-soft);
-  font-size: 0.75rem;
-}
-.steps li:first-child::before {
-  background: var(--red);
-}
 
-/* ─── Instagram: a direct message thread as Instagram draws one */
-.dm {
-  display: grid;
-  gap: 0.6rem;
-  width: min(100%, 25rem);
-  margin-block: 0.15rem 0.1rem;
-  padding: 0.75rem;
-  border: 1.5px solid rgb(27 37 99 / 0.14);
-  border-radius: 1.1rem;
-  background: var(--bone);
-  box-shadow: 0 10px 22px -18px rgb(14 18 56 / 0.5);
+/* Instagram: its own glyph in the corner, and the café's real profile as Instagram shows it */
+.glyph {
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 1rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0.45rem;
+  border-radius: 0.8rem;
+  color: #fff;
+  /* Instagram's own gradient: the one place its colours appear, saying where this goes */
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+  rotate: 8deg;
 }
-.dmHead {
+.tile[data-way='insta'] {
+  --clear: 3.75rem;
+}
+.profile {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding-block-end: 0.55rem;
-  border-block-end: 1px solid rgb(27 37 99 / 0.1);
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid rgb(27 37 99 / 0.12);
+  border-radius: 1rem;
+  background: var(--bone);
 }
-/* the story ring is Instagram's own gradient: the one place its colours appear, saying where this goes */
 .ring {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 2.5px;
   border-radius: 50%;
   background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
@@ -426,168 +316,151 @@
 .ring img {
   width: 100%;
   height: 100%;
-  padding: 0.38rem;
   border: 2px solid var(--bone);
   border-radius: 50%;
-  background: var(--cream-soft);
+  object-fit: cover;
+  background: var(--bone);
 }
-.dmWho {
+.who {
   display: grid;
-  flex: 1;
   min-width: 0;
-  line-height: 1.35;
+  line-height: 1.4;
 }
-.dmWho b {
-  font-size: 0.9rem;
+.who b {
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.who small {
   justify-self: start;
-}
-.dmWho small {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   opacity: 0.7;
-}
-.dmGlyph {
-  flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
-}
-.bubble {
-  justify-self: start;
-  max-width: 85%;
-  margin: 0;
-  padding: 0.5rem 0.85rem;
-  border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
-  background: var(--sand);
-  font-size: 0.88rem;
-  line-height: 1.7;
-}
-[dir='rtl'] .bubble {
-  border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
-}
-.compose {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0.4rem 0.45rem 0.4rem 0.9rem;
-  border: 1.5px solid rgb(27 37 99 / 0.16);
-  border-radius: 999px;
-  font-size: 0.86rem;
-}
-[dir='rtl'] .compose {
-  padding: 0.4rem 0.9rem 0.4rem 0.45rem;
-}
-.compose span {
-  opacity: 0.55;
-}
-.compose b {
-  color: var(--abi-600);
-  font-size: 0.86rem;
 }
 .keyGlyph {
   width: 1.15em;
   height: 1.15em;
 }
 
-/* ─── telling everyone: the Google Maps band */
+/* ─── telling everyone: the slim Google Maps band */
 .band {
   position: relative;
   display: grid;
-  gap: var(--s2);
-  padding: var(--s3) var(--s2) var(--s3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  padding: var(--s2);
   border: 2px solid var(--abi-900);
   border-radius: var(--r-3);
   background: var(--abi-900);
   color: var(--cream-soft);
   overflow: hidden;
   isolation: isolate;
-  box-shadow: 0 20px 34px -28px rgb(14 18 56 / 0.6);
+  box-shadow: 0 18px 30px -26px rgb(14 18 56 / 0.6);
 }
 .band .wish {
   color: var(--saffron);
 }
-.bandBody,
-.bandAct {
-  position: relative;
-  z-index: 1;
+.bandWords {
   display: grid;
-  gap: 0.6rem;
-  justify-items: start;
+  gap: 0.3rem;
   min-width: 0;
 }
-.bandBody > :is(.wish, .h3) {
-  padding-inline-end: 6.5rem;
+.bandWords .wish,
+.bandWords .h3 {
+  padding-inline-end: 0;
+}
+.bandText {
+  display: none;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  opacity: 0.82;
+}
+.bandAct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  grid-column: 1 / -1;
 }
 .map {
-  position: absolute;
-  z-index: 0;
-  inset-inline-end: -0.4rem;
-  top: 0.4rem;
-  width: 7.5rem;
+  width: 4.75rem;
   height: auto;
-  rotate: 6deg;
+  rotate: -6deg;
+  grid-row: 1;
+  grid-column: 2;
   pointer-events: none;
   transition: transform 520ms var(--ease-stamp);
 }
 .stars {
   display: flex;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 .stars svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
   fill: var(--saffron);
   stroke: var(--abi-950);
   stroke-width: 1;
   stroke-linejoin: round;
 }
-.band .next {
-  opacity: 0.8;
-}
 @media (min-width: 900px) {
   .band {
-    /* words first on the reading side, the key, then the map at the far end */
-    grid-template-columns: minmax(0, 1fr) auto 11rem;
-    align-items: center;
+    /* words on the reading side, the stars and key, the map at the far end */
+    grid-template-columns: minmax(0, 1fr) auto 6.5rem;
     column-gap: var(--s4);
-    padding: var(--s3) var(--s4);
+    padding: var(--s2) var(--s4);
   }
-  .map {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    rotate: -4deg;
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .band:hover .map {
-    transform: translateY(-4px) rotate(3deg);
-  }
-  .bandBody {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .bandBody > :is(.wish, .h3) {
-    padding-inline-end: 0;
+  .bandText {
+    display: block;
   }
   .bandAct {
+    flex-direction: column;
     grid-column: 2;
     grid-row: 1;
-    justify-items: center;
-    text-align: center;
+  }
+  .map {
+    grid-column: 3;
+    width: 100%;
+  }
+  .band:hover .map {
+    transform: translateY(-4px) rotate(4deg);
   }
 }
 
-/* a narrow phone keeps each way short */
-@media (max-width: 479px) {
-  .steps {
+/* wide: the phone stands large in the voice tile's empty corner, beside its key */
+@media (min-width: 900px) {
+  .tile[data-way='voice'] {
+    --clear: 0;
+  }
+  .phone {
+    top: auto;
+    bottom: 0.2rem;
+    inset-inline-end: 0.4rem;
+    width: 9.5rem;
+  }
+}
+/* narrow phones: each way keeps its wish, name, facts and key */
+@media (max-width: 599px) {
+  .tile:not([data-way='survey']) .next,
+  .tile[data-way='insta'] .glyph {
     display: none;
+  }
+  .tile[data-way='insta'] {
+    --clear: 0;
+  }
+  .tile {
+    gap: 0.4rem;
+  }
+  .bandAct {
+    justify-content: space-between;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tile,
-  .postcard,
+  .art,
   .map,
   .phoneRest,
   .phoneUp {

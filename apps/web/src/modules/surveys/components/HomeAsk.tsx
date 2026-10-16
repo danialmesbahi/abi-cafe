@@ -1,5 +1,6 @@
 import { VOICE_LIMITS } from '@abi/contracts/constants'
 import type { SiteSetting } from '@/payload-types'
+import { getInstagramProfile } from '@/modules/site/instagram'
 import { isAskable } from '../handoff'
 import type { PublicSurvey } from '../queries'
 import { googleMapsReview, instagramDm } from '../ways'
@@ -11,15 +12,15 @@ import styles from './waysTable.module.css'
  * chosen survey (its first question answered in place), a voice, a review on Google Maps, a
  * direct message on Instagram. Renders nothing when there is no way at all.
  */
-export function HomeAsk({ survey, voices, site, titleId }: { survey?: PublicSurvey; voices: boolean; site: SiteSetting; titleId: string }) {
+export async function HomeAsk({ survey, voices, site, titleId }: { survey?: PublicSurvey; voices: boolean; site: SiteSetting; titleId: string }) {
   const first = survey?.questions[0]
   const city = site.city || 'بوشهر'
   const review = googleMapsReview([site.mapUrl, ...(site.profiles ?? []).map((p) => p.url)], site.name || 'کافه آبی', city)
   const ways: Way[] = [
-    ...(survey ? [{ key: 'survey' as const, surveyId: survey.id, slug: survey.slug, title: survey.title, count: survey.questions.length, first: first && isAskable(first) ? first : undefined, then: survey.questions.slice(1, 4).map((q) => q.prompt).filter(Boolean) }] : []),
+    ...(survey ? [{ key: 'survey' as const, surveyId: survey.id, slug: survey.slug, title: survey.title, count: survey.questions.length, first: first && isAskable(first) ? first : undefined }] : []),
     ...(voices ? [{ key: 'voice' as const, minutes: Math.round(VOICE_LIMITS.maxDurationMs / 60_000) }] : []),
     { key: 'map' as const, href: review, city },
-    ...(site.instagram ? [{ key: 'insta' as const, handle: site.instagram.replace(/^@/, ''), href: instagramDm(site.instagram) }] : []),
+    ...(site.instagram ? [await instaWay(site.instagram)] : []),
   ]
   if (!ways.length) return null
 
@@ -33,4 +34,14 @@ export function HomeAsk({ survey, voices, site, titleId }: { survey?: PublicSurv
     </header>
   )
   return <WaysTable ways={ways} head={head} />
+}
+
+/**
+ * Instagram as the café's real profile: its picture (always through our own origin, which falls back
+ * to the last saved copy) and its display name as Instagram has it, else the one it had when saved.
+ */
+async function instaWay(raw: string): Promise<Way> {
+  const profile = await getInstagramProfile(raw)
+  const handle = raw.replace(/^@/, '')
+  return { key: 'insta', handle, href: instagramDm(handle), name: profile?.name ?? 'گالری کافه آبی', avatar: '/api/public/instagram/avatar' }
 }

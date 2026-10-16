@@ -68,6 +68,27 @@
 .handset {
   transform-box: view-box;
 }
+.hBody {
+  fill: #dc4a2e;
+}
+.hRim {
+  fill: #f1dfbf;
+}
+.hShade {
+  fill: #b5341f;
+}
+.hShine {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.hLine {
+  fill: none;
+  stroke: #1d1f2e;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
 .cord {
   fill: none;
   stroke: #1d1f2e;
@@ -184,9 +205,7 @@
   position: absolute;
   inset-inline: 0;
   bottom: var(--s1);
-  width: fit-content;
-  min-width: min(16rem, calc(100% - 2 * var(--s1)));
-  max-width: calc(100% - 2 * var(--s1));
+  width: min(23rem, calc(100% - 2 * var(--s1)));
   margin-inline: auto;
   display: flex;
   align-items: center;
@@ -201,8 +220,7 @@
 @media (min-width: 960px) {
   .call {
     bottom: var(--s3);
-    min-width: 19rem;
-    max-width: min(30rem, calc(100% - 2 * var(--s3)));
+    width: min(27rem, calc(100% - 2 * var(--s3)));
     padding: 0.8rem;
     padding-inline: 1.1rem 1.4rem;
     gap: var(--s2);
@@ -210,53 +228,40 @@
 }
 /* the answer key and, while it rings, two soft cream ripples spreading from its very centre (the
    ripples hang on this holder, which is exactly the key's face, so they never drift off it) */
-.dial {
+/* the answer key is the site's own key (it lifts, leans toward the mouse, sinks when pressed);
+   while it rings, two soft cream ripples hang on the key itself, a circle round its face and the
+   base under it, so they move with it and always sit round what the eye sees */
+.answer {
   --btn-size: 3.25rem;
-  --depth-k: 4px;
-  position: relative;
-  flex: none;
-  display: grid;
-  width: var(--btn-size);
-  height: var(--btn-size);
 }
 @media (min-width: 960px) {
-  .dial {
+  .answer {
     --btn-size: 3.5rem;
   }
 }
-.dial::before,
-.dial::after {
+.answer::before,
+.answer::after {
   content: '';
   position: absolute;
-  /* a circle round the key's face and the base under it, so it sits round what the eye sees */
-  inset-inline-start: calc(var(--depth-k) / -2);
-  top: 0;
-  width: calc(var(--btn-size) + var(--depth-k));
-  height: calc(var(--btn-size) + var(--depth-k));
+  inset-inline-start: calc(-2px - var(--depth) / 2);
+  top: -2px;
+  width: calc(100% + 4px + var(--depth));
+  aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid rgb(244 229 191 / 0.75);
   opacity: 0;
   pointer-events: none;
 }
-.answer {
-  position: relative;
-  z-index: 1;
-  translate: none;
-}
-.answer:hover,
-.answer:focus-visible {
-  transform: none;
-}
-.corner[data-state='ringing'] .dial::before {
+.corner[data-state='ringing'] .answer::before {
   opacity: 0.6;
   scale: 1.14;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .corner[data-state='ringing'] .dial::before,
-  .corner[data-state='ringing'] .dial::after {
+  .corner[data-state='ringing'] .answer::before,
+  .corner[data-state='ringing'] .answer::after {
     animation: ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
   }
-  .corner[data-state='ringing'] .dial::after {
+  .corner[data-state='ringing'] .answer::after {
     animation-delay: 1.2s;
   }
 }

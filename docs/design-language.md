@@ -160,13 +160,14 @@ Four materials, each with one job and one share of a screen:
   the pointer and scroll.
 - **«گوشه تلفن»** (the homepage's voices, `modules/voices/components/PhoneCorner`): the café's real phone
   corner drawn from `references/12-14.jpg` (`/brand/voices/corner2-*`, prompt `prompt-voices-corner-2.txt`): two
-  empty bentwood armchairs, the walnut slab, the palm painting, the red phone. The handset is its own layer cut
-  from the same drawing and the coiled cord is drawn in code, so it stays attached. The phone rings with a guest on
+  empty bentwood armchairs, the walnut slab, the palm painting, the red phone. The handset (the drawing's cradle
+  is empty) and its coiled cord are drawn in code in the house line, so the cord stays attached. The phone rings with a guest on
   the line (unheard voices first, `readHeard` in `tapes.ts`). Who is calling sits on the drawing itself, in a
   dark incoming-call strip on the floor under the table (cue, name, title, mood, length). Only its round cream
   key lifts the handset (never a tap on the drawing); while it rings, two cream ripples spread from the key's
   centre (red stays the phone's own). The handset's flight is drawn frame by frame with the cord following it:
-  straight up off the cradle with a soft lift click (`sfx.lift`), then turned until its earpiece points up, three
+  straight up off the cradle with a soft lift click (`sfx.lift`), then turned over and rolled until it is held up
+  like the call icon (earpiece high, cups facing out, the cord from the bottom end), three
   cream-on-ink arcs of the voice coming out of it while it talks; the same key, now red like a real phone's end
   key («گوشی را بگذار»), puts it back, with a small bounce and the clack (`sfx.clack`) as it lands. A voice that ends or is
   paused elsewhere hangs up too. Picked up, the strip shows the waveform; when the voice ends it offers «نفر

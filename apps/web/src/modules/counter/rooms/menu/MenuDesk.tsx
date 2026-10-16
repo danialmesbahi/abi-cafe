@@ -16,7 +16,7 @@ import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
 import menuStyles from '@/modules/menu/components/menu.module.css'
 import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
-import { Shelves } from './Shelves'
+import { ShelvesView } from './Shelves'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
@@ -66,7 +66,7 @@ function mealHours(meal: MealKey, cats: DeskCategory[]) {
   return c ? `${hourFa(c.servedFrom)} تا ${hourFa(c.servedTo)}` : 'بی‌ساعت'
 }
 
-type View = 'items' | 'meals' | 'flavor' | 'seasons' | 'badges' | 'sign'
+type View = 'items' | 'meals' | 'shelves' | 'flavor' | 'seasons' | 'badges' | 'sign'
 
 const blank = (category: number): DeskItem => ({
   id: 0,
@@ -169,7 +169,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const [cats, setCats] = useState(desk.categories)
   const [items, setItems] = useState(desk.items)
   const [shelves, setShelves] = useState(desk.shelves)
-  const [shelving, setShelving] = useState(false)
   const [catEditing, setCatEditing] = useState<DeskCategory | 'new' | null>(null)
   const [newMeal, setNewMeal] = useState<MealKey>('always')
   const [arranging, setArranging] = useState<number | null>(null)
@@ -183,6 +182,15 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const isOpen = Boolean(open)
   const dirty = useRef(false)
   const searchRef = useRef<HTMLInputElement>(null)
+  // phones: the categories bar rides just under the field and the meals, whatever their height
+  const findRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = findRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => el.parentElement?.parentElement?.style.setProperty('--find-h', `${Math.round(el.getBoundingClientRect().height)}px`))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const aside = useRef<HTMLElement>(null)
   const [, start] = useTransition()
   const toast = useToast()
@@ -301,7 +309,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         const heads = [...document.querySelectorAll<HTMLElement>('[data-cat-head]')]
-        const passed = heads.filter((h) => h.getBoundingClientRect().top < 200)
+        // a category counts as in view once its name passes under the sticky bar
+        const line = (document.querySelector<HTMLElement>('[data-cat-bar]')?.getBoundingClientRect().bottom ?? 120) + 48
+        const passed = heads.filter((h) => h.getBoundingClientRect().top < line)
         setSpy(Number((passed.at(-1) ?? heads[0])?.dataset.catHead ?? 0) || null)
       })
     }
@@ -424,7 +434,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const mapped = items.filter((i) => i.strength !== null && i.sweetness !== null).length
   const seasonsNow = items.filter((i) => i.seasonal && i.seasonStart && i.seasonEnd && seasonPhase(i, today) === 'live').length
   const marked = items.filter((i) => i.isRecommended || i.isNew || i.isSpecial).length
-  const SECTIONS_NAV: { v: View | 'shelves'; label: string; count?: string }[] = [
+  const SECTIONS_NAV: { v: View; label: string; count?: string }[] = [
     { v: 'items', label: 'آیتم‌ها', count: faNum(items.length) },
     { v: 'meals', label: 'دسته‌ها و وعده‌ها', count: faNum(cats.length) },
     { v: 'shelves', label: 'قفسه انتخاب‌ها', count: faNum(shelves.length) },
@@ -443,8 +453,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
 
           className={R.navKey}
           aria-current={(s.v === view && !open) || undefined}
-          aria-haspopup={s.v === 'shelves' ? 'dialog' : undefined}
-          onClick={() => (s.v === 'shelves' ? (setSectionsOpen(false), setShelving(true)) : show(s.v))}
+          onClick={() => show(s.v)}
         >
           <SectionIcon v={s.v} />
           <span className={R.navName}>{s.label}</span>
@@ -458,7 +467,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     <div className={R.room} data-open={open ? '' : undefined}>
       {/* the room's own side menu, like the guest menu's: short enough never to scroll */}
       <aside className={R.side} aria-label="منوی اتاق">
-        <div className={R.find}>
+        <div className={R.find} ref={findRef}>
           <div className={R.findRow}>
             <label className={R.search}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -540,8 +549,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 {narrowed ? (found ? `${faNum(found)} آیتم` : 'چیزی پیدا نشد') : `${faNum(mealItems.length)} آیتم در ${faNum(mealCats.length)} دسته`}
               </span>
             </header>
-            {/* one bar that stays on top while the list scrolls: the filters, then the meal's categories */}
-            <div className={R.toolbar}>
               <div className={R.filters}>
                 <Pick label="وضعیت" value={f.status} onChange={(status) => setF((x) => ({ ...x, status }))} options={STATUS.map((s) => ({ k: s.k, label: s.label }))} />
                 <Pick label="ویژگی" value={f.tag} onChange={(tag) => setF((x) => ({ ...x, tag }))} options={DIET_TAGS.map((t) => ({ k: t.value, label: t.label }))} />
@@ -555,8 +562,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   <Has icon="pic" ok /> عکس <Has icon="words" ok /> توضیح <Has icon="map" ok /> نقشه طعم
                 </span>
               </div>
+              {/* the meal's categories stay in sight while the list scrolls */}
               {!narrowed && mealCats.length > 1 && (
-                <nav className={R.catBar} aria-label={`دسته‌های ${mealLabel}`}>
+                <nav className={R.catBar} data-cat-bar="" aria-label={`دسته‌های ${mealLabel}`}>
                   {mealCats.map((c) => (
                     <button key={c.id} type="button" className={R.catChip} data-cat-chip={c.id} aria-current={spy === c.id || undefined} data-hidden={!c.visible || undefined} onClick={() => jump(c.id)} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
                       <span className={R.ink} aria-hidden="true" />
@@ -565,7 +573,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   ))}
                 </nav>
               )}
-            </div>
             <div className={R.catList}>
             {groups.map(({ c, items: list }) => (
               <section key={c.id} className={R.cat} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
@@ -582,13 +589,19 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   <span className={R.catKeys}>
                     {!narrowed && list.length > 1 && (
                       <button type="button" aria-pressed={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
-                        {arranging === c.id ? 'تمام' : 'چیدن'}
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          {arranging === c.id ? <path d="m5 12 5 5 9-10" /> : <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />}
+                        </svg>
+                        <span className={R.keyWord}>{arranging === c.id ? 'تمام شد' : 'چیدن ترتیب'}</span>
                       </button>
                     )}
                     <button type="button" className={R.wideKey} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
-                      + آیتم
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      آیتم
                     </button>
-                    <button type="button" onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`}>
+                    <button type="button" onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`} title="ویرایش دسته">
                       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
                         <path d="m13.5 6.5 4 4" />
@@ -652,6 +665,23 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             onHours={(m, from, to) => saveHours(m as MealKey, from, to)}
           />
         )}
+        {view === 'shelves' && (
+          <ShelvesView
+            shelves={shelves}
+            items={items}
+            wide={wide}
+            canPrices={desk.canPrices}
+            onChange={(next) => {
+              setShelves(next)
+              // a shelf taken away leaves every drink that had it
+              setItems((all) => all.map((i) => ({ ...i, choices: i.choices.filter((id) => next.some((x) => x.id === id)) })))
+              router.refresh()
+            }}
+            onOpen={go}
+            onSay={toast.say}
+            onError={toast.fail}
+          />
+        )}
         {view === 'flavor' && <FlavorView items={mealItems} meal={mealLabel} cats={catOf} onPlace={place} onOpen={go} />}
         {view === 'seasons' && <SeasonsView items={items} cats={catOf} today={today} onOpen={go} />}
         {view === 'badges' && <BadgesView items={narrowed ? order : items} cats={catOf} onFlag={flag} onOpen={go} />}
@@ -675,7 +705,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             canPrices={desk.canPrices}
             leaving={Boolean(leaving)}
             onDirty={(v) => (dirty.current = v)}
-            onShelves={() => setShelving(true)}
+            onShelves={() => show('shelves')}
             onClose={() => go(null)}
             onStay={() => setLeaving(null)}
             onDiscard={() => {
@@ -713,20 +743,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           دیدن منوی مهمان
         </a>
       </Sheet>
-      <Shelves
-        open={shelving}
-        shelves={shelves}
-        canPrices={desk.canPrices}
-        onClose={() => setShelving(false)}
-        onChange={(next) => {
-          setShelves(next)
-          // a shelf taken away leaves every drink that had it
-          setItems((all) => all.map((i) => ({ ...i, choices: i.choices.filter((id) => next.some((s) => s.id === id)) })))
-          router.refresh()
-        }}
-        onSay={toast.say}
-        onError={toast.fail}
-      />
       <CategoryEditor
         category={catEditing}
         seed={{ meal: newMeal, servedFrom: cats.find((x) => x.meal === newMeal)?.servedFrom ?? '', servedTo: cats.find((x) => x.meal === newMeal)?.servedTo ?? '' }}
@@ -802,8 +818,8 @@ function Has({ icon, ok }: { icon: HasIcon; ok: boolean }) {
 }
 
 /** the small drawing beside each section's name */
-function SectionIcon({ v }: { v: View | 'shelves' }) {
-  const d: Record<View | 'shelves', React.ReactNode> = {
+function SectionIcon({ v }: { v: View }) {
+  const d: Record<View, React.ReactNode> = {
     items: <path d="M5 6h14M5 12h14M5 18h9" />,
     meals: (
       <>
@@ -1081,25 +1097,18 @@ function ItemPanel({
     })
   }
 
+  /** one part of the item at a time, so the form never asks for more than one thing */
   function goTo(id: Section) {
     setPeek(false)
     setAt(id)
-    const el = body.current?.querySelector<HTMLElement>(`[data-sec="${id}"]`)
-    if (el && body.current) body.current.scrollTo({ top: el.offsetTop - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    body.current?.scrollTo({ top: 0 })
   }
-  function onScroll() {
-    const b = body.current
-    if (!b) return
-    let cur: Section = 'words'
-    b.querySelectorAll<HTMLElement>('[data-sec]').forEach((s) => {
-      if (s.offsetTop - b.scrollTop < 80) cur = s.dataset.sec as Section
-    })
-    if (b.scrollTop + b.clientHeight >= b.scrollHeight - 4) cur = 'season'
-    setAt(cur)
-  }
+  const step = SECTIONS.findIndex((x) => x.id === at)
+  const nextSection = SECTIONS[step + 1]
 
   const missing: Partial<Record<Section, boolean>> = {
-    words: !d.description.trim(),
+    words: !d.title.trim() || !d.description.trim(),
+    price: isNew && d.price === null && !d.variants.some((v) => v.price !== null),
     picture: !d.image,
     taste: d.strength === null || d.sweetness === null,
   }
@@ -1195,16 +1204,25 @@ function ItemPanel({
         </p>
       )}
 
-      <nav className={L.jump} aria-label="بخش‌های آیتم">
-        {SECTIONS.map((s) => (
-          <button key={s.id} type="button" aria-current={at === s.id || undefined} data-miss={missing[s.id] || undefined} onClick={() => goTo(s.id)}>
-            {s.label}
-          </button>
-        ))}
-      </nav>
-
       <div className={L.panelMid}>
-        <div className={L.body} ref={body} onScroll={onScroll} data-peek={peek || undefined}>
+        <nav className={L.jump} aria-label="بخش‌های آیتم">
+          {SECTIONS.map((s, n) => (
+            <button key={s.id} type="button" aria-current={at === s.id || undefined} data-miss={missing[s.id] || undefined} onClick={() => goTo(s.id)}>
+              <span className={L.jumpNum} aria-hidden="true">
+                {faNum(n + 1)}
+              </span>
+              <span className={L.jumpName}>{s.label}</span>
+              {missing[s.id] && <span className="sr-only">، هنوز کامل نیست</span>}
+            </button>
+          ))}
+          {!isNew && (
+            <button type="button" className={L.jumpDelete} onClick={() => setSure(true)}>
+              حذف این آیتم
+            </button>
+          )}
+        </nav>
+        <div className={L.body} ref={body} data-peek={peek || undefined}>
+          {at === 'words' && (
           <section data-sec="words" className={L.sec} aria-label="نام و توضیح">
             <h3 className={L.secName}>نام و توضیح</h3>
             <div className={L.pair}>
@@ -1237,7 +1255,9 @@ function ItemPanel({
               <Words values={d.ingredients} onChange={(v) => set('ingredients', v)} placeholder="مثلاً شیر، زعفران، اسپرسو" />
             </div>
           </section>
+          )}
 
+          {at === 'price' && (
           <section data-sec="price" className={L.sec} aria-label="قیمت و انتخاب‌ها">
             <h3 className={L.secName}>قیمت و انتخاب‌ها</h3>
             {lockedPrices ? (
@@ -1299,7 +1319,9 @@ function ItemPanel({
               </div>
             </div>
           </section>
+          )}
 
+          {at === 'card' && (
           <section data-sec="card" className={L.sec} aria-label="روی کارت">
             <h3 className={L.secName}>روی کارت</h3>
             <Toggle on={d.isRecommended} onChange={(v) => set('isRecommended', v)} label="پیشنهاد باریستا" hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید" />
@@ -1325,12 +1347,16 @@ function ItemPanel({
               </div>
             </div>
           </section>
+          )}
 
+          {at === 'picture' && (
           <section data-sec="picture" className={L.sec} aria-label="تصویر">
             <h3 className={L.secName}>تصویر</h3>
             <PicturePicker image={d.image} onChange={(img) => set('image', img)} alt={d.title} hint="بهترین نتیجه: نقاشی یا عکس تکی نوشیدنی روی پس‌زمینه شفاف (PNG یا WebP)." />
           </section>
+          )}
 
+          {at === 'taste' && (
           <section data-sec="taste" className={L.sec} aria-label="طعم و فنجان">
             <h3 className={L.secName}>طعم و فنجان</h3>
             <Slider label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
@@ -1338,39 +1364,44 @@ function ItemPanel({
             <p className={kit.hint}>این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</p>
             <LayerDesigner layers={d.layers} onChange={(v) => set('layers', v)} />
           </section>
+          )}
 
+          {at === 'season' && (
           <section data-sec="season" className={L.sec} aria-label="فصلی">
             <h3 className={L.secName}>فصلی</h3>
             <SeasonPicker d={d} onChange={(patch) => setD((x) => ({ ...x, ...patch }))} />
           </section>
-
-          {!isNew && (
-            <div className={L.danger}>
-              {sure ? (
-                <>
-                  <span>«{item.title}» برای همیشه از منو برداشته شود؟</span>
-                  <button type="button" className={kit.btnDanger} onClick={remove} disabled={busy}>
-                    بله، حذف شود
-                  </button>
-                  <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={() => setSure(false)}>
-                    نه
-                  </button>
-                </>
-              ) : (
-                <button type="button" className={L.quiet} onClick={() => setSure(true)}>
-                  حذف این آیتم از منو
-                </button>
-              )}
-            </div>
           )}
+
+          {nextSection && (
+            <button type="button" className={L.nextPart} onClick={() => goTo(nextSection.id)}>
+              بخش بعدی: {nextSection.label}
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </button>
+          )}
+
         </div>
-        <div className={L.previewCol} data-peek={peek || undefined}>
+        <div className={L.previewCol} data-peek={peek || undefined} tabIndex={0} role="region" aria-label="کارتی که مهمان می‌بیند">
           {preview}
         </div>
       </div>
 
       <footer className={L.saveBar}>
-        {leaving ? (
+        {sure ? (
+          <>
+            <span className={L.saveState} data-warn="">
+              «{item.title}» برای همیشه از منو برداشته شود؟
+            </span>
+            <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={() => setSure(false)}>
+              نه
+            </button>
+            <button type="button" className={kit.btnDanger} onClick={remove} disabled={busy}>
+              بله، حذف شود
+            </button>
+          </>
+        ) : leaving ? (
           <>
             <span className={L.saveState} data-warn="">
               تغییرهای این آیتم ذخیره نشده.

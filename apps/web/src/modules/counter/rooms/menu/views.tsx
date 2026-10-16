@@ -192,10 +192,13 @@ export function FlavorView({
   onOpen: (i: DeskItem) => void
 }) {
   const plot = useRef<HTMLDivElement>(null)
-  const [armed, setArmed] = useState<DeskItem | null>(null)
+  // the item in hand: picked from the map or from the list beside it
+  const [pickedId, setPickedId] = useState<number | null>(null)
   const [drag, setDrag] = useState<{ id: number; sweet: number; strength: number; moved: boolean } | null>(null)
   const on = items.filter((i) => i.strength !== null && i.sweetness !== null)
   const off = items.filter((i) => i.strength === null || i.sweetness === null)
+  const picked = items.find((i) => i.id === pickedId) ?? null
+  const placed = Boolean(picked && picked.strength !== null && picked.sweetness !== null)
 
   /** a point on the map, from a pointer: sweetness along the start edge (RTL), strength upwards */
   function at(e: { clientX: number; clientY: number }) {
@@ -204,6 +207,13 @@ export function FlavorView({
     const fy = (e.clientY - r.top) / r.height
     return { sweet: clamp(((fromStart * 100 - 8) / 84) * 10), strength: clamp(((92 - fy * 100) / 84) * 10) }
   }
+  // items with the same taste would hide one another: they sit in a small ring around their point
+  const ring = new Map<number, { dx: number; dy: number }>()
+  const same = new Map<string, DeskItem[]>()
+  for (const i of on) same.set(`${i.strength}:${i.sweetness}`, [...(same.get(`${i.strength}:${i.sweetness}`) ?? []), i])
+  for (const group of same.values())
+    if (group.length > 1) group.forEach((i, k) => ring.set(i.id, { dx: Math.cos((k / group.length) * 2 * Math.PI) * 3, dy: Math.sin((k / group.length) * 2 * Math.PI) * 3 }))
+  const nudge = (i: DeskItem, ds: number, dw: number) => onPlace(i, { strength: clamp((i.strength ?? 5) + ds), sweetness: clamp((i.sweetness ?? 5) + dw) })
 
   return (
     <>
@@ -213,93 +223,155 @@ export function FlavorView({
           {faNum(on.length)} آیتم {meal} روی نقشه{off.length ? `، ${faNum(off.length)} هنوز جایی ندارند` : ''}
         </span>
       </header>
-      <p className={R.lead}>همان نقشه‌ای که مهمان در منو می‌بیند. هر نقطه را بکش تا جایش عوض شود؛ آیتمی که جایی ندارد را از فهرست کنار بزن و بعد روی نقشه بزن.</p>
       <div className={R.flavor}>
         <div
           ref={plot}
           className={R.plot}
-          data-armed={armed ? '' : undefined}
+          data-armed={picked ? '' : undefined}
+          role="group"
+          aria-label="نقشه طعم: بالا پرقدرت، پایین ملایم، راست تلخ، چپ شیرین"
           onPointerDown={(e) => {
-            if (!armed || e.target !== e.currentTarget) return
+            // a tap on the map moves the item in hand there
+            if (!picked || e.target !== e.currentTarget) return
             const p = at(e)
-            onPlace(armed, { strength: p.strength, sweetness: p.sweet })
-            setArmed(null)
+            onPlace(picked, { strength: p.strength, sweetness: p.sweet })
           }}
           onPointerMove={(e) => {
             if (!drag) return
             const p = at(e)
-            setDrag({ id: drag.id, sweet: p.sweet, strength: p.strength, moved: true })
+            setDrag({ id: drag.id, sweet: p.sweet, strength: p.strength, moved: drag.moved || p.sweet !== drag.sweet || p.strength !== drag.strength })
           }}
           onPointerUp={() => {
             if (!drag) return
             const i = items.find((x) => x.id === drag.id)
-            if (i && drag.moved && (drag.sweet !== i.sweetness || drag.strength !== i.strength)) onPlace(i, { strength: drag.strength, sweetness: drag.sweet })
-            else if (i && !drag.moved) onOpen(i)
+            if (i && drag.moved) onPlace(i, { strength: drag.strength, sweetness: drag.sweet })
             setDrag(null)
           }}
         >
-          <span className={`${R.axis} ${R.axTop}`}>پرقدرت</span>
-          <span className={`${R.axis} ${R.axBottom}`}>ملایم</span>
-          <span className={`${R.axis} ${R.axStart}`}>تلخ</span>
-          <span className={`${R.axis} ${R.axEnd}`}>شیرین</span>
-          {armed && <span className={R.armedNote}>جای «{armed.title}» را روی نقشه بزن</span>}
+          <span className={`${R.axis} ${R.axTop}`}>پرقدرت ↑</span>
+          <span className={`${R.axis} ${R.axBottom}`}>ملایم ↓</span>
+          <span className={`${R.axis} ${R.axStart}`}>→ تلخ</span>
+          <span className={`${R.axis} ${R.axEnd}`}>شیرین ←</span>
           {on.map((i) => {
             const d = drag?.id === i.id ? drag : null
             const pos = toPos(d ? d.sweet : i.sweetness!, d ? d.strength : i.strength!)
+            const r = d ? null : ring.get(i.id)
+            if (r) (pos.x += r.dx, pos.y += r.dy)
             return (
               <button
                 key={i.id}
                 type="button"
                 className={R.pin}
+                aria-pressed={pickedId === i.id}
                 data-drag={d ? '' : undefined}
                 data-off={i.status === 'hidden' || undefined}
                 style={{ insetInlineStart: `${pos.x}%`, top: `${pos.y}%`, ...ink(cats.get(i.category)) }}
                 onPointerDown={(e) => {
                   e.currentTarget.parentElement!.setPointerCapture(e.pointerId)
+                  setPickedId(i.id)
                   setDrag({ id: i.id, sweet: i.sweetness!, strength: i.strength!, moved: false })
                 }}
-                onClick={(e) => e.detail === 0 && onOpen(i)}
+                onClick={(e) => e.detail === 0 && setPickedId(i.id)}
                 onKeyDown={(e) => {
                   const k = e.key
                   if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return
                   e.preventDefault()
                   // RTL: the start edge is the bitter one, so ← adds sweetness
-                  onPlace(i, { strength: clamp(i.strength! + (k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0)), sweetness: clamp(i.sweetness! + (k === 'ArrowLeft' ? 1 : k === 'ArrowRight' ? -1 : 0)) })
+                  nudge(i, k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0, k === 'ArrowLeft' ? 1 : k === 'ArrowRight' ? -1 : 0)
                 }}
-                aria-label={`${i.title}؛ قدرت ${faNum(i.strength!)}، شیرینی ${faNum(i.sweetness!)} از ۱۰. با جهت‌ها جابه‌جا کن، Enter باز می‌کند`}
+                aria-label={`${i.title}؛ قدرت ${faNum(i.strength!)}، شیرینی ${faNum(i.sweetness!)} از ۱۰`}
               >
                 <span className={R.pinDot} aria-hidden="true" />
-                {i.title}
-                {d && (
-                  <small>
-                    {faNum(d.strength)} • {faNum(d.sweet)}
-                  </small>
-                )}
+                <span className={R.pinName}>
+                  {i.title}
+                  {d && ` • ${faNum(d.strength)} و ${faNum(d.sweet)}`}
+                </span>
               </button>
             )
           })}
         </div>
-        <aside className={R.offMap} aria-labelledby="off-title">
-          <h3 id="off-title">بیرون از نقشه</h3>
-          {off.length ? (
-            <>
-              <p>یکی را بزن، بعد جایش را روی نقشه بزن. قدرت و شیرینی‌اش خودش نوشته می‌شود.</p>
+
+        <aside className={R.flavorSide} aria-label="آیتم در دست">
+          {picked ? (
+            <div className={R.inHand}>
+              <div className={R.inHandHead}>
+                <Thumb i={picked} c={cats.get(picked.category)} />
+                <span>
+                  <b>{picked.title}</b>
+                  <small>{cats.get(picked.category)?.title}</small>
+                </span>
+                <button type="button" className={R.inHandX} onClick={() => setPickedId(null)} aria-label="کنار گذاشتن">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M7 7l10 10M17 7 7 17" />
+                  </svg>
+                </button>
+              </div>
+              {placed ? (
+                <>
+                  <Stepper label="قدرت" low="ملایم" high="پرقدرت" value={picked.strength!} onStep={(n) => nudge(picked, n, 0)} />
+                  <Stepper label="شیرینی" low="تلخ" high="شیرین" value={picked.sweetness!} onStep={(n) => nudge(picked, 0, n)} />
+                  <p className={R.inHandHint}>یا نقطه‌اش را بکش، یا جای تازه‌اش را روی نقشه بزن.</p>
+                  <div className={R.inHandKeys}>
+                    <button type="button" onClick={() => onOpen(picked)}>
+                      باز کردن آیتم
+                    </button>
+                    <button type="button" data-quiet="" onClick={() => onPlace(picked, null)}>
+                      برداشتن از نقشه
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className={R.inHandCall}>حالا جایش را روی نقشه بزن.</p>
+                  <button type="button" className={R.inHandMid} onClick={() => onPlace(picked, { strength: 5, sweetness: 5 })}>
+                    یا وسط نقشه بگذارش
+                  </button>
+                </>
+              )}
+            </div>
+          ) : (
+            <p className={R.inHandNone}>یک نقطه را روی نقشه بزن، یا یکی از آیتم‌های بی‌جا را از فهرست زیر، تا اینجا بیاید و جابه‌جایش کنی.</p>
+          )}
+
+          <div className={R.offMap}>
+            <h3>
+              بیرون از نقشه <i>{faNum(off.length)}</i>
+            </h3>
+            {off.length ? (
               <div className={R.offList}>
                 {off.map((i) => (
-                  <button key={i.id} type="button" aria-pressed={armed?.id === i.id} onClick={() => setArmed((a) => (a?.id === i.id ? null : i))}>
+                  <button key={i.id} type="button" aria-pressed={pickedId === i.id} onClick={() => setPickedId(pickedId === i.id ? null : i.id)}>
                     <Thumb i={i} c={cats.get(i.category)} />
                     <span>{i.title}</span>
                   </button>
                 ))}
               </div>
-            </>
-          ) : (
-            <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
-          )}
-          {on.length > 0 && <p className={R.offHint}>برای برداشتن آیتمی از نقشه، آن را باز کن و در «طعم و فنجان» پاکش کن.</p>}
+            ) : (
+              <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
+            )}
+          </div>
         </aside>
       </div>
     </>
+  )
+}
+
+/** a number from 0 to 10 with a key on each side */
+function Stepper({ label, low, high, value, onStep }: { label: string; low: string; high: string; value: number; onStep: (n: 1 | -1) => void }) {
+  return (
+    <div className={R.stepper} role="group" aria-label={label}>
+      <span className={R.stepLabel}>{label}</span>
+      <button type="button" onClick={() => onStep(-1)} disabled={value <= 0} aria-label={`${label} کمتر (${low})`}>
+        −
+      </button>
+      <b aria-live="polite">
+        {faNum(value)}
+        <small> از ۱۰</small>
+      </b>
+      <button type="button" onClick={() => onStep(1)} disabled={value >= 10} aria-label={`${label} بیشتر (${high})`}>
+        +
+      </button>
+    </div>
   )
 }
 

@@ -514,10 +514,6 @@
 
 /* ─────────── the items: one bar of tools over the list, a card per category, a quiet row per item */
 
-.toolbar {
-  display: grid;
-  gap: 8px;
-}
 .legend {
   display: none;
 }
@@ -553,13 +549,46 @@
     margin-inline-start: 6px;
   }
 }
+/* the meal's categories: they stay in sight as the list scrolls, in the top bar's own glass.
+   Phones: just under the field and the meals (their height is measured into --find-h). */
 .catBar {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 60px + var(--find-h, 122px));
+  z-index: 4;
   display: flex;
   gap: 6px;
-  margin-inline: -4px;
-  padding: 2px 4px;
+  margin-inline: -16px;
+  padding: 8px 16px;
   overflow-x: auto;
   scrollbar-width: none;
+  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--hair);
+  transition: top 320ms var(--ease-slide);
+}
+:global(html):has(header[data-away]) .catBar {
+  top: var(--find-h, 122px);
+}
+@media (min-width: 640px) {
+  .catBar {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .catBar,
+  :global(html):has(header[data-away]) .catBar {
+    top: 0;
+    margin-inline: -8px;
+    padding: 10px 8px;
+    border-radius: 0 0 14px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catBar {
+    transition: none;
+  }
 }
 .catBar::-webkit-scrollbar {
   display: none;
@@ -604,11 +633,22 @@
   font-size: 0.98rem;
   font-weight: 900;
   color: var(--cream);
-  scroll-margin-top: calc(env(safe-area-inset-top) + 190px);
+  scroll-margin-top: calc(env(safe-area-inset-top) + 60px + var(--find-h, 122px) + 72px);
 }
 @media (min-width: 1024px) {
   .catName {
-    scroll-margin-top: 20px;
+    scroll-margin-top: 84px;
+  }
+}
+/* a narrow section: the keys keep their drawings and drop their words, so the name has room */
+@container stage (max-width: 639px) {
+  .keyWord {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .catMeta {
@@ -626,16 +666,22 @@
   gap: 2px;
   margin-inline-start: auto;
 }
+.catKeys {
+  gap: 6px !important;
+}
 .catKeys button {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-width: 44px;
   min-height: 40px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 11px;
-  background: none;
-  color: var(--abi-300);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
   font: inherit;
   font-weight: 800;
   font-size: 0.82rem;
@@ -643,6 +689,7 @@
 }
 .catKeys button[aria-pressed='true'] {
   background: var(--cream);
+  box-shadow: none;
   color: var(--abi-900);
 }
 @media (hover: hover) {
@@ -657,7 +704,7 @@
 }
 @media (min-width: 1024px) {
   .wideKey {
-    display: grid !important;
+    display: inline-flex !important;
   }
 }
 .emptyCat {
@@ -1013,10 +1060,15 @@
   display: grid;
   gap: 12px;
 }
-@container stage (min-width: 1100px) {
+@container stage (min-width: 900px) {
   .mealGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    display: block;
+    columns: 2;
+    column-gap: 12px;
+  }
+  .mealGrid > .mealCol {
+    break-inside: avoid;
+    margin-bottom: 12px;
   }
 }
 .mealCol {
@@ -1148,15 +1200,17 @@
 }
 .lineKey[aria-pressed='true'] {
   background: var(--cream);
+  box-shadow: none;
   color: var(--abi-900);
 }
 .lineKey {
   min-height: 40px;
-  padding: 0 10px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 11px;
-  background: none;
-  color: var(--abi-300);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
   font: inherit;
   font-weight: 800;
   font-size: 0.82rem;
@@ -1199,15 +1253,15 @@
 }
 @container stage (min-width: 760px) {
   .flavor {
-    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-columns: minmax(0, 1fr) 260px;
     align-items: start;
   }
 }
 .plot {
   position: relative;
   aspect-ratio: 1;
-  max-height: calc(100dvh - 220px);
-  max-width: 100%;
+  width: 100%;
+  max-height: calc(100dvh - 180px);
   border-radius: 20px;
   background:
     linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 10% 10%,
@@ -1217,10 +1271,16 @@
   touch-action: none;
   overflow: hidden;
 }
+@container stage (min-width: 760px) {
+  .plot {
+    aspect-ratio: 1.2;
+  }
+}
+/* an item in hand: the map shows it is ready to take a tap */
 .plot[data-armed] {
   box-shadow:
-    inset 0 0 0 2px var(--cream),
-    0 0 0 4px rgb(244 229 191 / 0.15);
+    inset 0 0 0 2px rgb(244 229 191 / 0.55),
+    0 0 0 4px rgb(244 229 191 / 0.1);
   cursor: crosshair;
 }
 .axis {
@@ -1250,62 +1310,26 @@
   inset-inline-end: 10px;
   translate: 0 -50%;
 }
-.armedNote {
-  position: absolute;
-  top: 10px;
-  inset-inline: 10px;
-  z-index: 3;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font-weight: 900;
-  font-size: 0.84rem;
-  text-align: center;
-  pointer-events: none;
-}
+/* a point: only its dot until it is in hand, pointed at or dragged; then its name floats over it */
 .pin {
   position: absolute;
   z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 8px 0 4px;
-  translate: 11px -50%; /* the dot (not the name) sits on the point */
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  translate: 50% -50%;
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: none;
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.76rem;
-  white-space: nowrap;
   cursor: grab;
   touch-action: none;
 }
-@container stage (min-width: 760px) {
-  .plot {
-    aspect-ratio: 1.25;
-  }
-}
-@container stage (max-width: 639px) {
-  .pin {
-    max-width: 34%;
-    overflow: hidden;
-    font-size: 0.68rem;
-    text-overflow: ellipsis;
-  }
-}
-.pin[data-off] {
+.pin[data-off] .pinDot {
   opacity: 0.5;
 }
-.pin small {
-  color: var(--abi-700);
-  font-weight: 800;
-}
 .pinDot {
-  flex: none;
   width: 14px;
   height: 14px;
   border-radius: 50%;
@@ -1313,18 +1337,190 @@
   box-shadow:
     0 0 0 2px var(--abi-950),
     0 0 0 4px color-mix(in oklab, var(--ink) 45%, transparent);
+  transition: transform var(--t-fast);
 }
-.pin[data-drag] {
-  z-index: 2;
+.pinName {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  inset-inline-start: 50%;
+  translate: 50% 0;
+  display: none;
+  padding: 3px 10px;
+  border-radius: 999px;
   background: var(--cream);
   color: var(--abi-900);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5);
-  cursor: grabbing;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+.pin[aria-pressed='true'],
+.pin[data-drag] {
+  z-index: 3;
+}
+.pin[aria-pressed='true'] .pinDot,
+.pin[data-drag] .pinDot {
+  transform: scale(1.35);
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 0 0 6px rgb(244 229 191 / 0.25);
+}
+.pin[aria-pressed='true'] .pinName,
+.pin[data-drag] .pinName,
+.pin:focus-visible .pinName {
+  display: block;
 }
 @media (hover: hover) {
   .pin:hover {
-    background: rgb(255 255 255 / 0.1);
+    z-index: 2;
   }
+  .pin:hover .pinName {
+    display: block;
+  }
+}
+.pin[data-drag] {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinDot {
+    transition: none;
+  }
+}
+
+/* beside the map: the item in hand, then what has no place yet */
+.flavorSide {
+  display: grid;
+  gap: 12px;
+}
+.inHand {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--cream-soft);
+  color: var(--abi-900);
+}
+.inHandHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.inHandHead > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.inHandHead b {
+  font-size: 1rem;
+  font-weight: 900;
+}
+.inHandHead small {
+  color: var(--abi-700);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.inHandHead .thumb {
+  background: rgb(27 37 99 / 0.08);
+}
+.inHandX {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-900);
+  cursor: pointer;
+}
+.stepper {
+  display: grid;
+  grid-template-columns: 1fr 44px 76px 44px;
+  align-items: center;
+  gap: 6px;
+}
+.stepLabel {
+  font-weight: 900;
+  font-size: 0.88rem;
+}
+.stepper button {
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(27 37 99 / 0.08);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.stepper b {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.stepper small {
+  color: var(--abi-700);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.inHandHint,
+.inHandCall,
+.inHandNone {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+.inHandHint {
+  color: var(--abi-700);
+}
+.inHandCall {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font-weight: 800;
+  text-align: center;
+}
+.inHandNone {
+  padding: 14px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.2);
+  color: var(--abi-200);
+}
+.inHandKeys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.inHandKeys button,
+.inHandMid {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.inHandKeys button[data-quiet] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.25);
+  color: var(--abi-900);
+}
+.inHandMid {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.25);
+  color: var(--abi-900);
 }
 .offMap {
   display: grid;
@@ -1335,10 +1531,21 @@
   box-shadow: inset 0 0 0 1px var(--panel-edge);
 }
 .offMap h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 900;
   color: var(--cream);
+}
+.offMap h3 i {
+  font-style: normal;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--abi-300);
+  font-size: 0.76rem;
 }
 .offMap p {
   margin: 0;
@@ -1375,9 +1582,10 @@
   background: var(--cream);
   color: var(--abi-900);
 }
-.offHint {
-  padding-top: 6px;
-  border-top: 1px solid var(--hair);
+@media (hover: hover) {
+  .offList button:not([aria-pressed='true']):hover {
+    background: rgb(255 255 255 / 0.08);
+  }
 }
 
 /* ─────────── the seasonal calendar */
@@ -1640,4 +1848,319 @@
 .signCard small {
   color: var(--abi-300);
   font-size: 0.78rem;
+}
+
+/* ─────────── the choices' shelf: the jars as a list, the open jar on the receipt's paper */
+
+.jars {
+  display: grid;
+  gap: 12px;
+}
+@container stage (min-width: 760px) {
+  .jars {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.jarList {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.jarNew {
+  min-height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.jarCard {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.jarCard b {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+.jarCard span {
+  overflow: hidden;
+  color: var(--abi-200);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.jarCard small {
+  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.jarCard[aria-current] {
+  background: rgb(255 255 255 / 0.08);
+}
+.jarCard[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 22px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.6);
+}
+@media (hover: hover) {
+  .jarCard:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+}
+.jarPaper {
+  container: jar / inline-size;
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--cream-soft);
+  color: var(--abi-900);
+}
+.jarHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.jarHead h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+}
+.jarBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.optBlock {
+  display: grid;
+  gap: 8px;
+}
+.optTitle {
+  margin: 0;
+  font-weight: 900;
+  font-size: 0.92rem;
+}
+.optLock {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgb(27 37 99 / 0.06);
+  color: var(--abi-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.optList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* one option: its place (the first is the default), its name, what it adds or takes off, its keys */
+.optRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.08);
+}
+.optRow[data-default] {
+  box-shadow: inset 0 0 0 1.5px var(--abi-700);
+}
+.optMark {
+  justify-self: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-700);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+.optRow[data-default] .optMark {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.optPrice {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.optSign {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgb(27 37 99 / 0.07);
+}
+.optSign button {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--abi-800);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.optSign button[aria-checked='true'] {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.optSign button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.optMoney {
+  flex: 1;
+  min-width: 120px;
+}
+.optKeys {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.optKeys button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: rgb(27 37 99 / 0.06);
+  color: var(--abi-900);
+  cursor: pointer;
+}
+.optKeys button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@container jar (min-width: 760px) {
+  .optRow {
+    grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  }
+  .optPrice,
+  .optKeys {
+    grid-column: auto;
+    grid-row: 1;
+  }
+  .optMoney {
+    width: 140px;
+    flex: none;
+  }
+}
+.optAdd {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.3);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.jarUsers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jarUsers button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.jarBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(27 37 99 / 0.1);
+}
+.jarBar > span {
+  flex: 1;
+  min-width: 140px;
+  color: var(--abi-700);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.jarBar > span[data-warn] {
+  color: var(--red);
+}
+.jarDelete {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+/* ─────────── the item page: a wide screen gives it the whole room, side menu and all, so nothing else asks for attention */
+@media (min-width: 1024px) {
+  .room[data-open] .side {
+    display: none;
+  }
+  .room[data-open] .editCol {
+    grid-column: 1 / -1;
+  }
 }

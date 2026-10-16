@@ -51,16 +51,17 @@ test('every door opens its own room, none opens the raw panel', async ({ page })
 test('the menu room keeps a shelf of choices, and a drink ticks the shelves it takes', async ({ page }) => {
   await signIn(page)
   await page.goto('/counter/menu', { waitUntil: 'networkidle' })
-  // a phone keeps the room's sections behind one key
+  // a phone keeps the room's sections behind one key; the shelf is a section of its own
   await page.getByRole('button', { name: /^آیتم‌ها/ }).first().click()
   await page.getByRole('dialog', { name: 'بخش‌های منو' }).getByRole('button', { name: /^قفسه انتخاب‌ها/ }).click()
-  const shelf = page.getByRole('dialog', { name: 'قفسه انتخاب‌ها' })
-  await expect(shelf.getByRole('button', { name: '+ قفسه‌ی تازه' })).toBeVisible()
+  const shelf = page.getByRole('region', { name: 'قفسه انتخاب‌ها' })
+  await expect(shelf.getByRole('button', { name: '+ قفسه تازه' })).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelves.png` })
-  await shelf.getByRole('button', { name: '+ قفسه‌ی تازه' }).click()
+  await shelf.getByRole('button', { name: '+ قفسه تازه' }).click()
   await expect(shelf.getByLabel('نام قفسه')).toBeFocused()
-  await shelf.getByRole('button', { name: 'برگشت به قفسه' }).click()
-  await shelf.getByRole('button', { name: 'بستن' }).click()
+  await shelf.getByRole('button', { name: 'همه قفسه‌ها' }).click()
+  await page.getByRole('button', { name: /^قفسه انتخاب‌ها/ }).first().click()
+  await page.getByRole('dialog', { name: 'بخش‌های منو' }).getByRole('button', { name: /^آیتم‌ها/ }).click()
 
   // «دفتر منو»: the search hears Finglish too, and Enter opens the first item found
   const find = page.getByPlaceholder(/^جستجو:/)
@@ -69,7 +70,7 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   await find.fill('لته کلاسیک')
   await page.locator('button[class*="rowMain"]', { hasText: 'لته کلاسیک' }).first().click()
   const editor = page.getByRole('region', { name: 'لته کلاسیک' }).or(page.getByRole('dialog', { name: 'لته کلاسیک' }))
-  await editor.getByRole('button', { name: 'قیمت و انتخاب‌ها' }).click()
+  await editor.getByRole('navigation', { name: 'بخش‌های آیتم' }).getByRole('button', { name: /قیمت و انتخاب‌ها/ }).click()
   await expect(editor.getByText('انتخاب‌ها از قفسه')).toBeVisible()
   // the price of an item already on the menu is changed in «قیمت‌ها», not here
   await expect(editor.getByRole('link', { name: 'عوض کردن در «قیمت‌ها»' })).toBeVisible()
@@ -84,7 +85,7 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelf-prices.png` })
 })
 
-test('the menu room: a side menu like the guest menu, sections beside it, an item in the list’s place with «بعدی»', async ({ page }) => {
+test('the menu room: a side menu like the guest menu, sections beside it, an item on its own with «بعدی»', async ({ page }) => {
   await page.setViewportSize({ width: 1360, height: 900 })
   await signIn(page)
   await page.goto('/counter/menu', { waitUntil: 'networkidle' })
@@ -96,10 +97,13 @@ test('the menu room: a side menu like the guest menu, sections beside it, an ite
   const names = list.locator('button[class*="rowMain"] b')
   const [first, second] = [(await names.nth(0).textContent())!, (await names.nth(1).textContent())!]
   await names.nth(0).click()
-  // the item page takes the list's place; the side stays and so does the field
+  // the item page takes the whole room, side menu and all, so nothing else asks for attention
   await expect(page.getByRole('region', { name: first })).toBeVisible()
   await expect(list).toBeHidden()
-  await expect(page.getByPlaceholder(/^جستجو:/)).toBeVisible()
+  await expect(page.getByPlaceholder(/^جستجو:/)).toBeHidden()
+  // one part at a time, the next one a press away
+  await page.getByRole('button', { name: /^بخش بعدی/ }).click()
+  await expect(page.getByRole('region', { name: 'قیمت و انتخاب‌ها' })).toBeVisible()
   await page.getByRole('button', { name: 'آیتم بعدی' }).click()
   await expect(page.getByRole('region', { name: second })).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/menu-wide-open.png` })

@@ -20,6 +20,20 @@ const KEYS: { status: VoiceStatus; label: string; needsConsent?: boolean; said: 
 const STATUS_WORD: Record<VoiceStatus, string> = { pending: 'منتظر', approved: 'روی دیوار', featured: 'برگزیده', hidden: 'فقط ما', rejected: 'رد شده' }
 const day = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', timeZone: 'Asia/Tehran' })
 const moment = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' })
+/** The list's days: «امروز», «دیروز», then the date, newest first (the list already comes newest first). */
+function byDay(voices: BoothVoice[]) {
+  const now = Date.now()
+  const today = day.format(now)
+  const yesterday = day.format(now - 864e5)
+  const groups: { key: string; label: string; voices: BoothVoice[] }[] = []
+  for (const v of voices) {
+    const key = day.format(new Date(v.at))
+    const last = groups[groups.length - 1]
+    if (last?.key === key) last.voices.push(v)
+    else groups.push({ key, label: key === today ? 'امروز' : key === yesterday ? 'دیروز' : key, voices: [v] })
+  }
+  return groups
+}
 const nameOf = (v: BoothVoice) => v.title || (v.name ? `صدای ${v.name}` : 'صدای بی‌نام')
 const inkOf = (v: BoothVoice) => MOOD_TAPE[v.mood as keyof typeof MOOD_TAPE] ?? 'var(--abi-400)'
 
@@ -177,14 +191,34 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         {query.trim() && listed.length > 0 && <p className={styles.found}>{faNum(listed.length)} صدا پیدا شد</p>}
 
         {listed.length ? (
-          <ul className={styles.rows}>
-            {listed.map((v) => (
-              <li key={v.id} className={styles.item} data-open={openId === v.id || undefined}>
-                <Row v={v} open={openId === v.id} playing={audio.id === v.id && audio.playing} onPlay={() => audio.toggle(v)} onOpen={() => toggleRow(v)} showStatus={shelf === 'wall' || Boolean(query.trim())} />
-                {openId === v.id && detail(v)}
-              </li>
-            ))}
-          </ul>
+          // newest first, under one heading per day (a search lists by how well each answers instead)
+          (query.trim() ? [{ key: 'found', label: '', voices: listed }] : byDay(listed)).map((g) => (
+            <div key={g.key} className={styles.dayGroup}>
+              {g.label && (
+                <h3 className={styles.day} suppressHydrationWarning>
+                  {g.label}
+                  <span className={styles.dayCount}>{faNum(g.voices.length)} صدا</span>
+                </h3>
+              )}
+              <ul className={styles.rows}>
+                {g.voices.map((v) => (
+                  <li key={v.id} className={styles.item} data-open={openId === v.id || undefined} data-playing={(audio.id === v.id && audio.playing) || undefined} style={{ '--mood': inkOf(v) } as React.CSSProperties}>
+                    <Row
+                      v={v}
+                      open={openId === v.id}
+                      playing={audio.id === v.id && audio.playing}
+                      progress={audio.id === v.id ? audio.progress : 0}
+                      onPlay={() => audio.toggle(v)}
+                      onOpen={() => toggleRow(v)}
+                      showStatus={shelf === 'wall' || Boolean(query.trim())}
+                      showDay={Boolean(query.trim())}
+                    />
+                    {openId === v.id && detail(v)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
         ) : elsewhere.length ? (
           <div className={styles.none}>
             <p>اینجا صدایی با «{query.trim()}» نیست.</p>
@@ -219,34 +253,41 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
 
 /* ------------------------------------------------------------------ one row */
 
-function Row({ v, open, playing, showStatus, onPlay, onOpen }: { v: BoothVoice; open: boolean; playing: boolean; showStatus: boolean; onPlay: () => void; onOpen: () => void }) {
+function Row({ v, open, playing, progress, showStatus, showDay, onPlay, onOpen }: { v: BoothVoice; open: boolean; playing: boolean; progress: number; showStatus: boolean; showDay: boolean; onPlay: () => void; onOpen: () => void }) {
   // one small word beside the title: the shelf it sits on (when the list mixes shelves), or what to know before deciding
   const mark = showStatus && v.status !== 'approved' ? { s: v.status, word: STATUS_WORD[v.status] } : !v.consent && v.status === 'pending' ? { s: 'private', word: 'فقط برای کافه' } : v.photo ? { s: 'photo', word: 'عکس' } : null
   return (
-    <div className={styles.row} style={{ '--mood': inkOf(v) } as React.CSSProperties}>
-      <button type="button" className={styles.play} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
-        {playing ? (
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-            <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-          </svg>
+    <div className={styles.row}>
+      {/* the voice's own tape, in the colour of its feeling: press it to play */}
+      <button type="button" className={styles.tapeKey} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
+        <Tape playing={playing} progress={progress} />
+        {/* what to know before deciding is written on the tape's own label */}
+        {mark && (
+          <span className={styles.sticker} data-s={mark.s} aria-hidden="true">
+            {mark.word}
+          </span>
         )}
-      </button>
-      <button type="button" className={styles.rowMain} onClick={onOpen} aria-expanded={open}>
-        <span className={styles.rowTop}>
-          <span className={styles.rowTitle}>{nameOf(v)}</span>
-          {mark && (
-            <span className={styles.mark} data-s={mark.s}>
-              {mark.word}
-            </span>
+        <span className={styles.tapeIcon} aria-hidden="true">
+          {playing ? (
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+              <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+            </svg>
           )}
         </span>
+      </button>
+      <button type="button" className={styles.rowMain} onClick={onOpen} aria-expanded={open}>
+        <span className={styles.rowTitle}>
+          {nameOf(v)}
+          {mark && <span className="sr-only">، {mark.word}</span>}
+        </span>
         <span className={styles.rowMeta}>
-          {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood} • {THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme} • <span className="num">{formatDuration(v.durationMs)}</span> • {day.format(new Date(v.at))}
+          <span className={styles.feeling}>{MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}</span> {THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme} • <span className="num">{formatDuration(v.durationMs)}</span>
+          {showDay && <> • {day.format(new Date(v.at))}</>}
           {v.name && v.title && <> • {v.name}</>}
         </span>
         <svg className={styles.chev} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -254,6 +295,34 @@ function Row({ v, open, playing, showStatus, onPlay, onOpen }: { v: BoothVoice; 
         </svg>
       </button>
     </div>
+  )
+}
+
+/** A small cassette in the house line (the guests' tape from the red telephone): the shell in the
+ *  voice's feeling, a cream label, and two reels that turn while it plays, the tape moving across. */
+function Tape({ playing, progress }: { playing: boolean; progress: number }) {
+  const p = Math.max(0, Math.min(1, progress))
+  const left = 3.5 + 5 * (1 - p)
+  const right = 3.5 + 5 * p
+  return (
+    <svg className={styles.tape} data-playing={playing || undefined} viewBox="0 0 96 60" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="93" height="57" rx="7" className={styles.tShell} />
+      <path d="M25 58.5l4-7.5h38l4 7.5" className={styles.tFoot} />
+      <rect x="8" y="6" width="80" height="22" rx="3" className={styles.tLabel} />
+      <path d="M14 13h46M14 19.5h30" className={styles.tLines} />
+      <path d="M8 24.5h80" className={styles.tStripe} />
+      <rect x="22" y="32" width="52" height="17" rx="8.5" className={styles.tWindow} />
+      <circle cx="35" cy="40.5" r={left} className={styles.tSpool} />
+      <circle cx="61" cy="40.5" r={right} className={styles.tSpool} />
+      <g className={styles.tReel} style={{ transformOrigin: '35px 40.5px' }}>
+        <circle cx="35" cy="40.5" r="3.4" className={styles.tHub} />
+        <path d="M35 38.3v1M35 41.7v1M32.8 40.5h1M36.2 40.5h1" className={styles.tTeeth} />
+      </g>
+      <g className={styles.tReel} style={{ transformOrigin: '61px 40.5px' }}>
+        <circle cx="61" cy="40.5" r="3.4" className={styles.tHub} />
+        <path d="M61 38.3v1M61 41.7v1M58.8 40.5h1M62.2 40.5h1" className={styles.tTeeth} />
+      </g>
+    </svg>
   )
 }
 

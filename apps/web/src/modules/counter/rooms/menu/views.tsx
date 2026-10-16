@@ -1,0 +1,434 @@
+'use client'
+
+/* eslint-disable @next/next/no-img-element */
+import Link from 'next/link'
+import { useRef, useState } from 'react'
+import { Emblem } from '@/ui/Emblem'
+import { INKS, type Emblem as EmblemKey } from '@/modules/menu/constants'
+import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
+import { JALALI_MONTHS, jalaliDayMonth, toJalali } from '@/lib/jalali'
+import { toFaDigits } from '@/lib/persian'
+import { faNum } from '../kit'
+import type { Desk, DeskCategory, DeskItem } from './data'
+import R from './room.module.css'
+
+/**
+ * The sections of the menu room beside the items: the meals and their categories, the flavour
+ * map, the seasonal calendar, the marks and the signboard. Each shows the guest menu's own
+ * thing, laid out for running it; an item opens in the room's item page.
+ */
+
+const INK_HEX: Record<string, string> = Object.fromEntries(INKS.map((i) => [i.value, i.hex]))
+const ink = (c?: DeskCategory) => ({ '--ink': INK_HEX[c?.ink ?? 'clay'] ?? INK_HEX.clay }) as React.CSSProperties
+
+const MEALS_COLS = [
+  { k: 'always', label: 'کافه', line: 'همه روز روی منوست' },
+  { k: 'breakfast', label: 'صبحانه', line: '' },
+  { k: 'lunch', label: 'ناهار', line: '' },
+  { k: 'dinner', label: 'شام', line: '' },
+] as const
+
+function Thumb({ i, c }: { i: DeskItem; c?: DeskCategory }) {
+  return (
+    <span className={R.thumb} data-pic={i.image ? '' : undefined} style={ink(c)}>
+      {i.image ? <img src={i.image.thumb} alt="" loading="lazy" /> : <Emblem name={(c?.emblem ?? 'cup') as EmblemKey} size={22} />}
+    </span>
+  )
+}
+
+/* ------------------------------------------------------------------ the meals and their categories */
+
+export function MealsView({
+  cats,
+  items,
+  onMove,
+  onShown,
+  onEdit,
+  onNew,
+  onHours,
+  onOrder,
+}: {
+  cats: DeskCategory[]
+  items: DeskItem[]
+  onMove: (id: number, dir: -1 | 1) => void
+  onShown: (c: DeskCategory, visible: boolean) => void
+  onEdit: (c: DeskCategory) => void
+  onNew: (meal: string) => void
+  onHours: (meal: string, from: string, to: string) => void
+  onOrder: () => void
+}) {
+  return (
+    <>
+      <header className={R.head}>
+        <h2 className={R.headTitle}>دسته‌ها و وعده‌ها</h2>
+        <span className={R.headMeta}>هر وعده با ساعتش و دسته‌هایش، به همان ترتیبی که مهمان می‌بیند</span>
+        <button type="button" className={R.headKey} onClick={onOrder}>
+          ترتیب همه دسته‌ها
+        </button>
+      </header>
+      <div className={R.mealGrid}>
+        {MEALS_COLS.map((m) => {
+          const list = cats.filter((c) => (c.meal || 'always') === m.k)
+          return (
+            <section key={m.k} className={R.mealCol} aria-labelledby={`meal-${m.k}`}>
+              <header className={R.mealHead}>
+                <h3 id={`meal-${m.k}`}>{m.label}</h3>
+                {m.k === 'always' ? <small>{m.line}</small> : list.length ? <Hours key={`${list[0]!.servedFrom}-${list[0]!.servedTo}`} from={list[0]!.servedFrom} to={list[0]!.servedTo} label={m.label} onSave={(a, b) => onHours(m.k, a, b)} /> : <small>سرو نمی‌شود</small>}
+              </header>
+              {list.map((c, n) => (
+                <div key={c.id} className={R.catLine} data-off={!c.visible || undefined} style={ink(c)}>
+                  <span className={R.catMark} aria-hidden="true">
+                    <Emblem name={c.emblem as EmblemKey} size={18} />
+                  </span>
+                  <span className={R.catLineName}>
+                    <b>{c.title}</b>
+                    <small>{[`${faNum(items.filter((i) => i.category === c.id).length)} آیتم`, !c.visible && 'پنهان', c.notes.length > 0 && `${faNum(c.notes.length)} یادداشت`].filter(Boolean).join(' • ')}</small>
+                  </span>
+                  <span className={R.move}>
+                    <button type="button" onClick={() => onMove(c.id, -1)} disabled={n === 0} aria-label={`«${c.title}» یکی بالاتر`}>
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m6 14 6-6 6 6" />
+                      </svg>
+                    </button>
+                    <button type="button" onClick={() => onMove(c.id, 1)} disabled={n === list.length - 1} aria-label={`«${c.title}» یکی پایین‌تر`}>
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m6 10 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </span>
+                  <button type="button" role="switch" aria-checked={c.visible} className={R.lever} onClick={() => onShown(c, !c.visible)} aria-label={`دسته «${c.title}» روی منوی مهمان‌ها`}>
+                    <span aria-hidden="true" />
+                  </button>
+                  <button type="button" className={R.lineKey} onClick={() => onEdit(c)}>
+                    ویرایش
+                  </button>
+                </div>
+              ))}
+              <button type="button" className={R.addLine} onClick={() => onNew(m.k)}>
+                + دسته تازه در {m.label}
+              </button>
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+/** a meal's hours, written in place: one set for every category of the meal */
+function Hours({ from, to, label, onSave }: { from: string; to: string; label: string; onSave: (from: string, to: string) => void }) {
+  const [a, setA] = useState(from)
+  const [b, setB] = useState(to)
+  const changed = a !== from || b !== to
+  return (
+    <form
+      className={R.hours}
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (a && b && changed) onSave(a, b)
+      }}
+    >
+      <label>
+        <span className="sr-only">شروع {label}</span>
+        <input type="time" value={a} onChange={(e) => setA(e.target.value)} required />
+      </label>
+      <span aria-hidden="true">تا</span>
+      <label>
+        <span className="sr-only">پایان {label}</span>
+        <input type="time" value={b} onChange={(e) => setB(e.target.value)} required />
+      </label>
+      {changed && (
+        <button type="submit" className={R.hoursSave}>
+          ذخیره
+        </button>
+      )}
+    </form>
+  )
+}
+
+/* ------------------------------------------------------------------ the flavour map */
+
+const clamp = (n: number) => Math.max(0, Math.min(10, Math.round(n)))
+/** the guest map's own geometry (FlavorMap): sweetness runs from the start edge, strength upwards */
+const toPos = (sweet: number, strength: number) => ({ x: 8 + sweet * 8.4, y: 92 - strength * 8.4 })
+
+export function FlavorView({
+  items,
+  meal,
+  cats,
+  onPlace,
+  onOpen,
+}: {
+  items: DeskItem[]
+  meal: string
+  cats: Map<number, DeskCategory>
+  onPlace: (i: DeskItem, taste: { strength: number; sweetness: number } | null) => void
+  onOpen: (i: DeskItem) => void
+}) {
+  const plot = useRef<HTMLDivElement>(null)
+  const [armed, setArmed] = useState<DeskItem | null>(null)
+  const [drag, setDrag] = useState<{ id: number; sweet: number; strength: number; moved: boolean } | null>(null)
+  const on = items.filter((i) => i.strength !== null && i.sweetness !== null)
+  const off = items.filter((i) => i.strength === null || i.sweetness === null)
+
+  /** a point on the map, from a pointer: sweetness along the start edge (RTL), strength upwards */
+  function at(e: { clientX: number; clientY: number }) {
+    const r = plot.current!.getBoundingClientRect()
+    const fromStart = (r.right - e.clientX) / r.width
+    const fy = (e.clientY - r.top) / r.height
+    return { sweet: clamp(((fromStart * 100 - 8) / 84) * 10), strength: clamp(((92 - fy * 100) / 84) * 10) }
+  }
+
+  return (
+    <>
+      <header className={R.head}>
+        <h2 className={R.headTitle}>نقشه طعم</h2>
+        <span className={R.headMeta}>
+          {faNum(on.length)} آیتم {meal} روی نقشه{off.length ? `، ${faNum(off.length)} هنوز جایی ندارند` : ''}
+        </span>
+      </header>
+      <p className={R.lead}>همان نقشه‌ای که مهمان در منو می‌بیند. هر نقطه را بکش تا جایش عوض شود؛ آیتمی که جایی ندارد را از فهرست کنار بزن و بعد روی نقشه بزن.</p>
+      <div className={R.flavor}>
+        <div
+          ref={plot}
+          className={R.plot}
+          data-armed={armed ? '' : undefined}
+          onPointerDown={(e) => {
+            if (!armed || e.target !== e.currentTarget) return
+            const p = at(e)
+            onPlace(armed, { strength: p.strength, sweetness: p.sweet })
+            setArmed(null)
+          }}
+          onPointerMove={(e) => {
+            if (!drag) return
+            const p = at(e)
+            setDrag({ id: drag.id, sweet: p.sweet, strength: p.strength, moved: true })
+          }}
+          onPointerUp={() => {
+            if (!drag) return
+            const i = items.find((x) => x.id === drag.id)
+            if (i && drag.moved && (drag.sweet !== i.sweetness || drag.strength !== i.strength)) onPlace(i, { strength: drag.strength, sweetness: drag.sweet })
+            else if (i && !drag.moved) onOpen(i)
+            setDrag(null)
+          }}
+        >
+          <span className={`${R.axis} ${R.axTop}`}>پرقدرت</span>
+          <span className={`${R.axis} ${R.axBottom}`}>ملایم</span>
+          <span className={`${R.axis} ${R.axStart}`}>تلخ</span>
+          <span className={`${R.axis} ${R.axEnd}`}>شیرین</span>
+          {armed && <span className={R.armedNote}>جای «{armed.title}» را روی نقشه بزن</span>}
+          {on.map((i) => {
+            const d = drag?.id === i.id ? drag : null
+            const pos = toPos(d ? d.sweet : i.sweetness!, d ? d.strength : i.strength!)
+            return (
+              <button
+                key={i.id}
+                type="button"
+                className={R.pin}
+                data-drag={d ? '' : undefined}
+                data-off={i.status === 'hidden' || undefined}
+                style={{ insetInlineStart: `${pos.x}%`, top: `${pos.y}%`, ...ink(cats.get(i.category)) }}
+                onPointerDown={(e) => {
+                  e.currentTarget.parentElement!.setPointerCapture(e.pointerId)
+                  setDrag({ id: i.id, sweet: i.sweetness!, strength: i.strength!, moved: false })
+                }}
+                onClick={(e) => e.detail === 0 && onOpen(i)}
+                onKeyDown={(e) => {
+                  const k = e.key
+                  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return
+                  e.preventDefault()
+                  // RTL: the start edge is the bitter one, so ← adds sweetness
+                  onPlace(i, { strength: clamp(i.strength! + (k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0)), sweetness: clamp(i.sweetness! + (k === 'ArrowLeft' ? 1 : k === 'ArrowRight' ? -1 : 0)) })
+                }}
+                aria-label={`${i.title}؛ قدرت ${faNum(i.strength!)}، شیرینی ${faNum(i.sweetness!)} از ۱۰. با جهت‌ها جابه‌جا کن، Enter باز می‌کند`}
+              >
+                <span className={R.pinDot} aria-hidden="true" />
+                {i.title}
+                {d && (
+                  <small>
+                    {faNum(d.strength)} • {faNum(d.sweet)}
+                  </small>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <aside className={R.offMap} aria-labelledby="off-title">
+          <h3 id="off-title">بیرون از نقشه</h3>
+          {off.length ? (
+            <>
+              <p>یکی را بزن، بعد جایش را روی نقشه بزن. قدرت و شیرینی‌اش خودش نوشته می‌شود.</p>
+              <div className={R.offList}>
+                {off.map((i) => (
+                  <button key={i.id} type="button" aria-pressed={armed?.id === i.id} onClick={() => setArmed((a) => (a?.id === i.id ? null : i))}>
+                    <Thumb i={i} c={cats.get(i.category)} />
+                    <span>{i.title}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
+          )}
+          {on.length > 0 && <p className={R.offHint}>برای برداشتن آیتمی از نقشه، آن را باز کن و در «طعم و فنجان» پاکش کن.</p>}
+        </aside>
+      </div>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ the seasonal calendar */
+
+export function SeasonsView({ items, cats, today, onOpen }: { items: DeskItem[]; cats: Map<number, DeskCategory>; today: string; onOpen: (i: DeskItem) => void }) {
+  const list = items.filter((i) => i.seasonal && i.seasonStart && i.seasonEnd).sort((a, b) => a.seasonStart.localeCompare(b.seasonStart))
+  const nowJ = toJalali(today)
+  const PHASE = { none: '', soon: 'به‌زودی', live: 'الان روی منو', over: 'تمام شد' } as const
+  return (
+    <>
+      <header className={R.head}>
+        <h2 className={R.headTitle}>فصلی‌ها</h2>
+        <span className={R.headMeta}>سال {toFaDigits(String(nowJ.jy))}؛ هر آیتم فصلی فقط در ماه‌های خودش روی منو و در صفحه اول می‌آید</span>
+      </header>
+      {list.length ? (
+        <div className={R.year}>
+          <div className={R.yearHead} aria-hidden="true">
+            <span />
+            {JALALI_MONTHS.map((m, n) => (
+              <span key={m} data-now={n + 1 === nowJ.jm || undefined}>
+                {m}
+              </span>
+            ))}
+          </div>
+          <ul className={R.lanes}>
+            {list.map((i) => {
+              const s = toJalali(i.seasonStart)
+              const e = toJalali(i.seasonEnd)
+              // this year's months; a season running across Nowruz shows its part in this year
+              const from = s.jy < nowJ.jy ? 1 : s.jy > nowJ.jy ? 13 : s.jm
+              const to = e.jy > nowJ.jy ? 12 : e.jy < nowJ.jy ? 0 : e.jm
+              const phase = seasonPhase(i, today)
+              return (
+                <li key={i.id} className={R.lane} style={ink(cats.get(i.category))}>
+                  <button type="button" className={R.laneName} onClick={() => onOpen(i)}>
+                    <b>{i.title}</b>
+                    <small>
+                      <em data-phase={phase}>{PHASE[phase]}</em> • {toFaDigits(jalaliDayMonth(i.seasonStart))} تا {toFaDigits(jalaliDayMonth(i.seasonEnd))}
+                    </small>
+                  </button>
+                  {from <= to ? (
+                    <span className={R.laneBar} style={{ gridColumn: `${from + 1} / ${to + 2}` }} aria-hidden="true">
+                      {i.seasonLabel || seasonAutoLabel(i.seasonStart, i.seasonEnd)}
+                    </span>
+                  ) : (
+                    <span className={R.laneNone}>در سال دیگری: {toFaDigits(jalaliDayMonth(i.seasonStart, true))} تا {toFaDigits(jalaliDayMonth(i.seasonEnd, true))}</span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : (
+        <p className={R.lead}>هنوز آیتم فصلی ندارید. هر آیتمی را باز کنید و در بخش «فصلی» ماهش را انتخاب کنید، مثل «فقط تیرماه».</p>
+      )}
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ the marks */
+
+export function BadgesView({
+  items,
+  cats,
+  onFlag,
+  onOpen,
+}: {
+  items: DeskItem[]
+  cats: Map<number, DeskCategory>
+  onFlag: (i: DeskItem, patch: { isRecommended?: boolean; isNew?: boolean }, said: string) => void
+  onOpen: (i: DeskItem) => void
+}) {
+  const rank = (i: DeskItem) => (i.isSpecial ? 0 : i.isRecommended ? 1 : i.isNew ? 2 : 3)
+  const list = [...items].sort((a, b) => rank(a) - rank(b))
+  const picks = items.filter((i) => i.isSpecial || i.isRecommended).length
+  return (
+    <>
+      <header className={R.head}>
+        <h2 className={R.headTitle}>نشان‌ها و پیشنهادها</h2>
+        <span className={R.headMeta}>{faNum(picks)} آیتم در «پیشنهاد این ساعت» منوی مهمان</span>
+      </header>
+      <p className={R.lead}>
+        «پیشنهاد باریستا» و «ویژه امروز» آیتم را به «پیشنهاد این ساعت» بالای منو می‌برند و «تازه» یک برچسب کنار اسمش می‌گذارد. ویژه امروز و یادداشتش در <Link href="/counter/today">امروز</Link> زده می‌شود.
+      </p>
+      <div className={R.marks}>
+        <div className={R.marksHead} aria-hidden="true">
+          <span>آیتم</span>
+          <span>ویژه امروز</span>
+          <span>پیشنهاد باریستا</span>
+          <span>تازه</span>
+        </div>
+        <ul className={R.marksList}>
+          {list.map((i) => (
+            <li key={i.id} className={R.markRow} data-off={i.status === 'hidden' || undefined}>
+              <button type="button" className={R.markName} onClick={() => onOpen(i)}>
+                <Thumb i={i} c={cats.get(i.category)} />
+                <span>
+                  <b>{i.title}</b>
+                  <small>{cats.get(i.category)?.title}</small>
+                </span>
+              </button>
+              <span className={R.markCell}>{i.isSpecial ? <em className={R.special}>ویژه</em> : <span aria-hidden="true">—</span>}</span>
+              <span className={R.markCell}>
+                <button type="button" role="switch" aria-checked={i.isRecommended} className={R.lever} onClick={() => onFlag(i, { isRecommended: !i.isRecommended }, i.isRecommended ? `«${i.title}» دیگر پیشنهاد باریستا نیست.` : `«${i.title}» پیشنهاد باریستا شد.`)} aria-label={`«${i.title}»: پیشنهاد باریستا`}>
+                  <span aria-hidden="true" />
+                </button>
+              </span>
+              <span className={R.markCell}>
+                <button type="button" role="switch" aria-checked={i.isNew} className={R.lever} onClick={() => onFlag(i, { isNew: !i.isNew }, i.isNew ? `برچسب «تازه» از «${i.title}» برداشته شد.` : `«${i.title}» برچسب «تازه» گرفت.`)} aria-label={`«${i.title}»: تازه`}>
+                  <span aria-hidden="true" />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ the signboard */
+
+export function SignView({ sign, showPrices }: { sign: Desk['sign']; showPrices: boolean }) {
+  const cards = [
+    { k: 'prices', title: 'نمایش قیمت‌ها', value: showPrices ? 'روشن؛ قیمت‌ها روی منو دیده می‌شوند' : 'خاموش؛ منو بی‌قیمت است', where: 'settings' },
+    { k: 'unit', title: 'یادداشت واحد قیمت', value: sign.priceUnitNote || 'نوشته نشده', where: 'settings' },
+    { k: 'off', title: 'جمله «خارج از منو»', value: sign.offMenuNote || 'نوشته نشده', where: 'settings' },
+    { k: 'line', title: 'اعلان امروز', value: sign.announcement || 'امروز اعلانی نیست', where: 'today' },
+  ] as const
+  return (
+    <>
+      <header className={R.head}>
+        <h2 className={R.headTitle}>تابلوی منو</h2>
+        <span className={R.headMeta}>چیزهایی که بالای همه منو و پای آن دیده می‌شوند</span>
+      </header>
+      <div className={R.signGrid}>
+        {cards.map((c) => (
+          <section key={c.k} className={R.signCard} aria-labelledby={`sign-${c.k}`}>
+            <h3 id={`sign-${c.k}`}>{c.title}</h3>
+            <p>{c.value}</p>
+            {c.where === 'settings' ? (
+              sign.canSettings ? (
+                <Link href="/counter/settings">عوض کردن در «تنظیمات»</Link>
+              ) : (
+                <small>با کلید «تنظیمات کافه» عوض می‌شود</small>
+              )
+            ) : sign.canToday ? (
+              <Link href="/counter/today">عوض کردن در «امروز»</Link>
+            ) : (
+              <small>با کلید «امروز» عوض می‌شود</small>
+            )}
+          </section>
+        ))}
+      </div>
+    </>
+  )
+}

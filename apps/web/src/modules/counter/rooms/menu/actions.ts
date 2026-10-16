@@ -254,3 +254,56 @@ export async function deleteShelfAction(id: number): Promise<Done> {
     return { ok: false, error: say(e) }
   }
 }
+
+const Flags = z
+  .object({ status: z.enum(['available', 'hidden']), isRecommended: z.boolean(), isNew: z.boolean() })
+  .partial()
+  .refine((d) => Object.keys(d).length > 0, 'چیزی برای عوض کردن نیست.')
+
+/**
+ * One switch on a row of the menu room: on the menu or hidden, the barista's pick, new. Only
+ * these fields are written, so a quick switch never carries an old copy of the rest of the item.
+ */
+export async function setItemFlagsAction(id: number, input: z.input<typeof Flags>): Promise<Done> {
+  try {
+    const me = await actor('menu')
+    const parsed = Flags.safeParse(input)
+    if (!parsed.success) return { ok: false, error: first(parsed.error) }
+    const payload = await getPayloadClient()
+    await payload.update({ collection: 'menu-items', id, data: parsed.data, user: me, overrideAccess: false })
+    revalidatePath('/counter/menu')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+const Taste = z.object({ strength: z.number().int().min(0).max(10), sweetness: z.number().int().min(0).max(10) }).nullable()
+
+/** A place on the flavour map (or none): strength and sweetness, each 0 to 10. */
+export async function setTasteAction(id: number, taste: z.input<typeof Taste>): Promise<Done> {
+  try {
+    const me = await actor('menu')
+    const parsed = Taste.safeParse(taste)
+    if (!parsed.success) return { ok: false, error: 'جای روی نقشه درست نیست.' }
+    const payload = await getPayloadClient()
+    await payload.update({ collection: 'menu-items', id, data: { strength: parsed.data?.strength ?? null, sweetness: parsed.data?.sweetness ?? null }, user: me, overrideAccess: false })
+    revalidatePath('/counter/menu')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+/** A category shown to guests or put away, without opening it. */
+export async function setCategoryVisibleAction(id: number, visible: boolean): Promise<Done> {
+  try {
+    const me = await actor('menu')
+    const payload = await getPayloadClient()
+    await payload.update({ collection: 'menu-categories', id, data: { visible }, user: me, overrideAccess: false })
+    revalidatePath('/counter/menu')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}

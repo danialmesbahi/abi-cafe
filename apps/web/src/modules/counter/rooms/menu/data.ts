@@ -68,6 +68,8 @@ export interface Desk {
   shelves: DeskShelf[]
   canPrices: boolean
   showPrices: boolean
+  /** the menu's signboard, kept in «تنظیمات» (and the day's line in «امروز»): shown here, changed there */
+  sign: { priceUnitNote: string; offMenuNote: string; announcement: string; canSettings: boolean; canToday: boolean }
 }
 
 export const toDeskImage = (m: unknown): DeskImage | null => {
@@ -85,10 +87,11 @@ export const toDeskImage = (m: unknown): DeskImage | null => {
 
 export async function getDesk(staff: Staff): Promise<Desk> {
   const payload = await getPayloadClient()
-  const [cats, items, site, shelves] = await Promise.all([
+  const [cats, items, site, home, shelves] = await Promise.all([
     payload.find({ collection: 'menu-categories', sort: 'order', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
     payload.find({ collection: 'menu-items', sort: 'sortOrder', limit: 500, depth: 1, pagination: false, user: staff, overrideAccess: false }),
-    payload.findGlobal({ slug: 'site-settings', depth: 0, select: { showPrices: true } }),
+    payload.findGlobal({ slug: 'site-settings', depth: 0, select: { showPrices: true, priceUnitNote: true, offMenuNote: true } }),
+    payload.findGlobal({ slug: 'home-page', depth: 0, select: { announcement: true } }),
     payload.find({ collection: 'menu-choices', sort: 'sortOrder', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
   ])
   return {
@@ -137,5 +140,12 @@ export async function getDesk(staff: Staff): Promise<Desk> {
     shelves: shelves.docs.map((s) => ({ id: s.id, name: s.name, options: (s.options ?? []).map((o, n) => ({ id: o.id ?? `o${n}`, label: o.label, extra: o.extra ?? null, outOn: o.outOn ?? '' })) })),
     canPrices: holds(staff, 'prices'),
     showPrices: site.showPrices !== false,
+    sign: {
+      priceUnitNote: (site as { priceUnitNote?: string | null }).priceUnitNote ?? '',
+      offMenuNote: (site as { offMenuNote?: string | null }).offMenuNote ?? '',
+      announcement: (home as { announcement?: string | null }).announcement ?? '',
+      canSettings: holds(staff, 'settings'),
+      canToday: holds(staff, 'today'),
+    },
   }
 }

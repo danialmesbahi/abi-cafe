@@ -9,7 +9,9 @@ import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
 import type { MenuItemVM } from '@/modules/menu/queries'
 import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
+import { MOODS, fits } from '@/modules/menu/mood'
 import { tehranDate } from '@/lib/tehran'
+import { toFaDigits } from '@/lib/persian'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
 import menuStyles from '@/modules/menu/components/menu.module.css'
 import { PicturePicker } from '../Picture'
@@ -17,27 +19,54 @@ import { SeasonPicker } from './SeasonPicker'
 import { Shelves } from './Shelves'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction } from './actions'
+import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
 import type { Desk, DeskCategory, DeskItem, DeskShelf } from './data'
 import styles from './menudesk.module.css'
 import L from './ledger.module.css'
+import R from './room.module.css'
+import { BadgesView, FlavorView, MealsView, SeasonsView, SignView } from './views'
 
 /** the site's own category inks (menu/constants.ts), so the room shows what guests will see */
 const INK_HEX: Record<string, string> = Object.fromEntries(INKS.map((i) => [i.value, i.hex]))
 const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.value, i])) as Record<string, (typeof INGREDIENTS)[number]>
 
-/** what is still missing from the menu: one tap leaves only those items */
-const NEEDS = [
+/** the list's three pull-down filters; each, or a search, reaches across every meal */
+const STATUS = [
+  { k: 'on', label: 'روی منو', test: (i: DeskItem) => i.status !== 'hidden' },
+  { k: 'hidden', label: 'پنهان', test: (i: DeskItem) => i.status === 'hidden' },
+  { k: 'soldOut', label: 'فعلاً تمام شده', test: (i: DeskItem) => i.status === 'soldOut' },
+  { k: 'season', label: 'فصلی', test: (i: DeskItem) => i.seasonal },
+  { k: 'special', label: 'ویژه امروز', test: (i: DeskItem) => i.isSpecial },
+  { k: 'pick', label: 'پیشنهاد باریستا', test: (i: DeskItem) => i.isRecommended },
+  { k: 'new', label: 'تازه', test: (i: DeskItem) => i.isNew },
+] as const
+/** what is still missing from the guest's card */
+const GAPS = [
   { k: 'noPic', label: 'بی‌عکس', test: (i: DeskItem) => !i.image },
   { k: 'noWords', label: 'بی‌توضیح', test: (i: DeskItem) => !i.description.trim() },
   { k: 'noPrice', label: 'بی‌قیمت', test: (i: DeskItem) => i.price === null && !i.variants.some((v) => v.price !== null) },
   { k: 'noTaste', label: 'بیرون از نقشه طعم', test: (i: DeskItem) => i.strength === null || i.sweetness === null },
-  // these two are counted in the tally at the top, and filter from there
-  { k: 'hidden', label: 'پنهان', test: (i: DeskItem) => i.status === 'hidden' },
-  { k: 'season', label: 'فصلی', test: (i: DeskItem) => i.seasonal },
 ] as const
-type Need = (typeof NEEDS)[number]['k']
-const GAPS = NEEDS.slice(0, 4)
+type Filters = { status: string; tag: string; gap: string }
+const NO_FILTERS: Filters = { status: '', tag: '', gap: '' }
+
+/** the guest menu's own meals, said the way its tabs say them */
+const MEAL_TABS = [
+  { k: 'always', label: 'کافه' },
+  { k: 'breakfast', label: 'صبحانه' },
+  { k: 'lunch', label: 'ناهار' },
+  { k: 'dinner', label: 'شام' },
+] as const
+type MealKey = (typeof MEAL_TABS)[number]['k']
+const hourFa = (h: string) => faNum(Number(h.slice(0, 2))) + (h.slice(3) === '00' ? '' : `:${toFaDigits(h.slice(3))}`)
+function mealHours(meal: MealKey, cats: DeskCategory[]) {
+  if (meal === 'always') return 'همه روز'
+  const c = cats.find((x) => x.meal === meal && x.servedFrom && x.servedTo)
+  if (!cats.some((x) => x.meal === meal)) return 'ندارد'
+  return c ? `${hourFa(c.servedFrom)} تا ${hourFa(c.servedTo)}` : 'بی‌ساعت'
+}
+
+type View = 'items' | 'meals' | 'flavor' | 'seasons' | 'badges' | 'sign'
 
 const blank = (category: number): DeskItem => ({
   id: 0,
@@ -114,16 +143,6 @@ function useWide() {
   )
 }
 
-/** a row of chips scrolls sideways under a mouse wheel too (phones swipe it) */
-function sideWheel(el: HTMLElement | null) {
-  if (!el) return
-  el.onwheel = (e) => {
-    if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
-    e.preventDefault()
-    el.scrollLeft -= e.deltaY
-  }
-}
-
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 
 function priceText(i: DeskItem) {
@@ -134,14 +153,14 @@ function priceText(i: DeskItem) {
 }
 
 /**
- * «دفتر منو»: the whole menu in one list, category by category, under a search that hears
- * Persian, English and Finglish. What is still missing (a picture, a few words, a price, a
- * place on the taste map) is one tap away.
- * Laid out like «امروز»: on a wide screen the counter's side (the field, the tally, what is
- * missing, the categories) is one column that stays put, and the list beside it takes the
- * rest of the screen, one full line per item. A row opens the item in the list's place
- * (the work table: the form, the guest's card beside it, and «بعدی» through the same list);
- * on a phone it opens over the list.
+ * «منو»: the room that runs the guest menu, laid out the way the guest menu itself is.
+ * A short side menu (never taller than the screen): the field, the meals (کافه، صبحانه، ناهار،
+ * شام, with their hours), the room's sections, and the categories of the meal in hand. Beside
+ * it, the section: the items (with pull-down filters, how complete each card is, and a switch
+ * to take it off the menu), the meals and their categories, the flavour map, the seasonal
+ * calendar, the marks (the barista's pick, new) and the menu's signboard. An item opens in the
+ * section's place with the guest's card beside the form and «بعدی» through the same list;
+ * on a phone it opens over the list, and the sections are one key away.
  * Sold out and today's special live in «امروز»; the numbers live in «قیمت‌ها».
  */
 export function MenuDesk({ desk }: { desk: Desk }) {
@@ -153,12 +172,15 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   const [shelving, setShelving] = useState(false)
   const [catsOpen, setCatsOpen] = useState(false)
   const [catEditing, setCatEditing] = useState<DeskCategory | 'new' | null>(null)
+  const [newMeal, setNewMeal] = useState<MealKey>('always')
   const [arranging, setArranging] = useState<number | null>(null)
+  const [view, setView] = useState<View>('items')
+  const [sectionsOpen, setSectionsOpen] = useState(false)
+  const [meal, setMeal] = useState<MealKey>(() => (desk.categories.some((c) => c.meal === 'always') || !desk.categories.length ? 'always' : (desk.categories[0]!.meal as MealKey)))
   const [q, setQ] = useState('')
-  const [need, setNeed] = useState<Need | null>(null)
+  const [f, setF] = useState<Filters>(NO_FILTERS)
   const [open, setOpen] = useState<DeskItem | null>(null)
   const [leaving, setLeaving] = useState<{ to: DeskItem | null } | null>(null)
-  const [spy, setSpy] = useState<number | null>(desk.categories[0]?.id ?? null)
   const isOpen = Boolean(open)
   const dirty = useRef(false)
   const searchRef = useRef<HTMLInputElement>(null)
@@ -173,29 +195,35 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     setShelves(desk.shelves)
   }, [desk])
 
+  const catOf = useMemo(() => new Map(cats.map((c) => [c.id, c])), [cats])
+  const mealCats = useMemo(() => cats.filter((c) => (c.meal || 'always') === meal), [cats, meal])
+  const mealItems = useMemo(() => items.filter((i) => catOf.get(i.category)?.meal === meal || (meal === 'always' && !catOf.get(i.category)?.meal)), [items, catOf, meal])
   const hay = useMemo(() => new Map(items.map((i) => [i.id, haystack(i.title, i.latinName)])), [items])
   const needle = q.trim()
-  const counts = useMemo(() => Object.fromEntries(NEEDS.map((n) => [n.k, items.filter(n.test).length])) as Record<Need, number>, [items])
+  const filtered = Boolean(f.status || f.tag || f.gap)
+  const narrowed = Boolean(needle) || filtered
+  const gapCount = useMemo(() => Object.fromEntries(GAPS.map((g) => [g.k, items.filter(g.test).length])) as Record<string, number>, [items])
   const groups = useMemo(() => {
-    const test = need ? NEEDS.find((n) => n.k === need)!.test : null
+    const st = STATUS.find((s) => s.k === f.status)?.test
+    const gp = GAPS.find((g) => g.k === f.gap)?.test
     const score = new Map<number, number>()
     if (needle) for (const i of items) score.set(i.id, matchScore(hay.get(i.id)!, needle))
-    const shown = items.filter((i) => (!test || test(i)) && (!needle || score.get(i.id)! > 0))
-    return cats
+    // a search or a filter looks through the whole menu; otherwise the meal in hand
+    const pool = narrowed ? items : mealItems
+    const shown = pool.filter((i) => (!st || st(i)) && (!gp || gp(i)) && (!f.tag || i.tags.includes(f.tag)) && (!needle || score.get(i.id)! > 0))
+    return (narrowed ? cats : mealCats)
       .map((c) => ({
         c,
         items: shown.filter((i) => i.category === c.id).sort((a, b) => (needle ? score.get(b.id)! - score.get(a.id)! : 0) || a.sortOrder - b.sortOrder),
       }))
-      .filter((g) => g.items.length || (!needle && !need))
-  }, [items, cats, hay, needle, need])
+      .filter((g) => g.items.length || !narrowed)
+  }, [items, mealItems, cats, mealCats, hay, needle, f, narrowed])
   const found = groups.reduce((n, g) => n + g.items.length, 0)
-  const narrowed = Boolean(needle || need)
-  // the list as it stands (search, filter, order): «قبلی» and «بعدی» walk it
+  // the list as it stands: «قبلی» and «بعدی» walk it
   const order = useMemo(() => groups.flatMap((g) => g.items), [groups])
   const at = open ? order.findIndex((i) => i.id === open.id) : -1
   const prev = at > 0 ? order[at - 1] : undefined
   const next = at >= 0 ? order[at + 1] : undefined
-  const tally = { on: items.length - counts.hidden, hidden: counts.hidden, season: counts.season }
 
   /** open another item (or none); unsaved changes ask first */
   const go = useCallback(
@@ -207,6 +235,15 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     },
     [open],
   )
+  /** another section (or the list again); an open item asks first if it has unsaved changes */
+  const show = (v: View) => {
+    setSectionsOpen(false)
+    if (open) {
+      if (dirty.current) return go(null)
+      go(null)
+    }
+    setView(v)
+  }
 
   // «/» finds, Esc closes the open item
   useEffect(() => {
@@ -222,26 +259,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open, go])
 
-  // the category chip follows the list as it scrolls
-  useEffect(() => {
-    let raf = 0
-    const onScroll = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const heads = document.querySelectorAll<HTMLElement>('[data-cat-head]')
-        let cur: number | null = null
-        heads.forEach((h) => {
-          if (h.getBoundingClientRect().top < 200) cur = Number(h.dataset.catHead)
-        })
-        if (cur === null && heads[0]) cur = Number(heads[0].dataset.catHead)
-        setSpy(cur)
-      })
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => (window.removeEventListener('scroll', onScroll), cancelAnimationFrame(raf))
-  }, [groups])
-
   // wide: the open item fills the screen below wherever its column starts, so its save bar is always in view
   useEffect(() => {
     const el = aside.current
@@ -250,7 +267,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     let raf = 0
     const fit = () => {
       cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => (el.style.height = `${Math.round(innerHeight - Math.max(el.getBoundingClientRect().top, 12) - 12)}px`))
+      raf = requestAnimationFrame(() => (el.style.height = `${Math.round(innerHeight - Math.max(el.getBoundingClientRect().top, 16) - 16)}px`))
     }
     fit()
     addEventListener('scroll', fit, { passive: true })
@@ -258,7 +275,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     return () => (removeEventListener('scroll', fit), removeEventListener('resize', fit), cancelAnimationFrame(raf))
   }, [wide, isOpen])
 
-  // wide: the work table takes the list's place at the top; closing it puts you back where you were in the list
+  // wide: the open item takes the section's place at the top; closing it puts you back where you were
   const listY = useRef(0)
   useEffect(() => {
     if (!wide) return
@@ -272,19 +289,28 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     }
   }, [wide, isOpen])
 
-  // the chip of the category in view slides to the middle of its row (only the row moves, never the page)
-  useEffect(() => {
-    const chip = document.querySelector<HTMLElement>(wide ? `[data-cat-side="${spy}"]` : `[data-cat-chip="${spy}"]`)
-    const row = chip?.parentElement
-    if (!chip || !row || row.scrollWidth <= row.clientWidth) return
-    const c = chip.getBoundingClientRect()
-    const r = row.getBoundingClientRect()
-    row.scrollBy({ left: c.left + c.width / 2 - (r.left + r.width / 2) })
-  }, [spy, wide])
-
   function jump(id: number) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     document.getElementById(`cat-${id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }
+  /** a category from the side: its meal, the list, and there */
+  function toCat(c: DeskCategory) {
+    if (open && dirty.current) return go(null)
+    setSectionsOpen(false)
+    setQ('')
+    setF(NO_FILTERS)
+    setMeal((c.meal || 'always') as MealKey)
+    setView('items')
+    listY.current = 0
+    go(null)
+    requestAnimationFrame(() => requestAnimationFrame(() => jump(c.id)))
+  }
+  function pickMeal(m: MealKey) {
+    setMeal(m)
+    setQ('')
+    setF(NO_FILTERS)
+    setArranging(null)
+    if (view === 'items' || view === 'flavor') scrollTo({ top: 0 })
   }
 
   function moveItem(id: number, dir: -1 | 1) {
@@ -302,12 +328,18 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       if (!r.ok) toast.fail(r.error)
     })
   }
+  /** a category one place earlier or later among the categories of its own meal */
   function moveCat(id: number, dir: -1 | 1) {
+    const c = cats.find((x) => x.id === id)
+    if (!c) return
+    const same = cats.filter((x) => (x.meal || 'always') === (c.meal || 'always'))
+    const k = same.findIndex((x) => x.id === id) + dir
+    const other = same[k]
+    if (!other) return
     const list = [...cats]
-    const i = list.findIndex((x) => x.id === id)
-    const j = i + dir
-    if (j < 0 || j >= list.length) return
-    ;[list[i], list[j]] = [list[j]!, list[i]!]
+    const a = list.findIndex((x) => x.id === id)
+    const b = list.findIndex((x) => x.id === other.id)
+    ;[list[a], list[b]] = [list[b]!, list[a]!]
     setCats(list)
     start(async () => {
       const r = await reorderCategoriesAction(list.map((x) => x.id))
@@ -315,17 +347,107 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     })
   }
 
-  const newItem = () => go(blank(spy ?? cats[0]?.id ?? 0))
+  /** a switch on a row: on the menu or hidden, the barista's pick, new; at once, with a way back */
+  function flag(i: DeskItem, patch: { status?: 'available' | 'hidden'; isRecommended?: boolean; isNew?: boolean }, said: string) {
+    const was = { status: i.status, isRecommended: i.isRecommended, isNew: i.isNew }
+    const set = (p: Partial<DeskItem>) => setItems((all) => all.map((x) => (x.id === i.id ? { ...x, ...p } : x)))
+    set(patch)
+    start(async () => {
+      const r = await setItemFlagsAction(i.id, patch)
+      if (!r.ok) {
+        set(was)
+        return toast.fail(r.error)
+      }
+      toast.say(said, () => {
+        set(was)
+        start(async () => {
+          const back = await setItemFlagsAction(i.id, { status: was.status === 'hidden' ? 'hidden' : 'available', isRecommended: was.isRecommended, isNew: was.isNew })
+          if (!back.ok) toast.fail(back.error)
+        })
+      })
+    })
+  }
+  const shownSwitch = (i: DeskItem) =>
+    flag(i, { status: i.status === 'hidden' ? 'available' : 'hidden' }, i.status === 'hidden' ? `«${i.title}» دوباره روی منوست.` : `«${i.title}» از منوی مهمان‌ها پنهان شد.`)
 
+  function place(i: DeskItem, taste: { strength: number; sweetness: number } | null) {
+    const was = { strength: i.strength, sweetness: i.sweetness }
+    const set = (p: { strength: number | null; sweetness: number | null }) => setItems((all) => all.map((x) => (x.id === i.id ? { ...x, ...p } : x)))
+    set(taste ?? { strength: null, sweetness: null })
+    start(async () => {
+      const r = await setTasteAction(i.id, taste)
+      if (!r.ok) {
+        set(was)
+        toast.fail(r.error)
+      }
+    })
+  }
+
+  function categoryShown(c: DeskCategory, visible: boolean) {
+    setCats((all) => all.map((x) => (x.id === c.id ? { ...x, visible } : x)))
+    start(async () => {
+      const r = await setCategoryVisibleAction(c.id, visible)
+      if (!r.ok) {
+        setCats((all) => all.map((x) => (x.id === c.id ? { ...x, visible: !visible } : x)))
+        return toast.fail(r.error)
+      }
+      toast.say(visible ? `دسته «${c.title}» روی منوست.` : `دسته «${c.title}» از منوی مهمان‌ها پنهان شد.`)
+    })
+  }
+
+  function saveHours(m: MealKey, from: string, to: string) {
+    const c = cats.find((x) => x.meal === m)
+    if (!c) return
+    start(async () => {
+      const r = await saveCategoryAction(c.id, { title: c.title, intro: c.intro, emblem: c.emblem, ink: c.ink, visible: c.visible, notes: c.notes, meal: c.meal, servedFrom: from, servedTo: to })
+      if (!r.ok) return toast.fail(r.error)
+      setCats((all) => all.map((x) => (x.meal === m ? { ...x, servedFrom: from, servedTo: to } : x)))
+      toast.say(`ساعت ${MEAL_TABS.find((t) => t.k === m)!.label}: ${hourFa(from)} تا ${hourFa(to)}.`)
+    })
+  }
+
+  const newItem = () => go(blank(mealCats[0]?.id ?? cats[0]?.id ?? 0))
+  const mealLabel = MEAL_TABS.find((t) => t.k === meal)!.label
+  const mapped = items.filter((i) => i.strength !== null && i.sweetness !== null).length
+  const seasonsNow = items.filter((i) => i.seasonal && i.seasonStart && i.seasonEnd && seasonPhase(i, today) === 'live').length
+  const marked = items.filter((i) => i.isRecommended || i.isNew || i.isSpecial).length
+  const SECTIONS_NAV: { v: View | 'shelves'; label: string; count?: string }[] = [
+    { v: 'items', label: 'آیتم‌ها', count: faNum(items.length) },
+    { v: 'meals', label: 'دسته‌ها و وعده‌ها', count: faNum(cats.length) },
+    { v: 'shelves', label: 'قفسه انتخاب‌ها', count: faNum(shelves.length) },
+    { v: 'flavor', label: 'نقشه طعم', count: `${faNum(mapped)} از ${faNum(items.length)}` },
+    { v: 'seasons', label: 'فصلی‌ها', count: seasonsNow ? `${faNum(seasonsNow)} الان` : faNum(items.filter((i) => i.seasonal).length) },
+    { v: 'badges', label: 'نشان‌ها و پیشنهادها', count: faNum(marked) },
+    { v: 'sign', label: 'تابلوی منو' },
+  ]
+  const viewLabel = SECTIONS_NAV.find((s) => s.v === view)!.label
+  const nav = (
+    <div className={R.nav}>
+      {SECTIONS_NAV.map((s) => (
+        <button
+          key={s.v}
+          type="button"
+
+          className={R.navKey}
+          aria-current={(s.v === view && !open) || undefined}
+          aria-haspopup={s.v === 'shelves' ? 'dialog' : undefined}
+          onClick={() => (s.v === 'shelves' ? (setSectionsOpen(false), setShelving(true)) : show(s.v))}
+        >
+          <SectionIcon v={s.v} />
+          <span className={R.navName}>{s.label}</span>
+          {s.count && <i>{s.count}</i>}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
-    <div className={L.room} data-open={open ? '' : undefined}>
-      {/* the counter's side, as in «امروز». Phones: its parts join the page in their own order (see
-          the CSS); wide screens: one column that stays put while the list beside it scrolls */}
-      <div className={L.side}>
-        <div className={L.tools}>
-          <div className={L.findRow}>
-            <label className={L.search}>
+    <div className={R.room} data-open={open ? '' : undefined}>
+      {/* the room's own side menu, like the guest menu's: short enough never to scroll */}
+      <aside className={R.side} aria-label="منوی اتاق">
+        <div className={R.find}>
+          <div className={R.findRow}>
+            <label className={R.search}>
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="6.5" />
                 <path d="m16 16 4.5 4.5" />
@@ -335,215 +457,209 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 ref={searchRef}
                 type="search"
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onChange={(e) => {
+                  setQ(e.target.value)
+                  if (view !== 'items' && view !== 'badges') setView('items')
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && needle) {
-                    const first = groups.find((g) => g.items.length)?.items[0]
-                    if (first) (e.preventDefault(), go(first))
-                  } else if (e.key === 'Escape' && q) {
-                    e.stopPropagation()
-                    setQ('')
-                  }
+                  if (e.key === 'Enter' && needle && order[0]) (e.preventDefault(), go(order[0]))
+                  else if (e.key === 'Escape' && q) (e.stopPropagation(), setQ(''))
                 }}
                 placeholder="جستجو: لته، cake، chai…"
                 enterKeyHint="go"
                 autoComplete="off"
               />
               {q ? (
-                <button type="button" className={L.clear} onClick={() => (setQ(''), searchRef.current?.focus())} aria-label="پاک کردن جستجو">
+                <button type="button" className={R.clear} onClick={() => (setQ(''), searchRef.current?.focus())} aria-label="پاک کردن جستجو">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                     <path d="M7 7l10 10M17 7 7 17" />
                   </svg>
                 </button>
               ) : (
-                <kbd className={L.slash} aria-hidden="true">
+                <kbd className={R.slash} aria-hidden="true">
                   /
                 </kbd>
               )}
             </label>
-          </div>
-          <div className={L.chips} role="group" aria-label="دسته‌ها" ref={sideWheel}>
-            {cats.map((c) => (
-              <button key={c.id} type="button" className={L.chip} data-cat-chip={c.id} aria-pressed={spy === c.id} onClick={() => jump(c.id)} data-hidden={!c.visible || undefined}>
-                {c.title}
-              </button>
-            ))}
-            <button type="button" className={`${L.chip} ${L.chipTool}`} aria-haspopup="dialog" onClick={() => setCatsOpen(true)}>
-              دسته‌ها
-            </button>
-            <button type="button" className={`${L.chip} ${L.chipTool}`} aria-haspopup="dialog" onClick={() => setShelving(true)}>
-              قفسه انتخاب‌ها
+            {/* phones: the sections are one key away */}
+            <button type="button" className={R.sectionsKey} aria-haspopup="dialog" onClick={() => setSectionsOpen(true)}>
+              {viewLabel}
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
           </div>
-          <div className={L.chips} role="group" aria-label="کارهای مانده" ref={sideWheel}>
-            {GAPS.filter((n) => counts[n.k] > 0 || need === n.k).map((n) => (
-              <button key={n.k} type="button" className={L.chip} data-need aria-pressed={need === n.k} onClick={() => setNeed((cur) => (cur === n.k ? null : n.k))}>
-                {n.label}
-                <i>{faNum(counts[n.k])}</i>
+          <div className={R.meals} role="radiogroup" aria-label="وعده‌ها">
+            {MEAL_TABS.map((m) => (
+              <button key={m.k} type="button" role="radio" aria-checked={meal === m.k} onClick={() => pickMeal(m.k)}>
+                {m.label}
+                <small>{mealHours(m.k, cats)}</small>
               </button>
             ))}
           </div>
         </div>
 
-        {/* the menu at a glance; each count is also a filter */}
-        <div className={L.tally} role="group" aria-label="منو در یک نگاه">
-          <button type="button" onClick={() => setNeed(null)} aria-label={`${faNum(tally.on)} روی منو؛ همه منو را نشان بده`}>
-            <b>{faNum(tally.on)}</b> روی منو
-          </button>
-          <button type="button" aria-pressed={need === 'hidden'} onClick={() => setNeed((cur) => (cur === 'hidden' ? null : 'hidden'))}>
-            <b>{faNum(tally.hidden)}</b> پنهان
-          </button>
-          <button type="button" aria-pressed={need === 'season'} onClick={() => setNeed((cur) => (cur === 'season' ? null : 'season'))}>
-            <b>{faNum(tally.season)}</b> فصلی
-          </button>
-        </div>
+        <nav className={R.box} aria-label="بخش‌های منو">
+          {nav}
+        </nav>
 
-        {/* wide screens: what is still missing, four tiles that never make the side scroll */}
-        <section className={L.box} aria-labelledby="gaps-title">
-          <h2 id="gaps-title" className={L.boxTitle}>
-            کارهای مانده
-          </h2>
-          {GAPS.some((n) => counts[n.k] > 0 || need === n.k) ? (
-            <div className={L.tiles}>
-              {GAPS.map((n) => (
-                <button
-                  key={n.k}
-                  type="button"
-                  className={L.tile}
-                  aria-pressed={need === n.k}
-                  disabled={!counts[n.k] && need !== n.k}
-                  onClick={() => setNeed((cur) => (cur === n.k ? null : n.k))}
-                >
-                  <b>{faNum(counts[n.k])}</b>
-                  <span>{n.label}</span>
+        {mealCats.length > 0 && (
+          <nav className={R.box} aria-label={`دسته‌های ${mealLabel}`}>
+            <p className={R.boxTitle}>دسته‌های {mealLabel}</p>
+            {/* chips that wrap, so a meal with many categories still never makes the side scroll */}
+            <div className={R.catChips}>
+              {mealCats.map((c) => (
+                <button key={c.id} type="button" className={R.catChip} data-hidden={!c.visible || undefined} onClick={() => toCat(c)} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
+                  <span className={R.ink} aria-hidden="true" />
+                  {c.title}
                 </button>
               ))}
             </div>
-          ) : (
-            <p className={L.boxNone}>هر آیتم عکس، توضیح، قیمت و جایی روی نقشه طعم دارد.</p>
-          )}
-        </section>
-
-        {cats.length > 0 && (
-          <div className={L.sideKeys}>
-            <button type="button" className={L.newWide} onClick={newItem}>
-              + آیتم تازه
-            </button>
-            <button type="button" className={L.sideKey} aria-haspopup="dialog" onClick={() => setCatsOpen(true)}>
-              دسته‌ها
-            </button>
-            <button type="button" className={L.sideKey} aria-haspopup="dialog" onClick={() => setShelving(true)}>
-              قفسه انتخاب‌ها
-            </button>
-          </div>
-        )}
-        <p className={L.keys}>
-          <kbd>/</kbd> جستجو <kbd>Esc</kbd> بستن <kbd>Ctrl S</kbd> ذخیره
-        </p>
-      </div>
-
-      <section className={L.listCol} aria-label="همه منو">
-        {narrowed && (
-          <p className={L.found} aria-live="polite">
-            {found ? `${faNum(found)} آیتم` : needle ? `چیزی به اسم «${needle}» روی منو نیست.` : 'همه کامل است.'}
-            {narrowed && (
-              <button type="button" className={L.reset} onClick={() => (setQ(''), setNeed(null))}>
-                همه منو
-              </button>
-            )}
-          </p>
-        )}
-
-        {/* wide: the categories ride above the list (phones have them as chips under the field) */}
-        {!narrowed && cats.length > 0 && (
-          <nav className={L.catBar} aria-label="رفتن به دسته" ref={sideWheel}>
-            {cats.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={L.chip}
-                data-cat-side={c.id}
-                data-hidden={!c.visible || undefined}
-                aria-pressed={spy === c.id}
-                style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}
-                onClick={() => jump(c.id)}
-              >
-                <span className={L.ink} aria-hidden="true" />
-                {c.title}
-              </button>
-            ))}
           </nav>
         )}
 
-        {groups.map(({ c, items: list }) => (
-          <section key={c.id} className={L.group} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
-            <header className={L.groupHead}>
-              <h2 id={`cat-${c.id}`} data-cat-head={c.id} className={L.groupName}>
-                {c.title}
-              </h2>
-              <span className={L.groupMeta}>
-                {!c.visible ? 'پنهان از مهمان‌ها' : `${c.meal && c.meal !== 'always' ? `${MEALS.find((m) => m.value === c.meal)?.label} • ` : ''}${faNum(items.filter((i) => i.category === c.id).length)} آیتم`}
-              </span>
-              {!narrowed && list.length > 1 && (
-                <button type="button" className={L.groupKey} aria-pressed={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
-                  {arranging === c.id ? 'تمام' : 'چیدن'}
-                </button>
-              )}
-              {!narrowed && (
-                <button type="button" className={`${L.groupKey} ${L.groupAdd}`} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
-                  + آیتم
-                </button>
-              )}
-              <button type="button" className={L.groupKey} onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`}>
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
-                  <path d="m13.5 6.5 4 4" />
-                </svg>
-              </button>
-            </header>
-            <ul className={L.rows}>
-              {list.map((i, n) => (
-                <Row
-                  key={i.id}
-                  i={i}
-                  emblem={c.emblem as EmblemKey}
-                  here={open?.id === i.id}
-                  today={today}
-                  canPrices={desk.canPrices}
-                  arranging={arranging === c.id && !narrowed}
-                  first={n === 0}
-                  last={n === list.length - 1}
-                  onOpen={() => go(i)}
-                  onMove={(dir) => moveItem(i.id, dir)}
-                />
-              ))}
-              {!narrowed && !list.length && (
-                <li>
-                  <button type="button" className={L.addRow} onClick={() => go(blank(c.id))}>
-                    <span aria-hidden="true">+</span> آیتم تازه در «{c.title}»
-                  </button>
-                </li>
-              )}
-            </ul>
-          </section>
-        ))}
-        {!cats.length && (
-          <div className={L.emptyList}>
-            <p>منو هنوز دسته‌ای ندارد. اول یک دسته بساز، مثل «قهوه داغ».</p>
-            <button type="button" className={kit.btnCream} onClick={() => setCatEditing('new')}>
-              + دسته تازه
+        <div className={R.sideKeys}>
+          {cats.length > 0 && (
+            <button type="button" className={R.newKey} onClick={newItem}>
+              + آیتم تازه
             </button>
-          </div>
+          )}
+          <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
+            دیدن منوی مهمان
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" />
+            </svg>
+          </a>
+        </div>
+      </aside>
+
+      <section className={R.stage} aria-label={viewLabel}>
+        {view === 'items' && (
+          <>
+            <header className={R.head}>
+              <h2 className={R.headTitle}>{narrowed ? (needle ? `«${needle}» در همه منو` : 'در همه منو') : `آیتم‌های ${mealLabel}`}</h2>
+              <span className={R.headMeta} aria-live="polite">
+                {narrowed ? (found ? `${faNum(found)} آیتم` : 'چیزی پیدا نشد') : `${faNum(mealItems.length)} آیتم در ${faNum(mealCats.length)} دسته`}
+              </span>
+            </header>
+            <div className={R.filters}>
+              <Pick label="وضعیت" value={f.status} onChange={(status) => setF((x) => ({ ...x, status }))} options={STATUS.map((s) => ({ k: s.k, label: s.label }))} />
+              <Pick label="ویژگی" value={f.tag} onChange={(tag) => setF((x) => ({ ...x, tag }))} options={DIET_TAGS.map((t) => ({ k: t.value, label: t.label }))} />
+              <Pick label="کمبود" value={f.gap} onChange={(gap) => setF((x) => ({ ...x, gap }))} options={GAPS.map((g) => ({ k: g.k, label: `${g.label} (${faNum(gapCount[g.k] ?? 0)})` }))} />
+              {narrowed && (
+                <button type="button" className={R.reset} onClick={() => (setQ(''), setF(NO_FILTERS))}>
+                  پاک کردن جستجو و فیلترها
+                </button>
+              )}
+            </div>
+            {found > 0 && (
+              <div className={R.colHead} aria-hidden="true">
+                <span>آیتم</span>
+                <span>کامل بودن</span>
+                <span>قیمت</span>
+                <span>روی منو</span>
+              </div>
+            )}
+            <div className={R.catList}>
+            {groups.map(({ c, items: list }) => (
+              <section key={c.id} className={R.cat} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
+                <header className={R.catHead}>
+                  <span className={R.catMark} aria-hidden="true">
+                    <Emblem name={c.emblem as EmblemKey} size={18} />
+                  </span>
+                  <h3 id={`cat-${c.id}`} className={R.catName}>
+                    {c.title}
+                  </h3>
+                  <span className={R.catMeta}>
+                    {[narrowed && MEAL_TABS.find((t) => t.k === (c.meal || 'always'))?.label, !c.visible && 'پنهان از مهمان‌ها', `${faNum(items.filter((i) => i.category === c.id).length)} آیتم`].filter(Boolean).join(' • ')}
+                  </span>
+                  <span className={R.catKeys}>
+                    {!narrowed && list.length > 1 && (
+                      <button type="button" aria-pressed={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
+                        {arranging === c.id ? 'تمام' : 'چیدن'}
+                      </button>
+                    )}
+                    <button type="button" className={R.wideKey} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
+                      + آیتم
+                    </button>
+                    <button type="button" onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`}>
+                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+                        <path d="m13.5 6.5 4 4" />
+                      </svg>
+                    </button>
+                  </span>
+                </header>
+                {list.length ? (
+                  <ul className={R.rows}>
+                    {list.map((i, n) => (
+                      <Row
+                        key={i.id}
+                        i={i}
+                        emblem={c.emblem as EmblemKey}
+                        here={open?.id === i.id}
+                        today={today}
+                        canPrices={desk.canPrices}
+                        arranging={arranging === c.id && !narrowed}
+                        first={n === 0}
+                        last={n === list.length - 1}
+                        onOpen={() => go(i)}
+                        onMove={(dir) => moveItem(i.id, dir)}
+                        onShown={() => shownSwitch(i)}
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <button type="button" className={R.emptyCat} onClick={() => go(blank(c.id))}>
+                    این دسته هنوز آیتمی ندارد. <b>+ آیتم تازه در «{c.title}»</b>
+                  </button>
+                )}
+              </section>
+            ))}
+            </div>
+            {!cats.length && (
+              <div className={R.empty}>
+                <p>منو هنوز دسته‌ای ندارد. اول یک دسته بساز، مثل «قهوه داغ».</p>
+                <button type="button" className={kit.btnCream} onClick={() => setCatEditing('new')}>
+                  + دسته تازه
+                </button>
+              </div>
+            )}
+            {cats.length > 0 && !mealCats.length && !narrowed && (
+              <div className={R.empty}>
+                <p>{mealLabel} هنوز دسته‌ای ندارد. اگر این وعده را سرو می‌کنید، یک دسته برایش بساز تا روی منو بیاید.</p>
+                <button type="button" className={kit.btnCream} onClick={() => (setNewMeal(meal), setCatEditing('new'))}>
+                  + دسته تازه برای {mealLabel}
+                </button>
+              </div>
+            )}
+          </>
         )}
+        {view === 'meals' && (
+          <MealsView
+            cats={cats}
+            items={items}
+            onMove={moveCat}
+            onShown={categoryShown}
+            onEdit={(c) => setCatEditing(c)}
+            onNew={(m) => (setNewMeal(m as MealKey), setCatEditing('new'))}
+            onHours={(m, from, to) => saveHours(m as MealKey, from, to)}
+            onOrder={() => setCatsOpen(true)}
+          />
+        )}
+        {view === 'flavor' && <FlavorView items={mealItems} meal={mealLabel} cats={catOf} onPlace={place} onOpen={go} />}
+        {view === 'seasons' && <SeasonsView items={items} cats={catOf} today={today} onOpen={go} />}
+        {view === 'badges' && <BadgesView items={narrowed ? order : items} cats={catOf} onFlag={flag} onOpen={go} />}
+        {view === 'sign' && <SignView sign={desk.sign} showPrices={desk.showPrices} />}
       </section>
 
       {cats.length > 0 && (
-        <button type="button" className={L.fab} onClick={newItem} aria-label="آیتم تازه">
+        <button type="button" className={R.fab} onClick={newItem} aria-label="آیتم تازه">
           <span aria-hidden="true">+</span> آیتم
         </button>
       )}
 
-      <aside className={L.editCol} aria-label="آیتم باز" ref={aside}>
+      <aside className={`${L.editCol} ${R.editCol}`} aria-label="آیتم باز" ref={aside}>
         {open ? (
           <ItemPanel
             key={open.id || 'new'}
@@ -586,6 +702,12 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         ) : null}
       </aside>
 
+      <Sheet open={sectionsOpen} onClose={() => setSectionsOpen(false)} title="بخش‌های منو" tone="night">
+        {nav}
+        <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
+          دیدن منوی مهمان
+        </a>
+      </Sheet>
       <CategoriesSheet
         open={catsOpen}
         cats={cats}
@@ -610,6 +732,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       />
       <CategoryEditor
         category={catEditing}
+        seed={{ meal: newMeal, servedFrom: cats.find((x) => x.meal === newMeal)?.servedFrom ?? '', servedTo: cats.find((x) => x.meal === newMeal)?.servedTo ?? '' }}
         count={catEditing && catEditing !== 'new' ? items.filter((i) => i.category === catEditing.id).length : 0}
         onClose={() => setCatEditing(null)}
         onSaved={(c, isNew) => {
@@ -619,7 +742,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           )
           setCatEditing(null)
           toast.say(isNew ? `دسته «${c.title}» ساخته شد.` : `دسته «${c.title}» ذخیره شد.`)
-          if (isNew) requestAnimationFrame(() => jump(c.id))
+          if (isNew && view === 'items') (setMeal((c.meal || 'always') as MealKey), requestAnimationFrame(() => requestAnimationFrame(() => jump(c.id))))
         }}
         onDeleted={(id, title) => {
           setCats((all) => all.filter((x) => x.id !== id))
@@ -630,6 +753,65 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       />
       {toast.view}
     </div>
+  )
+}
+
+/** a pull-down filter that reads as a key: «وضعیت: پنهان» */
+function Pick({ label, value, options, onChange }: { label: string; value: string; options: { k: string; label: string }[]; onChange: (v: string) => void }) {
+  const chosen = options.find((o) => o.k === value)
+  return (
+    <label className={R.pick} data-on={value ? '' : undefined}>
+      <span aria-hidden="true">
+        {label}: <em>{chosen ? chosen.label : 'همه'}</em>
+      </span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+        <option value="">همه</option>
+        {options.map((o) => (
+          <option key={o.k} value={o.k}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+/** the small drawing beside each section's name */
+function SectionIcon({ v }: { v: View | 'shelves' }) {
+  const d: Record<View | 'shelves', React.ReactNode> = {
+    items: <path d="M5 6h14M5 12h14M5 18h9" />,
+    meals: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+    shelves: <path d="M4 7h16M4 12h16M4 17h16M8 7v10" />,
+    flavor: (
+      <>
+        <path d="M4 20V4M4 20h16" />
+        <circle cx="10" cy="13" r="1.6" />
+        <circle cx="15" cy="8" r="1.6" />
+      </>
+    ),
+    seasons: (
+      <>
+        <rect x="4" y="5" width="16" height="15" rx="2" />
+        <path d="M4 10h16M9 3v4M15 3v4" />
+      </>
+    ),
+    badges: <path d="m12 4 2.4 5 5.6.7-4.1 3.8 1 5.5L12 16.4 7.1 19l1-5.5L4 9.7 9.6 9z" />,
+    sign: (
+      <>
+        <rect x="4" y="5" width="16" height="11" rx="2" />
+        <path d="M9 20h6M12 16v4" />
+      </>
+    ),
+  }
+  return (
+    <svg className={R.navIcon} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {d[v]}
+    </svg>
   )
 }
 
@@ -646,6 +828,7 @@ function Row({
   last,
   onOpen,
   onMove,
+  onShown,
 }: {
   i: DeskItem
   emblem: EmblemKey
@@ -657,11 +840,11 @@ function Row({
   last: boolean
   onOpen: () => void
   onMove: (dir: -1 | 1) => void
+  onShown: () => void
 }) {
   const phase = i.seasonal && i.seasonStart && i.seasonEnd ? seasonPhase(i, today) : null
   const flags = [
-    i.status === 'hidden' && { k: 'hidden', t: 'پنهان' },
-    i.status === 'soldOut' && { k: 'out', t: 'امروز تمام' },
+    i.status === 'soldOut' && { k: 'out', t: 'فعلاً تمام' },
     i.isSpecial && { k: 'special', t: 'ویژه امروز' },
     i.isRecommended && { k: 'pick', t: 'پیشنهاد باریستا' },
     i.isNew && { k: 'new', t: 'تازه' },
@@ -671,37 +854,53 @@ function Row({
     },
   ].filter(Boolean) as { k: string; t: string }[]
   const price = priceText(i)
-  // what the guest's card still lacks: a picture, a few words, a place on the taste map
-  const lacks = [!i.image && 'بی‌عکس', !i.description.trim() && 'بی‌توضیح', (i.strength === null || i.sweetness === null) && 'بی‌طعم'].filter(Boolean) as string[]
+  // how complete the guest's card is: a picture, a few words, a place on the flavour map
+  const has = [
+    { t: 'عکس', ok: Boolean(i.image) },
+    { t: 'توضیح', ok: Boolean(i.description.trim()) },
+    { t: 'نقشه طعم', ok: i.strength !== null && i.sweetness !== null },
+  ]
+  const lacks = has.filter((h) => !h.ok).map((h) => h.t)
+  const shown = i.status !== 'hidden'
   return (
-    <li className={L.row} data-here={here || undefined} data-dim={i.status === 'hidden' || undefined}>
-      <button type="button" className={L.rowMain} onClick={onOpen} aria-current={here || undefined}>
-        <span className={L.thumb} data-pic={i.image ? '' : undefined}>
-          {i.image ? <img src={i.image.thumb} alt="" loading="lazy" /> : <Emblem name={emblem} size={26} />}
+    <li className={R.row} data-here={here || undefined} data-off={!shown || undefined}>
+      <button type="button" className={R.rowMain} onClick={onOpen} aria-current={here || undefined}>
+        <span className={R.thumb} data-pic={i.image ? '' : undefined}>
+          {i.image ? <img src={i.image.thumb} alt="" loading="lazy" /> : <Emblem name={emblem} size={24} />}
         </span>
-        {/* one quiet line under the name: its flags, then what it still lacks; the Latin name when there is nothing to say */}
-        <span className={L.name}>
+        <span className={R.name}>
           <b>{i.title}</b>
-          {flags.length || lacks.length ? (
-            <span className={L.flags}>
-              {flags.map((f) => (
-                <em key={f.k} data-k={f.k}>
-                  {f.t}
-                </em>
-              ))}
-              {lacks.length > 0 && <small className={L.lacks}>{lacks.join(' • ')}</small>}
-            </span>
-          ) : (
-            i.latinName && (
-              <span className={L.latin} dir="ltr">
+          <span className={R.sub}>
+            {i.latinName && (
+              <span className={R.latin} dir="ltr">
                 {i.latinName}
               </span>
-            )
-          )}
+            )}
+            {flags.map((f) => (
+              <em key={f.k} data-k={f.k}>
+                {f.t}
+              </em>
+            ))}
+          </span>
+        </span>
+        <span className={R.has} title={lacks.length ? `ندارد: ${lacks.join('، ')}` : 'کامل'}>
+          {has.map((h) => (
+            <i key={h.t} data-ok={h.ok || undefined} aria-hidden="true" />
+          ))}
+          <span className="sr-only">{lacks.length ? `، ندارد: ${lacks.join('، ')}` : '، کامل'}</span>
         </span>
       </button>
+      {canPrices ? (
+        <Link href={`/counter/prices?item=${i.id}`} className={R.price} data-none={price ? undefined : ''} aria-label={`قیمت «${i.title}»: ${price ?? 'بی‌قیمت'}؛ عوض کردن در «قیمت‌ها»`}>
+          {price ?? 'بی‌قیمت'}
+        </Link>
+      ) : (
+        <span className={R.price} data-none={price ? undefined : ''}>
+          {price ?? 'بی‌قیمت'}
+        </span>
+      )}
       {arranging ? (
-        <span className={L.move}>
+        <span className={R.move}>
           <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`«${i.title}» یک خانه بالاتر`}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m6 14 6-6 6 6" />
@@ -713,14 +912,10 @@ function Row({
             </svg>
           </button>
         </span>
-      ) : canPrices ? (
-        <Link href={`/counter/prices?item=${i.id}`} className={L.price} data-none={price ? undefined : ''} aria-label={`قیمت «${i.title}»: ${price ?? 'بی‌قیمت'}؛ عوض کردن در «قیمت‌ها»`}>
-          {price ?? 'بی‌قیمت'}
-        </Link>
       ) : (
-        <span className={L.price} data-none={price ? undefined : ''}>
-          {price ?? 'بی‌قیمت'}
-        </span>
+        <button type="button" role="switch" aria-checked={shown} className={R.lever} onClick={onShown} aria-label={`«${i.title}» روی منوی مهمان‌ها`}>
+          <span aria-hidden="true" />
+        </button>
       )}
     </li>
   )
@@ -887,6 +1082,17 @@ function ItemPanel({
   const price = priceText(d)
   const lockedPrices = !isNew
 
+  // where on the guest menu this card turns up, said from the same rules the menu uses
+  const phase = vm.season ? seasonPhase(d, tehranDate()) : null
+  const where = [
+    d.status === 'hidden' ? 'پنهان است؛ مهمان‌ها نمی‌بینندش' : null,
+    category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}، دسته «${category.title}»`,
+    ...MOODS.filter((m) => fits(vm, m.value)).map((m) => `زیر «${m.label}»`),
+    (vm.isSpecial || vm.isRecommended) && 'در «پیشنهاد این ساعت»',
+    vm.strength !== null && vm.sweetness !== null ? 'روی نقشه طعم' : 'هنوز روی نقشه طعم نیست',
+    phase === 'live' && 'در «فقط این فصل» و صفحه اول',
+  ].filter(Boolean) as string[]
+
   const preview = category && (
     <div className={styles.preview}>
       <p className={styles.previewLabel}>مهمان این را می‌بیند</p>
@@ -907,6 +1113,7 @@ function ItemPanel({
           {vm.layers.length > 0 && <CupDiagram layers={vm.layers} />}
         </div>
       </div>
+      <p className={L.where}>{where.join(' • ')}</p>
     </div>
   )
 
@@ -1357,6 +1564,7 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
 
 function CategoryEditor({
   category,
+  seed,
   count,
   onClose,
   onSaved,
@@ -1364,13 +1572,15 @@ function CategoryEditor({
   onError,
 }: {
   category: DeskCategory | 'new' | null
+  /** a new category starts in the meal in hand, with that meal's hours */
+  seed?: Partial<DeskCategory>
   count: number
   onClose: () => void
   onSaved: (c: DeskCategory, isNew: boolean) => void
   onDeleted: (id: number, title: string) => void
   onError: (t: string) => void
 }) {
-  const fresh: DeskCategory = { id: 0, title: '', intro: '', emblem: 'cup', ink: 'clay', visible: true, order: 999, notes: [], meal: 'always', servedFrom: '', servedTo: '' }
+  const fresh: DeskCategory = { id: 0, title: '', intro: '', emblem: 'cup', ink: 'clay', visible: true, order: 999, notes: [], meal: 'always', servedFrom: '', servedTo: '', ...seed }
   const [d, setD] = useState<DeskCategory>(fresh)
   const [last, setLast] = useState<DeskCategory | 'new' | null>(null)
   const [busy, start] = useTransition()

@@ -51,7 +51,9 @@ test('every door opens its own room, none opens the raw panel', async ({ page })
 test('the menu room keeps a shelf of choices, and a drink ticks the shelves it takes', async ({ page }) => {
   await signIn(page)
   await page.goto('/counter/menu', { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'قفسه انتخاب‌ها' }).click()
+  // a phone keeps the room's sections behind one key
+  await page.getByRole('button', { name: /^آیتم‌ها/ }).first().click()
+  await page.getByRole('dialog', { name: 'بخش‌های منو' }).getByRole('button', { name: /^قفسه انتخاب‌ها/ }).click()
   const shelf = page.getByRole('dialog', { name: 'قفسه انتخاب‌ها' })
   await expect(shelf.getByRole('button', { name: '+ قفسه‌ی تازه' })).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelves.png` })
@@ -82,19 +84,19 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelf-prices.png` })
 })
 
-test('the menu room on a wide screen: the side stays, an item opens in the list’s place, «بعدی» walks the list', async ({ page }) => {
+test('the menu room: a side menu like the guest menu, sections beside it, an item in the list’s place with «بعدی»', async ({ page }) => {
   await page.setViewportSize({ width: 1360, height: 900 })
   await signIn(page)
   await page.goto('/counter/menu', { waitUntil: 'networkidle' })
-  // the side, as in «امروز»: the field, the tally, what is missing; the categories ride above the list
-  await expect(page.getByRole('group', { name: 'منو در یک نگاه' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'کارهای مانده', level: 2 })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'رفتن به دسته' })).toBeVisible()
-  const list = page.getByRole('region', { name: 'همه منو' })
+  // the side: the field, the meals, the sections
+  await expect(page.getByRole('radiogroup', { name: 'وعده‌ها' })).toBeVisible()
+  const sections = page.getByRole('navigation', { name: 'بخش‌های منو' })
+  await expect(sections).toBeVisible()
+  const list = page.getByRole('region', { name: 'آیتم‌ها' })
   const names = list.locator('button[class*="rowMain"] b')
   const [first, second] = [(await names.nth(0).textContent())!, (await names.nth(1).textContent())!]
   await names.nth(0).click()
-  // the work table takes the list's place; the side stays and so does the field
+  // the item page takes the list's place; the side stays and so does the field
   await expect(page.getByRole('region', { name: first })).toBeVisible()
   await expect(list).toBeHidden()
   await expect(page.getByPlaceholder(/^جستجو:/)).toBeVisible()
@@ -103,6 +105,17 @@ test('the menu room on a wide screen: the side stays, an item opens in the list�
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/menu-wide-open.png` })
   await page.keyboard.press('Escape')
   await expect(list).toBeVisible()
+  // the other sections open beside the side menu
+  for (const [key, title] of [
+    [/^دسته‌ها و وعده‌ها/, 'دسته‌ها و وعده‌ها'],
+    [/^نقشه طعم/, 'نقشه طعم'],
+    [/^فصلی‌ها/, 'فصلی‌ها'],
+    [/^نشان‌ها و پیشنهادها/, 'نشان‌ها و پیشنهادها'],
+    [/^تابلوی منو/, 'تابلوی منو'],
+  ] as const) {
+    await sections.getByRole('button', { name: key }).click()
+    await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible()
+  }
 })
 
 test('a barista: only the chalkboard; the panel and other rooms send them back', async ({ page }) => {

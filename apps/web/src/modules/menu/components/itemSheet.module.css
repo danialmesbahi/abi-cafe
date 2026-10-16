@@ -6,23 +6,46 @@
    Colours by role (docs/design-language.md → Colour): navy for what is chosen and for the cup's
    tile, saffron for sweetness and the «پیشنهاد» star, red only for a season's time. */
 
+/* a phone: a little less cloth, so the name, the price and the taste strip are all in the first view */
+.sheet {
+  --cloth-h: min(36dvh, 270px);
+}
+
 /* ─── the cloth: the item's season hangs across it; the category and the badge stand above the lace */
 .cloth {
   overflow: clip;
 }
+/* the garland keeps clear of the close key's corner, and it and the drawing are gone before the
+   cloth has folded into the bar, so nothing on the cloth ever meets the bar's name tag or key */
 .garland {
   position: absolute;
   z-index: 1;
   inset-block-start: -6px;
-  inset-inline: -10px;
-  inline-size: calc(100% + 20px);
+  inset-inline: -10px 3.6rem;
+  inline-size: calc(100% - 3.6rem + 10px);
   block-size: auto;
   max-block-size: 46%;
   object-fit: contain;
   object-position: top;
   pointer-events: none;
-  opacity: calc(1 - var(--p, 0) * 1.6);
+  opacity: calc(1 - var(--p, 0) * 3);
   filter: drop-shadow(0 4px 4px rgb(14 18 56 / 0.22));
+}
+.cloth .art {
+  opacity: calc(1 - var(--p, 0) * 2.2);
+}
+.mini > span:nth-child(2) {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini > span:nth-child(3) {
+  flex: none;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1.5px solid var(--rule-strong);
+  color: var(--abi-700);
+  font-weight: 800;
 }
 .cloth .back {
   position: absolute;
@@ -42,7 +65,7 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   max-inline-size: calc(100% - 2 * var(--gutter));
-  opacity: calc(1 - var(--p, 0) * 2.2);
+  opacity: calc(1 - var(--p, 0) * 3);
   pointer-events: none;
 }
 .flag {
@@ -87,6 +110,7 @@
   font-size: var(--step-1);
   line-height: 1.3;
 }
+/* first glance: the name and the price, the largest words on the card, then the taste in a strip */
 .head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -112,13 +136,14 @@
 .price b {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--step-2);
+  font-size: var(--step-3);
+  line-height: 1;
 }
 .price span {
-  margin-block-start: 0.2rem;
-  font-size: 0.72rem;
+  margin-block-start: 0.25rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  color: var(--fg-soft);
+  color: var(--fg-muted);
 }
 .latin {
   grid-column: 1 / -1;
@@ -127,12 +152,69 @@
   color: var(--abi-600);
   letter-spacing: 0.04em;
 }
+.glance {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: calc(-1 * var(--s1)) 0 0;
+  padding: 0.55rem 0.2rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 0 rgb(27 37 99 / 0.08);
+}
+.glance > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  min-inline-size: 0;
+  padding-inline: 0.4rem;
+  text-align: center;
+}
+.glance > div + div {
+  border-inline-start: 1.5px solid var(--rule);
+}
+.glance dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.glance dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--abi-900);
+  line-height: 1.4;
+}
+.glance dd svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.dots i {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--abi-100);
+}
+.dots i[data-on] {
+  background: var(--abi-900);
+}
+[data-sweet] .dots i[data-on] {
+  background: var(--saffron);
+}
 .tags {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  margin: var(--s1) 0 0;
+  margin: calc(-1 * var(--s2)) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -160,28 +242,33 @@
   block-size: 14px;
 }
 
-/* ─── the order: one question at a time; nothing chosen for the guest */
+/* ─── the order: one question at a time; nothing chosen for the guest. The question being asked is
+   the loudest thing in the card; answered steps shrink to their answer; the rest wait, quieter. */
 .order {
   overflow: hidden;
+  border: 2px solid var(--abi-900);
   border-radius: 20px;
   background: #fff;
-  box-shadow:
-    0 1px 0 rgb(27 37 99 / 0.08),
-    0 14px 30px -20px rgb(14 18 56 / 0.45);
+  box-shadow: 0 14px 30px -20px rgb(14 18 56 / 0.5);
+  scroll-margin-block: 1rem;
 }
 .orderHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s1);
-  padding: 0.85rem 1rem 0.75rem;
-  border-block-end: 1.5px solid var(--rule);
+  padding: 0.8rem 1rem 0.75rem;
+  background: var(--abi-900);
+  color: #fff;
+}
+.orderHead h3 {
+  color: #fff;
 }
 .orderHead p {
   margin: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--fg-soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--abi-200);
 }
 .progress {
   display: flex;
@@ -193,34 +280,39 @@
   inline-size: 18px;
   block-size: 6px;
   border-radius: 6px;
-  background: var(--abi-100);
+  background: rgb(255 255 255 / 0.22);
   transition: background var(--t-base) var(--ease-light);
 }
 .progress i[data-on] {
-  background: var(--abi-900);
+  background: var(--saffron);
 }
 .progress span {
   margin-inline-start: 0.4rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 .step {
   border-block-end: 1.5px solid var(--rule);
-  transition: background var(--t-fast);
+  transition:
+    background var(--t-fast),
+    opacity var(--t-fast);
 }
 .step:last-child {
   border-block-end: 0;
 }
-.step[data-open] {
+.step[data-state='open'] {
   background: var(--abi-50);
+}
+.step[data-state='wait'] {
+  opacity: 0.62;
 }
 .stepHead {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.75rem;
   inline-size: 100%;
-  min-block-size: 56px;
+  min-block-size: 58px;
   padding: 0.6rem 1rem;
   border: 0;
   background: none;
@@ -238,22 +330,22 @@
 .stepNum {
   display: grid;
   place-items: center;
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: 30px;
+  block-size: 30px;
   border: 2px solid var(--abi-900);
   border-radius: 50%;
   background: #fff;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 800;
   transition:
     background var(--t-fast),
     color var(--t-fast);
 }
 .stepNum svg {
-  inline-size: 14px;
-  block-size: 14px;
+  inline-size: 15px;
+  block-size: 15px;
 }
-.step[data-done] .stepNum {
+.step:is([data-state='open'], [data-state='done']) .stepNum {
   background: var(--abi-900);
   color: #fff;
 }
@@ -262,49 +354,54 @@
   min-inline-size: 0;
   line-height: 1.4;
 }
-.stepText b {
-  font-size: 0.92rem;
+.stepText em {
+  font-style: normal;
+  font-size: 0.74rem;
   font-weight: 800;
+  color: var(--brass);
+}
+.stepText b {
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step[data-state='open'] .stepText b {
+  font-size: 1.05rem;
 }
 .stepText small {
   overflow: hidden;
   font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--fg-soft);
+  font-weight: 700;
+  color: var(--fg-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.step[data-done] .stepText small {
-  color: var(--abi-700);
-  font-weight: 700;
-}
 .need {
-  padding: 0.22rem 0.55rem;
-  border: 1.5px solid rgb(133 96 10 / 0.3);
+  padding: 0.22rem 0.6rem;
+  border: 1.5px solid rgb(133 96 10 / 0.35);
   border-radius: var(--r-pill);
   background: var(--cream-soft);
   color: var(--brass);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 800;
   line-height: 1.2;
 }
 .change {
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 800;
   color: var(--abi-700);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.step[data-open] :is(.need, .change) {
-  visibility: hidden;
-}
 .stepBody {
-  padding: 0 1rem 1rem;
+  padding: 0.1rem 1rem 1rem;
 }
 .options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 .option {
   position: relative;
@@ -312,31 +409,39 @@
   align-content: start;
   justify-items: start;
   gap: 0.2rem;
-  min-block-size: 76px;
-  padding: 0.65rem 0.75rem 0.6rem;
-  border: 2px solid var(--rule-strong);
+  min-block-size: 78px;
+  padding: 0.65rem 0.8rem 0.65rem;
+  border: 2px solid rgb(27 37 99 / 0.24);
   border-radius: 14px;
   background: #fff;
   color: var(--abi-900);
   font: inherit;
   text-align: start;
-  box-shadow: 0 3px 0 var(--rule-strong);
+  box-shadow: 0 3px 0 rgb(27 37 99 / 0.24);
   cursor: pointer;
   touch-action: manipulation;
   transition:
     transform var(--t-fast) var(--ease-light),
     box-shadow var(--t-fast) var(--ease-light),
     border-color var(--t-fast),
-    background var(--t-fast);
+    background var(--t-fast),
+    color var(--t-fast);
+}
+@media (hover: hover) {
+  .option:not(:disabled):hover {
+    border-color: var(--abi-700);
+  }
 }
 .option:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* chosen: the card takes the ink, like the site's pressed toggle */
 .option[aria-checked='true'] {
   border-color: var(--abi-900);
-  background: var(--abi-50);
-  box-shadow: 0 0 0 var(--abi-900);
+  background: var(--abi-900);
+  color: #fff;
+  box-shadow: 0 0 0 var(--abi-950);
   transform: translateY(3px);
 }
 .option[aria-checked='true']::after {
@@ -344,12 +449,12 @@
   position: absolute;
   inset-block-start: 0.5rem;
   inset-inline-end: 0.5rem;
-  inline-size: 18px;
-  block-size: 18px;
+  inline-size: 20px;
+  block-size: 20px;
   border-radius: 50%;
-  background: var(--abi-900)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 12px no-repeat;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%231b2563' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 13px no-repeat;
 }
 .option:disabled {
   opacity: 0.45;
@@ -357,15 +462,18 @@
   box-shadow: none;
 }
 .optionName {
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 800;
   line-height: 1.4;
 }
 .option small {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--fg-soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--fg-muted);
   unicode-bidi: isolate;
+}
+.option[aria-checked='true'] small {
+  color: var(--abi-200);
 }
 .option small:empty {
   display: none;
@@ -400,7 +508,7 @@
   margin-block-end: 0.15rem;
   color: var(--abi-900);
 }
-.step[data-open] .stepBody {
+.step[data-state='open'] .stepBody {
   animation: open var(--t-base) var(--ease-slide);
 }
 @keyframes open {
@@ -540,7 +648,7 @@
 .sectionHead span {
   font-size: 0.74rem;
   font-weight: 600;
-  color: var(--fg-soft);
+  color: var(--fg-muted);
 }
 .bento {
   display: grid;
@@ -583,7 +691,7 @@
 .tileLabel {
   font-size: 0.74rem;
   font-weight: 700;
-  color: var(--fg-soft);
+  color: var(--fg-muted);
 }
 .cupTile .tileLabel {
   color: var(--abi-300);
@@ -636,7 +744,7 @@
 .gaugeNum span {
   font-size: 0.74rem;
   font-weight: 600;
-  color: var(--fg-soft);
+  color: var(--fg-muted);
 }
 .segs {
   display: grid;
@@ -714,6 +822,15 @@
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
+}
+.specials[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+@media (hover: hover) and (pointer: fine) {
+  .specials {
+    cursor: grab;
+  }
 }
 .specials::-webkit-scrollbar {
   display: none;
@@ -818,6 +935,33 @@
   color: var(--abi-700);
 }
 
+/* the specials' two keys: only for a mouse (a finger swipes the row) */
+.more .sectionHead {
+  justify-content: flex-start;
+  align-items: center;
+}
+.moreSub {
+  margin-inline-start: 0.2rem;
+}
+.railKeys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .railKeys {
+    display: inline-flex;
+    gap: 0.4rem;
+    margin-inline-start: auto;
+  }
+  .railKeys :global(.btn) {
+    --btn-size: 36px;
+    --depth: 3px;
+  }
+  .railKeys svg {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+}
+
 /* ─── the key at the thumb: the next step until the order is whole, then the tray */
 .action {
   gap: 0.35rem;
@@ -831,10 +975,14 @@
   overflow: hidden;
   font-size: 0.76rem;
   font-weight: 600;
-  color: var(--fg-soft);
+  color: var(--fg-muted);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.summary[data-ready] {
+  color: var(--abi-900);
+  font-weight: 800;
 }
 .summary[data-hint] {
   background: var(--abi-950);
@@ -844,7 +992,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .summary[data-hint],
-  .step[data-open] .stepBody {
+  .step[data-state='open'] .stepBody {
     animation: none;
   }
 }

@@ -137,7 +137,7 @@ test.describe('the item sheet', () => {
     await expect(order.getByRole('radio', { checked: true })).toHaveCount(0)
 
     // the key at the thumb names the next step; pressing it says what is missing and adds nothing
-    await sheet.getByRole('button', { name: /کدام لاین قهوه؟ قدم ۱ از ۳/ }).click()
+    await sheet.getByRole('button', { name: /کدام لاین قهوه؟.*تومان/ }).click()
     await expect(sheet.getByRole('status')).toContainText('اول لاین قهوه را انتخاب کن')
     await expect(page.locator('#abi-tray button')).toBeDisabled()
 

@@ -14,6 +14,7 @@ import { choiceRows, pickOf, signedPrice } from '../choices'
 import { Steam } from './CupArt'
 import { SeasonLayer } from './SeasonLayer'
 import { closeIcon, useFold } from './popFold'
+import { useDragRail } from './dragRail'
 import p from './popups.module.css'
 import s from './itemSheet.module.css'
 import themes from './seasonThemes.module.css'
@@ -94,6 +95,9 @@ export function ItemSheet({
     return () => clearTimeout(t)
   }, [hint])
 
+  const railRef = useRef<HTMLUListElement>(null)
+  const rail = useDragRail(railRef, item?.slug)
+
   if (!item) return <dialog ref={ref} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
 
   const rows = item.status === 'soldOut' ? [] : choiceRows(item)
@@ -148,12 +152,18 @@ export function ItemSheet({
 
   const price = money(item.price)
   const total = money(unitPrice)
+  // while choosing, the key shows the price so far (a version's own price, plus what each pick adds)
+  const running = money(runningPrice(item, picks))
+  const priceVaries = rows.some((r) => r.options.some((o) => o.note)) || item.variants.some((v) => v.price !== item.price)
+  // hot or cold is the first thing at a glance; the other tags follow as chips
+  const temp = item.tags.find((t): t is 'hot' | 'cold' => t === 'hot' || t === 'cold')
+  const otherTags = item.tags.filter((t) => t !== temp)
   const badge = item.isSpecial ? 'ویژه امروز' : item.isRecommended ? 'پیشنهاد باریستا' : item.isNew ? 'تازه' : null
 
   return (
     <dialog
       ref={ref}
-      className={`${p.pop} ${p.item}`}
+      className={`${p.pop} ${p.item} ${s.sheet}`}
       tabIndex={-1}
       aria-labelledby="sheet-title"
       data-ink={category?.ink}
@@ -188,15 +198,16 @@ export function ItemSheet({
               start.current = null
             }}
           />
-          <span className={p.mini} aria-hidden="true">
+          <span className={`${p.mini} ${s.mini}`} aria-hidden="true">
             {item.image ? <img src={item.image.thumb} alt="" width={34} height={34} /> : <span />}
             <span>{item.title}</span>
+            {price && <span className="num">{price}</span>}
           </span>
           <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={onClose} aria-label="بستن">
             {closeIcon}
           </button>
         </div>
-        <div className={p.art} ref={artRef}>
+        <div className={`${p.art} ${s.art}`} ref={artRef}>
           {item.season && <SeasonLayer theme={item.season.theme} piece="back" className={s.back} />}
           {item.temp === 'hot' && <Steam />}
           {item.image ? (
@@ -217,6 +228,7 @@ export function ItemSheet({
       </div>
 
       <article className={`${p.paper} ${s.paper}`}>
+        {/* first what it is: name and price, then its taste at a glance */}
         <header className={s.head}>
           <h2 id="sheet-title" className={s.title}>
             {item.title}
@@ -224,77 +236,53 @@ export function ItemSheet({
           {price && (
             <p className={s.price}>
               <b className="num">{price}</b>
-              <span>تومان</span>
+              <span>{priceVaries ? 'تومان، پایه' : 'تومان'}</span>
             </p>
           )}
           {item.latinName && <p className={`latin ${s.latin}`}>{item.latinName}</p>}
-          {item.tags.length > 0 && (
-            <ul className={s.tags} aria-label="ویژگی‌ها">
-              {item.tags.map((t) => (
-                <li key={t} data-tag={t}>
-                  <TagIcon tag={t} />
-                  {TAG_LABEL[t]}
-                </li>
-              ))}
-            </ul>
-          )}
         </header>
 
-        {steps.length > 0 && (
-          <section className={s.order} aria-labelledby="order-title">
-            <div className={s.orderHead}>
+        {(temp || item.strength !== null || item.sweetness !== null) && (
+          <dl className={s.glance}>
+            {temp && (
               <div>
-                <h3 id="order-title">سفارشت را بساز</h3>
-                <p>{toFaDigits(steps.length)} انتخاب، بعد به سینی</p>
+                <dt>دما</dt>
+                <dd>
+                  <TagIcon tag={temp} />
+                  {TAG_LABEL[temp]}
+                </dd>
               </div>
-              <div className={s.progress} aria-live="polite">
-                {steps.map((r) => (
-                  <i key={r.n} data-on={(picks[r.n] ?? -1) >= 0 || undefined} />
-                ))}
-                <span className="num">
-                  {toFaDigits(done)} از {toFaDigits(steps.length)}
-                  <span className="sr-only"> انتخاب شده</span>
-                </span>
+            )}
+            {item.strength !== null && (
+              <div>
+                <dt>قدرت</dt>
+                <dd>
+                  <Dots value={item.strength} />
+                  {strengthWord(item.strength)}
+                </dd>
               </div>
-            </div>
-            {steps.map((r, i) => {
-              const k = picks[r.n] ?? -1
-              const isOpen = open === r.n
-              return (
-                <div
-                  key={r.name}
-                  className={s.step}
-                  data-step={r.n}
-                  data-open={isOpen || undefined}
-                  data-done={k >= 0 || undefined}
-                  data-pulse={pulse === r.n || undefined}
-                  onAnimationEnd={() => setPulse(-1)}
-                >
-                  <button type="button" className={s.stepHead} aria-expanded={isOpen} aria-controls={`step-${r.n}`} onClick={() => setOpen(isOpen ? -1 : r.n)}>
-                    <span className={s.stepNum} aria-hidden="true">
-                      {k >= 0 ? <CheckIcon /> : toFaDigits(i + 1)}
-                    </span>
-                    <span className={s.stepText}>
-                      <b>{k >= 0 ? r.name : askOf(r.name)}</b>
-                      <small>{k >= 0 ? r.options[k]!.label : 'هنوز انتخاب نشده'}</small>
-                    </span>
-                    {k >= 0 ? <span className={s.change}>تغییر</span> : <span className={s.need}>لازم</span>}
-                  </button>
-                  <div id={`step-${r.n}`} className={s.stepBody} hidden={!isOpen}>
-                    <div className={s.options} role="radiogroup" aria-label={r.name}>
-                      {r.options.map((o, j) => (
-                        <button key={o.label} type="button" role="radio" aria-checked={k === j} disabled={o.out} className={s.option} onClick={() => choose(r.n, j)}>
-                          <OptionArt look={optionLook(r.name, o.label)} />
-                          <span className={s.optionName}>{o.label}</span>
-                          <small className="num">{optionNote(item, r.n, j, o, showPrices)}</small>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </section>
+            )}
+            {item.sweetness !== null && (
+              <div data-sweet="">
+                <dt>شیرینی</dt>
+                <dd>
+                  <Dots value={item.sweetness} />
+                  {sweetnessWord(item.sweetness)}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+
+        {otherTags.length > 0 && (
+          <ul className={s.tags} aria-label="ویژگی‌ها">
+            {otherTags.map((t) => (
+              <li key={t} data-tag={t}>
+                <TagIcon tag={t} />
+                {TAG_LABEL[t]}
+              </li>
+            ))}
+          </ul>
         )}
 
         {item.specialNote && (item.isSpecial || item.isRecommended) && (
@@ -315,6 +303,74 @@ export function ItemSheet({
 
         {item.season && <SeasonCard season={item.season} />}
 
+        {/* then the way: one question at a time, nothing chosen for the guest */}
+        {steps.length > 0 && (
+          <section className={s.order} aria-labelledby="order-title">
+            <div className={s.orderHead}>
+              <div>
+                <h3 id="order-title">سفارشت را بساز</h3>
+                <p>{ready ? 'آماده؛ حالا به سینی اضافه کن' : `${toFaDigits(steps.length)} قدم تا سینی`}</p>
+              </div>
+              <div className={s.progress} aria-live="polite">
+                {steps.map((r) => (
+                  <i key={r.n} data-on={(picks[r.n] ?? -1) >= 0 || undefined} />
+                ))}
+                <span className="num">
+                  {toFaDigits(done)} از {toFaDigits(steps.length)}
+                  <span className="sr-only"> انتخاب شده</span>
+                </span>
+              </div>
+            </div>
+            {steps.map((r, i) => {
+              const k = picks[r.n] ?? -1
+              const isOpen = open === r.n
+              const state = isOpen ? 'open' : k >= 0 ? 'done' : 'wait'
+              return (
+                <div key={r.name} className={s.step} data-step={r.n} data-state={state} data-pulse={pulse === r.n || undefined} onAnimationEnd={() => setPulse(-1)}>
+                  <button type="button" className={s.stepHead} aria-expanded={isOpen} aria-controls={`step-${r.n}`} onClick={() => setOpen(isOpen ? -1 : r.n)}>
+                    <span className={s.stepNum} aria-hidden="true">
+                      {k >= 0 && !isOpen ? <CheckIcon /> : toFaDigits(i + 1)}
+                    </span>
+                    <span className={s.stepText}>
+                      {isOpen ? (
+                        <>
+                          <em>
+                            قدم {toFaDigits(i + 1)} از {toFaDigits(steps.length)}
+                          </em>
+                          <b>{askOf(r.name)}</b>
+                        </>
+                      ) : k >= 0 ? (
+                        <>
+                          <small>{r.name}</small>
+                          <b>{r.options[k]!.label}</b>
+                        </>
+                      ) : (
+                        <>
+                          <b>{askOf(r.name)}</b>
+                          <small>هنوز انتخاب نشده</small>
+                        </>
+                      )}
+                    </span>
+                    {state === 'done' ? <span className={s.change}>تغییر</span> : state === 'wait' ? <span className={s.need}>لازم</span> : null}
+                  </button>
+                  <div id={`step-${r.n}`} className={s.stepBody} hidden={!isOpen}>
+                    <div className={s.options} role="radiogroup" aria-label={r.name}>
+                      {r.options.map((o, j) => (
+                        <button key={o.label} type="button" role="radio" aria-checked={k === j} disabled={o.out} className={s.option} onClick={() => choose(r.n, j)}>
+                          <OptionArt look={optionLook(r.name, o.label)} />
+                          <span className={s.optionName}>{o.label}</span>
+                          <small className="num">{optionNote(item, r.n, j, o, showPrices)}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </section>
+        )}
+
+        {/* and the rest, for whoever wants to know more */}
         {(item.layers.length > 0 || item.strength !== null || item.sweetness !== null) && (
           <section className={s.taste} aria-labelledby="taste-title">
             <div className={s.sectionHead}>
@@ -346,14 +402,23 @@ export function ItemSheet({
           <nav className={s.more} aria-labelledby="more-title" data-season={item.season ? '' : undefined}>
             <div className={s.sectionHead}>
               <h3 id="more-title">{more.title}</h3>
-              <span>{more.sub}</span>
+              <span className={s.moreSub}>{more.sub}</span>
+              {/* a mouse also gets two keys; a finger just swipes */}
+              <span className={s.railKeys}>
+                <button type="button" className="btn btn--ghost btn--round" aria-label="قبلی‌ها" disabled={rail.atStart} onClick={() => rail.step(-1)}>
+                  <ArrowIcon back />
+                </button>
+                <button type="button" className="btn btn--ghost btn--round" aria-label="بعدی‌ها" disabled={rail.atEnd} onClick={() => rail.step(1)}>
+                  <ArrowIcon />
+                </button>
+              </span>
             </div>
-            <ul className={s.specials}>
+            <ul className={s.specials} ref={railRef}>
               {more.items.map((r) => (
                 <li key={r.slug}>
                   <button type="button" className={s.special} onClick={() => onOpenOther(r.slug)}>
                     <span className={s.specialArt}>
-                      {r.image ? <img src={r.image.thumb} alt="" width={88} height={88} loading="lazy" /> : <span className={s.dot} />}
+                      {r.image ? <img src={r.image.thumb} alt="" width={88} height={88} loading="lazy" draggable={false} /> : <span className={s.dot} />}
                       {flagOf(r) && <span className={s.specialFlag}>{flagOf(r)}</span>}
                     </span>
                     <span className={s.specialMeta}>
@@ -375,10 +440,10 @@ export function ItemSheet({
             <p className={p.soldOut}>این یکی فعلاً تمام شده. از پیشخوان بپرسید چه چیزی جایش را پر می‌کند.</p>
           ) : (
             <>
-              {/* the line over the key: what is left, the picks once whole, or (pressed too soon) what is missing */}
+              {/* the line over the key: where the guest is, the picks once whole, or (pressed too soon) what is missing */}
               {steps.length > 0 && (
-                <p className={s.summary} role="status" data-hint={hint ? '' : undefined}>
-                  {hint ?? (ready ? steps.map((r) => r.options[picks[r.n]!]!.label).join(' • ') : `${toFaDigits(steps.length - done)} انتخاب مانده تا سینی`)}
+                <p className={s.summary} role="status" data-hint={hint ? '' : undefined} data-ready={ready || undefined}>
+                  {hint ?? (ready ? steps.map((r) => r.options[picks[r.n]!]!.label).join(' • ') : `${toFaDigits(steps.length - done)} انتخاب ${done ? 'دیگر ' : ''}تا سینی`)}
                 </p>
               )}
               {ready ? (
@@ -392,11 +457,7 @@ export function ItemSheet({
                     <DownIcon />
                     {next ? askOf(next.name) : ''}
                   </span>
-                  {next && (
-                    <span className={`num ${s.amount}`}>
-                      قدم {toFaDigits(steps.indexOf(next) + 1)} از {toFaDigits(steps.length)}
-                    </span>
-                  )}
+                  {running && <span className={`num ${s.amount}`}>{running} تومان</span>}
                 </button>
               )}
             </>
@@ -430,6 +491,19 @@ function optionNote(item: MenuItemVM, row: number, k: number, o: { note: number 
   }
   if (!showPrices) return ''
   return o.note ? <span dir="ltr">{signedPrice(o.note)}</span> : 'بدون تغییر قیمت'
+}
+
+/** The price so far while choosing: the version picked (or the item's own price), plus what each
+ *  picked option adds. */
+function runningPrice(item: MenuItemVM, picks: number[]): number | null {
+  const v = item.variants.length && (picks[0] ?? -1) >= 0 ? item.variants[picks[0]!]!.price : item.price
+  if (v === null) return null
+  const from = item.variants.length ? 1 : 0
+  const extra = item.choices.reduce((a, g, n) => {
+    const k = picks[n + from] ?? -1
+    return a + (k >= 0 ? (g.options[k]?.extra ?? 0) : 0)
+  }, 0)
+  return Math.max(0, v + extra)
 }
 
 const flagOf = (i: MenuItemVM) => (i.season ? i.season.label : i.isSpecial ? 'ویژه امروز' : i.isRecommended ? 'پیشنهاد باریستا' : null)
@@ -559,6 +633,18 @@ function Gauge({ label, value, word, sweet }: { label: string; value: number; wo
   )
 }
 
+/** A score out of ten as five dots (half a dot rounds up). */
+function Dots({ value }: { value: number }) {
+  const on = Math.round(Math.max(0, Math.min(10, value)) / 2)
+  return (
+    <span className={s.dots} aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <i key={i} data-on={i < on || undefined} />
+      ))}
+    </span>
+  )
+}
+
 /** The little drawing above an option's name. */
 function OptionArt({ look }: { look: OptionLook | null }) {
   if (!look) return null
@@ -611,8 +697,8 @@ const DownIcon = () => (
     <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
-const ArrowIcon = () => (
+const ArrowIcon = ({ back }: { back?: boolean }) => (
   <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={back ? 'M6 3.5 10.5 8 6 12.5' : 'M10 3.5 5.5 8l4.5 4.5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )

@@ -817,12 +817,13 @@
 }
 
 /* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css). The bar is only the
-   close key, in the card's corner, out of the window's grid. */
+   close key, out of the window's grid, in the cloth's own corner: the card's words scroll on the
+   other side and never pass under it. */
 @media (min-width: 900px) {
   .topbar {
     position: absolute;
     inset-block-start: 1rem;
-    inset-inline: auto 1.4rem;
+    inset-inline: 1.1rem auto;
     block-size: auto;
     margin: 0;
     padding: 0;

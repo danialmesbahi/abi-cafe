@@ -209,16 +209,12 @@ export function TodayBoard({ board }: { board: Board }) {
     if (m.getBoundingClientRect().top < top) window.scrollBy({ top: m.getBoundingClientRect().top - top - 8 })
   }, [searching, wide]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // «منو» or «گزینه‌ها»: the chosen side comes up to the top of the screen, from anywhere on the page
+  // «آیتم‌های منو» or «گزینه‌ها»: only the list under the switch changes; the page stays where it is
   function pickView(v: View) {
     setView(v)
     try {
       localStorage.setItem(VIEW_KEY, v)
     } catch {}
-    const m = menu.current
-    if (!m) return
-    const gap = m.getBoundingClientRect().top - under() - 8
-    if (Math.abs(gap) > 4) window.scrollBy({ top: gap, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   const side = (v: View) => entries.filter((e) => (v === 'menu' ? e.kind === 'item' : e.kind === 'opt'))
   const sides: { v: View; label: string; all: number; offs: number }[] = (['menu', 'shelves'] as const).map((v) => {
@@ -243,15 +239,18 @@ export function TodayBoard({ board }: { board: Board }) {
     const used = e.kind === 'opt' ? (uses.get(e.shelf) ?? 0) : 0
     return (
       <li key={e.key}>
-        <button type="button" className={styles.row} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
-          <span className={styles.frame}>
-            <Mark e={e} ink={g.ink} />
-            {off && (
-              <span className={styles.stamp} aria-hidden="true">
-                <span>تموم</span>
-              </span>
-            )}
-          </span>
+        <button type="button" className={styles.row} data-kind={e.kind} aria-pressed={off} onClick={() => toggle(e)} aria-label={`${e.title}: ${off ? 'تموم شده، بزن تا دوباره باشد' : 'هست، بزن تا تموم شود'}`}>
+          {/* a shelf option has no drawing: its shelf is the head above it */}
+          {e.kind === 'item' && (
+            <span className={styles.frame}>
+              <Mark e={e} ink={g.ink} alt={g.title} />
+              {off && (
+                <span className={styles.stamp} aria-hidden="true">
+                  <span>تموم</span>
+                </span>
+              )}
+            </span>
+          )}
           <span className={styles.rowText}>
             <span className={styles.rowName}>
               {special && <Star />}
@@ -321,7 +320,7 @@ export function TodayBoard({ board }: { board: Board }) {
               {outList.map((e) => (
                 <li key={e.key}>
                   <button type="button" className={styles.chip} onClick={() => toggle(e)} aria-label={`برگرداندن «${e.title}»`}>
-                    <Mark e={e} ink={groupOf.get(e.group)!.ink} small />
+                    <Mark e={e} ink={groupOf.get(e.group)!.ink} alt={groupOf.get(e.group)!.title} small />
                     <span className={styles.chipText}>
                       {e.kind === 'opt' && <small>{groupOf.get(e.group)!.title}</small>}
                       {e.title}
@@ -432,16 +431,18 @@ export function TodayBoard({ board }: { board: Board }) {
           <>
           {/* two sides of one list: the menu's dishes and drinks, or the shelves of choices */}
           {board.shelves.length > 0 && (
-            <div className={styles.sides} role="tablist" aria-label="کدام فهرست">
+            <div className={styles.sides} data-view={view} role="tablist" aria-label="کدام فهرست">
               {sides.map((s) => (
                 <button key={s.v} type="button" role="tab" id={`side-${s.v}`} aria-controls="today-list" aria-selected={view === s.v} className={styles.sideKey} onClick={() => pickView(s.v)}>
-                  <span>{s.label}</span>
-                  {s.offs > 0 ? <b className={styles.groupOut}>{faNum(s.offs)} تموم</b> : <small>{faNum(s.all)}</small>}
+                  {s.label}
+                  <span className={styles.sideCount} data-out={s.offs > 0 || undefined}>
+                    {s.offs > 0 ? `${faNum(s.offs)} تموم` : faNum(s.all)}
+                  </span>
                 </button>
               ))}
             </div>
           )}
-          {view === 'shelves' && board.shelves.length > 0 && <p className={styles.shelfLabel}>هر گزینه از همه‌ی نوشیدنی‌هایی که آن را دارند با هم کم می‌شود.</p>}
+          {view === 'shelves' && board.shelves.length > 0 && <p className={styles.shelfLabel}>هر گزینه با هم از همه‌ی نوشیدنی‌هایی که آن را دارند کم می‌شود.</p>}
           <div className={styles.groups} id="today-list" role={board.shelves.length ? 'tabpanel' : undefined} aria-labelledby={board.shelves.length ? `side-${view}` : undefined}>
             {shown.map((g) => {
               const isOpen = wide || open.includes(g.key)
@@ -498,15 +499,18 @@ export function TodayBoard({ board }: { board: Board }) {
 }
 
 /** The small square at the start of a row: the drawing, or the first letter on the category's ink. */
-function Mark({ e, ink, small }: { e: Entry; ink: string; small?: boolean }) {
+function Mark({ e, ink, alt, small }: { e: Entry; ink: string; alt: string; small?: boolean }) {
   const cls = `${styles.mark} ${small ? styles.markSmall : ''}`
   if (e.kind === 'item' && e.thumb) return <img src={e.thumb} alt="" loading="lazy" className={cls} />
   return (
     <span className={cls} data-ink={ink} aria-hidden="true">
-      {e.title.trim().charAt(0)}
+      {e.kind === 'opt' ? initial(alt) : initial(e.title) || initial(alt)}
     </span>
   )
 }
+
+/** The first letter of a name, past any digits («۱۰۰ عربیکا» is «ع»; «۵۰/۵۰» has none). */
+const initial = (s: string) => s.match(/\p{L}/u)?.[0] ?? ''
 
 /** The price the way it is said at the counter: «۱۲۰ هزار», or the whole number when it is not round. */
 const toman = (n: number) => (n % 1000 === 0 ? `${faNum(n / 1000)} هزار` : `${faMoney(n)} تومان`)

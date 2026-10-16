@@ -590,6 +590,7 @@
 }
 .legend {
   display: grid;
+  max-inline-size: 15rem;
   gap: 0.45rem;
   margin: 0.35rem 0 0;
   padding: 0;
@@ -822,7 +823,11 @@
   gap: 0.35rem;
 }
 .summary {
+  justify-self: center;
+  max-inline-size: 100%;
   margin: 0;
+  padding: 0.1rem 0.8rem;
+  border-radius: var(--r-pill);
   overflow: hidden;
   font-size: 0.76rem;
   font-weight: 600;
@@ -830,6 +835,24 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.summary[data-hint] {
+  background: var(--abi-950);
+  color: #fff;
+  font-weight: 800;
+  animation: nudge 420ms var(--ease-stamp);
+}
+@media (prefers-reduced-motion: reduce) {
+  .summary[data-hint],
+  .step[data-open] .stepBody {
+    animation: none;
+  }
+}
+@keyframes nudge {
+  from {
+    transform: translateY(6px) scale(0.92);
+    opacity: 0;
+  }
 }
 .go {
   inline-size: 100%;
@@ -857,34 +880,12 @@
 .go:global(.btn--ghost) .amount {
   background: var(--abi-100);
 }
-.hint {
-  position: absolute;
-  inset-block-end: calc(100% - 0.2rem);
-  inset-inline: var(--gutter);
-  margin: 0;
-  padding: 0.55rem 0.9rem;
-  border-radius: 14px;
-  background: var(--abi-950);
-  color: #fff;
-  font-size: 0.84rem;
-  font-weight: 700;
-  line-height: 1.6;
-  text-align: center;
-  box-shadow: 0 12px 26px -12px rgb(14 18 56 / 0.7);
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity var(--t-fast),
-    transform var(--t-fast) var(--ease-light);
-  pointer-events: none;
-}
-.hint[data-on] {
-  opacity: 1;
-  transform: none;
-}
-
 /* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css) */
 @media (min-width: 900px) {
+  /* the season's garland hangs over the cloth only, not over the card beside it */
+  .cloth.cloth {
+    position: relative;
+  }
   .flags {
     inset-block-end: var(--s3);
     opacity: 1;

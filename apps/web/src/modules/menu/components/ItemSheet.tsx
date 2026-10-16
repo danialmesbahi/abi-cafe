@@ -140,7 +140,7 @@ export function ItemSheet({
         setPulse(next.n)
         reveal(next.n)
       })
-      setHint(`اول ${next.name} را انتخاب کن؛ بعد به سینی می‌رود.`)
+      setHint(`اول ${next.name} را انتخاب کن`)
       return
     }
     onAdd(item, pick?.label, unitPrice, artRef.current)
@@ -371,16 +371,14 @@ export function ItemSheet({
         )}
 
         <div className={`${p.action} ${s.action}`}>
-          <p className={s.hint} role="status" data-on={hint ? '' : undefined}>
-            {hint}
-          </p>
           {item.status === 'soldOut' ? (
             <p className={p.soldOut}>این یکی فعلاً تمام شده. از پیشخوان بپرسید چه چیزی جایش را پر می‌کند.</p>
           ) : (
             <>
+              {/* the line over the key: what is left, the picks once whole, or (pressed too soon) what is missing */}
               {steps.length > 0 && (
-                <p className={s.summary} aria-hidden="true">
-                  {ready ? steps.map((r) => r.options[picks[r.n]!]!.label).join(' • ') : `${toFaDigits(steps.length - done)} انتخاب مانده تا سینی`}
+                <p className={s.summary} role="status" data-hint={hint ? '' : undefined}>
+                  {hint ?? (ready ? steps.map((r) => r.options[picks[r.n]!]!.label).join(' • ') : `${toFaDigits(steps.length - done)} انتخاب مانده تا سینی`)}
                 </p>
               )}
               {ready ? (

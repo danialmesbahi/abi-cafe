@@ -10,7 +10,7 @@ import { needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
 import { setQty, useTray } from './trayStore'
-import { houseCardClass, SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
+import { houseCardClass, SeasonDress, SeasonRibbon, seasonRowClass } from './SeasonFeature'
 import styles from './itemRow.module.css'
 
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
@@ -20,10 +20,11 @@ const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength 
  * frame and stitched panel in the café's blue, and a seasonal item in its month with the garland,
  * the sprigs and the strip (houseCardClass / seasonCardClass + SeasonDress, as on ItemCard). In it
  * the drawing in its well at the start («ویژه» stamped on it), then
- * the name with its latin name under it and its flag (the barista's pick, new, the season) at the
- * row's end, one line about it, its taste (hot or cold, how strong), and on the foot the price
- * with the + key. Once it is on the tray the key becomes − count + (a drink with choices keeps its
- * key, which opens the order slip, and shows how many are on the tray). Same props as ItemCard.
+ * the name, its latin name with its flag (the barista's pick, new, the season) at the line's end,
+ * one line about it, its taste (hot or cold, how strong), and on the foot the price with the + key.
+ * Every card is the same size, a seasonal one included (seasonRowClass), so every drawing stands in
+ * the same place: the words keep fixed lines (itemRow.module.css, --h). Once it is on the tray
+ * the key becomes − count + (a drink with choices keeps its key, which opens the order slip, and shows how many are on the tray). Same props as ItemCard.
  */
 export function ItemRow({
   item,
@@ -68,7 +69,7 @@ export function ItemRow({
 
   return (
     <li className={styles.li}>
-      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonCardClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={item.slug}>
+      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonRowClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-fly>
             {item.image ? (
@@ -81,41 +82,41 @@ export function ItemRow({
             {item.isSpecial && <span className={`rubber ${styles.stamp}`}>ویژه</span>}
           </span>
           <span className={styles.body}>
-            <span className={styles.head}>
-              <span className={styles.names}>
-                <span className={styles.name}>{item.title}</span>
-                {item.latinName && <span className={`latin ${styles.latin}`}>{item.latinName}</span>}
-              </span>
+            <span className={styles.name}>{item.title}</span>
+            <span className={styles.meta}>
+              <span className={`latin ${styles.latin}`}>{item.latinName}</span>
               {item.season ? (
                 <SeasonRibbon label={item.season.label} />
               ) : (
                 flag && <span data-flag={flag}>{flag === 'pick' ? 'پیشنهاد باریستا' : 'تازه'}</span>
               )}
             </span>
-            {sub && <span className={styles.sub}>{sub}</span>}
-            {why && why.length > 0 && (
-              <span className={styles.why}>
-                {why.map((w) => (
-                  <span key={w}>{w}</span>
-                ))}
-              </span>
-            )}
-            {(item.temp || strength > 0) && (
-              <span className={styles.taste}>
-                {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
-                {strength > 0 && (
-                  <span className={styles.beans}>
-                    <span className="sr-only">قوت {toFaDigits(strength)} از ۵</span>
-                    {Array.from({ length: 5 }, (_, k) => (
-                      <svg key={k} viewBox="0 0 10 13" width="7" height="10" aria-hidden="true" data-on={k < strength || undefined}>
-                        <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" />
-                        <path d="M4.2 1.4c1.8 2-.9 5.6 1.2 10" />
-                      </svg>
-                    ))}
-                  </span>
-                )}
-              </span>
-            )}
+            <span className={styles.mid}>
+              {why && why.length > 0 && (
+                <span className={styles.why}>
+                  {why.map((w) => (
+                    <span key={w}>{w}</span>
+                  ))}
+                </span>
+              )}
+              {sub && <span className={styles.sub}>{sub}</span>}
+              {(item.temp || strength > 0) && (
+                <span className={styles.taste}>
+                  {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
+                  {strength > 0 && (
+                    <span className={styles.beans}>
+                      <span className="sr-only">قوت {toFaDigits(strength)} از ۵</span>
+                      {Array.from({ length: 5 }, (_, k) => (
+                        <svg key={k} viewBox="0 0 10 13" width="7" height="10" aria-hidden="true" data-on={k < strength || undefined}>
+                          <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" />
+                          <path d="M4.2 1.4c1.8 2-.9 5.6 1.2 10" />
+                        </svg>
+                      ))}
+                    </span>
+                  )}
+                </span>
+              )}
+            </span>
             <span className={styles.foot}>
               {closed ? (
                 <span className={styles.closed}>{closed}</span>

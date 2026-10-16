@@ -7,7 +7,13 @@
 
    One measure for every card: the words, the well and the key all keep --in from the card's edge
    (the stitch runs 12px in, so they clear it by the same 8px), the well spans the words' full
-   height, and the price sits on the key's own line. */
+   height, and the price sits on the key's own line.
+
+   And one size: every card is the same height (--h for the words, so the well is --tile by --h),
+   a seasonal one included (it wears its month on the same 6px rim), so on a page of cards every
+   drawing stands in the same place. The words keep fixed lines: the name (two lines at most), the
+   latin name with the flag at its end, then the line about it and the taste, which give way whole
+   (never cut in half) when a long name needs the room; the foot always sits at the bottom. */
 
 .sheet {
   container-type: inline-size;
@@ -32,7 +38,9 @@
 }
 
 .row {
-  --tile: 96px;
+  /* the well's width grows with the phone (the list's width), the words' height is fixed */
+  --tile: clamp(104px, 33cqi, 128px);
+  --h: 138px;
   --in: 20px;
   --gap: 14px;
   --key: 40px;
@@ -41,9 +49,9 @@
   min-width: 0;
   border-radius: 20px;
 }
-/* the café's own cards: the panel 6px in all round (the cards' taller crown is for a drink that
-   stands up), so the stitch runs evenly round the row */
-.row.row[data-theme='house'] {
+/* every card, seasonal or not: the panel 6px in all round (the cards' taller crown is for a drink
+   that stands up), so the stitch runs evenly round the row and every card has the same make */
+.row.row.row {
   --band: 6px;
   --floor: 6px;
 }
@@ -76,7 +84,7 @@
   display: grid;
   place-items: center;
   width: var(--tile);
-  min-height: var(--tile);
+  height: var(--h);
   border-radius: 12px;
   background:
     radial-gradient(closest-side, var(--st-halo), transparent),
@@ -84,7 +92,7 @@
   box-shadow: inset 0 0 0 1px var(--st-line);
 }
 .img {
-  width: 90%;
+  width: min(92%, var(--h) - 12px);
   height: auto;
   aspect-ratio: 1;
   object-fit: contain;
@@ -122,34 +130,44 @@
   transform: translateY(-2px) scale(0.96);
 }
 
-/* ─── the words: the name's block, then 6px to the line about it, 6px to its taste, the foot at
-   the bottom */
+/* ─── the words, on fixed lines: the name, its latin name with the flag, then 6px to the line
+   about it, 6px to its taste, the foot at the bottom */
 .body {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 4px 8px;
-  min-width: 0;
-}
-.names {
-  display: grid;
-  min-width: 0;
+  height: var(--h);
 }
 .name {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   font-weight: 900;
   font-size: var(--step-0);
   line-height: 1.4;
   transition: color var(--t-fast);
 }
+/* the latin name, and the flag at the line's end (the cards' own flag or the season's ribbon);
+   the line keeps its height when a drink has neither */
+.meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 20px;
+}
+.meta > :not(.latin) {
+  flex: none;
+  margin: 0;
+  margin-inline-start: auto;
+}
 .latin {
-  justify-self: start;
-  max-width: 100%;
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: 0.7rem;
   line-height: 1.5;
   color: var(--fg-soft);
@@ -157,13 +175,23 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* its flag at the row's end, on the name's first line: the cards' own flag or the season's ribbon */
-.head > :last-child:not(.names) {
+/* the line about it and its taste: a stack that only shows whole lines (a column that wraps, the
+   lines that do not fit go to a second column, out of sight) */
+.mid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  row-gap: 6px;
+  padding-block-start: 6px;
+  overflow: hidden;
+}
+.mid > * {
   flex: none;
-  margin-block: 2px 0;
+  width: 100%;
 }
 .sub {
-  margin-block-start: 6px;
   font-size: 0.78rem;
   line-height: 1.6;
   color: var(--fg-muted);
@@ -177,11 +205,11 @@
 }
 .why {
   display: flex;
-  flex-wrap: wrap;
   gap: 4px;
-  margin-block-start: 6px;
+  overflow: hidden;
 }
-.why span {
+.why > span {
+  flex: none;
   padding: 0 0.45rem;
   border-radius: 8px;
   background: var(--abi-100);
@@ -194,7 +222,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-block-start: 6px;
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1.5;
@@ -238,11 +265,10 @@
 
 /* the foot: the price on the key's own line (the key stands at its end, outside the words) */
 .foot {
+  flex: none;
   display: flex;
   align-items: center;
-  min-height: var(--key);
-  margin-block-start: auto;
-  padding-block-start: 10px;
+  height: var(--key);
   padding-inline-end: calc(var(--key) + 10px);
 }
 /* on the tray the key is − count +, about twice as wide */
@@ -391,7 +417,8 @@
 /* the smallest phones (iPhone SE 1st gen): everything a step smaller, the same proportions */
 @media (max-width: 359px) {
   .row {
-    --tile: 80px;
+    --tile: 92px;
+    --h: 132px;
     --in: 16px;
     --gap: 12px;
     --key: 38px;
@@ -406,7 +433,8 @@
 }
 @media (min-width: 1000px) {
   .row {
-    --tile: 112px;
+    --tile: 150px;
+    --h: 150px;
     --in: 22px;
     --gap: 16px;
     --key: 42px;

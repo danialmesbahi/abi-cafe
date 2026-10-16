@@ -1092,6 +1092,7 @@ export function MenuExperience({
       <ItemSheet
         item={openItemVM}
         category={openItemVM ? catBySlug.get(openItemVM.categorySlug) ?? null : null}
+        items={items}
         story={openItemVM ? stories[openItemVM.slug] : undefined}
         showPrices={settings.showPrices}
         onClose={closeItem}

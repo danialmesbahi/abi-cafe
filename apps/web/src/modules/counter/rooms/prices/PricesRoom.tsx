@@ -54,6 +54,8 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   const [bulk, setBulk] = useState<Bulk | null>(null)
   const [history, setHistory] = useState(false)
   const [flash, setFlash] = useState<number | null>(null)
+  /** the category being read, lit in the list beside the ledger */
+  const [here, setHere] = useState<string | null>(null)
   const [, start] = useTransition()
   const toast = useToast()
   const search = useRef<HTMLInputElement>(null)
@@ -70,6 +72,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   const today = tehranDay(new Date())
   const fresh = (id: number) => kept.has(id) || (lastChange.has(id) && tehranDay(lastChange.get(id)!.at) === today)
   const missing = lines.filter((l) => isMissing(live[l.id]!))
+  const freshCount = lines.filter((l) => fresh(l.id)).length
 
   /* what the ledger shows: the bulk's own rows, or the search, or a filter */
   const sections = book.sections
@@ -89,6 +92,26 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
     })
     .filter((s) => s.lines.length)
   const shelves = bulk || filter !== 'all' ? [] : book.shelves.filter((s) => !q.trim() || matchScore(haystack(s.name, ...s.options.map((o) => o.label)), q))
+
+  /* the category being read: the first one in the upper part of the screen */
+  const drawn = sections.map((s) => s.id).join() + (shelves.length ? ',choices' : '')
+  useEffect(() => {
+    const all = [...document.querySelectorAll<HTMLElement>('section[data-sec]')]
+    const seen = new Set<string>()
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (e.isIntersecting) seen.add(e.target.id)
+          else seen.delete(e.target.id)
+        }
+        const first = all.find((el) => seen.has(el.id))
+        if (first) setHere(first.id)
+      },
+      { rootMargin: '-15% 0px -55% 0px' },
+    )
+    for (const el of all) io.observe(el)
+    return () => io.disconnect()
+  }, [drawn])
 
   /* the bulk preview: each line in scope, with the price it would get */
   const preview = useMemo(() => {
@@ -246,8 +269,10 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
 
   return (
     <div className={styles.room} data-bulk={bulk ? '' : undefined}>
-      <div className={styles.main}>
-        {/* the finder: search, filters and the whole-menu ٪, held at the top */}
+      {/* the counter's side of the page, as in «امروز». Phones: its parts sit in the page's own order
+          (see the CSS); wide screens: one column that stays put while only the ledger beside it scrolls */}
+      <div className={styles.side}>
+        {/* the finder: search, the tools and the filters */}
         <div className={styles.finder}>
           <div className={styles.searchRow}>
             <div className={styles.search}>
@@ -280,22 +305,24 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 </button>
               )}
             </div>
-            <button type="button" className={styles.tool} onClick={() => setBulk({ cat: null, percent: 10, step: 5000 })} aria-label="تغییر گروهی همه منو" title="تغییر گروهی همه منو">
-              ٪
+            <button type="button" className={styles.tool} disabled={Boolean(bulk)} onClick={() => setBulk({ cat: null, percent: 10, step: 5000 })} aria-label="تغییر گروهی همه منو" title="تغییر گروهی همه منو">
+              <b aria-hidden="true">٪</b>
+              <span className={styles.toolLabel}>تغییر گروهی</span>
             </button>
-            <button type="button" className={`${styles.tool} ${styles.bookTool}`} onClick={() => setHistory(true)} aria-label={`دفتر قیمت‌ها، ${faNum(log.length)} تغییر`} title="دفتر قیمت‌ها">
+            <button type="button" className={styles.tool} onClick={() => setHistory(true)} aria-label={`دفتر قیمت‌ها، ${faNum(log.length)} تغییر`} title="دفتر قیمت‌ها">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="8.5" />
                 <path d="M12 7.5V12l3 2" />
               </svg>
+              <span className={styles.toolLabel}>دفتر قیمت‌ها</span>
             </button>
           </div>
           <div className={styles.seg} role="radiogroup" aria-label="کدام آیتم‌ها" hidden={Boolean(bulk)}>
             {(
               [
-                ['all', 'همه', null],
+                ['all', 'همه', lines.length],
                 ['missing', 'بی‌قیمت', missing.length],
-                ['fresh', 'تازه‌ها', null],
+                ['fresh', 'تازه‌ها', freshCount],
               ] as const
             ).map(([f, label, n]) => (
               <button key={f} type="button" role="radio" aria-checked={filter === f} data-warn={f === 'missing' && n ? '' : undefined} disabled={Boolean(bulk)} onClick={() => setFilter(f)}>
@@ -306,83 +333,74 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
           </div>
         </div>
 
-        {!book.showPrices && <p className={styles.notice}>قیمت‌ها الان روی منوی مهمان‌ها نشان داده نمی‌شوند (از «تنظیمات کافه» روشن می‌شود).</p>}
+        {bulk && (
+          <div className={styles.bulk} role="region" aria-label="تغییر گروهی">
+            <div className={styles.bulkTop}>
+              <b>تغییر گروهی: {scopeTitle}</b>
+              <button type="button" className={styles.bulkClose} onClick={() => setBulk(null)} aria-label="بستن تغییر گروهی">
+                ×
+              </button>
+            </div>
+            <div className={styles.bulkRow}>
+              <button type="button" className={styles.step} onClick={() => setBulk({ ...bulk, percent: Math.max(-50, bulk.percent - 1) })} aria-label="یک درصد کمتر">
+                −
+              </button>
+              <output className={styles.percent} aria-live="polite" dir="ltr">
+                {bulk.percent > 0 ? '+' : bulk.percent < 0 ? '−' : ''}
+                {faNum(Math.abs(bulk.percent))}٪
+              </output>
+              <button type="button" className={styles.step} onClick={() => setBulk({ ...bulk, percent: Math.min(200, bulk.percent + 1) })} aria-label="یک درصد بیشتر">
+                +
+              </button>
+              <div className={styles.chips}>
+                {PERCENTS.map((p) => (
+                  <button key={p} type="button" aria-pressed={bulk.percent === p} onClick={() => setBulk({ ...bulk, percent: p })}>
+                    {faNum(p)}٪
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={styles.bulkRow} role="radiogroup" aria-label="گرد کردن">
+              <span className={styles.bulkLabel}>گرد به</span>
+              <div className={styles.chips}>
+                {STEPS.map((st) => (
+                  <button key={st} type="button" role="radio" aria-checked={bulk.step === st} onClick={() => setBulk({ ...bulk, step: st })}>
+                    {faNum(st / 1000)} هزار
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button type="button" className={styles.apply} disabled={!preview.size || !bulk.percent} onClick={applyBulk}>
+              {preview.size ? `ثبت ${faNum(preview.size)} قیمت تازه` : 'قیمتی عوض نمی‌شود'}
+            </button>
+          </div>
+        )}
 
-        {/* the categories, one tap away */}
-        {!bulk && filter === 'all' && !q.trim() && (
+        {/* the categories, one tap away: a strip on phones, the side's own list on wide screens */}
+        {!bulk && !q.trim() && sections.length + (shelves.length ? 1 : 0) > 1 && (
           <nav className={styles.cats} aria-label="دسته‌ها">
-            {book.sections.map((s) => {
+            {sections.map((s) => {
               const n = s.lines.filter((l) => isMissing(live[l.id]!)).length
               return (
-                <a key={s.id} href={`#sec-${s.id}`} data-warn={n ? '' : undefined}>
-                  {s.title}
-                  {n ? ` ${faNum(n)}` : ''}
+                <a key={s.id} href={`#sec-${s.id}`} data-ink={s.ink} data-warn={n ? '' : undefined} aria-current={here === `sec-${s.id}` ? 'location' : undefined}>
+                  <span className={styles.ink} aria-hidden="true" />
+                  <span className={styles.catName}>{s.title}</span>
+                  {n ? <b className={styles.catWarn}>{faNum(n)}</b> : <span className={styles.catCount}>{faNum(s.lines.length)}</span>}
                 </a>
               )
             })}
-            {book.shelves.length > 0 && <a href="#sec-choices">انتخاب‌ها</a>}
+            {shelves.length > 0 && (
+              <a href="#sec-choices" aria-current={here === 'sec-choices' ? 'location' : undefined}>
+                <span className={styles.ink} aria-hidden="true" />
+                <span className={styles.catName}>انتخاب‌ها</span>
+              </a>
+            )}
           </nav>
         )}
 
-        {sections.map((s) => {
-          const n = s.lines.filter((l) => isMissing(live[l.id]!)).length
-          return (
-            <section key={s.id} id={`sec-${s.id}`} className={styles.group} aria-labelledby={`h-${s.id}`}>
-              <div className={styles.gHead}>
-                <h2 id={`h-${s.id}`}>{s.title}</h2>
-                <span className={styles.count}>
-                  {faNum(s.lines.length)} آیتم{n ? <b> • {faNum(n)} بی‌قیمت</b> : null}
-                </span>
-                {!bulk && (
-                  <button type="button" className={styles.pct} onClick={() => setBulk({ cat: s.id, percent: 10, step: 5000 })} aria-label={`تغییر گروهی ${s.title}`}>
-                    ٪
-                  </button>
-                )}
-              </div>
-              <ul className={styles.rows}>
-                {s.lines.map((l) => (
-                  <Row key={l.id} line={l} prices={live[l.id]!} was={kept.get(l.id)} last={lastChange.get(l.id)} preview={bulk ? (preview.get(l.id) ?? null) : undefined} flash={flash === l.id} onSave={(p) => saveLine(l, p)} />
-                ))}
-              </ul>
-            </section>
-          )
-        })}
-
-        {shelves.length > 0 && (
-          <section id="sec-choices" className={styles.group} aria-labelledby="h-choices">
-            <div className={styles.gHead}>
-              <h2 id="h-choices">فرق قیمت انتخاب‌ها</h2>
-            </div>
-            <p className={styles.gHint}>روی قیمت هر نوشیدنی اضافه یا کم می‌شود: «۲۰» یعنی بیست هزار تومان گران‌تر، «−۱۰» یعنی ده هزار ارزان‌تر.</p>
-            <div className={styles.rows}>
-              {shelves.map((sh) => (
-                <ul key={sh.id} className={styles.shelf} aria-label={sh.name}>
-                  <li className={styles.shelfName}>{sh.name}</li>
-                  {sh.options.map((o) => {
-                    const v = extras[sh.id]![o.id] ?? null
-                    return (
-                      <li key={o.id} className={styles.row}>
-                        <span className={styles.name}>{o.label}</span>
-                        <button type="button" className={styles.sign} disabled={!v} onClick={() => saveShelf(sh, o.id, v === null ? null : -v)} aria-label={v && v < 0 ? `${o.label}: گران‌تر کن` : `${o.label}: ارزان‌تر کن`}>
-                          {v && v < 0 ? '+' : '−'}
-                        </button>
-                        <Field value={v} signed label={`${sh.name}، ${o.label}: فرق قیمت به هزار تومان`} placeholder="همان" onCommit={(x) => saveShelf(sh, o.id, x)} />
-                      </li>
-                    )
-                  })}
-                </ul>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {!sections.length && !shelves.length && <p className={styles.none}>{empty}</p>}
-      </div>
-
-      {/* wide screens: what is left to do and what just changed, always beside the ledger */}
-      <aside className={styles.side} aria-label="کارهای مانده و آخرین تغییرها">
-        <section className={styles.card} data-warn={missing.length ? '' : undefined}>
-          <h2>{missing.length ? `${faNum(missing.length)} آیتم بی‌قیمت` : 'همه آیتم‌ها قیمت دارند'}</h2>
+        {/* what is left to do */}
+        <section className={styles.card} data-warn={missing.length ? '' : undefined} aria-labelledby="missing-title">
+          <h2 id="missing-title">{missing.length ? `${faNum(missing.length)} آیتم بی‌قیمت` : 'همه آیتم‌ها قیمت دارند'}</h2>
           {missing.length > 0 && (
             <>
               <ul className={styles.tally}>
@@ -402,8 +420,10 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
             </>
           )}
         </section>
-        <section className={styles.card}>
-          <h2>آخرین تغییرها</h2>
+
+        {/* what just changed */}
+        <section className={`${styles.card} ${styles.recentCard}`} aria-labelledby="recent-title">
+          <h2 id="recent-title">آخرین تغییرها</h2>
           {log.length ? (
             <ul className={styles.recent}>
               {log.slice(0, 6).map((e) => (
@@ -436,50 +456,68 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
             <kbd>↑</kbd> ردیف قبل، <kbd>Esc</kbd> عدد قبلی
           </span>
         </p>
-      </aside>
+      </div>
 
-      {bulk && (
-        <div className={styles.bulk} role="region" aria-label="تغییر گروهی">
-          <div className={styles.bulkTop}>
-            <b>تغییر گروهی: {scopeTitle}</b>
-            <button type="button" className={styles.bulkClose} onClick={() => setBulk(null)} aria-label="بستن تغییر گروهی">
-              ×
-            </button>
-          </div>
-          <div className={styles.bulkRow}>
-            <button type="button" className={styles.step} onClick={() => setBulk({ ...bulk, percent: Math.max(-50, bulk.percent - 1) })} aria-label="یک درصد کمتر">
-              −
-            </button>
-            <output className={styles.percent} aria-live="polite" dir="ltr">
-              {bulk.percent > 0 ? '+' : bulk.percent < 0 ? '−' : ''}
-              {faNum(Math.abs(bulk.percent))}٪
-            </output>
-            <button type="button" className={styles.step} onClick={() => setBulk({ ...bulk, percent: Math.min(200, bulk.percent + 1) })} aria-label="یک درصد بیشتر">
-              +
-            </button>
-            <div className={styles.chips}>
-              {PERCENTS.map((p) => (
-                <button key={p} type="button" aria-pressed={bulk.percent === p} onClick={() => setBulk({ ...bulk, percent: p })}>
-                  {faNum(p)}٪
-                </button>
+      {/* the ledger */}
+      <div className={styles.main}>
+        {!book.showPrices && <p className={styles.notice}>قیمت‌ها الان روی منوی مهمان‌ها نشان داده نمی‌شوند (از «تنظیمات کافه» روشن می‌شود).</p>}
+
+        {sections.map((s) => {
+          const n = s.lines.filter((l) => isMissing(live[l.id]!)).length
+          return (
+            <section key={s.id} id={`sec-${s.id}`} data-sec="" data-ink={s.ink} className={styles.group} aria-labelledby={`h-${s.id}`}>
+              <div className={styles.gHead}>
+                <span className={styles.ink} aria-hidden="true" />
+                <h2 id={`h-${s.id}`}>{s.title}</h2>
+                <span className={styles.count}>
+                  {faNum(s.lines.length)} آیتم{n ? <b> • {faNum(n)} بی‌قیمت</b> : null}
+                </span>
+                {!bulk && (
+                  <button type="button" className={styles.pct} onClick={() => setBulk({ cat: s.id, percent: 10, step: 5000 })} aria-label={`تغییر گروهی ${s.title}`}>
+                    ٪
+                  </button>
+                )}
+              </div>
+              <ul className={styles.rows}>
+                {s.lines.map((l) => (
+                  <Row key={l.id} line={l} prices={live[l.id]!} was={kept.get(l.id)} last={lastChange.get(l.id)} preview={bulk ? (preview.get(l.id) ?? null) : undefined} flash={flash === l.id} onSave={(p) => saveLine(l, p)} />
+                ))}
+              </ul>
+            </section>
+          )
+        })}
+
+        {shelves.length > 0 && (
+          <section id="sec-choices" data-sec="" className={styles.group} aria-labelledby="h-choices">
+            <div className={styles.gHead}>
+              <span className={styles.ink} aria-hidden="true" />
+              <h2 id="h-choices">فرق قیمت انتخاب‌ها</h2>
+            </div>
+            <p className={styles.gHint}>روی قیمت هر نوشیدنی اضافه یا کم می‌شود: «۲۰» یعنی بیست هزار تومان گران‌تر، «−۱۰» یعنی ده هزار ارزان‌تر.</p>
+            <div className={styles.rows}>
+              {shelves.map((sh) => (
+                <ul key={sh.id} className={styles.shelf} aria-label={sh.name}>
+                  <li className={styles.shelfName}>{sh.name}</li>
+                  {sh.options.map((o) => {
+                    const v = extras[sh.id]![o.id] ?? null
+                    return (
+                      <li key={o.id} className={styles.row}>
+                        <span className={styles.name}>{o.label}</span>
+                        <button type="button" className={styles.sign} disabled={!v} onClick={() => saveShelf(sh, o.id, v === null ? null : -v)} aria-label={v && v < 0 ? `${o.label}: گران‌تر کن` : `${o.label}: ارزان‌تر کن`}>
+                          {v && v < 0 ? '+' : '−'}
+                        </button>
+                        <Field value={v} signed label={`${sh.name}، ${o.label}: فرق قیمت به هزار تومان`} placeholder="همان" onCommit={(x) => saveShelf(sh, o.id, x)} />
+                      </li>
+                    )
+                  })}
+                </ul>
               ))}
             </div>
-          </div>
-          <div className={styles.bulkRow} role="radiogroup" aria-label="گرد کردن">
-            <span className={styles.bulkLabel}>گرد به</span>
-            <div className={styles.chips}>
-              {STEPS.map((st) => (
-                <button key={st} type="button" role="radio" aria-checked={bulk.step === st} onClick={() => setBulk({ ...bulk, step: st })}>
-                  {faNum(st / 1000)} هزار
-                </button>
-              ))}
-            </div>
-          </div>
-          <button type="button" className={styles.apply} disabled={!preview.size || !bulk.percent} onClick={applyBulk}>
-            {preview.size ? `ثبت ${faNum(preview.size)} قیمت تازه` : 'قیمتی عوض نمی‌شود'}
-          </button>
-        </div>
-      )}
+          </section>
+        )}
+
+        {!sections.length && !shelves.length && <p className={styles.none}>{empty}</p>}
+      </div>
 
       <LogSheet open={history} log={log} onClose={() => setHistory(false)} />
       {toast.view}

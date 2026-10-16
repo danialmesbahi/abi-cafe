@@ -182,6 +182,117 @@
   outline-offset: 3px;
 }
 
+/* ─── the voice's recorder strip, at rest: what the key opens */
+.recorder {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 22rem;
+  min-height: 2.6rem;
+  padding: 0.3rem 0.75rem;
+  border: 1.5px solid var(--abi-900);
+  border-radius: 999px;
+  background: var(--bone);
+}
+.recDot {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 0 rgb(216 65 47 / 0.45);
+}
+.wave {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  direction: ltr;
+}
+.wave svg {
+  position: absolute;
+  inset: 0;
+}
+.waveInk {
+  clip-path: inset(0 100% 0 0);
+}
+.recTime {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  opacity: 0.8;
+}
+.keyDot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--cream-soft);
+}
+/* touching the tile starts the drawing of a voice: the dot breathes and the line fills with red */
+@media (prefers-reduced-motion: no-preference) {
+  .tile[data-way='voice']:is(:hover, :focus-within) .recDot {
+    animation: rec 1.2s ease-out infinite;
+  }
+  .tile[data-way='voice']:is(:hover, :focus-within) .waveInk {
+    animation: speak 3.2s linear infinite;
+  }
+}
+@keyframes rec {
+  to {
+    box-shadow: 0 0 0 0.45rem rgb(216 65 47 / 0);
+  }
+}
+@keyframes speak {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  90%,
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* the voice's three steps, numbered in order, the first in the phone's red (wide screens only) */
+.steps {
+  display: none;
+}
+@media (min-width: 900px) {
+  .steps {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0.2rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step, persian);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--abi-900);
+    color: var(--cream-soft);
+    font-size: 0.72rem;
+  }
+  .steps li:first-child::before {
+    background: var(--red);
+  }
+}
+
 /* ─── the object in each tile's far top corner */
 .art {
   position: absolute;
@@ -201,12 +312,16 @@
 }
 
 /* the red phone: picked up when its tile is touched, hovered or focused */
+.tile[data-way='voice'] {
+  --clear: 0;
+}
 .phone {
+  /* the phone stands in the tile's bottom far corner, beside its key */
   position: absolute;
   z-index: -1;
-  inset-inline-end: 0;
-  top: 0;
-  width: 6.75rem;
+  inset-inline-end: 0.1rem;
+  bottom: 0;
+  width: 6.5rem;
   aspect-ratio: 1;
   pointer-events: none;
 }
@@ -294,48 +409,87 @@
   --clear: 3.75rem;
 }
 .profile {
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1.5px solid rgb(27 37 99 / 0.12);
+  border-radius: 1.1rem;
+  background: var(--bone);
+  box-shadow: 0 10px 22px -20px rgb(14 18 56 / 0.5);
+}
+.profileTop {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.5rem 0.6rem;
-  border: 1.5px solid rgb(27 37 99 / 0.12);
-  border-radius: 1rem;
-  background: var(--bone);
+  gap: 0.9rem;
 }
 .ring {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 2.5px;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 3px;
   border-radius: 50%;
   background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
 }
 .ring img {
   width: 100%;
   height: 100%;
-  border: 2px solid var(--bone);
+  border: 2.5px solid var(--bone);
   border-radius: 50%;
   object-fit: cover;
   background: var(--bone);
 }
+/* Instagram's three counts: the number big, its word small under it */
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 0.4rem;
+  margin: 0;
+  padding-block: 0.45rem;
+  border-block: 1px solid rgb(27 37 99 / 0.1);
+}
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  line-height: 1.25;
+}
+.stats dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+.stats dt {
+  font-size: 0.74rem;
+  opacity: 0.72;
+}
 .who {
   display: grid;
   min-width: 0;
-  line-height: 1.4;
+  margin: 0;
+  line-height: 1.45;
 }
 .who b {
-  font-size: 0.92rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.98rem;
 }
 .who small {
   justify-self: start;
   font-size: 0.78rem;
   opacity: 0.7;
+}
+/* «پیام» and «دنبال کردن», side by side as on Instagram, in the site's own keys */
+.profileKeys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.igKey {
+  --depth: 3px;
+  min-height: var(--tap);
+  padding-inline: 0.6em;
+  font-size: 0.92rem;
 }
 .keyGlyph {
   width: 1.15em;
@@ -431,11 +585,7 @@
 
 /* wide: the phone stands large in the voice tile's empty corner, beside its key */
 @media (min-width: 900px) {
-  .tile[data-way='voice'] {
-    --clear: 0;
-  }
   .phone {
-    top: auto;
     bottom: 0.2rem;
     inset-inline-end: 0.4rem;
     width: 9.5rem;

@@ -189,9 +189,12 @@ Four materials, each with one job and one share of a screen:
   short outlined facts (how long, who sees it), one key, and a line on what happens after it; its object sits in the
   far top corner. Tiles are the site's cards on the four materials. The survey: white with the postcard's airmail
   edge, its first question answered in place with the site's toggles, then the survey opens on its second
-  (`surveys/handoff.ts`). The voice: cream; the red phone drawn twice, at rest and picked up (`phone-rest`/`phone-up`),
-  crossfaded on hover or focus and on touch as the tile scrolls in. Instagram: sky, its own glyph on its own gradient,
-  and the café's real profile as Instagram shows it, its picture in the story ring and its display name, read from the
+  (`surveys/handoff.ts`). The voice: cream; the recorder the key opens, drawn at rest (red dot, the site's `Waveform`,
+  «۰:۰۰ / ۳:۰۰»; on hover the dot breathes and the line fills with red), the three steps numbered on wide screens, and
+  the red phone drawn twice, at rest and picked up (`phone-rest`/`phone-up`), crossfaded on hover or focus and on touch
+  as the tile scrolls in. Instagram: sky, its own glyph on its own gradient, and the café's real profile laid out as
+  Instagram's profile header: its picture in the story ring, its display name and handle, its posts, followers and
+  following (shown only when Instagram answered), and the two keys «پیام» (the DM) and «دنبال کردن», read from the
   public profile page (`modules/site/instagram.ts`, kept 12 hours, served from `/api/public/instagram/avatar` because
   Instagram's links expire and Instagram is filtered in Iran; when it cannot be reached, the last saved copy stands in).
   Telling everyone: a review on Google Maps, saffron stars, a folded map, to the café's page from «سر در» (else a

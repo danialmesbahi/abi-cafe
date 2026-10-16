@@ -43,5 +43,16 @@ export async function HomeAsk({ survey, voices, site, titleId }: { survey?: Publ
 async function instaWay(raw: string): Promise<Way> {
   const profile = await getInstagramProfile(raw)
   const handle = raw.replace(/^@/, '')
-  return { key: 'insta', handle, href: instagramDm(handle), name: profile?.name ?? 'گالری کافه آبی', avatar: '/api/public/instagram/avatar' }
+  return {
+    key: 'insta',
+    handle,
+    href: instagramDm(handle),
+    profile: `https://www.instagram.com/${encodeURIComponent(handle)}/`,
+    name: profile?.name ?? 'گالری کافه آبی',
+    avatar: '/api/public/instagram/avatar',
+    // the counts only when Instagram answered: never a stale or made-up number
+    posts: profile?.posts,
+    followers: profile?.followers,
+    following: profile?.following,
+  }
 }

@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Waveform } from '@/ui/Waveform'
 import type { PublicQuestion } from '../queries'
 import { FirstAsk } from './FirstAsk'
 import styles from './waysTable.module.css'
@@ -10,7 +11,7 @@ export type Way =
   | { key: 'survey'; surveyId: string; slug: string; title: string; count: number; first?: PublicQuestion }
   | { key: 'voice'; minutes: number }
   | { key: 'map'; href: string; city: string }
-  | { key: 'insta'; handle: string; href: string; name?: string; avatar?: string }
+  | { key: 'insta'; handle: string; href: string; profile: string; name?: string; avatar?: string; posts?: string; followers?: string; following?: string }
 
 /**
  * «به آبی بگو»: a tile for each real way to tell the café something, side by side in one row so
@@ -92,40 +93,82 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
           <Phone />
           <p className={styles.wish}>حرفت در نوشتن جا نمی‌شود؟</p>
           <h3 className={styles.h3}>با صدای خودت بگو</h3>
-          <Facts items={[`تا ${toFaDigits(way.minutes)} دقیقه`, 'شنیده شدنش با خودت']} />
+          {/* the recorder the key opens, drawn at rest: the red dot, the site's own waveform, the time it allows */}
+          <div className={styles.recorder} aria-hidden="true">
+            <span className={styles.recDot} />
+            <span className={styles.wave}>
+              <Waveform peaks={PEAKS} height={28} className={styles.waveRest} />
+              <Waveform peaks={PEAKS} height={28} color="var(--red)" rest="var(--red)" className={styles.waveInk} />
+            </span>
+            <span className={styles.recTime}>
+              {toFaDigits('0:00')} / {toFaDigits(`${way.minutes}:00`)}
+            </span>
+          </div>
+          <Facts items={['شنیده شدنش با خودت', 'اسمت اختیاری']} />
+          {/* the path, in order (wide screens, where the tile has the room) */}
+          <ol className={styles.steps} aria-label="چطور">
+            <li>گوشی را بردار</li>
+            <li>حرفت را بزن</li>
+            <li>گوش بده و بفرست</li>
+          </ol>
           <Link href="/voices/record" className={`btn btn--clay ${styles.key} ${styles.stretch}`}>
+            <span className={styles.keyDot} aria-hidden="true" />
             گوشی را بردار
           </Link>
-          <p className={styles.next}>بردار، حرفت را بزن، گوش بده و بفرست.</p>
         </>
       )
-    case 'insta':
+    case 'insta': {
+      const stats = [
+        way.posts && { n: way.posts, label: 'پست' },
+        way.followers && { n: way.followers, label: 'دنبال‌کننده' },
+        way.following && { n: way.following, label: 'دنبال‌شده' },
+      ].filter((x): x is { n: string; label: string } => Boolean(x))
       return (
         <>
           <InstaGlyph className={styles.glyph} />
           <p className={styles.wish}>جواب می‌خواهی؟</p>
           <h3 className={styles.h3}>در دایرکت بپرس</h3>
-          {/* the café's real profile, as Instagram shows it at the top of a direct message */}
+          {/* the café's real profile, laid out as Instagram's own profile header, with its two keys */}
           <div className={styles.profile}>
-            <span className={styles.ring}>
-              <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={80} height={80} loading="lazy" decoding="async" data-own={!way.avatar || undefined} />
-            </span>
-            <span className={styles.who}>
-              <b>{way.name ?? 'کافه آبی'}</b>
-              <small className="latin" dir="ltr">
-                @{way.handle}
-              </small>
-            </span>
+            <div className={styles.profileTop}>
+              <span className={styles.ring}>
+                <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={96} height={96} decoding="async" />
+              </span>
+              <p className={styles.who}>
+                <b>{way.name ?? 'کافه آبی'}</b>
+                <small className="latin" dir="ltr">
+                  @{way.handle}
+                </small>
+              </p>
+            </div>
+            {stats.length > 0 && (
+              <dl className={styles.stats}>
+                {stats.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd>{toFaDigits(s.n)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className={styles.profileKeys}>
+              <a href={way.href} className={`btn ${styles.igKey}`} rel="noopener" target="_blank">
+                پیام
+              </a>
+              <a href={way.profile} className={`btn btn--cream ${styles.igKey}`} rel="noopener" target="_blank">
+                دنبال کردن
+              </a>
+            </div>
           </div>
-          <a href={way.href} className={`btn ${styles.key} ${styles.stretch}`} rel="noopener" target="_blank">
-            <InstaGlyph className={styles.keyGlyph} />
-            پیام در دایرکت
-          </a>
-          <p className={styles.next}>اینستاگرام باز می‌شود و پیامت به خود ما می‌رسد.</p>
+          <p className={styles.next}>«پیام» دایرکت ما را در اینستاگرام باز می‌کند؛ جواب همان‌جا می‌آید.</p>
         </>
       )
+    }
   }
 }
+
+/** A calm spoken line for the recorder's waveform (a drawing, not a recording). */
+const PEAKS = [0.08, 0.22, 0.4, 0.3, 0.55, 0.72, 0.5, 0.35, 0.62, 0.85, 0.6, 0.42, 0.3, 0.5, 0.68, 0.45, 0.25, 0.38, 0.58, 0.4, 0.22, 0.12, 0.3, 0.18, 0.08]
 
 /** Telling everyone: a review on Google Maps, as the slim band that closes the section. */
 function MapBand({ way }: { way: Extract<Way, { key: 'map' }> }) {

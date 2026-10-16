@@ -14,6 +14,26 @@ export interface InstagramProfile {
   handle: string
   name?: string
   avatar?: string
+  /** as Instagram counts them on the profile, e.g. '134' or '1.2 هزار' */
+  posts?: string
+  followers?: string
+  following?: string
+}
+
+/** '134' stays, '1.2K' becomes '1.2 هزار', '3M' becomes '3 میلیون' */
+const count = (raw?: string) => {
+  if (!raw) return undefined
+  const m = raw.replace(/,/g, '').match(/^([0-9.]+)\s*([KkMm])?$/)
+  if (!m) return undefined
+  return m[2] ? `${m[1]} ${/k/i.test(m[2]) ? 'هزار' : 'میلیون'}` : m[1]
+}
+
+/** the three counts in og:description, in English or Persian («134 دنبال‌کننده، 7 دنبال کردن، 12 پست») */
+const counts = (desc?: string): Pick<InstagramProfile, 'posts' | 'followers' | 'following'> => {
+  if (!desc) return {}
+  const d = desc.replace(/[‎‏‪-‮]/g, '')
+  const pick = (label: string) => count(d.match(new RegExp(`([0-9][0-9.,]*\\s*[KkMm]?)\\s*(?:${label})`))?.[1]?.trim())
+  return { followers: pick('Followers|دنبال‌کننده'), following: pick('Following|دنبال کردن'), posts: pick('Posts|پست') }
 }
 
 const KEEP = 60 * 60 * 12
@@ -48,7 +68,7 @@ export function parseProfile(handle: string, html: string): InstagramProfile | n
     .replace(/[\u064b-\u065f\u0670]/g, '')
     .trim()
   if (!avatar && !name) return null
-  return { handle, name: name || undefined, avatar }
+  return { handle, name: name || undefined, avatar, ...counts(meta(html, 'og:description')) }
 }
 
 export async function getInstagramProfile(rawHandle: string | null | undefined): Promise<InstagramProfile | null> {

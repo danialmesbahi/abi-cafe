@@ -1,9 +1,12 @@
-/* «نظرت را بگو»: a table of tiles, one per way to tell the café something, each with its own
-   object drawn in the house style (/brand/feedback/*.webp). Tiles are the site's cards: a navy
-   ink outline, a 24px corner, each on one of the four materials (paper, cream, sky, navy).
-   Phones: one column, the object at the tile's far corner. Wide: the survey is the tall tile,
-   the others share the rest of the table. */
+/* «به آبی بگو»: the ways to tell the café something. Every tile reads the same way: the wish it
+   answers (brass), what you do (Lalezar), short facts (how long, who sees it), one key, and a
+   line on what happens next. Tiles are the site's cards: navy ink outline, 24px corner, each on
+   one of the four materials. Telling the café (survey, voice, direct message) sits in the table;
+   telling everyone (Google Maps) closes the section as a navy band.
+   Wide: the survey is the tall tile on the reading side, voice and DM stacked beside it, the band
+   under them. Phones: one column in the same order. */
 
+/* ─── the head */
 .table {
   display: grid;
   gap: var(--s3);
@@ -11,6 +14,7 @@
 .head {
   display: grid;
   gap: 0.35rem;
+  max-width: 46rem;
 }
 .title {
   margin: 0;
@@ -21,11 +25,12 @@
 }
 .lede {
   margin: 0.15rem 0 0;
-  max-width: 44ch;
+  max-width: 48ch;
   color: var(--abi-900);
   opacity: 0.86;
 }
 
+/* ─── the table */
 .tiles {
   display: grid;
   gap: var(--s2);
@@ -38,41 +43,38 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s3);
   }
-  .tiles[data-survey] {
-    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
-  }
-  /* the survey is the tall tile; the rest fill the other two columns, an odd one out takes both */
-  .tiles[data-survey][data-n='3'] .tile[data-way='survey'],
-  .tiles[data-survey][data-n='4'] .tile[data-way='survey'] {
+  .tiles[data-survey][data-n='3'] .tile[data-way='survey'] {
     grid-row: span 2;
   }
-  .tiles[data-survey][data-n='2'] .tile:not([data-way='survey']),
-  .tiles[data-survey][data-n='3'] .tile:not([data-way='survey']),
-  .tiles[data-survey][data-n='4'] .tile:last-child {
-    grid-column: span 2;
-  }
-  .tiles:not([data-survey]) .tile:last-child:nth-child(odd) {
+  .tiles:not([data-survey]) .tile:only-child,
+  .tiles[data-n='1'] .tile {
     grid-column: 1 / -1;
   }
 }
 
 .tile {
   --ground: var(--bone);
-  --ink: var(--abi-900);
   position: relative;
   display: grid;
   min-width: 0;
-  padding: var(--s2) var(--s2) calc(var(--s2) + 0.25rem);
+  padding: var(--s3) var(--s2) var(--s2);
   border: 2px solid var(--abi-900);
   border-radius: var(--r-3);
   background: var(--ground);
-  color: var(--ink);
+  color: var(--abi-900);
   overflow: hidden;
   isolation: isolate;
   box-shadow: 0 20px 34px -28px rgb(14 18 56 / 0.6);
+  transition: transform 320ms var(--ease-light), box-shadow 320ms var(--ease-light);
+}
+@media (hover: hover) {
+  .tile:has(.stretch):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 26px 38px -28px rgb(14 18 56 / 0.7);
+  }
 }
 .tile[data-way='survey'] {
-  padding-block-start: calc(var(--s2) + 8px);
+  padding-block-start: calc(var(--s3) + 8px);
 }
 .tile[data-way='survey']::before {
   /* the survey postcard's airmail edge */
@@ -85,180 +87,84 @@
 .tile[data-way='voice'] {
   --ground: var(--cream-soft);
 }
-.tile[data-way='map'] {
+.tile[data-way='insta'] {
   --ground: var(--abi-50);
 }
-.tile[data-way='insta'] {
-  --ground: var(--abi-900);
-  --ink: var(--cream-soft);
-}
-
-/* the object lies at the tile's far corner, a little over its edge */
-.art {
-  position: absolute;
-  z-index: -1;
-  inset-inline-end: -0.6rem;
-  bottom: -0.8rem;
-  width: 6.25rem;
-  height: auto;
-  pointer-events: none;
-  rotate: -6deg;
-  transition: transform 520ms var(--ease-stamp);
-}
-.tile[data-way='survey'] .art {
-  inset-block: -0.2rem auto;
-  inset-inline-end: -0.4rem;
-  width: 6.5rem;
-  rotate: 8deg;
-}
-@media (hover: hover) {
-  .tile:hover .art {
-    transform: translateY(-4px) rotate(-3deg);
+@media (min-width: 900px) {
+  .tile {
+    padding: var(--s4) var(--s3) var(--s3);
+  }
+  .tile[data-way='survey'] {
+    padding-block-start: calc(var(--s4) + 8px);
   }
 }
 
+/* ─── a tile's words */
 .body {
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.6rem;
   align-content: start;
   justify-items: start;
   min-width: 0;
 }
-/* on phones the words keep clear of the object */
-.body > :is(.meta, .h3, .text) {
-  padding-inline-end: 30%;
-}
-.tile[data-way='survey'] .body > .text {
-  padding-inline-end: 0;
-}
-
-.meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+.wish {
   margin: 0;
   font-size: var(--step--1);
   font-weight: 800;
   color: var(--brass);
 }
-.tile[data-way='insta'] .meta {
-  color: var(--cream);
-}
-.tile[data-way='insta'] .body > :is(.meta, .h3) {
-  padding-inline-end: 5rem;
-}
-.redDot {
-  width: 0.62rem;
-  height: 0.62rem;
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.18);
-}
 .h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.35rem, 4vw, 1.6rem);
+  font-size: clamp(1.4rem, 4.2vw, 1.75rem);
   line-height: 1.4;
   color: inherit;
   text-wrap: balance;
 }
 .big {
-  font-size: clamp(1.55rem, 4.6vw, 2rem);
+  font-size: clamp(1.6rem, 5vw, 2.15rem);
 }
 .text {
   margin: 0;
-  max-width: 40ch;
-  font-size: 0.93rem;
-  line-height: 1.75;
-  opacity: 0.86;
+  max-width: 44ch;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  opacity: 0.88;
 }
-.keys {
+/* how long, and who sees it: small labels with a dot between, never a separate colour */
+.facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-block-start: 0.35rem;
-  max-width: 72%;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.facts li {
+  padding: 0.12rem 0.65rem;
+  border: 1.5px solid rgb(27 37 99 / 0.2);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.7;
+  white-space: nowrap;
 }
 .key {
   margin-block-start: 0.35rem;
 }
-.small {
-  min-height: var(--tap);
-  padding-inline: 1.05em;
-}
-.fine {
-  margin: 0.2rem 0 0;
+.next {
+  margin: 0;
   font-size: var(--step--1);
-  opacity: 0.75;
+  line-height: 1.8;
+  opacity: 0.78;
 }
-.fine a {
+.next a {
   color: inherit;
   font-weight: 800;
   text-underline-offset: 0.35em;
-}
-
-@media (min-width: 900px) {
-  .tile {
-    padding: var(--s3) var(--s3) calc(var(--s3) + 0.25rem);
-  }
-  .tile[data-way='survey'] {
-    padding-block-start: calc(var(--s3) + 8px);
-    padding-block-end: 12rem;
-  }
-  .art {
-    width: 8.5rem;
-  }
-  .phone {
-    width: 9.5rem;
-  }
-  /* the map lies at the tile's top corner, clear of its long key */
-  .tile[data-way='map'] .art {
-    inset-block: 0.6rem auto;
-    width: 7.5rem;
-    rotate: 6deg;
-  }
-  .glyph {
-    inset-block: auto 50%;
-    translate: 0 50%;
-    inset-inline-end: 2rem;
-    width: 4.6rem;
-    height: 4.6rem;
-    border-radius: 1.35rem;
-  }
-  .tile[data-way='survey'] .art {
-    inset-block: auto -1rem;
-    inset-inline-end: 0.4rem;
-    width: 14rem;
-    rotate: -5deg;
-  }
-  .tile[data-way='survey'] .body > :is(.meta, .h3) {
-    padding-inline-end: 0;
-  }
-  .body > :is(.meta, .h3, .text) {
-    padding-inline-end: 34%;
-  }
-  /* the wide tile at the table's foot: words and key side by side, the object at the end */
-  .tiles[data-n='4'] .tile:last-child .body,
-  .tiles[data-n='2'] .tile:last-child .body {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--s3);
-    align-items: end;
-    padding-inline-end: 22%;
-  }
-  .tiles[data-n='4'] .tile:last-child .body > :is(.meta, .h3, .text),
-  .tiles[data-n='2'] .tile:last-child .body > :is(.meta, .h3, .text) {
-    grid-column: 1;
-    padding-inline-end: 0;
-  }
-  .tiles[data-n='4'] .tile:last-child .body > :is(.key, .keys, .dm),
-  .tiles[data-n='2'] .tile:last-child .body > :is(.key, .keys, .dm) {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    align-self: center;
-    max-width: none;
-    width: 22rem;
-  }
 }
 
 /* a tile with one way out is pressable all over (its key stretches over the tile) */
@@ -269,153 +175,423 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
-  border-radius: inherit;
+  z-index: 2;
+  border-radius: var(--r-3);
 }
-.tile:has(.stretch) {
+.tile:has(.stretch),
+.band:has(.stretch) {
   cursor: pointer;
 }
-.tile:has(.stretch:focus-visible) {
+.tile:has(.stretch:focus-visible),
+.band:has(.stretch:focus-visible) {
   outline: 3px solid var(--saffron);
   outline-offset: 3px;
 }
 
-/* ─── the voice: the red phone in two pieces; touching the tile lifts the handset off its cradle */
+/* what the survey asks next, so the guest sees where the path goes (wide screens only) */
+.then {
+  display: none;
+}
+@media (min-width: 900px) {
+  .then {
+    display: grid;
+    gap: 0.45rem;
+    width: 100%;
+    margin-block-start: 0.6rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1.5px dashed rgb(27 37 99 / 0.2);
+  }
+  .thenHead {
+    margin: 0;
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--brass);
+  }
+  .then ol {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: q 1;
+  }
+  .then li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    counter-increment: q;
+    font-size: 0.95rem;
+    opacity: 0.72;
+  }
+  .then li::before {
+    content: counter(q, persian);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.6rem;
+    height: 1.9rem;
+    border: 1.5px dashed rgb(27 37 99 / 0.35);
+    border-radius: 2px;
+    background: var(--bone);
+    font-size: 0.75rem;
+    font-weight: 800;
+    /* the survey's progress stamps */
+  }
+}
+
+/* ─── the survey: the airmail postcard lies at the tile's far corner */
+.postcard {
+  position: absolute;
+  z-index: 0;
+  inset-inline-end: -0.3rem;
+  top: 0.1rem;
+  width: 6.5rem;
+  height: auto;
+  rotate: 8deg;
+  pointer-events: none;
+  transition: transform 520ms var(--ease-stamp);
+}
+.tile[data-way='survey'] .body > :is(.wish, .facts) {
+  padding-inline-end: 6.5rem;
+}
+@media (min-width: 900px) {
+  .tile[data-way='survey'] {
+    padding-block-end: 11.5rem;
+  }
+  .postcard {
+    inset-block: auto -1rem;
+    inset-inline-end: 0.6rem;
+    width: 13.5rem;
+    rotate: -5deg;
+  }
+  .tile[data-way='survey'] .body > :is(.wish, .facts) {
+    padding-inline-end: 0;
+  }
+  .tile[data-way='survey']:hover .postcard {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+/* ─── the voice: the red phone; it is picked up when the tile is touched, hovered or focused */
 .phone {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset-inline-end: 0.2rem;
-  bottom: -0.35rem;
-  width: 7.5rem;
+  bottom: 0;
+  width: 8.25rem;
   aspect-ratio: 1;
   pointer-events: none;
 }
-.phoneBody,
-.handset {
+.phoneRest,
+.phoneUp {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  transition: opacity 260ms ease, transform 520ms var(--ease-stamp);
 }
-.handset {
-  /* at rest it is already a little off the cradle: waiting to be picked up */
-  transform-origin: 70% 60%;
-  transform: translate(0, -7%) rotate(-6deg);
-  transition: transform 520ms var(--ease-stamp);
-}
-.tile:hover .handset,
-.tile:focus-within .handset,
-.tile:active .handset {
-  transform: translate(-3%, -20%) rotate(-15deg);
-}
-/* the line is open: two arcs at the earpiece */
-.waves {
-  position: absolute;
-  /* beside the lifted earpiece (the drawing is not mirrored, so this is its far side in RTL) */
-  inset-inline-end: 12%;
-  top: 10%;
-  width: 22%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2.5px solid transparent;
-  border-inline-start-color: var(--red);
-  box-shadow: -0.55rem 0 0 -0.32rem var(--cream-soft), -0.55rem 0 0 -0.18rem var(--red);
+.phoneUp {
   opacity: 0;
-  transform: scale(0.7);
-  transition: opacity 220ms ease, transform 420ms var(--ease-stamp);
+  transform: translateY(4%);
 }
-.tile:hover .waves,
-.tile:focus-within .waves,
-.tile:active .waves {
-  opacity: 0.9;
-  transform: scale(1);
+.tile:hover .phoneUp,
+.tile:focus-within .phoneUp,
+.tile:active .phoneUp {
+  opacity: 1;
+  transform: none;
 }
-
-/* ─── Instagram: its own glyph, and a message bar as its direct messages draw one */
-.glyph {
-  position: absolute;
-  z-index: -1;
-  inset-inline-end: 1.1rem;
-  top: 1.1rem;
+.tile:hover .phoneRest,
+.tile:focus-within .phoneRest,
+.tile:active .phoneRest {
+  opacity: 0;
+}
+/* touch screens: the phone is picked up as its tile comes into view */
+@media (hover: none) {
+  .phoneUp {
+    opacity: 1;
+    transform: none;
+  }
+  .phoneRest {
+    opacity: 0;
+  }
+  @supports (animation-timeline: view()) {
+    .phoneUp {
+      animation: pickUp linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 40%;
+    }
+    .phoneRest {
+      animation: putDown linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 40%;
+    }
+  }
+}
+@keyframes pickUp {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translateY(4%);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes putDown {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.tile[data-way='voice'] .body > :is(.wish, .h3, .facts, .steps) {
+  padding-inline-end: 7.5rem;
+}
+@media (min-width: 900px) {
+  .phone {
+    width: 13.5rem;
+    inset-inline-end: 0.6rem;
+    bottom: 0.2rem;
+  }
+  .tile[data-way='voice'] .body > :is(.wish, .h3, .facts, .steps) {
+    padding-inline-end: 12.5rem;
+  }
+}
+/* the three steps of leaving a voice, in order */
+.steps {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step, persian);
   display: grid;
   place-items: center;
-  width: 3.6rem;
-  height: 3.6rem;
-  border-radius: 1.05rem;
-  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
-  box-shadow: 0 10px 18px -10px rgb(0 0 0 / 0.55);
-  rotate: 8deg;
-  transition: transform 520ms var(--ease-stamp);
+  flex: none;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: var(--abi-900);
+  color: var(--cream-soft);
+  font-size: 0.75rem;
 }
-.glyph svg {
-  width: 62%;
-  height: 62%;
+.steps li:first-child::before {
+  background: var(--red);
 }
-.tile:hover .glyph {
-  transform: rotate(-6deg) scale(1.06);
-}
+
+/* ─── Instagram: a direct message thread as Instagram draws one */
 .dm {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 25rem);
+  margin-block: 0.15rem 0.1rem;
+  padding: 0.75rem;
+  border: 1.5px solid rgb(27 37 99 / 0.14);
+  border-radius: 1.1rem;
+  background: var(--bone);
+  box-shadow: 0 10px 22px -18px rgb(14 18 56 / 0.5);
+}
+.dmHead {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  width: min(100%, 24rem);
-  min-height: 3.1rem;
-  margin-block-start: 0.4rem;
-  padding: 0.35rem 0.4rem 0.35rem 0.4rem;
-  border: 1.5px solid rgb(250 242 220 / 0.35);
-  border-radius: 999px;
-  background: rgb(250 242 220 / 0.1);
-  color: var(--cream-soft);
-  text-decoration: none;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid rgb(27 37 99 / 0.1);
 }
-.dmAvatar {
-  flex: none;
-  width: 2.2rem;
-  height: 2.2rem;
-  padding: 0.35rem;
-  border-radius: 50%;
-  background: var(--cream-soft);
-}
-.dmText {
-  flex: 1;
-  min-width: 0;
-  opacity: 0.75;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.dmSend {
-  flex: none;
+/* the story ring is Instagram's own gradient: the one place its colours appear, saying where this goes */
+.ring {
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+}
+.ring img {
+  width: 100%;
+  height: 100%;
+  padding: 0.38rem;
+  border: 2px solid var(--bone);
   border-radius: 50%;
   background: var(--cream-soft);
-  color: var(--abi-900);
-  transition: transform 420ms var(--ease-stamp);
 }
-[dir='rtl'] .dmSend svg {
-  transform: scaleX(-1);
+.dmWho {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
 }
-.tile:hover .dmSend,
-.dm:focus-visible .dmSend {
-  transform: translate(-3px, -3px) rotate(-8deg);
+.dmWho b {
+  font-size: 0.9rem;
+  justify-self: start;
+}
+.dmWho small {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.dmGlyph {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.bubble {
+  justify-self: start;
+  max-width: 85%;
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+  background: var(--sand);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+[dir='rtl'] .bubble {
+  border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+}
+.compose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.4rem 0.45rem 0.4rem 0.9rem;
+  border: 1.5px solid rgb(27 37 99 / 0.16);
+  border-radius: 999px;
+  font-size: 0.86rem;
+}
+[dir='rtl'] .compose {
+  padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+}
+.compose span {
+  opacity: 0.55;
+}
+.compose b {
+  color: var(--abi-600);
+  font-size: 0.86rem;
+}
+.keyGlyph {
+  width: 1.15em;
+  height: 1.15em;
 }
 
-/* a narrow phone keeps each way to its name, its line and its key */
+/* ─── telling everyone: the Google Maps band */
+.band {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3) var(--s2) var(--s3);
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-3);
+  background: var(--abi-900);
+  color: var(--cream-soft);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 20px 34px -28px rgb(14 18 56 / 0.6);
+}
+.band .wish {
+  color: var(--saffron);
+}
+.bandBody,
+.bandAct {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  min-width: 0;
+}
+.bandBody > :is(.wish, .h3) {
+  padding-inline-end: 6.5rem;
+}
+.map {
+  position: absolute;
+  z-index: 0;
+  inset-inline-end: -0.4rem;
+  top: 0.4rem;
+  width: 7.5rem;
+  height: auto;
+  rotate: 6deg;
+  pointer-events: none;
+  transition: transform 520ms var(--ease-stamp);
+}
+.stars {
+  display: flex;
+  gap: 0.2rem;
+}
+.stars svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: var(--saffron);
+  stroke: var(--abi-950);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.band .next {
+  opacity: 0.8;
+}
+@media (min-width: 900px) {
+  .band {
+    /* words first on the reading side, the key, then the map at the far end */
+    grid-template-columns: minmax(0, 1fr) auto 11rem;
+    align-items: center;
+    column-gap: var(--s4);
+    padding: var(--s3) var(--s4);
+  }
+  .map {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    rotate: -4deg;
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .band:hover .map {
+    transform: translateY(-4px) rotate(3deg);
+  }
+  .bandBody {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .bandBody > :is(.wish, .h3) {
+    padding-inline-end: 0;
+  }
+  .bandAct {
+    grid-column: 2;
+    grid-row: 1;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+/* a narrow phone keeps each way short */
 @media (max-width: 479px) {
-  .tile:not([data-way='survey']) .text {
+  .steps {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .art,
-  .handset,
-  .waves,
-  .glyph,
-  .dmSend {
+  .tile,
+  .postcard,
+  .map,
+  .phoneRest,
+  .phoneUp {
     transition: none;
+    animation: none !important;
   }
 }

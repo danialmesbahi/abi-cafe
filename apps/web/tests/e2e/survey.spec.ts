@@ -101,7 +101,7 @@ test('the survey tile on the home page answers the first question and the survey
 test('«به آبی بگو» has a tile for each way, each leading somewhere real', async ({ page }) => {
   await page.goto('/')
   const table = page.locator('[data-slot=visit]')
-  const tiles = table.getByRole('listitem')
+  const tiles = table.locator('li[data-way]')
   test.skip(!(await tiles.count()), 'no way to tell the café anything is on')
   // every tile has a heading and something to press
   for (const tile of await tiles.all()) {

@@ -5,7 +5,7 @@ import { formatDuration } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS, MOOD_TAPE, THEME_LABELS } from '@/modules/voices/constants'
-import { faNum, useToast } from '../kit'
+import { faNum, Sheet, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { decideVoiceAction, dropVoicePhotoAction, eraseVoiceAction, voiceWordsAction } from './actions'
 import type { BoothVoice, VoiceStatus } from './data'
@@ -434,124 +434,212 @@ function Detail({
         </div>
         {s.curve.length > 0 && s.reaches >= 3 && <p className={styles.retentionNote}>سایه زیر موج: شنونده‌ها تا هر جای صدا چقدر ماندند.</p>}
         <div className={styles.deckLinks}>
-          <a className={styles.link} href={v.url} download>
+          <a className={styles.act} href={v.url} download>
             دانلود فایل صدا
           </a>
           {onWall && (
-            <a className={styles.link} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
+            <a className={styles.act} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
               دیدنش در سایت
             </a>
           )}
         </div>
       </div>
 
-      {/* the card: who, when, what guests did with it, and the decision */}
+      {/* the card: what it is and whose, when it came, what guests did with it, the decision, the words */}
       <div className={styles.card}>
         <header className={styles.cardHead}>
           <h3 className={styles.detailTitle}>{nameOf(v)}</h3>
-          <p className={styles.detailMeta}>
-            <span className={styles.feeling}>{MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}</span> {THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme}
-            {v.name && <> • از {v.name}</>}
-          </p>
+          <dl className={styles.about}>
+            <div>
+              <dt>موضوع</dt>
+              <dd>{THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme}</dd>
+            </div>
+            <div>
+              <dt>فرستنده</dt>
+              <dd>{v.name || <span className={styles.muted}>نامش را ننوشته</span>}</dd>
+            </div>
+            <div>
+              <dt>حس و رنگ نوار</dt>
+              <dd>
+                <span className={styles.swatch} aria-hidden="true" />
+                {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}
+              </dd>
+            </div>
+          </dl>
         </header>
 
         <dl className={styles.facts}>
           <div>
-            <dt>رسید</dt>
+            <dt>تاریخ ارسال</dt>
             <dd>
               <time dateTime={v.at}>{fullDay(new Date(v.at))}</time>
               <span className={styles.factSub}>ساعت {hour.format(new Date(v.at))}</span>
             </dd>
           </div>
           <div>
-            <dt>طول</dt>
+            <dt>مدت صدا</dt>
             <dd>
               <span className="num">{formatDuration(v.durationMs)}</span>
-              <span className={styles.factSub}>{SOURCE_WORD[v.source] ?? 'از سایت'}</span>
+              <span className={styles.factSub}>{SOURCE_WORD[v.source] ?? 'ضبط روی سایت'}</span>
             </dd>
           </div>
           <div>
             <dt>وضعیت</dt>
             <dd>
-              {STATUS_WORD[v.status]}
+              <span className={styles.state} data-s={v.status}>
+                {STATUS_WORD[v.status]}
+              </span>
               {v.decidedAt && v.status !== 'pending' && (
                 <span className={styles.factSub}>
                   {day.format(new Date(v.decidedAt))}
-                  {v.decidedBy && `، ${v.decidedBy}`}
+                  {v.decidedBy && `، با ${v.decidedBy}`}
                 </span>
               )}
             </dd>
           </div>
         </dl>
 
-        <div className={styles.stats} aria-label="آمار این نوار روی سایت" role="group">
+        {/* what guests did with it on the site */}
+        <section className={styles.stats} aria-labelledby={`stats-${v.id}`}>
+          <h4 id={`stats-${v.id}`} className={styles.blockTitle}>
+            روی سایت
+          </h4>
           {s.plays || s.seen ? (
             <>
               <div className={styles.tiles}>
-                <Tile n={s.plays} word="بار شنیده شد" />
-                <Tile n={s.listeners} word="شنونده" />
-                <Tile n={s.seen} word="بار دیده شد" />
-                <Tile n={s.reachAvg} word={s.reaches ? 'تا آخر نوار، میانگین' : 'تا کجا: از امروز ثبت می‌شود'} percent />
+                <div className={styles.tile}>
+                  <b className="num">{faNum(s.plays)}</b>
+                  <span className={styles.tileWord}>بار پخش شد</span>
+                  <span className={styles.tileSub}>{s.listeners ? `${faNum(s.listeners)} شنونده جدا` : 'هنوز شنونده‌ای نداشته'}</span>
+                </div>
+                <div className={styles.tile}>
+                  <b className="num">{faNum(s.seen)}</b>
+                  <span className={styles.tileWord}>بار دیده شد</span>
+                  <span className={styles.tileSub}>هر بار که در صفحه صداها جلوی چشم مهمان آمد</span>
+                </div>
+                <div className={styles.tile}>
+                  <b className="num">{s.reachAvg == null ? '—' : `${faNum(s.reachAvg)}٪`}</b>
+                  <span className={styles.tileWord}>تا کجا شنیدند</span>
+                  <span className={styles.meter} aria-hidden="true">
+                    <span style={{ inlineSize: `${s.reachAvg ?? 0}%` }} />
+                  </span>
+                  <span className={styles.tileSub}>{s.reaches ? `${faNum(s.finished)} نفر از ${faNum(s.reaches)} تا آخر گوش دادند` : 'از ۲۴ مهر اندازه گرفته می‌شود'}</span>
+                </div>
               </div>
               <div className={styles.trend}>
                 <Bars days={s.days} />
-                <p className={styles.trendText} suppressHydrationWarning>
-                  {s.lastPlayed ? <>آخرین بار {ago(s.lastPlayed)} شنیده شد</> : 'هنوز کسی گوشش نداده'}
-                  {s.reaches > 0 && <> • {faNum(s.finished)} نفر از {faNum(s.reaches)} تا آخر گوش دادند</>}
-                  {s.seen > 0 && s.plays > 0 && <> • از هر ۱۰ نفری که دیدند، {faNum(Math.min(10, Math.round((s.listeners / s.seen) * 10)))} نفر پخشش کردند</>}
-                </p>
+                <div className={styles.trendText}>
+                  <p suppressHydrationWarning>
+                    <b>آخرین پخش:</b> {s.lastPlayed ? ago(s.lastPlayed) : 'هنوز نه'}
+                  </p>
+                  <p>
+                    <b>۱۴ روز اخیر:</b> {faNum(s.days.reduce((a, b) => a + b, 0))} پخش
+                  </p>
+                </div>
               </div>
+              <p className={styles.statsNote}>«دیده شد» و «تا کجا» از ۲۴ مهر شمرده می‌شوند و پخش‌ها از قبل‌تر؛ برای همین فعلاً عددشان کمتر است.</p>
             </>
           ) : (
-            <p className={styles.statsNone}>{onWall ? 'هنوز کسی این نوار را روی سایت نشنیده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</p>
+            <p className={styles.statsNone}>{onWall ? 'هنوز کسی این نوار را روی سایت پخش نکرده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</p>
           )}
-        </div>
+        </section>
 
-        <div className={styles.keys} role="group" aria-label="تصمیم">
-          {KEYS.map((k) => (
-            <button key={k.status} type="button" className={styles.key} data-s={k.status} aria-pressed={v.status === k.status} disabled={k.needsConsent && !v.consent} onClick={() => onDecide(v, k.status)}>
-              {k.label}
-            </button>
-          ))}
-        </div>
-        <p className={styles.consent} data-ok={v.consent || undefined}>
-          {v.consent ? 'فرستنده اجازه انتشار داده است.' : 'فرستنده فقط برای کافه فرستاده؛ روی دیوار نمی‌رود.'}
-          {v.status !== 'pending' && (
-            <button type="button" className={styles.link} onClick={() => onDecide(v, 'pending')}>
-              برگرداندن به صف
-            </button>
-          )}
-        </p>
+        {/* the decision */}
+        <section className={styles.decide} aria-labelledby={`decide-${v.id}`}>
+          <h4 id={`decide-${v.id}`} className={styles.blockTitle}>
+            تصمیم
+          </h4>
+          <div className={styles.keys} role="group" aria-label="تصمیم">
+            {KEYS.map((k) => (
+              <button key={k.status} type="button" className={styles.key} data-s={k.status} aria-pressed={v.status === k.status} disabled={k.needsConsent && !v.consent} onClick={() => onDecide(v, k.status)}>
+                {k.label}
+              </button>
+            ))}
+          </div>
+          <div className={styles.decideFoot}>
+            <p className={styles.consent} data-ok={v.consent || undefined}>
+              <span className={styles.consentMark} aria-hidden="true">
+                {v.consent ? (
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="5" y="11" width="14" height="9" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                  </svg>
+                )}
+              </span>
+              {v.consent ? 'فرستنده اجازه انتشار داده' : 'فقط برای کافه فرستاده؛ روی دیوار نمی‌رود'}
+            </p>
+            {v.status !== 'pending' && (
+              <button type="button" className={styles.act} onClick={() => onDecide(v, 'pending')}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 14 4 9l5-5" />
+                  <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+                </svg>
+                برگرداندن به صف
+              </button>
+            )}
+          </div>
+        </section>
 
         {v.photo && (
-          <figure className={styles.photo}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={v.photo} alt="عکسی که مهمان کنار صدایش گذاشته" loading="lazy" />
-            <figcaption>
-              عکس مهمان؛ روی دیوار به رنگ حالش چاپ می‌شود.
-              <button type="button" className={styles.link} onClick={() => onDropPhoto(v)}>
-                برداشتن عکس
-              </button>
-            </figcaption>
-          </figure>
+          <section className={styles.photo} aria-labelledby={`photo-${v.id}`}>
+            <h4 id={`photo-${v.id}`} className={styles.blockTitle}>
+              عکس مهمان
+            </h4>
+            <div className={styles.photoRow}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={v.photo} alt="عکسی که مهمان کنار صدایش گذاشته" loading="lazy" />
+              <div className={styles.photoSide}>
+                <p>روی برچسب نوار و روی دیوار صداها، به رنگ حسش چاپ می‌شود.</p>
+                <button type="button" className={styles.act} onClick={() => onDropPhoto(v)}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m4 4 16 16" />
+                  </svg>
+                  برداشتن عکس
+                </button>
+              </div>
+            </div>
+          </section>
         )}
 
-        <details className={styles.words} open={Boolean(v.caption || v.notes) || undefined}>
-          <summary>یادداشت‌ها</summary>
-          <label className={kit.field}>
-            <span className={kit.label}>یک جمله کنار صدا (عمومی)</span>
-            <input className={kit.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
+        {/* the words beside it: one public line, one note for staff */}
+        <section className={styles.words} aria-labelledby={`words-${v.id}`}>
+          <h4 id={`words-${v.id}`} className={styles.blockTitle}>
+            نوشته‌ها
+          </h4>
+          <label className={styles.field}>
+            <span className={styles.fieldHead}>
+              <span className={styles.fieldLabel}>جمله آبی زیر این نوار</span>
+              <span className={styles.fieldTag}>عمومی</span>
+            </span>
+            <span className={styles.fieldHint}>در صفحه صداهای سایت، زیر ضبط صوت با «آبی نوشته:» دیده می‌شود.</span>
+            <input className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
           </label>
-          <label className={kit.field}>
-            <span className={kit.label}>یادداشت داخلی (فقط کارکنان)</span>
-            <textarea className={kit.textarea} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
+          <label className={styles.field}>
+            <span className={styles.fieldHead}>
+              <span className={styles.fieldLabel}>یادداشت داخلی</span>
+              <span className={styles.fieldTag} data-private>
+                فقط کارکنان
+              </span>
+            </span>
+            <span className={styles.fieldHint}>برای همکارها: چرا این تصمیم، یا چه کاری مانده.</span>
+            <textarea className={styles.input} value={notes} rows={3} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
           </label>
           {dirty && (
-            <button type="button" className={kit.btn} onClick={() => onWords(v, caption, notes)}>
-              نوشتن یادداشت
-            </button>
+            <div className={styles.wordsKeys}>
+              <button type="button" className={styles.actPrimary} onClick={() => onWords(v, caption, notes)}>
+                ذخیره نوشته‌ها
+              </button>
+              <button type="button" className={styles.act} onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
+                لغو
+              </button>
+            </div>
           )}
-        </details>
+        </section>
 
         {canErase && <EraseButton v={v} onErased={onErased} onError={onError} />}
       </div>
@@ -559,29 +647,20 @@ function Detail({
   )
 }
 
-function Tile({ n, word, percent }: { n: number | null; word: string; percent?: boolean }) {
-  return (
-    <div className={styles.tile} data-empty={n == null || undefined}>
-      <b className="num">{n == null ? '—' : percent ? `${faNum(n)}٪` : faNum(n)}</b>
-      <span>{word}</span>
-    </div>
-  )
-}
-
 /** Plays on each of the last 14 days, as a row of small bars (today last, at the end of the line). */
 function Bars({ days }: { days: number[] }) {
   const top = Math.max(1, ...days)
   return (
-    <div className={styles.bars} aria-label={`شنیده‌شدن در ۱۴ روز گذشته: ${faNum(days.reduce((a, b) => a + b, 0))} بار`} role="img">
+    <div className={styles.bars} aria-label={`پخش در ۱۴ روز گذشته: ${faNum(days.reduce((a, b) => a + b, 0))} بار`} role="img">
       {days.map((d, i) => (
-        <span key={i} style={{ blockSize: `${Math.max(6, (d / top) * 100)}%` }} data-zero={d === 0 || undefined} data-today={i === days.length - 1 || undefined} />
+        <span key={i} style={{ blockSize: `${Math.max(8, (d / top) * 100)}%` }} data-zero={d === 0 || undefined} data-today={i === days.length - 1 || undefined} />
       ))}
     </div>
   )
 }
 
 const rel = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' })
-/** «۲ ساعت پیش», «دیروز», «۳ روز پیش». */
+/** «۵ دقیقه پیش», «دیروز», «۳ روز پیش». */
 function ago(at: string) {
   const min = Math.round((Date.now() - new Date(at).getTime()) / 60000)
   if (min < 60) return min < 2 ? 'همین حالا' : rel.format(-min, 'minute')
@@ -590,32 +669,47 @@ function ago(at: string) {
   return rel.format(-Math.round(h / 24), 'day')
 }
 
+/** Erasing for good: a red key at the foot, and a sheet that asks before anything is gone. */
 function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => void; onError: (t: string) => void }) {
-  const [sure, setSure] = useState(false)
+  const [asking, setAsking] = useState(false)
   const [busy, start] = useTransition()
   return (
     <div className={styles.erase}>
-      {sure && (
-        <button type="button" className={styles.link} onClick={() => setSure(false)}>
-          نه، بماند
-        </button>
-      )}
-      <button
-        type="button"
-        className={sure ? kit.btnDanger : styles.link}
-        disabled={busy}
-        onClick={() =>
-          sure
-            ? start(async () => {
+      <div>
+        <p className={styles.eraseTitle}>پاک کردن برای همیشه</p>
+        <p className={styles.eraseHint}>فایل صدا و عکسش پاک می‌شوند و برنمی‌گردند. برای برداشتن از سایت، «فقط ما» یا «رد» کافی است.</p>
+      </div>
+      <button type="button" className={styles.actDanger} onClick={() => setAsking(true)}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+        </svg>
+        پاک کردن
+      </button>
+      <Sheet open={asking} onClose={() => setAsking(false)} title="این صدا برای همیشه پاک شود؟" tone="night">
+        <p className={styles.askLine}>
+          «{nameOf(v)}» {v.name && `از ${v.name}`} با فایل صدا {v.photo && 'و عکسش '}پاک می‌شود. این کار برنمی‌گردد.
+        </p>
+        <div className={kit.sheetActions}>
+          <button
+            type="button"
+            className={styles.actDangerSolid}
+            disabled={busy}
+            onClick={() =>
+              start(async () => {
                 const r = await eraseVoiceAction(v.id)
-                if (!r.ok) return onError(r.error)
+                if (!r.ok) return setAsking(false), onError(r.error)
+                setAsking(false)
                 onErased()
               })
-            : setSure(true)
-        }
-      >
-        {sure ? 'بله، فایل صدا برای همیشه پاک شود' : 'پاک کردن برای همیشه'}
-      </button>
+            }
+          >
+            {busy ? 'در حال پاک کردن…' : 'بله، پاک شود'}
+          </button>
+          <button type="button" className={styles.act} onClick={() => setAsking(false)}>
+            نه، بماند
+          </button>
+        </div>
+      </Sheet>
     </div>
   )
 }

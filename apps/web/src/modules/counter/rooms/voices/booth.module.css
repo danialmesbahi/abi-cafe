@@ -683,31 +683,72 @@
   gap: 4px 16px;
 }
 
-/* ── the card */
+/* ── the card: blocks on one rhythm (a small title, then its content), labels quiet, values bright */
 .card {
   display: grid;
-  gap: 14px;
+  gap: 18px;
   min-width: 0;
 }
 .cardHead {
   display: grid;
-  gap: 2px;
+  gap: 10px;
   padding-inline-end: 48px; /* the close key */
 }
 .detailTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--cream);
   text-wrap: balance;
 }
-.detailMeta {
-  margin: 0;
-  font-size: 0.86rem;
-  color: var(--abi-100);
+.blockTitle {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--abi-200);
 }
+.muted {
+  font-weight: 600;
+  color: var(--abi-200);
+}
+
+/* what it is and whose: label above, value under it */
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+}
+.about > div {
+  display: grid;
+  gap: 1px;
+}
+.about dt,
+.facts dt {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+.about dd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--mood);
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.25);
+}
+
+/* when it came, how long, where it stands */
 .facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -717,22 +758,19 @@
 .facts > div {
   display: grid;
   align-content: start;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 14px;
   background: rgb(255 255 255 / 0.04);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
-.facts dt {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--abi-200);
-}
 .facts dd {
   display: grid;
+  justify-items: start;
+  gap: 2px;
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 800;
   line-height: 1.5;
   color: var(--cream);
@@ -742,7 +780,25 @@
   font-weight: 600;
   color: var(--abi-100);
 }
-@media (max-width: 420px) {
+.state {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--cream);
+}
+.state[data-s='pending'] {
+  background: var(--red-lit);
+  color: var(--abi-950);
+}
+.state[data-s='approved'] {
+  background: var(--ok-lit);
+  color: var(--abi-950);
+}
+.state[data-s='featured'] {
+  background: var(--gold);
+  color: var(--abi-950);
+}
+@media (max-width: 480px) {
   .facts {
     grid-template-columns: 1fr 1fr;
   }
@@ -753,48 +809,68 @@
 
 /* what guests did with it */
 .stats {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
+  padding: 16px;
   border-radius: 16px;
   background: color-mix(in oklab, var(--mood) 9%, rgb(255 255 255 / 0.03));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 22%, transparent);
 }
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
-@media (max-width: 520px) {
+@media (max-width: 480px) {
   .tiles {
     grid-template-columns: 1fr 1fr;
+  }
+  .tiles > :last-child {
+    grid-column: 1 / -1;
   }
 }
 .tile {
   display: grid;
   align-content: start;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
 .tile b {
-  font-size: 1.45rem;
+  font-size: 1.7rem;
   font-weight: 900;
-  line-height: 1.3;
+  line-height: 1.2;
   color: var(--cream);
 }
-.tile span {
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.5;
+.tileWord {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.tileSub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.6;
   color: var(--abi-100);
 }
-.tile[data-empty] b {
-  color: var(--abi-300);
+/* how far, as a tape that fills */
+.meter {
+  display: block;
+  height: 6px;
+  margin-block: 4px 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mood);
 }
 .trend {
   display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  padding-top: 10px;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 14px;
   border-top: 1px solid rgb(255 255 255 / 0.08);
 }
 .bars {
@@ -802,14 +878,14 @@
   display: flex;
   align-items: flex-end;
   gap: 3px;
-  width: 112px;
-  height: 34px;
+  width: 126px;
+  height: 38px;
   direction: ltr; /* time runs left to right, like the wave */
 }
 .bars span {
   flex: 1;
   border-radius: 2px;
-  background: color-mix(in oklab, var(--mood) 75%, transparent);
+  background: color-mix(in oklab, var(--mood) 80%, transparent);
 }
 .bars span[data-zero] {
   background: rgb(255 255 255 / 0.12);
@@ -818,33 +894,51 @@
   background: var(--cream);
 }
 .trendText {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.7;
-  color: var(--abi-100);
-}
-.statsNone {
-  margin: 0;
+  display: grid;
+  gap: 2px;
   font-size: 0.84rem;
   color: var(--abi-100);
 }
+.trendText p {
+  margin: 0;
+}
+.trendText b {
+  font-weight: 800;
+  color: var(--cream);
+}
+.statsNote {
+  margin: 12px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--abi-200);
+}
+.statsNone {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--abi-100);
+}
 
+/* the decision */
+.decide,
+.photo {
+  min-width: 0;
+}
 .keys {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 .key {
-  min-height: 48px;
+  min-height: 52px;
   padding: 4px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   background: rgb(255 255 255 / 0.06);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
   color: var(--cream);
   font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 800;
   line-height: 1.3;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -876,84 +970,227 @@
 .key[data-s='rejected'][aria-pressed='true'] {
   background: var(--abi-200);
 }
-
-.consent {
+.decideFoot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 12px;
+  gap: 10px 16px;
+  margin-top: 10px;
+}
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 0.82rem;
-  color: var(--abi-200);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--abi-100);
 }
 .consent[data-ok] {
   color: var(--ok-lit);
 }
-.link {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--abi-200);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.3);
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.link:hover {
-  color: var(--cream);
+.consentMark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
 }
 
-.photo {
+/* the room's own keys on the night (the kit's are for paper) */
+.act,
+.actPrimary,
+.actDanger,
+.actDangerSolid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast);
+}
+.act:active,
+.actPrimary:active,
+.actDanger:active,
+.actDangerSolid:active {
+  transform: scale(0.96);
+}
+.act {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: var(--cream);
+}
+.act:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.actPrimary {
+  background: var(--cream);
+  color: var(--abi-950);
+}
+.actDanger {
+  background: color-mix(in oklab, var(--red-lit) 12%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--red-lit);
+  color: var(--red-lit);
+}
+.actDanger:hover {
+  background: color-mix(in oklab, var(--red-lit) 20%, transparent);
+}
+.actDangerSolid {
+  background: var(--red-lit);
+  color: var(--abi-950);
+}
+.actDangerSolid:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.deckLinks .act {
+  min-height: 40px;
+  font-size: 0.82rem;
+}
+
+/* the guest's photo */
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.photoRow img {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.photoSide {
   display: grid;
-  gap: 6px;
+  justify-items: start;
+  gap: 10px;
+}
+.photoSide p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--abi-100);
+}
+
+/* the words beside it: fields of the night, calm when touched */
+.words {
+  display: grid;
+  gap: 14px;
+}
+.words .blockTitle {
   margin: 0;
 }
-.photo img {
-  width: 100%;
-  max-width: 320px;
-  max-height: 260px;
-  border-radius: 12px;
-  object-fit: cover;
+.field {
+  display: grid;
+  gap: 6px;
 }
-.photo figcaption {
+.fieldHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fieldLabel {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.fieldTag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ok-lit) 18%, transparent);
+  color: var(--ok-lit);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.fieldTag[data-private] {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--abi-100);
+}
+.fieldHint {
+  font-size: 0.76rem;
+  line-height: 1.7;
+  color: var(--abi-200);
+}
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16px: the phone never zooms in */
+  font-weight: 600;
+  line-height: 1.8;
+  outline: none;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+textarea.input {
+  resize: vertical;
+}
+.input::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.input:focus {
+  background: rgb(0 0 0 / 0.26);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 70%, transparent);
+}
+.wordsKeys {
+  display: flex;
+  gap: 8px;
+}
+
+/* erasing, apart at the foot */
+.erase {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 12px;
-  font-size: 0.8rem;
-  color: var(--abi-200);
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--red-lit) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-lit) 25%, transparent);
 }
-
-.words {
-  padding: 2px 0;
+.erase > div {
+  flex: 1 1 220px;
 }
-.words summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  font-weight: 700;
+.eraseTitle {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.eraseHint {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.7;
   color: var(--abi-100);
-  cursor: pointer;
 }
-.words[open] {
-  display: grid;
-  gap: 10px;
-  padding-bottom: 6px;
-}
-
-.erase {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
+.askLine {
+  margin: 0;
+  line-height: 1.9;
+  font-weight: 600;
 }
 
 /* ─────────── when there is nothing to show */

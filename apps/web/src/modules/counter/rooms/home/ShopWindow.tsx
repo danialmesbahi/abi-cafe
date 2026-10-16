@@ -162,9 +162,9 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
 
       {/* 6 · «نظرت را بگو»: the chosen survey's first question on a napkin */}
       <section data-slot="visit" className={styles.pane} aria-label="نظرت را بگو">
-        <h3 className={styles.paneTitleStatic}>دستمال «نظرت را بگو»</h3>
+        <h3 className={styles.paneTitleStatic}>صندوق نظر آبی</h3>
         <p className={styles.paneHint}>
-          پرسش اول نظرسنجی روی دستمال نوشته می‌شود و مهمان همان‌جا با یک ضربه جوابش را می‌دهد و از پرسش دوم ادامه می‌دهد. اگر پرسش اول حال، تک‌گزینه یا امتیاز نباشد، فقط کلید «شروع» نشان داده می‌شود.
+          از شکاف صندوق یک برگه برای هر راه بیرون زده: این نظرسنجی (پرسش اولش همان‌جا با یک ضربه جواب داده می‌شود، اگر حال، تک‌گزینه یا امتیاز باشد)، پیام صوتی، نوشتن نظر روی نقشه (از پیوند نقشه و پیوندهای نشان، بلد و گوگل مپ در اتاق <Link href="/counter/settings">سر در</Link>) و دایرکت اینستاگرام. هر راهی که نباشد، برگه‌اش هم نیست.
         </p>
         <div className={styles.choices}>
           <button type="button" className={styles.choice} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>

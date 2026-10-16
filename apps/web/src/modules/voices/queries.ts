@@ -72,6 +72,13 @@ export async function getPublicVoices({ limit = 60, featuredFirst = true }: { li
   return featuredFirst ? voices.sort((a, b) => Number(b.featured) - Number(a.featured)) : voices
 }
 
+/** How many voices the public shelf on /voices holds (the same read rules as above). */
+export async function countPublicVoices(): Promise<number> {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({ collection: 'voices', overrideAccess: false })
+  return totalDocs
+}
+
 function photoOf(p: unknown): PublicVoice['photo'] {
   if (!p || typeof p !== 'object') return undefined
   const pic = p as { url?: string | null; width?: number | null; height?: number | null; sizes?: { frame?: { url?: string | null; width?: number | null; height?: number | null } } }

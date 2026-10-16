@@ -60,11 +60,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.corner[data-state='quiet'] .layer {
-  cursor: default;
+  pointer-events: none;
 }
 
 /* the handset (drawn in place on a canvas the size of the drawing) and its coiled cord */
@@ -104,9 +100,6 @@
   }
   .corner[data-state='ringing'] .rings {
     animation: ring 3s ease-out infinite;
-  }
-  .layer:hover .handset {
-    animation-play-state: paused;
   }
 }
 @keyframes rattle {
@@ -184,13 +177,17 @@
 /* the incoming call: a dark strip along the bottom of the drawing, like a phone's own */
 .call {
   position: absolute;
-  inset-inline: var(--s1);
+  inset-inline: 0;
   bottom: var(--s1);
+  width: fit-content;
+  min-width: min(16rem, calc(100% - 2 * var(--s1)));
+  max-width: calc(100% - 2 * var(--s1));
+  margin-inline: auto;
   display: flex;
   align-items: center;
   gap: var(--s1);
   padding: 0.5rem;
-  padding-inline-end: 0.6rem;
+  padding-inline-end: 1.1rem;
   border-radius: 22px;
   background: rgb(14 18 56 / 0.9);
   box-shadow: 0 14px 28px -16px rgb(14 18 56 / 0.7);
@@ -198,45 +195,69 @@
 }
 @media (min-width: 960px) {
   .call {
-    inset-inline: 0;
-    margin-inline: auto;
     bottom: var(--s3);
-    width: min(27rem, calc(100% - 2 * var(--s3)));
+    min-width: 19rem;
+    max-width: min(30rem, calc(100% - 2 * var(--s3)));
     padding: 0.75rem;
-    padding-inline-end: 0.85rem;
+    padding-inline-end: 1.4rem;
     gap: var(--s2);
   }
 }
-.answer {
+/* the answer key and, while it rings, two soft cream ripples spreading from its very centre (the
+   ripples hang on this holder, which is exactly the key's face, so they never drift off it) */
+.dial {
   --btn-size: 3.25rem;
+  position: relative;
+  flex: none;
+  display: grid;
+  width: var(--btn-size);
+  height: var(--btn-size);
 }
 @media (min-width: 960px) {
-  .answer {
+  .dial {
     --btn-size: 3.5rem;
   }
 }
-.answer::after {
+.dial::before,
+.dial::after {
   content: '';
   position: absolute;
-  inset: -6px;
+  inset: 0;
   border-radius: 50%;
-  border: 2px solid var(--red);
+  border: 2px solid rgb(244 229 191 / 0.75);
   opacity: 0;
   pointer-events: none;
 }
+.answer {
+  position: relative;
+  z-index: 1;
+  translate: none;
+}
+.answer:hover,
+.answer:focus-visible {
+  transform: none;
+}
+.corner[data-state='ringing'] .dial::before {
+  opacity: 0.6;
+  scale: 1.22;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .corner[data-state='ringing'] .answer::after {
-    animation: halo 1.6s ease-out infinite;
+  .corner[data-state='ringing'] .dial::before,
+  .corner[data-state='ringing'] .dial::after {
+    animation: ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+  .corner[data-state='ringing'] .dial::after {
+    animation-delay: 1.2s;
   }
 }
-@keyframes halo {
+@keyframes ripple {
   0% {
-    opacity: 0.9;
-    scale: 0.92;
+    opacity: 0.85;
+    scale: 1;
   }
   100% {
     opacity: 0;
-    scale: 1.25;
+    scale: 1.55;
   }
 }
 .who {
@@ -325,7 +346,9 @@
   min-width: 0;
 }
 .skip {
-  --btn-size: var(--tap);
+  flex: none;
+  font-size: var(--step--1);
+  padding-inline: 1em;
 }
 
 /* the phone card: «نوبت توست» above the tear, the shelf of the other voices below it. The two
@@ -530,7 +553,11 @@
     gap: var(--s1);
     padding-inline: var(--s2);
   }
-  .go,
+  .go {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
   .mood {
     display: none;
   }

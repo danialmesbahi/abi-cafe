@@ -1,0 +1,17 @@
+Use your image generation tool (gpt-image). Make ONE image for the homepage of Cafe Abi (an art cafe on the seafront of Bushehr, Iran), in EXACTLY the house illustration style of the attached style references (corner2-scene.png, style-front.png, style-cup-whale.png): flat fills, loose confident hand-drawn navy ink outlines (#1b2563) of one consistent weight, subtle risograph print texture and paper grain, charming, calm and warm, not photorealistic, no gradients, no 3D render. Soft warm light from the upper left.
+
+THE SUBJECT: the cafe's own "suggestion box" (in Iran every shop and office has one on the wall: a small painted METAL box with a slot, a hasp and a little padlock, called «صندوق انتقادات و پیشنهادات»). Draw the cafe's version as one standalone object, seen from the front and a little from above (about 15 degrees), so its TOP is visible:
+
+- A sturdy rectangular sheet-metal box, wider than tall (about 1.45 : 1 for the front face), with softly rounded folded edges and a slightly sloping hinged LID on top.
+- Painted in the cafe's deep COBALT enamel (#2b5690), with a few tiny honest chips at the corners showing pale metal, and the darker navy (#1b2563) in its shadows. A thin lighter cobalt highlight along the top front edge.
+- The SLOT is on the TOP of the lid, running left to right close to the BACK edge of the lid: a long narrow dark opening framed by a polished BRASS rim (#c9962e with small light glints). The slot is empty: no paper in it.
+- On the FRONT face, upper middle: a BLANK cream enamel LABEL PLATE (#faf2dc), a clean flat rectangle about 60% of the front's width and 30% of its height, fixed with four small brass rivets at its corners. Leave the plate completely EMPTY (no letters at all): text is added later in code. Keep it flat and facing us so text can sit on it.
+- On the FRONT face, lower middle: a brass HASP over a staple, and a small round-shouldered BRASS PADLOCK (#e6b43f with brass shading) hanging from it, a tiny keyhole.
+- Two small brass screw heads at the top corners of the front.
+- A soft, short contact shadow under the box only (as if it hangs on a wall just behind it), nothing else.
+
+Composition: square canvas 1600x1600, FULLY TRANSPARENT background (real alpha). The box centred horizontally, its outer edges between x=14% and x=86%. Its LID TOP (with the slot) at about y=38%; its bottom at about y=88%. The upper part of the canvas above the lid stays EMPTY and transparent (paper slips will be added there in code).
+
+No wall, no background, no people, no text, no letters, no numbers, no logos.
+
+Save the final PNG at design/generated/v2/feedback/box.png (create the folder). Check it really has transparency (if it comes back with a filled background, cut it out cleanly). Work only on this file; do not touch anything else in the repository. Reply only with the saved path.

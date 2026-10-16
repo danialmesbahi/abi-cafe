@@ -163,20 +163,27 @@ Four materials, each with one job and one share of a screen:
   empty bentwood armchairs, the walnut slab, the palm painting, the red phone. The handset is its own layer cut
   from the same drawing and the coiled cord is drawn in code, so it stays attached. The phone rings with a guest on
   the line (unheard voices first, `readHeard` in `tapes.ts`). Who is calling sits on the drawing itself, in a
-  dark incoming-call strip on the floor under the table (cue, name, title, mood, length; the round cream key
-  lifts the handset, the strip then shows the waveform). The empty armchair is named «جای تو» on the drawing.
+  dark incoming-call strip on the floor under the table (cue, name, title, mood, length). Only its round cream
+  key lifts the handset (never a tap on the drawing); while it rings, two cream ripples spread from the key's
+  centre (red stays the phone's own). Picked up, the strip shows the waveform; when the voice ends it offers
+  «نفر بعدی», which makes the next guest ring. The empty armchair is named «جای تو» on the drawing.
   Beside it (under it on phones) is one phone card torn in two, never two look-alike boxes: «نوبت توست» with
   the red «حرفت را بزن» key above the perforation, and below it a navy stub whose whole face links to
-  `/voices`, its cover three cassettes off that shelf fanned like cards. When a voice ends nothing plays on its
+  `/voices`, its cover the next three cassettes off that shelf fanned like cards, and under the title the
+  guests on exactly those cassettes plus how many more voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its
   own; the chair label and the card ask for an answer. Phones see the drawing square around the table; wide
   screens see it 3:2 with the card as tall as the drawing.
-- **«نظرت را بگو»** (the homepage's survey, `modules/surveys/components/HomeAsk`): the bamboo napkin box from
-  the café's tables (`references/15.jpg`), drawn in code, with one napkin pulled out and the chosen survey's first
-  question written on it in Lalezar, a saffron pencil across its foot. A mood, single-choice or rating question is
-  answered right there with the site's toggles (feelings as a dot beside the word); the napkin is pulled free and
-  the survey opens on its second question (`surveys/handoff.ts`). Any other first question gets the «شروع» key; with
-  no survey open the napkin asks for a voice. The café's address and hours are not repeated here: they live in the
-  footer and the café's schema on every page.
+- **«صندوق نظر آبی»** (the homepage's «نظرت را بگو», `modules/surveys/components/FeedbackBox`): the suggestion
+  box every Iranian shop has on its wall («صندوق انتقادات و پیشنهادات»), drawn in the house style in the café's cobalt
+  with a brass slot and padlock (`/brand/feedback/box-*.webp`, prompt `prompt-feedback-box.txt`); its cream plate is
+  lettered in code. A paper slip stands out of the slot for each real way to tell the café something (`surveys/ways.ts`):
+  the survey (an airmail edge, its first question answered in place with the site's toggles, then the survey opens on
+  its second question, `surveys/handoff.ts`), a voice (the phone's red dot), a few lines on the maps (Neshan, Balad,
+  Google Maps, from the map link and profiles in «سر در»), and an Instagram direct message. A way that does not exist
+  has no slip. Slips are tabs: the pulled one rises and opens on a paper sheet beside the box (below it on phones)
+  that wears its mark. The drawing is laid twice, cut at the slot, so the slips stand in it. All ways sit side by
+  side: map reviews are never offered only to happy guests (Google forbids review gating). The café's address and
+  hours are not repeated here: they live in the footer and the café's schema on every page.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a

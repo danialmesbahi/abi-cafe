@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { formatDuration } from '@/lib/persian'
+import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
@@ -73,7 +73,7 @@ const HandsetIcon = () => (
  * through the site's one audio channel. When a voice ends nothing plays on its own: the empty
  * chair asks the guest to answer with a voice of their own.
  */
-export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
+export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: number }) {
   const p = usePlayer()
   const [order, setOrder] = useState(voices)
   const [at, setAt] = useState(0)
@@ -100,6 +100,13 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
     if (!current) return
     if (active && !finished) toggleVoice(playable(current))
     else play(current)
+  }
+  // after a voice: the next guest rings (nothing plays until the handset is lifted again)
+  const ringNext = () => {
+    if (order.length < 2) return
+    ended.current = null
+    setDone(null)
+    setAt((at + 1) % order.length)
   }
   const next = (dir: 1 | -1 = 1) => {
     if (order.length < 2) return
@@ -128,16 +135,22 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
   const up = state === 'talking' || state === 'held'
   const name = current ? nameOf(current) : ''
 
-  // the shelf's cover: the next tapes on /voices, in their own mood shells
+  // the shelf's cover: the next three tapes on /voices in their own mood shells, and under it the
+  // guests on exactly those tapes, then how many more the shelf holds
   const others = order.filter((v) => v.id !== current?.id)
   const tapes = (others.length ? others : order).slice(0, 3)
-  const names = [...new Set(others.map((v) => v.displayName).filter(Boolean))]
+  const names = [...new Set(tapes.map((v) => v.displayName.trim()).filter(Boolean))]
+  const named = tapes.filter((v) => v.displayName.trim()).length
+  const more = Math.max(0, total - (current ? 1 : 0) - named)
+  const parts = [...names, ...(more > 0 ? [`${toFaDigits(more)} صدای دیگر`] : [])]
   const shelfLine =
-    names.length === 0
+    parts.length === 0
       ? 'قفسه نوارهای مهمان‌های آبی'
-      : names.length === 1
-        ? `${names[0]} هم پشت خط است`
-        : `${names[0]}، ${names[1]}${names.length > 2 ? ' و دیگران' : ''} پشت خط‌اند`
+      : parts.length === 1
+        ? names.length
+          ? `نوار ${parts[0]}`
+          : parts[0]!
+        : `${names.length ? 'نوار ' : ''}${parts.slice(0, -1).join('، ')} و ${parts.at(-1)}`
 
   return (
     <div className={s.corner} data-state={state}>
@@ -158,8 +171,8 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
               draggable={false}
             />
           </picture>
-          {/* the handset and its cord, in the drawing's own coordinates; tapping them = «گوشی را بردار» */}
-          <svg viewBox={`0 0 ${W} ${H}`} className={s.layer} aria-hidden="true" onClick={pickUp}>
+          {/* the handset and its cord, in the drawing's own coordinates (only the call's key lifts it) */}
+          <svg viewBox={`0 0 ${W} ${H}`} className={s.layer} aria-hidden="true">
             <path className={s.cord} d={up ? CORD_UP : CORD_DOWN} style={{ d: `path('${up ? CORD_UP : CORD_DOWN}')` } as React.CSSProperties} />
             <g
               className={s.handset}
@@ -187,6 +200,7 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
         <section className={s.call} aria-label="پشت خط">
           {current ? (
             <>
+              <span className={s.dial}>
               <button
                 type="button"
                 className={`btn btn--round ${state === 'talking' ? 'btn--ghost-light' : 'btn--cream'} ${s.answer}`}
@@ -206,6 +220,7 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
                   <HandsetIcon />
                 )}
               </button>
+              </span>
               <div className={s.who}>
                 <p className={s.cue} role="status">
                   <span className={s.cueDot} aria-hidden="true" />
@@ -230,11 +245,9 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
                   </p>
                 )}
               </div>
-              {order.length > 1 && (
-                <button type="button" className={`btn btn--round btn--ghost-light ${s.skip}`} onClick={() => next(1)} aria-label="نفر بعدی">
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                    <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+              {state === 'done' && order.length > 1 && (
+                <button type="button" className={`btn btn--ghost-light ${s.skip}`} onClick={ringNext}>
+                  نفر بعدی
                 </button>
               )}
             </>

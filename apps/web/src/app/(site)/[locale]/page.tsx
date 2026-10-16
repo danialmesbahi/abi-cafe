@@ -21,7 +21,7 @@ import { getOpenSurveys } from '@/modules/surveys/queries'
 import { offSections } from '@/modules/engine/server'
 import type { SectionId } from '@/modules/engine/sections'
 import { PhoneCorner } from '@/modules/voices/components/PhoneCorner'
-import { getPublicVoices } from '@/modules/voices/queries'
+import { countPublicVoices, getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
 import styles from './home.module.css'
@@ -34,12 +34,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  const [home, site, menu, posts, voices, surveys, records, off] = await Promise.all([
+  const [home, site, menu, posts, voices, shelf, surveys, records, off] = await Promise.all([
     getHomePage(locale),
     getSiteSettings(locale),
     getMenu(locale),
     getPosts({ limit: 3 }),
     getPublicVoices({ limit: 12 }),
+    countPublicVoices(),
     getOpenSurveys(),
     getRecords(locale),
     offSections(),
@@ -173,7 +174,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <p className={styles.phoneLede}>مهمان‌های آبی اینجا از دلشان گفته‌اند. گوشی را بردار و گوش کن؛ بعد اگر خواستی، تو هم چیزی بگو.</p>
             </div>
           </header>
-          <PhoneCorner voices={voices} />
+          <PhoneCorner voices={voices} total={shelf} />
         </div>
       </section>
       )}
@@ -202,12 +203,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* 7 · Your say: the survey's first question on a napkin from the café's tables (the
+      {/* 7 · Your say: «صندوق نظر آبی», a slip for each way to tell the café something (the
           address and hours live in the footer and the café's schema on every page) */}
-      {(invitedSurvey || isOn('voices')) && (
+      {(invitedSurvey || isOn('voices') || site.instagram || site.mapUrl || site.profiles?.length) && (
         <section data-slot="visit" className={styles.visit} aria-labelledby="ask-title">
           <div className="wrap" data-reveal>
-            <HomeAsk survey={invitedSurvey} voices={isOn('voices')} titleId="ask-title" />
+            <HomeAsk survey={invitedSurvey} voices={isOn('voices')} site={site} titleId="ask-title" />
           </div>
         </section>
       )}

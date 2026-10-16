@@ -297,11 +297,9 @@ Four materials, each with one job and one share of a screen:
   the bottom edge holds only the dock and the two corner keys.
   Then **«فقط این فصل»**: the homepage's seasonal card made small, on one line (`SeasonTile` in
   `SeasonFeature.tsx`: the same frame and the same decorations in the same layers, from the same
-  rules, only on a lower crown and floor; in the stitched panel the drink at the start, standing
-  on the panel with its shadow, then the name in Lalezar, the season on its ribbon with the red
-  signal, and on a foot under a dashed rule its last day with the price). Every tile is the same
-  size; on a phone the rail stops with a tile at its start (scroll snap); with a mouse the tiles
-  share the width in two columns like the cards under them (three when there are three),
+  rules, only on a lower crown and floor; in the stitched panel the name in Lalezar, the season on
+  its ribbon with the red signal and its last day, the drink at the end; its own design, kept as
+  it is when the cards below change),
   and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
   a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
   Lalezar (`.display`), its line under it.

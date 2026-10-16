@@ -1078,9 +1078,6 @@
   margin-inline: calc(-1 * var(--gutter));
   padding: 4px var(--gutter) 6px;
   overflow-x: auto;
-  /* a swipe stops with a tile at the start, never half a tile */
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 .seasonList::-webkit-scrollbar {
@@ -1088,25 +1085,14 @@
 }
 .seasonList li {
   flex: none;
-  scroll-snap-align: start;
 }
-/* with a mouse there is no swipe: the cards share the width in even rows, none cut off and none
-   left alone on a row: two columns like the menu's cards under them, three when there are three */
+/* with a mouse there is no swipe: the cards wrap into rows that share the width, none cut off */
 @media (hover: hover) and (pointer: fine) {
   .seasonList {
     --tile-w: 100%;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
     overflow: visible;
-  }
-  .seasonList:has(> li:nth-child(3):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (hover: hover) and (pointer: fine) and (max-width: 700px) {
-  .seasonList,
-  .seasonList:has(> li:nth-child(3):last-child) {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

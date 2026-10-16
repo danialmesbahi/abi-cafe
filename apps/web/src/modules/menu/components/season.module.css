@@ -947,16 +947,14 @@
 /* ─── the small card (SeasonTile: the menu's «فقط این فصل» line). The homepage card's own frame
    and decorations in their same layers, read from the same rules above (.trim, .garland,
    .corner, .perch, .strip behind/in front exactly as on the big card), only on a lower crown and
-   floor; they part from the panel half as far. The stitched panel holds the drink at its start,
-   large and standing on the panel with its shadow (lifted a little into the garland, as on the
-   big card), then the name, the season on its ribbon (with the red signal), and on its foot the
-   last day with the price. Every tile is the same size, so the rail reads as one row. */
+   floor; they part from the panel half as far. The stitched panel holds the name, the season on
+   its ribbon (with the red signal) and its last day, the drink at its end. */
 .card.tile {
   --band: 2.2rem;
   --floor: 1rem;
   display: block;
   /* a rail keeps it small; a grid of rows (the menu with a mouse) lets it fill its column */
-  width: var(--tile-w, 17rem);
+  width: var(--tile-w, 15.5rem);
   padding: var(--band) 7px var(--floor);
   border: 0;
   border-radius: 18px;
@@ -1010,8 +1008,9 @@
 .tilePanel {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.6rem 0.6rem 0.85rem;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.8rem 0.6rem;
   border-radius: 12px;
   background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
   box-shadow:
@@ -1021,32 +1020,21 @@
   outline-offset: -5px;
 }
 .tileArt {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  place-items: end center;
-  width: 88px;
-  height: 92px;
+  place-items: center;
+  width: 66px;
+  height: 66px;
   flex: none;
   /* lifted toward the garland, as on the big card */
-  margin-block: -1rem 0;
+  margin-block: -0.5rem 0;
+  border-radius: 50%;
   background: radial-gradient(closest-side, var(--st-halo), transparent);
 }
-/* its shadow on the panel */
-.tileArt::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset-inline: 18%;
-  bottom: -2px;
-  height: 10px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(6 9 34 / 0.3), transparent);
-}
 .tileArt img {
-  width: 88px;
-  height: 88px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgb(6 9 34 / 0.25));
 }
 .tileArt:not([data-drawn]) img {
   width: 56px;
@@ -1057,10 +1045,9 @@
   filter: none;
 }
 .tileWords {
-  flex: 1;
   display: grid;
   justify-items: start;
-  gap: 0.3rem;
+  gap: 0.2rem;
   min-width: 0;
 }
 .tileWords b {
@@ -1096,29 +1083,6 @@
   font-weight: 700;
   color: var(--st-soft);
   white-space: nowrap;
-}
-/* the foot: its last day, and the price at the line's end */
-.tileFoot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 100%;
-  margin-block-start: 0.1rem;
-  padding-block-start: 0.35rem;
-  border-block-start: 1px dashed var(--st-line);
-}
-.tilePrice {
-  font-weight: 900;
-  font-size: 1rem;
-  line-height: 1.2;
-  color: var(--st-ink);
-  white-space: nowrap;
-}
-.tilePrice small {
-  font-size: 0.64rem;
-  font-weight: 700;
-  color: var(--st-soft);
 }
 
 /* ─── a seasonal item in the menu's list (ItemCard with seasonCardClass and SeasonDress): the

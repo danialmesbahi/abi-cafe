@@ -3,8 +3,9 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
-/** Pictures that arrive late: lazy ones, not already there, without a placeholder of their own. */
-const LATE = 'img[loading="lazy"]'
+/** Pictures that may arrive late: lazy ones (the site), or every one but a high-priority one (the staff rooms). */
+const LAZY = 'img[loading="lazy"]'
+const ANY = 'img:not([fetchpriority="high"])'
 /** Blocks that rise into view, and lists whose rows rise one after another. */
 const REVEAL = '[data-reveal]'
 /** Pictures from the media library (directly, or through next/image). */
@@ -14,7 +15,7 @@ const KIDS = '[data-reveal-kids]'
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
- * The public site's own life (global.css → «arrival»), mounted once in the site layout:
+ * The site's own life (global.css → «arrival»), mounted once in each root layout:
  * - a lazy picture still on its way fades in when it lands; a media-library picture (an item, a
  *   guest's photo) meanwhile shows a faint blue tide (img[data-tide]) in the box it already
  *   holds; pictures already there, or eager ones (the hero, the first cards), are never touched,
@@ -25,12 +26,15 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
  *   page's fixed parts).
  * Only attributes React never writes are set (data-settle, data-shown), so re-renders keep them.
  * With reduced motion pictures still get the tide (no animation) and nothing rises.
+ * The staff rooms (`every`) wait on every picture, not only lazy ones: they are not indexed and
+ * have no hero to protect, and a staff member's photos are what fill their cards.
  */
-export function SiteMotion() {
+export function SiteMotion({ every = false }: { every?: boolean }) {
   const path = usePathname()
   const first = useRef(true)
 
   useEffect(() => {
+    const LATE = every ? ANY : LAZY
     const motion = !still()
     let mounted = false
 
@@ -66,9 +70,12 @@ export function SiteMotion() {
     const io = motion
       ? new IntersectionObserver(
           (entries) => {
+            // what comes into view together rises one after another
+            let k = 0
             for (const e of entries) {
               if (!e.isIntersecting) continue
               const el = e.target as HTMLElement
+              el.style.setProperty('--shown-i', String(k++ % 6))
               rise(el)
               io!.unobserve(el)
             }
@@ -84,7 +91,6 @@ export function SiteMotion() {
       if (el.dataset.shown) return
       if (below(el)) {
         el.dataset.shown = 'wait'
-        el.style.setProperty('--shown-i', String(i % 6))
         io.observe(el)
       } else if (mounted) {
         // added after the page settled (a «more» key) and already in sight: rises at once
@@ -98,7 +104,7 @@ export function SiteMotion() {
     const watchKids = (list: Element) => {
       let i = 0
       for (const kid of Array.from(list.children)) {
-        if (kid instanceof HTMLElement && !kid.dataset.shown) watchReveal(kid, i++)
+        if (kid instanceof HTMLElement && kid.dataset.shown !== 'in' && kid.dataset.shown !== 'there') watchReveal(kid, i++)
       }
     }
 
@@ -131,7 +137,7 @@ export function SiteMotion() {
       document.removeEventListener('load', onLoad, true)
       document.removeEventListener('error', onLoad, true)
     }
-  }, [])
+  }, [every])
 
   // the next page settles in after a link was followed (not on the first load: the hero is the LCP)
   useEffect(() => {

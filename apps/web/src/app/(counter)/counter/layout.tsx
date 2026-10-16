@@ -9,6 +9,7 @@ import '@/styles/global.css'
 import { AppFeel } from '@/ui/AppFeel'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import { ServiceWorker } from '@/ui/ServiceWorker'
+import { SiteMotion } from '@/ui/SiteMotion'
 import { counterWorker, swUrl } from '@/lib/pwa'
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
       <body className={styles.body}>
         <AppFeel />
         <KeyMagnet />
+        <SiteMotion every />
         <ServiceWorker url={swUrl('/counter/sw.js', counterWorker())} scope="/counter/" mode="ask" />
         {staff ? <Frame staff={staff}>{children}</Frame> : <FrameGate signedIn={false}>{children}</FrameGate>}
       </body>

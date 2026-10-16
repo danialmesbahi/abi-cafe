@@ -62,14 +62,14 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </header>
 
       {story.length > 0 && (
-        <div className={styles.story} data-selectable>
+        <div className={styles.story} data-selectable data-reveal>
           {story.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
       )}
 
-      <section className={styles.visit} aria-labelledby="visit-title">
+      <section className={styles.visit} aria-labelledby="visit-title" data-reveal>
         <h2 id="visit-title" className={`display ${styles.h2}`}>
           سر بزنید
         </h2>
@@ -97,7 +97,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </section>
 
       {faq.length > 0 && (
-        <section className={styles.faq} id="faq" aria-labelledby="faq-title">
+        <section className={styles.faq} id="faq" aria-labelledby="faq-title" data-reveal>
           <h2 id="faq-title" className={`display ${styles.h2}`}>
             پرسش‌های پرتکرار
           </h2>

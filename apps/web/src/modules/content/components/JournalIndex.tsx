@@ -71,7 +71,7 @@ export function JournalIndex({
               </div>
             )}
             {grid.length > 0 && (
-              <div className={styles.grid}>
+              <div className={styles.grid} data-reveal-kids>
                 {grid.map((p) => (
                   <PostCard key={p.id} post={p} heading="h2" />
                 ))}

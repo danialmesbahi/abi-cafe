@@ -530,10 +530,14 @@ export function MenuExperience({
   const itemList = (children: React.ReactNode, { rest = false } = {}) =>
     rows ? (
       <div className={rowStyles.sheet}>
-        <ul className={rowStyles.list}>{children}</ul>
+        <ul className={rowStyles.list} data-reveal-kids>
+          {children}
+        </ul>
       </div>
     ) : (
-      <ul className={rest ? `${styles.grid} ${styles.gridRest}` : styles.grid}>{children}</ul>
+      <ul className={rest ? `${styles.grid} ${styles.gridRest}` : styles.grid} data-reveal-kids>
+        {children}
+      </ul>
     )
   const hoursOf = (g: Group) => (g.meal ? `${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)}` : 'همه روز')
 

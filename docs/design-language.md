@@ -101,8 +101,9 @@ Four materials, each with one job and one share of a screen:
   the first cards) are never touched. Blocks marked `data-reveal`, and the rows of a
   `data-reveal-kids` list, rise into place as they come into view (only those that start below
   the fold; rows a «more» key adds rise in turn); after a link the next page settles in
-  (opacity only). No page-wide loading screens: the staff rooms keep only their own loading
-  states.
+  (opacity only). Rows rise everywhere a list grows (menu cards, journal, voices, surveys). The
+  staff rooms get the same arrival for every picture (not only lazy ones) and the page settling
+  in, but nothing rises there. No page-wide loading screens anywhere.
 - **Phones first**: every control is at least 44px, sticky UI follows the header's state,
   and Safari/WebKit is part of the test suite (`--project=iphone`).
 - **Every button is a key** (the hero's keys, `src/ui/HeroLinks`, are the model): a face on a

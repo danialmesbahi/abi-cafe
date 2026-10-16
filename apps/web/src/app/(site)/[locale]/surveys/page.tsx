@@ -28,7 +28,7 @@ export default async function SurveysPage() {
       </header>
 
       {surveys.length > 0 ? (
-        <ol style={{ listStyle: 'none', display: 'grid', gap: 'var(--s2)' }}>
+        <ol style={{ listStyle: 'none', display: 'grid', gap: 'var(--s2)' }} data-reveal-kids>
           {surveys.map((s, i) => (
             <li key={s.id}>
               <Link

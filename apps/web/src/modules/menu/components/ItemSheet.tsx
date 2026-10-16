@@ -13,7 +13,7 @@ import { askOf, optionLook, strengthWord, sweetnessWord, type OptionLook } from 
 import { choiceRows, pickOf, signedPrice } from '../choices'
 import { Steam } from './CupArt'
 import { SeasonLayer } from './SeasonLayer'
-import { closeIcon, useFold } from './popFold'
+import { closeIcon } from './popFold'
 import { useDragRail } from './dragRail'
 import p from './popups.module.css'
 import s from './itemSheet.module.css'
@@ -87,7 +87,29 @@ export function ItemSheet({
     setHint(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowsKey])
-  useFold(ref, item?.slug)
+  // the bar appears once the cloth is nearly gone (a phone; a desktop's card never scrolls this way)
+  const [bar, setBar] = useState(false)
+  useEffect(() => {
+    const d = ref.current
+    if (!d || !item) return
+    setBar(false)
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const cloth = d.querySelector<HTMLElement>('[data-cloth]')
+      setBar(Boolean(cloth) && d.scrollHeight > d.clientHeight && d.scrollTop > cloth!.offsetHeight - 72)
+    }
+    const later = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    d.scrollTop = 0
+    d.addEventListener('scroll', later, { passive: true })
+    return () => {
+      d.removeEventListener('scroll', later)
+      cancelAnimationFrame(raf)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item?.slug])
 
   useEffect(() => {
     if (!hint) return
@@ -112,13 +134,14 @@ export function ItemSheet({
   const milkLabel = milkStep && (picks[milkStep.n] ?? -1) >= 0 ? milkStep.options[picks[milkStep.n]!]!.label : undefined
   const more = specialsFor(item, items, category)
 
-  // bring a step into view under the folded cloth (a phone) or at the card's top (a desktop)
+  // bring a step into view under the top bar (a phone) or at the card's top (a desktop)
   const reveal = (n: number) => {
     const el = ref.current?.querySelector<HTMLElement>(`[data-step="${n}"]`)
     let sc = el?.parentElement ?? null
     while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement
     if (!el || !sc) return
-    const head = sc === ref.current ? (ref.current.querySelector<HTMLElement>('[data-cloth]')?.getBoundingClientRect().bottom ?? 0) - sc.getBoundingClientRect().top : 0
+    // a phone: clear of the bar that will be over the top by then
+    const head = sc === ref.current ? 64 : 0
     const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - Math.max(head, 0) - 12
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
     sc.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
@@ -176,6 +199,16 @@ export function ItemSheet({
       }}
       style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
     >
+      {/* a phone: once the drawing has scrolled away, a bar of its own with the name, the price and
+          the close key, on the card's paper and set apart by a line; it never sits over the drawing */}
+      <div className={s.topbar} data-on={bar || undefined} aria-hidden={!bar}>
+        {item.image ? <img src={item.image.thumb} alt="" width={36} height={36} /> : <span />}
+        <b>{item.title}</b>
+        {price && <span className="num">{price}</span>}
+        <button type="button" className={`btn btn--ghost btn--round ${s.topClose}`} onClick={onClose} aria-label="بستن" tabIndex={bar ? 0 : -1}>
+          {closeIcon}
+        </button>
+      </div>
       <div className={`${p.cloth} ${s.cloth}`} data-cloth>
         {item.season && <SeasonLayer theme={item.season.theme} piece="garland" className={s.garland} />}
         <div className={p.bar}>
@@ -198,12 +231,7 @@ export function ItemSheet({
               start.current = null
             }}
           />
-          <span className={`${p.mini} ${s.mini}`} aria-hidden="true">
-            {item.image ? <img src={item.image.thumb} alt="" width={34} height={34} /> : <span />}
-            <span>{item.title}</span>
-            {price && <span className="num">{price}</span>}
-          </span>
-          <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={onClose} aria-label="بستن">
+          <button type="button" className={`btn btn--round ${p.close} ${s.heroClose}`} onClick={onClose} aria-label="بستن">
             {closeIcon}
           </button>
         </div>
@@ -386,7 +414,7 @@ export function ItemSheet({
         )}
 
         {item.ingredients.length > 0 && (
-          <section aria-labelledby="ing-title">
+          <section className={s.ingredients} aria-labelledby="ing-title">
             <div className={s.sectionHead}>
               <h3 id="ing-title">ترکیبات</h3>
             </div>

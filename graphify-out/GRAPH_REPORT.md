@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-17)
 
 ## Corpus Check
-- 476 files · ~264,579 words
+- 476 files · ~264,725 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 79 file(s) not represented in the graph (top: .css 67, (none) 7, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c17470ed`
+- Built from commit: `a5aa3b8c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -661,17 +661,17 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `requireStaff` to `passes.ts`, `Gramophone.tsx`, `PhoneCorner.tsx`, `WaysTable.tsx`, `VoiceRecorder.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `SurveyRunner.tsx`, `serverErrors.ts`, `toFaDigits`, `track`, `TicketBooth.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `session.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `counter/page.tsx`, `ItemSheet.tsx`, `faNum`, `MenuExperience.tsx`, `toFaDigits`, `react`, `notes.ts`, `SailNav.tsx`, `trayStore.ts`, `jsonld.tsx`, `toFaDigits`, `MenuDesk.tsx`, `KeyBoard.tsx`, `security.ts`, `[locale]/voices/page.tsx`, `counter/layout.tsx`, `web/package.json`, `revalidate.ts`, `reports/page.tsx`, `RecordFlow.tsx`, `toFaDigits`, `SignboardRoom.tsx`, `Crate.tsx`, `EngineRoom.tsx`, `site.ts`, `next.config.ts`, `route.tsx`, `[locale]/menu/page.tsx`, `(payload)/layout.tsx`, `SectionGate.tsx`, `fonts.ts`, `TasksRoom.tsx`, `ref_vitest`, `engine/page.tsx`, `sitemap.ts`, `ErrorWatch.tsx`, `engine/server.ts`, `config.ts`, `LiveRefresh.tsx`?**
-  _High betweenness centrality (0.255) - this node is a cross-community bridge._
+  _High betweenness centrality (0.258) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `passes.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.08717948717948718 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `passes.ts`, `Gramophone.tsx`, `PhoneCorner.tsx`, `WaysTable.tsx`, `VoiceRecorder.tsx`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `SurveyRunner.tsx`, `HallView.tsx`, `TicketBooth.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `session.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `counter/page.tsx`, `ItemSheet.tsx`, `faNum`, `kit.tsx`, `MenuExperience.tsx`, `toFaDigits`, `SailNav.tsx`, `trayStore.ts`, `toFaDigits`, `MenuDesk.tsx`, `Booth.tsx`, `KeyBoard.tsx`, `counter/layout.tsx`, `web/package.json`, `RecordFlow.tsx`, `toFaDigits`, `SignboardRoom.tsx`, `Crate.tsx`, `EngineRoom.tsx`, `Insights.tsx`, `(payload)/layout.tsx`, `TasksRoom.tsx`, `engine/page.tsx`, `ErrorWatch.tsx`, `config.ts`, `menu/constants.ts`, `LiveRefresh.tsx`?**
-  _High betweenness centrality (0.153) - this node is a cross-community bridge._
+  _High betweenness centrality (0.159) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08636363636363636 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `passes.ts`, `members/server.ts`, `journal/[slug]/page.tsx`, `SurveyRunner.tsx`, `TicketBooth.tsx`, `toFaDigits`, `session.ts`, `[locale]/page.tsx`, `counter/page.tsx`, `kit.tsx`, `notes.ts`, `toFaDigits`, `MenuDesk.tsx`, `requireStaff`, `KeyBoard.tsx`, `security.ts`, `[locale]/voices/page.tsx`, `counter/layout.tsx`, `reports/page.tsx`, `RecordFlow.tsx`, `SignboardRoom.tsx`, `Crate.tsx`, `contracts/src/index.ts`, `TasksRoom.tsx`, `formatPrice`, `engine/page.tsx`, `sitemap.ts`, `engine/server.ts`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

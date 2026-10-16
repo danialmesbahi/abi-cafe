@@ -338,172 +338,132 @@
   color: var(--abi-200);
 }
 
-/* ─────────── the tapes: each voice a card lit by the colour of its feeling, its own cassette
-   at the head. Solid panels, so the wall's drawings never run through the words. A wide
-   screen sets them two by two; the open one takes the whole width. */
+/* ─────────── the shelf of tapes: every voice is the guest's own cassette, the same tape as on
+   the site's voices page (the shell in its feeling's colour, the label in their words, their
+   photo), side by side like tapes on a shelf: two by two on a phone, more on a wide screen.
+   The open one lifts and its drawer takes the whole width under its row. */
 
 .rows {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  grid-auto-flow: row dense;
+  gap: 14px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 1280px) {
+@media (min-width: 640px) {
   .rows {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: row dense;
-  }
-  .item[data-open] {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 18px 16px;
   }
 }
 .item {
   --mood: var(--abi-400);
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 10px 6px;
   border-radius: 18px;
-  /* the feeling's light falls from the tape's side (the start, on the right) */
-  background: linear-gradient(to left, color-mix(in oklab, var(--mood) 15%, var(--night-up)), var(--panel) 48%);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 18%, var(--panel-edge));
+  /* the feeling's light falls on the shelf under its tape */
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 17%, var(--night-up)), var(--panel) 75%);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 20%, var(--panel-edge));
   transition:
-    background-color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.item:hover {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 40%, transparent);
+    box-shadow var(--t-fast),
+    transform 220ms var(--ease-slide);
 }
 .item[data-open],
 .item[data-playing] {
-  background: linear-gradient(to left, color-mix(in oklab, var(--mood) 22%, var(--night-up)), var(--night-up) 60%);
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 65%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--mood) 80%, transparent);
 }
-.row {
-  --tape-w: 76px;
-  display: grid;
-  grid-template-columns: var(--tape-w) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-height: 72px;
-  padding: 10px;
-}
-@media (min-width: 400px) {
-  .row {
-    --tape-w: 88px;
-  }
-}
-@media (min-width: 1024px) {
-  .row {
-    --tape-w: 100px;
-  }
+.item[data-open] {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 30%, var(--night-up)), var(--night-up) 80%);
 }
 
 /* the tape is the play key */
 .tapeKey {
   position: relative;
-  display: block;
-  width: var(--tape-w);
+  margin-bottom: 8px;
+  transition: transform 220ms var(--ease-slide);
+}
+.tapeHit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   padding: 0;
   border: 0;
+  border-radius: 8px;
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--t-fast);
 }
-.tapeKey:hover .tape {
-  transform: rotate(-2deg);
+.cassette {
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.35));
 }
-.tapeKey:active {
-  transform: scale(0.94);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tapeKey:has(.tapeHit:hover) {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
 }
+.tapeKey:has(.tapeHit:active) {
+  transform: scale(0.96);
+}
+.item[data-playing] .tapeKey {
+  transform: translateY(-3px);
+}
+/* the round key on the tape's outer corner, clear of the reels */
 .tapeIcon {
   position: absolute;
-  /* on the shell's outer corner, clear of the reels */
-  inset-block-end: -5px;
-  inset-inline-start: -5px;
+  inset-inline-end: -6px;
+  inset-block-end: -8px;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--cream);
   box-shadow:
-    0 0 0 2px var(--abi-950),
-    0 2px 6px rgb(0 0 0 / 0.35);
+    0 0 0 3px var(--night-up),
+    0 3px 8px rgb(0 0 0 / 0.35);
   color: var(--abi-950);
 }
-.tapeKey[aria-pressed='true'] .tapeIcon {
+.tapeHit[aria-pressed='true'] .tapeIcon {
   background: var(--red-lit);
 }
-.tape {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.3));
-  transition: transform 220ms var(--ease-slide);
+/* a rubber stamp on the tape: what to know before deciding */
+.stamp {
+  position: absolute;
+  inset-inline-start: -4px;
+  inset-block-start: -8px;
+  z-index: 1;
+  padding: 2px 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  background: #fbf3df;
+  color: var(--red-ink);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: rotate(4deg);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
 }
-.tShell {
-  fill: var(--mood);
-  stroke: #1b2563;
-  stroke-width: 2;
+.stamp[data-s='featured'] {
+  color: #8a5a00;
 }
-.tFoot {
-  fill: color-mix(in oklab, var(--mood) 80%, #1b2563);
-  stroke: #1b2563;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-.tLabel {
-  fill: #fbf3df;
-  stroke: #1b2563;
-  stroke-width: 1.5;
-}
-.tLines {
-  stroke: color-mix(in oklab, #1b2563 45%, #fbf3df);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.tStripe {
-  stroke: var(--mood);
-  stroke-width: 2.2;
-}
-.tWindow {
-  fill: #141834;
-  stroke: #1b2563;
-  stroke-width: 1.5;
-}
-.tSpool {
-  fill: #6b4a33;
-  transition: r 600ms linear;
-}
-.tHub {
-  fill: #fbf3df;
-  stroke: #1b2563;
-  stroke-width: 1.2;
-}
-.tTeeth {
-  stroke: #1b2563;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tape[data-playing] .tReel {
-    animation: turn 2.4s linear infinite;
-  }
-}
-@keyframes turn {
-  to {
-    transform: rotate(-1turn);
-  }
+.stamp[data-s='hidden'],
+.stamp[data-s='rejected'] {
+  color: #1b2563;
 }
 
 .rowMain {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 3px 8px;
+  gap: 2px;
   min-width: 0;
   min-height: 44px;
-  padding: 0;
+  align-content: center;
+  padding: 2px 2px 4px;
   border: 0;
   background: none;
   color: inherit;
@@ -513,19 +473,18 @@
   -webkit-tap-highlight-color: transparent;
 }
 .rowTitle {
-  grid-column: 1;
+  display: -webkit-box;
   overflow: hidden;
-  font-size: 0.98rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.5;
   color: var(--cream);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
-/* the facts wrap to a second line on a narrow phone rather than lose the date */
 .rowMeta {
-  grid-column: 1;
-  font-size: 0.8rem;
-  line-height: 1.7;
+  font-size: 0.76rem;
+  line-height: 1.6;
   color: var(--abi-200);
 }
 /* the feeling, in its own colour, as the tape's little tag */
@@ -544,57 +503,31 @@
   border-radius: 50%;
   background: var(--mood);
 }
-.chev {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  color: var(--abi-300);
-  transition: transform var(--t-fast);
-}
-.rowMain[aria-expanded='true'] .chev {
-  transform: rotate(180deg);
-}
-.sticker {
-  /* on the cassette's cream label (its top 6–28 of 60), over the ruled lines */
-  position: absolute;
-  inset-inline: 10%;
-  top: 11%;
-  height: 34%;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 2px;
-  background: #fbf3df;
-  color: #1b2563;
-  font-size: 0.66rem;
-  font-weight: 900;
-  line-height: 1;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.sticker[data-s='pending'],
-.sticker[data-s='private'] {
-  color: var(--red-ink);
-}
-.sticker[data-s='featured'] {
-  color: #7a4f00;
-}
 
-/* ─────────── the open voice, under its row */
+/* ─────────── the open voice: a drawer the width of the shelf, under the tape's row */
 
+.drawer {
+  --mood: var(--abi-400);
+  grid-column: 1 / -1;
+  border-radius: 20px;
+  background: var(--night-up);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--mood) 65%, transparent),
+    0 10px 30px rgb(0 0 0 / 0.3);
+}
 .detail {
   --mood: var(--abi-400);
   display: grid;
   gap: 12px;
-  padding: 0 12px 14px;
+  padding: 16px;
 }
 @media (min-width: 1024px) {
   .detail {
-    padding-block: 2px 18px;
-    padding-inline: 122px 18px;
+    padding: 20px 22px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .detail {
+  .drawer {
     animation: open 260ms var(--ease-slide) both;
   }
 }
@@ -604,8 +537,53 @@
     transform: translateY(-6px);
   }
 }
+.detailHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.playBig {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mood);
+  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.15);
+  color: var(--abi-950);
+  cursor: pointer;
+  transition: transform var(--t-fast);
+}
+.playBig[aria-pressed='true'] {
+  background: var(--red-lit);
+}
+.playBig:active {
+  transform: scale(0.94);
+}
+.detailText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.detailTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.detailMeta {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--abi-100);
+}
 .when {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--red-lit);
 }

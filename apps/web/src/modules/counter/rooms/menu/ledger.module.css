@@ -1,33 +1,7 @@
-/* «دفتر منو»: the open item on a paper receipt, its sections and its save bar, and the
-   categories sheet. The room around it (the side menu, the sections, the rows) lives in
+/* «دفتر منو»: the open item on a paper receipt, its sections and its save bar. The
+   room around it (the side menu, the sections, the rows) lives in
    room.module.css. Phones: the receipt covers the list. Wide screens: it takes the section's
    place, and when it is wide enough the guest's card stands beside the form. */
-
-/* the arrows that move a category in its sheet */
-.move {
-  flex: none;
-  display: flex;
-  gap: 4px;
-}
-.move button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.08);
-  color: var(--cream);
-  cursor: pointer;
-}
-.move button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.move[data-light] button {
-  background: rgb(27 37 99 / 0.07);
-  color: var(--abi-900);
-}
 
 /* ─────────── the open item: a paper receipt */
 
@@ -41,34 +15,6 @@
     height: calc(100dvh - 32px); /* trimmed to what is left of the screen as you scroll (MenuDesk) */
   }
 }
-.side > .keys {
-  display: none;
-}
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .side > .keys {
-    display: flex;
-  }
-}
-.keys {
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 6px 8px;
-  margin: 2px 0 0;
-  color: color-mix(in oklab, var(--abi-300) 75%, transparent);
-  font-size: 0.8rem;
-}
-.keys kbd {
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.08);
-  color: var(--cream);
-  font-family: inherit;
-  font-size: 0.76rem;
-  font-weight: 800;
-  direction: ltr;
-}
-
 .panel {
   container: panel / inline-size;
   position: fixed;
@@ -107,18 +53,25 @@
 }
 .panelTop {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px 8px;
+  gap: 10px 12px;
+  padding: 14px 16px 10px;
 }
 .close {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
   height: 44px;
+  padding: 0 12px;
   border: 0;
   border-radius: 13px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.86rem;
   background: rgb(27 37 99 / 0.07);
   color: var(--abi-900);
   cursor: pointer;
@@ -140,6 +93,7 @@
   object-fit: contain;
 }
 .panelName {
+  flex: 1;
   min-width: 0;
   display: grid;
 }
@@ -157,33 +111,6 @@
   font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-.seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  margin: 4px 16px 8px;
-  padding: 4px;
-  border-radius: 15px;
-  background: rgb(27 37 99 / 0.07);
-}
-.seg button {
-  min-height: 42px;
-  border: 0;
-  border-radius: 11px;
-  background: none;
-  color: var(--abi-800);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.seg button[aria-checked='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
 }
 .note {
   margin: 0 16px 8px;
@@ -252,7 +179,7 @@
   position: relative;
   min-height: 0;
   display: grid;
-  gap: 24px;
+  gap: 14px;
   align-content: start;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -266,19 +193,36 @@
 .body :is(input, textarea, select):focus {
   box-shadow: none;
 }
+/* each part of the item is a card of its own on the receipt */
 .sec {
   display: grid;
   gap: 14px;
   min-width: 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgb(27 37 99 / 0.08),
+    0 6px 18px -14px rgb(27 37 99 / 0.5);
+  scroll-margin-top: 12px;
 }
 .secName {
   margin: 0;
-  padding-top: 18px;
-  border-top: 1px solid rgb(27 37 99 / 0.1);
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
   color: var(--abi-900);
+}
+/* name and Latin name side by side when there is room */
+.pair {
+  display: grid;
+  gap: 14px;
+}
+@container panel (min-width: 620px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .priceBox {
   display: flex;
@@ -428,7 +372,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-inline-start: auto;
+  margin-inline-start: 0;
 }
 .walk small {
   margin-inline-end: 4px;
@@ -469,62 +413,112 @@
   }
 }
 
-/* ─────────── the categories sheet */
-
-.catList {
-  display: grid;
-  gap: 2px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.catList li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid rgb(27 37 99 / 0.08);
-}
-.catMark {
+/* on the guests' menu or not: a switch in the head (a row of its own on a narrow receipt) */
+.statusSwitch {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--ink) 16%, #fff);
-  color: var(--ink);
-}
-.catName {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  min-height: 44px;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 6px 4px 14px;
   border: 0;
-  background: none;
+  border-radius: 15px;
+  background: rgb(27 37 99 / 0.06);
   color: var(--abi-900);
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
-.catName b {
-  font-weight: 800;
-  font-size: 0.96rem;
+.statusText {
+  display: grid;
+  line-height: 1.35;
 }
-.catName small {
+.statusText b {
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+.statusText small {
   color: var(--abi-700);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+/* the receipt's own switch (as in «روی کارت» below): blue track, gold knob when on */
+.knob {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.15);
+  transition: background-color var(--t-fast);
+}
+.knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(27 37 99 / 0.3);
+  transition: inset-inline-start var(--t-fast);
+}
+.statusSwitch[aria-checked='true'] .knob {
+  background: var(--abi-700);
+}
+.statusSwitch[aria-checked='true'] .knob::after {
+  inset-inline-start: 25px;
+  background: var(--gold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .knob,
+  .knob::after {
+    transition: none;
+  }
+}
+@container panel (max-width: 639px) {
+  .statusSwitch {
+    order: 9;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .closeWord {
+    display: none;
+  }
+  .close {
+    padding: 0;
+    width: 44px;
+  }
 }
 
 /* where on the guest menu the card turns up: its meal and category, the moods it answers, the picks */
-.where {
-  max-width: 380px;
-  margin: 10px auto 0;
+.whereBox {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.whereTitle {
+  margin: 0;
   color: var(--abi-700);
   font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1.9;
+  font-weight: 900;
   text-align: center;
+}
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.where li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-800);
+  font-size: 0.76rem;
+  font-weight: 700;
 }

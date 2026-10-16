@@ -46,7 +46,6 @@ export function MealsView({
   onEdit,
   onNew,
   onHours,
-  onOrder,
 }: {
   cats: DeskCategory[]
   items: DeskItem[]
@@ -55,53 +54,59 @@ export function MealsView({
   onEdit: (c: DeskCategory) => void
   onNew: (meal: string) => void
   onHours: (meal: string, from: string, to: string) => void
-  onOrder: () => void
 }) {
+  const [arranging, setArranging] = useState<string | null>(null)
   return (
     <>
       <header className={R.head}>
         <h2 className={R.headTitle}>دسته‌ها و وعده‌ها</h2>
         <span className={R.headMeta}>هر وعده با ساعتش و دسته‌هایش، به همان ترتیبی که مهمان می‌بیند</span>
-        <button type="button" className={R.headKey} onClick={onOrder}>
-          ترتیب همه دسته‌ها
-        </button>
       </header>
       <div className={R.mealGrid}>
         {MEALS_COLS.map((m) => {
           const list = cats.filter((c) => (c.meal || 'always') === m.k)
+          const ordering = arranging === m.k
           return (
             <section key={m.k} className={R.mealCol} aria-labelledby={`meal-${m.k}`}>
               <header className={R.mealHead}>
                 <h3 id={`meal-${m.k}`}>{m.label}</h3>
                 {m.k === 'always' ? <small>{m.line}</small> : list.length ? <Hours key={`${list[0]!.servedFrom}-${list[0]!.servedTo}`} from={list[0]!.servedFrom} to={list[0]!.servedTo} label={m.label} onSave={(a, b) => onHours(m.k, a, b)} /> : <small>سرو نمی‌شود</small>}
+                {list.length > 1 && (
+                  <button type="button" className={R.lineKey} aria-pressed={ordering} onClick={() => setArranging(ordering ? null : m.k)}>
+                    {ordering ? 'تمام' : 'چیدن'}
+                  </button>
+                )}
               </header>
               {list.map((c, n) => (
                 <div key={c.id} className={R.catLine} data-off={!c.visible || undefined} style={ink(c)}>
-                  <span className={R.catMark} aria-hidden="true">
-                    <Emblem name={c.emblem as EmblemKey} size={18} />
-                  </span>
-                  <span className={R.catLineName}>
-                    <b>{c.title}</b>
-                    <small>{[`${faNum(items.filter((i) => i.category === c.id).length)} آیتم`, !c.visible && 'پنهان', c.notes.length > 0 && `${faNum(c.notes.length)} یادداشت`].filter(Boolean).join(' • ')}</small>
-                  </span>
-                  <span className={R.move}>
-                    <button type="button" onClick={() => onMove(c.id, -1)} disabled={n === 0} aria-label={`«${c.title}» یکی بالاتر`}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m6 14 6-6 6 6" />
-                      </svg>
-                    </button>
-                    <button type="button" onClick={() => onMove(c.id, 1)} disabled={n === list.length - 1} aria-label={`«${c.title}» یکی پایین‌تر`}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m6 10 6 6 6-6" />
-                      </svg>
-                    </button>
-                  </span>
-                  <button type="button" role="switch" aria-checked={c.visible} className={R.lever} onClick={() => onShown(c, !c.visible)} aria-label={`دسته «${c.title}» روی منوی مهمان‌ها`}>
-                    <span aria-hidden="true" />
+                  {/* the row opens the category; the switch and the arrows do one thing each */}
+                  <button type="button" className={R.catLineMain} onClick={() => onEdit(c)} aria-label={`ویرایش دسته «${c.title}»`}>
+                    <span className={R.catMark} aria-hidden="true">
+                      <Emblem name={c.emblem as EmblemKey} size={18} />
+                    </span>
+                    <span className={R.catLineName}>
+                      <b>{c.title}</b>
+                      <small>{[`${faNum(items.filter((i) => i.category === c.id).length)} آیتم`, !c.visible && 'پنهان از مهمان‌ها', c.notes.length > 0 && `${faNum(c.notes.length)} یادداشت`].filter(Boolean).join(' • ')}</small>
+                    </span>
                   </button>
-                  <button type="button" className={R.lineKey} onClick={() => onEdit(c)}>
-                    ویرایش
-                  </button>
+                  {ordering ? (
+                    <span className={R.move}>
+                      <button type="button" onClick={() => onMove(c.id, -1)} disabled={n === 0} aria-label={`«${c.title}» یکی بالاتر`}>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 14 6-6 6 6" />
+                        </svg>
+                      </button>
+                      <button type="button" onClick={() => onMove(c.id, 1)} disabled={n === list.length - 1} aria-label={`«${c.title}» یکی پایین‌تر`}>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 10 6 6 6-6" />
+                        </svg>
+                      </button>
+                    </span>
+                  ) : (
+                    <button type="button" role="switch" aria-checked={c.visible} className={R.lever} onClick={() => onShown(c, !c.visible)} aria-label={`دسته «${c.title}» روی منوی مهمان‌ها`}>
+                      <span aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               ))}
               <button type="button" className={R.addLine} onClick={() => onNew(m.k)}>
@@ -112,6 +117,33 @@ export function MealsView({
         })}
       </div>
     </>
+  )
+}
+
+
+/** a time of day as two Persian pickers (hour, then minute): the browser's own clock speaks English */
+function TimePick({ value, label, onChange }: { value: string; label: string; onChange: (v: string) => void }) {
+  const [h = '', m = '00'] = value.split(':')
+  const mins = ['00', '15', '30', '45'].includes(m) ? ['00', '15', '30', '45'] : ['00', m, '15', '30', '45'].sort()
+  return (
+    <span className={R.timePick} role="group" aria-label={label}>
+      <select value={h} onChange={(e) => onChange(`${e.target.value}:${m}`)} aria-label={`ساعت ${label}`}>
+        {!h && <option value="">--</option>}
+        {Array.from({ length: 24 }, (_, n) => String(n).padStart(2, '0')).map((x) => (
+          <option key={x} value={x}>
+            {toFaDigits(String(Number(x)))}
+          </option>
+        ))}
+      </select>
+      <span aria-hidden="true">:</span>
+      <select value={m} onChange={(e) => onChange(`${h || '00'}:${e.target.value}`)} aria-label={`دقیقه ${label}`}>
+        {mins.map((x) => (
+          <option key={x} value={x}>
+            {toFaDigits(x)}
+          </option>
+        ))}
+      </select>
+    </span>
   )
 }
 
@@ -128,15 +160,9 @@ function Hours({ from, to, label, onSave }: { from: string; to: string; label: s
         if (a && b && changed) onSave(a, b)
       }}
     >
-      <label>
-        <span className="sr-only">شروع {label}</span>
-        <input type="time" value={a} onChange={(e) => setA(e.target.value)} required />
-      </label>
+      <TimePick value={a} label={`شروع ${label}`} onChange={setA} />
       <span aria-hidden="true">تا</span>
-      <label>
-        <span className="sr-only">پایان {label}</span>
-        <input type="time" value={b} onChange={(e) => setB(e.target.value)} required />
-      </label>
+      <TimePick value={b} label={`پایان ${label}`} onChange={setB} />
       {changed && (
         <button type="submit" className={R.hoursSave}>
           ذخیره

@@ -656,11 +656,7 @@
 }
 .preview {
   display: grid;
-  gap: 14px;
-  padding: 16px 14px;
-  border-radius: 22px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.1);
+  gap: 10px;
 }
 .previewLabel {
   font-size: 0.78rem;
@@ -674,6 +670,7 @@
   border-radius: 22px;
   overflow: hidden;
   background: #fff;
+  box-shadow: 0 14px 30px -18px rgb(27 37 99 / 0.55);
 }
 .miniText {
   display: grid;

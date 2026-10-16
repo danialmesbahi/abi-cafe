@@ -144,8 +144,9 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const [tab, setTab] = useState<Tab>('stats')
   const close = () => setOpenId(null)
-  const detail = (v: BoothVoice) => <Detail key={`d${v.id}`} v={v} audio={audio} canErase={canErase} onClose={close} onDecide={decide} onWords={saveWords} onDropPhoto={dropPhoto} onErased={() => (setVoices((all) => all.filter((x) => x.id !== v.id)), setOpenId(null), toast.say('صدا برای همیشه پاک شد.'))} onError={toast.fail} />
+  const detail = (v: BoothVoice) => <Detail key={`d${v.id}`} v={v} audio={audio} canErase={canErase} tab={tab} onTab={setTab} onClose={close} onDecide={decide} onWords={saveWords} onDropPhoto={dropPhoto} onErased={() => (setVoices((all) => all.filter((x) => x.id !== v.id)), setOpenId(null), toast.say('صدا برای همیشه پاک شد.'))} onError={toast.fail} />
 
   return (
     <div className={styles.room}>
@@ -350,10 +351,24 @@ function TapeCard({ v, open, playing, progress, showStatus, showDay, onPlay, onO
 
 /* ------------------------------------------------------------------ the open voice */
 
+type Tab = 'stats' | 'about' | 'words'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'stats', label: 'آمار' },
+  { id: 'about', label: 'جزئیات' },
+  { id: 'words', label: 'نوشته‌ها' },
+]
+
+/**
+ * The open voice, kept short: its tape and who/what/when in one row, the transport, the four
+ * decisions; everything else in three tabs (the numbers, the details, the words), one at a time.
+ * The tab chosen stays chosen from one voice to the next.
+ */
 function Detail({
   v,
   audio,
   canErase,
+  tab,
+  onTab,
   onClose,
   onDecide,
   onWords,
@@ -364,6 +379,8 @@ function Detail({
   v: BoothVoice
   audio: ReturnType<typeof useAudio>
   canErase: boolean
+  tab: Tab
+  onTab: (t: Tab) => void
   onClose: () => void
   onDecide: (v: BoothVoice, s: VoiceStatus) => void
   onWords: (v: BoothVoice, caption: string, notes: string) => void
@@ -380,42 +397,58 @@ function Detail({
   const progress = mine ? audio.progress : 0
   const s = v.stats
   const onWall = v.status === 'approved' || v.status === 'featured'
+  const tabId = (t: Tab) => `voice-${v.id}-${t}`
   return (
     <section className={styles.detail} aria-label={nameOf(v)} style={{ '--mood': ink } as React.CSSProperties}>
-      <button type="button" className={styles.close} onClick={onClose} aria-label="بستن">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
-      </button>
-
-      {/* the deck: the guest's tape, big, and its transport */}
-      <div className={styles.deck}>
-        <div className={styles.deckTape}>
+      {/* who, what, when: the tape beside its words */}
+      <header className={styles.top}>
+        <div className={styles.topTape}>
           <Cassette shell={ink} title={v.title || undefined} name={v.name || undefined} photo={v.photo ?? undefined} playing={playing} progress={progress} />
         </div>
-        <div className={styles.transport}>
-          <button type="button" className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
-            {playing ? (
-              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-                <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-                <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-              </svg>
-            )}
-          </button>
-          <div className={styles.clock}>
-            <span className="num">{formatDuration(progress * v.durationMs)}</span>
-            <span className={styles.clockOf}>از</span>
-            <span className="num">{formatDuration(v.durationMs)}</span>
-          </div>
-          <button type="button" className={styles.speed} onClick={audio.nextRate} aria-label={`سرعت پخش ${faNum(audio.rate)} برابر`}>
-            <span className="num">{faNum(audio.rate)}</span>×
-          </button>
+        <div className={styles.topText}>
+          <h3 className={styles.detailTitle}>{nameOf(v)}</h3>
+          <dl className={styles.about}>
+            <div>
+              <dt>موضوع</dt>
+              <dd>{THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme}</dd>
+            </div>
+            <div>
+              <dt>از</dt>
+              <dd>{v.name || <span className={styles.muted}>بی‌نام</span>}</dd>
+            </div>
+            <div>
+              <dt>حس</dt>
+              <dd>
+                <span className={styles.swatch} aria-hidden="true" />
+                {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}
+              </dd>
+            </div>
+          </dl>
+          <p className={styles.sent}>
+            <time dateTime={v.at}>{fullDay(new Date(v.at))}</time>، ساعت {hour.format(new Date(v.at))}
+          </p>
         </div>
-        {/* the wave: press anywhere to go there; under it, how far listeners stayed */}
+        <button type="button" className={styles.close} onClick={onClose} aria-label="بستن">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </header>
+
+      {/* the transport: play, the wave to press anywhere (how far listeners stayed under it), time, speed */}
+      <div className={styles.player}>
+        <button type="button" className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
+          {playing ? (
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+              <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+            </svg>
+          )}
+        </button>
         <div
           className={styles.wave}
           dir="ltr"
@@ -425,97 +458,85 @@ function Detail({
             else audio.toggle(v, x)
           }}
         >
-          <Waveform peaks={v.peaks} progress={progress} color={ink} rest={`color-mix(in oklab, ${ink} 30%, transparent)`} height={64} />
+          <Waveform peaks={v.peaks} progress={progress} color={ink} rest={`color-mix(in oklab, ${ink} 30%, transparent)`} height={40} />
           {s.curve.length > 0 && s.reaches >= 3 && (
             <svg className={styles.retention} viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
               <path d={`M0 20 ${s.curve.map((c, i) => `L${i * 5} ${20 - c * 18}`).join(' ')} L100 20Z`} />
             </svg>
           )}
         </div>
-        {s.curve.length > 0 && s.reaches >= 3 && <p className={styles.retentionNote}>سایه زیر موج: شنونده‌ها تا هر جای صدا چقدر ماندند.</p>}
-        <div className={styles.deckLinks}>
-          <a className={styles.act} href={v.url} download>
-            دانلود فایل صدا
-          </a>
-          {onWall && (
-            <a className={styles.act} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
-              دیدنش در سایت
-            </a>
+        <span className={styles.clock}>
+          <span className="num">{formatDuration(progress * v.durationMs)}</span>
+          <span className={styles.clockOf}> از </span>
+          <span className="num">{formatDuration(v.durationMs)}</span>
+        </span>
+        <button type="button" className={styles.speed} onClick={audio.nextRate} aria-label={`سرعت پخش ${faNum(audio.rate)} برابر`}>
+          <span className="num">{faNum(audio.rate)}</span>×
+        </button>
+      </div>
+
+      {/* the decision */}
+      <div className={styles.decide}>
+        <div className={styles.keys} role="group" aria-label="تصمیم">
+          {KEYS.map((k) => (
+            <button key={k.status} type="button" className={styles.key} data-s={k.status} aria-pressed={v.status === k.status} disabled={k.needsConsent && !v.consent} onClick={() => onDecide(v, k.status)}>
+              {k.label}
+            </button>
+          ))}
+        </div>
+        <div className={styles.decideFoot}>
+          <p className={styles.consent} data-ok={v.consent || undefined}>
+            <span className={styles.consentMark} aria-hidden="true">
+              {v.consent ? (
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+              )}
+            </span>
+            {v.consent ? 'فرستنده اجازه انتشار داده' : 'فقط برای کافه؛ روی دیوار نمی‌رود'}
+          </p>
+          {v.status !== 'pending' && (
+            <button type="button" className={styles.act} onClick={() => onDecide(v, 'pending')}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+              </svg>
+              برگرداندن به صف
+            </button>
           )}
         </div>
       </div>
 
-      {/* the card: what it is and whose, when it came, what guests did with it, the decision, the words */}
-      <div className={styles.card}>
-        <header className={styles.cardHead}>
-          <h3 className={styles.detailTitle}>{nameOf(v)}</h3>
-          <dl className={styles.about}>
-            <div>
-              <dt>موضوع</dt>
-              <dd>{THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme}</dd>
-            </div>
-            <div>
-              <dt>فرستنده</dt>
-              <dd>{v.name || <span className={styles.muted}>نامش را ننوشته</span>}</dd>
-            </div>
-            <div>
-              <dt>حس و رنگ نوار</dt>
-              <dd>
-                <span className={styles.swatch} aria-hidden="true" />
-                {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}
-              </dd>
-            </div>
-          </dl>
-        </header>
+      {/* the rest, one tab at a time */}
+      <div className={styles.tabs} role="tablist" aria-label="بیشتر درباره این صدا">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" id={`${tabId(t.id)}-tab`} aria-controls={tabId(t.id)} aria-selected={tab === t.id} className={styles.tab} onClick={() => onTab(t.id)}>
+            {t.label}
+            {t.id === 'stats' && s.plays > 0 && <span className={styles.tabCount}>{faNum(s.plays)}</span>}
+            {t.id === 'words' && (v.caption || v.notes) && <span className={styles.tabDot} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
 
-        <dl className={styles.facts}>
-          <div>
-            <dt>تاریخ ارسال</dt>
-            <dd>
-              <time dateTime={v.at}>{fullDay(new Date(v.at))}</time>
-              <span className={styles.factSub}>ساعت {hour.format(new Date(v.at))}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>مدت صدا</dt>
-            <dd>
-              <span className="num">{formatDuration(v.durationMs)}</span>
-              <span className={styles.factSub}>{SOURCE_WORD[v.source] ?? 'ضبط روی سایت'}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>وضعیت</dt>
-            <dd>
-              <span className={styles.state} data-s={v.status}>
-                {STATUS_WORD[v.status]}
-              </span>
-              {v.decidedAt && v.status !== 'pending' && (
-                <span className={styles.factSub}>
-                  {day.format(new Date(v.decidedAt))}
-                  {v.decidedBy && `، با ${v.decidedBy}`}
-                </span>
-              )}
-            </dd>
-          </div>
-        </dl>
-
-        {/* what guests did with it on the site */}
-        <section className={styles.stats} aria-labelledby={`stats-${v.id}`}>
-          <h4 id={`stats-${v.id}`} className={styles.blockTitle}>
-            روی سایت
-          </h4>
-          {s.plays || s.seen ? (
+      <div className={styles.panel} role="tabpanel" id={tabId(tab)} aria-labelledby={`${tabId(tab)}-tab`}>
+        {tab === 'stats' &&
+          (s.plays || s.seen ? (
             <>
               <div className={styles.tiles}>
                 <div className={styles.tile}>
                   <b className="num">{faNum(s.plays)}</b>
                   <span className={styles.tileWord}>بار پخش شد</span>
-                  <span className={styles.tileSub}>{s.listeners ? `${faNum(s.listeners)} شنونده جدا` : 'هنوز شنونده‌ای نداشته'}</span>
+                  <span className={styles.tileSub}>{s.listeners ? `${faNum(s.listeners)} شنونده جدا` : 'بدون شنونده'}</span>
                 </div>
                 <div className={styles.tile}>
                   <b className="num">{faNum(s.seen)}</b>
                   <span className={styles.tileWord}>بار دیده شد</span>
-                  <span className={styles.tileSub}>هر بار که در صفحه صداها جلوی چشم مهمان آمد</span>
+                  <span className={styles.tileSub}>جلوی چشم مهمان در صفحه صداها</span>
                 </div>
                 <div className={styles.tile}>
                   <b className="num">{s.reachAvg == null ? '—' : `${faNum(s.reachAvg)}٪`}</b>
@@ -523,125 +544,108 @@ function Detail({
                   <span className={styles.meter} aria-hidden="true">
                     <span style={{ inlineSize: `${s.reachAvg ?? 0}%` }} />
                   </span>
-                  <span className={styles.tileSub}>{s.reaches ? `${faNum(s.finished)} نفر از ${faNum(s.reaches)} تا آخر گوش دادند` : 'از ۲۴ مهر اندازه گرفته می‌شود'}</span>
+                  <span className={styles.tileSub}>{s.reaches ? `${faNum(s.finished)} از ${faNum(s.reaches)} نفر تا آخر` : 'هنوز اندازه‌ای نیست'}</span>
                 </div>
               </div>
               <div className={styles.trend}>
                 <Bars days={s.days} />
-                <div className={styles.trendText}>
-                  <p suppressHydrationWarning>
-                    <b>آخرین پخش:</b> {s.lastPlayed ? ago(s.lastPlayed) : 'هنوز نه'}
-                  </p>
-                  <p>
-                    <b>۱۴ روز اخیر:</b> {faNum(s.days.reduce((a, b) => a + b, 0))} پخش
-                  </p>
-                </div>
+                <p className={styles.trendText} suppressHydrationWarning>
+                  <b>آخرین پخش</b> {s.lastPlayed ? ago(s.lastPlayed) : 'هنوز نه'}
+                  <br />
+                  <b>۱۴ روز اخیر</b> {faNum(s.days.reduce((a, b) => a + b, 0))} پخش
+                </p>
               </div>
-              <p className={styles.statsNote}>«دیده شد» و «تا کجا» از ۲۴ مهر شمرده می‌شوند و پخش‌ها از قبل‌تر؛ برای همین فعلاً عددشان کمتر است.</p>
+              <p className={styles.statsNote}>«دیده شد» و «تا کجا» از ۲۴ مهر شمرده می‌شوند و پخش‌ها از قبل‌تر.</p>
             </>
           ) : (
-            <p className={styles.statsNone}>{onWall ? 'هنوز کسی این نوار را روی سایت پخش نکرده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</p>
-          )}
-        </section>
+            <p className={styles.empty}>{onWall ? 'هنوز کسی این نوار را روی سایت پخش نکرده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</p>
+          ))}
 
-        {/* the decision */}
-        <section className={styles.decide} aria-labelledby={`decide-${v.id}`}>
-          <h4 id={`decide-${v.id}`} className={styles.blockTitle}>
-            تصمیم
-          </h4>
-          <div className={styles.keys} role="group" aria-label="تصمیم">
-            {KEYS.map((k) => (
-              <button key={k.status} type="button" className={styles.key} data-s={k.status} aria-pressed={v.status === k.status} disabled={k.needsConsent && !v.consent} onClick={() => onDecide(v, k.status)}>
-                {k.label}
-              </button>
-            ))}
-          </div>
-          <div className={styles.decideFoot}>
-            <p className={styles.consent} data-ok={v.consent || undefined}>
-              <span className={styles.consentMark} aria-hidden="true">
-                {v.consent ? (
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m5 12.5 4.5 4.5L19 7.5" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="5" y="11" width="14" height="9" rx="2" />
-                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                  </svg>
-                )}
-              </span>
-              {v.consent ? 'فرستنده اجازه انتشار داده' : 'فقط برای کافه فرستاده؛ روی دیوار نمی‌رود'}
-            </p>
-            {v.status !== 'pending' && (
-              <button type="button" className={styles.act} onClick={() => onDecide(v, 'pending')}>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M9 14 4 9l5-5" />
-                  <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-                </svg>
-                برگرداندن به صف
-              </button>
-            )}
-          </div>
-        </section>
-
-        {v.photo && (
-          <section className={styles.photo} aria-labelledby={`photo-${v.id}`}>
-            <h4 id={`photo-${v.id}`} className={styles.blockTitle}>
-              عکس مهمان
-            </h4>
-            <div className={styles.photoRow}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={v.photo} alt="عکسی که مهمان کنار صدایش گذاشته" loading="lazy" />
-              <div className={styles.photoSide}>
-                <p>روی برچسب نوار و روی دیوار صداها، به رنگ حسش چاپ می‌شود.</p>
-                <button type="button" className={styles.act} onClick={() => onDropPhoto(v)}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="m4 4 16 16" />
-                  </svg>
-                  برداشتن عکس
-                </button>
+        {tab === 'about' && (
+          <div className={styles.aboutPanel}>
+            <dl className={styles.facts}>
+              <div>
+                <dt>وضعیت</dt>
+                <dd>
+                  <span className={styles.state} data-s={v.status}>
+                    {STATUS_WORD[v.status]}
+                  </span>
+                  {v.decidedAt && v.status !== 'pending' && (
+                    <span className={styles.factSub}>
+                      {day.format(new Date(v.decidedAt))}
+                      {v.decidedBy && `، با ${v.decidedBy}`}
+                    </span>
+                  )}
+                </dd>
               </div>
-            </div>
-          </section>
+              <div>
+                <dt>مدت</dt>
+                <dd>
+                  <span className="num">{formatDuration(v.durationMs)}</span>
+                  <span className={styles.factSub}>{SOURCE_WORD[v.source] ?? 'ضبط روی سایت'}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>فایل</dt>
+                <dd className={styles.factKeys}>
+                  <a className={styles.act} href={v.url} download>
+                    دانلود
+                  </a>
+                  {onWall && (
+                    <a className={styles.act} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
+                      در سایت
+                    </a>
+                  )}
+                </dd>
+              </div>
+            </dl>
+            {v.photo && (
+              <div className={styles.photoRow}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={v.photo} alt="عکسی که مهمان کنار صدایش گذاشته" loading="lazy" />
+                <div className={styles.photoSide}>
+                  <p>عکس مهمان؛ روی برچسب نوار و روی دیوار صداها چاپ می‌شود.</p>
+                  <button type="button" className={styles.act} onClick={() => onDropPhoto(v)}>
+                    برداشتن عکس
+                  </button>
+                </div>
+              </div>
+            )}
+            {canErase && <EraseButton v={v} onErased={onErased} onError={onError} />}
+          </div>
         )}
 
-        {/* the words beside it: one public line, one note for staff */}
-        <section className={styles.words} aria-labelledby={`words-${v.id}`}>
-          <h4 id={`words-${v.id}`} className={styles.blockTitle}>
-            نوشته‌ها
-          </h4>
-          <label className={styles.field}>
-            <span className={styles.fieldHead}>
-              <span className={styles.fieldLabel}>جمله آبی زیر این نوار</span>
-              <span className={styles.fieldTag}>عمومی</span>
-            </span>
-            <span className={styles.fieldHint}>در صفحه صداهای سایت، زیر ضبط صوت با «آبی نوشته:» دیده می‌شود.</span>
-            <input className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
-          </label>
-          <label className={styles.field}>
-            <span className={styles.fieldHead}>
-              <span className={styles.fieldLabel}>یادداشت داخلی</span>
-              <span className={styles.fieldTag} data-private>
-                فقط کارکنان
+        {tab === 'words' && (
+          <div className={styles.words}>
+            <label className={styles.field}>
+              <span className={styles.fieldHead}>
+                <span className={styles.fieldLabel}>جمله آبی زیر این نوار</span>
+                <span className={styles.fieldTag}>عمومی</span>
               </span>
-            </span>
-            <span className={styles.fieldHint}>برای همکارها: چرا این تصمیم، یا چه کاری مانده.</span>
-            <textarea className={styles.input} value={notes} rows={3} maxLength={2000} onChange={(e) => setNotes(e.target.value)} />
-          </label>
-          {dirty && (
-            <div className={styles.wordsKeys}>
-              <button type="button" className={styles.actPrimary} onClick={() => onWords(v, caption, notes)}>
-                ذخیره نوشته‌ها
-              </button>
-              <button type="button" className={styles.act} onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
-                لغو
-              </button>
-            </div>
-          )}
-        </section>
-
-        {canErase && <EraseButton v={v} onErased={onErased} onError={onError} />}
+              <span className={styles.fieldHint}>در صفحه صداهای سایت، زیر ضبط صوت با «آبی نوشته:» دیده می‌شود.</span>
+              <input className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
+            </label>
+            <label className={styles.field}>
+              <span className={styles.fieldHead}>
+                <span className={styles.fieldLabel}>یادداشت داخلی</span>
+                <span className={styles.fieldTag} data-private>
+                  فقط کارکنان
+                </span>
+              </span>
+              <textarea className={styles.input} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="برای همکارها: چرا این تصمیم، یا چه کاری مانده" />
+            </label>
+            {dirty && (
+              <div className={styles.wordsKeys}>
+                <button type="button" className={styles.actPrimary} onClick={() => onWords(v, caption, notes)}>
+                  ذخیره نوشته‌ها
+                </button>
+                <button type="button" className={styles.act} onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
+                  لغو
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )

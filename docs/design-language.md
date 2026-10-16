@@ -121,6 +121,12 @@ Four materials, each with one job and one share of a screen:
   the header's cream board, navy ink outline and thin painted frame), and a field on one is a
   **slot** (`.input .input--slot`: a pale cream slot with the board's navy rim). Never one-off
   controls: a new one is added to `styles/global.css` and used everywhere.
+- **Switches act at once; boxes wait for «ذخیره»** (the staff rooms, after NN/g's toggle rule): a
+  switch () changes the café the moment it is pressed and says so in a toast with
+  «برگردون» (an item on the menu or hidden, a barista's pick, prices on the menu); a choice inside a
+  form that is kept with «ذخیره» is a ticked box (), never a switch. «On» is the
+  runner's teal (). A gap still to fill (no price, no picture) is a quiet dashed slot or a
+  crossed sky icon, never the phone's red.
 - **Drawings stand on their own**: a drink is shown as its drawing alone, no coaster, plate or
   disc under it (menu cards, the item sheet, the homepage, seasonal cards, staff previews). The
   one exception is the menu's table (below), where the drink of the hour is drawn from above on

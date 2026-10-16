@@ -310,6 +310,7 @@
   font-variant-numeric: tabular-nums;
 }
 .small {
+  justify-self: start;
   min-height: 44px;
   padding: 0 16px;
   font-size: 0.86rem;
@@ -533,7 +534,6 @@
   font-weight: 700;
   font-size: 0.74rem;
 }
-/* the receipt's own switch (as in «روی کارت» below): blue track, gold knob when on */
 .knob {
   position: relative;
   flex: none;
@@ -555,12 +555,12 @@
   box-shadow: 0 1px 3px rgb(27 37 99 / 0.3);
   transition: inset-inline-start var(--t-fast);
 }
+/* the same switch as on the list's rows: on the menu is the runner's teal (done and open) */
 .statusSwitch[aria-checked='true'] .knob {
-  background: var(--abi-700);
+  background: var(--siniz);
 }
 .statusSwitch[aria-checked='true'] .knob::after {
   inset-inline-start: 25px;
-  background: var(--gold);
 }
 @media (prefers-reduced-motion: reduce) {
   .knob,
@@ -612,4 +612,60 @@
   color: var(--abi-800);
   font-size: 0.76rem;
   font-weight: 700;
+}
+
+/* a choice inside a form, kept with «ذخیره»: a box that is ticked (switches are for what acts at once) */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1.5px solid rgb(27 37 99 / 0.14);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+.check[aria-checked='true'] {
+  border-color: var(--abi-700);
+}
+.checkBox {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid rgb(27 37 99 / 0.35);
+  background: #fff;
+  color: transparent;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast);
+}
+.check[aria-checked='true'] .checkBox {
+  border-color: var(--abi-900);
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.checkText {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.checkText small {
+  color: var(--abi-700);
+  font-weight: 600;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkBox {
+    transition: none;
+  }
 }

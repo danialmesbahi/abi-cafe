@@ -2,7 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link'
-import { useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useRef, useState, useTransition } from 'react'
 import { Emblem } from '@/ui/Emblem'
 import { INKS, type Emblem as EmblemKey } from '@/modules/menu/constants'
 import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
@@ -10,6 +11,8 @@ import { JALALI_MONTHS, jalaliDayMonth, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { faNum } from '../kit'
 import type { Desk, DeskCategory, DeskItem } from './data'
+import { saveMenuSignAction } from './actions'
+import { setAnnouncementAction } from '../today/actions'
 import R from './room.module.css'
 
 /**
@@ -224,6 +227,12 @@ export function FlavorView({
         </span>
       </header>
       <div className={R.flavor}>
+        {/* the axes stand outside the map, so no name ever sits on a point */}
+        <div className={R.plotFrame}>
+        <span className={R.axTop} aria-hidden="true">پرقدرت</span>
+        <span className={R.axStart} aria-hidden="true">تلخ</span>
+        <span className={R.axEnd} aria-hidden="true">شیرین</span>
+        <span className={R.axBottom} aria-hidden="true">ملایم</span>
         <div
           ref={plot}
           className={R.plot}
@@ -248,10 +257,6 @@ export function FlavorView({
             setDrag(null)
           }}
         >
-          <span className={`${R.axis} ${R.axTop}`}>پرقدرت ↑</span>
-          <span className={`${R.axis} ${R.axBottom}`}>ملایم ↓</span>
-          <span className={`${R.axis} ${R.axStart}`}>→ تلخ</span>
-          <span className={`${R.axis} ${R.axEnd}`}>شیرین ←</span>
           {on.map((i) => {
             const d = drag?.id === i.id ? drag : null
             const pos = toPos(d ? d.sweet : i.sweetness!, d ? d.strength : i.strength!)
@@ -290,8 +295,9 @@ export function FlavorView({
             )
           })}
         </div>
+        </div>
 
-        <aside className={R.flavorSide} aria-label="آیتم در دست">
+        <section className={R.handSlot} aria-label="آیتم در دست">
           {picked ? (
             <div className={R.inHand}>
               <div className={R.inHandHead}>
@@ -330,8 +336,9 @@ export function FlavorView({
               )}
             </div>
           ) : (
-            <p className={R.inHandNone}>یک نقطه را روی نقشه بزن، یا یکی از آیتم‌های بی‌جا را از فهرست زیر، تا اینجا بیاید و جابه‌جایش کنی.</p>
+            <p className={R.inHandNone}>یک نقطه را روی نقشه بزن، یا یکی از آیتم‌های بی‌جا را از فهرست «بیرون از نقشه»، تا اینجا بیاید و جابه‌جایش کنی.</p>
           )}
+        </section>
 
           <div className={R.offMap}>
             <h3>
@@ -350,7 +357,6 @@ export function FlavorView({
               <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
             )}
           </div>
-        </aside>
       </div>
     </>
   )
@@ -495,37 +501,151 @@ export function BadgesView({
 
 /* ------------------------------------------------------------------ the signboard */
 
-export function SignView({ sign, showPrices }: { sign: Desk['sign']; showPrices: boolean }) {
-  const cards = [
-    { k: 'prices', title: 'نمایش قیمت‌ها', value: showPrices ? 'روشن؛ قیمت‌ها روی منو دیده می‌شوند' : 'خاموش؛ منو بی‌قیمت است', where: 'settings' },
-    { k: 'unit', title: 'یادداشت واحد قیمت', value: sign.priceUnitNote || 'نوشته نشده', where: 'settings' },
-    { k: 'off', title: 'جمله «خارج از منو»', value: sign.offMenuNote || 'نوشته نشده', where: 'settings' },
-    { k: 'line', title: 'اعلان امروز', value: sign.announcement || 'امروز اعلانی نیست', where: 'today' },
-  ] as const
+export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sign']; showPrices: boolean; onSay: (t: string, undo?: () => void) => void; onError: (t: string) => void }) {
+  const [shown, setShown] = useState(showPrices)
+  const [unit, setUnit] = useState(sign.priceUnitNote)
+  const [off, setOff] = useState(sign.offMenuNote)
+  const [line, setLine] = useState(sign.announcement)
+  // what is on the server now, so «ذخیره» only lights for a real change
+  const [kept, setKept] = useState({ unit: sign.priceUnitNote, off: sign.offMenuNote, line: sign.announcement })
+  const [busy, start] = useTransition()
+  // the room's copy of the board follows, so another section or a return here shows the new words
+  const router = useRouter()
+  const saveSign = (next: { showPrices: boolean; priceUnitNote: string; offMenuNote: string }, said: string, undo?: () => void) =>
+    start(async () => {
+      const r = await saveMenuSignAction(next)
+      if (!r.ok) return onError(r.error)
+      setKept((k) => ({ ...k, unit: next.priceUnitNote, off: next.offMenuNote }))
+      onSay(said, undo)
+      router.refresh()
+    })
+  function flipPrices() {
+    const was = shown
+    setShown(!was)
+    saveSign({ showPrices: !was, priceUnitNote: kept.unit, offMenuNote: kept.off }, was ? 'قیمت‌ها از منوی مهمان‌ها برداشته شد.' : 'قیمت‌ها روی منوی مهمان‌ها آمد.', () => {
+      setShown(was)
+      saveSign({ showPrices: was, priceUnitNote: kept.unit, offMenuNote: kept.off }, 'برگشت.')
+    })
+  }
+  const locked = (key: 'settings' | 'today') => <p className={R.signLock}>{key === 'settings' ? 'با کلید «تنظیمات کافه» عوض می‌شود.' : 'با کلید «امروز» عوض می‌شود.'}</p>
+
   return (
     <>
       <header className={R.head}>
         <h2 className={R.headTitle}>تابلوی منو</h2>
-        <span className={R.headMeta}>چیزهایی که بالای همه منو و پای آن دیده می‌شوند</span>
+        <span className={R.headMeta}>چیزهایی که بالای همه منو و پای آن دیده می‌شوند؛ همین‌جا عوض می‌شوند</span>
       </header>
       <div className={R.signGrid}>
-        {cards.map((c) => (
-          <section key={c.k} className={R.signCard} aria-labelledby={`sign-${c.k}`}>
-            <h3 id={`sign-${c.k}`}>{c.title}</h3>
-            <p>{c.value}</p>
-            {c.where === 'settings' ? (
-              sign.canSettings ? (
-                <Link href="/counter/settings">عوض کردن در «تنظیمات»</Link>
-              ) : (
-                <small>با کلید «تنظیمات کافه» عوض می‌شود</small>
-              )
-            ) : sign.canToday ? (
-              <Link href="/counter/today">عوض کردن در «امروز»</Link>
-            ) : (
-              <small>با کلید «امروز» عوض می‌شود</small>
-            )}
-          </section>
-        ))}
+        <section className={R.signCard} aria-labelledby="sign-prices">
+          <h3 id="sign-prices">قیمت‌ها روی منو</h3>
+          {sign.canSettings ? (
+            <button type="button" role="switch" aria-checked={shown} className={R.signSwitch} onClick={flipPrices} disabled={busy}>
+              <span>
+                <b>{shown ? 'دیده می‌شوند' : 'پنهان‌اند'}</b>
+                <small>{shown ? 'کنار هر آیتم قیمتش آمده' : 'منو بی‌قیمت دیده می‌شود'}</small>
+              </span>
+              <span className={R.lever} data-on={shown || undefined} aria-hidden="true">
+                <span />
+              </span>
+            </button>
+          ) : (
+            <>
+              <p>{shown ? 'دیده می‌شوند' : 'پنهان‌اند'}</p>
+              {locked('settings')}
+            </>
+          )}
+        </section>
+
+        <form
+          className={R.signCard}
+          aria-labelledby="sign-unit"
+          onSubmit={(e) => {
+            e.preventDefault()
+            saveSign({ showPrices: shown, priceUnitNote: unit, offMenuNote: kept.off }, 'یادداشت قیمت‌ها نوشته شد.')
+          }}
+        >
+          <h3 id="sign-unit">یادداشت واحد قیمت</h3>
+          {sign.canSettings ? (
+            <>
+              <label className={R.signField}>
+                <span className="sr-only">یادداشت واحد قیمت</span>
+                <input value={unit} maxLength={80} onChange={(e) => setUnit(e.target.value)} placeholder="مثلاً قیمت‌ها به تومان است." />
+                <small>{faNum(unit.length)} / ۸۰ • پای فهرست قیمت‌ها</small>
+              </label>
+              <button type="submit" className={R.signSave} disabled={busy || unit.trim() === kept.unit.trim()}>
+                ذخیره
+              </button>
+            </>
+          ) : (
+            <>
+              <p>{unit || 'نوشته نشده'}</p>
+              {locked('settings')}
+            </>
+          )}
+        </form>
+
+        <form
+          className={R.signCard}
+          aria-labelledby="sign-off"
+          onSubmit={(e) => {
+            e.preventDefault()
+            saveSign({ showPrices: shown, priceUnitNote: kept.unit, offMenuNote: off }, 'جمله «خارج از منو» نوشته شد.')
+          }}
+        >
+          <h3 id="sign-off">جمله «خارج از منو»</h3>
+          {sign.canSettings ? (
+            <>
+              <label className={R.signField}>
+                <span className="sr-only">جمله خارج از منو</span>
+                <textarea value={off} maxLength={600} rows={3} onChange={(e) => setOff(e.target.value)} placeholder="مثلاً نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
+                <small>{faNum(off.length)} / ۶۰۰ • پایین همه منو</small>
+              </label>
+              <button type="submit" className={R.signSave} disabled={busy || off.trim() === kept.off.trim()}>
+                ذخیره
+              </button>
+            </>
+          ) : (
+            <>
+              <p>{off || 'نوشته نشده'}</p>
+              {locked('settings')}
+            </>
+          )}
+        </form>
+
+        <form
+          className={R.signCard}
+          aria-labelledby="sign-line"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const text = line.trim()
+            start(async () => {
+              const r = await setAnnouncementAction(text)
+              if (!r.ok) return onError(r.error)
+              setKept((k) => ({ ...k, line: text }))
+              router.refresh()
+              onSay(text ? 'اعلان روی منو و صفحه اول نشست.' : 'اعلان پاک شد.')
+            })
+          }}
+        >
+          <h3 id="sign-line">اعلان امروز</h3>
+          {sign.canToday ? (
+            <>
+              <label className={R.signField}>
+                <span className="sr-only">اعلان امروز</span>
+                <input value={line} maxLength={70} onChange={(e) => setLine(e.target.value)} placeholder="مثلاً امشب ساعت ۸ موسیقی زنده داریم" />
+                <small>{faNum(line.length)} / ۷۰ • بالای منو و روی تخته جلوی کافه</small>
+              </label>
+              <button type="submit" className={R.signSave} disabled={busy || line.trim() === kept.line.trim()}>
+                {line.trim() || !kept.line ? 'ذخیره' : 'پاک کردن اعلان'}
+              </button>
+            </>
+          ) : (
+            <>
+              <p>{line || 'امروز اعلانی نیست'}</p>
+              {locked('today')}
+            </>
+          )}
+        </form>
       </div>
     </>
   )

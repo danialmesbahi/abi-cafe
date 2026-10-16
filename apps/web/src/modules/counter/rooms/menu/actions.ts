@@ -307,3 +307,26 @@ export async function setCategoryVisibleAction(id: number, visible: boolean): Pr
     return { ok: false, error: say(e) }
   }
 }
+
+/**
+ * The menu's signboard, from the menu room: whether prices show, the line about their unit and
+ * the note for what is not on the menu. The same fields as «تنظیمات»'s signboard, under its key.
+ */
+export async function saveMenuSignAction(input: { showPrices: boolean; priceUnitNote: string; offMenuNote: string }): Promise<Done> {
+  try {
+    const me = await actor('settings')
+    const payload = await getPayloadClient()
+    await payload.updateGlobal({
+      slug: 'site-settings',
+      data: { showPrices: Boolean(input.showPrices), priceUnitNote: input.priceUnitNote.trim().slice(0, 80), offMenuNote: input.offMenuNote.trim().slice(0, 600) },
+      user: me,
+      overrideAccess: false,
+    })
+    await logRoom('settings', 'تابلوی منو به‌روز شد', me)
+    revalidatePath('/counter/menu')
+    revalidatePath('/counter/settings')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}

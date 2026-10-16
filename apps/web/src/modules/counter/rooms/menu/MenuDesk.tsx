@@ -685,7 +685,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         {view === 'flavor' && <FlavorView items={mealItems} meal={mealLabel} cats={catOf} onPlace={place} onOpen={go} />}
         {view === 'seasons' && <SeasonsView items={items} cats={catOf} today={today} onOpen={go} />}
         {view === 'badges' && <BadgesView items={narrowed ? order : items} cats={catOf} onFlag={flag} onOpen={go} />}
-        {view === 'sign' && <SignView sign={desk.sign} showPrices={desk.showPrices} />}
+        {view === 'sign' && <SignView sign={desk.sign} showPrices={desk.showPrices} onSay={toast.say} onError={toast.fail} />}
       </section>
 
       {cats.length > 0 && (
@@ -716,6 +716,11 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             place={at >= 0 && order.length > 1 ? `${faNum(at + 1)} از ${faNum(order.length)}` : ''}
             onPrev={prev && (() => go(prev))}
             onNext={next && (() => go(next))}
+            status={items.find((x) => x.id === open.id)?.status ?? open.status}
+            onShown={() => {
+              const now = items.find((x) => x.id === open.id) ?? open
+              shownSwitch(now)
+            }}
             onSaved={(saved, isNew, andNext) => {
               dirty.current = false
               setItems((all) => (isNew ? [...all, saved] : all.map((x) => (x.id === saved.id ? saved : x))))
@@ -990,6 +995,8 @@ function ItemPanel({
   onStay,
   onDiscard,
   onSaved,
+  status,
+  onShown,
   onDeleted,
   onError,
 }: {
@@ -1009,6 +1016,9 @@ function ItemPanel({
   onStay: () => void
   onDiscard: () => void
   onSaved: (i: DeskItem, isNew: boolean, andNext: boolean) => void
+  /** on the guests' menu or not, as it is now (the head's switch changes it at once) */
+  status: DeskItem['status']
+  onShown: () => void
   onDeleted: (id: number, title: string) => void
   onError: (t: string) => void
 }) {
@@ -1027,7 +1037,8 @@ function ItemPanel({
   const isNew = item.id === 0
   const set = <K extends keyof DeskItem>(k: K, v: DeskItem[K]) => setD((x) => ({ ...x, [k]: v }))
   const category = categories.find((c) => c.id === d.category)
-  const changed = (Object.keys(d) as (keyof DeskItem)[]).filter((k) => JSON.stringify(d[k]) !== JSON.stringify(item[k])).length
+  // the status is not part of the form: the head's switch has already saved it
+  const changed = (Object.keys(d) as (keyof DeskItem)[]).filter((k) => k !== 'status' && JSON.stringify(d[k]) !== JSON.stringify(item[k])).length
   const dirty = isNew ? Boolean(d.title.trim()) || changed > 0 : changed > 0
   useEffect(() => {
     onDirty(dirty)
@@ -1061,7 +1072,7 @@ function ItemPanel({
         strength: d.strength,
         sweetness: d.sweetness,
         layers: d.layers as { ingredient: Ingredient; share: number }[],
-        status: d.status,
+        status: isNew ? d.status : status,
         isSpecial: d.isSpecial,
         isRecommended: d.isRecommended,
         isNew: d.isNew,
@@ -1076,7 +1087,7 @@ function ItemPanel({
       if (!r.ok) return onError(r.error)
       onSaved({ ...d, id: r.id }, isNew, andNext)
     })
-  }, [busy, d, isNew, shelves, onError, onSaved])
+  }, [busy, d, isNew, status, shelves, onError, onSaved])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1119,7 +1130,7 @@ function ItemPanel({
   // where on the guest menu this card turns up, said from the same rules the menu uses
   const phase = vm.season ? seasonPhase(d, tehranDate()) : null
   const where = [
-    d.status === 'hidden' ? 'پنهان است؛ مهمان‌ها نمی‌بینندش' : null,
+    (isNew ? d.status : status) === 'hidden' ? 'پنهان است؛ مهمان‌ها نمی‌بینندش' : null,
     category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}، دسته «${category.title}»`,
     ...MOODS.filter((m) => fits(vm, m.value)).map((m) => `زیر «${m.label}»`),
     (vm.isSpecial || vm.isRecommended) && 'در «پیشنهاد این ساعت»',
@@ -1175,13 +1186,15 @@ function ItemPanel({
           <b id={titleId}>{isNew ? d.title || 'آیتم تازه' : d.title || item.title}</b>
         </span>
         {/* on the guests' menu or not: the same switch as on the list's rows */}
-        <button type="button" role="switch" aria-checked={d.status !== 'hidden'} className={L.statusSwitch} onClick={() => set('status', d.status === 'hidden' ? 'available' : 'hidden')}>
-          <span className={L.statusText}>
-            <b>{d.status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'}</b>
-            <small>{d.status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : d.status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'}</small>
-          </span>
-          <span className={L.knob} aria-hidden="true" />
-        </button>
+        {!isNew && (
+          <button type="button" role="switch" aria-checked={status !== 'hidden'} className={L.statusSwitch} onClick={onShown}>
+            <span className={L.statusText}>
+              <b>{status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'}</b>
+              <small>{status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'}</small>
+            </span>
+            <span className={L.knob} aria-hidden="true" />
+          </button>
+        )}
         {(onPrev || onNext) && (
           <span className={L.walk}>
             {place && <small>{place}</small>}
@@ -1198,7 +1211,7 @@ function ItemPanel({
           </span>
         )}
       </header>
-      {d.status === 'soldOut' && (
+      {status === 'soldOut' && (
         <p className={L.note}>
           امروز «تمام شد» خورده؛ فردا صبح خودش برمی‌گردد یا از <Link href="/counter/today">امروز</Link> برش گردان.
         </p>
@@ -1314,7 +1327,7 @@ function ItemPanel({
                   )
                 })}
                 <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={onShelves}>
-                  {shelves.length ? 'چیدن قفسه' : '+ ساختن قفسه'}
+                  {shelves.length ? 'مدیریت قفسه‌ها' : '+ ساختن قفسه'}
                 </button>
               </div>
             </div>
@@ -1515,14 +1528,19 @@ function Slider({ label, low, high, value, onChange }: { label: string; low: str
   )
 }
 
+/** a choice inside a form: a box that is ticked, kept with «ذخیره» (a switch only where a press acts at once) */
 function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} className={kit.switch} onClick={() => onChange(!on)}>
-      <span>
+    <button type="button" role="checkbox" aria-checked={on} className={L.check} onClick={() => onChange(!on)}>
+      <span className={L.checkBox} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m5 12 5 5 9-10" />
+        </svg>
+      </span>
+      <span className={L.checkText}>
         {label}
         <small>{hint}</small>
       </span>
-      <span className={kit.lever} aria-hidden="true" />
     </button>
   )
 }

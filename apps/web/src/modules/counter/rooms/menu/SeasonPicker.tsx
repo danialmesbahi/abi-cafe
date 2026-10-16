@@ -8,6 +8,7 @@ import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
 import kit from '../rooms.module.css'
 import styles from './menudesk.module.css'
+import L from './ledger.module.css'
 
 export interface SeasonDraft {
   seasonal: boolean
@@ -51,12 +52,16 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
 
   return (
     <div className={styles.pane}>
-      <button type="button" role="switch" aria-checked={d.seasonal} className={kit.switch} onClick={() => onChange({ seasonal: !d.seasonal })}>
-        <span>
+      <button type="button" role="checkbox" aria-checked={d.seasonal} className={L.check} onClick={() => onChange({ seasonal: !d.seasonal })}>
+        <span className={L.checkBox} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+        </span>
+        <span className={L.checkText}>
           آیتم فصلی
           <small>فقط در یک بازه سرو می‌شود و بعد از آن دیگر هرگز؛ روی صفحه‌ی اول با شمارش معکوس می‌آید.</small>
         </span>
-        <span className={kit.lever} aria-hidden="true" />
       </button>
 
       {d.seasonal && (

@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-17)
 
 ## Corpus Check
-- 476 files · ~262,783 words
+- 476 files · ~262,979 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 79 file(s) not represented in the graph (top: .css 67, (none) 7, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2dbbe98f`
+- Built from commit: `ffe1c419`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -685,13 +685,13 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `passes.ts`, `Gramophone.tsx`, `PhoneCorner.tsx`, `ShopWindow.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `counter/me/page.tsx`, `SurveyRunner.tsx`, `serverErrors.ts`, `toFaDigits`, `counter/page.tsx`, `TicketBooth.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `LiveRefresh.tsx`, `Shell.tsx`, `Tapes.tsx`, `ItemSheet.tsx`, `PasswordForm.tsx`, `route.tsx`, `MenuExperience.tsx`, `keys.ts`, `[locale]/layout.tsx`, `SailNav.tsx`, `fonts.ts`, `trayStore.ts`, `MenuDesk.tsx`, `views.tsx`, `requireStaff`, `KeyBoard.tsx`, `security.ts`, `Notebook.tsx`, `counter/layout.tsx`, `web/package.json`, `revalidate.ts`, `reports/page.tsx`, `RecordFlow.tsx`, `ItemRow.tsx`, `SignboardRoom.tsx`, `Crate.tsx`, `EngineRoom.tsx`, `site.ts`, `next.config.ts`, `[locale]/games/page.tsx`, `(payload)/layout.tsx`, `SectionGate.tsx`, `sitemap.ts`, `TasksRoom.tsx`, `engine/page.tsx`, `session.ts`, `state.ts`, `engine/server.ts`, `footerPages.ts`?**
-  _High betweenness centrality (0.250) - this node is a cross-community bridge._
+  _High betweenness centrality (0.253) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08709273182957393 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `counter/layout.tsx` to `Gramophone.tsx`, `PhoneCorner.tsx`, `ShopWindow.tsx`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `counter/me/page.tsx`, `SurveyRunner.tsx`, `games.ts`, `TicketBooth.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `LiveRefresh.tsx`, `PricesRoom.tsx`, `Shell.tsx`, `Tapes.tsx`, `ItemSheet.tsx`, `faNum`, `PasswordForm.tsx`, `MenuExperience.tsx`, `[locale]/layout.tsx`, `SailNav.tsx`, `trayStore.ts`, `seo-round2.test.ts`, `toFaDigits`, `MenuDesk.tsx`, `Booth.tsx`, `views.tsx`, `KeyBoard.tsx`, `menu/queries.ts`, `Notebook.tsx`, `web/package.json`, `persian.ts`, `RecordFlow.tsx`, `ItemRow.tsx`, `SignboardRoom.tsx`, `Crate.tsx`, `EngineRoom.tsx`, `Insights.tsx`, `(payload)/layout.tsx`, `TasksRoom.tsx`, `engine/page.tsx`, `session.ts`?**
-  _High betweenness centrality (0.137) - this node is a cross-community bridge._
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **Should `PhoneCorner.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11612903225806452 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `passes.ts`, `ShopWindow.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `counter/me/page.tsx`, `TicketBooth.tsx`, `toFaDigits`, `WritingDesk.tsx`, `[locale]/page.tsx`, `Shell.tsx`, `Tapes.tsx`, `PasswordForm.tsx`, `route.tsx`, `keys.ts`, `[locale]/layout.tsx`, `seo-round2.test.ts`, `requireStaff`, `KeyBoard.tsx`, `menu/queries.ts`, `security.ts`, `Notebook.tsx`, `SignboardRoom.tsx`, `Crate.tsx`, `contracts/src/index.ts`, `sitemap.ts`, `TasksRoom.tsx`, `formatPrice`, `engine/page.tsx`, `session.ts`, `boot.ts`, `engine/server.ts`?**

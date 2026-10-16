@@ -1,4 +1,5 @@
 import 'server-only'
+import { outboundFetch } from '@/lib/outbound'
 
 /**
  * The café's real Instagram profile (its picture and display name), read from the public profile
@@ -54,7 +55,7 @@ export async function getInstagramProfile(rawHandle: string | null | undefined):
   const handle = rawHandle ? cleanHandle(rawHandle) : ''
   if (!handle) return null
   try {
-    const res = await fetch(`https://www.instagram.com/${handle}/`, {
+    const res = await outboundFetch(`https://www.instagram.com/${handle}/`, {
       headers: { 'User-Agent': UA, 'Accept-Language': 'fa,en;q=0.8' },
       signal: AbortSignal.timeout(4000),
       next: { revalidate: KEEP, tags: ['instagram'] },
@@ -71,7 +72,7 @@ export async function getInstagramAvatar(rawHandle: string | null | undefined): 
   const profile = await getInstagramProfile(rawHandle)
   if (!profile?.avatar) return null
   try {
-    const res = await fetch(profile.avatar, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(4000), next: { revalidate: KEEP, tags: ['instagram'] } })
+    const res = await outboundFetch(profile.avatar, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(4000), next: { revalidate: KEEP, tags: ['instagram'] } })
     const type = res.headers.get('content-type') ?? ''
     if (!res.ok || !type.startsWith('image/')) return null
     const body = await res.arrayBuffer()

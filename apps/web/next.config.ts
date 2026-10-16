@@ -101,7 +101,7 @@ const nextConfig: NextConfig = {
     formats: ['image/webp'],
     minimumCacheTTL: 7 * 24 * 60 * 60,
     deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 2000],
-    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],
+    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }, { pathname: '/api/public/instagram/post/**' }],
   },
   async headers() {
     return [

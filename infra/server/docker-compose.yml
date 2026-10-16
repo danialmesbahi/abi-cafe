@@ -78,6 +78,9 @@ services:
       ENGINE_OWNER: ${ENGINE_OWNER:-}
       ENGINE_TOTP_SECRET: ${ENGINE_TOTP_SECRET:-}
       ENGINE_FORCE_OFF: ${ENGINE_FORCE_OFF:-}
+      # Homepage Instagram posts (docs/demo-server-fa.md → «اینستاگرام از راه پل»)
+      INSTAGRAM_TOKEN: ${INSTAGRAM_TOKEN:-}
+      INSTAGRAM_PROXY: ${INSTAGRAM_PROXY:-}
     volumes:
       - webcache:/app/apps/web/.next/cache
     depends_on:
@@ -108,6 +111,18 @@ services:
     environment:
       AUTH: ${BRIDGE_AUTH:-}
     depends_on: [caddy]
+
+  # The way out to Instagram (filtered in Iran): a second tunnel to the bridge that only opens its
+  # SOCKS exit (INSTAGRAM_PROXY=socks5://bridge-exit:1080). Kept apart from bridge-client, so a
+  # bridge that refuses it never takes the site's own tunnel down.
+  bridge-exit:
+    image: jpillora/chisel:1.10.1
+    container_name: abi-bridge-exit
+    profiles: [bridge]
+    restart: unless-stopped
+    command: client --keepalive 25s ${BRIDGE_URL:-http://bridge.invalid:8088} 0.0.0.0:1080:socks
+    environment:
+      AUTH: ${BRIDGE_AUTH:-}
 
   # One-off: migrations + seed (`docker compose run --rm tools`). Not a running service.
   tools:

@@ -8,7 +8,7 @@ import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { decideVoiceAction, dropVoicePhotoAction, eraseVoiceAction, voiceWordsAction } from './actions'
 import type { BoothVoice, VoiceStatus } from './data'
-import { findVoices, SHELVES, shelfCounts, type Shelf } from './find'
+import { findVoices, onShelf, SHELVES, shelfCounts, type Shelf } from './find'
 import styles from './booth.module.css'
 
 const KEYS: { status: VoiceStatus; label: string; needsConsent?: boolean; said: string }[] = [
@@ -26,9 +26,10 @@ const inkOf = (v: BoothVoice) => MOOD_TAPE[v.mood as keyof typeof MOOD_TAPE] ?? 
 /**
  * «صداها»: the voices left on the café's red telephone, as rows in the side panel's language.
  * One field finds any voice (Persian, English or Finglish; title, sender, notes, feeling,
- * subject), the shelves above it say how many each holds, and a row opens in place with its
- * wave and four decision keys under the thumb. What waits is always first; deciding one opens
- * the next. On a wide screen the list stays put and the open voice stands beside it.
+ * subject), the shelves beside it say how many each holds, and a row opens in place with its
+ * wave and four decision keys under the thumb. What waits is always first; a decision that takes
+ * a voice off its shelf opens the next one. Laid out like «امروز»: on a wide screen the field and
+ * the shelves are one column that stays put while only the list beside it scrolls.
  */
 export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; canErase: boolean }) {
   const [voices, setVoices] = useState(initial)
@@ -38,7 +39,6 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
   const [, start] = useTransition()
   const toast = useToast()
   const audio = useAudio()
-  const wide = useWide()
   const field = useRef<HTMLInputElement>(null)
 
   const listed = useMemo(() => findVoices(voices, shelf, query), [voices, shelf, query])
@@ -55,9 +55,10 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
     if (status === v.status) return
     const was = v.status
     const wasPlaying = audio.id === v.id && audio.playing
-    // deciding what waited opens the next one in the line (and plays it, if this one was playing)
-    if (shelf === 'waiting' && was === 'pending') {
-      const next = listed.find((x) => x.id !== v.id) ?? null
+    // a decision that takes the open voice off this shelf opens the one after it (and plays it, if this one was playing)
+    if (openId === v.id && !onShelf(status, shelf)) {
+      const at = listed.findIndex((x) => x.id === v.id)
+      const next = listed[at + 1] ?? listed[at - 1] ?? null
       audio.stop()
       setOpenId(next?.id ?? null)
       if (next && wasPlaying) audio.toggle(next)
@@ -102,13 +103,12 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
   function pickShelf(s: Shelf) {
     setShelf(s)
     const first = findVoices(voices, s, query)[0]
-    // what waits opens by itself; elsewhere a row opens when it is touched (on a wide screen, the first)
-    setOpenId(s === 'waiting' || wide ? (first?.id ?? null) : null)
+    // what waits opens by itself; elsewhere a row opens when it is touched
+    setOpenId(s === 'waiting' ? (first?.id ?? null) : null)
   }
 
   function toggleRow(v: BoothVoice) {
-    if (openId === v.id && !wide) return setOpenId(null)
-    setOpenId(v.id)
+    setOpenId(openId === v.id ? null : v.id)
   }
 
   // the space bar plays the open voice; «/» goes to the field; Escape closes
@@ -118,7 +118,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
       if (e.key === '/' && !typing) return e.preventDefault(), field.current?.focus()
       if (typing) return
       if (e.key === ' ' && open) return e.preventDefault(), audio.toggle(open)
-      if (e.key === 'Escape' && open && !wide) return setOpenId(null), audio.stop()
+      if (e.key === 'Escape' && open) return setOpenId(null), audio.stop()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -128,19 +128,22 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
 
   return (
     <div className={styles.room}>
-      <div className={styles.list}>
+      {/* the counter's side of the page. Phones: its parts sit in the page's own order (see the CSS);
+          wide screens: one column that stays put while only the list beside it scrolls */}
+      <div className={styles.side}>
         <div className={styles.finder}>
           <label className={styles.search}>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="m16 16 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
             </svg>
             <input
               ref={field}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="پیدا کردن صدا: عنوان، نام، یادداشت…"
+              onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+              placeholder="عنوان، نام، حال، یادداشت…"
               aria-label="پیدا کردن صدا"
               enterKeyHint="search"
               autoComplete="off"
@@ -148,30 +151,37 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
             />
             {query && (
               <button type="button" className={styles.clear} onClick={() => (setQuery(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18" />
                 </svg>
               </button>
             )}
           </label>
-          <div className={styles.shelves} role="tablist" aria-label="وضعیت صداها">
-            {SHELVES.map((s) => (
-              <button key={s.id} type="button" role="tab" aria-selected={shelf === s.id} className={styles.shelf} data-alert={s.id === 'waiting' && counts.waiting > 0 && !query ? true : undefined} onClick={() => pickShelf(s.id)}>
-                {s.label}
-                <span className="num">{faNum(counts[s.id])}</span>
-              </button>
-            ))}
-          </div>
         </div>
 
+        <div className={styles.shelves} role="tablist" aria-label="وضعیت صداها">
+          {SHELVES.map((s) => (
+            <button key={s.id} type="button" role="tab" aria-selected={shelf === s.id} className={styles.shelf} data-alert={s.id === 'waiting' && counts.waiting > 0 && !query.trim() ? true : undefined} onClick={() => pickShelf(s.id)}>
+              <span className={styles.shelfName}>{s.label}</span>
+              <span className={styles.shelfCount}>{faNum(counts[s.id])}</span>
+            </button>
+          ))}
+        </div>
+
+        <p className={styles.tips}>
+          <kbd>فاصله</kbd> پخش و توقف • <kbd>/</kbd> جستجو • <kbd>Esc</kbd> بستن
+        </p>
+      </div>
+
+      <section className={styles.list} aria-label={SHELVES.find((s) => s.id === shelf)!.label}>
         {query.trim() && listed.length > 0 && <p className={styles.found}>{faNum(listed.length)} صدا پیدا شد</p>}
 
         {listed.length ? (
-          <ul className={styles.rows} aria-label={SHELVES.find((s) => s.id === shelf)!.label}>
+          <ul className={styles.rows}>
             {listed.map((v) => (
               <li key={v.id} className={styles.item} data-open={openId === v.id || undefined}>
                 <Row v={v} open={openId === v.id} playing={audio.id === v.id && audio.playing} onPlay={() => audio.toggle(v)} onOpen={() => toggleRow(v)} showStatus={shelf === 'wall' || Boolean(query.trim())} />
-                {!wide && openId === v.id && detail(v)}
+                {openId === v.id && detail(v)}
               </li>
             ))}
           </ul>
@@ -201,9 +211,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         ) : (
           <p className={styles.none}>{shelf === 'wall' ? 'هنوز صدایی روی دیوار نیست.' : shelf === 'featured' ? 'هنوز صدایی برگزیده نشده.' : 'این قفسه خالی است.'}</p>
         )}
-      </div>
-
-      {wide && <aside className={styles.side}>{open ? detail(open) : <p className={styles.pick}>یک صدا را از فهرست باز کن.</p>}</aside>}
+      </section>
       {toast.view}
     </div>
   )
@@ -212,6 +220,8 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
 /* ------------------------------------------------------------------ one row */
 
 function Row({ v, open, playing, showStatus, onPlay, onOpen }: { v: BoothVoice; open: boolean; playing: boolean; showStatus: boolean; onPlay: () => void; onOpen: () => void }) {
+  // one small word beside the title: the shelf it sits on (when the list mixes shelves), or what to know before deciding
+  const mark = showStatus && v.status !== 'approved' ? { s: v.status, word: STATUS_WORD[v.status] } : !v.consent && v.status === 'pending' ? { s: 'private', word: 'فقط برای کافه' } : v.photo ? { s: 'photo', word: 'عکس' } : null
   return (
     <div className={styles.row} style={{ '--mood': inkOf(v) } as React.CSSProperties}>
       <button type="button" className={styles.play} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
@@ -227,25 +237,22 @@ function Row({ v, open, playing, showStatus, onPlay, onOpen }: { v: BoothVoice; 
         )}
       </button>
       <button type="button" className={styles.rowMain} onClick={onOpen} aria-expanded={open}>
-        <span className={styles.rowTitle}>{nameOf(v)}</span>
+        <span className={styles.rowTop}>
+          <span className={styles.rowTitle}>{nameOf(v)}</span>
+          {mark && (
+            <span className={styles.mark} data-s={mark.s}>
+              {mark.word}
+            </span>
+          )}
+        </span>
         <span className={styles.rowMeta}>
           {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood} • {THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme} • <span className="num">{formatDuration(v.durationMs)}</span> • {day.format(new Date(v.at))}
           {v.name && v.title && <> • {v.name}</>}
         </span>
+        <svg className={styles.chev} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       </button>
-      {showStatus && v.status !== 'approved' ? (
-        <span className={styles.mark} data-s={v.status}>
-          {STATUS_WORD[v.status]}
-        </span>
-      ) : !v.consent && v.status === 'pending' ? (
-        <span className={styles.mark} data-s="private">
-          فقط برای کافه
-        </span>
-      ) : v.photo ? (
-        <span className={styles.mark} data-s="photo">
-          عکس
-        </span>
-      ) : null}
     </div>
   )
 }
@@ -278,26 +285,10 @@ function Detail({
   const playing = audio.id === v.id && audio.playing
   return (
     <section className={styles.detail} aria-label={nameOf(v)} style={{ '--mood': wave } as React.CSSProperties}>
-      <header className={styles.detailHead}>
-        <button type="button" className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
-          {playing ? (
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-              <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-            </svg>
-          )}
-        </button>
-        <div className={styles.detailText}>
-          <h3 className={styles.detailTitle}>{nameOf(v)}</h3>
-          <time className={styles.when} dateTime={v.at}>
-            {moment.format(new Date(v.at))}
-          </time>
-        </div>
-      </header>
+      <time className={styles.when} dateTime={v.at}>
+        {moment.format(new Date(v.at))}
+        {v.name && ` • ${v.name}`}
+      </time>
       <div className={styles.wave} dir="ltr" onPointerDown={(e) => audio.id === v.id && audio.seek((e.clientX - e.currentTarget.getBoundingClientRect().left) / e.currentTarget.clientWidth)}>
         <Waveform peaks={v.peaks} progress={audio.id === v.id ? audio.progress : 0} color={wave} rest={`color-mix(in oklab, ${wave} 28%, transparent)`} height={64} />
       </div>
@@ -384,19 +375,6 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
 }
 
 /* ------------------------------------------------------------------ helpers */
-
-/** A wide screen (the list and the open voice side by side). */
-function useWide() {
-  const [wide, setWide] = useState(false)
-  useEffect(() => {
-    const mq = matchMedia('(min-width: 1024px)')
-    const on = () => setWide(mq.matches)
-    on()
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  return wide
-}
 
 /** One audio channel for the room. */
 function useAudio() {

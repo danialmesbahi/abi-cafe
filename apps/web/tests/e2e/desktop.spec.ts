@@ -40,6 +40,10 @@ test('desktop home: full composition renders every section', async ({ page }) =>
   for (const name of ['امروز این‌ها را بچش', 'یک صفحه بگذار', 'دیوار را روشن کن', 'یک نفر پشت خط است']) {
     await expect(page.getByRole('heading', { name })).toBeVisible()
   }
+  // the phone card: your own voice above the tear, the shelf of the others below it
+  const corner = page.locator('section[data-slot="phone"]')
+  await expect(corner.getByRole('link', { name: 'حرفت را بزن' })).toHaveAttribute('href', '/voices/record')
+  await expect(corner.getByRole('link', { name: /بقیه صداها را بشنو/ })).toHaveAttribute('href', '/voices')
   // the journal starts off in the engine room and shows only with posts
   if (await page.locator('section[data-slot="journal"]').count()) {
     await expect(page.getByRole('heading', { name: 'تازه‌ها از آبی' })).toBeVisible()

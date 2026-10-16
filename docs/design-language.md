@@ -161,10 +161,14 @@ Four materials, each with one job and one share of a screen:
   corner drawn from `references/12-14.jpg` (`/brand/voices/corner2-*`, prompt `prompt-voices-corner-2.txt`): two
   empty bentwood armchairs, the walnut slab, the palm painting, the red phone. The handset is its own layer cut
   from the same drawing and the coiled cord is drawn in code, so it stays attached. The phone rings with a guest on
-  the line (unheard voices first, `readHeard` in `tapes.ts`); «گوشی را بردار» lifts the handset and plays the
-  voice in place. When it ends nothing plays on its own: the empty chair («جای تو اینجاست») asks the guest to
-  answer with their own voice. Phones see the drawing cut to 4:3 around the table; wide screens see it whole
-  beside the panel.
+  the line (unheard voices first, `readHeard` in `tapes.ts`). Who is calling sits on the drawing itself, in a
+  dark incoming-call strip on the floor under the table (cue, name, title, mood, length; the round cream key
+  lifts the handset, the strip then shows the waveform). The empty armchair is named «جای تو» on the drawing.
+  Beside it (under it on phones) is one phone card torn in two, never two look-alike boxes: «نوبت توست» with
+  the red «حرفت را بزن» key above the perforation, and below it a navy stub whose whole face links to
+  `/voices`, its cover three cassettes off that shelf fanned like cards. When a voice ends nothing plays on its
+  own; the chair label and the card ask for an answer. Phones see the drawing square around the table; wide
+  screens see it 3:2 with the card as tall as the drawing.
 - **«نظرت را بگو»** (the homepage's survey, `modules/surveys/components/HomeAsk`): the bamboo napkin box from
   the café's tables (`references/15.jpg`), drawn in code, with one napkin pulled out and the chosen survey's first
   question written on it in Lalezar, a saffron pencil across its foot. A mood, single-choice or rating question is

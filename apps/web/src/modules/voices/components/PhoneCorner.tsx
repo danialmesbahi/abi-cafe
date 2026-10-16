@@ -8,6 +8,7 @@ import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { lineUp, markHeard, readHeard } from '../tapes'
 import { setVoiceSteps, toggleVoice, usePlayer } from './player'
+import { Cassette } from './Cassette'
 import { nameOf, titleOf } from './TapeDeck'
 import s from './phonecorner.module.css'
 
@@ -127,6 +128,17 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
   const up = state === 'talking' || state === 'held'
   const name = current ? nameOf(current) : ''
 
+  // the shelf's cover: the next tapes on /voices, in their own mood shells
+  const others = order.filter((v) => v.id !== current?.id)
+  const tapes = (others.length ? others : order).slice(0, 3)
+  const names = [...new Set(others.map((v) => v.displayName).filter(Boolean))]
+  const shelfLine =
+    names.length === 0
+      ? 'قفسه نوارهای مهمان‌های آبی'
+      : names.length === 1
+        ? `${names[0]} هم پشت خط است`
+        : `${names[0]}، ${names[1]}${names.length > 2 ? ' و دیگران' : ''} پشت خط‌اند`
+
   return (
     <div className={s.corner} data-state={state}>
       <div className={s.scene}>
@@ -165,84 +177,108 @@ export function PhoneCorner({ voices }: { voices: PublicVoice[] }) {
             </g>
           </svg>
         </div>
-      </div>
 
-      <div className={s.panel}>
-        <section className={s.line} aria-label="پشت خط">
+        {/* the empty chair across the table: the guest's own seat */}
+        <span className={s.chair} aria-hidden="true">
+          {state === 'done' ? 'جواب بده' : 'جای تو'}
+        </span>
+
+        {/* the incoming call: who is on the line, on the drawing itself */}
+        <section className={s.call} aria-label="پشت خط">
           {current ? (
             <>
-              <p className={s.cue} role="status">
-                <span className={s.cueDot} aria-hidden="true" />
-                {state === 'ringing' && 'زنگ می‌زند…'}
-                {state === 'talking' && 'پشت خط است'}
-                {state === 'held' && 'گوشی دستت است'}
-                {state === 'done' && 'حرفش تمام شد'}
-              </p>
-              <p className={s.caller}>{name}</p>
-              <p className={s.about}>
-                <span className={s.title}>«{titleOf(current)}»</span>
-                <span className={s.mood} style={{ '--shell': MOOD_TAPE[current.mood] } as React.CSSProperties}>
-                  {MOOD_LABELS[current.mood]}
-                </span>
-                <span className="num">{formatDuration(current.durationMs)}</span>
-              </p>
-              {up && (
-                <div className={s.voice} dir="ltr">
-                  <Waveform peaks={current.peaks} progress={p.progress} height={36} color="var(--abi-900)" rest="rgb(27 37 99 / 0.16)" />
-                  <span className="num">{formatDuration(p.progress * current.durationMs)}</span>
-                </div>
-              )}
-              <div className={s.keys}>
-                <button type="button" className={`btn ${state === 'talking' ? 'btn--ghost' : ''}`} onClick={pickUp} aria-pressed={playing}>
-                  {state === 'talking' ? (
-                    <>
-                      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-                      </svg>
-                      یک لحظه
-                    </>
-                  ) : (
-                    <>
-                      <HandsetIcon />
-                      {state === 'held' ? 'ادامه بده' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
-                    </>
-                  )}
-                </button>
-                {order.length > 1 && (
-                  <button type="button" className={`link-ink ${s.textKey}`} onClick={() => next(1)}>
-                    {state === 'ringing' ? 'یک نفر دیگر' : 'نفر بعدی'}
-                  </button>
+              <button
+                type="button"
+                className={`btn btn--round ${state === 'talking' ? 'btn--ghost-light' : 'btn--cream'} ${s.answer}`}
+                onClick={pickUp}
+                aria-pressed={playing}
+                aria-label={state === 'talking' ? 'یک لحظه' : state === 'held' ? 'ادامه بده' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
+              >
+                {state === 'talking' ? (
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+                  </svg>
+                ) : state === 'done' ? (
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <HandsetIcon />
+                )}
+              </button>
+              <div className={s.who}>
+                <p className={s.cue} role="status">
+                  <span className={s.cueDot} aria-hidden="true" />
+                  {state === 'ringing' && 'زنگ می‌زند…'}
+                  {state === 'talking' && 'پشت خط است'}
+                  {state === 'held' && 'گوشی دستت است'}
+                  {state === 'done' && 'حرفش تمام شد'}
+                </p>
+                <p className={s.caller}>{name}</p>
+                {up ? (
+                  <div className={s.voice} dir="ltr">
+                    <Waveform peaks={current.peaks} progress={p.progress} height={26} color="#fff" rest="rgb(255 255 255 / 0.28)" />
+                    <span className="num">{formatDuration(p.progress * current.durationMs)}</span>
+                  </div>
+                ) : (
+                  <p className={s.about}>
+                    <span className={s.title}>«{titleOf(current)}»</span>
+                    <span className={s.mood} style={{ '--shell': MOOD_TAPE[current.mood] } as React.CSSProperties}>
+                      {MOOD_LABELS[current.mood]}
+                    </span>
+                    <span className="num">{formatDuration(current.durationMs)}</span>
+                  </p>
                 )}
               </div>
+              {order.length > 1 && (
+                <button type="button" className={`btn btn--round btn--ghost-light ${s.skip}`} onClick={() => next(1)} aria-label="نفر بعدی">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              )}
             </>
           ) : (
-            <>
+            <div className={s.who}>
               <p className={s.cue}>هنوز کسی زنگ نزده</p>
               <p className={s.caller}>اولین صدا مال تو باشد</p>
-            </>
+            </div>
           )}
         </section>
+      </div>
 
-        {/* the empty chair: the guest's own turn */}
-        <section className={s.seat} aria-labelledby="seat-title">
-          <div className={s.seatWords}>
-            <p className={s.cue}>{state === 'done' ? `جواب ${name} را بده` : 'صندلی خالی'}</p>
-            <h3 id="seat-title" className={s.seatTitle}>
-              جای تو اینجاست
-            </h3>
-            <p className={s.seatText}>یک خاطره، یک حس، یا یک سلام به آبی؛ چند ثانیه کافی است.</p>
-          </div>
-          <Link href="/voices/record" className="btn btn--red">
+      {/* the phone card: your turn above the tear, the shelf of the other voices below it */}
+      <div className={s.ticket}>
+        <section className={s.turn} aria-labelledby="seat-title">
+          <p className={s.turnCue}>{state === 'done' ? `جواب ${name} را بده` : 'صندلی روبه‌رو خالی است'}</p>
+          <h3 id="seat-title" className={s.turnTitle}>
+            نوبت توست
+          </h3>
+          <p className={s.turnText}>یک خاطره، یک حس، یا یک سلام به آبی؛ چند ثانیه کافی است.</p>
+          <Link href="/voices/record" className={`btn btn--red ${s.record}`}>
             <span className={s.recDot} aria-hidden="true" />
-            تو هم حرفت را بزن
+            حرفت را بزن
           </Link>
         </section>
-
-        {order.length > 0 && (
-          <Link href="/voices" className={`link-ink ${s.all}`}>
-            همه صداها را بشنو
-          </Link>
-        )}
+        <div className={s.tear} aria-hidden="true" />
+        <Link href="/voices" className={s.shelf}>
+          <span className={s.tapes} aria-hidden="true">
+            {tapes.length ? (
+              tapes.map((v) => <Cassette key={v.id} shell={MOOD_TAPE[v.mood]} title={titleOf(v)} name={nameOf(v)} photo={v.photo?.url} className={s.tape} />)
+            ) : (
+              <Cassette shell="var(--cream)" blank className={s.tape} />
+            )}
+          </span>
+          <span className={s.shelfWords}>
+            <span className={s.shelfTitle}>بقیه صداها را بشنو</span>
+            <span className={s.shelfLine}>{shelfLine}</span>
+          </span>
+          <span className={s.go} aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </Link>
       </div>
     </div>
   )

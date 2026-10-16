@@ -7,15 +7,16 @@
 }
 @media (min-width: 960px) {
   .corner {
-    grid-template-columns: 1.4fr 1fr;
-    gap: var(--s5);
+    grid-template-columns: 1.55fr 1fr;
+    gap: var(--s4);
   }
 }
 
-/* the drawing: 4:3 from its middle on phones, whole (3:2) on wide screens */
+/* the drawing: square from its middle on phones (the call strip sits on the floor under the
+   table), whole (3:2) on wide screens */
 .scene {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: 28px;
   background: var(--paper);
@@ -32,7 +33,7 @@
 .stage {
   --z: 1.5625;
   --ox: 0.18;
-  --oy: 0.14;
+  --oy: 0.025;
   position: absolute;
   top: 0;
   left: 0;
@@ -142,24 +143,106 @@
   }
 }
 
-/* the panel: who is on the line, then the empty chair */
-.panel {
-  display: grid;
-  gap: var(--s2);
+/* the empty chair across the table, named on the drawing itself */
+.chair {
+  position: absolute;
+  top: 30%;
+  inset-inline-start: 2.5%;
+  padding: 0.15em 0.8em 0.25em;
+  border-radius: var(--r-pill);
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: 0 0 0 2px var(--abi-900);
+  font-size: var(--step--1);
+  font-weight: 800;
+  pointer-events: none;
+  transition:
+    background 300ms,
+    color 300ms;
 }
-.line,
-.seat {
+.chair::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 50%;
+  translate: 50% 1px;
+  border: 7px solid transparent;
+  border-block-start-color: var(--abi-900);
+  border-block-end: 0;
+}
+.corner[data-state='done'] .chair {
+  background: var(--red-ink);
+  color: #fff;
+}
+@media (min-width: 960px) {
+  .chair {
+    top: 33%;
+    inset-inline-start: 5%;
+  }
+}
+
+/* the incoming call: a dark strip along the bottom of the drawing, like a phone's own */
+.call {
+  position: absolute;
+  inset-inline: var(--s1);
+  bottom: var(--s1);
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 0.5rem;
+  padding-inline-end: 0.6rem;
   border-radius: 22px;
-  background: var(--cream-soft);
-  box-shadow:
-    0 0 0 2px var(--abi-900),
-    inset 0 0 0 4px var(--cream-soft),
-    inset 0 0 0 5px rgb(27 37 99 / 0.22);
-  padding: var(--s3);
+  background: rgb(14 18 56 / 0.9);
+  box-shadow: 0 14px 28px -16px rgb(14 18 56 / 0.7);
+  color: #fff;
 }
-.line {
+@media (min-width: 960px) {
+  .call {
+    inset-inline: 0;
+    margin-inline: auto;
+    bottom: var(--s3);
+    width: min(27rem, calc(100% - 2 * var(--s3)));
+    padding: 0.75rem;
+    padding-inline-end: 0.85rem;
+    gap: var(--s2);
+  }
+}
+.answer {
+  --btn-size: 3.25rem;
+}
+@media (min-width: 960px) {
+  .answer {
+    --btn-size: 3.5rem;
+  }
+}
+.answer::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--red);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='ringing'] .answer::after {
+    animation: halo 1.6s ease-out infinite;
+  }
+}
+@keyframes halo {
+  0% {
+    opacity: 0.9;
+    scale: 0.92;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+.who {
   display: grid;
-  gap: 0.55rem;
+  flex: 1;
+  min-width: 0;
 }
 .cue {
   display: inline-flex;
@@ -168,20 +251,18 @@
   margin: 0;
   font-size: var(--step--1);
   font-weight: 800;
-  color: var(--fg-muted);
+  color: var(--cream);
 }
 .cueDot {
   flex: none;
-  width: 0.62em;
-  height: 0.62em;
+  width: 0.6em;
+  height: 0.6em;
   border-radius: 50%;
   background: var(--red);
 }
 .corner[data-state='held'] .cueDot,
-.corner[data-state='done'] .cueDot,
-.corner[data-state='quiet'] .cueDot {
-  background: var(--sand);
-  box-shadow: 0 0 0 1.5px var(--abi-900);
+.corner[data-state='done'] .cueDot {
+  background: var(--cream);
 }
 @media (prefers-reduced-motion: no-preference) {
   .corner[data-state='ringing'] .cueDot,
@@ -191,29 +272,32 @@
 }
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 5px rgb(216 65 47 / 0.2);
+    box-shadow: 0 0 0 5px rgb(216 65 47 / 0.3);
   }
 }
 .caller {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--step-3);
-  line-height: 1.15;
-  color: var(--abi-900);
-  overflow-wrap: anywhere;
+  font-size: var(--step-1);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .about {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25em 0.9em;
+  gap: 0.8em;
   margin: 0;
   font-size: var(--step--1);
-  color: var(--fg-muted);
+  color: rgb(255 255 255 / 0.74);
+  white-space: nowrap;
+  min-width: 0;
 }
 .title {
-  font-weight: 700;
-  color: var(--abi-900);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mood {
   display: inline-flex;
@@ -222,63 +306,79 @@
 }
 .mood::before {
   content: '';
-  width: 0.62em;
-  height: 0.62em;
+  width: 0.6em;
+  height: 0.6em;
   border-radius: 50%;
   background: var(--shell);
-  box-shadow: 0 0 0 1.5px var(--abi-900);
+  box-shadow: 0 0 0 1.5px #fff;
 }
 .voice {
   display: flex;
   align-items: center;
-  gap: var(--s1);
+  gap: 0.6rem;
+  height: 1.75rem;
   font-size: var(--step--1);
-  color: var(--fg-muted);
+  color: rgb(255 255 255 / 0.8);
 }
 .voice svg {
   flex: 1;
   min-width: 0;
 }
-.keys {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s1) var(--s3);
-  margin-block-start: 0.35rem;
-}
-.textKey {
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
+.skip {
+  --btn-size: var(--tap);
 }
 
-.seat {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-}
-.seatWords {
+/* the phone card: «نوبت توست» above the tear, the shelf of the other voices below it. The two
+   halves are cut round where they meet and the card is inked by its own outline (drop shadows
+   on the whole card, so the line follows the cuts) */
+.ticket {
   display: grid;
-  gap: 0.2rem;
-  flex: 1 1 14rem;
+  filter: drop-shadow(0 2px 0 var(--abi-900)) drop-shadow(0 -2px 0 var(--abi-900)) drop-shadow(2px 0 0 var(--abi-900))
+    drop-shadow(-2px 0 0 var(--abi-900)) drop-shadow(0 18px 18px rgb(14 18 56 / 0.16));
 }
-.seatTitle {
+.turn,
+.shelf {
+  --cut: radial-gradient(circle at 0 var(--at), transparent 12px, #000 12.5px),
+    radial-gradient(circle at 100% var(--at), transparent 12px, #000 12.5px);
+  -webkit-mask: var(--cut);
+  -webkit-mask-composite: source-in;
+  mask: var(--cut);
+  mask-composite: intersect;
+}
+.turn {
+  --at: 100%;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+  padding: var(--s3) var(--s3) calc(var(--s3) + 0.25rem);
+  border-radius: 26px 26px 0 0;
+  background: #fff;
+}
+.turnCue {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+.corner[data-state='done'] .turnCue {
+  color: var(--red-ink);
+}
+.turnTitle {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--step-2);
-  line-height: 1.25;
+  line-height: 1.3;
   color: var(--abi-900);
 }
-.seatText {
+.turnText {
   margin: 0;
+  max-width: 36ch;
   color: var(--fg-muted);
   font-size: var(--step--1);
-  line-height: 1.8;
+  line-height: 1.85;
+}
+.record {
+  margin-block-start: var(--s1);
 }
 .recDot {
   width: 0.6em;
@@ -286,25 +386,152 @@
   border-radius: 50%;
   background: #fff;
 }
-/* a voice just ended: the empty chair asks for an answer */
-.corner[data-state='done'] .seat {
-  box-shadow:
-    0 0 0 2px var(--red-ink),
-    inset 0 0 0 4px var(--cream-soft),
-    inset 0 0 0 5px rgb(184 50 31 / 0.28);
-}
-.corner[data-state='done'] .seat .cue {
-  color: var(--red-ink);
+
+/* the perforation between the halves */
+.tear {
+  position: relative;
+  z-index: 1;
+  height: 0;
+  margin-inline: 18px;
+  border-block-start: 2px dashed var(--abi-50);
+  translate: 0 -1px;
 }
 
-.all {
-  justify-self: start;
-  margin-inline-start: var(--s1);
+.shelf {
+  --at: 0%;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3);
+  padding-block-start: calc(var(--s3) + 0.25rem);
+  border-radius: 0 0 26px 26px;
+  background: var(--abi-900);
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: -8px;
+}
+/* the cover: three tapes off the shelf on /voices, fanned like a hand of cards */
+.tapes {
+  position: relative;
+  flex: none;
+  width: 5.3rem;
+  height: 3.9rem;
+}
+@media (min-width: 400px) {
+  .tapes {
+    width: 6.2rem;
+    height: 4.4rem;
+  }
+}
+.tape {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.5rem;
+  width: 4.3rem;
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.tape:nth-child(1) {
+  z-index: 3;
+  transform: rotate(-7deg);
+}
+.tape:nth-child(2) {
+  z-index: 2;
+  transform: translate(-0.55rem, -0.35rem) rotate(4deg);
+}
+.tape:nth-child(3) {
+  z-index: 1;
+  transform: translate(-1.1rem, -0.6rem) rotate(13deg);
+}
+@media (hover: hover) {
+  .shelf:hover .tape:nth-child(1) {
+    transform: translateY(-0.2rem) rotate(-10deg);
+  }
+  .shelf:hover .tape:nth-child(2) {
+    transform: translate(-0.9rem, -0.55rem) rotate(4deg);
+  }
+  .shelf:hover .tape:nth-child(3) {
+    transform: translate(-1.7rem, -0.75rem) rotate(17deg);
+  }
+}
+.shelfWords {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.1rem;
+}
+.shelfTitle {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+.shelfLine {
+  font-size: var(--step--1);
+  line-height: 1.7;
+  color: rgb(255 255 255 / 0.78);
+}
+.go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--abi-900);
+  transition: scale 200ms var(--ease-light);
+}
+.shelf:hover .go {
+  scale: 1.08;
+}
+.shelf:active .go {
+  scale: 0.94;
 }
 
-@media (max-width: 759px) {
-  .line,
-  .seat {
-    padding: var(--s2) var(--s2) var(--s3);
+@media (min-width: 400px) {
+  .tape {
+    width: 5rem;
+  }
+}
+@media (min-width: 960px) {
+  /* the card stands as tall as the drawing beside it; «نوبت توست» takes the extra height */
+  .ticket {
+    align-self: stretch;
+    grid-template-rows: 1fr auto auto;
+  }
+  .turn {
+    align-content: center;
+  }
+  .shelf {
+    padding-block: calc(var(--s3) + 0.5rem) var(--s4);
+  }
+  .tapes {
+    width: 7.4rem;
+    height: 5.2rem;
+  }
+  .tape {
+    width: 6rem;
+  }
+  .go {
+    width: var(--tap);
+    height: var(--tap);
+  }
+}
+
+/* a narrow phone (SE): the whole stub is the link, so its arrow steps aside for the words */
+@media (max-width: 399px) {
+  .turn {
+    padding-inline: var(--s2);
+  }
+  .shelf {
+    gap: var(--s1);
+    padding-inline: var(--s2);
+  }
+  .go,
+  .mood {
+    display: none;
   }
 }

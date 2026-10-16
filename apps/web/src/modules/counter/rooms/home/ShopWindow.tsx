@@ -189,7 +189,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       <section data-slot="phone" className={o.elsewhere} data-k="phone" aria-label="گوشه تلفن">
         <h3 className={o.elsewhereTitle}>گوشه تلفن</h3>
         <p>
-          تلفن قرمز گوشه کافه با صدای مهمان‌ها زنگ می‌زند (صداهایی که در اتاق <Link href="/counter/voices">صداها</Link> برای همه گذاشته شده‌اند) و صندلی خالی کنارش دعوت به گذاشتن پیام صوتی است.
+          تلفن قرمز گوشه کافه با صدای مهمان‌ها زنگ می‌زند (صداهایی که در اتاق <Link href="/counter/voices">صداها</Link> برای همه گذاشته شده‌اند)؛ کارت کنارش مهمان را به گذاشتن صدای خودش و شنیدن بقیه صداها دعوت می‌کند.
         </p>
       </section>
       </HomeFlow>

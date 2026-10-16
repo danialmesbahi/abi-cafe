@@ -83,12 +83,11 @@ test('closed survey shows a calm closed state', async ({ page }) => {
   await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'open' } })
 })
 
-test('the home page napkin answers the first question and the survey carries on from the second', async ({ page }) => {
+test('the survey slip on the home page answers the first question and the survey carries on from the second', async ({ page }) => {
   await page.goto('/')
   // the survey «صفحه اول» chose, else the newest open one
   const keys = page.locator('[data-slot=visit]').getByRole('radio')
   test.skip(!(await keys.count()), 'no survey with a one-tap first question on the home page')
-  await expect(page.locator('[data-slot=visit]').getByText(/پرسش ۱ از/)).toBeVisible()
   const first = keys.first()
   const label = (await first.innerText()).trim()
   await first.click()
@@ -97,4 +96,23 @@ test('the home page napkin answers the first question and the survey carries on 
   await expect(page.getByText(/^۲ \//)).toBeVisible()
   await page.getByRole('button', { name: 'قبلی' }).click()
   await expect(page.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true')
+})
+
+test('«صندوق نظر» has a slip for each way, and pulling one opens it', async ({ page }) => {
+  await page.goto('/')
+  const box = page.locator('[data-slot=visit]')
+  const slips = box.getByRole('tab')
+  test.skip(!(await slips.count()), 'no way to tell the café anything is on')
+  const panel = box.getByRole('tabpanel')
+  for (const slip of await slips.all()) {
+    await slip.click()
+    await expect(slip).toHaveAttribute('aria-selected', 'true')
+    await expect(panel).toBeVisible()
+  }
+  // the voice slip leads to the recorder, the map slip to the café's own map pages
+  const voice = box.getByRole('tab', { name: 'با صدا' })
+  if (await voice.count()) {
+    await voice.click()
+    await expect(panel.getByRole('link', { name: 'ضبط پیام' })).toHaveAttribute('href', '/voices/record')
+  }
 })

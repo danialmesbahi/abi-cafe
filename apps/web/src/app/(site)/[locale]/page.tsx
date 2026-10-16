@@ -96,7 +96,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 2 · Today's picks: seasonal items as compact night-blue cards under the title, then the
           day's choices as the menu's own cards (the hero stays the only full-width moment) */}
       <section data-slot="today" className={styles.today} aria-labelledby="today-title">
-        <div className="wrap">
+        <div className="wrap" data-reveal>
           <header className={styles.head}>
             <div className={styles.headText}>
               <p className="kicker">پیشنهاد امروز</p>
@@ -122,7 +122,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 3 · The gramophone */}
       {isOn('music') && (
       <section data-slot="music" id="music" className={styles.music} aria-labelledby="music-title">
-        <div className={`wrap ${styles.musicWrap}`}>
+        <div className={`wrap ${styles.musicWrap}`} data-reveal>
           <header className={styles.musicHead}>
             <p className={styles.musicKicker}>گرامافون آبی</p>
             <h2 id="music-title" className={`display ${styles.musicTitle}`}>
@@ -139,7 +139,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 4 · Light the wall */}
       <section data-slot="wall" className={styles.wallSection} aria-labelledby="wall-title">
-        <div className={`wrap ${styles.wallGrid}`}>
+        <div className={`wrap ${styles.wallGrid}`} data-reveal-kids>
           <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نه پرتره رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
             <p className={styles.wallKicker}>روی دیوار</p>
@@ -182,7 +182,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {journal.length > 0 && (
         <section data-slot="journal" className={styles.journal} aria-labelledby="journal-title">
           <div className="wrap">
-            <header className={styles.head}>
+            <header className={styles.head} data-reveal>
               <div>
                 <p className="kicker">مجله</p>
                 <h2 id="journal-title" className={styles.h2}>
@@ -193,7 +193,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 همه نوشته‌ها
               </Link>
             </header>
-            <div className={styles.journalGrid}>
+            <div className={styles.journalGrid} data-reveal-kids>
               {journal.map((p, i) => (
                 <PostCard key={p.id} post={p} variant={i === 0 ? 'default' : 'row'} />
               ))}
@@ -204,7 +204,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* 7 · Visit + survey */}
       <section data-slot="visit" className={styles.visit} aria-labelledby="visit-title">
-        <div className={`wrap ${styles.visitGrid}`}>
+        <div className={`wrap ${styles.visitGrid}`} data-reveal-kids>
           <div className={styles.visitCard}>
             <p className={styles.visitKicker}>سر بزنید</p>
             <h2 id="visit-title" className={styles.visitTitle}>

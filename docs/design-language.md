@@ -95,6 +95,14 @@ Four materials, each with one job and one share of a screen:
   cream signboard with its navy ink outline (the header, the menu's bar).
 - **Motion**: only transforms and opacity. Things that land overshoot a little (stamp);
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
+- **Arrival** (`ui/SiteMotion.tsx`, public site only): a lazy picture fades in when it lands; one
+  from the media library (an item, a guest's photo) holds its box meanwhile with a faint tide
+  (sky-tinted paper, thin wave lines, breathing), never a grey shimmer. Eager pictures (the hero,
+  the first cards) are never touched. Blocks marked `data-reveal`, and the rows of a
+  `data-reveal-kids` list, rise into place as they come into view (only those that start below
+  the fold; rows a «more» key adds rise in turn); after a link the next page settles in
+  (opacity only). No page-wide loading screens: the staff rooms keep only their own loading
+  states.
 - **Phones first**: every control is at least 44px, sticky UI follows the header's state,
   and Safari/WebKit is part of the test suite (`--project=iphone`).
 - **Every button is a key** (the hero's keys, `src/ui/HeroLinks`, are the model): a face on a

@@ -1,0 +1,151 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef } from 'react'
+
+/** Pictures that arrive late: lazy ones, not already there, without a placeholder of their own. */
+const LATE = 'img[loading="lazy"]'
+/** Blocks that rise into view, and lists whose rows rise one after another. */
+const REVEAL = '[data-reveal]'
+/** Pictures from the media library (directly, or through next/image). */
+const MEDIA = /prefix(=|%3D)media|api(\/|%2F)media/
+const KIDS = '[data-reveal-kids]'
+
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * The public site's own life (global.css → «arrival»), mounted once in the site layout:
+ * - a lazy picture still on its way fades in when it lands; a media-library picture (an item, a
+ *   guest's photo) meanwhile shows a faint blue tide (img[data-tide]) in the box it already
+ *   holds; pictures already there, or eager ones (the hero, the first cards), are never touched,
+ *   so nothing waits on this and nothing shifts;
+ * - blocks marked data-reveal (and the rows of a data-reveal-kids list) that start below the fold
+ *   rise into place when they come into view; rows added later (a «more» key) rise in turn;
+ * - after a tap on a link, the next page settles in (opacity only: a transform would move the
+ *   page's fixed parts).
+ * Only attributes React never writes are set (data-settle, data-shown), so re-renders keep them.
+ * With reduced motion pictures still get the tide (no animation) and nothing rises.
+ */
+export function SiteMotion() {
+  const path = usePathname()
+  const first = useRef(true)
+
+  useEffect(() => {
+    const motion = !still()
+    let mounted = false
+
+    const landed = (img: HTMLImageElement) => {
+      if (img.dataset.settle !== 'wait') return
+      img.dataset.settle = 'arrive'
+      window.setTimeout(() => {
+        if (img.dataset.settle !== 'arrive') return
+        delete img.dataset.settle
+        delete img.dataset.tide
+      }, 700)
+    }
+    const onLoad = (e: Event) => {
+      if (e.target instanceof HTMLImageElement) landed(e.target)
+    }
+    const watchImg = (img: HTMLImageElement) => {
+      if (img.complete || img.dataset.settle || img.closest('[data-settle-off]')) return
+      // next/image's own blurred placeholder, or a picture that already moves by itself
+      if (img.style.backgroundImage || getComputedStyle(img).animationName !== 'none') return
+      img.dataset.settle = 'wait'
+      // a guest's or the café's own picture (an item, a voice's photo, a sleeve) holds its box with
+      // the tide; the house's drawn pieces (season layers, footer art) just fade in when they land
+      if (MEDIA.test(img.getAttribute('src') ?? '')) img.dataset.tide = ''
+    }
+
+    // 'in' carries the rise's transition; 'there' hands the block back its own transitions (a hover)
+    const rise = (el: HTMLElement) => {
+      el.dataset.shown = 'in'
+      window.setTimeout(() => {
+        if (el.dataset.shown === 'in') el.dataset.shown = 'there'
+      }, 1200)
+    }
+    const io = motion
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue
+              const el = e.target as HTMLElement
+              rise(el)
+              io!.unobserve(el)
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px' },
+        )
+      : null
+    const below = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.94
+    const watchReveal = (el: HTMLElement, i = 0) => {
+      if (!io) return
+      // already waiting (the effect ran again, as React's strict mode does): watch it anew
+      if (el.dataset.shown === 'wait') return io.observe(el)
+      if (el.dataset.shown) return
+      if (below(el)) {
+        el.dataset.shown = 'wait'
+        el.style.setProperty('--shown-i', String(i % 6))
+        io.observe(el)
+      } else if (mounted) {
+        // added after the page settled (a «more» key) and already in sight: rises at once
+        el.style.setProperty('--shown-i', String(i % 6))
+        el.dataset.shown = 'wait'
+        requestAnimationFrame(() => requestAnimationFrame(() => rise(el)))
+      } else {
+        el.dataset.shown = 'there'
+      }
+    }
+    const watchKids = (list: Element) => {
+      let i = 0
+      for (const kid of Array.from(list.children)) {
+        if (kid instanceof HTMLElement && !kid.dataset.shown) watchReveal(kid, i++)
+      }
+    }
+
+    const scan = (root: ParentNode) => {
+      root.querySelectorAll<HTMLImageElement>(LATE).forEach(watchImg)
+      root.querySelectorAll<HTMLElement>(REVEAL).forEach((el) => watchReveal(el))
+      root.querySelectorAll(KIDS).forEach(watchKids)
+    }
+    scan(document)
+    mounted = true
+
+    const mo = new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.target instanceof Element && r.target.matches(KIDS)) watchKids(r.target)
+        r.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return
+          if (n.matches(LATE)) watchImg(n as HTMLImageElement)
+          if (n.matches(REVEAL)) watchReveal(n)
+          scan(n)
+        })
+      }
+    })
+    mo.observe(document.body, { childList: true, subtree: true })
+    document.addEventListener('load', onLoad, true)
+    document.addEventListener('error', onLoad, true)
+
+    return () => {
+      mo.disconnect()
+      io?.disconnect()
+      document.removeEventListener('load', onLoad, true)
+      document.removeEventListener('error', onLoad, true)
+    }
+  }, [])
+
+  // the next page settles in after a link was followed (not on the first load: the hero is the LCP)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (still()) return
+    const main = document.getElementById('main')
+    if (!main) return
+    main.dataset.arrive = ''
+    const t = window.setTimeout(() => delete main.dataset.arrive, 420)
+    return () => window.clearTimeout(t)
+  }, [path])
+
+  return null
+}

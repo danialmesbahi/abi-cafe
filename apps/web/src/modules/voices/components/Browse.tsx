@@ -110,7 +110,7 @@ export function Browse({
         </p>
       ) : (
         <>
-          <ol className={styles.list}>
+          <ol className={styles.list} data-reveal-kids>
             {list.slice(0, shown).map((v) => {
               const on = currentId === v.id
               const was = heard.has(v.id)

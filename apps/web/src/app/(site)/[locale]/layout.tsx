@@ -19,6 +19,7 @@ import { BackToTop } from '@/ui/BackToTop'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import { LiveRefresh } from '@/ui/LiveRefresh'
 import { ServiceWorker } from '@/ui/ServiceWorker'
+import { SiteMotion } from '@/ui/SiteMotion'
 import { siteWorker, swUrl } from '@/lib/pwa'
 import '@/styles/global.css'
 
@@ -88,6 +89,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <WebVitals />
         <ErrorWatch />
         <AppFeel />
+        <SiteMotion />
         <ServiceWorker url={swUrl('/sw.js', siteWorker())} scope="/" mode="auto" />
         <LiveRefresh rendered={Date.now()} />
         <KeyMagnet />

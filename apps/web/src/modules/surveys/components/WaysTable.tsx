@@ -11,7 +11,7 @@ export type Way =
   | { key: 'survey'; surveyId: string; slug: string; title: string; count: number; first?: PublicQuestion }
   | { key: 'voice'; minutes: number }
   | { key: 'map'; href: string; city: string }
-  | { key: 'insta'; handle: string; href: string; profile: string; name?: string; avatar?: string; posts?: string; followers?: string; following?: string }
+  | { key: 'insta'; handle: string; href: string; profile: string; city: string; name?: string; avatar?: string; posts?: string; followers?: string; following?: string }
 
 /**
  * «به آبی بگو»: a tile for each real way to tell the café something, side by side in one row so
@@ -105,7 +105,30 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
               {toFaDigits('0:00')} / {toFaDigits(`${way.minutes}:00`)}
             </span>
           </div>
-          <p className={styles.line}>بی‌نوشتن و بی‌اسم، فقط صدای خودت. خودت تصمیم می‌گیری فقط ما بشنویم یا همه.</p>
+          {/* three small promises, each in its own little frame */}
+          <ul className={styles.notes}>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7.5V12l3 2" />
+              </svg>
+              تا {toFaDigits(way.minutes)} دقیقه
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8.5" r="3.5" />
+                <path d="M5.5 19.5c1-3.4 3.6-5 6.5-5s5.5 1.6 6.5 5M4 4l16 16" />
+              </svg>
+              اسم لازم نیست
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5.5" y="10.5" width="13" height="9.5" rx="2" />
+                <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+              </svg>
+              پخش با اجازه تو
+            </li>
+          </ul>
           {/* the path, in order (wide screens, where the tile has the room) */}
           <ol className={styles.steps} aria-label="چطور">
             <li>گوشی را بردار</li>
@@ -126,32 +149,36 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
       ].filter((x): x is { n: string; label: string } => Boolean(x))
       return (
         <>
-          <InstaGlyph className={styles.glyph} />
           <p className={styles.wish}>جواب می‌خواهی؟</p>
           <h3 className={styles.h3}>در دایرکت بپرس</h3>
-          {/* the café's real profile, laid out as Instagram's own profile header, with its two keys */}
+          {/* the café's real page, laid out as Instagram's own profile: its top bar, picture beside its counts,
+              name and what it is, then its two keys */}
           <div className={styles.profile}>
+            <p className={styles.igBar}>
+              <InstaGlyph className={styles.igBarGlyph} />
+              <b className="latin" dir="ltr">
+                {way.handle}
+              </b>
+            </p>
             <div className={styles.profileTop}>
               <span className={styles.ring}>
                 <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={96} height={96} decoding="async" />
               </span>
-              <p className={styles.who}>
-                <b>{way.name ?? 'کافه آبی'}</b>
-                <small className="latin" dir="ltr">
-                  @{way.handle}
-                </small>
-              </p>
+              {stats.length > 0 && (
+                <dl className={styles.stats}>
+                  {stats.map((s) => (
+                    <div key={s.label}>
+                      <dt>{s.label}</dt>
+                      <dd>{toFaDigits(s.n)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
-            {stats.length > 0 && (
-              <dl className={styles.stats}>
-                {stats.map((s) => (
-                  <div key={s.label}>
-                    <dt>{s.label}</dt>
-                    <dd>{toFaDigits(s.n)}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
+            <p className={styles.who}>
+              <b>{way.name ?? 'کافه آبی'}</b>
+              <small>کافه گالری در {way.city}</small>
+            </p>
             <div className={styles.profileKeys}>
               <a href={way.href} className={`btn ${styles.igKey}`} rel="noopener" target="_blank">
                 <svg className={styles.keyGlyph} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true">

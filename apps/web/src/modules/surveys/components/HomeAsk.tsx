@@ -20,7 +20,7 @@ export async function HomeAsk({ survey, voices, site, titleId }: { survey?: Publ
     ...(survey ? [{ key: 'survey' as const, surveyId: survey.id, slug: survey.slug, title: survey.title, count: survey.questions.length, first: first && isAskable(first) ? first : undefined }] : []),
     ...(voices ? [{ key: 'voice' as const, minutes: Math.round(VOICE_LIMITS.maxDurationMs / 60_000) }] : []),
     { key: 'map' as const, href: review, city },
-    ...(site.instagram ? [await instaWay(site.instagram)] : []),
+    ...(site.instagram ? [await instaWay(site.instagram, city)] : []),
   ]
   if (!ways.length) return null
 
@@ -40,12 +40,13 @@ export async function HomeAsk({ survey, voices, site, titleId }: { survey?: Publ
  * Instagram as the café's real profile: its picture (always through our own origin, which falls back
  * to the last saved copy) and its display name as Instagram has it, else the one it had when saved.
  */
-async function instaWay(raw: string): Promise<Way> {
+async function instaWay(raw: string, city: string): Promise<Way> {
   const profile = await getInstagramProfile(raw)
   const handle = raw.replace(/^@/, '')
   return {
     key: 'insta',
     handle,
+    city,
     href: instagramDm(handle),
     profile: `https://www.instagram.com/${encodeURIComponent(handle)}/`,
     name: profile?.name ?? 'گالری کافه آبی',

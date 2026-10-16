@@ -191,11 +191,12 @@ Four materials, each with one job and one share of a screen:
   edge, its first question answered in place with the site's toggles, then the survey opens on its second
   (`surveys/handoff.ts`). The voice: cream; the recorder the key opens, drawn at rest (a cassette the size of a word, from
   the voices page's tapes, the site's `Waveform`, «۰:۰۰ / ۳:۰۰»; on hover its reels turn and the line fills with
-  red), a warm line in place of facts («بی‌نوشتن و بی‌اسم، فقط صدای خودت…»), the three steps numbered on wide screens,
+  red), three small promises in their own little frames, each with its sign («تا ۳ دقیقه», «اسم لازم نیست»,
+  «پخش با اجازه تو»), the three steps numbered on wide screens,
   and the red phone drawn twice, at rest and picked up (`phone-rest`/`phone-up`), crossfaded on hover or focus and on
   touch as the tile scrolls in. Instagram: sky, its own glyph on its own gradient, and the café's real profile laid out
-  as Instagram's profile header: its picture in the story ring, its display name and handle, its posts, followers and
-  following (shown only when Instagram answered), and the two keys «پیام» (the DM, with the send arrow) and «دنبال
+  as Instagram's own profile: its top bar (Instagram's glyph and the handle), its picture in the story ring beside its
+  posts, followers and following (shown only when Instagram answered), its display name and «کافه گالری در بوشهر», and the two keys «پیام» (the DM, with the send arrow) and «دنبال
   کردن», all read from the
   public profile page (`modules/site/instagram.ts`, kept 12 hours, served from `/api/public/instagram/avatar` because
   Instagram's links expire and Instagram is filtered in Iran; when it cannot be reached, the last saved copy stands in).

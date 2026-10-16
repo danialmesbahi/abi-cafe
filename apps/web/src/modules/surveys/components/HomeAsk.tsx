@@ -47,10 +47,12 @@ async function instaWay(raw: string): Promise<Way> {
     key: 'insta',
     handle,
     href: instagramDm(handle),
+    profile: `https://www.instagram.com/${encodeURIComponent(handle)}/`,
     name: profile?.name ?? 'گالری کافه آبی',
     avatar: '/api/public/instagram/avatar',
     // the counts only when Instagram answered: never a stale or made-up number
     posts: profile?.posts,
     followers: profile?.followers,
+    following: profile?.following,
   }
 }

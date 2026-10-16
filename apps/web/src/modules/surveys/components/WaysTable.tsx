@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { Cassette } from '@/modules/voices/components/Cassette'
+import { Waveform } from '@/ui/Waveform'
 import type { PublicQuestion } from '../queries'
 import { FirstAsk } from './FirstAsk'
 import styles from './waysTable.module.css'
@@ -11,7 +11,7 @@ export type Way =
   | { key: 'survey'; surveyId: string; slug: string; title: string; count: number; first?: PublicQuestion }
   | { key: 'voice'; minutes: number }
   | { key: 'map'; href: string; city: string }
-  | { key: 'insta'; handle: string; href: string; name?: string; avatar?: string; posts?: string; followers?: string }
+  | { key: 'insta'; handle: string; href: string; profile: string; name?: string; avatar?: string; posts?: string; followers?: string; following?: string }
 
 /**
  * «به آبی بگو»: a tile for each real way to tell the café something, side by side in one row so
@@ -93,59 +93,104 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
           <Phone />
           <p className={styles.wish}>حرفت در نوشتن جا نمی‌شود؟</p>
           <h3 className={styles.h3}>با صدای خودت بگو</h3>
-          <p className={styles.text}>
-            گوشی را بردار و همان‌طور که پشت میز حرف می‌زنی، برای ما بگو؛ تا {toFaDigits(way.minutes)} دقیقه. بعد خودت گوش می‌دهی و اگر خواستی، در «صداهای آبی» هم پخش
-            می‌شود.
-          </p>
-          {/* the blank tape the recorder will fill, as on the voices page; its reels turn when the tile is touched */}
-          <div className={styles.tape} aria-hidden="true">
-            <Cassette shell="var(--cream)" blank />
+          {/* the recorder the key opens, drawn at rest: a little cassette of the voices page, the site's own
+              waveform, the time it allows; touched, the reels turn and the line fills with red */}
+          <div className={styles.recorder} aria-hidden="true">
+            <MiniTape />
+            <span className={styles.wave}>
+              <Waveform peaks={PEAKS} height={28} className={styles.waveRest} />
+              <Waveform peaks={PEAKS} height={28} color="var(--red)" rest="var(--red)" className={styles.waveInk} />
+            </span>
+            <span className={styles.recTime}>
+              {toFaDigits('0:00')} / {toFaDigits(`${way.minutes}:00`)}
+            </span>
           </div>
+          <p className={styles.line}>بی‌نوشتن و بی‌اسم، فقط صدای خودت. خودت تصمیم می‌گیری فقط ما بشنویم یا همه.</p>
+          {/* the path, in order (wide screens, where the tile has the room) */}
+          <ol className={styles.steps} aria-label="چطور">
+            <li>گوشی را بردار</li>
+            <li>حرفت را بزن</li>
+            <li>گوش بده و بفرست</li>
+          </ol>
           <Link href="/voices/record" className={`btn btn--clay ${styles.key} ${styles.stretch}`}>
             <span className={styles.keyDot} aria-hidden="true" />
             گوشی را بردار
           </Link>
         </>
       )
-    case 'insta':
+    case 'insta': {
+      const stats = [
+        way.posts && { n: way.posts, label: 'پست' },
+        way.followers && { n: way.followers, label: 'دنبال‌کننده' },
+        way.following && { n: way.following, label: 'دنبال‌شده' },
+      ].filter((x): x is { n: string; label: string } => Boolean(x))
       return (
         <>
           <InstaGlyph className={styles.glyph} />
           <p className={styles.wish}>جواب می‌خواهی؟</p>
           <h3 className={styles.h3}>در دایرکت بپرس</h3>
-          {/* a new direct message as Instagram opens one: the café's real profile, then the message bar */}
-          <div className={styles.dm}>
-            <div className={styles.dmIntro}>
+          {/* the café's real profile, laid out as Instagram's own profile header, with its two keys */}
+          <div className={styles.profile}>
+            <div className={styles.profileTop}>
               <span className={styles.ring}>
                 <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={96} height={96} decoding="async" />
               </span>
-              <b className={styles.dmName}>{way.name ?? 'کافه آبی'}</b>
-              <span className={styles.dmMeta}>
-                <span className="latin" dir="ltr">
-                  {way.handle}
-                </span>{' '}
-                • اینستاگرام
-              </span>
-              {(way.followers || way.posts) && (
-                <span className={styles.dmMeta}>
-                  {[way.followers && `${toFaDigits(way.followers)} دنبال‌کننده`, way.posts && `${toFaDigits(way.posts)} پست`].filter(Boolean).join(' • ')}
-                </span>
-              )}
+              <p className={styles.who}>
+                <b>{way.name ?? 'کافه آبی'}</b>
+                <small className="latin" dir="ltr">
+                  @{way.handle}
+                </small>
+              </p>
             </div>
-            <a href={way.href} className={`${styles.compose} ${styles.stretch}`} rel="noopener" target="_blank" data-key>
-              <span className={styles.composeText}>پیام برای {way.name ?? 'آبی'}…</span>
-              <span className={styles.send} aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round">
+            {stats.length > 0 && (
+              <dl className={styles.stats}>
+                {stats.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd>{toFaDigits(s.n)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className={styles.profileKeys}>
+              <a href={way.href} className={`btn ${styles.igKey}`} rel="noopener" target="_blank">
+                <svg className={styles.keyGlyph} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true">
                   <path d="M22 3 9.2 11.6M22 3l-7.5 18-3.3-8.1L3 9.5 22 3Z" />
                 </svg>
-              </span>
-            </a>
+                پیام
+              </a>
+              <a href={way.profile} className={`btn btn--cream ${styles.igKey}`} rel="noopener" target="_blank">
+                دنبال کردن
+              </a>
+            </div>
           </div>
-          <p className={styles.next}>سؤال، پیشنهاد یا هر حرفی؛ جوابش را خود ما در اینستاگرام می‌دهیم.</p>
+          <p className={styles.next}>پیامت مستقیم به دایرکت آبی می‌رسد و جوابت را همان‌جا می‌گیری.</p>
         </>
       )
+    }
   }
 }
+
+/** A cassette the size of a word, from the voices page's tapes: its two reels turn when the tile is touched. */
+function MiniTape() {
+  return (
+    <svg className={styles.miniTape} viewBox="0 0 48 30" aria-hidden="true">
+      <rect x="1" y="1" width="46" height="28" rx="4" className={styles.mtShell} />
+      <path d="M6 6h36M6 9.5h24" className={styles.mtLines} />
+      <rect x="10" y="13" width="28" height="11" rx="5.5" className={styles.mtWindow} />
+      {[17, 31].map((cx) => (
+        <g key={cx} className={styles.mtReel} style={{ transformOrigin: `${cx}px 18.5px` }}>
+          <circle cx={cx} cy="18.5" r="3.6" className={styles.mtHub} />
+          <path d={`M${cx} 15.6v1.4M${cx} 20v1.4M${cx - 2.9} 18.5h1.4M${cx + 1.5} 18.5h1.4`} className={styles.mtTeeth} />
+        </g>
+      ))}
+      <path d="M15 29l3-4h12l3 4" className={styles.mtFoot} />
+    </svg>
+  )
+}
+
+/** A calm spoken line for the recorder's waveform (a drawing, not a recording). */
+const PEAKS = [0.08, 0.22, 0.4, 0.3, 0.55, 0.72, 0.5, 0.35, 0.62, 0.85, 0.6, 0.42, 0.3, 0.5, 0.68, 0.45, 0.25, 0.38, 0.58, 0.4, 0.22, 0.12, 0.3, 0.18, 0.08]
 
 /** Telling everyone: a review on Google Maps, as the slim band that closes the section. */
 function MapBand({ way }: { way: Extract<Way, { key: 'map' }> }) {

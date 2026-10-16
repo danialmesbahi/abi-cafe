@@ -80,6 +80,9 @@ export const ANALYTICS_EVENTS = [
   'voice_record_start',
   'voice_submit',
   'voice_play',
+  // a tape a guest had in front of them on /voices (props: id), and how far one listen got (props: id, reach 0–100)
+  'voice_seen',
+  'voice_reach',
   'music_play',
   'article_read',
   'nav_click',

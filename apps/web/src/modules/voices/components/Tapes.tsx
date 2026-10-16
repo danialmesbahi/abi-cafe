@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
+import { seeVoice } from '../seen'
 import { lineUp, markHeard, readHeard } from '../tapes'
 import { Browse, START, type Finding } from './Browse'
 import { seekVoice, setVoiceSteps, toggleVoice, usePlayer } from './player'
@@ -75,6 +76,10 @@ export function Tapes({ voices }: { voices: PublicVoice[] }) {
   }, [voices])
 
   const current = byId.get(list[at] ?? '') ?? null
+  // the tape in the recorder is in front of the guest too
+  useEffect(() => {
+    if (current) seeVoice(current.id)
+  }, [current])
   const active = Boolean(current && p.kind === 'voice' && p.id === current.id)
 
   const remember = (id: string) => setHeard(markHeard(id))

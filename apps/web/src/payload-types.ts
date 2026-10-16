@@ -1020,6 +1020,8 @@ export interface AnalyticsEvent {
     | 'voice_record_start'
     | 'voice_submit'
     | 'voice_play'
+    | 'voice_seen'
+    | 'voice_reach'
     | 'music_play'
     | 'article_read'
     | 'nav_click'

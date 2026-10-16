@@ -18,6 +18,7 @@ import * as migration_20261013_041521_v16_staff_notes from './20261013_041521_v1
 import * as migration_20261013_041522_v17_tasks_key from './20261013_041522_v17_tasks_key';
 import * as migration_20261013_053221_v18_engine_room from './20261013_053221_v18_engine_room';
 import * as migration_20261013_055625_v19_watch_events from './20261013_055625_v19_watch_events';
+import * as migration_20261016_150125_v20_voice_listens from './20261016_150125_v20_voice_listens';
 
 export const migrations = [
   {
@@ -118,6 +119,11 @@ export const migrations = [
   {
     up: migration_20261013_055625_v19_watch_events.up,
     down: migration_20261013_055625_v19_watch_events.down,
-    name: '20261013_055625_v19_watch_events'
+    name: '20261013_055625_v19_watch_events',
+  },
+  {
+    up: migration_20261016_150125_v20_voice_listens.up,
+    down: migration_20261016_150125_v20_voice_listens.down,
+    name: '20261016_150125_v20_voice_listens'
   },
 ];

@@ -1,11 +1,12 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
+import { seeVoice } from '../seen'
 import { nameOf, titleOf } from './TapeDeck'
 import styles from './browse.module.css'
 
@@ -54,6 +55,24 @@ export function Browse({
   const sortable = useMemo(() => anyHeard(all), [all])
   const list = useMemo(() => inSection(all, finding.section, sortable ? finding.sort : 'new').filter((v) => matches(v, finding.q)), [all, sortable, finding])
   useEffect(() => setShown(PAGE), [finding])
+
+  // a tape counts as seen once most of its row has been on the screen (the counter's «دیده شده»)
+  const shelf = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const ol = shelf.current
+    if (!ol || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const id = (e.target as HTMLElement).dataset.voice
+          if (e.isIntersecting && id) (seeVoice(id), io.unobserve(e.target))
+        }
+      },
+      { threshold: 0.6 },
+    )
+    ol.querySelectorAll('[data-voice]').forEach((li) => io.observe(li))
+    return () => io.disconnect()
+  }, [list, shown])
 
   return (
     <section className={styles.browse} id="shelf" aria-labelledby="browse-title">
@@ -110,12 +129,12 @@ export function Browse({
         </p>
       ) : (
         <>
-          <ol className={styles.list} data-reveal-kids>
+          <ol ref={shelf} className={styles.list} data-reveal-kids>
             {list.slice(0, shown).map((v) => {
               const on = currentId === v.id
               const was = heard.has(v.id)
               return (
-                <li key={v.id} className={styles.item}>
+                <li key={v.id} className={styles.item} data-voice={v.id}>
                   <button
                     type="button"
                     className={styles.row}

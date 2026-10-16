@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { track } from '@/modules/analytics/client'
+import { flushTrack, track } from '@/modules/analytics/client'
 
 /**
  * The site's single audio channel, shared by the gramophone (music) and the voices.
@@ -110,6 +110,25 @@ const set = (patch: Partial<State>) => {
   listeners.forEach((l) => l())
 }
 
+/**
+ * How far into a voice one listen got (the counter's «تا کجا شنیده شد»): the furthest point
+ * reached, told once when the listen is over (it ended, another tape went in, or the page went away).
+ */
+let reach: { id: string; max: number } | null = null
+function tellReach() {
+  if (!reach) return
+  const r = reach
+  reach = null
+  track('voice_reach', { id: r.id, reach: Math.round(Math.min(1, r.max) * 100) })
+}
+if (typeof window !== 'undefined') {
+  addEventListener('pagehide', () => (tellReach(), flushTrack()))
+  addEventListener('visibilitychange', () => {
+    // a phone locked mid-voice keeps playing: only a paused listen is over when the page hides
+    if (document.visibilityState === 'hidden' && audio?.paused) (tellReach(), flushTrack())
+  })
+}
+
 function el(): HTMLAudioElement {
   if (audio) return audio
   audio = new Audio()
@@ -117,6 +136,7 @@ function el(): HTMLAudioElement {
   const a = audio
   a.addEventListener('timeupdate', () => {
     if (!idle(a) && a.duration) set({ progress: a.currentTime / a.duration, duration: a.duration })
+    if (reach && reach.id === state.id && a.duration) reach.max = Math.max(reach.max, a.currentTime / a.duration)
   })
   a.addEventListener('playing', () => !idle(a) && set({ playing: true, loading: false, error: null }))
   a.addEventListener('waiting', () => !idle(a) && set({ loading: true }))
@@ -124,6 +144,7 @@ function el(): HTMLAudioElement {
   a.addEventListener('ended', () => {
     if (idle(a)) return
     set({ playing: false, progress: 1 })
+    if (reach && reach.id === state.id) ((reach.max = 1), tellReach())
     // the café's music goes on: the next record in the crate (a voice simply ends)
     if (state.kind === 'track' && queue.length > 1) step(1)
   })
@@ -194,10 +215,12 @@ export function toggleAudio(p: Playable) {
     return
   }
   a.pause()
+  tellReach()
   a.muted = false
   retried = null
   a.src = p.url
   const kind = p.kind ?? 'voice'
+  if (kind === 'voice') reach = { id: p.id, max: 0 }
   set({
     id: p.id,
     kind,

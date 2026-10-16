@@ -1245,15 +1245,26 @@ article.item > [data-key]:hover {
 /* ─── a seasonal item on the menu's list of horizontal cards (ItemRow, seasonRowClass): the very
    make of every other card there (the same 6px rim, set by itemRow.module.css), so it is the same
    size and its drawing stands where every other drawing stands. It keeps the month: its colours,
-   its ribbon and its key, and a lighter dress laid over the rim instead of a crown and a floor: a
-   sprig in each top corner and the strip along the bottom edge between the price and the key
-   (a garland has no room on a 6px rim; on a row of cards it only crowded the words). (--in,
-   --key are the row's own measures.) */
+   its ribbon and its key, and a lighter dress laid on the card instead of a crown and a floor:
+   its garland hung over the drawing's well, a sprig in each top corner, and the strip along the
+   bottom edge between the price and the key. (--in, --tile and --key are the row's measures.) */
 .flat .back,
 .flat .foot1,
-.flat .foot2,
-.flat .trim .garland {
+.flat .foot2 {
   display: none;
+}
+/* the garland hung across the top of the drawing's well, as over the drink on the big card: the
+   drink stands on the well's floor, so the garland fills the empty light above it and never
+   touches the words, the card or its size */
+.flat .trim .garland {
+  top: calc(var(--band) + var(--in) - 9px);
+  left: auto;
+  right: auto;
+  inset-inline-start: calc(var(--in) - 6px);
+  width: calc(var(--tile) + 12px);
+  height: 30px;
+  margin: 0;
+  object-position: 50% 0;
 }
 .flat .corner {
   top: -3px;

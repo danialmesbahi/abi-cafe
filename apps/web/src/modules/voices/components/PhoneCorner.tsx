@@ -16,36 +16,31 @@ import s from './phonecorner.module.css'
 const playable = (v: PublicVoice) => ({ id: v.id, url: v.url, title: titleOf(v), displayName: v.displayName, tint: MOOD_TAPE[v.mood] })
 
 /* The drawing's own coordinates (corner-*.webp is 2400x1600): where the cord leaves the phone's
-   body, where it enters the handset, the handset's middle, and how the handset is lifted. */
+   body (its right side), where it enters the handset (the mouthpiece, its right cup), the handset's
+   middle, and the earpiece (its left cup), where the voice comes out. */
 const W = 2400
 const H = 1600
-const CORD_FROM = { x: 996, y: 902 }
-const CORD_TO = { x: 976, y: 862 }
+const CORD_FROM = { x: 1138, y: 904 }
+const CORD_TO = { x: 1157, y: 862 }
 const HANDSET = { x: 957, y: 806, w: 219, h: 75 }
 const HANDSET_MID = { x: HANDSET.x + HANDSET.w / 2, y: HANDSET.y + HANDSET.h / 2 }
 
 type Pose = { x: number; y: number; turn: number }
-/** Where the handset is at t (0 on the cradle, 1 held up): it comes straight up off the cradle
- *  first, then turns its earpiece up and over and rolls its cups toward you, ending held up the
- *  way the call icon draws it (earpiece high, mouthpiece low, the cord from the bottom). `roll`
- *  is the roll about its own length: 1 cups down on the cradle, -1 cups turned to face out. */
-type Held = Pose & { roll: number }
-function pose(t: number): Held {
+/** Where the handset is at t (0 on the cradle, 1 held up): it comes straight up off the cradle,
+ *  then turns until it is held the way the call icon draws it: the earpiece (left cup) high on the
+ *  left, the mouthpiece low on the right with the cord, cups toward the face. A turn only, never a
+ *  mirror, so the painted handset keeps its own light. */
+function pose(t: number): Pose {
   const u = Math.max(0, Math.min(1, t))
   const b = 2 * (1 - u) * u
   const c = u ** 2
-  const r = Math.max(0, Math.min(1, (u - 0.12) / 0.7))
-  return {
-    x: b * 4 + c * -30,
-    y: b * -160 + c * -215,
-    turn: -135 * u ** 1.4 + 6 * Math.sin(Math.PI * u) * (1 - u),
-    roll: Math.cos(Math.PI * (r * r * (3 - 2 * r))),
-  }
+  const r = Math.max(0, Math.min(1, (u - 0.15) / 0.75))
+  return { x: b * 2 + c * -36, y: b * -150 + c * -228, turn: 48 * r * r * (3 - 2 * r) }
 }
-const moved = (p: { x: number; y: number }, q: Held) => {
+const moved = (p: { x: number; y: number }, q: Pose) => {
   const a = (q.turn * Math.PI) / 180
   const dx = p.x - HANDSET_MID.x
-  const dy = (p.y - HANDSET_MID.y) * q.roll
+  const dy = p.y - HANDSET_MID.y
   return { x: HANDSET_MID.x + dx * Math.cos(a) - dy * Math.sin(a) + q.x, y: HANDSET_MID.y + dx * Math.sin(a) + dy * Math.cos(a) + q.y }
 }
 
@@ -72,36 +67,13 @@ function cord(from: { x: number; y: number }, to: { x: number; y: number }, c: {
   }
   return `M${pts.join('L')}`
 }
-const CORD_DOWN = cord(CORD_FROM, CORD_TO, { x: 880, y: 975 })
+const CORD_DOWN = cord(CORD_FROM, CORD_TO, { x: 1250, y: 975 })
 /** The cord for a pose: from the phone to wherever the handset is, sagging a little more as it goes. */
-const cordAt = (q: Held, t: number) => cord(CORD_FROM, moved(CORD_TO, q), { x: 880 + 90 * t, y: 975 + 30 * t })
+const cordAt = (q: Pose, t: number) => cord(CORD_FROM, moved(CORD_TO, q), { x: 1250 - 30 * t, y: 975 - 20 * t })
 /** The earpiece end of the handset (the cord leaves from the other end). */
-const EARPIECE = { x: HANDSET.x + HANDSET.w - 16, y: HANDSET_MID.y }
-const transformAt = (q: Held) =>
-  `translate(${(q.x + HANDSET_MID.x).toFixed(1)} ${(q.y + HANDSET_MID.y).toFixed(1)}) rotate(${q.turn.toFixed(2)}) scale(1 ${q.roll.toFixed(3)}) translate(${-HANDSET_MID.x} ${-HANDSET_MID.y})`
+const EARPIECE = { x: HANDSET.x + 10, y: HANDSET_MID.y + 6 }
+const transformAt = (q: Pose) => `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.turn.toFixed(2)} ${HANDSET_MID.x} ${HANDSET_MID.y})`
 
-/** The red handset, drawn in the house line over its place on the cradle (the drawing's own phone
- *  has an empty cradle): two cups with cream rims joined by an arched grip, cups facing down. */
-function Handset() {
-  const { x, y } = HANDSET
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path
-        className={s.hBody}
-        d="M5 44C5 27 19 13 42 11.5L177 11.5C200 13 214 27 214 44L216.5 64Q217 72 209 72L159 72Q151.5 72 152 64L153.5 45C154 39 150 36.5 143.5 36.5L75.5 36.5C69 36.5 65 39 65.5 45L67 64Q67.5 72 60 72L10 72Q2 72 2.5 64Z"
-      />
-      <path className={s.hShade} d="M65.5 45C65 39 69 36.5 75.5 36.5L143.5 36.5C150 36.5 154 39 153.5 45L153 50C152 44 148 42 142 42L77 42C71 42 67 44 66 50Z" />
-      <path className={s.hRim} d="M3.4 57L66.3 57L67 64Q67.5 72 60 72L10 72Q2 72 2.5 64Z" />
-      <path className={s.hRim} d="M152.7 57L215.6 57L216.5 64Q217 72 209 72L159 72Q151.5 72 152 64Z" />
-      <path className={s.hShine} d="M46 19L173 19" />
-      <path
-        className={s.hLine}
-        d="M5 44C5 27 19 13 42 11.5L177 11.5C200 13 214 27 214 44L216.5 64Q217 72 209 72L159 72Q151.5 72 152 64L153.5 45C154 39 150 36.5 143.5 36.5L75.5 36.5C69 36.5 65 39 65.5 45L67 64Q67.5 72 60 72L10 72Q2 72 2.5 64Z"
-      />
-      <path className={s.hLine} d="M3.4 57L66.3 57M152.7 57L215.6 57" />
-    </g>
-  )
-}
 const easeOut = (x: number) => 1 - (1 - x) ** 2.2
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
 
@@ -288,13 +260,13 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
             <path ref={wire} className={s.cord} d={CORD_DOWN} />
             <g ref={hand}>
               <g className={s.handset} style={{ transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px` }}>
-                <Handset />
+                <image href="/brand/voices/corner-handset-2.webp" x={HANDSET.x} y={HANDSET.y} width={HANDSET.w} height={HANDSET.h} />
               </g>
             </g>
             {/* the voice coming out of the earpiece while it talks, along the handset */}
             <g ref={waves} className={s.waves}>
-              {[40, 76, 112].map((r) => {
-                const d = `M${(0.6 * r).toFixed(1)} ${(-0.8 * r).toFixed(1)}A${r} ${r} 0 0 1 ${(0.6 * r).toFixed(1)} ${(0.8 * r).toFixed(1)}`
+              {[30, 62, 94].map((r) => {
+                const d = `M${(-0.6 * r).toFixed(1)} ${(-0.8 * r).toFixed(1)}A${r} ${r} 0 0 0 ${(-0.6 * r).toFixed(1)} ${(0.8 * r).toFixed(1)}`
                 return (
                   <g key={r}>
                     <path d={d} className={s.waveInk} />

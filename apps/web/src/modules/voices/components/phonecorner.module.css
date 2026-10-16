@@ -68,27 +68,6 @@
 .handset {
   transform-box: view-box;
 }
-.hBody {
-  fill: #dc4a2e;
-}
-.hRim {
-  fill: #f1dfbf;
-}
-.hShade {
-  fill: #b5341f;
-}
-.hShine {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.4);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.hLine {
-  fill: none;
-  stroke: #1d1f2e;
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
 .cord {
   fill: none;
   stroke: #1d1f2e;

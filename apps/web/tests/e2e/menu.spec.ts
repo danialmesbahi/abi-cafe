@@ -127,24 +127,25 @@ test.describe('the tray', () => {
 })
 
 test.describe('the item sheet', () => {
-  test('asks each choice one step at a time and adds nothing until all are picked', async ({ page }) => {
+  test('lists every choice, picks nothing for the guest, and adds nothing until all are picked', async ({ page }) => {
     await page.goto('/menu?item=iced-latte')
     const sheet = page.getByRole('dialog', { name: 'آیس لته' })
     await expect(sheet).toBeVisible()
-    const order = sheet.getByRole('region', { name: 'سفارشت را بساز' })
-    await expect(order).toBeVisible()
+    const choices = sheet.getByRole('region', { name: 'انتخاب‌هایت' })
+    await expect(choices.getByRole('radiogroup')).toHaveCount(3)
     // nothing is chosen for the guest
-    await expect(order.getByRole('radio', { checked: true })).toHaveCount(0)
+    await expect(choices.getByRole('radio', { checked: true })).toHaveCount(0)
 
-    // the key at the thumb names the next step; pressing it says what is missing and adds nothing
-    await sheet.getByRole('button', { name: /کدام لاین قهوه؟.*تومان/ }).click()
+    // the key at the thumb says how many are left; pressing it says what is missing and adds nothing
+    await sheet.getByRole('button', { name: /۳ انتخاب مانده/ }).click()
     await expect(sheet.getByRole('status')).toContainText('اول لاین قهوه را انتخاب کن')
     await expect(page.locator('#abi-tray button')).toBeDisabled()
 
-    // each pick opens the next question
-    await order.getByRole('radio', { name: /۵۰\/۵۰/ }).click()
-    await order.getByRole('radio', { name: /شیر بادام/ }).click()
-    await order.getByRole('radio', { name: /بدون سیروپ/ }).click()
+    // picking moves nothing: every group stays in view as it was
+    await choices.getByRole('radio', { name: /۵۰\/۵۰/ }).click()
+    await choices.getByRole('radio', { name: /شیر بادام/ }).click()
+    await choices.getByRole('radio', { name: /بدون سیروپ/ }).click()
+    await expect(choices.getByRole('radio', { checked: true })).toHaveCount(3)
     await expect(sheet.getByText('۵۰/۵۰ • شیر بادام • بدون سیروپ')).toBeVisible()
 
     await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
@@ -152,7 +153,6 @@ test.describe('the item sheet', () => {
     await expect(page.getByRole('status').filter({ hasText: 'روی سینی رفت' })).toContainText('آیس لته')
   })
 })
-
 test.describe('flavour map', () => {
   test('switch view, move the pin with the keyboard, open a drink from the map', async ({ page }) => {
     await page.goto('/menu')

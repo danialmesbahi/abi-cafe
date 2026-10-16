@@ -9,7 +9,7 @@ import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
-import { askOf, optionLook, strengthWord, sweetnessWord, type OptionLook } from '../optionLook'
+import { optionLook, strengthWord, sweetnessWord, type OptionLook } from '../optionLook'
 import { choiceRows, pickOf, signedPrice } from '../choices'
 import { Steam } from './CupArt'
 import { SeasonLayer } from './SeasonLayer'
@@ -23,15 +23,19 @@ const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) a
 const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.value, i])) as Record<Ingredient, (typeof INGREDIENTS)[number]>
 
 /**
- * An item's «شناسنامه» (itemSheet.module.css, on the menu's family of windows in popups.module.css):
- * the drawing on the gingham cloth, then its name, price and tags; the order built one step at a
- * time; the barista's line and the story; its season's own card; the taste (what is in the cup, and
- * strength and sweetness out of ten); the ingredients; and the day's specials at the bottom.
+ * An item's «شناسنامه» (itemSheet.module.css, on the menu's family of windows in popups.module.css).
+ * One plain reading order, top to bottom: the drawing on the gingham cloth; what it is (category,
+ * name, price, the words, its taste and tags in one row of chips, its season); what to choose (every
+ * group listed in full, each option one row with a round mark and its price); what is in the cup;
+ * and the day's specials. Nothing moves when the guest picks: no group opens, closes or scrolls.
  *
- * Nothing is picked for the guest: every group with more than one option is a step with a question,
- * and until each has an answer the key at the thumb names the next step instead of the tray (a press
- * there takes the guest to it). A phone: a sheet from the bottom whose cloth folds into a thin bar
- * with the name as it is read. A desktop: the cloth on one side, the card on the other.
+ * Nothing is picked for the guest: every group with more than one option is marked «لازم» until it
+ * has an answer, and until all have one the key at the thumb says how many are left (a press takes
+ * the guest to the first one and says what is missing) instead of adding to the tray.
+ *
+ * A phone: a sheet from the bottom; one close key stays in the top corner the whole way, and once
+ * the drawing has scrolled away a bar of paper comes in behind it with the name and the price, so the
+ * key never sits over the words. A desktop: the cloth on one side, the card beside it.
  * Native <dialog>: focus is trapped, Esc closes, the page behind is inert.
  */
 export function ItemSheet({
@@ -59,7 +63,6 @@ export function ItemSheet({
   const [drag, setDrag] = useState(0)
   // per row: the option picked, or -1 while the guest has not chosen (a row of one is its own answer)
   const [picks, setPicks] = useState<number[]>([])
-  const [open, setOpen] = useState(-1)
   const [hint, setHint] = useState<string | null>(null)
   const [pulse, setPulse] = useState(-1)
   const start = useRef<number | null>(null)
@@ -81,23 +84,27 @@ export function ItemSheet({
   useEffect(() => {
     setDrag(0)
     const rows = item ? choiceRows(item) : []
-    const first = rows.map((r) => (r.options.length > 1 ? -1 : Math.max(0, r.options.findIndex((o) => !o.out))))
-    setPicks(first)
-    setOpen(first.findIndex((k) => k < 0))
+    setPicks(rows.map((r) => (r.options.length > 1 ? -1 : Math.max(0, r.options.findIndex((o) => !o.out)))))
     setHint(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowsKey])
-  // the bar appears once the cloth is nearly gone (a phone; a desktop's card never scrolls this way)
-  const [bar, setBar] = useState(false)
+
+  // the top bar of a phone: its paper comes in once the drawing is under it, its words once the
+  // card's own name has gone under it
+  const [bar, setBar] = useState({ paper: false, words: false })
   useEffect(() => {
     const d = ref.current
     if (!d || !item) return
-    setBar(false)
+    setBar({ paper: false, words: false })
     let raf = 0
     const check = () => {
       raf = 0
+      const top = d.querySelector<HTMLElement>('[data-topbar]')
       const cloth = d.querySelector<HTMLElement>('[data-cloth]')
-      setBar(Boolean(cloth) && d.scrollHeight > d.clientHeight && d.scrollTop > cloth!.offsetHeight - 72)
+      const title = d.querySelector<HTMLElement>('#sheet-title')
+      if (!top || !cloth || !title || getComputedStyle(top).display === 'none') return
+      const edge = top.getBoundingClientRect().bottom
+      setBar({ paper: cloth.getBoundingClientRect().bottom <= edge + 1, words: title.getBoundingClientRect().bottom <= edge })
     }
     const later = () => {
       if (!raf) raf = requestAnimationFrame(check)
@@ -123,65 +130,47 @@ export function ItemSheet({
   if (!item) return <dialog ref={ref} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
 
   const rows = item.status === 'soldOut' ? [] : choiceRows(item)
-  const steps = rows.map((r, n) => ({ ...r, n })).filter((r) => r.options.length > 1)
+  const groups = rows.map((r, n) => ({ ...r, n })).filter((r) => r.options.length > 1)
   const ready = picks.length === rows.length && picks.every((k) => k >= 0)
-  const next = steps.find((r) => (picks[r.n] ?? -1) < 0)
-  const done = steps.filter((r) => (picks[r.n] ?? -1) >= 0).length
+  const missing = groups.filter((r) => (picks[r.n] ?? -1) < 0)
   const pick = ready ? pickOf(item, picks) : null
   const unitPrice = pick?.price ?? item.price
   const money = (n: number | null) => (showPrices && n !== null ? formatPrice(n) : null)
-  const milkStep = steps.find((r) => /شیر/.test(r.name))
-  const milkLabel = milkStep && (picks[milkStep.n] ?? -1) >= 0 ? milkStep.options[picks[milkStep.n]!]!.label : undefined
+  const milkGroup = groups.find((r) => /شیر/.test(r.name))
+  const milkLabel = milkGroup && (picks[milkGroup.n] ?? -1) >= 0 ? milkGroup.options[picks[milkGroup.n]!]!.label : undefined
   const more = specialsFor(item, items, category)
-
-  // bring a step into view under the top bar (a phone) or at the card's top (a desktop)
-  const reveal = (n: number) => {
-    const el = ref.current?.querySelector<HTMLElement>(`[data-step="${n}"]`)
-    let sc = el?.parentElement ?? null
-    while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement
-    if (!el || !sc) return
-    // a phone: clear of the bar that will be over the top by then
-    const head = sc === ref.current ? 64 : 0
-    const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - Math.max(head, 0) - 12
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
-    sc.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' })
-  }
-
-  const choose = (n: number, k: number) => {
-    const after = picks.map((v, m) => (m === n ? k : v))
-    setPicks(after)
-    const following = steps.find((r) => after[r.n]! < 0)
-    // the step closes with its tick, then the next question opens
-    setTimeout(() => {
-      setOpen(following ? following.n : -1)
-      if (following) requestAnimationFrame(() => reveal(following.n))
-    }, 260)
-  }
-
-  const press = () => {
-    if (item.status === 'soldOut') return
-    if (!ready && next) {
-      setOpen(next.n)
-      setPulse(-1)
-      requestAnimationFrame(() => {
-        setPulse(next.n)
-        reveal(next.n)
-      })
-      setHint(`اول ${next.name} را انتخاب کن`)
-      return
-    }
-    onAdd(item, pick?.label, unitPrice, artRef.current)
-  }
 
   const price = money(item.price)
   const total = money(unitPrice)
   // while choosing, the key shows the price so far (a version's own price, plus what each pick adds)
   const running = money(runningPrice(item, picks))
   const priceVaries = rows.some((r) => r.options.some((o) => o.note)) || item.variants.some((v) => v.price !== item.price)
-  // hot or cold is the first thing at a glance; the other tags follow as chips
+  const badge = item.isSpecial ? 'ویژه امروز' : item.isRecommended ? 'پیشنهاد باریستا' : item.isNew ? 'تازه' : null
   const temp = item.tags.find((t): t is 'hot' | 'cold' => t === 'hot' || t === 'cold')
   const otherTags = item.tags.filter((t) => t !== temp)
-  const badge = item.isSpecial ? 'ویژه امروز' : item.isRecommended ? 'پیشنهاد باریستا' : item.isNew ? 'تازه' : null
+
+  const choose = (n: number, k: number) => setPicks((now) => now.map((v, m) => (m === n ? k : v)))
+
+  // pressed before the order is whole: to the first group still waiting, which lights once
+  const press = () => {
+    if (item.status === 'soldOut') return
+    const first = missing[0]
+    if (!ready && first) {
+      const el = ref.current?.querySelector<HTMLElement>(`[data-group="${first.n}"]`)
+      let sc = el?.parentElement ?? null
+      while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement
+      if (el && sc) {
+        const head = sc === ref.current ? (ref.current.querySelector<HTMLElement>('[data-topbar]')?.offsetHeight ?? 0) : 0
+        const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - head - 16
+        sc.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      }
+      setPulse(-1)
+      requestAnimationFrame(() => setPulse(first.n))
+      setHint(`اول ${first.name} را انتخاب کن`)
+      return
+    }
+    onAdd(item, pick?.label, unitPrice, artRef.current)
+  }
 
   return (
     <dialog
@@ -199,16 +188,17 @@ export function ItemSheet({
       }}
       style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
     >
-      {/* a phone: once the drawing has scrolled away, a bar of its own with the name, the price and
-          the close key, on the card's paper and set apart by a line; it never sits over the drawing */}
-      <div className={s.topbar} data-on={bar || undefined} aria-hidden={!bar}>
-        {item.image ? <img src={item.image.thumb} alt="" width={36} height={36} /> : <span />}
-        <b>{item.title}</b>
-        {price && <span className="num">{price}</span>}
-        <button type="button" className={`btn btn--ghost btn--round ${s.topClose}`} onClick={onClose} aria-label="بستن" tabIndex={bar ? 0 : -1}>
+      {/* one close key in the top corner all the way down; the bar's paper and words come in behind it */}
+      <div className={s.topbar} data-topbar data-paper={bar.paper || undefined} data-words={bar.words || undefined}>
+        <span className={s.topWords} aria-hidden="true">
+          <b>{item.title}</b>
+          {price && <span className="num">{price} تومان</span>}
+        </span>
+        <button type="button" className={`btn btn--round ${s.close}`} onClick={onClose} aria-label="بستن">
           {closeIcon}
         </button>
       </div>
+
       <div className={`${p.cloth} ${s.cloth}`} data-cloth>
         {item.season && <SeasonLayer theme={item.season.theme} piece="garland" className={s.garland} />}
         <div className={p.bar}>
@@ -231,9 +221,6 @@ export function ItemSheet({
               start.current = null
             }}
           />
-          <button type="button" className={`btn btn--round ${p.close} ${s.heroClose}`} onClick={onClose} aria-label="بستن">
-            {closeIcon}
-          </button>
         </div>
         <div className={`${p.art} ${s.art}`} ref={artRef}>
           {item.season && <SeasonLayer theme={item.season.theme} piece="back" className={s.back} />}
@@ -244,74 +231,33 @@ export function ItemSheet({
             <span className={p.emblem}>{category && <Emblem name={category.emblem} size={110} />}</span>
           )}
         </div>
-        <div className={s.flags}>
-          {category && <span className={s.flag}>{category.title}</span>}
-          {badge && (
-            <span className={`${s.flag} ${s.star}`}>
-              <StarIcon />
-              {badge}
-            </span>
-          )}
-        </div>
       </div>
 
       <article className={`${p.paper} ${s.paper}`}>
-        {/* first what it is: name and price, then its taste at a glance */}
+        {/* 1. what it is */}
         <header className={s.head}>
+          {(category || badge) && (
+            <p className={s.eyebrow}>
+              {category && <span>{category.title}</span>}
+              {badge && (
+                <span className={s.badge}>
+                  <StarIcon />
+                  {badge}
+                </span>
+              )}
+            </p>
+          )}
           <h2 id="sheet-title" className={s.title}>
             {item.title}
           </h2>
+          {item.latinName && <p className={`latin ${s.latin}`}>{item.latinName}</p>}
           {price && (
             <p className={s.price}>
-              <b className="num">{price}</b>
-              <span>{priceVaries ? 'تومان، پایه' : 'تومان'}</span>
+              <b className="num">{price}</b> تومان
+              {priceVaries && groups.length > 0 && <small>قیمت نهایی با انتخاب‌هایت معلوم می‌شود</small>}
             </p>
           )}
-          {item.latinName && <p className={`latin ${s.latin}`}>{item.latinName}</p>}
         </header>
-
-        {(temp || item.strength !== null || item.sweetness !== null) && (
-          <dl className={s.glance}>
-            {temp && (
-              <div>
-                <dt>دما</dt>
-                <dd>
-                  <TagIcon tag={temp} />
-                  {TAG_LABEL[temp]}
-                </dd>
-              </div>
-            )}
-            {item.strength !== null && (
-              <div>
-                <dt>قدرت</dt>
-                <dd>
-                  <Dots value={item.strength} />
-                  {strengthWord(item.strength)}
-                </dd>
-              </div>
-            )}
-            {item.sweetness !== null && (
-              <div data-sweet="">
-                <dt>شیرینی</dt>
-                <dd>
-                  <Dots value={item.sweetness} />
-                  {sweetnessWord(item.sweetness)}
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-
-        {otherTags.length > 0 && (
-          <ul className={s.tags} aria-label="ویژگی‌ها">
-            {otherTags.map((t) => (
-              <li key={t} data-tag={t}>
-                <TagIcon tag={t} />
-                {TAG_LABEL[t]}
-              </li>
-            ))}
-          </ul>
-        )}
 
         {item.specialNote && (item.isSpecial || item.isRecommended) && (
           <p className={s.note}>
@@ -329,68 +275,67 @@ export function ItemSheet({
           </p>
         )}
 
+        {(temp || item.strength !== null || item.sweetness !== null || otherTags.length > 0) && (
+          <ul className={s.facts} aria-label="ویژگی‌ها">
+            {temp && (
+              <li>
+                <TagIcon tag={temp} />
+                {TAG_LABEL[temp]}
+              </li>
+            )}
+            {item.strength !== null && (
+              <li>
+                <span>قدرت:</span> {strengthWord(item.strength)}
+              </li>
+            )}
+            {item.sweetness !== null && (
+              <li>
+                <span>شیرینی:</span> {sweetnessWord(item.sweetness)}
+              </li>
+            )}
+            {otherTags.map((t) => (
+              <li key={t} data-tag={t}>
+                <TagIcon tag={t} />
+                {TAG_LABEL[t]}
+              </li>
+            ))}
+          </ul>
+        )}
+
         {item.season && <SeasonCard season={item.season} />}
 
-        {/* then the way: one question at a time, nothing chosen for the guest */}
-        {steps.length > 0 && (
-          <section className={s.order} aria-labelledby="order-title">
-            <div className={s.orderHead}>
-              <div>
-                <h3 id="order-title">سفارشت را بساز</h3>
-                <p>{ready ? 'آماده؛ حالا به سینی اضافه کن' : `${toFaDigits(steps.length)} قدم تا سینی`}</p>
-              </div>
-              <div className={s.progress} aria-live="polite">
-                {steps.map((r) => (
-                  <i key={r.n} data-on={(picks[r.n] ?? -1) >= 0 || undefined} />
-                ))}
-                <span className="num">
-                  {toFaDigits(done)} از {toFaDigits(steps.length)}
-                  <span className="sr-only"> انتخاب شده</span>
-                </span>
-              </div>
+        {/* 2. what to choose: every group in full, nothing opens or moves */}
+        {groups.length > 0 && (
+          <section className={s.choices} aria-labelledby="choices-title">
+            <div className={s.sectionHead}>
+              <h3 id="choices-title">انتخاب‌هایت</h3>
+              <span aria-live="polite">{missing.length ? `${toFaDigits(missing.length)} از ${toFaDigits(groups.length)} مانده` : 'همه انتخاب شد'}</span>
             </div>
-            {steps.map((r, i) => {
+            {groups.map((r) => {
               const k = picks[r.n] ?? -1
-              const isOpen = open === r.n
-              const state = isOpen ? 'open' : k >= 0 ? 'done' : 'wait'
               return (
-                <div key={r.name} className={s.step} data-step={r.n} data-state={state} data-pulse={pulse === r.n || undefined} onAnimationEnd={() => setPulse(-1)}>
-                  <button type="button" className={s.stepHead} aria-expanded={isOpen} aria-controls={`step-${r.n}`} onClick={() => setOpen(isOpen ? -1 : r.n)}>
-                    <span className={s.stepNum} aria-hidden="true">
-                      {k >= 0 && !isOpen ? <CheckIcon /> : toFaDigits(i + 1)}
-                    </span>
-                    <span className={s.stepText}>
-                      {isOpen ? (
-                        <>
-                          <em>
-                            قدم {toFaDigits(i + 1)} از {toFaDigits(steps.length)}
-                          </em>
-                          <b>{askOf(r.name)}</b>
-                        </>
-                      ) : k >= 0 ? (
-                        <>
-                          <small>{r.name}</small>
-                          <b>{r.options[k]!.label}</b>
-                        </>
-                      ) : (
-                        <>
-                          <b>{askOf(r.name)}</b>
-                          <small>هنوز انتخاب نشده</small>
-                        </>
-                      )}
-                    </span>
-                    {state === 'done' ? <span className={s.change}>تغییر</span> : state === 'wait' ? <span className={s.need}>لازم</span> : null}
-                  </button>
-                  <div id={`step-${r.n}`} className={s.stepBody} hidden={!isOpen}>
-                    <div className={s.options} role="radiogroup" aria-label={r.name}>
-                      {r.options.map((o, j) => (
-                        <button key={o.label} type="button" role="radio" aria-checked={k === j} disabled={o.out} className={s.option} onClick={() => choose(r.n, j)}>
-                          <OptionArt look={optionLook(r.name, o.label)} />
-                          <span className={s.optionName}>{o.label}</span>
-                          <small className="num">{optionNote(item, r.n, j, o, showPrices)}</small>
-                        </button>
-                      ))}
-                    </div>
+                <div key={r.name} className={s.group} data-group={r.n} data-pulse={pulse === r.n || undefined} onAnimationEnd={() => setPulse(-1)}>
+                  <div className={s.groupHead}>
+                    <h4 id={`group-${r.n}`}>{r.name}</h4>
+                    {k >= 0 ? (
+                      <span className={s.done}>
+                        <CheckIcon />
+                        انتخاب شد
+                      </span>
+                    ) : (
+                      <span className={s.need}>لازم</span>
+                    )}
+                  </div>
+                  <p className={s.groupSub}>یکی را انتخاب کن</p>
+                  <div className={s.rows} role="radiogroup" aria-labelledby={`group-${r.n}`}>
+                    {r.options.map((o, j) => (
+                      <button key={o.label} type="button" role="radio" aria-checked={k === j} disabled={o.out} className={s.row} onClick={() => choose(r.n, j)}>
+                        <span className={s.radio} aria-hidden="true" />
+                        <OptionArt look={optionLook(r.name, o.label)} />
+                        <span className={s.rowName}>{o.label}</span>
+                        <small className="num">{optionNote(item, r.n, j, o, showPrices)}</small>
+                      </button>
+                    ))}
                   </div>
                 </div>
               )
@@ -398,36 +343,33 @@ export function ItemSheet({
           </section>
         )}
 
-        {/* and the rest, for whoever wants to know more */}
-        {(item.layers.length > 0 || item.strength !== null || item.sweetness !== null) && (
+        {/* 3. what is in the cup */}
+        {(item.layers.length > 0 || item.strength !== null || item.sweetness !== null || item.ingredients.length > 0) && (
           <section className={s.taste} aria-labelledby="taste-title">
             <div className={s.sectionHead}>
-              <h3 id="taste-title">شناسنامه طعم</h3>
+              <h3 id="taste-title">در فنجان</h3>
               {item.layers.length > 0 && <span>نسبت‌ها تقریبی است</span>}
             </div>
-            <div className={s.bento}>
-              {item.layers.length > 0 && <CupTile layers={item.layers} milk={milkLabel} />}
-              {item.strength !== null && <Gauge label="قدرت" value={item.strength} word={strengthWord(item.strength)} />}
-              {item.sweetness !== null && <Gauge label="شیرینی" value={item.sweetness} word={sweetnessWord(item.sweetness)} sweet />}
-            </div>
+            {item.layers.length > 0 && <CupTile layers={item.layers} milk={milkLabel} />}
+            {(item.strength !== null || item.sweetness !== null) && (
+              <dl className={s.meters}>
+                {item.strength !== null && <Meter label="قدرت" value={item.strength} word={strengthWord(item.strength)} />}
+                {item.sweetness !== null && <Meter label="شیرینی" value={item.sweetness} word={sweetnessWord(item.sweetness)} sweet />}
+              </dl>
+            )}
+            {item.ingredients.length > 0 && (
+              <ul className={s.ings} aria-label="ترکیبات">
+                {item.ingredients.map((g) => (
+                  <li key={g}>{g}</li>
+                ))}
+              </ul>
+            )}
           </section>
         )}
 
-        {item.ingredients.length > 0 && (
-          <section className={s.ingredients} aria-labelledby="ing-title">
-            <div className={s.sectionHead}>
-              <h3 id="ing-title">ترکیبات</h3>
-            </div>
-            <ul className={s.ings}>
-              {item.ingredients.map((g) => (
-                <li key={g}>{g}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-
+        {/* 4. the day's specials */}
         {more.items.length > 0 && (
-          <nav className={s.more} aria-labelledby="more-title" data-season={item.season ? '' : undefined}>
+          <nav className={s.more} aria-labelledby="more-title">
             <div className={s.sectionHead}>
               <h3 id="more-title">{more.title}</h3>
               <span className={s.moreSub}>{more.sub}</span>
@@ -447,14 +389,11 @@ export function ItemSheet({
                   <button type="button" className={s.special} onClick={() => onOpenOther(r.slug)}>
                     <span className={s.specialArt}>
                       {r.image ? <img src={r.image.thumb} alt="" width={88} height={88} loading="lazy" draggable={false} /> : <span className={s.dot} />}
-                      {flagOf(r) && <span className={s.specialFlag}>{flagOf(r)}</span>}
                     </span>
                     <span className={s.specialMeta}>
+                      {flagOf(r) && <em>{flagOf(r)}</em>}
                       <b>{r.title}</b>
-                      <span>
-                        {money(r.price) ? <span className="num">{money(r.price)} تومان</span> : <span />}
-                        <ArrowIcon />
-                      </span>
+                      {money(r.price) && <span className="num">{money(r.price)} تومان</span>}
                     </span>
                   </button>
                 </li>
@@ -468,10 +407,9 @@ export function ItemSheet({
             <p className={p.soldOut}>این یکی فعلاً تمام شده. از پیشخوان بپرسید چه چیزی جایش را پر می‌کند.</p>
           ) : (
             <>
-              {/* the line over the key: where the guest is, the picks once whole, or (pressed too soon) what is missing */}
-              {steps.length > 0 && (
-                <p className={s.summary} role="status" data-hint={hint ? '' : undefined} data-ready={ready || undefined}>
-                  {hint ?? (ready ? steps.map((r) => r.options[picks[r.n]!]!.label).join(' • ') : `${toFaDigits(steps.length - done)} انتخاب ${done ? 'دیگر ' : ''}تا سینی`)}
+              {(hint || (ready && groups.length > 0)) && (
+                <p className={s.summary} role="status" data-hint={hint ? '' : undefined}>
+                  {hint ?? groups.map((r) => r.options[picks[r.n]!]!.label).join(' • ')}
                 </p>
               )}
               {ready ? (
@@ -483,7 +421,7 @@ export function ItemSheet({
                 <button type="button" className={`btn btn--ghost ${s.go}`} onClick={press}>
                   <span className={s.goNext}>
                     <DownIcon />
-                    {next ? askOf(next.name) : ''}
+                    {missing.length === 1 ? `${missing[0]!.name} را انتخاب کن` : `${toFaDigits(missing.length)} انتخاب مانده`}
                   </span>
                   {running && <span className={`num ${s.amount}`}>{running} تومان</span>}
                 </button>
@@ -510,15 +448,15 @@ function specialsFor(item: MenuItemVM, items: MenuItemVM[], category: MenuCatego
   return { title: 'از همین دسته', sub: category?.title ?? '', items: same.slice(0, 8) }
 }
 
-/** Under an option's name: a version's own price, or what the option adds to it. */
-function optionNote(item: MenuItemVM, row: number, k: number, o: { note: number | null; out?: boolean }, showPrices: boolean) {
+/** Beside an option's name: a version's own price, or what the option adds to it. */
+function optionNote(item: MenuItemVM, row: number, k: number, o: { note: number | null; out?: boolean }, showPrices: boolean): ReactNode {
   if (o.out) return 'امروز تمام شد'
   if (item.variants.length && row === 0) {
     const v = item.variants[k]?.price ?? null
     return showPrices && v !== null ? `${formatPrice(v)} تومان` : ''
   }
-  if (!showPrices) return ''
-  return o.note ? <span dir="ltr">{signedPrice(o.note)}</span> : 'بدون تغییر قیمت'
+  if (!showPrices || !o.note) return ''
+  return <span dir="ltr">{signedPrice(o.note)}</span>
 }
 
 /** The price so far while choosing: the version picked (or the item's own price), plus what each
@@ -625,55 +563,39 @@ function CupTile({ layers, milk }: { layers: MenuItemVM['layers']; milk?: string
         <path d={glass} fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
         <path d={`M17 ${TOP + 12} L24 ${BOTTOM - 12}`} stroke="#fff" strokeOpacity="0.5" strokeWidth="2.6" strokeLinecap="round" />
       </svg>
-      <div>
-        <span className={s.tileLabel}>در فنجان</span>
-        <ul className={s.legend}>
-          {[...layers].reverse().map((l, i) => (
-            <li key={`${l.ingredient}-${i}`}>
-              <i style={{ background: ING[l.ingredient]?.color }} />
-              <span>{l.ingredient === 'milk' && milk ? milk : (ING[l.ingredient]?.label ?? l.ingredient)}</span>
-              <b className="num">{toFaDigits(pct(l.share))}٪</b>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className={s.legend} aria-label="نسبت‌ها در فنجان">
+        {[...layers].reverse().map((l, i) => (
+          <li key={`${l.ingredient}-${i}`}>
+            <i style={{ background: ING[l.ingredient]?.color }} />
+            <span>{l.ingredient === 'milk' && milk ? milk : (ING[l.ingredient]?.label ?? l.ingredient)}</span>
+            <b className="num">{toFaDigits(pct(l.share))}٪</b>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
 
-/** A score out of ten: the number, ten little bars and a word. */
-function Gauge({ label, value, word, sweet }: { label: string; value: number; word: string; sweet?: boolean }) {
+/** A score out of ten on one line: its name, ten little bars, the number and a word. */
+function Meter({ label, value, word, sweet }: { label: string; value: number; word: string; sweet?: boolean }) {
   const v = Math.max(0, Math.min(10, Math.round(value)))
   return (
-    <div className={s.gauge} data-sweet={sweet || undefined} role="img" aria-label={`${label}: ${toFaDigits(v)} از ۱۰، ${word}`}>
-      <span className={s.tileLabel}>{label}</span>
-      <p className={s.gaugeNum}>
-        <b className="num">{toFaDigits(v)}</b>
-        <span>از ۱۰</span>
-      </p>
-      <span className={s.segs}>
-        {Array.from({ length: 10 }, (_, i) => (
-          <i key={i} data-on={i < v || undefined} />
-        ))}
-      </span>
-      <span className={s.word}>{word}</span>
+    <div className={s.meter} data-sweet={sweet || undefined}>
+      <dt>{label}</dt>
+      <dd>
+        <span className={s.segs} aria-hidden="true">
+          {Array.from({ length: 10 }, (_, i) => (
+            <i key={i} data-on={i < v || undefined} />
+          ))}
+        </span>
+        <b className="num">{toFaDigits(v)} از ۱۰</b>
+        <span>{word}</span>
+      </dd>
     </div>
   )
 }
 
-/** A score out of ten as five dots (half a dot rounds up). */
-function Dots({ value }: { value: number }) {
-  const on = Math.round(Math.max(0, Math.min(10, value)) / 2)
-  return (
-    <span className={s.dots} aria-hidden="true">
-      {Array.from({ length: 5 }, (_, i) => (
-        <i key={i} data-on={i < on || undefined} />
-      ))}
-    </span>
-  )
-}
-
-/** The little drawing above an option's name. */
+/** The little drawing before an option's name. */
 function OptionArt({ look }: { look: OptionLook | null }) {
   if (!look) return null
   if (look.kind === 'blend')

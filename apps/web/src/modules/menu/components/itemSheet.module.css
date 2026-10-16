@@ -3,97 +3,96 @@
    the action at the thumb).
 
    Colour, by rule (docs/design-language.md → Colour), so the eye never has to sort near-alike grounds:
-   - one ground: the paper. Below the cloth there is no white or cream box at all; parts are set apart
-     by space and by one hairline (--rule), and what can be pressed by an ink outline (--rule-strong).
-   - one ink, navy, for words and for every strong fill: the chosen option, the key, the step being
-     asked, the cup's tile. Nothing else is filled.
-   - one warmth, saffron, small: the progress, sweetness, the star. Red only for a season's time.
-   On the gingham cloth the badges stay white: they must read over the checks.
+   - one ground: the paper. Below the cloth there is no white or cream box: parts are set apart by
+     space and one hairline (--rule); what can be pressed has an ink outline or a round mark.
+   - one ink, navy, for words and for the few strong fills: the chosen option's mark, the key, the
+     cup's tile, the close key. Nothing else is filled.
+   - one warmth, saffron, small: sweetness and the star. Red only for a season's time.
 
-   Reading order: name and price, the taste strip, the words, the season; then the order, one
-   question at a time; then the taste in full, the ingredients, the specials. */
+   Layout, by rule: one column, right-aligned; each part is a heading and its content; the same
+   18px gap between all parts and a hairline above each titled section; rows are 56px; nothing moves
+   when the guest picks. */
 
-/* a phone: a little less cloth, so the name, the price and the taste are in the first view, and the
-   cloth simply scrolls away (no folding: the bar below takes over the top) */
 .sheet {
-  --cloth-h: min(36dvh, 270px);
+  /* a phone: a little less cloth, so the name and the price are in the first view; the cloth
+     simply scrolls away (no folding) under the top bar */
+  --cloth-h: min(34dvh, 250px);
+  --topbar: 64px;
 }
 .cloth {
   position: relative;
   inset-block-start: auto;
   overflow: clip;
 }
-.heroClose {
-  --btn-size: 42px;
-}
 
-/* ─── the bar of a scrolled phone sheet: the name, the price and the close key on the paper */
+/* ─── the top bar: one close key in the corner from the first moment; the paper and the name come in
+   behind it only once the drawing (then the card's own name) has gone under it */
 .topbar {
   position: sticky;
   z-index: 6;
   inset-block-start: 0;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  block-size: 60px;
-  margin-block-end: -60px;
-  padding-inline: var(--gutter) 0.7rem;
-  border-block-end: 1.5px solid var(--rule);
+  gap: var(--s1);
+  block-size: var(--topbar);
+  margin-block-end: calc(-1 * var(--topbar));
+  padding-inline: var(--gutter) 0.85rem;
   border-radius: 24px 24px 0 0;
-  background: var(--paper);
-  box-shadow: 0 10px 20px -16px rgb(14 18 56 / 0.55);
-  opacity: 0;
-  transform: translateY(-100%);
   pointer-events: none;
   transition:
-    opacity var(--t-fast) var(--ease-light),
-    transform var(--t-base) var(--ease-slide);
+    background var(--t-fast),
+    box-shadow var(--t-fast);
 }
-.topbar[data-on] {
+.topbar[data-paper] {
+  background: var(--paper);
+  box-shadow:
+    0 1.5px 0 var(--rule),
+    0 12px 22px -18px rgb(14 18 56 / 0.6);
+}
+.topWords {
+  display: grid;
+  min-inline-size: 0;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--t-fast),
+    transform var(--t-fast) var(--ease-light);
+}
+.topbar[data-words] .topWords {
   opacity: 1;
   transform: none;
-  pointer-events: auto;
 }
-.topbar img,
-.topbar > span:first-child {
-  flex: none;
-  inline-size: 36px;
-  block-size: 36px;
-  object-fit: contain;
-}
-.topbar b {
-  min-inline-size: 0;
+.topWords b {
   overflow: hidden;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.topbar > :global(.num) {
-  flex: none;
-  padding-inline-start: 0.6rem;
-  border-inline-start: 1.5px solid var(--rule-strong);
-  color: var(--abi-700);
-  font-weight: 800;
+.topWords span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fg-muted);
 }
-.topClose {
-  --btn-size: 40px;
+.close {
+  --btn-size: 42px;
   --depth: 3px;
   margin-inline-start: auto;
+  pointer-events: auto;
 }
-.topClose svg {
+.close svg {
   inline-size: 16px;
   block-size: 16px;
 }
 
-/* ─── the cloth: the item's season hangs across it (clear of the close key's corner); the category
-   and the badge stand above the lace */
+/* ─── the cloth: the drawing alone (and a season's garland and leaves, clear of the close key) */
 .garland {
   position: absolute;
   z-index: 1;
   inset-block-start: -6px;
-  inset-inline: -10px 4rem;
-  inline-size: calc(100% - 4rem + 10px);
+  inset-inline: -10px 4.5rem;
+  inline-size: calc(100% - 4.5rem + 10px);
   block-size: auto;
   max-block-size: 46%;
   object-fit: contain;
@@ -114,47 +113,13 @@
   opacity: 1;
   transform: none;
 }
-.flags {
-  position: absolute;
-  z-index: 2;
-  inset-block-end: calc(var(--strip) + 0.5rem);
-  inset-inline-start: var(--gutter);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  max-inline-size: calc(100% - 2 * var(--gutter));
-  pointer-events: none;
-}
-.flag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.12rem 0.7rem 0.18rem;
-  border-radius: var(--r-pill);
-  background: #fff;
-  color: var(--abi-900);
-  font-size: 0.75rem;
-  font-weight: 800;
-  line-height: 1.6;
-  box-shadow: 0 2px 0 rgb(27 37 99 / 0.18);
-}
-.star {
-  background: var(--abi-900);
-  color: #fff;
-  box-shadow: 0 2px 0 var(--abi-950);
-}
-.star svg {
-  inline-size: 12px;
-  block-size: 12px;
-  color: var(--saffron);
-}
 
-/* ─── the card under the cloth: one paper, parts parted by a hairline */
+/* ─── the card: one paper, one column */
 .paper {
   grid-template-columns: minmax(0, 1fr);
   /* rows keep their height when the card scrolls inside a fixed window (a desktop) */
   grid-auto-rows: max-content;
-  gap: var(--s3);
+  gap: 18px;
   padding-block-start: var(--s3);
 }
 .paper > * {
@@ -167,153 +132,97 @@
   font-size: var(--step-1);
   line-height: 1.3;
 }
+.choices,
 .taste,
-.ingredients,
 .more {
+  margin-block-start: var(--s1);
   padding-block-start: var(--s3);
   border-block-start: 1.5px solid var(--rule);
 }
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1);
+  margin-block-end: var(--s2);
+}
+.sectionHead > span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
 
-/* first glance: the name and the price, the largest words on the card */
+/* 1. what it is: category and badge, the name, the price */
 .head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.15rem var(--s2);
+  gap: 0.25rem;
+}
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--brass);
+  font-weight: 800;
+}
+.badge svg {
+  inline-size: 13px;
+  block-size: 13px;
+  color: var(--saffron);
 }
 .title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-3);
-  line-height: 1.15;
+  line-height: 1.2;
   text-wrap: balance;
 }
+.latin {
+  justify-self: start;
+  margin: -0.2rem 0 0;
+  color: var(--abi-600);
+  letter-spacing: 0.04em;
+}
 .price {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  display: grid;
-  justify-items: end;
-  margin: 0;
-  padding-block-start: 0.2rem;
-  line-height: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--abi-900);
 }
 .price b {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--step-3);
-  line-height: 1;
+  font-size: var(--step-2);
+  line-height: 1.1;
 }
-.price span {
-  margin-block-start: 0.3rem;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--fg-muted);
-}
-.latin {
-  grid-column: 1;
-  justify-self: start;
-  margin: 0;
-  color: var(--abi-600);
-  letter-spacing: 0.04em;
-}
-/* the taste at a glance: three columns between two hairlines, no box */
-.glance {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  margin: calc(-1 * var(--s1)) 0 0;
-  padding-block: 0.65rem;
-  border-block: 1.5px solid var(--rule);
-}
-.glance > div {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-  min-inline-size: 0;
-  padding-inline: 0.4rem;
-  text-align: center;
-}
-.glance > div + div {
-  border-inline-start: 1.5px solid var(--rule);
-}
-.glance dt {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--fg-muted);
-}
-.glance dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: var(--abi-900);
-  line-height: 1.4;
-}
-.glance dd svg {
-  inline-size: 16px;
-  block-size: 16px;
-}
-.dots {
-  display: inline-flex;
-  gap: 3px;
-}
-.dots i {
-  inline-size: 7px;
-  block-size: 7px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
-}
-.dots i[data-on] {
-  background: var(--abi-900);
-  box-shadow: none;
-}
-[data-sweet] .dots i[data-on] {
-  background: var(--saffron);
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: calc(-1 * var(--s1)) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.tags li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.16rem 0.7rem 0.2rem 0.6rem;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-pill);
-  color: var(--abi-900);
+.price small {
+  flex-basis: 100%;
   font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-.tags li[data-tag='local'] {
-  border-color: var(--abi-900);
-  background: var(--abi-900);
-  color: #fff;
-}
-.tags svg {
-  flex: none;
-  inline-size: 14px;
-  block-size: 14px;
+  font-weight: 600;
+  color: var(--fg-muted);
 }
 
-/* ─── the barista's line, the words */
 .note {
   display: grid;
   gap: 0.1rem;
   margin: 0;
 }
 .note small {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: var(--brass);
 }
@@ -321,7 +230,6 @@
   font-family: var(--font-display);
   font-size: var(--step-1);
   line-height: 1.55;
-  color: var(--abi-900);
   quotes: '«' '»';
 }
 .desc {
@@ -335,8 +243,36 @@
   font-size: var(--step--1);
   line-height: 2;
 }
-.paper > :is(.note, .desc, .story) + :is(.desc, .story) {
-  margin-block-start: calc(-1 * var(--s2));
+
+/* its taste and tags: one row of outlined chips, words only */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 34px;
+  padding: 0.2rem 0.8rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-pill);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.facts li span {
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.facts svg {
+  flex: none;
+  inline-size: 15px;
+  block-size: 15px;
 }
 
 /* ─── the season's card: its own sky and leaves (seasonThemes.module.css), its time */
@@ -381,7 +317,7 @@
   box-shadow: 0 0 0 3px rgb(216 65 47 / 0.22);
 }
 .seasonLeft {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--st-soft);
 }
@@ -411,243 +347,128 @@
 }
 .seasonNote {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.8;
   color: var(--st-soft);
 }
 
-/* ─── the order: framed in ink on the same paper. The question being asked is the loudest line;
-   answered steps shrink to their answer; steps not reached yet wait, quieter. */
-.order {
-  overflow: hidden;
-  border: 2px solid var(--abi-900);
-  border-radius: 20px;
-  scroll-margin-block: 1rem;
+/* ─── 2. what to choose: every group in full, each option one row with a round mark */
+.group + .group {
+  margin-block-start: var(--s3);
 }
-.orderHead {
+.groupHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s1);
-  padding: 0.85rem 1rem 0.8rem;
-  border-block-end: 1.5px solid var(--rule);
 }
-.orderHead p {
+.groupHead h4 {
   margin: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--fg-muted);
-}
-.progress {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
-.progress i {
-  inline-size: 18px;
-  block-size: 6px;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
-  transition: background var(--t-base) var(--ease-light);
-}
-.progress i[data-on] {
-  background: var(--saffron);
-  box-shadow: none;
-}
-.progress span {
-  margin-inline-start: 0.4rem;
-  font-size: 0.82rem;
+  font-size: 1.02rem;
   font-weight: 800;
 }
-.step {
-  border-block-end: 1.5px solid var(--rule);
-  transition: opacity var(--t-fast);
+.need {
+  padding: 0.18rem 0.65rem;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-pill);
+  color: var(--brass);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.3;
 }
-.step:last-child {
-  border-block-end: 0;
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--abi-900);
+  font-size: 0.8rem;
+  font-weight: 800;
 }
-.step[data-state='wait'] {
-  opacity: 0.55;
+.done svg {
+  inline-size: 14px;
+  block-size: 14px;
 }
-.stepHead {
+.groupSub {
+  margin: 0.1rem 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.rows {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+.row {
+  display: grid;
+  grid-template-columns: 24px auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.75rem;
-  inline-size: 100%;
-  min-block-size: 60px;
-  padding: 0.6rem 1rem;
+  min-block-size: 56px;
+  padding: 0.5rem 0.2rem;
   border: 0;
+  border-block-end: 1.5px solid var(--rule);
   background: none;
   color: var(--abi-900);
   font: inherit;
   text-align: start;
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.stepHead:focus-visible {
+.row:last-child {
+  border-block-end: 0;
+}
+.row:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: -4px;
-  border-radius: 12px;
+  outline-offset: -2px;
+  border-radius: 10px;
 }
-.stepNum {
-  display: grid;
-  place-items: center;
-  inline-size: 30px;
-  block-size: 30px;
-  border: 2px solid var(--abi-900);
-  border-radius: 50%;
-  font-size: 0.86rem;
-  font-weight: 800;
-  transition:
-    background var(--t-fast),
-    color var(--t-fast);
-}
-.stepNum svg {
-  inline-size: 15px;
-  block-size: 15px;
-}
-.step:is([data-state='open'], [data-state='done']) .stepNum {
-  background: var(--abi-900);
-  color: #fff;
-}
-.stepText {
-  display: grid;
-  min-inline-size: 0;
-  line-height: 1.4;
-}
-.stepText em {
-  font-style: normal;
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: var(--brass);
-}
-.stepText b {
-  overflow: hidden;
-  font-size: 0.98rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.step[data-state='open'] .stepText b {
-  font-size: 1.1rem;
-}
-.stepText small {
-  overflow: hidden;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--fg-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.need {
-  padding: 0.2rem 0.6rem;
-  border: 1.5px solid currentColor;
-  border-radius: var(--r-pill);
-  color: var(--brass);
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.change {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--abi-700);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.stepBody {
-  padding: 0.1rem 1rem 1rem;
-}
-.options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-/* an option is an outlined key on the paper; chosen, it takes the ink (the site's pressed toggle) */
-.option {
-  position: relative;
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 0.2rem;
-  min-block-size: 80px;
-  padding: 0.7rem 0.8rem;
+/* the round mark: an empty ring; chosen, a navy ring with a navy dot */
+.radio {
+  inline-size: 22px;
+  block-size: 22px;
   border: 2px solid var(--rule-strong);
-  border-radius: 14px;
-  background: transparent;
-  color: var(--abi-900);
-  font: inherit;
-  text-align: start;
-  box-shadow: 0 3px 0 var(--rule-strong);
-  cursor: pointer;
-  touch-action: manipulation;
+  border-radius: 50%;
   transition:
-    transform var(--t-fast) var(--ease-light),
-    box-shadow var(--t-fast) var(--ease-light),
     border-color var(--t-fast),
-    background var(--t-fast),
-    color var(--t-fast);
+    box-shadow var(--t-fast);
+}
+.row[aria-checked='true'] .radio {
+  border-color: var(--abi-900);
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 12px var(--abi-900);
 }
 @media (hover: hover) {
-  .option:not(:disabled):hover {
+  .row:not(:disabled):hover .radio {
     border-color: var(--abi-900);
   }
 }
-.option:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.rowName {
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
-.option[aria-checked='true'] {
-  border-color: var(--abi-900);
-  background: var(--abi-900);
-  color: #fff;
-  box-shadow: 0 0 0 var(--abi-950);
-  transform: translateY(3px);
-}
-.option[aria-checked='true']::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-end: 0.5rem;
-  inline-size: 20px;
-  block-size: 20px;
-  border-radius: 50%;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='%231b2563' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / 13px no-repeat;
-}
-.option:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-.optionName {
-  font-size: 0.95rem;
+.row[aria-checked='true'] .rowName {
   font-weight: 800;
-  line-height: 1.4;
 }
-.option small {
-  font-size: 0.8rem;
+.row small {
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--fg-muted);
   unicode-bidi: isolate;
 }
-.option[aria-checked='true'] small {
-  color: var(--abi-200);
+.row[aria-checked='true'] small {
+  color: var(--abi-900);
 }
-.option small:empty {
-  display: none;
+.row:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .blend {
   display: flex;
-  inline-size: 52px;
-  block-size: 10px;
-  margin-block: 0.4rem 0.35rem;
+  inline-size: 34px;
+  block-size: 8px;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.2);
 }
 .blend i:first-child {
@@ -656,59 +477,32 @@
 .blend i:last-child {
   background: #3b2214;
 }
+/* a milk's colour as a small square, so it never reads as a second round mark beside the real one */
 .milk {
-  inline-size: 24px;
-  block-size: 24px;
-  margin-block-end: 0.15rem;
-  border-radius: 50%;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 5px;
   box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.3);
 }
 .drop {
-  inline-size: 18px;
-  block-size: 24px;
-  margin-block-end: 0.15rem;
-  color: currentColor;
+  inline-size: 16px;
+  block-size: 21px;
+  color: var(--abi-900);
 }
-.step[data-state='open'] .stepBody {
-  animation: open var(--t-base) var(--ease-slide);
-}
-@keyframes open {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-/* pressed the key too soon: the waiting step lights once */
-.step[data-pulse] {
-  animation: pulse 900ms var(--ease-light);
+/* the key pressed too soon: the waiting group lights once */
+.group[data-pulse] {
+  animation: pulse 1000ms var(--ease-light);
+  border-radius: 14px;
 }
 @keyframes pulse {
   30% {
-    box-shadow: inset 0 0 0 3px var(--saffron);
+    box-shadow: 0 0 0 3px var(--saffron);
   }
 }
 
-/* ─── the taste in full: what is in the cup (the one navy tile), strength and sweetness out of ten */
-.sectionHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s1);
-  margin-block-end: 0.75rem;
-}
-.sectionHead span {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--fg-muted);
-}
-.bento {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
+/* ─── 3. what is in the cup: the one navy tile, then strength and sweetness, then the ingredients */
 .cupTile {
   position: relative;
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
   align-items: center;
@@ -733,19 +527,11 @@
   block-size: 134px;
   overflow: visible;
 }
-.tileLabel {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--fg-muted);
-}
-.cupTile .tileLabel {
-  color: var(--abi-300);
-}
 .legend {
   display: grid;
   max-inline-size: 15rem;
-  gap: 0.45rem;
-  margin: 0.35rem 0 0;
+  gap: 0.5rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -754,8 +540,8 @@
   grid-template-columns: 12px minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 .legend i {
   inline-size: 12px;
@@ -768,54 +554,69 @@
   font-weight: 400;
   font-size: 1.1rem;
 }
-.gauge {
+.meters {
   display: grid;
-  gap: 0.35rem;
-  padding: 0.75rem 0.85rem 0.8rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 18px;
+  gap: 0.2rem;
+  margin: var(--s2) 0 0;
 }
-.gaugeNum {
+.meter {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s1);
+  min-block-size: 40px;
+}
+.meter dt {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.meter dd {
   display: flex;
-  align-items: baseline;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
   margin: 0;
 }
-.gaugeNum b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.85rem;
-  line-height: 1;
+.meter dd b {
+  font-size: 0.86rem;
+  font-weight: 800;
 }
-.gaugeNum span {
-  font-size: 0.76rem;
+.meter dd > span:last-child {
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--fg-muted);
 }
 .segs {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  grid-template-columns: repeat(10, 9px);
   gap: 3px;
 }
 .segs i {
-  block-size: 8px;
+  block-size: 9px;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1.5px var(--rule);
+  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
 }
 .segs i[data-on] {
   background: var(--abi-900);
   box-shadow: none;
 }
-.gauge[data-sweet] .segs i[data-on] {
+.meter[data-sweet] .segs i[data-on] {
   background: var(--saffron);
 }
-.word {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--abi-700);
+.ings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
 }
-.gauge[data-sweet] .word {
-  color: var(--brass);
+.ings li {
+  padding: 0.2rem 0.8rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-pill);
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 @media (prefers-reduced-motion: no-preference) {
   .layer {
@@ -824,41 +625,14 @@
     transform-box: fill-box;
     transform-origin: bottom;
   }
-  .segs i[data-on] {
-    animation: fill 380ms var(--ease-stamp) both;
-  }
 }
 @keyframes pour {
   from {
     transform: scaleY(0);
   }
 }
-@keyframes fill {
-  from {
-    transform: scaleX(0.2);
-    opacity: 0;
-  }
-}
 
-/* ─── the ingredients */
-.ings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ings li {
-  padding: 0.18rem 0.8rem;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-pill);
-  color: var(--abi-900);
-  font-size: 0.84rem;
-  font-weight: 700;
-}
-
-/* ─── the specials: outlined cards, each with a sliver of the cloth, in a row that slides sideways */
+/* ─── 4. the specials: outlined cards, a sliver of the cloth each, in a row that slides sideways */
 .more .sectionHead {
   justify-content: flex-start;
   align-items: center;
@@ -886,7 +660,7 @@
 }
 .specials {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.7rem;
   margin: 0 calc(-1 * var(--gutter));
   padding: 0.15rem var(--gutter) 0.6rem;
   list-style: none;
@@ -913,7 +687,7 @@
 }
 .special {
   display: grid;
-  inline-size: 144px;
+  inline-size: 148px;
   padding: 0;
   overflow: hidden;
   border: 1.5px solid var(--rule-strong);
@@ -923,9 +697,7 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition:
-    transform var(--t-fast) var(--ease-light),
-    border-color var(--t-fast);
+  transition: border-color var(--t-fast);
 }
 .special:hover {
   border-color: var(--abi-900);
@@ -935,15 +707,14 @@
   outline-offset: 2px;
 }
 .specialArt {
-  position: relative;
   display: grid;
   place-items: center;
-  block-size: 104px;
+  block-size: 100px;
   background: url('/brand/table/cloth-gingham-2.webp') center / calc(1098px * 0.13) calc(176px * 0.13);
 }
 .specialArt img {
-  inline-size: 88px;
-  block-size: 88px;
+  inline-size: 84px;
+  block-size: 84px;
   object-fit: contain;
   filter: drop-shadow(0 8px 6px rgb(14 18 56 / 0.25));
 }
@@ -953,90 +724,68 @@
   border-radius: 50%;
   background: var(--paper);
 }
-.specialFlag {
-  position: absolute;
-  inset-block-start: 0.45rem;
-  inset-inline-start: 0.45rem;
-  max-inline-size: calc(100% - 0.9rem);
-  overflow: hidden;
-  padding: 0.05rem 0.5rem 0.1rem;
-  border-radius: var(--r-pill);
-  background: var(--abi-900);
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 800;
-  line-height: 1.6;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .specialMeta {
   display: grid;
-  gap: 0.15rem;
-  padding: 0.55rem 0.75rem 0.65rem;
+  gap: 0.1rem;
+  padding: 0.55rem 0.75rem 0.7rem;
+}
+.specialMeta em {
+  overflow: hidden;
+  font-style: normal;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--brass);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .specialMeta b {
   overflow: hidden;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.02rem;
+  font-size: 1.05rem;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .specialMeta > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.3rem;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--fg-muted);
 }
-.specialMeta svg {
-  flex: none;
-  inline-size: 16px;
-  block-size: 16px;
-  color: var(--abi-900);
-}
 
-/* ─── the key at the thumb: the next step until the order is whole, then the tray */
+/* ─── the key at the thumb: how many choices are left until the order is whole, then the tray */
 .action {
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 .summary {
   justify-self: center;
   max-inline-size: 100%;
   margin: 0;
-  padding: 0.1rem 0.8rem;
+  padding: 0.15rem 0.9rem;
   border-radius: var(--r-pill);
   overflow: hidden;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--fg-muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--abi-900);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.summary[data-ready] {
-  color: var(--abi-900);
-  font-weight: 800;
-}
 .summary[data-hint] {
   background: var(--abi-900);
   color: #fff;
-  font-weight: 800;
   animation: nudge 420ms var(--ease-stamp);
-}
-@media (prefers-reduced-motion: reduce) {
-  .summary[data-hint],
-  .step[data-state='open'] .stepBody {
-    animation: none;
-  }
 }
 @keyframes nudge {
   from {
     transform: translateY(6px) scale(0.92);
     opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summary[data-hint],
+  .group[data-pulse] {
+    animation: none;
   }
 }
 .go {
@@ -1067,25 +816,35 @@
   box-shadow: inset 0 0 0 1.5px var(--rule-strong);
 }
 
-/* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css); no bar, the close
-   key stays in the card's corner */
+/* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css). The bar is only the
+   close key, in the card's corner, out of the window's grid. */
 @media (min-width: 900px) {
   .topbar {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline: auto 1.4rem;
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .topbar[data-paper] {
+    background: none;
+    box-shadow: none;
+  }
+  .topWords {
     display: none;
   }
-  .heroClose {
+  .close {
     --btn-size: 40px;
   }
-  .flags {
-    inset-block-end: var(--s3);
-  }
-  /* the season's garland hangs over the cloth's column only (0.85fr of 1.85fr) */
   .garland {
     inset-inline: 0 auto;
     inline-size: calc(100% * 0.85 / 1.85);
     max-block-size: 30%;
   }
   .paper {
-    padding-block-start: calc(var(--bar) - 0.2rem);
+    padding-block-start: calc(var(--bar) + 0.2rem);
   }
 }

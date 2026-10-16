@@ -25,13 +25,13 @@ const HANDSET = { x: 957, y: 806, w: 219, h: 75 }
 const HANDSET_MID = { x: HANDSET.x + HANDSET.w / 2, y: HANDSET.y + HANDSET.h / 2 }
 
 type Pose = { x: number; y: number; turn: number }
-/** Where the handset is at t (0 on the cradle, 1 at the ear): it comes straight up off the cradle
- *  first, the ear end tipping up a little, then swings out to the side and turns. */
+/** Where the handset is at t (0 on the cradle, 1 held up): it comes straight up off the cradle
+ *  first, then turns until its earpiece points up at the room, the voice coming out of it. */
 function pose(t: number): Pose {
   const u = Math.max(0, Math.min(1, t))
   const b = 2 * (1 - u) * u
   const c = u ** 2
-  return { x: b * 6 + c * -96, y: b * -150 + c * -158, turn: -18 * u ** 1.6 + 6 * Math.sin(Math.PI * u) * (1 - u) }
+  return { x: b * 4 + c * -40, y: b * -150 + c * -205, turn: -66 * u ** 1.5 + 5 * Math.sin(Math.PI * u) * (1 - u) }
 }
 const moved = (p: { x: number; y: number }, q: Pose) => {
   const a = (q.turn * Math.PI) / 180
@@ -66,6 +66,8 @@ function cord(from: { x: number; y: number }, to: { x: number; y: number }, c: {
 const CORD_DOWN = cord(CORD_FROM, CORD_TO, { x: 880, y: 975 })
 /** The cord for a pose: from the phone to wherever the handset is, sagging a little more as it goes. */
 const cordAt = (q: Pose, t: number) => cord(CORD_FROM, moved(CORD_TO, q), { x: 880 - 20 * t, y: 975 + 25 * t })
+/** The earpiece end of the handset (the cord leaves from the other end). */
+const EARPIECE = { x: HANDSET.x + HANDSET.w - 16, y: HANDSET_MID.y }
 const transformAt = (q: Pose) => `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.turn.toFixed(2)} ${HANDSET_MID.x} ${HANDSET_MID.y})`
 const easeOut = (x: number) => 1 - (1 - x) ** 2.2
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
@@ -166,6 +168,7 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
   // with a lift click, down with a small bounce and the clack exactly as it lands
   const hand = useRef<SVGGElement>(null)
   const wire = useRef<SVGPathElement>(null)
+  const waves = useRef<SVGGElement>(null)
   const pos = useRef(0)
   useEffect(() => {
     const to = lifted ? 1 : 0
@@ -179,6 +182,8 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
       q.y += dip
       hand.current?.setAttribute('transform', transformAt(q))
       wire.current?.setAttribute('d', cordAt(q, t))
+      const ear = moved(EARPIECE, q)
+      waves.current?.setAttribute('transform', `translate(${ear.x.toFixed(1)} ${ear.y.toFixed(1)}) rotate(${q.turn.toFixed(2)})`)
     }
     if (lifted) lift()
     let raf = 0
@@ -253,6 +258,18 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
                 <image href="/brand/voices/corner2-handset.webp" x={HANDSET.x} y={HANDSET.y} width={HANDSET.w} height={HANDSET.h} />
               </g>
             </g>
+            {/* the voice coming out of the earpiece while it talks, along the handset */}
+            <g ref={waves} className={s.waves}>
+              {[40, 76, 112].map((r) => {
+                const d = `M${(0.6 * r).toFixed(1)} ${(-0.8 * r).toFixed(1)}A${r} ${r} 0 0 1 ${(0.6 * r).toFixed(1)} ${(0.8 * r).toFixed(1)}`
+                return (
+                  <g key={r}>
+                    <path d={d} className={s.waveInk} />
+                    <path d={d} />
+                  </g>
+                )
+              })}
+            </g>
             <g className={s.rings} style={{ transformOrigin: `${HANDSET_MID.x}px ${HANDSET_MID.y}px` }}>
               <path d={`M${HANDSET_MID.x - 140} ${HANDSET_MID.y - 30}c-18 18-18 52 0 70M${HANDSET_MID.x - 172} ${HANDSET_MID.y - 58}c-30 32-30 94 0 126M${HANDSET_MID.x + 140} ${HANDSET_MID.y - 30}c18 18 18 52 0 70M${HANDSET_MID.x + 172} ${HANDSET_MID.y - 58}c30 32 30 94 0 126`} />
             </g>
@@ -266,7 +283,7 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
               <span className={s.dial}>
               <button
                 type="button"
-                className={`btn btn--round ${state === 'talking' ? 'btn--ghost-light' : 'btn--cream'} ${s.answer}`}
+                className={`btn btn--round ${state === 'talking' ? 'btn--red' : 'btn--cream'} ${s.answer}`}
                 onClick={pickUp}
                 aria-label={state === 'talking' ? 'گوشی را بگذار' : state === 'held' ? 'دوباره بردار' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
               >

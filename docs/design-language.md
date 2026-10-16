@@ -166,8 +166,9 @@ Four materials, each with one job and one share of a screen:
   dark incoming-call strip on the floor under the table (cue, name, title, mood, length). Only its round cream
   key lifts the handset (never a tap on the drawing); while it rings, two cream ripples spread from the key's
   centre (red stays the phone's own). The handset's flight is drawn frame by frame with the cord following it:
-  straight up off the cradle with a soft lift click (`sfx.lift`), then out and turned; the same key («گوشی را
-  بگذار») puts it back, with a small bounce and the clack (`sfx.clack`) as it lands. A voice that ends or is
+  straight up off the cradle with a soft lift click (`sfx.lift`), then turned until its earpiece points up, three
+  cream-on-ink arcs of the voice coming out of it while it talks; the same key, now red like a real phone's end
+  key («گوشی را بگذار»), puts it back, with a small bounce and the clack (`sfx.clack`) as it lands. A voice that ends or is
   paused elsewhere hangs up too. Picked up, the strip shows the waveform; when the voice ends it offers «نفر
   بعدی», which makes the next guest ring. Nothing is written on the armchairs (no one sits there).
   Beside it (under it below 1200px) is one phone card torn in two, never two look-alike boxes: «نوبت توست» with

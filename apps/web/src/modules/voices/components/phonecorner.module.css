@@ -75,6 +75,54 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+/* the voice: three arcs off the earpiece, lit one after another while a voice plays */
+.waves {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms;
+}
+.waves path {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+/* each arc is cream on an ink line, so it reads on the green painting and the cream wall alike */
+.waves .waveInk {
+  stroke: var(--abi-900);
+  stroke-width: 17;
+}
+.corner[data-state='talking'] .waves {
+  opacity: 1;
+  transition-delay: 600ms;
+}
+.waves g:nth-child(2) {
+  opacity: 0.75;
+}
+.waves g:nth-child(3) {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='talking'] .waves g {
+    animation: voice 1.5s ease-in-out infinite;
+  }
+  .corner[data-state='talking'] .waves g:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .corner[data-state='talking'] .waves g:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+@keyframes voice {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
 .rings {
   transform-box: view-box;
   opacity: 0;

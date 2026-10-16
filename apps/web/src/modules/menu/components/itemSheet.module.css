@@ -885,6 +885,7 @@
   /* the season's garland hangs over the cloth only, not over the card beside it */
   .cloth.cloth {
     position: relative;
+    inset-block-start: auto;
   }
   .flags {
     inset-block-end: var(--s3);

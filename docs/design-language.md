@@ -125,7 +125,7 @@ Four materials, each with one job and one share of a screen:
   switch () changes the café the moment it is pressed and says so in a toast with
   «برگردون» (an item on the menu or hidden, a barista's pick, prices on the menu); a choice inside a
   form that is kept with «ذخیره» is a ticked box (), never a switch. «On» is the
-  runner's teal (). A gap still to fill (no price, no picture) is a quiet dashed slot or a
+  runner's teal (`--siniz`). A gap still to fill (no price, no picture) is a quiet dashed slot or a
   crossed sky icon, never the phone's red.
 - **Drawings stand on their own**: a drink is shown as its drawing alone, no coaster, plate or
   disc under it (menu cards, the item sheet, the homepage, seasonal cards, staff previews). The

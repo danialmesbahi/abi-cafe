@@ -404,7 +404,9 @@ export function TodayBoard({ board }: { board: Board }) {
                     <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
                   </button>
                   <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
-                    ×
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
                   </button>
                 </li>
               ))}
@@ -412,7 +414,9 @@ export function TodayBoard({ board }: { board: Board }) {
           )}
           {pinned.length < 4 && (
             <button type="button" className={styles.addSpecial} onClick={() => setPinOpen(true)}>
-              <span aria-hidden="true">+</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
               {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
             </button>
           )}
@@ -554,71 +558,102 @@ function PinSheet({
         .sort((a, b) => b.score - a.score)
         .map((m) => m.c)
     : choices
+  // the menu as the side panel shows it: one night panel per category; a search is one panel of answers
+  const panels: { group: string; rows: typeof list }[] = []
+  if (needle) panels.push({ group: '', rows: list })
+  else
+    for (const c of list) {
+      const last = panels[panels.length - 1]
+      if (last && last.group === c.group) last.rows.push(c)
+      else panels.push({ group: c.group, rows: [c] })
+    }
   return (
-    <Sheet open={open} onClose={close} title="ویژه‌ی امروز" tone="night">
+    <Sheet
+      open={open}
+      onClose={close}
+      title="ویژه‌ی امروز"
+      tone="night"
+      bar={
+        <label className={styles.search}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4.5 4.5" />
+          </svg>
+          <span className="sr-only">جستجو در منو</span>
+          <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
+          {q && (
+            <button type="button" className={styles.clear} onClick={() => (setQ(''), setChosen(null))} aria-label="پاک کردن جستجو">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          )}
+        </label>
+      }
+    >
       <div className={styles.slots} aria-label={`${faNum(pinned.length)} از ۴ جای ویژه پر است`}>
-        {[0, 1, 2, 3].map((n) => {
-          const p = pinned[n]
-          return p ? (
-            p.thumb ? <img key={n} src={p.thumb} alt="" className={styles.slot} /> : <span key={n} className={styles.slot} data-full />
-          ) : (
-            <span key={n} className={styles.slot} />
-          )
-        })}
+        <span className={styles.slotRow}>
+          {[0, 1, 2, 3].map((n) => {
+            const p = pinned[n]
+            return p ? (
+              p.thumb ? <img key={n} src={p.thumb} alt="" className={styles.slot} /> : <span key={n} className={styles.slot} data-full />
+            ) : (
+              <span key={n} className={styles.slot} />
+            )
+          })}
+        </span>
         <span className={styles.slotsText}>
           {pinned.length ? `${faNum(4 - pinned.length)} جای خالی؛ بالای منو و در صفحه‌ی اول دیده می‌شوند` : 'تا چهار ویژه بالای منو و در صفحه‌ی اول دیده می‌شوند'}
         </span>
       </div>
 
-      <label className={`${styles.search} ${styles.sheetSearch}`}>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="m16 16 4.5 4.5" />
-        </svg>
-        <span className="sr-only">جستجو در منو</span>
-        <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
-      </label>
-
-      {list.length ? (
-        <ul className={styles.pickList}>
-          {list.map(({ item, group, out }, n) => {
-            const isOpen = chosen === item.id
-            const head = !needle && (n === 0 || list[n - 1]!.group !== group)
-            return (
-              <li key={item.id} className={styles.pickItem} data-open={isOpen || undefined}>
-                {head && <p className={styles.pickGroup}>{group}</p>}
-                <button type="button" className={styles.pick} aria-expanded={isOpen} onClick={() => (setChosen(isOpen ? null : item.id), setNote(''))}>
-                  {item.thumb ? <img src={item.thumb} alt="" loading="lazy" className={styles.mark} /> : <span className={styles.mark}>{item.title.trim().charAt(0)}</span>}
-                  <span className={styles.rowText}>
-                    <span className={styles.rowName}>{item.title}</span>
-                    {(needle || out) && <small className={styles.rowSub}>{[needle && group, out && 'امروز تموم شده'].filter(Boolean).join(' • ')}</small>}
-                  </span>
-                  <span className={styles.pickPlus} aria-hidden="true">
-                    +
-                  </span>
-                </button>
-                {isOpen && (
-                  <form
-                    className={styles.pickNote}
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      pick(item)
-                    }}
-                  >
-                    <label className={styles.noteField}>
-                      <span>یک جمله زیر نامش برای مهمان‌ها (اختیاری)</span>
-                      <input value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
-                      <small>{faNum(note.length)} / ۹۰</small>
-                    </label>
-                    <button type="submit" className={kit.btnCream}>
-                      ویژه‌اش کن
-                    </button>
-                  </form>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+      {panels.length ? (
+        <div className={styles.pickPanels}>
+          {panels.map(({ group, rows }) => (
+            <section key={group || 'found'} className={styles.pickPanel} aria-label={group || 'نتیجه‌ها'}>
+              {group && <h3 className={styles.pickGroup}>{group}</h3>}
+              <ul className={styles.pickList}>
+                {rows.map(({ item, group: g, out }) => {
+                  const isOpen = chosen === item.id
+                  return (
+                    <li key={item.id} className={styles.pickItem} data-open={isOpen || undefined}>
+                      <button type="button" className={styles.pick} aria-expanded={isOpen} onClick={() => (setChosen(isOpen ? null : item.id), setNote(''))}>
+                        {item.thumb ? <img src={item.thumb} alt="" loading="lazy" className={styles.mark} /> : <span className={styles.mark}>{item.title.trim().charAt(0)}</span>}
+                        <span className={styles.rowText}>
+                          <span className={styles.rowName}>{item.title}</span>
+                          {(needle || out) && <small className={styles.rowSub}>{[needle && g, out && 'امروز تموم شده'].filter(Boolean).join(' • ')}</small>}
+                        </span>
+                        <span className={styles.pickPlus} aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                            <path d="M12 5v14M5 12h14" />
+                          </svg>
+                        </span>
+                      </button>
+                      {isOpen && (
+                        <form
+                          className={styles.pickNote}
+                          onSubmit={(e) => {
+                            e.preventDefault()
+                            pick(item)
+                          }}
+                        >
+                          <label className={styles.noteField}>
+                            <span>یک جمله زیر نامش برای مهمان‌ها (اختیاری)</span>
+                            <input value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
+                            <small>{faNum(note.length)} / ۹۰</small>
+                          </label>
+                          <button type="submit" className={kit.btnCream}>
+                            ویژه‌اش کن
+                          </button>
+                        </form>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       ) : (
         <p className={styles.nothing}>«{needle}» روی منو نیست.</p>
       )}

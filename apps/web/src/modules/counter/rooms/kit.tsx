@@ -61,6 +61,7 @@ export function Sheet({
   title,
   wide,
   tone,
+  bar,
   children,
 }: {
   open: boolean
@@ -68,6 +69,8 @@ export function Sheet({
   title: React.ReactNode
   wide?: boolean
   tone?: 'paper' | 'night'
+  /** what stays in the head under the title while the body scrolls (a search) */
+  bar?: React.ReactNode
   children: React.ReactNode
 }) {
   const dialog = useDialog(open, onClose)
@@ -76,15 +79,18 @@ export function Sheet({
     <dialog className={styles.sheet} data-wide={wide || undefined} data-tone={tone} {...dialog} aria-labelledby={id}>
       {open && (
         <>
-          <div className={styles.sheetTop}>
-            <h2 id={id} className={styles.sheetTitle}>
-              {title}
-            </h2>
-            <button type="button" className={styles.close} onClick={onClose} aria-label="بستن">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            </button>
+          <div className={styles.sheetHead}>
+            <div className={styles.sheetTop}>
+              <h2 id={id} className={styles.sheetTitle}>
+                {title}
+              </h2>
+              <button type="button" className={styles.close} onClick={onClose} aria-label="بستن">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+            {bar && <div className={styles.sheetBar}>{bar}</div>}
           </div>
           <div className={styles.sheetBody}>
             <div className={styles.sheetIn}>{children}</div>

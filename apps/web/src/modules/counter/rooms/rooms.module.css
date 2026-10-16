@@ -356,8 +356,13 @@
     max-width: 920px;
   }
 }
-.sheetTop {
+.sheetHead {
   flex: none;
+}
+.sheetBar {
+  padding: 4px var(--pad-x) 12px;
+}
+.sheetTop {
   display: flex;
   align-items: start;
   gap: 12px;
@@ -467,12 +472,19 @@
     opacity: 0;
   }
 }
+/* the head: the title on the same line as the body's edge, the close tile at the other edge; a
+   hairline under the whole head (with its search, if it has one) */
+.sheet[data-tone='night'] .sheetHead {
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
 .sheet[data-tone='night'] .sheetTop {
   position: relative;
   align-items: center;
-  padding: 18px 16px 12px;
-  padding-inline-start: 20px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  min-height: 72px;
+  padding: 16px var(--pad-x) 12px;
+}
+.sheet[data-tone='night'] .sheetBar {
+  padding-top: 0;
 }
 /* the handle: phones only, where the sheet is a drawer */
 .sheet[data-tone='night'] .sheetTop::before {

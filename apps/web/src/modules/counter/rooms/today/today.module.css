@@ -939,6 +939,8 @@ img.mark {
 }
 .unpin {
   flex: none;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   border: 0;
@@ -968,17 +970,24 @@ img.mark {
   font-weight: 800;
   cursor: pointer;
 }
-.addSpecial span {
-  font-size: 1.2rem;
+.addSpecial svg {
+  flex: none;
 }
 
 /* ─────────── inside the sheets (night) */
 
+/* the four places: the slots in one row, what they mean beside them */
 .slots {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 10px 12px;
+}
+.slotRow {
+  flex: none;
+  display: flex;
   gap: 8px;
+  padding: 2px; /* room for the gold ring of a filled place */
 }
 .slot {
   flex: none;
@@ -995,51 +1004,56 @@ img.slot,
   box-shadow: 0 0 0 2px var(--gold);
 }
 .slotsText {
-  flex: 1 1 160px;
+  flex: 1 1 180px;
+  min-width: 0;
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.7;
   color: color-mix(in oklab, var(--cream) 70%, transparent);
 }
-/* held under the sheet's head while the list scrolls; its ring of the sheet's night hides the rows going under */
-.sheetSearch {
-  position: sticky;
-  top: 8px;
-  z-index: 1;
-  background: color-mix(in oklab, #fff 8%, var(--night)); /* solid: the list scrolls under it */
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    0 0 0 8px var(--night);
+
+/* the menu, a night panel per category (as on the page), its name as the panel's quiet head */
+.pickPanels {
+  display: grid;
+  gap: 12px;
 }
-.sheetSearch:focus-within {
-  background: color-mix(in oklab, #fff 12%, var(--night));
+.pickPanel {
+  --cat: var(--abi-300);
+  padding: 4px 6px 6px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.pickGroup {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 2px 8px 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
 }
 .pickList {
-  --cat: var(--abi-300);
   display: grid;
   gap: 2px;
   list-style: none;
 }
-.pickGroup {
-  margin: 12px 8px 4px;
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
-}
 .pickItem[data-open] {
-  border-radius: 16px;
+  border-radius: 14px;
   background: rgb(255 255 255 / 0.06);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 40%, transparent);
 }
+/* a row: the mark, the name, the round key; one height, everything on the row's middle line */
 .pick {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   width: 100%;
   min-height: 56px;
-  padding: 6px 8px;
+  padding: 8px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 13px;
   background: transparent;
   color: var(--cream);
   font: inherit;
@@ -1050,6 +1064,9 @@ img.slot,
 .pick:hover {
   background: rgb(255 255 255 / 0.05);
 }
+.pickItem[data-open] .pick:hover {
+  background: transparent;
+}
 .pickPlus {
   flex: none;
   display: grid;
@@ -1057,20 +1074,27 @@ img.slot,
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 30%, transparent);
+  background: color-mix(in oklab, var(--gold) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 34%, transparent);
   color: var(--gold);
-  font-size: 1.3rem;
-  font-weight: 700;
+}
+.pickPlus svg {
+  display: block;
   transition: rotate var(--t-base) var(--ease-stamp);
 }
 .pick[aria-expanded='true'] .pickPlus {
+  background: var(--gold);
+  box-shadow: none;
+  color: var(--abi-950);
+}
+.pick[aria-expanded='true'] .pickPlus svg {
   rotate: 45deg;
 }
+/* the open row's one line, under its name, and the key that makes it a special */
 .pickNote {
   display: grid;
   gap: 10px;
-  padding: 4px 10px 12px;
+  padding: 2px 8px 10px;
 }
 .noteField {
   display: grid;

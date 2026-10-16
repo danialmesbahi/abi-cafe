@@ -361,22 +361,29 @@ Four materials, each with one job and one share of a screen:
   card is cloth, the cup on the start side and the paper lying beside it like the hero's printed
   menu. No scrollbar shows, the card takes the focus when it opens (no ring), and the barista's
   card stays the whole screen, navy and cream.
-  **The item's sheet is its «شناسنامه»** (`ItemSheet.tsx`, `itemSheet.module.css`): on the cloth,
-  the drawing with its category and badge (a seasonal item hangs its season's garland and leaves
-  there); then the name in Lalezar with the price beside it, the Latin name and the tags, each with
-  its little drawing (سرد، لبنیات، طعم بوشهری…). Next comes **«سفارشت را بساز»**, one question at a
+  **The item's sheet is its «شناسنامه»** (`ItemSheet.tsx`, `itemSheet.module.css`). Its colour is
+  a rule: one ground (the paper; no white or cream boxes under the cloth, parts set apart by space
+  and a hairline, what can be pressed outlined in ink), one ink (navy, the only fill: the chosen
+  option, the key, the step being asked, the cup's tile), one small warmth (saffron: progress,
+  sweetness, the star), and red only for a season's time. On a phone the cloth does not fold: it
+  scrolls away, and then a bar of its own appears on the paper (picture, name, price, close key),
+  set apart by a line. Reading order: on the cloth, the drawing with its category and badge (a
+  seasonal item hangs its season's garland and leaves there, clear of the close key); the name in
+  Lalezar and the price, the largest words; a strip between two hairlines with the taste at a
+  glance (hot or cold, strength and sweetness in dots and a word); the other tags; the barista's
+  line, the words and the season's own card (its theme's sky, its strip of leaves, the days left
+  and how much of the season has gone). Then **«سفارشت را بساز»**, framed in ink, one question at a
   time: every group with more than one option is a step («کدام لاین قهوه؟», «با کدام شیر؟»,
-  «سیروپ بزنیم؟», questions from `optionLook.ts`) marked «لازم», its options all in view as cards
-  in two columns (the blend's arabica share, the milk's colour, the syrup's colour, and what each
-  adds). **Nothing is picked for the guest**: a pick ticks the step and opens the next; until every
-  step has an answer the key at the thumb is a cream key naming the next step («قدم ۲ از ۳»), and
-  pressing it scrolls there, lights the step once in saffron and says what is missing. Then it is
-  the navy «به سینی اضافه کن» with the total and the picks above it. Below: the barista's line,
-  the story, the season's own card (its theme's sky, its strip of leaves, the days left and a line
-  of how much of the season has gone), «شناسنامه طعم» (a navy tile with the cup's layers and their
-  shares, the chosen milk named, and two white tiles: strength in navy and sweetness in saffron,
-  out of ten with a word), the ingredients, and at the bottom the day's specials (or the season's
-  other things) as small cards that open the item.
+  «سیروپ بزنیم؟», from `optionLook.ts`); the step being asked is the loudest line («قدم ۱ از ۳» over
+  it), answered steps shrink to their answer with «تغییر», steps not reached yet wait, quieter, with
+  «لازم». Options are outlined keys in two columns (the blend's arabica share, the milk's colour,
+  the syrup's colour, what each adds); a chosen one takes the ink. **Nothing is picked for the
+  guest**: until every step has an answer the key at the thumb names the next question with the
+  price so far, and pressing it scrolls there, lights the step once in saffron and says what is
+  missing; then it is the navy «به سینی اضافه کن» with the total and the picks above it. Last, for
+  whoever wants more: «شناسنامه طعم» (the navy cup tile with each layer's share and the chosen milk
+  named, then strength and sweetness out of ten), the ingredients, and the day's specials (or the
+  season's other things), a row a finger swipes and a mouse drags or steps with two arrow keys.
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into

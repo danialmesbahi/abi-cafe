@@ -18,6 +18,9 @@ type Out = { today: boolean; lasting: boolean }
 
 const IDEAS = ['امشب موسیقی زنده داریم', 'کیک امروز: ', 'امروز تا ۹ شب بازیم', 'شیر گیاهی هم داریم', 'قهوه‌ی دمی تازه رسید']
 const OPEN_KEY = 'abi.today.open'
+const VIEW_KEY = 'abi.today.view'
+/** the two sides of the list: the dishes and drinks, or the shelves of choices («لاین قهوه», «شیر») */
+type View = 'menu' | 'shelves'
 
 const wideQuery = () => window.matchMedia('(min-width: 1024px)')
 function useWide() {
@@ -66,7 +69,6 @@ export function TodayBoard({ board }: { board: Board }) {
     for (const i of items) for (const s of i.shelves) m.set(s, (m.get(s) ?? 0) + 1)
     return m
   }, [items])
-  const firstShelf = board.shelves[0] ? -board.shelves[0].id : 0
 
   const [out, setOut] = useState<Record<string, Out>>(() => {
     const o: Record<string, Out> = {}
@@ -78,6 +80,7 @@ export function TodayBoard({ board }: { board: Board }) {
   const [announcement, setAnnouncement] = useState(board.announcement)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<number[]>([])
+  const [view, setView] = useState<View>('menu')
   const [pinOpen, setPinOpen] = useState(false)
   const [noteFor, setNoteFor] = useState<BoardItem | null>(null)
   const [writing, setWriting] = useState(false)
@@ -87,11 +90,12 @@ export function TodayBoard({ board }: { board: Board }) {
   const field = useRef<HTMLInputElement>(null)
   const menu = useRef<HTMLElement>(null)
 
-  // the categories you keep open on the phone stay open next time
+  // the categories you keep open on the phone stay open next time, and so does the side you work on
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]')
       if (Array.isArray(saved)) setOpen(saved.filter((n) => typeof n === 'number'))
+      if (localStorage.getItem(VIEW_KEY) === 'shelves') setView('shelves')
     } catch {}
   }, [])
   const fold = (key: number) =>
@@ -193,14 +197,35 @@ export function TodayBoard({ board }: { board: Board }) {
 
   // the first letter typed brings the answers into view, even from deep down the menu
   const searching = Boolean(needle)
+  // where the list may start: phones, under the field, counting the top bar that comes back as the page moves up
+  const under = () => {
+    const finder = field.current?.closest<HTMLElement>(`.${styles.finder}`)
+    return wide ? 0 : (finder?.getBoundingClientRect().bottom ?? 0) + (document.querySelector('header[data-away]') ? 60 : 0)
+  }
   useEffect(() => {
     const m = menu.current
     if (!searching || !m) return
-    const finder = field.current?.closest<HTMLElement>(`.${styles.finder}`)
-    // phones: under the field, counting the top bar that comes back as the page moves up
-    const under = wide ? 0 : (finder?.getBoundingClientRect().bottom ?? 0) + (document.querySelector('header[data-away]') ? 60 : 0)
-    if (m.getBoundingClientRect().top < under) window.scrollBy({ top: m.getBoundingClientRect().top - under - 8 })
-  }, [searching, wide])
+    const top = under()
+    if (m.getBoundingClientRect().top < top) window.scrollBy({ top: m.getBoundingClientRect().top - top - 8 })
+  }, [searching, wide]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // «منو» or «گزینه‌ها»: the chosen side comes up to the top of the screen, from anywhere on the page
+  function pickView(v: View) {
+    setView(v)
+    try {
+      localStorage.setItem(VIEW_KEY, v)
+    } catch {}
+    const m = menu.current
+    if (!m) return
+    const gap = m.getBoundingClientRect().top - under() - 8
+    if (Math.abs(gap) > 4) window.scrollBy({ top: gap, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+  const side = (v: View) => entries.filter((e) => (v === 'menu' ? e.kind === 'item' : e.kind === 'opt'))
+  const sides: { v: View; label: string; all: number; offs: number }[] = (['menu', 'shelves'] as const).map((v) => {
+    const list = side(v)
+    return { v, label: v === 'menu' ? 'آیتم‌های منو' : 'گزینه‌ها', all: list.length, offs: list.filter((e) => isOut(e.key)).length }
+  })
+  const shown = board.shelves.length ? groups.filter((g) => (view === 'menu' ? g.key > 0 : g.key < 0)) : groups
 
   // the options of its shelves that ran out today: «امروز بدون شیر بادام» on the latte's row
   const missing = (i: BoardItem) =>
@@ -404,8 +429,21 @@ export function TodayBoard({ board }: { board: Board }) {
             <p className={styles.nothing}>«{q.trim()}» روی منوی امروز نیست.</p>
           )
         ) : (
-          <div className={styles.groups}>
-            {groups.map((g) => {
+          <>
+          {/* two sides of one list: the menu's dishes and drinks, or the shelves of choices */}
+          {board.shelves.length > 0 && (
+            <div className={styles.sides} role="tablist" aria-label="کدام فهرست">
+              {sides.map((s) => (
+                <button key={s.v} type="button" role="tab" id={`side-${s.v}`} aria-controls="today-list" aria-selected={view === s.v} className={styles.sideKey} onClick={() => pickView(s.v)}>
+                  <span>{s.label}</span>
+                  {s.offs > 0 ? <b className={styles.groupOut}>{faNum(s.offs)} تموم</b> : <small>{faNum(s.all)}</small>}
+                </button>
+              ))}
+            </div>
+          )}
+          {view === 'shelves' && board.shelves.length > 0 && <p className={styles.shelfLabel}>هر گزینه از همه‌ی نوشیدنی‌هایی که آن را دارند با هم کم می‌شود.</p>}
+          <div className={styles.groups} id="today-list" role={board.shelves.length ? 'tabpanel' : undefined} aria-labelledby={board.shelves.length ? `side-${view}` : undefined}>
+            {shown.map((g) => {
               const isOpen = wide || open.includes(g.key)
               const offs = g.entries.filter((e) => isOut(e.key)).length
               const head = (
@@ -422,7 +460,6 @@ export function TodayBoard({ board }: { board: Board }) {
               )
               return (
                 <Fragment key={g.key}>
-                {g.key < 0 && g.key === firstShelf && <p className={styles.shelfLabel}>گزینه‌ها: از همه‌ی نوشیدنی‌ها با هم کم می‌شوند</p>}
                 <section className={styles.group} data-ink={g.ink} data-open={isOpen || undefined} aria-label={g.title}>
                   {wide ? (
                     <h3 className={styles.groupHead}>{head}</h3>
@@ -439,6 +476,7 @@ export function TodayBoard({ board }: { board: Board }) {
               )
             })}
           </div>
+          </>
         )}
       </section>
 

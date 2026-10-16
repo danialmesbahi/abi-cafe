@@ -20,6 +20,7 @@ import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, type TrayStock } from './trayStore'
 import { defaultPicks, needsChoice, pickOf, type Pick } from '../choices'
+import { centerInk } from '../inkCenter'
 import styles from './menu.module.css'
 import rowStyles from './itemRow.module.css'
 
@@ -864,8 +865,9 @@ export function MenuExperience({
                       title={it.title}
                       label={it.season!.label}
                       lastDay={it.season!.lastDay}
+                      price={settings.showPrices ? formatPrice(it.price) : null}
                       drawn={Boolean(it.image)}
-                      art={it.image ? <Image src={it.image.src} alt="" width={120} height={120} sizes="58px" /> : <Emblem name={emblemOf(it)} size={28} />}
+                      art={it.image ? <Image src={it.image.src} alt="" width={240} height={240} sizes="96px" onLoad={(e) => centerInk(e.currentTarget)} /> : <Emblem name={emblemOf(it)} size={32} />}
                       onOpen={() => openItem(it.slug, 'season')}
                     />
                   </li>

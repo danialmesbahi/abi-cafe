@@ -290,8 +290,11 @@ Four materials, each with one job and one share of a screen:
   the bottom edge holds only the dock and the two corner keys.
   Then **«فقط این فصل»**: the homepage's seasonal card made small, on one line (`SeasonTile` in
   `SeasonFeature.tsx`: the same frame and the same decorations in the same layers, from the same
-  rules, only on a lower crown and floor; in the stitched panel the name in Lalezar, the season on
-  its ribbon with the red signal and its last day, the drink at the end),
+  rules, only on a lower crown and floor; in the stitched panel the drink at the start, standing
+  on the panel with its shadow, then the name in Lalezar, the season on its ribbon with the red
+  signal, and on a foot under a dashed rule its last day with the price). Every tile is the same
+  size; on a phone the rail stops with a tile at its start (scroll snap); with a mouse the tiles
+  share the width in two columns like the cards under them (three when there are three),
   and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
   a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
   Lalezar (`.display`), its line under it.
@@ -299,19 +302,22 @@ Four materials, each with one job and one share of a screen:
   the grid of upright cards) on the **seasonal card's own make without its decorations** (theme
   «house», `houseCardClass`: a pale blue frame and a stitched paper panel, here 6px in all round;
   a seasonal item wears its month on the very same make and rim, `seasonRowClass`: its colours,
-  ribbon and key, with a small garland hung over the words, a sprig in each top corner and the
-  strip along the bottom edge). One measure sets every card (`--in`, 20px on a phone): the words,
+  ribbon and key, a sprig in each top corner and the strip along the bottom edge; no garland,
+  which only crowded the words on a 6px rim). One measure sets every card (`--in`, 20px on a phone): the words,
   the well and the key keep it from the card's edge, clearing the stitch by the same 8px. **Every
-  card is the same size** (2026-10-16): the words have a fixed height (`--h`, 138px on a phone,
-  150px on a desktop), so every card on the page, seasonal or not, is as tall as the next and
+  card is the same size** (2026-10-16): the words have a fixed height (`--h`, 146px on a phone,
+  160px on a desktop), so every card on the page, seasonal or not, is as tall as the next and
   every drawing stands in the same place. At the start the drawing stands in its **well**
-  (`--tile` wide, 104 to 128px with the phone, 150px square on a desktop; a step deeper than the
+  (`--tile` wide, 108 to 132px with the phone, 160px square on a desktop; a step deeper than the
   panel, the warm light behind the drink, as tall as the words beside it, «ویژه» stamped on its
-  corner; `inkCenter.ts` centres every drawing's ink); beside it, on fixed lines, the name (two
-  lines at most), its latin name with its flag at the line's end («پیشنهاد باریستا»، «تازه», or
-  the season's ribbon), one line about it and its taste (hot or cold, how strong in five coffee
-  beans), which give way whole, never cut, when a long name needs the room; on the foot the price
-  with «تومان» level with a navy + key. Once it is on the tray the key becomes **− count +** (a drink with choices keeps its +,
+  corner): the drawing as wide as the well, standing on its floor with a soft shadow under it
+  (`inkCenter.ts` centres every drawing's ink and sets it on its foot). Beside it, on fixed
+  lines, the name (two lines at most), its latin name with its flag at the line's end
+  («پیشنهاد باریستا»، «تازه», or the season's ribbon), one line about it (a seasonal item's last
+  day first, «تا ۳۰ مهر •», in the month's ink) and its taste (hot or cold, how strong in five
+  coffee beans), which give way whole, never cut, when a long name needs the room; then, under a
+  fine dashed rule like a bill's, the foot: the price, the largest figure on the card, with a
+  small «تومان», level with a navy + key. Once it is on the tray the key becomes **− count +** (a drink with choices keeps its +,
   which raises the slip, with the tray's red count on it). One column on a phone, two once the
   list is wide (a container query); the menu room's guest preview shows the same card. On a
   phone the open slip holds the page still (`lib/scrollLock.ts`). Focus rings are for the

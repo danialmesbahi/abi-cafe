@@ -454,32 +454,36 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
  * big card: the name with the season on its ribbon and its last day on the start side, the drink
  * at the end. The whole card opens the item.
  */
-export function SeasonTile({ theme, title, label, lastDay, art, drawn, onOpen }: { theme: SeasonVM['theme']; title: string; label: string; lastDay: string; art: React.ReactNode; drawn: boolean; onOpen: () => void }) {
+export function SeasonTile({ theme, title, label, lastDay, price, art, drawn, onOpen }: { theme: SeasonVM['theme']; title: string; label: string; lastDay: string; price?: string | null; art: React.ReactNode; drawn: boolean; onOpen: () => void }) {
   const ref = useRef<HTMLButtonElement>(null)
   useDepth(ref)
   return (
     <button ref={ref} type="button" className={`${s.card} ${s.tile} ${t.theme} lift-card lift-card--shine`} data-theme={theme} onClick={onOpen}>
-      <SeasonLayer theme={theme} piece="back" className={s.back} />
-      <SeasonLayer theme={theme} piece="corner" className={s.foot1} />
-      <SeasonLayer theme={theme} piece="corner" className={s.foot2} />
       <span className={s.tilePanel}>
+        <span className={s.tileArt} data-drawn={drawn || undefined} aria-hidden="true">
+          {art}
+        </span>
         <span className={s.tileWords}>
           <b>{title}</b>
           <span className={s.tileRibbon}>
             <span className={s.dot} aria-hidden="true" />
             {label}
           </span>
-          <small>تا {lastDay}</small>
-        </span>
-        <span className={s.tileArt} data-drawn={drawn || undefined} aria-hidden="true">
-          {art}
+          <span className={s.tileFoot}>
+            <small>تا {lastDay}</small>
+            {price && (
+              <span className={`num ${s.tilePrice}`}>
+                {price}
+                <small> تومان</small>
+              </span>
+            )}
+          </span>
         </span>
       </span>
       <span className={s.trim} aria-hidden="true">
         <SeasonLayer theme={theme} piece="garland" className={s.garland} />
         <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerR}`} />
         <SeasonLayer theme={theme} piece="corner" className={`${s.corner} ${s.cornerL}`} />
-        <SeasonLayer theme={theme} piece="perch" className={s.perch} />
         <SeasonLayer theme={theme} piece="strip" className={s.strip} />
       </span>
     </button>

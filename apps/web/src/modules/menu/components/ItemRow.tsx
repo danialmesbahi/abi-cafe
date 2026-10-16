@@ -47,11 +47,12 @@ export function ItemRow({
 }) {
   const price = showPrices ? formatPrice(item.price) : null
   const soldOut = item.status === 'soldOut'
-  const sub = item.season
-    ? `تا ${item.season.lastDay}؛ بعد از آن هرگز`
-    : item.specialNote && (item.isSpecial || item.isRecommended)
+  const about =
+    item.specialNote && (item.isSpecial || item.isRecommended)
       ? item.specialNote
       : item.description || (item.variants.length ? item.variants.map((v) => v.label).join('، ') : undefined)
+  // a seasonal item: its last day first, in the month's ink, then the line about it like any other
+  const until = item.season ? `تا ${item.season.lastDay}` : null
   const strength = item.strength ? beans(item.strength) : 0
   const keyRef = useRef<HTMLButtonElement>(null)
   const rowRef = useRef<HTMLElement>(null)
@@ -99,7 +100,13 @@ export function ItemRow({
                   ))}
                 </span>
               )}
-              {sub && <span className={styles.sub}>{sub}</span>}
+              {(until || about) && (
+                <span className={styles.sub}>
+                  {until && <b className={styles.until}>{until}</b>}
+                  {until && about && ' • '}
+                  {about}
+                </span>
+              )}
               {(item.temp || strength > 0) && (
                 <span className={styles.taste}>
                   {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}

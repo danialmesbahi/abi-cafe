@@ -86,9 +86,10 @@ test('the menu room on a wide screen: the side stays, an item opens in the list�
   await page.setViewportSize({ width: 1360, height: 900 })
   await signIn(page)
   await page.goto('/counter/menu', { waitUntil: 'networkidle' })
-  // the side, as in «امروز»: the field, the tally, the categories
+  // the side, as in «امروز»: the field, the tally, what is missing; the categories ride above the list
   await expect(page.getByRole('group', { name: 'منو در یک نگاه' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'دسته‌ها', level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'کارهای مانده', level: 2 })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'رفتن به دسته' })).toBeVisible()
   const list = page.getByRole('region', { name: 'همه منو' })
   const names = list.locator('button[class*="rowMain"] b')
   const [first, second] = [(await names.nth(0).textContent())!, (await names.nth(1).textContent())!]

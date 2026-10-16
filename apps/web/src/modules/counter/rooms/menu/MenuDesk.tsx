@@ -8,8 +8,6 @@ import { haystack, matchScore } from '@/lib/soundsLike'
 import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
 import type { MenuItemVM } from '@/modules/menu/queries'
-import { ItemRow } from '@/modules/menu/components/ItemRow'
-import rowStyles from '@/modules/menu/components/itemRow.module.css'
 import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
 import { tehranDate } from '@/lib/tehran'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
@@ -274,9 +272,14 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     }
   }, [wide, isOpen])
 
-  // the chip (phones) or the side's line (wide) of the category in view stays in sight
+  // the chip of the category in view slides to the middle of its row (only the row moves, never the page)
   useEffect(() => {
-    document.querySelector<HTMLElement>(wide ? `[data-cat-side="${spy}"]` : `[data-cat-chip="${spy}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' })
+    const chip = document.querySelector<HTMLElement>(wide ? `[data-cat-side="${spy}"]` : `[data-cat-chip="${spy}"]`)
+    const row = chip?.parentElement
+    if (!chip || !row || row.scrollWidth <= row.clientWidth) return
+    const c = chip.getBoundingClientRect()
+    const r = row.getBoundingClientRect()
+    row.scrollBy({ left: c.left + c.width / 2 - (r.left + r.width / 2) })
   }, [spy, wide])
 
   function jump(id: number) {
@@ -314,15 +317,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
 
   const newItem = () => go(blank(spy ?? cats[0]?.id ?? 0))
 
-  /** a category from the side: back to the list (unsaved changes ask first), at that category */
-  function toCat(id: number) {
-    if (!open) return jump(id)
-    if (dirty.current) return go(null)
-    listY.current = 0
-    go(null)
-    requestAnimationFrame(() => requestAnimationFrame(() => jump(id)))
-  }
-  const narrowName = needle ? `«${needle}»` : need ? NEEDS.find((n) => n.k === need)!.label : ''
 
   return (
     <div className={L.room} data-open={open ? '' : undefined}>
@@ -404,17 +398,24 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           </button>
         </div>
 
-        {/* wide screens: what is missing, then where you are */}
+        {/* wide screens: what is still missing, four tiles that never make the side scroll */}
         <section className={L.box} aria-labelledby="gaps-title">
           <h2 id="gaps-title" className={L.boxTitle}>
             کارهای مانده
           </h2>
           {GAPS.some((n) => counts[n.k] > 0 || need === n.k) ? (
-            <div className={L.lines}>
-              {GAPS.filter((n) => counts[n.k] > 0 || need === n.k).map((n) => (
-                <button key={n.k} type="button" className={L.line} data-need aria-pressed={need === n.k} onClick={() => setNeed((cur) => (cur === n.k ? null : n.k))}>
-                  <span className={L.lineName}>{n.label}</span>
-                  <i>{faNum(counts[n.k])}</i>
+            <div className={L.tiles}>
+              {GAPS.map((n) => (
+                <button
+                  key={n.k}
+                  type="button"
+                  className={L.tile}
+                  aria-pressed={need === n.k}
+                  disabled={!counts[n.k] && need !== n.k}
+                  onClick={() => setNeed((cur) => (cur === n.k ? null : n.k))}
+                >
+                  <b>{faNum(counts[n.k])}</b>
+                  <span>{n.label}</span>
                 </button>
               ))}
             </div>
@@ -422,46 +423,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             <p className={L.boxNone}>هر آیتم عکس، توضیح، قیمت و جایی روی نقشه طعم دارد.</p>
           )}
         </section>
-
-        {open && narrowed ? (
-          <nav className={L.box} aria-labelledby="walk-title">
-            <h2 id="walk-title" className={L.boxTitle}>
-              {narrowName}
-              <small>{at >= 0 ? `${faNum(at + 1)} از ${faNum(order.length)}` : `${faNum(order.length)} آیتم`}</small>
-            </h2>
-            <div className={L.lines}>
-              {order.map((i) => (
-                <button key={i.id} type="button" className={L.line} aria-current={open.id === i.id || undefined} onClick={() => go(i)}>
-                  <span className={L.lineName}>{i.title}</span>
-                </button>
-              ))}
-            </div>
-          </nav>
-        ) : (
-          <nav className={L.box} aria-labelledby="cats-title">
-            <h2 id="cats-title" className={L.boxTitle}>
-              دسته‌ها
-            </h2>
-            <div className={L.lines}>
-              {cats.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={L.line}
-                  data-cat-side={c.id}
-                  data-hidden={!c.visible || undefined}
-                  aria-current={(!open && spy === c.id) || undefined}
-                  style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}
-                  onClick={() => toCat(c.id)}
-                >
-                  <span className={L.ink} aria-hidden="true" />
-                  <span className={L.lineName}>{c.title}</span>
-                  <i>{faNum(items.filter((i) => i.category === c.id).length)}</i>
-                </button>
-              ))}
-            </div>
-          </nav>
-        )}
 
         {cats.length > 0 && (
           <div className={L.sideKeys}>
@@ -477,7 +438,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           </div>
         )}
         <p className={L.keys}>
-          <kbd>/</kbd> جستجو <kbd>Enter</kbd> باز کردن اولی <kbd>Esc</kbd> بستن <kbd>Ctrl S</kbd> ذخیره
+          <kbd>/</kbd> جستجو <kbd>Esc</kbd> بستن <kbd>Ctrl S</kbd> ذخیره
         </p>
       </div>
 
@@ -493,13 +454,25 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           </p>
         )}
 
-        {found > 0 && (
-          <div className={L.colHead} aria-hidden="true">
-            <span>نام</span>
-            <span>روی کارت</span>
-            <span>کامل بودن</span>
-            <span>قیمت</span>
-          </div>
+        {/* wide: the categories ride above the list (phones have them as chips under the field) */}
+        {!narrowed && cats.length > 0 && (
+          <nav className={L.catBar} aria-label="رفتن به دسته" ref={sideWheel}>
+            {cats.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={L.chip}
+                data-cat-side={c.id}
+                data-hidden={!c.visible || undefined}
+                aria-pressed={spy === c.id}
+                style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}
+                onClick={() => jump(c.id)}
+              >
+                <span className={L.ink} aria-hidden="true" />
+                {c.title}
+              </button>
+            ))}
+          </nav>
         )}
 
         {groups.map(({ c, items: list }) => (
@@ -514,6 +487,11 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               {!narrowed && list.length > 1 && (
                 <button type="button" className={L.groupKey} aria-pressed={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
                   {arranging === c.id ? 'تمام' : 'چیدن'}
+                </button>
+              )}
+              {!narrowed && (
+                <button type="button" className={`${L.groupKey} ${L.groupAdd}`} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
+                  + آیتم
                 </button>
               )}
               <button type="button" className={L.groupKey} onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`}>
@@ -539,7 +517,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   onMove={(dir) => moveItem(i.id, dir)}
                 />
               ))}
-              {!narrowed && (
+              {!narrowed && !list.length && (
                 <li>
                   <button type="button" className={L.addRow} onClick={() => go(blank(c.id))}>
                     <span aria-hidden="true">+</span> آیتم تازه در «{c.title}»
@@ -574,7 +552,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             categories={cats}
             shelves={shelves}
             canPrices={desk.canPrices}
-            showPrices={desk.showPrices}
             leaving={Boolean(leaving)}
             onDirty={(v) => (dirty.current = v)}
             onShelves={() => setShelving(true)}
@@ -694,48 +671,32 @@ function Row({
     },
   ].filter(Boolean) as { k: string; t: string }[]
   const price = priceText(i)
-  const flagList = flags.length > 0 && (
-    <span className={L.flags}>
-      {flags.map((f) => (
-        <em key={f.k} data-k={f.k}>
-          {f.t}
-        </em>
-      ))}
-    </span>
-  )
-  // how complete the guest's card is: a picture, a few words, a place on the taste map
-  const has = [
-    { k: 'pic', t: 'عکس', ok: Boolean(i.image) },
-    { k: 'words', t: 'متن', ok: Boolean(i.description.trim()) },
-    { k: 'taste', t: 'طعم', ok: i.strength !== null && i.sweetness !== null },
-  ]
+  // what the guest's card still lacks: a picture, a few words, a place on the taste map
+  const lacks = [!i.image && 'بی‌عکس', !i.description.trim() && 'بی‌توضیح', (i.strength === null || i.sweetness === null) && 'بی‌طعم'].filter(Boolean) as string[]
   return (
     <li className={L.row} data-here={here || undefined} data-dim={i.status === 'hidden' || undefined}>
       <button type="button" className={L.rowMain} onClick={onOpen} aria-current={here || undefined}>
         <span className={L.thumb} data-pic={i.image ? '' : undefined}>
           {i.image ? <img src={i.image.thumb} alt="" loading="lazy" /> : <Emblem name={emblem} size={26} />}
         </span>
-        {/* narrow: the flags under the name, or the Latin name when there are none; wide: each in its column */}
+        {/* one quiet line under the name: its flags, then what it still lacks; the Latin name when there is nothing to say */}
         <span className={L.name}>
           <b>{i.title}</b>
-          {i.latinName && (
-            <span className={L.latin} dir="ltr" data-has-flags={flagList ? '' : undefined}>
-              {i.latinName}
+          {flags.length || lacks.length ? (
+            <span className={L.flags}>
+              {flags.map((f) => (
+                <em key={f.k} data-k={f.k}>
+                  {f.t}
+                </em>
+              ))}
+              {lacks.length > 0 && <small className={L.lacks}>{lacks.join(' • ')}</small>}
             </span>
-          )}
-          {flagList && <span className={L.flagsIn}>{flagList}</span>}
-        </span>
-        <span className={L.flagsCol}>{flagList}</span>
-        <span className={L.has}>
-          {has.map((h) => (
-            <i key={h.k} data-miss={h.ok ? undefined : ''} aria-hidden="true">
-              {h.t}
-            </i>
-          ))}
-          {has.some((h) => !h.ok) && (
-            <span className="sr-only">
-              ، کم دارد: {has.filter((h) => !h.ok).map((h) => h.t).join('، ')}
-            </span>
+          ) : (
+            i.latinName && (
+              <span className={L.latin} dir="ltr">
+                {i.latinName}
+              </span>
+            )
           )}
         </span>
       </button>
@@ -783,7 +744,6 @@ function ItemPanel({
   categories,
   shelves,
   canPrices,
-  showPrices,
   leaving,
   place,
   onPrev,
@@ -802,7 +762,6 @@ function ItemPanel({
   categories: DeskCategory[]
   shelves: DeskShelf[]
   canPrices: boolean
-  showPrices: boolean
   leaving: boolean
   /** where the item stands in the list as it is filtered, «۲ از ۱۶» */
   place: string
@@ -931,11 +890,6 @@ function ItemPanel({
   const preview = category && (
     <div className={styles.preview}>
       <p className={styles.previewLabel}>مهمان این را می‌بیند</p>
-      <div className={rowStyles.sheet} style={{ maxWidth: 380, marginInline: 'auto', marginBlockStart: 0 }}>
-        <ul className={rowStyles.list}>
-          <ItemRow item={vm} emblem={category.emblem as EmblemKey} showPrices={showPrices} onOpen={() => undefined} onAdd={() => undefined} />
-        </ul>
-      </div>
       <div className={styles.miniStage}>
         <div className={menuStyles.stage} data-temp={vm.temp ?? undefined} style={{ borderRadius: 22 }}>
           <div className={menuStyles.stageArt}>

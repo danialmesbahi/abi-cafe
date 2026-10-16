@@ -75,11 +75,10 @@
     var(--paper);
 }
 .band[data-k='visit'] {
-  /* the cobalt suggestion box with its brass slot */
+  /* the survey postcard's airmail edge over the tiles' paper */
   background:
-    linear-gradient(180deg, transparent 18%, var(--saffron) 18% 24%, transparent 24%),
-    var(--abi-700);
-  color: #fff;
+    repeating-linear-gradient(-45deg, var(--red) 0 7px, var(--bone) 7px 11px, var(--abi-600) 11px 18px, var(--bone) 18px 22px) top / 100% 6px no-repeat,
+    var(--bone);
 }
 
 /* the number, as a small postmark */

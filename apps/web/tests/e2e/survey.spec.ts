@@ -83,7 +83,7 @@ test('closed survey shows a calm closed state', async ({ page }) => {
   await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'open' } })
 })
 
-test('the survey slip on the home page answers the first question and the survey carries on from the second', async ({ page }) => {
+test('the survey tile on the home page answers the first question and the survey carries on from the second', async ({ page }) => {
   await page.goto('/')
   // the survey «صفحه اول» chose, else the newest open one
   const keys = page.locator('[data-slot=visit]').getByRole('radio')
@@ -98,21 +98,16 @@ test('the survey slip on the home page answers the first question and the survey
   await expect(page.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true')
 })
 
-test('«صندوق نظر» has a slip for each way, and pulling one opens it', async ({ page }) => {
+test('«به آبی بگو» has a tile for each way, each leading somewhere real', async ({ page }) => {
   await page.goto('/')
-  const box = page.locator('[data-slot=visit]')
-  const slips = box.getByRole('tab')
-  test.skip(!(await slips.count()), 'no way to tell the café anything is on')
-  const panel = box.getByRole('tabpanel')
-  for (const slip of await slips.all()) {
-    await slip.click()
-    await expect(slip).toHaveAttribute('aria-selected', 'true')
-    await expect(panel).toBeVisible()
+  const table = page.locator('[data-slot=visit]')
+  const tiles = table.getByRole('listitem')
+  test.skip(!(await tiles.count()), 'no way to tell the café anything is on')
+  // every tile has a heading and something to press
+  for (const tile of await tiles.all()) {
+    await expect(tile.getByRole('heading')).toBeVisible()
+    expect(await tile.locator('a, button').count()).toBeGreaterThan(0)
   }
-  // the voice slip leads to the recorder, the map slip to the café's own map pages
-  const voice = box.getByRole('tab', { name: 'با صدا' })
-  if (await voice.count()) {
-    await voice.click()
-    await expect(panel.getByRole('link', { name: 'ضبط پیام' })).toHaveAttribute('href', '/voices/record')
-  }
+  const record = table.getByRole('link', { name: 'ضبط پیام' })
+  if (await record.count()) await expect(record).toHaveAttribute('href', '/voices/record')
 })

@@ -3,12 +3,11 @@ import type { SiteSetting } from '@/payload-types'
 import { isAskable } from '../handoff'
 import type { PublicSurvey } from '../queries'
 import { instagramDm, mapPlaces } from '../ways'
-import { FeedbackBox, type Way } from './FeedbackBox'
-import styles from './feedbackBox.module.css'
+import { WaysTable, type Way } from './WaysTable'
+import styles from './waysTable.module.css'
 
 /**
- * «نظرت را بگو» on the home page: «صندوق نظر آبی», the suggestion box every Iranian shop has on
- * its wall, in the café's cobalt. A slip for each real way to tell the café something: the
+ * «نظرت را بگو» on the home page: a tile for each real way to tell the café something, the
  * chosen survey (its first question answered in place), a voice, a few lines on the maps, a
  * direct message. Renders nothing when there is no way at all.
  */
@@ -27,10 +26,10 @@ export function HomeAsk({ survey, voices, site, titleId }: { survey?: PublicSurv
     <header className={styles.head}>
       <p className="kicker">نظرت را بگو</p>
       <h2 id={titleId} className={`display ${styles.title}`}>
-        صندوق نظر آبی
+        به آبی بگو
       </h2>
-      <p className={styles.lede}>از هر راهی که راحتی بگو؛ یک برگه از صندوق بکش.</p>
+      <p className={styles.lede}>هر راهی که راحت‌تری؛ هر چه بگویی به دست ما می‌رسد.</p>
     </header>
   )
-  return <FeedbackBox ways={ways} titleId={titleId} head={head} />
+  return <WaysTable ways={ways} head={head} />
 }

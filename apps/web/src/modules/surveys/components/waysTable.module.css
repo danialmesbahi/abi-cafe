@@ -1,0 +1,254 @@
+/* «نظرت را بگو»: a table of tiles, one per way to tell the café something, each with its own
+   object drawn in the house style (/brand/feedback/*.webp). Tiles are the site's cards: a navy
+   ink outline, a 24px corner, each on one of the four materials (paper, cream, sky, navy).
+   Phones: one column, the object at the tile's far corner. Wide: the survey is the tall tile,
+   the others share the rest of the table. */
+
+.table {
+  display: grid;
+  gap: var(--s3);
+}
+.head {
+  display: grid;
+  gap: 0.35rem;
+}
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.2;
+  color: var(--abi-900);
+  text-wrap: balance;
+}
+.lede {
+  margin: 0.15rem 0 0;
+  max-width: 44ch;
+  color: var(--abi-900);
+  opacity: 0.86;
+}
+
+.tiles {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s3);
+  }
+  .tiles[data-survey] {
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+  }
+  /* the survey is the tall tile; the rest fill the other two columns, an odd one out takes both */
+  .tiles[data-survey][data-n='3'] .tile[data-way='survey'],
+  .tiles[data-survey][data-n='4'] .tile[data-way='survey'] {
+    grid-row: span 2;
+  }
+  .tiles[data-survey][data-n='2'] .tile:not([data-way='survey']),
+  .tiles[data-survey][data-n='3'] .tile:not([data-way='survey']),
+  .tiles[data-survey][data-n='4'] .tile:last-child {
+    grid-column: span 2;
+  }
+  .tiles:not([data-survey]) .tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.tile {
+  --ground: var(--bone);
+  --ink: var(--abi-900);
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: var(--s2) var(--s2) calc(var(--s2) + 0.25rem);
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-3);
+  background: var(--ground);
+  color: var(--ink);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 20px 34px -28px rgb(14 18 56 / 0.6);
+}
+.tile[data-way='survey'] {
+  padding-block-start: calc(var(--s2) + 8px);
+}
+.tile[data-way='survey']::before {
+  /* the survey postcard's airmail edge */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: repeating-linear-gradient(-45deg, var(--red) 0 7px, var(--bone) 7px 11px, var(--tile) 11px 18px, var(--bone) 18px 22px);
+}
+.tile[data-way='voice'] {
+  --ground: var(--cream-soft);
+}
+.tile[data-way='map'] {
+  --ground: var(--abi-50);
+}
+.tile[data-way='insta'] {
+  --ground: var(--abi-900);
+  --ink: var(--cream-soft);
+}
+
+/* the object lies at the tile's far corner, a little over its edge */
+.art {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -0.6rem;
+  bottom: -0.8rem;
+  width: 6.25rem;
+  height: auto;
+  pointer-events: none;
+  rotate: -6deg;
+  transition: transform 520ms var(--ease-stamp);
+}
+.tile[data-way='survey'] .art {
+  inset-block: -0.2rem auto;
+  inset-inline-end: -0.4rem;
+  width: 6.5rem;
+  rotate: 8deg;
+}
+@media (hover: hover) {
+  .tile:hover .art {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+.body {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+}
+/* on phones the words keep clear of the object */
+.body > :is(.meta, .h3, .text) {
+  padding-inline-end: 30%;
+}
+.tile[data-way='survey'] .body > .text {
+  padding-inline-end: 0;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--brass);
+}
+.tile[data-way='insta'] .meta {
+  color: var(--cream);
+}
+.redDot {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.18);
+}
+.h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 4vw, 1.6rem);
+  line-height: 1.4;
+  color: inherit;
+  text-wrap: balance;
+}
+.big {
+  font-size: clamp(1.55rem, 4.6vw, 2rem);
+}
+.text {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 0.93rem;
+  line-height: 1.75;
+  opacity: 0.86;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block-start: 0.35rem;
+  max-width: 72%;
+}
+.key {
+  margin-block-start: 0.35rem;
+}
+.small {
+  min-height: var(--tap);
+  padding-inline: 1.05em;
+}
+.fine {
+  margin: 0.2rem 0 0;
+  font-size: var(--step--1);
+  opacity: 0.75;
+}
+.fine a {
+  color: inherit;
+  font-weight: 800;
+  text-underline-offset: 0.35em;
+}
+
+@media (min-width: 900px) {
+  .tile {
+    padding: var(--s3) var(--s3) calc(var(--s3) + 0.25rem);
+  }
+  .tile[data-way='survey'] {
+    padding-block-start: calc(var(--s3) + 8px);
+    padding-block-end: 12rem;
+  }
+  .art {
+    width: 8.5rem;
+  }
+  .tile[data-way='survey'] .art {
+    inset-block: auto -1rem;
+    inset-inline-end: 0.4rem;
+    width: 14rem;
+    rotate: -5deg;
+  }
+  .tile[data-way='survey'] .body > :is(.meta, .h3) {
+    padding-inline-end: 0;
+  }
+  .body > :is(.meta, .h3, .text) {
+    padding-inline-end: 34%;
+  }
+  /* the wide tile at the table's foot: words and key side by side, the object at the end */
+  .tiles[data-n='4'] .tile:last-child .body,
+  .tiles[data-n='2'] .tile:last-child .body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s3);
+    align-items: end;
+    padding-inline-end: 22%;
+  }
+  .tiles[data-n='4'] .tile:last-child .body > :is(.meta, .h3, .text),
+  .tiles[data-n='2'] .tile:last-child .body > :is(.meta, .h3, .text) {
+    grid-column: 1;
+    padding-inline-end: 0;
+  }
+  .tiles[data-n='4'] .tile:last-child .body > :is(.key, .keys),
+  .tiles[data-n='2'] .tile:last-child .body > :is(.key, .keys) {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    max-width: none;
+  }
+}
+
+/* a narrow phone keeps each way to its name, its line and its key */
+@media (max-width: 479px) {
+  .tile:not([data-way='survey']) .text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art {
+    transition: none;
+  }
+}

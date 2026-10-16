@@ -177,17 +177,18 @@ Four materials, each with one job and one share of a screen:
   voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
-- **«صندوق نظر آبی»** (the homepage's «نظرت را بگو», `modules/surveys/components/FeedbackBox`): the suggestion
-  box every Iranian shop has on its wall («صندوق انتقادات و پیشنهادات»), drawn in the house style in the café's cobalt
-  with a brass slot and padlock (`/brand/feedback/box-*.webp`, prompt `prompt-feedback-box.txt`); its cream plate is
-  lettered in code. A paper slip stands out of the slot for each real way to tell the café something (`surveys/ways.ts`):
-  the survey (an airmail edge, its first question answered in place with the site's toggles, then the survey opens on
-  its second question, `surveys/handoff.ts`), a voice (the phone's red dot), a few lines on the maps (Neshan, Balad,
-  Google Maps, from the map link and profiles in «سر در»), and an Instagram direct message. A way that does not exist
-  has no slip. Slips are tabs: the pulled one rises and opens on a paper sheet beside the box (below it on phones)
-  that wears its mark. The drawing is laid twice, cut at the slot, so the slips stand in it. All ways sit side by
-  side: map reviews are never offered only to happy guests (Google forbids review gating). The café's address and
-  hours are not repeated here: they live in the footer and the café's schema on every page.
+- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`): a table of tiles, one for
+  each real way to tell the café something (`surveys/ways.ts`), each the site's card (navy ink outline, 24px corner) on
+  one of the four materials and each with its own object drawn in the house style (`/brand/feedback/*.webp`, prompt
+  `prompt-feedback-objects.txt`): the survey on white with the postcard's airmail edge and an airmail postcard (its first
+  question answered in place with the site's toggles, then the survey opens on its second question,
+  `surveys/handoff.ts`), a voice on cream with the red phone's handset, a few lines on the maps (Neshan, Balad, Google
+  Maps, from the map link and profiles in «سر در») on sky with a folded map of the coast, and an Instagram direct
+  message on navy with the twin-lens camera from the turquoise shelf (`references/10.jpg`). A way that does not exist
+  has no tile. Wide screens: the survey is the tall tile and the others share the rest; phones: one column, each object
+  at its tile's far corner. All ways sit side by side: map reviews are never offered only to happy guests (Google
+  forbids review gating). The café's address and hours are not repeated here: they live in the footer and the café's
+  schema on every page.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a
@@ -337,19 +338,33 @@ Four materials, each with one job and one share of a screen:
   dimmed page, with a mouse it stands
   over the key. + puts one on the table's **tray** (it flies there); the tray
   becomes a big card to show the barista. A **flavour map** (strong ↔ gentle × bitter ↔ sweet)
-  with a draggable pin; a die for the undecided; the item sheet shows taste beans / sugar cubes
-  and "what's in the cup".
+  with a draggable pin; a die for the undecided.
   **The menu's windows are pieces of the table** («تکه‌ای از میز», `popups.module.css`): the item,
   the die's pick and the tray share one base. On top, the hero's own gingham cloth with its lace
   edge over the paper; what the window is about stands on the cloth with a soft table shadow (the
   drink; the die's pick, which tumbles in and lands; the round enamel tray from above, with up to
-  four of its drawings). Under it, the paper: the name in Lalezar, its parts divided by dotted
-  rules as on a printed page, and one `.btn` at the thumb. On a phone it is a sheet from the bottom
-  whose cloth folds, as it is read, into a thin bar with the name on a paper tag and the close key
-  (`popFold.tsx`); on a desktop it is a card in the middle, and the item's whole card is cloth,
-  the cup on the start side and the paper lying beside it like the hero's printed menu. The
-  seasonal item's page is the same window with its season line. No scrollbar shows, the card takes
-  the focus when it opens (no ring), and the barista's card stays the whole screen, navy and cream.
+  four of its drawings). Under it, the paper and one `.btn` at the thumb. On a phone it is a sheet
+  from the bottom whose cloth folds, as it is read, into a thin bar with the name on a paper tag
+  and the close key (`popFold.tsx`); on a desktop it is a card in the middle, and the item's whole
+  card is cloth, the cup on the start side and the paper lying beside it like the hero's printed
+  menu. No scrollbar shows, the card takes the focus when it opens (no ring), and the barista's
+  card stays the whole screen, navy and cream.
+  **The item's sheet is its «شناسنامه»** (`ItemSheet.tsx`, `itemSheet.module.css`): on the cloth,
+  the drawing with its category and badge (a seasonal item hangs its season's garland and leaves
+  there); then the name in Lalezar with the price beside it, the Latin name and the tags, each with
+  its little drawing (سرد، لبنیات، طعم بوشهری…). Next comes **«سفارشت را بساز»**, one question at a
+  time: every group with more than one option is a step («کدام لاین قهوه؟», «با کدام شیر؟»,
+  «سیروپ بزنیم؟», questions from `optionLook.ts`) marked «لازم», its options all in view as cards
+  in two columns (the blend's arabica share, the milk's colour, the syrup's colour, and what each
+  adds). **Nothing is picked for the guest**: a pick ticks the step and opens the next; until every
+  step has an answer the key at the thumb is a cream key naming the next step («قدم ۲ از ۳»), and
+  pressing it scrolls there, lights the step once in saffron and says what is missing. Then it is
+  the navy «به سینی اضافه کن» with the total and the picks above it. Below: the barista's line,
+  the story, the season's own card (its theme's sky, its strip of leaves, the days left and a line
+  of how much of the season has gone), «شناسنامه طعم» (a navy tile with the cup's layers and their
+  shares, the chosen milk named, and two white tiles: strength in navy and sweetness in saffron,
+  out of ten with a word), the ingredients, and at the bottom the day's specials (or the season's
+  other things) as small cards that open the item.
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into

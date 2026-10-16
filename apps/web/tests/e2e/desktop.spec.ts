@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { settled } from './helpers'
 
 test('desktop menu: coaster rail, two-up horizontal cards, side-panel card', async ({ page }) => {
   await page.goto('/menu')
@@ -6,6 +7,7 @@ test('desktop menu: coaster rail, two-up horizontal cards, side-panel card', asy
   await expect(rail).toBeVisible()
 
   // two horizontal cards side by side once the list is wide, the third on the next row
+  await settled(page)
   const first = await page.locator('#cat-hot-coffee article').nth(0).boundingBox()
   const second = await page.locator('#cat-hot-coffee article').nth(1).boundingBox()
   const third = await page.locator('#cat-hot-coffee article').nth(2).boundingBox()

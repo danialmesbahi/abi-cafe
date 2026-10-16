@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { addMonths, monthsRange, toJalali } from '../../src/lib/jalali'
 import { tehranDate } from '../../src/lib/tehran'
 import { MONTH_THEMES } from '../../src/modules/menu/season'
-import { adminApi } from './helpers'
+import { adminApi, settled } from './helpers'
 
 /**
  * A seasonal item («فقط مهرماه») is on the menu and on the homepage (a compact seasonal card) only in its
@@ -66,6 +66,7 @@ test('several at once ride a rail on a phone: side by side, swiped, with dots', 
   const cards = rail.getByRole('article')
   expect(await cards.count()).toBeGreaterThan(1)
   // side by side: the second card starts on the same line as the first
+  await settled(page)
   const [a, b] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()]
   expect(Math.abs(a!.y - b!.y)).toBeLessThan(2)
   const dots = page.getByRole('group', { name: 'کارت‌های فصلی' }).getByRole('button')

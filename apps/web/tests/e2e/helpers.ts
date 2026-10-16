@@ -1,6 +1,14 @@
-import { request, type APIRequestContext } from '@playwright/test'
+import { expect, request, type APIRequestContext, type Page } from '@playwright/test'
 
 export const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000'
+
+/**
+ * Blocks and rows rising into view (ui/SiteMotion.tsx) move for a moment, each row a little
+ * after the one before; wait until nothing is mid-rise before comparing positions.
+ */
+export async function settled(page: Page) {
+  await expect(page.locator('[data-shown="in"]')).toHaveCount(0)
+}
 
 /**
  * The keeper the tests act as: a dedicated test account when the local .env has one

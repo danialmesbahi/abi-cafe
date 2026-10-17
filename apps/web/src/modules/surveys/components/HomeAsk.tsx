@@ -49,7 +49,7 @@ async function instaWay(raw: string, city: string): Promise<Way> {
     city,
     href: instagramDm(handle),
     profile: `https://www.instagram.com/${encodeURIComponent(handle)}/`,
-    name: profile?.name ?? 'گالری کافه آبی',
+    name: profile?.name ?? 'کافه آبی بوشهر',
     avatar: '/api/public/instagram/avatar',
     // the counts only when Instagram answered: never a stale or made-up number
     posts: profile?.posts,

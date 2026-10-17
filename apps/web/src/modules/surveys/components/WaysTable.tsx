@@ -169,7 +169,7 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
               </a>
             </div>
           </div>
-          <p className={styles.next}>پیامت مستقیم به دایرکت آبی می‌رسد و جوابت را همان‌جا می‌گیری.</p>
+          <p className={styles.next}>پیامت مستقیم به دایرکت آبی می‌رسد.</p>
         </>
       )
     }

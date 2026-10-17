@@ -557,16 +557,18 @@
   }
 }
 
-/* ─── 3. what is in the cup: the one navy tile, then strength and sweetness, then the ingredients */
+/* ─── 3. what is in the cup: a roomy navy tile with a tall glass and each layer named level with
+   it, then strength and sweetness side by side, then the ingredients */
 .cupTile {
   position: relative;
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   align-items: center;
-  gap: var(--s2);
-  padding: 0.9rem 1rem;
+  gap: var(--s1);
+  margin: 0;
+  padding: 1.4rem 1.2rem 1.2rem 1.4rem;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--abi-900);
   color: #fff;
 }
@@ -580,73 +582,103 @@
   pointer-events: none;
 }
 .cupTile svg {
-  inline-size: 92px;
-  block-size: 134px;
+  position: relative;
+  z-index: 1;
+  inline-size: 120px;
+  block-size: auto;
   overflow: visible;
 }
-.legend {
-  display: grid;
+.cupMarks {
+  position: relative;
+  z-index: 1;
   max-inline-size: 15rem;
-  gap: 0.5rem;
+}
+.cupMarks ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.legend li {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) auto;
+.cupMarks li {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.9rem;
+  transform: translateY(-50%);
+  font-size: 0.92rem;
   font-weight: 700;
+  line-height: 1.3;
 }
-.legend i {
-  inline-size: 12px;
-  block-size: 12px;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+/* the dashed line from the glass to the name */
+.cupMarks li i {
+  flex: 0 0 18px;
+  border-block-start: 1.5px dashed rgb(255 255 255 / 0.45);
 }
-.legend b {
+.swatch {
+  flex: none;
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.cupMarks li > span:not(.swatch) {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cupMarks li b {
+  margin-inline-start: auto;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
 }
 .meters {
   display: grid;
-  gap: 0.2rem;
-  margin: var(--s2) 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  margin: var(--s3) 0 0;
 }
 .meter {
   display: grid;
-  grid-template-columns: 4.2rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s1);
-  min-block-size: 40px;
+  gap: 0.35rem;
+  padding-inline: 0.2rem 1rem;
+}
+.meter + .meter {
+  padding-inline: 1rem 0.2rem;
+  border-inline-start: 1.5px solid var(--rule);
 }
 .meter dt {
-  font-size: 0.9rem;
-  font-weight: 800;
-}
-.meter dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem 0.6rem;
-  margin: 0;
-}
-.meter dd b {
   font-size: 0.86rem;
   font-weight: 800;
+  color: var(--fg-muted);
 }
-.meter dd > span:last-child {
-  font-size: 0.84rem;
-  font-weight: 600;
+.meter dd {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+.meterNum {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin: 0;
+}
+.meterNum b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+}
+.meterNum span {
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--fg-muted);
 }
 .segs {
   display: grid;
-  grid-template-columns: repeat(10, 9px);
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 3px;
+  max-inline-size: 11rem;
 }
 .segs i {
   block-size: 9px;
@@ -660,19 +692,40 @@
 .meter[data-sweet] .segs i[data-on] {
   background: var(--saffron);
 }
+.meterWord {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--abi-700);
+}
+.meter[data-sweet] .meterWord {
+  color: var(--brass);
+}
+.ingBlock {
+  display: grid;
+  gap: 0.6rem;
+  margin-block-start: var(--s3);
+  padding-block-start: var(--s2);
+  border-block-start: 1.5px solid var(--rule);
+}
+.ingBlock h4 {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--fg-muted);
+}
 .ings {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: var(--s2) 0 0;
+  gap: 0.45rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .ings li {
-  padding: 0.2rem 0.8rem;
+  padding: 0.25rem 0.85rem;
   border: 1.5px solid var(--rule-strong);
   border-radius: var(--r-pill);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -689,7 +742,8 @@
   }
 }
 
-/* ─── 4. the specials: outlined cards, a sliver of the cloth each, in a row that slides sideways */
+/* ─── 4. the specials: each a small piece of the same table, the gingham with its crochet lace, the
+   drawing standing on it; a row that slides sideways */
 .more .sectionHead {
   justify-content: flex-start;
   align-items: center;
@@ -717,9 +771,9 @@
 }
 .specials {
   display: flex;
-  gap: 0.7rem;
+  gap: 0.8rem;
   margin: 0 calc(-1 * var(--gutter));
-  padding: 0.15rem var(--gutter) 0.6rem;
+  padding: 0.2rem var(--gutter) 0.9rem;
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -744,36 +798,67 @@
 }
 .special {
   display: grid;
-  inline-size: 148px;
+  inline-size: 156px;
   padding: 0;
   overflow: hidden;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: 18px;
+  border: 2px solid var(--rule-strong);
+  border-radius: 20px;
   background: transparent;
   color: var(--abi-900);
   font: inherit;
   text-align: start;
+  box-shadow: 0 4px 0 var(--rule-strong);
   cursor: pointer;
-  transition: border-color var(--t-fast);
+  transition:
+    transform var(--t-fast) var(--ease-light),
+    box-shadow var(--t-fast) var(--ease-light),
+    border-color var(--t-fast);
 }
-.special:hover {
-  border-color: var(--abi-900);
+@media (hover: hover) {
+  .special:hover {
+    border-color: var(--abi-900);
+    box-shadow: 0 6px 0 var(--abi-900);
+    transform: translateY(-2px);
+  }
+  .special:hover .specialArt img {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+.special:active {
+  transform: translateY(4px);
+  box-shadow: none;
 }
 .special:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .specialArt {
+  position: relative;
   display: grid;
   place-items: center;
-  block-size: 100px;
+  block-size: 118px;
+  padding-block-end: 12px;
   background: url('/brand/table/cloth-gingham-2.webp') center / calc(1098px * 0.13) calc(176px * 0.13);
 }
+/* the crochet lace along the cloth's edge, as on the sheet's own cloth */
+.specialArt::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  /* the lace drawing at the card's own cloth scale, so its checks meet the card's checks */
+  block-size: calc(196px * 0.13);
+  background: url('/brand/table/cloth-lace-2.webp') center bottom / calc(1098px * 0.13) calc(196px * 0.13) repeat-x;
+  pointer-events: none;
+}
 .specialArt img {
-  inline-size: 84px;
-  block-size: 84px;
+  position: relative;
+  z-index: 1;
+  inline-size: 92px;
+  block-size: 92px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 6px rgb(14 18 56 / 0.25));
+  filter: drop-shadow(0 9px 7px rgb(14 18 56 / 0.3));
+  transition: transform var(--t-base) var(--ease-stamp);
 }
 .dot {
   inline-size: 56px;
@@ -783,8 +868,8 @@
 }
 .specialMeta {
   display: grid;
-  gap: 0.1rem;
-  padding: 0.55rem 0.75rem 0.7rem;
+  gap: 0.15rem;
+  padding: 0.5rem 0.8rem 0.75rem;
 }
 .specialMeta em {
   overflow: hidden;
@@ -799,15 +884,44 @@
   overflow: hidden;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .specialMeta > span {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--fg-muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--abi-700);
+}
+
+/* ─── going to another item: the old words fade while the drawing flies to the cloth, the new ones
+   rise in after it (ItemSheet's goTo) */
+.sheet[data-swap='out'] .paper > :not(.action, .deskHead),
+.sheet[data-swap='out'] .cloth .art img {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 220ms var(--ease-light),
+    transform 260ms var(--ease-light);
+}
+.sheet[data-swap='in'] .paper > :not(.action, .deskHead) {
+  animation: rise 460ms var(--ease-slide) both;
+}
+.sheet[data-swap='in'] .paper > :nth-child(3) {
+  animation-delay: 40ms;
+}
+.sheet[data-swap='in'] .paper > :nth-child(4) {
+  animation-delay: 80ms;
+}
+.sheet[data-swap='in'] .paper > :nth-child(n + 5) {
+  animation-delay: 120ms;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 /* ─── the key at the thumb: how many choices are left until the order is whole, then the tray */

@@ -66,6 +66,7 @@ export function ItemSheet({
   const [hint, setHint] = useState<string | null>(null)
   const [pulse, setPulse] = useState(-1)
   const start = useRef<number | null>(null)
+  const swapping = useRef(false)
 
   useEffect(() => {
     const d = ref.current
@@ -150,6 +151,50 @@ export function ItemSheet({
   const otherTags = item.tags.filter((t) => t !== temp)
 
   const choose = (n: number, k: number) => setPicks((now) => now.map((v, m) => (m === n ? k : v)))
+
+  // to another item from the specials: its drawing lifts off the little card and flies to the
+  // cloth while the card scrolls back to its top and the words fade; the new item's words then
+  // rise in. Nothing jumps; with reduced motion it simply opens.
+  const goTo = (slug: string, from: HTMLElement | null) => {
+    const d = ref.current
+    const art = artRef.current
+    if (!d || swapping.current) return
+    if (!from || !art || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onOpenOther(slug)
+      return
+    }
+    swapping.current = true
+    const pageScrolls = getComputedStyle(d).overflowY !== 'hidden' && d.scrollHeight > d.clientHeight
+    const scroller = pageScrolls ? d : d.querySelector<HTMLElement>('article')
+    const a = from.getBoundingClientRect()
+    const box = art.getBoundingClientRect()
+    const top = box.top + (pageScrolls ? d.scrollTop : 0)
+    const size = Math.min(box.width, box.height) * 0.86
+    const to = { left: box.left + box.width / 2 - size / 2, top: top + box.height / 2 - size / 2 }
+    const ghost = from.cloneNode(true) as HTMLElement
+    Object.assign(ghost.style, { position: 'fixed', left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, margin: '0', zIndex: '40', pointerEvents: 'none', objectFit: 'contain', filter: 'drop-shadow(0 14px 10px rgb(14 18 56 / 0.3))' })
+    d.appendChild(ghost)
+    d.dataset.swap = 'out'
+    scroller?.scrollTo({ top: 0, behavior: 'smooth' })
+    const flight = ghost.animate(
+      [
+        { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` },
+        { left: `${to.left}px`, top: `${to.top}px`, width: `${size}px`, height: `${size}px` },
+      ],
+      { duration: 560, easing: 'cubic-bezier(0.22, 0.9, 0.24, 1)', fill: 'forwards' },
+    )
+    const swap = setTimeout(() => onOpenOther(slug), 280)
+    const done = () => {
+      clearTimeout(swap)
+      d.dataset.swap = 'in'
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }).finished.finally(() => ghost.remove())
+      setTimeout(() => {
+        delete d.dataset.swap
+        swapping.current = false
+      }, 700)
+    }
+    flight.finished.then(done, done)
+  }
 
   // pressed before the order is whole: to the first group still waiting, which lights once
   const press = () => {
@@ -377,11 +422,14 @@ export function ItemSheet({
               </dl>
             )}
             {item.ingredients.length > 0 && (
-              <ul className={s.ings} aria-label="ترکیبات">
-                {item.ingredients.map((g) => (
-                  <li key={g}>{g}</li>
-                ))}
-              </ul>
+              <div className={s.ingBlock}>
+                <h4 id="ing-title">ترکیبات</h4>
+                <ul className={s.ings} aria-labelledby="ing-title">
+                  {item.ingredients.map((g) => (
+                    <li key={g}>{g}</li>
+                  ))}
+                </ul>
+              </div>
             )}
           </section>
         )}
@@ -405,7 +453,7 @@ export function ItemSheet({
             <ul className={s.specials} ref={railRef}>
               {more.items.map((r) => (
                 <li key={r.slug}>
-                  <button type="button" className={s.special} onClick={() => onOpenOther(r.slug)}>
+                  <button type="button" className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
                     <span className={s.specialArt}>
                       {r.image ? <img src={r.image.thumb} alt="" width={88} height={88} loading="lazy" draggable={false} /> : <span className={s.dot} />}
                     </span>
@@ -549,66 +597,83 @@ function useNow() {
   return now
 }
 
-/** What is in the cup: its layers drawn in a glass, each with its share. */
+/** What is in the cup: a tall glass with its layers poured in, and beside each layer, level with
+ *  it, its name and share on a dashed line, like the drawings on a barista's wall. */
 function CupTile({ layers, milk }: { layers: MenuItemVM['layers']; milk?: string }) {
   const total = layers.reduce((a, l) => a + l.share, 0) || 1
-  const TOP = 14
-  const BOTTOM = 136
+  const H = 190
+  const TOP = 16
+  const BOTTOM = 180
+  const fill = BOTTOM - TOP
   let y = BOTTOM
   const rects = layers.map((l, i) => {
-    const h = (l.share / total) * (BOTTOM - TOP)
+    const h = (l.share / total) * fill
     y -= h
-    return { ...l, y, h, i }
+    return { ...l, y, h, i, mid: y + h / 2 }
   })
-  const glass = `M10 ${TOP} L86 ${TOP} L78 ${BOTTOM} L18 ${BOTTOM} Z`
+  // labels level with their layers, never closer than one line to each other (the top one wins)
+  const GAP = 30
+  const marks = [...rects].reverse().map((r) => r.mid)
+  for (let i = 1; i < marks.length; i++) marks[i] = Math.max(marks[i]!, marks[i - 1]! + GAP)
+  const over = marks.length ? marks[marks.length - 1]! - (H - 12) : 0
+  if (over > 0) for (let i = marks.length - 1; i >= 0; i--) marks[i] = Math.max(12, marks[i]! - over)
+  const glass = `M14 ${TOP} L106 ${TOP} L96 ${BOTTOM - 6} Q95 ${BOTTOM} 89 ${BOTTOM} L31 ${BOTTOM} Q25 ${BOTTOM} 24 ${BOTTOM - 6} Z`
   const pct = (n: number) => Math.round((n / total) * 100)
+  const named = (l: MenuItemVM['layers'][number]) => (l.ingredient === 'milk' && milk ? milk : (ING[l.ingredient]?.label ?? l.ingredient))
   return (
-    <div className={s.cupTile}>
-      <svg viewBox="0 0 96 140" aria-hidden="true">
+    <figure className={s.cupTile}>
+      <svg viewBox={`0 0 120 ${H}`} aria-hidden="true">
         <defs>
           <clipPath id="sheet-glass">
             <path d={glass} />
           </clipPath>
         </defs>
+        <ellipse cx="60" cy={BOTTOM + 6} rx="44" ry="4" fill="rgb(0 0 0 / 0.25)" />
         <g clipPath="url(#sheet-glass)">
           {rects.map((r) => (
             <g key={`${r.ingredient}-${r.i}`} className={s.layer} style={{ '--d': `${r.i * 180}ms` } as CSSProperties}>
-              <rect x="0" y={r.y} width="96" height={r.h + 0.6} fill={ING[r.ingredient]?.color ?? '#ddd'} />
+              <rect x="0" y={r.y} width="120" height={r.h + 0.6} fill={ING[r.ingredient]?.color ?? '#ddd'} />
               {r.ingredient === 'ice' &&
-                [0, 1, 2].map((c) => <rect key={c} x={18 + c * 21} y={r.y + 4 + (c % 2) * 8} width="17" height={Math.min(15, Math.max(6, r.h - 10))} rx="3.5" fill="#fff" fillOpacity="0.75" stroke="#98bfe2" />)}
+                [0, 1, 2].map((c) => <rect key={c} x={24 + c * 25} y={r.y + 5 + (c % 2) * 9} width="20" height={Math.min(18, Math.max(6, r.h - 12))} rx="4" fill="#fff" fillOpacity="0.75" stroke="#98bfe2" />)}
             </g>
           ))}
         </g>
         <path d={glass} fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
-        <path d={`M17 ${TOP + 12} L24 ${BOTTOM - 12}`} stroke="#fff" strokeOpacity="0.5" strokeWidth="2.6" strokeLinecap="round" />
+        <path d={`M22 ${TOP + 14} L30 ${BOTTOM - 16}`} stroke="#fff" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" />
       </svg>
-      <ul className={s.legend} aria-label="نسبت‌ها در فنجان">
-        {[...layers].reverse().map((l, i) => (
-          <li key={`${l.ingredient}-${i}`}>
-            <i style={{ background: ING[l.ingredient]?.color }} />
-            <span>{l.ingredient === 'milk' && milk ? milk : (ING[l.ingredient]?.label ?? l.ingredient)}</span>
-            <b className="num">{toFaDigits(pct(l.share))}٪</b>
-          </li>
-        ))}
-      </ul>
-    </div>
+      <figcaption className={s.cupMarks} style={{ blockSize: `${H}px` }}>
+        <ul aria-label="نسبت‌ها در فنجان">
+          {[...rects].reverse().map((l, i) => (
+            <li key={`${l.ingredient}-${i}`} style={{ insetBlockStart: `${marks[i]}px` }}>
+              <i aria-hidden="true" />
+              <span className={s.swatch} style={{ background: ING[l.ingredient]?.color }} aria-hidden="true" />
+              <span>{named(l)}</span>
+              <b className="num">{toFaDigits(pct(l.share))}٪</b>
+            </li>
+          ))}
+        </ul>
+      </figcaption>
+    </figure>
   )
 }
 
-/** A score out of ten on one line: its name, ten little bars, the number and a word. */
+/** A score out of ten: its name, a large number, ten little bars and a word. */
 function Meter({ label, value, word, sweet }: { label: string; value: number; word: string; sweet?: boolean }) {
   const v = Math.max(0, Math.min(10, Math.round(value)))
   return (
     <div className={s.meter} data-sweet={sweet || undefined}>
       <dt>{label}</dt>
       <dd>
+        <p className={s.meterNum}>
+          <b className="num">{toFaDigits(v)}</b>
+          <span>از ۱۰</span>
+        </p>
         <span className={s.segs} aria-hidden="true">
           {Array.from({ length: 10 }, (_, i) => (
             <i key={i} data-on={i < v || undefined} />
           ))}
         </span>
-        <b className="num">{toFaDigits(v)} از ۱۰</b>
-        <span>{word}</span>
+        <span className={s.meterWord}>{word}</span>
       </dd>
     </div>
   )

@@ -3,8 +3,9 @@ import type { Payload } from 'payload'
 /**
  * The café's visit facts as its public listings showed them on 2026-10-05, so a fresh site is
  * not blank for search and answer engines. Sources: the Instagram bio of @abicafebar (hours,
- * street), Google Maps (place, coordinates, hours) and Neshan. The café's own Instagram on the
- * site stays @abicafeart (site-settings `instagram`). The manager corrects them
+ * street), Google Maps (place, coordinates, hours) and Neshan. The café's Instagram on the
+ * site is that main page, @abicafebar (site-settings `instagram`; the gallery's own page is
+ * @abicafeart). The manager corrects them
  * in «تنظیمات کافه»; these are written only into empty fields and never over staff edits.
  */
 const MAP = 'https://maps.google.com/?cid=4010606940539202526'

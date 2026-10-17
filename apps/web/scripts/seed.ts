@@ -308,7 +308,7 @@ async function run() {
       name: 'کافه آبی',
       latinName: 'Cafe Abi',
       description: 'کافه آبی، کافه‌ای هنری در بوشهر؛ قهوه، چای جنوبی، و دیوارهایی برای آثار هنرمندان.',
-      instagram: 'abicafeart',
+      instagram: 'abicafebar',
       city: 'بوشهر',
       showPrices: true,
       priceUnitNote: 'قیمت‌ها به تومان است.',

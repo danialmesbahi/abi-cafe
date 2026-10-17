@@ -29,7 +29,7 @@ export const SiteSettings: GlobalConfig = {
               maxLength: 300,
               label: { fa: 'معرفی یک‌جمله‌ای (برای موتورهای جستجو و هوش مصنوعی)', en: 'One-line description' },
             },
-            { name: 'instagram', type: 'text', defaultValue: 'abicafeart', label: { fa: 'اینستاگرام (بدون @)', en: 'Instagram handle' } },
+            { name: 'instagram', type: 'text', defaultValue: 'abicafebar', label: { fa: 'اینستاگرام (بدون @)', en: 'Instagram handle' } },
             { name: 'phone', type: 'text', label: { fa: 'تلفن', en: 'Phone' } },
           ],
         },

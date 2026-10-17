@@ -333,6 +333,32 @@ test('a11y: the rooms have no serious or critical axe violations', async ({ page
   expect(found).toEqual([])
 })
 
+test('stats: a range and eight sections beside it; each section opens in place and is axe-clean', async ({ page }) => {
+  const { default: AxeBuilder } = await import('@axe-core/playwright')
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await signIn(page)
+  await page.goto('/counter/reports?days=30', { waitUntil: 'networkidle' })
+  await expect(page.getByRole('navigation', { name: 'بازه' }).getByRole('link', { name: '۳۰ روز' })).toHaveAttribute('aria-current', 'page')
+  const sections = page.getByRole('navigation', { name: 'بخش‌های آمار' }).getByRole('button')
+  await expect(sections).toHaveCount(8)
+  const found: string[] = []
+  for (const name of ['منو', 'مهمان‌ها و QR', 'صداها', 'نظرسنجی', 'سلامت سایت']) {
+    const key = sections.filter({ hasText: name }).first()
+    await key.click()
+    await expect(key).toHaveAttribute('aria-current', 'true')
+    const r = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+    found.push(...r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${name} ${v.id}`))
+  }
+  // the section rides in the address, so a reload or a new range keeps it
+  await expect(page).toHaveURL(/view=health/)
+  await page.getByRole('link', { name: 'امروز', exact: true }).click()
+  await expect(page).toHaveURL(/days=today.*view=health|view=health.*days=today/)
+  await expect(sections.filter({ hasText: 'سلامت سایت' }).first()).toHaveAttribute('aria-current', 'true')
+  expect(found).toEqual([])
+  expect(errors).toEqual([])
+})
+
 test('the «بخش‌ها» key at the thumb spreads every section and opens one', async ({ page }) => {
   await signIn(page)
   await page.goto('/counter/today', { waitUntil: 'networkidle' })

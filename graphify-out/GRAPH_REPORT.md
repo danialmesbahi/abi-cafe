@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-17)
 
 ## Corpus Check
-- 485 files · ~280,234 words
+- 485 files · ~280,639 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: .css 68, (none) 7, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d0cc56e7`
+- Built from commit: `686e3e8f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -699,7 +699,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `passes.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11576354679802955 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `trayStore.ts` to `Gramophone.tsx`, `WaysTable.tsx`, `RecordFlow.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `Stats.tsx`, `HallView.tsx`, `MusicRoom.tsx`, `counter/me/page.tsx`, `LiveRefresh.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `Shell.tsx`, `useToast`, `ItemSheet.tsx`, `TodayBoard.tsx`, `engine/page.tsx`, `MenuExperience.tsx`, `Tapes.tsx`, `Notebook.tsx`, `relativeUrl`, `counter/layout.tsx`, `MenuDesk.tsx`, `Booth.tsx`, `requireStaff`, `track`, `SailNav.tsx`, `web/package.json`, `SurveyRunner.tsx`, `counter/actions.ts`, `views.tsx`, `menu/queries.ts`, `SignboardRoom.tsx`, `faNum`, `PhoneCorner.tsx`, `Insights.tsx`, `SeasonFeature.tsx`, `(payload)/layout.tsx`, `notes.ts`, `MenuHero.tsx`, `EngineRoom.tsx`, `VoiceRecorder.tsx`, `[locale]/layout.tsx`, `SeasonLayer.tsx`?**
-  _High betweenness centrality (0.133) - this node is a cross-community bridge._
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.0852994555353902 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `passes.ts`, `RecordFlow.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `Stats.tsx`, `boot.ts`, `MusicRoom.tsx`, `toFaDigits`, `counter/me/page.tsx`, `llms.ts`, `prices/data.ts`, `WritingDesk.tsx`, `[locale]/page.tsx`, `Shell.tsx`, `useToast`, `engine/page.tsx`, `Notebook.tsx`, `keys.ts`, `relativeUrl`, `counter/layout.tsx`, `season.ts`, `requireStaff`, `tehranDate`, `security.ts`, `engine/server.ts`, `SurveyRunner.tsx`, `counter/actions.ts`, `voices/data.ts`, `menu/queries.ts`, `SignboardRoom.tsx`, `faNum`, `contracts/src/index.ts`, `notes.ts`, `[locale]/layout.tsx`?**

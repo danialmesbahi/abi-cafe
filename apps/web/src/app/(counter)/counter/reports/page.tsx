@@ -1,22 +1,22 @@
 import type { Metadata } from 'next'
 import { Shell } from '@/modules/counter/components/Shell'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
-import { Logbook } from '@/modules/counter/rooms/reports/Logbook'
-import { getLogbook } from '@/modules/counter/rooms/reports/data'
+import { Stats } from '@/modules/counter/rooms/reports/Stats'
+import { getStats } from '@/modules/counter/rooms/reports/data'
+import { rangeOf, viewOf } from '@/modules/counter/rooms/reports/ranges'
 import { requireStaff } from '@/modules/counter/session'
 
 export const metadata: Metadata = { title: 'آمار' }
 export const dynamic = 'force-dynamic'
 
-export default async function ReportsRoom({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+export default async function ReportsRoom({ searchParams }: { searchParams: Promise<{ days?: string; view?: string }> }) {
   const staff = await requireStaff('reports')
-  const asked = Number((await searchParams).days)
-  const days = [7, 30, 90].includes(asked) ? asked : 7
-  const data = await getLogbook(days)
+  const params = await searchParams
+  const data = await getStats(rangeOf(params.days))
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="reports" title="آمار" line={`دفتر آبی در ${days.toLocaleString('fa-IR')} روز گذشته: مهمان‌ها کی آمدند، چه چیزی را باز کردند و دنبال چه گشتند.`} />
-      <Logbook data={data} />
+      <RoomHead keyName="reports" title="آمار" line="عددهای کافه از خود سایت: مهمان‌ها، منو، صداها، گرامافون، نظرسنجی، بازی و سلامت سایت." />
+      <Stats data={data} view={viewOf(params.view)} />
     </Shell>
   )
 }

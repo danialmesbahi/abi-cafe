@@ -7,7 +7,7 @@ import type { InstagramProfile } from '../instagram'
 import styles from './instagramShelf.module.css'
 
 /**
- * «تازه‌های گالری»: the café's latest Instagram posts as a bento (the newest large, three beside it)
+ * «تازه‌های آبی»: the café's latest Instagram posts as a bento (the newest large, three beside it)
  * with the page's own card that invites guests to follow. Real photos are allowed here only.
  * Pictures come from our own shelf (`instagramFeed.ts`), never from Instagram, so guests in Iran
  * load them; without posts the card stands alone. Server component: hover and focus are CSS.
@@ -15,6 +15,9 @@ import styles from './instagramShelf.module.css'
 
 const KIND: Record<InstagramPost['kind'], string> = { image: 'عکس', video: 'ریلز', album: 'چند عکس' }
 const NEW_DAYS = 3
+
+/** 10200 → «۱۰٫۲ هزار», the way Instagram shortens it */
+const count = (n: number) => toFaDigits(n >= 1000 ? `${(n / 1000).toFixed(1).replace(/.0$/, '').replace('.', '٫')} هزار` : n)
 
 const Glyph = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -54,7 +57,7 @@ function Post({ post, big, today }: { post: InstagramPost; big?: boolean; today:
     >
       <Image
         className={styles.img}
-        src={`/api/public/instagram/post/${post.id}`}
+        src={post.src ?? `/api/public/instagram/post/${post.id}`}
         alt=""
         fill
         sizes={big ? '(min-width: 700px) 38rem, 100vw' : '(min-width: 700px) 19rem, 33vw'}
@@ -87,12 +90,16 @@ export function InstagramShelf({
   profile: InstagramProfile | null
   titleId: string
 }) {
-  const url = `https://www.instagram.com/${encodeURIComponent(handle)}/`
-  const posts = feed?.posts.slice(0, 4) ?? []
   const account = feed?.account
-  const name = profile?.name || 'کافه آبی'
-  const followers = account?.followers != null ? toFaDigits(account.followers) : profile?.followers && toFaDigits(profile.followers)
-  const count = account?.posts != null ? toFaDigits(account.posts) : profile?.posts && toFaDigits(profile.posts)
+  // the shelf may be another page's (the samples are the main page's): then the card is that page's
+  const page = account?.username || handle
+  const own = page === handle
+  const url = `https://www.instagram.com/${encodeURIComponent(page)}/`
+  const posts = feed?.posts.slice(0, 4) ?? []
+  const name = account?.name || (own && profile?.name) || 'کافه آبی'
+  const avatar = account?.avatar || (own ? '/api/public/instagram/avatar' : '/brand/logo-mark.svg')
+  const followers = account?.followers != null ? count(account.followers) : own && profile?.followers ? toFaDigits(profile.followers) : null
+  const total = account?.posts != null ? count(account.posts) : own && profile?.posts ? toFaDigits(profile.posts) : null
   const today = tehranDate()
 
   return (
@@ -103,9 +110,9 @@ export function InstagramShelf({
           اینستاگرام {name}
         </p>
         <h2 id={titleId} className={`display ${styles.title}`}>
-          تازه‌های گالری
+          تازه‌های آبی
         </h2>
-        <p className={styles.lede}>آثار هنری کافه، هنرمندهای گالری و تازه‌های آبی، همان روزی که در صفحه ما می‌آیند.</p>
+        <p className={styles.lede}>کتابخانه، گالری، غذاها و آدم‌های آبی، همان روزی که در اینستاگرام ما می‌آیند.</p>
       </header>
 
       <div className={`${styles.bento} ${!posts.length ? styles.alone : posts.length < 4 ? styles.few : ''}`}>
@@ -114,19 +121,19 @@ export function InstagramShelf({
         ))}
         <div className={styles.card}>
           <span className={styles.ring}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a 100px picture from our own route that falls back to the café's mark */}
-            <img src="/api/public/instagram/avatar" alt="" width={64} height={64} loading="lazy" decoding="async" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- a 100px picture from our own route (or the samples' copy) that falls back to the café's mark */}
+            <img src={avatar} alt="" width={64} height={64} loading="lazy" decoding="async" />
           </span>
           <b className={styles.name}>{name}</b>
           <span className={styles.handle} dir="ltr">
-            @{handle}
+            @{page}
           </span>
           {account?.bio && <p className={styles.bio}>{account.bio}</p>}
-          {(followers || count) && (
+          {(followers || total) && (
             <span className={styles.stats}>
-              {count && (
+              {total && (
                 <span>
-                  <b>{count}</b> پست
+                  <b>{total}</b> پست
                 </span>
               )}
               {followers && (

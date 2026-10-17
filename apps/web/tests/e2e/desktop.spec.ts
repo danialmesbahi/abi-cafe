@@ -56,7 +56,7 @@ test('desktop home: full composition renders every section', async ({ page }) =>
   // the Instagram shelf: its posts (when the server has them) and the page's card, both off to Instagram
   const insta = page.locator('section[data-slot="instagram"]')
   if (await insta.count()) {
-    await expect(insta.getByRole('heading', { name: 'تازه‌های گالری' })).toBeVisible()
+    await expect(insta.getByRole('heading', { name: 'تازه‌های آبی' })).toBeVisible()
     await expect(insta.getByRole('link', { name: /دنبال کنید/ })).toHaveAttribute('href', /^https:\/\/www\.instagram\.com\/[A-Za-z0-9._]+\/$/)
     for (const post of await insta.locator('a[href*="instagram.com/"][aria-label]').all()) {
       await expect(post).toHaveAttribute('target', '_blank')

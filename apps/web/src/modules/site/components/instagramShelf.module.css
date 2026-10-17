@@ -1,4 +1,4 @@
-/* «تازه‌های گالری» (InstagramShelf.tsx): a bento of the newest posts and the page's card.
+/* «تازه‌های آبی» (InstagramShelf.tsx): a bento of the newest posts and the page's card.
    Sized by its own width (container queries), so it is right wherever the section sits. */
 .shelf {
   container-type: inline-size;

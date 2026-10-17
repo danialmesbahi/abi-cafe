@@ -17,6 +17,7 @@ import { HomeFlow } from '@/modules/site/components/HomeFlow'
 import { InstagramShelf } from '@/modules/site/components/InstagramShelf'
 import { getInstagramProfile } from '@/modules/site/instagram'
 import { getInstagramFeed } from '@/modules/site/instagramFeed'
+import { INSTAGRAM_SAMPLE } from '@/modules/site/instagramSample'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { homeOrder } from '@/modules/site/sections'
 import { HomeAsk } from '@/modules/surveys/components/HomeAsk'
@@ -187,7 +188,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {isOn('instagram') && site.instagram && (
         <section data-slot="instagram" className={styles.instagram} aria-labelledby="instagram-title">
           <div className="wrap" data-reveal>
-            <InstagramShelf handle={site.instagram} feed={igFeed} profile={igProfile} titleId="instagram-title" />
+            <InstagramShelf handle={site.instagram} feed={igFeed ?? INSTAGRAM_SAMPLE} profile={igProfile} titleId="instagram-title" />
           </div>
         </section>
       )}

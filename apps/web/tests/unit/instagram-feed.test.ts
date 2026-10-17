@@ -24,6 +24,8 @@ describe('Instagram feed', () => {
     expect(long.length).toBeLessThanOrEqual(91)
     expect(long.endsWith('…')).toBe(true)
     expect(long).not.toMatch(/\s…$/)
+    expect(shortCaption('تو با اولین حقوقت چی خریدی🥹🐋💙؟\n.\n.')).toBe('تو با اولین حقوقت چی خریدی؟')
+    expect(shortCaption('☕️🐋💙\n.\n.')).toBe('')
   })
 
   it('serves pictures only for numeric ids', () => {

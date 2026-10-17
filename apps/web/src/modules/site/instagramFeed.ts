@@ -32,6 +32,8 @@ export interface InstagramPost {
   /** the stored picture's size (for width/height, so nothing jumps) */
   width: number
   height: number
+  /** a picture kept in the repo (the samples); otherwise it is served from the shelf by id */
+  src?: string
 }
 
 /** The account as the API reports it (all optional: older shelves and failed reads lack them). */
@@ -41,6 +43,9 @@ export interface InstagramAccount {
   posts?: number
   /** the profile's bio, first line, cleaned */
   bio?: string
+  /** the samples only: the page's display name and a picture kept in the repo */
+  name?: string
+  avatar?: string
 }
 
 export interface InstagramFeed {
@@ -77,9 +82,16 @@ async function readJson<T>(file: string): Promise<T | null> {
   }
 }
 
-/** The caption's first line, cleaned and cut at a word near 90 characters; exported for tests. */
+const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu
+
+/** The caption's first line, without emoji, cleaned and cut at a word near 90 characters; exported for tests. */
 export function shortCaption(raw: string | null | undefined, max = 90): string {
-  const first = (raw ?? '').split(/\r?\n/).map((l) => l.trim()).find((l) => l && !/^#/.test(l)) ?? ''
+  const first =
+    (raw ?? '')
+      .replace(EMOJI, '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .find((l) => l && !/^[#.]/.test(l)) ?? ''
   const line = cleanFa(first.replace(/\s+/g, ' '))
   if (line.length <= max) return line
   const cut = line.slice(0, max)

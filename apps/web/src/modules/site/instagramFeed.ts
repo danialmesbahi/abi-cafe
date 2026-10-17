@@ -34,9 +34,19 @@ export interface InstagramPost {
   height: number
 }
 
+/** The account as the API reports it (all optional: older shelves and failed reads lack them). */
+export interface InstagramAccount {
+  username?: string
+  followers?: number
+  posts?: number
+  /** the profile's bio, first line, cleaned */
+  bio?: string
+}
+
 export interface InstagramFeed {
   fetchedAt: string
   posts: InstagramPost[]
+  account?: InstagramAccount
 }
 
 const SHOW = 4
@@ -88,6 +98,15 @@ interface ApiMedia {
 
 const KIND: Record<string, InstagramPostKind> = { IMAGE: 'image', VIDEO: 'video', CAROUSEL_ALBUM: 'album' }
 const httpsUrl = (u: unknown): string | null => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null)
+
+/** The API's `/me` answer made safe; exported for tests. */
+export function parseAccount(body: unknown): InstagramAccount {
+  const b = (body ?? {}) as Record<string, unknown>
+  const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : undefined)
+  const username = typeof b.username === 'string' && /^[A-Za-z0-9._]{1,30}$/.test(b.username) ? b.username : undefined
+  const bio = typeof b.biography === 'string' ? shortCaption(b.biography, 120) : ''
+  return { username, followers: count(b.followers_count), posts: count(b.media_count), bio: bio || undefined }
+}
 
 /** The API's media list made safe: only posts with an id, an instagram.com link and a picture; exported for tests. */
 export function parseMedia(body: unknown): Array<Omit<InstagramPost, 'width' | 'height'> & { picture: string }> {
@@ -171,7 +190,11 @@ async function refresh(previous: InstagramFeed | null): Promise<InstagramFeed | 
     if (size) posts.push({ ...post, ...size })
   }
   if (!posts.length) throw new Error('instagram returned no usable posts')
-  const feed: InstagramFeed = { fetchedAt: new Date().toISOString(), posts }
+  const me = await outboundFetch(`${API}/me?fields=username,followers_count,media_count,biography&access_token=${encodeURIComponent(token)}`, {
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null)
+  const account = me?.ok ? parseAccount(await me.json().catch(() => null)) : previous?.account
+  const feed: InstagramFeed = { fetchedAt: new Date().toISOString(), posts, account }
   await writeAtomic(feedFile(), JSON.stringify(feed))
   return feed
 }

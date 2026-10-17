@@ -14,6 +14,9 @@ import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
 import { HarborHero } from '@/modules/site/components/HarborHero'
 import { daypartNow } from '@/modules/site/daypart'
 import { HomeFlow } from '@/modules/site/components/HomeFlow'
+import { InstagramShelf } from '@/modules/site/components/InstagramShelf'
+import { getInstagramProfile } from '@/modules/site/instagram'
+import { getInstagramFeed } from '@/modules/site/instagramFeed'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { homeOrder } from '@/modules/site/sections'
 import { HomeAsk } from '@/modules/surveys/components/HomeAsk'
@@ -47,6 +50,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ])
   // sections switched off in «موتورخانه» leave the home page too
   const isOn = (id: SectionId) => !off.includes(id)
+  const [igFeed, igProfile] = isOn('instagram') && site.instagram ? await Promise.all([getInstagramFeed(), getInstagramProfile(site.instagram)]) : [null, null]
 
   const allItems = menu.categories.flatMap((c) => c.items.map((i) => ({ ...i, emblem: c.emblem, category: c.title })))
   const chosenIds = (home.featuredItems ?? []).map((i) => String(i && typeof i === 'object' ? i.id : i))
@@ -179,7 +183,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
       )}
 
-      {/* 6 · Journal */}
+      {/* 6 · The café's latest Instagram posts, from our own shelf (modules/site/instagramFeed.ts) */}
+      {isOn('instagram') && site.instagram && (
+        <section data-slot="instagram" className={styles.instagram} aria-labelledby="instagram-title">
+          <div className="wrap" data-reveal>
+            <InstagramShelf handle={site.instagram} feed={igFeed} profile={igProfile} titleId="instagram-title" />
+          </div>
+        </section>
+      )}
+
+      {/* 7 · Journal */}
       {journal.length > 0 && (
         <section data-slot="journal" className={styles.journal} aria-labelledby="journal-title">
           <div className="wrap">
@@ -203,7 +216,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
 
-      {/* 7 · Your say: «صندوق نظر آبی», a slip for each way to tell the café something (the
+      {/* 8 · Your say: «صندوق نظر آبی», a slip for each way to tell the café something (the
           address and hours live in the footer and the café's schema on every page) */}
       {(invitedSurvey || isOn('voices') || site.instagram || site.mapUrl || site.profiles?.length) && (
         <section data-slot="visit" className={styles.visit} aria-labelledby="ask-title">

@@ -4,7 +4,7 @@
  * in the order «صفحه اول» chose (the `sections` field of the `home-page` global).
  * Plain module: the page, the room, the schema and the server action all read it.
  */
-export const HOME_SECTIONS = ['today', 'music', 'wall', 'phone', 'journal', 'visit'] as const
+export const HOME_SECTIONS = ['today', 'music', 'wall', 'phone', 'instagram', 'journal', 'visit'] as const
 export type HomeSection = (typeof HOME_SECTIONS)[number]
 
 export const HOME_SECTION_LABELS: Record<HomeSection, { fa: string; en: string }> = {
@@ -12,6 +12,7 @@ export const HOME_SECTION_LABELS: Record<HomeSection, { fa: string; en: string }
   music: { fa: 'گرامافون', en: 'Gramophone' },
   wall: { fa: 'دیوار', en: 'The wall' },
   phone: { fa: 'گوشه تلفن و صداها', en: 'Phone corner & voices' },
+  instagram: { fa: 'تازه‌های اینستاگرام', en: 'Instagram' },
   journal: { fa: 'مجله', en: 'Journal' },
   visit: { fa: 'نظرت را بگو', en: 'Your say' },
 }

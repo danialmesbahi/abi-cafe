@@ -23,7 +23,7 @@ out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 
 ## Illustration, not photography
 
-Nothing on the public site is a photograph. Every picture is drawn in one style so the site
+Nothing on the public site is a photograph (one exception: the homepage's «تازه‌های گالری» shows the café's real Instagram posts, photos inside rounded tiles beside the navy follow card, `modules/site/components/InstagramShelf.tsx`). Every picture is drawn in one style so the site
 reads as one piece of work:
 
 - flat fills in sky blue, cobalt, cream and whitewash; loose navy ink outlines; a little

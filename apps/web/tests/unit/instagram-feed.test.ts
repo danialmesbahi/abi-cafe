@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isPostId, parseMedia, shortCaption } from '@/modules/site/instagramFeed'
+import { isPostId, parseAccount, parseMedia, shortCaption } from '@/modules/site/instagramFeed'
 
 describe('Instagram feed', () => {
   it('keeps only posts with an id, an instagram.com link and a picture', () => {
@@ -30,5 +30,16 @@ describe('Instagram feed', () => {
     expect(isPostId('17895695668004550')).toBe(true)
     expect(isPostId('../../etc/passwd')).toBe(false)
     expect(isPostId('')).toBe(false)
+  })
+
+  it('reads the account card safely', () => {
+    expect(parseAccount({ username: 'abicafeart', followers_count: 134, media_count: 12, biography: 'از اینجا آثار هنری کافه آبي\nلینک' })).toEqual({
+      username: 'abicafeart',
+      followers: 134,
+      posts: 12,
+      bio: 'از اینجا آثار هنری کافه آبی',
+    })
+    expect(parseAccount({ username: '<script>', followers_count: -1, media_count: 'x' })).toEqual({ username: undefined, followers: undefined, posts: undefined, bio: undefined })
+    expect(parseAccount(null)).toEqual({ username: undefined, followers: undefined, posts: undefined, bio: undefined })
   })
 })

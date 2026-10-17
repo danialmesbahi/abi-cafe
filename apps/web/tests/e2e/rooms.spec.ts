@@ -221,9 +221,9 @@ test('the shop window: the gramophone moves to the bottom of the homepage, and b
   await page.goto('/counter/home', { waitUntil: 'networkidle' })
   const reset = page.getByRole('button', { name: 'برگرداندن به ترتیب اصلی' })
   if (await reset.isVisible()) await reset.click()
-  // from second place (right under the harbour) to the sixth and last
+  // from second place (right under the harbour) to the seventh and last
   const down = page.getByRole('button', { name: '«گرامافون» یکی پایین‌تر' })
-  for (let n = 0; n < 4; n++) await down.click()
+  for (let n = 0; n < 5; n++) await down.click()
   await expect(down).toBeDisabled()
   await expect(page.getByRole('status')).toContainText('«گرامافون» حالا بخش')
   await page.getByRole('button', { name: 'بچین' }).click()

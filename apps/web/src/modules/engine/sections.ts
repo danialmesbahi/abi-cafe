@@ -43,6 +43,7 @@ export const SECTIONS = [
   { id: 'surveys', label: 'نظرسنجی‌ها', hint: 'نظر بده و پاسخ‌ها', guest: { paths: ['/surveys', '/s'], api: 'surveys', writes: true }, counter: ['surveys'] },
   { id: 'games', label: 'بازی‌ها', hint: 'بازی‌های آبی و بلیت‌هایشان', guest: { paths: ['/games'], api: 'games', writes: true }, counter: ['games'] },
   { id: 'music', label: 'گرامافون', hint: 'آهنگ‌های صفحه اول و پخش‌کننده', guest: { paths: [] }, counter: ['music'] },
+  { id: 'instagram', label: 'اینستاگرام', hint: 'تازه‌های اینستاگرام در صفحه اول', guest: { paths: [] } },
   { id: 'members', label: 'کارت آبی', hint: 'پروفایل مهمان‌ها', guest: { paths: ['/me'], api: 'members', writes: true } },
   { id: 'about', label: 'درباره آبی', hint: 'صفحه‌ی درباره', guest: { paths: ['/about'] } },
   { id: 'today', label: 'امروز', hint: 'اتاق «امروز» پیشخوان', counter: ['today'] },

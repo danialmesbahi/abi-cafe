@@ -193,7 +193,13 @@
   max-width: 36rem;
 }
 
-/* ─── 6 · journal */
+/* ─── 6 · Instagram (modules/site/components/instagramShelf.module.css) */
+.instagram {
+  padding-block: var(--s6);
+  background: var(--bg);
+}
+
+/* ─── 7 · journal */
 .journal {
   padding-block: var(--s6);
   background: var(--bg);

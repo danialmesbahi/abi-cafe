@@ -1,0 +1,321 @@
+/* «تازه‌های گالری» (InstagramShelf.tsx): a bento of the newest posts and the page's card.
+   Sized by its own width (container queries), so it is right wherever the section sits. */
+.shelf {
+  container-type: inline-size;
+}
+
+.head {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-end: var(--s4);
+}
+.eyebrow {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--abi-600);
+}
+.eyebrow svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+.title:global(.display) {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.2;
+  color: var(--abi-900);
+}
+@media (max-width: 399px) {
+  .title:global(.display) {
+    font-size: 1.75rem;
+  }
+}
+.lede {
+  margin: 0;
+  margin-block-start: var(--s0);
+  max-width: 36rem;
+  font-size: var(--step-0);
+  line-height: 1.85;
+  color: var(--fg-muted);
+}
+
+/* ─── the bento: phone = card, big post, three in a row; wide = big post over two rows */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+.big {
+  grid-column: 1 / -1;
+}
+.card {
+  grid-column: 1 / -1;
+  order: -1;
+}
+@container (min-width: 700px) {
+  .bento {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1rem;
+  }
+  .big {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    aspect-ratio: auto;
+  }
+  .card {
+    grid-column: 3;
+    grid-row: 2;
+    order: 0;
+  }
+  /* fewer than four posts: the card takes the next free cell */
+  .few .card {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+/* no posts on the shelf yet: the card alone, at a reading width */
+.alone {
+  grid-template-columns: minmax(0, 26rem);
+}
+.alone .card {
+  grid-column: 1;
+  grid-row: auto;
+}
+
+/* ─── a post */
+.post {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-2);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--abi-100);
+  color: var(--cream-soft);
+  text-decoration: none;
+}
+.post::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(14 18 56 / 0.08);
+  pointer-events: none;
+}
+.post:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.img {
+  object-fit: cover;
+  transition: transform 1s var(--ease-slide);
+}
+.kind {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.6rem;
+  inset-inline-end: 0.6rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+}
+.kind svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: #fff;
+}
+/* «تازه» is time, so it is the phone's red (docs/design-language.md) */
+.fresh {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.5rem;
+  padding-inline: 0.55rem;
+  border-radius: var(--r-pill);
+  background: var(--cream-soft);
+  color: var(--red-ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.fresh::before {
+  content: '';
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+.over {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  gap: 0.35rem;
+  padding: 2rem 0.75rem 0.7rem;
+  background: linear-gradient(transparent, rgb(14 18 56 / 0.74));
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--t-base) ease,
+    transform var(--t-base) var(--ease-slide);
+}
+.meta {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.see {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.see svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.caption {
+  font-size: var(--step-0);
+  font-weight: 700;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* the large post always says what it is; the small ones on hover or focus */
+.big .over {
+  opacity: 1;
+  transform: none;
+  padding: 3rem 1rem 0.9rem;
+}
+.post:focus-visible .over {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .post:hover .img {
+    transform: scale(1.045);
+  }
+  .post:hover .over {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* three small squares on a phone are too small for words */
+@container (max-width: 699px) {
+  .post:not(.big) .over,
+  .post:not(.big) .fresh {
+    display: none;
+  }
+}
+
+/* ─── the page's card */
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.9rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  align-content: center;
+  padding: 1.1rem;
+  border-radius: var(--r-2);
+  background: var(--abi-950);
+  color: var(--cream-soft);
+  min-width: 0;
+}
+.ring {
+  grid-row: span 2;
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--abi-500), var(--abi-400), var(--saffron), var(--red), var(--abi-700), var(--abi-500));
+}
+.ring img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--cream-soft);
+  box-shadow: 0 0 0 3px var(--abi-950);
+}
+.name {
+  align-self: end;
+  font-size: var(--step-0);
+  font-weight: 800;
+  line-height: 1.5;
+}
+.handle {
+  align-self: start;
+  justify-self: start;
+  font-size: 0.82rem;
+  color: var(--abi-200);
+}
+.bio {
+  grid-column: 1 / -1;
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--abi-100);
+}
+.stats {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 1rem;
+  margin-block-start: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--abi-200);
+}
+.stats b {
+  font-size: 0.9rem;
+  color: var(--cream-soft);
+}
+.follow {
+  grid-column: 1 / -1;
+  margin-block-start: 0.9rem;
+  width: 100%;
+}
+.follow svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+@container (min-width: 700px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    padding: 1.25rem;
+  }
+  .ring {
+    grid-row: auto;
+    justify-self: start;
+    margin-block-end: 0.6rem;
+  }
+  .bio {
+    margin-block-start: 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img,
+  .over {
+    transition: none;
+  }
+}

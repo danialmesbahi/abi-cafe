@@ -2165,7 +2165,7 @@ export interface HomePage {
   wallImage?: (number | null) | Media;
   wallArtist?: string | null;
   wallLink?: (number | null) | Post;
-  sections?: ('today' | 'music' | 'wall' | 'phone' | 'journal' | 'visit')[] | null;
+  sections?: ('today' | 'music' | 'wall' | 'phone' | 'instagram' | 'journal' | 'visit')[] | null;
   featuredPosts?: (number | Post)[] | null;
   survey?: (number | null) | Survey;
   updatedAt?: string | null;

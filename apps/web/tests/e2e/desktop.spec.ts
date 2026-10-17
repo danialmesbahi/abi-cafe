@@ -53,6 +53,15 @@ test('desktop home: full composition renders every section', async ({ page }) =>
     await corner.getByRole('button', { name: 'گوشی را بگذار' }).click()
     await expect(corner.getByRole('button', { name: /دوباره بردار|گوشی را بردار/ })).toBeVisible()
   }
+  // the Instagram shelf: its posts (when the server has them) and the page's card, both off to Instagram
+  const insta = page.locator('section[data-slot="instagram"]')
+  if (await insta.count()) {
+    await expect(insta.getByRole('heading', { name: 'تازه‌های گالری' })).toBeVisible()
+    await expect(insta.getByRole('link', { name: /دنبال کنید/ })).toHaveAttribute('href', /^https:\/\/www\.instagram\.com\/[A-Za-z0-9._]+\/$/)
+    for (const post of await insta.locator('a[href*="instagram.com/"][aria-label]').all()) {
+      await expect(post).toHaveAttribute('target', '_blank')
+    }
+  }
   // the journal starts off in the engine room and shows only with posts
   if (await page.locator('section[data-slot="journal"]').count()) {
     await expect(page.getByRole('heading', { name: 'تازه‌ها از آبی' })).toBeVisible()

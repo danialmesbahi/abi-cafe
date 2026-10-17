@@ -1,6 +1,8 @@
 /* ═══════════════════ «قیمت‌ها»: the price ledger.
    Night panels of rows in the side panel's language; each price a field on its row. Saffron
-   marks what still needs a price, teal what was just written. No ornaments: the numbers are it. */
+   marks what still needs a price, teal what was just written. No ornaments: the numbers are it.
+   Laid out as «امروز» and the menu room: a short side that never scrolls (the finder, what is
+   left, what just changed) and, beside it, the categories on a board that stays at the top. */
 
 .room {
   --row-edge: rgb(255 255 255 / 0.07);
@@ -9,9 +11,12 @@
   --muted: color-mix(in oklab, var(--cream) 62%, transparent);
   display: grid;
   gap: 14px;
+  /* one column that never grows past the screen (the sliding strip would widen it) */
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 .main {
+  container: ledger / inline-size;
   min-width: 0;
   display: grid;
   gap: 14px;
@@ -29,14 +34,11 @@
 .finder {
   order: 2;
 }
-.cats {
+.main {
   order: 3;
 }
-.main {
-  order: 4;
-}
 .recentCard {
-  order: 5;
+  order: 4;
 }
 .keys {
   display: none;
@@ -47,11 +49,11 @@
     display: none;
   }
   .room[data-bulk] .main {
-    padding-bottom: 280px;
+    padding-bottom: 300px;
   }
 }
-/* wide screens: the side is one column on the right that stays put, scrolling on its own only if
-   it is taller than the screen; the ledger beside it is the only thing that moves */
+/* wide screens: the side is one short column on the right that stays put (it scrolls on its own,
+   with no bar to see, only on a very short screen); the ledger beside it is the only thing that moves */
 @media (min-width: 1024px) {
   .room {
     grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
@@ -67,8 +69,10 @@
     padding: 3px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+    scrollbar-width: none;
+  }
+  .side::-webkit-scrollbar {
+    display: none;
   }
   .finder {
     order: 0;
@@ -79,16 +83,19 @@
   .card {
     order: 2;
   }
-  .cats {
+  .recentCard {
     order: 3;
   }
-  .recentCard {
-    order: 4;
-  }
   .keys {
-    order: 5;
+    order: 4;
     display: grid;
   }
+  /* while a bulk change is open, the side holds only it and what is left */
+  .room[data-bulk] .recentCard,
+  .room[data-bulk] .keys {
+    display: none;
+  }
+
   /* a ledger is read across: rows stay short enough that a name and its price are one glance */
   .main {
     max-width: 900px;
@@ -172,7 +179,7 @@
   transition: box-shadow var(--t-fast);
 }
 .search:focus-within {
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 55%, transparent);
+  background: color-mix(in oklab, var(--night-up) 70%, var(--abi-800));
 }
 .search input {
   flex: 1;
@@ -213,15 +220,19 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 50px;
+  align-content: center;
+  gap: 1px;
+  width: 56px;
   min-height: 50px;
   border: 0;
   border-radius: 16px;
   background: var(--tile);
-  color: var(--cream);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.2);
+  color: var(--abi-200);
   font: inherit;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 900;
+  line-height: 1.1;
   cursor: pointer;
   transition:
     background-color var(--t-fast),
@@ -242,6 +253,11 @@
 }
 .toolLabel {
   display: none;
+}
+.toolCap {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--cream);
 }
 @media (min-width: 1024px) {
   .tool {
@@ -264,6 +280,9 @@
     color: var(--cream);
     white-space: nowrap;
   }
+  .toolCap {
+    display: none;
+  }
 }
 
 .seg {
@@ -282,7 +301,7 @@
   min-height: 44px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.045);
+  background: rgb(255 255 255 / 0.05);
   color: var(--muted);
   font: inherit;
   font-size: 0.88rem;
@@ -296,13 +315,17 @@
   color: var(--cream);
 }
 .seg button[aria-checked='true'] {
-  background: var(--tile-up);
-  color: #fff;
+  background: var(--cream);
+  color: var(--abi-900);
 }
-.seg button[data-warn] {
+.seg button[data-warn]:not([aria-checked='true']) {
   color: var(--gold);
 }
-.seg button:not([data-warn]) .badge {
+.seg button[aria-checked='true'] .badge {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.seg button:not([data-warn]):not([aria-checked='true']) .badge {
   background: rgb(255 255 255 / 0.1);
   color: inherit;
 }
@@ -318,7 +341,7 @@
   padding: 0 6px;
   border-radius: 11px;
   background: var(--gold);
-  color: var(--night);
+  color: var(--abi-900);
   font-size: 0.74rem;
   font-weight: 900;
 }
@@ -334,38 +357,86 @@
   line-height: 1.8;
 }
 
-/* ─────────── categories: a strip that scrolls sideways, no bar to see */
+/* ─────────── the categories. Phones: a strip that slides sideways inside the held finder, no bar
+   to see. Wide screens: a board over the ledger that stays at the top while the rows scroll under it
+   (as the menu room's). The category being read wears the cream face. */
 
 .cats {
   display: flex;
   gap: 6px;
+}
+.cats.catsWide {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .cats.catsWide {
+    display: flex;
+  }
+  .cats.catsPhone {
+    display: none;
+  }
+}
+.catsPhone {
   margin-inline: -16px;
   padding-inline: 16px;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.cats::-webkit-scrollbar {
+.catsPhone::-webkit-scrollbar {
   display: none;
 }
+/* a sliding strip fades at its far end, so it reads as «more this way» */
+.catsPhone {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22px);
+  mask-image: linear-gradient(to right, transparent, #000 22px);
+}
 @media (min-width: 640px) {
-  .cats {
+  .catsPhone {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .catsWide {
+    position: sticky;
+    top: 12px;
+    z-index: 5;
     flex-wrap: wrap;
-    margin-inline: 0;
-    padding-inline: 0;
+    padding: 10px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
+    box-shadow:
+      inset 0 0 0 1px rgb(152 191 226 / 0.16),
+      0 14px 30px -18px rgb(0 0 0 / 0.95),
+      0 -12px 0 0 var(--abi-950);
+  }
+}
+/* a narrow ledger (a small laptop): the board is one row that slides, never a wall of chips */
+@container ledger (max-width: 719px) {
+  .cats.catsWide {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .catsWide::-webkit-scrollbar {
+    display: none;
+  }
+  .catsWide {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22px);
+    mask-image: linear-gradient(to right, transparent, #000 22px);
   }
 }
 .cats a {
-  --cat: var(--abi-300);
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 12px 0 10px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.04);
-  color: var(--muted);
-  font-size: 0.84rem;
+  background: rgb(255 255 255 / 0.06);
+  color: color-mix(in oklab, var(--cream) 88%, transparent);
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
@@ -373,80 +444,35 @@
     background-color var(--t-fast),
     color var(--t-fast);
 }
-.cats a:hover {
-  background: var(--tile);
-  color: var(--cream);
+@media (hover: hover) {
+  .cats a:not([aria-current]):hover {
+    background: rgb(255 255 255 / 0.12);
+    color: var(--cream);
+  }
 }
 .cats a[aria-current] {
-  background: var(--tile-up);
-  color: #fff;
+  background: var(--cream);
+  color: var(--abi-900);
 }
 .cats .ink {
-  width: 8px;
-  height: 8px;
-  box-shadow: none;
-}
-.catName {
-  flex: 1;
-  min-width: 0;
-}
-.catCount {
-  display: none;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--muted);
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--cat, var(--abi-300)) 30%, transparent);
 }
 .catWarn {
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: color-mix(in oklab, var(--gold) 18%, transparent);
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--gold) 20%, transparent);
   color: var(--gold);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 900;
-  line-height: 22px;
+  line-height: 20px;
   text-align: center;
 }
-/* wide screens: the side's own list of categories, one row each, the one being read lit */
-@media (min-width: 1024px) {
-  .cats {
-    display: grid;
-    gap: 2px;
-    padding: 6px;
-    border-radius: 16px;
-    background: color-mix(in oklab, var(--night-up) 55%, var(--night));
-    box-shadow: inset 0 0 0 1px var(--row-edge);
-    overflow: visible;
-  }
-  .cats a {
-    position: relative;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: 11px;
-    background: none;
-    font-size: 0.9rem;
-  }
-  .cats .ink {
-    width: 10px;
-    height: 10px;
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--cat) 18%, transparent);
-  }
-  .catCount {
-    display: inline;
-  }
-  /* the light at its edge, like the room you are in on the side panel */
-  .cats a[aria-current]::before {
-    content: '';
-    position: absolute;
-    inset-inline-start: 0;
-    top: 50%;
-    width: 3px;
-    height: 20px;
-    margin-top: -10px;
-    border-radius: 3px;
-    background: var(--cat);
-  }
+.cats a[aria-current] .catWarn {
+  background: var(--abi-900);
 }
 
 /* a category's ink: the menu's own, lifted for the night («vermilion» is the walnut ink's old name) */
@@ -455,6 +481,9 @@
 }
 .room [data-ink='tile'] {
   --cat: var(--lit-tile);
+}
+.room [data-ink='ink'] {
+  --cat: var(--lit-ink);
 }
 .room [data-ink='palm'] {
   --cat: var(--lit-palm);
@@ -475,26 +504,29 @@
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--cat, var(--abi-300)) 18%, transparent);
 }
 
-/* ─────────── a category: its head, then a night panel of rows */
+/* ─────────── a category: one night card, its head on top and its rows under it (as the menu room's) */
 
 .group {
-  display: grid;
-  gap: 8px;
-  scroll-margin-top: 150px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--night-up) 55%, var(--night));
+  box-shadow: inset 0 0 0 1px var(--row-edge);
+  overflow: hidden;
+  /* under the phone's held finder (bar, field, filters and the strip) */
+  scroll-margin-top: calc(env(safe-area-inset-top) + 236px);
 }
 @media (min-width: 1024px) {
   .group {
-    scroll-margin-top: 16px;
+    scroll-margin-top: 136px;
   }
 }
 .gHead {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 4px 0;
-}
-.gHead .ink {
-  margin-inline: 2px 2px;
+  min-height: 54px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--row-edge);
+  background: rgb(255 255 255 / 0.025);
 }
 .gHead h2 {
   flex: 1;
@@ -502,38 +534,60 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 900;
-  color: #fff;
+  color: var(--cream);
 }
 .count {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--muted);
+  white-space: nowrap;
 }
 .count b {
   color: var(--gold);
   font-weight: 800;
 }
+/* the category's bulk change: a real key, its word beside the ٪ once there is room */
 .pct {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 11px;
-  background: var(--tile);
-  color: var(--abi-300);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
   font: inherit;
-  font-weight: 900;
+  font-size: 0.82rem;
+  font-weight: 800;
   cursor: pointer;
   transition: background-color var(--t-fast);
 }
-.pct:hover {
-  background: var(--tile-up);
+.pct b {
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+.pctWord {
+  display: none;
+}
+@media (min-width: 640px) {
+  .pctWord {
+    display: inline;
+  }
+}
+@media (hover: hover) {
+  .pct:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--cream);
+  }
 }
 .gHint {
   margin: 0;
-  padding-inline: 4px;
+  padding: 10px 14px 4px;
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.8;
@@ -544,22 +598,18 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--night-up) 55%, var(--night));
-  box-shadow: inset 0 0 0 1px var(--row-edge);
-  overflow: hidden;
 }
 .item + .item,
 .shelf + .shelf {
   border-top: 1px solid var(--row-edge);
 }
 .item {
-  scroll-margin-block: 160px 120px;
+  scroll-margin-block: calc(env(safe-area-inset-top) + 236px) 120px;
   transition: background-color 600ms;
 }
 @media (min-width: 1024px) {
   .item {
-    scroll-margin-block: 24px 24px;
+    scroll-margin-block: 136px 24px;
   }
 }
 .item[data-flash] {
@@ -582,7 +632,7 @@
   color: var(--muted);
 }
 .name {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   display: grid;
   font-size: 0.96rem;
@@ -611,6 +661,13 @@
 }
 .row[data-out] > .name {
   color: var(--muted);
+}
+/* a dotted leader from the name to its price, as on a printed price list: the eye goes across */
+.leader {
+  flex: 1 1 12px;
+  min-width: 12px;
+  align-self: center;
+  border-bottom: 2px dotted rgb(255 255 255 / 0.1);
 }
 /* who changed it last: wide screens only, a quiet column before the price */
 .when {
@@ -650,7 +707,7 @@
   height: 44px;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--cream);
   font: inherit;
   font-size: 1rem; /* 16px: no zoom on phones */
   font-weight: 800;
@@ -679,8 +736,7 @@
   background: var(--tile-up);
 }
 .field:focus-within {
-  background: var(--tile-up);
-  box-shadow: inset 0 0 0 1.5px var(--abi-300);
+  background: color-mix(in oklab, var(--abi-300) 22%, transparent);
 }
 .field[data-warn] {
   background: color-mix(in oklab, var(--gold) 12%, transparent);
@@ -690,7 +746,7 @@
   color: var(--gold);
 }
 .field[data-warn]:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--gold);
+  background: color-mix(in oklab, var(--gold) 22%, transparent);
 }
 .field[data-bad] {
   box-shadow: inset 0 0 0 1.5px var(--red-lit);
@@ -709,23 +765,33 @@
   }
 }
 
-/* a choice's direction: dearer (+) or cheaper (−) */
+/* a choice's direction: dearer (+) or cheaper (−), the one in force lit */
 .sign {
   flex: none;
+  display: flex;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--tile);
+}
+.sign button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 40px;
   border: 0;
-  border-radius: 12px;
-  background: var(--tile);
-  color: var(--cream);
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
   font: inherit;
   font-size: 1.1rem;
   font-weight: 900;
   cursor: pointer;
 }
-.sign:disabled {
+.sign button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.sign button:disabled {
   opacity: 0.35;
   cursor: default;
 }
@@ -735,7 +801,7 @@
   list-style: none;
 }
 .shelfName {
-  padding: 12px 14px 0;
+  padding: 14px 14px 2px;
   font-size: 0.8rem;
   font-weight: 900;
   color: var(--abi-300);
@@ -791,7 +857,7 @@
   margin: 0;
   font-size: 0.92rem;
   font-weight: 900;
-  color: #fff;
+  color: var(--cream);
 }
 .card[data-warn] h2 {
   color: var(--gold);
@@ -874,15 +940,23 @@
 }
 .link {
   justify-self: start;
-  min-height: 36px;
-  padding: 0;
+  min-height: 40px;
+  padding: 0 14px;
   border: 0;
-  background: none;
-  color: var(--abi-300);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
+}
+@media (hover: hover) {
+  .link:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--cream);
+  }
 }
 .keys {
   gap: 4px;
@@ -939,15 +1013,12 @@
     border-radius: 18px;
     box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--gold) 40%, transparent);
   }
-  .bulk .chips {
-    flex-wrap: wrap;
-  }
 }
 .bulkTop {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #fff;
+  color: var(--cream);
 }
 .bulkTop b {
   flex: 1;
@@ -966,6 +1037,11 @@
   font-size: 1.3rem;
   cursor: pointer;
 }
+.bulkDial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .bulkRow {
   display: flex;
   align-items: center;
@@ -974,6 +1050,7 @@
 }
 .bulkLabel {
   flex: none;
+  min-width: 34px;
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--muted);
@@ -992,28 +1069,25 @@
   cursor: pointer;
 }
 .percent {
-  flex: none;
+  flex: 1;
   min-width: 58px;
   text-align: center;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   font-weight: 900;
   color: var(--gold);
 }
 .chips {
   flex: 1;
   min-width: 0;
-  display: flex;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.chips::-webkit-scrollbar {
-  display: none;
 }
 .chips button {
-  flex: 1 0 auto;
-  min-height: 40px;
-  padding: 0 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
   border: 0;
   border-radius: 11px;
   background: var(--tile);
@@ -1026,8 +1100,8 @@
 }
 .chips button[aria-pressed='true'],
 .chips button[aria-checked='true'] {
-  background: var(--abi-300);
-  color: var(--night);
+  background: var(--cream);
+  color: var(--abi-900);
 }
 .apply {
   min-height: 50px;

@@ -66,6 +66,13 @@ export const Tracks: CollectionConfig = {
         { name: 'order', type: 'number', defaultValue: 10, label: { fa: 'ترتیب', en: 'Order' } },
       ],
     },
+    {
+      name: 'duration',
+      type: 'number',
+      min: 0,
+      label: { fa: 'مدت (ثانیه)', en: 'Length (seconds)' },
+      admin: { readOnly: true, description: { fa: 'از خود فایل خوانده می‌شود.', en: 'Read from the file.' } },
+    },
     { name: 'published', type: 'checkbox', defaultValue: true, label: { fa: 'روی گرامافون نمایش داده شود', en: 'Published' }, admin: { position: 'sidebar' } },
   ],
 }

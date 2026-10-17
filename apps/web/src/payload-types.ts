@@ -986,6 +986,10 @@ export interface Track {
   sleeve?: (number | null) | Media;
   tone?: ('sky' | 'cream' | 'navy' | 'red' | 'palm' | 'sand') | null;
   order?: number | null;
+  /**
+   * Read from the file.
+   */
+  duration?: number | null;
   published?: boolean | null;
   prefix?: string | null;
   _objectKey?: string | null;
@@ -1984,6 +1988,7 @@ export interface TracksSelect<T extends boolean = true> {
   sleeve?: T;
   tone?: T;
   order?: T;
+  duration?: T;
   published?: T;
   prefix?: T;
   _objectKey?: T;

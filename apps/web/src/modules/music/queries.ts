@@ -1,6 +1,7 @@
 import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
+import { ON_GRAMOPHONE } from './crate'
 
 export interface RecordVM {
   id: string
@@ -18,7 +19,7 @@ export async function getRecords(locale = 'fa'): Promise<RecordVM[]> {
     collection: 'tracks',
     overrideAccess: false,
     sort: 'order',
-    limit: 12,
+    limit: ON_GRAMOPHONE,
     depth: 1,
     locale: locale as 'fa',
   })

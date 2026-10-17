@@ -375,15 +375,18 @@ Four materials, each with one job and one share of a screen:
   boxes under the cloth, parts set apart by space and a hairline, what can be pressed outlined in
   ink or marked with a round ring), one ink (navy: words, the chosen option's ring, the key, the
   cup's tile, the close key), one small warmth (saffron: sweetness, the star), red only for a
-  season's time. On a phone one close key stays in the top corner from the first moment; the bar's
+  season's time. On a desktop the card is a little wider and its close key sits on the left of a paper strip that
+  stays at the card's top while the words scroll under it. On a phone one close key stays in the
+  top corner from the first moment; the bar's
   paper slides in behind it once the drawing has gone under it, and the name and price once the
   card's own name has, so the key never sits on the words. Reading order: the drawing alone on the
   cloth (a seasonal item hangs its garland and leaves there, clear of the close key); what it is
   (category and badge on a line, the name in Lalezar, the Latin name, the price, the barista's line
   and the words, one row of outlined word chips for its taste and tags: سرد، قدرت: متوسط، شیرینی:
   کم‌شیرین، لبنیات, then its season's own card with the days left); **«انتخاب‌هایت»**: every group
-  with more than one option in full, its name, «لازم» until answered (then «انتخاب شد»), and each
-  option one 56px row with a round mark, its little drawing (the blend's arabica share, the milk's
+  with more than one option in full and numbered in order (the one to answer now has a saffron
+  number and «قدم بعدی», answered ones a navy tick and their answer, the rest «لازم»), and each
+  option an outlined 56px key with a ring (chosen: the navy ink, a white ring), its little drawing (the blend's arabica share, the milk's
   colour as a small square, the syrup's drop) and what it adds. **Nothing is picked for the guest
   and nothing moves when they pick**; until every group has an answer the key at the thumb says how
   many are left (or names the last one) with the price so far, and pressing it scrolls to the first

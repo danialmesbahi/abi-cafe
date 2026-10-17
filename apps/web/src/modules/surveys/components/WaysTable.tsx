@@ -105,29 +105,11 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
               {toFaDigits('0:00')} / {toFaDigits(`${way.minutes}:00`)}
             </span>
           </div>
-          {/* three small promises, each in its own little frame */}
-          <ul className={styles.notes}>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.5" />
-                <path d="M12 7.5V12l3 2" />
-              </svg>
-              تا {toFaDigits(way.minutes)} دقیقه
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="8.5" r="3.5" />
-                <path d="M5.5 19.5c1-3.4 3.6-5 6.5-5s5.5 1.6 6.5 5M4 4l16 16" />
-              </svg>
-              اسم لازم نیست
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="5.5" y="10.5" width="13" height="9.5" rx="2" />
-                <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-              </svg>
-              پخش با اجازه تو
-            </li>
+          {/* three small promises: words in ink, meaning in a dot (the menu's «داغ»/«سرد» rule) */}
+          <ul className={styles.dots}>
+            <li style={{ '--dot': 'var(--red)' } as React.CSSProperties}>تا {toFaDigits(way.minutes)} دقیقه</li>
+            <li style={{ '--dot': 'var(--sky)' } as React.CSSProperties}>اسم لازم نیست</li>
+            <li style={{ '--dot': 'var(--saffron)' } as React.CSSProperties}>پخش فقط با اجازه تو</li>
           </ul>
           {/* the path, in order (wide screens, where the tile has the room) */}
           <ol className={styles.steps} aria-label="چطور">
@@ -151,34 +133,30 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
         <>
           <p className={styles.wish}>جواب می‌خواهی؟</p>
           <h3 className={styles.h3}>در دایرکت بپرس</h3>
-          {/* the café's real page, laid out as Instagram's own profile: its top bar, picture beside its counts,
-              name and what it is, then its two keys */}
+          {/* the café's real page, opened: its picture in the story ring, its name, what it is, its counts */}
           <div className={styles.profile}>
-            <p className={styles.igBar}>
-              <InstaGlyph className={styles.igBarGlyph} />
-              <b className="latin" dir="ltr">
-                {way.handle}
-              </b>
-            </p>
-            <div className={styles.profileTop}>
-              <span className={styles.ring}>
-                <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={96} height={96} decoding="async" />
-              </span>
-              {stats.length > 0 && (
-                <dl className={styles.stats}>
-                  {stats.map((s) => (
-                    <div key={s.label}>
-                      <dt>{s.label}</dt>
-                      <dd>{toFaDigits(s.n)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
+            <span className={styles.ring}>
+              <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={96} height={96} decoding="async" />
+            </span>
             <p className={styles.who}>
               <b>{way.name ?? 'کافه آبی'}</b>
-              <small>کافه گالری در {way.city}</small>
+              <small>
+                <span className="latin" dir="ltr">
+                  @{way.handle}
+                </span>{' '}
+                • کافه گالری در {way.city}
+              </small>
             </p>
+            {stats.length > 0 && (
+              <dl className={styles.stats}>
+                {stats.map((s) => (
+                  <div key={s.label}>
+                    <dt>{s.label}</dt>
+                    <dd>{toFaDigits(s.n)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <div className={styles.profileKeys}>
               <a href={way.href} className={`btn ${styles.igKey}`} rel="noopener" target="_blank">
                 <svg className={styles.keyGlyph} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" aria-hidden="true">
@@ -267,16 +245,5 @@ function Phone() {
       {img('rest')}
       {img('up')}
     </span>
-  )
-}
-
-/** Instagram's own glyph, so the tile says where the message goes. */
-function InstaGlyph({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-      <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" />
-      <circle cx="12" cy="12" r="4.1" />
-      <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none" />
-    </svg>
   )
 }

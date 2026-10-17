@@ -234,6 +234,14 @@ export function ItemSheet({
       </div>
 
       <article className={`${p.paper} ${s.paper}`}>
+        {/* a desktop: the close key on a strip of its own at the card's top, which stays while the
+            card scrolls, so the words always pass under the strip, never under the key */}
+        <div className={s.deskHead}>
+          <button type="button" className={`btn btn--round ${s.close}`} onClick={onClose} aria-label="بستن">
+            {closeIcon}
+          </button>
+        </div>
+
         {/* 1. what it is */}
         <header className={s.head}>
           {(category || badge) && (
@@ -311,22 +319,33 @@ export function ItemSheet({
               <h3 id="choices-title">انتخاب‌هایت</h3>
               <span aria-live="polite">{missing.length ? `${toFaDigits(missing.length)} از ${toFaDigits(groups.length)} مانده` : 'همه انتخاب شد'}</span>
             </div>
-            {groups.map((r) => {
+            {groups.map((r, i) => {
               const k = picks[r.n] ?? -1
+              const isNext = missing[0]?.n === r.n
               return (
-                <div key={r.name} className={s.group} data-group={r.n} data-pulse={pulse === r.n || undefined} onAnimationEnd={() => setPulse(-1)}>
+                <div
+                  key={r.name}
+                  className={s.group}
+                  data-group={r.n}
+                  data-done={k >= 0 || undefined}
+                  data-next={isNext || undefined}
+                  data-pulse={pulse === r.n || undefined}
+                  onAnimationEnd={() => setPulse(-1)}
+                >
                   <div className={s.groupHead}>
+                    <span className={s.groupNum} aria-hidden="true">
+                      {k >= 0 ? <CheckIcon /> : toFaDigits(i + 1)}
+                    </span>
                     <h4 id={`group-${r.n}`}>{r.name}</h4>
                     {k >= 0 ? (
-                      <span className={s.done}>
-                        <CheckIcon />
-                        انتخاب شد
-                      </span>
+                      <span className={s.done}>انتخاب شد</span>
+                    ) : isNext ? (
+                      <span className={s.nextTag}>قدم بعدی</span>
                     ) : (
                       <span className={s.need}>لازم</span>
                     )}
                   </div>
-                  <p className={s.groupSub}>یکی را انتخاب کن</p>
+                  <p className={s.groupSub}>{k >= 0 ? r.options[k]!.label : 'یکی را انتخاب کن'}</p>
                   <div className={s.rows} role="radiogroup" aria-labelledby={`group-${r.n}`}>
                     {r.options.map((o, j) => (
                       <button key={o.label} type="button" role="radio" aria-checked={k === j} disabled={o.out} className={s.row} onClick={() => choose(r.n, j)}>

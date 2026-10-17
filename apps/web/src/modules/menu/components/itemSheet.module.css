@@ -86,6 +86,11 @@
   block-size: 16px;
 }
 
+/* a desktop's own strip for the close key (hidden on a phone, where the top bar carries it) */
+.deskHead {
+  display: none;
+}
+
 /* ─── the cloth: the drawing alone (and a season's garland and leaves, clear of the close key) */
 .garland {
   position: absolute;
@@ -353,77 +358,133 @@
   color: var(--st-soft);
 }
 
-/* ─── 2. what to choose: every group in full, each option one row with a round mark */
+/* ─── 2. what to choose: every group in full and numbered in order; each option a key of its own.
+   The path is drawn, not moved: the group to answer now has a saffron number and «قدم بعدی», the
+   answered ones a navy tick and their answer, the rest «لازم». A chosen option takes the ink. */
 .group + .group {
-  margin-block-start: var(--s3);
+  margin-block-start: var(--s4);
 }
 .groupHead {
-  display: flex;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s1);
+  gap: 0.65rem;
+}
+.groupNum {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border: 2px solid var(--abi-900);
+  border-radius: 50%;
+  font-size: 0.88rem;
+  font-weight: 800;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.groupNum svg {
+  inline-size: 15px;
+  block-size: 15px;
+}
+.group[data-next] .groupNum {
+  border-color: var(--saffron);
+  background: var(--saffron);
+  color: var(--abi-950);
+}
+.group[data-done] .groupNum {
+  background: var(--abi-900);
+  color: #fff;
 }
 .groupHead h4 {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: 1.08rem;
   font-weight: 800;
 }
-.need {
-  padding: 0.18rem 0.65rem;
+.need,
+.nextTag {
+  padding: 0.2rem 0.65rem;
   border: 1.5px solid currentColor;
   border-radius: var(--r-pill);
-  color: var(--brass);
   font-size: 0.76rem;
   font-weight: 800;
   line-height: 1.3;
+  white-space: nowrap;
+}
+.need {
+  color: var(--fg-muted);
+}
+.nextTag {
+  color: var(--brass);
 }
 .done {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
   color: var(--abi-900);
   font-size: 0.8rem;
   font-weight: 800;
-}
-.done svg {
-  inline-size: 14px;
-  block-size: 14px;
+  white-space: nowrap;
 }
 .groupSub {
-  margin: 0.1rem 0 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  margin: 0.25rem 0 0.7rem;
+  padding-inline-start: calc(30px + 0.65rem);
+  font-size: 0.84rem;
+  font-weight: 700;
   color: var(--fg-muted);
+}
+.group[data-done] .groupSub {
+  color: var(--abi-900);
+  font-weight: 800;
 }
 .rows {
   display: grid;
+  gap: 0.55rem;
 }
+/* an option: an outlined key on the paper (the site's toggle), a ring, its name and what it adds */
 .row {
   display: grid;
-  grid-template-columns: 24px auto minmax(0, 1fr) auto;
+  grid-template-columns: 22px auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
   min-block-size: 56px;
-  padding: 0.5rem 0.2rem;
-  border: 0;
-  border-block-end: 1.5px solid var(--rule);
+  padding: 0.5rem 0.95rem;
+  border: 2px solid var(--rule-strong);
+  border-radius: 14px;
   background: none;
   color: var(--abi-900);
   font: inherit;
   text-align: start;
+  box-shadow: 0 3px 0 var(--rule-strong);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--t-fast) var(--ease-light),
+    box-shadow var(--t-fast) var(--ease-light),
+    border-color var(--t-fast),
+    background var(--t-fast),
+    color var(--t-fast);
 }
-.row:last-child {
-  border-block-end: 0;
+@media (hover: hover) {
+  .row:not(:disabled):hover {
+    border-color: var(--abi-900);
+    box-shadow: 0 3px 0 var(--abi-900);
+  }
+}
+.row:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
 }
 .row:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: -2px;
-  border-radius: 10px;
+  outline-offset: 2px;
 }
-/* the round mark: an empty ring; chosen, a navy ring with a navy dot */
+.row[aria-checked='true'] {
+  border-color: var(--abi-900);
+  background: var(--abi-900);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--abi-950);
+}
+/* the ring: empty; chosen, a white ring with a white dot on the ink */
 .radio {
   inline-size: 22px;
   block-size: 22px;
@@ -434,34 +495,30 @@
     box-shadow var(--t-fast);
 }
 .row[aria-checked='true'] .radio {
-  border-color: var(--abi-900);
-  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 12px var(--abi-900);
-}
-@media (hover: hover) {
-  .row:not(:disabled):hover .radio {
-    border-color: var(--abi-900);
-  }
+  border-color: #fff;
+  box-shadow: inset 0 0 0 4px var(--abi-900), inset 0 0 0 12px #fff;
 }
 .rowName {
-  font-size: 0.98rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   line-height: 1.45;
 }
 .row[aria-checked='true'] .rowName {
   font-weight: 800;
 }
 .row small {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--fg-muted);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--abi-700);
   unicode-bidi: isolate;
 }
 .row[aria-checked='true'] small {
-  color: var(--abi-900);
+  color: var(--abi-100);
 }
 .row:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 .blend {
   display: flex;
@@ -487,7 +544,7 @@
 .drop {
   inline-size: 16px;
   block-size: 21px;
-  color: var(--abi-900);
+  color: currentColor;
 }
 /* the key pressed too soon: the waiting group lights once */
 .group[data-pulse] {
@@ -821,31 +878,50 @@
    other side and never pass under it. */
 @media (min-width: 900px) {
   .topbar {
-    position: absolute;
-    inset-block-start: 1rem;
-    inset-inline: 1.1rem auto;
-    block-size: auto;
-    margin: 0;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .topbar[data-paper] {
-    background: none;
-    box-shadow: none;
-  }
-  .topWords {
     display: none;
+  }
+  /* the card is a little wider, and its close key sits on the start of a strip of paper that stays
+     at the card's top while the words scroll under it (the key on the left, beside the name) */
+  .sheet[open] {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr);
+    width: min(62rem, 92vw);
+  }
+  .deskHead {
+    position: sticky;
+    z-index: 4;
+    inset-block-start: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    block-size: 64px;
+    margin-block-end: calc(-1 * var(--s1));
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter) 1rem;
+    background: var(--paper);
+  }
+  /* a soft edge under the strip, where the words slide away */
+  .deskHead::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: 14px;
+    background: linear-gradient(var(--paper), rgb(246 241 230 / 0));
+    pointer-events: none;
+  }
+  .deskHead .close {
+    margin-inline-start: auto;
   }
   .close {
     --btn-size: 40px;
   }
   .garland {
     inset-inline: 0 auto;
-    inline-size: calc(100% * 0.85 / 1.85);
+    inline-size: calc(100% * 0.8 / 1.9);
     max-block-size: 30%;
   }
-  .paper {
-    padding-block-start: calc(var(--bar) + 0.2rem);
+  /* no padding over the strip: a sticky strip keeps to the scroll box's padding edge */
+  .sheet .paper {
+    padding-block-start: 0;
   }
 }

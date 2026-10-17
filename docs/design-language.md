@@ -23,7 +23,7 @@ out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 
 ## Illustration, not photography
 
-Nothing on the public site is a photograph (one exception: the homepage's «تازه‌های گالری» shows the café's real Instagram posts, photos inside rounded tiles beside the navy follow card, `modules/site/components/InstagramShelf.tsx`). Every picture is drawn in one style so the site
+Nothing on the public site is a photograph (one exception: the homepage's «تازه‌های آبی» shows the café's real Instagram posts, photos inside rounded tiles beside the navy follow card, `modules/site/components/InstagramShelf.tsx`). Every picture is drawn in one style so the site
 reads as one piece of work:
 
 - flat fills in sky blue, cobalt, cream and whitewash; loose navy ink outlines; a little
@@ -395,10 +395,13 @@ Four materials, each with one job and one share of a screen:
   and nothing moves when they pick**; until every group has an answer the key at the thumb says how
   many are left (or names the last one) with the price so far, and pressing it scrolls to the first
   missing group, lights it once and says what is missing; then it is the navy «به سینی اضافه کن»
-  with the total and the picks above it. Then «در فنجان» (the navy cup tile with each layer's share
-  and the chosen milk named, strength and sweetness out of ten, the ingredients) and the day's
-  specials (or the season's other things), a row a finger swipes and a mouse drags or steps with
-  two arrow keys.
+  with the total and the picks above it. Then «در فنجان» (a roomy navy tile with a tall glass, each layer named level with it on a dashed
+  line with its share and the chosen milk named; strength and sweetness side by side with a large
+  number; the ingredients under their own small heading) and the day's specials (or the season's
+  other things): each a small piece of the same table, gingham with its lace at the card's scale and
+  the drawing standing on it, in a row a finger swipes and a mouse drags or steps with two arrow
+  keys. Opening one flies its drawing from the little card to the cloth while the sheet scrolls up
+  and its words fade, then the new item's words rise in.
 - **Gramophone**: pick a record from the crate, it flies onto the platter, the tonearm swings
   over and drops onto the outer grooves, and sound ripples out of the horn's mouth: arcs as
   wide as the mouth, centred on the horn's own axis, that widen and fade (they never cross into

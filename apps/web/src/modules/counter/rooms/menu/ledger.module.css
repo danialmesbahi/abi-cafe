@@ -145,6 +145,9 @@
 .jumpNum {
   display: none;
 }
+.jump .jumpDelete {
+  color: var(--red-lit);
+}
 .jumpDelete {
   flex: none;
   min-height: 38px;
@@ -212,7 +215,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--red-lit);
+  background: var(--saffron);
 }
 .panelMid {
   position: relative;

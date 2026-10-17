@@ -4,7 +4,6 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { createPortal } from 'react-dom'
 import { haystack, matchScore } from '@/lib/soundsLike'
 import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
@@ -14,10 +13,10 @@ import { MOODS, fits } from '@/modules/menu/mood'
 import { tehranDate } from '@/lib/tehran'
 import { toFaDigits } from '@/lib/persian'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
-import menuStyles from '@/modules/menu/components/menu.module.css'
 import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
 import { ShelvesView } from './Shelves'
+import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
@@ -782,112 +781,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   )
 }
 
-/**
- * A pull-down filter that reads as a key («وضعیت: پنهان») and opens the counter's own list:
- * a night card under the key on a wide screen, a sheet from the bottom on a phone. Arrows walk
- * it, Enter picks, Esc or a tap outside closes it.
- */
-function Pick({ label, value, options, onChange }: { label: string; value: string; options: { k: string; label: string; count?: number }[]; onChange: (v: string) => void }) {
-  const [open, setOpen] = useState(false)
-  const wrap = useRef<HTMLDivElement>(null)
-  const key = useRef<HTMLButtonElement>(null)
-  const list = useRef<HTMLUListElement>(null)
-  const id = useId()
-  const all = [{ k: '', label: 'همه' }, ...options]
-  const chosen = options.find((o) => o.k === value)
-  const close = (focus = true) => {
-    setOpen(false)
-    if (focus) key.current?.focus()
-  }
-  useEffect(() => {
-    if (!open) return
-    list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
-    const away = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && !list.current?.contains(e.target as Node) && setOpen(false)
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      close()
-    }
-    document.addEventListener('pointerdown', away)
-    document.addEventListener('keydown', esc, true)
-    return () => (document.removeEventListener('pointerdown', away), document.removeEventListener('keydown', esc, true))
-  }, [open])
-  const choose = (k: string) => (onChange(k), close())
-  // a phone opens the list as a sheet from the bottom, outside the page's flow
-  const phone = useSyncExternalStore(
-    (cb) => {
-      const m = matchMedia('(max-width: 639px)')
-      m.addEventListener('change', cb)
-      return () => m.removeEventListener('change', cb)
-    },
-    () => matchMedia('(max-width: 639px)').matches,
-    () => false,
-  )
-  return (
-    <div className={R.pickWrap} ref={wrap} data-open={open || undefined}>
-      <button ref={key} type="button" className={R.pick} data-on={value ? '' : undefined} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}>
-        <span>
-          {label}: <em>{chosen ? chosen.label : 'همه'}</em>
-        </span>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-      {open &&
-        (phone ? (c: React.ReactNode) => createPortal(c, document.body) : (c: React.ReactNode) => c)(
-        <>
-          <span className={R.pickDim} aria-hidden="true" />
-          <ul
-            ref={list}
-            id={id}
-            role="listbox"
-            aria-label={label}
-            className={R.pickMenu}
-            onKeyDown={(e) => {
-              const items = [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
-              const n = items.indexOf(document.activeElement as HTMLElement)
-              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                e.preventDefault()
-                items[(n + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus()
-              } else if (e.key === 'Home' || e.key === 'End') {
-                e.preventDefault()
-                items[e.key === 'Home' ? 0 : items.length - 1]?.focus()
-              } else if (e.key === 'Tab') {
-                close(false)
-              }
-            }}
-          >
-            <li className={R.pickTitle} role="presentation">
-              {label}
-            </li>
-            {all.map((o) => (
-              <li
-                key={o.k || 'all'}
-                role="option"
-                aria-selected={o.k === value}
-                tabIndex={o.k === value ? 0 : -1}
-                onClick={() => choose(o.k)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    choose(o.k)
-                  }
-                }}
-              >
-                <span className={R.pickTick} aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m5 12 5 5 9-10" />
-                  </svg>
-                </span>
-                <span className={R.pickName}>{o.label}</span>
-                {'count' in o && o.count !== undefined && <i>{faNum(o.count)}</i>}
-              </li>
-            ))}
-          </ul>
-        </>,
-        )}
-    </div>
-  )
+/** a pull-down filter that reads as a key: «وضعیت: پنهان» */
+function Pick({ label, value, options, onChange }: { label: string; value: string; options: Option[]; onChange: (v: string) => void }) {
+  return <Dropdown look="key" label={label} prefix={label} all="همه" value={value} options={options} onChange={onChange} />
 }
 
 type HasIcon = 'pic' | 'words' | 'map'
@@ -1235,12 +1131,12 @@ function ItemPanel({
     <div className={styles.preview}>
       <p className={styles.previewLabel}>کارتی که مهمان می‌بیند</p>
       <div className={styles.miniStage}>
-        <div className={menuStyles.stage} data-temp={vm.temp ?? undefined} style={{ borderRadius: 22 }}>
-          <div className={menuStyles.stageArt}>
+        <div className={styles.pvStage} data-temp={vm.temp ?? undefined}>
+          <div className={styles.pvArt}>
             {vm.temp === 'hot' && <Steam />}
-            {vm.image ? <img src={vm.image.src} alt="" className={menuStyles.stageImg} /> : <span className={menuStyles.stageEmblem}>{<Emblem name={category.emblem as EmblemKey} size={110} />}</span>}
+            {vm.image ? <img src={vm.image.src} alt="" className={styles.pvImg} /> : <span className={styles.pvEmblem}>{<Emblem name={category.emblem as EmblemKey} size={110} />}</span>}
           </div>
-          {vm.isSpecial && <span className={`rubber ${menuStyles.stageRubber}`}>ویژه امروز</span>}
+          {vm.isSpecial && <span className={`rubber ${styles.pvRubber}`}>ویژه امروز</span>}
         </div>
         <div className={styles.miniText}>
           <h3 className={styles.miniTitle}>{vm.title}</h3>
@@ -1348,13 +1244,7 @@ function ItemPanel({
             </label>
             <label className={kit.field}>
               <span className={kit.label}>دسته</span>
-              <select className={kit.select} value={d.category} onChange={(e) => set('category', Number(e.target.value))}>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
+              <Dropdown label="دسته" value={String(d.category)} options={categories.map((c) => ({ k: String(c.id), label: c.title }))} onChange={(v) => set('category', Number(v))} />
             </label>
             <div className={kit.field}>
               <span className={kit.label}>ترکیبات</span>
@@ -1751,27 +1641,21 @@ function CategoryEditor({
       <Toggle on={d.visible} onChange={(v) => set('visible', v)} label="روی منوی مهمان‌ها" hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند" />
       <label className={kit.field}>
         <span className={kit.label}>کی سرو می‌شود؟</span>
-        <select className={kit.select} value={d.meal} onChange={(e) => set('meal', e.target.value)}>
-          {MEALS.map((m) => (
-            <option key={m.value} value={m.value}>
-              {m.label}
-            </option>
-          ))}
-        </select>
+        <Dropdown label="کی سرو می‌شود؟" value={d.meal} options={MEALS.map((m) => ({ k: m.value, label: m.label }))} onChange={(v) => set('meal', v)} />
         <span className={kit.hint}>
           {d.meal === 'always' ? 'همیشه روی منو، از صبح تا شب.' : `فقط در ساعت‌های زیر، بالای منو و با کارت خودش. ساعت برای همه دسته‌های ${MEALS.find((m) => m.value === d.meal)?.label} یکی است.`}
         </span>
       </label>
       {d.meal !== 'always' && (
         <>
-          <label className={kit.field}>
-            <span className={kit.label}>از ساعت</span>
-            <input className={kit.input} type="time" value={d.servedFrom} onChange={(e) => set('servedFrom', e.target.value)} />
-          </label>
-          <label className={kit.field}>
-            <span className={kit.label}>تا ساعت</span>
-            <input className={kit.input} type="time" value={d.servedTo} onChange={(e) => set('servedTo', e.target.value)} />
-          </label>
+          <div className={kit.field}>
+            <span className={kit.label}>ساعت سرو</span>
+            <span className={R.hours} data-form="">
+              <TimePick value={d.servedFrom} label="شروع" onChange={(v) => set('servedFrom', v)} />
+              <span aria-hidden="true">تا</span>
+              <TimePick value={d.servedTo} label="پایان" onChange={(v) => set('servedTo', v)} />
+            </span>
+          </div>
         </>
       )}
       <div className={kit.field}>

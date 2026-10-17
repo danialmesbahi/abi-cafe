@@ -554,10 +554,9 @@
 }
 /* the list: a night card under the key */
 .pickMenu {
-  position: absolute;
-  top: calc(100% + 6px);
-  inset-inline-start: 0;
-  z-index: 30;
+  /* laid over everything; Dropdown places it under (or over) its key */
+  position: fixed;
+  z-index: 80;
   display: grid;
   gap: 2px;
   min-width: 230px;
@@ -1289,6 +1288,12 @@
 .mealHead .lineKey {
   margin-inline-start: auto;
 }
+.mealHead .hours + .lineKey {
+  margin-inline-start: 0;
+}
+.mealHead .hours {
+  margin-inline-start: auto;
+}
 .hours {
   display: flex;
   align-items: center;
@@ -1301,23 +1306,14 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 0 4px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.08);
-  color: var(--cream);
+  color: var(--abi-300);
+  font-weight: 900;
   direction: ltr;
 }
-.timePick select {
-  min-height: 40px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  color-scheme: dark;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 800;
-  cursor: pointer;
+.hours[data-form] {
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.86rem;
 }
 .hoursSave {
   min-height: 40px;
@@ -2054,13 +2050,12 @@
   min-height: 28px;
   padding: 0 10px;
   overflow: hidden;
-  border-radius: 9px;
-  background: color-mix(in oklab, var(--ink) 35%, var(--cream));
-  color: var(--abi-950);
-  font-size: 0.72rem;
-  font-weight: 800;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  min-height: 14px;
+  align-self: center;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 25%, transparent);
+  font-size: 0;
 }
 .laneNone {
   grid-column: 2 / -1;
@@ -2195,8 +2190,8 @@
   }
 }
 .signCard {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   padding: 16px;
   border-radius: 18px;
@@ -2664,5 +2659,81 @@
   .optKeys {
     grid-column: 1 / -1;
     grid-row: 3;
+  }
+}
+
+/* a form's slot that opens the counter's own list (the item's category, a category's meal) */
+.dropField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid rgb(255 255 255 / 0.14);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.dropField em {
+  font-style: normal;
+}
+.dropField svg {
+  flex: none;
+  color: var(--abi-300);
+  transition: transform var(--t-fast);
+}
+.dropField[aria-expanded='true'] {
+  border-color: var(--abi-300);
+  background: rgb(255 255 255 / 0.1);
+}
+.dropField[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.dropField[data-small] {
+  width: auto;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 10px;
+  gap: 4px;
+  border-radius: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.pickWrap[data-look='field'] {
+  width: 100%;
+}
+.timePick .pickWrap[data-look='field'] {
+  width: auto;
+}
+.pickMenu[data-small] {
+  min-width: 120px;
+  max-height: min(46vh, 320px);
+}
+/* the signboard's cards: the key that saves sits at the foot of each, level across a row */
+.signCard > button[type='submit'] {
+  align-self: flex-start;
+  margin-top: auto;
+}
+/* the seasonal calendar: this month as a faint column through every lane */
+.yearHead span[data-now] {
+  box-shadow: 0 0 0 1px rgb(152 191 226 / 0.3);
+}
+
+/* a smaller map (a tablet or a phone): smaller drawings, so neighbours and the edge numbers stay clear */
+@container stage (max-width: 1000px) {
+  .pin {
+    width: 36px;
+    height: 36px;
+  }
+  .pinArt {
+    width: 28px;
+    height: 28px;
   }
 }

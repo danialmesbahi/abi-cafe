@@ -15,6 +15,7 @@ import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
 import R from './room.module.css'
+import { TimePick } from './Dropdown'
 
 /**
  * The sections of the menu room beside the items: the meals and their categories, the flavour
@@ -124,32 +125,6 @@ export function MealsView({
   )
 }
 
-
-/** a time of day as two Persian pickers (hour, then minute): the browser's own clock speaks English */
-function TimePick({ value, label, onChange }: { value: string; label: string; onChange: (v: string) => void }) {
-  const [h = '', m = '00'] = value.split(':')
-  const mins = ['00', '15', '30', '45'].includes(m) ? ['00', '15', '30', '45'] : ['00', m, '15', '30', '45'].sort()
-  return (
-    <span className={R.timePick} role="group" aria-label={label}>
-      <select value={h} onChange={(e) => onChange(`${e.target.value}:${m}`)} aria-label={`ساعت ${label}`}>
-        {!h && <option value="">--</option>}
-        {Array.from({ length: 24 }, (_, n) => String(n).padStart(2, '0')).map((x) => (
-          <option key={x} value={x}>
-            {toFaDigits(String(Number(x)))}
-          </option>
-        ))}
-      </select>
-      <span aria-hidden="true">:</span>
-      <select value={m} onChange={(e) => onChange(`${h || '00'}:${e.target.value}`)} aria-label={`دقیقه ${label}`}>
-        {mins.map((x) => (
-          <option key={x} value={x}>
-            {toFaDigits(x)}
-          </option>
-        ))}
-      </select>
-    </span>
-  )
-}
 
 /** a meal's hours, written in place: one set for every category of the meal */
 function Hours({ from, to, label, onSave }: { from: string; to: string; label: string; onSave: (from: string, to: string) => void }) {

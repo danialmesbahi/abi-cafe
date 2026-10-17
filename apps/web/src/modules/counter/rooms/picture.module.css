@@ -93,3 +93,21 @@
   font-size: 0.85rem;
   font-weight: 800;
 }
+
+/* night: the same picker on the night wall (a scope: `night` on the form's box) */
+.night .drop {
+  border-color: rgb(255 255 255 / 0.3);
+}
+.night .drop[data-shape='wide'] {
+  background: rgb(255 255 255 / 0.05);
+}
+.night .drop[data-shape='wide'] .placeholder {
+  color: var(--abi-300);
+}
+.night .drop[data-over] {
+  border-color: var(--cream);
+}
+.night .remove,
+.night .error {
+  color: var(--red-lit);
+}

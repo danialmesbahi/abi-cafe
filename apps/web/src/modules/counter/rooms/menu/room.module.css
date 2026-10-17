@@ -451,52 +451,233 @@
   color: var(--cream);
 }
 
-/* the list's pull-down filters: a native list under each, read as a key («وضعیت: پنهان») */
+/* ─────────── the board over the list: the filters, the legend, the meal's categories.
+   Phones: the filters slide sideways under the head; the categories ride under the field and the
+   meals. Wide: one board that stays at the top of the screen while the list scrolls under it. */
+
+.toolbar {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .toolbar {
+    position: sticky;
+    top: 12px;
+    z-index: 5;
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
+    box-shadow:
+      inset 0 0 0 1px rgb(152 191 226 / 0.16),
+      0 14px 30px -18px rgb(0 0 0 / 0.95),
+      0 -12px 0 0 var(--abi-950);
+  }
+}
 .filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
-.pick {
+/* a narrow screen: the filters stay one row and slide sideways */
+@media (max-width: 639px) {
+  .filters {
+    flex-wrap: nowrap;
+    margin-inline: -4px;
+    padding: 2px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .pickWrap,
+  .reset {
+    flex: none;
+  }
+}
+
+/* a filter: a key that opens the counter's own list */
+.pickWrap {
   position: relative;
+}
+.pickWrap[data-open] {
+  z-index: 30;
+}
+.pick {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 12px;
   background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
   color: var(--cream);
+  font: inherit;
   font-weight: 700;
   font-size: 0.84rem;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--t-fast);
 }
 .pick em {
   font-style: normal;
+  font-weight: 800;
   color: var(--abi-300);
+}
+.pick svg {
+  color: var(--abi-300);
+  transition: transform var(--t-fast);
+}
+.pick[aria-expanded='true'] svg {
+  transform: rotate(180deg);
 }
 .pick[data-on] {
   background: var(--cream);
   color: var(--abi-900);
   box-shadow: none;
 }
-.pick[data-on] em {
+.pick[data-on] em,
+.pick[data-on] svg {
   color: var(--abi-700);
 }
-.pick select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  font-size: 1rem;
-  cursor: pointer;
+@media (hover: hover) {
+  .pick:not([data-on]):hover {
+    background: rgb(255 255 255 / 0.1);
+  }
 }
-.pick:focus-within {
-  outline: 2px solid var(--abi-300);
-  outline-offset: 2px;
+.pickDim {
+  display: none;
+}
+/* the list: a night card under the key */
+.pickMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  min-width: 230px;
+  max-height: min(60vh, 420px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--abi-900);
+  box-shadow:
+    inset 0 0 0 1px rgb(152 191 226 / 0.22),
+    0 22px 44px -16px rgb(0 0 0 / 0.9);
+  color: var(--cream);
+  animation: pickIn 160ms var(--ease-slide);
+}
+@keyframes pickIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.pickTitle {
+  padding: 6px 10px 4px;
+  color: var(--abi-300);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+.pickMenu [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+}
+.pickMenu [role='option']:focus-visible,
+.pickMenu [role='option']:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.pickMenu [role='option'][aria-selected='true'] {
+  background: rgb(244 229 191 / 0.12);
+  color: var(--cream);
+  font-weight: 900;
+}
+.pickTick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: transparent;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+}
+.pickMenu [aria-selected='true'] .pickTick {
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: none;
+}
+.pickName {
+  flex: 1;
+}
+.pickMenu [role='option'] i {
+  font-style: normal;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--abi-200);
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* a phone: the list rises from the bottom as a sheet, over a dimmed page */
+@media (max-width: 639px) {
+  .pickDim {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: block;
+    background: rgb(5 7 26 / 0.6);
+  }
+  .pickMenu {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 71;
+    min-width: 0;
+    max-height: 70dvh;
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    animation: pickUp 220ms var(--ease-slide);
+  }
+  .pickTitle {
+    padding: 4px 10px 8px;
+    font-size: 0.86rem;
+    color: var(--cream);
+  }
+  .pickMenu [role='option'] {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+}
+@keyframes pickUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pickMenu,
+  .pick svg {
+    animation: none;
+    transition: none;
+  }
 }
 .reset {
   min-height: 40px;
@@ -512,29 +693,12 @@
   cursor: pointer;
 }
 
-/* ─────────── the items: one bar of tools over the list, a card per category, a quiet row per item */
+/* ─────────── the items: a card per category, a quiet row per item */
 
 .legend {
   display: none;
 }
-/* a narrow section: the filters stay one row and slide sideways, like the categories under them */
-@container stage (max-width: 639px) {
-  .filters {
-    flex-wrap: nowrap;
-    margin-inline: -4px;
-    padding: 2px 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .filters::-webkit-scrollbar {
-    display: none;
-  }
-  .pick,
-  .reset {
-    flex: none;
-  }
-}
-@container stage (min-width: 640px) {
+@media (min-width: 640px) {
   .legend {
     display: inline-flex;
     align-items: center;
@@ -549,8 +713,8 @@
     margin-inline-start: 6px;
   }
 }
-/* the meal's categories: they stay in sight as the list scrolls, in the top bar's own glass.
-   Phones: just under the field and the meals (their height is measured into --find-h). */
+/* the meal's categories. Phones: a sliding row in the top bar's own glass, just under the field and
+   the meals (their height is measured into --find-h). Wide: chips that wrap inside the board. */
 .catBar {
   position: sticky;
   top: calc(env(safe-area-inset-top) + 60px + var(--find-h, 122px));
@@ -579,10 +743,20 @@
 @media (min-width: 1024px) {
   .catBar,
   :global(html):has(header[data-away]) .catBar {
-    top: 0;
-    margin-inline: -8px;
-    padding: 10px 8px;
-    border-radius: 0 0 14px 14px;
+    position: static;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 10px 0 0;
+    overflow: visible;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-top: 1px solid rgb(152 191 226 / 0.14);
+    transition: none;
+  }
+  .catBar .catChip {
+    min-height: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -637,7 +811,7 @@
 }
 @media (min-width: 1024px) {
   .catName {
-    scroll-margin-top: 84px;
+    scroll-margin-top: 170px;
   }
 }
 /* a narrow section: the keys keep their drawings and drop their words, so the name has room */
@@ -1259,15 +1433,33 @@
   }
 }
 
-/* ─────────── the flavour map: the guest's own map, for laying the menu out */
+/* ─────────── the flavour map: the guest's own map, for laying the menu out by hand */
 
+/* phones: the map, the item in hand riding at the bottom of the screen, then what has no place.
+   Wide: the map, and beside it the item in hand over what has no place. */
 .flavor {
   display: grid;
   gap: 12px;
 }
-/* a phone: the item in hand rides at the bottom of the screen like a sheet, so the map never moves
-   when a point is picked; what has no place comes after. Wide: the map, and beside it the item in
-   hand over the list of what has no place. */
+@container stage (min-width: 760px) {
+  .flavor {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .flavor > .plotFrame {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .handSlot {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .flavor > .offMap {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
 @container stage (max-width: 759px) {
   .inHandNone {
     display: none;
@@ -1278,63 +1470,17 @@
     z-index: 6;
   }
   .inHand {
-    gap: 8px;
-    padding: 12px;
-    box-shadow: 0 -10px 30px -8px rgb(0 0 0 / 0.6);
-  }
-  .inHand .stepper {
-    grid-template-columns: 1fr 44px 64px 44px;
-  }
-  .inHandHint {
-    display: none;
+    box-shadow: 0 -10px 30px -8px rgb(0 0 0 / 0.7);
   }
 }
-@container stage (min-width: 760px) {
-  .flavor {
-    grid-template-columns: minmax(0, 1fr) 260px;
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: start;
-  }
-  .flavor > .plotFrame {
-    grid-column: 1;
-    grid-row: 1 / 3;
-  }
-  .handSlot {
-    order: 0;
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .flavor > .offMap {
-    grid-column: 2;
-    grid-row: 2;
-  }
+.handSlot:empty {
+  display: none;
 }
-.plot {
-  position: relative;
-  aspect-ratio: 1;
-  width: 100%;
-  max-height: calc(100dvh - 180px);
-  border-radius: 20px;
-  background:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 10% 10%,
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px) 0 0 / 10% 10%,
-    linear-gradient(135deg, color-mix(in oklab, var(--abi-800) 70%, var(--abi-950)), var(--abi-950));
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-  touch-action: none;
-  overflow: hidden;
+.flavor[data-dragging] {
+  user-select: none;
+  -webkit-user-select: none;
 }
-@container stage (min-width: 760px) {
-  .plot {
-    aspect-ratio: 1.2;
-  }
-}
-/* an item in hand: the map shows it is ready to take a tap */
-.plot[data-armed] {
-  box-shadow:
-    inset 0 0 0 2px rgb(244 229 191 / 0.55),
-    0 0 0 4px rgb(244 229 191 / 0.1);
-  cursor: crosshair;
-}
+
 /* the map in its frame: «پرقدرت» above, «ملایم» below, «تلخ» at the start edge, «شیرین» at the end */
 .plotFrame {
   display: grid;
@@ -1345,11 +1491,11 @@
     '. bottom .';
   align-items: center;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  color: var(--abi-300);
-  font-size: 0.76rem;
-  font-weight: 800;
+  color: var(--abi-200);
+  font-size: 0.8rem;
+  font-weight: 900;
 }
 .plotFrame > .plot {
   grid-area: plot;
@@ -1366,14 +1512,127 @@
 .axEnd {
   grid-area: end;
 }
-/* a point: only its dot until it is in hand, pointed at or dragged; then its name floats over it */
+.plot {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  max-height: calc(100dvh - 170px);
+  border-radius: 22px;
+  background: radial-gradient(120% 90% at 50% 40%, color-mix(in oklab, var(--abi-800) 55%, var(--abi-950)), var(--abi-950));
+  box-shadow:
+    inset 0 0 0 1px var(--panel-edge),
+    0 18px 40px -26px rgb(0 0 0 / 0.9);
+  touch-action: none;
+  overflow: hidden;
+}
+@container stage (min-width: 760px) {
+  .plot {
+    aspect-ratio: 1.12;
+  }
+}
+/* an item in hand: the map shows it is ready to take a tap or a drop */
+.plot[data-armed],
+.plot[data-over] {
+  box-shadow:
+    inset 0 0 0 2px rgb(244 229 191 / 0.45),
+    0 18px 40px -26px rgb(0 0 0 / 0.9);
+}
+.plot[data-armed] {
+  cursor: crosshair;
+}
+.plotGrid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.plotGrid line {
+  stroke: rgb(255 255 255 / 0.06);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.plotGrid g[data-mid] line {
+  stroke: rgb(152 191 226 / 0.28);
+  stroke-dasharray: 4 4;
+}
+/* the four corners' names, as on the guest map, faint */
+.quad {
+  position: absolute;
+  color: rgb(152 191 226 / 0.42);
+  font-size: 0.74rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+.q1 {
+  top: 3%;
+  inset-inline-start: 10%;
+}
+.q2 {
+  top: 3%;
+  inset-inline-end: 10%;
+}
+.q3 {
+  bottom: 3%;
+  inset-inline-start: 10%;
+}
+.q4 {
+  bottom: 3%;
+  inset-inline-end: 10%;
+}
+.tickX,
+.tickY {
+  position: absolute;
+  color: rgb(152 191 226 / 0.55);
+  font-size: 0.64rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.tickX {
+  bottom: 1.2%;
+  translate: 50% 0;
+}
+.tickY {
+  inset-inline-start: 2.2%;
+  translate: 0 -50%;
+}
+/* where a dragged item would land: its cell, and the two lines through it */
+.spotCell {
+  position: absolute;
+  width: 8.4%;
+  height: 8.4%;
+  translate: 50% -50%;
+  border-radius: 8px;
+  background: rgb(244 229 191 / 0.12);
+  box-shadow: inset 0 0 0 1.5px rgb(244 229 191 / 0.55);
+  pointer-events: none;
+}
+.spotLineX,
+.spotLineY {
+  position: absolute;
+  background: rgb(244 229 191 / 0.22);
+  pointer-events: none;
+}
+.spotLineX {
+  inset-inline: 8%;
+  height: 1px;
+}
+.spotLineY {
+  top: 8%;
+  bottom: 8%;
+  width: 1px;
+  translate: 50% 0;
+}
+/* an item on the map: its drawing in a ring of its category's ink; its name when it is pointed at,
+   in hand or dragged */
 .pin {
   position: absolute;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   translate: 50% -50%;
   border: 0;
@@ -1382,79 +1641,113 @@
   cursor: grab;
   touch-action: none;
 }
-.pin[data-off] .pinDot {
-  opacity: 0.5;
-}
-.pinDot {
-  width: 14px;
-  height: 14px;
+.pinArt {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
   border-radius: 50%;
-  background: var(--ink);
+  background: color-mix(in oklab, var(--abi-900) 80%, var(--ink, var(--abi-300)));
   box-shadow:
-    0 0 0 2px var(--abi-950),
-    0 0 0 4px color-mix(in oklab, var(--ink) 45%, transparent);
+    0 0 0 2px var(--ink, var(--abi-300)),
+    0 4px 10px rgb(0 0 0 / 0.45);
+  color: var(--cream);
   transition: transform var(--t-fast);
+}
+.pinArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.pin[data-off] .pinArt {
+  opacity: 0.45;
 }
 .pinName {
   position: absolute;
-  bottom: calc(100% + 2px);
+  bottom: calc(100% - 2px);
   inset-inline-start: 50%;
   translate: 50% 0;
   display: none;
-  padding: 3px 10px;
-  border-radius: 999px;
+  gap: 1px;
+  padding: 4px 10px;
+  border-radius: 10px;
   background: var(--cream);
   color: var(--abi-900);
   font-size: 0.76rem;
-  font-weight: 800;
+  font-weight: 900;
+  line-height: 1.5;
+  text-align: center;
   white-space: nowrap;
   box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
   pointer-events: none;
 }
+.pinName b {
+  color: var(--abi-700);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
 .pin[aria-pressed='true'],
 .pin[data-drag] {
-  z-index: 3;
+  z-index: 4;
 }
-.pin[aria-pressed='true'] .pinDot,
-.pin[data-drag] .pinDot {
-  transform: scale(1.35);
+.pin[aria-pressed='true'] .pinArt,
+.pin[data-drag] .pinArt {
+  transform: scale(1.18);
   box-shadow:
     0 0 0 3px var(--cream),
-    0 0 0 6px rgb(244 229 191 / 0.25);
+    0 8px 18px rgb(0 0 0 / 0.55);
 }
 .pin[aria-pressed='true'] .pinName,
 .pin[data-drag] .pinName,
 .pin:focus-visible .pinName {
-  display: block;
-}
-@media (hover: hover) {
-  .pin:hover {
-    z-index: 2;
-  }
-  .pin:hover .pinName {
-    display: block;
-  }
+  display: grid;
 }
 .pin[data-drag] {
   cursor: grabbing;
 }
+@media (hover: hover) {
+  .pin:hover {
+    z-index: 3;
+  }
+  .pin:hover .pinName {
+    display: grid;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .pinDot {
+  .pinArt {
     transition: none;
   }
 }
-
-/* the item in hand, then what has no place yet */
-.handSlot:empty {
-  display: none;
+/* what is carried off the map or in from the list, under the hand */
+.ghost {
+  position: fixed;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  translate: -50% -120%;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-weight: 900;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.55);
+  pointer-events: none;
 }
+
+/* the item in hand: a night card, its numbers stepped one by one */
 .inHand {
   display: grid;
   gap: 10px;
   padding: 14px;
-  border-radius: 18px;
-  background: var(--cream-soft);
-  color: var(--abi-900);
+  border-radius: 20px;
+  background: var(--abi-900);
+  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.22);
+  color: var(--cream);
 }
 .inHandHead {
   display: flex;
@@ -1467,78 +1760,82 @@
   display: grid;
 }
 .inHandHead b {
+  overflow: hidden;
   font-size: 1rem;
   font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .inHandHead small {
-  color: var(--abi-700);
+  color: var(--abi-300);
   font-size: 0.76rem;
   font-weight: 700;
-}
-.inHandHead .thumb {
-  background: rgb(27 37 99 / 0.08);
 }
 .inHandX {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 12px;
-  background: rgb(27 37 99 / 0.07);
-  color: var(--abi-900);
+  background: rgb(255 255 255 / 0.07);
+  color: var(--abi-200);
   cursor: pointer;
 }
 .stepper {
   display: grid;
-  grid-template-columns: 1fr 44px 76px 44px;
+  grid-template-columns: 1fr 44px 70px 44px;
   align-items: center;
   gap: 6px;
 }
 .stepLabel {
+  display: grid;
   font-weight: 900;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+}
+.stepLabel small {
+  color: var(--abi-300);
+  font-size: 0.68rem;
+  font-weight: 700;
 }
 .stepper button {
   height: 44px;
   border: 0;
   border-radius: 12px;
-  background: rgb(27 37 99 / 0.08);
-  color: var(--abi-900);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--cream);
   font: inherit;
   font-weight: 900;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   cursor: pointer;
 }
 .stepper button:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   cursor: default;
 }
 .stepper b {
   text-align: center;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
-.stepper small {
-  color: var(--abi-700);
+.stepper b small {
+  color: var(--abi-300);
   font-size: 0.7rem;
   font-weight: 700;
 }
-.inHandHint,
 .inHandCall,
 .inHandNone {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.8;
-}
-.inHandHint {
-  color: var(--abi-700);
+  font-size: 0.82rem;
+  line-height: 1.85;
 }
 .inHandCall {
   padding: 10px 12px;
   border-radius: 12px;
-  background: var(--abi-900);
+  background: rgb(244 229 191 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(244 229 191 / 0.3);
   color: var(--cream);
   font-weight: 800;
   text-align: center;
@@ -1560,23 +1857,21 @@
   padding: 0 10px;
   border: 0;
   border-radius: 12px;
-  background: var(--abi-900);
-  color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
   font: inherit;
-  font-weight: 800;
+  font-weight: 900;
   font-size: 0.82rem;
   cursor: pointer;
 }
-.inHandKeys button[data-quiet] {
-  background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.25);
-  color: var(--abi-900);
-}
+.inHandKeys button[data-quiet],
 .inHandMid {
   background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.25);
-  color: var(--abi-900);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+  color: var(--abi-100);
 }
+
+/* what has no place yet: a tray to drag from, and to drop onto to take an item off the map */
 .offMap {
   display: grid;
   gap: 8px;
@@ -1584,6 +1879,17 @@
   border-radius: 18px;
   background: var(--panel);
   box-shadow: inset 0 0 0 1px var(--panel-edge);
+  transition:
+    box-shadow var(--t-fast),
+    background-color var(--t-fast);
+}
+.offMap[data-target] {
+  outline: 2px dashed rgb(152 191 226 / 0.45);
+  outline-offset: -6px;
+}
+.offMap[data-over] {
+  background: color-mix(in oklab, var(--red) 14%, var(--panel));
+  outline-color: var(--red-lit);
 }
 .offMap h3 {
   display: flex;
@@ -1608,6 +1914,11 @@
   font-size: 0.8rem;
   line-height: 1.8;
 }
+.offDrop {
+  padding: 18px 10px;
+  text-align: center;
+  font-weight: 800;
+}
 .offList {
   display: grid;
   gap: 4px;
@@ -1616,8 +1927,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 2px 8px 2px 4px;
+  min-height: 52px;
+  padding: 2px 4px 2px 4px;
   border: 0;
   border-radius: 12px;
   background: rgb(255 255 255 / 0.04);
@@ -1626,16 +1937,32 @@
   font-weight: 700;
   font-size: 0.86rem;
   text-align: start;
-  cursor: pointer;
+  cursor: grab;
+}
+.offList button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
 }
 .offList .thumb {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
 }
 .offList button[aria-pressed='true'] {
   background: var(--cream);
   color: var(--abi-900);
+}
+.offList button[data-carried] {
+  opacity: 0.35;
+}
+.grip {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--abi-300);
+  touch-action: none;
 }
 @media (hover: hover) {
   .offList button:not([aria-pressed='true']):hover {
@@ -1992,8 +2319,9 @@
   gap: 16px;
   padding: 18px;
   border-radius: 22px;
-  background: var(--cream-soft);
-  color: var(--abi-900);
+  background: color-mix(in oklab, var(--abi-900) 45%, var(--abi-950));
+  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
+  color: var(--cream);
 }
 .jarHead {
   display: flex;
@@ -2015,8 +2343,8 @@
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
-  background: rgb(27 37 99 / 0.07);
-  color: var(--abi-900);
+  background: rgb(255 255 255 / 0.07);
+  color: var(--cream);
   font: inherit;
   font-weight: 800;
   font-size: 0.84rem;
@@ -2035,8 +2363,8 @@
   margin: 0;
   padding: 8px 12px;
   border-radius: 12px;
-  background: rgb(27 37 99 / 0.06);
-  color: var(--abi-700);
+  background: rgb(255 255 255 / 0.07);
+  color: var(--abi-300);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -2055,24 +2383,24 @@
   gap: 8px;
   padding: 8px;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.08);
+  background: color-mix(in oklab, var(--abi-900) 70%, var(--abi-950));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 .optRow[data-default] {
-  box-shadow: inset 0 0 0 1.5px var(--abi-700);
+  box-shadow: inset 0 0 0 1.5px var(--abi-300);
 }
 .optMark {
   justify-self: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgb(27 37 99 / 0.07);
-  color: var(--abi-700);
+  background: rgb(255 255 255 / 0.07);
+  color: var(--abi-300);
   font-size: 0.74rem;
   font-weight: 900;
 }
 .optRow[data-default] .optMark {
-  background: var(--abi-900);
-  color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
 }
 .optPrice {
   grid-column: 2 / -1;
@@ -2088,7 +2416,7 @@
   gap: 2px;
   padding: 3px;
   border-radius: 12px;
-  background: rgb(27 37 99 / 0.07);
+  background: rgb(255 255 255 / 0.07);
 }
 .optSign button {
   min-height: 38px;
@@ -2096,15 +2424,15 @@
   border: 0;
   border-radius: 9px;
   background: none;
-  color: var(--abi-800);
+  color: var(--abi-100);
   font: inherit;
   font-weight: 800;
   font-size: 0.8rem;
   cursor: pointer;
 }
 .optSign button[aria-checked='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
 }
 .optSign button:disabled {
   cursor: default;
@@ -2128,8 +2456,8 @@
   height: 40px;
   border: 0;
   border-radius: 11px;
-  background: rgb(27 37 99 / 0.06);
-  color: var(--abi-900);
+  background: rgb(255 255 255 / 0.07);
+  color: var(--cream);
   cursor: pointer;
 }
 .optKeys button:disabled {
@@ -2157,8 +2485,8 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.3);
-  color: var(--abi-900);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+  color: var(--cream);
   font: inherit;
   font-weight: 800;
   font-size: 0.86rem;
@@ -2174,8 +2502,8 @@
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
-  background: rgb(27 37 99 / 0.07);
-  color: var(--abi-900);
+  background: rgb(255 255 255 / 0.07);
+  color: var(--cream);
   font: inherit;
   font-weight: 700;
   font-size: 0.82rem;
@@ -2187,24 +2515,24 @@
   align-items: center;
   gap: 8px;
   padding-top: 14px;
-  border-top: 1px solid rgb(27 37 99 / 0.1);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
 }
 .jarBar > span {
   flex: 1;
   min-width: 140px;
-  color: var(--abi-700);
+  color: var(--abi-300);
   font-weight: 700;
   font-size: 0.84rem;
 }
 .jarBar > span[data-warn] {
-  color: var(--red);
+  color: var(--red-lit);
 }
 .jarDelete {
   min-height: 44px;
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--red);
+  color: var(--red-lit);
   font: inherit;
   font-weight: 800;
   font-size: 0.84rem;
@@ -2313,4 +2641,28 @@
   color: var(--abi-300);
   font-size: 0.78rem !important;
   font-weight: 700 !important;
+}
+
+/* a narrow shelf (a phone): each option on three short lines, its name across the row, its price
+   under it and its keys at the end, so the name is never squeezed */
+@container jar (max-width: 519px) {
+  .optRow {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .optMark {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .optRow > input {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .optPrice {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .optKeys {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
 }

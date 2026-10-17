@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { createPortal } from 'react-dom'
 import { haystack, matchScore } from '@/lib/soundsLike'
 import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
@@ -23,8 +24,12 @@ import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorde
 import type { Desk, DeskCategory, DeskItem, DeskShelf } from './data'
 import styles from './menudesk.module.css'
 import L from './ledger.module.css'
+import pic from '../picture.module.css'
 import R from './room.module.css'
 import { BadgesView, FlavorView, MealsView, SeasonsView, SignView } from './views'
+
+/** a form on the night wall: the kit's fields, the desk's chips and the picture picker in their night dress */
+const NIGHT = `${kit.night} ${styles.night} ${pic.night}`
 
 /** the site's own category inks (menu/constants.ts), so the room shows what guests will see */
 const INK_HEX: Record<string, string> = Object.fromEntries(INKS.map((i) => [i.value, i.hex]))
@@ -549,10 +554,12 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 {narrowed ? (found ? `${faNum(found)} آیتم` : 'چیزی پیدا نشد') : `${faNum(mealItems.length)} آیتم در ${faNum(mealCats.length)} دسته`}
               </span>
             </header>
+              {/* one board over the list: the filters, then the meal's categories (it stays in sight) */}
+              <div className={R.toolbar}>
               <div className={R.filters}>
                 <Pick label="وضعیت" value={f.status} onChange={(status) => setF((x) => ({ ...x, status }))} options={STATUS.map((s) => ({ k: s.k, label: s.label }))} />
                 <Pick label="ویژگی" value={f.tag} onChange={(tag) => setF((x) => ({ ...x, tag }))} options={DIET_TAGS.map((t) => ({ k: t.value, label: t.label }))} />
-                <Pick label="کمبود" value={f.gap} onChange={(gap) => setF((x) => ({ ...x, gap }))} options={GAPS.map((g) => ({ k: g.k, label: `${g.label} (${faNum(gapCount[g.k] ?? 0)})` }))} />
+                <Pick label="کمبود" value={f.gap} onChange={(gap) => setF((x) => ({ ...x, gap }))} options={GAPS.map((g) => ({ k: g.k, label: g.label, count: gapCount[g.k] ?? 0 }))} />
                 {narrowed && (
                   <button type="button" className={R.reset} onClick={() => (setQ(''), setF(NO_FILTERS))}>
                     پاک کردن
@@ -573,6 +580,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   ))}
                 </nav>
               )}
+              </div>
             <div className={R.catList}>
             {groups.map(({ c, items: list }) => (
               <section key={c.id} className={R.cat} aria-labelledby={`cat-${c.id}`} style={{ '--ink': INK_HEX[c.ink] ?? INK_HEX.clay } as React.CSSProperties}>
@@ -774,26 +782,111 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   )
 }
 
-/** a pull-down filter that reads as a key: «وضعیت: پنهان» */
-function Pick({ label, value, options, onChange }: { label: string; value: string; options: { k: string; label: string }[]; onChange: (v: string) => void }) {
+/**
+ * A pull-down filter that reads as a key («وضعیت: پنهان») and opens the counter's own list:
+ * a night card under the key on a wide screen, a sheet from the bottom on a phone. Arrows walk
+ * it, Enter picks, Esc or a tap outside closes it.
+ */
+function Pick({ label, value, options, onChange }: { label: string; value: string; options: { k: string; label: string; count?: number }[]; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const wrap = useRef<HTMLDivElement>(null)
+  const key = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const id = useId()
+  const all = [{ k: '', label: 'همه' }, ...options]
   const chosen = options.find((o) => o.k === value)
+  const close = (focus = true) => {
+    setOpen(false)
+    if (focus) key.current?.focus()
+  }
+  useEffect(() => {
+    if (!open) return
+    list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()
+    const away = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && !list.current?.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      close()
+    }
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc, true)
+    return () => (document.removeEventListener('pointerdown', away), document.removeEventListener('keydown', esc, true))
+  }, [open])
+  const choose = (k: string) => (onChange(k), close())
+  // a phone opens the list as a sheet from the bottom, outside the page's flow
+  const phone = useSyncExternalStore(
+    (cb) => {
+      const m = matchMedia('(max-width: 639px)')
+      m.addEventListener('change', cb)
+      return () => m.removeEventListener('change', cb)
+    },
+    () => matchMedia('(max-width: 639px)').matches,
+    () => false,
+  )
   return (
-    <label className={R.pick} data-on={value ? '' : undefined}>
-      <span aria-hidden="true">
-        {label}: <em>{chosen ? chosen.label : 'همه'}</em>
-      </span>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="m6 9 6 6 6-6" />
-      </svg>
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
-        <option value="">همه</option>
-        {options.map((o) => (
-          <option key={o.k} value={o.k}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className={R.pickWrap} ref={wrap} data-open={open || undefined}>
+      <button ref={key} type="button" className={R.pick} data-on={value ? '' : undefined} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}>
+        <span>
+          {label}: <em>{chosen ? chosen.label : 'همه'}</em>
+        </span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open &&
+        (phone ? (c: React.ReactNode) => createPortal(c, document.body) : (c: React.ReactNode) => c)(
+        <>
+          <span className={R.pickDim} aria-hidden="true" />
+          <ul
+            ref={list}
+            id={id}
+            role="listbox"
+            aria-label={label}
+            className={R.pickMenu}
+            onKeyDown={(e) => {
+              const items = [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
+              const n = items.indexOf(document.activeElement as HTMLElement)
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault()
+                items[(n + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus()
+              } else if (e.key === 'Home' || e.key === 'End') {
+                e.preventDefault()
+                items[e.key === 'Home' ? 0 : items.length - 1]?.focus()
+              } else if (e.key === 'Tab') {
+                close(false)
+              }
+            }}
+          >
+            <li className={R.pickTitle} role="presentation">
+              {label}
+            </li>
+            {all.map((o) => (
+              <li
+                key={o.k || 'all'}
+                role="option"
+                aria-selected={o.k === value}
+                tabIndex={o.k === value ? 0 : -1}
+                onClick={() => choose(o.k)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    choose(o.k)
+                  }
+                }}
+              >
+                <span className={R.pickTick} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m5 12 5 5 9-10" />
+                  </svg>
+                </span>
+                <span className={R.pickName}>{o.label}</span>
+                {'count' in o && o.count !== undefined && <i>{faNum(o.count)}</i>}
+              </li>
+            ))}
+          </ul>
+        </>,
+        )}
+    </div>
   )
 }
 
@@ -1170,7 +1263,7 @@ function ItemPanel({
   )
 
   return (
-    <div className={L.panel} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
+    <div className={`${L.panel} ${NIGHT}`} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
       <header className={L.panelTop}>
         <button type="button" className={L.close} onClick={onClose} aria-label="بستن و برگشت به فهرست">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1618,7 +1711,8 @@ function CategoryEditor({
   const isNew = category === 'new'
   const set = <K extends keyof DeskCategory>(k: K, v: DeskCategory[K]) => setD((x) => ({ ...x, [k]: v }))
   return (
-    <Sheet open={Boolean(category)} onClose={onClose} title={isNew ? 'دسته تازه' : `دسته «${d.title}»`}>
+    <Sheet open={Boolean(category)} onClose={onClose} title={isNew ? 'دسته تازه' : `دسته «${d.title}»`} tone="night">
+      <div className={NIGHT} style={{ display: 'contents' }}>
       <div className={styles.catPreview} style={{ '--ink': INK_HEX[d.ink] } as React.CSSProperties}>
         <span className={styles.stampArt}>
           <Emblem name={d.emblem as EmblemKey} size={54} />
@@ -1729,6 +1823,7 @@ function CategoryEditor({
         >
           {isNew ? 'بساز' : 'ذخیره'}
         </button>
+      </div>
       </div>
     </Sheet>
   )

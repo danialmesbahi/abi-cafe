@@ -3,7 +3,8 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, useTransition } from 'react'
+import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { Emblem } from '@/ui/Emblem'
 import { INKS, type Emblem as EmblemKey } from '@/modules/menu/constants'
 import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
@@ -180,7 +181,16 @@ function Hours({ from, to, label, onSave }: { from: string; to: string; label: s
 const clamp = (n: number) => Math.max(0, Math.min(10, Math.round(n)))
 /** the guest map's own geometry (FlavorMap): sweetness runs from the start edge, strength upwards */
 const toPos = (sweet: number, strength: number) => ({ x: 8 + sweet * 8.4, y: 92 - strength * 8.4 })
+const STEPS = Array.from({ length: 11 }, (_, n) => n)
 
+type Drag = { id: number; from: 'map' | 'list'; x: number; y: number; sx: number; sy: number; moved: boolean; spot: { sweet: number; strength: number } | null; overOff: boolean }
+
+/**
+ * «نقشه طعم»: the guest's own map, laid out by hand. Every item is its drawing on the map; drag it
+ * anywhere (it snaps to the map's whole numbers, which show while it moves), drag one in from the
+ * list of what has no place, or drag one out onto that list to take it off. A tap picks an item:
+ * its numbers can then be stepped one by one, or a tap on the map sends it there.
+ */
 export function FlavorView({
   items,
   meal,
@@ -195,13 +205,15 @@ export function FlavorView({
   onOpen: (i: DeskItem) => void
 }) {
   const plot = useRef<HTMLDivElement>(null)
-  // the item in hand: picked from the map or from the list beside it
+  const offRef = useRef<HTMLDivElement>(null)
   const [pickedId, setPickedId] = useState<number | null>(null)
-  const [drag, setDrag] = useState<{ id: number; sweet: number; strength: number; moved: boolean } | null>(null)
+  const [drag, setDrag] = useState<Drag | null>(null)
+  const dragRef = useRef<Drag | null>(null)
   const on = items.filter((i) => i.strength !== null && i.sweetness !== null)
   const off = items.filter((i) => i.strength === null || i.sweetness === null)
   const picked = items.find((i) => i.id === pickedId) ?? null
   const placed = Boolean(picked && picked.strength !== null && picked.sweetness !== null)
+  const dragged = drag ? (items.find((i) => i.id === drag.id) ?? null) : null
 
   /** a point on the map, from a pointer: sweetness along the start edge (RTL), strength upwards */
   function at(e: { clientX: number; clientY: number }) {
@@ -210,13 +222,61 @@ export function FlavorView({
     const fy = (e.clientY - r.top) / r.height
     return { sweet: clamp(((fromStart * 100 - 8) / 84) * 10), strength: clamp(((92 - fy * 100) / 84) * 10) }
   }
+  const nudge = (i: DeskItem, ds: number, dw: number) => onPlace(i, { strength: clamp((i.strength ?? 5) + ds), sweetness: clamp((i.sweetness ?? 5) + dw) })
+
   // items with the same taste would hide one another: they sit in a small ring around their point
   const ring = new Map<number, { dx: number; dy: number }>()
   const same = new Map<string, DeskItem[]>()
   for (const i of on) same.set(`${i.strength}:${i.sweetness}`, [...(same.get(`${i.strength}:${i.sweetness}`) ?? []), i])
   for (const group of same.values())
-    if (group.length > 1) group.forEach((i, k) => ring.set(i.id, { dx: Math.cos((k / group.length) * 2 * Math.PI) * 3, dy: Math.sin((k / group.length) * 2 * Math.PI) * 3 }))
-  const nudge = (i: DeskItem, ds: number, dw: number) => onPlace(i, { strength: clamp((i.strength ?? 5) + ds), sweetness: clamp((i.sweetness ?? 5) + dw) })
+    if (group.length > 1) group.forEach((i, k) => ring.set(i.id, { dx: Math.cos((k / group.length) * 2 * Math.PI) * 3.2, dy: Math.sin((k / group.length) * 2 * Math.PI) * 3.2 }))
+
+  /** a drag starts on a drawing on the map, or on a row of the list (by its grip on a touch screen) */
+  function begin(e: React.PointerEvent, i: DeskItem, from: Drag['from']) {
+    if (e.button !== 0) return
+    if (from === 'list' && e.pointerType !== 'mouse' && !(e.target as HTMLElement).closest('[data-grip]')) return
+    e.preventDefault()
+    const d: Drag = { id: i.id, from, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, spot: null, overOff: false }
+    dragRef.current = d
+    setDrag(d)
+  }
+  const dragId = drag?.id
+  useEffect(() => {
+    if (dragId === undefined) return
+    const inside = (r: DOMRect | undefined, e: PointerEvent) => Boolean(r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
+    const move = (e: PointerEvent) => {
+      const d = dragRef.current
+      if (!d) return
+      const moved = d.moved || Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6
+      const next: Drag = { ...d, x: e.clientX, y: e.clientY, moved, spot: moved && inside(plot.current?.getBoundingClientRect(), e) ? at(e) : null, overOff: moved && inside(offRef.current?.getBoundingClientRect(), e) }
+      dragRef.current = next
+      setDrag(next)
+    }
+    const up = () => {
+      const d = dragRef.current
+      dragRef.current = null
+      setDrag(null)
+      const i = d && items.find((x) => x.id === d.id)
+      if (!d || !i) return
+      setPickedId(i.id)
+      if (!d.moved) return
+      if (d.spot) onPlace(i, { strength: d.spot.strength, sweetness: d.spot.sweet })
+      else if (d.overOff && d.from === 'map') onPlace(i, null)
+    }
+    addEventListener('pointermove', move)
+    addEventListener('pointerup', up)
+    addEventListener('pointercancel', up)
+    return () => (removeEventListener('pointermove', move), removeEventListener('pointerup', up), removeEventListener('pointercancel', up))
+    // the listeners live for one drag; the item list and onPlace of that moment are the right ones
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragId])
+
+  const drawing = (i: DeskItem) => {
+    const c = cats.get(i.category)
+    return i.image ? <img src={i.image.thumb} alt="" draggable={false} /> : <Emblem name={(c?.emblem ?? 'cup') as EmblemKey} size={18} />
+  }
+  const spot = drag?.spot
+  const spotPos = spot ? toPos(spot.sweet, spot.strength) : null
 
   return (
     <>
@@ -226,75 +286,122 @@ export function FlavorView({
           {faNum(on.length)} آیتم {meal} روی نقشه{off.length ? `، ${faNum(off.length)} هنوز جایی ندارند` : ''}
         </span>
       </header>
-      <div className={R.flavor}>
+      <div className={R.flavor} data-dragging={drag?.moved || undefined}>
         {/* the axes stand outside the map, so no name ever sits on a point */}
         <div className={R.plotFrame}>
-        <span className={R.axTop} aria-hidden="true">پرقدرت</span>
-        <span className={R.axStart} aria-hidden="true">تلخ</span>
-        <span className={R.axEnd} aria-hidden="true">شیرین</span>
-        <span className={R.axBottom} aria-hidden="true">ملایم</span>
-        <div
-          ref={plot}
-          className={R.plot}
-          data-armed={picked ? '' : undefined}
-          role="group"
-          aria-label="نقشه طعم: بالا پرقدرت، پایین ملایم، راست تلخ، چپ شیرین"
-          onPointerDown={(e) => {
-            // a tap on the map moves the item in hand there
-            if (!picked || e.target !== e.currentTarget) return
-            const p = at(e)
-            onPlace(picked, { strength: p.strength, sweetness: p.sweet })
-          }}
-          onPointerMove={(e) => {
-            if (!drag) return
-            const p = at(e)
-            setDrag({ id: drag.id, sweet: p.sweet, strength: p.strength, moved: drag.moved || p.sweet !== drag.sweet || p.strength !== drag.strength })
-          }}
-          onPointerUp={() => {
-            if (!drag) return
-            const i = items.find((x) => x.id === drag.id)
-            if (i && drag.moved) onPlace(i, { strength: drag.strength, sweetness: drag.sweet })
-            setDrag(null)
-          }}
-        >
-          {on.map((i) => {
-            const d = drag?.id === i.id ? drag : null
-            const pos = toPos(d ? d.sweet : i.sweetness!, d ? d.strength : i.strength!)
-            const r = d ? null : ring.get(i.id)
-            if (r) (pos.x += r.dx, pos.y += r.dy)
-            return (
-              <button
-                key={i.id}
-                type="button"
-                className={R.pin}
-                aria-pressed={pickedId === i.id}
-                data-drag={d ? '' : undefined}
-                data-off={i.status === 'hidden' || undefined}
-                style={{ insetInlineStart: `${pos.x}%`, top: `${pos.y}%`, ...ink(cats.get(i.category)) }}
-                onPointerDown={(e) => {
-                  e.currentTarget.parentElement!.setPointerCapture(e.pointerId)
-                  setPickedId(i.id)
-                  setDrag({ id: i.id, sweet: i.sweetness!, strength: i.strength!, moved: false })
-                }}
-                onClick={(e) => e.detail === 0 && setPickedId(i.id)}
-                onKeyDown={(e) => {
-                  const k = e.key
-                  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return
-                  e.preventDefault()
-                  // RTL: the start edge is the bitter one, so ← adds sweetness
-                  nudge(i, k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0, k === 'ArrowLeft' ? 1 : k === 'ArrowRight' ? -1 : 0)
-                }}
-                aria-label={`${i.title}؛ قدرت ${faNum(i.strength!)}، شیرینی ${faNum(i.sweetness!)} از ۱۰`}
-              >
-                <span className={R.pinDot} aria-hidden="true" />
+          <span className={R.axTop} aria-hidden="true">
+            پرقدرت
+          </span>
+          <span className={R.axStart} aria-hidden="true">
+            تلخ
+          </span>
+          <span className={R.axEnd} aria-hidden="true">
+            شیرین
+          </span>
+          <span className={R.axBottom} aria-hidden="true">
+            ملایم
+          </span>
+          <div
+            ref={plot}
+            className={R.plot}
+            data-armed={picked ? '' : undefined}
+            data-over={spot ? '' : undefined}
+            role="group"
+            aria-label="نقشه طعم: بالا پرقدرت، پایین ملایم، راست تلخ، چپ شیرین"
+            onPointerDown={(e) => {
+              // a tap on the map sends the item in hand there
+              if (!picked || e.target !== e.currentTarget) return
+              const p = at(e)
+              onPlace(picked, { strength: p.strength, sweetness: p.sweet })
+            }}
+          >
+            {/* the map's whole numbers: a line for each, the middle ones a little stronger */}
+            <svg className={R.plotGrid} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {STEPS.map((n) => (
+                <g key={n} data-mid={n === 5 || undefined}>
+                  <line x1={8 + n * 8.4} x2={8 + n * 8.4} y1="8" y2="92" />
+                  <line y1={8 + n * 8.4} y2={8 + n * 8.4} x1="8" x2="92" />
+                </g>
+              ))}
+            </svg>
+            <span className={`${R.quad} ${R.q1}`} aria-hidden="true">
+              بیدارباش
+            </span>
+            <span className={`${R.quad} ${R.q2}`} aria-hidden="true">
+              انرژیِ شیرین
+            </span>
+            <span className={`${R.quad} ${R.q3}`} aria-hidden="true">
+              سبک و ساده
+            </span>
+            <span className={`${R.quad} ${R.q4}`} aria-hidden="true">
+              دسرِ نوشیدنی
+            </span>
+            {/* the numbers along two edges: sweetness under the map, strength at its start */}
+            {STEPS.map((n) => (
+              <span key={`w${n}`} className={R.tickX} style={{ insetInlineStart: `${8 + n * 8.4}%` }} aria-hidden="true">
+                {faNum(n)}
+              </span>
+            ))}
+            {STEPS.map((n) => (
+              <span key={`s${n}`} className={R.tickY} style={{ top: `${92 - n * 8.4}%` }} aria-hidden="true">
+                {faNum(n)}
+              </span>
+            ))}
+            {spotPos && (
+              <>
+                <span className={R.spotCell} style={{ insetInlineStart: `${spotPos.x}%`, top: `${spotPos.y}%` }} aria-hidden="true" />
+                <span className={R.spotLineX} style={{ top: `${spotPos.y}%` }} aria-hidden="true" />
+                <span className={R.spotLineY} style={{ insetInlineStart: `${spotPos.x}%` }} aria-hidden="true" />
+              </>
+            )}
+            {on.map((i) => {
+              const d = drag?.id === i.id && drag.moved ? drag : null
+              if (d && !d.spot) return null // carried off the map: the ghost follows the hand
+              const pos = toPos(d ? d.spot!.sweet : i.sweetness!, d ? d.spot!.strength : i.strength!)
+              const r = d ? null : ring.get(i.id)
+              if (r) (pos.x += r.dx, pos.y += r.dy)
+              return (
+                <button
+                  key={i.id}
+                  type="button"
+                  className={R.pin}
+                  aria-pressed={pickedId === i.id}
+                  data-drag={d ? '' : undefined}
+                  data-off={i.status === 'hidden' || undefined}
+                  style={{ insetInlineStart: `${pos.x}%`, top: `${pos.y}%`, ...ink(cats.get(i.category)) }}
+                  onPointerDown={(e) => begin(e, i, 'map')}
+                  onClick={(e) => e.detail === 0 && setPickedId(i.id)}
+                  onKeyDown={(e) => {
+                    const k = e.key
+                    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return
+                    e.preventDefault()
+                    setPickedId(i.id)
+                    // RTL: the start edge is the bitter one, so ← adds sweetness
+                    nudge(i, k === 'ArrowUp' ? 1 : k === 'ArrowDown' ? -1 : 0, k === 'ArrowLeft' ? 1 : k === 'ArrowRight' ? -1 : 0)
+                  }}
+                  aria-label={`${i.title}؛ قدرت ${faNum(i.strength!)}، شیرینی ${faNum(i.sweetness!)} از ۱۰. بکش یا با جهت‌ها جابه‌جا کن`}
+                >
+                  <span className={R.pinArt} aria-hidden="true">
+                    {drawing(i)}
+                  </span>
+                  <span className={R.pinName} aria-hidden="true">
+                    {i.title}
+                    {d && <b>{`قدرت ${faNum(d.spot!.strength)} • شیرینی ${faNum(d.spot!.sweet)}`}</b>}
+                  </span>
+                </button>
+              )
+            })}
+            {/* an item dragged in from the list shows where it would land */}
+            {drag?.from === 'list' && spotPos && dragged && (
+              <span className={R.pin} data-drag="" style={{ insetInlineStart: `${spotPos.x}%`, top: `${spotPos.y}%`, ...ink(cats.get(dragged.category)) }} aria-hidden="true">
+                <span className={R.pinArt}>{drawing(dragged)}</span>
                 <span className={R.pinName}>
-                  {i.title}
-                  {d && ` • ${faNum(d.strength)} و ${faNum(d.sweet)}`}
+                  {dragged.title}
+                  <b>{`قدرت ${faNum(spot!.strength)} • شیرینی ${faNum(spot!.sweet)}`}</b>
                 </span>
-              </button>
-            )
-          })}
-        </div>
+              </span>
+            )}
+          </div>
         </div>
 
         <section className={R.handSlot} aria-label="آیتم در دست">
@@ -316,7 +423,6 @@ export function FlavorView({
                 <>
                   <Stepper label="قدرت" low="ملایم" high="پرقدرت" value={picked.strength!} onStep={(n) => nudge(picked, n, 0)} />
                   <Stepper label="شیرینی" low="تلخ" high="شیرین" value={picked.sweetness!} onStep={(n) => nudge(picked, 0, n)} />
-                  <p className={R.inHandHint}>یا نقطه‌اش را بکش، یا جای تازه‌اش را روی نقشه بزن.</p>
                   <div className={R.inHandKeys}>
                     <button type="button" onClick={() => onOpen(picked)}>
                       باز کردن آیتم
@@ -328,36 +434,65 @@ export function FlavorView({
                 </>
               ) : (
                 <>
-                  <p className={R.inHandCall}>حالا جایش را روی نقشه بزن.</p>
+                  <p className={R.inHandCall}>بکشش روی نقشه، یا جایش را روی نقشه بزن.</p>
                   <button type="button" className={R.inHandMid} onClick={() => onPlace(picked, { strength: 5, sweetness: 5 })}>
-                    یا وسط نقشه بگذارش
+                    وسط نقشه بگذارش
                   </button>
                 </>
               )}
             </div>
           ) : (
-            <p className={R.inHandNone}>یک نقطه را روی نقشه بزن، یا یکی از آیتم‌های بی‌جا را از فهرست «بیرون از نقشه»، تا اینجا بیاید و جابه‌جایش کنی.</p>
+            <p className={R.inHandNone}>هر آیتم را روی نقشه بکش و هر جا خواستی رها کن؛ عددهایش همان‌جا دیده می‌شوند. با یک ضربه هم انتخاب می‌شود تا عددهایش را یکی‌یکی عوض کنی.</p>
           )}
         </section>
 
-          <div className={R.offMap}>
-            <h3>
-              بیرون از نقشه <i>{faNum(off.length)}</i>
-            </h3>
-            {off.length ? (
-              <div className={R.offList}>
-                {off.map((i) => (
-                  <button key={i.id} type="button" aria-pressed={pickedId === i.id} onClick={() => setPickedId(pickedId === i.id ? null : i.id)}>
-                    <Thumb i={i} c={cats.get(i.category)} />
-                    <span>{i.title}</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
-            )}
-          </div>
+        <div ref={offRef} className={R.offMap} data-target={(drag?.from === 'map' && drag.moved) || undefined} data-over={drag?.overOff || undefined}>
+          <h3>
+            بیرون از نقشه <i>{faNum(off.length)}</i>
+          </h3>
+          {drag?.from === 'map' && drag.moved ? (
+            <p className={R.offDrop}>اینجا رها کن تا از نقشه برداشته شود</p>
+          ) : off.length ? (
+            <div className={R.offList}>
+              {off.map((i) => (
+                <button
+                  key={i.id}
+                  type="button"
+                  aria-pressed={pickedId === i.id}
+                  data-carried={(drag?.id === i.id && drag.moved) || undefined}
+                  onPointerDown={(e) => begin(e, i, 'list')}
+                  onClick={(e) => e.detail === 0 && setPickedId(pickedId === i.id ? null : i.id)}
+                >
+                  <Thumb i={i} c={cats.get(i.category)} />
+                  <span>{i.title}</span>
+                  <span className={R.grip} data-grip="" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                      <circle cx="9" cy="6" r="1.6" />
+                      <circle cx="15" cy="6" r="1.6" />
+                      <circle cx="9" cy="12" r="1.6" />
+                      <circle cx="15" cy="12" r="1.6" />
+                      <circle cx="9" cy="18" r="1.6" />
+                      <circle cx="15" cy="18" r="1.6" />
+                    </svg>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p>همه آیتم‌های {meal} جایی روی نقشه دارند.</p>
+          )}
+        </div>
       </div>
+
+      {/* what is carried off the map or in from the list, under the hand (outside the room, whose
+          container would hold a fixed box) */}
+      {drag?.moved && !drag.spot && dragged && createPortal(
+        <span className={R.ghost} style={{ left: drag.x, top: drag.y, ...ink(cats.get(dragged.category)) }} aria-hidden="true">
+          <span className={R.pinArt}>{drawing(dragged)}</span>
+          {dragged.title}
+        </span>,
+        document.body,
+      )}
     </>
   )
 }
@@ -366,7 +501,12 @@ export function FlavorView({
 function Stepper({ label, low, high, value, onStep }: { label: string; low: string; high: string; value: number; onStep: (n: 1 | -1) => void }) {
   return (
     <div className={R.stepper} role="group" aria-label={label}>
-      <span className={R.stepLabel}>{label}</span>
+      <span className={R.stepLabel}>
+        {label}
+        <small>
+          {low} ← {high}
+        </small>
+      </span>
       <button type="button" onClick={() => onStep(-1)} disabled={value <= 0} aria-label={`${label} کمتر (${low})`}>
         −
       </button>

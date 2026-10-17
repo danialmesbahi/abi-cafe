@@ -982,3 +982,127 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* ─────────── night: the item's form, the category's stamp and the season on the night wall
+   (a scope: `night` on the form's box; the guest's card in the preview keeps the site's paper) */
+.night .previewLabel {
+  color: var(--abi-300);
+}
+.night .x,
+.night .word button,
+.night .layerList button {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--cream);
+}
+.night .tagChip,
+.night .lengthBtn,
+.night .paint {
+  border-color: rgb(255 255 255 / 0.2);
+  background: transparent;
+  color: var(--abi-100);
+}
+.night .tagChip[aria-pressed='true'],
+.night .lengthBtn[aria-checked='true'] {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.night .words {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.06);
+}
+.night .words:focus-within {
+  border-color: var(--abi-300);
+  box-shadow: 0 0 0 4px rgb(152 191 226 / 0.18);
+}
+.night .word {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--cream);
+}
+.night .wordInput {
+  color: var(--cream);
+}
+.night .wordInput::placeholder {
+  color: rgb(255 255 255 / 0.38);
+}
+.night .slider small,
+.night .layerEmpty,
+.night .monthYear {
+  color: var(--abi-300);
+}
+.night .slider input {
+  accent-color: var(--abi-300);
+}
+.night .unset {
+  color: var(--abi-300);
+}
+.night .layers,
+.night .noteBox,
+.night .catPreview {
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.night .layerList li {
+  background: rgb(255 255 255 / 0.06);
+}
+.night .layerDot,
+.night .paint span {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
+}
+.night .emblemBtn {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--cream);
+}
+.night .emblemBtn[aria-checked='true'] {
+  border-color: var(--cream);
+  box-shadow: inset 0 0 0 2px var(--cream);
+}
+.night .inkBtn {
+  border-color: var(--abi-950);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25);
+}
+.night .inkBtn[aria-checked='true'] {
+  box-shadow: 0 0 0 3px var(--cream);
+}
+.night .noteBox .unset {
+  color: var(--red-lit);
+}
+.night .month {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--cream);
+}
+.night .monthBand {
+  background: rgb(255 255 255 / 0.08);
+}
+.night .month[aria-pressed='true'] {
+  border-color: var(--red-lit);
+  box-shadow: inset 0 0 0 1px var(--red-lit);
+}
+.night .month[aria-pressed='true'] .monthBand {
+  background: var(--red-ink);
+  color: var(--cream-soft);
+}
+.night .seasonSum {
+  background: rgb(255 255 255 / 0.05);
+  color: var(--cream);
+  box-shadow: inset 0 0 0 1.5px var(--red-lit);
+}
+.night .seasonSum[data-phase='over'] {
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.2);
+}
+/* the guest's card keeps its own paper and ink, whatever the room around it */
+.night .miniStage,
+.night .miniText {
+  color: var(--abi-900);
+}
+/* the card's steam stays inside its picture (it once drifted over the form beside it) */
+.miniStage > * {
+  position: relative;
+  overflow: hidden;
+}
+.miniStage svg {
+  pointer-events: none;
+}

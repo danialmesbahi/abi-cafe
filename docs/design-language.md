@@ -74,7 +74,11 @@ Four materials, each with one job and one share of a screen:
   lifted for the night as `--lit-*` (`INK_LIGHT`); a key's bow takes the site's inks (`INK_HEX`: the
   voices' key alone in red, art in clay); a person's tag (`TAG_FACE`) is light enough for a navy
   initial. Previews of guest surfaces (the hero's chalkboard, menu cards, seasonal themes, record
-  labels) keep the site's own colours.
+  labels) keep the site's own colours. A form that lives in a room (the menu room's item page, its shelf, a category) is
+  set on the night too, not on a paper receipt: the kit's fields and keys take their night dress
+  under the `night` scope (`rooms.module.css`, `menudesk.module.css`, `picture.module.css`); only the
+  guest's card in the preview stays paper. A pull-down is never the browser's own list: it opens a
+  night card under its key (a sheet from the bottom on a phone).
 
 ## Rules
 

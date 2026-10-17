@@ -109,6 +109,11 @@ test('the menu room: a side menu like the guest menu, sections beside it, an ite
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/menu-wide-open.png` })
   await page.keyboard.press('Escape')
   await expect(list).toBeVisible()
+  // a filter opens the counter's own list, and picks with one press
+  await page.getByRole('button', { name: /^کمبود/ }).click()
+  await page.getByRole('listbox', { name: 'کمبود' }).getByRole('option', { name: /بی‌عکس/ }).click()
+  await expect(page.getByRole('button', { name: /^کمبود: بی‌عکس/ })).toBeVisible()
+  await page.getByRole('button', { name: 'پاک کردن' }).click()
   // the other sections open beside the side menu
   for (const [key, title] of [
     [/^دسته‌ها و وعده‌ها/, 'دسته‌ها و وعده‌ها'],
@@ -119,6 +124,31 @@ test('the menu room: a side menu like the guest menu, sections beside it, an ite
   ] as const) {
     await sections.getByRole('button', { name: key }).click()
     await expect(page.getByRole('heading', { name: title, level: 2 })).toBeVisible()
+  }
+
+  // the flavour map: an item without a place is dragged onto the map, then dragged back off it
+  await page.setViewportSize({ width: 1360, height: 1400 }) // the map and its list both in sight
+  await sections.getByRole('button', { name: /^نقشه طعم/ }).click()
+  const off = page.locator('[class*="offList"] button')
+  const before = await off.count()
+  if (before > 0) {
+    const plot = page.getByRole('group', { name: /^نقشه طعم:/ })
+    // by its grip, which a finger uses too
+    const from = (await off.first().locator('[data-grip]').boundingBox())!
+    const to = (await plot.boundingBox())!
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(to.x + to.width * 0.5, to.y + to.height * 0.5, { steps: 12 })
+    await page.mouse.up()
+    await expect(off).toHaveCount(before - 1)
+    const pin = page.locator('[class*="pin"][aria-pressed="true"]')
+    const at = (await pin.boundingBox())!
+    const tray = (await page.locator('[class*="offMap"]').boundingBox())!
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(tray.x + tray.width / 2, tray.y + 40, { steps: 12 })
+    await page.mouse.up()
+    await expect(off).toHaveCount(before)
   }
 })
 

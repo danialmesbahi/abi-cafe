@@ -1,17 +1,17 @@
 # Graph Report - Abi Cafe  (2026-10-17)
 
 ## Corpus Check
-- 478 files · ~268,447 words
+- 478 files · ~268,883 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 80 file(s) not represented in the graph (top: .css 68, (none) 7, .example 2)
 
 ## Summary
-- 2969 nodes · 8314 edges · 149 communities (121 shown, 28 thin omitted)
+- 2969 nodes · 8315 edges · 149 communities (121 shown, 28 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d631a538`
+- Built from commit: `321a234c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -128,12 +128,12 @@
 - InstagramShelf.tsx
 - طرح پروفایل مهمان‌ها («کارت آبی»)
 - install.sh
+- Shelves.tsx
 - @playwright/test
 - engine/server.ts
 - config.ts
 - route.tsx
 - tokens/src/index.ts
-- views.tsx
 - Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log)
 - payload.config.ts
 - install-git-hooks.sh
@@ -259,7 +259,7 @@ Cohesion: 0.10
 Nodes (27): dynamic, MePage(), metadata, announceCard(), CardFace(), ERRORS, MyCard(), Profile() (+19 more)
 
 ### Community 20 - "payload.ts"
-Cohesion: 0.19
+Cohesion: 0.20
 Nodes (18): relativeUrl(), getWritingDesk(), idOf(), Sheet, DeskImage, getDesk(), toDeskImage(), CrateRecord (+10 more)
 
 ### Community 21 - "[locale]/page.tsx"
@@ -295,8 +295,8 @@ Cohesion: 0.12
 Nodes (24): Steam(), useDragRail(), ArrowIcon(), CheckIcon(), CupTile(), DownIcon(), flagOf(), ING (+16 more)
 
 ### Community 29 - "faNum"
-Cohesion: 0.15
-Nodes (20): faNum(), Sheet(), CategoryEditor(), Pick(), AnnounceSheet(), Entry, Group, IDEAS (+12 more)
+Cohesion: 0.10
+Nodes (31): faMoney(), faNum(), Sheet(), deleteItemAction(), CategoryEditor(), ItemPanel(), remove(), LayerDesigner() (+23 more)
 
 ### Community 30 - "holds"
 Cohesion: 0.08
@@ -364,7 +364,7 @@ Nodes (10): audit, dropPhoto(), idOf(), syncPhoto(), Voices, PUBLIC_STATUSES, VO
 
 ### Community 46 - "MenuDesk.tsx"
 Cohesion: 0.05
-Nodes (66): faMoney(), CategoryDraft, CategoryDraftInput, deleteItemAction(), deleteShelfAction(), first(), Flags, ItemDraft (+58 more)
+Nodes (63): CategoryDraft, CategoryDraftInput, first(), Flags, ItemDraft, ItemDraftInput, money, reorderCategoriesAction() (+55 more)
 
 ### Community 47 - "Booth.tsx"
 Cohesion: 0.06
@@ -602,6 +602,10 @@ Nodes (9): Album(), Glyph(), InstagramShelf(), KIND, Out(), Play(), Post(), Inst
 Cohesion: 0.20
 Nodes (10): حس ورود, طرح پروفایل مهمان‌ها («کارت آبی»), هدف در یک جمله, پرسش‌ها برای Dani, ۱. پروفایل کجای سایت زندگی کند (سه مسیر), ۲. سرویس پیامک, ۳. مدل داده (جدا از کارکنان), ۴. حریم خصوصی و رضایت (+2 more)
 
+### Community 116 - "Shelves.tsx"
+Cohesion: 0.22
+Nodes (10): deleteShelfAction(), saveShelfAction(), DeskItem, DeskShelf, fresh(), newOption(), ShelvesView(), pick() (+2 more)
+
 ### Community 117 - "@playwright/test"
 Cohesion: 0.10
 Nodes (12): pages, OWNED, codes, tag, adminApi(), BASE, isOn(), KEEPER (+4 more)
@@ -621,10 +625,6 @@ Nodes (21): asset(), Card, cardFor(), drawable(), GET(), Words(), manifest(), ge
 ### Community 126 - "tokens/src/index.ts"
 Cohesion: 0.33
 Nodes (4): dynamic, color, ColorToken, motion
-
-### Community 127 - "views.tsx"
-Cohesion: 0.16
-Nodes (18): Desk, DeskCategory, BadgesView(), clamp(), Drag, FlavorView(), at(), Hours() (+10 more)
 
 ### Community 128 - "Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log)"
 Cohesion: 0.40
@@ -668,24 +668,24 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 
 ## Knowledge Gaps
 - **34 isolated node(s):** `@colyseus/sdk`, `@types/node`, `tsx`, `typescript`, `vitest` (+29 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 935 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 934 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `requireStaff` to `passes.ts`, `Gramophone.tsx`, `WaysTable.tsx`, `VoiceRecorder.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `site.ts`, `fonts.ts`, `payload`, `serverErrors.ts`, `toFaDigits`, `Crate.tsx`, `src/constants.ts`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `counter/page.tsx`, `useToast`, `ItemSheet.tsx`, `MenuExperience.tsx`, `Tapes.tsx`, `SailNav.tsx`, `trayStore.ts`, `react`, `home/data.ts`, `MenuDesk.tsx`, `tehranDate`, `security.ts`, `src/constants.ts`, `counter/layout.tsx`, `web/package.json`, `[locale]/layout.tsx`, `session.ts`, `reports/page.tsx`, `RecordFlow.tsx`, `toFaDigits`, `SignboardRoom.tsx`, `faNum`, `EngineRoom.tsx`, `[locale]/page.tsx`, `next.config.ts`, `CardStamp.tsx`, `(payload)/layout.tsx`, `SectionGate.tsx`, `notes.ts`, `ref_vitest`, `engine/page.tsx`, `InstagramShelf.tsx`, `engine/server.ts`, `config.ts`, `route.tsx`, `views.tsx`?**
-  _High betweenness centrality (0.239) - this node is a cross-community bridge._
+- **Why does `next` connect `requireStaff` to `passes.ts`, `Gramophone.tsx`, `WaysTable.tsx`, `VoiceRecorder.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `site.ts`, `fonts.ts`, `payload`, `serverErrors.ts`, `toFaDigits`, `Crate.tsx`, `src/constants.ts`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `counter/page.tsx`, `useToast`, `ItemSheet.tsx`, `MenuExperience.tsx`, `Tapes.tsx`, `SailNav.tsx`, `trayStore.ts`, `react`, `home/data.ts`, `MenuDesk.tsx`, `tehranDate`, `security.ts`, `src/constants.ts`, `counter/layout.tsx`, `web/package.json`, `[locale]/layout.tsx`, `session.ts`, `reports/page.tsx`, `RecordFlow.tsx`, `toFaDigits`, `SignboardRoom.tsx`, `faNum`, `EngineRoom.tsx`, `[locale]/page.tsx`, `next.config.ts`, `CardStamp.tsx`, `(payload)/layout.tsx`, `SectionGate.tsx`, `notes.ts`, `ref_vitest`, `engine/page.tsx`, `InstagramShelf.tsx`, `engine/server.ts`, `config.ts`, `route.tsx`?**
+  _High betweenness centrality (0.237) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `passes.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.08819345661450925 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `passes.ts`, `Gramophone.tsx`, `WaysTable.tsx`, `VoiceRecorder.tsx`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `games.ts`, `Crate.tsx`, `src/constants.ts`, `WritingDesk.tsx`, `MyCard.tsx`, `payload.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `counter/page.tsx`, `useToast`, `ItemSheet.tsx`, `faNum`, `MenuExperience.tsx`, `Tapes.tsx`, `react`, `SailNav.tsx`, `surveys-and-seo.test.ts`, `trayStore.ts`, `home/data.ts`, `MenuDesk.tsx`, `Booth.tsx`, `requireStaff`, `src/constants.ts`, `counter/layout.tsx`, `web/package.json`, `[locale]/layout.tsx`, `session.ts`, `RecordFlow.tsx`, `toFaDigits`, `SignboardRoom.tsx`, `faNum`, `EngineRoom.tsx`, `Insights.tsx`, `[locale]/page.tsx`, `mentions.ts`, `CardStamp.tsx`, `(payload)/layout.tsx`, `notes.ts`, `llms.ts`, `engine/page.tsx`, `menu/queries.ts`, `config.ts`, `views.tsx`?**
-  _High betweenness centrality (0.128) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `passes.ts`, `Gramophone.tsx`, `WaysTable.tsx`, `VoiceRecorder.tsx`, `journal/[slug]/page.tsx`, `SailNav.tsx`, `games.ts`, `Crate.tsx`, `src/constants.ts`, `WritingDesk.tsx`, `MyCard.tsx`, `payload.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `counter/page.tsx`, `useToast`, `ItemSheet.tsx`, `faNum`, `MenuExperience.tsx`, `Tapes.tsx`, `react`, `SailNav.tsx`, `surveys-and-seo.test.ts`, `trayStore.ts`, `home/data.ts`, `MenuDesk.tsx`, `Booth.tsx`, `requireStaff`, `src/constants.ts`, `counter/layout.tsx`, `web/package.json`, `[locale]/layout.tsx`, `session.ts`, `RecordFlow.tsx`, `toFaDigits`, `SignboardRoom.tsx`, `faNum`, `EngineRoom.tsx`, `Insights.tsx`, `[locale]/page.tsx`, `mentions.ts`, `CardStamp.tsx`, `(payload)/layout.tsx`, `notes.ts`, `llms.ts`, `engine/page.tsx`, `menu/queries.ts`, `Shelves.tsx`, `config.ts`?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08458646616541353 - nodes in this community are weakly interconnected._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `passes.ts`, `Gramophone.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `boot.ts`, `Crate.tsx`, `toFaDigits`, `src/constants.ts`, `WritingDesk.tsx`, `payload.ts`, `PricesRoom.tsx`, `counter/page.tsx`, `useToast`, `Tapes.tsx`, `doors.ts`, `home/data.ts`, `MenuDesk.tsx`, `Booth.tsx`, `tehranDate`, `requireStaff`, `security.ts`, `src/constants.ts`, `counter/layout.tsx`, `[locale]/layout.tsx`, `session.ts`, `reports/page.tsx`, `SignboardRoom.tsx`, `faNum`, `[locale]/page.tsx`, `mentions.ts`, `contracts/src/index.ts`, `notes.ts`, `llms.ts`, `engine/page.tsx`, `menu/queries.ts`, `engine/server.ts`, `route.tsx`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+- **Why does `getPayloadClient` connect `getPayloadClient` to `passes.ts`, `Gramophone.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `boot.ts`, `Crate.tsx`, `toFaDigits`, `src/constants.ts`, `WritingDesk.tsx`, `payload.ts`, `PricesRoom.tsx`, `counter/page.tsx`, `useToast`, `faNum`, `Tapes.tsx`, `doors.ts`, `home/data.ts`, `MenuDesk.tsx`, `Booth.tsx`, `tehranDate`, `requireStaff`, `security.ts`, `src/constants.ts`, `counter/layout.tsx`, `[locale]/layout.tsx`, `session.ts`, `reports/page.tsx`, `SignboardRoom.tsx`, `faNum`, `[locale]/page.tsx`, `mentions.ts`, `contracts/src/index.ts`, `notes.ts`, `llms.ts`, `engine/page.tsx`, `menu/queries.ts`, `Shelves.tsx`, `engine/server.ts`, `route.tsx`?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

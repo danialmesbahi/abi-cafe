@@ -592,3 +592,57 @@
   font-weight: 700;
   line-height: 1.9;
 }
+
+/* ─────────── night forms: the same fields and keys set on the night wall, for a form that lives in
+   a room instead of on a paper receipt (the menu room's item page, its shelf, a category). A scope:
+   put `night` on the form's box. */
+.night .label {
+  color: var(--abi-200);
+}
+.night .hint,
+.night .counter {
+  color: color-mix(in oklab, var(--abi-300) 92%, transparent);
+}
+.night .input,
+.night .textarea,
+.night .select {
+  border-color: rgb(255 255 255 / 0.14);
+  background-color: rgb(255 255 255 / 0.06);
+  color: var(--cream);
+  color-scheme: dark;
+}
+.night .input::placeholder,
+.night .textarea::placeholder {
+  color: rgb(255 255 255 / 0.38);
+}
+.night .input:focus,
+.night .textarea:focus,
+.night .select:focus {
+  border-color: var(--abi-300);
+  background-color: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 4px rgb(152 191 226 / 0.18);
+}
+.night .select option {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.night .btn {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.night .btnGhost {
+  border-color: rgb(152 191 226 / 0.45);
+  color: var(--abi-100);
+}
+.night .btnDanger {
+  border-color: var(--red-lit);
+  color: var(--red-lit);
+}
+.night .switch {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--cream);
+}
+.night .switch small {
+  color: var(--abi-300);
+}

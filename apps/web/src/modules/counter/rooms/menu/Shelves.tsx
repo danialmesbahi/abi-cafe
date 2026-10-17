@@ -118,7 +118,7 @@ export function ShelvesView({
   )
 
   const editor = editing && (
-    <section className={R.jarPaper} aria-label={isNew ? 'قفسه تازه' : `قفسه «${editing.name}»`}>
+    <section className={`${R.jarPaper} ${kit.night}`} aria-label={isNew ? 'قفسه تازه' : `قفسه «${editing.name}»`}>
       <header className={R.jarHead}>
         {!wide && (
           <button type="button" className={R.jarBack} onClick={() => (dirty ? onError('اول ذخیره کن یا «رها کن» را بزن.') : (setPicked(null), setDraft(null)))}>

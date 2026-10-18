@@ -56,6 +56,7 @@ design/              references, generation prompts, patterns (not shipped)
 | Dev server (http://localhost:3000) | `npm run dev` |
 | Game server (ws://localhost:2567, for `/games`) | `npm run games` |
 | The main site on :3000: production build of the latest pushed `dev` (see "The main site on :3000") | `npm run preview:main` |
+| Phone / iPad simulator windows (every start of day; `--test` for a headless check) | `node scripts/sim/phone.cjs <url>`, `node scripts/sim/ipad.cjs <url>` |
 | Typecheck | `npm run typecheck` |
 | Unit tests (vitest) | `npm test` |
 | E2E (Playwright; starts dev if none is running) | `npm run test:e2e`, add `-- --project=desktop` etc. |

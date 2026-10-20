@@ -6,6 +6,10 @@ src=$(cd "$(dirname "$0")" && pwd)
 dst=/opt/abi-bridge
 mkdir -p "$dst"
 cp "$src/Caddyfile" "$src/docker-compose.yml" "$src/nginx.conf" "$dst/"
+mkdir -p "$dst/instagram" "$dst/instagram-out"
+cp "$src/instagram/Dockerfile" "$src/instagram/read.mjs" "$dst/instagram/"
+# the reader runs as the Playwright image's pwuser (uid 1001)
+chown 1001:1001 "$dst/instagram-out"
 [ -f "$dst/users.json" ] || { echo "$dst/users.json is missing (the tunnel's user and password)"; exit 1; }
 cd "$dst"
 
@@ -19,8 +23,8 @@ touch .env
 sed -i '/^CDN_RANGES=/d' .env
 printf 'CDN_RANGES="%s"\n' "$ranges" >> .env
 
-docker rm -f abi-tunnel abi-shelf abi-front >/dev/null 2>&1 || true
-docker compose up -d
+docker rm -f abi-tunnel abi-shelf abi-front abi-instagram >/dev/null 2>&1 || true
+docker compose up -d --build
 # one address for everyone since 2026-10-15: the old weekly list of Iranian addresses is gone
 rm -rf ir ir-ranges.sh
 ( crontab -l 2>/dev/null | grep -v ir-ranges.sh ) | crontab - || true

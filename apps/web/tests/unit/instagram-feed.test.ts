@@ -1,21 +1,62 @@
 import { describe, expect, it } from 'vitest'
-import { isPostId, parseAccount, parseMedia, shortCaption } from '@/modules/site/instagramFeed'
+import { isPostId, parseReader, shortCaption } from '@/modules/site/instagramFeed'
+
+const post = (over: Record<string, unknown> = {}) => ({
+  id: 'Dd9AzO8Ntp1',
+  permalink: 'https://www.instagram.com/abicafebar/reel/Dd9AzO8Ntp1/',
+  kind: 'video',
+  caption: 'کتابخانه‌ی بوشهر در کافه آبي\n#کافه',
+  takenAt: '2026-10-01T12:00:00+03:30',
+  pinned: false,
+  image: 'Dd9AzO8Ntp1.jpg',
+  ...over,
+})
 
 describe('Instagram feed', () => {
-  it('keeps only posts with an id, an instagram.com link and a picture', () => {
-    const posts = parseMedia({
-      data: [
-        { id: '1789', media_type: 'IMAGE', media_url: 'https://scontent.cdninstagram.com/a.jpg', permalink: 'https://www.instagram.com/p/AAA/', caption: 'شب شعر\n#کافه', timestamp: '2026-10-01T18:00:00+0000' },
-        { id: '1790', media_type: 'VIDEO', media_url: 'https://x/video.mp4', thumbnail_url: 'https://scontent.cdninstagram.com/t.jpg', permalink: 'https://www.instagram.com/reel/BBB/' },
-        { id: '1791', media_type: 'CAROUSEL_ALBUM', media_url: 'https://scontent.cdninstagram.com/c.jpg', permalink: 'https://evil.example/p/CCC/' },
-        { id: '../x', media_type: 'IMAGE', media_url: 'https://scontent.cdninstagram.com/d.jpg', permalink: 'https://www.instagram.com/p/DDD/' },
-        { id: '1792', media_type: 'VIDEO', media_url: 'https://x/v.mp4', permalink: 'https://www.instagram.com/reel/EEE/' },
+  it('keeps only posts with a shortcode, an instagram.com link, a date and a cover', () => {
+    const { posts } = parseReader({
+      posts: [
+        post(),
+        post({ id: 'Dd1Yoect6Vf', permalink: 'https://www.instagram.com/abicafebar/p/Dd1Yoect6Vf/', kind: 'album', image: 'Dd1Yoect6Vf.jpg' }),
+        post({ id: 'Bad1Link', permalink: 'https://evil.example/p/Bad1Link/' }),
+        post({ id: '../x', image: 'x.jpg' }),
+        post({ id: 'NoCover1', image: '../../etc/passwd' }),
+        post({ id: 'NoDate11', takenAt: 'soon' }),
+        post({ id: 'avatar' }),
       ],
     })
-    expect(posts.map((p) => p.id)).toEqual(['1789', '1790'])
-    expect(posts[0]).toMatchObject({ kind: 'image', caption: 'شب شعر', takenAt: '2026-10-01T18:00:00.000Z' })
-    expect(posts[1]).toMatchObject({ kind: 'video', picture: 'https://scontent.cdninstagram.com/t.jpg', caption: '' })
-    expect(parseMedia({ error: { message: 'bad token' } })).toEqual([])
+    expect(posts.map((p) => p.id)).toEqual(['Dd9AzO8Ntp1', 'Dd1Yoect6Vf'])
+    expect(posts[0]).toMatchObject({ kind: 'video', caption: 'کتابخانه‌ی بوشهر در کافه آبی', takenAt: '2026-10-01T08:30:00.000Z' })
+    expect(posts[1].kind).toBe('album')
+    expect(parseReader({ error: 'login wall' }).posts).toEqual([])
+    expect(parseReader(null).posts).toEqual([])
+  })
+
+  it('puts pinned posts first and keeps the rest in the page order', () => {
+    const { posts } = parseReader({
+      posts: [post({ id: 'First1' }), post({ id: 'Pinned1', pinned: true }), post({ id: 'Second1' })].map((p) => ({
+        ...p,
+        permalink: `https://www.instagram.com/abicafebar/p/${p.id}/`,
+      })),
+    })
+    expect(posts.map((p) => p.id)).toEqual(['Pinned1', 'First1', 'Second1'])
+  })
+
+  it('reads the page itself safely', () => {
+    expect(parseReader({ account: { username: 'abicafebar', name: 'کافه آبي بوشهر', followers: 10200, posts: 29, avatar: 'avatar.jpg' } }).account).toEqual({
+      username: 'abicafebar',
+      name: 'کافه آبی بوشهر',
+      followers: 10200,
+      posts: 29,
+      avatarFile: 'avatar.jpg',
+    })
+    expect(parseReader({ account: { username: '<script>', followers: -1, posts: 'x', avatar: '../a.jpg' } }).account).toEqual({
+      username: undefined,
+      name: undefined,
+      followers: undefined,
+      posts: undefined,
+      avatarFile: undefined,
+    })
   })
 
   it('shows the first real line of a caption, the café way, cut at a word', () => {
@@ -26,22 +67,13 @@ describe('Instagram feed', () => {
     expect(long).not.toMatch(/\s…$/)
     expect(shortCaption('تو با اولین حقوقت چی خریدی🥹🐋💙؟\n.\n.')).toBe('تو با اولین حقوقت چی خریدی؟')
     expect(shortCaption('☕️🐋💙\n.\n.')).toBe('')
+    expect(shortCaption('کافه آبی بوشهر"')).toBe('کافه آبی بوشهر')
   })
 
-  it('serves pictures only for numeric ids', () => {
-    expect(isPostId('17895695668004550')).toBe(true)
+  it('serves pictures only for shortcodes and the avatar', () => {
+    expect(isPostId('Dd9AzO8Ntp1')).toBe(true)
+    expect(isPostId('avatar')).toBe(true)
     expect(isPostId('../../etc/passwd')).toBe(false)
     expect(isPostId('')).toBe(false)
-  })
-
-  it('reads the account card safely', () => {
-    expect(parseAccount({ username: 'abicafeart', followers_count: 134, media_count: 12, biography: 'از اینجا آثار هنری کافه آبي\nلینک' })).toEqual({
-      username: 'abicafeart',
-      followers: 134,
-      posts: 12,
-      bio: 'از اینجا آثار هنری کافه آبی',
-    })
-    expect(parseAccount({ username: '<script>', followers_count: -1, media_count: 'x' })).toEqual({ username: undefined, followers: undefined, posts: undefined, bio: undefined })
-    expect(parseAccount(null)).toEqual({ username: undefined, followers: undefined, posts: undefined, bio: undefined })
   })
 })

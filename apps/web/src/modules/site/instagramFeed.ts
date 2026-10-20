@@ -6,17 +6,18 @@ import { cleanFa } from '@/lib/persian'
 import { outboundFetch } from '@/lib/outbound'
 
 /**
- * The café's latest Instagram posts for the homepage, from the official Instagram API
- * (`INSTAGRAM_TOKEN`: a long-lived token of the professional account; docs/demo-server-fa.md →
- * «اینستاگرام از راه پل»). Guests never load anything from Instagram (filtered in Iran): the server
- * keeps a shelf on its own disk (`.next/cache/instagram`, a volume that survives deploys) with the
- * last good list and a small WebP of each post, served from `/api/public/instagram/post/<id>`.
+ * The café's latest Instagram posts for the homepage. Meta gives no API to Iran, so a reader on
+ * the Germany bridge (`infra/server/bridge/instagram/read.mjs`) opens the public page like a
+ * visitor every few hours and leaves what it saw (feed.json and the covers) at `INSTAGRAM_READER`:
+ * on the server `http://127.0.0.1:18082`, reached through the bridge (`INSTAGRAM_PROXY`); on a
+ * developer's PC a folder the reader wrote. docs/demo-server-fa.md → «اینستاگرام از راه پل».
  *
+ * Guests never load anything from Instagram (filtered in Iran): the server keeps a shelf on its
+ * own disk (`.next/cache/instagram`, a volume that survives deploys) with the last good list and a
+ * small WebP of each post, served from `/api/public/instagram/post/<id>`.
  * - A fresh shelf is served as is; an old one is served while a refresh runs in the background.
- * - Any failure (no token, Instagram or the bridge unreachable, a changed answer) keeps the last
- *   good shelf; with none, `null`, and the section shows only the profile and the invitation.
- * - The token is renewed by the API itself once a week and kept on the shelf, so the one in
- *   `.env` only has to be set once (a long-lived token lasts 60 days from its last renewal).
+ * - Any failure (no reader, the bridge or the reader down, a changed answer) keeps the last good
+ *   shelf; with none, `null`, and the page shows its samples (`instagramSample.ts`).
  */
 
 export type InstagramPostKind = 'image' | 'video' | 'album'
@@ -32,19 +33,22 @@ export interface InstagramPost {
   /** the stored picture's size (for width/height, so nothing jumps) */
   width: number
   height: number
+  /** pinned on the page, so it leads */
+  pinned?: boolean
   /** a picture kept in the repo (the samples); otherwise it is served from the shelf by id */
   src?: string
 }
 
-/** The account as the API reports it (all optional: older shelves and failed reads lack them). */
+/** The page itself, as the reader saw it (all optional: a read may miss any of it). */
 export interface InstagramAccount {
   username?: string
+  /** the page's display name */
+  name?: string
   followers?: number
   posts?: number
   /** the profile's bio, first line, cleaned */
   bio?: string
-  /** the samples only: the page's display name and a picture kept in the repo */
-  name?: string
+  /** the profile picture, from our own origin */
   avatar?: string
 }
 
@@ -55,17 +59,16 @@ export interface InstagramFeed {
 }
 
 const SHOW = 4
-const FRESH = 3 * 60 * 60 * 1000
+const FRESH = 60 * 60 * 1000
 const RETRY = 10 * 60 * 1000
-const RENEW = 7 * 24 * 60 * 60 * 1000
 const THUMB_W = 640
-const API = 'https://graph.instagram.com'
 
 export const shelfDir = () => process.env.INSTAGRAM_SHELF_DIR || path.join(process.cwd(), '.next', 'cache', 'instagram')
 const feedFile = () => path.join(shelfDir(), 'feed.json')
-const tokenFile = () => path.join(shelfDir(), 'token.json')
 export const thumbFile = (id: string) => path.join(shelfDir(), 'posts', `${id}.webp`)
-export const isPostId = (id: string) => /^[0-9]{1,30}$/.test(id)
+/** a post's shortcode, or «avatar» */
+export const isPostId = (id: string) => /^[A-Za-z0-9_-]{5,40}$/.test(id)
+const reader = () => process.env.INSTAGRAM_READER?.trim().replace(/\/$/, '') || ''
 
 async function writeAtomic(file: string, data: string | Buffer) {
   await mkdir(path.dirname(file), { recursive: true })
@@ -90,7 +93,7 @@ export function shortCaption(raw: string | null | undefined, max = 90): string {
     (raw ?? '')
       .replace(EMOJI, '')
       .split(/\r?\n/)
-      .map((l) => l.trim())
+      .map((l) => l.trim().replace(/"$/, ''))
       .find((l) => l && !/^[#.]/.test(l)) ?? ''
   const line = cleanFa(first.replace(/\s+/g, ' '))
   if (line.length <= max) return line
@@ -98,86 +101,66 @@ export function shortCaption(raw: string | null | undefined, max = 90): string {
   return `${cut.slice(0, cut.lastIndexOf(' ') > max * 0.6 ? cut.lastIndexOf(' ') : max).trim()}…`
 }
 
-interface ApiMedia {
-  id?: unknown
-  caption?: unknown
-  media_type?: unknown
-  media_url?: unknown
-  thumbnail_url?: unknown
-  permalink?: unknown
-  timestamp?: unknown
+export interface ReaderPost extends Omit<InstagramPost, 'width' | 'height' | 'src'> {
+  /** the cover's file name beside feed.json */
+  image: string
 }
 
-const KIND: Record<string, InstagramPostKind> = { IMAGE: 'image', VIDEO: 'video', CAROUSEL_ALBUM: 'album' }
-const httpsUrl = (u: unknown): string | null => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null)
+const FILE = /^[A-Za-z0-9_-]{1,40}\.(jpe?g|webp|png)$/
+const KINDS: InstagramPostKind[] = ['image', 'video', 'album']
+const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : undefined)
 
-/** The API's `/me` answer made safe; exported for tests. */
-export function parseAccount(body: unknown): InstagramAccount {
-  const b = (body ?? {}) as Record<string, unknown>
-  const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : undefined)
-  const username = typeof b.username === 'string' && /^[A-Za-z0-9._]{1,30}$/.test(b.username) ? b.username : undefined
-  const bio = typeof b.biography === 'string' ? shortCaption(b.biography, 120) : ''
-  return { username, followers: count(b.followers_count), posts: count(b.media_count), bio: bio || undefined }
-}
-
-/** The API's media list made safe: only posts with an id, an instagram.com link and a picture; exported for tests. */
-export function parseMedia(body: unknown): Array<Omit<InstagramPost, 'width' | 'height'> & { picture: string }> {
-  const data = (body as { data?: unknown })?.data
-  if (!Array.isArray(data)) return []
-  const out: Array<Omit<InstagramPost, 'width' | 'height'> & { picture: string }> = []
-  for (const m of data as ApiMedia[]) {
-    const id = typeof m.id === 'string' ? m.id : ''
-    const kind = KIND[String(m.media_type)]
-    const permalink = httpsUrl(m.permalink)
-    const picture = httpsUrl(kind === 'video' ? m.thumbnail_url : m.media_url)
-    if (!isPostId(id) || !kind || !picture || !permalink?.startsWith('https://www.instagram.com/')) continue
-    out.push({
+/** The reader's feed.json made safe: only posts with a shortcode, an instagram.com link, a date and a cover; pinned first; exported for tests. */
+export function parseReader(body: unknown): { posts: ReaderPost[]; account: InstagramAccount & { avatarFile?: string } } {
+  const b = (body ?? {}) as { posts?: unknown; account?: Record<string, unknown> }
+  const posts: ReaderPost[] = []
+  for (const p of Array.isArray(b.posts) ? (b.posts as Record<string, unknown>[]) : []) {
+    const id = typeof p.id === 'string' ? p.id : ''
+    const permalink = typeof p.permalink === 'string' ? p.permalink : ''
+    const takenAt = typeof p.takenAt === 'string' && !Number.isNaN(Date.parse(p.takenAt)) ? new Date(p.takenAt).toISOString() : ''
+    const image = typeof p.image === 'string' && FILE.test(p.image) ? p.image : ''
+    if (!isPostId(id) || id === 'avatar' || !/^https:\/\/www\.instagram\.com\/[A-Za-z0-9._]+\/(p|reel)\/[A-Za-z0-9_-]+\/$/.test(permalink) || !takenAt || !image) continue
+    posts.push({
       id,
-      kind,
       permalink,
-      picture,
-      caption: shortCaption(typeof m.caption === 'string' ? m.caption : ''),
-      takenAt: typeof m.timestamp === 'string' ? new Date(m.timestamp).toISOString() : new Date(0).toISOString(),
+      kind: KINDS.includes(p.kind as InstagramPostKind) ? (p.kind as InstagramPostKind) : 'image',
+      caption: shortCaption(typeof p.caption === 'string' ? p.caption : ''),
+      takenAt,
+      pinned: p.pinned === true,
+      image,
     })
   }
-  return out
+  posts.sort((x, y) => Number(Boolean(y.pinned)) - Number(Boolean(x.pinned)))
+  const a = b.account ?? {}
+  const name = typeof a.name === 'string' ? cleanFa(a.name.replace(EMOJI, '').trim()).slice(0, 60) : ''
+  return {
+    posts,
+    account: {
+      username: typeof a.username === 'string' && /^[A-Za-z0-9._]{1,30}$/.test(a.username) ? a.username : undefined,
+      name: name || undefined,
+      followers: count(a.followers),
+      posts: count(a.posts),
+      avatarFile: typeof a.avatar === 'string' && FILE.test(a.avatar) ? a.avatar : undefined,
+    },
+  }
 }
 
-interface TokenRecord {
-  token: string
-  renewedAt: string
-}
-
-async function currentToken(): Promise<string | null> {
-  const envToken = process.env.INSTAGRAM_TOKEN?.trim()
-  const saved = await readJson<TokenRecord & { from?: string }>(tokenFile())
-  // a token renewed on the shelf wins, unless .env got a new one since (`from` remembers which)
-  const token = saved?.token && saved.from === envToken?.slice(-12) ? saved.token : envToken
-  if (!token) return null
-  const age = saved?.renewedAt ? Date.now() - Date.parse(saved.renewedAt) : Infinity
-  if (age < RENEW) return token
+/** a file the reader left: over HTTP (the bridge) or from a folder (a developer's PC) */
+async function fromReader(file: string): Promise<Buffer | null> {
+  const base = reader()
   try {
-    const res = await outboundFetch(`${API}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`, {
-      signal: AbortSignal.timeout(8000),
-    })
-    const body = (await res.json()) as { access_token?: unknown }
-    if (res.ok && typeof body.access_token === 'string') {
-      await writeAtomic(tokenFile(), JSON.stringify({ token: body.access_token, renewedAt: new Date().toISOString(), from: envToken?.slice(-12) }))
-      return body.access_token
-    }
+    if (!/^https?:\/\//.test(base)) return await readFile(path.join(base, file))
+    const res = await outboundFetch(`${base}/${file}`, { signal: AbortSignal.timeout(10000) })
+    return res.ok ? Buffer.from(await res.arrayBuffer()) : null
   } catch {
-    // keep using the one we have; it lasts weeks
+    return null
   }
-  return token
 }
 
-async function storeThumb(id: string, picture: string): Promise<{ width: number; height: number } | null> {
-  const res = await outboundFetch(picture, { signal: AbortSignal.timeout(10000) })
-  const type = res.headers.get('content-type') ?? ''
-  if (!res.ok || !type.startsWith('image/')) return null
-  const raw = Buffer.from(await res.arrayBuffer())
-  if (raw.byteLength > 15 * 1024 * 1024) return null
-  const { data, info } = await sharp(raw).rotate().resize({ width: THUMB_W, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer({ resolveWithObject: true })
+async function storeThumb(id: string, file: string, width = THUMB_W): Promise<{ width: number; height: number } | null> {
+  const raw = await fromReader(file)
+  if (!raw || raw.byteLength > 15 * 1024 * 1024) return null
+  const { data, info } = await sharp(raw).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer({ resolveWithObject: true })
   await writeAtomic(thumbFile(id), data)
   return { width: info.width, height: info.height }
 }
@@ -186,27 +169,21 @@ let running: Promise<InstagramFeed | null> | null = null
 let lastFailure = 0
 
 async function refresh(previous: InstagramFeed | null): Promise<InstagramFeed | null> {
-  const token = await currentToken()
-  if (!token) return previous
-  const fields = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp'
-  const res = await outboundFetch(`${API}/me/media?fields=${fields}&limit=${SHOW + 4}&access_token=${encodeURIComponent(token)}`, {
-    signal: AbortSignal.timeout(8000),
-  })
-  if (!res.ok) throw new Error(`instagram media ${res.status}`)
-  const media = parseMedia(await res.json()).slice(0, SHOW)
+  const raw = await fromReader('feed.json')
+  if (!raw) throw new Error('the reader has nothing to give')
+  const { posts: read, account } = parseReader(JSON.parse(raw.toString('utf8')))
   const known = new Map(previous?.posts.map((p) => [p.id, p]))
   const posts: InstagramPost[] = []
-  for (const { picture, ...post } of media) {
+  for (const { image, ...post } of read) {
+    if (posts.length === SHOW) break
     const had = known.get(post.id)
-    const size = had ? { width: had.width, height: had.height } : await storeThumb(post.id, picture).catch(() => null)
+    const size = had ? { width: had.width, height: had.height } : await storeThumb(post.id, image).catch(() => null)
     if (size) posts.push({ ...post, ...size })
   }
-  if (!posts.length) throw new Error('instagram returned no usable posts')
-  const me = await outboundFetch(`${API}/me?fields=username,followers_count,media_count,biography&access_token=${encodeURIComponent(token)}`, {
-    signal: AbortSignal.timeout(8000),
-  }).catch(() => null)
-  const account = me?.ok ? parseAccount(await me.json().catch(() => null)) : previous?.account
-  const feed: InstagramFeed = { fetchedAt: new Date().toISOString(), posts, account }
+  if (!posts.length) throw new Error('the reader gave no usable posts')
+  const { avatarFile, ...page } = account
+  const avatar = avatarFile && (await storeThumb('avatar', avatarFile, 160).catch(() => null)) ? `/api/public/instagram/post/avatar?v=${Date.now().toString(36)}` : previous?.account?.avatar
+  const feed: InstagramFeed = { fetchedAt: new Date().toISOString(), posts, account: { ...page, avatar } }
   await writeAtomic(feedFile(), JSON.stringify(feed))
   return feed
 }
@@ -224,11 +201,11 @@ function startRefresh(previous: InstagramFeed | null) {
   return running
 }
 
-/** The shelf for the homepage. Waits for Instagram only when there is no shelf at all, and then briefly. */
+/** The shelf for the homepage. Waits for the reader only when there is no shelf at all, and then briefly. */
 export async function getInstagramFeed(): Promise<InstagramFeed | null> {
   const shelf = await readJson<InstagramFeed>(feedFile())
   const stale = !shelf || Date.now() - Date.parse(shelf.fetchedAt) > FRESH
-  const canTry = Date.now() - lastFailure > RETRY && Boolean(process.env.INSTAGRAM_TOKEN?.trim())
+  const canTry = Date.now() - lastFailure > RETRY && Boolean(reader())
   if (stale && canTry) {
     const pending = startRefresh(shelf)
     if (!shelf) return Promise.race([pending, new Promise<null>((r) => setTimeout(() => r(null), 3000))])

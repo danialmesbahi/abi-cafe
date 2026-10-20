@@ -2,10 +2,10 @@ import { shortCaption, type InstagramFeed } from './instagramFeed'
 
 /**
  * Four real posts of the café's main page (@abicafebar), copied by hand on 2026-10-17 so the
- * homepage's «تازه‌های آبی» shows the design before the Instagram API is connected
- * (`INSTAGRAM_TOKEN`). Links, dates, captions and counts are as Instagram showed them that day;
+ * homepage's «تازه‌های آبی» is not empty before the bridge's reader has read the page
+ * (`INSTAGRAM_READER`). Links, dates, captions and counts are as Instagram showed them that day;
  * the covers are in `public/brand/instagram/`. As soon as the server has a real shelf, it is used
- * instead, and this file and those pictures can go.
+ * instead.
  */
 const post = (id: string, day: string, caption: string, big = false) => ({
   id,

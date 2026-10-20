@@ -79,7 +79,7 @@ services:
       ENGINE_TOTP_SECRET: ${ENGINE_TOTP_SECRET:-}
       ENGINE_FORCE_OFF: ${ENGINE_FORCE_OFF:-}
       # Homepage Instagram posts (docs/demo-server-fa.md → «اینستاگرام از راه پل»)
-      INSTAGRAM_TOKEN: ${INSTAGRAM_TOKEN:-}
+      INSTAGRAM_READER: ${INSTAGRAM_READER:-}
       INSTAGRAM_PROXY: ${INSTAGRAM_PROXY:-}
     volumes:
       - webcache:/app/apps/web/.next/cache

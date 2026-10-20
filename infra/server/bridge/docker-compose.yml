@@ -19,7 +19,21 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - shelf_cache:/var/cache/abi
+      - ./instagram-out:/srv/instagram:ro
     depends_on: [tunnel]
+
+  # Reads the café's public Instagram page every few hours (no login, no API) into ./instagram-out;
+  # abi-shelf hands it to the Iran server on 127.0.0.1:18082, through the tunnel's SOCKS exit.
+  instagram:
+    build: ./instagram
+    container_name: abi-instagram
+    restart: unless-stopped
+    environment:
+      INSTAGRAM_HANDLE: ${INSTAGRAM_HANDLE:-abicafebar}
+      EVERY_HOURS: ${INSTAGRAM_EVERY_HOURS:-6}
+      OUT: /out
+    volumes:
+      - ./instagram-out:/out
 
   front:
     image: caddy:2-alpine

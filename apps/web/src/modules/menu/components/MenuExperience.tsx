@@ -929,11 +929,17 @@ export function MenuExperience({
                         <div>
                           <h2 className={styles.mealTitle}>{g.label}</h2>
                           <p>
-                            {g.meal
-                              ? g.meal.open
-                                ? `الان سرو می‌شود • تا ساعت ${hourFa(g.meal.to)}`
-                                : `${g.meal.tomorrow ? 'فردا ' : ''}${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)} • الان سرو نمی‌شود`
-                              : 'از صبح تا شب'}
+                            {g.meal ? (
+                              g.meal.open ? (
+                                <>
+                                  <span className={styles.mealOpen}>الان سرو می‌شود</span> • تا ساعت {hourFa(g.meal.to)}
+                                </>
+                              ) : (
+                                `${g.meal.tomorrow ? 'فردا ' : ''}${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)} • الان سرو نمی‌شود`
+                              )
+                            ) : (
+                              'از صبح تا شب'
+                            )}
                           </p>
                         </div>
                       </div>
@@ -950,12 +956,12 @@ export function MenuExperience({
               return (
                 <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} data-meal={g.meal ? g.key : undefined} aria-labelledby={`h-${c.slug}`}>
                   <span id={c.slug} className={styles.anchor} aria-hidden="true" />
-                  {/* the homepage's head: a small kicker, the title in Lalezar, its line under it */}
+                  {/* the category's own little drawing on a coaster beside its name: a small kicker, the title in Lalezar, its line under it */}
                   <header className={styles.sectionHead}>
+                    <span className={styles.sectionDisc} aria-hidden="true">
+                      {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="52px" /> : <Emblem name={c.emblem} size={24} />}
+                    </span>
                     <p className={`kicker ${styles.sectionKicker}`}>
-                      <span className={styles.sectionDisc} aria-hidden="true">
-                        {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="28px" /> : <Emblem name={c.emblem} size={18} />}
-                      </span>
                       {[grouped ? g.label : null, c.items.length > 0 ? (filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)}` : `${toFaDigits(c.items.length)} مورد`) : null].filter(Boolean).join(' • ')}
                     </p>
                     <h2 id={`h-${c.slug}`} className={`display ${styles.sectionTitle}`}>

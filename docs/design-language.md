@@ -283,11 +283,14 @@ Four materials, each with one job and one share of a screen:
   previews an hour. A phone keeps the card to its title. No keys and no meals on the hero.
   The **meals**: the café's menu is there all day; a kitchen meal (breakfast, lunch, dinner: a
   category's «کی سرو می‌شود؟», hours shared by the meal's categories, Tehran time) is a group of its
-  own. The menu reads in groups, each under one low strip of its own table drawn from above (the
-  café's wool runner, the breakfast's gingham, the dinner's walnut slab; `/brand/meals/*`, about
-  90px tall on a phone and 120px on a desktop) with the meal's cream place card set on it: its sign,
-  name and hours. The meal being served now comes first («الان سرو می‌شود • تا ساعت ۱۲», a red «الان»
-  stamp at the strip's far end), then the café («از صبح تا شب»), then the meals out of their hours
+  own. The menu reads in groups, each under a strip of its own table drawn from above and shown
+  whole (the café's wool runner, the breakfast's gingham, the dinner's walnut slab; `/brand/meals/*`,
+  3:1, at least 108px tall), with the meal's folded cream place card set over its near edge, half on
+  the table and half on the page: its sign in a medallion of its own light, name and hours. Each
+  category under it opens with its own little drawing on a cream coaster beside its name (meal and
+  count above the name, its line under both). The meal being served now comes first (a red dot and
+  «الان سرو می‌شود» on the card, «• تا ساعت ۱۲», and a small red «الان» stamp at the table's far
+  corner), then the café («از صبح تا شب»), then the meals out of their hours
   (the table softened under a dashed frame, «فردا ۸ تا ۱۲ • الان سرو نمی‌شود», their cards with no +). In the bar the meals are a navy
   track above the categories (breakfast, café, dinner with their hours; the one you are in a cream
   key standing on it; «الان» on the one being served): pressing one opens its

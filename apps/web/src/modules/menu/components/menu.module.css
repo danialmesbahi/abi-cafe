@@ -733,11 +733,12 @@
   }
 }
 
-/* a meal's head on the page: one low strip of its own table, drawn from above (the café's bar on the
-   wool runner, the breakfast on the gingham, the dinner on the walnut slab by candle), with the meal's
-   place card set down on it: its sign in a medallion of its own light, its name in Lalezar and its
-   hours. The meal being served wears a red «الان» stamp at the strip's far end; one out of its hours
-   is quieter, its table's colours softened under a dashed frame. */
+/* a meal's head on the page: one strip of its own table, drawn from above (the café's bar on the
+   wool runner, the breakfast on the gingham, the dinner on the walnut slab by candle), shown whole,
+   with the meal's place card set down over its near edge, half on the table and half on the page:
+   its sign in a medallion of its own light, its name in Lalezar and its hours. The meal being served
+   says so in red on the card and wears a small red «الان» stamp at the table's far corner; one out of
+   its hours is quieter, its table's colours softened under a dashed frame. */
 .mealGroup + .mealGroup {
   margin-block-start: var(--s6);
 }
@@ -745,26 +746,34 @@
   --mh-disc: var(--abi-900);
   --mh-sign: var(--cream);
   position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  min-block-size: clamp(88px, 22vw, 120px);
-  padding: 10px;
-  margin-block: var(--s5) var(--s2);
-  border-radius: 20px;
-  overflow: hidden;
-  /* its table's own colour while the drawing loads */
-  background: var(--mh-table, #d9b98c);
+  display: grid;
+  margin-block: var(--s5) var(--s1);
   color: var(--abi-900);
-  box-shadow:
-    0 0 0 2px var(--abi-900),
-    0 14px 28px -22px rgb(14 18 56 / 0.7);
   scroll-margin-top: calc(var(--rail-top) + 120px);
 }
 .mealArt {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 1;
+  min-block-size: 108px;
+  max-block-size: 220px;
+  border-radius: 22px;
+  overflow: hidden;
+  /* its table's own colour while the drawing loads */
+  background: var(--mh-table, #d9b98c);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    0 18px 30px -24px rgb(14 18 56 / 0.75);
+}
+/* a little light off the table's top and a shade at its near edge, where the card is set down */
+.mealArt::after {
+  content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 35% 62%, rgb(14 18 56 / 0.22));
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.16);
+  pointer-events: none;
 }
 .mealArt img {
   display: block;
@@ -774,27 +783,39 @@
   object-position: 50% 42%;
 }
 .mealCard {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 0.6rem;
-  max-inline-size: min(100%, 22rem);
-  padding: 0.4rem 0.5rem 0.45rem 0.9rem;
-  border-radius: 14px;
-  background: var(--cream);
+  column-gap: 0.7rem;
+  max-inline-size: calc(100% - 28px);
+  margin-block-start: -30px;
+  margin-inline-start: 14px;
+  padding-block: 0.5rem 0.55rem;
+  padding-inline: 0.5rem 1.15rem;
+  border-radius: 16px;
+  /* a folded place card: the fold's crease a breath under its top edge */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), transparent 9px),
+    var(--cream-soft);
   box-shadow:
     0 0 0 2px var(--abi-900),
-    0 3px 0 2px var(--abi-950);
+    0 3px 0 2px var(--abi-950),
+    0 14px 18px -12px rgb(14 18 56 / 0.55);
 }
-.mealHead svg {
+.mealCard svg {
   box-sizing: content-box;
-  width: 22px;
-  height: 22px;
-  padding: 8px;
+  width: 24px;
+  height: 24px;
+  padding: 9px;
   border-radius: 50%;
   background: var(--mh-disc);
   color: var(--mh-sign);
-  box-shadow: 0 0 0 2px var(--abi-900);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    inset 0 -3px 0 rgb(14 18 56 / 0.18);
 }
 .mealCard > div {
   display: grid;
@@ -804,28 +825,46 @@
 .mealTitle {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--step-2);
+  font-size: clamp(1.7rem, 6.4vw, 2.2rem);
   line-height: 1.1;
   text-shadow: 0.04em 0.045em 0 var(--abi-300);
 }
-.mealHead p {
+.mealCard p {
   font-size: var(--step--1);
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.5;
   color: var(--fg-muted);
+}
+/* the meal being served: a red dot and its words, the phone's red for time */
+.mealOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--red-ink);
+  font-weight: 900;
+}
+.mealOpen::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.18);
 }
 .mealNow {
   position: absolute;
-  top: 10px;
-  inset-inline-end: 12px;
-  padding: 0.1rem 0.75rem;
+  top: 12px;
+  inset-inline-end: 14px;
+  padding: 0.05rem 0.7rem;
   border-radius: var(--r-pill);
   background: var(--red);
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 900;
   rotate: -6deg;
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 4px 8px -4px rgb(14 18 56 / 0.6);
 }
 /* each meal's sign in its own light: the breakfast's sunrise, the dinner's night */
 .mealGroup[data-meal='breakfast'] .mealHead {
@@ -840,17 +879,30 @@
 }
 /* out of its hours: the table softened under a dashed frame, the name quieter */
 .mealHead[data-closed] .mealArt img {
-  filter: saturate(0.6) brightness(0.97);
+  filter: saturate(0.55) brightness(0.96);
 }
 .mealHead[data-closed] .mealArt::after {
-  content: '';
-  position: absolute;
-  inset: 6px;
+  inset: 7px;
   border: 2px dashed rgb(251 243 220 / 0.85);
-  border-radius: 15px;
+  border-radius: 16px;
+  background: none;
+  box-shadow: none;
 }
 .mealHead[data-closed] .mealTitle {
-  color: rgb(27 37 99 / 0.75);
+  color: rgb(27 37 99 / 0.72);
+}
+.mealHead[data-closed] .mealCard svg {
+  filter: saturate(0.6);
+}
+/* the first category under a meal sits closer to its place card */
+.mealHead + .section {
+  padding-block-start: var(--s4);
+}
+@media (min-width: 700px) {
+  .mealCard {
+    margin-block-start: -38px;
+    margin-inline-start: 22px;
+  }
 }
 
 /* ─────────── a desktop: the bar is a side menu that stays beside the menu while it scrolls */
@@ -1214,42 +1266,51 @@
 }
 .sectionHead {
   display: grid;
-  justify-items: start;
-  gap: 0.15rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.8rem;
   margin-block-end: var(--s3);
 }
-/* the homepage's kicker: the category's own little drawing, its meal and how many */
-.sectionKicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
+/* the category's own little drawing on a cream coaster, beside its name */
 .sectionDisc {
+  grid-row: 1 / 3;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 52px;
+  height: 52px;
   flex: none;
   border-radius: 50%;
   background: var(--cream-soft);
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.25);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    0 3px 0 2px var(--abi-950);
   color: var(--abi-700);
   overflow: hidden;
 }
 .sectionDisc img {
-  width: 28px;
-  height: 28px;
+  width: 52px;
+  height: 52px;
   object-fit: contain;
-  scale: 1.25;
-  translate: 0 2px;
+  scale: 1.15;
+  translate: 0 3px;
+}
+/* the homepage's kicker: its meal and how many */
+.sectionKicker {
+  align-self: end;
+  line-height: 1.4;
 }
 .sectionTitle {
-  font-size: clamp(2rem, 7vw, 3rem);
-  line-height: 1.2;
+  align-self: start;
+  font-size: clamp(1.75rem, 6.6vw, 2.6rem);
+  line-height: 1.15;
   color: var(--abi-900);
+  text-shadow: 0.04em 0.045em 0 var(--abi-300);
 }
+/* its line in the café's own voice, under the name and the coaster both */
 .sectionIntro {
+  grid-column: 1 / -1;
   max-width: 40rem;
+  margin-block-start: 0.5rem;
   font-size: var(--step--1);
   color: var(--fg-muted);
   line-height: 1.9;

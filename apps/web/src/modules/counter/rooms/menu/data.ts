@@ -35,6 +35,8 @@ export interface DeskItem {
   isNew: boolean
   specialNote: string
   tags: string[]
+  /** its card's own dress (skins.ts); empty: its category's */
+  cardSkin: string
   sortOrder: number
   /** «فقط تیرماه»: Tehran days (YYYY-MM-DD), empty when not seasonal */
   seasonal: boolean
@@ -49,6 +51,8 @@ export interface DeskCategory {
   intro: string
   emblem: string
   ink: string
+  /** its items' cards' dress (skins.ts); «auto»: the one of its ink */
+  cardSkin: string
   visible: boolean
   order: number
   notes: { title: string; body: string }[]
@@ -101,6 +105,7 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       intro: c.intro ?? '',
       emblem: c.emblem ?? 'cup',
       ink: c.ink ?? 'clay',
+      cardSkin: c.cardSkin ?? 'auto',
       visible: c.visible !== false,
       order: c.order ?? 10,
       notes: (c.notes ?? []).map((n) => ({ title: n.title, body: n.body })),
@@ -130,6 +135,7 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       isNew: Boolean(i.isNew),
       specialNote: i.specialNote ?? '',
       tags: (i.tags ?? []) as string[],
+      cardSkin: i.cardSkin ?? '',
       sortOrder: i.sortOrder ?? 10,
       seasonal: Boolean(i.seasonal),
       seasonStart: i.seasonStart ?? '',

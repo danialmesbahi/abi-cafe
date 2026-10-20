@@ -15,6 +15,9 @@ import { toFaDigits } from '@/lib/persian'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
 import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
+import { SkinPicker } from './SkinPicker'
+import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/menu/skins'
+import type { Ink } from '@/modules/menu/constants'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
@@ -94,6 +97,7 @@ const blank = (category: number): DeskItem => ({
   isNew: true,
   specialNote: '',
   tags: [],
+  cardSkin: FOLLOW_CATEGORY,
   sortOrder: 9999,
   seasonal: false,
   seasonStart: '',
@@ -426,7 +430,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     const c = cats.find((x) => x.meal === m)
     if (!c) return
     start(async () => {
-      const r = await saveCategoryAction(c.id, { title: c.title, intro: c.intro, emblem: c.emblem, ink: c.ink, visible: c.visible, notes: c.notes, meal: c.meal, servedFrom: from, servedTo: to })
+      const r = await saveCategoryAction(c.id, { title: c.title, intro: c.intro, emblem: c.emblem, ink: c.ink, cardSkin: c.cardSkin as never, visible: c.visible, notes: c.notes, meal: c.meal, servedFrom: from, servedTo: to })
       if (!r.ok) return toast.fail(r.error)
       setCats((all) => all.map((x) => (x.meal === m ? { ...x, servedFrom: from, servedTo: to } : x)))
       toast.say(`ساعت ${MEAL_TABS.find((t) => t.k === m)!.label}: ${hourFa(from)} تا ${hourFa(to)}.`)
@@ -1067,6 +1071,7 @@ function ItemPanel({
         isNew: d.isNew,
         specialNote: d.specialNote,
         tags: d.tags as never,
+        cardSkin: d.cardSkin as never,
         seasonal: d.seasonal,
         seasonStart: d.seasonStart,
         seasonEnd: d.seasonEnd,
@@ -1322,6 +1327,14 @@ function ItemPanel({
             <h3 className={L.secName}>روی کارت</h3>
             <Toggle on={d.isRecommended} onChange={(v) => set('isRecommended', v)} label="پیشنهاد باریستا" hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید" />
             <Toggle on={d.isNew} onChange={(v) => set('isNew', v)} label="تازه" hint="برچسب «تازه» روی کارت" />
+            {d.seasonal ? (
+              <p className={L.note}>آیتم فصلی در روزهای فصلش طرح ماه خودش را می‌پوشد.</p>
+            ) : (
+              <div className={kit.field}>
+                <span className={kit.label}>پوسته کارت</span>
+                <SkinPicker label="پوسته کارت" value={d.cardSkin} follow={{ value: FOLLOW_CATEGORY, label: 'مثل دسته‌اش', skin: category ? categorySkin(category) : 'house' }} onChange={(v) => set('cardSkin', v)} />
+              </div>
+            )}
             {d.isSpecial && <p className={L.note}>امروز «ویژه» است؛ ویژه‌ها در اتاق «امروز» زده و برداشته می‌شوند.</p>}
             {(d.isSpecial || d.isRecommended) && (
               <label className={kit.field}>
@@ -1590,7 +1603,7 @@ function CategoryEditor({
   onDeleted: (id: number, title: string) => void
   onError: (t: string) => void
 }) {
-  const fresh: DeskCategory = { id: 0, title: '', intro: '', emblem: 'cup', ink: 'clay', visible: true, order: 999, notes: [], meal: 'always', servedFrom: '', servedTo: '', ...seed }
+  const fresh: DeskCategory = { id: 0, title: '', intro: '', emblem: 'cup', ink: 'clay', cardSkin: FOLLOW_INK, visible: true, order: 999, notes: [], meal: 'always', servedFrom: '', servedTo: '', ...seed }
   const [d, setD] = useState<DeskCategory>(fresh)
   const [last, setLast] = useState<DeskCategory | 'new' | null>(null)
   const [busy, start] = useTransition()
@@ -1637,6 +1650,11 @@ function CategoryEditor({
             </button>
           ))}
         </div>
+      </div>
+      <div className={kit.field}>
+        <span className={kit.label}>پوسته کارت‌ها روی منو</span>
+        <SkinPicker label="پوسته کارت‌ها روی منو" value={d.cardSkin} follow={{ value: FOLLOW_INK, label: 'هم‌رنگ جوهر', skin: INK_SKIN[d.ink as Ink] ?? 'house' }} onChange={(v) => set('cardSkin', v)} />
+        <span className={kit.hint}>همه آیتم‌های این دسته این پوسته را می‌پوشند، مگر آیتمی که پوسته خودش را دارد. اندازه و شکل کارت عوض نمی‌شود؛ آیتم فصلی همیشه طرح ماهش را دارد.</span>
       </div>
       <Toggle on={d.visible} onChange={(v) => set('visible', v)} label="روی منوی مهمان‌ها" hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند" />
       <label className={kit.field}>
@@ -1699,7 +1717,7 @@ function CategoryEditor({
           disabled={busy || !d.title.trim()}
           onClick={() =>
             start(async () => {
-              const r = await saveCategoryAction(isNew ? null : d.id, { title: d.title, intro: d.intro, emblem: d.emblem as never, ink: d.ink as never, visible: d.visible, notes: d.notes, meal: d.meal as never, servedFrom: d.servedFrom, servedTo: d.servedTo })
+              const r = await saveCategoryAction(isNew ? null : d.id, { title: d.title, intro: d.intro, emblem: d.emblem as never, ink: d.ink as never, cardSkin: d.cardSkin as never, visible: d.visible, notes: d.notes, meal: d.meal as never, servedFrom: d.servedFrom, servedTo: d.servedTo })
               if (!r.ok) return onError(r.error)
               onSaved({ ...d, id: r.id }, isNew)
             })

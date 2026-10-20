@@ -9,6 +9,7 @@ import type { MenuItemVM } from '../queries'
 import { choiceRows, needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
+import { skinVars } from '../skins'
 import { houseCardClass, SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
 import styles from './menu.module.css'
 
@@ -64,7 +65,7 @@ export function ItemCard({
 
   return (
     <li className={styles.cardLi}>
-      <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : houseCardClass}`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
+      <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : houseCardClass}`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.cardArt} data-art>
             {item.image ? (

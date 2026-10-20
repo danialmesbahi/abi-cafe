@@ -22,6 +22,7 @@ import * as migration_20261016_150125_v20_voice_listens from './20261016_150125_
 import * as migration_20261017_080213_v21_home_instagram from './20261017_080213_v21_home_instagram';
 import * as migration_20261017_162618_v22_track_duration from './20261017_162618_v22_track_duration';
 import * as migration_20261017_221037_v22_instagram_abicafebar from './20261017_221037_v22_instagram_abicafebar';
+import * as migration_20261020_225353_v23_card_skins from './20261020_225353_v23_card_skins';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261017_221037_v22_instagram_abicafebar.up,
     down: migration_20261017_221037_v22_instagram_abicafebar.down,
-    name: '20261017_221037_v22_instagram_abicafebar'
+    name: '20261017_221037_v22_instagram_abicafebar',
+  },
+  {
+    up: migration_20261020_225353_v23_card_skins.up,
+    down: migration_20261020_225353_v23_card_skins.down,
+    name: '20261020_225353_v23_card_skins'
   },
 ];

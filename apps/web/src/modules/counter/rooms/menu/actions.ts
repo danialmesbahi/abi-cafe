@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { getPayloadClient } from '@/lib/payload'
 import { holds } from '@/modules/identity/keys'
 import { DIET_TAGS, EMBLEMS, HOUR_RE, INGREDIENTS, INKS, MEALS } from '@/modules/menu/constants'
+import { FOLLOW_INK, SKIN_VALUES } from '@/modules/menu/skins'
 import { actor, logRoom, say, type Done } from '../server'
 
 const money = z.number().int().min(0).max(100_000_000).nullable()
@@ -28,6 +29,7 @@ const ItemDraft = z.object({
   isNew: z.boolean(),
   specialNote: z.string().trim().max(90),
   tags: z.array(z.enum(DIET_TAGS.map((t) => t.value) as [string, ...string[]])),
+  cardSkin: z.enum(SKIN_VALUES).or(z.literal('')).default(''),
   seasonal: z.boolean(),
   seasonStart: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
   seasonEnd: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
@@ -76,6 +78,7 @@ export async function saveItemAction(id: number | null, input: ItemDraftInput): 
       isNew: d.isNew,
       specialNote: d.specialNote || null,
       tags: d.tags,
+      cardSkin: d.cardSkin || null,
       seasonal: d.seasonal,
       seasonStart: d.seasonal ? d.seasonStart : null,
       seasonEnd: d.seasonal ? d.seasonEnd : null,
@@ -135,6 +138,7 @@ const CategoryDraft = z.object({
   intro: z.string().trim().max(160),
   emblem: z.enum(EMBLEMS.map((e) => e.value) as [string, ...string[]]),
   ink: z.enum(INKS.map((i) => i.value) as [string, ...string[]]),
+  cardSkin: z.enum(SKIN_VALUES).or(z.literal(FOLLOW_INK)).default(FOLLOW_INK),
   visible: z.boolean(),
   notes: z.array(z.object({ title: z.string().trim().min(1, 'عنوان کادر را بنویس.').max(60), body: z.string().trim().min(1, 'متن کادر را بنویس.').max(300) })).max(4),
   meal: z.enum(MEALS.map((m) => m.value) as [string, ...string[]]).default('always'),
@@ -151,7 +155,7 @@ export async function saveCategoryAction(id: number | null, input: CategoryDraft
     const d = parsed.data
     const payload = await getPayloadClient()
     const kitchen = d.meal !== 'always'
-    const data = { title: d.title, intro: d.intro || null, emblem: d.emblem, ink: d.ink, visible: d.visible, notes: d.notes, meal: d.meal, servedFrom: kitchen ? d.servedFrom : null, servedTo: kitchen ? d.servedTo : null } as never
+    const data = { title: d.title, intro: d.intro || null, emblem: d.emblem, ink: d.ink, cardSkin: d.cardSkin, visible: d.visible, notes: d.notes, meal: d.meal, servedFrom: kitchen ? d.servedFrom : null, servedTo: kitchen ? d.servedTo : null } as never
     let doc
     if (id === null) {
       const last = await payload.find({ collection: 'menu-categories', sort: '-order', limit: 1, depth: 0, overrideAccess: true })

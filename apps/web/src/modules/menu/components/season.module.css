@@ -1344,6 +1344,22 @@ article.item[data-theme='house'] > [data-key] {
   color: #b8321f;
 }
 
+/* a house card in another dress (skins.ts, seasonThemes.module.css «پوسته‌ها»): the name under the
+   mouse takes the dress's ink; «شب بندر», the dark one, keeps every word light on its navy */
+.item[data-theme='house'][data-skin] > button:first-of-type {
+  --abi-700: var(--st-accent);
+}
+article.item[data-theme='house'][data-skin='night'] {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.item[data-theme='house'][data-skin='night'] > button:first-of-type {
+  --red-ink: #ffb0a2;
+}
+.item[data-theme='house'][data-skin='night'] [data-flag='new'] {
+  --st-mark: #ffb0a2;
+  color: #ffb0a2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dot,
   .garland {

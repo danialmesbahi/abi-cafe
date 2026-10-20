@@ -8,6 +8,7 @@ import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import { needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
+import { skinVars } from '../skins'
 import { ChoicePop } from './ChoicePop'
 import { setQty, useTray } from './trayStore'
 import { houseCardClass, SeasonDress, SeasonRibbon, seasonRowClass } from './SeasonFeature'
@@ -70,7 +71,7 @@ export function ItemRow({
 
   return (
     <li className={styles.li}>
-      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonRowClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={item.slug}>
+      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonRowClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-fly>
             {item.image ? (

@@ -389,3 +389,31 @@ test.describe('on a laptop', () => {
     await expect(page.locator('[data-shell][data-slim]')).toHaveCount(0)
   })
 })
+
+test('a category picks its cards’ dress in the menu room, and the guests’ menu wears it', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/counter/menu', { waitUntil: 'networkidle' })
+  const edit = page.getByRole('button', { name: /^ویرایش دسته «/ }).first()
+  const name = (await edit.getAttribute('aria-label'))!.match(/«(.+)»/)![1]
+  const dress = async (label: RegExp | string) => {
+    await page.getByRole('button', { name: `ویرایش دسته «${name}»` }).click()
+    const picker = page.getByRole('radiogroup', { name: 'پوسته کارت‌ها روی منو' })
+    const was = (await picker.getByRole('radio', { checked: true }).innerText()).trim()
+    await picker.getByRole('radio', { name: label }).click()
+    await expect(picker.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true')
+    if (process.env.E2E_SHOTS) (await picker.scrollIntoViewIfNeeded(), await page.screenshot({ path: `${process.env.E2E_SHOTS}/skins.png` }))
+    await page.getByRole('button', { name: 'ذخیره', exact: true }).click()
+    await expect(page.getByText(`دسته «${name}» ذخیره شد.`)).toBeVisible()
+    return was
+  }
+  const was = await dress('گلی')
+  try {
+    await page.goto('/menu', { waitUntil: 'networkidle' })
+    const section = page.locator('section', { has: page.getByRole('heading', { name, exact: true }) }).first()
+    if (await section.count()) await expect(section.locator('article[data-skin="rose"]').first()).toBeAttached()
+    else await expect(page.locator('article[data-skin="rose"]').first()).toBeAttached()
+  } finally {
+    await page.goto('/counter/menu', { waitUntil: 'networkidle' })
+    await dress(was)
+  }
+})

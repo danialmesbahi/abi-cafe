@@ -5,6 +5,7 @@ import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
 import { DIET_TAGS, INGREDIENTS, ITEM_STATUS } from '../constants'
 import { recordPriceChanges } from './PriceChanges'
+import { SKINS } from '../skins'
 
 /** Prices are whole tomans (no decimals, no negatives). */
 const wholeToman = (v: number | null | undefined) => (v === null || v === undefined || (Number.isInteger(v) && v >= 0 && v <= 100_000_000) ? true : 'قیمت باید عددی درست به تومان باشد.')
@@ -188,6 +189,13 @@ export const MenuItems: CollectionConfig = {
               localized: true,
               maxLength: 90,
               label: { fa: 'جمله کوتاه برای ویژه/پیشنهاد', en: 'Special note' },
+            },
+            {
+              // its card's own dress on the menu (skins.ts); empty: its category's
+              name: 'cardSkin',
+              type: 'select',
+              options: SKINS.map(({ value, label }) => ({ value, label })),
+              label: { fa: 'پوسته کارت (خالی: مثل دسته‌اش)', en: 'Card skin (empty: as its category)' },
             },
             {
               name: 'tags',

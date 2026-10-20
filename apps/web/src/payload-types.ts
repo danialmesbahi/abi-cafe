@@ -408,6 +408,25 @@ export interface MenuCategory {
   emblem?:
     ('cup' | 'iced' | 'estekan' | 'pot' | 'bottle' | 'cake' | 'sandwich' | 'dhow' | 'whaleshark' | 'palm') | null;
   ink?: ('clay' | 'tile' | 'ink' | 'palm' | 'vermilion' | 'saffron') | null;
+  cardSkin?:
+    | (
+        | 'auto'
+        | 'house'
+        | 'clay'
+        | 'tile'
+        | 'ink'
+        | 'siniz'
+        | 'walnut'
+        | 'brass'
+        | 'saffron'
+        | 'turquoise'
+        | 'tv'
+        | 'fig'
+        | 'rose'
+        | 'paper'
+        | 'night'
+      )
+    | null;
   visible?: boolean | null;
   /**
    * Meals show only in their hours.
@@ -499,6 +518,24 @@ export interface MenuItem {
   isRecommended?: boolean | null;
   isNew?: boolean | null;
   specialNote?: string | null;
+  cardSkin?:
+    | (
+        | 'house'
+        | 'clay'
+        | 'tile'
+        | 'ink'
+        | 'siniz'
+        | 'walnut'
+        | 'brass'
+        | 'saffron'
+        | 'turquoise'
+        | 'tv'
+        | 'fig'
+        | 'rose'
+        | 'paper'
+        | 'night'
+      )
+    | null;
   tags?: ('hot' | 'cold' | 'caffeine-free' | 'dairy' | 'nuts' | 'gluten' | 'vegan' | 'local')[] | null;
   sortOrder?: number | null;
   seasonal?: boolean | null;
@@ -1524,6 +1561,7 @@ export interface MenuCategoriesSelect<T extends boolean = true> {
   order?: T;
   emblem?: T;
   ink?: T;
+  cardSkin?: T;
   visible?: T;
   meal?: T;
   servedFrom?: T;
@@ -1579,6 +1617,7 @@ export interface MenuItemsSelect<T extends boolean = true> {
   isRecommended?: T;
   isNew?: T;
   specialNote?: T;
+  cardSkin?: T;
   tags?: T;
   sortOrder?: T;
   seasonal?: T;

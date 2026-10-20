@@ -60,6 +60,13 @@ Four materials, each with one job and one share of a screen:
 - **Category inks** (`INKS` in `modules/menu/constants.ts`, the menu room's swatches): six inks of
   one weight, all AA as text on paper: brick, tile blue, ink, siniz teal, walnut, brass. A drawing
   not made yet shows its emblem in navy on a cream disc, the same on every card.
+- **Card skins** (`SKINS` in `modules/menu/skins.ts`, the one source of their colours; the menu
+  room's little-card swatches): fourteen dresses a house card on the menu may wear, chosen per
+  category (by default the one of its ink) and per item. Only colour changes: the frame, the
+  stitched panel, the well, the flag and the + key; never the size or the make. Each is a thing in
+  the café (its six inks, saffron, the turquoise cubbies, the orange TV, the fig, the pink cushion,
+  the printed menu's paper, the blue hour), words stay navy (cream on «شب بندر», the one dark
+  dress) and a unit test keeps every pair AA. No red: it means time. A seasonal card keeps its month.
 - **Feelings** (`MOOD_TAPE`): told apart inside the café's gamut (sea, sky, teals, saffron and
   ochre, walnut, vermilion and coral) by lightness, never by violet, pink or lime.
 - **Exempt:** the seasonal cards' monthly themes (`seasonThemes.module.css`) and the illustrations

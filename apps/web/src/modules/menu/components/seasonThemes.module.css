@@ -201,3 +201,34 @@
   --st-go-base: var(--abi-950);
   --st-halo: rgb(255 255 255 / 0.8);
 }
+
+/* ═══ «پوسته‌ها»: the dresses a house card may wear (modules/menu/skins.ts, the one source of their
+   colours: ItemRow and ItemCard set them on the card as --sk-*). The same frame, stitched panel,
+   well and key, only in another colour of the café: the frame and the panel in it, the stitch, the
+   flag and the + key in its ink. A seasonal card never takes one (it wears its month). */
+.theme[data-theme='house'][data-skin] {
+  --st-deep: var(--sk-frame);
+  --st-sky: var(--sk-panel);
+  --st-lift: color-mix(in srgb, var(--sk-panel) 30%, #fff);
+  --st-line: color-mix(in srgb, var(--sk-key) 30%, transparent);
+  --st-accent: var(--sk-accent);
+  --st-mark: var(--sk-accent);
+  --st-go: var(--sk-key);
+  --st-go-ink: var(--sk-go-ink);
+  --st-go-base: color-mix(in srgb, var(--sk-key) 58%, #000);
+  --st-halo: rgb(255 255 255 / 0.85);
+}
+/* «جوهری»: the logo's navy as the frame round a pale panel */
+.theme[data-theme='house'][data-skin='ink'] {
+  --st-line: rgb(27 37 99 / 0.26);
+}
+/* «شب بندر»: the blue hour over the port, the one dark dress: cream words, the saffron key */
+.theme[data-theme='house'][data-skin='night'] {
+  --st-lift: #2c3a7e;
+  --st-ink: #fbf3dc;
+  --st-soft: rgb(251 243 220 / 0.82);
+  --st-line: rgb(251 243 220 / 0.22);
+  --st-warn: #ffb0a2;
+  --st-go-base: #9a7416;
+  --st-halo: color-mix(in srgb, var(--saffron) 30%, transparent);
+}

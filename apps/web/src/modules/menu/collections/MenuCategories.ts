@@ -3,6 +3,7 @@ import { allow } from '@/modules/identity/access'
 import { revalidateSite } from '@/lib/revalidate'
 import { slugField } from '@/lib/fields/slug'
 import { EMBLEMS, HOUR_RE, INKS, MEALS } from '../constants'
+import { FOLLOW_INK, SKINS } from '../skins'
 
 export const MenuCategories: CollectionConfig = {
   slug: 'menu-categories',
@@ -36,6 +37,14 @@ export const MenuCategories: CollectionConfig = {
         { name: 'emblem', type: 'select', options: [...EMBLEMS], defaultValue: 'cup', label: { fa: 'نقش تمبر', en: 'Stamp emblem' } },
         { name: 'ink', type: 'select', options: INKS.map(({ value, label }) => ({ value, label })), defaultValue: 'clay', label: { fa: 'رنگ جوهر', en: 'Ink colour' } },
       ],
+    },
+    {
+      // the dress its items' cards wear on the menu (skins.ts); «auto» is the one of its ink
+      name: 'cardSkin',
+      type: 'select',
+      options: [{ value: FOLLOW_INK, label: 'هم‌رنگ جوهر دسته' }, ...SKINS.map(({ value, label }) => ({ value, label }))],
+      defaultValue: FOLLOW_INK,
+      label: { fa: 'پوسته کارت‌ها', en: 'Card skin' },
     },
     { name: 'visible', type: 'checkbox', defaultValue: true, label: { fa: 'در منو نمایش داده شود', en: 'Visible' } },
     {

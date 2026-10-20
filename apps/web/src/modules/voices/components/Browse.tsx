@@ -48,13 +48,19 @@ export function Browse({
   playing: boolean
   onPlay: (v: PublicVoice, from: PublicVoice[]) => void
 }) {
-  const [shown, setShown] = useState(PAGE)
   const sections = useMemo(() => sectionsOf(all), [all])
   // what this device has not heard is marked only once it has heard something
   const marks = heard.size > 0
   const sortable = useMemo(() => anyHeard(all), [all])
   const list = useMemo(() => inSection(all, finding.section, sortable ? finding.sort : 'new').filter((v) => matches(v, finding.q)), [all, sortable, finding])
-  useEffect(() => setShown(PAGE), [finding])
+  // a new section or order is a new shelf: the list mounts afresh and its rows are dealt in
+  // (ui/SiteMotion.tsx); a search narrows the same shelf in place. «More» starts over with either,
+  // in the same render, so the rows never show at the old length first.
+  const shelfKey = `${finding.section}|${finding.sort}`
+  const findKey = `${shelfKey}|${finding.q}`
+  const [more, setMore] = useState({ key: findKey, n: PAGE })
+  const shown = more.key === findKey ? more.n : PAGE
+  const setShown = (f: (n: number) => number) => setMore({ key: findKey, n: f(shown) })
 
   // a tape counts as seen once most of its row has been on the screen (the counter's «دیده شده»)
   const shelf = useRef<HTMLOListElement>(null)
@@ -129,7 +135,7 @@ export function Browse({
         </p>
       ) : (
         <>
-          <ol ref={shelf} className={styles.list} data-reveal-kids>
+          <ol key={shelfKey} ref={shelf} className={styles.list} data-reveal-kids>
             {list.slice(0, shown).map((v) => {
               const on = currentId === v.id
               const was = heard.has(v.id)

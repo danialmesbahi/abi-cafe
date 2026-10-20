@@ -21,7 +21,9 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
  *   holds; pictures already there, or eager ones (the hero, the first cards), are never touched,
  *   so nothing waits on this and nothing shifts;
  * - blocks marked data-reveal (and the rows of a data-reveal-kids list) that start below the fold
- *   rise into place when they come into view; rows added later (a «more» key) rise in turn;
+ *   rise into place when they come into view; a list that arrives whole (a new tab of it) deals its
+ *   rows in one after another, rows added at its end (a «more» key) rise in turn, and rows that
+ *   stand in for others in place (a search narrowing) just appear, so typing never flickers;
  * - after a tap on a link, the next page settles in (opacity only: a transform would move the
  *   page's fixed parts).
  * Only attributes React never writes are set (data-settle, data-shown), so re-renders keep them.
@@ -75,7 +77,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
             for (const e of entries) {
               if (!e.isIntersecting) continue
               const el = e.target as HTMLElement
-              el.style.setProperty('--shown-i', String(k++ % 6))
+              el.style.setProperty('--shown-i', String(Math.min(k++, 6)))
               rise(el)
               io!.unobserve(el)
             }
@@ -84,7 +86,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
         )
       : null
     const below = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.94
-    const watchReveal = (el: HTMLElement, i = 0) => {
+    const watchReveal = (el: HTMLElement, i = 0, later = true) => {
       if (!io) return
       // already waiting (the effect ran again, as React's strict mode does): watch it anew
       if (el.dataset.shown === 'wait') return io.observe(el)
@@ -92,26 +94,31 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       if (below(el)) {
         el.dataset.shown = 'wait'
         io.observe(el)
-      } else if (mounted) {
-        // added after the page settled (a «more» key) and already in sight: rises at once
-        el.style.setProperty('--shown-i', String(i % 6))
+      } else if (mounted && later) {
+        // added after the page settled and already in sight: rises at once
+        el.style.setProperty('--shown-i', String(Math.min(i, 6)))
         el.dataset.shown = 'wait'
         requestAnimationFrame(() => requestAnimationFrame(() => rise(el)))
       } else {
         el.dataset.shown = 'there'
       }
     }
-    const watchKids = (list: Element) => {
+    // fresh: the list itself just arrived, so every row in sight is dealt in; otherwise only rows past
+    // the last one already there rise (a «more» key), and rows standing in for others just appear
+    const watchKids = (list: Element, fresh = false) => {
+      const kids = Array.from(list.children).filter((k): k is HTMLElement => k instanceof HTMLElement)
+      let last = -1
+      if (!fresh) kids.forEach((k, j) => k.dataset.shown && (last = j))
       let i = 0
-      for (const kid of Array.from(list.children)) {
-        if (kid instanceof HTMLElement && kid.dataset.shown !== 'in' && kid.dataset.shown !== 'there') watchReveal(kid, i++)
-      }
+      kids.forEach((kid, j) => {
+        if (!kid.dataset.shown) watchReveal(kid, i++, fresh || (last >= 0 && j > last))
+      })
     }
 
     const scan = (root: ParentNode) => {
       root.querySelectorAll<HTMLImageElement>(LATE).forEach(watchImg)
       root.querySelectorAll<HTMLElement>(REVEAL).forEach((el) => watchReveal(el))
-      root.querySelectorAll(KIDS).forEach(watchKids)
+      root.querySelectorAll(KIDS).forEach((list) => watchKids(list, mounted))
     }
     scan(document)
     mounted = true
@@ -123,6 +130,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
           if (!(n instanceof HTMLElement)) return
           if (n.matches(LATE)) watchImg(n as HTMLImageElement)
           if (n.matches(REVEAL)) watchReveal(n)
+          if (n.matches(KIDS)) watchKids(n, true)
           scan(n)
         })
       }

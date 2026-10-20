@@ -100,11 +100,15 @@ Four materials, each with one job and one share of a screen:
 - **Motion**: only transforms and opacity. Things that land overshoot a little (stamp);
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
 - **Arrival** (`ui/SiteMotion.tsx`, public site only): a lazy picture fades in when it lands; one
-  from the media library (an item, a guest's photo) holds its box meanwhile with a faint tide
-  (sky-tinted paper, thin wave lines, breathing), never a grey shimmer. Eager pictures (the hero,
-  the first cards) are never touched. Blocks marked `data-reveal`, and the rows of a
+  from the media library (an item, a guest's photo) holds its box meanwhile with the tide
+  (sky-tinted paper whose rows of waves drift while a light passes over from the start side, so it
+  reads as «on its way»; still with reduced motion), never a grey shimmer. Eager pictures (the
+  hero, the first cards) are never touched. Blocks marked `data-reveal`, and the rows of a
   `data-reveal-kids` list, rise into place as they come into view (only those that start below
-  the fold; rows a «more» key adds rise in turn); after a link the next page settles in
+  the fold; rows a «more» key adds rise in turn). A list that mounts anew (a new tab or order:
+  key the list by it) deals its rows in one after another; rows that stand in for others in the
+  same list (a search narrowing) just appear, so typing never flickers. The rise is a keyframe
+  animation, so a block's own transition or hover can't swallow it. After a link the next page settles in
   (opacity only). Rows rise everywhere a list grows (menu cards, journal, voices, surveys). The
   staff rooms get the same arrival for every picture (not only lazy ones) and the page settling
   in, but nothing rises there. No page-wide loading screens anywhere.

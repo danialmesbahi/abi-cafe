@@ -51,14 +51,18 @@ export function Tray({ showPrices, stock }: { showPrices: boolean; stock?: Map<s
     <>
       <div className={styles.trayBar} data-full={items.length > 0 || undefined} id="abi-tray">
         <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={items.length === 0}>
-          <span className={styles.trayIcon} key={bump} aria-hidden="true" data-tray-target>
-            <svg viewBox="0 0 32 24" width="30" height="22">
+          <span className={styles.trayIcon} aria-hidden="true" data-tray-target>
+            <svg viewBox="0 0 32 24" width="26" height="20">
               <ellipse cx="16" cy="17" rx="14" ry="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
               <path d="M9 14c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="currentColor" strokeWidth="2.2" />
             </svg>
-            <span className={styles.trayCount}>{toFaDigits(count)}</span>
           </span>
           <span className={styles.trayLabel}>سینی من</span>
+          {count > 0 && (
+            <span className={`num ${styles.trayCount}`} key={bump}>
+              {toFaDigits(count)}
+            </span>
+          )}
           {totalText && <span className={`num ${styles.trayTotal}`}>{totalText}</span>}
         </button>
       </div>

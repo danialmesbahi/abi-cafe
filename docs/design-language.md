@@ -15,7 +15,7 @@ out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 | The whale-shark and dhow stamps on the paper menu, the whale-tail necklace, the logo's little fish | the pattern family (`design/patterns/`): «دریای آبی» on the staff wall, «دفترچه‌ی کافه» (estekan, cup, bean, steam) kept for the next surface that needs it, «لنج» behind a drink and on the homepage plates. Hand-scattered, faint (≈0.3), never a grid and never a star |
 | Cobalt ceiling light frames | the navy frame of the flavour map, the barista card, the footer's light frame |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
-| Red rotary telephone | the voice recorder, and the red of time: «الان», the season's signal, the tray's count |
+| Red rotary telephone | the voice recorder, and the red of time: «الان», the season's signal |
 | «آبی منتظرته» (the café's own line) | the homepage headline, editable. Above it, inside the same `<h1>`, the fixed chip «کافه هنری در بوشهر» (its dot is the hour: dawn, sun, golden, crescent), so search engines read who and where once. Then one short line (the manager's, never repeating café or city) and the two keys: chip, title, line, keys, nothing more |
 | The walls: expressionist portraits on saffron, cobalt and vermilion grounds in black frames; white-matted frames; track lights (`design/references/11.jpg`) | the accent inks (saffron, cobalt, vermilion) and the spotlight wall |
 | Live-edge walnut slab tables, a cream and a red rotary phone, a brass lamp, a ceramic head with fish, a fiddle-leaf fig, a walnut bookcase with turquoise cubbies, an orange retro TV, a leather suitcase, a palm painting (`design/references/9.jpg`, `10.jpg`, `12.jpg`–`14.jpg`) | warm accents (walnut, brass, cream) and the objects future rooms and scenes can draw from |
@@ -51,7 +51,7 @@ Four materials, each with one job and one share of a screen:
 | Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (the one warm off-white for faces, bars, ghost keys), `--cream`, `--sand` |
 | Blue | ~30% | the café itself | `--abi-900` ink for words and lines, `--abi-700`/`--abi-600` frames and links, sky fields and the menu's cards |
 | Saffron | ~8% | warmth and light | `--saffron` as a fill or a dot (never text: 1.9:1), `--brass` when it has to be words |
-| The phone's red | ~2% | time and voice only | `--red`/`--red-ink`: «الان», «فقط این فصل» and the last days, the tray's count, the «ویژه» stamp, leaving a voice, errors |
+| The phone's red | ~2% | time and voice only | `--red`/`--red-ink`: «الان», «فقط این فصل» and the last days, the «ویژه» stamp, leaving a voice, errors |
 
 - **Words in ink, meaning in a dot.** Labels stay navy; their meaning sits in a small dot beside
   them: «داغ» a saffron dot, «سرد» a sky dot. Red never decorates and never marks a category.
@@ -326,7 +326,9 @@ Four materials, each with one job and one share of a screen:
   own. Swiped by hand past the café's last category, the track turns to breakfast; once the page
   scrolls, the bar follows the page again. Under the thumb, between the back-to-top key and the
   mini player and on their line, sits **the dock**: a small signboard with the flavour map, the die
-  (its count when moods are on) and the tray (its navy key, asleep while empty, its count in red).
+  (its count when moods are on) and the tray (its navy key, the height of the round keys, asleep while empty; its count a cream coin
+  inside the key, never red. On a desktop the same compact key floats at the bottom while the tray
+  holds something, the total after a thin rule, no pill of its own).
   A search started far down the page brings its results up under the bar. On a desktop
   (from 1000px) it is a side menu on the start side (the right) that stays beside the menu while
   the page scrolls (it scrolls on its own if taller than the screen), the categories as a list

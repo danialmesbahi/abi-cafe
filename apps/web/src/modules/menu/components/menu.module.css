@@ -661,7 +661,7 @@
     animation: roll 650ms var(--ease-stamp);
   }
   /* the tray in the middle: its navy key, a pill as high as the round keys; asleep while empty,
-     its count in red once something is on it */
+     its count a cream coin once something is on it */
   .dockBoard .trayBar.trayBar {
     position: static;
     display: contents;
@@ -688,29 +688,13 @@
     box-shadow: 0 0 0 var(--abi-950);
   }
   .dockBoard .trayBtn:disabled {
+    border-color: transparent;
     background: var(--cream-soft);
     color: rgb(27 37 99 / 0.55);
     box-shadow:
       0 0 0 2px rgb(27 37 99 / 0.35),
       0 4px 0 2px rgb(27 37 99 / 0.2);
     cursor: default;
-  }
-  .dockBoard .trayIcon {
-    width: 28px;
-    height: 28px;
-    background: none;
-    color: inherit;
-  }
-  .dockBoard .trayIcon svg {
-    width: 26px;
-    height: 20px;
-  }
-  .dockBoard .trayCount {
-    top: -10px;
-    inset-inline-end: -8px;
-  }
-  .dockBoard .trayBtn:disabled .trayCount {
-    display: none;
   }
   .dockBoard .trayLabel {
     flex: none;
@@ -1942,66 +1926,57 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  width: min(100%, 26rem);
-  min-height: 60px;
-  padding-inline: 0.6rem 1.2rem;
-  border: 0;
+  gap: 8px;
+  min-height: 52px;
+  padding-inline: 12px 16px;
+  border: 2px solid var(--abi-900);
   border-radius: var(--r-pill);
   background: var(--abi-900);
   color: var(--cream);
   font: inherit;
+  font-size: 0.85rem;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow:
-    0 0 0 4px var(--paper),
-    0 18px 36px -14px rgb(14 18 56 / 0.8);
 }
 .trayIcon {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--abi-400);
-  color: var(--abi-950);
+  width: 28px;
+  height: 28px;
+}
+/* the count: a cream coin inside the key (red is for time and voice); it hops once per new item */
+.trayCount {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 5px;
+  border-radius: var(--r-pill);
+  background: var(--cream);
+  color: var(--abi-900);
+  font-size: 0.8rem;
+  line-height: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trayIcon {
+  .trayCount {
     animation: bump 480ms var(--ease-stamp);
   }
 }
 @keyframes bump {
   30% {
-    transform: scale(1.25) rotate(-8deg);
+    transform: scale(1.3);
   }
 }
-.trayCount {
-  position: absolute;
-  top: -4px;
-  inset-inline-end: -4px;
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding-inline: 4px;
-  border-radius: 11px;
-  background: var(--red);
-  color: #fff;
-  font-size: 0.75rem;
-  border: 2px solid var(--abi-900);
-}
 .trayLabel {
-  flex: 1;
-  text-align: start;
+  flex: none;
 }
+/* the total: plain words after a thin rule, no pill of its own */
 .trayTotal {
-  padding: 0.25rem 0.8rem;
-  border-radius: var(--r-pill);
-  background: var(--cream);
-  color: var(--abi-900);
-  font-size: var(--step--1);
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid rgb(244 229 191 / 0.3);
+  font-weight: 600;
+  opacity: 0.8;
 }
 .toast {
   position: fixed;
@@ -2343,8 +2318,7 @@
 .trayBtn {
   box-shadow:
     0 var(--depth) 0 var(--base),
-    0 0 0 4px var(--paper),
-    0 18px 36px -14px rgb(14 18 56 / 0.8);
+    0 8px 14px -8px rgb(14 18 56 / 0.55);
 }
 .add:hover {
   transform: translateY(-2px);
@@ -2354,8 +2328,7 @@
   transform: translateY(-2px);
   box-shadow:
     0 calc(var(--depth) + 2px) 0 var(--base),
-    0 0 0 4px var(--paper),
-    0 20px 36px -14px rgb(14 18 56 / 0.8);
+    0 10px 16px -8px rgb(14 18 56 / 0.55);
 }
 .add:active {
   transform: translateY(var(--depth));
@@ -2366,7 +2339,6 @@
   transform: translateY(var(--depth));
   box-shadow:
     0 0 0 var(--base),
-    0 0 0 4px var(--paper),
-    0 10px 24px -14px rgb(14 18 56 / 0.8);
+    0 4px 10px -8px rgb(14 18 56 / 0.55);
   transition-duration: 70ms;
 }

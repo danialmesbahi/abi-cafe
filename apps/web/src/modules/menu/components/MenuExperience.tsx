@@ -923,27 +923,26 @@ export function MenuExperience({
                           <img src={`${MEAL_ART[g.key]}-1.webp`} srcSet={`${MEAL_ART[g.key]}-1-sm.webp 800w, ${MEAL_ART[g.key]}-1.webp 1600w`} sizes="(min-width: 1000px) 60rem, 100vw" alt="" width={1600} height={533} loading="lazy" decoding="async" />
                         </span>
                       )}
-                      {/* the meal's place card, set down on its own table */}
-                      <div className={styles.mealCard}>
-                        <MealGlyph meal={g.key as Meal} />
-                        <div>
-                          <h2 className={styles.mealTitle}>{g.label}</h2>
-                          <p>
-                            {g.meal ? (
-                              g.meal.open ? (
-                                <>
-                                  <span className={styles.mealOpen}>الان سرو می‌شود</span> • تا ساعت {hourFa(g.meal.to)}
-                                </>
-                              ) : (
-                                `${g.meal.tomorrow ? 'فردا ' : ''}${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)} • الان سرو نمی‌شود`
-                              )
+                      {/* the meal's name band, in its own table's deepest tone, the drawing settling into it */}
+                      <div className={styles.mealBand}>
+                        <h2 className={styles.mealTitle}>
+                          <MealGlyph meal={g.key as Meal} />
+                          {g.label}
+                        </h2>
+                        <p className={styles.mealHours}>
+                          {g.meal ? (
+                            g.meal.open ? (
+                              <>
+                                <span className={styles.mealOpen}>الان سرو می‌شود</span> • تا ساعت {hourFa(g.meal.to)}
+                              </>
                             ) : (
-                              'از صبح تا شب'
-                            )}
-                          </p>
-                        </div>
+                              `${g.meal.tomorrow ? 'فردا ' : ''}${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)} • الان سرو نمی‌شود`
+                            )
+                          ) : (
+                            'از صبح تا شب'
+                          )}
+                        </p>
                       </div>
-                      {g.meal?.open && <span className={styles.mealNow}>الان</span>}
                     </header>
                   )}
                   {g.categories.map((c) => {
@@ -956,17 +955,17 @@ export function MenuExperience({
               return (
                 <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} data-meal={g.meal ? g.key : undefined} aria-labelledby={`h-${c.slug}`}>
                   <span id={c.slug} className={styles.anchor} aria-hidden="true" />
-                  {/* the category's own little drawing on a coaster beside its name: a small kicker, the title in Lalezar, its line under it */}
+                  {/* the category's own little drawing on a paper tile beside its name, how many under the name, its line under both */}
                   <header className={styles.sectionHead}>
                     <span className={styles.sectionDisc} aria-hidden="true">
-                      {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="52px" /> : <Emblem name={c.emblem} size={24} />}
+                      {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="48px" /> : <Emblem name={c.emblem} size={22} />}
                     </span>
-                    <p className={`kicker ${styles.sectionKicker}`}>
-                      {[grouped ? g.label : null, c.items.length > 0 ? (filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)}` : `${toFaDigits(c.items.length)} مورد`) : null].filter(Boolean).join(' • ')}
-                    </p>
                     <h2 id={`h-${c.slug}`} className={`display ${styles.sectionTitle}`}>
                       {c.title}
                     </h2>
+                    {c.items.length > 0 && (
+                      <p className={styles.sectionCount}>{filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)} مورد` : `${toFaDigits(c.items.length)} مورد`}</p>
+                    )}
                     {c.intro && <p className={styles.sectionIntro}>{c.intro}</p>}
                   </header>
 

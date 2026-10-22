@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-22)
 
 ## Corpus Check
-- 494 files · ~287,392 words
+- 494 files · ~287,414 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 82 file(s) not represented in the graph (top: .css 69, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `76f0bd0f`
+- Built from commit: `51afe214`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -703,17 +703,17 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `VoiceRecorder.tsx`, `serverErrors.ts`, `CardStamp.tsx`, `Gramophone.tsx`, `WaysTable.tsx`, `members/server.ts`, `actor`, `journal/[slug]/page.tsx`, `toFaDigits`, `Stats.tsx`, `MusicRoom.tsx`, `toFaDigits`, `[locale]/menu/page.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `useToast`, `ItemSheet.tsx`, `faNum`, `engine/page.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `counter/page.tsx`, `route.tsx`, `surveys/queries.ts`, `trayStore.ts`, `react`, `season.ts`, `MenuDesk.tsx`, `react`, `requireStaff`, `security.ts`, `SailNav.tsx`, `config.ts`, `web/package.json`, `SurveyRunner.tsx`, `menu/route.ts`, `counter/actions.ts`, `relativeUrl`, `RecordFlow.tsx`, `PhoneCorner.tsx`, `TicketBooth.tsx`, `passes.ts`, `keys.ts`, `next.config.ts`, `InstagramShelf.tsx`, `(payload)/layout.tsx`, `SectionGate.tsx`, `tehranDate`, `state.ts`, `[locale]/page.tsx`, `EngineRoom.tsx`, `SignboardRoom.tsx`, `sitemap.ts`, `engine/server.ts`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.227) - this node is a cross-community bridge._
+  _High betweenness centrality (0.226) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08961038961038961 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `VoiceRecorder.tsx`, `Gramophone.tsx`, `CardStamp.tsx`, `WaysTable.tsx`, `actor`, `journal/[slug]/page.tsx`, `toFaDigits`, `Stats.tsx`, `HallView.tsx`, `MusicRoom.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `next`, `useToast`, `ItemSheet.tsx`, `faNum`, `engine/page.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `trayStore.ts`, `season.ts`, `MenuDesk.tsx`, `Booth.tsx`, `react`, `requireStaff`, `SailNav.tsx`, `config.ts`, `web/package.json`, `SurveyRunner.tsx`, `counter/actions.ts`, `RecordFlow.tsx`, `PhoneCorner.tsx`, `TicketBooth.tsx`, `Insights.tsx`, `keys.ts`, `(payload)/layout.tsx`, `tehranDate`, `[locale]/page.tsx`, `EngineRoom.tsx`, `SignboardRoom.tsx`, `RichText.tsx`, `mentions.ts`, `Shelves.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **Should `instagramFeed.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.14039408866995073 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `actor` to `members/server.ts`, `journal/[slug]/page.tsx`, `Stats.tsx`, `boot.ts`, `MusicRoom.tsx`, `toFaDigits`, `[locale]/menu/page.tsx`, `llms.ts`, `WritingDesk.tsx`, `PricesRoom.tsx`, `next`, `engine/page.tsx`, `PhoneCorner.tsx`, `counter/page.tsx`, `route.tsx`, `surveys/queries.ts`, `react`, `requireStaff`, `security.ts`, `voices/data.ts`, `counter/actions.ts`, `relativeUrl`, `menu/actions.ts`, `TicketBooth.tsx`, `passes.ts`, `keys.ts`, `contracts/src/index.ts`, `tehranDate`, `[locale]/page.tsx`, `SignboardRoom.tsx`, `sitemap.ts`, `menu/queries.ts`, `mentions.ts`, `Shelves.tsx`, `engine/server.ts`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

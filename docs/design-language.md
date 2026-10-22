@@ -372,8 +372,11 @@ Four materials, each with one job and one share of a screen:
   phone the open slip holds the page still (`lib/scrollLock.ts`). Focus rings are for the
   keyboard only (html[data-keys], `ui/AppFeel`): a tap never leaves a rim. A drink with choices raises the **barista's order slip** from its + (the drink
   on its plate and its name at the head, then one row per choice of even tiles, the site's
-  `.toggle` keys with what each adds under its name, rows parted by fine rules, and one navy
-  `.btn` «روی سینی» with the total); on a phone it is a sheet from the bottom with a grip over a
+  `.toggle` keys with what each adds under its name, rows parted by fine rules, and one
+  `.btn` «روی سینی» with the total). The slip is a piece of its card and wears that card's dress
+  (its skin or its month, the `--st-*` colours): the same frame round the same stitched panel, the
+  card's ink for its words, its tiles and key in the card's key colour (`--st-face` is a tile's face
+  off); on a phone it is a sheet from the bottom with a grip over a
   dimmed page, with a mouse it stands
   over the key. + puts one on the table's **tray** (it flies there); the tray
   becomes a big card to show the barista. A **flavour map** (strong ↔ gentle × bitter ↔ sweet)

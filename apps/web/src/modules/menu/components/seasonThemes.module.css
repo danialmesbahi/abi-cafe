@@ -16,6 +16,7 @@
      --st-go*     the key «تا هست، بچشش» (face, word, base)
      --st-halo    the soft light behind the drink
      --st-lift    the panel's lighter top
+     --st-face    a key's face on the panel, off (the + key's choices, ChoicePop)
    Light skies take the café's navy ink, dark skies cream words; every pair keeps AA contrast. */
 .theme {
   --st-sky: #24316f;
@@ -35,6 +36,7 @@
   /* the panel's top, where the garland's light falls (a dark sky stays itself, so its light
      words keep their contrast) */
   --st-lift: var(--st-sky);
+  --st-face: color-mix(in srgb, var(--st-deep) 70%, transparent);
 }
 
 /* light skies: navy ink */
@@ -56,6 +58,7 @@
   --st-warn: #a8231b;
   --st-halo: rgb(255 255 255 / 0.62);
   --st-lift: color-mix(in srgb, var(--st-sky) 82%, #fff);
+  --st-face: color-mix(in srgb, var(--st-lift) 40%, #fff);
 }
 
 /* ─── spring: Nowruz greens, Damask roses, apricots, the bitter-orange blossom */
@@ -200,6 +203,7 @@
   --st-go-ink: var(--cream);
   --st-go-base: var(--abi-950);
   --st-halo: rgb(255 255 255 / 0.8);
+  --st-face: #fff;
 }
 
 /* ═══ «پوسته‌ها»: the dresses a house card may wear (modules/menu/skins.ts, the one source of their
@@ -217,6 +221,7 @@
   --st-go-ink: var(--sk-go-ink);
   --st-go-base: color-mix(in srgb, var(--sk-key) 58%, #000);
   --st-halo: rgb(255 255 255 / 0.85);
+  --st-face: color-mix(in srgb, var(--sk-panel) 40%, #fff);
 }
 /* «جوهری»: the logo's navy as the frame round a pale panel */
 .theme[data-theme='house'][data-skin='ink'] {
@@ -230,5 +235,6 @@
   --st-line: rgb(251 243 220 / 0.22);
   --st-warn: #ffb0a2;
   --st-go-base: #9a7416;
+  --st-face: #182158;
   --st-halo: color-mix(in srgb, var(--saffron) 30%, transparent);
 }

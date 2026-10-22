@@ -86,6 +86,27 @@ test.describe('QR → menu', () => {
   })
 })
 
+test.describe('this hour', () => {
+  test('the hour’s drinks are the menu’s own cards: + puts one on the tray, the card opens it', async ({ page }) => {
+    await page.goto('/menu?hour=noon')
+    const shelf = page.locator('section[aria-labelledby="picks-title"]')
+    await expect(shelf.getByRole('heading', { level: 2, name: 'پیشنهاد این ساعت' })).toBeVisible()
+    await expect(shelf).toContainText('تا ساعت ۴ عصر')
+    const picks = shelf.locator('article[data-pick]')
+    await expect(picks.first()).toBeVisible()
+
+    const plain = picks.filter({ has: page.getByRole('button', { name: /^افزودن .* به سینی$/ }) }).first()
+    const slug = (await plain.getAttribute('data-pick'))!
+    await plain.getByRole('button', { name: /^افزودن .* به سینی$/ }).click()
+    await expect(page.getByRole('status')).toContainText('روی سینی رفت')
+    await expect(shelf.locator(`article[data-pick="${slug}"]`).getByRole('group')).toBeVisible()
+
+    await shelf.locator(`article[data-pick="${slug}"] button[aria-haspopup="dialog"]`).click()
+    await expect(page).toHaveURL(new RegExp(`item=${slug}`))
+    await expect(page.getByRole('dialog').first()).toBeVisible()
+  })
+})
+
 test.describe('the tray', () => {
   test('add from a card and from an item card, change quantity, show the barista, survives reload', async ({ page }) => {
     await page.goto('/menu')
@@ -93,13 +114,15 @@ test.describe('the tray', () => {
     const tray = page.locator('#abi-tray button')
     await expect(tray).toBeDisabled()
 
-    await page.getByRole('button', { name: 'افزودن هات چاکلت به سینی' }).click()
+    // the category's own cards (the hour's shelf may hold the same drinks: those are data-pick)
+    const cards = page.locator('article[data-slug]')
+    await cards.getByRole('button', { name: 'افزودن هات چاکلت به سینی' }).click()
     await expect(page.getByRole('status')).toContainText('هات چاکلت روی سینی رفت')
     await expect(tray).toBeVisible()
     await expect(tray).toBeEnabled()
 
     // A drink with choices asks first, in a small card risen from its + key.
-    await page.getByRole('button', { name: 'انتخاب‌های اسپرسو' }).click()
+    await cards.getByRole('button', { name: 'انتخاب‌های اسپرسو' }).click()
     const pop = page.getByRole('dialog', { name: 'انتخاب‌های اسپرسو' })
     await expect(pop).toBeVisible()
     await expect(pop.getByRole('button', { name: '۱۰۰ عربیکا' })).toHaveAttribute('aria-pressed', 'true')

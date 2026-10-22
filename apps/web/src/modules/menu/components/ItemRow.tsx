@@ -26,6 +26,9 @@ const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength 
  * Every card is the same size, a seasonal one included (seasonRowClass), so every drawing stands in
  * the same place: the words keep fixed lines (itemRow.module.css, --h). Once it is on the tray
  * the key becomes − count + (a drink with choices keeps its key, which opens the order slip, and shows how many are on the tray). Same props as ItemCard.
+ * `stand` stands the same card up for a shelf (the hour's picks): the well on top, then the name,
+ * its taste and the foot; it is marked data-pick, not data-slug, so «the card of a drink» stays the
+ * one in its category.
  */
 export function ItemRow({
   item,
@@ -36,6 +39,7 @@ export function ItemRow({
   eager,
   why,
   closed,
+  stand,
 }: {
   item: MenuItemVM
   emblem: EmblemKey
@@ -45,6 +49,8 @@ export function ItemRow({
   eager?: boolean
   why?: string[]
   closed?: string
+  /** stood up (the menu's «پیشنهاد این ساعت»): the well on top, the name, its taste and the foot */
+  stand?: boolean
 }) {
   const price = showPrices ? formatPrice(item.price) : null
   const soldOut = item.status === 'soldOut'
@@ -71,7 +77,7 @@ export function ItemRow({
 
   return (
     <li className={styles.li}>
-      <article ref={rowRef} className={`${styles.row} ${item.season ? seasonRowClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={item.slug}>
+      <article ref={rowRef} className={`${styles.row} ${stand ? styles.stand : ''} ${item.season ? seasonRowClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={stand ? undefined : item.slug} data-pick={stand ? item.slug : undefined}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-fly>
             {item.image ? (

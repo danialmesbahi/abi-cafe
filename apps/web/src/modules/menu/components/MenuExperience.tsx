@@ -12,6 +12,7 @@ import { ItemCard } from './ItemCard'
 import { ItemRow } from './ItemRow'
 import { ItemSheet } from './ItemSheet'
 import { DieCard } from './DieCard'
+import { HourPicks } from './HourPicks'
 import { MenuHero, type Daypart } from './MenuHero'
 import { SeasonTile } from './SeasonFeature'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
@@ -36,11 +37,11 @@ const MEAL_ART: Record<string, string | undefined> = {
   dinner: '/brand/meals/dinner',
 }
 
-const DAYPART: Record<Daypart, { hello: string; line: string }> = {
-  morning: { hello: 'صبح بخیر', line: 'برای بیدار شدن' },
-  noon: { hello: 'ظهر بخیر', line: 'برای خنک شدن' },
-  evening: { hello: 'عصر بخیر', line: 'برای عصرِ آرام' },
-  night: { hello: 'شب بخیر', line: 'بی‌کافئین، برای خواب راحت' },
+const DAYPART: Record<Daypart, { hello: string; line: string; until: string }> = {
+  morning: { hello: 'صبح بخیر', line: 'برای بیدار شدن', until: 'تا ساعت ۱۱ صبح' },
+  noon: { hello: 'ظهر بخیر', line: 'برای خنک شدن', until: 'تا ساعت ۴ عصر' },
+  evening: { hello: 'عصر بخیر', line: 'برای عصرِ آرام', until: 'تا ساعت ۷ شب' },
+  night: { hello: 'شب بخیر', line: 'بی‌کافئین، برای خواب راحت', until: 'تا صبح' },
 }
 
 /** Bushehr's own day: morning till 11, noon till 4, the late afternoon till 7 (sunset), then night. */
@@ -874,32 +875,19 @@ export function MenuExperience({
             </section>
           )}
 
-          {/* ─────────── this hour: the drinks that suit it, small cards on a shelf you swipe */}
+          {/* ─────────── this hour: the drinks that suit it, the menu's own cards stood up on a shelf (HourPicks) */}
           {/* The strip keeps its place in the first HTML (no layout shift); the drinks fill in once the hour is known. */}
           {!filtering && canPick && (part === null || picks.length > 0) && (
-            <section className={styles.picks} aria-labelledby="picks-title" aria-busy={part === null || undefined}>
-              <div className="wrap">
-                <p className="kicker">{part ? DAYPART[part].line : ' '}</p>
-                <h2 id="picks-title" className={`display ${styles.picksTitle}`}>
-                  پیشنهاد این ساعت
-                </h2>
-              </div>
-              <ul className={styles.picksList}>
-                {part === null
-                  ? Array.from({ length: 5 }, (_, k) => <li key={k} aria-hidden="true" className={styles.pickGhost} />)
-                  : picks.map((it, k) => (
-                      <li key={it.slug} style={{ '--i': k } as React.CSSProperties}>
-                        <button type="button" className={styles.pick} onClick={() => openItem(it.slug, 'picks')}>
-                          <span className={styles.pickArt} aria-hidden="true">
-                            <Image src={it.image!.src} alt="" width={240} height={240} sizes="120px" />
-                          </span>
-                          <span className={styles.pickName}>{it.title}</span>
-                          {settings.showPrices && formatPrice(it.price) && <span className={`num ${styles.pickPrice}`}>{formatPrice(it.price)}</span>}
-                        </button>
-                      </li>
-                    ))}
-              </ul>
-            </section>
+            <HourPicks
+              part={part}
+              line={part ? DAYPART[part].line : ''}
+              until={part ? DAYPART[part].until : ''}
+              picks={picks}
+              emblemOf={emblemOf}
+              showPrices={settings.showPrices}
+              onOpen={(s) => openItem(s, 'picks')}
+              onAdd={quickAdd}
+            />
           )}
 
           <div className={`wrap ${styles.sections}`}>

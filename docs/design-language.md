@@ -349,7 +349,12 @@ Four materials, each with one job and one share of a screen:
   rules, only on a lower crown and floor; in the stitched panel the name in Lalezar, the season on
   its ribbon with the red signal and its last day, the drink at the end; its own design, kept as
   it is when the cards below change),
-  and **«پیشنهاد این ساعت»** (hidden while moods are on). Every head on the menu is the homepage's:
+  and **«پیشنهاد این ساعت»** (hidden while moods are on; `HourPicks`, chosen 2026-10-22): the
+  banners' navy name strip (the hour's sign in a saffron disc, the title in Lalezar, at its end
+  until when with the phone's red dot and why), then the hour's drinks as the menu's very cards
+  stood up (`ItemRow` `stand`: the same dress, well, taste, price and + key, tray and order slip; no
+  «تومان», too narrow beside the key), a shelf you swipe on a phone, one row once wide.
+  Every other head on the menu is the homepage's:
   a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
   Lalezar (`.display`), its line under it.
   Then the categories: every drink is a **horizontal card** (`ItemRow`, chosen 2026-10-15 over

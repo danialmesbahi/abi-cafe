@@ -298,9 +298,10 @@ Four materials, each with one job and one share of a screen:
   above (the café's wool runner, the breakfast's gingham, the dinner's walnut slab; `/brand/meals/*`,
   3:1, at least 108px and at most 240px tall, a wide desktop column trimming the table's far edges),
   over a name band in that table's own deepest tone (honey wood, gingham cobalt, night walnut) that
-  the drawing's near edge fades into: the meal's sign and name in Lalezar at the start, its hours at
-  the end. A hairline frame and a soft shadow, no thick outline and nothing laid over the drawing.
-  Each category under it opens with its own little drawing on a small cream tile beside its name,
+  the drawing's near edge fades into: the meal's sign in a small ring of light and its name in
+  Lalezar at the start, its hours on a quiet chip at the end (outlined when out of hours). A hairline frame and a soft shadow, no thick outline and nothing laid over the drawing.
+  Each category under it opens with its own little drawing on a small tile beside its name (cream,
+  the breakfast's sky, the dinner's lamp-cream),
   how many under the name («۴ مورد», never joined to the meal's name with «•»), its line under both.
   The meal being served now comes first (a red dot and «الان سرو می‌شود • تا ساعت ۱۲» in the band),
   then the café («از صبح تا شب»), then the meals out of their hours

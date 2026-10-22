@@ -766,8 +766,16 @@
   content: '';
   position: absolute;
   inset: auto 0 0;
-  block-size: 32%;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--mh-band) 55%, transparent) 55%, var(--mh-band));
+  block-size: 28%;
+  /* eased, so the drawing gives way slowly and the band never starts at a line */
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--mh-band) 12%, transparent) 30%,
+    color-mix(in srgb, var(--mh-band) 45%, transparent) 60%,
+    color-mix(in srgb, var(--mh-band) 85%, transparent) 85%,
+    var(--mh-band)
+  );
   pointer-events: none;
 }
 .mealArt img {
@@ -782,30 +790,41 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.15rem 1rem;
-  padding-block: 0.55rem 0.7rem;
-  padding-inline: 1rem;
+  gap: 0.35rem 1rem;
+  min-block-size: 56px;
+  padding-block: 0.5rem 0.6rem;
+  padding-inline: 0.75rem 0.9rem;
 }
 .mealTitle {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.45rem, 5.4vw, 1.75rem);
-  line-height: 1.2;
+  font-size: clamp(1.5rem, 5.6vw, 1.8rem);
+  line-height: 1.1;
 }
+/* the meal's sign in a small ring of its own light */
 .mealTitle svg {
+  box-sizing: content-box;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
+  padding: 7px;
+  border-radius: 50%;
   color: var(--mh-sign);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
 }
+/* its hours on a quiet chip at the band's far end */
 .mealHours {
+  padding: 0.15rem 0.7rem;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.09);
   font-size: var(--step--1);
   font-weight: 700;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--mh-text) 80%, transparent);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--mh-text) 86%, transparent);
 }
 /* the meal being served: a red dot and its words, the phone's red for time, lit for the dark band */
 .mealOpen {
@@ -840,14 +859,22 @@
 .mealHead[data-closed] .mealTitle svg {
   opacity: 0.7;
 }
+.mealHead[data-closed] .mealHours {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
 /* the first category under a meal sits closer to its frame */
 .mealHead + .section {
-  padding-block-start: var(--s4);
+  padding-block-start: var(--s3);
 }
 @media (min-width: 700px) {
   .mealBand {
-    padding-block: 0.7rem 0.8rem;
-    padding-inline: 1.4rem;
+    min-block-size: 64px;
+    padding-block: 0.6rem 0.7rem;
+    padding-inline: 1rem 1.2rem;
+  }
+  .mealTitle {
+    font-size: 2rem;
   }
 }
 
@@ -1227,9 +1254,18 @@
   flex: none;
   border-radius: 14px;
   background: var(--cream-soft);
-  box-shadow: 0 0 0 1px rgb(27 37 99 / 0.12);
+  box-shadow:
+    0 0 0 1px rgb(27 37 99 / 0.1),
+    0 6px 10px -8px rgb(14 18 56 / 0.45);
   color: var(--abi-700);
   overflow: hidden;
+}
+/* a kitchen meal's categories take their tile from its table: the breakfast's sky, the dinner's lamp */
+.section[data-meal='breakfast'] .sectionDisc {
+  background: var(--abi-100);
+}
+.section[data-meal='dinner'] .sectionDisc {
+  background: var(--cream);
 }
 .sectionDisc img {
   width: 48px;

@@ -128,4 +128,9 @@
       display: none;
     }
   }
+  @container (max-width: 650px) {
+    .list > li:nth-child(n + 4) {
+      display: none;
+    }
+  }
 }

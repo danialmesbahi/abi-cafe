@@ -60,10 +60,15 @@
 @container (min-width: 700px) {
   .bento {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    /* two equal rows, every cell stretched to them: the big post's edges meet the rows beside it
+       even when the card is taller than a 3:4 post */
+    grid-template-rows: 1fr 1fr;
     gap: 1rem;
   }
-  .big {
+  .bento > * {
+    place-self: stretch;
+  }
+  .post.big {
     grid-column: 1;
     grid-row: 1 / 3;
     aspect-ratio: auto;
@@ -82,6 +87,7 @@
 /* no posts on the shelf yet: the card alone, at a reading width */
 .alone {
   grid-template-columns: minmax(0, 26rem);
+  grid-template-rows: auto;
 }
 .alone .card {
   grid-column: 1;

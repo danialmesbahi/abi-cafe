@@ -943,16 +943,17 @@ export function MenuExperience({
               return (
                 <section key={c.slug} id={`cat-${c.slug}`} className={styles.section} data-ink={c.ink} data-meal={g.meal ? g.key : undefined} aria-labelledby={`h-${c.slug}`}>
                   <span id={c.slug} className={styles.anchor} aria-hidden="true" />
-                  {/* the category's own little drawing on a paper tile beside its name, how many under the name, its line under both */}
+                  {/* the category's own little drawing standing alone beside its name, a hairline running on to how many, its line under the name */}
                   <header className={styles.sectionHead}>
-                    <span className={styles.sectionDisc} aria-hidden="true">
-                      {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="48px" /> : <Emblem name={c.emblem} size={22} />}
+                    <span className={styles.sectionArt} aria-hidden="true">
+                      {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="44px" /> : <Emblem name={c.emblem} size={26} />}
                     </span>
                     <h2 id={`h-${c.slug}`} className={`display ${styles.sectionTitle}`}>
                       {c.title}
                     </h2>
+                    <span className={styles.sectionRule} aria-hidden="true" />
                     {c.items.length > 0 && (
-                      <p className={styles.sectionCount}>{filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)} مورد` : `${toFaDigits(c.items.length)} مورد`}</p>
+                      <p className={`num ${styles.sectionCount}`}>{filtering ? `${toFaDigits(fitting.length)} از ${toFaDigits(c.items.length)}` : `${toFaDigits(c.items.length)} مورد`}</p>
                     )}
                     {c.intro && <p className={styles.sectionIntro}>{c.intro}</p>}
                   </header>

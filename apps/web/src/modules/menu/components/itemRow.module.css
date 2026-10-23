@@ -445,15 +445,17 @@
 
 /* ─── stood up (the hour's picks, `stand`): the same card, its well across the top, then the name,
    its taste and the foot; every card on the shelf as tall as the tallest, the foot at the bottom.
+   The well, the words and the key keep the same --in as every card, so the key clears the stitch.
    (Two classes, so it holds over the sizes below.) */
 .row.stand {
   --tile: 100%;
-  --h: 124px;
-  --in: 14px;
+  --h: 118px;
+  --in: 20px;
   --gap: 10px;
   --key: 38px;
 }
 .row.row.row.stand > .hit {
+  container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
 }
@@ -475,9 +477,10 @@
   flex: 1 0 auto;
   padding-block: 2px 8px;
 }
-/* a shelf card is too narrow for «تومان» beside the key: the bare price, as on a chalkboard */
+/* a shelf card is too narrow for «تومان» beside the key: the bare price, as on a chalkboard, a step
+   smaller on the narrowest shelf card (six in a row beside the side rail) so it never reaches the key */
 .stand .price {
-  font-size: 1.02rem;
+  font-size: min(1.02rem, 9.5cqi);
 }
 .stand .price small {
   display: none;

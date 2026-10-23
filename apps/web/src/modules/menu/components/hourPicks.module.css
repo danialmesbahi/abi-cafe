@@ -60,7 +60,8 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--red) 32%, transparent);
 }
 
-/* the shelf: cards you swipe on a phone, one beside the other */
+/* the shelf: cards you swipe on a phone, one beside the other; it only ever moves sideways (an
+   up-and-down swipe on it scrolls the page) */
 .list {
   list-style: none;
   display: flex;
@@ -70,6 +71,8 @@
   padding-block: 1rem 0.6rem;
   padding-inline: max(var(--gutter), calc((100% - 76rem) / 2));
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
@@ -79,7 +82,7 @@
 }
 .list > li {
   flex: none;
-  width: 160px;
+  width: 172px;
   scroll-snap-align: start;
 }
 /* the same size as a card, so nothing moves when the hour's drinks arrive */
@@ -93,21 +96,19 @@
 @media (hover: hover) and (pointer: fine) {
   .list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr));
     overflow: visible;
   }
   .list > li {
     width: auto;
   }
 }
-/* beside the menu's side rail the shelf keeps the column's own edges, all the hour's cards (six at
-   most) in one row */
+/* beside the menu's side rail the shelf keeps the column's own edges: as many cards in a row as fit
+   at a card's own width (all six on a wide screen), the rest under them, never squeezed */
 @media (min-width: 1000px) {
   .list {
     display: grid;
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr));
     padding-inline: 0;
     overflow: visible;
   }

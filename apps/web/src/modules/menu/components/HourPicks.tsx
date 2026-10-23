@@ -49,8 +49,9 @@ export function HourPicks({
           )}
         </header>
       </div>
-      {/* keyed by the hour, so a new hour deals its cards in anew */}
-      <ul key={part ?? 'wait'} className={styles.list} data-reveal-kids>
+      {/* keyed by the hour, so a new hour's shelf rises in anew; the shelf rises whole, never card by
+          card (a card off to the side would wait unseen, lowered, until swiped to) */}
+      <ul key={part ?? 'wait'} className={styles.list} data-reveal>
         {part === null
           ? Array.from({ length: 4 }, (_, k) => <li key={k} aria-hidden="true" className={styles.ghost} />)
           : picks.map((it) => <ItemRow key={it.slug} item={it} emblem={emblemOf(it)} showPrices={showPrices} onOpen={onOpen} onAdd={onAdd} stand />)}

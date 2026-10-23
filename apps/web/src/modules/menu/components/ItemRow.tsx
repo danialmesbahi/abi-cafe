@@ -73,7 +73,8 @@ export function ItemRow({
   const { items: tray } = useTray()
   const mine = tray.filter((l) => l.slug === item.slug && !l.out)
   const count = mine.reduce((a, l) => a + l.qty, 0)
-  const line = !choose && mine.length === 1 ? mine[0] : undefined
+  // (a shelf card is too narrow for − count + beside its price: it keeps its + with the count on it)
+  const line = !stand && !choose && mine.length === 1 ? mine[0] : undefined
 
   return (
     <li className={styles.li}>

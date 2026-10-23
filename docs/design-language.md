@@ -353,7 +353,8 @@ Four materials, each with one job and one share of a screen:
   banners' navy name strip (the hour's sign in a saffron disc, the title in Lalezar, at its end
   until when with the phone's red dot and why), then the hour's drinks as the menu's very cards
   stood up (`ItemRow` `stand`: the same dress, well, taste, price and + key, tray and order slip; no
-  «تومان», too narrow beside the key; the same --in as every card, so the key clears the stitch), a
+  «تومان», too narrow beside the key, so the bare price at full size; on the tray the + keeps its size
+  and wears the count, never − count +; the same --in as every card, so the key clears the stitch), a
   shelf you swipe on a phone (it only moves sideways and rises in whole), one row once wide: as many
   as fit at a card's own width (all six on a wide screen), never squeezed, the later picks giving way
   rather than one card left alone on a second row.

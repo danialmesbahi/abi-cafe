@@ -99,7 +99,9 @@ test.describe('this hour', () => {
     const slug = (await plain.getAttribute('data-pick'))!
     await plain.getByRole('button', { name: /^افزودن .* به سینی$/ }).click()
     await expect(page.getByRole('status')).toContainText('روی سینی رفت')
-    await expect(shelf.locator(`article[data-pick="${slug}"]`).getByRole('group')).toBeVisible()
+    // a shelf card keeps its + (no − count +, too narrow beside the price), the count worn on it
+    await expect(shelf.locator(`article[data-pick="${slug}"]`).getByRole('group')).toHaveCount(0)
+    await expect(shelf.locator(`article[data-pick="${slug}"]`).getByRole('button', { name: /^افزودن .* به سینی$/ })).toContainText('۱')
 
     await shelf.locator(`article[data-pick="${slug}"] button[aria-haspopup="dialog"]`).click()
     await expect(page).toHaveURL(new RegExp(`item=${slug}`))

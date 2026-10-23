@@ -97,7 +97,7 @@
 @media (hover: hover) and (pointer: fine) {
   .list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr));
     overflow: visible;
   }
   .list > li {
@@ -110,25 +110,25 @@
 @media (min-width: 1000px) {
   .list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr));
     padding-inline: 0;
     overflow: visible;
   }
   .list > li {
     width: auto;
   }
-  /* n cards of 9.6rem with 12px between them */
-  @container (max-width: 981px) {
+  /* n cards of 10.25rem with 12px between them */
+  @container (max-width: 1043px) {
     .list > li:nth-child(n + 6) {
       display: none;
     }
   }
-  @container (max-width: 815px) {
+  @container (max-width: 867px) {
     .list > li:nth-child(n + 5) {
       display: none;
     }
   }
-  @container (max-width: 650px) {
+  @container (max-width: 691px) {
     .list > li:nth-child(n + 4) {
       display: none;
     }

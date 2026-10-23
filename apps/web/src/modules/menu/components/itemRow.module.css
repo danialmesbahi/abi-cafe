@@ -477,10 +477,13 @@
   flex: 1 0 auto;
   padding-block: 2px 8px;
 }
-/* a shelf card is too narrow for «تومان» beside the key: the bare price, as on a chalkboard, a step
-   smaller on the narrowest shelf card (six in a row beside the side rail) so it never reaches the key */
+/* a shelf card is too narrow for «تومان» beside the key: the bare price, as on a chalkboard, full
+   size and always clear of the key (on the tray the key keeps its size and wears the count) */
+.stand .foot {
+  padding-inline-end: calc(var(--key) + 6px);
+}
 .stand .price {
-  font-size: min(1.02rem, 9.5cqi);
+  font-size: 1.08rem;
 }
 .stand .price small {
   display: none;

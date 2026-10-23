@@ -1628,38 +1628,58 @@
 
 /* ─────────── notes, footer */
 
+/* a category's note (and the menu's own at its foot): a printed slip set on the paper, white like
+   the item cards and flat with a fine edge, its title after a saffron dot; never wider than a
+   comfortable line */
 .note {
+  max-width: 36rem;
   margin-block: var(--s4) var(--s1);
-  padding: var(--s2) var(--s3);
-  border-radius: 18px;
-  border: 2px dashed color-mix(in oklab, var(--cat, var(--abi-600)) 45%, transparent);
-  background: var(--cat-soft, var(--abi-50));
-  text-align: center;
+  padding: 14px 18px 15px;
+  border-radius: 16px;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 .noteTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-1);
-  color: color-mix(in oklab, var(--cat, var(--abi-900)) 70%, var(--abi-950));
+  line-height: 1.5;
+  color: var(--abi-900);
 }
+.noteTitle::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--saffron);
+}
+.noteBody {
+  margin: 2px 0 0;
+  font-size: var(--step--1);
+  line-height: 1.9;
+  color: var(--fg-muted);
+  white-space: pre-line;
+}
+/* the menu's foot, under a fine rule: its own slip, then the price unit in small print */
 .menuFoot {
   margin-block-start: var(--s5);
+  padding-block-start: var(--s3);
+  border-block-start: 1px solid var(--rule);
   display: grid;
   gap: var(--s2);
 }
-.offMenu {
-  padding: var(--s3);
-  border-radius: 22px;
-  background: var(--abi-900);
-  color: var(--cream);
-  font-size: var(--step-1);
-  line-height: 1.8;
-  text-align: center;
+.menuFoot .note {
+  margin: 0;
 }
 .priceNote {
+  margin: 0;
   font-size: var(--step--1);
-  color: var(--fg-muted);
-  text-align: center;
+  color: var(--fg-soft);
 }
 
 /* ─────────── search results */

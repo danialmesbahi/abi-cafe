@@ -478,6 +478,11 @@ Four materials, each with one job and one share of a screen:
   `.lift-card--shine`) also have a warm light pass over them once, like over a key; everyday
   cards you pass over all the time stay quiet. Panels (the voices box, the survey postcard) keep a fine edge too.
   Only keys keep their solid base, which is their depth, not a shadow.
+- **The menu's notes are printed slips** (`.note` in `menu.module.css`): a category's notes (the
+  menu room, up to four, like «از ویترین») and the menu's own «خارج از منو» at its foot are one
+  white slip on the paper, flat with a fine edge, at most a comfortable line wide; the title in
+  Lalezar after a saffron dot, the words muted under it, set from the start side, never centred.
+  The foot sits under a fine rule, the price unit in small print under its slip.
 - **Two apps on the home screen**: the site installs as «کافه آبی» (the logo on cream) and the
   staff space as «پیشخوان» (the blue door with its brass lock, on night blue), each with its own
   name and colours. The install key sits in the site's footer (home page) and on the staff space's first

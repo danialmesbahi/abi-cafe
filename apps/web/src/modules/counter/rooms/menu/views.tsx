@@ -713,7 +713,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
               <label className={R.signField}>
                 <span className="sr-only">جمله خارج از منو</span>
                 <textarea value={off} maxLength={600} rows={3} onChange={(e) => setOff(e.target.value)} placeholder="مثلاً نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
-                <small>{faNum(off.length)} / ۶۰۰ • پایین همه منو</small>
+                <small>{faNum(off.length)} / ۶۰۰ • ته منو، روی برگه‌ای با عنوان «خارج از منو»</small>
               </label>
               <button type="submit" className={R.signSave} disabled={busy || off.trim() === kept.off.trim()}>
                 ذخیره

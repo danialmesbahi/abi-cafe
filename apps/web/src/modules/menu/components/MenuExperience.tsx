@@ -998,7 +998,7 @@ export function MenuExperience({
                     c.notes.map((n, k) => (
                       <aside key={k} className={styles.note}>
                         <h3 className={styles.noteTitle}>{n.title}</h3>
-                        <p>{n.body}</p>
+                        <p className={styles.noteBody}>{n.body}</p>
                       </aside>
                     ))}
                 </section>
@@ -1010,7 +1010,12 @@ export function MenuExperience({
 
             {(settings.offMenuNote || (settings.showPrices && settings.priceUnitNote)) && (
               <footer className={styles.menuFoot}>
-                {settings.offMenuNote && <p className={styles.offMenu}>{settings.offMenuNote}</p>}
+                {settings.offMenuNote && (
+                  <aside className={styles.note}>
+                    <h3 className={styles.noteTitle}>خارج از منو</h3>
+                    <p className={styles.noteBody}>{settings.offMenuNote}</p>
+                  </aside>
+                )}
                 {settings.showPrices && settings.priceUnitNote && <p className={styles.priceNote}>{settings.priceUnitNote}</p>}
               </footer>
             )}

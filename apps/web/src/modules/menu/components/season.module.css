@@ -1019,22 +1019,21 @@
   outline: 1.5px dashed var(--st-line);
   outline-offset: -5px;
 }
+/* the drink in the middle of its end of the panel, as large as the panel allows, no shadow under
+   it (centerInk with `middle` centres its ink and grows it to fill the square) */
 .tileArt {
   display: grid;
   place-items: center;
-  width: 66px;
-  height: 66px;
+  width: 84px;
+  height: 84px;
   flex: none;
-  /* lifted toward the garland, as on the big card */
-  margin-block: -0.5rem 0;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--st-halo), transparent);
 }
 .tileArt img {
-  width: 64px;
-  height: 64px;
+  width: 84px;
+  height: 84px;
   object-fit: contain;
-  filter: drop-shadow(0 4px 5px rgb(6 9 34 / 0.25));
 }
 .tileArt:not([data-drawn]) img {
   width: 56px;

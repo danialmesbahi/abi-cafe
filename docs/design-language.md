@@ -373,8 +373,10 @@ Four materials, each with one job and one share of a screen:
   every drawing stands in the same place. At the start the drawing stands in its **well**
   (`--tile` wide, 108 to 132px with the phone, 160px square on a desktop; a step deeper than the
   panel, the warm light behind the drink, as tall as the words beside it, «ویژه» stamped on its
-  corner): the drawing as wide as the well, standing on its floor with a soft shadow under it
-  (`inkCenter.ts` centres every drawing's ink and sets it on its foot). Beside it, on fixed
+  corner): the drawing in the middle of the well and as large as it allows, with no shadow under
+  it (`inkCenter.ts` with `middle` centres every drawing's ink both ways and grows it, at most a
+  third, to fill its square, so every drawing reads at the same size; the same on the hour's shelf
+  and the «فقط این فصل» tiles). Beside it, on fixed
   lines, the name (two lines at most), its latin name with its flag at the line's end
   («پیشنهاد باریستا»، «تازه», or the season's ribbon), one line about it (a seasonal item's last
   day first, «تا ۳۰ مهر •», in the month's ink) and its taste (hot or cold, how strong in five

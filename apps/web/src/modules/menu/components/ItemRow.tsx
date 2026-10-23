@@ -82,7 +82,7 @@ export function ItemRow({
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-fly>
             {item.image ? (
-              <Image src={item.image.src} alt="" width={240} height={240} sizes="(min-width: 1000px) 124px, 104px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget)} />
+              <Image src={item.image.src} alt="" width={240} height={240} sizes="(min-width: 1000px) 200px, 160px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget, { middle: true })} />
             ) : (
               <span className={styles.emblem}>
                 <Emblem name={emblem} size={34} />

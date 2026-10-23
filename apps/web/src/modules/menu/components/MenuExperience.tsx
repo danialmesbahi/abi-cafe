@@ -15,6 +15,7 @@ import { DieCard } from './DieCard'
 import { HourPicks } from './HourPicks'
 import { MenuHero, type Daypart } from './MenuHero'
 import { SeasonTile } from './SeasonFeature'
+import { centerInk } from '../inkCenter'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
 import { Tray } from './Tray'
@@ -866,7 +867,7 @@ export function MenuExperience({
                       label={it.season!.label}
                       lastDay={it.season!.lastDay}
                       drawn={Boolean(it.image)}
-                      art={it.image ? <Image src={it.image.src} alt="" width={120} height={120} sizes="58px" /> : <Emblem name={emblemOf(it)} size={28} />}
+                      art={it.image ? <Image src={it.image.src} alt="" width={200} height={200} sizes="84px" onLoad={(e) => centerInk(e.currentTarget, { middle: true })} /> : <Emblem name={emblemOf(it)} size={28} />}
                       onOpen={() => openItem(it.slug, 'season')}
                     />
                   </li>

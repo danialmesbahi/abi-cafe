@@ -83,36 +83,24 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  place-items: end center;
+  place-items: center;
   width: var(--tile);
   height: var(--h);
-  /* the drink stands on the well's floor, a little above its edge */
-  padding-block-end: 9px;
   border-radius: 12px;
   background:
-    radial-gradient(70% 55% at 50% 58%, var(--st-halo), transparent),
+    radial-gradient(70% 60% at 50% 50%, var(--st-halo), transparent),
     color-mix(in srgb, var(--st-deep) 55%, var(--st-sky));
   box-shadow: inset 0 0 0 1px var(--st-line);
   overflow: hidden;
 }
-/* its shadow on the floor */
-.art::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset-inline: 22%;
-  inset-block-end: 6px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(6 9 34 / 0.22), transparent);
-}
 .img {
-  /* as large as the well allows: its full width, never taller than the room above the floor */
-  width: min(100%, var(--h) - 22px);
+  /* in the middle of the well and as large as it allows, no shadow under it (centerInk with
+     `middle` centres the ink and grows it to fill this square, so it turns about its centre) */
+  width: min(100% - 10px, var(--h) - 10px);
   height: auto;
   aspect-ratio: 1;
   object-fit: contain;
-  transform-origin: 50% 92%;
+  transform-origin: 50% 50%;
   transition: transform 460ms var(--ease-stamp);
 }
 .emblem {

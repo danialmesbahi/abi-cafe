@@ -300,9 +300,9 @@ Four materials, each with one job and one share of a screen:
   over a name band in that table's own deepest tone (honey wood, gingham cobalt, night walnut) that
   the drawing's near edge fades into: the meal's sign in a small ring of light and its name in
   Lalezar at the start, its hours on a quiet chip at the end (outlined when out of hours). A hairline frame and a soft shadow, no thick outline and nothing laid over the drawing.
-  Each category under it opens with its own little drawing on a small tile beside its name (cream,
-  the breakfast's sky, the dinner's lamp-cream),
-  how many under the name («۴ مورد», never joined to the meal's name with «•»), its line under both.
+  Each category under it opens with its own little drawing standing alone beside its name (no
+  tile or coaster), a hairline running from the name to how many («۴ مورد», never joined to the
+  meal's name with «•»), the way a printed menu leads the eye to a price; its line under the name.
   The meal being served now comes first (a red dot and «الان سرو می‌شود • تا ساعت ۱۲» in the band),
   then the café («از صبح تا شب»), then the meals out of their hours
   (the table's colours softened, «فردا ۸ تا ۱۲ • الان سرو نمی‌شود», their cards with no +). In the bar the meals are a navy
@@ -354,11 +354,12 @@ Four materials, each with one job and one share of a screen:
   until when with the phone's red dot and why), then the hour's drinks as the menu's very cards
   stood up (`ItemRow` `stand`: the same dress, well, taste, price and + key, tray and order slip; no
   «تومان», too narrow beside the key; the same --in as every card, so the key clears the stitch), a
-  shelf you swipe on a phone (it only moves sideways and rises in whole), as many in a row as fit at
-  a card's own width once wide (all six on a wide screen), never squeezed.
+  shelf you swipe on a phone (it only moves sideways and rises in whole), one row once wide: as many
+  as fit at a card's own width (all six on a wide screen), never squeezed, the later picks giving way
+  rather than one card left alone on a second row.
   Every other head on the menu is the homepage's:
-  a small `.kicker` (for a category, its little drawing, its meal and how many) over the title in
-  Lalezar (`.display`), its line under it.
+  a small `.kicker` over the title in Lalezar (`.display`), its line under it; a category's head
+  is its drawing, its name and a hairline to how many (chosen 2026-10-23).
   Then the categories: every drink is a **horizontal card** (`ItemRow`, chosen 2026-10-15 over
   the grid of upright cards) on the **seasonal card's own make without its decorations** (theme
   «house», `houseCardClass`: a pale blue frame and a stitched paper panel, here 6px in all round;

@@ -1,6 +1,7 @@
 /* ─────────── «پیشنهاد این ساعت»: the banners' navy strip, then the menu's cards stood up on a shelf */
 
 .picks {
+  container-type: inline-size;
   padding-block: var(--s4) 0;
 }
 
@@ -103,8 +104,9 @@
     width: auto;
   }
 }
-/* beside the menu's side rail the shelf keeps the column's own edges: as many cards in a row as fit
-   at a card's own width (all six on a wide screen), the rest under them, never squeezed */
+/* beside the menu's side rail the shelf keeps the column's own edges: one row of as many cards as
+   fit at a card's own width (all six on a wide screen), never squeezed and never a lone card on a
+   second row: the hour's later picks give way (the list is ranked, the café's own first) */
 @media (min-width: 1000px) {
   .list {
     display: grid;
@@ -114,5 +116,16 @@
   }
   .list > li {
     width: auto;
+  }
+  /* n cards of 9.6rem with 12px between them */
+  @container (max-width: 981px) {
+    .list > li:nth-child(n + 6) {
+      display: none;
+    }
+  }
+  @container (max-width: 815px) {
+    .list > li:nth-child(n + 5) {
+      display: none;
+    }
   }
 }

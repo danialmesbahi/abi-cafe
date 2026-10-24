@@ -540,12 +540,24 @@ export function MenuExperience({
     )
   const hoursOf = (g: Group) => (g.meal ? `${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)}` : 'همه روز')
 
+  // a white die in three-quarter view, soft at every corner: the lit top with its saffron pip, two
+  // sides in the counter's sky (colours in .die* of menu.module.css)
+  const dieOutline = 'M13.7 3.9Q16 2.6 18.3 3.9L25.3 7.9Q27.6 9.2 27.6 11.8V20Q27.6 22.6 25.4 23.9L18.2 28.1Q16 29.4 13.8 28.1L6.6 23.9Q4.4 22.6 4.4 20V11.8Q4.4 9.2 6.7 7.9Z'
   const dieIcon = (size: number) => (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-      <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
-      <circle cx="10" cy="10" r="2.6" fill="currentColor" />
-      <circle cx="16" cy="16" r="2.6" fill="currentColor" />
-      <circle cx="22" cy="22" r="2.6" fill="currentColor" />
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className={styles.die3d}>
+      <path d={dieOutline} className={styles.dieTop} />
+      <path d="M4.4 11.8Q4.4 9.2 6.7 10.5L16 15.8V26.8Q16 29.4 13.8 28.1L6.6 23.9Q4.4 22.6 4.4 20Z" className={styles.dieLeft} />
+      <path d="M16 15.8L25.3 10.5Q27.6 9.2 27.6 11.8V20Q27.6 22.6 25.4 23.9L18.2 28.1Q16 29.4 16 26.8Z" className={styles.dieRight} />
+      <path d="M16 15.8L6.9 10.6M16 15.8L25.1 10.6M16 15.8V27" className={styles.dieEdge} />
+      <path d={dieOutline} className={styles.dieRim} />
+      <ellipse cx="16" cy="9.2" rx="2.8" ry="1.6" className={styles.dieSun} />
+      <g className={styles.diePips}>
+        <circle cx="7.9" cy="15.2" r="1.8" />
+        <circle cx="12.5" cy="23.2" r="1.8" />
+        <circle cx="18.9" cy="17.5" r="1.7" />
+        <circle cx="21.8" cy="19.2" r="1.7" />
+        <circle cx="24.7" cy="20.9" r="1.7" />
+      </g>
     </svg>
   )
   const findIcon = (
@@ -564,11 +576,13 @@ export function MenuExperience({
       ))}
     </div>
   )
-  const mapGlyph = (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 3v18M3 12h18" strokeDasharray="2 2.6" />
-      <circle cx="15.5" cy="8.5" r="2" fill="currentColor" />
+  // «از باریستا بپرس» (the flavour map's key): a navy speech bubble, two cream dots and a saffron one
+  const askGlyph = (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className={styles.askGlyph}>
+      <path d="M8.5 4h7A5.5 5.5 0 0 1 21 9.5V11a5.5 5.5 0 0 1-5.5 5.5H12l-4.6 3.6v-3.7A5.5 5.5 0 0 1 3 11V9.5A5.5 5.5 0 0 1 8.5 4z" />
+      <circle cx="8" cy="10.3" r="1.4" />
+      <circle cx="12" cy="10.3" r="1.4" />
+      <circle cx="16" cy="10.3" r="1.6" />
     </svg>
   )
   // the moods' panel (a phone): «دیدن ۵ مورد» closes it and goes to what they found
@@ -750,8 +764,8 @@ export function MenuExperience({
         {hasAnyItems && (
           <div className={styles.tools}>
             <button type="button" className="btn btn--ghost" aria-pressed={view === 'map'} onClick={toggleMap}>
-              {mapGlyph}
-              نقشه طعم
+              {askGlyph}
+              از باریستا بپرس
             </button>
             <button
               type="button"
@@ -1060,8 +1074,8 @@ export function MenuExperience({
         <div className={styles.dockBoard} role="toolbar" aria-label="ابزار منو">
           {hasAnyItems && (
             <button type="button" className={`btn btn--ghost btn--round ${styles.dockKey}`} aria-pressed={view === 'map'} onClick={toggleMap}>
-              {mapGlyph}
-              <span className="sr-only">نقشه طعم</span>
+              {askGlyph}
+              <span className="sr-only">از باریستا بپرس</span>
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} />

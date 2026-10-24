@@ -38,7 +38,7 @@ test('a11y: menu flavour map and an open item card have no serious or critical a
   await page.getByRole('dialog', { name: 'لته کلاسیک' }).waitFor()
   await check()
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'نقشه طعم' }).filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: 'از باریستا بپرس' }).filter({ visible: true }).first().click()
   await page.getByRole('slider', { name: 'سلیقه من' }).waitFor()
   await check()
 })

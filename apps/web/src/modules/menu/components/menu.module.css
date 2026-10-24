@@ -86,6 +86,56 @@
   --btn-face: var(--abi-900);
   color: var(--cream);
 }
+/* the keys' signs carry the colour, the keys stay paper: a white die in three-quarter view (its lit
+   top, two sky sides, a saffron pip on top) and the barista's navy bubble (cream dots, one saffron) */
+.dieTop {
+  fill: var(--bone);
+}
+.dieLeft {
+  fill: var(--abi-100);
+}
+.dieRight {
+  fill: var(--abi-200);
+}
+.dieEdge {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.dieRim {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.dieSun {
+  fill: var(--saffron);
+}
+.diePips {
+  fill: var(--abi-900);
+}
+.tools .die3d {
+  width: 24px;
+  height: 24px;
+}
+.tools .askGlyph {
+  width: 22px;
+  height: 22px;
+}
+.askGlyph path {
+  fill: var(--abi-900);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.askGlyph circle {
+  fill: var(--cream-soft);
+}
+.askGlyph circle:last-child {
+  fill: var(--saffron);
+}
 .toolDie .dieCount {
   inset-block-start: -8px;
   inset-inline-start: -6px;
@@ -647,6 +697,14 @@
   .dockKey svg {
     width: 24px;
     height: 24px;
+  }
+  .dockKey .die3d {
+    width: 28px;
+    height: 28px;
+  }
+  .dockKey .askGlyph {
+    width: 26px;
+    height: 26px;
   }
   .dockKey.dockKey[aria-pressed='true'] {
     background: var(--abi-900);

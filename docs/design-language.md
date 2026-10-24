@@ -330,8 +330,10 @@ Four materials, each with one job and one share of a screen:
   café's, then the breakfast's, then the dinner's, each meal's name (its sign, quiet ink) before its
   own. Swiped by hand past the café's last category, the track turns to breakfast; once the page
   scrolls, the bar follows the page again. Under the thumb, between the back-to-top key and the
-  mini player and on their line, sits **the dock**: a small signboard with the flavour map, the die
-  (its count when moods are on) and the tray (its navy key, the height of the round keys, asleep while empty; its count a cream coin
+  mini player and on their line, sits **the dock**: a small signboard with the flavour map's key «از باریستا بپرس» (a navy speech
+  bubble, two cream dots and a saffron one), the die (a white die in three-quarter view, soft at the
+  corners, sky sides and a saffron pip on top; the keys stay paper, their signs carry the colour;
+  its count when moods are on) and the tray (its navy key, the height of the round keys, asleep while empty; its count a cream coin
   inside the key, never red. On a desktop the same compact key floats at the bottom while the tray
   holds something, the total after a thin rule, no pill of its own).
   A search started far down the page brings its results up under the bar. On a desktop

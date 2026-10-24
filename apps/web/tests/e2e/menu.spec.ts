@@ -182,7 +182,7 @@ test.describe('flavour map', () => {
   test('switch view, move the pin with the keyboard, open a drink from the map', async ({ page }) => {
     await page.goto('/menu')
     // a phone keeps the map on the dock at the thumb, a desktop in its side menu: the one in view
-    await page.getByRole('button', { name: 'نقشه طعم' }).filter({ visible: true }).first().click()
+    await page.getByRole('button', { name: 'از باریستا بپرس' }).filter({ visible: true }).first().click()
     await expect(page.getByRole('heading', { name: 'نقشه طعم' })).toBeVisible()
     // every drawing on the map really loads (a broken image URL only shows up in a production build)
     // (the map sits under the hero's table on a phone: bring it into view so its lazy drawings load)

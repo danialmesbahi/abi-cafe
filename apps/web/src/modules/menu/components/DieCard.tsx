@@ -1,23 +1,49 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, type ReactNode } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import p from './popups.module.css'
 import { closeIcon, useFold } from './popFold'
 import type { MenuItemVM } from '../queries'
 
+// where the pips sit on a 32-unit face
+const PIPS: Record<number, [number, number][]> = {
+  1: [[16, 16]],
+  2: [[10, 10], [22, 22]],
+  3: [[10, 10], [16, 16], [22, 22]],
+  4: [[10, 10], [22, 10], [10, 22], [22, 22]],
+  5: [[10, 10], [22, 10], [16, 16], [10, 22], [22, 22]],
+  6: [[10, 9], [22, 9], [10, 16], [22, 16], [10, 23], [22, 23]],
+}
+const face = () => 1 + Math.floor(Math.random() * 6)
+
+function Die({ n }: { n: number }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="2" y="2" width="28" height="28" rx="7" />
+      {PIPS[n]!.map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.7" />
+      ))}
+    </svg>
+  )
+}
+
 /**
- * The die's pick, as a piece of the table (popups.module.css): the pick tumbles onto the cloth and
- * lands; under it on the paper, what it was picked from, its name and two keys: put it on the tray,
- * or throw again. «ببینمش» opens its own card.
+ * The die's pick, as a piece of the table (popups.module.css). The die rolls among the whole menu, or
+ * among what the guest's moods found; the card says which («from»). While it rolls, two dice tumble on
+ * the cloth and the pool's names flick past where the name will be; then the pick lands beside them.
+ * On the paper: its category, name and a line about it, then the keys: put it on the tray (with its
+ * price), throw again, or open its own card. A desktop: the cloth on one side, the paper on the other,
+ * as the item's own card.
  */
 export function DieCard({
   rolled,
+  rolling,
+  pool,
+  from,
   art,
-  poolSize,
-  moods,
-  meta,
+  kicker,
+  price,
   addLabel,
   dieIcon,
   onAdd,
@@ -26,10 +52,12 @@ export function DieCard({
   onClose,
 }: {
   rolled: MenuItemVM | null
+  rolling: boolean
+  pool: MenuItemVM[]
+  from: string
   art: ReactNode
-  poolSize: number
-  moods: string[]
-  meta: ReactNode
+  kicker?: string
+  price: string | null
   addLabel: string
   dieIcon: ReactNode
   onAdd: (from: HTMLElement | null) => void
@@ -39,6 +67,8 @@ export function DieCard({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const artRef = useRef<HTMLSpanElement>(null)
+  const [faces, setFaces] = useState<[number, number]>([5, 3])
+  const [flick, setFlick] = useState<string | null>(null)
   useEffect(() => {
     const d = ref.current
     if (!d) return
@@ -49,6 +79,21 @@ export function DieCard({
     if (!rolled && d.open) d.close()
   }, [rolled])
   useFold(ref, rolled?.slug)
+
+  // the roll: the dice turn and the pool's names flick past; the last faces stay up
+  useEffect(() => {
+    if (!rolling || !pool.length) return
+    const tick = () => {
+      setFaces([face(), face()])
+      setFlick(pool[Math.floor(Math.random() * pool.length)]!.title)
+    }
+    tick()
+    const t = setInterval(tick, 80)
+    return () => {
+      clearInterval(t)
+      setFlick(null)
+    }
+  }, [rolling, pool])
 
   return (
     <dialog
@@ -69,33 +114,39 @@ export function DieCard({
                 {closeIcon}
               </button>
             </div>
-            {/* keyed by the pick, so a second throw lands again */}
-            <span className={p.art} ref={artRef} key={rolled.slug}>
-              {rolled.image ? <Image src={rolled.image.src} alt="" width={400} height={400} sizes="160px" /> : <span className={p.emblem}>{art}</span>}
+            {/* keyed by the pick and the roll, so every throw lands again once the dice stop */}
+            <span className={p.art} ref={artRef} key={`${rolled.slug}-${rolling}`} data-rolling={rolling || undefined}>
+              {rolled.image ? <Image src={rolled.image.src} alt="" width={400} height={400} sizes="(min-width: 900px) 288px, 180px" /> : <span className={p.emblem}>{art}</span>}
+              <span className={p.dice}>
+                <Die n={faces[0]} />
+                <Die n={faces[1]} />
+              </span>
             </span>
           </div>
-          <div className={p.paper}>
+          <div className={p.paper} aria-busy={rolling || undefined}>
             <p className={p.from}>
-              <span>از {toFaDigits(poolSize)} مورد</span>
-              {moods.map((m) => (
-                <span key={m}>{m}</span>
-              ))}
+              {dieIcon}
+              {from}
             </p>
-            <h2 className={p.title}>{rolled.title}</h2>
-            <p className={p.meta}>{meta}</p>
+            <div className={p.pick}>
+              {kicker && <p className={p.kicker}>{kicker}</p>}
+              <h2 className={p.title}>{(rolling && flick) || rolled.title}</h2>
+              {rolled.description && <p className={p.about}>{rolled.description}</p>}
+            </div>
             <div className={p.action}>
+              <button type="button" className={`btn ${p.go}`} data-key data-price={price ? '' : undefined} disabled={rolling} onClick={() => onAdd(artRef.current)}>
+                <span>{addLabel}</span>
+                {price && <span className="num">{price} تومان</span>}
+              </button>
               <div className={p.pair}>
-                <button type="button" className="btn" data-key onClick={() => onAdd(artRef.current)}>
-                  {addLabel}
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={onRoll}>
+                <button type="button" className="btn btn--ghost" disabled={rolling || pool.length < 2} onClick={onRoll}>
                   {dieIcon}
-                  یه بار دیگه
+                  یه تاس دیگه
+                </button>
+                <button type="button" className="btn btn--ghost" disabled={rolling} onClick={onSee}>
+                  ببینمش
                 </button>
               </div>
-              <button type="button" className={`link-ink ${p.see}`} onClick={onSee}>
-                ببینمش
-              </button>
             </div>
           </div>
         </>

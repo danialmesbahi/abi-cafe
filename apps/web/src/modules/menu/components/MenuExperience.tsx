@@ -485,26 +485,23 @@ export function MenuExperience({
     setQuery('')
   }
 
-  /* ---------- the die: it rolls among what the guest chose, and shows its pick on a card */
+  /* ---------- the die: it rolls among the whole menu that can be ordered now, or among what the
+     guest's moods found, and shows its pick on a card where the roll plays out */
   const [rolled, setRolled] = useState<MenuItemVM | null>(null)
-  const diePool = useMemo(() => {
-    const ok = (i: MenuItemVM) => i.status === 'available' && !closedSlugs.has(i.categorySlug)
-    if (filtering) return matches.filter(ok)
-    const pool = picks.length ? picks : shownItems.filter((i) => ok(i) && (i.isSpecial || i.isRecommended))
-    return pool.length ? pool : shownItems.filter(ok)
-  }, [filtering, matches, picks, shownItems, closedSlugs])
+  const rollTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const diePool = useMemo(() => (filtering ? matches : shownItems).filter((i) => i.status === 'available'), [filtering, matches, shownItems])
+  // a meal out of its hours is not in the pool, so then it says «what is served now», not «the menu»
+  const dieFrom = filtering
+    ? `از بین ${toFaDigits(diePool.length)} مورد ${moodWords}`
+    : `از بین همه ${toFaDigits(diePool.length)} ${closedSlugs.size ? 'موردی که الان سرو می‌شه' : 'مورد منو'}`
   const roll = () => {
     if (!diePool.length) return
     const others = diePool.length > 1 && rolled ? diePool.filter((i) => i.slug !== rolled.slug) : diePool
-    const pick = others[Math.floor(Math.random() * others.length)]!
+    setRolled(others[Math.floor(Math.random() * others.length)]!)
+    clearTimeout(rollTimer.current)
+    if (reduced()) return setRolling(false)
     setRolling(true)
-    setTimeout(
-      () => {
-        setRolling(false)
-        setRolled(pick)
-      },
-      reduced() ? 0 : 650,
-    )
+    rollTimer.current = setTimeout(() => setRolling(false), 900)
   }
 
   const switchView = (v: 'list' | 'map') => {
@@ -1030,19 +1027,14 @@ export function MenuExperience({
       {/* ─────────── the die's pick: a piece of the table (DieCard) */}
       <DieCard
         rolled={rolled}
+        rolling={rolling}
+        pool={diePool}
+        from={dieFrom}
         art={rolled && <Emblem name={emblemOf(rolled)} size={80} />}
-        poolSize={diePool.length}
-        moods={moods.map(moodLabel)}
-        meta={
-          rolled && (
-            <>
-              {catBySlug.get(rolled.categorySlug)?.title}
-              {settings.showPrices && formatPrice(rolled.price) && <> • {formatPrice(rolled.price)} تومان</>}
-            </>
-          )
-        }
-        addLabel={rolled && needsChoice(rolled) ? 'انتخاب نسخه' : '+ همین رو بذار روی سینی'}
-        dieIcon={dieIcon(20)}
+        kicker={rolled ? catBySlug.get(rolled.categorySlug)?.title : undefined}
+        price={rolled && settings.showPrices ? formatPrice(rolled.price) || null : null}
+        addLabel={rolled && needsChoice(rolled) ? 'انتخاب نسخه' : 'همین رو بذار روی سینی'}
+        dieIcon={dieIcon(18)}
         onAdd={(art) => {
           const it = rolled
           setRolled(null)

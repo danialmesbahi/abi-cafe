@@ -248,40 +248,66 @@
   }
 }
 
-/* ═══ the die's pick: the pick lands on the cloth with a tumble */
+/* ═══ the die's pick: two dice tumble on the cloth while the pool's names flick past on the paper,
+   then the pick lands beside the dice */
 .die {
-  --cloth-h: 210px;
+  --cloth-h: 220px;
 }
 .die .paper {
   justify-items: center;
   text-align: center;
 }
+/* what it was thrown among: the whole menu, or what the moods found */
+.from {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.55rem;
+  border-radius: var(--r-pill);
+  background: var(--abi-100);
+  color: var(--abi-700);
+  font-size: var(--step--1);
+  font-weight: 800;
+}
+.from svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.pick {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 7.5rem;
+  align-content: start;
+}
+.kicker {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
 .die .title {
   margin-block-start: 0;
   font-size: var(--step-3);
 }
-.from {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem;
+[aria-busy] .title {
+  color: var(--abi-500);
 }
-.from span {
-  padding: 0 0.55rem;
-  border-radius: 8px;
-  background: var(--abi-100);
-  color: var(--abi-700);
-  font-size: 0.72rem;
-  font-weight: 900;
-}
-.meta {
-  margin-block-start: -0.6rem;
+.about {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   color: var(--fg-muted);
   font-size: var(--step--1);
+  line-height: 1.9;
+  transition: opacity var(--t-fast);
+}
+[aria-busy] .about {
+  opacity: 0;
 }
 .pair {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   width: 100%;
 }
@@ -290,20 +316,65 @@
   white-space: nowrap;
 }
 .die .action {
-  justify-items: center;
+  justify-items: stretch;
 }
-.see {
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
+/* the dice lie beside the pick, on the cloth */
+.dice {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 4%;
+  inset-inline-end: -16%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.15rem;
+  pointer-events: none;
+}
+.dice svg {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 6px 5px rgb(14 18 56 / 0.35));
+}
+.dice svg:first-child {
+  rotate: -14deg;
+}
+.dice svg:last-child {
+  width: 28px;
+  height: 28px;
+  rotate: 21deg;
+}
+.dice rect {
+  fill: var(--paper);
+  stroke: var(--abi-900);
+  stroke-width: 1.6;
+}
+.dice circle {
+  fill: var(--abi-900);
+}
+/* while it rolls the pick is not there yet: only the dice, in the middle of the cloth */
+.art[data-rolling] > :not(.dice) {
+  visibility: hidden;
+}
+.art[data-rolling] .dice {
+  inset-block-end: 38%;
+  inset-inline-end: 50%;
+  translate: 50% 0;
+  gap: 0.6rem;
+}
+.art[data-rolling] .dice svg {
+  width: 46px;
+  height: 46px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .die[open] .art img,
-  .die[open] .emblem {
+  .die[open] .art:not([data-rolling]) img,
+  .die[open] .art:not([data-rolling]) .emblem {
     animation: land 640ms var(--ease-stamp) both;
+  }
+  .art[data-rolling] .dice svg {
+    animation: tumble 260ms linear infinite;
+  }
+  .art[data-rolling] .dice svg:last-child {
+    animation-duration: 210ms;
+    animation-direction: reverse;
   }
 }
 @keyframes land {
@@ -314,6 +385,17 @@
   60% {
     opacity: 1;
     transform: translate(6px, 4px) rotate(10deg) scale(1.03);
+  }
+}
+@keyframes tumble {
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-14px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(0) rotate(360deg);
   }
 }
 
@@ -538,9 +620,6 @@
   .handle {
     display: none;
   }
-  .die {
-    width: min(26rem, 92vw);
-  }
   .action {
     padding-block-end: var(--s2);
   }
@@ -595,6 +674,79 @@
   }
   .item .action {
     margin-block-end: 0;
+  }
+
+  /* the die's pick: the same two sides as an item, smaller; the pick and its dice on the cloth */
+  .die[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    width: min(48rem, 92vw);
+    overflow: hidden;
+    background: url('/brand/table/cloth-gingham-2.webp') center / calc(1098px * var(--k)) calc(176px * var(--k)) repeat;
+  }
+  .die .cloth {
+    position: static;
+    height: auto;
+    padding: var(--s3) var(--s4) var(--s3) var(--s3);
+  }
+  .die .cloth::before,
+  .die .cloth::after {
+    display: none;
+  }
+  .die .art {
+    width: 100%;
+    height: auto;
+    max-width: 17rem;
+    opacity: 1;
+    transform: none;
+  }
+  .die .dice svg {
+    width: 44px;
+    height: 44px;
+  }
+  .die .dice svg:last-child {
+    width: 36px;
+    height: 36px;
+  }
+  .die .art[data-rolling] .dice svg {
+    width: 60px;
+    height: 60px;
+  }
+  .die .bar {
+    inset-block-start: 0.9rem;
+    padding-inline-end: 1.4rem;
+    transform: none;
+  }
+  .die .paper {
+    grid-template-rows: auto 1fr auto;
+    justify-items: start;
+    align-content: stretch;
+    margin: 0.9rem;
+    margin-inline-start: 0;
+    padding: calc(var(--bar) - 0.4rem) var(--s3) 0;
+    border-radius: 16px;
+    background: var(--paper);
+    text-align: start;
+    box-shadow:
+      0 1px 0 rgb(14 18 56 / 0.06),
+      0 18px 40px -22px rgb(14 18 56 / 0.7);
+  }
+  .die .pick {
+    min-height: 9rem;
+    align-content: center;
+  }
+  .die .title {
+    font-size: var(--step-4);
+  }
+  .die .about {
+    -webkit-line-clamp: 3;
+  }
+  .die .action {
+    position: static;
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: 0;
+    background: none;
   }
 }
 @keyframes popIn {

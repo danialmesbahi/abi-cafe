@@ -341,8 +341,12 @@ Four materials, each with one job and one share of a screen:
   پاک کردن», each category keeps its matches (their moods under the name) and folds the rest into
   one line, empty categories fade, meals out of their hours step aside; when moods cannot meet, it
   offers which to drop and how many that finds, never an empty page. Typing a mood («سرد») offers
-  it. The die rolls only among what can be ordered now and matches (their number on it) and shows
-  its pick on a card at the thumb: «+ همین رو بذار روی سینی»، «یه بار دیگه»، «ببینمش». On a phone
+  it. The die rolls among the whole menu that can be served now, or, with moods on, among what they
+  found (their number on it); its card says which («از بین همه ۳۰ مورد منو»، «از بین ۱۵ مورد خنک»). The
+  card is a piece of the table like the item's: while it rolls, two dice tumble on the cloth and the
+  pool's names flick past where the name will be, then the pick lands beside the dice; on the paper its
+  category, name and a line about it, then «همین رو بذار روی سینی» with its price, «یه تاس دیگه» and
+  «ببینمش». A desktop: the cloth on one side, the paper on the other. On a phone
   the bottom edge holds only the dock and the two corner keys.
   Then **«فقط این فصل»**: the homepage's seasonal card made small, on one line (`SeasonTile` in
   `SeasonFeature.tsx`: the same frame and the same decorations in the same layers, from the same

@@ -7,9 +7,9 @@
 
 .room {
   --paper-ink: var(--abi-900);
-  --panel: color-mix(in oklab, var(--night-up) 94%, transparent);
-  --panel-edge: rgb(255 255 255 / 0.08);
-  --hair: rgb(255 255 255 / 0.07);
+  --panel: var(--c-panel);
+  --panel-edge: var(--c-edge);
+  --hair: var(--c-hair);
   --lit-red: color-mix(in oklab, var(--red) 60%, #fff);
   --lit-teal: color-mix(in oklab, var(--siniz) 45%, #fff);
   display: grid;
@@ -142,13 +142,13 @@
   gap: 10px;
   padding-inline: 14px 4px;
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--abi-300);
   transition: background-color var(--t-fast);
 }
 .search:focus-within {
-  background: rgb(255 255 255 / 0.12);
+  background: var(--c-raise-2);
 }
 .search svg {
   flex: none;
@@ -196,7 +196,7 @@
     height: 26px;
     margin-inline-end: 10px;
     border-radius: 7px;
-    background: rgb(255 255 255 / 0.08);
+    background: var(--c-raise-2);
     color: var(--abi-300);
     font-family: inherit;
     font-size: 0.8rem;
@@ -247,7 +247,7 @@
   border: 0;
   border-radius: 13px;
   background: none;
-  color: color-mix(in oklab, var(--cream) 85%, transparent);
+  color: var(--c-text-2);
   font: inherit;
   font-weight: 900;
   font-size: 0.9rem;
@@ -270,7 +270,7 @@
 }
 @media (hover: hover) {
   .meals button[aria-checked='false']:hover {
-    background: rgb(255 255 255 / 0.06);
+    background: var(--c-raise);
   }
 }
 
@@ -298,7 +298,7 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  color: color-mix(in oklab, var(--cream) 85%, transparent);
+  color: var(--c-text-2);
   font: inherit;
   font-weight: 700;
   font-size: 0.88rem;
@@ -310,7 +310,7 @@
   font-style: normal;
   font-weight: 700;
   font-size: 0.76rem;
-  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+  color: var(--c-label);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -326,7 +326,7 @@
   color: var(--abi-300);
 }
 .navKey[aria-current] {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--cream);
 }
 .navKey[aria-current]::before {
@@ -345,11 +345,11 @@
   color: var(--cream);
 }
 .navKey[data-hidden] .navName {
-  color: color-mix(in oklab, var(--cream) 45%, transparent);
+  color: var(--c-text-3);
 }
 @media (hover: hover) {
   .navKey:hover {
-    background: rgb(255 255 255 / 0.05);
+    background: var(--c-raise);
     color: var(--cream);
   }
 }
@@ -370,8 +370,8 @@
   padding: 0 10px 0 8px;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.06);
-  color: color-mix(in oklab, var(--cream) 88%, transparent);
+  background: var(--c-raise);
+  color: var(--c-text-2);
   font: inherit;
   font-weight: 700;
   font-size: 0.8rem;
@@ -379,7 +379,7 @@
 }
 @media (hover: hover) {
   .catChip:not([aria-current]):hover {
-    background: rgb(255 255 255 / 0.12);
+    background: var(--c-raise-2);
     color: var(--cream);
   }
 }
@@ -414,7 +414,7 @@
 }
 @media (hover: hover) {
   .guestLink:hover {
-    background: rgb(255 255 255 / 0.05);
+    background: var(--c-raise);
     color: var(--cream);
   }
 }
@@ -513,8 +513,8 @@
   padding: 0 12px 0 14px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
   color: var(--cream);
   font: inherit;
   font-weight: 700;
@@ -546,7 +546,7 @@
 }
 @media (hover: hover) {
   .pick:not([data-on]):hover {
-    background: rgb(255 255 255 / 0.1);
+    background: var(--c-raise-2);
   }
 }
 .pickDim {
@@ -599,7 +599,7 @@
 }
 .pickMenu [role='option']:focus-visible,
 .pickMenu [role='option']:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
 }
 .pickMenu [role='option'][aria-selected='true'] {
   background: rgb(244 229 191 / 0.12);
@@ -628,7 +628,7 @@
   font-style: normal;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--abi-200);
   font-size: 0.76rem;
   font-weight: 800;
@@ -703,7 +703,7 @@
     align-items: center;
     gap: 4px;
     margin-inline-start: auto;
-    color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+    color: var(--c-label);
     font-size: 0.76rem;
     font-weight: 700;
     white-space: nowrap;
@@ -789,7 +789,7 @@
   min-height: 52px;
   padding: 6px 8px 6px 14px;
   border-bottom: 1px solid var(--hair);
-  background: rgb(255 255 255 / 0.025);
+  background: var(--c-tint);
 }
 .catMark {
   flex: none;
@@ -827,7 +827,7 @@
 .catMeta {
   min-width: 0;
   overflow: hidden;
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
   font-size: 0.76rem;
   font-weight: 700;
   white-space: nowrap;
@@ -852,7 +852,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.04);
+  background: var(--c-tint);
   box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
   color: var(--abi-200);
   font: inherit;
@@ -867,7 +867,7 @@
 }
 @media (hover: hover) {
   .catKeys button:not([aria-pressed='true']):hover {
-    background: rgb(255 255 255 / 0.06);
+    background: var(--c-raise);
     color: var(--cream);
   }
 }
@@ -932,7 +932,7 @@
   border-top: 0;
 }
 .row[data-here] {
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
 }
 .row[data-here]::before {
   content: '';
@@ -948,7 +948,7 @@
 }
 @media (hover: hover) {
   .row:hover {
-    background: rgb(255 255 255 / 0.04);
+    background: var(--c-tint);
   }
 }
 .rowMain {
@@ -978,7 +978,7 @@
   color: color-mix(in oklab, var(--ink, var(--abi-300)) 45%, #fff);
 }
 .thumb[data-pic] {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
 }
 .thumb img {
   width: 100%;
@@ -1015,7 +1015,7 @@
 }
 .latin {
   font-size: 0.74rem;
-  color: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  color: var(--c-label);
   white-space: nowrap;
 }
 .sub em {
@@ -1025,8 +1025,8 @@
   font-weight: 800;
   font-size: 0.7rem;
   line-height: 1.7;
-  background: rgb(255 255 255 / 0.07);
-  color: color-mix(in oklab, var(--cream) 65%, transparent);
+  background: var(--c-raise);
+  color: var(--c-text-3);
 }
 .sub em[data-k='out'],
 .sub em[data-k='season'],
@@ -1052,7 +1052,7 @@
   color: var(--lit-teal);
 }
 .hasIcon:not([data-ok]) {
-  color: color-mix(in oklab, var(--abi-300) 45%, transparent);
+  color: var(--c-label);
 }
 .hasCross {
   stroke: color-mix(in oklab, var(--abi-300) 70%, transparent);
@@ -1091,7 +1091,7 @@
 }
 @media (hover: hover) {
   a.price:hover {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--c-raise-2);
   }
 }
 /* the switch: on the menu or not (the counter's lever, as in «امروز») */
@@ -1111,7 +1111,7 @@
   width: 44px;
   height: 26px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
+  background: var(--c-raise-3);
   transition: background-color var(--t-fast);
 }
 .lever span::after {
@@ -1152,7 +1152,7 @@
   height: 44px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--cream);
   cursor: pointer;
 }
@@ -1272,7 +1272,7 @@
   min-height: 56px;
   padding: 6px 14px;
   border-bottom: 1px solid var(--hair);
-  background: rgb(255 255 255 / 0.025);
+  background: var(--c-tint);
 }
 .mealHead h3 {
   margin: 0;
@@ -1353,14 +1353,14 @@
 }
 @media (hover: hover) {
   .catLineMain:hover {
-    background: rgb(255 255 255 / 0.05);
+    background: var(--c-raise);
   }
 }
 .mealHead + .catLine {
   border-top: 0;
 }
 .catLine[data-off] .catLineName b {
-  color: color-mix(in oklab, var(--cream) 50%, transparent);
+  color: var(--c-text-3);
 }
 .catLineName {
   flex: 1;
@@ -1373,7 +1373,7 @@
   color: var(--cream);
 }
 .catLineName small {
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -1392,7 +1392,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.04);
+  background: var(--c-tint);
   box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
   color: var(--abi-200);
   font: inherit;
@@ -1403,7 +1403,7 @@
 @media (hover: hover) {
   .lineKey:hover,
   .catLine .move button:not(:disabled):hover {
-    background: rgb(255 255 255 / 0.06);
+    background: var(--c-raise);
     color: var(--cream);
   }
 }
@@ -1424,7 +1424,7 @@
 }
 @media (hover: hover) {
   .addLine:hover {
-    background: rgb(255 255 255 / 0.04);
+    background: var(--c-tint);
     color: var(--cream);
   }
 }
@@ -1774,7 +1774,7 @@
   height: 44px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-200);
   cursor: pointer;
 }
@@ -1798,8 +1798,8 @@
   height: 44px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--cream);
   font: inherit;
   font-weight: 900;
@@ -1900,7 +1900,7 @@
   font-style: normal;
   padding: 0 8px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--abi-300);
   font-size: 0.76rem;
 }
@@ -1927,7 +1927,7 @@
   padding: 2px 4px 2px 4px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.04);
+  background: var(--c-tint);
   color: var(--cream);
   font: inherit;
   font-weight: 700;
@@ -1962,7 +1962,7 @@
 }
 @media (hover: hover) {
   .offList button:not([aria-pressed='true']):hover {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--c-raise-2);
   }
 }
 
@@ -1994,7 +1994,7 @@
   text-align: center;
 }
 .yearHead span[data-now] {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--cream);
 }
 .lanes {
@@ -2040,7 +2040,7 @@
 }
 @media (hover: hover) {
   .laneName:hover {
-    background: rgb(255 255 255 / 0.05);
+    background: var(--c-raise);
   }
 }
 .laneBar {
@@ -2105,7 +2105,7 @@
 .marksHead {
   min-height: 40px;
   border-bottom: 1px solid var(--hair);
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -2158,14 +2158,14 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
   font-size: 0.74rem;
   font-weight: 700;
 }
 .markCell {
   display: grid;
   place-items: center;
-  color: color-mix(in oklab, var(--abi-300) 50%, transparent);
+  color: var(--c-label);
 }
 /* «ویژه» is the menu's red stamp (design-language: the phone's red) */
 .special {
@@ -2284,12 +2284,12 @@
   text-overflow: ellipsis;
 }
 .jarCard small {
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
   font-size: 0.74rem;
   font-weight: 700;
 }
 .jarCard[aria-current] {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
 }
 .jarCard[aria-current]::before {
   content: '';
@@ -2305,7 +2305,7 @@
 }
 @media (hover: hover) {
   .jarCard:hover {
-    background: rgb(255 255 255 / 0.05);
+    background: var(--c-raise);
   }
 }
 .jarPaper {
@@ -2338,7 +2338,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--cream);
   font: inherit;
   font-weight: 800;
@@ -2358,7 +2358,7 @@
   margin: 0;
   padding: 8px 12px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-300);
   font-size: 0.8rem;
   font-weight: 700;
@@ -2379,7 +2379,7 @@
   padding: 8px;
   border-radius: 16px;
   background: color-mix(in oklab, var(--abi-900) 70%, var(--abi-950));
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
 }
 .optRow[data-default] {
   box-shadow: inset 0 0 0 1.5px var(--abi-300);
@@ -2388,7 +2388,7 @@
   justify-self: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-300);
   font-size: 0.74rem;
   font-weight: 900;
@@ -2411,7 +2411,7 @@
   gap: 2px;
   padding: 3px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
 }
 .optSign button {
   min-height: 38px;
@@ -2451,7 +2451,7 @@
   height: 40px;
   border: 0;
   border-radius: 11px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--cream);
   cursor: pointer;
 }
@@ -2497,7 +2497,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--cream);
   font: inherit;
   font-weight: 700;
@@ -2510,7 +2510,7 @@
   align-items: center;
   gap: 8px;
   padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
+  border-top: 1px solid var(--c-line);
 }
 .jarBar > span {
   flex: 1;
@@ -2553,7 +2553,7 @@
   padding: 6px 6px 6px 14px;
   border: 0;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   color: var(--cream);
   font: inherit;
   text-align: start;
@@ -2592,8 +2592,8 @@
   padding: 10px 14px;
   border: 0;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--cream);
   font: inherit;
   font-size: 1rem;
@@ -2610,7 +2610,7 @@
   outline-offset: 1px;
 }
 .signField small {
-  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+  color: var(--c-label);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -2671,9 +2671,9 @@
   width: 100%;
   min-height: 52px;
   padding: 0 16px;
-  border: 1.5px solid rgb(255 255 255 / 0.14);
+  border: 1.5px solid var(--c-line-strong);
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   color: var(--cream);
   font: inherit;
   font-size: 1rem;
@@ -2691,7 +2691,7 @@
 }
 .dropField[aria-expanded='true'] {
   border-color: var(--abi-300);
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
 }
 .dropField[aria-expanded='true'] svg {
   transform: rotate(180deg);

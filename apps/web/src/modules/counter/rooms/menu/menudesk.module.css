@@ -95,14 +95,14 @@
 .newStamp {
   background: transparent;
   color: var(--cream);
-  outline: 2px dashed rgb(255 255 255 / 0.35);
+  outline: 2px dashed var(--c-line-strong);
   outline-offset: -6px;
   -webkit-mask: none;
   mask: none;
 }
 .newStamp .stampArt {
   border-style: dashed;
-  border-color: rgb(255 255 255 / 0.5);
+  border-color: var(--c-line-strong);
   background: transparent;
   color: var(--cream);
 }
@@ -146,7 +146,7 @@
   min-height: 48px;
   padding: 0 16px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--abi-200);
 }
 .search input {
@@ -167,7 +167,7 @@
 .arrange {
   min-height: 48px;
   padding: 0 18px;
-  border: 1.5px solid rgb(255 255 255 / 0.25);
+  border: 1.5px solid var(--c-line-strong);
   border-radius: 999px;
   background: transparent;
   color: var(--cream);
@@ -311,7 +311,7 @@
 }
 .newCard {
   align-content: center;
-  border: 2px dashed rgb(255 255 255 / 0.3);
+  border: 2px dashed var(--c-line-strong);
   background: transparent;
   color: var(--cream);
   box-shadow: none;
@@ -991,13 +991,13 @@
 .night .x,
 .night .word button,
 .night .layerList button {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
   color: var(--cream);
 }
 .night .tagChip,
 .night .lengthBtn,
 .night .paint {
-  border-color: rgb(255 255 255 / 0.2);
+  border-color: var(--c-line-strong);
   background: transparent;
   color: var(--abi-100);
 }
@@ -1008,15 +1008,15 @@
   color: var(--abi-900);
 }
 .night .words {
-  border-color: rgb(255 255 255 / 0.14);
-  background: rgb(255 255 255 / 0.06);
+  border-color: var(--c-line-strong);
+  background: var(--c-raise);
 }
 .night .words:focus-within {
   border-color: var(--abi-300);
   box-shadow: 0 0 0 4px rgb(152 191 226 / 0.18);
 }
 .night .word {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
   color: var(--cream);
 }
 .night .wordInput {
@@ -1039,19 +1039,19 @@
 .night .layers,
 .night .noteBox,
 .night .catPreview {
-  background: rgb(255 255 255 / 0.05);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
 }
 .night .layerList li {
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
 }
 .night .layerDot,
 .night .paint span {
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
+  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
 }
 .night .emblemBtn {
-  border-color: rgb(255 255 255 / 0.16);
-  background: rgb(255 255 255 / 0.05);
+  border-color: var(--c-line-strong);
+  background: var(--c-raise);
   color: var(--cream);
 }
 .night .emblemBtn[aria-checked='true'] {
@@ -1060,7 +1060,7 @@
 }
 .night .inkBtn {
   border-color: var(--abi-950);
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25);
+  box-shadow: 0 0 0 1.5px var(--c-line-strong);
 }
 .night .inkBtn[aria-checked='true'] {
   box-shadow: 0 0 0 3px var(--cream);
@@ -1069,12 +1069,12 @@
   color: var(--red-lit);
 }
 .night .month {
-  border-color: rgb(255 255 255 / 0.16);
-  background: rgb(255 255 255 / 0.05);
+  border-color: var(--c-line-strong);
+  background: var(--c-raise);
   color: var(--cream);
 }
 .night .monthBand {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
 }
 .night .month[aria-pressed='true'] {
   border-color: var(--red-lit);
@@ -1085,13 +1085,13 @@
   color: var(--cream-soft);
 }
 .night .seasonSum {
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   color: var(--cream);
   box-shadow: inset 0 0 0 1.5px var(--red-lit);
 }
 .night .seasonSum[data-phase='over'] {
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.2);
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
 }
 /* the guest's card keeps its own paper and ink, whatever the room around it */
 .night .miniStage,

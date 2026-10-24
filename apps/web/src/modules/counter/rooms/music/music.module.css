@@ -5,9 +5,9 @@
    the thumb and an open record covers the list. Red is only for time. */
 
 .room {
-  --panel: color-mix(in oklab, var(--night-up) 94%, transparent);
-  --panel-edge: rgb(255 255 255 / 0.08);
-  --hair: rgb(255 255 255 / 0.07);
+  --panel: var(--c-panel);
+  --panel-edge: var(--c-edge);
+  --hair: var(--c-hair);
   --time: var(--red-lit);
   display: grid;
   gap: 12px;
@@ -121,13 +121,13 @@
   gap: 10px;
   padding-inline: 14px 4px;
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--abi-300);
   transition: background-color var(--t-fast);
 }
 .search:focus-within {
-  background: rgb(255 255 255 / 0.12);
+  background: var(--c-raise-2);
 }
 .search svg {
   flex: none;
@@ -175,7 +175,7 @@
     height: 26px;
     margin-inline-end: 10px;
     border-radius: 7px;
-    background: rgb(255 255 255 / 0.08);
+    background: var(--c-raise-2);
     color: var(--abi-300);
     font-family: inherit;
     font-size: 0.8rem;
@@ -210,8 +210,8 @@
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.07);
-  color: color-mix(in oklab, var(--cream) 85%, transparent);
+  background: var(--c-raise);
+  color: var(--c-text-2);
   font: inherit;
   font-weight: 700;
   font-size: 0.86rem;
@@ -259,7 +259,7 @@
     cursor: default;
   }
   .view[aria-checked='true'] {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--c-raise-2);
     color: var(--cream);
   }
   .view[aria-checked='true'] i {
@@ -269,7 +269,7 @@
 }
 @media (hover: hover) {
   .view:not([aria-checked='true'], :disabled):hover {
-    background: rgb(255 255 255 / 0.1);
+    background: var(--c-raise-2);
   }
 }
 
@@ -300,7 +300,7 @@
   height: 56px;
   border-radius: 14px;
   overflow: hidden;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
 }
 .deckArt img,
 .deckArt .blank {
@@ -338,7 +338,7 @@
   height: 46px;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
   color: var(--cream);
   cursor: pointer;
   transition:
@@ -493,11 +493,11 @@
 }
 @media (hover: hover) {
   .row:hover {
-    background: rgb(255 255 255 / 0.04);
+    background: var(--c-tint);
   }
 }
 .row[data-here] {
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
 }
 .row[data-here]::before {
   content: '';
@@ -534,7 +534,7 @@
   border: 0;
   border-radius: 10px;
   background: none;
-  color: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  color: var(--c-label);
   cursor: grab;
   touch-action: none;
 }
@@ -545,7 +545,7 @@
 }
 .grip:focus-visible {
   outline: none;
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
   color: var(--cream);
 }
 .num {
@@ -571,7 +571,7 @@
   border: 0;
   border-radius: 12px;
   overflow: hidden;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   cursor: pointer;
 }
 .thumb img,
@@ -644,7 +644,7 @@ span.rowMain {
 }
 .rowMain:focus-visible {
   outline: none;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   border-radius: 12px;
 }
 .name {
@@ -716,7 +716,7 @@ span.rowMain {
   width: 44px;
   height: 26px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
+  background: var(--c-raise-3);
   transition: background-color var(--t-fast);
 }
 .lever span::after {
@@ -778,7 +778,7 @@ span.rowMain {
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--cream);
   font: inherit;
   font-weight: 800;
@@ -913,7 +913,7 @@ span.rowMain {
   align-items: center;
   gap: 10px 12px;
   padding: 12px 16px 10px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  border-bottom: 1px solid var(--c-line);
 }
 .back {
   flex: none;
@@ -924,7 +924,7 @@ span.rowMain {
   padding: 0 12px 0 14px;
   border: 0;
   border-radius: 13px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-100);
   font: inherit;
   font-weight: 800;
@@ -1019,7 +1019,7 @@ span.rowMain {
   padding: 0 14px;
   border: 0;
   border-radius: 13px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-100);
   font: inherit;
   font-weight: 800;
@@ -1039,7 +1039,7 @@ span.rowMain {
   gap: 8px 12px;
   padding: 8px 8px 8px 14px;
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   font-weight: 800;
   font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
@@ -1063,7 +1063,7 @@ span.rowMain {
   padding: 0 14px;
   border: 0;
   border-radius: 13px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--cream);
   font: inherit;
   font-weight: 800;
@@ -1087,7 +1087,7 @@ span.rowMain {
   padding: 0 14px 0 12px;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   color: var(--abi-100);
   font: inherit;
   font-weight: 700;
@@ -1099,7 +1099,7 @@ span.rowMain {
   height: 18px;
   border-radius: 50%;
   background: var(--tone);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
 }
 .tone[aria-checked='true'] {
   background: var(--cream);
@@ -1139,7 +1139,7 @@ span.rowMain {
   align-items: center;
   gap: 8px 12px;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgb(255 255 255 / 0.08);
+  border-top: 1px solid var(--c-line);
 }
 @media (min-width: 1024px) {
   .saveBar {

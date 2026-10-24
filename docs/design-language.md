@@ -80,7 +80,11 @@ Four materials, each with one job and one share of a screen:
   runner's teal (`--ok-lit`), never green; wood is walnut (`--wood*`). Category and key inks are
   lifted for the night as `--lit-*` (`INK_LIGHT`); a key's bow takes the site's inks (`INK_HEX`: the
   voices' key alone in red, art in clay); a person's tag (`TAG_FACE`) is light enough for a navy
-  initial. Previews of guest surfaces (the hero's chalkboard, menu cards, seasonal themes, record
+  initial. Layers inside the night come from one ladder on `.body` (`--c-*`), never a room's own
+  white wash: `--c-panel` on the wall, `--c-raise`/`-2`/`-3` for keys, fields and tiles in it,
+  `--c-edge` round a panel, `--c-hair` inside it, `--c-line`/`--c-line-strong` round controls,
+  and three inks for words (`--cream`, `--c-text-2`, `--c-text-3`, plus `--c-label` in sky). They
+  are tuned so edges read against a panel and the faintest words stay at 7.5:1. Previews of guest surfaces (the hero's chalkboard, menu cards, seasonal themes, record
   labels) keep the site's own colours. A form that lives in a room (the menu room's item page, its shelf, a category) is
   set on the night too, not on a paper receipt: the kit's fields and keys take their night dress
   under the `night` scope (`rooms.module.css`, `menudesk.module.css`, `picture.module.css`); only the

@@ -96,10 +96,10 @@
 
 /* night: the same picker on the night wall (a scope: `night` on the form's box) */
 .night .drop {
-  border-color: rgb(255 255 255 / 0.3);
+  border-color: var(--c-line-strong);
 }
 .night .drop[data-shape='wide'] {
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
 }
 .night .drop[data-shape='wide'] .placeholder {
   color: var(--abi-300);

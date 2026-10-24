@@ -5,10 +5,10 @@
    left, what just changed) and, beside it, the categories on a board that stays at the top. */
 
 .room {
-  --row-edge: rgb(255 255 255 / 0.07);
-  --tile: rgb(255 255 255 / 0.06);
-  --tile-up: rgb(255 255 255 / 0.1);
-  --muted: color-mix(in oklab, var(--cream) 62%, transparent);
+  --row-edge: var(--c-hair);
+  --tile: var(--c-raise);
+  --tile-up: var(--c-raise-2);
+  --muted: var(--c-text-3);
   display: grid;
   gap: 14px;
   /* one column that never grows past the screen (the sliding strip would widen it) */
@@ -173,7 +173,7 @@
   min-height: 50px;
   padding-inline: 14px 4px;
   border-radius: 16px;
-  background: var(--night-up);
+  background: var(--c-panel);
   box-shadow: inset 0 0 0 1px var(--row-edge);
   color: var(--abi-300);
   transition: box-shadow var(--t-fast);
@@ -301,7 +301,7 @@
   min-height: 44px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   color: var(--muted);
   font: inherit;
   font-size: 0.88rem;
@@ -326,7 +326,7 @@
   color: var(--cream);
 }
 .seg button:not([data-warn]):not([aria-checked='true']) .badge {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
   color: inherit;
 }
 .seg button:disabled {
@@ -434,8 +434,8 @@
   min-height: 40px;
   padding: 0 12px 0 10px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.06);
-  color: color-mix(in oklab, var(--cream) 88%, transparent);
+  background: var(--c-raise);
+  color: var(--c-text-2);
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
@@ -446,7 +446,7 @@
 }
 @media (hover: hover) {
   .cats a:not([aria-current]):hover {
-    background: rgb(255 255 255 / 0.12);
+    background: var(--c-raise-2);
     color: var(--cream);
   }
 }
@@ -526,7 +526,7 @@
   min-height: 54px;
   padding: 6px 8px 6px 14px;
   border-bottom: 1px solid var(--row-edge);
-  background: rgb(255 255 255 / 0.025);
+  background: var(--c-tint);
 }
 .gHead h2 {
   flex: 1;
@@ -558,7 +558,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.04);
+  background: var(--c-tint);
   box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
   color: var(--abi-200);
   font: inherit;
@@ -581,7 +581,7 @@
 }
 @media (hover: hover) {
   .pct:hover {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--c-raise-2);
     color: var(--cream);
   }
 }
@@ -667,7 +667,7 @@
   flex: 1 1 12px;
   min-width: 12px;
   align-self: center;
-  border-bottom: 2px dotted rgb(255 255 255 / 0.1);
+  border-bottom: 2px dotted var(--c-line);
 }
 /* who changed it last: wide screens only, a quiet column before the price */
 .when {
@@ -944,7 +944,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.04);
+  background: var(--c-tint);
   box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
   color: var(--abi-200);
   font: inherit;
@@ -954,7 +954,7 @@
 }
 @media (hover: hover) {
   .link:hover {
-    background: rgb(255 255 255 / 0.08);
+    background: var(--c-raise-2);
     color: var(--cream);
   }
 }
@@ -988,7 +988,7 @@
   margin-inline: auto;
   padding: 14px;
   border-radius: 22px;
-  background: var(--night-up);
+  background: var(--c-panel);
   box-shadow:
     inset 0 0 0 1px var(--row-edge),
     0 -12px 40px -12px rgb(0 0 0 / 0.85);
@@ -1145,7 +1145,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 12px;
   padding: 10px 0;
-  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  border-bottom: 1px solid var(--c-hair);
   font-size: 0.9rem;
   color: var(--cream);
 }
@@ -1154,14 +1154,14 @@
 }
 .bookItem small {
   font-weight: 600;
-  color: color-mix(in oklab, var(--cream) 62%, transparent);
+  color: var(--c-text-3);
 }
 .bookRow .move s {
-  color: color-mix(in oklab, var(--cream) 62%, transparent);
+  color: var(--c-text-3);
 }
 .bookWho {
   grid-column: 1 / -1;
   font-size: 0.76rem;
   font-weight: 600;
-  color: color-mix(in oklab, var(--cream) 62%, transparent);
+  color: var(--c-text-3);
 }

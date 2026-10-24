@@ -50,8 +50,8 @@
 }
 .item {
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
 }
 .task,
 .note {
@@ -73,7 +73,7 @@
   transition: background-color var(--t-fast);
 }
 .task:hover {
-  background: rgb(255 255 255 / 0.04);
+  background: var(--c-tint);
 }
 .tick {
   flex: none;
@@ -128,12 +128,12 @@
   font-weight: 600;
   line-height: 1.8;
   white-space: pre-line;
-  color: color-mix(in oklab, var(--cream) 75%, transparent);
+  color: var(--c-text-3);
 }
 .meta {
   font-size: 0.74rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 90%, transparent);
+  color: var(--c-label);
 }
 .read {
   flex: none;
@@ -156,7 +156,7 @@
 .item[data-done] .text {
   text-decoration: line-through;
   text-decoration-color: color-mix(in oklab, var(--done) 70%, transparent);
-  color: color-mix(in oklab, var(--cream) 55%, transparent);
+  color: var(--c-text-3);
 }
 .doneToggle {
   justify-self: start;

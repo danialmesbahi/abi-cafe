@@ -14,7 +14,7 @@
   gap: 10px 14px;
   margin: 18px 0 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  border-bottom: 1px solid var(--c-hair);
 }
 /* the way home: a small night tile with a chevron (phones and tablets; the side panel has «خانه») */
 .back {
@@ -25,8 +25,8 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--abi-100);
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -34,7 +34,7 @@
     transform var(--t-fast);
 }
 .back:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
 }
 .back:active {
   transform: scale(0.95);
@@ -82,7 +82,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: color-mix(in oklab, var(--abi-300) 88%, transparent);
+  color: var(--c-label);
   margin-top: 2px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -277,7 +277,7 @@
   flex: none;
   min-height: 40px;
   padding: 0 16px;
-  border: 1.5px solid rgb(255 255 255 / 0.2);
+  border: 1.5px solid var(--c-line-strong);
   border-radius: 999px;
   background: transparent;
   color: var(--abi-100);
@@ -475,7 +475,7 @@
 /* the head: the title on the same line as the body's edge, the close tile at the other edge; a
    hairline under the whole head (with its search, if it has one) */
 .sheet[data-tone='night'] .sheetHead {
-  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  border-bottom: 1px solid var(--c-hair);
 }
 .sheet[data-tone='night'] .sheetTop {
   position: relative;
@@ -496,7 +496,7 @@
   height: 4px;
   margin-inline: auto;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.16);
+  background: var(--c-raise-3);
 }
 @media (min-width: 760px) {
   .sheet[data-tone='night'] .sheetTop::before {
@@ -514,12 +514,12 @@
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--abi-200);
 }
 .sheet[data-tone='night'] .close:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
   color: var(--cream);
 }
 .sheet[data-tone='night'] .sheetIn {
@@ -527,7 +527,7 @@
   padding-top: 14px;
 }
 .sheet[data-tone='night'] .sheetActions {
-  border-top: 1px solid rgb(255 255 255 / 0.07);
+  border-top: 1px solid var(--c-hair);
 }
 
 /* ─────────── toast */
@@ -585,7 +585,7 @@
   justify-items: center;
   gap: 10px;
   padding: 36px 20px;
-  border: 1.5px dashed rgb(255 255 255 / 0.18);
+  border: 1.5px dashed var(--c-line-strong);
   border-radius: 22px;
   color: var(--abi-200);
   text-align: center;
@@ -601,13 +601,13 @@
 }
 .night .hint,
 .night .counter {
-  color: color-mix(in oklab, var(--abi-300) 92%, transparent);
+  color: var(--c-label);
 }
 .night .input,
 .night .textarea,
 .night .select {
-  border-color: rgb(255 255 255 / 0.14);
-  background-color: rgb(255 255 255 / 0.06);
+  border-color: var(--c-line-strong);
+  background-color: var(--c-raise);
   color: var(--cream);
   color-scheme: dark;
 }
@@ -619,7 +619,7 @@
 .night .textarea:focus,
 .night .select:focus {
   border-color: var(--abi-300);
-  background-color: rgb(255 255 255 / 0.1);
+  background-color: var(--c-raise-2);
   box-shadow: 0 0 0 4px rgb(152 191 226 / 0.18);
 }
 .night .select option {
@@ -639,8 +639,8 @@
   color: var(--red-lit);
 }
 .night .switch {
-  border-color: rgb(255 255 255 / 0.14);
-  background: rgb(255 255 255 / 0.05);
+  border-color: var(--c-line-strong);
+  background: var(--c-raise);
   color: var(--cream);
 }
 .night .switch small {

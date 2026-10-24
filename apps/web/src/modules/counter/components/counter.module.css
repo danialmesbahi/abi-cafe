@@ -34,6 +34,22 @@
   --lit-walnut: color-mix(in oklab, var(--walnut) 50%, #fff);
   --lit-saffron: var(--saffron);
   --lit-red: var(--red-lit);
+  /* the night's layers, one ladder for every room (docs/design-language.md → «پشت پیشخوان»):
+     the wall, a panel on it, a raised thing in the panel; hairlines inside, lines around;
+     three inks for words. Rooms take these, never their own white washes. Edges read at ~1.6–1.9:1
+     against a panel and the faintest words at 7.5:1 (WCAG AA with room to spare). */
+  --c-panel: color-mix(in oklab, var(--abi-900) 94%, transparent);
+  --c-tint: rgb(255 255 255 / 0.04);
+  --c-raise: rgb(255 255 255 / 0.085);
+  --c-raise-2: rgb(255 255 255 / 0.13);
+  --c-raise-3: rgb(255 255 255 / 0.18);
+  --c-edge: rgb(255 255 255 / 0.15);
+  --c-hair: rgb(255 255 255 / 0.11);
+  --c-line: rgb(255 255 255 / 0.2);
+  --c-line-strong: rgb(255 255 255 / 0.32);
+  --c-text-2: color-mix(in oklab, var(--cream) 94%, transparent);
+  --c-text-3: color-mix(in oklab, var(--cream) 78%, transparent);
+  --c-label: var(--abi-300);
   /* the floating «اتاق‌ها» key at the thumb (phones): receipts and bars of the rooms sit above it */
   --nav-h: 70px;
   min-height: 100dvh;
@@ -191,7 +207,7 @@
   background: color-mix(in oklab, var(--night) 90%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
   backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  box-shadow: 0 1px 0 var(--c-hair);
   transition: transform 320ms var(--ease-slide);
 }
 /* scrolling down: the bar steps aside; scrolling up brings it back */
@@ -323,7 +339,7 @@
 .brandText small {
   font-size: 0.68rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
 }
 .dot {
   flex: none;
@@ -382,7 +398,7 @@
   height: 4px;
   margin-bottom: 6px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.16);
+  background: var(--c-raise-3);
 }
 .ringSheetTop {
   display: flex;
@@ -407,8 +423,8 @@
   padding: 0;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--abi-200);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -418,13 +434,13 @@
 }
 .ringClose:active {
   transform: scale(0.94);
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
 }
 /* a group: its quiet name (the panel's), with a hairline above every group after the first */
 .ringGroupSheet + .ringGroupSheet {
   margin-top: 6px;
   padding-top: 4px;
-  border-top: 1px solid rgb(255 255 255 / 0.06);
+  border-top: 1px solid var(--c-hair);
 }
 .ringGroupSheet h3 {
   height: 26px;
@@ -432,7 +448,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   line-height: 26px;
-  color: color-mix(in oklab, var(--abi-300) 62%, transparent);
+  color: var(--c-label);
 }
 .ringKeys {
   display: grid;
@@ -448,7 +464,7 @@
   min-height: 46px;
   padding: 0 8px;
   border-radius: 12px;
-  color: color-mix(in oklab, var(--cream) 78%, transparent);
+  color: var(--c-text-3);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 600;
@@ -458,12 +474,12 @@
     color var(--t-fast);
 }
 .ringKeyLink:active {
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   color: var(--cream);
 }
 /* the room you are in: the panel's own sky light at its edge */
 .ringKeyLink[aria-current='page'] {
-  background: rgb(255 255 255 / 0.075);
+  background: var(--c-raise-2);
   color: #fff;
   font-weight: 800;
 }
@@ -590,7 +606,7 @@
     background:
       radial-gradient(140% 26% at 50% 0%, rgb(152 191 226 / 0.08), transparent 70%),
       var(--night);
-    box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.06);
+    box-shadow: inset -1px 0 0 var(--c-hair);
   }
   .brandMark {
     width: 32px;
@@ -657,8 +673,8 @@
   margin-inline: auto;
   border: 0;
   border-radius: 999px;
-  background: var(--night-up);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.8);
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-line), 0 4px 10px -4px rgb(0 0 0 / 0.8);
   color: var(--cream);
   opacity: 0;
   pointer-events: none;
@@ -682,8 +698,8 @@
   margin-inline: auto;
   border: 0;
   border-radius: 999px;
-  background: var(--night-up);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.8);
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-line), 0 4px 10px -4px rgb(0 0 0 / 0.8);
   color: var(--cream);
   opacity: 0;
   pointer-events: none;
@@ -755,7 +771,7 @@
   /* never wider than the strip, so the hairline that takes its place stays centred */
   overflow: hidden;
   text-overflow: clip;
-  color: color-mix(in oklab, var(--abi-300) 62%, transparent);
+  color: var(--c-label);
 }
 .railRingName::after {
   content: '';
@@ -765,7 +781,7 @@
   margin-inline: auto;
   top: 50%;
   height: 1px;
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
   opacity: 0;
   transition: opacity 200ms;
 }
@@ -778,7 +794,7 @@
   min-height: 42px;
   padding: 0 8px;
   border-radius: 12px;
-  color: color-mix(in oklab, var(--cream) 72%, transparent);
+  color: var(--c-text-3);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.94rem;
@@ -791,7 +807,7 @@
   margin-inline-start: -3px;
 }
 .railItem:hover {
-  background: rgb(255 255 255 / 0.045);
+  background: var(--c-raise);
   color: var(--cream);
 }
 .railItem:focus-visible {
@@ -799,7 +815,7 @@
 }
 /* the room you are in: a brass light at its edge */
 .railItem[aria-current='page'] {
-  background: rgb(255 255 255 / 0.075);
+  background: var(--c-raise-2);
   color: #fff;
   font-weight: 800;
 }
@@ -928,7 +944,7 @@
   .shell[data-slim] .railItem:hover .railBow,
   .shell[data-slim] .railItem:hover .railHome {
     transform: none;
-    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+    box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
   }
   .shell[data-slim] .railItem[aria-current='page'] .railBow,
   .shell[data-slim] .railItem[aria-current='page'] .railHome {
@@ -991,7 +1007,7 @@
   width: calc(100% - 10px);
   height: 1px;
   margin-inline: auto;
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
 }
 .nowPic {
   display: grid;
@@ -1024,7 +1040,7 @@
   overflow: hidden;
   border-radius: 10px;
   background: linear-gradient(180deg, var(--abi-400), var(--abi-200));
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--c-line);
 }
 .now[data-part='dawn'] .nowSky {
   background: linear-gradient(180deg, var(--abi-400), var(--gold-soft) 62%, var(--cream));
@@ -1099,7 +1115,7 @@
   font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.5;
-  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+  color: var(--c-label);
 }
 @media (prefers-reduced-motion: no-preference) {
   .nowSea {
@@ -1117,23 +1133,23 @@
   transition: background-color var(--t-fast);
 }
 .meChip:hover {
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
 }
 .meChip[aria-current='page'] {
-  background: rgb(255 255 255 / 0.075);
+  background: var(--c-raise-2);
 }
 .meChip .dot {
   flex: none;
   width: 36px;
   height: 36px;
   font-size: 1rem;
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12);
+  box-shadow: 0 0 0 2px var(--c-line);
   transition: box-shadow var(--t-fast);
 }
 .meGo {
   flex: none;
   margin-inline-end: 4px;
-  color: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  color: var(--c-label);
   transition:
     transform var(--t-base) var(--ease-stamp),
     color var(--t-fast);
@@ -1281,7 +1297,7 @@
   height: 2.5px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.6);
+  box-shadow: 0 0 6px 1px var(--c-line-strong);
   opacity: 0.3;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1377,7 +1393,7 @@
 .helloLine {
   margin-top: 4px;
   font-weight: 700;
-  color: color-mix(in oklab, var(--cream) 88%, transparent);
+  color: var(--c-text-2);
   line-height: 1.8;
 }
 .today {
@@ -1442,8 +1458,8 @@
   gap: 8px 14px;
   padding: 18px 16px 16px;
   border-radius: 22px;
-  background: rgb(255 255 255 / 0.05);
-  border: 1px solid rgb(255 255 255 / 0.08);
+  background: var(--c-raise);
+  border: 1px solid var(--c-line);
 }
 .ringKey {
   display: grid;
@@ -1483,7 +1499,7 @@
 }
 .doorCard {
   --ink: var(--abi-300);
-  --edge: rgb(255 255 255 / 0.08);
+  --edge: var(--c-line);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1598,7 +1614,7 @@
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.6;
-  color: color-mix(in oklab, var(--abi-300) 92%, transparent);
+  color: var(--c-label);
 }
 .doorCard[data-urgent] .doorStat,
 .doorCard[data-urgent] .doorLine2 {
@@ -1640,7 +1656,7 @@
   min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1.5px dashed rgb(255 255 255 / 0.2);
+  border: 1.5px dashed var(--c-line-strong);
   color: var(--abi-200);
 }
 .advanced {
@@ -1714,7 +1730,7 @@
   font-family: var(--font-display);
   font-size: 1.4rem;
   color: var(--abi-950);
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12);
+  box-shadow: 0 0 0 2px var(--c-line);
 }
 .memberWho {
   display: grid;
@@ -1754,7 +1770,7 @@
   white-space: nowrap;
   font-size: 0.8rem;
   font-weight: 600;
-  color: color-mix(in oklab, var(--abi-300) 92%, transparent);
+  color: var(--c-label);
 }
 .memberMarks {
   grid-column: 1 / -1;
@@ -1784,7 +1800,7 @@
 }
 .memberNew {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
   border: 1.5px dashed transparent;
 }
 .memberPlus {
@@ -1799,8 +1815,8 @@
 .away {
   margin-top: 18px;
   border-radius: 18px;
-  background: rgb(255 255 255 / 0.03);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
 }
 .away > summary {
   display: flex;
@@ -1851,7 +1867,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--cream);
   font: inherit;
   font-size: 0.82rem;
@@ -2237,7 +2253,7 @@
   overflow-wrap: anywhere;
 }
 .meRole {
-  color: color-mix(in oklab, var(--abi-300) 90%, transparent);
+  color: var(--c-label);
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.7;
@@ -2256,7 +2272,7 @@
   padding: 10px 0 6px;
   font-size: 0.74rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  color: var(--c-label);
 }
 .meGroup small {
   font-size: 0.7rem;
@@ -2267,7 +2283,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding-block: 10px;
-  border-top: 1px solid rgb(255 255 255 / 0.07);
+  border-top: 1px solid var(--c-hair);
 }
 
 /* a row: a mark, its words, and (at the end) its one key */
@@ -2308,7 +2324,7 @@
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.6;
-  color: color-mix(in oklab, var(--abi-300) 88%, transparent);
+  color: var(--c-label);
 }
 .meValue {
   font-size: 0.86rem;
@@ -2320,8 +2336,8 @@
   flex: none;
   padding: 3px 9px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.05);
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  background: var(--c-raise);
+  color: var(--c-label);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -2380,10 +2396,10 @@
 .meRingName {
   display: block;
   padding: 10px 0 4px;
-  border-top: 1px solid rgb(255 255 255 / 0.07);
+  border-top: 1px solid var(--c-hair);
   font-size: 0.7rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 58%, transparent);
+  color: var(--c-label);
 }
 .meDoors {
   display: grid;
@@ -2406,7 +2422,7 @@
   min-height: 50px;
   padding: 5px 8px;
   border-radius: 12px;
-  color: color-mix(in oklab, var(--cream) 88%, transparent);
+  color: var(--c-text-2);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -2414,11 +2430,11 @@
     color var(--t-fast);
 }
 a.meDoor:hover {
-  background: rgb(255 255 255 / 0.045);
+  background: var(--c-raise);
   color: var(--cream);
 }
 a.meDoor:active {
-  background: rgb(255 255 255 / 0.075);
+  background: var(--c-raise-2);
 }
 .meDoorMark {
   display: grid;
@@ -2455,7 +2471,7 @@ a.meDoor:hover .meDoorMark {
   line-height: 1.6;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
 }
 .meDoorGo {
   flex: none;
@@ -2472,7 +2488,7 @@ a.meDoor:hover .meDoorGo {
   }
 }
 .meDoor[data-soon] {
-  color: color-mix(in oklab, var(--cream) 50%, transparent);
+  color: var(--c-text-3);
 }
 .meDoor[data-soon] .meDoorMark {
   opacity: 0.45;
@@ -2481,7 +2497,7 @@ a.meDoor:hover .meDoorGo {
   flex: none;
   padding: 2px 8px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   color: var(--abi-300);
   font-size: 0.68rem;
   font-style: normal;
@@ -2498,12 +2514,12 @@ a.meDoor:hover .meDoorGo {
   padding-inline: 12px 4px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--cream);
 }
 .mePage .nightBox:focus-within {
-  background: rgb(255 255 255 / 0.085);
+  background: var(--c-raise-2);
   box-shadow: inset 0 0 0 1.5px var(--abi-300);
 }
 .mePage .nightIcon,
@@ -2535,11 +2551,11 @@ a.meDoor:hover .meDoorGo {
   width: 38px;
   height: 38px;
   border-radius: 9px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-200);
 }
 .mePage .nightEye:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: var(--c-raise-2);
 }
 .mePage .nameInput {
   font-family: var(--font-text);
@@ -2568,8 +2584,8 @@ a.meDoor:hover .meDoorGo {
   padding-inline: 14px 16px;
   border: 0;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--cream);
   font: inherit;
   font-size: 0.9rem;
@@ -2582,7 +2598,7 @@ a.meDoor:hover .meDoorGo {
     transform var(--t-fast);
 }
 .cBtn:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--c-raise-2);
 }
 .cBtn:active {
   transform: scale(0.97);
@@ -2595,7 +2611,7 @@ a.meDoor:hover .meDoorGo {
   flex: none;
 }
 .cBtn[aria-expanded='true'] {
-  background: rgb(255 255 255 / 0.03);
+  background: var(--c-tint);
   color: var(--abi-200);
 }
 .cBtn[data-tone='red'] {
@@ -2608,7 +2624,7 @@ a.meDoor:hover .meDoorGo {
 }
 .cBtn[data-tone='red'][data-solid] {
   background: var(--red);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--c-line);
   color: #fff;
 }
 .cBtn[data-tone='red'][data-solid]:hover {
@@ -2616,7 +2632,7 @@ a.meDoor:hover .meDoorGo {
 }
 .cBtn[data-tone='brass'][data-solid] {
   background: var(--gold);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
   color: var(--abi-950);
 }
 .cBtn[data-tone='brass'][data-solid]:hover {
@@ -2687,7 +2703,7 @@ a.meDoor:hover .meDoorGo {
   font-size: 0.84rem;
   font-weight: 600;
   line-height: 1.8;
-  color: color-mix(in oklab, var(--abi-300) 88%, transparent);
+  color: var(--c-label);
 }
 .exitAskKeys {
   display: grid;
@@ -2712,7 +2728,7 @@ a.meDoor:hover .meDoorGo {
   display: grid;
   gap: 14px;
   padding-top: 16px;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
+  border-top: 1px solid var(--c-line);
 }
 .meRules {
   display: flex;
@@ -2729,7 +2745,7 @@ a.meDoor:hover .meDoorGo {
   min-height: 30px;
   padding-inline: 8px 12px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   color: var(--abi-300);
   font-size: 0.78rem;
   font-weight: 700;
@@ -2760,7 +2776,7 @@ a.meDoor:hover .meDoorGo {
   min-height: 46px;
 }
 .meNote {
-  color: color-mix(in oklab, var(--abi-300) 85%, transparent);
+  color: var(--c-label);
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.8;
@@ -3000,7 +3016,7 @@ a.meDoor:hover .meDoorGo {
    the page's outline (loading.tsx) follows in a blink */
 .railItem:has(> [data-on]),
 .ringKeyLink:has(> [data-on]) {
-  background: rgb(255 255 255 / 0.09);
+  background: var(--c-raise-2);
   color: #fff;
 }
 .doorCard:has(> [data-on]) {
@@ -3022,8 +3038,8 @@ a.meDoor:hover .meDoorGo {
 .skelCard {
   display: block;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.045);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
 }
 .skelBanner {
   width: 100%;
@@ -3104,7 +3120,7 @@ a.meDoor:hover .meDoorGo {
 }
 @keyframes skelBreathe {
   50% {
-    background-color: rgb(255 255 255 / 0.075);
+    background-color: var(--c-raise-2);
   }
 }
 
@@ -3152,7 +3168,7 @@ a.meDoor:hover .meDoorGo {
   margin-bottom: 6px;
   font-size: 0.82rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 90%, transparent);
+  color: var(--c-label);
 }
 /* the side panel's window on the sky, small: day, dawn and dusk light, or the moon and stars */
 .siSky {
@@ -3163,7 +3179,7 @@ a.meDoor:hover .meDoorGo {
   overflow: hidden;
   border-radius: 7px;
   background: linear-gradient(180deg, var(--abi-400), var(--abi-200));
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
 }
 .siSky[data-part='dawn'] {
   background: linear-gradient(180deg, var(--abi-400), var(--gold-soft) 62%, var(--cream));
@@ -3394,7 +3410,7 @@ a.meDoor:hover .meDoorGo {
   text-align: center;
   font-size: 0.78rem;
   font-weight: 600;
-  color: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  color: var(--c-label);
 }
 /* a wrong sign-in nudges the card; a good one settles it */
 .siCard[data-nudge] {

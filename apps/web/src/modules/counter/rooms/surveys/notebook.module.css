@@ -40,7 +40,7 @@
   border: 0;
   border-inline-start: 6px solid var(--fg-soft);
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--cream);
   font: inherit;
   text-align: start;
@@ -54,7 +54,7 @@
   border-inline-start-color: var(--red);
 }
 .tab:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: var(--c-raise-2);
 }
 .tab[aria-current] {
   background: var(--cream-soft);
@@ -75,7 +75,7 @@
 }
 .newTab {
   align-content: center;
-  border: 2px dashed rgb(255 255 255 / 0.3);
+  border: 2px dashed var(--c-line-strong);
   background: transparent;
   font-weight: 800;
 }

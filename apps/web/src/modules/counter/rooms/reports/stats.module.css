@@ -6,9 +6,9 @@
    «better», a quiet sky says «less»; red stays for time and voice (the tapes waiting). */
 
 .room {
-  --panel: color-mix(in oklab, var(--night-up) 94%, transparent);
-  --panel-edge: rgb(255 255 255 / 0.08);
-  --soft: color-mix(in oklab, var(--abi-300) 80%, transparent);
+  --panel: var(--c-panel);
+  --panel-edge: var(--c-edge);
+  --soft: var(--c-label);
   --bar: color-mix(in oklab, var(--abi-400) 30%, transparent);
   display: grid;
   gap: 14px;
@@ -109,9 +109,9 @@
   color: var(--cream);
 }
 .segKey[aria-current] {
-  background: var(--night-up);
+  background: var(--c-panel);
   color: var(--cream);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px var(--c-line);
 }
 .vs {
   font-size: 0.76rem;
@@ -145,7 +145,7 @@
   border-radius: 14px;
   background: var(--panel);
   box-shadow: inset 0 0 0 1px var(--panel-edge);
-  color: color-mix(in oklab, var(--cream) 78%, transparent);
+  color: var(--c-text-3);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -172,7 +172,7 @@
   background: color-mix(in oklab, var(--night-up) 100%, transparent);
 }
 .viewKey[aria-current] {
-  background: var(--night-up);
+  background: var(--c-panel);
   box-shadow: inset 0 0 0 1.5px var(--abi-300);
   color: var(--cream);
 }
@@ -209,11 +209,11 @@
     box-shadow: none;
   }
   .viewKey:hover {
-    background: rgb(255 255 255 / 0.04);
+    background: var(--c-tint);
   }
   .viewKey[aria-current] {
-    background: var(--night-up);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    background: var(--c-panel);
+    box-shadow: inset 0 0 0 1px var(--c-line);
   }
   /* the room you are in: the side panel's thin sky light at the edge */
   .viewKey[aria-current]::before {
@@ -307,7 +307,7 @@
 .kpiHint {
   font-size: 0.72rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 65%, transparent);
+  color: var(--c-label);
 }
 .delta {
   display: inline-flex;
@@ -322,7 +322,7 @@
   color: var(--ok-lit);
 }
 .delta[data-flat] {
-  color: color-mix(in oklab, var(--abi-300) 60%, transparent);
+  color: var(--c-label);
 }
 .delta svg[data-down] {
   transform: rotate(180deg);
@@ -341,7 +341,7 @@
   color: var(--gold);
 }
 .verdict[data-v='poor'] {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--cream);
 }
 
@@ -394,7 +394,7 @@
 .foot {
   font-size: 0.76rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  color: var(--c-label);
 }
 .more {
   justify-self: start;
@@ -516,7 +516,7 @@
   display: block;
   height: 6px;
   border-radius: 3px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
 }
 .itemMeter i,
 .itemMeter b {
@@ -567,7 +567,7 @@
   display: block;
   height: 28px;
   border-radius: 9px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   overflow: hidden;
 }
 .stepTrack i {
@@ -615,7 +615,7 @@
   translate: 0 -120%;
   font-size: 0.7rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 75%, transparent);
+  color: var(--c-label);
   font-variant-numeric: tabular-nums;
 }
 .grid {
@@ -654,7 +654,7 @@
   height: 1.4em;
   font-size: 0.7rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 75%, transparent);
+  color: var(--c-label);
   white-space: nowrap;
 }
 .xTicks span {
@@ -734,7 +734,7 @@
 .heatHour {
   font-size: 0.66rem;
   font-weight: 700;
-  color: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  color: var(--c-label);
   text-align: center;
 }
 @media (max-width: 479px) {

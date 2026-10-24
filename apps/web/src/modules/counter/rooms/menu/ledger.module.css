@@ -76,7 +76,7 @@
   font: inherit;
   font-weight: 800;
   font-size: 0.86rem;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-100);
   cursor: pointer;
 }
@@ -140,7 +140,7 @@
   overflow-x: auto;
   scrollbar-width: none;
   padding: 2px 16px 10px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  border-bottom: 1px solid var(--c-line);
 }
 .jumpNum {
   display: none;
@@ -182,7 +182,7 @@
 }
 @media (hover: hover) {
   .nextPart:hover {
-    background: rgb(255 255 255 / 0.06);
+    background: var(--c-raise);
   }
 }
 .jump::-webkit-scrollbar {
@@ -197,7 +197,7 @@
   padding: 0 13px;
   border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   color: var(--abi-100);
   font: inherit;
   font-weight: 800;
@@ -280,7 +280,7 @@
   gap: 8px 12px;
   padding: 10px 10px 10px 14px;
   border-radius: 14px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   font-weight: 700;
   font-size: 0.92rem;
 }
@@ -309,7 +309,7 @@
   min-height: 52px;
   padding: 0 12px;
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.05);
+  background: var(--c-raise);
   color: var(--abi-200);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -326,7 +326,7 @@
   align-items: center;
   gap: 10px;
   padding-top: 16px;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
+  border-top: 1px solid var(--c-line);
   font-weight: 700;
   font-size: 0.88rem;
 }
@@ -363,7 +363,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgb(255 255 255 / 0.08);
+  border-top: 1px solid var(--c-line);
   background: inherit;
 }
 .saveState {
@@ -425,7 +425,7 @@
     overflow: auto;
     padding: 14px 12px;
     border-bottom: 0;
-    border-inline-end: 1px solid rgb(255 255 255 / 0.08);
+    border-inline-end: 1px solid var(--c-line);
   }
   .jump button {
     min-height: 46px;
@@ -444,7 +444,7 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.1);
+    background: var(--c-raise-2);
     font-size: 0.78rem;
   }
   .jump button[aria-current] .jumpNum {
@@ -486,7 +486,7 @@
   height: 44px;
   border: 0;
   border-radius: 13px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--cream);
   cursor: pointer;
 }
@@ -496,7 +496,7 @@
 }
 @media (hover: hover) {
   .walk button:not(:disabled):hover {
-    background: rgb(255 255 255 / 0.13);
+    background: var(--c-raise-3);
   }
 }
 /* a phone: the name keeps its room, the steps stay at the thumb's reach */
@@ -520,7 +520,7 @@
   padding: 4px 6px 4px 14px;
   border: 0;
   border-radius: 15px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--c-raise);
   color: var(--cream);
   font: inherit;
   text-align: start;
@@ -545,7 +545,7 @@
   width: 52px;
   height: 30px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.16);
+  background: var(--c-raise-3);
   transition: background-color var(--t-fast);
 }
 .knob::after {
@@ -614,7 +614,7 @@
 .where li {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--c-raise);
   color: var(--abi-100);
   font-size: 0.76rem;
   font-weight: 700;
@@ -628,9 +628,9 @@
   width: 100%;
   min-height: 60px;
   padding: 10px 14px;
-  border: 1.5px solid rgb(255 255 255 / 0.14);
+  border: 1.5px solid var(--c-line-strong);
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.04);
+  background: var(--c-tint);
   color: var(--cream);
   font: inherit;
   font-weight: 800;
@@ -647,7 +647,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  border: 2px solid rgb(255 255 255 / 0.35);
+  border: 2px solid var(--c-line-strong);
   background: transparent;
   color: transparent;
   transition:

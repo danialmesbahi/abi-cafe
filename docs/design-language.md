@@ -407,7 +407,7 @@ Four materials, each with one job and one share of a screen:
   over the key. + puts one on the table's **tray** (it flies there); the tray
   becomes a big card to show the barista. The **flavour map** («از بزرگمهر بپرس») is Bozorgmehr, the café's owner
   and the face of its brand, behind the stone counter (straw boater, black glasses, red elephant
-  shirt; generated from his photos in `design/references/17–20`, two poses, `brand/flavor/bozorgmehr-*`): he asks
+  shirt; generated from his photos in `design/references/17–20`, two poses, `brand/flavor/bozorgmehr2-*`): he asks
   two questions in a speech bubble (how strong, how sweet; three big keys each, «۱ از ۲», back) and
   sets the three closest drinks on the counter with name tags, the same three under the bubble as
   the menu's cards; answers stay as chips, hot / cold, three more, all in order. A die for the

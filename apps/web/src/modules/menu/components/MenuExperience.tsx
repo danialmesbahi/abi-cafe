@@ -579,7 +579,7 @@ export function MenuExperience({
   // «چی بنوشم؟» (the flavour map's key): the guest's own question, and Bozorgmehr (the café's owner) who
   // answers it (FlavorMap) looking out of the key
   const baristaFace = (
-    <img src="/brand/flavor/bozorgmehr-face.webp" alt="" width={160} height={160} decoding="async" className={styles.baristaFace} />
+    <img src="/brand/flavor/bozorgmehr2-face.webp" alt="" width={160} height={160} decoding="async" className={styles.baristaFace} />
   )
   // the moods' panel (a phone): «دیدن ۵ مورد» closes it and goes to what they found
   const showMatches = () => {

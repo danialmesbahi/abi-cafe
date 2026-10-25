@@ -2,7 +2,7 @@
    the counter asks two questions in
    a speech bubble and sets three drinks on the counter; the same three come under the bubble as the
    menu's own cards. On a phone the bubble hangs under the scene, its tail up to him; on a wide
-   screen the talk stands beside the scene. The art is in /brand/flavor (bozorgmehr-ask, bozorgmehr-serve).
+   screen the talk stands beside the scene. The art is in /brand/flavor (bozorgmehr2-ask, -serve, -face).
    --line is where the countertop is in the art (from the top), so the drinks stand on it. */
 
 .map {
@@ -42,7 +42,7 @@
 /* ───── the scene: the barista in two poses (asking, then serving), and the counter's drinks */
 .scene {
   /* the art is square; the scene shows it 4:3, the empty ceiling and the counter's front cut away */
-  --line: 82%;
+  --line: 83%;
   position: relative;
   container-type: inline-size;
   aspect-ratio: 4 / 3;
@@ -259,6 +259,28 @@
 }
 .line:focus {
   outline: none;
+}
+/* the speaker: his face and name, the step at the line's end */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.who img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--abi-900);
+}
+.who b {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--abi-900);
+}
+.who .step {
+  margin-inline-start: auto;
 }
 .step {
   margin: 0;

@@ -576,14 +576,10 @@ export function MenuExperience({
       ))}
     </div>
   )
-  // «از باریستا بپرس» (the flavour map's key): a navy speech bubble, two cream dots and a saffron one
-  const askGlyph = (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" className={styles.askGlyph}>
-      <path d="M8.5 4h7A5.5 5.5 0 0 1 21 9.5V11a5.5 5.5 0 0 1-5.5 5.5H12l-4.6 3.6v-3.7A5.5 5.5 0 0 1 3 11V9.5A5.5 5.5 0 0 1 8.5 4z" />
-      <circle cx="8" cy="10.3" r="1.4" />
-      <circle cx="12" cy="10.3" r="1.4" />
-      <circle cx="16" cy="10.3" r="1.6" />
-    </svg>
+  // «چی بنوشم؟» (the flavour map's key): the guest's own question, and the café's barista who
+  // answers it (FlavorMap) looking out of the key
+  const baristaFace = (
+    <img src="/brand/flavor/barista-face.webp" alt="" width={160} height={160} decoding="async" className={styles.baristaFace} />
   )
   // the moods' panel (a phone): «دیدن ۵ مورد» closes it and goes to what they found
   const showMatches = () => {
@@ -764,8 +760,11 @@ export function MenuExperience({
         {hasAnyItems && (
           <div className={styles.tools}>
             <button type="button" className="btn btn--ghost" aria-pressed={view === 'map'} onClick={toggleMap}>
-              {askGlyph}
-              از باریستا بپرس
+              {baristaFace}
+              <span className={styles.askWords}>
+                چی بنوشم؟
+                <small>باریستا دو سؤال می‌پرسه</small>
+              </span>
             </button>
             <button
               type="button"
@@ -1074,8 +1073,8 @@ export function MenuExperience({
         <div className={styles.dockBoard} role="toolbar" aria-label="ابزار منو">
           {hasAnyItems && (
             <button type="button" className={`btn btn--ghost btn--round ${styles.dockKey}`} aria-pressed={view === 'map'} onClick={toggleMap}>
-              {askGlyph}
-              <span className="sr-only">از باریستا بپرس</span>
+              {baristaFace}
+              <span className="sr-only">چی بنوشم؟ از باریستا بپرس</span>
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} />

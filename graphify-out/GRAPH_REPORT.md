@@ -1,17 +1,17 @@
 # Graph Report - Abi Cafe  (2026-10-25)
 
 ## Corpus Check
-- 496 files · ~290,439 words
+- 496 files · ~290,382 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 84 file(s) not represented in the graph (top: .css 71, (none) 8, .example 2)
 
 ## Summary
-- 3159 nodes · 8777 edges · 162 communities (126 shown, 36 thin omitted)
+- 3155 nodes · 8774 edges · 155 communities (121 shown, 34 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a339eada`
+- Built from commit: `8630306b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,19 +30,19 @@
 - HallView.tsx
 - MusicRoom.tsx
 - apps_web_src_payload_types
-- home/data.ts
+- useToast
 - counter/page.tsx
 - compilerOptions
 - PageLoading.tsx
 - WritingDesk.tsx
-- views.tsx
+- src/constants.ts
 - کار تیمی (Team workflow guide)
 - [locale]/page.tsx
 - ItemCard.tsx
 - preview-main.mjs
 - games/package.json
 - PricesRoom.tsx
-- react
+- player.ts
 - useToast
 - ItemSheet.tsx
 - TodayBoard.tsx
@@ -55,17 +55,17 @@
 - PhoneCorner.tsx
 - Shell.tsx
 - [locale]/menu/page.tsx
-- site.ts
+- engine.spec.ts
 - seed.ts
-- revalidate.ts
+- Surveys.ts
 - trayStore.ts
 - payload
-- season.ts
+- home/data.ts
 - tags.ts
 - MenuDesk.tsx
 - Booth.tsx
 - demo-voices.ts
-- RichText.tsx
+- games/actions.ts
 - requireStaff
 - VoiceRecorder.tsx
 - contracts/package.json
@@ -76,36 +76,36 @@
 - SailNav.tsx
 - فاز ۲: داده، منطق و پنل کافه (Phase 2 design)
 - scripts
-- ipad.cjs
+- ref_path
 - web/package.json
-- SurveyRunner.tsx
+- WaysTable.tsx
 - menu/route.ts
 - counter/actions.ts
 - یادداشت تحویل، ۱۸ مهر ۱۴۰۵ (۱۰ اکتبر ۲۰۲۶)
 - Architecture doc
-- instagram.ts
-- voices/data.ts
-- route.tsx
+- surveys/queries.ts
+- payload.ts
+- ipad.cjs
 - Dooz
-- toFaDigits
+- CardStamp.tsx
 - PhoneCorner.tsx
-- KeyBoard.tsx
+- Hall.ts
 - TicketBooth.tsx
 - update.sh
 - passes.ts
 - Blue Card guest profile (کارت آبی)
 - Insights.tsx
-- SeasonLayer.tsx
+- import-music.ts
 - next.config.ts
-- menu/constants.ts
-- InstagramShelf.tsx
+- voice.spec.ts
+- today/data.ts
 - config.ts
 - contracts/src/index.ts
 - (payload)/layout.tsx
 - setup-password.sh
 - tokens/package.json
 - payload.config.ts
-- Hall.ts
+- Hall
 - backup.sh
 - SectionGate.tsx
 - ping/route.ts
@@ -118,7 +118,7 @@
 - devDependencies
 - holds
 - EngineRoom.tsx
-- llms.ts
+- site.ts
 - qr.ts
 - track
 - سرور آنلاین سایت (در حال ساخت)
@@ -131,13 +131,13 @@
 - install.sh
 - dependencies
 - @playwright/test
-- persian.ts
+- dotenv
 - Notebook.tsx
 - skins.ts
 - matchScore
 - ForYou.tsx
 - engine/server.ts
-- read.mjs
+- demo-meals.ts
 - Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log)
 - serverErrors.ts
 - MyCard.tsx
@@ -146,15 +146,9 @@
 - Morning daily job (archive board, expire sold-out, roll up stats)
 - cdn-mode.sh
 - engine-setup.sh
-- tokens/src/index.ts
-- jalali.ts
-- boot.ts
-- menu/queries.ts
-- Shelves.tsx
+- engine/sections.ts
+- react
 - Three-stamp login sheet (phone, code, name/face)
-- sfx.ts
-- ref_vitest
-- .tmp-audit.mjs
 - shot.mjs
 - موتورخانه: پنل خصوصی توسعه‌دهنده
 
@@ -173,59 +167,59 @@
 ## Surprising Connections (you probably didn't know these)
 - `maskMobile()` --conceptually_related_to--> `Privacy and consent (masked phone, audit-log, account delete)`  [INFERRED]
   packages/contracts/src/members.ts → docs/profiles-plan-fa.md
-- `actor()` --references--> `Access always checked on the server, not by hiding buttons`  [INFERRED]
-  apps/web/src/modules/counter/rooms/server.ts → docs/phase2-design-fa.md
 - `normalizeMobile()` --conceptually_related_to--> `Three-stamp login sheet (phone, code, name/face)`  [INFERRED]
   packages/contracts/src/members.ts → docs/profiles-plan-fa.md
 - `actor()` --references--> `CLAUDE.md (project instructions for Claude)`  [EXTRACTED]
   apps/web/src/modules/counter/rooms/server.ts → CLAUDE.md
-- `actor()` --references--> `Room actions re-check keys server-side and write via Local API with overrideAccess:false`  [EXTRACTED]
-  apps/web/src/modules/counter/rooms/server.ts → docs/architecture.md
+- `actor()` --references--> `Access always checked on the server, not by hiding buttons`  [INFERRED]
+  apps/web/src/modules/counter/rooms/server.ts → docs/phase2-design-fa.md
+- `Adding a staff area: key -> door -> room -> collection access` --semantically_similar_to--> `Adding future modules (store, artists, events, membership)`  [INFERRED] [semantically similar]
+  CLAUDE.md → docs/architecture.md
 
 ## Import Cycles
 - None detected.
 
-## Communities (162 total, 36 thin omitted)
+## Communities (155 total, 34 thin omitted)
 
 ### Community 0 - "RecordFlow.tsx"
-Cohesion: 0.09
-Nodes (25): metadata, RecordPage(), LABEL_STEPS, Photo, RecordFlow(), shrinkPhoto(), Stage, STEPS (+17 more)
+Cohesion: 0.11
+Nodes (20): metadata, RecordPage(), Cassette(), coil(), CORD_IN, DeskState, LIGHT, PhoneDesk() (+12 more)
 
 ### Community 1 - "Gramophone.tsx"
-Cohesion: 0.09
-Nodes (48): ARM, breathes(), Crate, Gramophone(), HORN, Key(), PLATTER, reduced() (+40 more)
+Cohesion: 0.13
+Nodes (29): ARM, breathes(), Crate, Gramophone(), HORN, Key(), PLATTER, reduced() (+21 more)
 
 ### Community 2 - "keys.ts"
-Cohesion: 0.17
-Nodes (17): PR checklist (typecheck, tests, e2e, migration, shared files, graphify update), guardFields(), Door, rank(), Room, ROOMS, grantedKeys(), KEY_NAMES (+9 more)
+Cohesion: 0.11
+Nodes (26): ClosedRoom(), dynamic, metadata, dynamic, KeysPage(), metadata, PersonVM, Door (+18 more)
 
 ### Community 3 - "instagramFeed.ts"
-Cohesion: 0.14
-Nodes (22): GET(), count(), feedFile(), fromReader(), getInstagramFeed(), InstagramAccount, InstagramFeed, InstagramPostKind (+14 more)
+Cohesion: 0.07
+Nodes (47): GET(), revalidate, GET(), Init, kept, outboundFetch(), proxyAgent(), Album() (+39 more)
 
 ### Community 4 - "Voices.ts"
-Cohesion: 0.10
-Nodes (21): group, hidden(), MemberCodes, memberCollections, MemberPhotos, Members, MemberSessions, SLEEVE_TONES (+13 more)
+Cohesion: 0.15
+Nodes (12): SLEEVE_TONES, Tracks, audit, dropPhoto(), idOf(), privateField(), syncPhoto(), Voices (+4 more)
 
 ### Community 5 - "members/server.ts"
-Cohesion: 0.10
-Nodes (32): dynamic, POST(), codeHashOf(), CodeResult, CONSENT_VERSION, currentMember(), deviceOf(), hmac() (+24 more)
+Cohesion: 0.08
+Nodes (38): codeHashOf(), CodeResult, CONSENT_VERSION, currentMember(), deviceOf(), hmac(), Jar, MEMBER_COOKIE (+30 more)
 
 ### Community 6 - "getPayloadClient"
-Cohesion: 0.13
-Nodes (41): generateStaticParams(), getPayloadClient, saveWindowAction(), LAYOUTS, Story, Block, getStoryBody(), getWritingDesk() (+33 more)
+Cohesion: 0.10
+Nodes (59): getPayloadClient, revokePassAction(), saveWindowAction(), deleteStoryAction(), CategoryDraft, CategoryDraftInput, deleteCategoryAction(), deleteItemAction() (+51 more)
 
 ### Community 7 - "journal/[slug]/page.tsx"
-Cohesion: 0.12
-Nodes (27): ArticlePage(), authorLd(), generateMetadata(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike, ORIGIN (+19 more)
+Cohesion: 0.10
+Nodes (30): ArticlePage(), authorLd(), generateMetadata(), generateStaticParams(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike (+22 more)
 
 ### Community 8 - "toFaDigits"
-Cohesion: 0.18
-Nodes (16): clockFa(), DAY_FA, hoursRows(), FooterRoom(), Hours, OpenNow(), Pendant(), statusLine() (+8 more)
+Cohesion: 0.10
+Nodes (24): ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, weekday, clockFa(), DAY_FA, hoursRows() (+16 more)
 
 ### Community 9 - "Stats.tsx"
-Cohesion: 0.08
-Nodes (48): DEVICES, Drizzle, getStats(), HOSTS, ItemRow, MENU_EVENTS, n(), pageLabel() (+40 more)
+Cohesion: 0.05
+Nodes (70): DEVICES, Drizzle, getStats(), HOSTS, ItemRow, MENU_EVENTS, n(), pageLabel() (+62 more)
 
 ### Community 10 - "dependencies"
 Cohesion: 0.08
@@ -233,23 +227,23 @@ Nodes (24): dependencies, @abi/contracts, @abi/tokens, @aws-sdk/client-s3, @coly
 
 ### Community 11 - "HallView.tsx"
 Cohesion: 0.08
-Nodes (40): centre(), DoozState, DoozTable(), Player, Tag(), claim(), Door(), go() (+32 more)
+Nodes (41): Invite, centre(), DoozState, DoozTable(), Player, Tag(), claim(), Door() (+33 more)
 
 ### Community 12 - "MusicRoom.tsx"
-Cohesion: 0.09
-Nodes (43): addRecordAction(), clean(), removeRecordAction(), reorderRecordsAction(), saveRecordAction(), seconds(), setLengthAction(), setLiveAction() (+35 more)
+Cohesion: 0.08
+Nodes (45): addRecordAction(), clean(), reorderRecordsAction(), saveRecordAction(), seconds(), setLengthAction(), setLiveAction(), TONES (+37 more)
 
 ### Community 13 - "apps_web_src_payload_types"
-Cohesion: 0.13
-Nodes (25): generateMetadata(), CategoryPage(), generateMetadata(), generateStaticParams(), CategoryPageN(), generateMetadata(), pageOf(), revalidate (+17 more)
+Cohesion: 0.11
+Nodes (36): AboutPage(), generateMetadata(), revalidate, CategoryPage(), generateMetadata(), generateStaticParams(), CategoryPageN(), generateMetadata() (+28 more)
 
-### Community 14 - "home/data.ts"
-Cohesion: 0.14
-Nodes (19): daysBetween(), getShelf(), idOf(), Pick, SeasonSheet, Shelf, thumb(), Window (+11 more)
+### Community 14 - "useToast"
+Cohesion: 0.16
+Nodes (11): glide(), HOLDS, label(), SectionOrder(), Picker(), ShopWindow(), useToast(), SeasonMini() (+3 more)
 
 ### Community 15 - "counter/page.tsx"
-Cohesion: 0.10
-Nodes (27): dynamic, MePage(), metadata, art(), dayLine(), dynamic, HELLO, hourNow() (+19 more)
+Cohesion: 0.11
+Nodes (21): dynamic, art(), dayLine(), dynamic, HELLO, hourNow(), LINE, metadata (+13 more)
 
 ### Community 16 - "compilerOptions"
 Cohesion: 0.09
@@ -260,28 +254,28 @@ Cohesion: 0.13
 Nodes (16): Loading(), Loading(), Loading(), Loading(), Loading(), Loading(), Loading(), Loading() (+8 more)
 
 ### Community 18 - "WritingDesk.tsx"
-Cohesion: 0.10
-Nodes (34): deleteStoryAction(), openStoryAction(), saveStoryAction(), blockNode(), el(), FigureImage, imageOf(), Lex (+26 more)
+Cohesion: 0.11
+Nodes (33): LAYOUTS, openStoryAction(), saveStoryAction(), Story, Block, blockNode(), el(), FigureImage (+25 more)
 
-### Community 19 - "views.tsx"
-Cohesion: 0.21
-Nodes (14): BadgesView(), clamp(), Drag, FlavorView(), at(), Hours(), ink(), INK_HEX (+6 more)
+### Community 19 - "src/constants.ts"
+Cohesion: 0.11
+Nodes (27): getSource(), FirstAsk(), Answers, Final(), Question(), Stage, SurveyRunner(), ASKABLE (+19 more)
 
 ### Community 20 - "کار تیمی (Team workflow guide)"
-Cohesion: 0.17
-Nodes (11): PR template (pull_request_template.md), CI workflow (ci.yml), CI check job (npm ci, typecheck, unit tests), docker-compose.yml (local infra), Postgres 17 service (:5433), Deployment (Docker image, Postgres, S3 bucket, TLS proxy, migrations on boot), Postgres via Payload Drizzle adapter (push in dev, migrations in prod), کار تیمی (Team workflow guide) (+3 more)
+Cohesion: 0.14
+Nodes (15): PR template (pull_request_template.md), PR checklist (typecheck, tests, e2e, migration, shared files, graphify update), CI workflow (ci.yml), CI check job (npm ci, typecheck, unit tests), docker-compose.yml (local infra), Postgres 17 service (:5433), SeaweedFS S3 gateway service (:8333), Deployment (Docker image, Postgres, S3 bucket, TLS proxy, migrations on boot) (+7 more)
 
 ### Community 21 - "[locale]/page.tsx"
-Cohesion: 0.12
-Nodes (22): generateMetadata(), HomePage(), revalidate, getRecords(), HarborHero(), HERO_ART, HomeFlow(), Slotted (+14 more)
+Cohesion: 0.13
+Nodes (19): generateMetadata(), HomePage(), revalidate, EMBLEM_ART, HarborHero(), HERO_ART, HomeFlow(), Slotted (+11 more)
 
 ### Community 22 - "ItemCard.tsx"
-Cohesion: 0.11
-Nodes (35): formatPrice(), lockScroll(), unlockScroll(), ChoiceOptionVM, ChoiceRow, choiceRows(), Choosable, defaultPicks() (+27 more)
+Cohesion: 0.13
+Nodes (31): formatPrice(), lockScroll(), unlockScroll(), ChoiceOptionVM, ChoiceRow, choiceRows(), Choosable, defaultPicks() (+23 more)
 
 ### Community 23 - "preview-main.mjs"
-Cohesion: 0.14
-Nodes (26): acquireLock(), alive(), die(), force, gamesLog, gamesUp(), git(), lanUrls() (+18 more)
+Cohesion: 0.08
+Nodes (37): captionOf(), count(), dayOf(), decode(), EVERY_H, HANDLE, main(), MONTHS (+29 more)
 
 ### Community 24 - "games/package.json"
 Cohesion: 0.12
@@ -289,26 +283,26 @@ Nodes (17): description, @colyseus/sdk, tsx, @types/node, typescript, vitest, na
 
 ### Community 25 - "PricesRoom.tsx"
 Cohesion: 0.11
-Nodes (33): PriceBook, PriceLine, PriceLog, PriceSection, PriceShelf, PriceVariant, isMissing(), parseThousands() (+25 more)
+Nodes (32): PriceBook, PriceLine, PriceLog, PriceSection, PriceShelf, PriceVariant, isMissing(), parseThousands() (+24 more)
 
-### Community 26 - "react"
-Cohesion: 0.16
-Nodes (15): CounterLayout(), metadata, viewport, swUrl(), BadgeContext, Badges, FrameGate(), AppFeel() (+7 more)
+### Community 26 - "player.ts"
+Cohesion: 0.19
+Nodes (17): AudioKind, el(), idle(), initial, listeners, nextTrack(), Playable, prevTrack() (+9 more)
 
 ### Community 27 - "useToast"
-Cohesion: 0.16
-Nodes (16): LoginResult, PasswordResult, Eye(), JsFlag(), NameEditor(), PenIcon(), LockIcon(), NewLockIcon() (+8 more)
+Cohesion: 0.12
+Nodes (25): dynamic, MePage(), metadata, photoIdOf(), removePhotoAction(), say(), setNameAction(), setPhotoAction() (+17 more)
 
 ### Community 28 - "ItemSheet.tsx"
-Cohesion: 0.11
-Nodes (27): Steam(), useDragRail(), ArrowIcon(), CheckIcon(), CupTile(), DownIcon(), flagOf(), ING (+19 more)
+Cohesion: 0.09
+Nodes (41): toFaDigits(), HOURS, Steam(), useDragRail(), ArrowIcon(), CheckIcon(), CupTile(), DownIcon() (+33 more)
 
 ### Community 29 - "TodayBoard.tsx"
-Cohesion: 0.11
-Nodes (27): faMoney(), faNum(), Sheet(), Toast, useDialog(), MoneyInput(), setAnnouncementAction(), Board (+19 more)
+Cohesion: 0.16
+Nodes (19): faNum(), Sheet(), AnnounceSheet(), Entry, Group, IDEAS, initial(), Mark() (+11 more)
 
 ### Community 30 - "engine/page.tsx"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (15): dynamic, EnginePage(), metadata, unlockAction(), EngineDoor(), fa(), Grade, WatchDeck() (+7 more)
 
 ### Community 31 - "Hall.ts"
@@ -316,56 +310,56 @@ Cohesion: 0.22
 Nodes (10): DoozPlayer, DoozState, PlayerT, Seat, canPlay(), isFull(), LINES, Mark (+2 more)
 
 ### Community 32 - "MenuExperience.tsx"
-Cohesion: 0.11
-Nodes (29): DAYPART, daypartNow(), Group, MEAL_ART, MealGlyph(), MenuExperience(), MoodGlyph(), reduced() (+21 more)
+Cohesion: 0.09
+Nodes (38): HourGlyph(), HourPicks(), DAYPART, daypartNow(), FlavorMap, Group, MEAL_ART, MealGlyph() (+30 more)
 
 ### Community 33 - "CLAUDE.md (project instructions for Claude)"
-Cohesion: 0.18
-Nodes (9): CLAUDE.md (project instructions for Claude), packages/tokens (colour/type/space/motion tokens), Design language v2 doc, Codex CLI art pipeline (design/generated/v2/prompt-*.txt -> WebP in public/brand), Floating navy header capsule (single nav, no bottom bar), Journal reading page (reading bar, share box, read next), Motion rules (transform/opacity only, stamp/slide, prefers-reduced-motion off), Pattern family (دریای آبی، دفترچه‌ی کافه، لنج) in design/patterns (+1 more)
+Cohesion: 0.16
+Nodes (11): CLAUDE.md (project instructions for Claude), packages/tokens (colour/type/space/motion tokens), Design language v2 doc, Codex CLI art pipeline (design/generated/v2/prompt-*.txt -> WebP in public/brand), Floating navy header capsule (single nav, no bottom bar), Journal reading page (reading bar, share box, read next), Motion rules (transform/opacity only, stamp/slide, prefers-reduced-motion off), Pattern family (دریای آبی، دفترچه‌ی کافه، لنج) in design/patterns (+3 more)
 
 ### Community 34 - "scripts"
 Cohesion: 0.09
 Nodes (21): description, engines, node, name, private, scripts, build, dev (+13 more)
 
 ### Community 35 - "اتاق‌ها (staff rooms, one per door)"
-Cohesion: 0.14
-Nodes (13): Gramophone (record crate, persistent mini player), Hero «بندر آبی» (Bushehr seafront, sky follows the hour), SiteSettings hoursExceptions (closures, special hours), QrCodes collection (table/poster codes for analytics), میز کار منو (menu workbench: category stamps, item cards, guest preview), دفتر نظرها (surveys room: results, QR, Excel export), منوی چاپی (prices room: brass keypad, bulk change, price ledger), جعبه‌ی صفحه‌ها (gramophone record crate room) (+5 more)
+Cohesion: 0.18
+Nodes (11): Gramophone (record crate, persistent mini player), Hero «بندر آبی» (Bushehr seafront, sky follows the hour), QrCodes collection (table/poster codes for analytics), میز کار منو (menu workbench: category stamps, item cards, guest preview), دفتر نظرها (surveys room: results, QR, Excel export), منوی چاپی (prices room: brass keypad, bulk change, price ledger), جعبه‌ی صفحه‌ها (gramophone record crate room), اتاق‌ها (staff rooms, one per door) (+3 more)
 
 ### Community 36 - "PhoneCorner.tsx"
-Cohesion: 0.11
-Nodes (34): formatDayMonth(), formatDuration(), TapeCard(), Browse(), Finding, RowFace(), START, PhotoView() (+26 more)
+Cohesion: 0.09
+Nodes (44): formatDayMonth(), Browse(), Finding, RowFace(), START, PhotoView(), seekVoice, setVoiceSteps() (+36 more)
 
 ### Community 37 - "Shell.tsx"
-Cohesion: 0.19
-Nodes (18): dynamic, LoginPage(), metadata, safeNext(), useBadges(), Now, nowInTehran(), SLIM_COOKIE (+10 more)
+Cohesion: 0.15
+Nodes (23): dynamic, LoginPage(), metadata, safeNext(), badgesAction(), BadgeContext, Badges, FrameGate() (+15 more)
 
 ### Community 38 - "[locale]/menu/page.tsx"
-Cohesion: 0.13
-Nodes (19): dual(), FORMS, joins(), LAM_ALEF, MIRROR, shapeFa(), twin(), visualWord() (+11 more)
+Cohesion: 0.11
+Nodes (28): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+20 more)
 
-### Community 39 - "site.ts"
-Cohesion: 0.15
-Nodes (20): robots(), AboutPage(), revalidate, JournalPage(), metadata, revalidate, MenuPage(), metadata (+12 more)
+### Community 39 - "engine.spec.ts"
+Cohesion: 0.13
+Nodes (8): OWNED, codes, phone(), tag, BASE, KEEPER, ROOMS, @axe-core/playwright
 
 ### Community 40 - "seed.ts"
-Cohesion: 0.12
-Nodes (22): OFF_MENU, ctx(), main(), brand(), ctx(), dirname, Doc, ensureBucket() (+14 more)
+Cohesion: 0.15
+Nodes (19): OFF_MENU, brand(), ctx(), dirname, Doc, ensureBucket(), fileReachable(), image() (+11 more)
 
-### Community 41 - "revalidate.ts"
-Cohesion: 0.12
-Nodes (18): href(), formatSlug(), slugField(), JOURNAL_LISTS, revalidateSite(), warmPage(), MenuCategories, DAILY (+10 more)
+### Community 41 - "Surveys.ts"
+Cohesion: 0.19
+Nodes (9): formatSlug(), slugField(), MenuCategories, HOUR_RE, common, options, questionBlocks, surveyResultsAccess (+1 more)
 
 ### Community 42 - "trayStore.ts"
-Cohesion: 0.16
-Nodes (22): Die(), DieCard(), face(), PIPS, closeIcon, useFold(), Tray(), addToTray() (+14 more)
+Cohesion: 0.15
+Nodes (19): Die(), DieCard(), face(), PIPS, closeIcon, useFold(), Tray(), clearTray() (+11 more)
 
 ### Community 43 - "payload"
 Cohesion: 0.15
-Nodes (16): AnalyticsEvents, allow(), allowField(), holdsWorking(), MEDIA_KEYS, nobody(), staffField(), userOf() (+8 more)
+Nodes (18): guardFields(), allow(), allowField(), holdsWorking(), nobody(), staffField(), userOf(), MenuChoices (+10 more)
 
-### Community 44 - "season.ts"
-Cohesion: 0.22
-Nodes (22): addMonths(), JALALI_MONTHS, jalaliDayMonth(), jalaliMonthLength(), monthsRange(), toJalali(), fa(), LENGTHS (+14 more)
+### Community 44 - "home/data.ts"
+Cohesion: 0.08
+Nodes (51): addMonths(), BREAKS, d2g(), d2j(), daysBetween(), div(), fromJalali(), g2d() (+43 more)
 
 ### Community 45 - "tags.ts"
 Cohesion: 0.13
@@ -373,27 +367,27 @@ Nodes (26): empty(), FileTags, fromFileName(), id3v1(), id3v2(), latin1, mp4(), 
 
 ### Community 46 - "MenuDesk.tsx"
 Cohesion: 0.05
-Nodes (66): CategoryDraft, CategoryDraftInput, deleteCategoryAction(), deleteItemAction(), first(), Flags, ItemDraft, ItemDraftInput (+58 more)
+Nodes (67): Desk, DeskCategory, DeskItem, DeskShelf, Dropdown(), Option, QUARTERS, TimePick() (+59 more)
 
 ### Community 47 - "Booth.tsx"
-Cohesion: 0.09
-Nodes (27): ago(), Bars(), Booth(), decide(), dropPhoto(), pickShelf(), saveWords(), byDay() (+19 more)
+Cohesion: 0.08
+Nodes (40): formatDuration(), len(), ago(), Bars(), Booth(), decide(), dropPhoto(), pickShelf() (+32 more)
 
 ### Community 48 - "demo-voices.ts"
-Cohesion: 0.13
-Nodes (15): Demo, DEMOS, dirname, hum(), ref(), run(), ctx(), dirname (+7 more)
+Cohesion: 0.32
+Nodes (6): Demo, DEMOS, dirname, hum(), ref(), run()
 
-### Community 49 - "RichText.tsx"
-Cohesion: 0.18
-Nodes (10): Embed(), parseEmbed(), Provider, BlockNode, converters(), FigureFields, GalleryFields, QAFields (+2 more)
+### Community 49 - "games/actions.ts"
+Cohesion: 0.27
+Nodes (13): issuePassesAction(), replacePassAction(), getTickets(), PassDoc, Ticket, ticketOf(), TicketState, joinBase() (+5 more)
 
 ### Community 50 - "requireStaff"
-Cohesion: 0.08
-Nodes (46): ClosedRoom(), dynamic, metadata, dynamic, GamesRoom(), metadata, dynamic, HomeRoom() (+38 more)
+Cohesion: 0.09
+Nodes (39): dynamic, GamesRoom(), metadata, dynamic, HomeRoom(), metadata, dynamic, JournalRoom() (+31 more)
 
 ### Community 51 - "VoiceRecorder.tsx"
-Cohesion: 0.21
-Nodes (17): analyse(), fetchToken(), peaksFromLevels(), pickRecorderType(), RECORDER_TYPES, recordSupport, uploadWithProgress(), RotaryDial() (+9 more)
+Cohesion: 0.22
+Nodes (16): analyse(), fetchToken(), peaksFromLevels(), pickRecorderType(), RECORDER_TYPES, recordSupport, uploadWithProgress(), RotaryDial() (+8 more)
 
 ### Community 52 - "contracts/package.json"
 Cohesion: 0.11
@@ -405,11 +399,11 @@ Nodes (13): compilerOptions, allowImportingTsExtensions, esModuleInterop, isolat
 
 ### Community 54 - "Posts.ts"
 Cohesion: 0.14
-Nodes (13): articleBlocks, EmbedBlock, FigureBlock, GalleryBlock, PullQuoteBlock, QABlock, audit, Posts (+5 more)
+Nodes (14): readingMinutes(), articleBlocks, EmbedBlock, FigureBlock, GalleryBlock, PullQuoteBlock, QABlock, audit (+6 more)
 
 ### Community 55 - "security.ts"
 Cohesion: 0.10
-Nodes (50): deviceOf(), dynamic, POST(), POST(), dynamic, POST(), dynamic, GET() (+42 more)
+Nodes (48): deviceOf(), dynamic, POST(), dynamic, MISSES, POST(), dynamic, POST() (+40 more)
 
 ### Community 57 - "SailNav.tsx"
 Cohesion: 0.22
@@ -423,61 +417,61 @@ Nodes (15): «منوی آبی» menu (coasters, tray, flavour map, die), فاز 
 Cohesion: 0.12
 Nodes (16): scripts, build, dev, generate:importmap, generate:types, migrate, migrate:create, music:import (+8 more)
 
-### Community 60 - "ipad.cjs"
-Cohesion: 0.09
-Nodes (16): vite-tsconfig-paths, args, { chromium }, dir, path, repo, startLandscape, startModel (+8 more)
+### Community 60 - "ref_path"
+Cohesion: 0.18
+Nodes (7): vite-tsconfig-paths, { chromium }, dir, path, repo, test, url
 
 ### Community 61 - "web/package.json"
-Cohesion: 0.07
-Nodes (24): description, @colyseus/sdk, tsx, @types/node, typescript, vitest, zod, name (+16 more)
+Cohesion: 0.09
+Nodes (21): description, @colyseus/sdk, tsx, @types/node, typescript, vitest, zod, name (+13 more)
 
-### Community 62 - "SurveyRunner.tsx"
-Cohesion: 0.05
-Nodes (62): SurveysPage(), generateMetadata(), generateStaticParams(), revalidate, SurveyPage(), getSource(), DraftQuestion, getNotebook() (+54 more)
+### Community 62 - "WaysTable.tsx"
+Cohesion: 0.15
+Nodes (20): HomeAsk(), instaWay(), art(), Facts(), MapBand(), MiniTape(), PEAKS, Phone() (+12 more)
 
 ### Community 63 - "menu/route.ts"
-Cohesion: 0.18
-Nodes (17): dynamic, GET(), dynamic, g, GET(), KEY, Menu, NO_STORE (+9 more)
+Cohesion: 0.13
+Nodes (22): dynamic, GET(), dynamic, g, GET(), KEY, Menu, NO_STORE (+14 more)
 
 ### Community 64 - "counter/actions.ts"
 Cohesion: 0.13
-Nodes (32): KeysPage(), forgetRate(), ActionResult, audit(), badgesAction(), changePasswordAction(), createPersonAction(), keeper() (+24 more)
+Nodes (33): forgetRate(), ActionResult, audit(), changePasswordAction(), createPersonAction(), keeper(), loginAction(), LoginResult (+25 more)
 
 ### Community 65 - "یادداشت تحویل، ۱۸ مهر ۱۴۰۵ (۱۰ اکتبر ۲۰۲۶)"
 Cohesion: 0.29
 Nodes (6): اطلاعاتی که فقط Dani یا مدیر کافه دارد, منتظر تأیید Dani, نکته‌های فنی, کارهای امروز, کارهای باز برای بعد, یادداشت تحویل، ۱۸ مهر ۱۴۰۵ (۱۰ اکتبر ۲۰۲۶)
 
 ### Community 66 - "Architecture doc"
+Cohesion: 0.22
+Nodes (7): Monorepo layout (apps/web, packages/contracts, packages/tokens, design), Next.js and Payload gotchas (use client split, zod-free client, push vs migrations), Architecture doc, Static HTML with on-demand revalidation (revalidatePath from CMS hooks), packages/contracts (zod schemas + zod-free constants), Field-level read access for private fields (IP hashes, moderator notes), Public write endpoints (app/api/public: contract validation, origin check, signed form token, rate limit)
+
+### Community 67 - "surveys/queries.ts"
+Cohesion: 0.22
+Nodes (11): metadata, revalidate, SurveysPage(), generateMetadata(), generateStaticParams(), revalidate, SurveyPage(), getOpenSurveys() (+3 more)
+
+### Community 68 - "payload.ts"
+Cohesion: 0.16
+Nodes (22): ORIGIN, relativeUrl(), getStoryBody(), getWritingDesk(), idOf(), Sheet, DeskImage, getDesk() (+14 more)
+
+### Community 69 - "ipad.cjs"
 Cohesion: 0.18
-Nodes (9): Monorepo layout (apps/web, packages/contracts, packages/tokens, design), Next.js and Payload gotchas (use client split, zod-free client, push vs migrations), SeaweedFS S3 gateway service (:8333), Architecture doc, S3-compatible object storage for images/audio (access-checked voice file route), Static HTML with on-demand revalidation (revalidatePath from CMS hooks), packages/contracts (zod schemas + zod-free constants), Field-level read access for private fields (IP hashes, moderator notes) (+1 more)
+Nodes (9): args, { chromium }, dir, path, repo, startLandscape, startModel, test (+1 more)
 
-### Community 67 - "instagram.ts"
-Cohesion: 0.18
-Nodes (16): GET(), revalidate, Init, kept, outboundFetch(), proxyAgent(), cleanHandle(), count() (+8 more)
-
-### Community 68 - "voices/data.ts"
-Cohesion: 0.20
-Nodes (12): BoothVoice, NO_STATS, tehranDay, VoiceStats, VoiceStatus, Findable, findVoices(), hayOf() (+4 more)
-
-### Community 69 - "route.tsx"
-Cohesion: 0.20
-Nodes (16): asset(), Card, cardFor(), drawable(), GET(), Words(), everything(), globalChange() (+8 more)
-
-### Community 71 - "toFaDigits"
-Cohesion: 0.29
-Nodes (13): toFaDigits(), fa(), Card(), SeasonFeature(), SeasonLeft(), SeasonPick, SeasonTile(), two() (+5 more)
+### Community 71 - "CardStamp.tsx"
+Cohesion: 0.39
+Nodes (5): CARD_EVENT, CardHint, readCardHint(), CardStamp(), MEMBER_HINT_COOKIE
 
 ### Community 72 - "PhoneCorner.tsx"
-Cohesion: 0.09
-Nodes (29): Cassette(), BODY, cord(), CORD_DOWN, CORD_FROM, CORD_TO, cordAt(), EARPIECE (+21 more)
+Cohesion: 0.12
+Nodes (26): BODY, cord(), CORD_DOWN, CORD_FROM, CORD_TO, cordAt(), EARPIECE, easeInOut() (+18 more)
 
-### Community 73 - "KeyBoard.tsx"
-Cohesion: 0.22
-Nodes (16): dynamic, metadata, Face(), KeyBoard(), label(), NewPersonSheet(), ordered(), PersonSheet() (+8 more)
+### Community 73 - "Hall.ts"
+Cohesion: 0.29
+Nodes (6): Guest, GuestT, HALL_CHANNEL, HallState, GAMES, @colyseus/schema
 
 ### Community 74 - "TicketBooth.tsx"
-Cohesion: 0.11
-Nodes (32): issuePassesAction(), replacePassAction(), revokePassAction(), getTickets(), PassDoc, Ticket, ticketOf(), TicketState (+24 more)
+Cohesion: 0.17
+Nodes (17): at(), Batch, clock, dayKey, PrintGlyph(), PrintStrip(), QrGlyph(), Showcase() (+9 more)
 
 ### Community 75 - "update.sh"
 Cohesion: 0.22
@@ -485,7 +479,7 @@ Nodes (9): setvar(), one-door.sh script, main(), setup.sh script, deploy(), main
 
 ### Community 76 - "passes.ts"
 Cohesion: 0.10
-Nodes (26): dynamic, MISSES, JoinPage(), metadata, dynamic, GamesPage(), metadata, ALT_URLS (+18 more)
+Nodes (30): dynamic, POST(), dynamic, GET(), JoinPage(), metadata, dynamic, GamesPage() (+22 more)
 
 ### Community 77 - "Blue Card guest profile (کارت آبی)"
 Cohesion: 0.12
@@ -495,25 +489,29 @@ Nodes (10): Handoff 2026-10-07: work awaiting Dani's approval, سؤال‌های
 Cohesion: 0.29
 Nodes (9): box, fa(), Insights(), List(), Drizzle, getInsights(), Insights, Row (+1 more)
 
+### Community 80 - "import-music.ts"
+Cohesion: 0.48
+Nodes (5): ctx(), dirname, run(), sleeveImage(), MUSIC
+
 ### Community 81 - "next.config.ts"
 Cohesion: 0.20
 Nodes (8): csp, dirname, headers(), httpsSite, nextConfig, payloadHint(), securityHeaders, withCms
 
-### Community 82 - "menu/constants.ts"
-Cohesion: 0.14
-Nodes (15): ChoiceGroupVM, Bean(), Cube(), CupDiagram(), ING, TasteMeter(), DIET_TAGS, DietTag (+7 more)
+### Community 82 - "voice.spec.ts"
+Cohesion: 0.33
+Nodes (4): call(), created, photoFile, speak()
 
-### Community 83 - "InstagramShelf.tsx"
-Cohesion: 0.24
-Nodes (10): tehranDate(), Album(), count(), Glyph(), InstagramShelf(), KIND, Out(), Play() (+2 more)
+### Community 83 - "today/data.ts"
+Cohesion: 0.21
+Nodes (10): dynamic, metadata, TodayRoom(), tehranDayLine(), Board, BoardCategory, BoardItem, BoardShelf (+2 more)
 
 ### Community 84 - "config.ts"
-Cohesion: 0.18
-Nodes (12): defaultLocale, Locale, localeMeta, locales, useSitePath(), AnalyticsTracker(), setSource(), FooterGate() (+4 more)
+Cohesion: 0.22
+Nodes (9): defaultLocale, Locale, localeMeta, locales, FooterGate(), FOOTER_PAGES, hasFooter(), unlocalized() (+1 more)
 
 ### Community 85 - "contracts/src/index.ts"
-Cohesion: 0.12
-Nodes (16): QuestionShape, QuestionType, analyticsBatchSchema, analyticsEventSchema, answerValueSchema, GuestNameInput, memberCodeSchema, MemberProfileInput (+8 more)
+Cohesion: 0.09
+Nodes (24): token(), until(), wait(), ANALYTICS_EVENTS, QuestionShape, sign(), signGuestToken(), verifyGuestToken() (+16 more)
 
 ### Community 86 - "(payload)/layout.tsx"
 Cohesion: 0.10
@@ -524,12 +522,12 @@ Cohesion: 0.25
 Nodes (7): description, exports, ./tokens.css, name, private, type, version
 
 ### Community 90 - "payload.config.ts"
-Cohesion: 0.13
-Nodes (14): Item, MEALS, Authors, group, JournalCategories, Tags, closed, EngineLog (+6 more)
+Cohesion: 0.11
+Nodes (18): AnalyticsEvents, Authors, group, JournalCategories, Tags, closed, EngineLog, EngineRoom (+10 more)
 
-### Community 91 - "Hall.ts"
-Cohesion: 0.10
-Nodes (18): clear(), Guest, GuestT, Hall, HALL_CHANNEL, HallNotice, HallState, Invite (+10 more)
+### Community 91 - "Hall"
+Cohesion: 0.23
+Nodes (4): clear(), Hall, isReadyGame(), GuestClaims
 
 ### Community 93 - "SectionGate.tsx"
 Cohesion: 0.19
@@ -540,24 +538,24 @@ Cohesion: 0.40
 Nodes (3): dynamic, HEAD, headers
 
 ### Community 95 - "tehranDate"
-Cohesion: 0.12
-Nodes (23): dynamic, metadata, TasksPage(), Kind, NoteIcon(), TaskIcon(), TasksRoom(), remove() (+15 more)
+Cohesion: 0.11
+Nodes (26): dynamic, metadata, TasksPage(), tehranDate(), Kind, NoteIcon(), TaskIcon(), TasksRoom() (+18 more)
 
 ### Community 96 - "pwa.ts"
-Cohesion: 0.27
-Nodes (10): dynamic, GET(), dynamic, GET(), buildId(), counterWorker(), offlinePage(), siteWorker() (+2 more)
+Cohesion: 0.31
+Nodes (9): dynamic, GET(), dynamic, GET(), buildId(), counterWorker(), offlinePage(), siteWorker() (+1 more)
 
 ### Community 97 - "devDependencies"
 Cohesion: 0.33
 Nodes (6): devDependencies, @colyseus/sdk, tsx, @types/node, typescript, vitest
 
 ### Community 98 - "state.ts"
-Cohesion: 0.14
-Nodes (19): sectionOfPath(), ensureEngine(), guestMode(), counterModeNow(), G, guestModeNow(), keysIn(), modesNow() (+11 more)
+Cohesion: 0.24
+Nodes (12): sectionOfPath(), guestModeNow(), snapshot, config, EDGE_HEADERS, isEngineOwner(), PAGE_HEADERS, pageHeaders() (+4 more)
 
 ### Community 99 - "[locale]/layout.tsx"
-Cohesion: 0.10
-Nodes (21): displayFa, displayLatin, fontVariables, serifFa, textFa, textLatin, generateMetadata(), SiteLayout() (+13 more)
+Cohesion: 0.09
+Nodes (32): CounterLayout(), metadata, viewport, displayFa, displayLatin, fontVariables, serifFa, textFa (+24 more)
 
 ### Community 100 - "scripts"
 Cohesion: 0.40
@@ -568,24 +566,24 @@ Cohesion: 0.18
 Nodes (11): devDependencies, @axe-core/playwright, @playwright/test, tsx, @types/node, @types/qrcode, @types/react, @types/react-dom (+3 more)
 
 ### Community 102 - "holds"
-Cohesion: 0.13
-Nodes (19): SECURE_COOKIES, isStaff(), ownerOrKeeper(), StaffPhotos, audit, guardDelete(), guardKeepers(), keepersAfter() (+11 more)
+Cohesion: 0.08
+Nodes (30): SECURE_COOKIES, isStaff(), publishedOrStaff(), ownerOrKeeper(), StaffPhotos, audit, guardDelete(), guardKeepers() (+22 more)
 
 ### Community 103 - "EngineRoom.tsx"
-Cohesion: 0.12
-Nodes (28): manifest(), lockAction(), setModeAction(), SwitchResult, clock, COUNTER_HINT, EngineRoom(), EVENT (+20 more)
+Cohesion: 0.14
+Nodes (20): lockAction(), setModeAction(), SwitchResult, clock, COUNTER_HINT, EngineRoom(), EVENT, labelOf() (+12 more)
 
-### Community 104 - "llms.ts"
-Cohesion: 0.19
-Nodes (12): GET(), revalidate, GET(), revalidate, lexicalToPlainText(), LexNode, hoursLine(), llmsText() (+4 more)
+### Community 104 - "site.ts"
+Cohesion: 0.13
+Nodes (21): GET(), revalidate, GET(), revalidate, robots(), everything(), globalChange(), lastChange() (+13 more)
 
 ### Community 105 - "qr.ts"
 Cohesion: 0.13
 Nodes (15): args, bareSvg(), codes, dirname, font(), logoInk, main(), out (+7 more)
 
 ### Community 107 - "track"
-Cohesion: 0.21
-Nodes (12): flush(), flushTrack(), optedOut(), queue, sessionId(), track(), KEPT, WebVitals() (+4 more)
+Cohesion: 0.18
+Nodes (15): metadata, NotFound(), useSitePath(), AnalyticsTracker(), flush(), flushTrack(), optedOut(), queue (+7 more)
 
 ### Community 108 - "سرور آنلاین سایت (در حال ساخت)"
 Cohesion: 0.18
@@ -596,8 +594,8 @@ Cohesion: 0.60
 Nodes (5): clean(), KEEP, onCollection(), onGlobal(), persianText()
 
 ### Community 110 - "FlavorMap.tsx"
-Cohesion: 0.16
-Nodes (13): Compass(), FlavorMap(), FRESH, Marks(), Pen(), Props, still(), STRONG (+5 more)
+Cohesion: 0.12
+Nodes (18): Ask(), FlavorMap(), FRESH, Marks(), Pen(), Props, still(), STRONG (+10 more)
 
 ### Community 113 - "SignboardRoom.tsx"
 Cohesion: 0.33
@@ -612,80 +610,56 @@ Cohesion: 0.33
 Nodes (6): dependencies, @colyseus/core, @colyseus/redis-driver, @colyseus/redis-presence, @colyseus/schema, @colyseus/ws-transport
 
 ### Community 117 - "@playwright/test"
-Cohesion: 0.08
-Nodes (18): MONTH_THEMES, pages, OWNED, codes, tag, adminApi(), BASE, isOn() (+10 more)
+Cohesion: 0.18
+Nodes (5): pages, adminApi(), isOn(), settled(), @playwright/test
 
-### Community 119 - "persian.ts"
-Cohesion: 0.21
-Nodes (10): ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, normalizeFa(), numberFmt, readingMinutes(), toLatinDigits(), weekday (+2 more)
+### Community 119 - "dotenv"
+Cohesion: 0.40
+Nodes (3): ctx(), main(), dotenv
 
 ### Community 120 - "Notebook.tsx"
-Cohesion: 0.19
-Nodes (14): deleteSurveyAction(), saveSurveyAction(), setSurveyStatusAction(), SurveyWords, toBlocks(), TYPES, blankQ(), Builder() (+6 more)
+Cohesion: 0.29
+Nodes (8): blankQ(), Builder(), dayOf(), Notebook(), setStatus(), pct(), STATUS, TYPES
 
 ### Community 123 - "skins.ts"
-Cohesion: 0.18
-Nodes (13): SkinPicker(), INKS, categorySkin(), FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, isSkin(), itemSkin() (+5 more)
+Cohesion: 0.12
+Nodes (22): SkinPicker(), ChoiceGroupVM, DietTag, Ingredient, isSoldOut(), MenuItemVM, toChoicesVM(), toItemVM() (+14 more)
 
 ### Community 124 - "matchScore"
-Cohesion: 0.22
-Nodes (13): searchKey(), FA, faWord(), haystack, latinWord(), matchScore(), skeletons(), almond (+5 more)
+Cohesion: 0.17
+Nodes (16): normalizeFa(), searchKey(), toLatinDigits(), slugify(), FA, faWord(), haystack, latinWord() (+8 more)
 
 ### Community 125 - "ForYou.tsx"
-Cohesion: 0.22
-Nodes (11): Body(), ForYou(), mark(), mark(), markNoteAction(), seenNotesAction(), dayFor(), clock (+3 more)
+Cohesion: 0.53
+Nodes (4): Body(), ForYou(), mark(), markNoteAction()
 
 ### Community 126 - "engine/server.ts"
-Cohesion: 0.20
-Nodes (18): DEFAULT_MODES, device(), engineConfigured(), engineOwner(), engineSession(), lockEngine(), log(), OWNER() (+10 more)
-
-### Community 127 - "read.mjs"
-Cohesion: 0.21
-Nodes (11): captionOf(), count(), dayOf(), decode(), EVERY_H, HANDLE, main(), MONTHS (+3 more)
+Cohesion: 0.16
+Nodes (25): logoutAction(), cookieName(), currentSessionId(), getStaff, device(), engineConfigured(), engineOwner(), engineSession() (+17 more)
 
 ### Community 128 - "Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log)"
 Cohesion: 0.40
 Nodes (3): Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log), اتاقک شنیدن (listening booth: voice moderation stamps), Test suite (vitest unit + Playwright e2e incl. iPhone WebKit)
 
 ### Community 130 - "MyCard.tsx"
-Cohesion: 0.06
-Nodes (41): dynamic, MePage(), metadata, announceCard(), CARD_EVENT, CardHint, readCardHint(), CardStamp() (+33 more)
+Cohesion: 0.10
+Nodes (26): dynamic, MePage(), metadata, announceCard(), CardFace(), ERRORS, MyCard(), Profile() (+18 more)
 
 ### Community 133 - "Morning daily job (archive board, expire sold-out, roll up stats)"
-Cohesion: 0.31
-Nodes (8): First-party analytics (no cookies, GPC/DNT respected, retention purge), Payload DB-backed job queue (notifyVoice, purgeAnalytics), DailyStats (nightly rollup of raw events), MenuItems visibility + soldOutOn (Tehran date), Morning daily job (archive board, expire sold-out, roll up stats), TodayBoard global (specials, cake of the day, announcement), تخته‌ی گچی (chalkboard: sold out, specials, announcement), دفتر آمار (analytics room)
+Cohesion: 0.36
+Nodes (7): First-party analytics (no cookies, GPC/DNT respected, retention purge), DailyStats (nightly rollup of raw events), MenuItems visibility + soldOutOn (Tehran date), Morning daily job (archive board, expire sold-out, roll up stats), TodayBoard global (specials, cake of the day, announcement), تخته‌ی گچی (chalkboard: sold out, specials, announcement), دفتر آمار (analytics room)
 
-### Community 137 - "tokens/src/index.ts"
-Cohesion: 0.33
-Nodes (4): dynamic, color, ColorToken, motion
+### Community 139 - "engine/sections.ts"
+Cohesion: 0.16
+Nodes (21): manifest(), bootEngine(), forcedOff(), storedModes(), withCeiling(), cleanModes(), CounterMode, DEFAULT_MODES (+13 more)
 
-### Community 138 - "jalali.ts"
-Cohesion: 0.38
-Nodes (12): BREAKS, d2g(), d2j(), div(), fromJalali(), g2d(), isLeapJalali(), j2d() (+4 more)
-
-### Community 139 - "boot.ts"
-Cohesion: 0.40
-Nodes (9): bootEngine(), forcedOff(), storedModes(), withCeiling(), cleanModes(), loadEngine(), readStoredModes(), writeMode() (+1 more)
-
-### Community 140 - "menu/queries.ts"
-Cohesion: 0.26
-Nodes (8): Menu, Ink, Meal, MealNow, MenuCategoryVM, MenuSettingsVM, toChoicesVM(), Skin
-
-### Community 143 - "Shelves.tsx"
-Cohesion: 0.27
-Nodes (10): deleteShelfAction(), saveShelfAction(), DeskItem, DeskShelf, fresh(), newOption(), ShelvesView(), pick() (+2 more)
+### Community 143 - "react"
+Cohesion: 0.13
+Nodes (14): ExitIcon(), Leave(), LogoutKey(), faMoney(), Toast, useDialog(), fresh(), newOption() (+6 more)
 
 ### Community 144 - "Three-stamp login sheet (phone, code, name/face)"
 Cohesion: 0.40
 Nodes (5): member-sessions (abi_member cookie, 180 days), otp-requests (2 min expiry, 5 tries, rate limits), Public routes app/api/public/members/* (otp, verify, profile, logout, delete), SMS OTP service (sms.ir recommended, fake SMS in dev), Three-stamp login sheet (phone, code, name/face)
-
-### Community 145 - "sfx.ts"
-Cohesion: 0.44
-Nodes (8): audio(), beep(), clack(), click(), dialPulses(), dialTone(), lift(), tone()
-
-### Community 146 - "ref_vitest"
-Cohesion: 0.29
-Nodes (4): getMenu, fakeReq(), revalidateSite, runAfterChange()
 
 ### Community 573 - "موتورخانه: پنل خصوصی توسعه‌دهنده"
 Cohesion: 0.29
@@ -697,24 +671,24 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 
 ## Knowledge Gaps
 - **34 isolated node(s):** `@colyseus/sdk`, `@types/node`, `tsx`, `typescript`, `vitest` (+29 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 999 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 996 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `requireStaff` to `RecordFlow.tsx`, `serverErrors.ts`, `MyCard.tsx`, `Gramophone.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `toFaDigits`, `Stats.tsx`, `MusicRoom.tsx`, `apps_web_src_payload_types`, `home/data.ts`, `counter/page.tsx`, `WritingDesk.tsx`, `views.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `react`, `useToast`, `ItemSheet.tsx`, `engine/page.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `site.ts`, `revalidate.ts`, `trayStore.ts`, `MenuDesk.tsx`, `VoiceRecorder.tsx`, `security.ts`, `SailNav.tsx`, `web/package.json`, `SurveyRunner.tsx`, `counter/actions.ts`, `route.tsx`, `toFaDigits`, `PhoneCorner.tsx`, `KeyBoard.tsx`, `TicketBooth.tsx`, `passes.ts`, `next.config.ts`, `InstagramShelf.tsx`, `config.ts`, `(payload)/layout.tsx`, `SectionGate.tsx`, `tehranDate`, `state.ts`, `[locale]/layout.tsx`, `EngineRoom.tsx`, `track`, `FlavorMap.tsx`, `SignboardRoom.tsx`, `Notebook.tsx`, `engine/server.ts`?**
-  _High betweenness centrality (0.238) - this node is a cross-community bridge._
+- **Why does `next` connect `requireStaff` to `RecordFlow.tsx`, `serverErrors.ts`, `keys.ts`, `MyCard.tsx`, `Gramophone.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `instagramFeed.ts`, `Stats.tsx`, `toFaDigits`, `engine/sections.ts`, `MusicRoom.tsx`, `apps_web_src_payload_types`, `useToast`, `counter/page.tsx`, `react`, `WritingDesk.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `useToast`, `ItemSheet.tsx`, `engine/page.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `trayStore.ts`, `MenuDesk.tsx`, `games/actions.ts`, `VoiceRecorder.tsx`, `security.ts`, `SailNav.tsx`, `web/package.json`, `WaysTable.tsx`, `menu/route.ts`, `counter/actions.ts`, `surveys/queries.ts`, `CardStamp.tsx`, `PhoneCorner.tsx`, `TicketBooth.tsx`, `passes.ts`, `next.config.ts`, `today/data.ts`, `config.ts`, `(payload)/layout.tsx`, `SectionGate.tsx`, `tehranDate`, `state.ts`, `[locale]/layout.tsx`, `EngineRoom.tsx`, `site.ts`, `track`, `FlavorMap.tsx`, `SignboardRoom.tsx`, `Notebook.tsx`, `engine/server.ts`?**
+  _High betweenness centrality (0.231) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `RecordFlow.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09462365591397849 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `RecordFlow.tsx`, `Gramophone.tsx`, `MyCard.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `toFaDigits`, `Stats.tsx`, `HallView.tsx`, `MusicRoom.tsx`, `menu/queries.ts`, `home/data.ts`, `counter/page.tsx`, `Shelves.tsx`, `WritingDesk.tsx`, `views.tsx`, `[locale]/page.tsx`, `ItemCard.tsx`, `Brand.tsx`, `PricesRoom.tsx`, `useToast`, `ItemSheet.tsx`, `TodayBoard.tsx`, `engine/page.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `trayStore.ts`, `MenuDesk.tsx`, `Booth.tsx`, `RichText.tsx`, `VoiceRecorder.tsx`, `SailNav.tsx`, `web/package.json`, `SurveyRunner.tsx`, `counter/actions.ts`, `toFaDigits`, `PhoneCorner.tsx`, `KeyBoard.tsx`, `TicketBooth.tsx`, `Insights.tsx`, `SeasonLayer.tsx`, `config.ts`, `(payload)/layout.tsx`, `tehranDate`, `[locale]/layout.tsx`, `EngineRoom.tsx`, `FlavorMap.tsx`, `SignboardRoom.tsx`, `Notebook.tsx`, `ForYou.tsx`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+  _Cohesion score 0.10591133004926108 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `RecordFlow.tsx`, `Gramophone.tsx`, `keys.ts`, `MyCard.tsx`, `journal/[slug]/page.tsx`, `toFaDigits`, `Stats.tsx`, `HallView.tsx`, `MusicRoom.tsx`, `useToast`, `WritingDesk.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `player.ts`, `useToast`, `ItemSheet.tsx`, `TodayBoard.tsx`, `engine/page.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `trayStore.ts`, `MenuDesk.tsx`, `Booth.tsx`, `VoiceRecorder.tsx`, `SailNav.tsx`, `web/package.json`, `WaysTable.tsx`, `counter/actions.ts`, `payload.ts`, `CardStamp.tsx`, `PhoneCorner.tsx`, `TicketBooth.tsx`, `Insights.tsx`, `(payload)/layout.tsx`, `tehranDate`, `[locale]/layout.tsx`, `EngineRoom.tsx`, `track`, `FlavorMap.tsx`, `SignboardRoom.tsx`, `Notebook.tsx`, `ForYou.tsx`?**
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08961038961038961 - nodes in this community are weakly interconnected._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `keys.ts`, `members/server.ts`, `journal/[slug]/page.tsx`, `Stats.tsx`, `boot.ts`, `MusicRoom.tsx`, `apps_web_src_payload_types`, `home/data.ts`, `counter/page.tsx`, `Shelves.tsx`, `menu/queries.ts`, `WritingDesk.tsx`, `[locale]/page.tsx`, `PricesRoom.tsx`, `TodayBoard.tsx`, `engine/page.tsx`, `PhoneCorner.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `MenuDesk.tsx`, `requireStaff`, `security.ts`, `SurveyRunner.tsx`, `counter/actions.ts`, `voices/data.ts`, `route.tsx`, `KeyBoard.tsx`, `TicketBooth.tsx`, `passes.ts`, `tehranDate`, `llms.ts`, `SignboardRoom.tsx`, `Notebook.tsx`, `ForYou.tsx`, `engine/server.ts`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+  _Cohesion score 0.1265597147950089 - nodes in this community are weakly interconnected._
+- **Why does `getPayloadClient` connect `getPayloadClient` to `keys.ts`, `members/server.ts`, `journal/[slug]/page.tsx`, `Stats.tsx`, `MusicRoom.tsx`, `apps_web_src_payload_types`, `counter/page.tsx`, `WritingDesk.tsx`, `[locale]/page.tsx`, `PricesRoom.tsx`, `useToast`, `engine/page.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `home/data.ts`, `games/actions.ts`, `requireStaff`, `security.ts`, `counter/actions.ts`, `surveys/queries.ts`, `payload.ts`, `passes.ts`, `today/data.ts`, `tehranDate`, `[locale]/layout.tsx`, `site.ts`, `SignboardRoom.tsx`, `skins.ts`, `engine/server.ts`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

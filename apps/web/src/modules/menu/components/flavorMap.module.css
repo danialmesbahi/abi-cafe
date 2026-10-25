@@ -1,8 +1,8 @@
 /* ─────────── «از بزرگمهر بپرس» (FlavorMap.tsx, the flavour map): Bozorgmehr, the café's owner, behind
-   the counter asks two questions in
-   a speech bubble and sets three drinks on the counter; the same three come under the bubble as the
-   menu's own cards. On a phone the bubble hangs under the scene, its tail up to him; on a wide
-   screen the talk stands beside the scene. The art is in /brand/flavor (bozorgmehr3-ask, -serve, -face).
+   his counter asks two questions in a speech bubble and sets three drinks on the counter; the same
+   three come under the bubble as the menu's own cards. On a phone the bubble hangs under the scene,
+   its tail up to him; on a wide screen the bubble stands beside the scene and the cards run under
+   both. The art is in /brand/flavor (bozorgmehr-v6-ask, -serve, -face), drawn in the café's line style.
    --line is where the countertop is in the art (from the top), so the drinks stand on it. */
 
 .map {
@@ -26,26 +26,30 @@
 
 .stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin-block-start: var(--s2);
   /* under the menu's sticky bar when the scene is brought back into view */
   scroll-margin-top: 128px;
 }
 @container (min-width: 760px) {
   .stage {
-    grid-template-columns: minmax(300px, 440px) minmax(0, 1fr);
-    align-items: start;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 28px;
     scroll-margin-top: 96px;
+  }
+  .results {
+    grid-column: 1 / -1;
   }
 }
 
 /* ───── the scene: the barista in two poses (asking, then serving), and the counter's drinks */
 .scene {
-  /* the art is square; the scene shows it 5:4, from the lamp to the countertop's edge */
-  --line: 85%;
+  /* the art is 3:2, the countertop an empty band across it, so the drinks have room */
+  --line: 78%;
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 24px;
   background: var(--abi-100);
@@ -53,19 +57,13 @@
     0 0 0 2px var(--abi-900),
     0 18px 30px -22px rgb(14 18 56 / 0.6);
 }
-@container (min-width: 760px) {
-  .scene {
-    position: sticky;
-    top: calc(var(--header-h, 96px) + 12px);
-  }
-}
 .pose {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 30%;
+  object-position: 50% 50%;
 }
 .serve {
   opacity: 0;
@@ -89,7 +87,7 @@
 }
 .served {
   position: relative;
-  width: 25%;
+  width: 21%;
   animation: slide 620ms var(--ease-stamp) both;
   animation-delay: calc(var(--k) * 130ms + 260ms);
 }
@@ -191,17 +189,13 @@
   box-shadow: 0 0 0 2px var(--abi-900);
 }
 
-/* ───── the talk: the speech bubble, then the drinks as cards */
-.talk {
-  display: grid;
-  min-width: 0;
-}
+/* ───── the talk: the speech bubble (his line and the guest's answers), then the drinks as cards */
 .bubble {
   position: relative;
   z-index: 1;
+  min-width: 0;
   margin-block-start: 14px;
-  margin-inline: 0;
-  padding: 16px 16px 12px;
+  padding: 12px 14px 14px;
   border-radius: 22px;
   background: var(--cream-soft);
   color: var(--abi-900);
@@ -210,7 +204,7 @@
     0 14px 26px -18px rgb(14 18 56 / 0.55);
   animation: pop 360ms var(--ease-stamp) both;
 }
-/* the tail, up to the barista (beside him on a wide screen) */
+/* the tail, up to him (beside him on a wide screen) */
 .bubble::before {
   content: '';
   position: absolute;
@@ -225,16 +219,14 @@
 }
 @container (min-width: 760px) {
   .bubble {
-    margin: 26px 0 0;
-    min-height: 0;
-    padding: 22px 24px 16px;
+    margin: 0;
+    padding: 18px 22px 20px;
   }
   .bubble::before {
-    top: 40px;
+    top: 44px;
     left: auto;
     inset-inline-start: -10px;
     translate: 0 0;
-    rotate: 45deg;
     box-shadow: 2px -2px 0 0 var(--abi-900);
   }
   [dir='ltr'] .bubble::before {
@@ -260,33 +252,55 @@
 .line:focus {
   outline: none;
 }
-/* the speaker: his face and name, the step at the line's end */
-.who {
+/* who is talking (the back arrow before it on the second question), and which question, as two dots */
+.head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
+  gap: 6px;
+  min-height: 28px;
+  margin-block-end: 2px;
 }
-.who img {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px var(--abi-900);
-}
-.who b {
-  font-size: 0.86rem;
+.name {
+  font-size: 0.8rem;
   font-weight: 800;
-  color: var(--abi-900);
+  color: var(--abi-700);
 }
-.who .step {
+.back {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-block: -8px;
+  margin-inline: -12px -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--abi-900);
+  cursor: pointer;
+}
+.back:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: -6px;
+}
+[dir='ltr'] .arrow {
+  scale: -1 1;
+}
+.dots {
+  display: flex;
+  gap: 5px;
   margin-inline-start: auto;
 }
-.step {
-  margin: 0;
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--fg-muted);
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--abi-900);
+}
+.dots i[data-on] {
+  width: 20px;
+  border-radius: 4px;
+  background: var(--abi-900);
 }
 .line {
   margin: 0 0 12px;
@@ -296,15 +310,14 @@
 }
 .answers {
   display: grid;
-  gap: 9px;
-  padding-block-end: 4px;
+  gap: 8px;
 }
 .answer.answer {
   justify-content: flex-start;
   gap: 12px;
   width: 100%;
-  min-height: 60px;
-  padding: 8px 14px;
+  min-height: 58px;
+  padding: 7px 14px;
   border-radius: 16px;
   text-align: start;
 }
@@ -340,14 +353,10 @@
   width: 40px;
   color: var(--walnut);
 }
-.foot {
-  display: flex;
-  justify-content: center;
-  margin-block-start: 4px;
-}
 .link {
   min-height: var(--tap);
-  padding: 0 0.6rem;
+  margin-inline-start: auto;
+  padding: 0 0.4rem;
   border: 0;
   background: none;
   color: var(--abi-700);
@@ -359,27 +368,34 @@
   cursor: pointer;
 }
 
-/* served: what you said (tap to change it), hot / cold, three more, start over */
+/* served: what you said (tap to change it) and start over, in the bubble */
 .said {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
-  margin: -4px 0 12px;
+  margin-block-start: -4px;
 }
 .chip.chip {
   min-height: 36px;
   gap: 6px;
   font-size: 0.8rem;
 }
+
+/* under the bubble: hot / cold, the three as the menu's cards, three more and every drink in order */
+.results {
+  min-width: 0;
+  margin-block-start: var(--s2);
+}
 .temps,
 .keys {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding-block-end: 4px;
 }
-.temps {
-  margin-block-end: 10px;
+.keys {
+  justify-content: center;
+  margin-block-start: var(--s2);
 }
 .round {
   font-size: 0.72rem;
@@ -402,12 +418,8 @@
 [aria-pressed='true'] > .dot {
   box-shadow: 0 0 0 2px var(--cream-soft);
 }
-
-.results {
+.temps + div {
   margin-block-start: var(--s1);
-}
-.results > div:first-child {
-  margin-block-start: 0;
 }
 /* the cards are dealt in one after the other */
 .deal > li {
@@ -427,20 +439,6 @@
     opacity: 0;
     transform: translateY(16px);
   }
-}
-.more {
-  display: flex;
-  justify-content: center;
-  margin-block-start: var(--s2);
-}
-.none {
-  margin: var(--s1) 0 0;
-  padding: var(--s2);
-  border: 1.5px dashed var(--abi-300);
-  border-radius: 16px;
-  text-align: center;
-  font-size: 0.86rem;
-  color: var(--fg-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

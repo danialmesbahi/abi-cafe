@@ -186,16 +186,24 @@ test.describe('flavour map (ask the barista)', () => {
     await page.getByRole('button', { name: /چی بنوشم|از باریستا بپرس/ }).filter({ visible: true }).first().click()
     await expect(page.getByRole('heading', { name: 'از بزرگمهر بپرس' })).toBeVisible()
     const map = page.locator('section[aria-labelledby=map-title]')
-    await expect(map.getByText('۱ از ۲')).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۲' })).toBeVisible()
 
     await map.getByRole('button', { name: /بیدارم کن/ }).click()
-    await expect(map.getByText('۲ از ۲')).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۲' })).toBeVisible()
     await expect(map.getByText(/قوی، حتماً/)).toBeVisible()
+    // the back arrow on the second question, then the same answer again
+    await map.getByRole('button', { name: 'برگرد به سؤال قبل' }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۲' })).toBeVisible()
+    await map.getByRole('button', { name: /بیدارم کن/ }).click()
     await map.getByRole('button', { name: /^تلخ/ }).click()
 
     const counter = map.getByRole('list', { name: 'روی پیشخوان' })
     await expect(counter.getByRole('listitem')).toHaveCount(3)
     await expect(counter).toContainText('اسپرسو')
+    // only drinks: a cake has a sweetness too, but «چی بنوشم؟» never offers it
+    await map.getByRole('button', { name: /همه، به ترتیب/ }).click()
+    await expect(map.getByRole('button', { name: /افزودن (کیک روز|کوکی) به سینی/ })).toHaveCount(0)
+    await map.getByRole('button', { name: 'فقط همین سه تا' }).click()
     // every drawing on the counter really loads (a broken image URL only shows up in a production build)
     await expect
       .poll(async () => counter.locator('img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
@@ -207,7 +215,7 @@ test.describe('flavour map (ask the barista)', () => {
 
     // an answer stays as a chip that takes you back to its question, the other one kept
     await map.getByRole('button', { name: 'عوض کردن «بیدارم کن»' }).click()
-    await expect(map.getByText('۱ از ۲')).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۲' })).toBeVisible()
     await map.getByRole('button', { name: /بیدارم کن/ }).click()
     await expect(counter).toContainText('آیس آمریکانو')
 

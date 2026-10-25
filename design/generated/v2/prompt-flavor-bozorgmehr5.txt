@@ -1,0 +1,36 @@
+Use your image generation tool. Three images, made one after another, each built on the previous one.
+
+THE PERSON. Bozorgmehr is the real owner of Cafe Abi, an art café in Bushehr, Iran. Attached images 2–5 are photos of him. The drawing must be instantly recognisable as HIM by people who know him. Study the photos closely and keep exactly these traits:
+- a LONG, LEAN, NARROW face, high cheekbones, slightly hollow cheeks, a narrow pointed chin; not round, not boyish, around 30 years old
+- a LONG, prominent, straight nose with a slight hook at the bridge
+- thick, dark, straight eyebrows set low over deep-set dark brown eyes
+- his hair is CLOSE-CROPPED, almost shaved: under the hat only a thin dark shadow at the temples and sideburns shows. NO curls, NO hair spilling out from under the hat.
+- ears that stand out a little from the head
+- a THIN, sparse, short dark moustache and light dark stubble on the jaw, denser on the chin (a small soul patch under the lower lip); full lower lip
+- thick black square glasses (Wayfarer-like frame, clear lenses)
+- a flat-crowned straw boater hat with a flat straight brim and a plain band, sitting slightly back
+- a deep crimson-red camp-collar short-sleeve shirt, open at the neck, printed with small decorated Indian elephants in cobalt blue, cream and saffron yellow
+- a dark brown wooden-bead necklace on a cord with a small pale horn pendant
+- his expression: warm, a little cheeky, a friendly half-smile, the confident host of his café
+
+THE STYLE. Attached image 1 is the café's official illustration (it already shows him, tiny, in his red shirt and boater behind the stone counter). Match ITS style exactly, and keep the whole picture in ONE style, his face included:
+- loose, confident hand-drawn navy ink lines #1b2563, one even line weight everywhere
+- FLAT fills only: warm cream #f4e5bf, whitewash #fbf9f4, sky blue #6fa5d4, cobalt #2b5690, his shirt crimson #c8322a, a few saffron #e6b43f touches, his skin a flat warm tan with at most ONE flat shadow tone
+- NO realistic shading, NO stippling, NO hatching on the skin, NO gradients, NO photorealism; the face is drawn with the same few ink lines as the cups and shelves
+- a very subtle risograph paper grain over everything
+- ABSOLUTELY NO text, letters, numbers or logos anywhere (no letters on the glasses either)
+
+1) design/generated/v2/flavor/bozorgmehr5/portrait.png (1024x1024)
+A head-and-shoulders portrait of him, facing the viewer, slightly turned, on a flat cream #f4e5bf background, nothing else. His head fills the upper two thirds; the whole hat is inside the picture with space around it. This portrait is the likeness key: compare it with the photos and fix it until it is clearly him (long face, long nose, close-cropped hair, thin moustache, chin stubble, square black glasses).
+
+2) design/generated/v2/flavor/bozorgmehr5/ask.png (1536x1024, landscape)
+The café counter, seen straight on, with HIM (the same face as the portrait, unchanged) standing behind it in the middle, visible from the waist up, looking at the viewer and asking a friendly question, one hand lifted a little in a welcoming open gesture, the other hand resting out of sight behind the counter.
+- The countertop is a warm walnut slab running across the WHOLE width of the picture. Its top surface is a clear, EMPTY band from about 74% to 82% of the picture's height: nothing stands on it and his arms do not rest on it, because drinks will be placed on it later.
+- Below the slab, to the bottom edge, the counter's front is pale cream Bushehr coral-stone blocks with thin navy ink joints, as in image 1.
+- Behind him, calm and sparse, in the same line style: a cream wall, a cobalt pendant lamp above his head (high, never covering his hat), simple shelves with white cups, a brass samovar on one side and a small espresso machine on the other, a window on the far side with a glimpse of the blue sea and a dhow. Keep the background quiet so his face reads first.
+- His head and hat sit in the upper-middle; the whole hat is inside the picture with space above it.
+
+3) design/generated/v2/flavor/bozorgmehr5/serve.png (1536x1024)
+Edit ask.png: EXACTLY the same picture, framing, face and background, only his pose changes: he is serving, both hands open, palms up, presenting the empty countertop in front of him, as if saying "here you are", with a pleased smile. The countertop band stays EMPTY (the drinks are added by the website).
+
+Compare everything with the photos before you finish. Save the three files at those paths and reply with the list of paths.

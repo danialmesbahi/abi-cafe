@@ -60,12 +60,10 @@ export function ItemSheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
-  const [drag, setDrag] = useState(0)
   // per row: the option picked, or -1 while the guest has not chosen (a row of one is its own answer)
   const [picks, setPicks] = useState<number[]>([])
   const [hint, setHint] = useState<string | null>(null)
   const [pulse, setPulse] = useState(-1)
-  const start = useRef<number | null>(null)
   const swapping = useRef(false)
 
   useEffect(() => {
@@ -83,7 +81,6 @@ export function ItemSheet({
   // unless it is another item or its options changed
   const rowsKey = item ? `${item.slug}|${choiceRows(item).map((r) => r.options.map((o) => o.label + (o.out ? '!' : '')).join('/')).join('|')}` : ''
   useEffect(() => {
-    setDrag(0)
     const rows = item ? choiceRows(item) : []
     setPicks(rows.map((r) => (r.options.length > 1 ? -1 : Math.max(0, r.options.findIndex((o) => !o.out)))))
     setHint(null)
@@ -231,7 +228,6 @@ export function ItemSheet({
       onClick={(e) => {
         if (e.target === ref.current) onClose()
       }}
-      style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
     >
       {/* one close key in the top corner all the way down; the bar's paper and words come in behind it */}
       <div className={s.topbar} data-topbar data-paper={bar.paper || undefined} data-words={bar.words || undefined}>
@@ -247,25 +243,7 @@ export function ItemSheet({
       <div className={`${p.cloth} ${s.cloth}`} data-cloth>
         {item.season && <SeasonLayer theme={item.season.theme} piece="garland" className={s.garland} />}
         <div className={p.bar}>
-          <span
-            className={p.handle}
-            aria-hidden="true"
-            onPointerDown={(e) => {
-              if (ref.current?.scrollTop) return
-              start.current = e.clientY
-              e.currentTarget.setPointerCapture(e.pointerId)
-            }}
-            onPointerMove={(e) => start.current !== null && setDrag(Math.max(0, e.clientY - start.current))}
-            onPointerUp={() => {
-              if (drag > 110) onClose()
-              else setDrag(0)
-              start.current = null
-            }}
-            onPointerCancel={() => {
-              setDrag(0)
-              start.current = null
-            }}
-          />
+          <span className={p.handle} aria-hidden="true" />
         </div>
         <div className={`${p.art} ${s.art}`} ref={artRef}>
           {item.season && <SeasonLayer theme={item.season.theme} piece="back" className={s.back} />}

@@ -22,7 +22,9 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
         raf = 0
         const y = scrollY
         const dy = y - last.current
-        if (Math.abs(dy) > 6) {
+        // a sheet is open (the menu's item card, the tray…): the header stays as it was under it
+        if (document.querySelector('dialog:modal')) last.current = y
+        else if (Math.abs(dy) > 6) {
           setHidden(y > 160 && (dy > 0 || 'headerHold' in document.documentElement.dataset))
           last.current = y
         }

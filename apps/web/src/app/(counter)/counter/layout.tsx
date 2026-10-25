@@ -9,6 +9,7 @@ import '@/styles/global.css'
 import { AppFeel } from '@/ui/AppFeel'
 import { KeyMagnet } from '@/ui/KeyMagnet'
 import { ServiceWorker } from '@/ui/ServiceWorker'
+import { SheetSwipe } from '@/ui/SheetSwipe'
 import { SiteMotion } from '@/ui/SiteMotion'
 import { counterWorker, swUrl } from '@/lib/pwa'
 
@@ -38,6 +39,7 @@ export default async function CounterLayout({ children }: { children: React.Reac
     <html data-scroll-behavior="smooth" lang="fa-IR" dir="rtl" className={fontVariables}>
       <body className={styles.body}>
         <AppFeel />
+        <SheetSwipe />
         <KeyMagnet />
         <SiteMotion every />
         <ServiceWorker url={swUrl('/counter/sw.js', counterWorker())} scope="/counter/" mode="ask" />

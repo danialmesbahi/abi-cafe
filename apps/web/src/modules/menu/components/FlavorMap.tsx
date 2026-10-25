@@ -43,7 +43,7 @@ const SERVE = 3
 const ROUNDS = 3
 const KEY = 'abi:barista'
 const FRESH: Talk = { step: 0, answers: [null, null], temp: 'all', page: 0 }
-const ART = '/brand/flavor/bozorgmehr-v6'
+const ART = '/brand/flavor/bozorgmehr-v8'
 
 /**
  * «از بزرگمهر بپرس» (the flavour map) on the menu: Bozorgmehr, the café's owner and the face of its

@@ -13,7 +13,7 @@ out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 | The sky-blue / cream avatar illustration (barista at the counter) | the whole illustration system (see below) and `--abi-400` #6fa5d4 |
 | Storefront with a blue-and-white striped awning | scalloped awning trims under the header capsule |
 | The whale-shark and dhow stamps on the paper menu, the whale-tail necklace, the logo's little fish | the pattern family (`design/patterns/`): «دریای آبی» on the staff wall, «دفترچه‌ی کافه» (estekan, cup, bean, steam) kept for the next surface that needs it, «لنج» behind a drink and on the homepage plates. Hand-scattered, faint (≈0.3), never a grid and never a star |
-| Cobalt ceiling light frames | the navy frame of the barista's scene (the flavour map), the barista card, the footer's light frame |
+| Cobalt ceiling light frames | the navy frame of Bozorgmehr's scene (the flavour map), the barista card, the footer's light frame |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
 | Red rotary telephone | the voice recorder, and the red of time: «الان», the season's signal |
 | «آبی منتظرته» (the café's own line) | the homepage headline, editable. Above it, inside the same `<h1>`, the fixed chip «کافه هنری در بوشهر» (its dot is the hour: dawn, sun, golden, crescent), so search engines read who and where once. Then one short line (the manager's, never repeating café or city) and the two keys: chip, title, line, keys, nothing more |
@@ -405,8 +405,9 @@ Four materials, each with one job and one share of a screen:
   off); on a phone it is a sheet from the bottom with a grip over a
   dimmed page, with a mouse it stands
   over the key. + puts one on the table's **tray** (it flies there); the tray
-  becomes a big card to show the barista. The **flavour map** is the café's own barista behind the
-  stone counter (red shirt, straw hat; generated art in two poses, `brand/flavor/barista-*`): he asks
+  becomes a big card to show the barista. The **flavour map** («از بزرگمهر بپرس») is Bozorgmehr, the café's owner
+  and the face of its brand, behind the stone counter (straw boater, black glasses, red elephant
+  shirt; generated from his photos in `design/references/17–20`, two poses, `brand/flavor/bozorgmehr-*`): he asks
   two questions in a speech bubble (how strong, how sweet; three big keys each, «۱ از ۲», back) and
   sets the three closest drinks on the counter with name tags, the same three under the bubble as
   the menu's cards; answers stay as chips, hot / cold, three more, all in order. A die for the

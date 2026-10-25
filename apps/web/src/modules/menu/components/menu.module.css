@@ -2033,7 +2033,7 @@
   transform-origin: 50% 50%;
 }
 
-/* ─────────── «از باریستا بپرس» (FlavorMap.tsx, flavorMap.module.css) holds its place while it loads:
+/* ─────────── «از بزرگمهر بپرس» (FlavorMap.tsx, flavorMap.module.css) holds its place while it loads:
    the size of its scene */
 .mapLoading {
   width: min(100% - 2 * var(--gutter), 76rem);

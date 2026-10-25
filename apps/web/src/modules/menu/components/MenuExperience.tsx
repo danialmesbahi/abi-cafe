@@ -576,10 +576,10 @@ export function MenuExperience({
       ))}
     </div>
   )
-  // «چی بنوشم؟» (the flavour map's key): the guest's own question, and the café's barista who
+  // «چی بنوشم؟» (the flavour map's key): the guest's own question, and Bozorgmehr (the café's owner) who
   // answers it (FlavorMap) looking out of the key
   const baristaFace = (
-    <img src="/brand/flavor/barista-face.webp" alt="" width={160} height={160} decoding="async" className={styles.baristaFace} />
+    <img src="/brand/flavor/bozorgmehr-face.webp" alt="" width={160} height={160} decoding="async" className={styles.baristaFace} />
   )
   // the moods' panel (a phone): «دیدن ۵ مورد» closes it and goes to what they found
   const showMatches = () => {
@@ -763,7 +763,7 @@ export function MenuExperience({
               {baristaFace}
               <span className={styles.askWords}>
                 چی بنوشم؟
-                <small>باریستا دو سؤال می‌پرسه</small>
+                <small>بزرگمهر دو سؤال می‌پرسه</small>
               </span>
             </button>
             <button
@@ -1072,7 +1072,7 @@ export function MenuExperience({
           {hasAnyItems && (
             <button type="button" className={`btn btn--ghost btn--round ${styles.dockKey}`} aria-pressed={view === 'map'} onClick={toggleMap}>
               {baristaFace}
-              <span className="sr-only">چی بنوشم؟ از باریستا بپرس</span>
+              <span className="sr-only">چی بنوشم؟ از بزرگمهر بپرس</span>
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} />

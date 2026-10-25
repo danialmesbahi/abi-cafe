@@ -1,7 +1,8 @@
-/* ─────────── «نقشه طعم» (FlavorMap.tsx): the café's barista behind the counter asks two questions in
+/* ─────────── «از بزرگمهر بپرس» (FlavorMap.tsx, the flavour map): Bozorgmehr, the café's owner, behind
+   the counter asks two questions in
    a speech bubble and sets three drinks on the counter; the same three come under the bubble as the
    menu's own cards. On a phone the bubble hangs under the scene, its tail up to him; on a wide
-   screen the talk stands beside the scene. The art is in /brand/flavor (barista-ask, barista-serve).
+   screen the talk stands beside the scene. The art is in /brand/flavor (bozorgmehr-ask, bozorgmehr-serve).
    --line is where the countertop is in the art (from the top), so the drinks stand on it. */
 
 .map {
@@ -10,6 +11,17 @@
 }
 .map h2 {
   white-space: nowrap;
+}
+/* the strip's disc holds Bozorgmehr's face, as the «چی بنوشم؟» key does */
+.face {
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--saffron);
+}
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .stage {

@@ -45,7 +45,8 @@ const KEY = 'abi:barista'
 const FRESH: Talk = { step: 0, answers: [null, null], temp: 'all', page: 0 }
 
 /**
- * «از باریستا بپرس» (the flavour map) on the menu, as the café's own barista behind the counter (generated art in two poses,
+ * «از بزرگمهر بپرس» (the flavour map) on the menu: Bozorgmehr, the café's owner and the face of its
+ * brand, behind the counter (generated art from his photos, design/references/17–20, in two poses,
  * asking and serving). He asks two questions in a speech bubble under him (how strong, how sweet:
  * three big keys each, «۱ از ۲», back), answering each in his own words, then sets the three
  * closest drinks on the counter, drawn as on the menu, each with its name tag, sliding in from him;
@@ -141,7 +142,7 @@ export function FlavorMap(props: Props) {
   const ask = step === 0 ? STRONG : SWEET
   const say =
     step === 0
-      ? 'سلام! امروز چی لازم داری؟'
+      ? 'سلام! من بزرگمهرم. امروز چی لازم داری؟'
       : step === 1
         ? `${strong?.ok ?? ''} با شیرینی چطوری؟`
         : counter.length
@@ -154,11 +155,12 @@ export function FlavorMap(props: Props) {
     <section className={styles.map} aria-labelledby="map-title">
       <div className="wrap">
         <header className={shelf.strip}>
-          <span className={shelf.disc}>
-            <Ask />
+          <span className={`${shelf.disc} ${styles.face}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/flavor/bozorgmehr-face.webp" alt="" width={72} height={72} decoding="async" />
           </span>
           <h2 id="map-title" className={`display ${shelf.title}`}>
-            از باریستا بپرس
+            از بزرگمهر بپرس
           </h2>
           <p className={shelf.when}>
             <span>دو سؤال، سه نوشیدنی</span>
@@ -167,8 +169,8 @@ export function FlavorMap(props: Props) {
 
         <div ref={stage} className={styles.stage}>
           <div className={styles.scene} data-served={served || undefined}>
-            <Image className={styles.pose} src="/brand/flavor/barista-ask.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" priority />
-            <Image className={`${styles.pose} ${styles.serve}`} src="/brand/flavor/barista-serve.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" />
+            <Image className={styles.pose} src="/brand/flavor/bozorgmehr-ask.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" priority />
+            <Image className={`${styles.pose} ${styles.serve}`} src="/brand/flavor/bozorgmehr-serve.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" />
             {served && counter.length > 0 && (
               <ul key={`${round}-${temp}-${answers.join()}`} className={styles.counter} aria-label="روی پیشخوان">
                 {counter.map((i, k) => (
@@ -332,14 +334,3 @@ function Pen() {
   )
 }
 
-/** The key's speech bubble, in the strip's line hand (the menu's «از باریستا بپرس» key draws it filled). */
-function Ask() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-      <path d="M8.5 4h7A5.5 5.5 0 0 1 21 9.5V11a5.5 5.5 0 0 1-5.5 5.5H12l-4.6 3.6v-3.7A5.5 5.5 0 0 1 3 11V9.5A5.5 5.5 0 0 1 8.5 4z" />
-      <circle cx="8" cy="10.3" r="1.1" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="10.3" r="1.1" fill="currentColor" stroke="none" />
-      <circle cx="16" cy="10.3" r="1.1" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}

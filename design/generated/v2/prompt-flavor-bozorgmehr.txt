@@ -1,0 +1,16 @@
+Use your image generation tool (image editing).
+
+The first two attached images are the café's flavour-map scene, in its two poses: ask.png (the man leaning on the counter, asking) and serve.png (the same man presenting the empty counter with an open palm). The other attached images are photos of Bozorgmehr, the owner of Cafe Abi and the face of its brand.
+
+Make two new images by EDITING the two scene images: keep EVERYTHING else exactly as it is (same square 1024x1024 frame, same camera, same counter, same empty countertop, same back bar, window, harbour, lamp, plants, same illustration style, same colours and texture), and only redraw the man behind the counter as Bozorgmehr, in the same pose and at the same size and place as in each scene image:
+- his own face from the photos, drawn in the scene's illustration style (loose navy ink outlines, flat fills, risograph texture), clearly recognisable as him: thick black square-framed glasses, short dark hair, a short dark stubble beard and moustache, warm friendly expression;
+- a tan woven straw boater hat with a flat crown and a flat brim and a thin brown band, like in the photos;
+- a red short-sleeved camp-collar shirt printed all over with small decorative elephants in blue, yellow and cream, like in the photos, drawn simply;
+- a thin cord necklace with a few wooden beads.
+In the ask pose he is talking to the guest: a warm smile with the mouth slightly open, as if saying hello, looking at the viewer. In the serve pose he presents the counter with an open palm and a proud happy smile, exactly the gesture of serve.png.
+Both images must match each other exactly except his pose and expression, so one can fade into the other. The countertop stays completely empty. No text, letters, logos or speech bubbles.
+
+Save:
+- design/generated/v2/flavor/bozorgmehr/ask.png
+- design/generated/v2/flavor/bozorgmehr/serve.png
+Reply with the list of paths.

@@ -184,7 +184,7 @@ test.describe('flavour map (ask the barista)', () => {
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
     await page.getByRole('button', { name: /چی بنوشم|از باریستا بپرس/ }).filter({ visible: true }).first().click()
-    await expect(page.getByRole('heading', { name: 'از باریستا بپرس' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'از بزرگمهر بپرس' })).toBeVisible()
     const map = page.locator('section[aria-labelledby=map-title]')
     await expect(map.getByText('۱ از ۲')).toBeVisible()
 

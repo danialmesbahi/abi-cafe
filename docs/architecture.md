@@ -221,6 +221,11 @@ Abi installs as **two separate apps**, each with its own manifest, icon, service
   http) and checks for a release whenever the app comes back to the front.
 - `ui/InstallApp.tsx` offers the browser's install sheet (Android, desktop Chrome/Edge) or the
   iPhone's «Add to Home Screen» steps: in the site's footer and on the staff space's first page.
+  The homepage ends with a whole section for it, «آبی روی گوشی» (`modules/site/components/HomeInstall.tsx`,
+  just above the footer and outside the order «صفحه اول» sets; the footer's key hides there). Both share
+  one listener for the browser's offer (`ui/useInstall.ts`). The installed site app is named «آبی اسپیس کافه»
+  under its icon (manifest `short_name`, `appleWebApp.title`); its icon «شب بندر» is drawn from the vector
+  logo by `scripts/app-icon.cjs` into `public/brand/app/abi-*.png`.
 - **The staff space on its own subdomain later** (e.g. `pishkhan.<domain>`): serve the same app
   there and send `/` to `/counter`; the manifest, worker and every link already live under
   `/counter`, so nothing else changes. Its cookies then stay on that host.

@@ -53,10 +53,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       images: [{ ...OG_IMAGE, alt: name }],
     },
     twitter: { card: 'summary_large_image' },
-    icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/apple-touch-icon.png' },
+    icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/app/abi-apple-touch.png' },
     formatDetection: { telephone: false },
     // installed from the home screen it opens as its own app (manifest.ts, /sw.js)
-    appleWebApp: { capable: true, title: 'کافه آبی', statusBarStyle: 'default' },
+    appleWebApp: { capable: true, title: 'آبی اسپیس کافه', statusBarStyle: 'default' },
     // Ownership proof for Google Search Console and Bing Webmaster Tools (set at build time).
     verification: {
       google: process.env.GOOGLE_SITE_VERIFICATION || undefined,

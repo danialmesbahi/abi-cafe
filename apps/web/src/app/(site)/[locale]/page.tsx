@@ -14,6 +14,7 @@ import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
 import { HarborHero } from '@/modules/site/components/HarborHero'
 import { daypartNow } from '@/modules/site/daypart'
 import { HomeFlow } from '@/modules/site/components/HomeFlow'
+import { HomeInstall } from '@/modules/site/components/HomeInstall'
 import { InstagramShelf } from '@/modules/site/components/InstagramShelf'
 import { getInstagramProfile } from '@/modules/site/instagram'
 import { getInstagramFeed } from '@/modules/site/instagramFeed'
@@ -227,6 +228,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       )}
       </HomeFlow>
+
+      {/* Last, just above the footer and outside the chosen order: Abi as an app on the guest's
+          own phone (the steps differ per phone; opened as the app, it is not there) */}
+      <HomeInstall />
     </>
   )
 }

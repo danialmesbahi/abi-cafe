@@ -12,7 +12,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   return {
     id: '/',
     name: 'کافه آبی',
-    short_name: 'آبی',
+    short_name: 'آبی اسپیس کافه', // the name under the icon on the home screen
     description: 'کافه هنری در بوشهر: منو، مجله، صداها.',
     lang: 'fa',
     dir: 'rtl',
@@ -24,10 +24,11 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: '#1f2466',
     categories: ['food', 'lifestyle'],
     icons: [
-      { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/brand/app/site-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-      { src: '/brand/app/site-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      // «شب بندر», drawn by scripts/app-icon.cjs
+      { src: '/brand/app/abi-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/brand/app/abi-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/brand/app/abi-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: '/brand/app/abi-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       { src: '/brand/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
     ],
     shortcuts: [

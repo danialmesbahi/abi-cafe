@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
  */
 test('the site and the staff space are two apps, each with its own manifest and worker', async ({ page, request }) => {
   const site = await (await request.get('/manifest.webmanifest')).json()
-  expect(site).toMatchObject({ id: '/', scope: '/', name: 'کافه آبی', display: 'standalone' })
+  expect(site).toMatchObject({ id: '/', scope: '/', name: 'کافه آبی', short_name: 'آبی اسپیس کافه', display: 'standalone' })
   expect(site.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true)
 
   const counter = await (await request.get('/counter/manifest.webmanifest')).json()
@@ -29,4 +29,13 @@ test('the site and the staff space are two apps, each with its own manifest and 
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest')
   await page.goto('/counter/login')
   await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/counter/manifest.webmanifest')
+})
+
+test('the homepage ends with «آبی روی گوشی», just above the footer, and its footer key steps aside', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('[data-home-install]')
+  await expect(section.getByRole('heading', { name: 'آبی را روی صفحه گوشی‌ات بگذار' })).toBeVisible()
+  // the last section of the page's main content
+  expect(await section.evaluate((el) => el.nextElementSibling === null)).toBe(true)
+  await expect(page.locator('footer [data-install-key="site"]')).toBeHidden()
 })

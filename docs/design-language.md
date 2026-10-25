@@ -110,6 +110,10 @@ Four materials, each with one job and one share of a screen:
   cream signboard with its navy ink outline (the header, the menu's bar).
 - **Motion**: only transforms and opacity. Things that land overshoot a little (stamp);
   sheets settle softly (slide). `prefers-reduced-motion` turns it all off.
+- **Sheets on a phone** (`ui/SheetSwipe.tsx`, the site and the counter): every sheet that rises
+  from the bottom goes back down when pulled, as in a phone's own apps: it follows the finger from
+  wherever its content is at the top, slides away when pulled far or flicked, or springs back. The
+  page behind an open sheet holds still, and the header stays as it was under it.
 - **Arrival** (`ui/SiteMotion.tsx`, public site only): a lazy picture fades in when it lands; one
   from the media library (an item, a guest's photo) holds its box meanwhile with the tide
   (sky-tinted paper whose rows of waves drift while a light passes over from the start side, so it
@@ -407,7 +411,7 @@ Four materials, each with one job and one share of a screen:
   over the key. + puts one on the table's **tray** (it flies there); the tray
   becomes a big card to show the barista. The **flavour map** («از بزرگمهر بپرس») is Bozorgmehr, the café's owner
   and the face of its brand, behind the stone counter (straw boater, black glasses, red elephant
-  shirt; generated from his photos in `design/references/17–20`, two poses, `brand/flavor/bozorgmehr2-*`): he asks
+  shirt; generated from his photos in `design/references/17–20`, two poses, `brand/flavor/bozorgmehr3-*`): he asks
   two questions in a speech bubble (how strong, how sweet; three big keys each, «۱ از ۲», back) and
   sets the three closest drinks on the counter with name tags, the same three under the bubble as
   the menu's cards; answers stay as chips, hot / cold, three more, all in order. A die for the

@@ -157,7 +157,7 @@ export function FlavorMap(props: Props) {
         <header className={shelf.strip}>
           <span className={`${shelf.disc} ${styles.face}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/flavor/bozorgmehr2-face.webp" alt="" width={72} height={72} decoding="async" />
+            <img src="/brand/flavor/bozorgmehr3-face.webp" alt="" width={72} height={72} decoding="async" />
           </span>
           <h2 id="map-title" className={`display ${shelf.title}`}>
             از بزرگمهر بپرس
@@ -169,8 +169,8 @@ export function FlavorMap(props: Props) {
 
         <div ref={stage} className={styles.stage}>
           <div className={styles.scene} data-served={served || undefined}>
-            <Image className={styles.pose} src="/brand/flavor/bozorgmehr2-ask.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" priority />
-            <Image className={`${styles.pose} ${styles.serve}`} src="/brand/flavor/bozorgmehr2-serve.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" />
+            <Image className={styles.pose} src="/brand/flavor/bozorgmehr3-ask.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" priority />
+            <Image className={`${styles.pose} ${styles.serve}`} src="/brand/flavor/bozorgmehr3-serve.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" />
             {served && counter.length > 0 && (
               <ul key={`${round}-${temp}-${answers.join()}`} className={styles.counter} aria-label="روی پیشخوان">
                 {counter.map((i, k) => (
@@ -200,7 +200,7 @@ export function FlavorMap(props: Props) {
                 {/* who is talking: his face and name, as in a chat, and where the questions are */}
                 <p className={styles.who}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/flavor/bozorgmehr2-face.webp" alt="" width={72} height={72} decoding="async" />
+                  <img src="/brand/flavor/bozorgmehr3-face.webp" alt="" width={72} height={72} decoding="async" />
                   <b>بزرگمهر</b>
                   {!served && (
                     <span className={styles.step} aria-hidden="true">

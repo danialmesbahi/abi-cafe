@@ -1,7 +1,39 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import { tehranDayLine } from '@/lib/tehran'
 import { useInstall } from '@/ui/useInstall'
 import styles from './homeInstall.module.css'
+
+/** the phone's lock-screen line and clock, in Bushehr's own time («جمعه ۴ آبان», «۲۱:۳۰») */
+const clock = (d: Date) =>
+  new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tehran' }).format(d)
+
+/** what the app opens straight into, each with its own small line drawing */
+const INSIDE = [
+  {
+    say: 'منوی امروز',
+    icon: <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3" />,
+  },
+  {
+    say: 'گرامافون',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    say: 'صداها',
+    icon: (
+      <>
+        <path d="M3 9c0-3 4-5 9-5s9 2 9 5l-3 2-2-3H8l-2 3zM6 13h12l2 7H4z" />
+        <circle cx="12" cy="16.5" r="1.6" />
+      </>
+    ),
+  },
+]
 
 const SHARE = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -23,42 +55,70 @@ const MENU = (
 )
 
 /**
- * «آبی روی گوشی»: the homepage's last section, just above the footer. A drawn home screen where
- * Abi's icon lands in the empty slot, then what this visitor's own phone needs: the browser's
- * install key (Android, Chrome, Edge), the share-sheet steps (iPhone, iPad) or the browser menu
- * (anything else). Opened as the installed app, the section is not there at all (CSS hides it
- * at once by display-mode; the hook confirms it for iOS).
+ * «آبی روی گوشی»: the homepage's last section, just above the footer. A night band like the
+ * gramophone's: a big phone whose wallpaper is the café's own front, with Abi's icon landing on
+ * its home screen, what the app opens straight into, then what this visitor's own phone needs:
+ * the browser's install key (Android, Chrome, Edge), the share-sheet steps (iPhone, iPad) or the
+ * browser menu (anything else). Opened as the installed app, the section is not there at all
+ * (CSS hides it at once by display-mode; the hook confirms it for iOS).
  */
 export function HomeInstall() {
   const { state, safari, install } = useInstall()
+  // the lock screen shows the real time in Bushehr, filled in after the first paint
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => {
+    setNow(new Date())
+    const t = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(t)
+  }, [])
   if (state === 'app') return null
 
   return (
     <section data-home-install className={styles.section} aria-labelledby="install-title">
+      <span className={styles.moon} aria-hidden="true" />
       <div className={`wrap ${styles.grid}`} data-reveal>
-        <div className={styles.screen} aria-hidden="true">
-          {Array.from({ length: 12 }, (_, i) =>
-            i === 5 ? (
-              <i key={i} className={styles.slot}>
-                <img src="/brand/app/abi-maskable-192.png" alt="" width={192} height={192} loading="lazy" className={styles.icon} />
-                <span className={styles.name}>آبی اسپیس کافه</span>
-              </i>
-            ) : (
-              <i key={i} />
-            ),
-          )}
+        <header className={styles.head}>
+          <p className={styles.kicker}>آبی روی گوشی</p>
+          <h2 id="install-title" className={`display ${styles.title}`}>
+            آبی را با خودت ببر خانه
+          </h2>
+          <p className={styles.lede}>یک آیکن روی صفحه گوشی‌ات؛ منوی امروز، گرامافون و صداها با یک لمس باز می‌شوند، بی‌آدرس و بی‌جست‌وجو.</p>
+        </header>
+
+        <div className={styles.phone} aria-hidden="true">
+          <div className={styles.screen}>
+            <span className={styles.island} />
+            <span className={styles.day}>{now ? tehranDayLine(now) : '\u00a0'}</span>
+            <span className={styles.time}>{now ? clock(now) : '\u00a0'}</span>
+            <img src="/brand/hero/front-tall-720.webp" alt="" width={720} height={900} loading="lazy" className={styles.wallpaper} />
+            <span className={styles.slot}>
+              <img src="/brand/app/abi-maskable-192.png" alt="" width={192} height={192} loading="lazy" className={styles.icon} />
+              <span className={styles.name}>آبی اسپیس کافه</span>
+            </span>
+            <span className={styles.dock}>
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
         </div>
 
         <div className={styles.text}>
-          <p className="kicker">آبی روی گوشی</p>
-          <h2 id="install-title" className={`display ${styles.title}`}>
-            آبی را روی صفحه گوشی‌ات بگذار
-          </h2>
-          <p className={styles.lede}>منو، گرامافون و صداها با یک لمس باز می‌شوند، مثل هر اپ دیگری؛ بی‌آدرس و بی‌جست‌وجو.</p>
+          <ul className={styles.inside} aria-label="در اپ آبی">
+            {INSIDE.map((f) => (
+              <li key={f.say}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {f.icon}
+                </svg>
+                {f.say}
+              </li>
+            ))}
+          </ul>
 
           <div className={styles.act} aria-live="polite">
             {state === 'prompt' && (
-              <button type="button" className="btn btn--big" onClick={install}>
+              <button type="button" className="btn btn--big btn--cream" onClick={install}>
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                   <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

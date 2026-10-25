@@ -34,7 +34,7 @@ test('the site and the staff space are two apps, each with its own manifest and 
 test('the homepage ends with «آبی روی گوشی», just above the footer, and its footer key steps aside', async ({ page }) => {
   await page.goto('/')
   const section = page.locator('[data-home-install]')
-  await expect(section.getByRole('heading', { name: 'آبی را روی صفحه گوشی‌ات بگذار' })).toBeVisible()
+  await expect(section.getByRole('heading', { name: 'آبی را با خودت ببر خانه' })).toBeVisible()
   // the last section of the page's main content
   expect(await section.evaluate((el) => el.nextElementSibling === null)).toBe(true)
   await expect(page.locator('footer [data-install-key="site"]')).toBeHidden()

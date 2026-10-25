@@ -1,200 +1,345 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element */
-import { useMemo, useRef, useState } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import Image from 'next/image'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { formatPrice, toFaDigits } from '@/lib/persian'
+import { Emblem } from '@/ui/Emblem'
+import type { Pick } from '../choices'
+import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
-import styles from './menu.module.css'
+import { ItemRow } from './ItemRow'
+import shelf from './hourPicks.module.css'
+import rowStyles from './itemRow.module.css'
+import styles from './flavorMap.module.css'
 
-type Filter = 'all' | 'hot' | 'cold' | 'nocaf'
+type Temp = 'all' | 'hot' | 'cold'
+type Props = {
+  items: MenuItemVM[]
+  emblemOf: (item: MenuItemVM) => EmblemKey
+  showPrices: boolean
+  onOpen: (slug: string) => void
+  onAdd: (item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => void
+}
+type Talk = { step: 0 | 1 | 2; answers: [number | null, number | null]; temp: Temp; page: number }
 
-/** Taste (0–10) → map percent. Horizontal: bitter (start/right in RTL) → sweet. Vertical: gentle (bottom) → strong (top). */
-const toPos = (sweet: number, strength: number) => ({ x: 8 + sweet * 8.4, y: 92 - strength * 8.4 })
+/** The barista's two questions; each answer is a point on the items' 0–10 scale, and a word for his reply. */
+const STRONG = [
+  { label: 'بیدارم کن', sub: 'قوی و پرانرژی', at: 9, n: 3, ok: 'قوی، حتماً!', word: 'قوی' },
+  { label: 'یه چیز معمولی', sub: 'نه خیلی قوی، نه سبک', at: 5, n: 2, ok: 'معمولی، باشه.', word: 'معمولی' },
+  { label: 'آروم و سبک', sub: 'ملایم و بی‌دردسر', at: 1.5, n: 1, ok: 'سبک، چشم.', word: 'سبک' },
+]
+const SWEET = [
+  { label: 'تلخ', sub: 'بی‌شکر', at: 0.5, n: 0, word: 'تلخ' },
+  { label: 'کمی شیرین', sub: 'یه حبه کافیه', at: 4, n: 1, word: 'کمی شیرین' },
+  { label: 'شیرین', sub: 'هرچی شیرین‌تر بهتر', at: 8.5, n: 2, word: 'شیرین' },
+]
+const TEMPS: [Temp, string][] = [
+  ['all', 'همه'],
+  ['hot', 'گرم'],
+  ['cold', 'خنک'],
+]
+/** three on the counter at a time */
+const SERVE = 3
+const ROUNDS = 3
+const KEY = 'abi:barista'
+const FRESH: Talk = { step: 0, answers: [null, null], temp: 'all', page: 0 }
 
 /**
- * «نقشه طعم». Every drink placed by how strong and how sweet it is, drawn like an old sea
- * chart. Drag the pin to where your taste is today; the three nearest drinks light up.
- * The same items are always available in the list view: this is a way to discover, not
- * the only way in.
+ * «از باریستا بپرس» (the flavour map) on the menu, as the café's own barista behind the counter (generated art in two poses,
+ * asking and serving). He asks two questions in a speech bubble under him (how strong, how sweet:
+ * three big keys each, «۱ از ۲», back), answering each in his own words, then sets the three
+ * closest drinks on the counter, drawn as on the menu, each with its name tag, sliding in from him;
+ * under the bubble the same three come as the menu's own cards (price, + key, tray).
+ *
+ * The path stays calm: a pressed answer shows it was taken before the next line comes; the bubble
+ * keeps its height, so nothing under it jumps; the scene is brought back into view when he serves,
+ * and the focus goes to his new line. The answers stay as chips that take you back to that question;
+ * hot / cold narrows the three, «سه تای دیگه» brings the next three (and says which round it is),
+ * «همه، به ترتیب» lists every drink in order. The talk is kept for the visit (sessionStorage), so
+ * going to the list and back, or opening a drink, never loses it. Only CSS motion; the scene loads
+ * only with this view (imported when the map opens).
  */
-export function FlavorMap({ items, onOpen }: { items: MenuItemVM[]; onOpen: (slug: string) => void }) {
-  const [filter, setFilter] = useState<Filter>('all')
-  const [pin, setPin] = useState({ sweet: 5, strength: 5 })
-  const boxRef = useRef<HTMLDivElement>(null)
-  const dragging = useRef(false)
+export function FlavorMap(props: Props) {
+  const { items, emblemOf } = props
+  // the visit's talk comes back (this view only ever renders in the browser, after a tap)
+  const [talk, setTalk] = useState<Talk>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Talk | null
+      if (saved && [0, 1, 2].includes(saved.step)) return { ...FRESH, ...saved }
+    } catch {}
+    return FRESH
+  })
+  const [chosen, setChosen] = useState<number | null>(null)
+  const [all, setAll] = useState(false)
+  const stage = useRef<HTMLDivElement>(null)
+  const line = useRef<HTMLParagraphElement>(null)
+  const moved = useRef(false)
 
-  const mapped = useMemo(() => items.filter((i) => i.strength !== null && i.sweetness !== null && i.status !== 'soldOut'), [items])
-  const shown = mapped.filter((i) => (filter === 'all' ? true : filter === 'nocaf' ? i.tags.includes('caffeine-free') : i.temp === filter))
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(talk))
+    } catch {}
+  }, [talk])
 
-  // Place tokens and relax overlaps once per filter (deterministic, ~40 items max).
-  const placed = useMemo(() => {
-    const pts = shown.map((i) => ({ i, ...toPos(i.sweetness!, i.strength!) }))
-    for (let k = 0; k < 80; k++) {
-      for (let a = 0; a < pts.length; a++)
-        for (let b = a + 1; b < pts.length; b++) {
-          const A = pts[a]!
-          const B = pts[b]!
-          const dx = B.x - A.x
-          const dy = B.y - A.y
-          const d = Math.hypot(dx, dy) || 0.01
-          const min = 11
-          if (d < min) {
-            const push = (min - d) / 2
-            const ux = dx / d || 0.7
-            const uy = dy / d || 0.7
-            A.x -= ux * push
-            A.y -= uy * push
-            B.x += ux * push
-            B.y += uy * push
-          }
-        }
-      for (const p of pts) {
-        p.x = Math.min(94, Math.max(6, p.x))
-        p.y = Math.min(94, Math.max(6, p.y))
-      }
-    }
-    return pts
-  }, [shown])
+  // after a step: his new line takes the focus, and the scene comes back into view if it scrolled off
+  useEffect(() => {
+    if (!moved.current) return
+    moved.current = false
+    line.current?.focus({ preventScroll: true })
+    const s = stage.current
+    if (!s) return
+    const top = s.getBoundingClientRect().top
+    const bar = parseFloat(getComputedStyle(s).scrollMarginTop) || 0
+    if (top < bar - 4) s.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' })
+  }, [talk.step])
 
-  const nearest = useMemo(
-    () =>
-      [...shown]
-        .map((i) => ({ i, d: Math.hypot(i.sweetness! - pin.sweet, i.strength! - pin.strength) }))
+  const { step, answers, temp, page } = talk
+  const served = step === 2
+  const strong = answers[0] === null ? null : STRONG[answers[0]]!
+  const sweet = answers[1] === null ? null : SWEET[answers[1]]!
+  const ranked = useMemo(() => {
+    const st = strong?.at ?? 5
+    const sw = sweet?.at ?? 4
+    return (
+      items
+        .filter((i) => i.strength !== null && i.sweetness !== null && i.status !== 'soldOut' && (temp === 'all' || i.temp === temp))
+        // a drink with its drawing goes on the counter before one still waiting for it
+        .map((i) => ({ i, d: Math.hypot(i.strength! - st, i.sweetness! - sw) + (i.image ? 0 : 0.6) }))
         .sort((a, b) => a.d - b.d)
-        .slice(0, 3)
-        .map((x) => x.i),
-    [shown, pin],
-  )
-  const near = new Set(nearest.map((i) => i.slug))
+        .map((r) => r.i)
+    )
+  }, [items, temp, strong, sweet])
+  // the closest nine, three at a time; farther ones are in «همه، به ترتیب»
+  const rounds = Math.max(1, Math.min(ROUNDS, Math.ceil(ranked.length / SERVE)))
+  const round = page % rounds
+  const counter = ranked.slice(round * SERVE, round * SERVE + SERVE)
+  const list = all ? ranked : counter
 
-  const moveTo = (clientX: number, clientY: number) => {
-    const r = boxRef.current?.getBoundingClientRect()
-    if (!r) return
-    let fx = (clientX - r.left) / r.width
-    const fy = (clientY - r.top) / r.height
-    if (document.dir === 'rtl') fx = 1 - fx
-    setPin({ sweet: clamp(((fx * 100 - 8) / 84) * 10), strength: clamp(((92 - fy * 100) / 84) * 10) })
+  const go = (next: Partial<Talk>) => {
+    moved.current = next.step !== undefined && next.step !== step
+    setTalk((t) => ({ ...t, ...next }))
   }
-  const pinPos = toPos(pin.sweet, pin.strength)
+  // a pressed answer stays pressed for a beat, so the guest sees it was taken, then he answers
+  const answer = (k: number) => {
+    if (chosen !== null) return
+    const nextAnswers: Talk['answers'] = [...answers]
+    nextAnswers[step as 0 | 1] = k
+    const next = { answers: nextAnswers, page: 0, step: (step === 0 && nextAnswers[1] === null ? 1 : 2) as Talk['step'] }
+    setAll(false)
+    if (still()) return go(next)
+    setChosen(k)
+    setTimeout(() => {
+      setChosen(null)
+      go(next)
+    }, 260)
+  }
+  const restart = () => {
+    setAll(false)
+    go({ ...FRESH })
+  }
+
+  const ask = step === 0 ? STRONG : SWEET
+  const say =
+    step === 0
+      ? 'سلام! امروز چی لازم داری؟'
+      : step === 1
+        ? `${strong?.ok ?? ''} با شیرینی چطوری؟`
+        : counter.length
+          ? round === 0
+            ? 'بفرما، اینا رو برات گذاشتم!'
+            : 'اینم سه تای دیگه.'
+          : `${temp === 'cold' ? 'خنکِ' : 'گرمِ'} این سلیقه رو الان نداریم.`
 
   return (
     <section className={styles.map} aria-labelledby="map-title">
-      <header className={styles.mapHead}>
-        <h2 id="map-title" className={styles.mapTitle}>
-          نقشه طعم
-        </h2>
-        <p className={styles.fine}>سنجاق را جایی بگذار که امروز دلت می‌خواهد؛ سه نوشیدنیِ نزدیک روشن می‌شوند.</p>
-        <div className={styles.mapFilters} role="group" aria-label="صافی">
-          {(
-            [
-              ['all', 'همه'],
-              ['hot', 'گرم'],
-              ['cold', 'سرد'],
-              ['nocaf', 'بدون کافئین'],
-            ] as [Filter, string][]
-          ).map(([f, label]) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {label}
-            </button>
-          ))}
+      <div className="wrap">
+        <header className={shelf.strip}>
+          <span className={shelf.disc}>
+            <Ask />
+          </span>
+          <h2 id="map-title" className={`display ${shelf.title}`}>
+            از باریستا بپرس
+          </h2>
+          <p className={shelf.when}>
+            <span>دو سؤال، سه نوشیدنی</span>
+          </p>
+        </header>
+
+        <div ref={stage} className={styles.stage}>
+          <div className={styles.scene} data-served={served || undefined}>
+            <Image className={styles.pose} src="/brand/flavor/barista-ask.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" priority />
+            <Image className={`${styles.pose} ${styles.serve}`} src="/brand/flavor/barista-serve.webp" alt="" width={1024} height={1024} sizes="(min-width: 1000px) 440px, 92vw" />
+            {served && counter.length > 0 && (
+              <ul key={`${round}-${temp}-${answers.join()}`} className={styles.counter} aria-label="روی پیشخوان">
+                {counter.map((i, k) => (
+                  <li key={i.slug} className={styles.served} style={{ ['--k' as string]: k }}>
+                    <button type="button" className={styles.servedKey} onClick={() => props.onOpen(i.slug)}>
+                      {i.image ? (
+                        <Image className={styles.servedArt} src={i.image.src} alt="" width={200} height={200} sizes="120px" />
+                      ) : (
+                        <span className={styles.blank}>
+                          <Emblem name={emblemOf(i)} size={24} />
+                        </span>
+                      )}
+                      <span className={styles.tag}>
+                        <b>{i.title}</b>
+                        {props.showPrices && <small>{formatPrice(i.price)}</small>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className={styles.talk}>
+            <div className={styles.bubble} data-served={served || undefined}>
+              <div key={step} className={styles.say}>
+                {!served && (
+                  <p className={styles.step} aria-hidden="true">
+                    {toFaDigits(step + 1)} از ۲
+                  </p>
+                )}
+                <p ref={line} className={`display ${styles.line}`} tabIndex={-1} aria-live="polite">
+                  {say}
+                </p>
+                {!served ? (
+                  <>
+                    <div className={styles.answers} role="group" aria-label={say}>
+                      {ask.map((a, k) => (
+                        <button
+                          key={a.label}
+                          type="button"
+                          className={`btn btn--ghost ${styles.answer}`}
+                          aria-pressed={chosen === k || answers[step as 0 | 1] === k}
+                          onClick={() => answer(k)}
+                        >
+                          <Marks n={a.n} kind={step === 0 ? 'bean' : 'cube'} />
+                          <span className={styles.answerText}>
+                            <b>{a.label}</b>
+                            <small>{a.sub}</small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    {step === 1 && (
+                      <div className={styles.foot}>
+                        <button type="button" className={styles.link} onClick={() => go({ step: 0 })}>
+                          برگرد
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className={styles.said}>
+                      {[strong, sweet].map(
+                        (a, k) =>
+                          a && (
+                            <button key={k} type="button" className={`toggle ${styles.chip}`} onClick={() => go({ step: k as 0 | 1 })} aria-label={`عوض کردن «${a.label}»`}>
+                              {a.label}
+                              <Pen />
+                            </button>
+                          ),
+                      )}
+                    </p>
+                    <div className={styles.temps} role="group" aria-label="گرم یا خنک">
+                      {TEMPS.map(([t, label]) => (
+                        <button key={t} type="button" className={`toggle ${styles.temp}`} aria-pressed={temp === t} onClick={() => go({ temp: t, page: 0 })}>
+                          {t !== 'all' && <i className={styles.dot} data-t={t} aria-hidden="true" />}
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <div className={styles.keys}>
+                      {rounds > 1 && (
+                        <button type="button" className="btn" onClick={() => go({ page: page + 1 })}>
+                          {round === rounds - 1 ? 'از سه تای اول' : 'سه تای دیگه'}
+                          <small className={styles.round}>
+                            {toFaDigits(round + 1)} از {toFaDigits(rounds)}
+                          </small>
+                        </button>
+                      )}
+                      <button type="button" className="btn btn--ghost" onClick={restart}>
+                        از اول
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {served && (
+              <div className={styles.results}>
+                {list.length > 0 && (
+                  <div className={rowStyles.sheet}>
+                    <ul key={`${round}-${temp}-${all}-${answers.join()}`} className={`${rowStyles.list} ${styles.deal}`}>
+                      {list.map((it) => (
+                        <ItemRow key={it.slug} item={it} emblem={emblemOf(it)} showPrices={props.showPrices} onOpen={props.onOpen} onAdd={props.onAdd} />
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {ranked.length > SERVE && (
+                  <div className={styles.more}>
+                    <button type="button" className="btn btn--ghost" aria-expanded={all} onClick={() => setAll((a) => !a)}>
+                      {all ? 'فقط همین سه تا' : `همه، به ترتیب (${toFaDigits(ranked.length)})`}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </header>
-
-      <div
-        ref={boxRef}
-        className={styles.chart}
-        onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest('button[data-token]')) return
-          dragging.current = true
-          e.currentTarget.setPointerCapture(e.pointerId)
-          moveTo(e.clientX, e.clientY)
-        }}
-        onPointerMove={(e) => dragging.current && moveTo(e.clientX, e.clientY)}
-        onPointerUp={() => (dragging.current = false)}
-        onPointerCancel={() => (dragging.current = false)}
-      >
-        <svg className={styles.chartGrid} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {[20, 40, 60, 80].map((v) => (
-            <g key={v}>
-              <line x1={v} x2={v} y1="0" y2="100" />
-              <line y1={v} y2={v} x1="0" x2="100" />
-            </g>
-          ))}
-          <line className={styles.axis} x1="50" x2="50" y1="0" y2="100" />
-          <line className={styles.axis} y1="50" y2="50" x1="0" x2="100" />
-        </svg>
-        <svg className={styles.rose} viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="17" fill="none" />
-          <path d="M20 3 L23 20 L20 37 L17 20 Z M3 20 L20 17 L37 20 L20 23 Z" />
-        </svg>
-        <span className={`${styles.quad} ${styles.q1}`}>بیدارباش</span>
-        <span className={`${styles.quad} ${styles.q2}`}>انرژیِ شیرین</span>
-        <span className={`${styles.quad} ${styles.q3}`}>سبک و ساده</span>
-        <span className={`${styles.quad} ${styles.q4}`}>دسرِ نوشیدنی</span>
-        <span className={`${styles.axisLabel} ${styles.axTop}`}>پرقدرت</span>
-        <span className={`${styles.axisLabel} ${styles.axBottom}`}>ملایم</span>
-        <span className={`${styles.axisLabel} ${styles.axStart}`}>تلخ</span>
-        <span className={`${styles.axisLabel} ${styles.axEnd}`}>شیرین</span>
-
-        {placed.map(({ i, x, y }) => (
-          <button
-            key={i.slug}
-            type="button"
-            data-token
-            className={styles.token}
-            data-near={near.has(i.slug) || undefined}
-            data-temp={i.temp ?? undefined}
-            style={{ insetInlineStart: `${x}%`, top: `${y}%` }}
-            onClick={() => onOpen(i.slug)}
-            aria-label={`${i.title}؛ قدرت ${toFaDigits(i.strength!)}، شیرینی ${toFaDigits(i.sweetness!)} از ۱۰`}
-          >
-            {i.image ? <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=128&q=75`} alt="" width={56} height={56} loading="lazy" /> : <span className={styles.tokenDot} />}
-            <span className={styles.tokenName}>{i.title}</span>
-          </button>
-        ))}
-
-        <span
-          className={styles.pin}
-          style={{ insetInlineStart: `${pinPos.x}%`, top: `${pinPos.y}%` }}
-          role="slider"
-          tabIndex={0}
-          aria-label="سلیقه من"
-          aria-valuetext={`قدرت ${toFaDigits(Math.round(pin.strength))}، شیرینی ${toFaDigits(Math.round(pin.sweet))} از ۱۰`}
-          onKeyDown={(e) => {
-            const d = 0.5
-            const k = e.key
-            if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return
-            e.preventDefault()
-            const rtl = document.dir === 'rtl'
-            setPin((p) => ({
-              sweet: clamp(p.sweet + (k === 'ArrowLeft' ? (rtl ? d : -d) : k === 'ArrowRight' ? (rtl ? -d : d) : 0)),
-              strength: clamp(p.strength + (k === 'ArrowUp' ? d : k === 'ArrowDown' ? -d : 0)),
-            }))
-          }}
-        >
-          <svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true">
-            <path d="M15 39 C6 26 2 20 2 14 a13 13 0 0 1 26 0 c0 6-4 12-13 25z" fill="#d8412f" stroke="#1b2563" strokeWidth="2.4" />
-            <circle cx="15" cy="14" r="5" fill="#fff" />
-          </svg>
-        </span>
-      </div>
-
-      <div className={styles.nearList} aria-live="polite">
-        <p className={styles.miniHead}>نزدیک به سلیقه تو</p>
-        <ul>
-          {nearest.map((i) => (
-            <li key={i.slug}>
-              <button type="button" onClick={() => onOpen(i.slug)}>
-                {i.image && <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=96&q=75`} alt="" width={40} height={40} />}
-                <span>{i.title}</span>
-              </button>
-            </li>
-          ))}
-          {nearest.length === 0 && <li className={styles.fine}>با این صافی چیزی روی نقشه نیست.</li>}
-        </ul>
       </div>
     </section>
   )
 }
 
-const clamp = (v: number) => Math.min(10, Math.max(0, v))
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Beans (how strong) or sugar cubes (how sweet) on an answer key; no sugar is a dashed cube. */
+function Marks({ n, kind }: { n: number; kind: 'bean' | 'cube' }) {
+  return (
+    <span className={styles.marks} aria-hidden="true">
+      {kind === 'cube' && n === 0 ? (
+        <svg viewBox="0 0 12 12" width="13" height="13">
+          <rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2 2" />
+        </svg>
+      ) : (
+        Array.from({ length: n }, (_, k) =>
+          kind === 'bean' ? (
+            <svg key={k} viewBox="0 0 10 13" width="10" height="13">
+              <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" fill="currentColor" />
+              <path d="M5 1.6c-1.6 2.4-1.6 7.4 0 9.8" stroke="var(--mark-cut, var(--cream-soft))" strokeWidth="1.2" fill="none" />
+            </svg>
+          ) : (
+            <svg key={k} viewBox="0 0 10 10" width="11" height="11">
+              <rect x="0.8" y="0.8" width="8.4" height="8.4" rx="1.8" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          ),
+        )
+      )}
+    </span>
+  )
+}
+
+function Pen() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13.5 3.5l3 3L7 16H4v-3z" />
+    </svg>
+  )
+}
+
+/** The key's speech bubble, in the strip's line hand (the menu's «از باریستا بپرس» key draws it filled). */
+function Ask() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8.5 4h7A5.5 5.5 0 0 1 21 9.5V11a5.5 5.5 0 0 1-5.5 5.5H12l-4.6 3.6v-3.7A5.5 5.5 0 0 1 3 11V9.5A5.5 5.5 0 0 1 8.5 4z" />
+      <circle cx="8" cy="10.3" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="10.3" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="10.3" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}

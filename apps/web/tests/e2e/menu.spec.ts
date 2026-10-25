@@ -178,30 +178,40 @@ test.describe('the item sheet', () => {
     await expect(page.getByRole('status').filter({ hasText: 'روی سینی رفت' })).toContainText('آیس لته')
   })
 })
-test.describe('flavour map', () => {
-  test('switch view, move the pin with the keyboard, open a drink from the map', async ({ page }) => {
+test.describe('flavour map (ask the barista)', () => {
+  test('two answers set three drinks on the counter; hot / cold, back to a question, open a drink', async ({ page }) => {
     await page.goto('/menu')
-    // a phone keeps the map on the dock at the thumb, a desktop in its side menu: the one in view
-    await page.getByRole('button', { name: /چی بنوشم/ }).filter({ visible: true }).first().click()
-    await expect(page.getByRole('heading', { name: 'نقشه طعم' })).toBeVisible()
-    // every drawing on the map really loads (a broken image URL only shows up in a production build)
-    // (the map sits under the hero's table on a phone: bring it into view so its lazy drawings load)
-    await page.locator('button[data-token]').last().scrollIntoViewIfNeeded()
+    await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
+    // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
+    await page.getByRole('button', { name: /چی بنوشم|از باریستا بپرس/ }).filter({ visible: true }).first().click()
+    await expect(page.getByRole('heading', { name: 'از باریستا بپرس' })).toBeVisible()
+    const map = page.locator('section[aria-labelledby=map-title]')
+    await expect(map.getByText('۱ از ۲')).toBeVisible()
+
+    await map.getByRole('button', { name: /بیدارم کن/ }).click()
+    await expect(map.getByText('۲ از ۲')).toBeVisible()
+    await expect(map.getByText(/قوی، حتماً/)).toBeVisible()
+    await map.getByRole('button', { name: /^تلخ/ }).click()
+
+    const counter = map.getByRole('list', { name: 'روی پیشخوان' })
+    await expect(counter.getByRole('listitem')).toHaveCount(3)
+    await expect(counter).toContainText('اسپرسو')
+    // every drawing on the counter really loads (a broken image URL only shows up in a production build)
     await expect
-      .poll(async () => page.locator('button[data-token] img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
+      .poll(async () => counter.locator('img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
       .toBe(0)
-    const near = page.locator('[aria-live="polite"]', { hasText: 'نزدیک به سلیقه تو' })
-    const before = await near.innerText()
 
-    const pin = page.getByRole('slider', { name: 'سلیقه من' })
-    await pin.focus()
-    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp') // strongest
-    await expect(pin).toHaveAttribute('aria-valuetext', /قدرت ۱۰/)
-    await expect(near).not.toHaveText(before)
-    await expect(near).toContainText('اسپرسو')
+    await map.getByRole('button', { name: 'خنک' }).click()
+    await expect(counter).toContainText('آیس آمریکانو')
+    await expect(counter).not.toContainText('اسپرسو')
 
-    await page.getByRole('button', { name: 'سرد' }).click()
-    await page.getByRole('button', { name: /^آیس لته؛/ }).click()
-    await expect(page.getByRole('dialog', { name: 'آیس لته' })).toBeVisible()
+    // an answer stays as a chip that takes you back to its question, the other one kept
+    await map.getByRole('button', { name: 'عوض کردن «بیدارم کن»' }).click()
+    await expect(map.getByText('۱ از ۲')).toBeVisible()
+    await map.getByRole('button', { name: /بیدارم کن/ }).click()
+    await expect(counter).toContainText('آیس آمریکانو')
+
+    await counter.getByRole('button', { name: /^آیس آمریکانو/ }).click()
+    await expect(page.getByRole('dialog', { name: 'آیس آمریکانو' })).toBeVisible()
   })
 })

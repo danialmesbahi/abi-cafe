@@ -823,9 +823,7 @@ export function MenuExperience({
       )}
 
       {!searching && view === 'map' && (
-        <div className="wrap">
-          <FlavorMap items={items} onOpen={(s) => openItem(s, 'map')} />
-        </div>
+        <FlavorMap items={items} emblemOf={emblemOf} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'map')} onAdd={quickAdd} />
       )}
 
       {!searching && view === 'list' && (

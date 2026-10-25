@@ -13,10 +13,12 @@ const clock = (d: Date) =>
 const INSIDE = [
   {
     say: 'منوی امروز',
+    sub: 'امروز چه داریم',
     icon: <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3" />,
   },
   {
     say: 'گرامافون',
+    sub: 'صفحه‌های آبی',
     icon: (
       <>
         <circle cx="12" cy="12" r="9" />
@@ -26,6 +28,7 @@ const INSIDE = [
   },
   {
     say: 'صداها',
+    sub: 'حرف مهمان‌ها',
     icon: (
       <>
         <path d="M3 9c0-3 4-5 9-5s9 2 9 5l-3 2-2-3H8l-2 3zM6 13h12l2 7H4z" />
@@ -56,8 +59,8 @@ const MENU = (
 
 /**
  * «آبی روی گوشی»: the homepage's last section, just above the footer. A night band like the
- * gramophone's: a big phone whose wallpaper is the café's own front, with Abi's icon landing on
- * its home screen, what the app opens straight into, then what this visitor's own phone needs:
+ * gramophone's: a big phone at night, the harbour's waves on its screen and Abi's icon landing
+ * among the visitor's own apps, what the app opens straight into, then what this visitor's own phone needs:
  * the browser's install key (Android, Chrome, Edge), the share-sheet steps (iPhone, iPad) or the
  * browser menu (anything else). Opened as the installed app, the section is not there at all
  * (CSS hides it at once by display-mode; the hook confirms it for iOS).
@@ -90,10 +93,22 @@ export function HomeInstall() {
             <span className={styles.island} />
             <span className={styles.day}>{now ? tehranDayLine(now) : '\u00a0'}</span>
             <span className={styles.time}>{now ? clock(now) : '\u00a0'}</span>
-            <img src="/brand/hero/front-tall-720.webp" alt="" width={720} height={900} loading="lazy" className={styles.wallpaper} />
-            <span className={styles.slot}>
-              <img src="/brand/app/abi-maskable-192.png" alt="" width={192} height={192} loading="lazy" className={styles.icon} />
-              <span className={styles.name}>آبی اسپیس کافه</span>
+            <svg className={styles.waves} viewBox="0 0 240 90" preserveAspectRatio="none">
+              <path d="M0 20q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
+              <path d="M0 42q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
+              <path d="M0 64q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" />
+            </svg>
+            <span className={styles.home}>
+              {Array.from({ length: 8 }, (_, i) =>
+                i === 5 ? (
+                  <span key={i} className={styles.slot}>
+                    <img src="/brand/app/abi-maskable-192.png" alt="" width={192} height={192} loading="lazy" className={styles.icon} />
+                    <span className={styles.name}>آبی اسپیس کافه</span>
+                  </span>
+                ) : (
+                  <i key={i} />
+                ),
+              )}
             </span>
             <span className={styles.dock}>
               <i />
@@ -111,7 +126,8 @@ export function HomeInstall() {
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   {f.icon}
                 </svg>
-                {f.say}
+                <b>{f.say}</b>
+                <small>{f.sub}</small>
               </li>
             ))}
           </ul>

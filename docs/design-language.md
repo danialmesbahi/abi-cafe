@@ -353,10 +353,15 @@ Four materials, each with one job and one share of a screen:
   offers which to drop and how many that finds, never an empty page. Typing a mood («سرد») offers
   it. The die rolls among the whole menu that can be served now, or, with moods on, among what they
   found (their number on it); its card says which («از بین همه ۳۰ مورد منو»، «از بین ۱۵ مورد خنک»). The
-  card is a piece of the table like the item's: while it rolls, two dice tumble on the cloth and the
-  pool's names flick past where the name will be, then the pick lands beside the dice; on the paper its
-  category, name and a line about it, then «همین رو بذار روی سینی» with its price, «یه تاس دیگه» and
-  «ببینمش». A desktop: the cloth on one side, the paper on the other. On a phone
+  card is «تاس زیر چراغ» (`DieCard.tsx`, `dieTable.module.css`): the café's reading-corner walnut table
+  under the brass lamp (`brand/dice/table.webp`). The lamp comes on as it rises; on every throw two dice
+  fall into the pool of light and tumble while the pool's names flick past on the little gallery card by
+  the glass, slowing as they stop; only then do the pick's drawing, category and price appear, so nothing
+  gives it away. Under the table: what it was thrown among, two lines kept for a line about the pick (the
+  sheet keeps one height through every throw), then «همین رو بذار روی سینی» with its price, «یه تاس دیگه»
+  and «ببینمش»; the dice themselves throw again too. It is a step in the history: the phone's back, ×,
+  Esc, a pull down or a tap beside it close it, and adding or opening the item leave it first. A
+  desktop: the table on one side, the paper with the name large on the other. On a phone
   the bottom edge holds only the dock and the two corner keys.
   Then **«فقط این فصل»**: the homepage's seasonal card made small, on one line (`SeasonTile` in
   `SeasonFeature.tsx`: the same frame and the same decorations in the same layers, from the same

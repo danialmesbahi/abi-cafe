@@ -492,13 +492,13 @@ export function MenuExperience({
     ? `از بین ${toFaDigits(diePool.length)} مورد ${moodWords}`
     : `از بین همه ${toFaDigits(diePool.length)} ${closedSlugs.size ? 'موردی که الان سرو می‌شه' : 'مورد منو'}`
   const roll = () => {
-    if (!diePool.length) return
+    if (!diePool.length || rolling) return
     const others = diePool.length > 1 && rolled ? diePool.filter((i) => i.slug !== rolled.slug) : diePool
     setRolled(others[Math.floor(Math.random() * others.length)]!)
     clearTimeout(rollTimer.current)
     if (reduced()) return setRolling(false)
     setRolling(true)
-    rollTimer.current = setTimeout(() => setRolling(false), 900)
+    rollTimer.current = setTimeout(() => setRolling(false), 1050)
   }
 
   const switchView = (v: 'list' | 'map') => {

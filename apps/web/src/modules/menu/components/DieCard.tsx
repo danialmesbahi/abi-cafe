@@ -1,9 +1,10 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import p from './popups.module.css'
-import { closeIcon, useFold } from './popFold'
+import s from './dieTable.module.css'
+import { closeIcon } from './popFold'
 import type { MenuItemVM } from '../queries'
 
 // where the pips sit on a 32-unit face
@@ -16,25 +17,38 @@ const PIPS: Record<number, [number, number][]> = {
   6: [[10, 9], [22, 9], [10, 16], [22, 16], [10, 23], [22, 23]],
 }
 const face = () => 1 + Math.floor(Math.random() * 6)
+const between = (a: number, b: number) => a + Math.random() * (b - a)
 
+/** A die drawn in the house hand: a cream face on a darker side, loose navy ink. */
 function Die({ n }: { n: number }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="2" y="2" width="28" height="28" rx="7" />
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <rect className={s.side} x="4" y="5" width="29" height="29" rx="8" />
+      <rect className={s.face} x="2" y="2" width="29" height="29" rx="8" />
       {PIPS[n]!.map(([cx, cy]) => (
-        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.7" />
+        <circle key={`${cx}-${cy}`} cx={cx + 0.5} cy={cy + 0.5} r="2.8" />
       ))}
     </svg>
   )
 }
 
+/** Where a throw's two dice come to rest in the pool of light, so no two throws look the same. */
+type Lie = { x: number; y: number; r: number }
+const lie = (): [Lie, Lie] => [
+  { x: between(-8, 6), y: between(-6, 8), r: between(-40, 40) },
+  { x: between(-6, 10), y: between(-8, 6), r: between(-40, 40) },
+]
+const lieStyle = (l: Lie, i: number) => ({ '--x': `${l.x}px`, '--y': `${l.y}px`, '--r': `${l.r}deg`, '--i': i }) as CSSProperties
+
 /**
- * The die's pick, as a piece of the table (popups.module.css). The die rolls among the whole menu, or
- * among what the guest's moods found; the card says which («from»). While it rolls, two dice tumble on
- * the cloth and the pool's names flick past where the name will be; then the pick lands beside them.
- * On the paper: its category, name and a line about it, then the keys: put it on the tray (with its
- * price), throw again, or open its own card. A desktop: the cloth on one side, the paper on the other,
- * as the item's own card.
+ * «تاس زیر چراغ»: the die's pick, on the café's own reading-corner table (dieTable.module.css).
+ * The sheet rises like the menu's other windows (popups.module.css: a sheet on a phone, a card on a
+ * desktop) and its lamp comes on. On every throw two dice fall into the pool of light and tumble,
+ * while the pool's names flick past on the little card by the glass, slowing as the dice stop; only
+ * then do the pick's drawing, its category and its price appear, so nothing gives it away. Throwing
+ * again: the key under the table, or the dice themselves. It is a step in the history, so the phone's
+ * back closes it (and only it), as do its ×, Esc, a pull down and a tap beside it; adding to the tray
+ * and opening the item leave it first, then act. The sheet keeps one height through a throw.
  */
 export function DieCard({
   rolled,
@@ -66,84 +80,168 @@ export function DieCard({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const artRef = useRef<HTMLSpanElement>(null)
+  const drinkRef = useRef<HTMLSpanElement>(null)
+  const after = useRef<(() => void) | null>(null)
+  const back = useRef<HTMLElement | null>(null)
   const [faces, setFaces] = useState<[number, number]>([5, 3])
+  const [lies, setLies] = useState<[Lie, Lie]>(lie)
+  const [throwId, setThrowId] = useState(0)
   const [flick, setFlick] = useState<string | null>(null)
+  const open = !!rolled
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+
+  // opening: a step in the history; closing (by back, or by leave() below) hands the focus back
   useEffect(() => {
     const d = ref.current
-    if (!d) return
-    if (rolled && !d.open) {
-      d.showModal()
-      d.focus()
+    if (!d || !open) return
+    back.current = document.activeElement as HTMLElement | null
+    if (!d.open) d.showModal()
+    if (!history.state?.abiDie) history.pushState({ ...history.state, abiDie: true }, '')
+    const onPop = () => {
+      if (history.state?.abiDie) return
+      const then = after.current
+      after.current = null
+      if (then) then()
+      else closeRef.current()
     }
-    if (!rolled && d.open) d.close()
-  }, [rolled])
-  useFold(ref, rolled?.slug)
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
+  }, [open])
+  useEffect(() => {
+    const d = ref.current
+    if (open || !d?.open) return
+    d.close()
+    back.current?.focus?.({ preventScroll: true })
+  }, [open])
 
-  // the roll: the dice turn and the pool's names flick past; the last faces stay up
+  /** Leaves the sheet (its history step first), then does what was asked. */
+  const leave = (then?: () => void) => {
+    if (history.state?.abiDie) {
+      after.current = then ?? null
+      history.back()
+    } else (then ?? closeRef.current)()
+  }
+
+  // a throw: new resting places, the dice turn, and the pool's names flick past, slowing down
   useEffect(() => {
     if (!rolling || !pool.length) return
+    setLies(lie())
+    setThrowId((n) => n + 1)
+    let t: ReturnType<typeof setTimeout>
+    let wait = 55
     const tick = () => {
       setFaces([face(), face()])
       setFlick(pool[Math.floor(Math.random() * pool.length)]!.title)
+      wait *= 1.16
+      t = setTimeout(tick, wait)
     }
     tick()
-    const t = setInterval(tick, 80)
     return () => {
-      clearInterval(t)
+      clearTimeout(t)
       setFlick(null)
     }
   }, [rolling, pool])
 
+  const again = () => {
+    if (!rolling && pool.length > 1) onRoll()
+  }
+
   return (
     <dialog
       ref={ref}
-      className={`${p.pop} ${p.die}`}
-      tabIndex={-1}
+      className={`${p.pop} ${s.die}`}
       aria-label={rolled ? `تاس: ${rolled.title}` : 'تاس'}
-      onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault()
+        leave()
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose()
+        if (e.target === ref.current) leave()
       }}
     >
       {rolled && (
         <>
-          <div className={p.cloth} data-cloth>
-            <div className={p.bar}>
-              <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={onClose} aria-label="بستن">
-                {closeIcon}
-              </button>
-            </div>
-            {/* keyed by the pick and the roll, so every throw lands again once the dice stop */}
-            <span className={p.art} ref={artRef} key={`${rolled.slug}-${rolling}`} data-rolling={rolling || undefined}>
-              {rolled.image ? <Image src={rolled.image.src} alt="" width={400} height={400} sizes="(min-width: 900px) 288px, 180px" /> : <span className={p.emblem}>{art}</span>}
-              <span className={p.dice}>
-                <Die n={faces[0]} />
-                <Die n={faces[1]} />
+          <div className={s.table} data-rolling={rolling || undefined}>
+            <Image className={s.scene} src="/brand/dice/table.webp" alt="" fill sizes="(min-width: 900px) 26rem, 100vw" priority />
+            <span className={s.dusk} aria-hidden="true" />
+            <span className={s.glow} aria-hidden="true" />
+            <span className={s.handle} aria-hidden="true" />
+            <button type="button" className={`btn btn--ghost btn--round ${p.close} ${s.close}`} onClick={() => leave()} aria-label="بستن">
+              {closeIcon}
+            </button>
+
+            <div className={s.pool}>
+              {/* keyed by the pick, so every new one is set down in the light again */}
+              <span className={s.drink} ref={drinkRef} key={rolled.slug}>
+                {rolled.image ? (
+                  <Image src={rolled.image.src} alt="" width={400} height={400} sizes="(min-width: 900px) 12rem, 40vw" />
+                ) : (
+                  <span className={s.emblem}>{art}</span>
+                )}
               </span>
-            </span>
+              <button
+                type="button"
+                className={s.dice}
+                key={throwId}
+                onClick={again}
+                disabled={pool.length < 2}
+                aria-label="یه تاس دیگه"
+                tabIndex={-1}
+              >
+                <span style={lieStyle(lies[0], 0)}>
+                  <Die n={faces[0]} />
+                </span>
+                <span style={lieStyle(lies[1], 1)}>
+                  <Die n={faces[1]} />
+                </span>
+              </button>
+              <p className={s.card}>
+                <span className={s.kicker}>{rolling ? 'تاس داره می‌چرخه…' : kicker}</span>
+                <span className={s.name} key={rolling ? 'flick' : rolled.slug}>
+                  {(rolling && flick) || rolled.title}
+                </span>
+              </p>
+            </div>
           </div>
-          <div className={p.paper} aria-busy={rolling || undefined}>
-            <p className={p.from}>
+
+          <div className={s.paper}>
+            <p className={s.from}>
               {dieIcon}
               {from}
             </p>
-            <div className={p.pick}>
-              {kicker && <p className={p.kicker}>{kicker}</p>}
-              <h2 className={p.title}>{(rolling && flick) || rolled.title}</h2>
-              {rolled.description && <p className={p.about}>{rolled.description}</p>}
-            </div>
-            <div className={p.action}>
-              <button type="button" className={`btn ${p.go}`} data-key data-price={price ? '' : undefined} disabled={rolling} onClick={() => onAdd(artRef.current)}>
+            {/* a desktop: the paper has room for the pick's name too, large */}
+            <h2 className={s.title} aria-hidden="true">
+              <small>{rolling ? '\u00a0' : kicker}</small>
+              {(rolling && flick) || rolled.title}
+            </h2>
+            <p className={s.about} data-hidden={rolling || !rolled.description || undefined}>
+              {rolled.description || ' '}
+            </p>
+            <p className="sr-only" aria-live="polite">
+              {rolling ? '' : `تاس ${rolled.title} رو آورد`}
+            </p>
+            <div className={`${p.action} ${s.action}`}>
+              <button
+                type="button"
+                className={`btn ${p.go}`}
+                data-key
+                data-price={price ? '' : undefined}
+                disabled={rolling}
+                onClick={() => {
+                  const art = drinkRef.current
+                  leave(() => onAdd(art))
+                }}
+              >
                 <span>{addLabel}</span>
-                {price && <span className="num">{price} تومان</span>}
+                {price && <span className="num" data-hidden={rolling || undefined}>{price} تومان</span>}
               </button>
-              <div className={p.pair}>
-                <button type="button" className="btn btn--ghost" disabled={rolling || pool.length < 2} onClick={onRoll}>
+              <div className={s.pair}>
+                <button type="button" className="btn btn--ghost" disabled={rolling || pool.length < 2} onClick={again}>
                   {dieIcon}
                   یه تاس دیگه
                 </button>
-                <button type="button" className="btn btn--ghost" disabled={rolling} onClick={onSee}>
+                <button type="button" className="btn btn--ghost" disabled={rolling} onClick={() => leave(onSee)}>
                   ببینمش
                 </button>
               </div>

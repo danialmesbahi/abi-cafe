@@ -84,6 +84,22 @@ test.describe('QR → menu', () => {
     await card.getByRole('button', { name: 'ببینمش' }).click()
     await expect(page).toHaveURL(/\?item=/)
   })
+
+  test('the die throws again with something new, and the phone’s back closes only its card', async ({ page }) => {
+    await page.goto('/menu')
+    await expect(page.getByText(/بخیر/).first()).toBeVisible()
+    await page.getByRole('button', { name: 'انتخاب با تاس' }).first().click()
+    const card = page.getByRole('dialog', { name: /^تاس:/ })
+    const again = card.getByRole('button', { name: 'یه تاس دیگه' }).last()
+    await expect(again).toBeEnabled() // the dice have stopped
+    const first = await card.getAttribute('aria-label')
+    await again.click()
+    await expect(again).toBeEnabled()
+    expect(await card.getAttribute('aria-label')).not.toBe(first)
+    await page.goBack()
+    await expect(card).toBeHidden()
+    await expect(page).toHaveURL(/\/menu$/)
+  })
 })
 
 test.describe('this hour', () => {

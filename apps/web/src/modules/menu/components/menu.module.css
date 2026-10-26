@@ -70,7 +70,8 @@
 .tools {
   grid-area: tools;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* the die keeps its own short width; «چی بنوشم؟» and its line take the rest */
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.6rem;
   margin-block-start: 0.9rem;
   padding-block-start: 0.9rem;
@@ -131,6 +132,7 @@
 }
 .askWords {
   display: grid;
+  min-width: 0;
   line-height: 1.3;
   text-align: start;
 }
@@ -138,9 +140,14 @@
   font-size: 0.7rem;
   font-weight: 700;
   opacity: 0.75;
+  /* where a font runs wider the line breaks inside the key, never out of it */
+  white-space: normal;
+  text-wrap: balance;
 }
 .tools :global(.btn):has(.baristaFace) {
   justify-content: flex-start;
+  min-width: 0;
+  gap: 0.45em;
   padding-inline: 0.35em 0.7em;
 }
 .toolDie .dieCount {

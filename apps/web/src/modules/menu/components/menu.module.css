@@ -2033,17 +2033,6 @@
   transform-origin: 50% 50%;
 }
 
-/* ─────────── «از بزرگمهر بپرس» (FlavorMap.tsx, flavorMap.module.css) holds its place while it loads:
-   the size of its scene */
-.mapLoading {
-  width: min(100% - 2 * var(--gutter), 76rem);
-  margin: var(--s4) auto 0;
-  aspect-ratio: 4 / 3;
-  max-height: 70vh;
-  border-radius: 24px;
-  background: var(--abi-50);
-}
-
 /* ─────────── every button is a key (as .btn in global.css and the hero's keys): a face on a
    darker base, lifting on hover, sinking onto the base when pressed, leaning toward the mouse
    (data-key + ui/KeyMagnet). */

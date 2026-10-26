@@ -2,27 +2,34 @@
 
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { formatPrice, toFaDigits } from '@/lib/persian'
+import { createPortal } from 'react-dom'
+import { toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Pick } from '../choices'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
-import { ItemRow } from './ItemRow'
-import shelf from './hourPicks.module.css'
-import rowStyles from './itemRow.module.css'
+import { ItemCard } from './ItemCard'
 import styles from './flavorMap.module.css'
 
-type Temp = 'all' | 'hot' | 'cold'
+type Temp = 'any' | 'hot' | 'cold'
 type Props = {
   items: MenuItemVM[]
   emblemOf: (item: MenuItemVM) => EmblemKey
   showPrices: boolean
   onOpen: (slug: string) => void
   onAdd: (item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => void
+  onClose: () => void
 }
-type Talk = { step: 0 | 1 | 2; answers: [number | null, number | null]; temp: Temp; page: number }
+type Step = 0 | 1 | 2 | 3
+type Talk = { step: Step; answers: [number | null, number | null, number | null] }
 
-/** His two questions; each answer is a point on the items' 0–10 scale, and a word for his reply. */
+/** His three questions, one tap each: hot or cold, how strong, how sweet (a point on the items' 0–10
+ *  scale), and a word for his reply to each. */
+const TEMP: { label: string; sub: string; t: Temp; ok: string; mark: 'sun' | 'snow' | 'half' }[] = [
+  { label: 'خنک', sub: 'آیس، شربت، شیک', t: 'cold', ok: 'خنک، عالیه.', mark: 'snow' },
+  { label: 'گرم', sub: 'چای و قهوه داغ', t: 'hot', ok: 'گرم، چشم.', mark: 'sun' },
+  { label: 'فرقی نداره', sub: 'هر چی بهتره', t: 'any', ok: 'باشه.', mark: 'half' },
+]
 const STRONG = [
   { label: 'بیدارم کن', sub: 'قوی و پرانرژی', at: 9, n: 3, ok: 'قوی، حتماً!' },
   { label: 'یه چیز معمولی', sub: 'نه خیلی قوی، نه سبک', at: 5, n: 2, ok: 'معمولی، باشه.' },
@@ -33,49 +40,41 @@ const SWEET = [
   { label: 'کمی شیرین', sub: 'یه حبه کافیه', at: 4, n: 1 },
   { label: 'شیرین', sub: 'هرچی شیرین‌تر بهتر', at: 8.5, n: 2 },
 ]
-const TEMPS: [Temp, string][] = [
-  ['all', 'همه'],
-  ['hot', 'گرم'],
-  ['cold', 'خنک'],
-]
-/** three on the counter at a time */
-const SERVE = 3
-const ROUNDS = 3
+/** how many he offers, closest first, one at a time in the deck */
+const OFFER = 9
 const KEY = 'abi:barista'
-const FRESH: Talk = { step: 0, answers: [null, null], temp: 'all', page: 0 }
+const FRESH: Talk = { step: 0, answers: [null, null, null] }
 const ART = '/brand/flavor/bozorgmehr-v8'
 
 /**
- * «از بزرگمهر بپرس» (the flavour map) on the menu: Bozorgmehr, the café's owner and the face of its
- * brand, behind his counter (art drawn from his photos, design/references/17–20, in the café's own
- * line style, asking and serving). His line hangs under the scene in a speech bubble, and the guest's
- * three answers are big keys in it (how strong, how sweet; two dots say which question, a back arrow
- * on the second). Then he sets the three closest drinks on the counter, each with its name tag, and
- * right under his line come the same three as the menu's own cards (price, + key, tray).
+ * «از بزرگمهر بپرس» (the flavour map): the «چی بنوشم؟» key opens it as a page of its own over the
+ * menu. Bozorgmehr, the café's owner and the face of its brand, stands behind his counter (art traced
+ * from his photos, design/references/17–20, two poses, asking and serving) and asks three questions,
+ * each answered with one tap on a big key at the thumb: hot or cold, how strong, how sweet. Then he
+ * offers the closest drinks (drinks only, never food), one at a time: the one in view stands on his
+ * counter and comes as the menu's own card (price, + key, tray), swiped to the next («۲ از ۹»).
+ * The answers stay at the thumb as chips that take you back to that question.
  *
- * Only drinks are asked about (items with hot / cold); food never comes up. The path stays calm: a
- * pressed answer shows it was taken before the next line comes, the scene is brought back into view
- * when he serves, and the focus goes to his new line. The answers stay as chips that take you back to
- * that question; hot / cold narrows the three, «سه تای دیگه» brings the next three (of the closest
- * nine), «همه، به ترتیب» lists every drink in order. The talk is kept for the visit (sessionStorage),
- * so going to the list and back, or opening a drink, never loses it. Only CSS motion; the scene loads
- * only with this view (imported when the map opens). On a wide screen the talk stands beside the scene
- * and the cards run under both.
+ * It closes with its ×, Esc or the phone's back (it is a step in the history), and the menu is where
+ * it was; opening a drink goes over it and comes back to it. The page behind holds still; a drink put
+ * on the tray shows it on its own card (the + turns into its count). The talk is kept for the visit
+ * (sessionStorage). Only CSS motion; the scene loads only with this view.
  */
 export function FlavorMap(props: Props) {
-  const { items, emblemOf } = props
-  // the visit's talk comes back (this view only ever renders in the browser, after a tap)
+  const { items, emblemOf, onClose } = props
   const [talk, setTalk] = useState<Talk>(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Talk | null
-      if (saved && [0, 1, 2].includes(saved.step)) return { ...FRESH, ...saved }
+      if (saved && [0, 1, 2, 3].includes(saved.step) && saved.answers?.length === 3) return saved
     } catch {}
     return FRESH
   })
   const [chosen, setChosen] = useState<number | null>(null)
-  const [all, setAll] = useState(false)
-  const stage = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(0)
+  const panel = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
   const line = useRef<HTMLParagraphElement>(null)
+  const deck = useRef<HTMLUListElement>(null)
   const moved = useRef(false)
 
   useEffect(() => {
@@ -84,237 +83,265 @@ export function FlavorMap(props: Props) {
     } catch {}
   }, [talk])
 
-  // after a step: his new line takes the focus, and the scene comes back into view if it scrolled off
+  // a step in the history (the phone's back closes it), the page behind held still, the focus inside
+  // and given back to the key when it closes
+  useEffect(() => {
+    const from = document.activeElement as HTMLElement | null
+    if (!history.state?.abiMap) history.pushState({ ...history.state, abiMap: true }, '')
+    const onPop = () => {
+      if (!history.state?.abiMap) onClose()
+    }
+    addEventListener('popstate', onPop)
+    const root = document.documentElement
+    const was = root.style.overflow
+    root.style.overflow = 'hidden'
+    title.current?.focus({ preventScroll: true })
+    return () => {
+      removeEventListener('popstate', onPop)
+      root.style.overflow = was
+      from?.focus?.({ preventScroll: true })
+    }
+  }, [onClose])
+  const close = () => (history.state?.abiMap ? history.back() : onClose())
+
+  // after a step: his new line takes the focus, and the sheet goes back to its top
   useEffect(() => {
     if (!moved.current) return
     moved.current = false
     line.current?.focus({ preventScroll: true })
-    const s = stage.current
-    if (!s) return
-    const top = s.getBoundingClientRect().top
-    const bar = parseFloat(getComputedStyle(s).scrollMarginTop) || 0
-    if (top < bar - 4) s.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' })
+    panel.current?.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
   }, [talk.step])
 
-  const { step, answers, temp, page } = talk
-  const served = step === 2
-  const strong = answers[0] === null ? null : STRONG[answers[0]]!
-  const sweet = answers[1] === null ? null : SWEET[answers[1]]!
-  const ranked = useMemo(() => {
+  const { step, answers } = talk
+  const served = step === 3
+  const temp = answers[0] === null ? null : TEMP[answers[0]]!
+  const strong = answers[1] === null ? null : STRONG[answers[1]]!
+  const sweet = answers[2] === null ? null : SWEET[answers[2]]!
+  const offer = useMemo(() => {
+    const t = temp?.t ?? 'any'
     const st = strong?.at ?? 5
     const sw = sweet?.at ?? 4
     return (
       items
         // drinks only (they are hot or cold); a cake has a sweetness too, but it is not «چی بنوشم؟»
-        .filter((i) => i.temp !== null && i.strength !== null && i.sweetness !== null && i.status !== 'soldOut' && (temp === 'all' || i.temp === temp))
-        // a drink with its drawing goes on the counter before one still waiting for it
+        .filter((i) => i.temp !== null && i.strength !== null && i.sweetness !== null && i.status !== 'soldOut' && (t === 'any' || i.temp === t))
+        // a drink with its drawing goes before one still waiting for it
         .map((i) => ({ i, d: Math.hypot(i.strength! - st, i.sweetness! - sw) + (i.image ? 0 : 0.6) }))
         .sort((a, b) => a.d - b.d)
+        .slice(0, OFFER)
         .map((r) => r.i)
     )
   }, [items, temp, strong, sweet])
-  // the closest nine, three at a time; farther ones are in «همه، به ترتیب»
-  const rounds = Math.max(1, Math.min(ROUNDS, Math.ceil(ranked.length / SERVE)))
-  const round = page % rounds
-  const counter = ranked.slice(round * SERVE, round * SERVE + SERVE)
-  const list = all ? ranked : counter
+  const shown = offer[Math.min(at, offer.length - 1)]
+
+  // the deck tells which drink is in view (the one on his counter): the card nearest its middle
+  useEffect(() => {
+    setAt(0)
+    deck.current?.scrollTo({ left: 0 })
+  }, [served, offer])
+  const pitch = (d: HTMLElement) => (d.firstElementChild as HTMLElement).offsetWidth + parseFloat(getComputedStyle(d).columnGap || '0')
+  const onDeck = () => {
+    const d = deck.current
+    if (!d?.firstElementChild) return
+    setAt(Math.max(0, Math.min(offer.length - 1, Math.round(Math.abs(d.scrollLeft) / pitch(d)))))
+  }
+  // the keys under the deck turn it a card at a time (in Persian the next one is to the left)
+  const turn = (k: number) => {
+    const d = deck.current
+    if (!d?.firstElementChild || k < 0 || k >= offer.length) return
+    const rtl = getComputedStyle(d).direction === 'rtl'
+    setAt(k)
+    d.scrollTo({ left: (rtl ? -1 : 1) * k * pitch(d), behavior: still() ? 'auto' : 'smooth' })
+  }
 
   const go = (next: Partial<Talk>) => {
     moved.current = next.step !== undefined && next.step !== step
     setTalk((t) => ({ ...t, ...next }))
   }
-  // a pressed answer stays pressed for a beat, so the guest sees it was taken, then he answers
+  // a pressed answer stays pressed for a beat, so the guest sees it was taken, then he answers;
+  // after a changed answer he goes on to the first question still open, else serves again
   const answer = (k: number) => {
-    if (chosen !== null) return
-    const nextAnswers: Talk['answers'] = [...answers]
-    nextAnswers[step as 0 | 1] = k
-    const next = { answers: nextAnswers, page: 0, step: (step === 0 && nextAnswers[1] === null ? 1 : 2) as Talk['step'] }
-    setAll(false)
+    if (chosen !== null || served) return
+    const nextAnswers = [...answers] as Talk['answers']
+    nextAnswers[step] = k
+    const open = nextAnswers.findIndex((a, n) => a === null && n > step)
+    const next = { answers: nextAnswers, step: (open === -1 ? 3 : open) as Step }
     if (still()) return go(next)
     setChosen(k)
     setTimeout(() => {
       setChosen(null)
       go(next)
-    }, 260)
-  }
-  const restart = () => {
-    setAll(false)
-    go({ ...FRESH })
+    }, 240)
   }
 
-  const ask = step === 0 ? STRONG : SWEET
+  const ask = step === 0 ? TEMP : step === 1 ? STRONG : SWEET
   const say =
     step === 0
-      ? 'سلام! من بزرگمهرم. امروز چی لازم داری؟'
+      ? 'سلام! من بزرگمهرم. خنک می‌خوای یا گرم؟'
       : step === 1
-        ? `${strong?.ok ?? ''} با شیرینی چطوری؟`
-        : counter.length
-          ? round === 0
-            ? 'بفرما، اینا رو برات گذاشتم!'
-            : 'اینم سه تای دیگه.'
-          : `${temp === 'cold' ? 'خنکِ' : 'گرمِ'} این سلیقه رو الان نداریم.`
+        ? `${temp?.ok ?? ''} چقدر قوی باشه؟`
+        : step === 2
+          ? `${strong?.ok ?? ''} با شیرینی چطوری؟`
+          : offer.length
+            ? 'بفرما! اینا رو برات پیدا کردم.'
+            : 'با این سلیقه چیزی نداریم. یه جواب رو عوض کن.'
 
-  return (
-    <section className={styles.map} aria-labelledby="map-title">
-      <div className="wrap">
-        <header className={shelf.strip}>
-          <span className={`${shelf.disc} ${styles.face}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${ART}-face.webp`} alt="" width={72} height={72} decoding="async" />
-          </span>
-          <h2 id="map-title" className={`display ${shelf.title}`}>
+  // on the page's body, so it stands over the site's bar (the menu lives in the page's own layer)
+  return createPortal(
+    <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="map-title" onKeyDown={(e) => e.key === 'Escape' && close()}>
+      <div className={styles.backdrop} onClick={close} aria-hidden="true" />
+      <div ref={panel} className={styles.panel} data-served={served || undefined}>
+        <header className={styles.top}>
+          <h2 id="map-title" ref={title} tabIndex={-1} className={`display ${styles.title}`}>
             از بزرگمهر بپرس
           </h2>
-          <p className={shelf.when}>
-            <span>دو سؤال، سه نوشیدنی</span>
-          </p>
+          {!served && (
+            <span className={styles.dots} role="img" aria-label={`سؤال ${toFaDigits(step + 1)} از ۳`}>
+              {[0, 1, 2].map((n) => (
+                <i key={n} data-on={n <= step ? '' : undefined} />
+              ))}
+            </span>
+          )}
+          <button type="button" className={`btn btn--ghost btn--round ${styles.close}`} onClick={close} aria-label="بستن و برگشت به منو">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
+          </button>
         </header>
 
-        <div ref={stage} className={styles.stage}>
-          <div className={styles.scene} data-served={served || undefined}>
-            <Image className={styles.pose} src={`${ART}-ask.webp`} alt="" width={1536} height={1024} sizes="(min-width: 1000px) 560px, 92vw" priority />
-            <Image className={`${styles.pose} ${styles.serve}`} src={`${ART}-serve.webp`} alt="" width={1536} height={1024} sizes="(min-width: 1000px) 560px, 92vw" />
-            {served && counter.length > 0 && (
-              <ul key={`${round}-${temp}-${answers.join()}`} className={styles.counter} aria-label="روی پیشخوان">
-                {counter.map((i, k) => (
-                  <li key={i.slug} className={styles.served} style={{ ['--k' as string]: k }}>
-                    <button type="button" className={styles.servedKey} onClick={() => props.onOpen(i.slug)}>
-                      {i.image ? (
-                        <Image className={styles.servedArt} src={i.image.src} alt="" width={200} height={200} sizes="120px" />
-                      ) : (
-                        <span className={styles.blank}>
-                          <Emblem name={emblemOf(i)} size={24} />
-                        </span>
-                      )}
-                      <span className={styles.tag}>
-                        <b>{i.title}</b>
-                        {props.showPrices && <small>{formatPrice(i.price)}</small>}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+        <div className={styles.scene} data-served={served || undefined}>
+          <Image className={styles.pose} src={`${ART}-ask.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" priority />
+          <Image className={`${styles.pose} ${styles.serve}`} src={`${ART}-serve.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" />
+          {served && shown && (
+            <button key={shown.slug} type="button" className={styles.onCounter} onClick={() => props.onOpen(shown.slug)} aria-label={`دیدن «${shown.title}»`}>
+              {shown.image ? (
+                <Image className={styles.onCounterArt} src={shown.image.src} alt="" width={240} height={240} sizes="160px" />
+              ) : (
+                <span className={styles.blank}>
+                  <Emblem name={emblemOf(shown)} size={28} />
+                </span>
+              )}
+            </button>
+          )}
+        </div>
+
+        <div className={styles.bubble}>
+          <p key={`${step}-${offer.length > 0}`} ref={line} className={`display ${styles.line}`} tabIndex={-1} aria-live="polite">
+            {say}
+          </p>
+        </div>
+
+        {served && offer.length > 0 && (
+          <div className={styles.offer}>
+            <ul ref={deck} key={answers.join()} className={styles.deck} aria-label="پیشنهادهای بزرگمهر" onScroll={onDeck}>
+              {offer.map((it) => (
+                <ItemCard key={it.slug} item={it} emblem={emblemOf(it)} showPrices={props.showPrices} onOpen={props.onOpen} onAdd={props.onAdd} />
+              ))}
+            </ul>
+            {offer.length > 1 && (
+              <div className={styles.turns}>
+                <button type="button" className={`btn btn--ghost btn--round ${styles.turn}`} onClick={() => turn(at - 1)} disabled={at === 0} aria-label="قبلی">
+                  <Chevron back />
+                </button>
+                <span className={styles.count} aria-live="polite">
+                  {toFaDigits(at + 1)} از {toFaDigits(offer.length)}
+                </span>
+                <button type="button" className={`btn btn--ghost btn--round ${styles.turn}`} onClick={() => turn(at + 1)} disabled={at >= offer.length - 1} aria-label="بعدی">
+                  <Chevron />
+                </button>
+              </div>
             )}
           </div>
+        )}
 
-          <div className={styles.bubble}>
-            <div key={step} className={styles.say}>
-              <div className={styles.head}>
-                {step === 1 && (
-                  <button type="button" className={styles.back} onClick={() => go({ step: 0 })} aria-label="برگرد به سؤال قبل">
-                    <Arrow />
-                  </button>
-                )}
-                <b className={styles.name}>بزرگمهر</b>
-                {!served && (
-                  <span className={styles.dots} role="img" aria-label={`سؤال ${toFaDigits(step + 1)} از ۲`}>
-                    <i data-on="" />
-                    <i data-on={step === 1 ? '' : undefined} />
-                  </span>
-                )}
-              </div>
-              <p ref={line} className={`display ${styles.line}`} tabIndex={-1} aria-live="polite">
-                {say}
-              </p>
-              {!served ? (
-                <div className={styles.answers} role="group" aria-label={say}>
-                  {ask.map((a, k) => (
-                    <button
-                      key={a.label}
-                      type="button"
-                      className={`btn btn--ghost ${styles.answer}`}
-                      aria-pressed={chosen === k || answers[step as 0 | 1] === k}
-                      onClick={() => answer(k)}
-                    >
-                      <Marks n={a.n} kind={step === 0 ? 'bean' : 'cube'} />
-                      <span className={styles.answerText}>
-                        <b>{a.label}</b>
-                        <small>{a.sub}</small>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className={styles.said}>
-                  {[strong, sweet].map(
-                    (a, k) =>
-                      a && (
-                        <button key={k} type="button" className={`toggle ${styles.chip}`} onClick={() => go({ step: k as 0 | 1 })} aria-label={`عوض کردن «${a.label}»`}>
-                          {a.label}
-                          <Pen />
-                        </button>
-                      ),
-                  )}
-                  <button type="button" className={styles.link} onClick={restart}>
-                    از اول
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {served && (
-            <div className={styles.results}>
-              <div className={styles.temps} role="group" aria-label="گرم یا خنک">
-                {TEMPS.map(([t, label]) => (
-                  <button key={t} type="button" className={`toggle ${styles.temp}`} aria-pressed={temp === t} onClick={() => go({ temp: t, page: 0 })}>
-                    {t !== 'all' && <i className={styles.dot} data-t={t} aria-hidden="true" />}
-                    {label}
+        {/* at the thumb: his question's three answers, or (served) what you said, to change it */}
+        <div className={styles.foot}>
+          {!served ? (
+            <>
+              <div className={styles.answers} role="group" aria-label={say}>
+                {ask.map((a, k) => (
+                  <button key={a.label} type="button" className={`btn btn--ghost ${styles.answer}`} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
+                    <Marks step={step} k={k} />
+                    <span className={styles.answerText}>
+                      <b>{a.label}</b>
+                      <small>{a.sub}</small>
+                    </span>
                   </button>
                 ))}
               </div>
-              {list.length > 0 && (
-                <div className={rowStyles.sheet}>
-                  <ul key={`${round}-${temp}-${all}-${answers.join()}`} className={`${rowStyles.list} ${styles.deal}`}>
-                    {list.map((it) => (
-                      <ItemRow key={it.slug} item={it} emblem={emblemOf(it)} showPrices={props.showPrices} onOpen={props.onOpen} onAdd={props.onAdd} />
-                    ))}
-                  </ul>
-                </div>
+              {step > 0 && (
+                <button type="button" className={styles.link} onClick={() => go({ step: (step - 1) as Step })}>
+                  سؤال قبل
+                </button>
               )}
-              {ranked.length > SERVE && (
-                <div className={styles.keys}>
-                  {rounds > 1 && !all && (
-                    <button type="button" className="btn" onClick={() => go({ page: page + 1 })}>
-                      {round === rounds - 1 ? 'از سه تای اول' : 'سه تای دیگه'}
-                      <small className={styles.round}>
-                        {toFaDigits(round + 1)} از {toFaDigits(rounds)}
-                      </small>
+            </>
+          ) : (
+            <div className={styles.said}>
+              {[temp, strong, sweet].map(
+                (a, k) =>
+                  a && (
+                    <button key={k} type="button" className={`toggle ${styles.chip}`} onClick={() => go({ step: k as Step })} aria-label={`عوض کردن «${a.label}»`}>
+                      {a.label}
+                      <Pen />
                     </button>
-                  )}
-                  <button type="button" className="btn btn--ghost" aria-expanded={all} onClick={() => setAll((a) => !a)}>
-                    {all ? 'فقط همین سه تا' : `همه، به ترتیب (${toFaDigits(ranked.length)})`}
-                  </button>
-                </div>
+                  ),
               )}
+              <button type="button" className={styles.link} onClick={() => go({ ...FRESH })}>
+                از اول
+              </button>
             </div>
           )}
         </div>
       </div>
-    </section>
+    </div>,
+    document.body,
   )
 }
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Beans (how strong) or sugar cubes (how sweet) on an answer key; no sugar is a cube struck through. */
-function Marks({ n, kind }: { n: number; kind: 'bean' | 'cube' }) {
+/** On an answer key: a sun or a snowflake (hot / cold), beans (how strong) or sugar cubes (how sweet;
+ *  no sugar is a cube struck through). */
+function Marks({ step, k }: { step: Step; k: number }) {
+  if (step === 0) {
+    const mark = TEMP[k]!.mark
+    return (
+      <span className={styles.marks} data-mark={mark} aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          {mark === 'sun' ? (
+            <>
+              <circle cx="10" cy="10" r="3.6" fill="currentColor" />
+              <path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M4.3 15.7l1.6-1.6M14.1 5.9l1.6-1.6" />
+            </>
+          ) : mark === 'snow' ? (
+            <path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M8 3.5l2 2 2-2M8 16.5l2-2 2 2" />
+          ) : (
+            <>
+              <circle cx="10" cy="10" r="7" />
+              <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" />
+            </>
+          )}
+        </svg>
+      </span>
+    )
+  }
+  const n = (step === 1 ? STRONG : SWEET)[k]!.n
   return (
     <span className={styles.marks} aria-hidden="true">
-      {kind === 'cube' && n === 0 ? (
+      {step === 2 && n === 0 ? (
         <svg viewBox="0 0 14 14" width="15" height="15">
           <rect x="2" y="2" width="10" height="10" rx="2" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
           <path d="M1.5 12.5l11-11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       ) : (
-        Array.from({ length: n }, (_, k) =>
-          kind === 'bean' ? (
-            <svg key={k} viewBox="0 0 10 13" width="10" height="13">
+        Array.from({ length: n }, (_, j) =>
+          step === 1 ? (
+            <svg key={j} viewBox="0 0 10 13" width="10" height="13">
               <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" fill="currentColor" />
               <path d="M5 1.6c-1.6 2.4-1.6 7.4 0 9.8" stroke="var(--mark-cut, var(--cream-soft))" strokeWidth="1.2" fill="none" />
             </svg>
           ) : (
-            <svg key={k} viewBox="0 0 10 10" width="11" height="11">
+            <svg key={j} viewBox="0 0 10 10" width="11" height="11">
               <rect x="0.8" y="0.8" width="8.4" height="8.4" rx="1.8" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
             </svg>
           ),
@@ -332,11 +359,11 @@ function Pen() {
   )
 }
 
-/** back, in reading order: points to where the line started (right in Persian) */
-function Arrow() {
+/** next / previous in reading order: in Persian the next one is to the left */
+function Chevron({ back }: { back?: boolean }) {
   return (
-    <svg className={styles.arrow} width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M8 4l6 6-6 6" />
+    <svg className={styles.chevron} data-back={back || undefined} width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4l-6 6 6 6" />
     </svg>
   )
 }

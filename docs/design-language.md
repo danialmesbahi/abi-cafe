@@ -410,14 +410,15 @@ Four materials, each with one job and one share of a screen:
   dimmed page, with a mouse it stands
   over the key. + puts one on the table's **tray** (it flies there); the tray
   becomes a big card to show the barista. The **flavour map** («از بزرگمهر بپرس») is Bozorgmehr, the café's owner
-  and the face of its brand, behind the stone counter, drawn in the café's own line style (the
-  official counter illustration's navy ink and flat fills; straw boater, black square glasses, red
-  elephant shirt; his face traced from his own photo, so it is truly him, from `design/references/17–20`; two 3:2 poses
-  with an empty countertop, `brand/flavor/bozorgmehr-v8-*`): he asks two questions in a speech bubble
-  under the scene (how strong, how sweet; three big keys each, two dots for the step, a back arrow),
-  all in one phone screen, and sets the three closest drinks (drinks only, never food) on the
-  counter with name tags; right under his line come the same three as the menu's cards, then hot /
-  cold, three more, all in order. Answers stay as chips. A die for the undecided.
+  and the face of its brand, behind the stone counter (straw boater, black square glasses, red
+  elephant shirt; his face traced from his own photo, so it is truly him, from `design/references/17–20`;
+  two 3:2 poses with an empty countertop, `brand/flavor/bozorgmehr-v8-*`). The «چی بنوشم؟» key opens
+  it as a page of its own over the menu (a phone-wide panel on a desktop), a step in the history: its
+  ×, Esc or the phone's back close it and the menu is where it was. He asks three questions in a
+  speech bubble under him, each answered with one tap on a big key at the thumb (hot or cold, how
+  strong, how sweet; three dots for the step, «سؤال قبل»), then offers the nine closest drinks
+  (drinks only, never food) one at a time: the one in view stands on his counter and comes as the
+  menu's own card in a deck you swipe or turn («۲ از ۹»); the answers stay at the thumb as chips. A die for the undecided.
   **The menu's windows are pieces of the table** («تکه‌ای از میز», `popups.module.css`): the item,
   the die's pick and the tray share one base. On top, the hero's own gingham cloth with its lace
   edge over the paper; what the window is about stands on the cloth with a soft table shadow (the

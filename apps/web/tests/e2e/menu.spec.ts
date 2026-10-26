@@ -179,47 +179,51 @@ test.describe('the item sheet', () => {
   })
 })
 test.describe('flavour map (ask the barista)', () => {
-  test('two answers set three drinks on the counter; hot / cold, back to a question, open a drink', async ({ page }) => {
+  test('a page of its own: three answers, the drinks one at a time, back to a question, open a drink, the phone\'s back closes it', async ({ page }) => {
     await page.goto('/menu')
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
     await page.getByRole('button', { name: /چی بنوشم|از باریستا بپرس/ }).filter({ visible: true }).first().click()
-    await expect(page.getByRole('heading', { name: 'از بزرگمهر بپرس' })).toBeVisible()
-    const map = page.locator('section[aria-labelledby=map-title]')
-    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۲' })).toBeVisible()
+    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    await expect(map).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۳' })).toBeVisible()
 
+    await map.getByRole('button', { name: /^گرم/ }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
+    // back a question, the answer kept, then on
+    await map.getByRole('button', { name: 'سؤال قبل' }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۳' })).toBeVisible()
+    await map.getByRole('button', { name: /^گرم/ }).click()
     await map.getByRole('button', { name: /بیدارم کن/ }).click()
-    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۲' })).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۳ از ۳' })).toBeVisible()
     await expect(map.getByText(/قوی، حتماً/)).toBeVisible()
-    // the back arrow on the second question, then the same answer again
-    await map.getByRole('button', { name: 'برگرد به سؤال قبل' }).click()
-    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۲' })).toBeVisible()
-    await map.getByRole('button', { name: /بیدارم کن/ }).click()
     await map.getByRole('button', { name: /^تلخ/ }).click()
 
-    const counter = map.getByRole('list', { name: 'روی پیشخوان' })
-    await expect(counter.getByRole('listitem')).toHaveCount(3)
-    await expect(counter).toContainText('اسپرسو')
+    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(espresso|americano)$/)
+    await expect(map.getByText('۱ از ', { exact: false })).toBeVisible()
     // only drinks: a cake has a sweetness too, but «چی بنوشم؟» never offers it
-    await map.getByRole('button', { name: /همه، به ترتیب/ }).click()
-    await expect(map.getByRole('button', { name: /افزودن (کیک روز|کوکی) به سینی/ })).toHaveCount(0)
-    await map.getByRole('button', { name: 'فقط همین سه تا' }).click()
-    // every drawing on the counter really loads (a broken image URL only shows up in a production build)
-    await expect
-      .poll(async () => counter.locator('img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
-      .toBe(0)
+    await expect(deck).not.toContainText(/کیک|کوکی/)
+    // the drink in view stands on his counter, and really loads
+    const onCounter = map.getByRole('button', { name: /^دیدن «(اسپرسو|آمریکانو)»$/ })
+    await expect(onCounter).toBeVisible()
+    await expect.poll(async () => onCounter.locator('img').evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0)).toBe(true)
+    await map.getByRole('button', { name: 'بعدی' }).click()
+    await expect(map.getByText(/^۲ از /)).toBeVisible()
 
-    await map.getByRole('button', { name: 'خنک' }).click()
-    await expect(counter).toContainText('آیس آمریکانو')
-    await expect(counter).not.toContainText('اسپرسو')
+    // an answer stays as a chip that takes you back to its question, the others kept
+    await map.getByRole('button', { name: 'عوض کردن «گرم»' }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۳' })).toBeVisible()
+    await map.getByRole('button', { name: /^خنک/ }).click()
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', 'iced-americano')
 
-    // an answer stays as a chip that takes you back to its question, the other one kept
-    await map.getByRole('button', { name: 'عوض کردن «بیدارم کن»' }).click()
-    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۲' })).toBeVisible()
-    await map.getByRole('button', { name: /بیدارم کن/ }).click()
-    await expect(counter).toContainText('آیس آمریکانو')
-
-    await counter.getByRole('button', { name: /^آیس آمریکانو/ }).click()
+    // a drink opens over it, and back comes back to it; the phone's back then closes it, the menu kept
+    await map.getByRole('button', { name: 'دیدن «آیس آمریکانو»' }).click()
     await expect(page.getByRole('dialog', { name: 'آیس آمریکانو' })).toBeVisible()
+    await page.goBack()
+    await expect(map).toBeVisible()
+    await page.goBack()
+    await expect(map).toBeHidden()
+    await expect(page).toHaveURL(/\/menu/)
   })
 })

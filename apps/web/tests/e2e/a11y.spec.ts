@@ -39,11 +39,12 @@ test('a11y: menu flavour map and an open item card have no serious or critical a
   await check()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /چی بنوشم|از باریستا بپرس/ }).filter({ visible: true }).first().click()
-  await page.getByRole('button', { name: /بیدارم کن/ }).waitFor()
+  await page.getByRole('button', { name: /^خنک/ }).waitFor()
   await check()
-  // and with the drinks on the counter
+  // and with his drinks
+  await page.getByRole('button', { name: /^خنک/ }).click()
   await page.getByRole('button', { name: /بیدارم کن/ }).click()
   await page.getByRole('button', { name: /^تلخ/ }).click()
-  await page.getByRole('list', { name: 'روی پیشخوان' }).waitFor()
+  await page.getByRole('list', { name: 'پیشنهادهای بزرگمهر' }).waitFor()
   await check()
 })

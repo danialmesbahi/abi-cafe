@@ -25,10 +25,7 @@ import { defaultPicks, needsChoice, pickOf, type Pick } from '../choices'
 import styles from './menu.module.css'
 import rowStyles from './itemRow.module.css'
 
-const FlavorMap = dynamic(() => import('./FlavorMap').then((m) => m.FlavorMap), {
-  ssr: false,
-  loading: () => <div className={styles.mapLoading} aria-hidden="true" />,
-})
+const FlavorMap = dynamic(() => import('./FlavorMap').then((m) => m.FlavorMap), { ssr: false })
 
 /** Each meal's chapter opens on its own table, drawn from above (design/generated/v2/menu-banners): the
  *  café's bar on the wool runner, the breakfast on the gingham, the dinner on the walnut slab by candle. */
@@ -587,12 +584,9 @@ export function MenuExperience({
     const el = document.getElementById('menu-list')
     if (el && (el.getBoundingClientRect().top < 0 || el.getBoundingClientRect().top > innerHeight / 2)) scrollToEl(el)
   }
-  // the flavour map from the dock: the map takes the list's place, the page goes up to it
-  const toggleMap = () => {
-    const toMap = view !== 'map'
-    switchView(toMap ? 'map' : 'list')
-    if (toMap) requestAnimationFrame(() => document.getElementById('menu-list') && scrollToEl(document.getElementById('menu-list')!))
-  }
+  // the flavour map from the dock or the side menu: a page of its own over the menu, which stays where it was
+  const toggleMap = () => switchView(view !== 'map' ? 'map' : 'list')
+  const closeMap = useCallback(() => setView('list'), [])
   const catChip = (c: MenuCategoryVM, group?: string) => {
     const art = railArt(c)
     const n = matchCount(c)
@@ -822,11 +816,11 @@ export function MenuExperience({
         </section>
       )}
 
-      {!searching && view === 'map' && (
-        <FlavorMap items={items} emblemOf={emblemOf} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'map')} onAdd={quickAdd} />
+      {view === 'map' && (
+        <FlavorMap items={items} emblemOf={emblemOf} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'map')} onAdd={quickAdd} onClose={closeMap} />
       )}
 
-      {!searching && view === 'list' && (
+      {!searching && (
         <>
           {/* ─────────── filtered: how many, and a way back */}
           {filtering && (

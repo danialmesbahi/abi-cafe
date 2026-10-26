@@ -132,7 +132,7 @@ export function ChoicePop({
             {/* small and lazy: the popover is in every card's page HTML, closed, and a plain eager
                 image there was preloaded at full size for each one with the page */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/_next/image?url=${encodeURIComponent(item.image.src)}&w=128&q=75`} alt="" width={64} height={64} loading="lazy" decoding="async" onLoad={(e) => centerInk(e.currentTarget)} />
+            <img src={`/_next/image.webp?url=${encodeURIComponent(item.image.src)}&w=128&q=75`} alt="" width={64} height={64} loading="lazy" decoding="async" onLoad={(e) => centerInk(e.currentTarget)} />
           </span>
         )}
         <p className={styles.title}>{item.title}</p>

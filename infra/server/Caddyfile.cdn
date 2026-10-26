@@ -25,8 +25,11 @@
 	handle @main {
 		# Resized images are WebP only, so they need no Vary: Accept; without it (and with
 		# an inline disposition) the CDN caches them instead of bypassing every request.
-		@img path /_next/image
+		@img path /_next/image /_next/image.webp
 		header @img -Vary
+		# and always WebP: a first visitor that doesn't say it takes WebP (a crawler, curl) would
+		# otherwise leave a JPEG in the edge for everyone after it
+		request_header @img Accept "image/webp,*/*"
 		header @img >Content-Disposition inline
 		# A page the site marks shareable (src/proxy.ts: s-maxage) also carries Next's Vary on its
 		# router headers (rsc, next-router-*), and ArvanCloud never caches a response that varies on

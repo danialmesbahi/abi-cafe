@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-26)
 
 ## Corpus Check
-- 499 files · ~294,090 words
+- 499 files · ~294,329 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 86 file(s) not represented in the graph (top: .css 73, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dd59ac4d`
+- Built from commit: `90355ad9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -714,13 +714,13 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `RecordFlow.tsx`, `Gramophone.tsx`, `MyCard.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `toFaDigits`, `Stats.tsx`, `MusicRoom.tsx`, `KeyBoard.tsx`, `Notebook.tsx`, `WritingDesk.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `site.ts`, `useToast`, `ItemSheet.tsx`, `MenuExperience.tsx`, `react`, `Tapes.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `tehranDate`, `payload.config.ts`, `Rail.tsx`, `MenuDesk.tsx`, `VoiceRecorder.tsx`, `SeasonFeature.tsx`, `[locale]/layout.tsx`, `security.ts`, `web/package.json`, `WaysTable.tsx`, `menu/route.ts`, `counter/actions.ts`, `home/data.ts`, `[locale]/games/page.tsx`, `session.ts`, `engine/sections.ts`, `TicketBooth.tsx`, `passes.ts`, `keys.ts`, `EngineRoom.tsx`, `next.config.ts`, `config.ts`, `(payload)/layout.tsx`, `views.tsx`, `SectionGate.tsx`, `tehranDate`, `state.ts`, `site.ts`, `track`, `persian.ts`, `SignboardRoom.tsx`, `DieCard.tsx`, `MenuHero.tsx`, `counter/me/page.tsx`, `engine/server.ts`?**
-  _High betweenness centrality (0.215) - this node is a cross-community bridge._
+  _High betweenness centrality (0.221) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `RecordFlow.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.09103840682788052 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `RecordFlow.tsx`, `Gramophone.tsx`, `MyCard.tsx`, `SheetSwipe.tsx`, `surveys-and-seo.test.ts`, `journal/[slug]/page.tsx`, `toFaDigits`, `Stats.tsx`, `Brand.tsx`, `games.ts`, `MusicRoom.tsx`, `views.tsx`, `KeyBoard.tsx`, `Notebook.tsx`, `WritingDesk.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `useToast`, `ItemSheet.tsx`, `faNum`, `MenuExperience.tsx`, `Tapes.tsx`, `[locale]/menu/page.tsx`, `trayStore.ts`, `Browse.tsx`, `Rail.tsx`, `Booth.tsx`, `MenuDesk.tsx`, `VoiceRecorder.tsx`, `next`, `SeasonFeature.tsx`, `[locale]/layout.tsx`, `web/package.json`, `WaysTable.tsx`, `counter/actions.ts`, `home/data.ts`, `useInstall.ts`, `TicketBooth.tsx`, `Insights.tsx`, `EngineRoom.tsx`, `config.ts`, `(payload)/layout.tsx`, `views.tsx`, `tehranDate`, `games.ts`, `site.ts`, `track`, `DoozTable.tsx`, `persian.ts`, `SignboardRoom.tsx`, `DieCard.tsx`, `SurveyResults.tsx`, `MenuHero.tsx`, `counter/me/page.tsx`, `engine/server.ts`?**
-  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08395989974937343 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `members/server.ts`, `journal/[slug]/page.tsx`, `Stats.tsx`, `MusicRoom.tsx`, `KeyBoard.tsx`, `Notebook.tsx`, `WritingDesk.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `PricesRoom.tsx`, `site.ts`, `useToast`, `faNum`, `engine/page.tsx`, `react`, `Shell.tsx`, `[locale]/menu/page.tsx`, `tehranDate`, `Browse.tsx`, `next`, `security.ts`, `counter/actions.ts`, `home/data.ts`, `session.ts`, `TicketBooth.tsx`, `passes.ts`, `keys.ts`, `contracts/src/index.ts`, `tehranDate`, `site.ts`, `SignboardRoom.tsx`, `skins.ts`, `engine/server.ts`?**

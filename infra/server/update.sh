@@ -57,7 +57,7 @@ deploy() {
 warm() {
   docker compose exec -T web sh -c '
     for page in / /menu; do wget -qO- "http://127.0.0.1:3000$page"; done \
-      | grep -o "/_next/image?url=[^\" ,]*" | sed "s/&amp;/\&/g" | sort -u \
+      | grep -o "/_next/image\.webp?url=[^\" ,]*" | sed "s/&amp;/\&/g" | sort -u \
       | while read -r u; do wget -qO /dev/null --header "Accept: image/webp" "http://127.0.0.1:3000$u"; done'
   echo "[$(date -Is)] images warmed"
 }

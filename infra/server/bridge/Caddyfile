@@ -24,7 +24,7 @@
 	}
 	# files that never change come from the bridge's own shelf (nginx.conf, abi-shelf), so a slow
 	# or cut link to Iran doesn't stall a page's CSS, scripts, fonts and pictures
-	@shelf path /_next/static/* /_next/image /brand/*
+	@shelf path /_next/static/* /_next/image /_next/image.webp /brand/*
 	handle @shelf {
 		reverse_proxy 127.0.0.1:18081 {
 			header_up X-Forwarded-For {client_ip}

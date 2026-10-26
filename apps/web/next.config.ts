@@ -99,6 +99,11 @@ const nextConfig: NextConfig = {
     // visitor after a deploy waited for every picture. One format also lets the CDN cache
     // each image URL without varying on Accept.
     formats: ['image/webp'],
+    // Next's own optimiser, asked for at /_next/image.webp (it answers any path that starts
+    // with /_next/image). ArvanCloud's plan caches only addresses that end in a file extension:
+    // at /_next/image every resized picture crossed to the server on each view (4–13 s on the
+    // menu); with the extension the edge keeps it, query string included in its key.
+    path: '/_next/image.webp',
     minimumCacheTTL: 7 * 24 * 60 * 60,
     deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 2000],
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }, { pathname: '/api/public/instagram/post/**' }],

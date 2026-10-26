@@ -95,6 +95,12 @@ can be extracted behind the same contracts.
   as the drawing (identical `srcset`/`sizes`, so the browser fetches one file); no React
   `preload()` hints in pages, since they ride along every prefetch of that page; decorative
   art in rooms goes through `next/image` at its displayed size.
+- **Resized pictures end in `.webp`**: `images.path` in `next.config.ts` points `next/image`
+  at `/_next/image.webp?url=…` instead of `/_next/image?url=…` (Next's optimiser answers any
+  path that starts with `/_next/image`; a custom `loader` would switch the optimiser off). ArvanCloud's
+  plan caches only addresses with a file extension, so the old path crossed to the server on
+  every view (4–13 s on the menu and the Bozorgmehr scene); the new one is kept at the edge.
+  Hand-written image URLs (e.g. `ChoicePop`) use the same `.webp` path.
 - Judge speed only on the production build (`npm run preview`); dev mode compiles on demand.
 - Measured on the production build with slow 4G + 4× CPU: menu LCP ≈ 1.2 s, homepage ≈ 2.5 s,
   CLS 0. Lighthouse (mobile): accessibility 99, best practices 100, SEO 100.

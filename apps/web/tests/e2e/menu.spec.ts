@@ -179,7 +179,7 @@ test.describe('the item sheet', () => {
   })
 })
 test.describe('flavour map (ask the barista)', () => {
-  test('a page of its own: three answers, the drinks one at a time, back to a question, open a drink, the phone\'s back closes it', async ({ page }) => {
+  test('a page of its own: three answers, three drinks at a time, back to a question, open a drink, the phone\'s back closes it', async ({ page }) => {
     await page.goto('/menu')
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
@@ -201,15 +201,16 @@ test.describe('flavour map (ask the barista)', () => {
 
     const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
     await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(espresso|americano)$/)
-    await expect(map.getByText('۱ از ', { exact: false })).toBeVisible()
+    await expect(deck.getByRole('listitem')).toHaveCount(3)
     // only drinks: a cake has a sweetness too, but «چی بنوشم؟» never offers it
     await expect(deck).not.toContainText(/کیک|کوکی/)
-    // the drink in view stands on his counter, and really loads
-    const onCounter = map.getByRole('button', { name: /^دیدن «(اسپرسو|آمریکانو)»$/ })
+    // the three stand on his counter, and their drawings really load
+    const onCounter = map.getByRole('list', { name: 'روی پیشخوان' }).getByRole('button', { name: /^دیدن «(اسپرسو|آمریکانو)»$/ }).first()
     await expect(onCounter).toBeVisible()
     await expect.poll(async () => onCounter.locator('img').evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0)).toBe(true)
-    await map.getByRole('button', { name: 'بعدی' }).click()
-    await expect(map.getByText(/^۲ از /)).toBeVisible()
+    await map.getByRole('button', { name: /سه تای دیگه/ }).click()
+    await expect(map.getByText('اینم سه تای دیگه.')).toBeVisible()
+    await expect(map.getByRole('button', { name: /سه تای دیگه|از سه تای اول/ })).toContainText('۲ از ۳')
 
     // an answer stays as a chip that takes you back to its question, the others kept
     await map.getByRole('button', { name: 'عوض کردن «گرم»' }).click()

@@ -4,11 +4,11 @@ import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
-import { Emblem } from '@/ui/Emblem'
 import type { Pick } from '../choices'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
-import { ItemCard } from './ItemCard'
+import { ItemRow } from './ItemRow'
+import rowStyles from './itemRow.module.css'
 import styles from './flavorMap.module.css'
 
 type Temp = 'any' | 'hot' | 'cold'
@@ -40,8 +40,9 @@ const SWEET = [
   { label: 'کمی شیرین', sub: 'یه حبه کافیه', at: 4, n: 1 },
   { label: 'شیرین', sub: 'هرچی شیرین‌تر بهتر', at: 8.5, n: 2 },
 ]
-/** how many he offers, closest first, one at a time in the deck */
+/** how many he offers, closest first, three at a time */
 const OFFER = 9
+const SERVE = 3
 const KEY = 'abi:barista'
 const FRESH: Talk = { step: 0, answers: [null, null, null] }
 const ART = '/brand/flavor/bozorgmehr-v8'
@@ -51,13 +52,13 @@ const ART = '/brand/flavor/bozorgmehr-v8'
  * menu. Bozorgmehr, the café's owner and the face of its brand, stands behind his counter (art traced
  * from his photos, design/references/17–20, two poses, asking and serving) and asks three questions,
  * each answered with one tap on a big key at the thumb: hot or cold, how strong, how sweet. Then he
- * offers the closest drinks (drinks only, never food), one at a time: the one in view stands on his
- * counter and comes as the menu's own card (price, + key, tray), swiped to the next («۲ از ۹»).
- * The answers stay at the thumb as chips that take you back to that question.
+ * sets the three closest drinks (drinks only, never food) on his counter, and under his line come
+ * what you said (chips that take you back to that question) and the same three as the menu's own
+ * rows (price, + key, tray); «سه تای دیگه» brings the next three of the closest nine.
  *
  * It closes with its ×, Esc or the phone's back (it is a step in the history), and the menu is where
  * it was; opening a drink goes over it and comes back to it. The page behind holds still; a drink put
- * on the tray shows it on its own card (the + turns into its count). The talk is kept for the visit
+ * on the tray shows it on its own row (the + turns into its count). The talk is kept for the visit
  * (sessionStorage). Only CSS motion; the scene loads only with this view.
  */
 export function FlavorMap(props: Props) {
@@ -74,7 +75,6 @@ export function FlavorMap(props: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const line = useRef<HTMLParagraphElement>(null)
-  const deck = useRef<HTMLUListElement>(null)
   const moved = useRef(false)
 
   useEffect(() => {
@@ -132,27 +132,11 @@ export function FlavorMap(props: Props) {
         .map((r) => r.i)
     )
   }, [items, temp, strong, sweet])
-  const shown = offer[Math.min(at, offer.length - 1)]
-
-  // the deck tells which drink is in view (the one on his counter): the card nearest its middle
-  useEffect(() => {
-    setAt(0)
-    deck.current?.scrollTo({ left: 0 })
-  }, [served, offer])
-  const pitch = (d: HTMLElement) => (d.firstElementChild as HTMLElement).offsetWidth + parseFloat(getComputedStyle(d).columnGap || '0')
-  const onDeck = () => {
-    const d = deck.current
-    if (!d?.firstElementChild) return
-    setAt(Math.max(0, Math.min(offer.length - 1, Math.round(Math.abs(d.scrollLeft) / pitch(d)))))
-  }
-  // the keys under the deck turn it a card at a time (in Persian the next one is to the left)
-  const turn = (k: number) => {
-    const d = deck.current
-    if (!d?.firstElementChild || k < 0 || k >= offer.length) return
-    const rtl = getComputedStyle(d).direction === 'rtl'
-    setAt(k)
-    d.scrollTo({ left: (rtl ? -1 : 1) * k * pitch(d), behavior: still() ? 'auto' : 'smooth' })
-  }
+  // three at a time; «سه تای دیگه» brings the next three of the closest nine
+  const rounds = Math.max(1, Math.ceil(offer.length / SERVE))
+  const round = at % rounds
+  const three = offer.slice(round * SERVE, round * SERVE + SERVE)
+  useEffect(() => setAt(0), [offer])
 
   const go = (next: Partial<Talk>) => {
     moved.current = next.step !== undefined && next.step !== step
@@ -183,7 +167,9 @@ export function FlavorMap(props: Props) {
         : step === 2
           ? `${strong?.ok ?? ''} با شیرینی چطوری؟`
           : offer.length
-            ? 'بفرما! اینا رو برات پیدا کردم.'
+            ? round === 0
+              ? 'بفرما! این سه تا رو برات پیدا کردم.'
+              : 'اینم سه تای دیگه.'
             : 'با این سلیقه چیزی نداریم. یه جواب رو عوض کن.'
 
   // on the page's body, so it stands over the site's bar (the menu lives in the page's own layer)
@@ -212,16 +198,20 @@ export function FlavorMap(props: Props) {
         <div className={styles.scene} data-served={served || undefined}>
           <Image className={styles.pose} src={`${ART}-ask.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" priority />
           <Image className={`${styles.pose} ${styles.serve}`} src={`${ART}-serve.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" />
-          {served && shown && (
-            <button key={shown.slug} type="button" className={styles.onCounter} onClick={() => props.onOpen(shown.slug)} aria-label={`دیدن «${shown.title}»`}>
-              {shown.image ? (
-                <Image className={styles.onCounterArt} src={shown.image.src} alt="" width={240} height={240} sizes="160px" />
-              ) : (
-                <span className={styles.blank}>
-                  <Emblem name={emblemOf(shown)} size={28} />
-                </span>
+          {/* only drinks with their drawing stand on the counter (one still waiting for it is in the rows) */}
+          {served && three.some((it) => it.image) && (
+            <ul key={`${round}-${answers.join()}`} className={styles.counter} aria-label="روی پیشخوان">
+              {three.map(
+                (it, k) =>
+                  it.image && (
+                    <li key={it.slug} style={{ ['--k' as string]: k }}>
+                      <button type="button" className={styles.onCounter} onClick={() => props.onOpen(it.slug)} aria-label={`دیدن «${it.title}»`}>
+                        <Image className={styles.onCounterArt} src={it.image.src} alt="" width={200} height={200} sizes="96px" />
+                      </button>
+                    </li>
+                  ),
               )}
-            </button>
+            </ul>
           )}
         </div>
 
@@ -231,51 +221,9 @@ export function FlavorMap(props: Props) {
           </p>
         </div>
 
-        {served && offer.length > 0 && (
-          <div className={styles.offer}>
-            <ul ref={deck} key={answers.join()} className={styles.deck} aria-label="پیشنهادهای بزرگمهر" onScroll={onDeck}>
-              {offer.map((it) => (
-                <ItemCard key={it.slug} item={it} emblem={emblemOf(it)} showPrices={props.showPrices} onOpen={props.onOpen} onAdd={props.onAdd} />
-              ))}
-            </ul>
-            {offer.length > 1 && (
-              <div className={styles.turns}>
-                <button type="button" className={`btn btn--ghost btn--round ${styles.turn}`} onClick={() => turn(at - 1)} disabled={at === 0} aria-label="قبلی">
-                  <Chevron back />
-                </button>
-                <span className={styles.count} aria-live="polite">
-                  {toFaDigits(at + 1)} از {toFaDigits(offer.length)}
-                </span>
-                <button type="button" className={`btn btn--ghost btn--round ${styles.turn}`} onClick={() => turn(at + 1)} disabled={at >= offer.length - 1} aria-label="بعدی">
-                  <Chevron />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* at the thumb: his question's three answers, or (served) what you said, to change it */}
-        <div className={styles.foot}>
-          {!served ? (
-            <>
-              <div className={styles.answers} role="group" aria-label={say}>
-                {ask.map((a, k) => (
-                  <button key={a.label} type="button" className={`btn btn--ghost ${styles.answer}`} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
-                    <Marks step={step} k={k} />
-                    <span className={styles.answerText}>
-                      <b>{a.label}</b>
-                      <small>{a.sub}</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {step > 0 && (
-                <button type="button" className={styles.link} onClick={() => go({ step: (step - 1) as Step })}>
-                  سؤال قبل
-                </button>
-              )}
-            </>
-          ) : (
+        {served && (
+          <div className={styles.results}>
+            {/* what you said, a tap takes you back to that question */}
             <div className={styles.said}>
               {[temp, strong, sweet].map(
                 (a, k) =>
@@ -290,8 +238,56 @@ export function FlavorMap(props: Props) {
                 از اول
               </button>
             </div>
-          )}
-        </div>
+            {three.length > 0 && (
+              <div className={rowStyles.sheet}>
+                <ul key={`${round}-${answers.join()}`} className={`${rowStyles.list} ${styles.deal}`} aria-label="پیشنهادهای بزرگمهر">
+                  {/* all three in the house dress («آبی کافه»), so his three read as one set, not three categories */}
+                  {three.map((it) => (
+                    <ItemRow key={it.slug} item={{ ...it, skin: undefined }} emblem={emblemOf(it)} showPrices={props.showPrices} onOpen={props.onOpen} onAdd={props.onAdd} />
+                  ))}
+                </ul>
+              </div>
+            )}
+            {rounds > 1 && (
+              <button
+                type="button"
+                className={`btn ${styles.more}`}
+                onClick={() => {
+                  // the next three, and back up to see them set on his counter
+                  setAt(at + 1)
+                  panel.current?.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
+                }}
+              >
+                {round === rounds - 1 ? 'از سه تای اول' : 'سه تای دیگه'}
+                <small>
+                  {toFaDigits(round + 1)} از {toFaDigits(rounds)}
+                </small>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* at the thumb: his question's three answers */}
+        {!served && (
+          <div className={styles.foot}>
+            <div className={styles.answers} role="group" aria-label={say}>
+              {ask.map((a, k) => (
+                <button key={a.label} type="button" className={`btn btn--ghost ${styles.answer}`} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
+                  <Marks step={step} k={k} />
+                  <span className={styles.answerText}>
+                    <b>{a.label}</b>
+                    <small>{a.sub}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {step > 0 && (
+              <button type="button" className={styles.link} onClick={() => go({ step: (step - 1) as Step })}>
+                سؤال قبل
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>,
     document.body,
@@ -355,15 +351,6 @@ function Pen() {
   return (
     <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M13.5 3.5l3 3L7 16H4v-3z" />
-    </svg>
-  )
-}
-
-/** next / previous in reading order: in Persian the next one is to the left */
-function Chevron({ back }: { back?: boolean }) {
-  return (
-    <svg className={styles.chevron} data-back={back || undefined} width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 4l-6 6 6 6" />
     </svg>
   )
 }

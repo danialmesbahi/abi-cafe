@@ -416,9 +416,9 @@ Four materials, each with one job and one share of a screen:
   it as a page of its own over the menu (a phone-wide panel on a desktop), a step in the history: its
   ×, Esc or the phone's back close it and the menu is where it was. He asks three questions in a
   speech bubble under him, each answered with one tap on a big key at the thumb (hot or cold, how
-  strong, how sweet; three dots for the step, «سؤال قبل»), then offers the nine closest drinks
-  (drinks only, never food) one at a time: the one in view stands on his counter and comes as the
-  menu's own card in a deck you swipe or turn («۲ از ۹»); the answers stay at the thumb as chips. A die for the undecided.
+  strong, how sweet; three dots for the step, «سؤال قبل»), then sets the three closest drinks
+  (drinks only, never food) on his counter; under his line come what you said (chips back to each
+  question) and the same three as the menu's own rows, and «سه تای دیگه» (of the closest nine). A die for the undecided.
   **The menu's windows are pieces of the table** («تکه‌ای از میز», `popups.module.css`): the item,
   the die's pick and the tray share one base. On top, the hero's own gingham cloth with its lace
   edge over the paper; what the window is about stands on the cloth with a soft table shadow (the

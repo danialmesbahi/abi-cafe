@@ -2,9 +2,9 @@
    On a phone it fills the screen, over the site's bar and the dock; on a wide screen it is a
    phone-wide panel over the dimmed menu. Top: the name, the step's dots and the ×; then Bozorgmehr behind his counter
    (the art in /brand/flavor: bozorgmehr-v8-ask, -serve, -face, his face traced from his photo), his
-   line in a speech bubble under him, and at the thumb his question's three answers, or (served) the
-   drink in view as the menu's card in a deck you swipe, and what you said as chips.
-   --line is where the countertop is in the art (from the top), so the drink stands on it. */
+   line in a speech bubble under him, and at the thumb his question's three answers; served, three
+   drinks on his counter, and under his line what you said as chips and the same three as the menu's
+   own rows. --line is where the countertop is in the art (from the top), so the drinks stand on it. */
 
 .sheet {
   position: fixed;
@@ -132,18 +132,33 @@
 .scene[data-served] .serve {
   opacity: 1;
 }
-/* the drink in view, standing on the countertop in front of him; a tap opens it */
-.onCounter {
+/* the three drinks, standing on the countertop in front of him, set down one after another; a tap
+   opens one */
+.counter {
   position: absolute;
-  left: 50%;
+  inset-inline: 6%;
   bottom: calc(100% - var(--line));
-  width: 26%;
-  translate: -50% 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.counter > li {
+  width: 21%;
+  animation: set 520ms var(--ease-stamp) both;
+  animation-delay: calc(var(--k) * 110ms + 200ms);
+}
+.onCounter {
+  display: block;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
-  animation: set 520ms var(--ease-stamp) both;
+  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 .onCounter:focus-visible {
@@ -162,17 +177,6 @@
     opacity: 0;
     transform: translateY(-14%) scale(0.8);
   }
-}
-.blank {
-  display: grid;
-  place-items: center;
-  width: 70%;
-  aspect-ratio: 1;
-  margin-inline: auto;
-  border-radius: 50%;
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: 0 0 0 2px var(--abi-900);
 }
 
 /* ───── his line, in a speech bubble under him, its tail up to him */
@@ -216,33 +220,23 @@
   }
 }
 
-/* ───── served: the drinks as the menu's cards, one in view at a time, swiped (or turned) */
-.offer {
-  flex: none;
-  container-type: inline-size;
-  margin-block-start: 12px;
-}
-.deck {
-  display: flex;
+/* ───── served: what you said, then the three as the menu's own rows, and three more */
+.results {
+  display: grid;
   gap: 12px;
-  margin: 0;
-  padding: 6px 19cqi 10px;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
 }
-.deck::-webkit-scrollbar {
-  display: none;
+.results > :global(*) {
+  margin-block: 0;
 }
-.deck > li {
-  flex: 0 0 62cqi;
-  scroll-snap-align: center;
+.deal > li {
   animation: deal 420ms var(--ease-stamp) both;
 }
-.deck > li:nth-child(2) {
+.deal > li:nth-child(2) {
   animation-delay: 60ms;
+}
+.deal > li:nth-child(3) {
+  animation-delay: 120ms;
 }
 @keyframes deal {
   from {
@@ -250,32 +244,14 @@
     transform: translateY(14px);
   }
 }
-.turns {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
+.more.more {
+  justify-self: center;
+  gap: 8px;
 }
-.turn.turn {
-  --btn-size: 44px;
-}
-.turn:disabled {
-  opacity: 0.35;
-}
-.count {
-  min-width: 4.5em;
-  text-align: center;
-  font-size: 0.86rem;
-  font-weight: 800;
-}
-.chevron[data-back] {
-  scale: -1 1;
-}
-[dir='ltr'] .chevron {
-  scale: -1 1;
-}
-[dir='ltr'] .chevron[data-back] {
-  scale: 1 1;
+.more small {
+  font-size: 0.74rem;
+  font-weight: 700;
+  opacity: 0.7;
 }
 
 /* ───── at the thumb: the three answers (or, served, what you said), at the bottom of the screen */
@@ -374,8 +350,8 @@
   .backdrop,
   .panel,
   .line,
-  .onCounter,
-  .deck > li {
+  .counter > li,
+  .deal > li {
     animation: none !important;
   }
   .serve,

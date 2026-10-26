@@ -4,7 +4,7 @@
 .section {
   position: relative;
   overflow: hidden;
-  padding-block: var(--s6) calc(var(--s6) + var(--s2));
+  padding-block: var(--s5);
   background:
     radial-gradient(1.4px 1.4px at 12% 9%, rgb(255 255 255 / 0.55), transparent),
     radial-gradient(1.2px 1.2px at 78% 6%, rgb(255 255 255 / 0.6), transparent),
@@ -34,31 +34,41 @@
   position: absolute;
   inset-block-start: var(--s4);
   inset-inline-end: max(var(--s3), calc(50% - 34rem));
-  width: 38px;
-  height: 38px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  box-shadow: 9px 7px 0 0 var(--cream);
+  box-shadow: 6px 5px 0 0 var(--cream);
   transform: rotate(20deg);
   opacity: 0.95;
 }
 
+/* on a phone the section stays short: the title, then a small phone beside what the app opens
+   into, then the steps; on a wide screen the big phone stands beside all of it */
 .grid {
   display: grid;
-  grid-template-areas: 'head' 'phone' 'text';
-  gap: var(--s4);
-  justify-items: center;
-  text-align: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'head head' 'phone inside' 'text text';
+  gap: var(--s3);
+  align-items: center;
+  text-align: start;
 }
 @media (min-width: 820px) {
+  .section {
+    padding-block: var(--s6) calc(var(--s6) + var(--s2));
+  }
+  .moon {
+    width: 38px;
+    height: 38px;
+    box-shadow: 9px 7px 0 0 var(--cream);
+  }
   .grid {
     grid-template-columns: auto minmax(0, 30rem);
-    grid-template-areas: 'phone head' 'phone text';
-    grid-template-rows: auto 1fr;
+    grid-template-areas: 'phone head' 'phone inside' 'phone text';
+    grid-template-rows: auto auto 1fr;
     justify-content: center;
+    align-items: start;
     column-gap: var(--s6);
     row-gap: var(--s3);
-    justify-items: start;
-    text-align: start;
   }
   .head {
     align-self: end;
@@ -79,7 +89,7 @@
 }
 .title {
   margin: 0;
-  font-size: clamp(2.1rem, 7vw, 2.9rem);
+  font-size: clamp(1.75rem, 7vw, 2.9rem);
   line-height: 1.25;
   color: var(--cream);
   text-wrap: balance;
@@ -91,6 +101,12 @@
   font-size: var(--step-0);
   line-height: 1.9;
 }
+@media (max-width: 819px) {
+  .lede {
+    font-size: 0.92rem;
+    line-height: 1.8;
+  }
+}
 
 /* the phone: a dark body with its keys on the edges; on the screen the harbour at night, the
    lock-screen clock and Abi's icon in a row of the visitor's own apps */
@@ -99,6 +115,7 @@
   position: relative;
   width: 244px;
   aspect-ratio: 244 / 496;
+  zoom: 0.5;
   padding: 9px;
   border-radius: 46px;
   background: linear-gradient(160deg, #1d2560, #0a0d26 40%, #0a0d26 70%, #1a2156);
@@ -107,6 +124,11 @@
     0 0 0 1px rgb(0 0 0 / 0.4),
     0 50px 70px -36px #000,
     0 0 120px -20px rgb(111 165 212 / 0.35);
+}
+@media (min-width: 820px) {
+  .phone {
+    zoom: 1;
+  }
 }
 /* power key on one edge, the volume keys on the other */
 .phone::before,
@@ -258,41 +280,30 @@
   min-width: 0;
 }
 
-/* what the app opens straight into: three columns between hairlines, no boxes */
+/* what the app opens straight into: on a phone a column of rows between hairlines beside the
+   small phone; on a wide screen three columns between hairlines */
 .inside {
+  grid-area: inside;
   list-style: none;
   margin: 0;
-  padding: var(--s2) 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: min(100%, 28rem);
-  border-block: 1px solid rgb(255 255 255 / 0.12);
+  width: 100%;
 }
 .inside li {
   display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.2rem;
-  padding-inline: 0.5rem;
-  text-align: center;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.7rem;
+  align-items: center;
+  padding-block: 0.6rem;
 }
 .inside li + li {
-  border-inline-start: 1px solid rgb(255 255 255 / 0.12);
-}
-.inside b {
-  color: var(--cream-soft);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-.inside small {
-  color: var(--abi-300);
-  font-size: 0.75rem;
-  line-height: 1.6;
+  border-block-start: 1px solid rgb(255 255 255 / 0.12);
 }
 .inside svg {
+  grid-row: span 2;
   width: 22px;
   height: 22px;
-  margin-block-end: 0.3rem;
   fill: none;
   stroke: var(--saffron);
   stroke-width: 1.7;
@@ -302,14 +313,42 @@
 .inside svg circle[fill] {
   fill: var(--saffron);
 }
+.inside b {
+  color: var(--cream-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.inside small {
+  color: var(--abi-300);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
 @media (min-width: 820px) {
+  .inside {
+    grid-template-columns: repeat(3, 1fr);
+    width: min(100%, 28rem);
+    padding-block: var(--s2);
+    border-block: 1px solid rgb(255 255 255 / 0.12);
+  }
   .inside li {
+    grid-template-columns: none;
+    align-content: start;
     justify-items: start;
-    text-align: start;
+    gap: 0.2rem;
+    padding-block: 0;
     padding-inline: var(--s2);
   }
   .inside li:first-child {
     padding-inline-start: 0;
+  }
+  .inside li + li {
+    border-block-start: 0;
+    border-inline-start: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .inside svg {
+    grid-row: auto;
+    margin-block-end: 0.3rem;
   }
 }
 
@@ -319,7 +358,11 @@
   width: 100%;
   min-height: 3.6rem;
   display: grid;
-  justify-items: inherit;
+}
+@media (min-width: 820px) {
+  .act {
+    justify-items: start;
+  }
 }
 .steps {
   list-style: none;
@@ -327,7 +370,8 @@
   padding: 0;
   display: grid;
   gap: var(--s0);
-  width: min(100%, 26rem);
+  width: 100%;
+  max-width: 26rem;
   text-align: start;
 }
 .steps li {

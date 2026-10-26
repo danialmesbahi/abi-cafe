@@ -119,19 +119,19 @@ export function HomeInstall() {
           </div>
         </div>
 
-        <div className={styles.text}>
-          <ul className={styles.inside} aria-label="در اپ آبی">
-            {INSIDE.map((f) => (
-              <li key={f.say}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {f.icon}
-                </svg>
-                <b>{f.say}</b>
-                <small>{f.sub}</small>
-              </li>
-            ))}
-          </ul>
+        <ul className={styles.inside} aria-label="در اپ آبی">
+          {INSIDE.map((f) => (
+            <li key={f.say}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {f.icon}
+              </svg>
+              <b>{f.say}</b>
+              <small>{f.sub}</small>
+            </li>
+          ))}
+        </ul>
 
+        <div className={styles.text}>
           <div className={styles.act} aria-live="polite">
             {state === 'prompt' && (
               <button type="button" className="btn btn--big btn--cream" onClick={install}>

@@ -196,7 +196,7 @@ export function FlavorMap(props: Props) {
         </header>
 
         <div className={styles.scene} data-served={served || undefined}>
-          <Image className={styles.pose} src={`${ART}-ask.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" priority />
+          <Image className={styles.pose} src={`${ART}-ask.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" priority data-tide-on />
           <Image className={`${styles.pose} ${styles.serve}`} src={`${ART}-serve.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" />
           {/* only drinks with their drawing stand on the counter (one still waiting for it is in the rows) */}
           {served && three.some((it) => it.image) && (

@@ -3,9 +3,12 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
-/** Pictures that may arrive late: lazy ones (the site), or every one but a high-priority one (the staff rooms). */
-const LAZY = 'img[loading="lazy"]'
-const ANY = 'img:not([fetchpriority="high"])'
+/** Pictures that may arrive late: lazy ones (the site), or every one but a high-priority one (the staff rooms),
+ *  and, eager or not, a media-library picture (the first cards) or one a component marks with data-tide-on
+ *  (on it or a box around it): those hold their box with the tide until they land. */
+const MARKED = '[data-tide-on] img, img[data-tide-on], img[src*="api/media"]:not([fetchpriority="high"]), img[src*="api%2Fmedia"]:not([fetchpriority="high"])'
+const LAZY = `img[loading="lazy"], ${MARKED}`
+const ANY = `img:not([fetchpriority="high"]), ${MARKED}`
 /** Blocks that rise into view, and lists whose rows rise one after another. */
 const REVEAL = '[data-reveal]'
 /** Pictures from the media library (directly, or through next/image). */
@@ -40,6 +43,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
     const motion = !still()
     let mounted = false
 
+    // the picture comes up over its tide while the tide drains from under it, then both marks go
     const landed = (img: HTMLImageElement) => {
       if (img.dataset.settle !== 'wait') return
       img.dataset.settle = 'arrive'
@@ -47,7 +51,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
         if (img.dataset.settle !== 'arrive') return
         delete img.dataset.settle
         delete img.dataset.tide
-      }, 700)
+      }, 560)
     }
     const onLoad = (e: Event) => {
       if (e.target instanceof HTMLImageElement) landed(e.target)
@@ -57,9 +61,10 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       // next/image's own blurred placeholder, or a picture that already moves by itself
       if (img.style.backgroundImage || getComputedStyle(img).animationName !== 'none') return
       img.dataset.settle = 'wait'
-      // a guest's or the café's own picture (an item, a voice's photo, a sleeve) holds its box with
-      // the tide; the house's drawn pieces (season layers, footer art) just fade in when they land
-      if (MEDIA.test(img.getAttribute('src') ?? '')) img.dataset.tide = ''
+      // a guest's or the café's own picture (an item, a voice's photo, a sleeve), or one a component
+      // marks (a meal's table, the Bozorgmehr scene), holds its box with the tide; the house's drawn
+      // pieces that float free (season layers, footer art) just fade in when they land
+      if (MEDIA.test(img.getAttribute('src') ?? '') || img.closest('[data-tide-on]')) img.dataset.tide = ''
     }
 
     // 'in' carries the rise's transition; 'there' hands the block back its own transitions (a hover)
@@ -111,7 +116,8 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       if (!fresh) kids.forEach((k, j) => k.dataset.shown && (last = j))
       let i = 0
       kids.forEach((kid, j) => {
-        if (!kid.dataset.shown) watchReveal(kid, i++, fresh || (last >= 0 && j > last))
+        // a row still waiting is watched anew too (the effect ran again, as in React's strict mode)
+        if (!kid.dataset.shown || kid.dataset.shown === 'wait') watchReveal(kid, i++, fresh || (last >= 0 && j > last))
       })
     }
 

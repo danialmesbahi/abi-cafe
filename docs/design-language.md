@@ -115,10 +115,13 @@ Four materials, each with one job and one share of a screen:
   wherever its content is at the top, slides away when pulled far or flicked, or springs back. The
   page behind an open sheet holds still, and the header stays as it was under it.
 - **Arrival** (`ui/SiteMotion.tsx`, public site only): a lazy picture fades in when it lands; one
-  from the media library (an item, a guest's photo) holds its box meanwhile with the tide
-  (sky-tinted paper whose rows of waves drift while a light passes over from the start side, so it
-  reads as «on its way»; still with reduced motion), never a grey shimmer. Eager pictures (the
-  hero, the first cards) are never touched. Blocks marked `data-reveal`, and the rows of a
+  from the media library (an item, a guest's photo; the first cards too, eager or not) or one a
+  component marks `data-tide-on` (a meal's table banner, the Bozorgmehr scene) holds its box
+  meanwhile with the tide: sky-tinted paper with one small three-wave mark at its centre while a
+  light passes over from the start side, so the box reads at once as «a picture on its way» (still
+  with reduced motion), never lined paper, a grey shimmer or an empty card. When it lands the
+  picture comes up over the tide while the tide drains from under it. The hero's own drawings
+  (high priority) are never touched. Blocks marked `data-reveal`, and the rows of a
   `data-reveal-kids` list, rise into place as they come into view (only those that start below
   the fold; rows a «more» key adds rise in turn). A list that mounts anew (a new tab or order:
   key the list by it) deals its rows in one after another; rows that stand in for others in the

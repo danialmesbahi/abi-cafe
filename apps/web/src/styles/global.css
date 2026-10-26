@@ -603,8 +603,10 @@ button:hover .arrow--fwd {
 }
 
 /* Arrival (ui/SiteMotion.tsx). A lazy picture fades in when it lands; one from the media library
-   meanwhile holds its box with the tide: sky-tinted paper whose rows of waves drift while a light
-   passes over them from the start side, so it reads as «on its way» (still, with reduced motion).
+   (eager ones too, the first cards) or marked data-tide-on meanwhile holds its box with the tide: sky-tinted paper with one small
+   wave mark at its heart and a light passing over from the start side, so the box reads at once
+   as «a picture on its way», never as lined paper or an empty card (still, with reduced motion).
+   When it lands the picture comes up over the tide while the tide drains from under it.
    Blocks marked data-reveal (and rows of a data-reveal-kids list) that start below the fold rise
    into place; after a link, the next page settles in. Opacity, transform and the tide's background
    only. The rise is a keyframe animation with !important on its waiting state, so a block's own
@@ -613,12 +615,25 @@ button:hover .arrow--fwd {
   to {
     background-position:
       100% 0,
-      -48px 0;
+      center;
   }
 }
 @keyframes land {
   from {
-    opacity: 0.15;
+    opacity: 0;
+  }
+}
+@keyframes land-soft {
+  from {
+    opacity: 0.5;
+  }
+}
+@keyframes tide-drain {
+  to {
+    background-color: transparent;
+    background-size:
+      300% 100%,
+      0 0;
   }
 }
 @keyframes shown {
@@ -632,12 +647,12 @@ button:hover .arrow--fwd {
     opacity: 0.4;
   }
 }
-img[data-tide][data-settle='wait'] {
+img[data-tide] {
   background:
-    linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.7) 50%, transparent 58%) 0 0 / 300% 100% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='26'%3E%3Cpath d='M0 13c6 0 6-4 12-4s6 4 12 4 6-4 12-4 6 4 12 4' fill='none' stroke='%2382acd6' stroke-width='1.4' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E")
-      0 0 / 48px 26px,
-    color-mix(in oklab, var(--abi-100) 60%, var(--paper));
+    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%) 0 0 / 300% 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cg fill='none' stroke='%235f8fc4' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3' opacity='.35'/%3E%3Cpath d='M4 15c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3' opacity='.6'/%3E%3Cpath d='M4 22c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3'/%3E%3C/g%3E%3C/svg%3E")
+      center / clamp(28px, 22%, 44px) auto no-repeat,
+    color-mix(in oklab, var(--abi-100) 55%, var(--paper));
 }
 [data-shown='wait'] {
   opacity: 0 !important;
@@ -645,10 +660,15 @@ img[data-tide][data-settle='wait'] {
 }
 @media (prefers-reduced-motion: no-preference) {
   img[data-tide][data-settle='wait'] {
-    animation: tide 1.6s var(--ease-light) infinite;
+    animation: tide 1.8s var(--ease-light) infinite;
   }
   img[data-settle='arrive'] {
-    animation: land 520ms var(--ease-light) both;
+    animation: land 420ms var(--ease-light) both;
+  }
+  img[data-tide][data-settle='arrive'] {
+    animation:
+      land-soft 420ms var(--ease-light) both,
+      tide-drain 480ms var(--ease-light) both;
   }
   [data-shown='in'] {
     animation: shown 640ms var(--ease-slide) calc(var(--shown-i, 0) * 70ms) both !important;

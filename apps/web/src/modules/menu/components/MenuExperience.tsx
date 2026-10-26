@@ -908,7 +908,7 @@ export function MenuExperience({
                   {grouped && (
                     <header id={`meal-${g.key}`} className={styles.mealHead} data-closed={closed || undefined}>
                       {MEAL_ART[g.key] && (
-                        <span className={styles.mealArt} aria-hidden="true">
+                        <span className={styles.mealArt} aria-hidden="true" data-tide-on>
                           {/* already cut to two sizes (800w, 1600w), so the browser takes them as they are */}
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={`${MEAL_ART[g.key]}-1.webp`} srcSet={`${MEAL_ART[g.key]}-1-sm.webp 800w, ${MEAL_ART[g.key]}-1.webp 1600w`} sizes="(min-width: 1000px) 60rem, 100vw" alt="" width={1600} height={533} loading="lazy" decoding="async" />

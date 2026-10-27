@@ -617,6 +617,14 @@ Four materials, each with one job and one share of a screen:
   then the section's mark on a 40px tile of its ink, its name in Vazirmatn (about 1.2rem, 800,
   no display face) and one quiet line under it, at most two lines; the room's own keys sit at
   the end. No big titles: the room's own world starts right under it.
+- **«نظرسنجی‌ها»** (`rooms/surveys/SurveyDesk.tsx`): laid out like «امروز», with nothing of its own
+  but the counter's: a side that stays put (the search field, four status keys with counts, the list
+  as the side panel's rows with a status dot in the runner's teal, the count of answers and this
+  week's) and beside it the survey in hand: its name, the one cream key «ویرایش پرسش‌ها»,
+  the status as a three-way track, the QR on white with the short link and night keys (`.cBtn`),
+  three quiet cells, then one card per question (bars in sky, the leading answer in saffron;
+  ratings as an average and columns; written answers as night notes). On phones the list is the
+  page and a survey opens over it. Writing the questions is a night sheet in three groups.
 - **The way in and «من»**: the sign-in is one night card (the café's mark, a greeting beside a
   small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
   are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white

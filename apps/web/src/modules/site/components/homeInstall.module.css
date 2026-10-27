@@ -29,17 +29,41 @@
   display: none;
 }
 
-/* a crescent over the harbour, as in the hero's night */
+/* a crescent over the harbour, as in the hero's night: the lit sliver with a few worn seas and
+   craters, a soft terminator, the rest of the disc faintly there in earthshine, and a cream glow */
 .moon {
+  --d: 26px;
+  --crater: color-mix(in oklab, var(--cream) 84%, var(--abi-950));
   position: absolute;
   inset-block-start: var(--s4);
   inset-inline-end: max(var(--s3), calc(50% - 34rem));
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  box-shadow: 6px 5px 0 0 var(--cream);
+  width: var(--d);
+  height: var(--d);
   transform: rotate(20deg);
-  opacity: 0.95;
+  filter: drop-shadow(0 0 calc(var(--d) * 0.18) color-mix(in oklab, var(--cream) 45%, transparent))
+    drop-shadow(0 0 calc(var(--d) * 0.6) color-mix(in oklab, var(--cream) 18%, transparent));
+}
+.moon::before,
+.moon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+/* the dark of the moon, only just seen against the night */
+.moon::before {
+  background: radial-gradient(circle at 60% 60%, color-mix(in oklab, var(--abi-400) 10%, transparent), color-mix(in oklab, var(--abi-400) 4%, transparent) 70%);
+}
+/* the lit crescent: the full face, cut by the earth's shadow from the top corner */
+.moon::after {
+  background:
+    radial-gradient(circle at 66% 86%, var(--crater) 0 3%, transparent 7%),
+    radial-gradient(circle at 89% 58%, var(--crater) 0 2%, transparent 5%),
+    radial-gradient(ellipse 15% 10% at 80% 74%, color-mix(in oklab, var(--crater) 75%, transparent), transparent),
+    radial-gradient(ellipse 9% 14% at 90% 66%, color-mix(in oklab, var(--crater) 45%, transparent), transparent),
+    radial-gradient(ellipse 12% 8% at 72% 84%, color-mix(in oklab, var(--crater) 40%, transparent), transparent),
+    radial-gradient(circle at 74% 72%, var(--cream-soft) 0 22%, var(--cream) 58%, color-mix(in oklab, var(--cream) 88%, var(--abi-950)) 100%);
+  mask: radial-gradient(circle calc(var(--d) * 0.5) at 33% 33%, transparent 92%, #000 100%);
 }
 
 /* on a phone the section stays short: the title, then a small phone beside what the app opens
@@ -57,9 +81,7 @@
     padding-block: var(--s6) calc(var(--s6) + var(--s2));
   }
   .moon {
-    width: 38px;
-    height: 38px;
-    box-shadow: 9px 7px 0 0 var(--cream);
+    --d: 38px;
   }
   .grid {
     grid-template-columns: auto minmax(0, 30rem);

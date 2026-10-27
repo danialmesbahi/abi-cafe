@@ -114,22 +114,49 @@ Four materials, each with one job and one share of a screen:
   from the bottom goes back down when pulled, as in a phone's own apps: it follows the finger from
   wherever its content is at the top, slides away when pulled far or flicked, or springs back. The
   page behind an open sheet holds still, and the header stays as it was under it.
-- **Arrival** (`ui/SiteMotion.tsx`, public site only): a lazy picture fades in when it lands; one
-  from the media library (an item, a guest's photo; the first cards too, eager or not) or one a
-  component marks `data-tide-on` (a meal's table banner, the Bozorgmehr scene) holds its box
-  meanwhile with the tide: sky-tinted paper with one small three-wave mark at its centre while a
-  light passes over from the start side, so the box reads at once as «a picture on its way» (still
-  with reduced motion), never lined paper, a grey shimmer or an empty card. When it lands the
-  picture comes up over the tide while the tide drains from under it. The hero's own drawings
-  (high priority) are never touched. Blocks marked `data-reveal`, and the rows of a
-  `data-reveal-kids` list, rise into place as they come into view (only those that start below
-  the fold; rows a «more» key adds rise in turn). A list that mounts anew (a new tab or order:
-  key the list by it) deals its rows in one after another; rows that stand in for others in the
-  same list (a search narrowing) just appear, so typing never flickers. The rise is a keyframe
-  animation, so a block's own transition or hover can't swallow it. After a link the next page settles in
-  (opacity only). Rows rise everywhere a list grows (menu cards, journal, voices, surveys). The
-  staff rooms get the same arrival for every picture (not only lazy ones) and the page settling
-  in, but nothing rises there. No page-wide loading screens anywhere.
+- **Arrival and the skeleton** (`ui/SiteMotion.tsx`, `ui/Skeleton.tsx`, global.css → «arrival»):
+  one look for everything on its way, the site and the staff rooms alike: sky-tinted paper
+  (`--skel-paper`), one thin wave across a picture's lower third (`--skel-wave`) and a light
+  passing over from the start side (still, with reduced motion). It reads at once as «on its way»,
+  never lined paper, a grey shimmer or an empty card. Three shapes only: a picture (`.skel-pic`,
+  or a picture already in the page), a block (`.skel-block`: a card, a panel, no wave) and a line
+  of words (`.skel-line`). The staff rooms' night re-tints the four `--skel-*` values on its
+  raised layer; nothing else sets its own skeleton colours, and no surface invents its own loader.
+  - A frame marked `data-tide-on` (the menu's cards, rows, item sheet and its «more» thumbs, a
+    meal's table banner) holds the skeleton itself, behind its picture, in the frame's own shape,
+    so it is the same for every item whatever its skin, and moving a drawing in its frame
+    (`inkCenter.ts`) or setting it down (the item sheet) never moves the skeleton. A picture marked
+    itself (the Bozorgmehr scene) or from the media library (a voice's photo) holds its own box. A
+    picture whose source changes in place (the sheet going to the next item) waits again.
+  - When it lands the picture comes up over the skeleton while the skeleton drains from under it.
+    A lazy drawing that floats free (season layers, footer art) just fades in. The hero's own
+    drawings (high priority) are never touched.
+  - A whole page's outline (`loading.tsx` in the staff rooms, `PageLoading`) is built from the same
+    three shapes laid out as the page will be, and only fades in if the page takes a moment
+    (`.skel-wait`), so a quick page never flashes.
+  - Blocks marked `data-reveal`, and the rows of a `data-reveal-kids` list, rise into place as they
+    come into view (only those that start below the fold; rows a «more» key adds rise in turn). A
+    list that mounts anew (a new tab or order: key the list by it) deals its rows in one after
+    another; rows that stand in for others in the same list (a search narrowing) just appear, so
+    typing never flickers. The rise is a keyframe animation, so a block's own transition or hover
+    can't swallow it. After a link the next page settles in (opacity only). Rows rise everywhere a
+    list grows (menu cards, journal, voices, surveys). The staff rooms get the same arrival for
+    every picture (not only lazy ones) and the page settling in, but nothing rises there. No
+    page-wide loading screens on the site.
+- **Loading (the standing rule: the first screen is instant)**:
+  - Only what is in the first screen loads eagerly: the hero's drawing (`fetchPriority="high"`)
+    and nothing else on a phone. Every other picture is `loading="lazy"` (next/image is lazy
+    unless given `priority`/`preload`), with `width`/`height` or a sized box, so layout shift stays
+    0. A picture that only appears after a tap (the item sheet) loads eagerly at that moment, at
+    high priority, inside its skeleton frame, never as `priority` on a page-level preload.
+  - Never make the first cards of a list eager «to be safe»: on a phone they start below the
+    menu's head, and a lazy picture in view loads at once anyway.
+  - Every picture that holds a box (an item, a photo, a scene, a banner) waits in the skeleton,
+    never in an empty or white box; new components mark their frame `data-tide-on`.
+  - Pages are static or ISR, so their data is in the first HTML; rooms that are read live (the
+    staff rooms) have a `loading.tsx` outline. A new room gets one in the same commit.
+  - Judge it on the production build (`npm run preview:main`), on a phone-sized window, with the
+    images held back if need be: no eager picture below the fold, CLS 0.
 - **Phones first**: every control is at least 44px, sticky UI follows the header's state,
   and Safari/WebKit is part of the test suite (`--project=iphone`).
 - **Every button is a key** (the hero's keys, `src/ui/HeroLinks`, are the model): a face on a

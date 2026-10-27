@@ -136,7 +136,7 @@ function Tile({ way }: { way: Exclude<Way, { key: 'map' }> }) {
           {/* the café's real page, opened: its picture in the story ring, its name, what it is, its counts */}
           <div className={styles.profile}>
             <span className={styles.ring}>
-              <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={96} height={96} decoding="async" />
+              <img src={way.avatar ?? '/brand/logo-mark.svg'} alt="" width={96} height={96} loading="lazy" decoding="async" />
             </span>
             <p className={styles.who}>
               <b>{way.name ?? 'کافه آبی'}</b>

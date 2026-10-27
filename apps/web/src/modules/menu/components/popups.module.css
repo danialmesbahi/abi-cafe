@@ -87,6 +87,10 @@
   aspect-ratio: 1;
   max-width: 78vw;
 }
+.art[data-tide]::before {
+  /* the item sheet's picture on its way: the skeleton in the drawing's own square */
+  border-radius: var(--r-3);
+}
 .art img {
   position: relative;
   z-index: 1;

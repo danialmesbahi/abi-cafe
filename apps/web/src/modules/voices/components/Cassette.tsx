@@ -74,7 +74,7 @@ export function Cassette({
             {photo && (
               <span className={styles.photo} aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo} alt="" draggable={false} decoding="async" />
+                <img src={photo} alt="" draggable={false} loading="lazy" decoding="async" />
               </span>
             )}
             <span className={styles.words}>

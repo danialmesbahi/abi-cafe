@@ -4,8 +4,8 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
 /** Pictures that may arrive late: lazy ones (the site), or every one but a high-priority one (the staff rooms),
- *  and, eager or not, a media-library picture (the first cards) or one a component marks with data-tide-on
- *  (on it or a box around it): those hold their box with the tide until they land. */
+ *  and, eager or not, a media-library picture or one a component marks with data-tide-on (on it, or on the
+ *  frame around it): those hold their box with the skeleton until they land. */
 const MARKED = '[data-tide-on] img, img[data-tide-on], img[src*="api/media"]:not([fetchpriority="high"]), img[src*="api%2Fmedia"]:not([fetchpriority="high"])'
 const LAZY = `img[loading="lazy"], ${MARKED}`
 const ANY = `img:not([fetchpriority="high"]), ${MARKED}`
@@ -19,10 +19,13 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 
 /**
  * The site's own life (global.css → «arrival»), mounted once in each root layout:
- * - a lazy picture still on its way fades in when it lands; a media-library picture (an item, a
- *   guest's photo) meanwhile shows a faint blue tide (img[data-tide]) in the box it already
- *   holds; pictures already there, or eager ones (the hero, the first cards), are never touched,
- *   so nothing waits on this and nothing shifts;
+ * - a lazy picture still on its way fades in when it lands; a media-library picture (a guest's
+ *   photo) meanwhile shows the skeleton (img[data-tide]) in the box it already holds, and a picture
+ *   in a frame marked data-tide-on (the menu's cards, rows and item sheet) leaves the skeleton to
+ *   the frame (data-tide="box"), so moving the drawing in its frame never moves the skeleton. A
+ *   picture whose source changes in place (the item sheet going to the next item) waits again.
+ *   Pictures already there, or high-priority ones (the hero), are never touched, so nothing waits
+ *   on this and nothing shifts;
  * - blocks marked data-reveal (and the rows of a data-reveal-kids list) that start below the fold
  *   rise into place when they come into view; a list that arrives whole (a new tab of it) deals its
  *   rows in one after another, rows added at its end (a «more» key) rise in turn, and rows that
@@ -43,11 +46,20 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
     const motion = !still()
     let mounted = false
 
-    // the picture comes up over its tide while the tide drains from under it, then both marks go
+    // the frame whose skeleton a picture is waiting in (data-tide="box")
+    const frames = new WeakMap<HTMLImageElement, HTMLElement>()
+    // the picture comes up over its skeleton while the skeleton drains from under it, then the marks go
+    // (a framed picture that moves by itself, as the item sheet's is set down, keeps its own motion:
+    // only its frame's skeleton drains)
     const landed = (img: HTMLImageElement) => {
-      if (img.dataset.settle !== 'wait') return
-      img.dataset.settle = 'arrive'
+      const s = img.dataset.settle
+      if (s !== 'wait' && s !== 'framed') return
+      img.dataset.settle = s === 'wait' ? 'arrive' : 'landed'
+      const frame = frames.get(img)
+      if (frame?.dataset.tide === 'box') frame.dataset.tide = 'drain'
       window.setTimeout(() => {
+        if (frame?.dataset.tide === 'drain') delete frame.dataset.tide
+        if (img.dataset.settle === 'landed') delete img.dataset.settle
         if (img.dataset.settle !== 'arrive') return
         delete img.dataset.settle
         delete img.dataset.tide
@@ -58,13 +70,29 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
     }
     const watchImg = (img: HTMLImageElement) => {
       if (img.complete || img.dataset.settle || img.closest('[data-settle-off]')) return
-      // next/image's own blurred placeholder, or a picture that already moves by itself
-      if (img.style.backgroundImage || getComputedStyle(img).animationName !== 'none') return
-      img.dataset.settle = 'wait'
-      // a guest's or the café's own picture (an item, a voice's photo, a sleeve), or one a component
-      // marks (a meal's table, the Bozorgmehr scene), holds its box with the tide; the house's drawn
-      // pieces that float free (season layers, footer art) just fade in when they land
-      if (MEDIA.test(img.getAttribute('src') ?? '') || img.closest('[data-tide-on]')) img.dataset.tide = ''
+      // next/image's own blurred placeholder
+      if (img.style.backgroundImage) return
+      const frame = img.parentElement?.closest<HTMLElement>('[data-tide-on]')
+      const framed = frame && !img.hasAttribute('data-tide-on') && !img.hasAttribute('aria-hidden')
+      // a picture that already moves by itself: only a frame around it can wait for it
+      const moving = getComputedStyle(img).animationName !== 'none'
+      if (moving && !framed) return
+      img.dataset.settle = moving ? 'framed' : 'wait'
+      // a picture in a marked frame (an item's card, row or sheet, a meal's table) leaves the skeleton
+      // to its frame; one marked itself (the Bozorgmehr scene) or from the media library (a voice's
+      // photo, a sleeve) holds its own box with it; the house's drawn pieces that float free (season
+      // layers, which are aria-hidden, footer art) just fade in when they land
+      if (framed && frame) {
+        frames.set(img, frame)
+        frame.dataset.tide = 'box'
+      } else if (img.hasAttribute('data-tide-on') || (!frame && MEDIA.test(img.getAttribute('src') ?? ''))) img.dataset.tide = ''
+    }
+    // the same <img> given another picture (React keeps the element): it waits again
+    const resrc = (img: HTMLImageElement) => {
+      if (img.complete || !img.matches(LATE)) return
+      delete img.dataset.settle
+      delete img.dataset.tide
+      watchImg(img)
     }
 
     // 'in' carries the rise's transition; 'there' hands the block back its own transitions (a hover)
@@ -142,11 +170,14 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       }
     })
     mo.observe(document.body, { childList: true, subtree: true })
+    const srcs = new MutationObserver((records) => records.forEach((r) => r.target instanceof HTMLImageElement && resrc(r.target)))
+    srcs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['src'] })
     document.addEventListener('load', onLoad, true)
     document.addEventListener('error', onLoad, true)
 
     return () => {
       mo.disconnect()
+      srcs.disconnect()
       io?.disconnect()
       document.removeEventListener('load', onLoad, true)
       document.removeEventListener('error', onLoad, true)

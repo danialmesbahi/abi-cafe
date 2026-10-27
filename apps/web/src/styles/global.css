@@ -16,6 +16,13 @@
   color-scheme: light;
   --header-h: 56px;
   --header-space: 78px;
+  /* the skeleton (see «arrival» below): one look for every picture, block and line on its way.
+     Paper tinted with the sky, one thin wave across a picture's lower third, a light passing over.
+     The staff rooms' night re-tints these four (counter.module.css); nothing else sets its own. */
+  --skel-paper: color-mix(in oklab, var(--abi-100) 62%, var(--paper));
+  --skel-line: color-mix(in oklab, var(--abi-100) 78%, var(--paper));
+  --skel-light: rgb(255 255 255 / 0.6);
+  --skel-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10q12.5-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0' fill='none' stroke='%2398bfe2' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
 *,
@@ -602,20 +609,25 @@ button:hover .arrow--fwd {
   }
 }
 
-/* Arrival (ui/SiteMotion.tsx). A lazy picture fades in when it lands; one from the media library
-   (eager ones too, the first cards) or marked data-tide-on meanwhile holds its box with the tide: sky-tinted paper with one small
-   wave mark at its heart and a light passing over from the start side, so the box reads at once
-   as «a picture on its way», never as lined paper or an empty card (still, with reduced motion).
-   When it lands the picture comes up over the tide while the tide drains from under it.
+/* Arrival (ui/SiteMotion.tsx) and the skeleton (ui/Skeleton.tsx). One look for everything on
+   its way, the public site and the staff rooms alike, so a box always reads «on its way», never as
+   lined paper, a grey shimmer or an empty card:
+   - a picture (img[data-tide], or .skel-pic for one not in the page yet) holds its box with sky-
+     tinted paper, one thin wave across its lower third and a light passing over from the start side
+     (still, with reduced motion). When it lands it comes up over the skeleton while the skeleton
+     drains from under it. A lazy picture that has no box of its own (a drawing that floats free)
+     just fades in;
+   - a block (.skel-block: a card, a panel) is the same paper without the wave, a line of text
+     (.skel-line) a rounded bar of it; a whole outline (.skel-wait) only fades in if it takes a moment.
    Blocks marked data-reveal (and rows of a data-reveal-kids list) that start below the fold rise
-   into place; after a link, the next page settles in. Opacity, transform and the tide's background
+   into place; after a link, the next page settles in. Opacity, transform and the skeleton's background
    only. The rise is a keyframe animation with !important on its waiting state, so a block's own
    transition or transform (a module's hover) can never swallow it. */
 @keyframes tide {
   to {
     background-position:
       100% 0,
-      center;
+      50% 68%;
   }
 }
 @keyframes land {
@@ -636,6 +648,16 @@ button:hover .arrow--fwd {
       0 0;
   }
 }
+@keyframes skel-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skel-out {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes shown {
   from {
     opacity: 0;
@@ -647,19 +669,60 @@ button:hover .arrow--fwd {
     opacity: 0.4;
   }
 }
-img[data-tide] {
+img[data-tide],
+.skel-pic,
+[data-tide='box']::before,
+[data-tide='drain']::before {
   background:
-    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%) 0 0 / 300% 100% no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cg fill='none' stroke='%235f8fc4' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 8c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3' opacity='.35'/%3E%3Cpath d='M4 15c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3' opacity='.6'/%3E%3Cpath d='M4 22c4 0 4-3 8-3s4 3 8 3 4-3 8-3 4 3 8 3'/%3E%3C/g%3E%3C/svg%3E")
-      center / clamp(28px, 22%, 44px) auto no-repeat,
-    color-mix(in oklab, var(--abi-100) 55%, var(--paper));
+    linear-gradient(105deg, transparent 38%, var(--skel-light) 50%, transparent 62%) 0 0 / 300% 100% no-repeat,
+    var(--skel-wave) 50% 68% / 100% clamp(8px, 9%, 18px) no-repeat,
+    var(--skel-paper);
+}
+/* a frame marked data-tide-on holds the skeleton itself, behind its picture (the menu's cards, rows
+   and item sheet): the picture is free to be moved and grown into its frame (inkCenter.ts) and the
+   skeleton stays the frame's own size and shape, the same for every item */
+[data-tide='box'],
+[data-tide='drain'] {
+  isolation: isolate;
+}
+[data-tide='box']::before,
+[data-tide='drain']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.skel-pic,
+.skel-block,
+.skel-line {
+  display: block;
+  border-radius: var(--r-2);
+}
+.skel-block {
+  background: linear-gradient(105deg, transparent 38%, var(--skel-light) 50%, transparent 62%) 0 0 / 300% 100% no-repeat, var(--skel-paper);
+}
+/* with reduced motion it still waits (the global rule only shortens it), so a quick page never flashes */
+.skel-wait {
+  animation: skel-in 320ms ease-out 260ms both;
+}
+.skel-line {
+  height: 0.75em;
+  margin-block: 0.45em;
+  border-radius: var(--r-pill);
+  background: linear-gradient(105deg, transparent 38%, var(--skel-light) 50%, transparent 62%) 0 0 / 300% 100% no-repeat, var(--skel-line);
 }
 [data-shown='wait'] {
   opacity: 0 !important;
   transform: translateY(18px) !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  img[data-tide][data-settle='wait'] {
+  img[data-tide][data-settle='wait'],
+  [data-tide='box']::before,
+  .skel-pic,
+  .skel-block,
+  .skel-line {
     animation: tide 1.8s var(--ease-light) infinite;
   }
   img[data-settle='arrive'] {
@@ -670,11 +733,19 @@ img[data-tide] {
       land-soft 420ms var(--ease-light) both,
       tide-drain 480ms var(--ease-light) both;
   }
+  [data-tide='drain']::before {
+    animation: skel-out 480ms var(--ease-light) both;
+  }
   [data-shown='in'] {
     animation: shown 640ms var(--ease-slide) calc(var(--shown-i, 0) * 70ms) both !important;
   }
   main[data-arrive] {
     animation: page-in 380ms var(--ease-light);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tide='drain']::before {
+    display: none;
   }
 }
 @media print {

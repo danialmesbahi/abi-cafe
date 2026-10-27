@@ -245,11 +245,11 @@ export function ItemSheet({
         <div className={p.bar}>
           <span className={p.handle} aria-hidden="true" />
         </div>
-        <div className={`${p.art} ${s.art}`} ref={artRef}>
+        <div className={`${p.art} ${s.art}`} ref={artRef} data-tide-on>
           {item.season && <SeasonLayer theme={item.season.theme} piece="back" className={s.back} />}
           {item.temp === 'hot' && <Steam />}
           {item.image ? (
-            <Image src={item.image.src} alt={item.image.alt} width={600} height={600} sizes="(min-width: 900px) 360px, 70vw" priority />
+            <Image src={item.image.src} alt={item.image.alt} width={600} height={600} sizes="(min-width: 900px) 360px, 70vw" loading="eager" fetchPriority="high" />
           ) : (
             <span className={p.emblem}>{category && <Emblem name={category.emblem} size={110} />}</span>
           )}
@@ -432,7 +432,7 @@ export function ItemSheet({
               {more.items.map((r) => (
                 <li key={r.slug}>
                   <button type="button" className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
-                    <span className={s.specialArt}>
+                    <span className={s.specialArt} data-tide-on>
                       {r.image ? <img src={r.image.thumb} alt="" width={88} height={88} loading="lazy" draggable={false} /> : <span className={s.dot} />}
                     </span>
                     <span className={s.specialMeta}>

@@ -93,6 +93,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - No photographs on the public site. Every illustration is generated with Codex CLI in the house style; prompts are in `design/generated/v2/prompt-*.txt`.
   - Ask the user before generating new art.
 - Background patterns come from `design/patterns/` (sea, dhow, cafe notebook). They stay faint and never compete with content.
+- **Loading:** the first screen is instant. Only the hero loads eagerly; every other picture is lazy, sized (CLS 0) and waits in the one skeleton (frame marked `data-tide-on`, `ui/Skeleton.tsx`), never an empty box or a one-off loader. Live-read rooms get a `loading.tsx`. Rules in `docs/design-language.md` → «Loading».
 
 **Keep the whole project in sync** (the user's standing rule)
 - Every change to something guests see also updates every place that shows, edits or describes it:

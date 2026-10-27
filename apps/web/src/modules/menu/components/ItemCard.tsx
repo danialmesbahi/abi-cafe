@@ -67,7 +67,7 @@ export function ItemCard({
     <li className={styles.cardLi}>
       <article className={`${styles.card} lift-card ${item.season ? seasonCardClass : houseCardClass}`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-season={item.season ? true : undefined} data-slug={item.slug}>
         <button type="button" className={styles.cardHit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
-          <span className={styles.cardArt} data-art>
+          <span className={styles.cardArt} data-art data-tide-on>
             {item.image ? (
               <Image src={item.image.src} alt="" width={400} height={400} sizes="(min-width: 1000px) 240px, (min-width: 640px) 30vw, 45vw" loading={eager ? 'eager' : 'lazy'} className={styles.cardImg} onLoad={(e) => centerInk(e.currentTarget)} />
             ) : (

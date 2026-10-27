@@ -964,7 +964,7 @@ export function MenuExperience({
                   {fitting.length > 0 ? (
                     itemList(
                       fitting.map((it, k) => (
-                        <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} eager={ci === 0 && k < 4} why={filtering ? moods.map(moodLabel) : undefined} closed={closedNote} />
+                        <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} why={filtering ? moods.map(moodLabel) : undefined} closed={closedNote} />
                       )),
                     )
                   ) : (

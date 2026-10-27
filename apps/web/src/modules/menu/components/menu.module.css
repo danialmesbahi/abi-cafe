@@ -1359,6 +1359,10 @@
   margin: 0.55rem -0.35rem 0;
   padding-block-end: 7%;
 }
+.cardArt[data-tide]::before {
+  /* the drawing floats free on the card, so its skeleton takes the house corner */
+  border-radius: var(--r-2);
+}
 .card[data-season] .cardFoot {
   border-block-start: 0;
 }

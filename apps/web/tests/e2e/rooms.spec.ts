@@ -303,7 +303,19 @@ test('prices: a price is written on its row, the price book writes it down', asy
   await expect(bulk.getByRole('button', { name: /^ثبت .* قیمت تازه$/ })).toBeEnabled()
   await expect(page.getByLabel(/^قیمت اسپرسو/)).toHaveCount(0)
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/prices-bulk.png` })
-  await bulk.getByRole('button', { name: 'بستن تغییر گروهی' }).click()
+  // which way: «ارزان‌تر» turns the same size downwards
+  await bulk.getByRole('radio', { name: 'ارزان‌تر' }).click()
+  await expect(bulk.locator('output')).toHaveText('−۱۰٪')
+  // the way out is a labelled key, and nothing was written
+  await bulk.getByRole('button', { name: 'انصراف' }).click()
+  await expect(bulk).toHaveCount(0)
+  await expect(field()).toBeVisible()
+  // the whole menu from the finder, then one category from the panel's own scope; Esc leaves it
+  await page.getByRole('button', { name: 'تغییر گروهی همه منو' }).click()
+  await bulk.getByRole('combobox').selectOption({ label: 'بار گرم' })
+  await expect(page.locator('section[data-sec]')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(bulk).toHaveCount(0)
   await expect(field()).toBeVisible()
 
   if (process.env.E2E_SHOTS) {

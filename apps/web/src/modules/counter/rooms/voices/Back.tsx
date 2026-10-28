@@ -159,14 +159,15 @@ export function Back({
                       ))}
                     </div>
                   </div>
+                  {/* the counter's save bar: where the changes stand, then the one cream key */}
                   <div className={styles.editKeys}>
+                    <span className={styles.editState} aria-live="polite">
+                      {edited ? 'تغییرها هنوز ثبت نشده‌اند.' : 'هنوز چیزی عوض نشده.'}
+                    </span>
                     <button type="button" className={counter.cBtn} onClick={() => setEditing(false)}>
                       بی‌خیال
                     </button>
-                    <button type="submit" className={counter.cBtn} data-tone="brass" data-solid="" disabled={!edited}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M5 12.5 10 17l9-10" />
-                      </svg>
+                    <button type="submit" className={kit.btnCream} disabled={!edited}>
                       ثبت
                     </button>
                   </div>
@@ -300,15 +301,18 @@ export function Back({
               </span>
               <textarea className={styles.input} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="برای همکارها: چرا این تصمیم، یا چه کاری مانده" />
             </label>
-            <div className={styles.wordsKeys}>
-              <button type="button" className={counter.cBtn} data-tone="brass" data-solid="" disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
-                ذخیره نوشته‌ها
-              </button>
+            <div className={styles.editKeys}>
+              <span className={styles.editState} aria-live="polite">
+                {dirty ? 'نوشته‌ها هنوز ذخیره نشده‌اند.' : 'همه نوشته‌ها ذخیره شده‌اند.'}
+              </span>
               {dirty && (
                 <button type="button" className={counter.cBtn} onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
                   بی‌خیال
                 </button>
               )}
+              <button type="button" className={kit.btnCream} disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
+                ذخیره
+              </button>
             </div>
           </div>
         )}

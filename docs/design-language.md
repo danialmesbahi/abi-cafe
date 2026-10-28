@@ -644,12 +644,6 @@ Four materials, each with one job and one share of a screen:
   `Question`). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
-- **Held bars** (the phone's top bar, a room's finder, the board of categories over a list, the
-  prices room's preview line): anything that stays put while rows pass under it is one held
-  layer (`--held`, `--held-blur`, `--held-edge` in `counter.module.css`): a lifted navy glass
-  (`--abi-800`) that blurs what passes behind it, edged in sky, never the wall's night nor a
-  card's colour, and never a drop shadow. On a laptop the prices and menu rooms scroll as one
-  frame (`HeldPage`): the head goes first, then the side and the board float 19px below the top.
 - **The way in and «من»**: the sign-in is one night card (the café's mark, a greeting beside a
   small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
   are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white

@@ -177,11 +177,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 0;
-  /* a held layer (counter.module.css → --held): never the colour of the writing under it */
-  background: var(--held);
-  -webkit-backdrop-filter: var(--held-blur);
-  backdrop-filter: var(--held-blur);
-  box-shadow: 0 1px 0 var(--held-edge);
+  background: linear-gradient(180deg, var(--night) 80%, transparent);
 }
 @media (min-width: 1024px) {
   .bar {

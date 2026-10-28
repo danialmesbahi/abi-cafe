@@ -50,12 +50,6 @@
   --c-text-2: color-mix(in oklab, var(--cream) 94%, transparent);
   --c-text-3: color-mix(in oklab, var(--cream) 78%, transparent);
   --c-label: var(--abi-300);
-  /* a held layer: a bar or board that stays put while the room's rows pass under it (the top bar,
-     a finder, the board over a list). It must never read as one of those rows, so it is not the
-     wall's night nor a card's: a lifted navy glass that blurs what passes behind, edged in sky */
-  --held: color-mix(in oklab, var(--abi-800) 92%, transparent);
-  --held-blur: blur(16px) saturate(1.4);
-  --held-edge: color-mix(in oklab, var(--abi-400) 45%, transparent);
   /* the skeleton (global.css → «arrival») at night: the same neutral look (it takes the room's
      cream words as its colour); only the passing light is dimmed for the dark */
   --skel-light: rgb(255 255 255 / 0.07);
@@ -213,11 +207,10 @@
   gap: 10px;
   min-height: 60px;
   padding: calc(env(safe-area-inset-top) + 8px) 16px 8px;
-  /* a held layer (see --held) */
-  background: var(--held);
-  -webkit-backdrop-filter: var(--held-blur);
-  backdrop-filter: var(--held-blur);
-  box-shadow: 0 1px 0 var(--held-edge);
+  background: color-mix(in oklab, var(--night) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--c-hair);
   transition: transform 320ms var(--ease-slide);
 }
 /* scrolling down: the bar steps aside; scrolling up brings it back */

@@ -1,0 +1,374 @@
+/* ═══════════════════ «دسته نوار»: the open voices as a deck of tapes, in the counter's night sheet.
+   The top tape is a night tile with the guest's cassette on it; two more lie under it, edged in
+   their feelings. Thrown, it leans and its stamp lands: the runner's teal for the wall, saffron
+   for the chosen ones, the sky's pale for out and for «فقط ما». The keys sit under the thumb. */
+
+.sheet[data-tone][open] {
+  height: 92dvh;
+  max-height: 92dvh;
+}
+@media (min-width: 760px) {
+  .sheet[data-tone][open] {
+    height: min(88dvh, 820px);
+    max-height: min(88dvh, 820px);
+  }
+}
+
+/* ── the head: where the deck is from and how much is left, the steps and the close */
+.head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 8px;
+}
+/* the handle: phones only, where the sheet is a drawer (pulled down from here, it goes away) */
+.head::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  inset-inline: 0;
+  width: 36px;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: var(--c-raise-3);
+}
+@media (min-width: 760px) {
+  .head::before {
+    display: none;
+  }
+}
+.where {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--cream);
+}
+.count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--abi-200);
+}
+.steps {
+  display: flex;
+  gap: 6px;
+}
+.step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-200);
+  cursor: pointer;
+}
+.step:hover:not(:disabled) {
+  background: var(--c-raise-2);
+  color: var(--cream);
+}
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ── the deck */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 6px 16px 0;
+}
+.under {
+  --mood: var(--abi-400);
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: var(--night-up);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 40%, transparent);
+  transition: transform 260ms var(--ease-slide);
+}
+.under[data-depth='1'] {
+  transform: translateY(10px) scale(0.95);
+  opacity: 0.7;
+}
+.under[data-depth='2'] {
+  transform: translateY(19px) scale(0.9);
+  opacity: 0.4;
+}
+.card {
+  --mood: var(--abi-400);
+  --pull: 0;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 40% at 50% 0%, color-mix(in oklab, var(--mood) 16%, transparent), transparent 70%),
+    color-mix(in oklab, var(--night-deep) 40%, var(--night));
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 45%, transparent),
+    0 18px 36px -16px rgb(0 0 0 / 0.7);
+  /* up and down scroll the tape; sideways is the throw */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+  overflow: hidden;
+}
+.card :is(input, textarea) {
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: surface 280ms var(--ease-slide);
+  }
+}
+/* the next tape comes up off the pile */
+@keyframes surface {
+  from {
+    transform: translateY(10px) scale(0.95);
+  }
+}
+
+/* the stamps: one for each way a tape goes, shown as it leans that way */
+.stamp {
+  position: absolute;
+  z-index: 3;
+  top: 22px;
+  padding: 2px 14px;
+  border: 3px solid currentColor;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--night-deep) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.stamp[data-s='approved'] {
+  inset-inline-end: 18px;
+  rotate: 12deg;
+  color: var(--ok-lit);
+}
+.stamp[data-s='rejected'] {
+  inset-inline-start: 18px;
+  rotate: -12deg;
+  color: var(--abi-200);
+}
+.stamp[data-s='featured'] {
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+  top: auto;
+  bottom: 30%;
+  rotate: -4deg;
+  color: var(--gold);
+}
+.stamp[data-s='hidden'] {
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+  top: 40%;
+  rotate: -6deg;
+  color: var(--abi-200);
+}
+.stamp[data-locked] {
+  color: var(--red-lit);
+}
+.card[data-toward='approved'] .stamp[data-s='approved'],
+.card[data-toward='rejected'] .stamp[data-s='rejected'],
+.card[data-toward='featured'] .stamp[data-s='featured'],
+.card[data-toward='hidden'] .stamp[data-s='hidden'] {
+  opacity: var(--pull);
+}
+
+/* ── the face: the whole open voice, read by scrolling up and down inside the tape (the stamps stay) */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px 14px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 640px) {
+  .body {
+    gap: 16px;
+    padding: 20px 20px 24px;
+  }
+}
+.tape {
+  position: relative;
+}
+.tapeHit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.tapeHit:active {
+  cursor: grabbing;
+}
+.player {
+  background: color-mix(in oklab, var(--night-deep) 55%, transparent);
+}
+
+/* ── the keys: the wall at the right (where a tape is thrown to put it there), out at the left */
+.keys {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  padding: 16px 12px calc(env(safe-area-inset-bottom) + 10px);
+}
+.key {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--abi-100);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.keyFace {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1.5px var(--c-line);
+  transition:
+    transform var(--t-fast),
+    background-color var(--t-fast);
+}
+.key[data-s='featured'] .keyFace,
+.key[data-s='hidden'] .keyFace {
+  width: 48px;
+  height: 48px;
+}
+.key[data-s='undo'] .keyFace {
+  width: 44px;
+  height: 44px;
+}
+.key[data-s='approved'] .keyFace {
+  background: var(--ok-lit);
+  box-shadow: none;
+  color: var(--abi-950);
+}
+.key[data-s='featured'] .keyFace {
+  background: var(--gold);
+  box-shadow: none;
+  color: var(--abi-950);
+}
+.key[data-s='rejected'] .keyFace {
+  color: var(--abi-200);
+}
+/* where the tape already is: a ring around its key */
+.key[aria-pressed='true'] .keyFace {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+.key:hover:not(:disabled) .keyFace {
+  transform: translateY(-2px);
+}
+.key:active:not(:disabled) .keyFace {
+  transform: scale(0.92);
+}
+.key:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tips {
+  display: none;
+  margin: -2px 16px 14px;
+  font-size: 0.78rem;
+  text-align: center;
+  color: var(--abi-200);
+}
+.tips kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.3);
+  font: inherit;
+  font-weight: 800;
+  color: var(--cream);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tips {
+    display: block;
+  }
+}
+
+/* ── the end of the deck */
+.done {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px 16px calc(env(safe-area-inset-bottom) + 24px);
+  text-align: center;
+  color: var(--abi-100);
+}
+.done p {
+  margin: 0;
+  font-weight: 700;
+}
+.doneKeys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.doneKeys > button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.doneKeys > :first-child:not(:last-child) {
+  color: var(--cream);
+}
+
+/* the deck's own word on what was done rides at the top, clear of the keys */
+.toast > [role='status'] {
+  top: calc(env(safe-area-inset-top) + 12px);
+  bottom: auto;
+}
+@media (min-width: 760px) {
+  .toast > [role='status'] {
+    top: auto;
+    bottom: 24px;
+  }
+}

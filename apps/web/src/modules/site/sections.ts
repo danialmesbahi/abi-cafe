@@ -14,7 +14,7 @@ export const HOME_SECTION_LABELS: Record<HomeSection, { fa: string; en: string }
   phone: { fa: 'گوشه تلفن و صداها', en: 'Phone corner & voices' },
   instagram: { fa: 'تازه‌های اینستاگرام', en: 'Instagram' },
   journal: { fa: 'مجله', en: 'Journal' },
-  visit: { fa: 'نظرت را بگو', en: 'Your say' },
+  visit: { fa: 'به آبی بگو', en: 'Tell Abi' },
 }
 
 /** A stored order made whole: unknown or repeated names dropped, missing ones back in their default place. */

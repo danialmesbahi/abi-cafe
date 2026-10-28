@@ -248,7 +248,13 @@ test('the shop window: the gramophone moves to the bottom of the homepage, and b
     return page.locator('main [data-slot]').evaluateAll((els) => els.map((e) => e.getAttribute('data-slot')))
   }
   await signIn(page)
+  // on a phone the page's map is folded to a strip of pills; it opens to move the sections
+  const openMap = async () => {
+    const key = page.getByRole('region', { name: 'نقشه صفحه' }).getByRole('button', { name: 'ترتیب بخش‌ها' })
+    if (await key.isVisible()) await key.click()
+  }
   await page.goto('/counter/home', { waitUntil: 'networkidle' })
+  await openMap()
   const reset = page.getByRole('button', { name: 'برگرداندن به ترتیب اصلی' })
   if (await reset.isVisible()) await reset.click()
   // from second place (right under the harbour) to the seventh and last
@@ -261,6 +267,7 @@ test('the shop window: the gramophone moves to the bottom of the homepage, and b
   await expect.poll(async () => (await order()).at(-1), { timeout: 20_000 }).toBe('music')
 
   await page.goto('/counter/home', { waitUntil: 'networkidle' })
+  await openMap()
   await page.getByRole('button', { name: 'برگرداندن به ترتیب اصلی' }).click()
   await page.getByRole('button', { name: 'بچین' }).click()
   await expect(page.getByRole('status')).toContainText('ویترین چیده شد')

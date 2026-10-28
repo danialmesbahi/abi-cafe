@@ -13,7 +13,7 @@ export default async function HomeRoom() {
   const shelf = await getShelf(staff)
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="home" title="صفحه اول" line="ویترین آبی: تیتر بندر، بشقاب‌های پیشخوان، حرف دیوار و نوشته‌های قفسه." />
+      <RoomHead keyName="home" title="صفحه اول" line="ویترین آبی، از بالا به پایین: هر بخش را همان‌جا عوض کن، ترتیبشان را در نقشه، و با «بچین» روی سایت ببر." />
       <ShopWindow shelf={shelf} />
     </Shell>
   )

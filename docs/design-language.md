@@ -644,6 +644,23 @@ Four materials, each with one job and one share of a screen:
   `Question`). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
+- **«صفحه اول»** (`rooms/home/ShopWindow.tsx`, `PageMap.tsx`): laid out like «امروز», with nothing
+  of its own but the counter's. The side that stays put is «نقشه صفحه»: the homepage from top to
+  bottom as the side panel's navy rows (its place on a small tile, the section's name, who fills it as
+  a tag: brass «دستی», sky «خودکار», a hairline for another room, a few words of what is in it,
+  a saffron dot while a change waits), each row taking you to its pane and lit (the sky edge) while
+  that pane is in view, two 36px night keys beside it to move it one place (the harbour is pinned on
+  top; a move glides with view transitions and says where the section now is, with «برگردون»).
+  Under the map, in navy, how many changes wait and the one cream «بچین» tile beside «دیدن صفحه
+  اول» (⌘S keeps too; «کنار گذاشتن تغییرها» drops them, with undo). Beside it every section of the
+  page in its order as «من»'s night box, edited in place with the night fields and a count per field
+  (saffron near the limit): the harbour as guests meet it (the words in the sky, the café drawing,
+  the chalkboard only while it has a line), the four plates and the seasonal cards in their own
+  prints, the wall's drawing beside its words, three stories, the survey as pills; the sections
+  filled in their own rooms are one slim box with a key to that room. Plates and stories open one
+  night popup of rows with a search; a pick already elsewhere trades places. On phones the map
+  folds to a strip of pills that jump (it opens with «ترتیب بخش‌ها» to move) and the keys sit in a
+  navy bar at the thumb.
 - **Lists under held bars**: the bars, finders, boards and side menus that stay put keep the
   navy of the side panel; the cards a room lists (categories of items, records) wear «من»'s boxes
   (`--c-item`, `--c-item-edge` in `counter.module.css`: the night with a faint light from above

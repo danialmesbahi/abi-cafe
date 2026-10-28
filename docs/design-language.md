@@ -660,7 +660,7 @@ Four materials, each with one job and one share of a screen:
   On a wide screen me and my account are a sticky start column and the access list sits beside
   it, two rows abreast. «من» uses the counter's own keys and fields, never the guests' `.btn` or
   white pill: `.cBtn` is a flat 44px night tile with a hairline rim (`data-tone="red"` tints it,
-  `data-solid` fills it, brass for the final «ثبت»), and its fields are dark tiles whose
+  `data-solid` fills it, brass for the final «ثبت», cream for the one key that keeps a change beside other tiles, as the «صداها» deck's «ثبت» and «ذخیره»), and its fields are dark tiles whose
   hairline lights sky when pressed.
 - **Moving between pages** (it must feel like an app: no full reloads, no loading screens):
   every public page is built ahead (static or ISR; the journal's later pages are

@@ -2645,6 +2645,18 @@ a.meDoor:hover .meDoorGo {
 .cBtn[data-tone='brass'][data-solid]:hover {
   background: var(--gold);
 }
+/* cream: the one key that keeps a change, in the same 12px tile as the keys beside it (only the fill tells it apart) */
+.cBtn[data-tone='cream'][data-solid] {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+}
+.cBtn[data-tone='cream'][data-solid]:hover {
+  background: var(--cream-soft);
+}
+.cBtn[data-tone='cream'][data-solid]:disabled {
+  opacity: 0.45;
+}
 
 /* «خروج؟»: a small night card, from the bottom on a phone, in the middle on a wide screen */
 .exitAsk {

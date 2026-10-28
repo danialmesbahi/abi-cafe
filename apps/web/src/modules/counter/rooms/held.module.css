@@ -7,11 +7,11 @@
     /* the screen's height in the shell's own pixels (the shell is zoomed on a big monitor) */
     --screen: 100dvh;
     display: block;
-    height: calc(var(--screen) - 38px);
-    /* the page's 28px head room and 48px foot, cut to the frame's 19px on both ends, so the page
-       itself never scrolls; the sides reach into the page's gutter so a lifted card or a focus
-       ring is never cut */
-    margin: -9px -16px -29px;
+    height: var(--screen);
+    /* the whole height of the screen (the page's 28px head room and 48px foot are taken back), so
+       the page itself never scrolls and the rows run under the held board to the screen's edge;
+       the sides reach into the page's gutter so a lifted card or a focus ring is never cut */
+    margin: -28px -16px -48px;
     padding-inline: 16px;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -20,7 +20,7 @@
   }
   /* the head keeps the place it had on the page */
   .held > :first-child {
-    margin-top: 27px;
+    margin-top: 46px;
   }
 }
 @media (min-width: 1700px) {

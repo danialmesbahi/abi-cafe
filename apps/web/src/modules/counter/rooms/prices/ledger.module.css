@@ -68,9 +68,9 @@
     gap: 22px;
   }
   .side {
-    /* its first card at the frame's top edge, level with the board (its 3px rim goes above) */
+    /* its first card 19px below the top, level with the board (its 3px rim goes above) */
     position: sticky;
-    top: -3px;
+    top: 16px;
     display: grid;
     gap: 12px;
     max-height: calc(var(--screen, 100dvh) - 32px);
@@ -403,7 +403,7 @@
 @media (min-width: 1024px) {
   .catsWide {
     position: sticky;
-    top: 0;
+    top: 19px;
     z-index: 5;
     flex-wrap: wrap;
     padding: 10px;
@@ -524,7 +524,7 @@
     scroll-margin-top: 136px;
   }
   .room[data-bulk] .group {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 92px;
   }
 }
 .gHead {
@@ -1253,7 +1253,7 @@
 @media (min-width: 1024px) {
   .previewNote,
   :global(html):has(header[data-away]) .previewNote {
-    top: 0;
+    top: 19px;
     transition: none;
   }
 }

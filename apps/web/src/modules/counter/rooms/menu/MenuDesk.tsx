@@ -284,11 +284,10 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     const fit = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
-        // down to the foot of the room's held frame (HeldPage), in the shell's own (zoomed) pixels
-        const frame = el.closest('[data-held-page]')?.getBoundingClientRect()
+        // down to 16px above the screen's foot, in the shell's own (zoomed) pixels
         const zoom = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
-        const top = Math.max(el.getBoundingClientRect().top, frame ? frame.top : 16)
-        el.style.height = `${Math.round(((frame ? frame.bottom : innerHeight - 16) - top) / zoom)}px`
+        const top = Math.max(el.getBoundingClientRect().top, 16 * zoom)
+        el.style.height = `${Math.round((innerHeight - top) / zoom - 16)}px`
       })
     }
     fit()

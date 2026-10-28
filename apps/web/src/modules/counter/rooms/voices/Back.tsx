@@ -167,7 +167,7 @@ export function Back({
                     <button type="button" className={counter.cBtn} onClick={() => setEditing(false)}>
                       بی‌خیال
                     </button>
-                    <button type="submit" className={kit.btnCream} disabled={!edited}>
+                    <button type="submit" className={counter.cBtn} data-tone="cream" data-solid="" disabled={!edited}>
                       ثبت
                     </button>
                   </div>
@@ -310,7 +310,7 @@ export function Back({
                   بی‌خیال
                 </button>
               )}
-              <button type="button" className={kit.btnCream} disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
+              <button type="button" className={counter.cBtn} data-tone="cream" data-solid="" disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
                 ذخیره
               </button>
             </div>

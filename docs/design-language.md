@@ -115,20 +115,27 @@ Four materials, each with one job and one share of a screen:
   wherever its content is at the top, slides away when pulled far or flicked, or springs back. The
   page behind an open sheet holds still, and the header stays as it was under it.
 - **Arrival and the skeleton** (`ui/SiteMotion.tsx`, `ui/Skeleton.tsx`, global.css → «arrival»):
-  one look for everything on its way, the site and the staff rooms alike: sky-tinted paper
-  (`--skel-paper`), one thin wave across a picture's lower third (`--skel-wave`) and a light
-  passing over from the start side (still, with reduced motion). It reads at once as «on its way»,
-  never lined paper, a grey shimmer or an empty card. Three shapes only: a picture (`.skel-pic`,
-  or a picture already in the page), a block (`.skel-block`: a card, a panel, no wave) and a line
-  of words (`.skel-line`). The staff rooms' night re-tints the four `--skel-*` values on its
-  raised layer; nothing else sets its own skeleton colours, and no surface invents its own loader.
+  one look for everything on its way, the site and the staff rooms alike. A picture waits in the
+  café's own little harbour (`/brand/skeleton/harbour-1.svg`, «بندر زنده», chosen by Dani on
+  2026-10-28): sky, the saffron sun, drifting clouds and gulls, and the café's humpback (the same
+  whale as the header's `ui/Whale`) swimming and spouting in three rolling waves. The SVG moves
+  itself and keeps still with reduced motion; it is cut to the box from its foot, so the waves and
+  the whale show in a 44px thumb, a square card and a wide banner alike. It reads at once as «on
+  its way», never lined paper, a grey shimmer, line art or an empty card. Three shapes only: a
+  picture (`.skel-pic`, or a picture already in the page), a block (`.skel-block`: a card, a
+  panel: sky-tinted paper with a light passing over) and a line of words (`.skel-line`). The
+  staff rooms swap in the blue hour (`harbour-night-1.svg`: moon, stars, the whale pale on dark
+  water) and re-tint blocks and lines on their raised layer (`--skel-*` in counter.module.css);
+  nothing else sets its own skeleton, and no surface invents its own loader. A changed scene gets
+  a new file name (`/brand` is cached for a year).
   - A frame marked `data-tide-on` (the menu's cards, rows, item sheet and its «more» thumbs, a
     meal's table banner) holds the skeleton itself, behind its picture, in the frame's own shape,
     so it is the same for every item whatever its skin, and moving a drawing in its frame
     (`inkCenter.ts`) or setting it down (the item sheet) never moves the skeleton. A picture marked
     itself (the Bozorgmehr scene) or from the media library (a voice's photo) holds its own box. A
     picture whose source changes in place (the sheet going to the next item) waits again.
-  - When it lands the picture comes up over the skeleton while the skeleton drains from under it.
+  - When it lands the picture comes up while the tide goes out from under it (the scene sinks out
+    of the box).
     A lazy drawing that floats free (season layers, footer art) just fades in. The hero's own
     drawings (high priority) are never touched.
   - A whole page's outline (`loading.tsx` in the staff rooms, `PageLoading`) is built from the same

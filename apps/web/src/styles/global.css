@@ -17,12 +17,15 @@
   --header-h: 56px;
   --header-space: 78px;
   /* the skeleton (see «arrival» below): one look for every picture, block and line on its way.
-     Paper tinted with the sky, one thin wave across a picture's lower third, a light passing over.
-     The staff rooms' night re-tints these four (counter.module.css); nothing else sets its own. */
+     A picture waits in the café's little harbour (/brand/skeleton: sky, sun, clouds, gulls, the
+     café's whale swimming in three rolling waves; the SVG moves itself and keeps still with reduced
+     motion); a block or a line is paper tinted with the sky, a light passing over. The staff rooms'
+     night swaps these for the blue hour (counter.module.css); nothing else sets its own. A changed
+     scene gets a new file name (/brand is cached for a year). */
+  --skel-scene: url('/brand/skeleton/harbour-1.svg');
   --skel-paper: color-mix(in oklab, var(--abi-100) 62%, var(--paper));
   --skel-line: color-mix(in oklab, var(--abi-100) 78%, var(--paper));
   --skel-light: rgb(255 255 255 / 0.6);
-  --skel-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10q12.5-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0' fill='none' stroke='%2398bfe2' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
 *,
@@ -612,22 +615,20 @@ button:hover .arrow--fwd {
 /* Arrival (ui/SiteMotion.tsx) and the skeleton (ui/Skeleton.tsx). One look for everything on
    its way, the public site and the staff rooms alike, so a box always reads «on its way», never as
    lined paper, a grey shimmer or an empty card:
-   - a picture (img[data-tide], or .skel-pic for one not in the page yet) holds its box with sky-
-     tinted paper, one thin wave across its lower third and a light passing over from the start side
-     (still, with reduced motion). When it lands it comes up over the skeleton while the skeleton
-     drains from under it. A lazy picture that has no box of its own (a drawing that floats free)
-     just fades in;
-   - a block (.skel-block: a card, a panel) is the same paper without the wave, a line of text
-     (.skel-line) a rounded bar of it; a whole outline (.skel-wait) only fades in if it takes a moment.
+   - a picture (img[data-tide], or .skel-pic for one not in the page yet) holds its box with the
+     harbour scene (--skel-scene), cut to the box from its foot so the waves and the whale always
+     show. When it lands the picture comes up while the tide goes out from under it. A lazy picture
+     that has no box of its own (a drawing that floats free) just fades in;
+   - a block (.skel-block: a card, a panel) is sky-tinted paper with a light passing over, a line
+     of text (.skel-line) a rounded bar of it; a whole outline (.skel-wait) only fades in if it
+     takes a moment.
    Blocks marked data-reveal (and rows of a data-reveal-kids list) that start below the fold rise
-   into place; after a link, the next page settles in. Opacity, transform and the skeleton's background
-   only. The rise is a keyframe animation with !important on its waiting state, so a block's own
-   transition or transform (a module's hover) can never swallow it. */
+   into place; after a link, the next page settles in. Opacity, transform, clip and the skeleton's
+   background only. The rise is a keyframe animation with !important on its waiting state, so a
+   block's own transition or transform (a module's hover) can never swallow it. */
 @keyframes tide {
   to {
-    background-position:
-      100% 0,
-      50% 68%;
+    background-position: 100% 0;
   }
 }
 @keyframes land {
@@ -640,12 +641,11 @@ button:hover .arrow--fwd {
     opacity: 0.5;
   }
 }
+/* the tide goes out: the scene sinks out of the box from under the picture */
 @keyframes tide-drain {
   to {
     background-color: transparent;
-    background-size:
-      300% 100%,
-      0 0;
+    background-position: center 320%;
   }
 }
 @keyframes skel-in {
@@ -655,7 +655,7 @@ button:hover .arrow--fwd {
 }
 @keyframes skel-out {
   to {
-    opacity: 0;
+    clip-path: inset(100% 0 0 0);
   }
 }
 @keyframes shown {
@@ -673,10 +673,7 @@ img[data-tide],
 .skel-pic,
 [data-tide='box']::before,
 [data-tide='drain']::before {
-  background:
-    linear-gradient(105deg, transparent 38%, var(--skel-light) 50%, transparent 62%) 0 0 / 300% 100% no-repeat,
-    var(--skel-wave) 50% 68% / 100% clamp(8px, 9%, 18px) no-repeat,
-    var(--skel-paper);
+  background: var(--skel-scene) center bottom / cover no-repeat, var(--skel-paper);
 }
 /* a frame marked data-tide-on holds the skeleton itself, behind its picture (the menu's cards, rows
    and item sheet): the picture is free to be moved and grown into its frame (inkCenter.ts) and the
@@ -718,9 +715,6 @@ img[data-tide],
   transform: translateY(18px) !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  img[data-tide][data-settle='wait'],
-  [data-tide='box']::before,
-  .skel-pic,
   .skel-block,
   .skel-line {
     animation: tide 1.8s var(--ease-light) infinite;
@@ -734,7 +728,7 @@ img[data-tide],
       tide-drain 480ms var(--ease-light) both;
   }
   [data-tide='drain']::before {
-    animation: skel-out 480ms var(--ease-light) both;
+    animation: skel-out 560ms var(--ease-slide) both;
   }
   [data-shown='in'] {
     animation: shown 640ms var(--ease-slide) calc(var(--shown-i, 0) * 70ms) both !important;

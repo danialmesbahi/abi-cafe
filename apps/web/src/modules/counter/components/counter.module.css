@@ -50,12 +50,12 @@
   --c-text-2: color-mix(in oklab, var(--cream) 94%, transparent);
   --c-text-3: color-mix(in oklab, var(--cream) 78%, transparent);
   --c-label: var(--abi-300);
-  /* the skeleton (global.css → «arrival») at night: the same wave and light on the room's raised
-     layer, so a picture or a page on its way reads exactly as it does on the site */
+  /* the skeleton (global.css → «arrival») at night: the same harbour at the blue hour (moon,
+     stars, the whale pale on dark water), and blocks and lines on the room's raised layer */
+  --skel-scene: url('/brand/skeleton/harbour-night-1.svg');
   --skel-paper: var(--c-raise);
   --skel-line: var(--c-raise);
   --skel-light: rgb(255 255 255 / 0.07);
-  --skel-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10q12.5-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0' fill='none' stroke='%236fa5d4' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   /* the floating «اتاق‌ها» key at the thumb (phones): receipts and bars of the rooms sit above it */
   --nav-h: 70px;
   min-height: 100dvh;

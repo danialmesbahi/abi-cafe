@@ -50,11 +50,11 @@
   --c-text-2: color-mix(in oklab, var(--cream) 94%, transparent);
   --c-text-3: color-mix(in oklab, var(--cream) 78%, transparent);
   --c-label: var(--abi-300);
-  /* the cards a room lists (its items, its records): a darker, see-through glass with the wall's
-     night showing through, so they sit beneath the bars, the board and the side menus held over or
-     beside them (those keep the panel's navy) and a list passing under them reads apart */
-  --c-item: color-mix(in oklab, var(--abi-900) 35%, transparent);
-  --c-item-edge: color-mix(in oklab, var(--abi-300) 16%, transparent);
+  /* the cards a room lists (its items, its records) wear «من»'s boxes (.meBox): the night with a
+     faint light from above and a white hairline, so they sit beneath the bars, the board and the
+     side menus held over or beside them (those keep the panel's navy) and read apart from them */
+  --c-item: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015)), var(--night);
+  --c-item-edge: rgb(255 255 255 / 0.08);
   /* the skeleton (global.css → «arrival») at night: the same neutral look (it takes the room's
      cream words as its colour); only the passing light is dimmed for the dark */
   --skel-light: rgb(255 255 255 / 0.07);

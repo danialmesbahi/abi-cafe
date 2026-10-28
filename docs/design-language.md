@@ -645,10 +645,10 @@ Four materials, each with one job and one share of a screen:
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
 - **Lists under held bars**: the bars, finders, boards and side menus that stay put keep the
-  navy of the side panel; the cards a room lists (categories of items, records) are a darker,
-  see-through glass (`--c-item`, `--c-item-edge` in `counter.module.css`: `--abi-900` at 35% over
-  the wall, a faint sky hairline), so they sit beneath the bars and a list passing under one never
-  reads as part of it. No drop shadows.
+  navy of the side panel; the cards a room lists (categories of items, records) wear «من»'s boxes
+  (`--c-item`, `--c-item-edge` in `counter.module.css`: the night with a faint light from above
+  and a white hairline), so they sit beneath the bars and a list passing under one never reads as
+  part of it. No drop shadows.
 - **The way in and «من»**: the sign-in is one night card (the café's mark, a greeting beside a
   small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
   are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white

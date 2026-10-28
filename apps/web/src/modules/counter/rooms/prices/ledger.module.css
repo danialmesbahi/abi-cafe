@@ -17,10 +17,20 @@
 }
 .main {
   container: ledger / inline-size;
+  position: relative;
   min-width: 0;
   display: grid;
   gap: 14px;
   padding-bottom: 32px;
+}
+
+/* a hairline at the ledger's top: once it has gone above the screen, the board is held */
+.probe {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
 }
 
 /* the counter's side, as in «امروز». Phones and tablets: its parts join the page in this order
@@ -399,17 +409,22 @@
 @media (min-width: 1024px) {
   .catsWide {
     position: sticky;
-    top: 12px;
+    top: 0;
     z-index: 5;
     flex-wrap: wrap;
     padding: 10px;
     border-radius: 18px;
     background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
-    /* a hairline and no shadow under it; the wall's own night above it hides the rows that
-       have scrolled past, so nothing peeks over the board */
-    box-shadow:
-      inset 0 0 0 1px rgb(152 191 226 / 0.16),
-      0 -12px 0 0 var(--night);
+    /* a hairline only: no shadow, nothing painted around it */
+    box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
+    transition: border-radius var(--t-fast);
+  }
+  /* held, it meets the top edge of the screen (no gap above it for rows to show through):
+     its upper corners square off and only its lower ones stay round */
+  .main[data-held] .catsWide,
+  .main[data-held] .previewNote {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
 }
 /* a narrow ledger (a small laptop): the board is one row that slides, never a wall of chips */
@@ -1252,8 +1267,8 @@
 @media (min-width: 1024px) {
   .previewNote,
   :global(html):has(header[data-away]) .previewNote {
-    top: 12px;
-    transition: none;
+    top: 0;
+    transition: border-radius var(--t-fast);
   }
 }
 @media (prefers-reduced-motion: reduce) {

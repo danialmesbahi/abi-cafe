@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-28)
 
 ## Corpus Check
-- 505 files · ~299,122 words
+- 505 files · ~299,187 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 87 file(s) not represented in the graph (top: .css 74, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `edd81c38`
+- Built from commit: `188e447c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -698,13 +698,13 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `PhoneCorner.tsx`, `Gramophone.tsx`, `MyCard.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `[locale]/games/page.tsx`, `Stats.tsx`, `MusicRoom.tsx`, `reports/data.ts`, `SurveyDesk.tsx`, `WritingDesk.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `InstagramShelf.tsx`, `jsonld.tsx`, `useToast`, `ItemSheet.tsx`, `engine/page.tsx`, `MenuExperience.tsx`, `Tapes.tsx`, `Shell.tsx`, `[locale]/menu/page.tsx`, `kit.tsx`, `KeyBoard.tsx`, `engine/sections.ts`, `MenuDesk.tsx`, `next`, `SeasonFeature.tsx`, `[locale]/layout.tsx`, `security.ts`, `HourPicks.tsx`, `web/package.json`, `menu/route.ts`, `Rail.tsx`, `home/data.ts`, `DieCard.tsx`, `passes.ts`, `TicketBooth.tsx`, `keys.ts`, `EngineRoom.tsx`, `next.config.ts`, `(payload)/layout.tsx`, `views.tsx`, `WaysTable.tsx`, `SectionGate.tsx`, `proxy.ts`, `RecordFlow.tsx`, `track`, `persian.ts`, `SignboardRoom.tsx`, `serverErrors.ts`, `SailNav.tsx`, `surveys/queries.ts`, `engine/server.ts`?**
-  _High betweenness centrality (0.224) - this node is a cross-community bridge._
+  _High betweenness centrality (0.212) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PhoneCorner.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `useToast` to `PhoneCorner.tsx`, `Gramophone.tsx`, `Booth.tsx`, `MyCard.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `Stats.tsx`, `games.ts`, `MusicRoom.tsx`, `SurveyDesk.tsx`, `PageLoading.tsx`, `WritingDesk.tsx`, `src/constants.ts`, `[locale]/page.tsx`, `ItemCard.tsx`, `PricesRoom.tsx`, `ItemSheet.tsx`, `faNum`, `engine/page.tsx`, `MenuExperience.tsx`, `SeasonLayer.tsx`, `Tapes.tsx`, `[locale]/menu/page.tsx`, `kit.tsx`, `trayStore.ts`, `KeyBoard.tsx`, `MenuDesk.tsx`, `next`, `SeasonFeature.tsx`, `[locale]/layout.tsx`, `HourPicks.tsx`, `web/package.json`, `Rail.tsx`, `home/data.ts`, `DieCard.tsx`, `TicketBooth.tsx`, `SurveyResults.tsx`, `Insights.tsx`, `EngineRoom.tsx`, `(payload)/layout.tsx`, `views.tsx`, `WaysTable.tsx`, `tehranDate`, `RecordFlow.tsx`, `track`, `persian.ts`, `SignboardRoom.tsx`, `SailNav.tsx`, `toFaDigits`?**
-  _High betweenness centrality (0.145) - this node is a cross-community bridge._
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08590441621294616 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `Booth.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `MusicRoom.tsx`, `reports/data.ts`, `WritingDesk.tsx`, `[locale]/page.tsx`, `InstagramShelf.tsx`, `PricesRoom.tsx`, `jsonld.tsx`, `engine/page.tsx`, `Tapes.tsx`, `[locale]/menu/page.tsx`, `kit.tsx`, `KeyBoard.tsx`, `surveys/data.ts`, `MenuDesk.tsx`, `next`, `[locale]/layout.tsx`, `security.ts`, `Rail.tsx`, `home/data.ts`, `passes.ts`, `boot.ts`, `TicketBooth.tsx`, `keys.ts`, `contracts/src/index.ts`, `tehranDate`, `llms.ts`, `SignboardRoom.tsx`, `surveys/queries.ts`, `skins.ts`, `engine/server.ts`?**

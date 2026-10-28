@@ -68,6 +68,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   const [flash, setFlash] = useState<number | null>(null)
   /** the category being read, lit in the list beside the ledger */
   const [here, setHere] = useState<string | null>(null)
+  /** the ledger's top has gone above the screen: the board over it is held at the top edge */
+  const [held, setHeld] = useState(false)
+  const probe = useRef<HTMLSpanElement>(null)
   const [, start] = useTransition()
   const toast = useToast()
   const search = useRef<HTMLInputElement>(null)
@@ -127,6 +130,14 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
     for (const el of all) io.observe(el)
     return () => io.disconnect()
   }, [drawn])
+
+  useEffect(() => {
+    const el = probe.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setHeld(!e!.isIntersecting && e!.boundingClientRect.top < 0))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   /* the bulk preview: each line in scope, with the price it would get */
   const preview = useMemo(() => {
@@ -585,7 +596,8 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
       </div>
 
       {/* the ledger */}
-      <div className={styles.main}>
+      <div className={styles.main} data-held={held || undefined}>
+        <span ref={probe} className={styles.probe} aria-hidden="true" />
         {catNav(styles.catsWide)}
         {bulk && (
           <p className={styles.previewNote}>

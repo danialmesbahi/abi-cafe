@@ -21,6 +21,7 @@ import type { Ink } from '@/modules/menu/constants'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
+import { useHeldFrame } from '../heldFrame'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
 import type { Desk, DeskCategory, DeskItem, DeskShelf } from './data'
@@ -200,6 +201,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     return () => ro.disconnect()
   }, [])
   const aside = useRef<HTMLElement>(null)
+  /** the section beside the side panel: on wide screens it scrolls in its own frame (heldFrame) */
+  const stage = useRef<HTMLElement>(null)
+  useHeldFrame(stage)
   const [, start] = useTransition()
   const toast = useToast()
   const today = tehranDate()
@@ -291,16 +295,19 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   }, [wide, isOpen])
 
   // wide: the open item takes the section's place at the top; closing it puts you back where you were
-  const listY = useRef(0)
+  const listY = useRef({ page: 0, frame: 0 })
   useEffect(() => {
     if (!wide) return
     if (isOpen) {
-      listY.current = scrollY
+      listY.current = { page: scrollY, frame: stage.current?.scrollTop ?? 0 }
       scrollTo({ top: 0 })
-    } else if (listY.current) {
+    } else if (listY.current.page || listY.current.frame) {
       const y = listY.current
-      listY.current = 0
-      requestAnimationFrame(() => scrollTo({ top: y }))
+      listY.current = { page: 0, frame: 0 }
+      requestAnimationFrame(() => {
+        scrollTo({ top: y.page })
+        stage.current?.scrollTo({ top: y.frame })
+      })
     }
   }, [wide, isOpen])
 
@@ -324,8 +331,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       })
     }
     onScroll()
-    addEventListener('scroll', onScroll, { passive: true })
-    return () => (removeEventListener('scroll', onScroll), cancelAnimationFrame(raf))
+    // the page, or (wide) the section's own frame
+    addEventListener('scroll', onScroll, { passive: true, capture: true })
+    return () => (removeEventListener('scroll', onScroll, { capture: true }), cancelAnimationFrame(raf))
   }, [view, open, groups])
   useEffect(() => {
     const chip = document.querySelector<HTMLElement>(`[data-cat-chip="${spy}"]`)
@@ -341,7 +349,10 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     setQ('')
     setF(NO_FILTERS)
     setArranging(null)
-    if (view === 'items' || view === 'flavor') scrollTo({ top: 0 })
+    if (view === 'items' || view === 'flavor') {
+      scrollTo({ top: 0 })
+      stage.current?.scrollTo({ top: 0 })
+    }
   }
 
   function moveItem(id: number, dir: -1 | 1) {
@@ -548,7 +559,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         </div>
       </aside>
 
-      <section className={R.stage} aria-label={viewLabel}>
+      <section ref={stage} className={R.stage} aria-label={viewLabel}>
         {view === 'items' && (
           <>
             <header className={R.head}>

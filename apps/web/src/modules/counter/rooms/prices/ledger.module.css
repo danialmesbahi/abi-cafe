@@ -60,12 +60,16 @@
 }
 /* wide screens: the side is one short column on the right that stays put (it scrolls on its own,
    with no bar to see, only on a very short screen). The ledger beside it is held the same way, at
-   the same height, and scrolls inside its own frame: rows end at its top edge, so the gap above
-   the board shows only the wall, with nothing painted over it and nothing that can lag a scroll */
+   the same height, and scrolls inside its own frame (rooms/heldFrame.ts): the page head goes
+   first, then the rows move and end at the frame's top edge, so the gap above the board shows
+   only the wall, with nothing painted over it and nothing that can lag a scroll */
 @media (min-width: 1024px) {
   .room {
     grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
     gap: 22px;
+    /* the shell's 48px foot, cut to the same 19px as the gap on top, so the page ends exactly
+       where the held frame does */
+    margin-bottom: -29px;
   }
   .main {
     /* level with the side's first card (16px + its 3px rim); no padding on top, so nothing shows
@@ -74,11 +78,14 @@
     top: 19px;
     max-height: calc(100dvh - 38px);
     /* room for a focused field's ring, as on the side */
-    margin: 0 -3px -3px;
+    margin: 0 -3px;
     padding: 0 3px 32px;
-    overflow-y: auto;
+    overflow-y: hidden;
     scrollbar-width: thin;
     scrollbar-color: var(--c-line) transparent;
+  }
+  .main[data-free] {
+    overflow-y: auto;
   }
   .main:focus {
     outline: none;

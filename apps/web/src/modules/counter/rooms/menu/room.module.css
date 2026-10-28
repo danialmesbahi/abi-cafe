@@ -55,11 +55,35 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
+  .room {
+    /* the shell's 48px foot, cut to the same 19px as the gap on top, so the page ends exactly
+       where the held section does */
+    margin-bottom: -29px;
+  }
   .stage,
   .editCol {
     grid-column: 2;
     grid-row: 1;
     padding-bottom: 32px;
+  }
+  /* the section is held beside the side panel, level with its first card, and scrolls in its own
+     frame (rooms/heldFrame.ts): the page head goes first, then the list moves and ends at the
+     frame's top edge, so the gap above the held board shows only the wall */
+  .stage {
+    position: sticky;
+    top: 19px;
+    max-height: calc(100dvh - 38px);
+    margin-inline: -3px;
+    padding-inline: 3px;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line) transparent;
+  }
+  .stage[data-free] {
+    overflow-y: auto;
+  }
+  .stage:focus {
+    outline: none;
   }
   .box,
   .sideKeys {
@@ -453,7 +477,7 @@
 
 /* ─────────── the board over the list: the filters, the legend, the meal's categories.
    Phones: the filters slide sideways under the head; the categories ride under the field and the
-   meals. Wide: one board that stays at the top of the screen while the list scrolls under it. */
+   meals. Wide: one board held at the top of the section's frame while the list scrolls under it. */
 
 .toolbar {
   display: contents;
@@ -461,17 +485,15 @@
 @media (min-width: 1024px) {
   .toolbar {
     position: sticky;
-    top: 12px;
+    top: 0;
     z-index: 5;
     display: grid;
     gap: 10px;
     padding: 10px;
     border-radius: 18px;
     background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
-    box-shadow:
-      inset 0 0 0 1px rgb(152 191 226 / 0.16),
-      0 14px 30px -18px rgb(0 0 0 / 0.95),
-      0 -12px 0 0 var(--abi-950);
+    /* a hairline only: no shadow, nothing painted around it (the frame ends the rows above it) */
+    box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
   }
 }
 .filters {
@@ -810,7 +832,7 @@
 }
 @media (min-width: 1024px) {
   .catName {
-    scroll-margin-top: 170px;
+    scroll-margin-top: 158px;
   }
 }
 /* a narrow section: the keys keep their drawings and drop their words, so the name has room */

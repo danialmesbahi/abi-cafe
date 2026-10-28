@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
+import { useHeldFrame } from '../heldFrame'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
 import { isMissing, parseThousands, roundTo, showThousands, type Prices } from './ledger'
@@ -69,6 +70,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   /** the category being read, lit in the list beside the ledger */
   const [here, setHere] = useState<string | null>(null)
   const ledger = useRef<HTMLDivElement>(null)
+  useHeldFrame(ledger)
   const [, start] = useTransition()
   const toast = useToast()
   const search = useRef<HTMLInputElement>(null)

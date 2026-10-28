@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from 'react'
 import { formatDuration } from '@/lib/persian'
+import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
 import { faNum, Sheet } from '../kit'
 import kit from '../rooms.module.css'
 import { eraseVoiceAction } from './actions'
 import type { BoothVoice } from './data'
-import { ago, day, nameOf, SOURCE_WORD, STATUS_WORD } from './words'
+import { ago, day, fullDay, hour, nameOf, SOURCE_WORD, STATUS_WORD } from './words'
 import styles from './booth.module.css'
 
 export type Tab = 'stats' | 'about' | 'words'
@@ -100,28 +101,31 @@ export function Back({
 
         {tab === 'about' && (
           <div className={styles.aboutPanel}>
-            <dl className={styles.facts}>
+            {/* the tape's whole record, one line each */}
+            <dl className={styles.record}>
               <div>
-                <dt>وضعیت</dt>
+                <dt>عنوان</dt>
+                <dd>{v.title || <span className={styles.muted}>بی‌عنوان</span>}</dd>
+              </div>
+              <div>
+                <dt>فرستنده</dt>
+                <dd>{v.name || <span className={styles.muted}>بی‌نام</span>}</dd>
+              </div>
+              <div>
+                <dt>موضوع</dt>
+                <dd>{THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme}</dd>
+              </div>
+              <div>
+                <dt>حس</dt>
                 <dd>
-                  <span className={styles.state} data-s={v.status}>
-                    {STATUS_WORD[v.status]}
-                  </span>
-                  {v.decidedAt && v.status !== 'pending' && (
-                    <span className={styles.factSub}>
-                      {day.format(new Date(v.decidedAt))}
-                      {v.decidedBy && `، با ${v.decidedBy}`}
-                    </span>
-                  )}
-                  {v.status !== 'pending' && (
-                    <button type="button" className={styles.act} onClick={onRequeue}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M9 14 4 9l5-5" />
-                        <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-                      </svg>
-                      برگرداندن به صف
-                    </button>
-                  )}
+                  <span className={styles.swatch} aria-hidden="true" />
+                  {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}
+                </dd>
+              </div>
+              <div>
+                <dt>رسید</dt>
+                <dd suppressHydrationWarning>
+                  {fullDay(new Date(v.at))}، ساعت {hour.format(new Date(v.at))}
                 </dd>
               </div>
               <div>
@@ -132,19 +136,51 @@ export function Back({
                 </dd>
               </div>
               <div>
-                <dt>فایل</dt>
-                <dd className={styles.factKeys}>
-                  <a className={styles.act} href={v.url} download>
-                    دانلود
-                  </a>
-                  {onWall && (
-                    <a className={styles.act} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
-                      در سایت
-                    </a>
+                <dt>انتشار</dt>
+                <dd>{v.consent ? 'فرستنده اجازه داده' : <span className={styles.muted}>اجازه نداده؛ فقط برای کافه</span>}</dd>
+              </div>
+              <div>
+                <dt>وضعیت</dt>
+                <dd>
+                  <span className={styles.state} data-s={v.status}>
+                    {STATUS_WORD[v.status]}
+                  </span>
+                  {v.decidedAt && v.status !== 'pending' && (
+                    <span className={styles.factSub} suppressHydrationWarning>
+                      {day.format(new Date(v.decidedAt))}
+                      {v.decidedBy && `، با ${v.decidedBy}`}
+                    </span>
                   )}
                 </dd>
               </div>
+              {(onWall || s.plays > 0) && (
+                <div>
+                  <dt>روی سایت</dt>
+                  <dd>
+                    {faNum(s.plays)} بار شنیده، {faNum(s.seen)} بار دیده
+                  </dd>
+                </div>
+              )}
             </dl>
+            <div className={styles.recordKeys}>
+              {v.status !== 'pending' && (
+                <button type="button" className={styles.act} onClick={onRequeue}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+                  </svg>
+                  برگرداندن به صف
+                </button>
+              )}
+              <a className={styles.act} href={v.url} download>
+                دانلود فایل
+              </a>
+              {onWall && (
+                <a className={styles.act} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
+                  دیدن در سایت
+                </a>
+              )}
+            </div>
             {v.photo && (
               <div className={styles.photoRow}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -169,6 +205,9 @@ export function Back({
                 <span className={styles.fieldTag}>عمومی</span>
               </span>
               <span className={styles.fieldHint}>در صفحه صداهای سایت، زیر ضبط صوت با «آبی نوشته:» دیده می‌شود.</span>
+              <span className={styles.fieldCount} aria-hidden="true">
+                {faNum(caption.length)} از {faNum(240)}
+              </span>
               <input className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
             </label>
             <label className={styles.field}>
@@ -180,16 +219,16 @@ export function Back({
               </span>
               <textarea className={styles.input} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="برای همکارها: چرا این تصمیم، یا چه کاری مانده" />
             </label>
-            {dirty && (
-              <div className={styles.wordsKeys}>
-                <button type="button" className={styles.actPrimary} onClick={() => onWords(v, caption, notes)}>
-                  ذخیره نوشته‌ها
-                </button>
+            <div className={styles.wordsKeys}>
+              <button type="button" className={styles.actPrimary} disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
+                ذخیره نوشته‌ها
+              </button>
+              {dirty && (
                 <button type="button" className={styles.act} onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
                   لغو
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         )}
       </div>

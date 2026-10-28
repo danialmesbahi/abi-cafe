@@ -365,11 +365,20 @@ export function Deck({
                     className={deck.key}
                     data-s={k.status}
                     aria-pressed={v.status === k.status}
-                    disabled={k.needsConsent && !v.consent}
+                    // without the sender's consent it stays pressable, to say why it cannot go up
+                    aria-disabled={(k.needsConsent && !v.consent) || undefined}
                     onClick={() => take(k.status)}
                   >
                     <span className={deck.keyFace} aria-hidden="true">
                       <KeyIcon s={k.status} />
+                      {k.needsConsent && !v.consent && (
+                        <span className={deck.keyLock}>
+                          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="5" y="11" width="14" height="9" rx="2" />
+                            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                          </svg>
+                        </span>
+                      )}
                     </span>
                     {k.label}
                   </button>

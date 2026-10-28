@@ -898,49 +898,47 @@
   display: grid;
   gap: 12px;
 }
-.facts {
+.record {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
   margin: 0;
-}
-@media (max-width: 480px) {
-  .facts {
-    grid-template-columns: 1fr 1fr;
-  }
-  .facts > div:last-child {
-    grid-column: 1 / -1;
-  }
-}
-.facts > div {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px;
   border-radius: 14px;
   background: var(--c-tint);
   box-shadow: inset 0 0 0 1px var(--c-hair);
 }
-.facts dt {
-  font-size: 0.74rem;
+/* one fact a line: its name at the start, the value beside it */
+.record > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+}
+.record > div + div {
+  border-top: 1px solid var(--c-hair);
+}
+.record dt {
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--abi-200);
 }
-.facts dd {
-  display: grid;
-  justify-items: start;
-  gap: 3px;
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 800;
-  line-height: 1.5;
-  color: var(--cream);
-}
-.facts dd.factKeys {
+.record dd {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--cream);
+}
+.recordKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .factSub {
   font-size: 0.74rem;
@@ -1057,6 +1055,13 @@ textarea.input {
   background: var(--night);
   box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 70%, transparent);
 }
+.fieldCount {
+  justify-self: end;
+  margin-bottom: -2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
 .wordsKeys {
   display: flex;
   gap: 8px;
@@ -1116,8 +1121,9 @@ textarea.input {
   background: var(--red-lit);
   color: var(--abi-950);
 }
-.actDangerSolid:disabled {
-  opacity: 0.6;
+.actDangerSolid:disabled,
+.actPrimary:disabled {
+  opacity: 0.45;
   cursor: default;
 }
 

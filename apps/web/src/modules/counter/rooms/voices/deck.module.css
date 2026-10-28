@@ -206,6 +206,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* a scrolled grid drops its own bottom padding: this keeps the last field clear of the tape's edge */
+.body::after {
+  content: '';
+  height: 4px;
+}
 @media (min-width: 640px) {
   .body {
     gap: 16px;
@@ -275,28 +280,60 @@
   width: 44px;
   height: 44px;
 }
+/* each key wears its colour only where the tape already is (a filled key is the tape's place) */
 .key[data-s='approved'] .keyFace {
-  background: var(--ok-lit);
-  box-shadow: none;
-  color: var(--abi-950);
+  color: var(--ok-lit);
 }
 .key[data-s='featured'] .keyFace {
-  background: var(--gold);
-  box-shadow: none;
-  color: var(--abi-950);
+  color: var(--gold);
 }
+.key[data-s='hidden'] .keyFace,
 .key[data-s='rejected'] .keyFace {
   color: var(--abi-200);
 }
-/* where the tape already is: a ring around its key */
 .key[aria-pressed='true'] .keyFace {
-  outline: 2px solid var(--cream);
-  outline-offset: 3px;
+  box-shadow: none;
+  color: var(--abi-950);
 }
-.key:hover:not(:disabled) .keyFace {
+.key[data-s='approved'][aria-pressed='true'] .keyFace {
+  background: var(--ok-lit);
+}
+.key[data-s='featured'][aria-pressed='true'] .keyFace {
+  background: var(--gold);
+}
+.key[data-s='hidden'][aria-pressed='true'] .keyFace,
+.key[data-s='rejected'][aria-pressed='true'] .keyFace {
+  background: var(--abi-200);
+}
+.key[aria-pressed='true'] {
+  color: var(--cream);
+}
+/* the wall and the chosen ones, for a voice its sender kept private: dim, with a lock, still telling why */
+.key[aria-disabled='true'] {
+  color: var(--abi-300);
+}
+.key[aria-disabled='true'] .keyFace {
+  opacity: 0.45;
+}
+.keyFace {
+  position: relative;
+}
+.keyLock {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-end: -2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--abi-200);
+  color: var(--abi-950);
+}
+.key:hover:not(:disabled):not([aria-disabled]) .keyFace {
   transform: translateY(-2px);
 }
-.key:active:not(:disabled) .keyFace {
+.key:active:not(:disabled):not([aria-disabled]) .keyFace {
   transform: scale(0.92);
 }
 .key:disabled {

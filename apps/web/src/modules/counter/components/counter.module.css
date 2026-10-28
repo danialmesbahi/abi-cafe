@@ -1166,6 +1166,8 @@
 @media (min-width: 1700px) {
   .shell {
     zoom: 1.12;
+    /* a zoomed 100dvh is taller than the screen: the page would always scroll by the difference */
+    min-height: calc(100dvh / 1.12);
   }
   .side {
     height: calc(100dvh / 1.12);
@@ -1177,6 +1179,8 @@
 @media (min-width: 2200px) {
   .shell {
     zoom: 1.32;
+    /* a zoomed 100dvh is taller than the screen: the page would always scroll by the difference */
+    min-height: calc(100dvh / 1.32);
   }
   .side {
     height: calc(100dvh / 1.32);

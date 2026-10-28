@@ -17,7 +17,9 @@ export function useHeldFrame(ref: RefObject<HTMLElement | null>) {
     let frame = 0
     const check = () => {
       frame = 0
-      const held = parseFloat(getComputedStyle(el).top) || 0
+      // the shell is zoomed on a big monitor (counter.module.css): the held line is drawn that much lower
+      const zoom = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
+      const held = (parseFloat(getComputedStyle(el).top) || 0) * zoom
       const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
       const free = el.getBoundingClientRect().top <= held + 2 || atEnd
       if (free !== el.hasAttribute('data-free')) el.toggleAttribute('data-free', free)

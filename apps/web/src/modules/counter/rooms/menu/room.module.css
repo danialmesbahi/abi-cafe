@@ -48,7 +48,7 @@
     top: 16px;
     display: grid;
     gap: 10px;
-    max-height: calc(100dvh - 32px);
+    max-height: calc(var(--screen, 100dvh) - 32px);
     margin: -3px;
     padding: 3px;
     overflow-y: auto;
@@ -72,7 +72,7 @@
   .stage {
     position: sticky;
     top: 19px;
-    max-height: calc(100dvh - 38px);
+    max-height: calc(var(--screen, 100dvh) - 38px);
     margin-inline: -3px;
     padding-inline: 3px;
     overflow-y: hidden;
@@ -102,6 +102,19 @@
   .room[data-open] .stage,
   .room:not([data-open]) .editCol {
     display: none;
+  }
+}
+
+/* the screen's height in the room's own pixels: the shell is zoomed on a big monitor
+   (counter.module.css), and a held column must still end inside the screen */
+@media (min-width: 1700px) {
+  .room {
+    --screen: calc(100dvh / 1.12);
+  }
+}
+@media (min-width: 2200px) {
+  .room {
+    --screen: calc(100dvh / 1.32);
   }
 }
 

@@ -14,6 +14,8 @@ const REVEAL = '[data-reveal]'
 /** Pictures from the media library (directly, or through next/image). */
 const MEDIA = /prefix(=|%3D)media|api(\/|%2F)media/
 const KIDS = '[data-reveal-kids]'
+/** The whale a drawing waits with (global.css → .skel-whale). */
+const WHALE = '<svg viewBox="-2 0 48 28"><g class="skel-body"><path class="skel-fluke" d="M36.4 10.6Q34 8.6 33 4Q36 5.6 38 7.2Q40.4 5 43.6 5.2Q41.8 9.4 37.6 11Z"/><path d="M1.2 15.8Q2.4 11.8 9.4 10.6Q19.6 9.2 27.4 11.4Q31.8 12.4 36.6 9.6L37.6 10.8Q33.4 14.6 27 17.6Q17.6 21.8 9 20.6Q2.2 19.6 1.2 15.8Z"/><path d="M24.6 11 27.2 9.4 27.8 11.6Z"/><path class="skel-flipper" d="M12.4 18.2Q16.8 22.6 24.2 24.6Q20.6 20.6 16.4 17.8Z"/></g></svg>'
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -55,7 +57,8 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       const w = document.createElement('span')
       w.className = 'skel-whale'
       w.setAttribute('aria-hidden', 'true')
-      w.innerHTML = '<i class="skel-ripple"></i><i class="skel-ripple"></i><i class="skel-swimmer"></i>'
+      // the header's humpback (ui/Whale), without its spout, its tail and flipper free to move
+      w.innerHTML = WHALE
       frame.append(w)
     }
     const whaleOut = (frame: HTMLElement) => frame.querySelector(':scope > .skel-whale')?.remove()

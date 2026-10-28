@@ -19,13 +19,12 @@
   /* the skeleton (see «arrival» below): one neutral look for every picture, block and line on its
      way, taken from the colour of the words around it (currentColor), so it sits on any card's own
      colour, on paper and on the counter's night alike; a light passes over. A drawing (the menu's
-     PNG items, data-tide-on="ink") never gets a box: the café's whale (--skel-ghost, the header's
-     humpback as a mask) swims round in its place in that same shade, on a pond seen from the side
-     (.skel-whale). Nothing sets its own skeleton colours. */
+     PNG items, data-tide-on="ink") never gets a box: the café's whale (the header's
+     humpback, .skel-whale) swims in its place in that same shade, the way a whale swims. Nothing
+     sets its own skeleton colours. */
   --skel-paper: color-mix(in oklab, currentColor 8%, transparent);
   --skel-line: color-mix(in oklab, currentColor 9%, transparent);
   --skel-light: rgb(255 255 255 / 0.45);
-  --skel-ghost: url('/brand/skeleton/whale-solid-1.svg');
 }
 
 *,
@@ -616,11 +615,9 @@ button:hover .arrow--fwd {
    on its way, the public site and the staff rooms alike, so a box always reads «on its way», never
    as lined paper, a coloured patch that fights its card, or an empty card:
    - a drawing in a frame marked data-tide-on="ink" (the menu's items: transparent PNGs that stand
-     free on their card) waits as the café's whale in the neutral shade, swimming round a pond seen
-     from the side where the drawing will stand: it comes forward larger and fuller, turns at the
-     ends (narrowing to its edge, then facing back), goes round behind smaller and fainter, while
-     ripples spread on the water under it. No box and no corners, so the drawing that lands takes
-     its place without a square ever showing;
+     free on their card) waits as the café's whale in the neutral shade, swimming in place where the
+     drawing will stand (a slow rise and dip, its tail beating, its flipper sculling). No box and no
+     corners, so the drawing that lands takes its place without a square ever showing;
    - a picture that fills its box (a frame marked data-tide-on, img[data-tide], .skel-pic) waits as
      a rounded neutral block; a block (.skel-block) is the same, a line of words (.skel-line) a
      rounded bar of it; a light passes over all of them (still, with reduced motion); a whole
@@ -683,11 +680,10 @@ img[data-tide],
 img[data-tide] {
   border-radius: var(--r-2);
 }
-/* a drawing's frame: no box. SiteMotion puts the whale in it (.skel-whale): two ripples spreading
-   on an oval of water, and the whale going round it, a turning carousel seen from the side: in
-   front it is larger and fuller and faces forward (left, in a right-to-left page), at each end it
-   narrows to its edge as it turns, behind it is smaller, fainter and faces back. Sizes are in the
-   frame's own units (cqw/cqh), so the same pond fits a 44px thumb and the item sheet. */
+/* a drawing's frame: no box. SiteMotion puts the café's whale in it (.skel-whale: the header's
+   humpback without its spout), swimming in place the way a whale does: its body rises and dips
+   with a slow pitch, its tail beats twice to each rise, its flipper sculls, and it glides a little
+   forward and back. Its shade is the colour of the words around it, so it sits on any card. */
 [data-tide-on='ink'][data-tide]::before {
   display: none;
 }
@@ -695,92 +691,68 @@ img[data-tide] {
   position: absolute;
   inset: 0;
   z-index: -1;
-  container-type: size;
-  color: inherit;
+  display: grid;
+  place-items: center;
   pointer-events: none;
   transition: opacity 480ms var(--ease-light);
 }
 [data-tide='drain'] > .skel-whale {
   opacity: 0;
 }
-.skel-ripple {
-  position: absolute;
-  inset-inline: 0;
-  top: 62%;
-  width: 80cqw;
-  aspect-ratio: 3.4;
-  margin: calc(80cqw / -6.8) auto 0;
-  border-radius: 50%;
-  border: max(1.5px, 1.4cqw) solid color-mix(in oklab, currentColor 22%, transparent);
-  opacity: 0.5;
-  scale: 0.7;
+.skel-whale svg {
+  width: min(62%, 220px);
+  overflow: visible;
+  fill: currentColor;
+  opacity: 0.26;
 }
-.skel-ripple + .skel-ripple {
-  scale: 0.4;
+.skel-whale svg * {
+  transform-box: view-box;
 }
-.skel-swimmer {
-  position: absolute;
-  inset-inline: 0;
-  top: 56%;
-  width: min(46cqw, 80cqh);
-  aspect-ratio: 44 / 26;
-  margin: calc(min(46cqw, 80cqh) * -26 / 88) auto 0;
-  background: color-mix(in oklab, currentColor 30%, transparent);
-  -webkit-mask: var(--skel-ghost) center / contain no-repeat;
-  mask: var(--skel-ghost) center / contain no-repeat;
+.skel-body {
+  transform-origin: 22px 15px;
 }
-@keyframes skel-ripple {
-  0% {
-    opacity: 0.9;
-    scale: 0.25;
-  }
+.skel-fluke {
+  transform-origin: 36.8px 10.4px;
+}
+.skel-flipper {
+  transform-origin: 14px 18px;
+}
+@keyframes skel-glide {
+  0%,
   100% {
-    opacity: 0;
-    scale: 1;
-  }
-}
-/* once round the pond: front, the far-left turn, behind, the far-right turn, front again */
-@keyframes skel-round {
-  0% {
-    translate: 0 10cqh;
-    scale: 1.12 1.12;
-    opacity: 1;
-  }
-  20% {
-    translate: -21cqw 4cqh;
-    scale: 0.55 0.95;
-    opacity: 0.9;
-  }
-  25% {
-    translate: -23cqw 0;
-    scale: 0.08 0.9;
-  }
-  30% {
-    translate: -21cqw -4cqh;
-    scale: -0.5 0.84;
+    translate: 4% 0;
   }
   50% {
-    translate: 0 -9cqh;
-    scale: -0.72 0.72;
-    opacity: 0.5;
+    translate: -4% 0;
   }
-  70% {
-    translate: 21cqw -4cqh;
-    scale: -0.5 0.84;
-  }
-  75% {
-    translate: 23cqw 0;
-    scale: -0.08 0.9;
-  }
-  80% {
-    translate: 21cqw 4cqh;
-    scale: 0.55 0.95;
-    opacity: 0.9;
-  }
+}
+@keyframes skel-pitch {
+  0%,
   100% {
-    translate: 0 10cqh;
-    scale: 1.12 1.12;
-    opacity: 1;
+    translate: 0 1.2px;
+    rotate: -3deg;
+  }
+  50% {
+    translate: 0 -1.2px;
+    rotate: 3deg;
+  }
+}
+@keyframes skel-beat {
+  0%,
+  100% {
+    rotate: 10deg;
+  }
+  50% {
+    rotate: -16deg;
+  }
+}
+@keyframes skel-scull {
+  0%,
+  100% {
+    rotate: 6deg;
+  }
+  50% {
+    rotate: -8deg;
   }
 }
 /* a marked frame holds its skeleton (unless its own module already places it) */
@@ -845,14 +817,17 @@ img[data-tide] {
   [data-tide='drain']::before {
     animation: skel-out 480ms var(--ease-light) both;
   }
-  .skel-ripple {
-    animation: skel-ripple 2.6s ease-out infinite;
+  .skel-whale svg {
+    animation: skel-glide 9s ease-in-out infinite;
   }
-  .skel-ripple + .skel-ripple {
-    animation-delay: 1.3s;
+  .skel-body {
+    animation: skel-pitch 3.2s ease-in-out infinite;
   }
-  .skel-swimmer {
-    animation: skel-round 3.4s linear infinite;
+  .skel-fluke {
+    animation: skel-beat 1.6s ease-in-out infinite;
+  }
+  .skel-flipper {
+    animation: skel-scull 3.2s ease-in-out infinite;
   }
   [data-shown='in'] {
     animation: shown 640ms var(--ease-slide) calc(var(--shown-i, 0) * 70ms) both !important;

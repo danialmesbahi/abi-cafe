@@ -126,8 +126,9 @@ Four materials, each with one job and one share of a screen:
   (`--skel-light`); nothing else sets its own skeleton, and no surface invents its own loader.
   - A drawing (the menu's items are transparent PNGs that stand free on their card) waits in a
     frame marked `data-tide-on="ink"`: no box at all, just the café's whale (the header's humpback,
-    `/brand/skeleton/whale-1.svg` as a mask) in the same neutral shade, swimming gently where the
-    drawing will stand (Dani's choice, 2026-10-28), so when the drawing lands no square or corner
+    `/brand/skeleton/whale-orbit-1.svg` as a mask) in the same neutral shade, swimming round in a
+    circle with a fading wake behind it, like a spinner, where the drawing will stand (Dani's
+    choice, 2026-10-28; no spout), so when the drawing lands no square or corner
     ever shows. Every place a menu drawing appears is marked: cards, rows, the item
     sheet and its «more» thumbs, the season cards and tiles, the category rail and section heads,
     the choice popover.

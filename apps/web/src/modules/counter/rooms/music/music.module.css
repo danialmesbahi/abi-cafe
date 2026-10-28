@@ -474,8 +474,9 @@
   margin: 0;
   padding: 0;
   border-radius: 18px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  /* a listed card (counter.module.css → --c-item): never the colour of the finder held over it */
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   list-style: none;
 }
 .row {
@@ -521,8 +522,12 @@
 .row[data-lift] + .row {
   border-top-color: transparent;
 }
-.row[data-off] :is(.name, .thumb img, .blank) {
+.row[data-off] :is(.thumb img, .blank) {
   opacity: 0.5;
+}
+/* the words of a record that is off stay readable on the cobalt of the list */
+.row[data-off] .name {
+  opacity: 0.72;
 }
 .grip {
   flex: none;
@@ -667,7 +672,8 @@ span.rowMain {
 }
 .name small {
   overflow: hidden;
-  color: var(--abi-300);
+  /* the sky one step lighter than a label's: it sits on the cobalt of a listed card */
+  color: var(--abi-200);
   font-weight: 600;
   font-size: 0.78rem;
   white-space: nowrap;

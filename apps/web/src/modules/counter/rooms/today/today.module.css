@@ -449,8 +449,9 @@
 .group {
   --cat: var(--abi-300);
   border-radius: 18px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  /* a listed card (counter.module.css → --c-item): never the colour of the finder held over it */
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 /* the menu's category inks, lifted for the night («vermilion» is the walnut ink's old name) */
 .group[data-ink='clay'] {
@@ -567,8 +568,8 @@ button.groupHead {
   background: var(--c-raise-2);
 }
 .menu > .rows .row {
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .rowText {
   flex: 1;

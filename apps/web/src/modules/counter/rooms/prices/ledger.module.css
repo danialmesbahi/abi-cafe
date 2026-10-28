@@ -510,8 +510,9 @@
 
 .group {
   border-radius: 18px;
-  background: color-mix(in oklab, var(--night-up) 55%, var(--night));
-  box-shadow: inset 0 0 0 1px var(--row-edge);
+  /* a listed card (counter.module.css → --c-item): never the colour of the board held over it */
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
   /* under the phone's held finder (bar, field, filters and the strip) */
   scroll-margin-top: calc(env(safe-area-inset-top) + 236px);

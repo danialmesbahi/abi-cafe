@@ -898,48 +898,6 @@
   display: grid;
   gap: 12px;
 }
-.record {
-  display: grid;
-  margin: 0;
-  border-radius: 14px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-}
-/* one fact a line: its name at the start, the value beside it */
-.record > div {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: baseline;
-  gap: 10px;
-  min-height: 44px;
-  padding: 10px 14px;
-}
-.record > div + div {
-  border-top: 1px solid var(--c-hair);
-}
-.record dt {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--abi-200);
-}
-.record dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 0.9rem;
-  font-weight: 800;
-  line-height: 1.6;
-  color: var(--cream);
-}
-.recordKeys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .factSub {
   font-size: 0.74rem;
   font-weight: 600;
@@ -963,69 +921,262 @@
   background: var(--gold);
   color: var(--abi-950);
 }
-.photoRow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px;
-  border-radius: 14px;
+/* ── the tape's record: one night box, a head with its one key, then a fact a line */
+.record {
+  display: grid;
+  border-radius: 16px;
   background: var(--c-tint);
   box-shadow: inset 0 0 0 1px var(--c-hair);
 }
-.photoRow img {
-  flex: none;
-  width: 84px;
-  height: 84px;
-  border-radius: 12px;
-  object-fit: cover;
+.recordHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding-block: 8px;
+  padding-inline: 14px 8px;
+  border-bottom: 1px solid var(--c-hair);
 }
-.photoSide {
-  flex: 1;
-  min-width: 0;
+.recordHead h4 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.recordRows {
   display: grid;
+  margin: 0;
 }
-/* a hidden photo: still here for us, faded so it reads as off the site */
-.photoRow img[data-hidden='true'] {
-  opacity: 0.4;
-  filter: grayscale(0.6);
+.recordRows + .recordRows,
+.editForm + .recordRows {
+  border-top: 1px solid var(--c-hair);
 }
-/* the counter's own switch, in the night */
-.photoSide .photoSwitch {
-  min-height: 56px;
+/* a fact: its name at the start, the value beside it, on one baseline */
+.recordRows > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 14px;
+}
+.recordRows > div + div {
+  border-top: 1px solid var(--c-hair);
+}
+.recordRows dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+.recordRows dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--cream);
+}
+.recordKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recordKeys a {
+  text-decoration: none;
+}
+
+/* ── putting right what the sender wrote: in the record itself, the counter's dark fields and chips */
+.editForm {
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+}
+.editRow {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+.editLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+.editLabel small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--c-label);
+}
+.editInput {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
   border: 0;
+  border-radius: 12px;
   background: var(--c-raise);
   box-shadow: inset 0 0 0 1px var(--c-line);
   color: var(--cream);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  outline: none;
+  transition: box-shadow var(--t-fast);
 }
-.photoSide .photoSwitch small {
-  color: var(--abi-200);
+.editInput::placeholder {
+  color: var(--abi-300);
+  font-weight: 600;
 }
-.photoSide .photoSwitch > span:last-child {
-  background: var(--c-raise-3);
+.editInput:focus {
+  box-shadow:
+    inset 0 0 0 1.5px var(--abi-300),
+    0 0 0 4px color-mix(in oklab, var(--abi-300) 22%, transparent);
 }
-.photoSide .photoSwitch[aria-checked='true'] > span:last-child {
-  background: var(--siniz);
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-100);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-fast);
+}
+.chip:hover {
+  background: var(--c-raise-2);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+/* the one chosen: cream, as the counter's tracks */
+.chip[aria-checked='true'] {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+}
+/* a feeling wears the colour of its tape */
+.chipInk {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tape);
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.2);
+}
+.editKeys {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
 }
 
-/* putting right what the sender wrote */
-.editKey {
-  justify-self: start;
-}
-.editBox {
+/* ── the photo's switch: the photo is its mark, a lever at the end (the runner's teal: on the wall) */
+.photoSwitch {
   display: grid;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 14px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 14px;
+  padding-inline-start: 10px;
+  border: 0;
+  border-radius: 16px;
   background: var(--c-tint);
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 45%, transparent);
-}
-.editPair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-select.input {
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow var(--t-fast);
+}
+.photoSwitch:hover {
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.photoSwitch img {
+  grid-row: span 2;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  transition:
+    opacity var(--t-fast),
+    filter var(--t-fast);
+}
+.photoSwitch strong {
+  align-self: end;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.photoSwitch small {
+  align-self: start;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--abi-200);
+}
+.knob {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--c-raise-3);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  transition: background-color var(--t-fast);
+}
+.knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--abi-200);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transition:
+    transform 240ms var(--ease-stamp),
+    background-color var(--t-fast);
+}
+.photoSwitch[aria-checked='true'] .knob {
+  background: var(--siniz);
+  box-shadow: none;
+}
+.photoSwitch[aria-checked='true'] .knob::after {
+  background: var(--cream);
+  transform: translateX(-16px);
+}
+/* hidden from the site: the photo fades, still here for us */
+.photoSwitch[aria-checked='false'] img {
+  opacity: 0.45;
+  filter: grayscale(0.7);
 }
 
 /* the words: fields of the night, calm when touched */
@@ -1106,7 +1257,6 @@ textarea.input {
 
 /* the room's own keys on the night (the kit's are for paper) */
 .act,
-.actPrimary,
 .actDanger,
 .actDangerSolid {
   display: inline-flex;
@@ -1129,7 +1279,6 @@ textarea.input {
     transform var(--t-fast);
 }
 .act:active,
-.actPrimary:active,
 .actDanger:active,
 .actDangerSolid:active {
   transform: scale(0.96);
@@ -1141,10 +1290,6 @@ textarea.input {
 }
 .act:hover {
   background: var(--c-raise-2);
-}
-.actPrimary {
-  background: var(--cream);
-  color: var(--abi-950);
 }
 .actDanger {
   background: color-mix(in oklab, var(--red-lit) 12%, transparent);
@@ -1158,8 +1303,7 @@ textarea.input {
   background: var(--red-lit);
   color: var(--abi-950);
 }
-.actDangerSolid:disabled,
-.actPrimary:disabled {
+.actDangerSolid:disabled {
   opacity: 0.45;
   cursor: default;
 }

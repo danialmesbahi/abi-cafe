@@ -116,10 +116,11 @@
   gap: 8px;
   margin-inline: -16px;
   padding: 8px 16px 10px;
-  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 1px 0 var(--row-edge);
+  /* a held layer (counter.module.css → --held): never the colour of the rows under it */
+  background: var(--held);
+  -webkit-backdrop-filter: var(--held-blur);
+  backdrop-filter: var(--held-blur);
+  box-shadow: 0 1px 0 var(--held-edge);
   transition:
     top 320ms var(--ease-slide),
     padding-top 320ms var(--ease-slide);
@@ -408,9 +409,12 @@
     flex-wrap: wrap;
     padding: 10px;
     border-radius: 18px;
-    background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
-    /* a hairline only: no shadow, nothing painted around it */
-    box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
+    /* a held layer (counter.module.css → --held): no shadow, and never the colour of the rows
+       that pass under it */
+    background: var(--held);
+    -webkit-backdrop-filter: var(--held-blur);
+    backdrop-filter: var(--held-blur);
+    box-shadow: inset 0 0 0 1px var(--held-edge);
   }
 }
 /* a narrow ledger (a small laptop): the board is one row that slides, never a wall of chips */
@@ -1237,7 +1241,9 @@
   margin: 0;
   padding: 10px 14px;
   border-radius: 14px;
-  background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
+  background: var(--held);
+  -webkit-backdrop-filter: var(--held-blur);
+  backdrop-filter: var(--held-blur);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 40%, transparent);
   font-size: 0.84rem;
   color: var(--c-text-2);

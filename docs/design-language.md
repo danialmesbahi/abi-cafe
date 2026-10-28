@@ -125,9 +125,10 @@ Four materials, each with one job and one share of a screen:
   card, a panel) and a line of words (`.skel-line`). The counter only dims the passing light
   (`--skel-light`); nothing else sets its own skeleton, and no surface invents its own loader.
   - A drawing (the menu's items are transparent PNGs that stand free on their card) waits in a
-    frame marked `data-tide-on="ink"`: no box at all, just a soft ghost of a drawing standing at
-    the frame's foot (`/brand/skeleton/ghost-1.svg` as a mask), so when the drawing lands no square
-    or corner ever shows. Every place a menu drawing appears is marked: cards, rows, the item
+    frame marked `data-tide-on="ink"`: no box at all, just the café's whale (the header's humpback,
+    `/brand/skeleton/whale-1.svg` as a mask) in the same neutral shade, swimming gently where the
+    drawing will stand (Dani's choice, 2026-10-28), so when the drawing lands no square or corner
+    ever shows. Every place a menu drawing appears is marked: cards, rows, the item
     sheet and its «more» thumbs, the season cards and tiles, the category rail and section heads,
     the choice popover.
   - A frame marked `data-tide-on` (a meal's table banner; `"ink"` for drawings) holds the skeleton itself, behind its picture, in the frame's own shape,

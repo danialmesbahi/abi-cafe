@@ -3,14 +3,13 @@
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { tehranDate } from '@/lib/tehran'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import keys from '../../components/counter.module.css'
-import { Sheet, faNum, useToast } from '../kit'
-import { Dropdown } from '../menu/Dropdown'
+import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { deleteSurveyAction, saveSurveyAction, setSurveyStatusAction } from './actions'
-import type { DraftQuestion, NoteSurvey, QType } from './data'
+import { setSurveyStatusAction } from './actions'
+import { Composer, TYPE } from './Composer'
+import type { NoteSurvey } from './data'
 import styles from './desk.module.css'
 
 type Status = NoteSurvey['status']
@@ -19,16 +18,6 @@ const STATUS: { v: Status; label: string; hint: string }[] = [
   { v: 'draft', label: 'پیش‌نویس', hint: 'فقط اینجا دیده می‌شود؛ مهمان‌ها هنوز آن را نمی‌بینند.' },
   { v: 'closed', label: 'بسته', hint: 'پاسخ تازه نمی‌گیرد؛ پاسخ‌های قبلی سر جایشان هستند.' },
 ]
-const TYPES: { v: QType; label: string; hint: string; glyph: string }[] = [
-  { v: 'rating', label: 'امتیاز', hint: 'از ۱ تا ۵', glyph: '★' },
-  { v: 'single', label: 'یک انتخاب', hint: 'از چند گزینه یکی', glyph: '◉' },
-  { v: 'multiple', label: 'چند انتخاب', hint: 'هر چند گزینه', glyph: '☑' },
-  { v: 'scale', label: 'طیف', hint: 'مثلاً ۰ تا ۱۰', glyph: '↔' },
-  { v: 'mood', label: 'حال و هوا', hint: 'شش حال آبی', glyph: '☺' },
-  { v: 'text', label: 'نوشتن', hint: 'جواب آزاد', glyph: '✎' },
-  { v: 'voice', label: 'صدا', hint: 'با صدای خودش', glyph: '◎' },
-]
-const TYPE = Object.fromEntries(TYPES.map((t) => [t.v, t])) as Record<QType, (typeof TYPES)[number]>
 type Filter = Status | ''
 const FILTERS: { v: Filter; label: string }[] = [
   { v: '', label: 'همه' },
@@ -40,22 +29,6 @@ const FILTERS: { v: Filter; label: string }[] = [
 const dayOf = (iso: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', timeZone: 'Asia/Tehran' }).format(new Date(iso))
 const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0)
 const avgOf = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 })
-/** the end of a Tehran day, `days` from today */
-const endOfDay = (days: number) => new Date(`${tehranDate(new Date(Date.now() + days * 864e5))}T23:59:00+03:30`).toISOString()
-const blankQ = (type: QType): DraftQuestion => ({
-  type,
-  prompt: '',
-  help: '',
-  required: false,
-  options: type === 'single' || type === 'multiple' ? [{ value: '', label: '' }, { value: '', label: '' }] : [],
-  min: type === 'scale' ? 0 : null,
-  max: type === 'rating' ? 5 : type === 'scale' ? 10 : null,
-  minLabel: '',
-  maxLabel: '',
-  maxLength: type === 'text' ? 600 : null,
-  placeholder: '',
-})
-
 /** the one line under a survey's name in the list and on its page */
 function metaOf(s: NoteSurvey) {
   const bits = [STATUS.find((t) => t.v === s.status)!.label, `${faNum(s.questions.length)} پرسش`]
@@ -189,14 +162,14 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
         </div>
       </div>
 
-      <Builder
+      <Composer
         survey={writing}
         onClose={() => setWriting(null)}
         onSaved={(id, isNew) => {
           setWriting(null)
           setSelected(id)
           if (isNew) setReading(true)
-          toast.say(isNew ? 'نظرسنجی ساخته شد؛ هر وقت آماده بود «باز»ش کن.' : 'پرسش‌ها ذخیره شد.')
+          toast.say(isNew ? 'نظرسنجی ساخته شد؛ هر وقت آماده بود «باز»ش کن.' : 'نظرسنجی ذخیره شد.')
           router.refresh()
         }}
         onDeleted={(id) => {
@@ -206,7 +179,6 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
           setSelected((cur) => (cur === id ? (surveys.find((x) => x.id !== id)?.id ?? null) : cur))
           toast.say('نظرسنجی پاک شد.')
         }}
-        onError={toast.fail}
       />
       {toast.view}
     </>
@@ -334,7 +306,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
 
 function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: number }) {
   const [more, setMore] = useState(false)
-  const t = TYPE[q.type as QType]
+  const t = TYPE[q.type]
   return (
     <section className={styles.q} data-wide={q.type === 'text' || undefined} aria-labelledby={`q-${q.id}`}>
       <header className={styles.qHead}>
@@ -407,204 +379,5 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
         </p>
       )}
     </section>
-  )
-}
-
-/* ------------------------------------------------------------------ writing the questions */
-
-type Words = { title: string; intro: string; outro: string; closesAt: string | null; oncePerVisitor: boolean; questions: DraftQuestion[] }
-const CLOSES = [
-  { k: '', label: 'تا وقتی خودم ببندم' },
-  { k: '0', label: 'آخر امروز' },
-  { k: '7', label: 'یک هفته دیگر' },
-  { k: '14', label: 'دو هفته دیگر' },
-  { k: '30', label: 'یک ماه دیگر' },
-]
-
-function Builder({ survey, onClose, onSaved, onDeleted, onError }: { survey: NoteSurvey | 'new' | null; onClose: () => void; onSaved: (id: number, isNew: boolean) => void; onDeleted: (id: number) => void; onError: (t: string) => void }) {
-  const fresh: Words = { title: '', intro: '', outro: 'ممنون که وقت گذاشتی. آبی منتظرته.', closesAt: null, oncePerVisitor: true, questions: [blankQ('rating')] }
-  const [w, setW] = useState<Words>(fresh)
-  const [last, setLast] = useState<NoteSurvey | 'new' | null>(null)
-  const [asking, setAsking] = useState(false)
-  const [busy, start] = useTransition()
-  if (survey !== last) {
-    setLast(survey)
-    setAsking(false)
-    if (survey === 'new') setW(fresh)
-    else if (survey) setW({ title: survey.title, intro: survey.intro, outro: survey.outro, closesAt: survey.closesAt, oncePerVisitor: survey.oncePerVisitor, questions: survey.questions })
-  }
-  const isNew = survey === 'new'
-  const answered = survey && survey !== 'new' ? survey.results.total : 0
-  const setQ = (n: number, p: Partial<DraftQuestion>) => setW((x) => ({ ...x, questions: x.questions.map((q, k) => (k === n ? { ...q, ...p } : q)) }))
-  const moveQ = (n: number, dir: -1 | 1) =>
-    setW((x) => {
-      const qs = [...x.questions]
-      const j = n + dir
-      if (j < 0 || j >= qs.length) return x
-      ;[qs[n], qs[j]] = [qs[j]!, qs[n]!]
-      return { ...x, questions: qs }
-    })
-  // a date already set stays a choice of its own («تا ۲۰ آبان») until another is picked
-  const closes = w.closesAt ? [{ k: 'kept', label: `تا ${dayOf(w.closesAt)}` }, ...CLOSES] : CLOSES
-
-  return (
-    <Sheet open={Boolean(survey)} onClose={onClose} title={survey && survey !== 'new' ? `ویرایش «${survey.title}»` : 'نظرسنجی تازه'} wide tone="night">
-      <div className={`${kit.night} ${styles.form}`}>
-        {answered > 0 && <p className={styles.warn}>این نظرسنجی {faNum(answered)} پاسخ دارد. پرسش‌های قبلی را حذف نکن و معنی‌شان را عوض نکن؛ پاسخ‌هایشان گم می‌شوند.</p>}
-
-        <fieldset className={styles.group}>
-          <legend>سر نظرسنجی</legend>
-          <label className={kit.field}>
-            <span className={kit.label}>عنوان</span>
-            <input className={kit.input} value={w.title} maxLength={120} onChange={(e) => setW({ ...w, title: e.target.value })} placeholder="مثلاً: یک دقیقه با آبی" />
-          </label>
-          <label className={kit.field}>
-            <span className={kit.label}>جمله آغاز (اختیاری)</span>
-            <textarea className={kit.textarea} rows={2} value={w.intro} maxLength={600} onChange={(e) => setW({ ...w, intro: e.target.value })} />
-          </label>
-        </fieldset>
-
-        <fieldset className={styles.group}>
-          <legend>
-            پرسش‌ها <small>{faNum(w.questions.length)} از ۲۰</small>
-          </legend>
-          <ol className={styles.qList}>
-            {w.questions.map((q, n) => {
-              const t = TYPE[q.type]
-              return (
-                <li key={q.id ?? `new-${n}`} className={styles.qCard}>
-                  <div className={styles.qCardHead}>
-                    <span className={styles.glyph} aria-hidden="true">
-                      {t.glyph}
-                    </span>
-                    <span className={styles.qType}>
-                      {faNum(n + 1)}. {t.label}
-                    </span>
-                    <span className={styles.tools}>
-                      <button type="button" onClick={() => moveQ(n, -1)} disabled={n === 0} aria-label={`پرسش ${n + 1} بالاتر`}>
-                        ↑
-                      </button>
-                      <button type="button" onClick={() => moveQ(n, 1)} disabled={n === w.questions.length - 1} aria-label={`پرسش ${n + 1} پایین‌تر`}>
-                        ↓
-                      </button>
-                      <button type="button" data-tone="red" onClick={() => setW({ ...w, questions: w.questions.filter((_, k) => k !== n) })} aria-label={`حذف پرسش ${n + 1}`}>
-                        ×
-                      </button>
-                    </span>
-                  </div>
-                  <input className={kit.input} value={q.prompt} maxLength={200} onChange={(e) => setQ(n, { prompt: e.target.value })} placeholder="متن پرسش" aria-label={`متن پرسش ${n + 1}`} />
-                  <input className={kit.input} value={q.help} maxLength={200} onChange={(e) => setQ(n, { help: e.target.value })} placeholder="راهنمای کوتاه زیر پرسش (اختیاری)" aria-label={`راهنمای پرسش ${n + 1}`} />
-                  {(q.type === 'single' || q.type === 'multiple') && (
-                    <div className={styles.opts}>
-                      {q.options.map((o, k) => (
-                        <span key={k} className={styles.opt}>
-                          <input className={kit.input} value={o.label} maxLength={80} placeholder={`گزینه ${faNum(k + 1)}`} aria-label={`گزینه ${k + 1} پرسش ${n + 1}`} onChange={(e) => setQ(n, { options: q.options.map((x, j) => (j === k ? { ...x, label: e.target.value } : x)) })} />
-                          {q.options.length > 2 && (
-                            <button type="button" onClick={() => setQ(n, { options: q.options.filter((_, j) => j !== k) })} aria-label={`حذف گزینه ${k + 1}`}>
-                              ×
-                            </button>
-                          )}
-                        </span>
-                      ))}
-                      {q.options.length < 12 && (
-                        <button type="button" className={styles.addOpt} onClick={() => setQ(n, { options: [...q.options, { value: '', label: '' }] })}>
-                          + گزینه
-                        </button>
-                      )}
-                    </div>
-                  )}
-                  {q.type === 'rating' && (
-                    <Dropdown label="بیشترین امتیاز" value={String(q.max ?? 5)} options={[3, 4, 5, 7, 10].map((v) => ({ k: String(v), label: `از ۱ تا ${faNum(v)}` }))} onChange={(v) => setQ(n, { max: Number(v) })} />
-                  )}
-                  {q.type === 'scale' && (
-                    <div className={styles.pair}>
-                      <input className={kit.input} value={q.minLabel} maxLength={40} placeholder="برچسب ابتدا (مثلاً اصلاً)" aria-label="برچسب ابتدا" onChange={(e) => setQ(n, { minLabel: e.target.value })} />
-                      <input className={kit.input} value={q.maxLabel} maxLength={40} placeholder="برچسب انتها (مثلاً خیلی زیاد)" aria-label="برچسب انتها" onChange={(e) => setQ(n, { maxLabel: e.target.value })} />
-                    </div>
-                  )}
-                  {q.type === 'text' && <input className={kit.input} value={q.placeholder} maxLength={80} placeholder="متن کم‌رنگ داخل کادر (اختیاری)" aria-label="متن کم‌رنگ داخل کادر" onChange={(e) => setQ(n, { placeholder: e.target.value })} />}
-                  <button type="button" role="switch" aria-checked={q.required} className={styles.req} onClick={() => setQ(n, { required: !q.required })}>
-                    <span className={kit.lever} aria-hidden="true" /> جواب این پرسش لازم است
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-          {w.questions.length < 20 && (
-            <div className={styles.add} role="group" aria-label="افزودن پرسش">
-              {TYPES.map((t) => (
-                <button key={t.v} type="button" className={styles.addType} onClick={() => setW({ ...w, questions: [...w.questions, blankQ(t.v)] })}>
-                  <span className={styles.glyph} aria-hidden="true">
-                    {t.glyph}
-                  </span>
-                  <span>
-                    <b>+ {t.label}</b>
-                    <small>{t.hint}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </fieldset>
-
-        <fieldset className={styles.group}>
-          <legend>پایان و قاعده‌ها</legend>
-          <label className={kit.field}>
-            <span className={kit.label}>پیام پایان</span>
-            <textarea className={kit.textarea} rows={2} value={w.outro} maxLength={600} onChange={(e) => setW({ ...w, outro: e.target.value })} />
-          </label>
-          <div className={styles.pair}>
-            <div className={kit.field}>
-              <span className={kit.label}>بسته شدن خودکار</span>
-              <Dropdown label="بسته شدن خودکار" value={w.closesAt ? 'kept' : ''} options={closes} onChange={(k) => k !== 'kept' && setW({ ...w, closesAt: k === '' ? null : endOfDay(Number(k)) })} />
-            </div>
-            <button type="button" role="switch" aria-checked={w.oncePerVisitor} className={kit.switch} onClick={() => setW({ ...w, oncePerVisitor: !w.oncePerVisitor })}>
-              <span>
-                هر نفر یک بار
-                <small>جلوی پاسخ تکراری از یک گوشی را می‌گیرد</small>
-              </span>
-              <span className={kit.lever} aria-hidden="true" />
-            </button>
-          </div>
-        </fieldset>
-
-        <div className={styles.actions}>
-          {survey && survey !== 'new' && (
-            <button
-              type="button"
-              className={keys.cBtn}
-              data-tone="red"
-              data-solid={asking || undefined}
-              disabled={busy || answered > 0}
-              title={answered ? 'پاسخ دارد؛ به‌جای پاک کردن ببندش' : undefined}
-              onClick={() => {
-                if (!asking) return setAsking(true)
-                start(async () => {
-                  const r = await deleteSurveyAction(survey.id)
-                  if (!r.ok) return onError(r.error)
-                  onDeleted(survey.id)
-                })
-              }}
-            >
-              {answered ? 'پاسخ دارد؛ پاک نمی‌شود' : asking ? 'مطمئنی؟ پاک کن' : 'پاک کردن'}
-            </button>
-          )}
-          <button
-            type="button"
-            className={kit.btn}
-            disabled={busy || !w.title.trim()}
-            onClick={() =>
-              start(async () => {
-                const r = await saveSurveyAction(survey && survey !== 'new' ? survey.id : null, w)
-                if (!r.ok) return onError(r.error)
-                onSaved(r.id, isNew)
-              })
-            }
-          >
-            {busy ? 'در حال ذخیره…' : isNew ? 'ساختن نظرسنجی' : 'ذخیره'}
-          </button>
-        </div>
-      </div>
-    </Sheet>
   )
 }

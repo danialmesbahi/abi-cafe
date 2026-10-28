@@ -632,7 +632,14 @@ Four materials, each with one job and one share of a screen:
   the status as a three-way track, the QR on white with the short link and night keys (`.cBtn`),
   three quiet cells, then one card per question (bars in sky, the leading answer in saffron;
   ratings as an average and columns; written answers as night notes). On phones the list is the
-  page and a survey opens over it. Writing the questions is a night sheet in three groups.
+  page and a survey opens over it. Writing a survey («ویرایش پرسش‌ها», «نظرسنجی تازه»,
+  `surveys/Composer.tsx`) is one night room over the page, never a long form: a bar that never
+  scrolls (close, the state of the changes, the one cream «ذخیره»), the survey's outline (its opening,
+  every question as a side-panel row, «+ پرسش تازه», its ending and rules) beside the one part in
+  hand, and beside its fields the guest's own postcard on the site's paper (`SurveyRunner`'s
+  `Question`). What is missing is marked on the outline and said under its field; closing with
+  changes asks first; a removed question comes back with «برگردون». On phones the outline is the
+  screen and a part opens over it.
 - **The way in and «من»**: the sign-in is one night card (the café's mark, a greeting beside a
   small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
   are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white

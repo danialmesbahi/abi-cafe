@@ -229,7 +229,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   )
 }
 
-function Question({ q, value, onChange, surveySlug }: { q: PublicQuestion; value: AnswerValue | undefined; onChange: (v: AnswerValue, auto?: boolean) => void; surveySlug: string }) {
+export function Question({ q, value, onChange, surveySlug }: { q: PublicQuestion; value: AnswerValue | undefined; onChange: (v: AnswerValue, auto?: boolean) => void; surveySlug: string }) {
   const labelled = { 'aria-labelledby': `q-${q.id}` }
   switch (q.type) {
     case 'single':

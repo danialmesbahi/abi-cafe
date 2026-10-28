@@ -779,7 +779,7 @@
 
 .cat {
   border-radius: 18px;
-  /* a listed card (counter.module.css → --c-item): never the colour of the board held over it */
+  /* a listed card (counter.module.css → --c-item): darker glass, beneath the board held over it */
   background: var(--c-item);
   box-shadow: inset 0 0 0 1px var(--c-item-edge);
   overflow: hidden;
@@ -1034,8 +1034,7 @@
 .sub em[data-k='season'],
 .sub em[data-k='special'] {
   background: color-mix(in oklab, var(--red) 16%, transparent);
-  /* a touch lighter than --lit-red: it sits on the cobalt of a listed card */
-  color: color-mix(in oklab, var(--red) 45%, #fff);
+  color: var(--lit-red);
 }
 .sub em[data-k='pick'] {
   background: color-mix(in oklab, var(--saffron) 16%, transparent);

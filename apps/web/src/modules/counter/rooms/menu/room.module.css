@@ -44,8 +44,10 @@
   .side {
     grid-column: 1;
     grid-row: 1;
+    /* held in the room's frame (HeldPage.tsx): its first card at the frame's top edge, level with
+       the board over the list (its 3px rim goes above) */
     position: sticky;
-    top: 16px;
+    top: -3px;
     display: grid;
     gap: 10px;
     max-height: calc(var(--screen, 100dvh) - 32px);
@@ -55,35 +57,11 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
-  .room {
-    /* the shell's 48px foot, cut to the same 19px as the gap on top, so the page ends exactly
-       where the held section does */
-    margin-bottom: -29px;
-  }
   .stage,
   .editCol {
     grid-column: 2;
     grid-row: 1;
     padding-bottom: 32px;
-  }
-  /* the section is held beside the side panel, level with its first card, and scrolls in its own
-     frame (rooms/heldFrame.ts): the page head goes first, then the list moves and ends at the
-     frame's top edge, so the gap above the held board shows only the wall */
-  .stage {
-    position: sticky;
-    top: 19px;
-    max-height: calc(var(--screen, 100dvh) - 38px);
-    margin-inline: -3px;
-    padding-inline: 3px;
-    overflow-y: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: var(--c-line) transparent;
-  }
-  .stage[data-free] {
-    overflow-y: auto;
-  }
-  .stage:focus {
-    outline: none;
   }
   .box,
   .sideKeys {
@@ -105,18 +83,6 @@
   }
 }
 
-/* the screen's height in the room's own pixels: the shell is zoomed on a big monitor
-   (counter.module.css), and a held column must still end inside the screen */
-@media (min-width: 1700px) {
-  .room {
-    --screen: calc(100dvh / 1.12);
-  }
-}
-@media (min-width: 2200px) {
-  .room {
-    --screen: calc(100dvh / 1.32);
-  }
-}
 
 /* ─────────── the field and the meals: under the top bar on phones, heading the side on wide screens */
 
@@ -505,7 +471,7 @@
     padding: 10px;
     border-radius: 18px;
     background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
-    /* a hairline only: no shadow, nothing painted around it (the frame ends the rows above it) */
+    /* a hairline only: no shadow, nothing painted around it (the room's frame ends the rows above it) */
     box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
   }
 }

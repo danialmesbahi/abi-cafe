@@ -12,8 +12,8 @@
 @media (min-width: 1024px) {
   .editCol {
     position: sticky;
-    top: 16px;
-    height: calc(100dvh - 32px); /* trimmed to what is left of the screen as you scroll (MenuDesk) */
+    top: 0;
+    height: calc(var(--screen, 100dvh) - 38px); /* trimmed to what is left of the room's frame as you scroll (MenuDesk) */
   }
 }
 .panel {

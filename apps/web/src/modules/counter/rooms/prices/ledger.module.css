@@ -59,44 +59,18 @@
   display: none;
 }
 /* wide screens: the side is one short column on the right that stays put (it scrolls on its own,
-   with no bar to see, only on a very short screen). The ledger beside it is held the same way, at
-   the same height, and scrolls inside its own frame (rooms/heldFrame.ts): the page head goes
-   first, then the rows move and end at the frame's top edge, so the gap above the board shows
-   only the wall, with nothing painted over it and nothing that can lag a scroll */
+   with no bar to see, only on a very short screen). The room scrolls in its held frame
+   (HeldPage.tsx): the page head goes first, then the side and the board over the ledger stay at
+   the frame's top edge and only the rows move, ending at that edge */
 @media (min-width: 1024px) {
   .room {
     grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
     gap: 22px;
-    /* the shell's 48px foot, cut to the same 19px as the gap on top, so the page ends exactly
-       where the held frame does */
-    margin-bottom: -29px;
-  }
-  .main {
-    /* level with the side's first card (16px + its 3px rim); no padding on top, so nothing shows
-       above the board held there */
-    position: sticky;
-    top: 19px;
-    max-height: calc(var(--screen, 100dvh) - 38px);
-    /* room for a focused field's ring, as on the side */
-    margin: 0 -3px;
-    padding: 0 3px 32px;
-    overflow-y: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: var(--c-line) transparent;
-  }
-  .main[data-free] {
-    overflow-y: auto;
-  }
-  .main:focus {
-    outline: none;
-  }
-  .room .main:focus-visible {
-    outline: 3px solid var(--abi-400);
-    outline-offset: -3px;
   }
   .side {
+    /* its first card at the frame's top edge, level with the board (its 3px rim goes above) */
     position: sticky;
-    top: 16px;
+    top: -3px;
     display: grid;
     gap: 12px;
     max-height: calc(var(--screen, 100dvh) - 32px);
@@ -131,18 +105,6 @@
   }
 }
 
-/* the screen's height in the room's own pixels: the shell is zoomed on a big monitor
-   (counter.module.css), and a held column must still end inside the screen */
-@media (min-width: 1700px) {
-  .room {
-    --screen: calc(100dvh / 1.12);
-  }
-}
-@media (min-width: 2200px) {
-  .room {
-    --screen: calc(100dvh / 1.32);
-  }
-}
 
 /* ─────────── the finder: held at the top, under the phone's bar (which slides away on scroll) */
 

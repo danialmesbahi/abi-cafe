@@ -21,7 +21,7 @@ import type { Ink } from '@/modules/menu/constants'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
-import { useHeldFrame } from '../heldFrame'
+import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
 import type { Desk, DeskCategory, DeskItem, DeskShelf } from './data'
@@ -201,9 +201,6 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     return () => ro.disconnect()
   }, [])
   const aside = useRef<HTMLElement>(null)
-  /** the section beside the side panel: on wide screens it scrolls in its own frame (heldFrame) */
-  const stage = useRef<HTMLElement>(null)
-  useHeldFrame(stage)
   const [, start] = useTransition()
   const toast = useToast()
   const today = tehranDate()
@@ -286,12 +283,18 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     let raf = 0
     const fit = () => {
       cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => (el.style.height = `${Math.round(innerHeight - Math.max(el.getBoundingClientRect().top, 16) - 16)}px`))
+      raf = requestAnimationFrame(() => {
+        // down to the foot of the room's held frame (HeldPage), in the shell's own (zoomed) pixels
+        const frame = el.closest('[data-held-page]')?.getBoundingClientRect()
+        const zoom = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
+        const top = Math.max(el.getBoundingClientRect().top, frame ? frame.top : 16)
+        el.style.height = `${Math.round(((frame ? frame.bottom : innerHeight - 16) - top) / zoom)}px`
+      })
     }
     fit()
-    addEventListener('scroll', fit, { passive: true })
+    addEventListener('scroll', fit, { passive: true, capture: true })
     addEventListener('resize', fit)
-    return () => (removeEventListener('scroll', fit), removeEventListener('resize', fit), cancelAnimationFrame(raf))
+    return () => (removeEventListener('scroll', fit, { capture: true }), removeEventListener('resize', fit), cancelAnimationFrame(raf))
   }, [wide, isOpen])
 
   // wide: the open item takes the section's place at the top; closing it puts you back where you were
@@ -299,15 +302,12 @@ export function MenuDesk({ desk }: { desk: Desk }) {
   useEffect(() => {
     if (!wide) return
     if (isOpen) {
-      listY.current = { page: scrollY, frame: stage.current?.scrollTop ?? 0 }
-      scrollTo({ top: 0 })
+      listY.current = roomScrollY()
+      roomScrollTo(0)
     } else if (listY.current.page || listY.current.frame) {
       const y = listY.current
       listY.current = { page: 0, frame: 0 }
-      requestAnimationFrame(() => {
-        scrollTo({ top: y.page })
-        stage.current?.scrollTo({ top: y.frame })
-      })
+      requestAnimationFrame(() => roomScrollBack(y))
     }
   }, [wide, isOpen])
 
@@ -331,7 +331,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       })
     }
     onScroll()
-    // the page, or (wide) the section's own frame
+    // the page, or (wide) the room's held frame
     addEventListener('scroll', onScroll, { passive: true, capture: true })
     return () => (removeEventListener('scroll', onScroll, { capture: true }), cancelAnimationFrame(raf))
   }, [view, open, groups])
@@ -349,10 +349,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
     setQ('')
     setF(NO_FILTERS)
     setArranging(null)
-    if (view === 'items' || view === 'flavor') {
-      scrollTo({ top: 0 })
-      stage.current?.scrollTo({ top: 0 })
-    }
+    if (view === 'items' || view === 'flavor') roomScrollTo(0)
   }
 
   function moveItem(id: number, dir: -1 | 1) {
@@ -559,7 +556,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         </div>
       </aside>
 
-      <section ref={stage} className={R.stage} aria-label={viewLabel}>
+      <section className={R.stage} aria-label={viewLabel}>
         {view === 'items' && (
           <>
             <header className={R.head}>

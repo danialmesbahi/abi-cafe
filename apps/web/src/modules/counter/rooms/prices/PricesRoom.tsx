@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
-import { useHeldFrame } from '../heldFrame'
+import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
 import { isMissing, parseThousands, roundTo, showThousands, type Prices } from './ledger'
@@ -69,8 +69,6 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   const [flash, setFlash] = useState<number | null>(null)
   /** the category being read, lit in the list beside the ledger */
   const [here, setHere] = useState<string | null>(null)
-  const ledger = useRef<HTMLDivElement>(null)
-  useHeldFrame(ledger)
   const [, start] = useTransition()
   const toast = useToast()
   const search = useRef<HTMLInputElement>(null)
@@ -185,10 +183,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   useEffect(() => {
     if (!bulkOpen) return
     if (bulkCat) document.getElementById(`sec-${bulkCat}`)?.scrollIntoView({ block: 'start' })
-    else {
-      window.scrollTo({ top: 0 })
-      ledger.current?.scrollTo({ top: 0 })
-    }
+    else roomScrollTo(0)
   }, [bulkOpen, bulkCat])
 
   /* a bulk change opens with its panel in hand, and Esc leaves it as it was */
@@ -591,8 +586,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
       </div>
 
       {/* the ledger */}
-      {/* on wide screens it scrolls in its own frame, so it is reachable by keyboard too */}
-      <div ref={ledger} className={styles.main} role="region" aria-label="فهرست قیمت‌ها" tabIndex={0}>
+      <div className={styles.main}>
         {catNav(styles.catsWide)}
         {bulk && (
           <p className={styles.previewNote}>

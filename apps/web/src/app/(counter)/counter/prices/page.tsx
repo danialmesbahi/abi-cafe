@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Shell } from '@/modules/counter/components/Shell'
+import { HeldPage } from '@/modules/counter/rooms/HeldPage'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
 import { PricesRoom } from '@/modules/counter/rooms/prices/PricesRoom'
 import { getPriceBook } from '@/modules/counter/rooms/prices/data'
@@ -15,8 +16,10 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
   const focusItem = Number(item) || undefined
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="prices" title="قیمت‌ها" line="قیمت هر آیتم را همان‌جا بنویس، به هزار تومان. هر تغییر در دفتر قیمت‌ها می‌ماند." />
-      <PricesRoom book={book} focusItem={focusItem} />
+      <HeldPage>
+        <RoomHead keyName="prices" title="قیمت‌ها" line="قیمت هر آیتم را همان‌جا بنویس، به هزار تومان. هر تغییر در دفتر قیمت‌ها می‌ماند." />
+        <PricesRoom book={book} focusItem={focusItem} />
+      </HeldPage>
     </Shell>
   )
 }

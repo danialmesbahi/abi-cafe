@@ -68,9 +68,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   const [flash, setFlash] = useState<number | null>(null)
   /** the category being read, lit in the list beside the ledger */
   const [here, setHere] = useState<string | null>(null)
-  /** the ledger's top has gone above the screen: the board over it is held at the top edge */
-  const [held, setHeld] = useState(false)
-  const probe = useRef<HTMLSpanElement>(null)
+  const ledger = useRef<HTMLDivElement>(null)
   const [, start] = useTransition()
   const toast = useToast()
   const search = useRef<HTMLInputElement>(null)
@@ -131,12 +129,26 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
     return () => io.disconnect()
   }, [drawn])
 
+  /* wide screens: the board is held a little below the top, level with the side column, and the
+     rows that scroll past are cut at that line, so nothing shows in the gap above it */
   useEffect(() => {
-    const el = probe.current
+    const el = ledger.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => setHeld(!e!.isIntersecting && e!.boundingClientRect.top < 0))
-    io.observe(el)
-    return () => io.disconnect()
+    let frame = 0
+    const cut = () => {
+      frame = 0
+      const held = parseFloat(getComputedStyle(el).getPropertyValue('--held')) || 0
+      el.style.setProperty('--cut', `${Math.max(0, held - el.getBoundingClientRect().top)}px`)
+    }
+    const soon = () => (frame ||= requestAnimationFrame(cut))
+    cut()
+    window.addEventListener('scroll', soon, { passive: true })
+    window.addEventListener('resize', soon)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', soon)
+      window.removeEventListener('resize', soon)
+    }
   }, [])
 
   /* the bulk preview: each line in scope, with the price it would get */
@@ -596,8 +608,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
       </div>
 
       {/* the ledger */}
-      <div className={styles.main} data-held={held || undefined}>
-        <span ref={probe} className={styles.probe} aria-hidden="true" />
+      <div ref={ledger} className={styles.main}>
         {catNav(styles.catsWide)}
         {bulk && (
           <p className={styles.previewNote}>

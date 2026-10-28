@@ -17,20 +17,10 @@
 }
 .main {
   container: ledger / inline-size;
-  position: relative;
   min-width: 0;
   display: grid;
   gap: 14px;
   padding-bottom: 32px;
-}
-
-/* a hairline at the ledger's top: once it has gone above the screen, the board is held */
-.probe {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 1px;
-  pointer-events: none;
 }
 
 /* the counter's side, as in «امروز». Phones and tablets: its parts join the page in this order
@@ -72,8 +62,15 @@
    with no bar to see, only on a very short screen); the ledger beside it is the only thing that moves */
 @media (min-width: 1024px) {
   .room {
+    /* where the held things stop: level with the side column's first card (16px + its 3px rim) */
+    --held: 19px;
     grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
     gap: 22px;
+  }
+  /* the rows that have scrolled past are cut at that line (see PricesRoom: --cut), so the gap
+     above the held board shows only the wall, with nothing painted over it */
+  .main {
+    clip-path: inset(var(--cut, 0px) -8px -8px -8px);
   }
   .side {
     position: sticky;
@@ -409,7 +406,7 @@
 @media (min-width: 1024px) {
   .catsWide {
     position: sticky;
-    top: 0;
+    top: var(--held);
     z-index: 5;
     flex-wrap: wrap;
     padding: 10px;
@@ -417,14 +414,6 @@
     background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
     /* a hairline only: no shadow, nothing painted around it */
     box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
-    transition: border-radius var(--t-fast);
-  }
-  /* held, it meets the top edge of the screen (no gap above it for rows to show through):
-     its upper corners square off and only its lower ones stay round */
-  .main[data-held] .catsWide,
-  .main[data-held] .previewNote {
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
   }
 }
 /* a narrow ledger (a small laptop): the board is one row that slides, never a wall of chips */
@@ -1267,8 +1256,8 @@
 @media (min-width: 1024px) {
   .previewNote,
   :global(html):has(header[data-away]) .previewNote {
-    top: 0;
-    transition: border-radius var(--t-fast);
+    top: var(--held);
+    transition: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -113,6 +113,13 @@ test('record a tape → write its label with a photo → send → pending → ap
   expect((await page.request.get(audioPath)).status()).toBe(200)
   expect((await page.request.get(photoPath)).status()).toBe(200)
 
+  // Staff can hide the photo without losing it: off the site at once, back when shown again.
+  expect((await admin.patch(`/api/voices/${voice.id}`, { data: { photoShown: false } })).ok()).toBeTruthy()
+  expect((await page.request.get(photoPath)).status()).toBe(403)
+  expect((await admin.get(`/api/voices/${voice.id}?depth=0`).then((r) => r.json())).photo).toBeTruthy()
+  expect((await admin.patch(`/api/voices/${voice.id}`, { data: { photoShown: true } })).ok()).toBeTruthy()
+  expect((await page.request.get(photoPath)).status()).toBe(200)
+
   // Pressed in the list, the tape plays and goes into the recorder; its link brings it back there.
   await tape.click()
   await expect(tape).toHaveAttribute('aria-pressed', 'true')

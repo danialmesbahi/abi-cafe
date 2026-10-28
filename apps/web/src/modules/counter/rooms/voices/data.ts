@@ -19,6 +19,8 @@ export interface BoothVoice {
   caption: string
   /** The photo the guest pinned to it (staff see it in colour, to judge it). */
   photo: string | null
+  /** Whether that photo shows on the site (staff can hide it without losing it). */
+  photoShown: boolean
   notes: string
   source: string
   at: string
@@ -125,6 +127,7 @@ export async function getBooth(staff: Staff): Promise<{ voices: BoothVoice[]; ca
         status: (v.status ?? 'pending') as VoiceStatus,
         caption: v.curatorCaption ?? '',
         photo: v.photo && typeof v.photo === 'object' ? relativeUrl(v.photo.sizes?.frame?.url || v.photo.url) : null,
+        photoShown: v.photoShown !== false,
         notes: v.moderatorNotes ?? '',
         source: v.source ?? 'web',
         at: v.createdAt,

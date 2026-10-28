@@ -6,8 +6,9 @@ import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { decideVoiceAction, dropVoicePhotoAction, voiceWordsAction } from './actions'
+import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
 import { useAudio } from './audio'
+import type { Details } from './Back'
 import type { BoothVoice, VoiceStatus } from './data'
 import { Deck } from './Deck'
 import { findVoices, SHELVES, shelfCounts, type Shelf } from './find'
@@ -103,13 +104,22 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
     })
   }
 
-  function dropPhoto(v: BoothVoice) {
-    const was = v.photo
-    patch(v.id, { photo: null })
+  function showPhoto(v: BoothVoice, shown: boolean) {
+    patch(v.id, { photoShown: shown })
     start(async () => {
-      const r = await dropVoicePhotoAction(v.id)
-      if (!r.ok) return patch(v.id, { photo: was }), toast.fail(r.error)
-      toast.say('عکس برداشته شد؛ صدا سر جایش ماند.')
+      const r = await voicePhotoShownAction(v.id, shown)
+      if (!r.ok) return patch(v.id, { photoShown: !shown }), toast.fail(r.error)
+      toast.say(shown ? 'عکس دوباره روی سایت دیده می‌شود.' : 'عکس از سایت برداشته شد؛ پیش خودمان می‌ماند.', () => showPhoto({ ...v, photoShown: shown }, !shown))
+    })
+  }
+
+  function saveDetails(v: BoothVoice, d: Details) {
+    const was: Details = { title: v.title, name: v.name, theme: v.theme, mood: v.mood }
+    patch(v.id, d)
+    start(async () => {
+      const r = await voiceDetailsAction(v.id, d)
+      if (!r.ok) return patch(v.id, was), toast.fail(r.error)
+      toast.say('جزئیات نوار درست شد.', () => saveDetails({ ...v, ...d }, was))
     })
   }
 
@@ -286,7 +296,8 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         onDecide={decide}
         onUndo={() => undo()}
         onWords={saveWords}
-        onDropPhoto={dropPhoto}
+        onPhotoShown={showPhoto}
+        onDetails={saveDetails}
         onErased={(v) => (moveOn(v), setVoices((all) => all.filter((x) => x.id !== v.id)), toast.say('صدا برای همیشه پاک شد.'))}
         onError={toast.fail}
       />

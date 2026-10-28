@@ -8,7 +8,7 @@ import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
 import { faNum, useDialog } from '../kit'
 import kit from '../rooms.module.css'
 import type { VoiceAudio } from './audio'
-import { Back, type Tab } from './Back'
+import { Back, type Details, type Tab } from './Back'
 import type { BoothVoice, VoiceStatus } from './data'
 import { fullDay, hour, inkOf, KEYS, nameOf } from './words'
 import styles from './booth.module.css'
@@ -43,7 +43,8 @@ export function Deck({
   onDecide,
   onUndo,
   onWords,
-  onDropPhoto,
+  onPhotoShown,
+  onDetails,
   onErased,
   onError,
 }: {
@@ -63,7 +64,8 @@ export function Deck({
   onDecide: (v: BoothVoice, s: VoiceStatus) => void
   onUndo: () => void
   onWords: (v: BoothVoice, caption: string, notes: string) => void
-  onDropPhoto: (v: BoothVoice) => void
+  onPhotoShown: (v: BoothVoice, shown: boolean) => void
+  onDetails: (v: BoothVoice, d: Details) => void
   onErased: (v: BoothVoice) => void
   onError: (t: string) => void
 }) {
@@ -349,7 +351,8 @@ export function Deck({
                       onTab={setTab}
                       onRequeue={() => onDecide(v, 'pending')}
                       onWords={onWords}
-                      onDropPhoto={onDropPhoto}
+                      onPhotoShown={onPhotoShown}
+                      onDetails={onDetails}
                       onErased={() => onErased(v)}
                       onError={onError}
                     />

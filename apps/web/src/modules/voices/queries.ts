@@ -46,6 +46,7 @@ export async function getPublicVoices({ limit = 60, featuredFirst = true }: { li
       mimeType: true,
       curatorCaption: true,
       photo: true,
+      photoShown: true,
       status: true,
       createdAt: true,
     },
@@ -64,7 +65,8 @@ export async function getPublicVoices({ limit = 60, featuredFirst = true }: { li
       url: relativeUrl(v.url)!,
       mimeType: v.mimeType ?? 'audio/webm',
       caption: v.curatorCaption || undefined,
-      photo: photoOf(v.photo),
+      // a photo staff have hidden stays off the site (its file is private too, see `syncPhoto`)
+      photo: v.photoShown === false ? undefined : photoOf(v.photo),
       plays: plays.get(String(v.id)) ?? 0,
       featured: v.status === 'featured',
       createdAt: v.createdAt,

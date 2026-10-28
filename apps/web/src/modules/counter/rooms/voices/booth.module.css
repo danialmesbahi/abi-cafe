@@ -980,15 +980,52 @@
   object-fit: cover;
 }
 .photoSide {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  justify-items: start;
-  gap: 8px;
 }
-.photoSide p {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.7;
-  color: var(--abi-100);
+/* a hidden photo: still here for us, faded so it reads as off the site */
+.photoRow img[data-hidden='true'] {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+/* the counter's own switch, in the night */
+.photoSide .photoSwitch {
+  min-height: 56px;
+  border: 0;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+}
+.photoSide .photoSwitch small {
+  color: var(--abi-200);
+}
+.photoSide .photoSwitch > span:last-child {
+  background: var(--c-raise-3);
+}
+.photoSide .photoSwitch[aria-checked='true'] > span:last-child {
+  background: var(--siniz);
+}
+
+/* putting right what the sender wrote */
+.editKey {
+  justify-self: start;
+}
+.editBox {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 45%, transparent);
+}
+.editPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+select.input {
+  cursor: pointer;
 }
 
 /* the words: fields of the night, calm when touched */

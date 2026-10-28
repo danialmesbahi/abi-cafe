@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { VOICE_MOODS, VOICE_THEMES, type VoiceMood, type VoiceTheme } from '@abi/contracts/constants'
 import { getPayloadClient } from '@/lib/payload'
 import { actor, say, type Done } from '../server'
 import type { VoiceStatus } from './data'
@@ -40,12 +41,33 @@ export async function voiceWordsAction(id: number, words: { caption: string; not
   }
 }
 
-/** Take an unsuitable photo off a voice; the voice stays (the photo itself is deleted by the collection). */
-export async function dropVoicePhotoAction(id: number): Promise<Done> {
+/** Show or hide the photo pinned to a voice on the site; the photo itself stays (staff still see it). */
+export async function voicePhotoShownAction(id: number, shown: boolean): Promise<Done> {
   try {
     const me = await actor('voices')
     const payload = await getPayloadClient()
-    await payload.update({ collection: 'voices', id, data: { photo: null }, user: me, overrideAccess: false })
+    await payload.update({ collection: 'voices', id, data: { photoShown: Boolean(shown) }, user: me, overrideAccess: false })
+    revalidatePath('/counter/voices')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+/** What the sender wrote about their voice, put right by staff (a misspelt name, a rude word, the wrong feeling). */
+export async function voiceDetailsAction(id: number, d: { title: string; name: string; theme: string; mood: string }): Promise<Done> {
+  try {
+    if (!(VOICE_THEMES as readonly string[]).includes(d.theme)) return { ok: false, error: 'این موضوع شناخته نشد.' }
+    if (!(VOICE_MOODS as readonly string[]).includes(d.mood)) return { ok: false, error: 'این حس شناخته نشد.' }
+    const me = await actor('voices')
+    const payload = await getPayloadClient()
+    await payload.update({
+      collection: 'voices',
+      id,
+      data: { title: d.title.trim().slice(0, 80), displayName: d.name.trim().slice(0, 40), theme: d.theme as VoiceTheme, mood: d.mood as VoiceMood },
+      user: me,
+      overrideAccess: false,
+    })
     revalidatePath('/counter/voices')
     return { ok: true }
   } catch (e) {

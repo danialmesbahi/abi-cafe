@@ -24,11 +24,11 @@ const moderationGuard: CollectionBeforeChangeHook = ({ data, originalDoc, req, o
 
 const idOf = (v: unknown): number | null => (v && typeof v === 'object' ? Number((v as { id: unknown }).id) : v == null ? null : Number(v)) || null
 
-/** The pinned photo is public exactly while its voice is: on the wall and with consent. */
+/** The pinned photo is public exactly while its voice is (on the wall and with consent), unless staff have hidden it. */
 const syncPhoto: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
   const photo = idOf(doc.photo)
   const before = idOf(previousDoc?.photo)
-  const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(doc.status) && Boolean(doc.consentPublish)
+  const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(doc.status) && Boolean(doc.consentPublish) && doc.photoShown !== false
   if (before && before !== photo) {
     // a moderator took the photo off this voice: it goes with it
     await req.payload.delete({ collection: 'voice-photos', id: before, overrideAccess: true, req }).catch(() => undefined)
@@ -145,7 +145,14 @@ export const Voices: CollectionConfig = {
       type: 'upload',
       relationTo: 'voice-photos',
       label: { fa: 'عکسی که مهمان کنار صدایش گذاشته', en: 'Guest photo' },
-      admin: { description: { fa: 'اگر عکس مناسب نیست، پاکش کن؛ صدا سر جایش می‌ماند.', en: 'Remove it if unsuitable; the voice stays.' } },
+      admin: { description: { fa: 'اگر عکس مناسب نیست، «نمایش عکس» را خاموش کن؛ عکس و صدا سر جایشان می‌مانند.', en: 'Hide it if unsuitable; the photo and the voice stay.' } },
+    },
+    {
+      name: 'photoShown',
+      type: 'checkbox',
+      defaultValue: true,
+      label: { fa: 'نمایش عکس روی سایت', en: 'Show the photo on the site' },
+      admin: { description: { fa: 'خاموش: عکس فقط برای کارکنان دیده می‌شود و روی برچسب نوار و دیوار صداها نمی‌آید.', en: 'Off: only staff see the photo.' } },
     },
     {
       name: 'curatorCaption',

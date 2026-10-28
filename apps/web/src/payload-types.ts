@@ -839,9 +839,13 @@ export interface Voice {
     | 'sad';
   theme: 'experience' | 'feeling' | 'memory' | 'feedback' | 'story' | 'letter';
   /**
-   * Remove it if unsuitable; the voice stays.
+   * Hide it if unsuitable; the photo and the voice stay.
    */
   photo?: (number | null) | VoicePhoto;
+  /**
+   * Off: only staff see the photo.
+   */
+  photoShown?: boolean | null;
   /**
    * Shown next to the voice.
    */
@@ -1861,6 +1865,7 @@ export interface VoicesSelect<T extends boolean = true> {
   mood?: T;
   theme?: T;
   photo?: T;
+  photoShown?: T;
   curatorCaption?: T;
   durationMs?: T;
   peaks?: T;

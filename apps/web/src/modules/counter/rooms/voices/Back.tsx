@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { formatDuration } from '@/lib/persian'
-import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
+import { MOOD_LABELS, MOOD_ORDER, THEME_LABELS } from '@/modules/voices/constants'
 import { faNum, Sheet } from '../kit'
 import kit from '../rooms.module.css'
 import { eraseVoiceAction } from './actions'
@@ -11,6 +11,8 @@ import { ago, day, fullDay, hour, nameOf, SOURCE_WORD, STATUS_WORD } from './wor
 import styles from './booth.module.css'
 
 export type Tab = 'stats' | 'about' | 'words'
+/** What the sender wrote about their voice, which staff may put right. */
+export type Details = { title: string; name: string; theme: string; mood: string }
 const TABS: { id: Tab; label: string }[] = [
   { id: 'stats', label: 'آمار' },
   { id: 'about', label: 'جزئیات' },
@@ -29,7 +31,8 @@ export function Back({
   onTab,
   onRequeue,
   onWords,
-  onDropPhoto,
+  onPhotoShown,
+  onDetails,
   onErased,
   onError,
 }: {
@@ -39,13 +42,19 @@ export function Back({
   onTab: (t: Tab) => void
   onRequeue: () => void
   onWords: (v: BoothVoice, caption: string, notes: string) => void
-  onDropPhoto: (v: BoothVoice) => void
+  onPhotoShown: (v: BoothVoice, shown: boolean) => void
+  onDetails: (v: BoothVoice, d: Details) => void
   onErased: () => void
   onError: (t: string) => void
 }) {
   const [caption, setCaption] = useState(v.caption)
   const [notes, setNotes] = useState(v.notes)
   const dirty = caption !== v.caption || notes !== v.notes
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState<Details>({ title: v.title, name: v.name, theme: v.theme, mood: v.mood })
+  const set = (k: keyof Details, x: string) => setDraft((d) => ({ ...d, [k]: x }))
+  const edited = draft.title !== v.title || draft.name !== v.name || draft.theme !== v.theme || draft.mood !== v.mood
+  const edit = () => (setDraft({ title: v.title, name: v.name, theme: v.theme, mood: v.mood }), setEditing(true))
   const s = v.stats
   const onWall = v.status === 'approved' || v.status === 'featured'
   const tabId = (t: Tab) => `voice-${v.id}-${t}`
@@ -101,27 +110,83 @@ export function Back({
 
         {tab === 'about' && (
           <div className={styles.aboutPanel}>
+            {/* what the sender wrote: read, or put right (a misspelt name, a rude word, the wrong feeling) */}
+            {editing ? (
+              <div className={styles.editBox}>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>عنوان روی برچسب</span>
+                  <input className={styles.input} value={draft.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="بی‌عنوان" />
+                </label>
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>نام فرستنده</span>
+                  <input className={styles.input} value={draft.name} maxLength={40} onChange={(e) => set('name', e.target.value)} placeholder="بی‌نام" />
+                </label>
+                <div className={styles.editPair}>
+                  <label className={styles.field}>
+                    <span className={styles.fieldLabel}>موضوع</span>
+                    <select className={styles.input} value={draft.theme} onChange={(e) => set('theme', e.target.value)}>
+                      {Object.entries(THEME_LABELS).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={styles.field}>
+                    <span className={styles.fieldLabel}>حس</span>
+                    <select className={styles.input} value={draft.mood} onChange={(e) => set('mood', e.target.value)}>
+                      {MOOD_ORDER.map((m) => (
+                        <option key={m} value={m}>
+                          {MOOD_LABELS[m]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <p className={styles.fieldHint}>عنوان و نام روی برچسب نوار و دیوار صداها همین‌طور دیده می‌شوند؛ حس رنگ نوار را عوض می‌کند.</p>
+                <div className={styles.wordsKeys}>
+                  <button type="button" className={styles.actPrimary} disabled={!edited} onClick={() => (onDetails(v, draft), setEditing(false))}>
+                    ذخیره جزئیات
+                  </button>
+                  <button type="button" className={styles.act} onClick={() => setEditing(false)}>
+                    لغو
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className={`${styles.act} ${styles.editKey}`} onClick={edit}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 20h4L19 9l-4-4L4 16z" />
+                  <path d="m13.5 6.5 4 4" />
+                </svg>
+                ویرایش عنوان، نام، موضوع و حس
+              </button>
+            )}
             {/* the tape's whole record, one line each */}
             <dl className={styles.record}>
-              <div>
-                <dt>عنوان</dt>
-                <dd>{v.title || <span className={styles.muted}>بی‌عنوان</span>}</dd>
-              </div>
-              <div>
-                <dt>فرستنده</dt>
-                <dd>{v.name || <span className={styles.muted}>بی‌نام</span>}</dd>
-              </div>
-              <div>
-                <dt>موضوع</dt>
-                <dd>{THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme}</dd>
-              </div>
-              <div>
-                <dt>حس</dt>
-                <dd>
-                  <span className={styles.swatch} aria-hidden="true" />
-                  {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}
-                </dd>
-              </div>
+              {!editing && (
+                <>
+                  <div>
+                    <dt>عنوان</dt>
+                    <dd>{v.title || <span className={styles.muted}>بی‌عنوان</span>}</dd>
+                  </div>
+                  <div>
+                    <dt>فرستنده</dt>
+                    <dd>{v.name || <span className={styles.muted}>بی‌نام</span>}</dd>
+                  </div>
+                  <div>
+                    <dt>موضوع</dt>
+                    <dd>{THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme}</dd>
+                  </div>
+                  <div>
+                    <dt>حس</dt>
+                    <dd>
+                      <span className={styles.swatch} aria-hidden="true" />
+                      {MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}
+                    </dd>
+                  </div>
+                </>
+              )}
               <div>
                 <dt>رسید</dt>
                 <dd suppressHydrationWarning>
@@ -184,11 +249,14 @@ export function Back({
             {v.photo && (
               <div className={styles.photoRow}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={v.photo} alt="عکسی که مهمان کنار صدایش گذاشته" loading="lazy" />
+                <img src={v.photo} data-hidden={!v.photoShown || undefined} alt="عکسی که مهمان کنار صدایش گذاشته" loading="lazy" />
                 <div className={styles.photoSide}>
-                  <p>عکس مهمان؛ روی برچسب نوار و روی دیوار صداها چاپ می‌شود.</p>
-                  <button type="button" className={styles.act} onClick={() => onDropPhoto(v)}>
-                    برداشتن عکس
+                  <button type="button" role="switch" aria-checked={v.photoShown} className={`${kit.switch} ${styles.photoSwitch}`} onClick={() => onPhotoShown(v, !v.photoShown)}>
+                    <span>
+                      نمایش عکس روی سایت
+                      <small>{v.photoShown ? 'روی برچسب نوار و دیوار صداها چاپ می‌شود.' : 'فقط ما می‌بینیم؛ روی سایت نمی‌آید.'}</small>
+                    </span>
+                    <span className={kit.lever} aria-hidden="true" />
                   </button>
                 </div>
               </div>

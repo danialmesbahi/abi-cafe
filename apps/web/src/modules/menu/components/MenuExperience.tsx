@@ -605,7 +605,7 @@ export function MenuExperience({
           if (n > 0) goToCategory(c.slug)
         }}
       >
-        <span className={styles.catDisc} aria-hidden="true">
+        <span className={styles.catDisc} aria-hidden="true" data-tide-on="ink">
           {art ? <Image src={art.src} alt="" width={96} height={96} sizes="32px" /> : <Emblem name={c.emblem} size={22} />}
         </span>
         <span>{c.title}</span>
@@ -948,7 +948,7 @@ export function MenuExperience({
                   <span id={c.slug} className={styles.anchor} aria-hidden="true" />
                   {/* the category's own little drawing standing alone beside its name, a hairline running on to how many, its line under the name */}
                   <header className={styles.sectionHead}>
-                    <span className={styles.sectionArt} aria-hidden="true">
+                    <span className={styles.sectionArt} aria-hidden="true" data-tide-on="ink">
                       {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="44px" /> : <Emblem name={c.emblem} size={26} />}
                     </span>
                     <h2 id={`h-${c.slug}`} className={`display ${styles.sectionTitle}`}>

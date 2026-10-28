@@ -115,27 +115,27 @@ Four materials, each with one job and one share of a screen:
   wherever its content is at the top, slides away when pulled far or flicked, or springs back. The
   page behind an open sheet holds still, and the header stays as it was under it.
 - **Arrival and the skeleton** (`ui/SiteMotion.tsx`, `ui/Skeleton.tsx`, global.css → «arrival»):
-  one look for everything on its way, the site and the staff rooms alike. A picture waits in the
-  café's own little harbour (`/brand/skeleton/harbour-1.svg`, «بندر زنده», chosen by Dani on
-  2026-10-28): sky, the saffron sun, drifting clouds and gulls, and the café's humpback (the same
-  whale as the header's `ui/Whale`) swimming and spouting in three rolling waves. The SVG moves
-  itself and keeps still with reduced motion; it is cut to the box from its foot, so the waves and
-  the whale show in a 44px thumb, a square card and a wide banner alike. It reads at once as «on
-  its way», never lined paper, a grey shimmer, line art or an empty card. Three shapes only: a
-  picture (`.skel-pic`, or a picture already in the page), a block (`.skel-block`: a card, a
-  panel: sky-tinted paper with a light passing over) and a line of words (`.skel-line`). The
-  staff rooms swap in the blue hour (`harbour-night-1.svg`: moon, stars, the whale pale on dark
-  water) and re-tint blocks and lines on their raised layer (`--skel-*` in counter.module.css);
-  nothing else sets its own skeleton, and no surface invents its own loader. A changed scene gets
-  a new file name (`/brand` is cached for a year).
-  - A frame marked `data-tide-on` (the menu's cards, rows, item sheet and its «more» thumbs, a
-    meal's table banner) holds the skeleton itself, behind its picture, in the frame's own shape,
+  one neutral look for everything on its way, the site and the staff rooms alike (Dani,
+  2026-10-28: a true skeleton, no colour of its own, so it sits on every card's own colour). It
+  takes the colour of the words around it (`--skel-paper`/`--skel-line` are `currentColor` at
+  8–9%), so it reads as a soft shade on paper, on a blue or walnut card and on the counter's night
+  alike, and a light passes over it (still, with reduced motion). Never lined paper, a coloured
+  patch, a scene, line art or an empty card. Three shapes only: a picture (`.skel-pic`, or a
+  picture already in the page: a rounded block, never a sharp square), a block (`.skel-block`: a
+  card, a panel) and a line of words (`.skel-line`). The counter only dims the passing light
+  (`--skel-light`); nothing else sets its own skeleton, and no surface invents its own loader.
+  - A drawing (the menu's items are transparent PNGs that stand free on their card) waits in a
+    frame marked `data-tide-on="ink"`: no box at all, just a soft ghost of a drawing standing at
+    the frame's foot (`/brand/skeleton/ghost-1.svg` as a mask), so when the drawing lands no square
+    or corner ever shows. Every place a menu drawing appears is marked: cards, rows, the item
+    sheet and its «more» thumbs, the season cards and tiles, the category rail and section heads,
+    the choice popover.
+  - A frame marked `data-tide-on` (a meal's table banner; `"ink"` for drawings) holds the skeleton itself, behind its picture, in the frame's own shape,
     so it is the same for every item whatever its skin, and moving a drawing in its frame
     (`inkCenter.ts`) or setting it down (the item sheet) never moves the skeleton. A picture marked
     itself (the Bozorgmehr scene) or from the media library (a voice's photo) holds its own box. A
     picture whose source changes in place (the sheet going to the next item) waits again.
-  - When it lands the picture comes up while the tide goes out from under it (the scene sinks out
-    of the box).
+  - When it lands the picture comes up while the skeleton fades from under it.
     A lazy drawing that floats free (season layers, footer art) just fades in. The hero's own
     drawings (high priority) are never touched.
   - A whole page's outline (`loading.tsx` in the staff rooms, `PageLoading`) is built from the same
@@ -159,7 +159,8 @@ Four materials, each with one job and one share of a screen:
   - Never make the first cards of a list eager «to be safe»: on a phone they start below the
     menu's head, and a lazy picture in view loads at once anyway.
   - Every picture that holds a box (an item, a photo, a scene, a banner) waits in the skeleton,
-    never in an empty or white box; new components mark their frame `data-tide-on`.
+    never in an empty or white box; new components mark their frame `data-tide-on` (`"ink"` for a
+    transparent drawing).
   - Pages are static or ISR, so their data is in the first HTML; rooms that are read live (the
     staff rooms) have a `loading.tsx` outline. A new room gets one in the same commit.
   - Judge it on the production build (`npm run preview:main`), on a phone-sized window, with the

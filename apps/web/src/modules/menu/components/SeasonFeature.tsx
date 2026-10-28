@@ -264,7 +264,7 @@ export function SeasonFeature({ picks, showPrices }: { picks: SeasonPick[]; show
                 {/* each row wears its card's own colours; the one in hand is lit, and a thin
                     line under it fills until the next card comes */}
                 <button type="button" className={`${s.row} ${t.theme}`} data-theme={p.season.theme} aria-current={i === top || undefined} onClick={() => deal(i)}>
-                  <span className={s.swatch} aria-hidden="true">
+                  <span className={s.swatch} aria-hidden="true" data-tide-on="ink">
                     <Image src={p.art} alt="" width={96} height={96} sizes="3rem" />
                   </span>
                   <span className={s.rowText}>
@@ -384,7 +384,7 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
           </span>
           <strong>{pick.season.label}</strong>
         </p>
-        <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true">
+        <div className={s.art} data-drawn={pick.drawn || undefined} aria-hidden="true" data-tide-on="ink">
           <Image src={pick.art} alt="" width={320} height={320} sizes="(min-width: 640px) 11rem, 8rem" className={s.img} />
         </div>
 
@@ -471,7 +471,7 @@ export function SeasonTile({ theme, title, label, lastDay, art, drawn, onOpen }:
           </span>
           <small>تا {lastDay}</small>
         </span>
-        <span className={s.tileArt} data-drawn={drawn || undefined} aria-hidden="true">
+        <span className={s.tileArt} data-drawn={drawn || undefined} aria-hidden="true" data-tide-on="ink">
           {art}
         </span>
       </span>

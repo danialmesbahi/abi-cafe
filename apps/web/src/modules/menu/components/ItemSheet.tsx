@@ -245,7 +245,7 @@ export function ItemSheet({
         <div className={p.bar}>
           <span className={p.handle} aria-hidden="true" />
         </div>
-        <div className={`${p.art} ${s.art}`} ref={artRef} data-tide-on>
+        <div className={`${p.art} ${s.art}`} ref={artRef} data-tide-on="ink">
           {item.season && <SeasonLayer theme={item.season.theme} piece="back" className={s.back} />}
           {item.temp === 'hot' && <Steam />}
           {item.image ? (
@@ -432,7 +432,7 @@ export function ItemSheet({
               {more.items.map((r) => (
                 <li key={r.slug}>
                   <button type="button" className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
-                    <span className={s.specialArt} data-tide-on>
+                    <span className={s.specialArt} data-tide-on="ink">
                       {r.image ? <img src={r.image.thumb} alt="" width={88} height={88} loading="lazy" draggable={false} /> : <span className={s.dot} />}
                     </span>
                     <span className={s.specialMeta}>

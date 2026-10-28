@@ -128,7 +128,7 @@ export function ChoicePop({
     <div ref={ref} id={id} popover="auto" className={styles.pop} role="dialog" aria-label={`انتخاب‌های ${item.title}`}>
       <div className={styles.head}>
         {item.image && (
-          <span className={styles.plate}>
+          <span className={styles.plate} data-tide-on="ink">
             {/* small and lazy: the popover is in every card's page HTML, closed, and a plain eager
                 image there was preloaded at full size for each one with the page */}
             {/* eslint-disable-next-line @next/next/no-img-element */}

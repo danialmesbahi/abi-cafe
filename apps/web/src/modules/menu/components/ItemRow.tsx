@@ -80,7 +80,7 @@ export function ItemRow({
     <li className={styles.li}>
       <article ref={rowRef} className={`${styles.row} ${stand ? styles.stand : ''} ${item.season ? seasonRowClass : houseCardClass} lift-card`} data-theme={item.season?.theme ?? 'house'} data-skin={item.season ? undefined : item.skin} style={item.season ? undefined : skinVars(item.skin)} data-soldout={soldOut || undefined} data-closed={closed ? true : undefined} data-season={item.season ? true : undefined} data-tray={line ? true : undefined} data-slug={stand ? undefined : item.slug} data-pick={stand ? item.slug : undefined}>
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
-          <span className={styles.art} data-fly data-tide-on>
+          <span className={styles.art} data-fly data-tide-on="ink">
             {item.image ? (
               <Image src={item.image.src} alt="" width={240} height={240} sizes="(min-width: 1000px) 200px, 160px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget, { middle: true })} />
             ) : (

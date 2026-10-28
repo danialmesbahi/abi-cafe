@@ -50,11 +50,8 @@
   --c-text-2: color-mix(in oklab, var(--cream) 94%, transparent);
   --c-text-3: color-mix(in oklab, var(--cream) 78%, transparent);
   --c-label: var(--abi-300);
-  /* the skeleton (global.css → «arrival») at night: the same harbour at the blue hour (moon,
-     stars, the whale pale on dark water), and blocks and lines on the room's raised layer */
-  --skel-scene: url('/brand/skeleton/harbour-night-1.svg');
-  --skel-paper: var(--c-raise);
-  --skel-line: var(--c-raise);
+  /* the skeleton (global.css → «arrival») at night: the same neutral look (it takes the room's
+     cream words as its colour); only the passing light is dimmed for the dark */
   --skel-light: rgb(255 255 255 / 0.07);
   /* the floating «اتاق‌ها» key at the thumb (phones): receipts and bars of the rooms sit above it */
   --nav-h: 70px;

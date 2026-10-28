@@ -59,18 +59,33 @@
   display: none;
 }
 /* wide screens: the side is one short column on the right that stays put (it scrolls on its own,
-   with no bar to see, only on a very short screen); the ledger beside it is the only thing that moves */
+   with no bar to see, only on a very short screen). The ledger beside it is held the same way, at
+   the same height, and scrolls inside its own frame: rows end at its top edge, so the gap above
+   the board shows only the wall, with nothing painted over it and nothing that can lag a scroll */
 @media (min-width: 1024px) {
   .room {
-    /* where the held things stop: level with the side column's first card (16px + its 3px rim) */
-    --held: 19px;
     grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
     gap: 22px;
   }
-  /* the rows that have scrolled past are cut at that line (see PricesRoom: --cut), so the gap
-     above the held board shows only the wall, with nothing painted over it */
   .main {
-    clip-path: inset(var(--cut, 0px) -8px -8px -8px);
+    /* level with the side's first card (16px + its 3px rim); no padding on top, so nothing shows
+       above the board held there */
+    position: sticky;
+    top: 19px;
+    max-height: calc(100dvh - 38px);
+    /* room for a focused field's ring, as on the side */
+    margin: 0 -3px -3px;
+    padding: 0 3px 32px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line) transparent;
+  }
+  .main:focus {
+    outline: none;
+  }
+  .room .main:focus-visible {
+    outline: 3px solid var(--abi-400);
+    outline-offset: -3px;
   }
   .side {
     position: sticky;
@@ -406,7 +421,7 @@
 @media (min-width: 1024px) {
   .catsWide {
     position: sticky;
-    top: var(--held);
+    top: 0;
     z-index: 5;
     flex-wrap: wrap;
     padding: 10px;
@@ -527,7 +542,7 @@
     scroll-margin-top: 136px;
   }
   .room[data-bulk] .group {
-    scroll-margin-top: 92px;
+    scroll-margin-top: 72px;
   }
 }
 .gHead {
@@ -1256,7 +1271,7 @@
 @media (min-width: 1024px) {
   .previewNote,
   :global(html):has(header[data-away]) .previewNote {
-    top: var(--held);
+    top: 0;
     transition: none;
   }
 }

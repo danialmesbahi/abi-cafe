@@ -129,28 +129,6 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
     return () => io.disconnect()
   }, [drawn])
 
-  /* wide screens: the board is held a little below the top, level with the side column, and the
-     rows that scroll past are cut at that line, so nothing shows in the gap above it */
-  useEffect(() => {
-    const el = ledger.current
-    if (!el) return
-    let frame = 0
-    const cut = () => {
-      frame = 0
-      const held = parseFloat(getComputedStyle(el).getPropertyValue('--held')) || 0
-      el.style.setProperty('--cut', `${Math.max(0, held - el.getBoundingClientRect().top)}px`)
-    }
-    const soon = () => (frame ||= requestAnimationFrame(cut))
-    cut()
-    window.addEventListener('scroll', soon, { passive: true })
-    window.addEventListener('resize', soon)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', soon)
-      window.removeEventListener('resize', soon)
-    }
-  }, [])
-
   /* the bulk preview: each line in scope, with the price it would get */
   const preview = useMemo(() => {
     const out = new Map<number, Prices>()
@@ -205,7 +183,10 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
   useEffect(() => {
     if (!bulkOpen) return
     if (bulkCat) document.getElementById(`sec-${bulkCat}`)?.scrollIntoView({ block: 'start' })
-    else window.scrollTo({ top: 0 })
+    else {
+      window.scrollTo({ top: 0 })
+      ledger.current?.scrollTo({ top: 0 })
+    }
   }, [bulkOpen, bulkCat])
 
   /* a bulk change opens with its panel in hand, and Esc leaves it as it was */
@@ -608,7 +589,8 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
       </div>
 
       {/* the ledger */}
-      <div ref={ledger} className={styles.main}>
+      {/* on wide screens it scrolls in its own frame, so it is reachable by keyboard too */}
+      <div ref={ledger} className={styles.main} role="region" aria-label="فهرست قیمت‌ها" tabIndex={0}>
         {catNav(styles.catsWide)}
         {bulk && (
           <p className={styles.previewNote}>

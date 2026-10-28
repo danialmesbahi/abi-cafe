@@ -126,9 +126,12 @@ Four materials, each with one job and one share of a screen:
   (`--skel-light`); nothing else sets its own skeleton, and no surface invents its own loader.
   - A drawing (the menu's items are transparent PNGs that stand free on their card) waits in a
     frame marked `data-tide-on="ink"`: no box at all, just the café's whale (the header's humpback,
-    `/brand/skeleton/whale-orbit-1.svg` as a mask) in the same neutral shade, swimming round in a
-    circle with a fading wake behind it, like a spinner, where the drawing will stand (Dani's
-    choice, 2026-10-28; no spout), so when the drawing lands no square or corner
+    `/brand/skeleton/whale-solid-1.svg` as a mask) in the same neutral shade, swimming round a
+    pond seen from the side where the drawing will stand: larger and fuller in front, turning at
+    the ends (it narrows to its edge, then faces back), smaller and fainter behind, while two
+    ripples spread on the water. A turning carousel, so it reads as 3D (Dani's choice, 2026-10-28;
+    no spout). SiteMotion puts it in the frame (`.skel-whale`) and takes it out when the drawing
+    lands, so when the drawing lands no square or corner
     ever shows. Every place a menu drawing appears is marked: cards, rows, the item
     sheet and its «more» thumbs, the season cards and tiles, the category rail and section heads,
     the choice popover.

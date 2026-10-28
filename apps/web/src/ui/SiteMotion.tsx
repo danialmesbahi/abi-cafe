@@ -48,6 +48,17 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
 
     // the frame whose skeleton a picture is waiting in (data-tide="box")
     const frames = new WeakMap<HTMLImageElement, HTMLElement>()
+    // a drawing's frame (data-tide-on="ink") waits with the café's whale swimming round in it
+    // (global.css → .skel-whale); it goes with the frame's skeleton
+    const whaleIn = (frame: HTMLElement) => {
+      if (frame.dataset.tideOn !== 'ink' || frame.querySelector(':scope > .skel-whale')) return
+      const w = document.createElement('span')
+      w.className = 'skel-whale'
+      w.setAttribute('aria-hidden', 'true')
+      w.innerHTML = '<i class="skel-ripple"></i><i class="skel-ripple"></i><i class="skel-swimmer"></i>'
+      frame.append(w)
+    }
+    const whaleOut = (frame: HTMLElement) => frame.querySelector(':scope > .skel-whale')?.remove()
     // the picture comes up over its skeleton while the skeleton drains from under it, then the marks go
     // (a framed picture that moves by itself, as the item sheet's is set down, keeps its own motion:
     // only its frame's skeleton drains)
@@ -58,7 +69,10 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       const frame = frames.get(img)
       if (frame?.dataset.tide === 'box') frame.dataset.tide = 'drain'
       window.setTimeout(() => {
-        if (frame?.dataset.tide === 'drain') delete frame.dataset.tide
+        if (frame?.dataset.tide === 'drain') {
+          delete frame.dataset.tide
+          whaleOut(frame)
+        }
         if (img.dataset.settle === 'landed') delete img.dataset.settle
         if (img.dataset.settle !== 'arrive') return
         delete img.dataset.settle
@@ -85,6 +99,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       if (framed && frame) {
         frames.set(img, frame)
         frame.dataset.tide = 'box'
+        whaleIn(frame)
       } else if (img.hasAttribute('data-tide-on') || (!frame && MEDIA.test(img.getAttribute('src') ?? ''))) img.dataset.tide = ''
     }
     // the same <img> given another picture (React keeps the element): it waits again

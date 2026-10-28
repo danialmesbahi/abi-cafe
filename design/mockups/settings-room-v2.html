@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تنظیمات کافه: سه طرح، دور دوم</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* official tokens (packages/tokens) and the counter's ladder (counter.module.css .body) only */
+:root{
+  --abi-100:#e1ecf7;--abi-200:#c3d9ef;--abi-300:#98bfe2;--abi-400:#6fa5d4;--abi-900:#1b2563;--abi-950:#0e1238;
+  --cream:#f4e5bf;--cream-soft:#faf2dc;--saffron:#e6b43f;--red:#d8412f;--siniz:#1f7074;
+  --night:var(--abi-950);--gold:var(--saffron);
+  --red-lit:color-mix(in oklab,var(--red) 65%,#fff);
+  --ok-lit:color-mix(in oklab,var(--siniz) 45%,#fff);
+  --c-panel:color-mix(in oklab,var(--abi-900) 94%,transparent);
+  --c-tint:rgb(255 255 255 / .04);--c-raise:rgb(255 255 255 / .085);--c-raise-2:rgb(255 255 255 / .13);--c-raise-3:rgb(255 255 255 / .18);
+  --c-edge:rgb(255 255 255 / .15);--c-hair:rgb(255 255 255 / .11);--c-line:rgb(255 255 255 / .2);--c-line-strong:rgb(255 255 255 / .32);
+  --c-text-2:color-mix(in oklab,var(--cream) 94%,transparent);--c-text-3:color-mix(in oklab,var(--cream) 78%,transparent);--c-label:var(--abi-300);
+  --c-item:linear-gradient(180deg,rgb(255 255 255 / .045),rgb(255 255 255 / .015)),var(--night);
+  --c-item-edge:rgb(255 255 255 / .08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:Vazirmatn,sans-serif;color:var(--cream);font-size:15px;line-height:1.6}
+svg.i{inline-size:20px;block-size:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ── a screen: the counter's wall */
+.screen{inline-size:1440px;min-block-size:960px;display:grid;grid-template-columns:250px minmax(0,1fr);position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 80% 50% at 50% 0%,var(--abi-900),transparent 70%),var(--night)}
+.screen::before{content:'';position:absolute;inset:0;opacity:.5;pointer-events:none;background:
+  radial-gradient(circle at 20% 30%,rgb(111 165 212 / .25) 0 1.2px,transparent 2px) 0 0/140px 120px,
+  radial-gradient(circle at 70% 60%,rgb(230 180 63 / .5) 0 1.6px,transparent 2.4px) 0 0/290px 240px}
+/* the counter's own side menu (navigation: navy) */
+.nav{position:relative;background:var(--c-panel);box-shadow:inset 1px 0 0 var(--c-edge);padding:22px 14px;display:grid;align-content:start;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px}
+.brand b{font-family:Lalezar;font-weight:400;font-size:1.35rem;line-height:1.1;display:block}
+.brand small{font-size:.72rem;color:var(--c-label);font-weight:700}
+.brand .logo{inline-size:36px;block-size:36px;border-radius:12px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-200)}
+.nav h6{font-size:.72rem;font-weight:800;color:var(--c-label);padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:12px;min-block-size:44px;padding:0 10px;border-radius:12px;font-weight:700;font-size:.92rem;color:var(--c-text-2);position:relative}
+.nav a span.k{inline-size:30px;block-size:30px;border-radius:10px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300)}
+.nav a span.k svg{inline-size:17px;block-size:17px}
+.nav a[aria-current]{background:var(--c-raise-2);color:var(--cream);font-weight:800}
+.nav a[aria-current]::before{content:'';position:absolute;inset-inline-end:-14px;top:11px;inline-size:3px;block-size:22px;border-radius:3px;background:var(--abi-300);box-shadow:0 0 10px 1px rgb(152 191 226 / .5)}
+.nav a[aria-current] span.k{background:color-mix(in oklab,var(--abi-300) 22%,transparent)}
+/* the page */
+.page{position:relative;padding:26px 32px 40px}
+.head{display:flex;align-items:center;gap:14px;padding-bottom:16px;margin-bottom:20px;border-bottom:1px solid var(--c-hair)}
+.head .mark{inline-size:44px;block-size:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in oklab,var(--abi-300) 16%,transparent);color:var(--abi-300)}
+.head h1{font-size:1.3rem;font-weight:800;line-height:1.4}
+.head p{font-size:.82rem;color:var(--c-label);font-weight:600}
+.head .end{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.room{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
+.side{display:grid;gap:12px;position:sticky;top:16px}
+.list{display:grid;gap:16px}
+.panel{background:var(--c-panel);box-shadow:inset 0 0 0 1px var(--c-edge);border-radius:20px;padding:16px;display:grid;gap:12px}
+.box{background:var(--c-item);box-shadow:inset 0 0 0 1px var(--c-item-edge);border-radius:20px;padding:18px;display:grid;gap:14px}
+.bh{display:flex;align-items:center;gap:10px}
+.bh .bk{inline-size:32px;block-size:32px;border-radius:10px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300)}
+.bh .bk svg{inline-size:18px;block-size:18px}
+.bh h2{font-size:1rem;font-weight:900}
+.bh small{margin-inline-start:auto;font-size:.76rem;font-weight:700;color:var(--c-label);display:flex;align-items:center;gap:6px}
+.ptitle{font-size:.92rem;font-weight:900}
+.pnote{font-size:.76rem;font-weight:700;color:var(--c-label)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* keys: 12px tiles; cream solid only for the main action */
+.tile{min-block-size:44px;padding:0 16px;border-radius:12px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-line);color:var(--cream);font-weight:800;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.tile.main{background:var(--cream);color:var(--abi-900);box-shadow:none;font-weight:900}
+.tile.sm{min-block-size:36px;padding:0 12px;font-size:.8rem}
+.tile.sm svg{inline-size:16px;block-size:16px}
+.tile.add{background:transparent;box-shadow:inset 0 0 0 1px var(--c-line);border:0;color:var(--abi-200);border-style:dashed}
+.tile.ghost{background:transparent;box-shadow:none;color:var(--abi-200)}
+.tile.icon{inline-size:40px;padding:0}
+/* choices: pills */
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{min-block-size:38px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1.5px var(--c-line-strong);font-size:.84rem;font-weight:800;color:var(--abi-100)}
+.pill[aria-pressed=true]{background:var(--cream);color:var(--abi-900);box-shadow:none}
+.pill.todo{box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--gold) 55%,transparent);color:var(--gold)}
+.pill.todo svg{inline-size:15px;block-size:15px}
+/* NightField */
+.f{display:grid;gap:6px}
+.f>span{font-size:.78rem;font-weight:800;color:var(--c-label);display:flex;justify-content:space-between}
+.f>span em{font-style:normal;color:var(--c-text-3);font-weight:600}
+.in{min-block-size:48px;padding:11px 14px;border-radius:12px;background:color-mix(in oklab,#fff 6%,var(--night));box-shadow:inset 0 0 0 1px var(--c-line);font-weight:600;color:var(--c-text-2);display:flex;align-items:center;gap:8px}
+.in.ta{align-items:flex-start;min-block-size:84px;line-height:1.85}
+.in.empty{color:rgb(255 255 255 / .4)}
+.in.ltr{direction:ltr;justify-content:flex-end}
+.in.focus{box-shadow:inset 0 0 0 2px var(--abi-300),0 0 0 4px rgb(152 191 226 / .14)}
+.in .pre{color:var(--c-label);font-weight:800}
+.hint{font-size:.76rem;color:var(--c-text-3);font-weight:600;display:flex;gap:6px;align-items:flex-start}
+.hint svg{inline-size:15px;block-size:15px;margin-top:3px;color:var(--abi-300)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-block-size:56px;padding:6px 14px;border-radius:14px;background:var(--c-tint);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.sw b{font-weight:800;font-size:.92rem;display:block}
+.sw small{color:var(--c-text-3);font-size:.76rem;font-weight:600}
+.lever{inline-size:48px;block-size:28px;border-radius:999px;background:var(--c-raise-2);position:relative;flex:none}
+.lever::after{content:'';position:absolute;top:4px;inset-inline-start:4px;inline-size:20px;block-size:20px;border-radius:50%;background:var(--abi-200)}
+.lever[data-on]{background:color-mix(in oklab,var(--gold) 32%,transparent)}
+.lever[data-on]::after{inset-inline-start:24px;background:var(--gold)}
+/* ── the week as bars along the day (A) */
+.week{display:grid;gap:6px}
+.scale{display:grid;grid-template-columns:84px 1fr 96px;gap:12px;font-size:.7rem;color:var(--c-label);font-weight:700}
+.scale .ticks{position:relative;block-size:16px}
+.scale .ticks span{position:absolute;inset-inline-start:var(--x);translate:50% 0}
+.wd{display:grid;grid-template-columns:84px 1fr 96px;gap:12px;align-items:center;min-block-size:48px}
+.wd b{font-weight:800;font-size:.9rem}
+.track{position:relative;block-size:34px;border-radius:10px;background:repeating-linear-gradient(to left,var(--c-tint) 0 calc(100%/6 - 1px),var(--c-hair) calc(100%/6 - 1px) calc(100%/6));box-shadow:inset 0 0 0 1px var(--c-hair)}
+.seg{position:absolute;top:4px;bottom:4px;inset-inline-start:var(--s);inline-size:var(--w);border-radius:8px;background:color-mix(in oklab,var(--abi-300) 34%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--abi-300) 70%,transparent);display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-size:.74rem;font-weight:800;color:var(--cream)}
+.seg i{inline-size:18px;block-size:22px;border-radius:6px;background:var(--abi-200);display:grid;place-items:center;font-style:normal}
+.seg i::after{content:'';inline-size:2px;block-size:10px;border-radius:2px;background:var(--abi-900);box-shadow:4px 0 0 var(--abi-900);translate:-2px 0}
+.seg span{flex:1;text-align:center}
+.wd[data-closed] .track{background:repeating-linear-gradient(45deg,transparent 0 8px,var(--c-tint) 8px 16px);}
+.wd[data-closed] b{color:var(--c-text-3)}
+.closedTag{position:absolute;inset:0;display:grid;place-items:center;font-size:.78rem;font-weight:800;color:var(--c-text-3)}
+.wd .pills .pill{min-block-size:34px;padding:0 12px;font-size:.78rem}
+/* the calling card (A side) */
+.card{border-radius:20px;overflow:hidden;background:var(--c-item);box-shadow:inset 0 0 0 1px var(--c-item-edge)}
+.map{block-size:132px;position:relative;background:
+  linear-gradient(160deg,transparent 0 58%,color-mix(in oklab,var(--abi-400) 30%,var(--night)) 58% 100%),
+  repeating-linear-gradient(28deg,transparent 0 30px,rgb(255 255 255 / .06) 30px 33px),
+  repeating-linear-gradient(-62deg,transparent 0 44px,rgb(255 255 255 / .05) 44px 47px),
+  color-mix(in oklab,var(--abi-900) 70%,var(--night))}
+.map .drop{position:absolute;inset-inline-start:42%;top:34px;inline-size:34px;block-size:34px;border-radius:50% 50% 50% 0;rotate:-45deg;background:var(--gold);box-shadow:0 8px 16px -6px rgb(0 0 0 / .6)}
+.map .drop::after{content:'';position:absolute;inset:11px;border-radius:50%;background:var(--abi-950)}
+.map .sea{position:absolute;inset-inline-end:16px;bottom:12px;font-size:.7rem;font-weight:800;color:var(--abi-200)}
+.cbody{padding:16px;display:grid;gap:10px}
+.cname{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cname strong{font-family:Lalezar;font-weight:400;font-size:1.7rem;line-height:1.15}
+.cname small{font-size:.8rem;color:var(--c-label);font-weight:700;direction:ltr}
+.cdesc{font-size:.84rem;color:var(--c-text-2);line-height:1.8}
+.open{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:700;color:var(--c-text-3)}
+.open b{color:var(--ok-lit);font-weight:900;display:flex;align-items:center;gap:6px}
+.open b::before{content:'';inline-size:8px;block-size:8px;border-radius:50%;background:var(--ok-lit);box-shadow:0 0 8px var(--ok-lit)}
+.cline{display:flex;align-items:center;gap:10px;font-size:.84rem;font-weight:600;color:var(--c-text-2);min-block-size:34px;padding:0 8px;border-radius:10px;margin:0 -8px}
+.cline svg{inline-size:17px;block-size:17px;color:var(--abi-300)}
+.cline.miss{color:var(--gold);font-weight:800}
+.cline.miss svg{color:var(--gold)}
+.cline.lit{background:color-mix(in oklab,var(--gold) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--gold) 50%,transparent)}
+.cacts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.cacts span{min-block-size:52px;border-radius:12px;background:var(--c-raise);display:grid;place-items:center;gap:0;font-size:.72rem;font-weight:800;color:var(--abi-200);padding:6px 0}
+.cacts span svg{inline-size:18px;block-size:18px}
+.cacts span.off{opacity:.4}
+.saveBox{display:grid;gap:10px}
+.saveBox p{font-size:.82rem;font-weight:700;color:var(--c-text-3);display:flex;align-items:center;gap:8px}
+.saveBox p b{color:var(--gold)}
+.saveBox p i{inline-size:8px;block-size:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.saveBox .keys{display:grid;grid-template-columns:auto 1fr;gap:8px}
+/* ── rows (B) */
+.rows{list-style:none;display:grid}
+.row{display:flex;align-items:center;gap:14px;min-block-size:62px;padding:8px 12px;border-radius:14px}
+.row + .row{box-shadow:0 -1px 0 var(--c-hair)}
+.row .k{inline-size:130px;flex:none;font-size:.82rem;font-weight:800;color:var(--c-label)}
+.row .v{flex:1;min-inline-size:0;font-weight:700;font-size:.95rem;color:var(--c-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v small{font-size:.78rem;color:var(--c-text-3);font-weight:600;margin-inline-start:8px;direction:ltr;display:inline-block}
+.row .v.ltr{direction:ltr;text-align:right}
+.row .v.miss{color:var(--gold);font-weight:800;display:flex;align-items:center;gap:8px}
+.row .v.miss::before{content:'';inline-size:8px;block-size:8px;border-radius:50%;background:var(--gold)}
+.row .go{color:var(--abi-300)}
+.row.hover{background:var(--c-raise)}
+.row .lever{margin-inline-start:auto}
+.ring{display:flex;align-items:center;gap:14px}
+.ring .r{inline-size:76px;block-size:76px;border-radius:50%;background:conic-gradient(var(--abi-300) 0 var(--p),var(--c-raise) var(--p) 100%);display:grid;place-items:center;flex:none}
+.ring .r b{inline-size:60px;block-size:60px;border-radius:50%;background:var(--abi-900);display:grid;place-items:center;font-family:Lalezar;font-weight:400;font-size:1.4rem;line-height:1}
+.ring p{font-size:.84rem;color:var(--c-text-3);font-weight:600}
+.ring p strong{display:block;font-size:.98rem;color:var(--cream);font-weight:900}
+.jump{list-style:none;display:grid;gap:2px}
+.jump li{display:flex;align-items:center;gap:10px;min-block-size:44px;padding:0 10px;border-radius:12px;font-weight:700;font-size:.9rem}
+.jump li span{flex:1}
+.jump li small{font-size:.74rem;font-weight:800;color:var(--ok-lit);display:flex;align-items:center;gap:4px}
+.jump li small.todo{color:var(--gold)}
+.jump li svg{inline-size:17px;block-size:17px;color:var(--abi-300)}
+.jump li[aria-current]{background:var(--c-raise-2)}
+/* the night popup */
+.scrim{position:absolute;inset:0;background:rgb(5 7 26 / .62);backdrop-filter:blur(2px)}
+.sheet{position:absolute;inset-block-start:150px;inset-inline-start:calc(250px + 50% - 125px);translate:50% 0;inline-size:560px;border-radius:24px;padding:20px;display:grid;gap:16px;background:radial-gradient(140% 22% at 50% 0%,rgb(152 191 226 / .09),transparent 70%),var(--night);box-shadow:inset 0 1px 0 rgb(255 255 255 / .1),inset 0 0 0 1px rgb(255 255 255 / .06),0 30px 80px -20px rgb(0 0 0 / .8)}
+.sheet .sh{display:flex;align-items:center;gap:10px}
+.sheet .sh h3{font-size:1.1rem;font-weight:900;flex:1}
+.sheet .sh p{font-size:.78rem;color:var(--c-label);font-weight:700}
+.shift{display:grid;gap:12px;padding:14px;border-radius:16px;background:var(--c-tint);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.shift .top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:800;color:var(--c-label)}
+.times{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--c-text-3);font-size:.84rem}
+.stepper{display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:color-mix(in oklab,#fff 6%,var(--night));box-shadow:inset 0 0 0 1px var(--c-line)}
+.stepper b{min-inline-size:64px;text-align:center;font-size:1.1rem;font-weight:900;color:var(--cream)}
+.stepper span{inline-size:34px;block-size:34px;border-radius:9px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-200);font-weight:900}
+.preview{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--c-tint);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.preview small{font-size:.74rem;color:var(--c-label);font-weight:800}
+.preview div{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700}
+.preview div span{color:var(--c-text-3)}
+.foot{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:absolute;inset-block-end:24px;inset-inline-start:calc(250px + 50% - 125px);translate:50% 0;display:flex;align-items:center;gap:14px;min-block-size:50px;padding-inline:18px 8px;border-radius:14px;background:var(--cream);color:var(--abi-900);font-weight:800;font-size:.9rem;white-space:nowrap;box-shadow:0 16px 30px -12px rgb(0 0 0 / .7)}
+.toast u{text-decoration:none;font-weight:900;padding:8px 12px;border-radius:10px;background:color-mix(in oklab,var(--abi-900) 10%,transparent)}
+/* ── one section at a time (C) */
+.sect{list-style:none;display:grid;gap:4px}
+.sect li{display:flex;align-items:center;gap:12px;min-block-size:64px;padding:8px 12px;border-radius:14px;position:relative}
+.sect li .g{inline-size:38px;block-size:38px;border-radius:12px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300);flex:none}
+.sect li div{flex:1;min-inline-size:0}
+.sect li b{display:block;font-weight:800;font-size:.95rem}
+.sect li small{display:block;font-size:.76rem;color:var(--c-text-3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sect li em{font-style:normal;font-size:.72rem;font-weight:900;border-radius:999px;padding:2px 9px;background:color-mix(in oklab,var(--ok-lit) 18%,transparent);color:var(--ok-lit)}
+.sect li em.todo{background:color-mix(in oklab,var(--gold) 16%,transparent);color:var(--gold)}
+.sect li[aria-current]{background:var(--c-raise-2)}
+.sect li[aria-current]::before{content:'';position:absolute;inset-inline-start:0;top:21px;inline-size:3px;block-size:22px;border-radius:3px;background:var(--abi-300);box-shadow:0 0 10px 1px rgb(152 191 226 / .5)}
+.sect li[aria-current] .g{background:color-mix(in oklab,var(--abi-300) 22%,transparent)}
+.qa{display:grid;gap:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--c-hair);overflow:hidden}
+.q{display:flex;align-items:center;gap:12px;min-block-size:56px;padding:0 14px;font-weight:800;font-size:.92rem}
+.q + .q{box-shadow:0 -1px 0 var(--c-hair)}
+.q .n{inline-size:26px;block-size:26px;border-radius:8px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300);font-size:.78rem;flex:none}
+.q span{flex:1}
+.q small{color:var(--c-text-3);font-weight:600;font-size:.78rem}
+.q.open{background:var(--c-tint);flex-wrap:wrap;padding:12px 14px;align-items:flex-start}
+.q .grip{color:var(--c-line-strong)}
+.answer{inline-size:100%;display:grid;gap:8px;padding-inline-start:38px}
+.links{display:grid;gap:8px}
+.link{display:flex;align-items:center;gap:10px;min-block-size:52px;padding:0 6px 0 14px;padding-inline-start:14px;border-radius:12px;background:var(--c-tint);box-shadow:inset 0 0 0 1px var(--c-hair);font-weight:700;font-size:.86rem}
+.link .fav{inline-size:30px;block-size:30px;border-radius:9px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-200);font-size:.7rem;font-weight:900}
+.link .fav,.link .tile{flex:none}
+.link span:not(.fav):not(.tile){flex:1;direction:ltr;text-align:right;color:var(--c-text-2)}
+.secfoot{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:14px 18px;border-radius:18px;background:var(--c-panel);box-shadow:inset 0 0 0 1px var(--c-edge)}
+.secfoot p{font-size:.84rem;font-weight:700;color:var(--c-text-3);display:flex;align-items:center;gap:8px}
+.secfoot p b{color:var(--gold)}
+.secfoot p i{inline-size:8px;block-size:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+/* ── phones */
+.phones{inline-size:1440px;padding:40px 48px;display:flex;gap:48px;justify-content:center;background:radial-gradient(ellipse 80% 60% at 50% 0%,var(--abi-900),transparent 70%),var(--night)}
+.phoneWrap{display:grid;gap:14px;justify-items:center}
+.phoneWrap > b{font-family:Lalezar;font-weight:400;font-size:1.6rem;color:var(--gold)}
+.phone{inline-size:390px;block-size:844px;border-radius:44px;padding:0;overflow:hidden;position:relative;background:radial-gradient(ellipse 100% 40% at 50% 0%,var(--abi-900),transparent 70%),var(--night);box-shadow:0 0 0 10px #05061a,0 0 0 11px rgb(255 255 255 / .12)}
+.pt{display:flex;align-items:center;gap:10px;min-block-size:64px;padding:18px 18px 8px;background:color-mix(in oklab,var(--night) 90%,transparent);box-shadow:0 1px 0 var(--c-hair)}
+.pt b{font-size:1.05rem;font-weight:900;flex:1}
+.pt .tile{min-block-size:40px}
+.pc{padding:14px 16px;display:grid;gap:12px}
+.pstrip{display:flex;gap:6px;padding:10px 16px;background:var(--c-panel);box-shadow:0 1px 0 var(--c-edge);overflow:hidden}
+.pstrip .pill{flex:none}
+.pdock{position:absolute;inset-inline:0;inset-block-end:0;display:flex;align-items:center;gap:10px;padding:12px 16px 28px;background:var(--c-panel);box-shadow:0 -1px 0 var(--c-edge)}
+.pdock p{flex:1;font-size:.8rem;font-weight:700;color:var(--c-text-3)}
+.pdock p b{color:var(--gold)}
+.psheet{position:absolute;inset-inline:0;inset-block-end:0;padding:12px 16px 30px;border-radius:26px 26px 0 0;display:grid;gap:14px;background:radial-gradient(140% 22% at 50% 0%,rgb(152 191 226 / .09),transparent 70%),var(--night);box-shadow:inset 0 1px 0 rgb(255 255 255 / .1),0 -20px 60px -20px rgb(0 0 0 / .7)}
+.psheet::before{content:'';justify-self:center;inline-size:44px;block-size:5px;border-radius:999px;background:var(--c-line-strong)}
+.psheet h3{font-size:1.05rem;font-weight:900}
+.mini .row{min-block-size:56px;padding:6px 8px}
+.mini .row .k{inline-size:92px}
+.mini .card .cbody{padding:12px}
+.mini .wd{grid-template-columns:62px 1fr;gap:8px;min-block-size:40px}
+.mini .wd b{font-size:.84rem}
+.mini .track{block-size:30px}
+.mini .seg{font-size:.7rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.6 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></symbol>
+  <symbol id="cup" viewBox="0 0 24 24"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M2 12h3l2-6 4 12 3-9 2 3h6"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></symbol>
+  <symbol id="disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 10 2 2 4-4M8 16h8"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="insta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></symbol>
+  <symbol id="quote" viewBox="0 0 24 24"><path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M5 4h14v16H5ZM9 9h6M9 13h6M9 17h3"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></symbol>
+  <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="grip" viewBox="0 0 24 24"><path d="M9 6h0M15 6h0M9 12h0M15 12h0M9 18h0M15 18h0" stroke-width="3"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="burger" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<template id="navT">
+  <nav class="nav">
+    <div class="brand"><span class="logo"><svg class="i"><use href="#cup"/></svg></span><span><b>پشت پیشخوان</b><small>کافه آبی</small></span></div>
+    <a><span class="k"><svg class="i"><use href="#home"/></svg></span>خانه</a>
+    <h6>پیشخوان</h6>
+    <a><span class="k"><svg class="i"><use href="#sun"/></svg></span>امروز</a>
+    <a><span class="k"><svg class="i"><use href="#coin"/></svg></span>قیمت‌ها</a>
+    <a><span class="k"><svg class="i"><use href="#cup"/></svg></span>منو</a>
+    <h6>مهمان‌ها</h6>
+    <a><span class="k"><svg class="i"><use href="#wave"/></svg></span>صداها</a>
+    <a><span class="k"><svg class="i"><use href="#chat"/></svg></span>نظرسنجی‌ها</a>
+    <h6>قصه‌ها و هنر</h6>
+    <a><span class="k"><svg class="i"><use href="#disc"/></svg></span>گرامافون</a>
+    <a><span class="k"><svg class="i"><use href="#window"/></svg></span>صفحه اول</a>
+    <h6>اداره کافه</h6>
+    <a><span class="k"><svg class="i"><use href="#chart"/></svg></span>آمار</a>
+    <a aria-current="page"><span class="k"><svg class="i"><use href="#clock"/></svg></span>تنظیمات</a>
+    <a><span class="k"><svg class="i"><use href="#list"/></svg></span>کارها</a>
+  </nav>
+</template>
+
+<!-- ═════════════════════════════════════ A: the café's card, live -->
+<div class="screen" id="A">
+  <div data-nav></div>
+  <main class="page">
+    <header class="head"><span class="mark"><svg class="i"><use href="#clock"/></svg></span><div><h1>تنظیمات کافه</h1><p>هر چه اینجا بنویسی، سایت و نقشه و موتورهای جستجو همان را می‌گویند.</p></div></header>
+    <div class="room">
+      <aside class="side">
+        <div class="card">
+          <div class="map"><span class="drop"></span><span class="sea">خلیج فارس</span></div>
+          <div class="cbody">
+            <div class="cname"><strong>کافه آبی</strong><small>Abi Cafe</small></div>
+            <p class="cdesc">کافه‌ای هنری در بوشهر</p>
+            <p class="open"><b>الان باز است</b>تا ساعت ۲۳</p>
+            <span class="cline"><svg class="i"><use href="#pin"/></svg>بوشهر</span>
+            <span class="cline miss lit"><svg class="i"><use href="#phone"/></svg>تلفن را بنویس تا «زنگ بزن» روشن شود</span>
+            <div class="cacts"><span class="off"><svg class="i"><use href="#phone"/></svg>زنگ</span><span><svg class="i"><use href="#pin"/></svg>مسیر</span><span><svg class="i"><use href="#insta"/></svg>اینستاگرام</span></div>
+          </div>
+        </div>
+        <div class="panel saveBox">
+          <p><i></i><b>۲ تغییر</b> هنوز روی سایت نرفته</p>
+          <div class="keys"><span class="tile"><svg class="i"><use href="#undo"/></svg>برگردان</span><span class="tile main">روی سایت بنویس</span></div>
+        </div>
+      </aside>
+      <div class="list">
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#pen"/></svg></span><h2>نام و تماس</h2><small>روی کارت کناری</small></div>
+          <div class="two">
+            <label class="f"><span>نام</span><div class="in">کافه آبی</div></label>
+            <label class="f"><span>نام لاتین</span><div class="in ltr">Abi Cafe</div></label>
+          </div>
+          <label class="f"><span>معرفی یک‌جمله‌ای<em>۲۲ از ۳۰۰</em></span><div class="in">کافه‌ای هنری در بوشهر</div><span class="hint"><svg class="i"><use href="#info"/></svg>همین جمله را گوگل و دستیارهای هوش مصنوعی درباره آبی می‌گویند.</span></label>
+          <div class="two">
+            <label class="f"><span>اینستاگرام</span><div class="in ltr"><span>abicafebar</span><span class="pre">@</span></div></label>
+            <label class="f"><span>تلفن</span><div class="in ltr empty focus">077 …</div></label>
+          </div>
+        </section>
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#clock"/></svg></span><h2>ساعت کار</h2><small><span class="tile sm"><svg class="i"><use href="#copy"/></svg>شنبه برای همه</span></small></div>
+          <div class="week">
+            <div class="scale"><span></span><div class="ticks"><span style="--x:0%">۶</span><span style="--x:16.66%">۹</span><span style="--x:33.33%">۱۲</span><span style="--x:50%">۱۵</span><span style="--x:66.66%">۱۸</span><span style="--x:83.33%">۲۱</span><span style="--x:100%">۲۴</span></div><span></span></div>
+            <div class="wd"><b>شنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div><div class="pills"><span class="pill" aria-pressed="true">باز</span></div></div>
+            <div class="wd"><b>یکشنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div><div class="pills"><span class="pill" aria-pressed="true">باز</span></div></div>
+            <div class="wd"><b>دوشنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div><div class="pills"><span class="pill" aria-pressed="true">باز</span></div></div>
+            <div class="wd"><b>سه‌شنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div><div class="pills"><span class="pill" aria-pressed="true">باز</span></div></div>
+            <div class="wd"><b>چهارشنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div><div class="pills"><span class="pill" aria-pressed="true">باز</span></div></div>
+            <div class="wd"><b>پنجشنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:22.22%"><i></i><span>۹ تا ۱۳</span><i></i></div><div class="seg" style="--s:61.11%;--w:33.33%"><i></i><span>۱۷ تا ۲۳</span><i></i></div></div><div class="pills"><span class="pill" aria-pressed="true">باز</span></div></div>
+            <div class="wd" data-closed><b>جمعه</b><div class="track"><span class="closedTag">تعطیل</span></div><div class="pills"><span class="pill">تعطیل</span></div></div>
+          </div>
+          <span class="hint"><svg class="i"><use href="#info"/></svg>دو سر هر نوار را بکش، یا رویش بزن تا ساعت را دقیق بنویسی. یک بار زدن روی جای خالی، نوبت دوم می‌سازد.</span>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═════════════════════════════════════ B: read first, edit one thing at a time -->
+<div class="screen" id="B">
+  <div data-nav></div>
+  <main class="page">
+    <header class="head"><span class="mark"><svg class="i"><use href="#clock"/></svg></span><div><h1>تنظیمات کافه</h1><p>هر چه اینجا بنویسی، سایت و نقشه و موتورهای جستجو همان را می‌گویند.</p></div></header>
+    <div class="room">
+      <aside class="side">
+        <div class="panel">
+          <div class="ring"><span class="r" style="--p:75%"><b>۷۵٪</b></span><p><strong>اطلاعات کافه تقریباً کامل است</strong>۳ چیز مانده تا گوگل همه‌چیز را بداند.</p></div>
+          <div class="pills"><span class="pill todo"><svg class="i"><use href="#plus"/></svg>تلفن</span><span class="pill todo"><svg class="i"><use href="#plus"/></svg>جای روی نقشه</span><span class="pill todo"><svg class="i"><use href="#plus"/></svg>پرسش‌ها</span></div>
+        </div>
+        <div class="panel">
+          <ul class="jump">
+            <li aria-current="true"><svg class="i"><use href="#pen"/></svg><span>نام و تماس</span><small class="todo">۱ مانده</small></li>
+            <li><svg class="i"><use href="#clock"/></svg><span>ساعت کار</span><small><svg class="i" style="inline-size:14px;color:inherit"><use href="#check"/></svg>کامل</small></li>
+            <li><svg class="i"><use href="#pin"/></svg><span>نشانی و نقشه</span><small class="todo">۱ مانده</small></li>
+            <li><svg class="i"><use href="#quote"/></svg><span>درباره آبی</span><small class="todo">۱ مانده</small></li>
+            <li><svg class="i"><use href="#menu"/></svg><span>منوی مهمان‌ها</span><small><svg class="i" style="inline-size:14px;color:inherit"><use href="#check"/></svg>کامل</small></li>
+          </ul>
+        </div>
+      </aside>
+      <div class="list">
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#pen"/></svg></span><h2>نام و تماس</h2></div>
+          <ul class="rows">
+            <li class="row"><span class="k">نام</span><span class="v">کافه آبی<small>Abi Cafe</small></span><svg class="i go"><use href="#chev"/></svg></li>
+            <li class="row"><span class="k">معرفی</span><span class="v">کافه‌ای هنری در بوشهر</span><svg class="i go"><use href="#chev"/></svg></li>
+            <li class="row"><span class="k">اینستاگرام</span><span class="v ltr">@abicafebar</span><svg class="i go"><use href="#chev"/></svg></li>
+            <li class="row"><span class="k">تلفن</span><span class="v miss">هنوز ننوشته‌ای</span><svg class="i go"><use href="#chev"/></svg></li>
+          </ul>
+        </section>
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#clock"/></svg></span><h2>ساعت کار</h2><small>همان‌طور که روی سایت نوشته می‌شود</small></div>
+          <ul class="rows">
+            <li class="row hover"><span class="k">شنبه تا چهارشنبه</span><span class="v">۹ تا ۲۳</span><svg class="i go"><use href="#chev"/></svg></li>
+            <li class="row"><span class="k">پنجشنبه</span><span class="v">۹ تا ۱۳ و ۱۷ تا ۲۳</span><svg class="i go"><use href="#chev"/></svg></li>
+            <li class="row"><span class="k">جمعه</span><span class="v" style="color:var(--c-text-3)">تعطیل</span><svg class="i go"><use href="#chev"/></svg></li>
+          </ul>
+        </section>
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#menu"/></svg></span><h2>منوی مهمان‌ها</h2></div>
+          <ul class="rows">
+            <li class="row"><span class="k">قیمت‌ها</span><span class="v">روی منو دیده می‌شوند</span><span class="lever" data-on></span></li>
+            <li class="row"><span class="k">یادداشت پایین منو</span><span class="v">نوشیدنی فصلی امروز را از پیشخوان بپرسید.</span><svg class="i go"><use href="#chev"/></svg></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="sh"><span class="bk" style="inline-size:40px;block-size:40px;border-radius:12px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300)"><svg class="i"><use href="#clock"/></svg></span><div style="flex:1"><h3>ساعت کار</h3><p>روزهایی که ساعتشان یکی است را با هم انتخاب کن</p></div><span class="tile icon"><svg class="i"><use href="#x"/></svg></span></div>
+    <div class="shift">
+      <div class="top">روزهای این ساعت<span class="tile sm ghost"><svg class="i"><use href="#x"/></svg>برداشتن</span></div>
+      <div class="pills"><span class="pill" aria-pressed="true">شنبه</span><span class="pill" aria-pressed="true">یکشنبه</span><span class="pill" aria-pressed="true">دوشنبه</span><span class="pill" aria-pressed="true">سه‌شنبه</span><span class="pill" aria-pressed="true">چهارشنبه</span><span class="pill">پنجشنبه</span><span class="pill">جمعه</span></div>
+      <div class="times">از<span class="stepper"><span>−</span><b>۹:۰۰</b><span>+</span></span>تا<span class="stepper"><span>−</span><b>۲۳:۰۰</b><span>+</span></span><span class="tile sm add" style="margin-inline-start:auto"><svg class="i"><use href="#plus"/></svg>نوبت دوم</span></div>
+    </div>
+    <span class="tile add"><svg class="i"><use href="#plus"/></svg>روزهای دیگر، ساعت دیگر</span>
+    <div class="preview"><small>روی سایت این‌طور خوانده می‌شود</small><div>شنبه تا چهارشنبه<span>۹ تا ۲۳</span></div><div>پنجشنبه<span>۹ تا ۱۳ و ۱۷ تا ۲۳</span></div><div>جمعه<span>تعطیل</span></div></div>
+    <div class="foot"><span class="tile">انصراف</span><span class="tile main">ثبت ساعت کار</span></div>
+  </div>
+</div>
+
+<!-- ═════════════════════════════════════ C: one section at a time -->
+<div class="screen" id="C">
+  <div data-nav></div>
+  <main class="page">
+    <header class="head"><span class="mark"><svg class="i"><use href="#clock"/></svg></span><div><h1>تنظیمات کافه</h1><p>هر چه اینجا بنویسی، سایت و نقشه و موتورهای جستجو همان را می‌گویند.</p></div><div class="end"><span class="tile"><svg class="i"><use href="#eye"/></svg>دیدن روی سایت</span></div></header>
+    <div class="room">
+      <aside class="side">
+        <div class="panel" style="padding:10px">
+          <ul class="sect">
+            <li><span class="g"><svg class="i"><use href="#pen"/></svg></span><div><b>نام و تماس</b><small>کافه آبی • ‎@abicafebar</small></div><em class="todo">۱</em></li>
+            <li><span class="g"><svg class="i"><use href="#clock"/></svg></span><div><b>ساعت کار</b><small>شنبه تا چهارشنبه ۹ تا ۲۳</small></div><em>کامل</em></li>
+            <li><span class="g"><svg class="i"><use href="#pin"/></svg></span><div><b>نشانی و نقشه</b><small>بوشهر • جا روی نقشه نیست</small></div><em class="todo">۱</em></li>
+            <li aria-current="true"><span class="g"><svg class="i"><use href="#quote"/></svg></span><div><b>درباره آبی</b><small>داستان، ۳ پرسش، ۲ صفحه</small></div><em>کامل</em></li>
+            <li><span class="g"><svg class="i"><use href="#menu"/></svg></span><div><b>منوی مهمان‌ها</b><small>قیمت‌ها روشن</small></div><em>کامل</em></li>
+          </ul>
+        </div>
+        <div class="panel"><span class="hint" style="font-size:.8rem"><svg class="i"><use href="#info"/></svg>هر بخش جدا ذخیره می‌شود. خلاصه‌ی زیر هر نام، همان چیزی است که الان روی سایت است.</span></div>
+      </aside>
+      <div class="list">
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#quote"/></svg></span><h2>داستان کافه</h2><small>روی صفحه «درباره آبی»</small></div>
+          <label class="f"><span>داستان<em>۴۱۰ از ۱۵۰۰</em></span><div class="in ta" style="min-block-size:128px">متن داستان کافه، همان که مدیر می‌نویسد. از کی، چه کسانی، چه چیزی آبی را آبی می‌کند.<br><br>بند دوم بعد از یک خط خالی…</div><span class="hint"><svg class="i"><use href="#info"/></svg>فقط واقعیت بنویس؛ همین را دستیارهای هوش مصنوعی نقل می‌کنند.</span></label>
+        </section>
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#chat"/></svg></span><h2>پرسش‌های پرتکرار</h2><small>۳ از ۱۲</small></div>
+          <div class="qa">
+            <div class="q open"><span class="n">۱</span><span>وای‌فای دارید؟</span><svg class="i grip"><use href="#grip"/></svg>
+              <div class="answer"><div class="in ta" style="min-block-size:64px">جواب کوتاه و دقیق</div><div style="display:flex;justify-content:space-between"><span class="tile sm ghost"><svg class="i"><use href="#x"/></svg>برداشتن پرسش</span></div></div>
+            </div>
+            <div class="q"><span class="n">۲</span><span>جای پارک نزدیک هست؟</span><small>جواب دارد</small><svg class="i grip"><use href="#grip"/></svg></div>
+            <div class="q"><span class="n">۳</span><span>می‌شود میز رزرو کرد؟</span><small>جواب دارد</small><svg class="i grip"><use href="#grip"/></svg></div>
+          </div>
+          <span class="tile add"><svg class="i"><use href="#plus"/></svg>پرسش تازه</span>
+        </section>
+        <section class="box">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#link"/></svg></span><h2>صفحه کافه در جاهای دیگر</h2><small>۲ از ۸</small></div>
+          <div class="links">
+            <div class="link"><span class="fav"><svg class="i" style="inline-size:16px"><use href="#insta"/></svg></span><span>instagram.com/abicafebar</span><span class="tile icon sm ghost"><svg class="i"><use href="#x"/></svg></span></div>
+            <div class="link"><span class="fav"><svg class="i" style="inline-size:16px"><use href="#pin"/></svg></span><span>neshan.org/maps/places/…</span><span class="tile icon sm ghost"><svg class="i"><use href="#x"/></svg></span></div>
+          </div>
+          <span class="tile add"><svg class="i"><use href="#plus"/></svg>پیوند تازه</span>
+        </section>
+        <div class="secfoot"><p><i></i><b>۱ تغییر</b> در «درباره آبی» هنوز روی سایت نرفته</p><div style="display:flex;gap:8px"><span class="tile">برگردان</span><span class="tile main">ذخیره «درباره آبی»</span></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═════════════════════════════════════ phones -->
+<div class="phones" id="P">
+  <div class="phoneWrap"><b>الف</b>
+    <div class="phone mini">
+      <div class="pt"><b>تنظیمات کافه</b><span class="tile icon"><svg class="i"><use href="#burger"/></svg></span></div>
+      <div class="pc">
+        <div class="card"><div class="map" style="block-size:84px"><span class="drop" style="top:18px"></span></div><div class="cbody"><div class="cname"><strong style="font-size:1.4rem">کافه آبی</strong><small>Abi Cafe</small></div><p class="open"><b>الان باز است</b>تا ساعت ۲۳</p></div></div>
+        <section class="box" style="padding:14px">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#clock"/></svg></span><h2>ساعت کار</h2></div>
+          <div class="week">
+            <div class="wd"><b>شنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div></div>
+            <div class="wd"><b>یکشنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div></div>
+            <div class="wd"><b>دوشنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:77.77%"><i></i><span>۹ تا ۲۳</span><i></i></div></div></div>
+            <div class="wd"><b>پنجشنبه</b><div class="track"><div class="seg" style="--s:16.66%;--w:22.22%"><i></i><span></span><i></i></div><div class="seg" style="--s:61.11%;--w:33.33%"><i></i><span>۱۷–۲۳</span><i></i></div></div></div>
+            <div class="wd" data-closed><b>جمعه</b><div class="track"><span class="closedTag">تعطیل</span></div></div>
+          </div>
+        </section>
+      </div>
+      <div class="pdock"><p><b>۲ تغییر</b> نوشته نشده</p><span class="tile">برگردان</span><span class="tile main">بنویس</span></div>
+    </div>
+  </div>
+  <div class="phoneWrap"><b>ب</b>
+    <div class="phone mini">
+      <div class="pt"><b>تنظیمات کافه</b><span class="tile icon"><svg class="i"><use href="#burger"/></svg></span></div>
+      <div class="pc">
+        <div class="panel"><div class="ring"><span class="r" style="--p:75%;inline-size:60px;block-size:60px"><b style="inline-size:46px;block-size:46px;font-size:1.1rem">۷۵٪</b></span><p><strong>۳ چیز مانده</strong></p></div><div class="pills"><span class="pill todo">تلفن</span><span class="pill todo">نقشه</span><span class="pill todo">پرسش‌ها</span></div></div>
+        <section class="box" style="padding:10px 12px">
+          <ul class="rows">
+            <li class="row"><span class="k">نام</span><span class="v">کافه آبی</span><svg class="i go"><use href="#chev"/></svg></li>
+            <li class="row"><span class="k">اینستاگرام</span><span class="v ltr">@abicafebar</span><svg class="i go"><use href="#chev"/></svg></li>
+            <li class="row"><span class="k">تلفن</span><span class="v miss">هنوز ننوشته‌ای</span><svg class="i go"><use href="#chev"/></svg></li>
+          </ul>
+        </section>
+      </div>
+      <div class="scrim"></div>
+      <div class="psheet">
+        <h3>تلفن کافه</h3>
+        <label class="f"><span>شماره</span><div class="in ltr empty focus">077 …</div><span class="hint"><svg class="i"><use href="#info"/></svg>روی سایت دکمه «زنگ بزن» می‌شود.</span></label>
+        <div class="foot"><span class="tile">انصراف</span><span class="tile main" style="flex:1">ثبت</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="phoneWrap"><b>ج</b>
+    <div class="phone mini">
+      <div class="pt"><b>تنظیمات کافه</b><span class="tile icon"><svg class="i"><use href="#burger"/></svg></span></div>
+      <div class="pstrip"><span class="pill">نام و تماس</span><span class="pill">ساعت</span><span class="pill">نشانی</span><span class="pill" aria-pressed="true">درباره آبی</span></div>
+      <div class="pc">
+        <section class="box" style="padding:14px">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#quote"/></svg></span><h2>داستان کافه</h2></div>
+          <div class="in ta" style="min-block-size:110px">متن داستان کافه، همان که مدیر می‌نویسد…</div>
+        </section>
+        <section class="box" style="padding:14px">
+          <div class="bh"><span class="bk"><svg class="i"><use href="#chat"/></svg></span><h2>پرسش‌ها</h2><small>۳ از ۱۲</small></div>
+          <div class="qa"><div class="q"><span class="n">۱</span><span>وای‌فای دارید؟</span></div><div class="q"><span class="n">۲</span><span>جای پارک نزدیک هست؟</span></div></div>
+        </section>
+      </div>
+      <div class="pdock"><p><b>۱ تغییر</b></p><span class="tile main">ذخیره «درباره آبی»</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+for (const slot of document.querySelectorAll('[data-nav]')) slot.replaceWith(document.getElementById('navT').content.cloneNode(true))
+</script>
+</body>
+</html>

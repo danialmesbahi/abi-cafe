@@ -13,7 +13,7 @@ export default async function SettingsRoom() {
   const board = await getSignboard(staff)
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="settings" title="تنظیمات کافه" line="سر در آبی: نام، ساعت کار و نشانی. هر چه اینجا بنویسی، سایت و نقشه و موتورهای جستجو همان را می‌گویند." />
+      <RoomHead keyName="settings" title="تنظیمات کافه" line="آبی همان‌طور که گوگل و نقشه نشانش می‌دهند. هر چه اینجا بنویسی، سایت و موتورهای جستجو همان را می‌گویند." />
       <SignboardRoom board={board} />
     </Shell>
   )

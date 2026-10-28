@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اتاق تنظیمات کافه: سه طرح</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* only the official tokens (packages/tokens) and the counter's ladder (counter.module.css .body) */
+:root{
+  --abi-100:#e1ecf7;--abi-200:#c3d9ef;--abi-300:#98bfe2;--abi-400:#6fa5d4;--abi-900:#1b2563;--abi-950:#0e1238;
+  --cream:#f4e5bf;--cream-soft:#faf2dc;--saffron:#e6b43f;--red:#d8412f;--siniz:#1f7074;--walnut:#7a4a2a;--brick:#aa4a3a;
+  --night:var(--abi-950);--night-up:var(--abi-900);
+  --gold:var(--saffron);
+  --red-lit:color-mix(in oklab,var(--red) 65%,#fff);
+  --ok-lit:color-mix(in oklab,var(--siniz) 45%,#fff);
+  --c-panel:color-mix(in oklab,var(--abi-900) 94%,transparent);
+  --c-tint:rgb(255 255 255 / .04);--c-raise:rgb(255 255 255 / .085);--c-raise-2:rgb(255 255 255 / .13);--c-raise-3:rgb(255 255 255 / .18);
+  --c-edge:rgb(255 255 255 / .15);--c-hair:rgb(255 255 255 / .11);--c-line:rgb(255 255 255 / .2);--c-line-strong:rgb(255 255 255 / .32);
+  --c-text-2:color-mix(in oklab,var(--cream) 94%,transparent);--c-text-3:color-mix(in oklab,var(--cream) 78%,transparent);--c-label:var(--abi-300);
+  /* «من»'s night box: every content box and popup */
+  --c-item:linear-gradient(180deg,rgb(255 255 255 / .045),rgb(255 255 255 / .015)),var(--night);
+  --c-item-edge:rgb(255 255 255 / .08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:color-mix(in oklab,var(--abi-900) 70%,var(--abi-950));color:var(--cream);font-family:Vazirmatn,sans-serif;font-size:15px;line-height:1.6;padding:24px 16px 80px}
+h1{font-family:Lalezar;font-weight:400;font-size:1.9rem}
+.intro{max-width:1240px;margin:0 auto 28px;color:var(--c-text-3)}
+.intro p{margin-top:6px;max-width:900px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pick a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--c-panel);box-shadow:inset 0 0 0 1px var(--c-edge);color:var(--cream);text-decoration:none;font-weight:800}
+.pick a b{font-family:Lalezar;font-weight:400;font-size:1.2rem;color:var(--gold)}
+section.opt{max-width:1240px;margin:0 auto 64px}
+.optHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.optHead b{font-family:Lalezar;font-weight:400;font-size:2rem;color:var(--gold)}
+.optHead h2{font-size:1.25rem;font-weight:900}
+.optHead em{font-style:normal;font-size:.8rem;font-weight:800;color:var(--abi-900);background:var(--cream);border-radius:999px;padding:2px 10px}
+.why{color:var(--c-text-3);max-width:900px;margin-bottom:14px}
+.why li{margin-inline-start:18px}
+.views{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.frame{border-radius:22px;padding:18px;background:color-mix(in oklab,var(--abi-900) 70%,var(--abi-950));box-shadow:inset 0 0 0 1px var(--c-edge);position:relative;overflow:hidden}
+.cap{font-size:.78rem;font-weight:800;color:var(--c-label);margin-bottom:8px}
+/* the room head (RoomHead) */
+.head{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--c-hair)}
+.mark{inline-size:40px;block-size:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in oklab,var(--abi-400) 22%,transparent);color:var(--abi-300);font-size:1.1rem;flex:none}
+.head h3{font-size:1.2rem;font-weight:800}
+.head small{display:block;color:var(--c-label);font-size:.8rem;font-weight:600}
+.head .end{margin-inline-start:auto;display:flex;gap:8px}
+/* the «امروز» grid: a held side column, the list beside it */
+.room{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start}
+.side{display:grid;gap:12px;position:sticky;top:16px}
+.list{display:grid;gap:14px}
+/* navigation (side panel, menus, bars): navy */
+.panel{background:var(--c-panel);box-shadow:inset 0 0 0 1px var(--c-edge);border-radius:20px;padding:14px;display:grid;gap:10px}
+/* content: «من»'s night box */
+.box{background:var(--c-item);box-shadow:inset 0 0 0 1px var(--c-item-edge);border-radius:20px;padding:16px;display:grid;gap:12px}
+.pHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pTitle{font-size:.95rem;font-weight:900}
+.pNote{font-size:.78rem;font-weight:700;color:var(--c-label)}
+/* keys: 12px tiles; solid cream only for the one main action */
+.tile{min-height:44px;padding:0 14px;border-radius:12px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-line);color:var(--cream);font-weight:800;font-size:.86rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.tile.main{background:var(--cream);color:var(--abi-900);box-shadow:none;font-weight:900}
+.tile.sm{min-height:36px;padding:0 10px;font-size:.8rem}
+.tile.dash{background:transparent;box-shadow:none;border:1px dashed var(--c-line-strong);color:var(--abi-200)}
+.tile.dim{opacity:.5}
+/* choices: pills */
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{min-height:36px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1.5px var(--c-line-strong);font-size:.82rem;font-weight:800;color:var(--abi-100)}
+.pill[aria-pressed=true]{background:var(--cream);color:var(--abi-900);box-shadow:none}
+.pill.warn{box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--gold) 60%,transparent);color:var(--gold)}
+/* fields (NightField) */
+.f{display:grid;gap:5px}
+.f>span{font-size:.78rem;font-weight:800;color:var(--c-label)}
+.in{min-height:46px;padding:10px 12px;border-radius:12px;background:color-mix(in oklab,#fff 6%,var(--night));box-shadow:inset 0 0 0 1px var(--c-line);font-weight:600;color:var(--c-text-2);display:flex;align-items:center;gap:8px}
+.in.ta{align-items:flex-start;min-height:72px;line-height:1.8}
+.in.empty{color:rgb(255 255 255 / .38)}
+.in.ltr{direction:ltr;justify-content:flex-start}
+.in .cnt{margin-inline-start:auto;font-size:.7rem;color:var(--c-label);font-weight:700;align-self:flex-end}
+.hint{font-size:.74rem;color:var(--c-text-3);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 12px;border-radius:14px;background:var(--c-tint);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.sw b{font-weight:800;font-size:.9rem;display:block}
+.sw small{color:var(--c-text-3);font-size:.74rem;font-weight:600}
+.lever{inline-size:46px;block-size:26px;border-radius:999px;background:var(--c-raise-2);position:relative;flex:none}
+.lever::after{content:'';position:absolute;top:3px;inset-inline-start:3px;inline-size:20px;block-size:20px;border-radius:50%;background:var(--abi-200)}
+.lever[data-on]::after{inset-inline-start:23px;background:var(--gold)}
+.lever[data-on]{background:color-mix(in oklab,var(--gold) 30%,transparent)}
+/* the week */
+.week{list-style:none;display:grid;gap:4px}
+.wd{display:grid;grid-template-columns:78px 86px 1fr auto;align-items:center;gap:10px;min-height:50px;padding:4px 8px;border-radius:12px}
+.wd:nth-child(odd){background:var(--c-tint)}
+.wd b{font-weight:800;font-size:.9rem}
+.wd[data-closed] b{color:var(--c-text-3)}
+.time{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--c-text-3);font-size:.82rem}
+.time .in{min-height:38px;padding:0 10px;font-size:.88rem;direction:ltr}
+.reads{display:grid;gap:4px;padding:10px 12px;border-radius:14px;background:var(--c-tint);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.reads small{font-size:.74rem;color:var(--c-label);font-weight:800}
+.reads div{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700}
+.reads div span{color:var(--c-text-3)}
+/* rows (as «امروز») */
+.rows{list-style:none;display:grid;gap:2px}
+.row{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 10px;border-radius:14px}
+.row:hover{background:var(--c-tint)}
+.row .k{inline-size:118px;flex:none;font-size:.82rem;font-weight:800;color:var(--c-label)}
+.row .v{flex:1;min-width:0;font-weight:700;font-size:.92rem;color:var(--c-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v.ltr{direction:ltr;text-align:right}
+.row .v.miss{color:var(--gold);font-weight:800}
+.row .v small{display:block;font-size:.74rem;color:var(--c-text-3);font-weight:600;white-space:normal}
+.row .go{color:var(--abi-300);font-size:1.1rem;flex:none}
+.row + .row{box-shadow:0 -1px 0 var(--c-hair)}
+.gHead{display:flex;align-items:center;gap:10px;font-weight:900;font-size:.95rem;padding:0 4px 6px}
+.gHead i{inline-size:10px;block-size:10px;border-radius:3px;background:var(--abi-300)}
+.gHead small{margin-inline-start:auto;font-size:.76rem;color:var(--c-label);font-weight:800}
+/* index rows (side menu) */
+.idx{list-style:none;display:grid;gap:2px}
+.idx li{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:12px;font-weight:800;font-size:.9rem;position:relative}
+.idx li[aria-current]{background:var(--c-raise-2)}
+.idx li[aria-current]::before{content:'';position:absolute;inset-inline-start:0;top:13px;inline-size:3px;block-size:22px;border-radius:3px;background:var(--abi-300);box-shadow:0 0 10px 1px rgb(152 191 226 / .5)}
+.idx .g{inline-size:30px;block-size:30px;border-radius:10px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300);flex:none;font-size:.9rem}
+.idx .t{flex:1}
+.idx small{font-size:.74rem;font-weight:800;color:var(--ok-lit)}
+.idx small.todo{color:var(--gold)}
+.idx small.chg{color:var(--cream);background:var(--c-raise-2);border-radius:999px;padding:0 8px}
+/* the fullness meter */
+.meter{display:flex;align-items:center;gap:12px}
+.meter b{font-family:Lalezar;font-weight:400;font-size:2rem;line-height:1}
+.meter b small{font-family:Vazirmatn;font-size:.8rem;color:var(--c-label);font-weight:800}
+.bar{flex:1;block-size:8px;border-radius:999px;background:var(--c-raise);overflow:hidden}
+.bar i{display:block;block-size:100%;inline-size:var(--w);border-radius:999px;background:var(--abi-300)}
+/* a google / map card, as the world reads the café */
+.gcard{display:grid;gap:6px;padding:14px;border-radius:16px;background:var(--c-item);box-shadow:inset 0 0 0 1px var(--c-item-edge)}
+.gcard strong{font-size:1.05rem;font-weight:900}
+.gcard .l{font-size:.82rem;color:var(--c-text-3);font-weight:600;display:flex;gap:8px;align-items:center}
+.gcard .l b{color:var(--ok-lit);font-weight:800}
+.gcard .l.miss{color:var(--gold);font-weight:800}
+.gcard .map{block-size:84px;border-radius:12px;background:
+  radial-gradient(circle at 62% 55%,var(--gold) 0 5px,transparent 6px),
+  repeating-linear-gradient(35deg,var(--c-tint) 0 2px,transparent 2px 22px),
+  repeating-linear-gradient(-55deg,var(--c-tint) 0 2px,transparent 2px 30px),
+  color-mix(in oklab,var(--abi-400) 16%,var(--night));box-shadow:inset 0 0 0 1px var(--c-hair)}
+/* save area */
+.save{display:grid;gap:8px}
+.save p{font-size:.8rem;font-weight:700;color:var(--c-text-3)}
+.save p b{color:var(--gold)}
+.save .keys{display:grid;grid-template-columns:auto 1fr;gap:8px}
+/* the night popup */
+.scrim{position:absolute;inset:0;background:rgb(6 8 28 / .55)}
+.sheet{position:absolute;inset-block-start:70px;inset-inline-start:50%;translate:50% 0;inline-size:520px;padding:18px;border-radius:22px;background:var(--c-item);background-color:var(--night);box-shadow:inset 0 0 0 1px var(--c-line),0 30px 60px -20px rgb(0 0 0 / .7);display:grid;gap:14px}
+.sheet h4{font-size:1.05rem;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.sheet h4 span{inline-size:36px;block-size:36px;border-radius:12px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-200);font-size:1rem}
+.shift{display:grid;gap:10px;padding:12px;border-radius:16px;background:var(--c-tint);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.shift .top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:800;color:var(--c-label)}
+.foot{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:absolute;inset-block-end:16px;inset-inline-start:50%;translate:50% 0;display:flex;align-items:center;gap:14px;min-height:48px;padding:0 8px 0 16px;padding-inline-start:16px;border-radius:14px;background:var(--cream);color:var(--abi-900);font-weight:800;font-size:.88rem;white-space:nowrap}
+.toast u{text-decoration:none;font-weight:900;padding:6px 10px;border-radius:10px;background:color-mix(in oklab,var(--abi-900) 10%,transparent)}
+/* live preview (C) */
+.scene{list-style:none;display:grid;gap:4px}
+.scene li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border-radius:12px;font-weight:800;font-size:.9rem;position:relative}
+.scene li small{display:block;font-size:.72rem;color:var(--c-text-3);font-weight:600}
+.scene li[aria-current]{background:var(--c-raise-2)}
+.scene li[aria-current]::before{content:'';position:absolute;inset-inline-start:0;top:15px;inline-size:3px;block-size:22px;border-radius:3px;background:var(--abi-300);box-shadow:0 0 10px 1px rgb(152 191 226 / .5)}
+.scene .g{inline-size:30px;block-size:30px;border-radius:10px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300);flex:none}
+.pin{display:inline-grid;place-items:center;inline-size:20px;block-size:20px;border-radius:50%;background:var(--abi-300);color:var(--abi-950);font-size:.7rem;font-weight:900;flex:none}
+.pin.hot{background:var(--gold);box-shadow:0 0 0 4px color-mix(in oklab,var(--gold) 25%,transparent)}
+.paper{border-radius:16px;background:var(--cream-soft);color:var(--abi-900);padding:14px;display:grid;gap:8px;font-size:.82rem}
+.paper h5{font-family:Lalezar;font-weight:400;font-size:1.35rem;line-height:1.2;display:flex;align-items:center;gap:8px}
+.paper p{color:color-mix(in oklab,var(--abi-900) 80%,transparent);line-height:1.8;display:flex;gap:6px;align-items:flex-start}
+.paper .hrs{display:grid;gap:2px;padding:8px 10px;border-radius:10px;background:color-mix(in oklab,var(--abi-900) 7%,transparent)}
+.paper .hrs div{display:flex;justify-content:space-between;font-weight:700}
+.paper .q{font-weight:800}
+.edge{box-shadow:inset 0 0 0 1.5px var(--gold)!important}
+/* phones */
+.phone{inline-size:360px;border-radius:30px;padding:12px;background:color-mix(in oklab,var(--abi-900) 70%,var(--abi-950));box-shadow:inset 0 0 0 1px var(--c-edge),0 0 0 6px rgb(0 0 0 / .35);position:relative;overflow:hidden;block-size:720px}
+.pbar{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 6px;margin:-12px -12px 10px;padding-inline:16px;background:var(--c-panel);box-shadow:0 1px 0 var(--c-edge)}
+.pbar b{font-weight:900}
+.pbar .burger{margin-inline-start:auto;inline-size:40px;block-size:40px;border-radius:12px;display:grid;place-items:center;background:var(--c-raise)}
+.strip{display:flex;gap:6px;overflow:hidden;margin:0 -12px 10px;padding:8px 12px;background:var(--c-panel);box-shadow:0 1px 0 var(--c-edge)}
+.strip .pill{flex:none}
+.dock{position:absolute;inset-inline:0;inset-block-end:0;display:flex;align-items:center;gap:10px;padding:12px;background:var(--c-panel);box-shadow:0 -1px 0 var(--c-edge)}
+.dock p{flex:1;font-size:.78rem;font-weight:700;color:var(--c-text-3)}
+.dock p b{color:var(--gold)}
+.psheet{position:absolute;inset-inline:0;inset-block-end:0;padding:16px 14px 18px;border-radius:24px 24px 0 0;background:var(--c-item);background-color:var(--night);box-shadow:inset 0 1px 0 var(--c-line),0 -20px 50px -10px rgb(0 0 0 / .6);display:grid;gap:12px}
+.psheet::before{content:'';justify-self:center;inline-size:44px;block-size:5px;border-radius:999px;background:var(--c-line-strong);margin-top:-6px}
+.note{margin-top:12px;font-size:.84rem;color:var(--c-text-3);max-width:900px}
+.note b{color:var(--abi-200)}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>اتاق «تنظیمات کافه»: سه طرح</h1>
+  <p>هر سه با چیدمان «امروز»: ستون راست که سر جایش می‌ماند و فهرستی که کنارش اسکرول می‌شود. ناوبری و ستون کناری سرمه‌ای، محتوا و پنجره‌ها در جعبه‌ی شب «من». دکمه‌ها کاشی ۱۲ پیکسلی‌اند و فقط کار اصلی هر صفحه کرم پررنگ است؛ انتخاب‌ها قرصی‌اند. فقط رنگ‌های رسمی. همه‌ی اطلاعات فعلی (نام، معرفی، اینستاگرام، تلفن، ساعت کار با نوبت دوم، نشانی و نقشه، داستان، پرسش‌ها، صفحه‌ها، قیمت و یادداشت‌های منو) در هر سه سر جایش است.</p>
+  <p>فرقشان در ساختار است: کار اصلی کجا اتفاق می‌افتد و کی ذخیره می‌شود.</p>
+  <div class="pick"><a href="#a"><b>الف</b> فهرست بخش‌ها</a><a href="#b"><b>ب</b> ردیف به ردیف</a><a href="#c"><b>ج</b> سه جایی که مهمان می‌خواند</a></div>
+</div>
+
+<!-- ═══════════════ A -->
+<section class="opt" id="a">
+  <div class="optHead"><b>الف</b><h2>فهرست بخش‌ها</h2></div>
+  <ul class="why">
+    <li>ستون راست مثل منوی کناری است: پنج بخش، هر کدام با وضعیتش («کامل»، «۱ مانده»، «۲ تغییر»). زدن هر بخش، فهرست را به همان کارت می‌برد.</li>
+    <li>بالای ستون: چقدر از اطلاعات کافه پر شده، با قرص‌های «چه مانده» که مستقیم به همان فیلد می‌روند.</li>
+    <li>همه‌ی فیلدها در کارت‌های شب، درجا نوشته می‌شوند. ذخیره یک‌جاست: پایین ستون، با «برگردان».</li>
+    <li>نزدیک‌ترین به اتاق فعلی؛ کم‌ریسک‌ترین تغییر.</li>
+  </ul>
+  <div class="views">
+    <div>
+      <div class="cap">لپ‌تاپ</div>
+      <div class="frame">
+        <div class="head"><span class="mark">⚙</span><div><h3>تنظیمات کافه</h3><small>هر چه اینجا بنویسی، سایت و نقشه و موتورهای جستجو همان را می‌گویند.</small></div></div>
+        <div class="room">
+          <aside class="side">
+            <div class="panel">
+              <div class="meter"><b>۹<small> از ۱۲</small></b><div class="bar" style="--w:75%"><i></i></div></div>
+              <div class="pills"><span class="pill warn">+ تلفن</span><span class="pill warn">+ جای روی نقشه</span><span class="pill warn">+ پرسش‌ها</span></div>
+            </div>
+            <div class="panel">
+              <ul class="idx">
+                <li aria-current="true"><span class="g">✎</span><span class="t">نام و معرفی</span><small class="chg">۲ تغییر</small></li>
+                <li><span class="g">◷</span><span class="t">ساعت کار</span><small>کامل</small></li>
+                <li><span class="g">⌖</span><span class="t">نشانی و نقشه</span><small class="todo">۱ مانده</small></li>
+                <li><span class="g">❝</span><span class="t">درباره آبی</span><small class="todo">پرسشی نیست</small></li>
+                <li><span class="g">☰</span><span class="t">منوی مهمان‌ها</span><small>کامل</small></li>
+              </ul>
+            </div>
+            <div class="panel save">
+              <p><b>۲ تغییر</b> هنوز روی سایت نرفته.</p>
+              <div class="keys"><span class="tile">برگردان</span><span class="tile main">روی سایت بنویس</span></div>
+            </div>
+          </aside>
+          <div class="list">
+            <div class="box edge">
+              <div class="pHead"><span class="pTitle">نام و معرفی</span><span class="pNote">روی سایت، گوگل و نقشه</span></div>
+              <div class="two">
+                <label class="f"><span>نام</span><div class="in">کافه آبی</div></label>
+                <label class="f"><span>نام لاتین</span><div class="in ltr">Abi Cafe</div></label>
+              </div>
+              <label class="f"><span>معرفی یک‌جمله‌ای</span><div class="in ta">کافه‌ای هنری در بوشهر…<span class="cnt">۲۴ از ۳۰۰</span></div><span class="hint">همین جمله را گوگل و دستیارهای هوش مصنوعی درباره آبی می‌گویند.</span></label>
+              <div class="two">
+                <label class="f"><span>اینستاگرام</span><div class="in ltr">@abicafebar</div></label>
+                <label class="f"><span>تلفن</span><div class="in ltr empty">077…</div></label>
+              </div>
+            </div>
+            <div class="box">
+              <div class="pHead"><span class="pTitle">ساعت کار</span><span class="tile sm">ساعت شنبه برای همه</span></div>
+              <ul class="week">
+                <li class="wd"><b>شنبه</b><span class="pills"><span class="pill" aria-pressed="true">باز</span></span><span class="time"><span class="in">09:00</span>تا<span class="in">23:00</span></span><span class="tile sm dash">+ نوبت</span></li>
+                <li class="wd"><b>یکشنبه</b><span class="pills"><span class="pill" aria-pressed="true">باز</span></span><span class="time"><span class="in">09:00</span>تا<span class="in">23:00</span></span><span class="tile sm dash">+ نوبت</span></li>
+                <li class="wd"><b>دوشنبه</b><span class="pills"><span class="pill" aria-pressed="true">باز</span></span><span class="time"><span class="in">09:00</span>تا<span class="in">23:00</span></span><span class="tile sm dash">+ نوبت</span></li>
+                <li class="wd" data-closed><b>جمعه</b><span class="pills"><span class="pill">تعطیل</span></span><span class="time">امروز بسته است</span><span></span></li>
+              </ul>
+              <div class="reads"><small>روی سایت این‌طور خوانده می‌شود</small><div>شنبه تا پنجشنبه<span>۹ تا ۲۳</span></div><div>جمعه<span>تعطیل</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cap">گوشی</div>
+      <div class="phone">
+        <div class="pbar"><b>تنظیمات کافه</b><span class="burger">☰</span></div>
+        <div class="strip"><span class="pill" aria-pressed="true">نام و معرفی</span><span class="pill">ساعت کار</span><span class="pill">نشانی</span><span class="pill">درباره</span></div>
+        <div class="box">
+          <div class="pHead"><span class="pTitle">نام و معرفی</span></div>
+          <label class="f"><span>نام</span><div class="in">کافه آبی</div></label>
+          <label class="f"><span>نام لاتین</span><div class="in ltr">Abi Cafe</div></label>
+          <label class="f"><span>معرفی یک‌جمله‌ای</span><div class="in ta">کافه‌ای هنری در بوشهر…</div></label>
+          <label class="f"><span>اینستاگرام</span><div class="in ltr">@abicafebar</div></label>
+        </div>
+        <div class="dock"><p><b>۲ تغییر</b> نوشته نشده</p><span class="tile main">بنویس</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">روی گوشی: بخش‌ها نوار قرص‌هایی می‌شوند که زیر نوار بالا می‌ماند، و ذخیره نواری پایین صفحه که فقط وقتی تغییری هست بالا می‌آید.</p>
+</section>
+
+<!-- ═══════════════ B -->
+<section class="opt" id="b">
+  <div class="optHead"><b>ب</b><h2>ردیف به ردیف</h2><em>پیشنهاد من</em></div>
+  <ul class="why">
+    <li>فهرست، اول «خواندن» است: هر واقعیت یک ردیف، با همان متنی که مهمان می‌بیند. ساعت کار همان‌طور که سایت می‌نویسد («شنبه تا پنجشنبه • ۹ تا ۲۳»). چیزی که خالی است به زعفرانی می‌گوید «هنوز ننوشته‌ای».</li>
+    <li>زدن ردیف یک پنجره‌ی شب باز می‌کند فقط برای همان چیز. ساعت کار: روزها را قرص‌قرص انتخاب کن، یک بار ساعت بنویس.</li>
+    <li>هر پنجره خودش ذخیره می‌کند (کاشی کرم «ثبت») و پیام «ثبت شد • برگردان» می‌آید. دیگر هیچ تغییری گم نمی‌شود و دکمه‌ی ذخیره‌ی بزرگ لازم نیست. کلید قیمت‌ها همان‌جا روشن و خاموش می‌شود.</li>
+    <li>ستون راست: کارتی که گوگل و نقشه از آبی نشان می‌دهند (باز است تا ۲۳، نشانی، نقشه) و «۳ چیز مانده» که مستقیم پنجره‌اش را باز می‌کند.</li>
+  </ul>
+  <div class="views">
+    <div>
+      <div class="cap">لپ‌تاپ، پنجره‌ی ساعت کار باز</div>
+      <div class="frame">
+        <div class="head"><span class="mark">⚙</span><div><h3>تنظیمات کافه</h3><small>هر چه اینجا بنویسی، سایت و نقشه و موتورهای جستجو همان را می‌گویند.</small></div></div>
+        <div class="room">
+          <aside class="side">
+            <div class="panel">
+              <div class="pHead"><span class="pTitle">آبی در گوگل و نقشه</span></div>
+              <div class="gcard">
+                <strong>کافه آبی</strong>
+                <span class="l">کافه • بوشهر</span>
+                <span class="l"><b>باز است</b> تا ۲۳</span>
+                <span class="l">نشانی کافه، بوشهر</span>
+                <span class="l miss">تلفن ثبت نشده</span>
+                <div class="map"></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="pHead"><span class="pTitle">۳ چیز مانده</span><span class="pNote">بزن تا بنویسی</span></div>
+              <div class="pills"><span class="pill warn">تلفن</span><span class="pill warn">جای روی نقشه</span><span class="pill warn">پرسش‌های پرتکرار</span></div>
+            </div>
+          </aside>
+          <div class="list">
+            <div class="box">
+              <div class="gHead"><i></i>نام و تماس<small>روی سایت، گوگل و نقشه</small></div>
+              <ul class="rows">
+                <li class="row"><span class="k">نام</span><span class="v">کافه آبی <small>Abi Cafe</small></span><span class="go">‹</span></li>
+                <li class="row"><span class="k">معرفی</span><span class="v">کافه‌ای هنری در بوشهر…</span><span class="go">‹</span></li>
+                <li class="row"><span class="k">اینستاگرام</span><span class="v ltr">@abicafebar</span><span class="go">‹</span></li>
+                <li class="row"><span class="k">تلفن</span><span class="v miss">هنوز ننوشته‌ای</span><span class="go">‹</span></li>
+              </ul>
+            </div>
+            <div class="box">
+              <div class="gHead"><i style="background:var(--gold)"></i>ساعت کار<small>۲ خط روی سایت</small></div>
+              <ul class="rows">
+                <li class="row"><span class="k">شنبه تا پنجشنبه</span><span class="v">۹ تا ۲۳</span><span class="go">‹</span></li>
+                <li class="row"><span class="k">جمعه</span><span class="v">تعطیل</span><span class="go">‹</span></li>
+              </ul>
+            </div>
+            <div class="box">
+              <div class="gHead"><i style="background:var(--ok-lit)"></i>منوی مهمان‌ها</div>
+              <div class="sw"><span><b>نمایش قیمت‌ها</b><small>خاموش: منو بدون قیمت دیده می‌شود</small></span><span class="lever" data-on></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <h4>ساعت کار<span>✕</span></h4>
+          <div class="shift">
+            <div class="top">خط اول<span class="tile sm">برداشتن</span></div>
+            <div class="pills"><span class="pill" aria-pressed="true">شنبه</span><span class="pill" aria-pressed="true">یکشنبه</span><span class="pill" aria-pressed="true">دوشنبه</span><span class="pill" aria-pressed="true">سه‌شنبه</span><span class="pill" aria-pressed="true">چهارشنبه</span><span class="pill" aria-pressed="true">پنجشنبه</span><span class="pill">جمعه</span></div>
+            <div class="time"><span class="in">09:00</span>تا<span class="in">23:00</span><span class="tile sm dash">+ نوبت دوم</span></div>
+          </div>
+          <span class="tile dash">+ روزهای دیگر با ساعت دیگر</span>
+          <div class="reads"><small>روی سایت</small><div>شنبه تا پنجشنبه<span>۹ تا ۲۳</span></div><div>جمعه<span>تعطیل</span></div></div>
+          <div class="foot"><span class="tile">انصراف</span><span class="tile main">ثبت ساعت کار</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cap">گوشی، پنجره‌ی تلفن باز</div>
+      <div class="phone">
+        <div class="pbar"><b>تنظیمات کافه</b><span class="burger">☰</span></div>
+        <div class="panel" style="margin-bottom:10px"><div class="pHead"><span class="pTitle">۳ چیز مانده</span></div><div class="pills"><span class="pill warn">تلفن</span><span class="pill warn">نقشه</span><span class="pill warn">پرسش‌ها</span></div></div>
+        <div class="box" style="padding:10px">
+          <ul class="rows">
+            <li class="row"><span class="k" style="inline-size:80px">نام</span><span class="v">کافه آبی</span><span class="go">‹</span></li>
+            <li class="row"><span class="k" style="inline-size:80px">اینستاگرام</span><span class="v ltr">@abicafebar</span><span class="go">‹</span></li>
+            <li class="row"><span class="k" style="inline-size:80px">تلفن</span><span class="v miss">هنوز ننوشته‌ای</span><span class="go">‹</span></li>
+          </ul>
+        </div>
+        <div class="scrim"></div>
+        <div class="psheet">
+          <h4 style="font-weight:900">تلفن کافه</h4>
+          <label class="f"><span>شماره</span><div class="in ltr empty">077…</div><span class="hint">روی سایت دکمه‌ی «زنگ بزن» می‌شود.</span></label>
+          <div class="foot"><span class="tile">انصراف</span><span class="tile main">ثبت</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note">چرا پیشنهادش می‌کنم: <b>صفحه آرام است</b> (فقط متن، نه ۲۰ فیلد باز)، <b>هر تغییر همان لحظه ثبت و قابل برگشت است</b> (مثل «امروز»)، و ساعت کار با قرص روزها خیلی سریع‌تر از هفت ردیف ساعت تنظیم می‌شود.</p>
+</section>
+
+<!-- ═══════════════ C -->
+<section class="opt" id="c">
+  <div class="optHead"><b>ج</b><h2>سه جایی که مهمان می‌خواند</h2></div>
+  <ul class="why">
+    <li>تنظیمات بر اساس جایی که دیده می‌شوند سه دسته‌اند: «گوگل و نقشه»، «منوی مهمان»، «صفحه درباره آبی». ستون راست این سه را مثل منو نشان می‌دهد.</li>
+    <li>زیرش پیش‌نمایش زنده‌ی همان صفحه، روی کاغذ کرم سایت، که با تایپ کردن عوض می‌شود. هر فیلد یک شماره دارد و همان شماره روی پیش‌نمایش؛ فیلدی که در آن می‌نویسی روی پیش‌نمایش زعفرانی می‌شود.</li>
+    <li>فهرست فقط فیلدهای همان صفحه را دارد. ذخیره یک‌جا، پایین ستون.</li>
+  </ul>
+  <div class="views">
+    <div>
+      <div class="cap">لپ‌تاپ، «درباره آبی» انتخاب‌شده</div>
+      <div class="frame">
+        <div class="head"><span class="mark">⚙</span><div><h3>تنظیمات کافه</h3><small>هر چه اینجا بنویسی، سایت و نقشه و موتورهای جستجو همان را می‌گویند.</small></div></div>
+        <div class="room">
+          <aside class="side">
+            <div class="panel">
+              <ul class="scene">
+                <li><span class="g">⌖</span><span>گوگل و نقشه<small>نام، ساعت، نشانی، تلفن</small></span></li>
+                <li><span class="g">☰</span><span>منوی مهمان<small>قیمت‌ها و یادداشت‌ها</small></span></li>
+                <li aria-current="true"><span class="g">❝</span><span>درباره آبی<small>داستان، پرسش‌ها، صفحه‌ها</small></span></li>
+              </ul>
+            </div>
+            <div class="panel">
+              <div class="pHead"><span class="pTitle">مهمان این را می‌بیند</span><span class="pNote">زنده</span></div>
+              <div class="paper">
+                <h5>درباره آبی</h5>
+                <p><span class="pin hot">۱</span>متن داستان کافه که مدیر می‌نویسد…</p>
+                <div class="hrs"><div>شنبه تا پنجشنبه<span>۹ تا ۲۳</span></div><div>جمعه<span>تعطیل</span></div></div>
+                <p class="q"><span class="pin">۲</span>وای‌فای دارید؟</p>
+              </div>
+            </div>
+            <div class="panel save">
+              <p><b>۱ تغییر</b> هنوز روی سایت نرفته.</p>
+              <div class="keys"><span class="tile">برگردان</span><span class="tile main">روی سایت بنویس</span></div>
+            </div>
+          </aside>
+          <div class="list">
+            <div class="box edge">
+              <div class="pHead"><span class="pTitle"><span class="pin hot">۱</span> داستان کافه</span><span class="pNote">۴۱۰ از ۱۵۰۰</span></div>
+              <div class="in ta" style="min-height:120px">متن داستان کافه که مدیر می‌نویسد…</div>
+              <span class="hint">فقط واقعیت بنویس؛ همین را دستیارهای هوش مصنوعی نقل می‌کنند. بندها را با یک خط خالی جدا کن.</span>
+            </div>
+            <div class="box">
+              <div class="pHead"><span class="pTitle"><span class="pin">۲</span> پرسش‌های پرتکرار</span><span class="pNote">۱ از ۱۲</span></div>
+              <div class="shift"><div class="in">وای‌فای دارید؟</div><div class="in ta empty">جواب کوتاه و دقیق</div></div>
+              <span class="tile dash">+ پرسش</span>
+            </div>
+            <div class="box">
+              <div class="pHead"><span class="pTitle"><span class="pin">۳</span> صفحه کافه در جاهای دیگر</span></div>
+              <div class="in ltr">https://instagram.com/abicafebar</div>
+              <span class="tile dash">+ پیوند</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cap">گوشی</div>
+      <div class="phone">
+        <div class="pbar"><b>تنظیمات کافه</b><span class="burger">☰</span></div>
+        <div class="strip"><span class="pill">گوگل و نقشه</span><span class="pill">منو</span><span class="pill" aria-pressed="true">درباره آبی</span></div>
+        <div class="box">
+          <div class="pHead"><span class="pTitle"><span class="pin hot">۱</span> داستان کافه</span></div>
+          <div class="in ta" style="min-height:110px">متن داستان کافه که مدیر می‌نویسد…</div>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <div class="pHead"><span class="pTitle"><span class="pin">۲</span> پرسش‌ها</span></div>
+          <div class="in">وای‌فای دارید؟</div>
+        </div>
+        <div class="dock"><span class="tile">دیدن روی سایت</span><p style="text-align:center"><b>۱ تغییر</b></p><span class="tile main">بنویس</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">روی گوشی: پیش‌نمایش جا نمی‌شود، پس کاشی «دیدن روی سایت» آن را در یک پنجره‌ی شب باز می‌کند.</p>
+</section>
+
+</body>
+</html>

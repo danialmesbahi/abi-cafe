@@ -352,6 +352,30 @@ test('a11y: the rooms have no serious or critical axe violations', async ({ page
   expect(found).toEqual([])
 })
 
+test('settings: the café card changes as you type, the hours are bars, and nothing is written until saved', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/counter/settings', { waitUntil: 'networkidle' })
+  const card = page.getByRole('region', { name: /./ }).filter({ has: page.locator('#card-name') })
+  const save = page.getByRole('region', { name: 'ذخیره تغییرها' })
+  const name = page.getByLabel('نام', { exact: true })
+  const was = await name.inputValue()
+  await name.fill('کافه آزمایشی')
+  await expect(card.locator('#card-name')).toHaveText('کافه آزمایشی')
+  await expect(save).toContainText('۱ تغییر')
+  // a closing hour moved with the keyboard shows on the card's week at once
+  const sat = page.getByRole('slider', { name: /^شنبه، بسته می‌شود/ })
+  if (await sat.count()) {
+    const before = await sat.getAttribute('aria-valuenow')
+    await sat.press('ArrowDown')
+    await expect(sat).toHaveAttribute('aria-valuenow', String(Number(before) - 15))
+    await expect(save).toContainText('۲ تغییر')
+  }
+  // «برگردان» brings back what the site has; nothing was saved
+  await save.getByRole('button', { name: 'برگردان' }).click()
+  await expect(name).toHaveValue(was)
+  await expect(save.getByRole('button', { name: 'روی سایت بنویس' })).toBeDisabled()
+})
+
 test('stats: a range and eight sections beside it; each section opens in place and is axe-clean', async ({ page }) => {
   const { default: AxeBuilder } = await import('@axe-core/playwright')
   const errors: string[] = []

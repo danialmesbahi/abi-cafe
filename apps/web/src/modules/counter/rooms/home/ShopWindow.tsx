@@ -249,7 +249,7 @@ function Picker({ open, title, options, allowNone, onClose, onPick }: { open: bo
   const needle = normalizeFa(q)
   const list = options.filter((o) => !needle || normalizeFa(o.title).includes(needle))
   return (
-    <Sheet open={open} onClose={() => (setQ(''), onClose())} title={title}>
+    <Sheet open={open} onClose={() => (setQ(''), onClose())} title={title} tone="night">
       <input className={kit.input} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو" aria-label="جستجو" />
       <ul className={styles.pickList}>
         {allowNone && (

@@ -1887,7 +1887,9 @@
   cursor: pointer;
 }
 
-/* ─────────── sheets (a person, someone new, a one-time password) */
+/* ─────────── sheets (a person, someone new, a one-time password): «من»'s night box (--c-item),
+   risen from below on a phone and a card in the middle on a wide screen; the site's white fields,
+   the counter's night keys */
 
 .sheet {
   position: fixed;
@@ -1899,11 +1901,32 @@
   padding: 0;
   border: 0;
   border-radius: 28px 28px 0 0;
-  background: var(--receipt);
-  color: var(--abi-900);
+  background: var(--c-item);
+  color: var(--cream);
   overflow: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.6);
+  box-shadow:
+    inset 0 0 0 1px var(--c-item-edge),
+    0 -20px 60px -20px rgb(0 0 0 / 0.7);
+}
+.sheet .field label,
+.sheet .fieldLabel {
+  color: var(--c-label);
+}
+.sheet .field:focus-within label {
+  color: var(--cream);
+}
+/* the site's keys, said in the night's words inside the sheet */
+.sheet .hint {
+  color: var(--c-text-3);
+}
+.sheet :global(.btn--ghost) {
+  border-color: var(--c-line);
+  background: var(--c-raise);
+  color: var(--cream);
+}
+.sheet :global(.btn--ghost):hover {
+  background: var(--c-raise-2);
 }
 .sheet::backdrop {
   background: color-mix(in oklab, var(--night-deep) 62%, transparent);
@@ -1952,8 +1975,8 @@
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: var(--abi-50);
-  color: var(--abi-900);
+  background: var(--c-raise);
+  color: var(--cream);
   font-size: 1.6rem;
   cursor: pointer;
 }
@@ -1975,11 +1998,11 @@
   height: 36px;
   border-radius: 50%;
   border: 3px solid transparent;
-  box-shadow: inset 0 0 0 2px rgb(27 37 99 / 0.2);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.2);
   cursor: pointer;
 }
 .swatch[aria-checked='true'] {
-  border-color: var(--abi-900);
+  border-color: var(--cream);
 }
 .presets {
   display: flex;
@@ -1989,18 +2012,20 @@
 .preset {
   min-height: 40px;
   padding: 0 14px;
-  border: 1.5px solid var(--abi-900);
+  border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--c-text-2);
   font: inherit;
   font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
 }
 .preset[aria-pressed='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
 }
 .ringGroup {
   display: grid;
@@ -2009,7 +2034,7 @@
 .ringName {
   font-size: 0.82rem;
   font-weight: 900;
-  color: var(--abi-600);
+  color: var(--c-label);
 }
 .keys {
   display: grid;
@@ -2026,9 +2051,9 @@
   padding: 8px 12px;
   border: 0;
   border-radius: 16px;
-  background: rgb(27 37 99 / 0.04);
-  box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.12);
-  color: rgb(27 37 99 / 0.6);
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  color: var(--c-text-3);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -2044,8 +2069,8 @@
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  background: rgb(27 37 99 / 0.07);
-  color: rgb(27 37 99 / 0.45);
+  background: var(--c-raise);
+  color: var(--c-text-3);
   transition:
     background-color var(--t-fast),
     color var(--t-fast);
@@ -2061,7 +2086,7 @@
   width: 38px;
   height: 22px;
   border-radius: 999px;
-  background: rgb(27 37 99 / 0.16);
+  background: var(--c-raise-2);
   transition: background-color var(--t-fast);
 }
 .switchKnob::after {
@@ -2077,16 +2102,16 @@
   transition: transform 240ms var(--ease-stamp);
 }
 .keySwitch[aria-checked='true'] {
-  background: #fff;
-  box-shadow: inset 0 0 0 1.5px var(--abi-900);
-  color: var(--abi-900);
-}
-.keySwitch[aria-checked='true'] .switchMark {
-  background: var(--abi-900);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1.5px var(--abi-300);
   color: var(--cream);
 }
+.keySwitch[aria-checked='true'] .switchMark {
+  background: var(--abi-300);
+  color: var(--abi-950);
+}
 .keySwitch[aria-checked='true'] .switchKnob {
-  background: var(--abi-900);
+  background: var(--abi-400);
 }
 .keySwitch[aria-checked='true'] .switchKnob::after {
   transform: translateX(-16px);
@@ -2108,7 +2133,7 @@
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1.5px dashed rgb(27 37 99 / 0.2);
+  border-top: 1.5px dashed var(--c-line);
 }
 .ghostBtn,
 .dangerBtn,
@@ -2122,19 +2147,19 @@
   cursor: pointer;
 }
 .ghostBtn {
-  border: 1.5px solid var(--abi-900);
-  background: transparent;
-  color: var(--abi-900);
+  border: 1.5px solid var(--c-line);
+  background: var(--c-raise);
+  color: var(--cream);
 }
 .dangerBtn {
-  border: 1.5px solid var(--red-ink);
+  border: 1.5px solid color-mix(in oklab, var(--red-lit) 60%, transparent);
   background: transparent;
-  color: var(--red-ink);
+  color: var(--red-lit);
 }
 .solidBtn {
   border: 0;
-  background: var(--abi-900);
-  color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
 }
 .solidBtn:disabled {
   opacity: 0.6;

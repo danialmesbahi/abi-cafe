@@ -30,8 +30,8 @@
   gap: 12px;
   padding: 14px;
   border-radius: 22px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .kinds {
   display: grid;
@@ -271,8 +271,8 @@
   gap: 12px;
   padding: 14px;
   border-radius: 20px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .card[data-kind='note'] {
   --k: var(--note);
@@ -423,8 +423,8 @@
 .empty {
   padding: 22px 16px;
   border-radius: 20px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.9;

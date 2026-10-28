@@ -648,7 +648,10 @@ Four materials, each with one job and one share of a screen:
   navy of the side panel; the cards a room lists (categories of items, records) wear «من»'s boxes
   (`--c-item`, `--c-item-edge` in `counter.module.css`: the night with a faint light from above
   and a white hairline), so they sit beneath the bars and a list passing under one never reads as
-  part of it. No drop shadows.
+  part of it. Every content box in every room (lists, cards, tallies, empty states) and every
+  popup (the staff board's person sheet, the shop window's picker) wears that same night box;
+  only navigation (the side panel, a room's own side menu, finders, filters, boards) keeps the
+  navy. No drop shadows.
 - **The way in and «من»**: the sign-in is one night card (the café's mark, a greeting beside a
   small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
   are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white

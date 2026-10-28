@@ -367,8 +367,8 @@
   padding: 12px 10px 6px;
   border-radius: 18px;
   /* the feeling's light falls on the shelf under its tape */
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 10%, var(--night-up)), var(--panel) 70%);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 20%, var(--panel-edge));
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 12%, transparent), transparent 70%), var(--c-item);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 20%, var(--c-item-edge));
   transition:
     box-shadow var(--t-fast),
     transform 220ms var(--ease-slide);
@@ -378,7 +378,7 @@
   box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 60%, transparent);
 }
 .item[data-open] {
-  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 18%, var(--night-up)), var(--night-up) 80%);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 20%, transparent), transparent 80%), var(--c-item);
 }
 
 /* the tape is the play key */

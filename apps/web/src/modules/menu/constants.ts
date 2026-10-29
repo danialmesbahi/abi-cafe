@@ -10,6 +10,9 @@ export const EMBLEMS = [
   { value: 'dhow', label: 'تمبر لنج (منوی چاپی)' },
   { value: 'whaleshark', label: 'تمبر کوسه‌نهنگ (منوی چاپی)' },
   { value: 'palm', label: 'نخل' },
+  { value: 'pan', label: 'تابه صبحانه' },
+  { value: 'plate', label: 'بشقاب غذا' },
+  { value: 'bowl', label: 'کاسه سالاد' },
 ] as const
 export type Emblem = (typeof EMBLEMS)[number]['value']
 
@@ -52,6 +55,8 @@ export const DIET_TAGS = [
   { value: 'gluten', label: 'گلوتن' },
   { value: 'vegan', label: 'گیاهی' },
   { value: 'local', label: 'طعم بوشهری' },
+  { value: 'egg', label: 'تخم‌مرغ' },
+  { value: 'vegetarian', label: 'بی‌گوشت' },
 ] as const
 export type DietTag = (typeof DIET_TAGS)[number]['value']
 
@@ -73,6 +78,9 @@ export const EMBLEM_ART: Record<Emblem, string> = {
   dhow: '/brand/art/dhow.webp',
   whaleshark: '/brand/art/whaleshark.webp',
   palm: '/brand/art/palm.webp',
+  pan: '/brand/art/counter.webp',
+  plate: '/brand/art/counter.webp',
+  bowl: '/brand/art/palm.webp',
 }
 
 /** What can be in the cup (for the layered "در فنجان" diagram). Colours are drawn, not photographed. */
@@ -91,5 +99,7 @@ export const INGREDIENTS = [
   { value: 'juice', label: 'آب میوه', color: '#f29a2e' },
   { value: 'soda', label: 'سودا', color: '#dbeefa' },
   { value: 'distillate', label: 'عرق گیاهی', color: '#e9f1df' },
+  { value: 'matcha', label: 'ماچا', color: '#8fae5a' },
+  { value: 'spirulina', label: 'اسپرولینا', color: '#4f8fb8' },
 ] as const
 export type Ingredient = (typeof INGREDIENTS)[number]['value']

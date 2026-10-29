@@ -692,6 +692,8 @@ const TAG_ICON: Record<DietTag, ReactNode> = {
   gluten: <path d="M8 14.5V5M8 8 5.5 6.2M8 8l2.5-1.8M8 11 5.5 9.2M8 11l2.5-1.8M8 5 6.6 3.2 8 1.5l1.4 1.7z" />,
   vegan: <path d="M8 14.5V8M8 8c0-3 2-5 5.5-5 0 3.4-2.4 5-5.5 5zM8 10c0-2.4-1.6-4-4.5-4 0 2.7 1.9 4 4.5 4z" />,
   local: <path d="M8 15V7M8 7C6 4 3 4 1.5 5M8 7c2-3 5-3 6.5-2M8 7C7 4 5 2 3 2M8 7c1-3 3-5 5-5" />,
+  egg: <path d="M8 1.5c2.8 0 5 4.3 5 7.6S10.8 14.5 8 14.5 3 12.4 3 9.1 5.2 1.5 8 1.5z" />,
+  vegetarian: <path d="M3 13.5c0-6 3.5-10 10-11-1 6.5-5 10-10 11zM3 13.5 9.5 7M6.5 10H9M5 8.5V6" />,
 }
 const TagIcon = ({ tag }: { tag: DietTag }) => <svg {...svg}>{TAG_ICON[tag]}</svg>
 const StarIcon = () => (

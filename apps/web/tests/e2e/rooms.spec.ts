@@ -81,7 +81,7 @@ test('the menu room keeps a shelf of choices, and a drink ticks the shelves it t
   await page.goto('/counter/prices', { waitUntil: 'networkidle' })
   const back = page.getByRole('region', { name: 'فرق قیمت انتخاب‌ها' })
   await back.scrollIntoViewIfNeeded()
-  await expect(back.getByLabel(/^شیر، .*فرق قیمت/).first()).toBeVisible()
+  await expect(back.getByLabel(/^سیروپ، .*فرق قیمت/).first()).toBeVisible()
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/shelf-prices.png` })
 })
 

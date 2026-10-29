@@ -406,7 +406,22 @@ export interface MenuCategory {
   intro?: string | null;
   order: number;
   emblem?:
-    ('cup' | 'iced' | 'estekan' | 'pot' | 'bottle' | 'cake' | 'sandwich' | 'dhow' | 'whaleshark' | 'palm') | null;
+    | (
+        | 'cup'
+        | 'iced'
+        | 'estekan'
+        | 'pot'
+        | 'bottle'
+        | 'cake'
+        | 'sandwich'
+        | 'dhow'
+        | 'whaleshark'
+        | 'palm'
+        | 'pan'
+        | 'plate'
+        | 'bowl'
+      )
+    | null;
   ink?: ('clay' | 'tile' | 'ink' | 'palm' | 'vermilion' | 'saffron') | null;
   cardSkin?:
     | (
@@ -504,7 +519,9 @@ export interface MenuItem {
           | 'syrup'
           | 'juice'
           | 'soda'
-          | 'distillate';
+          | 'distillate'
+          | 'matcha'
+          | 'spirulina';
         share: number;
         id?: string | null;
       }[]
@@ -536,7 +553,9 @@ export interface MenuItem {
         | 'night'
       )
     | null;
-  tags?: ('hot' | 'cold' | 'caffeine-free' | 'dairy' | 'nuts' | 'gluten' | 'vegan' | 'local')[] | null;
+  tags?:
+    | ('hot' | 'cold' | 'caffeine-free' | 'dairy' | 'nuts' | 'gluten' | 'vegan' | 'local' | 'egg' | 'vegetarian')[]
+    | null;
   sortOrder?: number | null;
   seasonal?: boolean | null;
   seasonStart?: string | null;

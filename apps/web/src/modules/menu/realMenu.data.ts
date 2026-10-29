@@ -7,7 +7,7 @@
  * «سیروپ» shelf; the empty «میان‌وعده» and «نودل» are left out. Where Restivo itself is unclear
  * the value is left empty for the manager (see the notes beside it), never guessed.
  */
-import type { DietTag, Emblem, Ink, Meal } from './constants'
+import type { DietTag, Emblem, Ingredient, Ink, Meal } from './constants'
 
 export type RealItem = {
   slug: string
@@ -47,29 +47,29 @@ export const REAL_MENU: RealCategory[] = [
     slug: 'breakfast',
     title: 'صبحانه',
     intro: 'هر صبح از ساعت ۸ تا ۱۳.',
-    emblem: 'palm',
+    emblem: 'pan',
     ink: 'saffron',
     order: 5,
     meal: 'breakfast',
     servedFrom: '08:00',
     servedTo: '13:00',
     items: [
-      { slug: 'fried-eggs', title: 'نیمرو', latin: 'Fried Eggs', description: `تخم‌مرغ، دورچین. ${TEA_ON_US}`, price: 180000, tags: ['hot'] },
-      { slug: 'tomato-omelette', title: 'املت سنتی', latin: 'Persian Omelette', description: `رب گوجه‌فرنگی، پیاز، تخم‌مرغ، اورگانو، دورچین. ${TEA_ON_US}`, price: 330000, tags: ['hot'] },
-      { slug: 'potato-omelette', title: 'املت سیب‌زمینی', latin: 'Potato Omelette', description: `سیب‌زمینی نگینی سرخ‌شده، تخم‌مرغ، دورچین. ${TEA_ON_US}`, price: 345000, tags: ['hot'] },
+      { slug: 'fried-eggs', title: 'نیمرو', latin: 'Fried Eggs', description: `تخم‌مرغ، دورچین. ${TEA_ON_US}`, price: 180000, tags: ['hot', 'egg', 'vegetarian'] },
+      { slug: 'tomato-omelette', title: 'املت سنتی', latin: 'Persian Omelette', description: `رب گوجه‌فرنگی، پیاز، تخم‌مرغ، اورگانو، دورچین. ${TEA_ON_US}`, price: 330000, tags: ['hot', 'egg', 'vegetarian'] },
+      { slug: 'potato-omelette', title: 'املت سیب‌زمینی', latin: 'Potato Omelette', description: `سیب‌زمینی نگینی سرخ‌شده، تخم‌مرغ، دورچین. ${TEA_ON_US}`, price: 345000, tags: ['hot', 'egg', 'vegetarian'] },
       { slug: 'lentil-soup', title: 'عدسی', latin: 'Lentil Stew', description: 'عدسی، نان، دورچین.', price: 190000, tags: ['hot', 'vegan', 'gluten'] },
       { slug: 'bean-stew', title: 'لوبیا', latin: 'Bean Stew', description: 'لوبیا، نان، دورچین.', price: 190000, tags: ['hot', 'vegan', 'gluten'] },
-      { slug: 'vegetable-omelette', title: 'املت سبزیجات', latin: 'Vegetable Omelette', description: `تخم‌مرغ، فلفل‌دلمه، ذرت، هویج، نخودفرنگی، پیاز، دورچین. ${TEA_ON_US}`, price: 320000, tags: ['hot'] },
-      { slug: 'iranian-tray', title: 'سینی ایرانی', latin: 'Iranian Breakfast Tray', description: `نیمرو، پنیر، خیار، گوجه، گردو، کره، هندونه، دورچین. ${TEA_ON_US}`, price: 540000, tags: ['dairy', 'nuts'] },
-      { slug: 'shapouri-omelette', title: 'املت شاپوری', latin: 'Shapouri Omelette', description: `لوبیای پخته در سس گوجه با املت سنتی، دورچین. ${TEA_ON_US}`, price: 345000, tags: ['hot'] },
-      { slug: 'denver-omelette', title: 'املت دِنوِر', latin: 'Denver Omelette', description: `ژامبون، تخم‌مرغ، فلفل‌دلمه، قارچ، ذرت، دورچین. ${TEA_ON_US}`, price: 430000, tags: ['hot'] },
-      { slug: 'olive-mushroom-omelette', title: 'املت زیتون و قارچ', latin: 'Olive & Mushroom Omelette', description: `زیتون، قارچ، تخم‌مرغ، پنیر فتا، دورچین. ${TEA_ON_US}`, price: 360000, tags: ['hot', 'dairy'] },
-      { slug: 'toasted-cheese-omelette', title: 'املت پنیر برشته', latin: 'Toasted Cheese Omelette', description: `شوید خشک، تخم‌مرغ، پنیر فتا، کره، دورچین. ${TEA_ON_US}`, price: 390000, tags: ['hot', 'dairy'] },
-      { slug: 'smoked-ham-omelette', title: 'املت ژامبون دودی', latin: 'Smoked Ham Omelette', description: `بیکن، تخم‌مرغ، دورچین. ${TEA_ON_US}`, price: 385000, tags: ['hot'] },
-      { slug: 'date-omelette', title: 'املت خرما', latin: 'Date Omelette', description: `خرمای پیارم، تخم‌مرغ، گردو، دارچین، دورچین. ${TEA_ON_US}`, price: 330000, tags: ['hot', 'nuts', 'local'] },
-      { slug: 'bushehri-tray', title: 'سینی بوشهری', latin: 'Bushehri Breakfast Tray', description: `آش بوشهری، حلوا، کماچ، خرما ارده، پنیر، خیار، دورچین. ${TEA_ON_US}`, price: 590000, tags: ['local', 'dairy', 'gluten'] },
-      { slug: 'english-tray', title: 'سینی انگلیسی', latin: 'English Breakfast Tray', description: `ژامبون دودی، سوسیس، تخم‌مرغ، لوبیا، قارچ، دورچین. ${TEA_ON_US}`, price: 640000, tags: ['hot'] },
-      { slug: 'spinach-omelette', title: 'املت اسفناج و پنیر (نرگسی)', latin: 'Spinach & Cheese Omelette', description: `اسفناج، تخم‌مرغ، پنیر فتا، پیازچه و سیر، دورچین. ${TEA_ON_US}`, price: 390000, tags: ['hot', 'dairy'] },
+      { slug: 'vegetable-omelette', title: 'املت سبزیجات', latin: 'Vegetable Omelette', description: `تخم‌مرغ، فلفل‌دلمه، ذرت، هویج، نخودفرنگی، پیاز، دورچین. ${TEA_ON_US}`, price: 320000, tags: ['hot', 'egg', 'vegetarian'] },
+      { slug: 'iranian-tray', title: 'سینی ایرانی', latin: 'Iranian Breakfast Tray', description: `نیمرو، پنیر، خیار، گوجه، گردو، کره، هندونه، دورچین. ${TEA_ON_US}`, price: 540000, tags: ['dairy', 'nuts', 'egg', 'vegetarian'] },
+      { slug: 'shapouri-omelette', title: 'املت شاپوری', latin: 'Shapouri Omelette', description: `لوبیای پخته در سس گوجه با املت سنتی، دورچین. ${TEA_ON_US}`, price: 345000, tags: ['hot', 'egg', 'vegetarian'] },
+      { slug: 'denver-omelette', title: 'املت دِنوِر', latin: 'Denver Omelette', description: `ژامبون، تخم‌مرغ، فلفل‌دلمه، قارچ، ذرت، دورچین. ${TEA_ON_US}`, price: 430000, tags: ['hot', 'egg'] },
+      { slug: 'olive-mushroom-omelette', title: 'املت زیتون و قارچ', latin: 'Olive & Mushroom Omelette', description: `زیتون، قارچ، تخم‌مرغ، پنیر فتا، دورچین. ${TEA_ON_US}`, price: 360000, tags: ['hot', 'dairy', 'egg', 'vegetarian'] },
+      { slug: 'toasted-cheese-omelette', title: 'املت پنیر برشته', latin: 'Toasted Cheese Omelette', description: `شوید خشک، تخم‌مرغ، پنیر فتا، کره، دورچین. ${TEA_ON_US}`, price: 390000, tags: ['hot', 'dairy', 'egg', 'vegetarian'] },
+      { slug: 'smoked-ham-omelette', title: 'املت ژامبون دودی', latin: 'Smoked Ham Omelette', description: `بیکن، تخم‌مرغ، دورچین. ${TEA_ON_US}`, price: 385000, tags: ['hot', 'egg'] },
+      { slug: 'date-omelette', title: 'املت خرما', latin: 'Date Omelette', description: `خرمای پیارم، تخم‌مرغ، گردو، دارچین، دورچین. ${TEA_ON_US}`, price: 330000, tags: ['hot', 'nuts', 'local', 'egg', 'vegetarian'] },
+      { slug: 'bushehri-tray', title: 'سینی بوشهری', latin: 'Bushehri Breakfast Tray', description: `آش بوشهری، حلوا، کماچ، خرما ارده، پنیر، خیار، دورچین. ${TEA_ON_US}`, price: 590000, tags: ['local', 'dairy', 'gluten', 'vegetarian'] },
+      { slug: 'english-tray', title: 'سینی انگلیسی', latin: 'English Breakfast Tray', description: `ژامبون دودی، سوسیس، تخم‌مرغ، لوبیا، قارچ، دورچین. ${TEA_ON_US}`, price: 640000, tags: ['hot', 'egg'] },
+      { slug: 'spinach-omelette', title: 'املت اسفناج و پنیر (نرگسی)', latin: 'Spinach & Cheese Omelette', description: `اسفناج، تخم‌مرغ، پنیر فتا، پیازچه و سیر، دورچین. ${TEA_ON_US}`, price: 390000, tags: ['hot', 'dairy', 'egg', 'vegetarian'] },
     ],
   },
   {
@@ -218,21 +218,21 @@ export const REAL_MENU: RealCategory[] = [
   {
     slug: 'appetizers',
     title: 'پیش‌غذا',
-    emblem: 'sandwich',
+    emblem: 'plate',
     ink: 'clay',
     order: 100,
     items: [
       { slug: 'fries', title: 'سیب‌زمینی سرخ‌کرده', latin: 'French Fries', description: 'سیب‌زمینی، ادویه مخصوص، سس گوجه‌فرنگی.', price: 310000, tags: ['hot', 'vegan'] },
       { slug: 'hummus', title: 'دیپ حمص', latin: 'Hummus', description: 'حمص، نان بیروتی.', price: 390000, tags: ['vegan', 'gluten'] },
       // Restivo: ۳۹٬۰۰۰, likely a missing zero; left empty for the manager
-      { slug: 'bean-salsa-dip', title: 'دیپ لوبیا سالسا', latin: 'Bean Salsa Dip', description: 'لوبیا قرمز، ماست، فلفل‌دلمه، جعفری، پیاز، سس سبز، چیلی، نان روستیک.', price: null, tags: ['dairy', 'gluten'] },
-      { slug: 'cheesy-fries', title: 'سیب‌زمینی پنیری', latin: 'Cheesy Fries', description: 'سیب‌زمینی، پنیر پیتزا، پنیر گودا.', price: 440000, tags: ['hot', 'dairy'] },
+      { slug: 'bean-salsa-dip', title: 'دیپ لوبیا سالسا', latin: 'Bean Salsa Dip', description: 'لوبیا قرمز، ماست، فلفل‌دلمه، جعفری، پیاز، سس سبز، چیلی، نان روستیک.', price: null, tags: ['dairy', 'gluten', 'vegetarian'] },
+      { slug: 'cheesy-fries', title: 'سیب‌زمینی پنیری', latin: 'Cheesy Fries', description: 'سیب‌زمینی، پنیر پیتزا، پنیر گودا.', price: 440000, tags: ['hot', 'dairy', 'vegetarian'] },
     ],
   },
   {
     slug: 'salads',
     title: 'سالاد',
-    emblem: 'palm',
+    emblem: 'bowl',
     ink: 'palm',
     order: 110,
     items: [
@@ -243,7 +243,7 @@ export const REAL_MENU: RealCategory[] = [
   {
     slug: 'pasta',
     title: 'پاستا',
-    emblem: 'sandwich',
+    emblem: 'plate',
     ink: 'vermilion',
     order: 120,
     items: [
@@ -254,7 +254,7 @@ export const REAL_MENU: RealCategory[] = [
   {
     slug: 'plates',
     title: 'بشقاب',
-    emblem: 'sandwich',
+    emblem: 'plate',
     ink: 'ink',
     order: 130,
     items: [
@@ -264,10 +264,71 @@ export const REAL_MENU: RealCategory[] = [
   },
 ]
 
-/** On the site but not on Restivo: taken off the menu (hidden, so the manager can bring one back). */
-export const RETIRED = ['cake-of-the-day', 'fresh-juice', 'blue-mocktail']
-
-/** Restivo's «سیروپ» row (both bars): every flavour +۵۰٬۰۰۰ on the drink. */
+/** Restivo's «سیروپ» row (both bars): every flavour +۵۰٬۰۰۰ on the drink. The only shelf of choices the café has. */
 export const SYRUP = { shelf: 'سیروپ', none: 'بدون سیروپ', flavours: ['کارامل', 'فندق', 'شکلات', 'آیریش', 'نارگیل', 'وانیل'], extra: 50000 }
-/** The bean shelf: a coffee whose two lines are now its versions drops it. */
-export const BEANS_SHELF = 'لاین قهوه'
+
+/**
+ * For the flavour map and the cup diagram: strength and sweetness (0–10) and the cup's layers
+ * (bottom → top, %), from standard recipes and shown as approximate. Written only where an item
+ * has none yet, so the manager's own reading stays.
+ */
+export const TASTE: Record<string, { t: [number, number]; l?: [Ingredient, number][] }> = {
+  espresso: { t: [10, 0], l: [['espresso', 100]] },
+  americano: { t: [8, 0], l: [['espresso', 30], ['water', 70]] },
+  latte: { t: [4, 2], l: [['espresso', 20], ['milk', 60], ['foam', 20]] },
+  cappuccino: { t: [6, 2], l: [['espresso', 33], ['milk', 33], ['foam', 34]] },
+  cortado: { t: [7, 1], l: [['espresso', 50], ['milk', 50]] },
+  mocha: { t: [5, 7], l: [['chocolate', 20], ['espresso', 30], ['milk', 40], ['foam', 10]] },
+  'matcha-latte': { t: [4, 3], l: [['matcha', 25], ['milk', 55], ['foam', 20]] },
+  matcha: { t: [6, 0], l: [['matcha', 100]] },
+  'spirulina-latte': { t: [2, 4], l: [['spirulina', 25], ['milk', 55], ['foam', 20]] },
+  'iced-americano': { t: [8, 0], l: [['espresso', 25], ['water', 45], ['ice', 30]] },
+  'iced-latte': { t: [4, 2], l: [['espresso', 20], ['milk', 50], ['ice', 30]] },
+  affogato: { t: [6, 8], l: [['icecream', 60], ['espresso', 40]] },
+  'iced-mocha': { t: [5, 7], l: [['chocolate', 15], ['espresso', 25], ['milk', 30], ['ice', 20], ['cream', 10]] },
+  'iced-romano': { t: [8, 1], l: [['espresso', 40], ['water', 30], ['ice', 30]] },
+  'iced-orange-coffee': { t: [6, 5], l: [['juice', 45], ['espresso', 25], ['ice', 30]] },
+  'iced-matcha-latte': { t: [4, 3], l: [['milk', 45], ['matcha', 25], ['ice', 30]] },
+  'iced-matcha': { t: [5, 1], l: [['matcha', 30], ['water', 40], ['ice', 30]] },
+  'iced-spirulina-latte': { t: [2, 4], l: [['spirulina', 20], ['milk', 50], ['ice', 30]] },
+  'hot-chocolate': { t: [1, 9], l: [['chocolate', 45], ['milk', 45], ['foam', 10]] },
+  masala: { t: [4, 5], l: [['tea', 50], ['milk', 50]] },
+  karak: { t: [4, 7], l: [['tea', 55], ['milk', 45]] },
+  'pistachio-saffron-milk': { t: [1, 6], l: [['milk', 85], ['foam', 15]] },
+  'milk-tea': { t: [3, 4], l: [['tea', 60], ['milk', 40]] },
+  'warm-milk': { t: [0, 1], l: [['milk', 100]] },
+  'honey-cinnamon-milk': { t: [1, 6], l: [['milk', 90], ['foam', 10]] },
+  'black-tea': { t: [5, 0], l: [['tea', 100]] },
+  'green-tea': { t: [3, 0], l: [['tea', 100]] },
+  'saffron-tea': { t: [3, 2], l: [['tea', 100]] },
+  'cinnamon-tea': { t: [3, 1], l: [['tea', 100]] },
+  'sour-tea': { t: [1, 1], l: [['herbal', 100]] },
+  borage: { t: [1, 0], l: [['herbal', 100]] },
+  tohfeh: { t: [1, 0], l: [['herbal', 100]] },
+  vasht: { t: [1, 0], l: [['herbal', 100]] },
+  tihoo: { t: [1, 0], l: [['herbal', 100]] },
+  hoor: { t: [1, 0], l: [['herbal', 100]] },
+  liv: { t: [1, 0], l: [['herbal', 100]] },
+  zhivar: { t: [2, 0], l: [['tea', 100]] },
+  vimto: { t: [0, 8], l: [['syrup', 35], ['soda', 40], ['ice', 25]] },
+  sunquick: { t: [0, 8], l: [['juice', 40], ['water', 35], ['ice', 25]] },
+  chicory: { t: [0, 0], l: [['distillate', 75], ['ice', 25]] },
+  taroneh: { t: [0, 1], l: [['distillate', 75], ['ice', 25]] },
+  'rose-saffron': { t: [0, 6], l: [['syrup', 40], ['water', 35], ['ice', 25]] },
+  'mint-distillate': { t: [0, 0], l: [['distillate', 75], ['ice', 25]] },
+  'four-distillates': { t: [0, 0], l: [['distillate', 75], ['ice', 25]] },
+  'iced-chocolate': { t: [1, 8], l: [['chocolate', 30], ['milk', 45], ['ice', 25]] },
+  soda: { t: [0, 8], l: [['soda', 75], ['ice', 25]] },
+  lemonade: { t: [0, 7], l: [['juice', 40], ['water', 35], ['ice', 25]] },
+  mojito: { t: [0, 6], l: [['soda', 70], ['ice', 30]] },
+  'watermelon-juice': { t: [0, 6], l: [['juice', 75], ['ice', 25]] },
+  'orange-juice': { t: [0, 6], l: [['juice', 85], ['ice', 15]] },
+  'cantaloupe-juice': { t: [0, 6], l: [['juice', 85], ['ice', 15]] },
+  'banana-milk': { t: [0, 7], l: [['milk', 100]] },
+  'nutella-shake': { t: [1, 10], l: [['chocolate', 35], ['icecream', 45], ['cream', 20]] },
+  'espresso-shake': { t: [6, 7], l: [['espresso', 25], ['icecream', 55], ['cream', 20]] },
+  'peanut-shake': { t: [1, 8], l: [['icecream', 70], ['cream', 30]] },
+  'tahini-shake': { t: [1, 7], l: [['icecream', 75], ['cream', 25]] },
+  'vanilla-shake': { t: [0, 9], l: [['icecream', 75], ['cream', 25]] },
+  'brookie-shake': { t: [1, 10], l: [['chocolate', 25], ['icecream', 55], ['cream', 20]] },
+}

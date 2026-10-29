@@ -24,6 +24,7 @@ import * as migration_20261017_162618_v22_track_duration from './20261017_162618
 import * as migration_20261017_221037_v22_instagram_abicafebar from './20261017_221037_v22_instagram_abicafebar';
 import * as migration_20261020_225353_v23_card_skins from './20261020_225353_v23_card_skins';
 import * as migration_20261028_010023_v24_voice_photo_shown from './20261028_010023_v24_voice_photo_shown';
+import * as migration_20261029_115200_v25a_menu_emblems_tags from './20261029_115200_v25a_menu_emblems_tags';
 import * as migration_20261029_120000_v25_real_menu from './20261029_120000_v25_real_menu';
 
 export const migrations = [
@@ -155,11 +156,16 @@ export const migrations = [
   {
     up: migration_20261028_010023_v24_voice_photo_shown.up,
     down: migration_20261028_010023_v24_voice_photo_shown.down,
-    name: '20261028_010023_v24_voice_photo_shown'
+    name: '20261028_010023_v24_voice_photo_shown',
+  },
+  {
+    up: migration_20261029_115200_v25a_menu_emblems_tags.up,
+    down: migration_20261029_115200_v25a_menu_emblems_tags.down,
+    name: '20261029_115200_v25a_menu_emblems_tags',
   },
   {
     up: migration_20261029_120000_v25_real_menu.up,
     down: migration_20261029_120000_v25_real_menu.down,
-    name: '20261029_120000_v25_real_menu',
+    name: '20261029_120000_v25_real_menu'
   },
 ];

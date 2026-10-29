@@ -111,13 +111,17 @@ test.describe('this hour', () => {
     const picks = shelf.locator('article[data-pick]')
     await expect(picks.first()).toBeVisible()
 
-    const plain = picks.filter({ has: page.getByRole('button', { name: /^افزودن .* به سینی$/ }) }).first()
-    const slug = (await plain.getAttribute('data-pick'))!
-    await plain.getByRole('button', { name: /^افزودن .* به سینی$/ }).click()
+    // a drink with versions asks first, in a small card risen from its + key
+    const plain = picks.filter({ has: page.getByRole('button', { name: /^افزودن .* به سینی$/ }) })
+    const card = (await plain.count()) ? plain.first() : picks.first()
+    const slug = (await card.getAttribute('data-pick'))!
+    await card.locator('[data-key]').click()
+    const pop = page.getByRole('dialog', { name: /^انتخاب‌های / })
+    if (await pop.isVisible()) await pop.getByRole('button', { name: /روی سینی/ }).click()
     await expect(page.getByRole('status')).toContainText('روی سینی رفت')
     // a shelf card keeps its + (no − count +, too narrow beside the price), the count worn on it
     await expect(shelf.locator(`article[data-pick="${slug}"]`).getByRole('group')).toHaveCount(0)
-    await expect(shelf.locator(`article[data-pick="${slug}"]`).getByRole('button', { name: /^افزودن .* به سینی$/ })).toContainText('۱')
+    await expect(shelf.locator(`article[data-pick="${slug}"] [data-key]`)).toContainText('۱')
 
     await shelf.locator(`article[data-pick="${slug}"] button[aria-haspopup="dialog"]`).click()
     await expect(page).toHaveURL(new RegExp(`item=${slug}`))
@@ -173,21 +177,20 @@ test.describe('the item sheet', () => {
     const sheet = page.getByRole('dialog', { name: 'آیس لته' })
     await expect(sheet).toBeVisible()
     const choices = sheet.getByRole('region', { name: 'انتخاب‌هایت' })
-    await expect(choices.getByRole('radiogroup')).toHaveCount(3)
+    await expect(choices.getByRole('radiogroup')).toHaveCount(2)
     // nothing is chosen for the guest
     await expect(choices.getByRole('radio', { checked: true })).toHaveCount(0)
 
     // the key at the thumb says how many are left; pressing it says what is missing and adds nothing
-    await sheet.getByRole('button', { name: /۳ انتخاب مانده/ }).click()
+    await sheet.getByRole('button', { name: /۲ انتخاب مانده/ }).click()
     await expect(sheet.getByRole('status')).toContainText('اول نسخه را انتخاب کن')
     await expect(page.locator('#abi-tray button')).toBeDisabled()
 
     // picking moves nothing: every group stays in view as it was
     await choices.getByRole('radio', { name: /۳۰\/۷۰ روبوستا/ }).click()
-    await choices.getByRole('radio', { name: /شیر بادام/ }).click()
     await choices.getByRole('radio', { name: /بدون سیروپ/ }).click()
-    await expect(choices.getByRole('radio', { checked: true })).toHaveCount(3)
-    await expect(sheet.getByText('۳۰/۷۰ روبوستا • شیر بادام • بدون سیروپ')).toBeVisible()
+    await expect(choices.getByRole('radio', { checked: true })).toHaveCount(2)
+    await expect(sheet.getByText('۳۰/۷۰ روبوستا • بدون سیروپ')).toBeVisible()
 
     await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
     await expect(sheet).toBeHidden()

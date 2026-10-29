@@ -18,8 +18,9 @@ type ShelfDoc = { id: number; name?: string; options?: { label: string; extra?: 
  */
 export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequest>): Promise<string[]> {
   const log: string[] = []
-  const opts = { overrideAccess: true, depth: 0, req, context: { disableRevalidate: true } } as const
-  const all = async (collection: 'menu-categories' | 'menu-items' | 'menu-choices') => (await payload.find({ collection, limit: 1000, pagination: false, ...opts })).docs as unknown as Row[]
+  // a fresh context per operation: the storage plugin writes per-upload flags into it (skipCloudStorage)
+  const opts = () => ({ overrideAccess: true, depth: 0, req, context: { disableRevalidate: true } }) as const
+  const all = async (collection: 'menu-categories' | 'menu-items' | 'menu-choices') => (await payload.find({ collection, limit: 1000, pagination: false, ...opts() })).docs as unknown as Row[]
 
   // «سیروپ»: Restivo's flavours at its price; what ran out today stays out
   const shelves = (await all('menu-choices')) as unknown as ShelfDoc[]
@@ -27,8 +28,8 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
   const outOn = new Map((syrup?.options ?? []).map((o) => [o.label, o.outOn ?? null]))
   const options = [{ label: SYRUP.none, extra: null }, ...SYRUP.flavours.map((label) => ({ label, extra: SYRUP.extra }))].map((o) => ({ ...o, outOn: outOn.get(o.label) ?? null }))
   const sameOptions = JSON.stringify((syrup?.options ?? []).map((o) => [o.label, o.extra ?? null, o.outOn ?? null])) === JSON.stringify(options.map((o) => [o.label, o.extra, o.outOn]))
-  if (!syrup) syrup = (await payload.create({ collection: 'menu-choices', data: { name: SYRUP.shelf, options, sortOrder: 10 }, ...opts })) as unknown as ShelfDoc
-  else if (!sameOptions) await payload.update({ collection: 'menu-choices', id: syrup.id, data: { options }, ...opts })
+  if (!syrup) syrup = (await payload.create({ collection: 'menu-choices', data: { name: SYRUP.shelf, options, sortOrder: 10 }, ...opts() })) as unknown as ShelfDoc
+  else if (!sameOptions) await payload.update({ collection: 'menu-choices', id: syrup.id, data: { options }, ...opts() })
 
   // the drawings ship in public/: apps/web is the working directory of the seed and of `migrate`
   const artDir = [path.resolve(process.cwd(), 'public/brand/items'), path.resolve(process.cwd(), 'apps/web/public/brand/items')].find((d) => fs.existsSync(d))
@@ -36,8 +37,8 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
     const file = artDir && path.join(artDir, `${slug}.webp`)
     if (item.image || !file || !fs.existsSync(file)) return
     const alt = `تصویرسازی ${title}`
-    const media = (await payload.find({ collection: 'media', where: { alt: { equals: alt } }, limit: 1, ...opts })).docs[0] ?? (await payload.create({ collection: 'media', data: { alt, credit: 'کافه آبی' }, filePath: file, ...opts }))
-    await payload.update({ collection: 'menu-items', id: item.id, data: { image: media.id }, ...opts })
+    const media = (await payload.find({ collection: 'media', where: { alt: { equals: alt } }, limit: 1, ...opts() })).docs[0] ?? (await payload.create({ collection: 'media', data: { alt, credit: 'کافه آبی' }, filePath: file, ...opts() }))
+    await payload.update({ collection: 'menu-items', id: item.id, data: { image: media.id }, ...opts() })
     log.push(`drawing ${title}`)
   }
 
@@ -51,14 +52,14 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
       // its name and when it is served are the café's; its look and place are the manager's
       const when = { meal: c.meal ?? 'always', servedFrom: c.servedFrom ?? null, servedTo: c.servedTo ?? null }
       if (cat.title !== c.title || (cat.meal ?? 'always') !== when.meal || (cat.servedFrom ?? null) !== when.servedFrom || (cat.servedTo ?? null) !== when.servedTo) {
-        await payload.update({ collection: 'menu-categories', id: cat.id, data: { title: c.title, ...when }, ...opts })
+        await payload.update({ collection: 'menu-categories', id: cat.id, data: { title: c.title, ...when }, ...opts() })
         log.push(`category ~ ${c.title}`)
       }
     } else {
       cat = (await payload.create({
         collection: 'menu-categories',
         data: { slug: c.slug, title: c.title, intro: c.intro ?? '', emblem: c.emblem, ink: c.ink, order: c.order, visible: true, meal: c.meal ?? 'always', servedFrom: c.servedFrom, servedTo: c.servedTo },
-        ...opts,
+        ...opts(),
       })) as unknown as Row
       log.push(`category + ${c.title}`)
     }
@@ -81,7 +82,7 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
         const made = (await payload.create({
           collection: 'menu-items',
           data: { ...data, slug: it.slug, tags: it.tags ?? [], status: 'available', choices: [], strength: taste?.t[0] ?? null, sweetness: taste?.t[1] ?? null, layers: (taste?.l ?? []).map(([ingredient, share]) => ({ ingredient, share })) },
-          ...opts,
+          ...opts(),
         })) as unknown as Row
         log.push(`item + ${it.title}`)
         await drawn(made, it.slug, it.title)
@@ -106,7 +107,7 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
         (!it.latin || found.latinName === it.latin) &&
         JSON.stringify(((found.variants as { label: string; price?: number | null }[] | null) ?? []).map((v) => [v.label, v.price ?? null])) === JSON.stringify(it.variants ?? [])
       if (!same || Object.keys(extra).length) {
-        await payload.update({ collection: 'menu-items', id: found.id, data: { ...data, ...extra }, ...opts })
+        await payload.update({ collection: 'menu-items', id: found.id, data: { ...data, ...extra }, ...opts() })
         log.push(`item ~ ${it.title}`)
       }
       await drawn(found, it.slug, it.title)
@@ -116,18 +117,18 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
   // nothing else: what the café does not serve leaves the menu, its rooms and its shelves
   for (const [slug, it] of items) {
     if (keep.has(slug)) continue
-    await payload.delete({ collection: 'menu-items', id: it.id, ...opts })
+    await payload.delete({ collection: 'menu-items', id: it.id, ...opts() })
     log.push(`item − ${it.title as string}`)
   }
   const real = new Set(REAL_MENU.map((c) => c.slug))
   for (const [slug, c] of cats) {
     if (real.has(slug)) continue
-    await payload.delete({ collection: 'menu-categories', id: c.id, ...opts })
+    await payload.delete({ collection: 'menu-categories', id: c.id, ...opts() })
     log.push(`category − ${c.title as string}`)
   }
   for (const sh of shelves) {
     if (sh.id === syrup.id) continue
-    await payload.delete({ collection: 'menu-choices', id: sh.id, ...opts })
+    await payload.delete({ collection: 'menu-choices', id: sh.id, ...opts() })
     log.push(`shelf − ${sh.name ?? sh.id}`)
   }
   return log

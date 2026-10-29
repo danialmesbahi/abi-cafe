@@ -128,6 +128,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - builds into the slot that is not live (`.next-a`/`.next-b`), then swaps the server, so :3000 stays up during the build;
   - waits if another session is already refreshing, then prints the URLs for this PC and the phone.
 - The phone URL is `http://<this PC's IPv4>:3000`. The IP changes with the network (cable vs Wi-Fi), so read it from the script's output, not from memory. Phone and PC must be on the same network (or both on Tailscale).
+- If another project owns 3000 on a machine, `ABI_MAIN_PORT` in that machine's `apps/web/.env` moves it (Dani's Mac: 3200, since 2026-10-29). The script never stops a server it did not start.
 - The server log is `%LOCALAPPDATA%\abi-cafe-preview\server.log`.
 - Your own work in progress is previewed on a dev server on another port (e.g. 3300, `.claude/launch.json`), never on 3000.
 

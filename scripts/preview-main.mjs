@@ -24,13 +24,23 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PORT = 3000
-const GAMES_PORT = 2567
 const BRANCH = 'dev'
 const force = process.argv.includes('--force')
 const isWin = process.platform === 'win32'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+/** A key from the main checkout's apps/web/.env (each developer's own), without printing the file. */
+function localEnv(key) {
+  try {
+    const m = fs.readFileSync(path.join(repo, 'apps', 'web', '.env'), 'utf8').match(new RegExp(`^${key}=(.*)$`, 'm'))
+    return m?.[1].trim() || undefined
+  } catch {
+    return undefined
+  }
+}
+// 3000 unless this machine has another project there: ABI_MAIN_PORT in apps/web/.env moves it.
+const PORT = Number(process.env.ABI_MAIN_PORT || localEnv('ABI_MAIN_PORT') || 3000)
+const GAMES_PORT = 2567
 const root =
   process.env.ABI_PREVIEW_DIR ??
   (isWin
@@ -81,7 +91,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 async function responds() {
   try {
     const res = await fetch(`http://127.0.0.1:${PORT}/`, { signal: AbortSignal.timeout(5000) })
-    return res.ok
+    // Another project's server on the port answers too; only the café's own page counts.
+    return res.ok && (await res.text()).includes('کافه آبی')
   } catch {
     return false
   }
@@ -105,8 +116,17 @@ function listeners(port = PORT) {
   return (r.stdout ?? '').split(/\s+/).filter(Boolean).map(Number)
 }
 
+/** Where a process runs from (macOS/Linux), so a server this script did not start is left alone. */
+function cwdOf(pid) {
+  const r = spawnSync('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn'], { encoding: 'utf8' })
+  return (r.stdout ?? '').split('\n').find((l) => l.startsWith('n'))?.slice(1)
+}
+
 async function stopServer(port = PORT) {
   for (const pid of listeners(port)) {
+    const cwd = isWin ? undefined : cwdOf(pid)
+    if (cwd && !cwd.startsWith(root) && !cwd.startsWith(repo))
+      die(`:${port} belongs to another project (${cwd}); set ABI_MAIN_PORT in apps/web/.env to a free port`)
     log(`stopping the old server on :${port} (pid ${pid})`)
     if (isWin) spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
     else process.kill(pid, 'SIGTERM')

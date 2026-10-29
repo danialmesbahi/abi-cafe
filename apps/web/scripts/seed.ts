@@ -1,8 +1,8 @@
 /**
  * Seed Cafe Abi with its real printed-menu content and drawn brand illustrations.
  *
- *   npm run seed                 → real content only (no prices, no "recommended" flags)
- *   SEED_DEMO=true npm run seed  → also demo prices / specials / sample journal + survey,
+ *   npm run seed                 → real content only (real prices from the café's menu, no "recommended" flags)
+ *   SEED_DEMO=true npm run seed  → also demo specials / sample journal + survey,
  *                                  clearly marked for replacement before launch.
  *
  * Idempotent: re-running updates by slug instead of duplicating.
@@ -15,6 +15,7 @@ import { CreateBucketCommand, HeadBucketCommand, HeadObjectCommand, S3Client } f
 import config from '../src/payload.config'
 import { fillVisitFacts } from './visit-facts'
 import { OFF_MENU } from './off-menu'
+import { importRealMenu } from '../src/modules/menu/realMenu'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const brand = (f: string) => path.resolve(dirname, '../public/brand', f)
@@ -299,6 +300,10 @@ async function run() {
       itemOrder += 10
     }
   }
+
+  // the café's real menu on top (its Restivo page): prices, versions, breakfast and the kitchen
+  const real = await importRealMenu(payload)
+  payload.logger.info(`Real menu: ${real.length} changes`)
 
   // --- site facts (only what we actually know; visit facts from the café's public listings, only into empty fields)
   await payload.updateGlobal({

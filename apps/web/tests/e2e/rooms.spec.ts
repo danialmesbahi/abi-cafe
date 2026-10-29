@@ -277,7 +277,7 @@ test('the shop window: the gramophone moves to the bottom of the homepage, and b
 test('prices: a price is written on its row, the price book writes it down', async ({ page }) => {
   await signIn(page)
   await page.goto('/counter/prices', { waitUntil: 'networkidle' })
-  const field = () => page.getByLabel(/^قیمت اسپرسو/)
+  const field = () => page.getByLabel(/^قیمت اسپرسو، پایه/)
   const before = await field().inputValue()
   const k = Number(before.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace('٫', '.'))
   // in thousands: «۵» more is five thousand tomans more; Enter writes it and moves on
@@ -308,7 +308,7 @@ test('prices: a price is written on its row, the price book writes it down', asy
   await page.getByRole('button', { name: /^تغییر گروهی بار گرم/ }).first().click()
   const bulk = page.getByRole('region', { name: 'تغییر گروهی' })
   await expect(bulk.getByRole('button', { name: /^ثبت .* قیمت تازه$/ })).toBeEnabled()
-  await expect(page.getByLabel(/^قیمت اسپرسو/)).toHaveCount(0)
+  await expect(page.getByLabel(/^قیمت اسپرسو، پایه/)).toHaveCount(0)
   if (process.env.E2E_SHOTS) await page.screenshot({ path: `${process.env.E2E_SHOTS}/prices-bulk.png` })
   // which way: «ارزان‌تر» turns the same size downwards
   await bulk.getByRole('radio', { name: 'ارزان‌تر' }).click()
@@ -319,7 +319,7 @@ test('prices: a price is written on its row, the price book writes it down', asy
   await expect(field()).toBeVisible()
   // the whole menu from the finder, then one category from the panel's own scope; Esc leaves it
   await page.getByRole('button', { name: 'تغییر گروهی همه منو' }).click()
-  await bulk.getByRole('combobox').selectOption({ label: 'بار گرم' })
+  await bulk.getByRole('combobox').selectOption({ label: 'نوشیدنی‌های گرم' })
   await expect(page.locator('section[data-sec]')).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(bulk).toHaveCount(0)

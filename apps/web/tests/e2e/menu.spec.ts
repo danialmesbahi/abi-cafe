@@ -55,7 +55,7 @@ test.describe('QR → menu', () => {
     await expect(results.locator(card('iced-latte'))).toBeVisible()
     await box.fill('چاي') // Arabic yeh must still match «چای»
     await expect(results.locator(card('black-tea'))).toBeVisible()
-    await box.fill('پیتزا')
+    await box.fill('همبرگر')
     await expect(page.getByText('در منو نیست')).toBeVisible()
   })
 
@@ -144,17 +144,17 @@ test.describe('the tray', () => {
     const pop = page.getByRole('dialog', { name: 'انتخاب‌های اسپرسو' })
     await expect(pop).toBeVisible()
     await expect(pop.getByRole('button', { name: '۱۰۰ عربیکا' })).toHaveAttribute('aria-pressed', 'true')
-    await pop.getByRole('button', { name: '۵۰/۵۰' }).click()
-    await expect(pop.getByRole('button', { name: '۵۰/۵۰' })).toHaveAttribute('aria-pressed', 'true')
+    await pop.getByRole('button', { name: '۳۰/۷۰ روبوستا، دبل' }).click()
+    await expect(pop.getByRole('button', { name: '۳۰/۷۰ روبوستا، دبل' })).toHaveAttribute('aria-pressed', 'true')
     await pop.getByRole('button', { name: /روی سینی/ }).click()
     await expect(pop).toBeHidden()
-    await expect(page.getByRole('status')).toContainText('اسپرسو (۵۰/۵۰) روی سینی رفت')
+    await expect(page.getByRole('status')).toContainText('اسپرسو (۳۰/۷۰ روبوستا، دبل) روی سینی رفت')
 
     await page.reload()
     await tray.click()
     const dlg = page.getByRole('dialog', { name: 'سینی' })
     await expect(dlg.getByText('هات چاکلت')).toBeVisible()
-    await expect(dlg.getByText('۵۰/۵۰')).toBeVisible()
+    await expect(dlg.getByText('۳۰/۷۰ روبوستا، دبل')).toBeVisible()
     await dlg.getByRole('group', { name: 'تعداد هات چاکلت' }).getByRole('button', { name: 'یکی بیشتر' }).click()
     await expect(dlg.getByRole('group', { name: 'تعداد هات چاکلت' })).toContainText('۲')
 
@@ -179,15 +179,15 @@ test.describe('the item sheet', () => {
 
     // the key at the thumb says how many are left; pressing it says what is missing and adds nothing
     await sheet.getByRole('button', { name: /۳ انتخاب مانده/ }).click()
-    await expect(sheet.getByRole('status')).toContainText('اول لاین قهوه را انتخاب کن')
+    await expect(sheet.getByRole('status')).toContainText('اول نسخه را انتخاب کن')
     await expect(page.locator('#abi-tray button')).toBeDisabled()
 
     // picking moves nothing: every group stays in view as it was
-    await choices.getByRole('radio', { name: /۵۰\/۵۰/ }).click()
+    await choices.getByRole('radio', { name: /۳۰\/۷۰ روبوستا/ }).click()
     await choices.getByRole('radio', { name: /شیر بادام/ }).click()
     await choices.getByRole('radio', { name: /بدون سیروپ/ }).click()
     await expect(choices.getByRole('radio', { checked: true })).toHaveCount(3)
-    await expect(sheet.getByText('۵۰/۵۰ • شیر بادام • بدون سیروپ')).toBeVisible()
+    await expect(sheet.getByText('۳۰/۷۰ روبوستا • شیر بادام • بدون سیروپ')).toBeVisible()
 
     await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
     await expect(sheet).toBeHidden()

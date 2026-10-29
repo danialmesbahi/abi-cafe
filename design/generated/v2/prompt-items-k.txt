@@ -1,0 +1,10 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (they are the official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, occasional warm accents (red #d8412f, amber, coffee browns where the subject needs them), subtle risograph print texture, charming and artistic, no gradients, no photorealism, no text, no letters, no logos anywhere.
+Draw each as ONE single object (a drink, or a dish on its own plate, bowl or tray), centered, three-quarter view from slightly above, on a FULLY TRANSPARENT background (PNG with alpha channel, no backdrop, no floor), square 1024x1024, the object filling about 72% of the canvas height, identical scale and viewpoint across the whole set so they look like one family. A very soft small contact shadow directly under the object is allowed. Nothing else in the frame.
+Generate these images, one file per item:
+- design/generated/v2/items/iced-chocolate.png : a tall clear glass of iced chocolate milk with ice cubes, chocolate syrup drizzled on the inside of the glass
+- design/generated/v2/items/soda.png : a classic glass bottle of fizzy dark soda next to a tall glass of soda with ice and bubbles, no label, no text
+- design/generated/v2/items/lemonade.png : a tall clear glass of cloudy pale-yellow lemonade with ice, a lemon wheel on the rim and a mint sprig
+- design/generated/v2/items/mojito.png : a tall clear glass of mojito mocktail with crushed ice, lime wedges and lots of muddled mint leaves
+- design/generated/v2/items/watermelon-juice.png : a tall clear glass of bright pink-red watermelon juice with a small watermelon wedge on the rim
+- design/generated/v2/items/orange-juice.png : a tall clear glass of fresh orange juice with an orange half beside it
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images) and make sure the background is transparent. Reply with the list of paths.

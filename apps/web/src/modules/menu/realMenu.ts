@@ -1,3 +1,5 @@
+import fs from 'fs'
+import path from 'path'
 import type { Payload, PayloadRequest } from 'payload'
 import { BEANS_SHELF, REAL_MENU, RETIRED, SYRUP } from './realMenu.data'
 
@@ -8,6 +10,7 @@ type ShelfDoc = { id: number; name?: string; options?: { label: string; extra?: 
  * Puts the café's real menu (realMenu.data.ts) on the site: categories and items by slug, with
  * names, descriptions, prices and versions. It never touches what the manager dresses an item in
  * (picture, taste, tags, status, specials) or a category's look and place; new ones get the data's.
+ * An item without a picture gets its drawing (public/brand/items/<slug>.webp) once there is one.
  * Items no longer on the café's menu are hidden. Safe to run again: the second run changes nothing.
  * Used by the seed, `scripts/real-menu.ts` (a local database) and migration v25 (the server).
  */
@@ -25,6 +28,17 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
   if (syrup) await payload.update({ collection: 'menu-choices', id: syrup.id, data: { options }, ...opts })
   else await payload.create({ collection: 'menu-choices', data: { name: SYRUP.shelf, options, sortOrder: 30 }, ...opts })
   const beans = (await shelf(BEANS_SHELF))?.id
+
+  // the drawings ship in public/: apps/web is the working directory of the seed and of `migrate`
+  const artDir = [path.resolve(process.cwd(), 'public/brand/items'), path.resolve(process.cwd(), 'apps/web/public/brand/items')].find((d) => fs.existsSync(d))
+  const drawn = async (item: Row, slug: string, title: string) => {
+    const file = artDir && path.join(artDir, `${slug}.webp`)
+    if (item.image || !file || !fs.existsSync(file)) return
+    const alt = `تصویرسازی ${title}`
+    const media = (await payload.find({ collection: 'media', where: { alt: { equals: alt } }, limit: 1, ...opts })).docs[0] ?? (await payload.create({ collection: 'media', data: { alt, credit: 'کافه آبی' }, filePath: file, ...opts }))
+    await payload.update({ collection: 'menu-items', id: item.id, data: { image: media.id }, ...opts })
+    log.push(`drawing ${title}`)
+  }
 
   for (const c of REAL_MENU) {
     let cat = await bySlug('menu-categories', c.slug)
@@ -52,10 +66,12 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
       sort += 10
       const found = await bySlug('menu-items', it.slug)
       if (!found) {
-        await payload.create({ collection: 'menu-items', data: { ...data, slug: it.slug, tags: it.tags ?? [], status: 'available' }, ...opts })
+        const made = (await payload.create({ collection: 'menu-items', data: { ...data, slug: it.slug, tags: it.tags ?? [], status: 'available' }, ...opts })) as unknown as Row
         log.push(`item + ${it.title}`)
+        await drawn(made, it.slug, it.title)
         continue
       }
+      await drawn(found, it.slug, it.title)
       // a coffee's bean lines are its versions now: the bean shelf would ask twice
       const choices = ((found.choices as number[] | null) ?? []).filter((id) => !(beans && it.variants?.length && id === beans))
       const same =

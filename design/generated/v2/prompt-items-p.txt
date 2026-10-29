@@ -1,0 +1,8 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (they are the official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, occasional warm accents (red #d8412f, amber, coffee browns where the subject needs them), subtle risograph print texture, charming and artistic, no gradients, no photorealism, no text, no letters, no logos anywhere.
+Draw each as ONE single object (a drink, or a dish on its own plate, bowl or tray), centered, three-quarter view from slightly above, on a FULLY TRANSPARENT background (PNG with alpha channel, no backdrop, no floor), square 1024x1024, the object filling about 72% of the canvas height, identical scale and viewpoint across the whole set so they look like one family. A very soft small contact shadow directly under the object is allowed. Nothing else in the frame.
+Generate these images, one file per item:
+- design/generated/v2/items/alfredo-penne.png : a pasta plate of penne in creamy white alfredo sauce with chicken pieces, mushrooms and parsley
+- design/generated/v2/items/pesto-penne.png : a pasta plate of penne in green pesto sauce with chicken pieces, mushrooms, sun-dried tomatoes and parmesan
+- design/generated/v2/items/chicken-steak.png : a dinner plate with a grilled chicken breast steak in mushroom sauce beside a mound of mashed potato
+- design/generated/v2/items/lasagna.png : a square portion of lasagna on a plate showing layers of pasta, minced meat sauce and bubbling melted cheese
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images) and make sure the background is transparent. Reply with the list of paths.

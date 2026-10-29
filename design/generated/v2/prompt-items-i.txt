@@ -1,0 +1,10 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (they are the official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, occasional warm accents (red #d8412f, amber, coffee browns where the subject needs them), subtle risograph print texture, charming and artistic, no gradients, no photorealism, no text, no letters, no logos anywhere.
+Draw each as ONE single object (a drink, or a dish on its own plate, bowl or tray), centered, three-quarter view from slightly above, on a FULLY TRANSPARENT background (PNG with alpha channel, no backdrop, no floor), square 1024x1024, the object filling about 72% of the canvas height, identical scale and viewpoint across the whole set so they look like one family. A very soft small contact shadow directly under the object is allowed. Nothing else in the frame.
+Generate these images, one file per item:
+- design/generated/v2/items/pistachio-saffron-milk.png : a clear glass mug of warm milk tinted pale golden with saffron, topped with crushed green pistachios and a few saffron threads
+- design/generated/v2/items/warm-milk.png : a plain white ceramic mug of warm milk with a little steam
+- design/generated/v2/items/honey-cinnamon-milk.png : a clear glass mug of warm milk with a cinnamon stick in it and a small honey dipper resting beside it
+- design/generated/v2/items/borage.png : a small clear glass teapot of purple-violet borage flower infusion with blue borage petals floating, and a small glass cup
+- design/generated/v2/items/tohfeh.png : a small clear glass teapot of a warm amber herbal infusion with dried flowers and herbs floating, and a small glass cup
+- design/generated/v2/items/vasht.png : a small clear glass teapot of a rosy pink herbal infusion with dried rose buds floating, and a small glass cup
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images) and make sure the background is transparent. Reply with the list of paths.

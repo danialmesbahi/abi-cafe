@@ -11,7 +11,7 @@ type ShelfDoc = { id: number; name?: string; options?: { label: string; extra?: 
  * categories and items by slug with names, descriptions, prices and versions; the «سیروپ» shelf;
  * and nothing else (Dani, 2026-10-29): every other item, category and shelf of choices is deleted,
  * and seasons, specials and ingredient lists that are not the café's are cleared.
- * A category keeps the manager's look and place, an item its picture, tags and status; new ones get
+ * A category keeps the manager's look and place (its name and hours are the café's), an item its picture, tags and status; new ones get
  * the data's. An item without a picture gets its drawing (public/brand/items/<slug>.webp) once there
  * is one, and taste and cup layers only where it has none. Safe to run again: the second run changes nothing.
  * Used by the seed, `scripts/real-menu.ts` (a local database) and migration v25 (the server).
@@ -48,7 +48,12 @@ export async function importRealMenu(payload: Payload, req?: Partial<PayloadRequ
   for (const c of REAL_MENU) {
     let cat = cats.get(c.slug)
     if (cat) {
-      if (cat.title !== c.title) await payload.update({ collection: 'menu-categories', id: cat.id, data: { title: c.title }, ...opts })
+      // its name and when it is served are the café's; its look and place are the manager's
+      const when = { meal: c.meal ?? 'always', servedFrom: c.servedFrom ?? null, servedTo: c.servedTo ?? null }
+      if (cat.title !== c.title || (cat.meal ?? 'always') !== when.meal || (cat.servedFrom ?? null) !== when.servedFrom || (cat.servedTo ?? null) !== when.servedTo) {
+        await payload.update({ collection: 'menu-categories', id: cat.id, data: { title: c.title, ...when }, ...opts })
+        log.push(`category ~ ${c.title}`)
+      }
     } else {
       cat = (await payload.create({
         collection: 'menu-categories',

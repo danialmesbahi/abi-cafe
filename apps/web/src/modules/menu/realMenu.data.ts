@@ -41,6 +41,8 @@ const ROBUSTA = '۳۰/۷۰ روبوستا'
 /** The two bean lines, arabica first at the item's own price (empty: it follows the item's). */
 const lines = (arabica: number, robusta: number): Pick<RealItem, 'price' | 'variants'> => ({ price: arabica, variants: [[ARABICA, null], [ROBUSTA, robusta]] })
 const TEA_ON_US = 'چای مهمان آبی هستی.'
+/** The kitchen's dinner (Dani, 2026-10-29); Restivo gives no hours, so 19:00 until the café closes at 23:00 until the manager sets them. */
+const DINNER = { meal: 'dinner', servedFrom: '19:00', servedTo: '23:00' } as const
 
 export const REAL_MENU: RealCategory[] = [
   {
@@ -221,6 +223,7 @@ export const REAL_MENU: RealCategory[] = [
     emblem: 'plate',
     ink: 'clay',
     order: 100,
+    ...DINNER,
     items: [
       { slug: 'fries', title: 'سیب‌زمینی سرخ‌کرده', latin: 'French Fries', description: 'سیب‌زمینی، ادویه مخصوص، سس گوجه‌فرنگی.', price: 310000, tags: ['hot', 'vegan'] },
       { slug: 'hummus', title: 'دیپ حمص', latin: 'Hummus', description: 'حمص، نان بیروتی.', price: 390000, tags: ['vegan', 'gluten'] },
@@ -235,6 +238,7 @@ export const REAL_MENU: RealCategory[] = [
     emblem: 'bowl',
     ink: 'palm',
     order: 110,
+    ...DINNER,
     items: [
       { slug: 'caesar-grill', title: 'سالاد سزار گریل', latin: 'Grilled Caesar Salad', description: 'فیله مرغ، کاهو، پارمسان، کروتان، سس سزار.', price: 650000, tags: ['dairy', 'gluten'] },
       { slug: 'caesar-crispy', title: 'سالاد سزار سوخاری', latin: 'Crispy Caesar Salad', description: 'فیله مرغ سوخاری، کاهو، پارمسان، کروتان، سس سزار.', price: 690000, tags: ['dairy', 'gluten'] },
@@ -246,6 +250,7 @@ export const REAL_MENU: RealCategory[] = [
     emblem: 'plate',
     ink: 'vermilion',
     order: 120,
+    ...DINNER,
     items: [
       { slug: 'alfredo-penne', title: 'پنه آلفردو', latin: 'Penne Alfredo', description: 'فیله مرغ، قارچ، پارمسان، جعفری، سیر، سس آلفردو.', price: 690000, tags: ['hot', 'dairy', 'gluten'] },
       { slug: 'pesto-penne', title: 'پنه پستو', latin: 'Penne Pesto', description: 'فیله مرغ، قارچ، پارمسان، گوجه خشک، سیر، سس پستو.', price: 690000, tags: ['hot', 'dairy', 'gluten', 'nuts'] },
@@ -257,6 +262,7 @@ export const REAL_MENU: RealCategory[] = [
     emblem: 'plate',
     ink: 'ink',
     order: 130,
+    ...DINNER,
     items: [
       { slug: 'chicken-steak', title: 'استیک مرغ', latin: 'Chicken Steak', description: 'سینه مرغ، پوره سیب‌زمینی، قارچ، سس قارچ.', price: 790000, tags: ['hot', 'dairy'] },
       { slug: 'lasagna', title: 'لازانیا', latin: 'Lasagna', description: 'گوشت چرخ‌کرده، پنیر پیتزا، فلفل‌دلمه، قارچ، سس بشامل.', price: 690000, tags: ['hot', 'dairy', 'gluten'] },

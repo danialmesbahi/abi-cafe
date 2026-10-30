@@ -42,6 +42,23 @@ test.describe('QR → menu', () => {
     await expect(page.getByRole('dialog')).toBeHidden()
   })
 
+  test('closing a popup leaves the page where it was, even after a jump to a category (#tea)', async ({ page }) => {
+    await page.goto('/menu#tea')
+    const open = page.locator(card('latte'))
+    await open.scrollIntoViewIfNeeded()
+    const y = await page.evaluate(() => scrollY)
+    for (const close of ['Escape', 'back'] as const) {
+      await open.click()
+      await expect(page.getByRole('dialog', { name: 'لته کلاسیک' })).toBeVisible()
+      if (close === 'back') await page.goBack()
+      else await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+      // stepping back onto «#tea» once carried the page off to the tea
+      await page.waitForTimeout(800)
+      expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(4)
+    }
+  })
+
   test('Persian-aware search finds items across spelling variants and handles no results', async ({ page }) => {
     await page.goto('/menu')
     await expect(page.getByText(/بخیر/).first()).toBeVisible() // the greeting is set once the page is interactive

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import p from './popups.module.css'
 import s from './dieTable.module.css'
 import { closeIcon } from './popFold'
+import { pushPopupStep } from './popupStep'
 import type { MenuItemVM } from '../queries'
 
 // where the pips sit on a 32-unit face
@@ -97,7 +98,7 @@ export function DieCard({
     if (!d || !open) return
     back.current = document.activeElement as HTMLElement | null
     if (!d.open) d.showModal()
-    if (!history.state?.abiDie) history.pushState({ ...history.state, abiDie: true }, '')
+    if (!history.state?.abiDie) pushPopupStep({ abiDie: true })
     const onPop = () => {
       if (history.state?.abiDie) return
       const then = after.current

@@ -19,6 +19,7 @@ import { centerInk } from '../inkCenter'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
 import { MealGlyph } from './MealGlyph'
+import { pushPopupStep } from './popupStep'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, type TrayStock } from './trayStore'
@@ -157,7 +158,7 @@ export function MenuExperience({
         : document.querySelector<HTMLElement>(`article[data-slug="${CSS.escape(slug)}"] button[aria-haspopup]`)
       const url = new URL(location.href)
       url.searchParams.set('item', slug)
-      history.pushState({ ...history.state, abiItem: slug }, '', url)
+      pushPopupStep({ abiItem: slug }, url)
       setOpenSlug(slug)
       track('menu_item_open', { slug, title: it.title, category: it.categorySlug, via })
     },

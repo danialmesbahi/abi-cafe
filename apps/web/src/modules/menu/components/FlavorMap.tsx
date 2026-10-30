@@ -10,6 +10,7 @@ import { hasMeat, hourFa, type MealNow } from '../mood'
 import type { MenuItemVM } from '../queries'
 import { ItemRow } from './ItemRow'
 import { MealGlyph } from './MealGlyph'
+import { pushPopupStep } from './popupStep'
 import rowStyles from './itemRow.module.css'
 import styles from './flavorMap.module.css'
 
@@ -151,7 +152,7 @@ export function FlavorMap(props: Props) {
   // and given back to the key when it closes
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null
-    if (!history.state?.abiMap) history.pushState({ ...history.state, abiMap: true }, '')
+    if (!history.state?.abiMap) pushPopupStep({ abiMap: true })
     const onPop = () => {
       if (!history.state?.abiMap) onClose()
     }

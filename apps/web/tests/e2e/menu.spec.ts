@@ -198,30 +198,33 @@ test.describe('the item sheet', () => {
   })
 })
 test.describe('flavour map (ask the barista)', () => {
-  test('a page of its own: three answers, three drinks at a time, back to a question, open a drink, the phone\'s back closes it', async ({ page }) => {
+  test('a page of its own: a drink, its three answers, three drinks at a time, back to a question, open a drink, the phone\'s back closes it', async ({ page }) => {
     await page.goto('/menu')
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
-    await page.getByRole('button', { name: /چی بنوشم|از باریستا بپرس/ }).filter({ visible: true }).first().click()
+    await page.getByRole('button', { name: /چی سفارش بدم|چی بنوشم/ }).filter({ visible: true }).first().click()
     const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
     await expect(map).toBeVisible()
-    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۳' })).toBeVisible()
+    // first what you'd like: a drink or one of the kitchen's meals
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۴' })).toBeVisible()
+    await expect(map.getByRole('button', { name: /^صبحانه/ })).toBeVisible()
+    await map.getByRole('button', { name: /^نوشیدنی/ }).click()
 
     await map.getByRole('button', { name: /^گرم/ }).click()
-    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۳ از ۴' })).toBeVisible()
     // back a question, the answer kept, then on
     await map.getByRole('button', { name: 'سؤال قبل' }).click()
-    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۳' })).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۴' })).toBeVisible()
     await map.getByRole('button', { name: /^گرم/ }).click()
     await map.getByRole('button', { name: /بیدارم کن/ }).click()
-    await expect(map.getByRole('img', { name: 'سؤال ۳ از ۳' })).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۴ از ۴' })).toBeVisible()
     await expect(map.getByText(/قوی، حتماً/)).toBeVisible()
     await map.getByRole('button', { name: /^تلخ/ }).click()
 
     const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
     await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(espresso|americano)$/)
     await expect(deck.getByRole('listitem')).toHaveCount(3)
-    // only drinks: a cake has a sweetness too, but «چی بنوشم؟» never offers it
+    // only drinks: a cake has a sweetness too, but it is not a drink
     await expect(deck).not.toContainText(/کیک|کوکی/)
     // the three stand on his counter, and their drawings really load
     const onCounter = map.getByRole('list', { name: 'روی پیشخوان' }).getByRole('button', { name: /^دیدن «(اسپرسو|آمریکانو)»$/ }).first()
@@ -233,7 +236,7 @@ test.describe('flavour map (ask the barista)', () => {
 
     // an answer stays as a chip that takes you back to its question, the others kept
     await map.getByRole('button', { name: 'عوض کردن «گرم»' }).click()
-    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۳' })).toBeVisible()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۴' })).toBeVisible()
     await map.getByRole('button', { name: /^خنک/ }).click()
     await expect(deck.locator('article').first()).toHaveAttribute('data-slug', 'iced-americano')
 
@@ -245,5 +248,31 @@ test.describe('flavour map (ask the barista)', () => {
     await page.goBack()
     await expect(map).toBeHidden()
     await expect(page).toHaveURL(/\/menu/)
+  })
+
+  test('a meal: meat or not and how hungry, then the meal\'s own items', async ({ page }) => {
+    await page.goto('/menu')
+    await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
+    await page.getByRole('button', { name: /چی سفارش بدم/ }).filter({ visible: true }).first().click()
+    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    await map.getByRole('button', { name: /^شام/ }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
+    await expect(map.getByText(/شام، عالیه/)).toBeVisible()
+    await map.getByRole('button', { name: /^با گوشت/ }).click()
+    await map.getByRole('button', { name: /حسابی سیرم کن/ }).click()
+
+    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    // the dinner's fullest plate with meat first, and never a drink or a breakfast
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', 'chicken-steak')
+    await expect(deck).not.toContainText(/املت|لته|دیپ|سیب‌زمینی سرخ‌کرده/)
+    // a changed «what» starts its own questions afresh
+    await map.getByRole('button', { name: 'عوض کردن «شام»' }).click()
+    await map.getByRole('button', { name: /^صبحانه/ }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
+    await map.getByRole('button', { name: /^گیاهی/ }).click()
+    await map.getByRole('button', { name: /یه چیز سبک/ }).click()
+    // the lightest breakfasts (one with its drawing goes before one still waiting for it)
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(fried-eggs|lentil-soup|bean-stew)$/)
+    await expect(deck).not.toContainText(/ژامبون|سوسیس/)
   })
 })

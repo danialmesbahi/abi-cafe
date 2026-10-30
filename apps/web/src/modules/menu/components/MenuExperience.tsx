@@ -18,6 +18,7 @@ import { SeasonTile } from './SeasonFeature'
 import { centerInk } from '../inkCenter'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
+import { MealGlyph } from './MealGlyph'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, type TrayStock } from './trayStore'
@@ -573,7 +574,7 @@ export function MenuExperience({
       ))}
     </div>
   )
-  // «چی بنوشم؟» (the flavour map's key): the guest's own question, and Bozorgmehr (the café's owner) who
+  // «چی سفارش بدم؟» («چی بنوشم؟» without the kitchen's meals; the flavour map's key): the guest's own question, and Bozorgmehr (the café's owner) who
   // answers it (FlavorMap) looking out of the key
   const baristaFace = (
     <img src="/brand/flavor/bozorgmehr-v8-face.webp" alt="" width={160} height={160} decoding="async" className={styles.baristaFace} />
@@ -756,8 +757,8 @@ export function MenuExperience({
             <button type="button" className="btn btn--ghost" aria-pressed={view === 'map'} onClick={toggleMap}>
               {baristaFace}
               <span className={styles.askWords}>
-                چی بنوشم؟
-                <small>بزرگمهر دو سؤال می‌پرسه</small>
+                {meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'}
+                <small>{meals.length ? ['نوشیدنی', ...meals.map((m) => m.label)].join('، ').replace(/، ([^،]+)$/, ' یا $1') : 'بزرگمهر سه سؤال می‌پرسه'}</small>
               </span>
             </button>
             <button
@@ -817,7 +818,19 @@ export function MenuExperience({
       )}
 
       {view === 'map' && (
-        <FlavorMap items={items} emblemOf={emblemOf} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'map')} onAdd={quickAdd} onClose={closeMap} />
+        <FlavorMap
+          items={items}
+          meals={meals}
+          emblemOf={emblemOf}
+          closedOf={(it) => {
+            const m = groupOf.get(it.categorySlug)?.meal
+            return m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined
+          }}
+          showPrices={settings.showPrices}
+          onOpen={(s) => openItem(s, 'map')}
+          onAdd={quickAdd}
+          onClose={closeMap}
+        />
       )}
 
       {!searching && (
@@ -1066,7 +1079,7 @@ export function MenuExperience({
           {hasAnyItems && (
             <button type="button" className={`btn btn--ghost btn--round ${styles.dockKey}`} aria-pressed={view === 'map'} onClick={toggleMap}>
               {baristaFace}
-              <span className="sr-only">چی بنوشم؟ از بزرگمهر بپرس</span>
+              <span className="sr-only">{meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'} از بزرگمهر بپرس</span>
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} />
@@ -1142,34 +1155,6 @@ function MoodGlyph({ mood }: { mood: Mood }) {
     <svg {...p} stroke="none">
       <ellipse cx="12" cy="12" rx="6" ry="8.5" fill="currentColor" />
       <path d="M11 4.5c3 3-1.5 8 1.8 15" stroke="var(--paper)" strokeWidth="1.6" fill="none" />
-    </svg>
-  )
-}
-
-/** A meal's sign: the sun on the horizon (breakfast), a bowl (lunch), the moon over a plate (dinner). */
-function MealGlyph({ meal }: { meal: Meal }) {
-  const p = { width: 32, height: 32, viewBox: '0 0 40 40', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, 'aria-hidden': true }
-  if (meal === 'breakfast')
-    return (
-      <svg {...p}>
-        <path d="M6 27h28M12 27a8 8 0 0 1 16 0M20 10v4M9 15l3 3M31 15l-3 3" />
-      </svg>
-    )
-  if (meal === 'lunch')
-    return (
-      <svg {...p}>
-        <path d="M7 20h26a13 9 0 0 1-26 0zM13 33h14M17 14c-1.5-2 1.5-3 0-5M23 14c-1.5-2 1.5-3 0-5" />
-      </svg>
-    )
-  if (meal === 'always')
-    return (
-      <svg {...p}>
-        <path d="M9 17h18v6a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8zM27 19h2a3 3 0 0 1 0 6h-2M15 12c-1.5-2 1.5-3 0-5M21 12c-1.5-2 1.5-3 0-5" />
-      </svg>
-    )
-  return (
-    <svg {...p}>
-      <path d="M27 21a8 8 0 0 1-10-10 8 8 0 1 0 10 10zM7 33h26M12 33c0-4 3-6 8-6s8 2 8 6" />
     </svg>
   )
 }

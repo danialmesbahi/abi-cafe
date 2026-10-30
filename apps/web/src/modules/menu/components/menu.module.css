@@ -70,7 +70,7 @@
 .tools {
   grid-area: tools;
   display: grid;
-  /* the die keeps its own short width; «چی بنوشم؟» and its line take the rest */
+  /* the die keeps its own short width; «چی سفارش بدم؟» and its line take the rest */
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.6rem;
   margin-block-start: 0.9rem;
@@ -88,7 +88,7 @@
   color: var(--cream);
 }
 /* the keys stay paper and their signs carry the colour: a white die in three-quarter view (its lit
-   top, two sky sides, a saffron pip on top), and for «چی بنوشم؟» the barista's own face */
+   top, two sky sides, a saffron pip on top), and for «چی سفارش بدم؟» the barista's own face */
 .dieTop {
   fill: var(--bone);
 }
@@ -716,7 +716,7 @@
     width: 28px;
     height: 28px;
   }
-  /* «چی بنوشم؟» on the dock: the barista's face fills the round key inside its navy rim */
+  /* «چی سفارش بدم؟» on the dock: the barista's face fills the round key inside its navy rim */
   .dockKey.dockKey:has(.baristaFace) {
     overflow: hidden;
     padding: 0;

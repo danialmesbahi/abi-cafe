@@ -459,12 +459,16 @@ Four materials, each with one job and one share of a screen:
   becomes a big card to show the barista. The **flavour map** («از بزرگمهر بپرس») is Bozorgmehr, the café's owner
   and the face of its brand, behind the stone counter (straw boater, black square glasses, red
   elephant shirt; his face traced from his own photo, so it is truly him, from `design/references/17–20`;
-  two 3:2 poses with an empty countertop, `brand/flavor/bozorgmehr-v8-*`). The «چی بنوشم؟» key opens
+  two 3:2 poses with an empty countertop, `brand/flavor/bozorgmehr-v8-*`). The «چی سفارش بدم؟» key
+  («چی بنوشم؟» when the menu has no kitchen meals) opens
   it as a page of its own over the menu (a phone-wide panel on a desktop), a step in the history: its
-  ×, Esc or the phone's back close it and the menu is where it was. He asks three questions in a
-  speech bubble under him, each answered with one tap on a big key at the thumb (hot or cold, how
-  strong, how sweet; three dots for the step, «سؤال قبل»), then sets the three closest drinks
-  (drinks only, never food) on his counter; under his line come what you said (chips back to each
+  ×, Esc or the phone's back close it and the menu is where it was. He asks his questions in a
+  speech bubble under him, each answered with one tap on a big key at the thumb (a dot for each step,
+  «سؤال قبل»): first what you'd like, a drink or one of the kitchen's meals (breakfast, dinner, each
+  with its hours and its own sign); a drink then goes hot or cold, how strong, how sweet; a meal goes
+  meat or not (read from its words, an egg is not meat) and how hungry (where its price stands in that
+  meal). Then he sets the three closest of that kind on his counter (a meal out of its hours: he says
+  when it is served, and its rows say so, as on the menu); under his line come what you said (chips back to each
   question) and the same three as the menu's own rows, and «سه تای دیگه» (of the closest nine). A die for the undecided.
   **The menu's windows are pieces of the table** («تکه‌ای از میز», `popups.module.css`): the item,
   the die's pick and the tray share one base. On top, the hero's own gingham cloth with its lace

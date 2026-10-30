@@ -319,6 +319,18 @@
 .marks[data-mark='half'] {
   color: var(--abi-900);
 }
+.marks[data-mark='always'],
+.marks[data-mark='leaf'] {
+  color: var(--abi-700);
+}
+.marks[data-mark='breakfast'],
+.marks[data-mark='lunch'],
+.marks[data-mark='meat'] {
+  color: var(--saffron);
+}
+.marks[data-mark='dinner'] {
+  color: var(--abi-900);
+}
 .link {
   justify-self: center;
   min-height: var(--tap);

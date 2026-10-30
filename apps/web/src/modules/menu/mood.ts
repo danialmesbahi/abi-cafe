@@ -1,6 +1,7 @@
 /**
  * «حال‌وهوا»: how a guest says what they feel like, read only from the menu's own data
- * (hot/cold tags, caffeine, sweetness and strength): never invented. And the kitchen's meals:
+ * (hot/cold tags, caffeine, sweetness and strength; for the kitchen's meals, meat or not, from the
+ * dish's own words): never invented. And the kitchen's meals:
  * which ones are being served at this minute in Bushehr. Plain module (no React, no zod):
  * shared by the menu client and its tests.
  */
@@ -13,6 +14,8 @@ export const MOODS = [
   { value: 'calm', label: 'بی‌کافئین', words: ['بی کافئین', 'بیکافئین', 'بدون کافئین', 'کافئین'] },
   { value: 'sweet', label: 'شیرین', words: ['شیرین', 'شکلات'] },
   { value: 'strong', label: 'قوی', words: ['قوی', 'تلخ', 'پررنگ'] },
+  { value: 'veg', label: 'گیاهی', words: ['گیاهی', 'بی گوشت', 'وگان'] },
+  { value: 'meat', label: 'با گوشت', words: ['گوشت', 'گوشتی'] },
 ] as const
 export type Mood = (typeof MOODS)[number]['value']
 
@@ -23,7 +26,19 @@ export function fits(i: MenuItemVM, m: Mood): boolean {
   if (m === 'hot') return i.temp === 'hot'
   if (m === 'calm') return i.tags.includes('caffeine-free')
   if (m === 'sweet') return (i.sweetness ?? 0) >= 5
+  // a meal's dish only: every drink is meatless, so «گیاهی» would be the whole bar
+  if (m === 'veg') return Boolean(i.meal) && !hasMeat(i)
+  if (m === 'meat') return Boolean(i.meal) && hasMeat(i)
   return (i.strength ?? 0) >= 6
+}
+
+/** Meat in it, read from its name, its line and its ingredients (an egg is not meat); a «بی‌گوشت» or
+ *  vegan tag from the manager settles it, since not every item carries the tag. */
+const MEAT_WORDS = new Set(['مرغ', 'ژامبون', 'بیکن', 'سوسیس', 'کالباس', 'گوشت', 'استیک', 'ماهی', 'میگو', 'تن', 'بوقلمون', 'پپرونی', 'همبرگر'])
+export function hasMeat(i: Pick<MenuItemVM, 'tags' | 'title' | 'description' | 'ingredients'>): boolean {
+  if (i.tags.includes('vegetarian') || i.tags.includes('vegan')) return false
+  const words = [i.title, i.description ?? '', ...i.ingredients].join(' ').replace(/تخم[\s\u200c]?مرغ|بی[\s\u200c]?گوشت/g, '')
+  return words.split(/[\s\u200c،,.()]+/).some((w) => MEAT_WORDS.has(w))
 }
 export const fitsAll = (i: MenuItemVM, moods: readonly Mood[]) => moods.every((m) => fits(i, m))
 

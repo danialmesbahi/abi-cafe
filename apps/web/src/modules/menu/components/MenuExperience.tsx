@@ -566,7 +566,9 @@ export function MenuExperience({
   )
   const moodChips = (
     <div className={styles.moods} role="group" aria-label="حال‌وهوا">
-      {MOODS.map((m) => (
+      {/* only the moods something served now fits (never a dead end): «گیاهی» and «با گوشت» come with a
+          meal in its hours; one still pressed stays, to be let go */}
+      {MOODS.filter((m) => moods.includes(m.value) || items.some((i) => !closedSlugs.has(i.categorySlug) && fits(i, m.value))).map((m) => (
         <button key={m.value} type="button" className={`toggle ${styles.mood}`} aria-pressed={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
           <MoodGlyph mood={m.value} />
           {m.label}
@@ -696,7 +698,7 @@ export function MenuExperience({
               type="search"
               inputMode="search"
               enterKeyHint="search"
-              placeholder="دلت چی می‌خواد؟ لته، زعفران…"
+              placeholder={meals.length ? 'دلت چی می‌خواد؟ لته، املت، پاستا…' : 'دلت چی می‌خواد؟ لته، زعفران…'}
               autoComplete="off"
               defaultValue=""
               onChange={(e) => {
@@ -1149,6 +1151,22 @@ function MoodGlyph({ mood }: { mood: Mood }) {
       <svg {...p}>
         <rect x="5" y="7" width="11" height="11" rx="2" />
         <path d="M5 7l3-3h11v11l-3 3M16 7l3-3" />
+      </svg>
+    )
+  if (mood === 'veg')
+    return (
+      <svg {...p}>
+        <path d="M5 19C5 10 10.5 5 19 5c0 8.5-5 14-14 14z" />
+        <path d="M5 19l8-8" opacity=".6" />
+      </svg>
+    )
+  if (mood === 'meat')
+    return (
+      <svg {...p}>
+        <ellipse cx="14.5" cy="9.5" rx="5.5" ry="4.5" transform="rotate(-45 14.5 9.5)" />
+        <path d="M10.5 13.5l-4.5 4.5" />
+        <circle cx="5.2" cy="17" r="1.5" />
+        <circle cx="7" cy="18.8" r="1.5" />
       </svg>
     )
   return (

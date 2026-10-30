@@ -17,7 +17,7 @@ import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
 import { SkinPicker } from './SkinPicker'
 import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/menu/skins'
-import type { Ink } from '@/modules/menu/constants'
+import type { Ink, Meal } from '@/modules/menu/constants'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
@@ -1133,7 +1133,7 @@ function ItemPanel({
   const where = [
     (isNew ? d.status : status) === 'hidden' ? 'پنهان است؛ مهمان‌ها نمی‌بینندش' : null,
     category && `منوی ${MEAL_TABS.find((t) => t.k === (category.meal || 'always'))?.label}، دسته «${category.title}»`,
-    ...MOODS.filter((m) => fits(vm, m.value)).map((m) => `زیر «${m.label}»`),
+    ...MOODS.filter((m) => fits({ ...vm, meal: category?.meal && category.meal !== 'always' ? (category.meal as Exclude<Meal, 'always'>) : undefined }, m.value)).map((m) => `زیر «${m.label}»`),
     (vm.isSpecial || vm.isRecommended) && 'در «پیشنهاد این ساعت»',
     vm.strength !== null && vm.sweetness !== null ? 'روی نقشه طعم' : 'هنوز روی نقشه طعم نیست',
     phase === 'live' && 'در «فقط این فصل» و صفحه اول',

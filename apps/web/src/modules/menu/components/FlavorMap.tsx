@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
 import type { Pick } from '../choices'
 import type { Emblem as EmblemKey, Meal } from '../constants'
-import { hourFa, type MealNow } from '../mood'
+import { hasMeat, hourFa, type MealNow } from '../mood'
 import type { MenuItemVM } from '../queries'
 import { ItemRow } from './ItemRow'
 import { MealGlyph } from './MealGlyph'
@@ -386,15 +386,6 @@ export function FlavorMap(props: Props) {
     </div>,
     document.body,
   )
-}
-
-/** Meat in it, read from its name, its line and its ingredients (an egg is not meat); a «بی‌گوشت» or
- *  vegan tag from the manager settles it, since not every item carries the tag. */
-const MEAT_WORDS = new Set(['مرغ', 'ژامبون', 'بیکن', 'سوسیس', 'کالباس', 'گوشت', 'استیک', 'ماهی', 'میگو', 'تن', 'بوقلمون', 'پپرونی', 'همبرگر'])
-function hasMeat(i: MenuItemVM): boolean {
-  if (i.tags.includes('vegetarian') || i.tags.includes('vegan')) return false
-  const words = [i.title, i.description ?? '', ...i.ingredients].join(' ').replace(/تخم[\s\u200c]?مرغ|بی[\s\u200c]?گوشت/g, '')
-  return words.split(/[\s\u200c،,.()]+/).some((w) => MEAT_WORDS.has(w))
 }
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -385,9 +385,11 @@ Four materials, each with one job and one share of a screen:
   A search started far down the page brings its results up under the bar. On a desktop
   (from 1000px) it is a side menu on the start side (the right) that stays beside the menu while
   the page scrolls (it scrolls on its own if taller than the screen), the categories as a list
-  with their counts. In it: «دلت چی می‌خواد؟» (the search, `.input--slot`) with the die beside it
+  with their counts. In it: «دلت چی می‌خواد؟» (the search, `.input--slot`; its hint names a drink and the meals' dishes, «لته، املت، پاستا…») with the die beside it
   (a round ghost `.btn`, like the dock's keys), «یا بگو چه حالی داری:» and the moods (`.toggle` keys: خنک، داغ، بی‌کافئین،
-  شیرین، قوی, each with its little drawing, read from the menu's own data; they add up) with the
+  شیرین، قوی, and for the kitchen's dishes گیاهی، با گوشت (meat read from the dish's words), each with
+  its little drawing, read from the menu's own data; they add up; a mood shows only while something
+  served now fits it, so «گیاهی» comes with a meal in its hours) with the
   flavour map at the end (a dashed toggle), then the meals' track and the categories under a
   painted dashed rule (the one you are reading a navy pill). With moods on, the menu follows at once: «۵ مورد خنک و شیرین •
   پاک کردن», each category keeps its matches (their moods under the name) and folds the rest into

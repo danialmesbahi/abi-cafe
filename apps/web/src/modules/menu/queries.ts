@@ -29,6 +29,8 @@ export interface MenuItemVM {
   specialNote?: string
   image?: { src: string; thumb: string; alt: string; width: number; height: number; blur?: string }
   categorySlug: string
+  /** the kitchen's meal its category is served at; none: the café's own menu */
+  meal?: Exclude<Meal, 'always'>
   strength: number | null
   sweetness: number | null
   layers: { ingredient: Ingredient; share: number }[]
@@ -78,7 +80,7 @@ export function toChoicesVM(shelves: MenuItem['choices'], today = tehranDate()):
     .filter((g) => g.options.length > 0)
 }
 
-function toItemVM(i: MenuItem, categorySlug: string, dress: Skin = 'house'): MenuItemVM {
+function toItemVM(i: MenuItem, categorySlug: string, dress: Skin = 'house', meal?: Meal | null): MenuItemVM {
   const img = asMedia(i.image)
   return {
     id: String(i.id),
@@ -109,6 +111,7 @@ function toItemVM(i: MenuItem, categorySlug: string, dress: Skin = 'house'): Men
           }
         : undefined,
     categorySlug,
+    ...(meal && meal !== 'always' ? { meal } : {}),
     strength: i.strength ?? null,
     sweetness: i.sweetness ?? null,
     layers: (i.layers ?? []).map((l) => ({ ingredient: l.ingredient as Ingredient, share: l.share })),
@@ -147,7 +150,7 @@ export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategory
     ink: (c.ink ?? 'clay') as Ink,
     skin,
     notes: (c.notes ?? []).map((n) => ({ title: n.title, body: n.body })),
-    items: (byCat.get(String(c.id)) ?? []).map((i) => toItemVM(i, c.slug ?? String(c.id), skin)),
+    items: (byCat.get(String(c.id)) ?? []).map((i) => toItemVM(i, c.slug ?? String(c.id), skin, (c as { meal?: Meal }).meal)),
     meal: ((c as { meal?: Meal }).meal ?? 'always') as Meal,
     servedFrom: (c as { servedFrom?: string | null }).servedFrom || undefined,
     servedTo: (c as { servedTo?: string | null }).servedTo || undefined,

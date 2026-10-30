@@ -15,6 +15,7 @@ import { Steam } from './CupArt'
 import { SeasonLayer } from './SeasonLayer'
 import { closeIcon } from './popFold'
 import { useDragRail } from './dragRail'
+import { ITEM_ART } from './itemArt'
 import p from './popups.module.css'
 import s from './itemSheet.module.css'
 import themes from './seasonThemes.module.css'
@@ -60,6 +61,8 @@ export function ItemSheet({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
+  // the address of the sharp drawing that has landed (the row's picture under it then goes)
+  const [sharp, setSharp] = useState('')
   // per row: the option picked, or -1 while the guest has not chosen (a row of one is its own answer)
   const [picks, setPicks] = useState<number[]>([])
   const [hint, setHint] = useState<string | null>(null)
@@ -245,11 +248,16 @@ export function ItemSheet({
         <div className={p.bar}>
           <span className={p.handle} aria-hidden="true" />
         </div>
-        <div className={`${p.art} ${s.art}`} ref={artRef} data-tide-on="ink">
+        <div className={`${p.art} ${s.art}`} ref={artRef} data-tide-on="ink" data-sharp={(item.image && sharp === item.image.src) || undefined}>
           {item.season && <SeasonLayer theme={item.season.theme} piece="back" className={s.back} />}
           {item.temp === 'hot' && <Steam />}
           {item.image ? (
-            <Image src={item.image.src} alt={item.image.alt} width={600} height={600} sizes="(min-width: 900px) 360px, 70vw" loading="eager" fetchPriority="high" />
+            <>
+              {/* the row's own picture (itemArt.ts), already on the phone: the drawing is there the
+                  moment the sheet opens, and the sharper one settles over it without a wait */}
+              <Image className={s.under} src={item.image.src} alt="" {...ITEM_ART} loading="eager" aria-hidden="true" />
+              <Image src={item.image.src} alt={item.image.alt} width={360} height={360} loading="eager" fetchPriority="high" data-over onLoad={() => setSharp(item.image!.src)} />
+            </>
           ) : (
             <span className={p.emblem}>{category && <Emblem name={category.emblem} size={110} />}</span>
           )}

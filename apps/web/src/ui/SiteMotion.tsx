@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'react'
 
 /** Pictures that may arrive late: lazy ones (the site), or every one but a high-priority one (the staff rooms),
  *  and, eager or not, a media-library picture or one a component marks with data-tide-on (on it, or on the
- *  frame around it): those hold their box with the skeleton until they land. */
-const MARKED = '[data-tide-on] img, img[data-tide-on], img[src*="api/media"]:not([fetchpriority="high"]), img[src*="api%2Fmedia"]:not([fetchpriority="high"])'
+ *  frame around it): those hold their box with the skeleton until they land. A sharper picture laid over
+ *  one already there (data-over: the item sheet's drawing over the row's) never waits. */
+const MARKED = '[data-tide-on] img:not([data-over]), img[data-tide-on], img[src*="api/media"]:not([fetchpriority="high"]), img[src*="api%2Fmedia"]:not([fetchpriority="high"])'
 const LAZY = `img[loading="lazy"], ${MARKED}`
 const ANY = `img:not([fetchpriority="high"]), ${MARKED}`
 /** Blocks that rise into view, and lists whose rows rise one after another. */

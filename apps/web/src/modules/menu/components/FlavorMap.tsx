@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { ITEM_ART } from './itemArt'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
@@ -299,7 +300,7 @@ export function FlavorMap(props: Props) {
                   it.image && (
                     <li key={it.slug} style={{ ['--k' as string]: k }}>
                       <button type="button" className={styles.onCounter} onClick={() => props.onOpen(it.slug)} aria-label={`دیدن «${it.title}»`}>
-                        <Image className={styles.onCounterArt} src={it.image.src} alt="" width={200} height={200} sizes="96px" />
+                        <Image className={styles.onCounterArt} src={it.image.src} alt="" {...ITEM_ART} />
                       </button>
                     </li>
                   ),

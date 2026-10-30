@@ -8,6 +8,7 @@ import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import { needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
+import { ITEM_ART } from './itemArt'
 import { skinVars } from '../skins'
 import { ChoicePop } from './ChoicePop'
 import { setQty, useTray } from './trayStore'
@@ -82,7 +83,7 @@ export const ItemRow = memo(function ItemRow({
         <button type="button" className={styles.hit} aria-haspopup="dialog" onClick={() => onOpen(item.slug)}>
           <span className={styles.art} data-fly data-tide-on="ink">
             {item.image ? (
-              <Image src={item.image.src} alt="" width={240} height={240} sizes="(min-width: 1000px) 200px, 160px" loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget, { middle: true })} />
+              <Image src={item.image.src} alt="" {...ITEM_ART} loading={eager ? 'eager' : 'lazy'} className={styles.img} onLoad={(e) => centerInk(e.currentTarget, { middle: true })} />
             ) : (
               <span className={styles.emblem}>
                 <Emblem name={emblem} size={34} />

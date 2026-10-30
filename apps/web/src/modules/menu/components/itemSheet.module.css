@@ -118,6 +118,16 @@
   opacity: 1;
   transform: none;
 }
+/* the row's own drawing waits under the sharper one in the same square, and goes once that has
+   landed, so the two shadows never darken each other */
+.art .under {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.art[data-sharp] .under {
+  visibility: hidden;
+}
 
 /* ─── the card: one paper, one column */
 .paper {

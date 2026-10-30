@@ -16,6 +16,7 @@ import { HourPicks } from './HourPicks'
 import { MenuHero, type Daypart } from './MenuHero'
 import { SeasonTile } from './SeasonFeature'
 import { centerInk } from '../inkCenter'
+import { DISC_ART, ITEM_ART } from './itemArt'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
 import { MealGlyph } from './MealGlyph'
@@ -628,7 +629,7 @@ export function MenuExperience({
         }}
       >
         <span className={styles.catDisc} aria-hidden="true" data-tide-on="ink">
-          {art ? <Image src={art.src} alt="" width={96} height={96} sizes="32px" /> : <Emblem name={c.emblem} size={22} />}
+          {art ? <Image src={art.src} alt="" {...DISC_ART} /> : <Emblem name={c.emblem} size={22} />}
         </span>
         <span>{c.title}</span>
         <span className={styles.catCount}>{toFaDigits(n)}</span>
@@ -903,7 +904,7 @@ export function MenuExperience({
                       label={it.season!.label}
                       lastDay={it.season!.lastDay}
                       drawn={Boolean(it.image)}
-                      art={it.image ? <Image src={it.image.src} alt="" width={200} height={200} sizes="84px" onLoad={(e) => centerInk(e.currentTarget, { middle: true })} /> : <Emblem name={emblemOf(it)} size={28} />}
+                      art={it.image ? <Image src={it.image.src} alt="" {...ITEM_ART} onLoad={(e) => centerInk(e.currentTarget, { middle: true })} /> : <Emblem name={emblemOf(it)} size={28} />}
                       onOpen={() => openItem(it.slug, 'season')}
                     />
                   </li>
@@ -983,7 +984,7 @@ export function MenuExperience({
                   {/* the category's own little drawing standing alone beside its name, a hairline running on to how many, its line under the name */}
                   <header className={styles.sectionHead}>
                     <span className={styles.sectionArt} aria-hidden="true" data-tide-on="ink">
-                      {railArt(c) ? <Image src={railArt(c)!.src} alt="" width={96} height={96} sizes="44px" /> : <Emblem name={c.emblem} size={26} />}
+                      {railArt(c) ? <Image src={railArt(c)!.src} alt="" {...DISC_ART} /> : <Emblem name={c.emblem} size={26} />}
                     </span>
                     <h2 id={`h-${c.slug}`} className={`display ${styles.sectionTitle}`}>
                       {c.title}

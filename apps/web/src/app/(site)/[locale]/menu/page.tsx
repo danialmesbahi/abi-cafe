@@ -8,6 +8,7 @@ import { storiesForItems, storyTexts } from '@/modules/content/mentions'
 import { offSections } from '@/modules/engine/server'
 import { menuHighlights } from '@/modules/menu/highlights'
 import { getMenu } from '@/modules/menu/queries'
+import { itemPath } from '@/modules/menu/itemPage'
 
 const MEAL_LABEL = Object.fromEntries(MEALS.map((m) => [m.value, m.label])) as Record<(typeof MEALS)[number]['value'], string>
 
@@ -57,8 +58,8 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
           '@type': 'MenuItem',
           name: i.title,
           alternateName: i.latinName,
-          // opens this item's own card on the menu, so an answer can point straight at it
-          url: absolute(`/menu?item=${encodeURIComponent(i.slug)}`),
+          // the item's own page (menu/[slug]), so a search or an answer can point straight at it
+          url: absolute(itemPath(i.slug)),
           description: i.description,
           image: i.image ? absolute(i.image.src) : undefined,
           suitableForDiet: i.tags.includes('vegan') ? 'https://schema.org/VeganDiet' : undefined,

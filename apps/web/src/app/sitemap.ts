@@ -3,6 +3,7 @@ import type { CollectionSlug, GlobalSlug, Where } from 'payload'
 import { getPayloadClient } from '@/lib/payload'
 import { absolute } from '@/lib/site'
 import { getMenu } from '@/modules/menu/queries'
+import { itemPath } from '@/modules/menu/itemPage'
 import { offSections } from '@/modules/engine/server'
 import { sectionOfPath } from '@/modules/engine/sections'
 
@@ -66,6 +67,16 @@ async function everything(): Promise<MetadataRoute.Sitemap> {
     const menu = newest(menuItems, menuCats, settings)
     return [
       ...base({ home: newest(home, settings, menu, journal), menu, journal, voices, about: settings }, menuImages),
+      // each item's own page, with its drawing: «چای کرک» or «املت خرما» in search leads to it
+      ...(menuNow?.categories ?? []).flatMap((c) =>
+        c.items.map((i) => ({
+          url: absolute(itemPath(i.slug)),
+          lastModified: menu,
+          changeFrequency: 'weekly' as const,
+          priority: 0.6,
+          images: i.image ? [i.image.src.startsWith('http') ? i.image.src : absolute(i.image.src)] : undefined,
+        })),
+      ),
       ...cats.docs.map((c) => ({ url: absolute(`/journal/category/${c.slug}`), lastModified: new Date(c.updatedAt), changeFrequency: 'weekly' as const, priority: 0.5 })),
       ...posts.docs.map((p) => {
         const cover = typeof p.cover === 'object' && p.cover?.url ? p.cover.url : null

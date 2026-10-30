@@ -80,6 +80,7 @@ test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
   expect(robots).not.toMatch(/Disallow: \/m\n/) // must not block /menu by prefix
   const sitemap = await (await request.get('/sitemap.xml')).text()
   expect(sitemap).toContain('/menu</loc>')
+  expect(sitemap).toMatch(/\/menu\/[a-z0-9-]+<\/loc>/)
   // the journal is listed only while «موتورخانه» has it on
   if (await isOn('/journal')) expect(sitemap).toContain('/journal/espresso-ratios</loc>')
   else expect(sitemap).not.toContain('/journal')
@@ -90,7 +91,7 @@ test('robots, sitemap, llms.txt, manifest', async ({ request }) => {
   expect(text).toContain('اسپرسو')
   expect(text).toContain('/llms-full.txt')
   const full = await (await request.get('/llms-full.txt')).text()
-  expect(full).toMatch(/\/menu\?item=/)
+  expect(full).toMatch(/\/menu\/[a-z0-9-]+\)/) // each item's own page
   if (await isOn('/journal')) expect(full).toContain('## Journal')
   else expect(full).not.toContain('/journal')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
@@ -117,7 +118,7 @@ test('menu: searchable title, item links and the café price range', async ({ pa
   await expect(page).toHaveTitle(/منوی کافه آبی بوشهر/)
   const data = await ld(page)
   const item = data.find((d) => d['@type'] === 'Menu').hasMenuSection[0].hasMenuItem[0]
-  expect(item.url).toMatch(/\/menu\?item=/)
+  expect(item.url).toMatch(/\/menu\/[a-z0-9-]+$/) // the item's own page (menu/[slug])
   const cafe = data.find((d) => d['@type'] === 'CafeOrCoffeeShop')
   expect(cafe.logo.url).toMatch(/\.png$/)
   if (cafe.priceRange) expect(cafe.priceRange).toMatch(/تومان$/)

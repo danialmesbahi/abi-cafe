@@ -114,6 +114,11 @@ can be extracted behind the same contracts.
   geo, map link), the menu (sections with meal hours, items with picture, vegan tag, prices and
   variants), articles and breadcrumbs. `/llms.txt` is the same facts as plain text for AI engines.
 - `sitemap.xml` gives real `lastmod` dates (newest change of the menu, journal, voices, globals).
+- Every menu item has its own page, `/menu/<slug>` (`app/(site)/[locale]/menu/[slug]`, `ItemPage.tsx`,
+  `modules/menu/itemPage.ts`): its title, price, what is in it, when and where it is served, and its
+  shelf-mates, with its own `MenuItem` JSON-LD. The sitemap, the menu's JSON-LD and `/llms-full.txt` point
+  at these pages; `/menu?item=<slug>` still opens the item's sheet on the menu (choices, tray), and the page
+  hands over to it. They are rebuilt with the menu (`revalidateSite` → `/[locale]/menu/[slug]`).
 - An unrelated «کافه آبی» exists in Shiraz: the café's JSON-LD and `/llms.txt` carry the city in
   its names («کافه آبی بوشهر») and a `disambiguatingDescription` (`NOT_TO_CONFUSE` in `lib/jsonld.tsx`).
 - IndexNow (`lib/indexnow.ts`, key file `public/<key>.txt`): every CMS change that revalidates pages

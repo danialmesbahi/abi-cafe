@@ -8,6 +8,7 @@ import { pingIndexNow } from './indexnow'
 const WARM_DELAY_MS = 1500
 const WARM_TRIES = 25
 const JOURNAL_LISTS = ['/[locale]/journal/page/[n]', '/[locale]/journal/category/[slug]', '/[locale]/journal/category/[slug]/page/[n]']
+const MENU_ITEMS = '/[locale]/menu/[slug]'
 
 /**
  * Asks for a page until the fresh copy is saved. The first ask after a revalidation is answered
@@ -59,6 +60,14 @@ export function revalidateSite(paths: string[], req?: PayloadRequest, { mark = t
   if (paths.includes('/journal')) {
     try {
       for (const route of JOURNAL_LISTS) revalidatePath(route, 'page')
+    } catch {
+      /* outside Next.js runtime */
+    }
+  }
+  // and every item's own page (menu/[slug]) with the menu
+  if (paths.includes('/menu')) {
+    try {
+      revalidatePath(MENU_ITEMS, 'page')
     } catch {
       /* outside Next.js runtime */
     }

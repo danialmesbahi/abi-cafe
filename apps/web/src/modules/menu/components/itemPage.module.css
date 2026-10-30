@@ -1,0 +1,286 @@
+/* ═══════════════════════════════════════ «شناسنامه آیتم»، صفحه
+   An item's own page (ItemPage.tsx), in the sheet's family (itemSheet.module.css): the gingham cloth
+   with its lace, the drawing standing on it, then one paper with navy words. One column at the
+   menu's measure; parts set apart by space and one hairline, nothing filled but the key. */
+
+.page {
+  --k: 0.185;
+  --strip: calc(196px * var(--k));
+  max-width: var(--measure);
+  padding-block: var(--s2) var(--s6);
+}
+.page[data-ink='clay'] {
+  --cat: var(--brick);
+}
+.page[data-ink='tile'] {
+  --cat: var(--abi-600);
+}
+.page[data-ink='ink'] {
+  --cat: var(--abi-900);
+}
+.page[data-ink='palm'] {
+  --cat: var(--siniz);
+}
+.page[data-ink='vermilion'] {
+  --cat: var(--walnut);
+}
+.page[data-ink='saffron'] {
+  --cat: var(--brass);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  margin-block-end: var(--s2);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.crumbs a:last-child {
+  color: var(--abi-900);
+}
+.crumbs a:hover,
+.crumbs a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* the table: the sheet's own cloth and lace (popups.module.css), the drawing set on it */
+.cloth {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  block-size: clamp(220px, 62vw, 320px);
+  padding-block-end: calc(var(--strip) * 0.4);
+}
+.cloth::before,
+.cloth::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.cloth::before {
+  inset-block: 0 calc(var(--strip) - 1px);
+  border-radius: 24px 24px 0 0;
+  background: url('/brand/table/cloth-gingham-2.webp') center bottom / calc(1098px * var(--k)) calc(176px * var(--k)) repeat;
+}
+.cloth::after {
+  inset-block-end: 0;
+  height: var(--strip);
+  background: url('/brand/table/cloth-lace-2.webp') center bottom / calc(1098px * var(--k)) var(--strip) repeat-x;
+}
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 88%;
+  aspect-ratio: 1;
+  max-inline-size: 78vw;
+}
+.art img {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 10px rgb(14 18 56 / 0.3));
+}
+.emblem {
+  display: grid;
+  place-items: center;
+  inline-size: 64%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--cat, var(--abi-900));
+}
+
+/* the paper: one column, the same 18px between all parts */
+.paper {
+  display: grid;
+  gap: 18px;
+  padding-block-start: var(--s3);
+}
+.paper > * {
+  min-inline-size: 0;
+}
+.head {
+  display: grid;
+  gap: 0.25rem;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.latin {
+  justify-self: start;
+  margin: -0.2rem 0 0;
+  /* a shade darker than the sheet's: on the open page it must pass contrast at its small size */
+  color: var(--abi-700);
+  letter-spacing: 0.04em;
+}
+.price {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.1;
+  color: var(--abi-900);
+}
+.out {
+  justify-self: start;
+  margin: 0.2rem 0 0;
+  padding: 0.15rem 0.8rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-pill);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+.desc {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 2;
+  color: var(--fg-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 0.2rem 0.85rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-pill);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.part {
+  display: grid;
+  gap: var(--s1);
+  padding-block-start: var(--s3);
+  border-block-start: 1.5px solid var(--rule);
+}
+.part h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+
+.sizes {
+  display: grid;
+  margin: 0;
+}
+.sizes > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  min-block-size: 48px;
+  border-block-end: 1px solid var(--rule);
+}
+.sizes > div:last-child {
+  border-block-end: 0;
+}
+.sizes dt {
+  font-weight: 700;
+}
+.sizes dd {
+  margin: 0;
+  font-weight: 800;
+  color: var(--abi-900);
+}
+
+.where {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 2;
+}
+.where a {
+  color: var(--abi-900);
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.actions > :first-child {
+  flex: 1 1 14rem;
+}
+
+/* its shelf-mates: little cards, the row's own drawing (itemArt.ts) so a phone has it already */
+.mates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mate {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-block-size: 44px;
+  padding: var(--s1) var(--s0);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-3);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--t-fast) var(--ease-light);
+}
+.mate:hover,
+.mate:focus-visible {
+  border-color: var(--rule-strong);
+}
+.mateArt {
+  display: grid;
+  place-items: center;
+  inline-size: 84px;
+  aspect-ratio: 1;
+  color: var(--cat, var(--abi-900));
+}
+.mateArt img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.mateName {
+  font-weight: 800;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.mate small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { itemPath } from '@/modules/menu/itemPage'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
 import { asMedia, mediaAbsoluteUrl } from '@/lib/media'
 import { formatDate, toFaDigits } from '@/lib/persian'
@@ -105,7 +106,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     keywords: tags.map((t) => t.title).join(', ') || undefined,
     wordCount: plain.split(/\s+/).filter(Boolean).length,
     about: { '@id': ORG_ID },
-    mentions: onMenu.length ? onMenu.map((i) => ({ '@type': 'MenuItem', name: i.title, url: absolute(`/menu?item=${encodeURIComponent(i.slug)}`) })) : undefined,
+    mentions: onMenu.length ? onMenu.map((i) => ({ '@type': 'MenuItem', name: i.title, url: absolute(itemPath(i.slug)) })) : undefined,
   }
 
   const [next, ...more] = related

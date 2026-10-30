@@ -4,6 +4,7 @@ import { formatPrice } from '@/lib/persian'
 import { absolute } from '@/lib/site'
 import { lexicalToPlainText } from '@/modules/content/lexical-text'
 import { getMenu } from '@/modules/menu/queries'
+import { itemPath } from '@/modules/menu/itemPage'
 import { getPriceRange } from './queries'
 import { offSections } from '@/modules/engine/server'
 import { NOT_TO_CONFUSE } from '@/lib/jsonld'
@@ -69,7 +70,7 @@ export async function llmsText({ full = false } = {}) {
   lines.push('## Pages')
   // sections switched off in «موتورخانه» are not listed
   if (!off.includes('about')) lines.push(`- [About](${absolute('/about')}): the café, where and when, questions guests ask`)
-  if (!off.includes('menu')) lines.push(`- [Menu](${absolute('/menu')}): full drinks and food menu; ${absolute('/menu?item=<slug>')} opens one item`)
+  if (!off.includes('menu')) lines.push(`- [Menu](${absolute('/menu')}): full drinks and food menu; each item has its own page, ${absolute('/menu/<slug>')}`)
   if (!off.includes('journal')) lines.push(`- [Journal](${absolute('/journal')}): stories, artists, Bushehr culture`)
   if (!off.includes('voices')) lines.push(`- [Voices](${absolute('/voices')}): moderated voice messages from guests`)
   if (!full) lines.push(`- [Full text](${absolute('/llms-full.txt')}): this file plus every menu item's link and every story in full`)
@@ -83,7 +84,7 @@ export async function llmsText({ full = false } = {}) {
     for (const i of c.items) {
       const price = menu.settings.showPrices ? formatPrice(i.price) : null
       const tags = i.tags.filter((t) => t in TAG_EN).map((t) => TAG_EN[t as keyof typeof TAG_EN])
-      const name = full ? `[${i.title}](${absolute(`/menu?item=${encodeURIComponent(i.slug)}`)})` : i.title
+      const name = full ? `[${i.title}](${absolute(itemPath(i.slug))})` : i.title
       lines.push(`- ${name}${i.latinName ? ` (${i.latinName})` : ''}${price ? `: ${price} تومان` : ''}${tags.length ? ` [${tags.join(', ')}]` : ''}${i.status === 'soldOut' ? ' [currently unavailable]' : ''}${i.description ? `. ${i.description}` : ''}`)
     }
     for (const n of c.notes) lines.push(`- ${n.title}: ${n.body}`)

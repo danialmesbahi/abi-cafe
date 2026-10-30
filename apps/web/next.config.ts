@@ -92,7 +92,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*', ...Array.from({ length: 16 }, (_, i) => `172.${16 + i}.*.*`), '100.*.*.*', '*.local', '**.ts.net'],
   reactStrictMode: true,
   // Rooms in «پشت پیشخوان» send pictures (already shrunk on the phone) through server actions.
-  experimental: { serverActions: { bodySizeLimit: '14mb' }, cssChunking: { type: 'graph', requestCost: 20000 } },
+  // inlineCss: the styles come inside the page itself, not as separate files the page then asks
+  // for. Most guests open the site once from a QR code, often on slow mobile data, and every round
+  // trip there costs about half a second before anything is drawn.
+  experimental: { serverActions: { bodySizeLimit: '14mb' }, cssChunking: { type: 'graph', requestCost: 20000 }, inlineCss: true },
   transpilePackages: ['@abi/tokens', '@abi/contracts'],
   images: {
     // WebP only: AVIF takes seconds per image to encode on the small server, so the first

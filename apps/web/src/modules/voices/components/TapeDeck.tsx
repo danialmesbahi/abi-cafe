@@ -41,7 +41,7 @@ export function Recorder({ voice, playing, progress, onStep }: { voice: PublicVo
       <img
         className={styles.machineArt}
         src="/brand/voices/deck.webp"
-        srcSet="/brand/voices/deck-760.webp 746w, /brand/voices/deck.webp 1492w"
+        srcSet="/brand/voices/deck-760.webp 746w, /brand/voices/deck-1100.webp 1100w, /brand/voices/deck.webp 1492w"
         sizes="(min-width: 760px) 480px, 80vw"
         alt="ضبط صوت آبی"
         width={1492}

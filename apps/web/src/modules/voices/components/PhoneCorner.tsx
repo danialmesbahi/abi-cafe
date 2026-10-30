@@ -243,10 +243,10 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
       <div className={s.scene}>
         <div className={s.stage}>
           <picture>
-            <source type="image/avif" srcSet="/brand/voices/corner2-1200.avif 1200w, /brand/voices/corner2-2000.avif 2000w" sizes="(min-width: 960px) 840px, 150vw" />
+            <source type="image/avif" srcSet="/brand/voices/corner2-1200.avif 1200w, /brand/voices/corner2-1600.avif 1600w, /brand/voices/corner2-2000.avif 2000w" sizes="(min-width: 960px) 840px, 150vw" />
             <img
               src="/brand/voices/corner2-1200.webp"
-              srcSet="/brand/voices/corner2-1200.webp 1200w, /brand/voices/corner2-2000.webp 2000w"
+              srcSet="/brand/voices/corner2-1200.webp 1200w, /brand/voices/corner2-1600.webp 1600w, /brand/voices/corner2-2000.webp 2000w"
               sizes="(min-width: 960px) 840px, 150vw"
               alt="گوشه تلفن کافه آبی: دو صندلی خالی رو‌به‌روی هم، میز گردو و تلفن قرمز"
               className={s.room}

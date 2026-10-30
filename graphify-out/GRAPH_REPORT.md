@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-10-31)
 
 ## Corpus Check
-- 519 files · ~314,673 words
+- 519 files · ~314,752 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 88 file(s) not represented in the graph (top: .css 75, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `806eb2ae`
+- Built from commit: `091190a8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -767,17 +767,17 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `Gramophone.tsx`, `SailNav.tsx`, `MusicRoom.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `Stats.tsx`, `TicketBooth.tsx`, `[locale]/games/page.tsx`, `WritingDesk.tsx`, `useToast`, `voices/data.ts`, `HarborHero.tsx`, `ItemCard.tsx`, `counter/actions.ts`, `seo.ts`, `[locale]/layout.tsx`, `ItemSheet.tsx`, `relativeUrl`, `CardStamp.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `Stats.tsx`, `engine/server.ts`, `counter/actions.ts`, `keys.ts`, `fonts.ts`, `DieCard.tsx`, `Browse.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `faNum`, `InstagramShelf.tsx`, `HourPicks.tsx`, `EngineRoom.tsx`, `security.ts`, `web/package.json`, `WaysTable.tsx`, `menu/route.ts`, `counter/page.tsx`, `ShopWindow.tsx`, `SurveyRunner.tsx`, `site.ts`, `counter/page.tsx`, `next.config.ts`, `(payload)/layout.tsx`, `views.tsx`, `SectionGate.tsx`, `state.ts`, `serverErrors.ts`, `RecordFlow.tsx`, `route.tsx`, `track`, `engine/sections.ts`, `watch.ts`, `passes.ts`, `tasks/actions.ts`, `counter/layout.tsx`, `counter/me/page.tsx`, `SurveyResults.tsx`?**
-  _High betweenness centrality (0.213) - this node is a cross-community bridge._
+  _High betweenness centrality (0.208) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08961038961038961 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `SurveyResults.tsx` to `Shelves.tsx`, `Gramophone.tsx`, `Booth.tsx`, `SailNav.tsx`, `MusicRoom.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `SiteFooter.tsx`, `HallView.tsx`, `TicketBooth.tsx`, `home/data.ts`, `[locale]/games/page.tsx`, `PageLoading.tsx`, `WritingDesk.tsx`, `useToast`, `HarborHero.tsx`, `ItemCard.tsx`, `counter/actions.ts`, `PricesRoom.tsx`, `[locale]/layout.tsx`, `ItemSheet.tsx`, `relativeUrl`, `CardStamp.tsx`, `MenuExperience.tsx`, `PhoneCorner.tsx`, `Stats.tsx`, `counter/actions.ts`, `trayStore.ts`, `DieCard.tsx`, `Browse.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `faNum`, `SheetSwipe.tsx`, `HourPicks.tsx`, `next`, `EngineRoom.tsx`, `seo-round2.test.ts`, `web/package.json`, `WaysTable.tsx`, `counter/page.tsx`, `ShopWindow.tsx`, `SurveyRunner.tsx`, `counter/page.tsx`, `faNum`, `Insights.tsx`, `(payload)/layout.tsx`, `views.tsx`, `notes.ts`, `RecordFlow.tsx`, `watch.ts`, `SignboardRoom.tsx`, `tasks/actions.ts`, `counter/layout.tsx`, `HomeInstall.tsx`?**
-  _High betweenness centrality (0.159) - this node is a cross-community bridge._
+  _High betweenness centrality (0.160) - this node is a cross-community bridge._
 - **Should `Booth.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.10821256038647344 - nodes in this community are weakly interconnected._
 - **Why does `getPayloadClient` connect `getPayloadClient` to `Booth.tsx`, `MusicRoom.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `Stats.tsx`, `llms.ts`, `TicketBooth.tsx`, `home/data.ts`, `WritingDesk.tsx`, `voices/data.ts`, `HarborHero.tsx`, `counter/actions.ts`, `PricesRoom.tsx`, `seo.ts`, `[locale]/layout.tsx`, `relativeUrl`, `payload.ts`, `boot.ts`, `engine/server.ts`, `counter/actions.ts`, `menu/constants.ts`, `keys.ts`, `InstagramShelf.tsx`, `next`, `security.ts`, `seo-round2.test.ts`, `counter/page.tsx`, `SurveyRunner.tsx`, `notes.ts`, `src/constants.ts`, `route.tsx`, `watch.ts`, `passes.ts`, `SignboardRoom.tsx`, `tasks/actions.ts`, `Booth`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

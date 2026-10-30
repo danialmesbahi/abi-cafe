@@ -58,14 +58,16 @@ async function isEngineOwner(req: NextRequest): Promise<boolean> {
 const PAGE_HEADERS = { 'Cache-Control': 'public, no-cache' }
 
 /**
- * Pages that are the same for everyone are also kept for a minute by the CDN's edges (s-maxage;
- * the browser still asks every time). A guest in Bushehr, a visitor abroad and Googlebot then get
+ * Pages that are the same for everyone are also kept for ten minutes by the CDN's edges, and an
+ * edge may hand out an older copy for an hour while it fetches a fresh one (s-maxage,
+ * stale-while-revalidate; the browser still asks every time). A minute was too short for a café's
+ * traffic: nearly every first visit missed the edge and waited on the whole trip. A guest in Bushehr, a visitor abroad and Googlebot then get
  * the page from the nearest ArvanCloud edge instead of the trip through the Germany bridge to the
  * Iran server. A copy from before a change refreshes itself as it opens (ui/LiveRefresh.tsx).
  * Never kept: the router's data for client-side moves, the sections whose page depends on who is
  * looking (a game pass, «کارت آبی»), and a section switched off or under repair.
  */
-const EDGE_HEADERS = { 'Cache-Control': 'public, max-age=0, s-maxage=60' }
+const EDGE_HEADERS = { 'Cache-Control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=3600' }
 const PERSONAL = new Set(['games', 'members'])
 function pageHeaders(req: NextRequest, path: string) {
   if (req.method !== 'GET' || req.headers.has('rsc') || req.headers.has('next-router-prefetch') || req.nextUrl.searchParams.has('_rsc')) return PAGE_HEADERS

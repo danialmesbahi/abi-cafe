@@ -126,6 +126,7 @@ export function PhoneDesk({
           alt="تلفن قرمز کافه آبی، با سیم به پیغام‌گیر کاستی آبی وصل"
           width={2276}
           height={811}
+          fetchPriority="high"
           draggable={false}
         />
         <div className={styles.window} style={{ insetInlineStart: `${WINDOW.x}%`, insetBlockStart: `${WINDOW.y}%`, width: `${WINDOW.w}%`, height: `${WINDOW.h}%` }}>

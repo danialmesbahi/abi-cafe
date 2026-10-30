@@ -100,11 +100,12 @@ test('moods filter the menu, never to a dead end, and the die rolls among them',
 })
 
 test('the search and the moods speak for the kitchen too: «گیاهی» and «با گوشت» sort its dishes', async ({ page }) => {
-  // at night no meal is served, so their moods are not offered
+  // at night no meal is served: the moods still find its dishes, each saying when it is served
   await page.goto('/menu?at=04:00')
-  const chips = page.locator('[role="group"][aria-label="حال‌وهوا"]').first()
-  await expect(chips.locator('button', { hasText: 'خنک' })).toBeAttached()
-  await expect(chips.locator('button', { hasText: 'گیاهی' })).toHaveCount(0)
+  const nightKey = page.getByRole('button', { name: /^حال‌وهوا/ })
+  if (await nightKey.isVisible()) await nightKey.click()
+  await page.getByRole('group', { name: 'حال‌وهوا' }).first().getByRole('button', { name: 'گیاهی' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'مورد گیاهی' })).toBeVisible()
   await page.goto('/menu?at=20:00')
   await expect(page.getByPlaceholder(/املت/).first()).toBeAttached()
   const key = page.getByRole('button', { name: /^حال‌وهوا/ })

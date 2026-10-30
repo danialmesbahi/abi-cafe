@@ -294,7 +294,10 @@ export function MenuExperience({
   }
   // what can be ordered now: the moods and the die look only at these
   const shownItems = useMemo(() => shown.filter((c) => !closedSlugs.has(c.slug)).flatMap((c) => c.items), [shown, closedSlugs])
-  const matches = useMemo(() => (filtering ? shownItems.filter((i) => fitsAll(i, moods)) : shownItems), [shownItems, moods, filtering])
+  // «گیاهی» and «با گوشت» are about the kitchen's dishes: they find them in a meal out of its hours too
+  // (there to look at and choose for later, its + closed), so at night they are not a dead end
+  const moodPool = useMemo(() => (moods.some((m) => m === 'veg' || m === 'meat') ? shown.flatMap((c) => c.items) : shownItems), [moods, shown, shownItems])
+  const matches = useMemo(() => (filtering ? moodPool.filter((i) => fitsAll(i, moods)) : shownItems), [moodPool, shownItems, moods, filtering])
   const matchCount = (c: MenuCategoryVM) => (filtering ? c.items.filter((i) => fitsAll(i, moods)).length : c.items.length)
   const moodWords = moods.map(moodLabel).join(' و ')
   // No dead ends: when the moods cannot meet, offer the ones that do (each mood alone, with its count).
@@ -303,11 +306,11 @@ export function MenuExperience({
       filtering && matches.length === 0
         ? moods
             .map((m) => ({ keep: moods.filter((x) => x !== m), drop: m }))
-            .map((w) => ({ ...w, n: shownItems.filter((i) => fitsAll(i, w.keep)).length }))
+            .map((w) => ({ ...w, n: moodPool.filter((i) => fitsAll(i, w.keep)).length }))
             .filter((w) => w.n > 0 && w.keep.length > 0)
             .sort((a, b) => b.n - a.n)
         : [],
-    [filtering, matches.length, moods, shownItems],
+    [filtering, matches.length, moods, moodPool],
   )
 
   /* ---------- scroll spy: which category is under the reader's eye */
@@ -487,7 +490,7 @@ export function MenuExperience({
      guest's moods found, and shows its pick on a card where the roll plays out */
   const [rolled, setRolled] = useState<MenuItemVM | null>(null)
   const rollTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const diePool = useMemo(() => (filtering ? matches : shownItems).filter((i) => i.status === 'available'), [filtering, matches, shownItems])
+  const diePool = useMemo(() => (filtering ? matches : shownItems).filter((i) => i.status === 'available' && !closedSlugs.has(i.categorySlug)), [filtering, matches, shownItems, closedSlugs])
   // a meal out of its hours is not in the pool, so then it says «what is served now», not «the menu»
   const dieFrom = filtering
     ? `از بین ${toFaDigits(diePool.length)} مورد ${moodWords}`
@@ -566,9 +569,8 @@ export function MenuExperience({
   )
   const moodChips = (
     <div className={styles.moods} role="group" aria-label="حال‌وهوا">
-      {/* only the moods something served now fits (never a dead end): «گیاهی» and «با گوشت» come with a
-          meal in its hours; one still pressed stays, to be let go */}
-      {MOODS.filter((m) => moods.includes(m.value) || items.some((i) => !closedSlugs.has(i.categorySlug) && fits(i, m.value))).map((m) => (
+      {/* only the moods something on the menu fits: «گیاهی» and «با گوشت» come with the kitchen's meals */}
+      {MOODS.filter((m) => items.some((i) => fits(i, m.value))).map((m) => (
         <button key={m.value} type="button" className={`toggle ${styles.mood}`} aria-pressed={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
           <MoodGlyph mood={m.value} />
           {m.label}

@@ -52,6 +52,20 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
     const frames = new WeakMap<HTMLImageElement, HTMLElement>()
     // a drawing's frame (data-tide-on="ink") waits with the café's whale swimming round in it
     // (global.css → .skel-whale); it goes with the frame's skeleton
+    // Only a whale in sight swims (data-swim): a long menu waits with a hundred of them below the
+    // fold, and every one swimming at once is hundreds of animations redrawn on every frame of a scroll
+    const swim = motion
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              const w = e.target as HTMLElement
+              if (e.isIntersecting) w.dataset.swim = ''
+              else delete w.dataset.swim
+            }
+          },
+          { rootMargin: '120px 0px' },
+        )
+      : null
     const whaleIn = (frame: HTMLElement) => {
       if (frame.dataset.tideOn !== 'ink' || frame.querySelector(':scope > .skel-whale')) return
       const w = document.createElement('span')
@@ -60,8 +74,14 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       // the header's humpback (ui/Whale), without its spout, its tail and flipper free to move
       w.innerHTML = WHALE
       frame.append(w)
+      swim?.observe(w)
     }
-    const whaleOut = (frame: HTMLElement) => frame.querySelector(':scope > .skel-whale')?.remove()
+    const whaleOut = (frame: HTMLElement) => {
+      const w = frame.querySelector(':scope > .skel-whale')
+      if (!w) return
+      swim?.unobserve(w)
+      w.remove()
+    }
     // the picture comes up over its skeleton while the skeleton drains from under it, then the marks go
     // (a framed picture that moves by itself, as the item sheet's is set down, keeps its own motion:
     // only its frame's skeleton drains)
@@ -197,6 +217,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       mo.disconnect()
       srcs.disconnect()
       io?.disconnect()
+      swim?.disconnect()
       document.removeEventListener('load', onLoad, true)
       document.removeEventListener('error', onLoad, true)
     }

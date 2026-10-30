@@ -134,9 +134,13 @@ Four materials, each with one job and one share of a screen:
     ever shows. Every place a menu drawing appears is marked: cards, rows, the item
     sheet and its «more» thumbs, the season cards and tiles, the category rail and section heads,
     the choice popover.
+    Only a whale near the screen swims (`data-swim`, set by an IntersectionObserver): the menu waits
+    with over a hundred of them below the fold, and all of them swimming at once made every scroll
+    stutter on a phone (2026-10-30).
   - A frame marked `data-tide-on` (a meal's table banner; `"ink"` for drawings) holds the skeleton itself, behind its picture, in the frame's own shape,
     so it is the same for every item whatever its skin, and moving a drawing in its frame
-    (`inkCenter.ts`) or setting it down (the item sheet) never moves the skeleton. A picture marked
+    (`inkCenter.ts`, which reads each drawing's ink in a worker, `public/ink-worker.js`, off the
+    page's thread, and keeps what it read for the next visit) or setting it down (the item sheet) never moves the skeleton. A picture marked
     itself (the Bozorgmehr scene) or from the media library (a voice's photo) holds its own box. A
     picture whose source changes in place (the sheet going to the next item) waits again.
   - When it lands the picture comes up while the skeleton fades from under it.

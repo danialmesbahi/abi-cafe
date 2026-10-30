@@ -683,7 +683,9 @@ img[data-tide] {
 /* a drawing's frame: no box. SiteMotion puts the café's whale in it (.skel-whale: the header's
    humpback without its spout), swimming in place the way a whale does: its body rises and dips
    with a slow pitch, its tail beats twice to each rise, its flipper sculls, and it glides a little
-   forward and back. Its shade is the colour of the words around it, so it sits on any card. */
+   forward and back. Its shade is the colour of the words around it, so it sits on any card. Only
+   a whale near the screen swims (SiteMotion sets data-swim): the rest wait still, so a long menu
+   never animates a hundred of them through a scroll. */
 [data-tide-on='ink'][data-tide]::before {
   display: none;
 }
@@ -817,16 +819,16 @@ img[data-tide] {
   [data-tide='drain']::before {
     animation: skel-out 480ms var(--ease-light) both;
   }
-  .skel-whale svg {
+  .skel-whale[data-swim] svg {
     animation: skel-glide 9s ease-in-out infinite;
   }
-  .skel-body {
+  [data-swim] .skel-body {
     animation: skel-pitch 3.2s ease-in-out infinite;
   }
-  .skel-fluke {
+  [data-swim] .skel-fluke {
     animation: skel-beat 1.6s ease-in-out infinite;
   }
-  .skel-flipper {
+  [data-swim] .skel-flipper {
     animation: skel-scull 3.2s ease-in-out infinite;
   }
   [data-shown='in'] {

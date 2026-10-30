@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useId, useRef } from 'react'
+import { memo, useId, useRef } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
@@ -30,7 +30,7 @@ const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength 
  * its taste and the foot; it is marked data-pick, not data-slug, so «the card of a drink» stays the
  * one in its category.
  */
-export function ItemRow({
+export const ItemRow = memo(function ItemRow({
   item,
   emblem,
   showPrices,
@@ -184,4 +184,4 @@ export function ItemRow({
       </article>
     </li>
   )
-}
+})

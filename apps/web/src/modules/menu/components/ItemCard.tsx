@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useId, useRef } from 'react'
+import { memo, useId, useRef } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
@@ -23,7 +23,7 @@ const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength 
  * strong, which choices it has), then the price and a + key to put it on the tray. A drink with
  * choices raises the order slip from the + key to pick them first. The whole card opens the item.
  */
-export function ItemCard({
+export const ItemCard = memo(function ItemCard({
   item,
   emblem,
   showPrices,
@@ -144,4 +144,4 @@ export function ItemCard({
       </article>
     </li>
   )
-}
+})

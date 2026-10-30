@@ -240,11 +240,18 @@ export function MenuExperience({
 
   // A drink with choices (which beans, which milk) is picked in the + key's little card first;
   // from anywhere else (the die) its sheet opens instead.
-  const quickAdd = (item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => {
+  const addNow = (item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => {
     if (!pick && needsChoice(item)) return openItem(item.slug, 'add')
     const p = pick ?? pickOf(item, defaultPicks(item))
     add(item, p.label, p.price, from, 'card')
   }
+  // The cards' keys stay the same functions from render to render, so a change that is not theirs
+  // (the category being read, the bar sticking) never redraws the whole menu's cards (memo, ItemRow).
+  const latestAdd = useRef(addNow)
+  latestAdd.current = addNow
+  const quickAdd = useCallback((item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => latestAdd.current(item, from, pick), [])
+  const openFromList = useCallback((slug: string) => openItem(slug, 'list'), [openItem])
+  const openFromSearch = useCallback((slug: string) => openItem(slug, 'search'), [openItem])
 
   /* ---------- the kitchen's meals: which are being served at this minute in Bushehr */
   // `?at=08:30` previews another time (with `?hour=` for the table); otherwise Bushehr's clock.
@@ -302,6 +309,7 @@ export function MenuExperience({
   const matches = useMemo(() => (filtering ? moodPool.filter((i) => fitsAll(i, moods)) : shownItems), [moodPool, shownItems, moods, filtering])
   const matchCount = (c: MenuCategoryVM) => (filtering ? c.items.filter((i) => fitsAll(i, moods)).length : c.items.length)
   const moodWords = moods.map(moodLabel).join(' و ')
+  const whyWords = useMemo(() => (filtering ? moods.map(moodLabel) : undefined), [filtering, moods])
   // No dead ends: when the moods cannot meet, offer the ones that do (each mood alone, with its count).
   const ways = useMemo(
     () =>
@@ -330,15 +338,22 @@ export function MenuExperience({
     sections.forEach((s) => io.observe(s))
     // Above the first category (the top of the page, after a reload or a jump up from the footer) no
     // section crosses the line, so the last one read would stay lit: there it is the first one.
+    // (read once a frame, in the frame itself: a read on every scroll event forces the page's layout each time)
     const first = sections[0]
-    const atTop = () => {
+    let frame = 0
+    const read = () => {
+      frame = 0
       if (first && Date.now() - railClicked.current > 1500 && first.getBoundingClientRect().top > innerHeight * 0.4) setActive(first.id.replace(/^cat-/, ''))
     }
-    atTop()
+    const atTop = () => {
+      if (!frame) frame = requestAnimationFrame(read)
+    }
+    read()
     addEventListener('scroll', atTop, { passive: true })
     return () => {
       io.disconnect()
       removeEventListener('scroll', atTop)
+      cancelAnimationFrame(frame)
     }
   }, [shown, view, moods])
 
@@ -815,7 +830,7 @@ export function MenuExperience({
               {itemList(
                 results.map((it) => {
                   const m = groupOf.get(it.categorySlug)?.meal
-                  return <Item key={it.id} item={it} emblem={emblemOf(it)} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'search')} onAdd={quickAdd} closed={m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined} />
+                  return <Item key={it.id} item={it} emblem={emblemOf(it)} showPrices={settings.showPrices} onOpen={openFromSearch} onAdd={quickAdd} closed={m && !m.open ? `${m.label} ${whenOpen(m)}` : undefined} />
                 }),
               )}
             </>
@@ -983,7 +998,7 @@ export function MenuExperience({
                   {fitting.length > 0 ? (
                     itemList(
                       fitting.map((it, k) => (
-                        <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} why={filtering ? moods.map(moodLabel) : undefined} closed={closedNote} />
+                        <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={openFromList} onAdd={quickAdd} why={whyWords} closed={closedNote} />
                       )),
                     )
                   ) : (
@@ -1010,7 +1025,7 @@ export function MenuExperience({
                       {open &&
                         itemList(
                           rest.map((it) => (
-                            <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={(s) => openItem(s, 'list')} onAdd={quickAdd} />
+                            <Item key={it.id} item={it} emblem={c.emblem} showPrices={settings.showPrices} onOpen={openFromList} onAdd={quickAdd} />
                           )),
                           { rest: true },
                         )}

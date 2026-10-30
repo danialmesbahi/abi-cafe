@@ -297,7 +297,8 @@ export function MenuExperience({
   const shownItems = useMemo(() => shown.filter((c) => !closedSlugs.has(c.slug)).flatMap((c) => c.items), [shown, closedSlugs])
   // «گیاهی» and «با گوشت» are about the kitchen's dishes: they find them in a meal out of its hours too
   // (there to look at and choose for later, its + closed), so at night they are not a dead end
-  const moodPool = useMemo(() => (moods.some((m) => m === 'veg' || m === 'meat') ? shown.flatMap((c) => c.items) : shownItems), [moods, shown, shownItems])
+  const kitchenMood = moods.some((m) => m === 'veg' || m === 'meat')
+  const moodPool = useMemo(() => (kitchenMood ? shown.flatMap((c) => c.items) : shownItems), [kitchenMood, shown, shownItems])
   const matches = useMemo(() => (filtering ? moodPool.filter((i) => fitsAll(i, moods)) : shownItems), [moodPool, shownItems, moods, filtering])
   const matchCount = (c: MenuCategoryVM) => (filtering ? c.items.filter((i) => fitsAll(i, moods)).length : c.items.length)
   const moodWords = moods.map(moodLabel).join(' و ')
@@ -920,7 +921,7 @@ export function MenuExperience({
             )}
             {groups.map((g) => {
               const closed = isClosed(g)
-              if (filtering && (closed || !g.categories.some((c) => matchCount(c) > 0))) return null
+              if (filtering && ((closed && !kitchenMood) || !g.categories.some((c) => matchCount(c) > 0))) return null
               return (
                 <div key={g.key} className={styles.mealGroup} data-meal={grouped ? g.key : undefined}>
                   {grouped && (

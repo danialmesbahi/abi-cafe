@@ -6,6 +6,7 @@ import { lexicalToPlainText } from '@/modules/content/lexical-text'
 import { getMenu } from '@/modules/menu/queries'
 import { getPriceRange } from './queries'
 import { offSections } from '@/modules/engine/server'
+import { NOT_TO_CONFUSE } from '@/lib/jsonld'
 
 const MEAL_EN = { always: 'all day', breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner' } as const
 const TAG_EN = { vegan: 'vegan', 'caffeine-free': 'caffeine-free', local: 'Bushehri flavour' } as const
@@ -52,9 +53,10 @@ export async function llmsText({ full = false } = {}) {
   if (site.phone) lines.push(`- Phone: ${site.phone}`)
   if (site.hours?.length) lines.push(`- Opening hours: ${hoursLine(site.hours)}`)
   if (priceRange) lines.push(`- Price range: ${priceRange} (from the menu below)`)
-  if (site.instagram) lines.push(`- Instagram: https://www.instagram.com/${site.instagram}/`)
+  if (site.instagram) lines.push(`- Instagram: https://www.instagram.com/${site.instagram}/ (the café's only Instagram account)`)
   for (const p of site.profiles ?? []) if (p.url !== site.mapUrl) lines.push(`- Profile: ${p.url}`)
-  lines.push(`- Website language: Persian (fa-IR)`, '')
+  lines.push(`- Website: ${absolute('/')} (Persian, fa-IR)`)
+  lines.push(`- Not to be confused with: the unrelated «کافه آبی» in Shiraz. ${NOT_TO_CONFUSE}`, '')
 
   if (site.aboutStory) lines.push('## About', site.aboutStory, '')
   if (site.faq?.length) {

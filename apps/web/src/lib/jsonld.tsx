@@ -10,6 +10,13 @@ export const SITE_ID = `${SITE_URL}/#website`
 
 const DAY_MAP = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
+/**
+ * Another, unrelated café is also called «کافه آبی» (in Shiraz). Names with the city and this
+ * line keep search and answer engines from merging the two (the same words go in /llms.txt).
+ */
+export const CITY_NAMES = ['کافه آبی بوشهر', 'Cafe Abi Bushehr']
+export const NOT_TO_CONFUSE = 'کافه آبی در بوشهر است و با «کافه آبی» شیراز ارتباطی ندارد.'
+
 /** `priceRange` is worked out from the menu's own prices (modules/site/queries), never typed in. */
 export function cafeJsonLd(site: SiteSetting, extra: { priceRange?: string } = {}) {
   // the café's own pages elsewhere (Instagram, Google Maps, Neshan, Balad…): one place, many profiles
@@ -19,8 +26,9 @@ export function cafeJsonLd(site: SiteSetting, extra: { priceRange?: string } = {
     '@type': 'CafeOrCoffeeShop',
     '@id': ORG_ID,
     name: site.name,
-    alternateName: [site.latinName, 'Abi Cafe', 'کافه آبی'].filter(Boolean),
+    alternateName: [...new Set([site.latinName, 'Abi Cafe', 'کافه آبی', ...CITY_NAMES].filter(Boolean))],
     description: site.description || undefined,
+    disambiguatingDescription: NOT_TO_CONFUSE,
     url: SITE_URL,
     // a square raster logo: Google's logo guidelines ask for a crawlable bitmap of at least 112px
     logo: { '@type': 'ImageObject', url: absolute('/brand/icon-512.png'), width: 512, height: 512 },
@@ -60,6 +68,8 @@ export function websiteJsonLd(site: SiteSetting) {
     '@id': SITE_ID,
     url: SITE_URL,
     name: site.name,
+    // the name Google shows above the result, with the city for the café of the same name elsewhere
+    alternateName: [site.latinName || 'Cafe Abi', ...CITY_NAMES],
     inLanguage: 'fa-IR',
     publisher: { '@id': ORG_ID },
   }

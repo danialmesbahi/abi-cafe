@@ -114,6 +114,11 @@ can be extracted behind the same contracts.
   geo, map link), the menu (sections with meal hours, items with picture, vegan tag, prices and
   variants), articles and breadcrumbs. `/llms.txt` is the same facts as plain text for AI engines.
 - `sitemap.xml` gives real `lastmod` dates (newest change of the menu, journal, voices, globals).
+- An unrelated «کافه آبی» exists in Shiraz: the café's JSON-LD and `/llms.txt` carry the city in
+  its names («کافه آبی بوشهر») and a `disambiguatingDescription` (`NOT_TO_CONFUSE` in `lib/jsonld.tsx`).
+- IndexNow (`lib/indexnow.ts`, key file `public/<key>.txt`): every CMS change that revalidates pages
+  also pings Bing, Yandex and the others (one ping 3 minutes after the last save, real https site only),
+  so ChatGPT search and Copilot, which read Bing, see a new price within minutes.
 - Search Console / Bing ownership: `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` (build time).
 - Audits and proposals live in the project files, `seo/audit-NN.md`.
 

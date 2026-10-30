@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { cafeJsonLd } from '@/lib/jsonld'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { cafeJsonLd, websiteJsonLd } from '@/lib/jsonld'
+import { INDEXNOW_KEY } from '@/lib/indexnow'
 import { clip, shareCard } from '@/lib/seo'
 import { itemsInText, mentions } from '@/modules/content/mentions'
 import { menuHighlights } from '@/modules/menu/highlights'
@@ -52,6 +55,18 @@ describe('seo helpers', () => {
     expect(ld.priceRange).toContain('تومان')
     expect(ld.logo.url).toMatch(/\.png$/)
     expect(cafeJsonLd({ id: 1, name: 'کافه آبی' } as SiteSetting).priceRange).toBeUndefined()
+  })
+  it('keeps the café apart from the «کافه آبی» in Shiraz', () => {
+    const site = { id: 1, name: 'کافه آبی', latinName: 'Cafe Abi' } as SiteSetting
+    const ld = cafeJsonLd(site)
+    expect(ld.alternateName).toContain('کافه آبی بوشهر')
+    expect(new Set(ld.alternateName).size).toBe(ld.alternateName.length)
+    expect(ld.disambiguatingDescription).toContain('شیراز')
+    expect(websiteJsonLd(site).alternateName).toContain('Cafe Abi Bushehr')
+  })
+  it('serves the IndexNow key at /<key>.txt', () => {
+    expect(INDEXNOW_KEY).toMatch(/^[a-f0-9]{32}$/)
+    expect(readFileSync(join(__dirname, '../../public', `${INDEXNOW_KEY}.txt`), 'utf8')).toBe(INDEXNOW_KEY)
   })
 })
 

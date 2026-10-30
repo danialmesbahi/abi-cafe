@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 import type { PayloadRequest } from 'payload'
 import { locales, href } from '@/i18n/config'
 import { bumpLive, markChanged } from './live'
+import { pingIndexNow } from './indexnow'
 
 const WARM_DELAY_MS = 1500
 const WARM_TRIES = 25
@@ -40,6 +41,8 @@ export function revalidateSite(paths: string[], req?: PayloadRequest, { mark = t
   if (req?.context?.disableRevalidate) return
   // (not for the new day's rebuild: an edge copy from before midnight is at most a minute old)
   if (mark) markChanged()
+  // and Bing, ChatGPT search and the others hear of the change (lib/indexnow.ts)
+  if (mark) pingIndexNow(paths)
   const warm: string[] = []
   for (const locale of locales) {
     for (const p of paths) {

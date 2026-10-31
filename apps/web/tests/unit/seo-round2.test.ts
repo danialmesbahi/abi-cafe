@@ -60,6 +60,7 @@ describe('seo helpers', () => {
     const site = { id: 1, name: 'کافه آبی', latinName: 'Cafe Abi' } as SiteSetting
     const ld = cafeJsonLd(site)
     expect(ld.alternateName).toContain('کافه آبی بوشهر')
+    expect(ld.alternateName).toContain('کافه ابی بوشهر') // typed without the hat
     expect(new Set(ld.alternateName).size).toBe(ld.alternateName.length)
     expect(ld.disambiguatingDescription).toContain('شیراز')
     expect(websiteJsonLd(site).alternateName).toContain('Cafe Abi Bushehr')

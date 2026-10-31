@@ -15,6 +15,9 @@ const DAY_MAP = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursd
  * line keep search and answer engines from merging the two (the same words go in /llms.txt).
  */
 export const CITY_NAMES = ['کافه آبی بوشهر', 'Cafe Abi Bushehr']
+/** How guests type the name without the hat on آ («کافه ابی»): Search Console shows it is searched as
+ *  often as the proper spelling, so the café answers to both. */
+export const TYPED_NAMES = ['کافه ابی', 'کافه ابی بوشهر']
 export const NOT_TO_CONFUSE = 'کافه آبی در بوشهر است و با «کافه آبی» شیراز ارتباطی ندارد.'
 
 /** `priceRange` is worked out from the menu's own prices (modules/site/queries), never typed in. */
@@ -26,7 +29,7 @@ export function cafeJsonLd(site: SiteSetting, extra: { priceRange?: string } = {
     '@type': 'CafeOrCoffeeShop',
     '@id': ORG_ID,
     name: site.name,
-    alternateName: [...new Set([site.latinName, 'Abi Cafe', 'کافه آبی', ...CITY_NAMES].filter(Boolean))],
+    alternateName: [...new Set([site.latinName, 'Abi Cafe', 'کافه آبی', ...CITY_NAMES, ...TYPED_NAMES].filter(Boolean))],
     description: site.description || undefined,
     disambiguatingDescription: NOT_TO_CONFUSE,
     url: SITE_URL,

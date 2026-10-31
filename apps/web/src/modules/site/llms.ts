@@ -7,7 +7,7 @@ import { getMenu } from '@/modules/menu/queries'
 import { itemPath } from '@/modules/menu/itemPage'
 import { getPriceRange } from './queries'
 import { offSections } from '@/modules/engine/server'
-import { NOT_TO_CONFUSE } from '@/lib/jsonld'
+import { NOT_TO_CONFUSE, TYPED_NAMES } from '@/lib/jsonld'
 
 const MEAL_EN = { always: 'all day', breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner' } as const
 const TAG_EN = { vegan: 'vegan', 'caffeine-free': 'caffeine-free', local: 'Bushehri flavour' } as const
@@ -46,6 +46,7 @@ export async function llmsText({ full = false } = {}) {
   lines.push(`# ${site.name} (${site.latinName ?? 'Cafe Abi'})`, '')
   if (site.description) lines.push(`> ${site.description}`, '')
   lines.push('## Facts')
+  lines.push(`- Also written: ${TYPED_NAMES.join('، ')}، Abi Cafe`)
   lines.push(`- Type: art café (CafeOrCoffeeShop)`)
   lines.push(`- City: ${site.city ?? 'بوشهر'} (Bushehr), Iran`)
   if (site.address) lines.push(`- Address: ${site.address}`)

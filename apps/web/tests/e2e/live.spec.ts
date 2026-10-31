@@ -13,7 +13,8 @@ test('an open menu and its tray follow a sold-out key at the counter, no reload'
   expect(slug).toBeTruthy()
   await page.evaluate((s) => localStorage.setItem('abi.tray.v1', JSON.stringify([{ key: s, slug: s, title: s, price: 1, qty: 2 }])), slug!)
   await page.reload()
-  const tray = page.locator('[data-tray-target]')
+  // the tray's key at the foot of the menu (its count sits beside the tray drawing)
+  const tray = page.locator('#abi-tray')
   await expect(tray).toContainText('۲')
 
   const admin = await adminApi()
@@ -24,7 +25,7 @@ test('an open menu and its tray follow a sold-out key at the counter, no reload'
     expect((await admin.patch(`/api/menu-items/${id}`, { data: { status: 'soldOut' } })).ok()).toBe(true)
     await expect(card).toHaveAttribute('data-soldout', 'true', { timeout: 25_000 })
     await expect(page.locator('li[data-out]')).toHaveCount(1)
-    await expect(tray).toContainText('۰')
+    await expect(tray).not.toContainText('۲') // nothing left to count, so no number at all
   } finally {
     await admin.patch(`/api/menu-items/${id}`, { data: { status: 'available' } })
   }

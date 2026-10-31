@@ -1,6 +1,5 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element */
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -441,7 +440,9 @@ export function ItemSheet({
                 <li key={r.slug}>
                   <button type="button" className={s.special} onClick={(e) => goTo(r.slug, e.currentTarget.querySelector('img'))}>
                     <span className={s.specialArt} data-tide-on="ink">
-                      {r.image ? <img src={r.image.thumb} alt="" width={88} height={88} loading="lazy" draggable={false} /> : <span className={s.dot} />}
+                      {/* the same file as the item's row (ITEM_ART), so it is usually on the phone already;
+                          eager, as the sheet is open and the rail just below */}
+                      {r.image ? <Image src={r.image.src} alt="" {...ITEM_ART} loading="eager" draggable={false} /> : <span className={s.dot} />}
                     </span>
                     <span className={s.specialMeta}>
                       {flagOf(r) && <em>{flagOf(r)}</em>}

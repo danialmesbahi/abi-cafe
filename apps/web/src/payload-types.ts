@@ -521,7 +521,22 @@ export interface MenuItem {
           | 'soda'
           | 'distillate'
           | 'matcha'
-          | 'spirulina';
+          | 'spirulina'
+          | 'green-tea'
+          | 'hibiscus'
+          | 'borage'
+          | 'saffron'
+          | 'rosewater'
+          | 'lemon'
+          | 'mint'
+          | 'orange'
+          | 'watermelon'
+          | 'cantaloupe'
+          | 'banana'
+          | 'pistachio'
+          | 'honey'
+          | 'peanut'
+          | 'tahini';
         share: number;
         id?: string | null;
       }[]

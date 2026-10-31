@@ -26,6 +26,8 @@ import * as migration_20261020_225353_v23_card_skins from './20261020_225353_v23
 import * as migration_20261028_010023_v24_voice_photo_shown from './20261028_010023_v24_voice_photo_shown';
 import * as migration_20261029_115200_v25a_menu_emblems_tags from './20261029_115200_v25a_menu_emblems_tags';
 import * as migration_20261029_120000_v25_real_menu from './20261029_120000_v25_real_menu';
+import * as migration_20261031_015029_v26a_cup_ingredients from './20261031_015029_v26a_cup_ingredients';
+import * as migration_20261031_015100_v26_cup_layers from './20261031_015100_v26_cup_layers';
 
 export const migrations = [
   {
@@ -166,6 +168,16 @@ export const migrations = [
   {
     up: migration_20261029_120000_v25_real_menu.up,
     down: migration_20261029_120000_v25_real_menu.down,
-    name: '20261029_120000_v25_real_menu'
+    name: '20261029_120000_v25_real_menu',
+  },
+  {
+    up: migration_20261031_015029_v26a_cup_ingredients.up,
+    down: migration_20261031_015029_v26a_cup_ingredients.down,
+    name: '20261031_015029_v26a_cup_ingredients',
+  },
+  {
+    up: migration_20261031_015100_v26_cup_layers.up,
+    down: migration_20261031_015100_v26_cup_layers.down,
+    name: '20261031_015100_v26_cup_layers'
   },
 ];

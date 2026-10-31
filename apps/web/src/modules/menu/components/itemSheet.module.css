@@ -19,6 +19,12 @@
   --cloth-h: min(34dvh, 250px);
   --topbar: 64px;
 }
+/* no rubber band at the top: an iPhone's bounce pulled the cloth down and showed bare paper above
+   it, as if the card had opened partway (a pull down still closes it: ui/SheetSwipe). Over the
+   windows' own `contain` (popups.module.css) */
+dialog.sheet {
+  overscroll-behavior-y: none;
+}
 .cloth {
   position: relative;
   inset-block-start: auto;
@@ -117,6 +123,19 @@
 .cloth .art {
   opacity: 1;
   transform: none;
+}
+/* a phone: the drawing fits the cloth whole and stands on its lace. Its square takes the cloth's
+   height (one row of exactly that height: an auto row grew to the 78vw square, so the drawing
+   opened half under the lace with an empty cloth above it) */
+@media (max-width: 899px) {
+  .cloth {
+    grid-template-rows: minmax(0, 1fr);
+    padding-block: 0.75rem calc(var(--strip) * 0.45);
+  }
+  .cloth .art {
+    block-size: 100%;
+    inline-size: auto;
+  }
 }
 /* the row's own drawing waits under the sharper one in the same square, and goes once that has
    landed, so the two shadows never darken each other */

@@ -94,12 +94,31 @@ export const INGREDIENTS = [
   { value: 'icecream', label: 'بستنی', color: '#f7e7bd' },
   { value: 'cream', label: 'خامه', color: '#fff6e6' },
   { value: 'tea', label: 'چای', color: '#a4471f' },
-  { value: 'herbal', label: 'دمنوش', color: '#d24a4a' },
+  // most of the café's infusions brew golden; the red one is «چای ترش» (hibiscus), below
+  { value: 'herbal', label: 'دمنوش', color: '#d4a043' },
   { value: 'syrup', label: 'شربت', color: '#8e1f45' },
   { value: 'juice', label: 'آب میوه', color: '#f29a2e' },
   { value: 'soda', label: 'سودا', color: '#dbeefa' },
-  { value: 'distillate', label: 'عرق گیاهی', color: '#e9f1df' },
+  // nearly clear in the glass, so a faint green that still reads on the navy tile
+  { value: 'distillate', label: 'عرق گیاهی', color: '#d3e7c2' },
   { value: 'matcha', label: 'ماچا', color: '#8fae5a' },
   { value: 'spirulina', label: 'اسپرولینا', color: '#4f8fb8' },
+  // each drink's own colour where a shared one drew it wrong (2026-10-31): green tea is not black
+  // tea, a lemonade is not orange, an infusion is not red
+  { value: 'green-tea', label: 'چای سبز', color: '#b3b158' },
+  { value: 'hibiscus', label: 'چای ترش', color: '#a3243b' },
+  { value: 'borage', label: 'گل گاوزبان', color: '#7a5c9e' },
+  { value: 'saffron', label: 'زعفران', color: '#e39a2d' },
+  { value: 'rosewater', label: 'گلاب', color: '#f0d6dc' },
+  { value: 'lemon', label: 'آب لیمو', color: '#efdb6a' },
+  { value: 'mint', label: 'نعنا', color: '#6fa35b' },
+  { value: 'orange', label: 'آب پرتقال', color: '#f39b2b' },
+  { value: 'watermelon', label: 'آب هندوانه', color: '#e4566a' },
+  { value: 'cantaloupe', label: 'آب طالبی', color: '#f4b469' },
+  { value: 'banana', label: 'موز', color: '#f0d98a' },
+  { value: 'pistachio', label: 'پسته', color: '#a9b86a' },
+  { value: 'honey', label: 'عسل', color: '#dca22e' },
+  { value: 'peanut', label: 'کره بادام‌زمینی', color: '#b98549' },
+  { value: 'tahini', label: 'ارده', color: '#cfae7e' },
 ] as const
 export type Ingredient = (typeof INGREDIENTS)[number]['value']

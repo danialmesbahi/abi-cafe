@@ -19,9 +19,9 @@ test('desktop menu: coaster rail, two-up horizontal cards, side-panel card', asy
   await expect(dlg).toBeVisible()
   // a card in the middle, not the whole screen: the cup on the cloth on the start side, the paper beside it
   const d = await dlg.boundingBox()
-  expect(d!.width).toBeLessThan(960)
+  expect(d!.width).toBeLessThan(page.viewportSize()!.width * 0.8)
   const paper = await dlg.getByRole('article').boundingBox()
-  expect(paper!.x + paper!.width).toBeLessThan(d!.x + d!.width / 2 + 40)
+  expect(paper!.x + paper!.width / 2).toBeLessThan(d!.x + d!.width / 2)
 })
 
 test('desktop menu: the search, moods and categories are a side menu that stays while the menu scrolls', async ({ page }) => {

@@ -49,6 +49,7 @@ export const SECTIONS = [
   { id: 'today', label: 'امروز', hint: 'اتاق «امروز» پیشخوان', counter: ['today'] },
   { id: 'prices', label: 'قیمت‌ها', hint: 'اتاق قیمت‌ها', counter: ['prices'] },
   { id: 'home', label: 'صفحه اول', hint: 'اتاق ویترین صفحه اول', counter: ['home'] },
+  { id: 'tables', label: 'میزها و QR', hint: 'اتاق میزها و QRهای روی میز', counter: ['tables'] },
   { id: 'reports', label: 'آمار', hint: 'اتاق آمار مدیر', counter: ['reports'] },
   { id: 'settings', label: 'تنظیمات کافه', hint: 'ساعت، آدرس و تعطیلی‌ها', counter: ['settings'] },
   { id: 'tasks', label: 'کارها و یادداشت‌ها', hint: 'کار و یادداشت برای هر نفر', counter: ['tasks'] },

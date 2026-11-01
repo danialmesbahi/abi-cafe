@@ -81,6 +81,11 @@ can be extracted behind the same contracts.
   barista card, and plain or size prices follow the new price.
 - QR short links (`/m/<code>`, `/s/<survey>/<code>`) are **rewrites, not redirects**: no
   extra round trip on café wifi. The client records the scan and replaces the URL.
+- Table cards (`cafe-tables`, room «میزها و QR», key `tables`): each table's code is drawn once
+  and never changes. A paused or blocked table still opens the menu, but `/api/public/e` strips
+  its code from the event (`modules/tables/codes.ts` → `attribute`, states cached a minute and
+  dropped on change), so the scan is a plain QR visit. Blocked rows are never deleted, so a code
+  is never drawn twice.
 - Fonts are self-hosted subsets (no Google Fonts: blocked or slow in Iran). Arabic-script
   and Latin are separate families so pages only download what they use.
 - Zod never reaches the browser (`@abi/contracts/constants` is zod-free).

@@ -28,6 +28,8 @@ import * as migration_20261029_115200_v25a_menu_emblems_tags from './20261029_11
 import * as migration_20261029_120000_v25_real_menu from './20261029_120000_v25_real_menu';
 import * as migration_20261031_015029_v26a_cup_ingredients from './20261031_015029_v26a_cup_ingredients';
 import * as migration_20261031_015100_v26_cup_layers from './20261031_015100_v26_cup_layers';
+import * as migration_20261101_002200_v27_cafe_tables from './20261101_002200_v27_cafe_tables';
+import * as migration_20261101_002201_v27a_tables_key from './20261101_002201_v27a_tables_key';
 
 export const migrations = [
   {
@@ -178,6 +180,16 @@ export const migrations = [
   {
     up: migration_20261031_015100_v26_cup_layers.up,
     down: migration_20261031_015100_v26_cup_layers.down,
-    name: '20261031_015100_v26_cup_layers'
+    name: '20261031_015100_v26_cup_layers',
+  },
+  {
+    up: migration_20261101_002200_v27_cafe_tables.up,
+    down: migration_20261101_002200_v27_cafe_tables.down,
+    name: '20261101_002200_v27_cafe_tables',
+  },
+  {
+    up: migration_20261101_002201_v27a_tables_key.up,
+    down: migration_20261101_002201_v27a_tables_key.down,
+    name: '20261101_002201_v27a_tables_key',
   },
 ];

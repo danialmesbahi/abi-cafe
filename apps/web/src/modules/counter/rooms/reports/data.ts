@@ -237,8 +237,10 @@ export async function getStats(range: RangeKey): Promise<Stats> {
             group by 1 order by 2 desc limit 10`),
       q(sql`select coalesce(props->>'via', 'list') as via, count(*)::int as count
             from analytics_events where name = 'menu_item_open' and ${inNow} group by 1`),
-      q(sql`select coalesce(props->>'code', '') as code, count(*)::int as count
-            from analytics_events where name = 'qr_open' and ${inNow} group by 1 order by 2 desc limit 10`),
+      // a table from «میزها و QR» by its name (paused and blocked tables' scans arrive without a code)
+      q(sql`select coalesce(e.props->>'code', '') as code, max(t.name) as table_name, count(*)::int as count
+            from analytics_events e left join cafe_tables t on t.code = e.props->>'code'
+            where e.name = 'qr_open' and e.created_at >= ${from} and e.created_at < ${to} group by 1 order by 3 desc limit 10`),
       q(sql`select src, count(*)::int as count from (
               select case when bool_or(name = 'qr_open' or source like 'qr%') then 'qr' else coalesce(max(ref), 'direct') end as src
               from analytics_events where name in ('page_view', 'qr_open') and ${inNow} group by sid) s
@@ -394,7 +396,7 @@ export async function getStats(range: RangeKey): Promise<Stats> {
       trend: { now: trendNow, prev: trendPrev, hourly, labels },
       heat: grid,
       sources: rank(sources, (r) => sourceLabel(String(r.src))),
-      qrCodes: qrCodes.map((r) => ({ label: String(r.code) ? `میز ${toFaDigits(String(r.code).replace(/^t/i, ''))}` : 'QR بدون میز', count: n(r.count) })),
+      qrCodes: qrCodes.map((r) => ({ label: r.table_name ? String(r.table_name) : String(r.code) ? `میز ${toFaDigits(String(r.code).replace(/^t/i, ''))}` : 'QR بدون میز', count: n(r.count) })),
       pages: rank(pages, (r) => pageLabel(String(r.path))),
       devices: devices.map((r) => ({ label: DEVICES[String(r.device)] ?? 'نامعلوم', count: n(r.count) })),
       reads: pair(cur, prev, 'reads'),

@@ -92,6 +92,7 @@ export interface Config {
     'member-photos': MemberPhoto;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
+    'cafe-tables': CafeTable;
     'engine-log': EngineLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -126,6 +127,7 @@ export interface Config {
     'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
+    'cafe-tables': CafeTablesSelect<false> | CafeTablesSelect<true>;
     'engine-log': EngineLogSelect<false> | EngineLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -219,6 +221,7 @@ export interface User {
         | 'home'
         | 'voices'
         | 'surveys'
+        | 'tables'
         | 'games'
         | 'reports'
         | 'settings'
@@ -1127,6 +1130,19 @@ export interface AnalyticsEvent {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cafe-tables".
+ */
+export interface CafeTable {
+  id: number;
+  name: string;
+  code: string;
+  status: 'active' | 'paused' | 'blocked';
+  blockedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "engine-log".
  */
 export interface EngineLog {
@@ -1365,6 +1381,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'analytics-events';
         value: number | AnalyticsEvent;
+      } | null)
+    | ({
+        relationTo: 'cafe-tables';
+        value: number | CafeTable;
       } | null)
     | ({
         relationTo: 'engine-log';
@@ -2094,6 +2114,18 @@ export interface AnalyticsEventsSelect<T extends boolean = true> {
   ref?: T;
   device?: T;
   props?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cafe-tables_select".
+ */
+export interface CafeTablesSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  status?: T;
+  blockedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

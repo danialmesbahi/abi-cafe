@@ -76,6 +76,14 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
   ),
   home: <path d="M4.5 11.5 12 5l7.5 6.5V19.5h-5v-5h-5v5h-5z" />,
   voices: <path d="M3 12h2.5l2-5 3 11 3-14 3 10 1.5-3H21" />,
+  tables: (
+    <>
+      <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="14" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="4.5" y="14" width="5.5" height="5.5" rx="1" />
+      <path d="M14 14h2.2v2.2M19.5 14v.01M17.3 17.3h2.2v2.2M14 19.5h2.2" />
+    </>
+  ),
   surveys: (
     <>
       <path d="M4.5 5.5h15v10h-9l-4.5 4v-4h-1.5z" />

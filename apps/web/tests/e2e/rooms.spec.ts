@@ -25,6 +25,7 @@ const ROOMS: [string, string][] = [
   ['/counter/journal', 'مجله'],
   ['/counter/music', 'گرامافون'],
   ['/counter/home', 'صفحه اول'],
+  ['/counter/tables', 'میزها و QR'],
   ['/counter/reports', 'آمار'],
   ['/counter/settings', 'تنظیمات کافه'],
   ['/counter/tasks', 'کارها و یادداشت‌ها'],
@@ -459,4 +460,33 @@ test('a category picks its cards’ dress in the menu room, and the guests’ me
     await page.goto('/counter/menu', { waitUntil: 'networkidle' })
     await dress(was)
   }
+})
+
+test('tables: a new table gets a QR card, switches off and on, and is blocked only once its name is typed', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/counter/tables', { waitUntil: 'networkidle' })
+  const name = `میز آزمون ${Date.now().toString().slice(-5)}`
+  await page.getByLabel('میز تازه').fill(name)
+  await page.getByRole('button', { name: 'بساز' }).click()
+  const card = page.locator('li', { has: page.getByRole('button', { name: `${name}: باز کردن` }) })
+  await expect(card).toBeVisible()
+  await expect(card.locator('svg path').first()).toBeAttached() // the QR itself
+
+  const lever = card.getByRole('switch')
+  await expect(lever).toHaveAttribute('aria-checked', 'true')
+  await lever.click()
+  await expect(lever).toHaveAttribute('aria-checked', 'false')
+  await lever.click()
+  await expect(lever).toHaveAttribute('aria-checked', 'true')
+
+  await card.getByRole('button', { name: `بیشتر برای ${name}` }).click()
+  const block = page.getByRole('button', { name: 'برای همیشه مسدود کن' })
+  await expect(block).toBeDisabled()
+  await page.getByLabel(/برای تأیید، نام میز را بنویس/).fill('میز دیگر')
+  await expect(block).toBeDisabled()
+  await page.getByLabel(/برای تأیید، نام میز را بنویس/).fill(name)
+  await block.click()
+  await expect(card).toHaveCount(0)
+  await page.getByText(/مسدودها برای همیشه/).click()
+  await expect(page.locator('details li', { hasText: name })).toBeVisible()
 })

@@ -15,6 +15,7 @@ export const KEYS = [
   { key: 'home', label: 'صفحه‌ی اول', hint: 'ترکیب و متن‌های صفحه‌ی اول', ring: 'stories', ink: 'sky' },
   { key: 'voices', label: 'صداها', hint: 'شنیدن، تأیید و انتشار صداهای مهمان‌ها', ring: 'guests', ink: 'red' },
   { key: 'surveys', label: 'نظرسنجی‌ها', hint: 'ساختن نظرسنجی و دیدن نتایج', ring: 'guests', ink: 'saffron' },
+  { key: 'tables', label: 'میزها و QR', hint: 'ساختن میز، چاپ QR روی میز و دیدن بازدید منو از هر میز', ring: 'guests', ink: 'sky' },
   { key: 'games', label: 'بلیت بازی', hint: 'دادن بلیت بخش بازی به مهمان‌ها و دیدن بلیت‌های امروز', ring: 'guests', ink: 'palm' },
   { key: 'reports', label: 'آمار', hint: 'بازدیدها، پرطرفدارها و گزارش‌ها', ring: 'house', ink: 'tile' },
   { key: 'settings', label: 'تنظیمات کافه', hint: 'ساعت کاری، آدرس و تعطیلی‌ها', ring: 'house', ink: 'palm' },

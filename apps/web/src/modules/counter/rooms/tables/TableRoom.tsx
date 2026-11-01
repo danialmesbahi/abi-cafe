@@ -1,290 +1,400 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
-import { TABLE_NAME_MAX, STATE_LABEL } from '@/modules/tables/limits'
-import { Sheet, faNum, useToast } from '../kit'
+import { TABLE_NAME_MAX, type TableState } from '@/modules/tables/limits'
+import keys from '../../components/counter.module.css'
+import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { blockTableAction, createTableAction, pauseTableAction, renameTableAction } from './actions'
 import type { Table, TablesBoard } from './data'
 import styles from './tables.module.css'
 
-const day = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' })
+type Filter = 'live' | 'active' | 'paused' | 'blocked'
+const FILTERS: { v: Filter; label: string }[] = [
+  { v: 'live', label: 'همه' },
+  { v: 'active', label: 'روشن' },
+  { v: 'paused', label: 'خاموش' },
+  { v: 'blocked', label: 'مسدود' },
+]
+const inFilter = (t: Table, f: Filter) => (f === 'live' ? t.state !== 'blocked' : t.state === f)
+
+const dayOf = (iso: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date(iso))
+/** what a scan of this card does now, in a line */
+const STATE_HINT: Record<TableState, string> = {
+  active: 'هر اسکن این کارت، بازدید منو از همین میز شمرده می‌شود.',
+  paused: 'منو با این کارت باز می‌شود، ولی بازدیدش به حساب این میز نمی‌آید.',
+  blocked: 'این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید. منو باز می‌شود، بی‌میز.',
+}
+const tidy = (s: string) => s.replace(/\s+/g, ' ').trim()
 
 /**
- * «میزها و QR»: every table's card on the counter, just as it stands on the table: cream paper,
- * the café's name, the QR, the table's name. A new table is one line on the side; each card prints
- * on its own A6 page. A card can be switched off for a while (the menu still opens, the visit is
- * not the table's) or blocked for good, which asks for the table's name to be typed first.
+ * «میزها و QR», laid out like «امروز» with nothing of its own but the counter's: a side that
+ * stays put (a field that makes a table, its state as four keys, the list with today's scans)
+ * and beside it the table in hand: its card as it stands on the table, the lever that switches
+ * its QR off for a while, its numbers, and the way to block the card for good (the table's name
+ * typed first). Cards print one per A6 page. On a phone the list is the page; a table opens over it.
  */
 export function TableRoom({ board }: { board: TablesBoard }) {
   const router = useRouter()
-  const [, start] = useTransition()
+  const [tables, setTables] = useState(board.tables)
+  const [selected, setSelected] = useState<number | null>(board.tables.find((t) => t.state !== 'blocked')?.id ?? null)
+  const [reading, setReading] = useState(false)
+  const [filter, setFilter] = useState<Filter>('live')
   const [name, setName] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [open, setOpen] = useState<Table | null>(null)
+  const [making, setMaking] = useState(false)
   const [printing, setPrinting] = useState<number[] | null>(null)
+  const [, start] = useTransition()
+  const nameRef = useRef<HTMLInputElement>(null)
   const toast = useToast()
+  useEffect(() => setTables(board.tables), [board.tables])
 
-  const live = board.tables.filter((t) => t.state !== 'blocked')
-  const blocked = board.tables.filter((t) => t.state === 'blocked')
-  const on = live.filter((t) => t.state === 'active')
-  const today = live.reduce((n, t) => n + t.today, 0)
-  const week = live.reduce((n, t) => n + t.week, 0)
+  const t = tables.find((x) => x.id === selected) ?? null
+  const shown = useMemo(() => tables.filter((x) => inFilter(x, filter)), [tables, filter])
+  const live = tables.filter((x) => x.state !== 'blocked')
+  const count = (f: Filter) => tables.filter((x) => inFilter(x, f)).length
+
+  function open(id: number) {
+    setSelected(id)
+    setReading(true)
+    window.scrollTo({ top: 0 })
+  }
 
   function create(e: React.FormEvent) {
     e.preventDefault()
-    setBusy(true)
+    const n = tidy(name)
+    if (!n || making) return
+    setMaking(true)
     start(async () => {
-      const r = await createTableAction(name)
-      setBusy(false)
+      const r = await createTableAction(n)
+      setMaking(false)
       if (!r.ok) return toast.fail(r.error)
-      toast.say(`«${name.trim()}» ساخته شد. کارتش را چاپ کن.`)
       setName('')
+      if (filter !== 'live' && filter !== 'active') setFilter('live')
+      setSelected(r.id)
+      setReading(true)
+      toast.say(`«${n}» ساخته شد. کارتش را چاپ کن.`)
       router.refresh()
     })
   }
 
-  function pause(t: Table, paused: boolean) {
+  function setPaused(x: Table, paused: boolean, undo = true) {
+    const was = x.state
+    const now: TableState = paused ? 'paused' : 'active'
+    setTables((all) => all.map((y) => (y.id === x.id ? { ...y, state: now } : y)))
     start(async () => {
-      const r = await pauseTableAction(t.id, paused)
-      if (!r.ok) return toast.fail(r.error)
+      const r = await pauseTableAction(x.id, paused)
+      if (!r.ok) {
+        setTables((all) => all.map((y) => (y.id === x.id ? { ...y, state: was } : y)))
+        return toast.fail(r.error)
+      }
+      toast.say(paused ? `QR «${x.name}» خاموش شد. منو باز می‌شود، ولی به حساب میز نمی‌آید.` : `QR «${x.name}» دوباره روشن شد.`, undo ? () => setPaused({ ...x, state: now }, !paused, false) : undefined)
       router.refresh()
-      toast.say(paused ? `QR «${t.name}» خاموش شد. منو باز می‌شود ولی به حساب میز نمی‌آید.` : `QR «${t.name}» دوباره روشن شد.`, () =>
-        start(async () => {
-          const u = await pauseTableAction(t.id, !paused)
-          if (!u.ok) toast.fail(u.error)
-          router.refresh()
-        }),
-      )
     })
   }
 
   function print(ids: number[]) {
     if (!ids.length) return
     setPrinting(ids)
+    // the cards are drawn first, then the printer is asked
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()))
   }
 
   return (
-    <div className={styles.room}>
-      <div className={styles.side}>
-        <div className={styles.tally}>
-          <span>
-            <b>{faNum(on.length)}</b> میز روشن
-          </span>
-          <span>
-            <b>{faNum(today)}</b> اسکن امروز
-          </span>
-          <span>
-            <b>{faNum(week)}</b> در ۷ روز
-          </span>
-        </div>
-
-        <form className={styles.maker} onSubmit={create}>
-          <label className={styles.makerLabel} htmlFor="tb-name">
-            میز تازه
-          </label>
-          <div className={styles.makerRow}>
+    <>
+      <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
+        <aside className={styles.side} aria-label="فهرست میزها">
+          <form className={styles.maker} onSubmit={create}>
+            <TableGlyph />
             <input
-              id="tb-name"
-              className={styles.makerInput}
+              ref={nameRef}
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={TABLE_NAME_MAX}
-              placeholder="مثلاً میز ۵ یا کنار پنجره"
+              placeholder="میز تازه: مثلاً میز ۵"
+              aria-label="نام یا شماره میز تازه"
               autoComplete="off"
               enterKeyHint="done"
             />
-            <button type="submit" className="btn btn--cream" disabled={busy || !name.trim()} aria-busy={busy}>
-              بساز
+            <button type="submit" className={styles.make} disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
+              <PlusGlyph />
             </button>
+          </form>
+
+          <div className={styles.filters} role="group" aria-label="وضعیت">
+            {FILTERS.map((f) => (
+              <button key={f.v} type="button" className={styles.filter} aria-pressed={filter === f.v} onClick={() => setFilter(f.v)}>
+                {f.label}
+                <i>{faNum(count(f.v))}</i>
+              </button>
+            ))}
           </div>
-          <p className={styles.makerHint}>هر میز یک QR ثابت می‌گیرد. اسمش را بعداً هم می‌شود عوض کرد، بی‌آنکه کارت چاپ‌شده عوض شود.</p>
-        </form>
 
-        {live.length > 0 && (
-          <button type="button" className={`btn btn--ghost-light ${styles.printAll}`} onClick={() => print(live.map((t) => t.id))}>
-            <PrintGlyph />
-            چاپ همه کارت‌ها ({faNum(live.length)})
-          </button>
-        )}
+          <div className={styles.listPanel}>
+            {shown.length ? (
+              <ul className={styles.list}>
+                {shown.map((x) => (
+                  <li key={x.id}>
+                    <button type="button" className={styles.row} aria-current={x.id === selected || undefined} onClick={() => open(x.id)}>
+                      <span className={styles.dot} data-s={x.state} aria-hidden="true" />
+                      <span className={styles.rowText}>
+                        <b>{x.name}</b>
+                        <small>{x.state === 'blocked' ? (x.blockedAt ? `مسدود از ${dayOf(x.blockedAt)}` : 'مسدود') : x.state === 'paused' ? 'QR خاموش' : `${faNum(x.week)} اسکن در ۷ روز`}</small>
+                      </span>
+                      {x.state !== 'blocked' && (
+                        <span className={styles.rowNum}>
+                          <b data-zero={x.today === 0 || undefined}>{faNum(x.today)}</b>
+                          <small>امروز</small>
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.nothing}>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</p>
+            )}
+            {live.length > 0 && filter !== 'blocked' && (
+              <button type="button" className={`${keys.cBtn} ${styles.printAll}`} onClick={() => print(live.map((x) => x.id))}>
+                <PrintGlyph />
+                چاپ همه کارت‌ها ({faNum(live.length)})
+              </button>
+            )}
+          </div>
 
-        {board.local && (
-          <p className={styles.warn} role="note">
-            این نسخه روی «{board.site}» است. QRهای چاپی فقط روی همین شبکه کار می‌کنند؛ کارت‌های میز را از سایت اصلی چاپ کن.
-          </p>
-        )}
+          {board.local && (
+            <p className={styles.warn} role="note">
+              این نسخه روی «{board.site}» است. QRهای چاپی فقط روی همین شبکه کار می‌کنند؛ کارت‌های میز را از سایت اصلی چاپ کن.
+            </p>
+          )}
+        </aside>
+
+        <div className={styles.main}>
+          {t ? (
+            <Dossier
+              key={t.id}
+              t={t}
+              onBack={() => setReading(false)}
+              onPause={(paused) => setPaused(t, paused)}
+              onPrint={() => print([t.id])}
+              onSaid={toast.say}
+              onFail={toast.fail}
+              onChanged={() => router.refresh()}
+              onBlocked={() => {
+                setTables((all) => all.map((y) => (y.id === t.id ? { ...y, state: 'blocked', qr: null, blockedAt: new Date().toISOString() } : y)))
+                toast.say(`QR «${t.name}» برای همیشه مسدود شد.`)
+                router.refresh()
+              }}
+            />
+          ) : (
+            <div className={kit.empty}>
+              {tables.length ? 'میزی را از فهرست باز کن.' : 'هنوز میزی نیست. برای هر میز یک کارت QR بساز و چاپ کن؛ بازدید منو از هر میز جدا شمرده می‌شود.'}
+              {!tables.length && (
+                <button type="button" className={kit.btn} onClick={() => nameRef.current?.focus()}>
+                  میز تازه
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
-      <section className={styles.main} aria-labelledby="tb-cards">
-        <h2 id="tb-cards" className="sr-only">
-          کارت میزها
-        </h2>
-        {live.length === 0 ? (
-          <p className={styles.empty}>هنوز میزی نیست. اولین میز را از «میز تازه» بساز.</p>
-        ) : (
-          <ul className={styles.cards}>
-            {live.map((t) => (
-              <li key={t.id} className={styles.card} data-state={t.state}>
-                <button type="button" className={styles.tent} onClick={() => setOpen(t)} aria-label={`${t.name}: باز کردن`}>
-                  <span className={styles.tentKicker}>منوی آبی</span>
-                  <span className={styles.qr} dangerouslySetInnerHTML={{ __html: t.qr ?? '' }} aria-hidden="true" />
-                  <span className={styles.tentName}>{t.name}</span>
-                  {t.state === 'paused' && <span className={styles.ribbon}>خاموش</span>}
-                </button>
-                <dl className={styles.counts}>
-                  <div>
-                    <dt>امروز</dt>
-                    <dd>{faNum(t.today)}</dd>
-                  </div>
-                  <div>
-                    <dt>۷ روز</dt>
-                    <dd>{faNum(t.week)}</dd>
-                  </div>
-                  <div>
-                    <dt>۳۰ روز</dt>
-                    <dd>{faNum(t.month)}</dd>
-                  </div>
-                </dl>
-                <div className={styles.keys}>
-                  <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => print([t.id])} aria-label={`چاپ کارت ${t.name}`} title="چاپ کارت">
-                    <PrintGlyph />
-                  </button>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={t.state === 'active'}
-                    className={styles.toggle}
-                    onClick={() => pause(t, t.state === 'active')}
-                    aria-label={`QR ${t.name} ${t.state === 'active' ? 'روشن است' : 'خاموش است'}`}
-                  >
-                    <span className={styles.lever} aria-hidden="true" />
-                    {t.state === 'active' ? 'روشن' : 'خاموش'}
-                  </button>
-                  <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => setOpen(t)} aria-label={`بیشتر برای ${t.name}`} title="نام و مسدود کردن">
-                    <DotsGlyph />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {blocked.length > 0 && (
-          <details className={styles.retired}>
-            <summary>
-              مسدودها برای همیشه ({faNum(blocked.length)})
-            </summary>
-            <ul>
-              {blocked.map((t) => (
-                <li key={t.id}>
-                  <b>{t.name}</b>
-                  <small>
-                    {t.blockedAt ? `از ${day.format(new Date(t.blockedAt))}` : ''} • کد <span dir="ltr">{t.code}</span>
-                  </small>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </section>
-
-      <TableSheet
-        table={open}
-        onClose={() => setOpen(null)}
-        onDone={(text) => {
-          setOpen(null)
-          toast.say(text)
-          router.refresh()
-        }}
-        onFail={toast.fail}
-      />
-      {printing && <PrintCards tables={live.filter((t) => printing.includes(t.id))} site={board.site} onDone={() => setPrinting(null)} />}
+      {printing && <PrintCards tables={live.filter((x) => printing.includes(x.id))} site={board.site} onDone={() => setPrinting(null)} />}
       {toast.view}
-    </div>
+    </>
   )
 }
 
-/** One table's drawer: its name, its address, and the way to retire its card for good. */
-function TableSheet({ table, onClose, onDone, onFail }: { table: Table | null; onClose: () => void; onDone: (text: string) => void; onFail: (text: string) => void }) {
-  const [name, setName] = useState('')
+/* ------------------------------------------------------------------ the table in hand */
+
+function Dossier({
+  t,
+  onBack,
+  onPause,
+  onPrint,
+  onSaid,
+  onFail,
+  onChanged,
+  onBlocked,
+}: {
+  t: Table
+  onBack: () => void
+  onPause: (paused: boolean) => void
+  onPrint: () => void
+  onSaid: (text: string) => void
+  onFail: (text: string) => void
+  onChanged: () => void
+  onBlocked: () => void
+}) {
+  const [renaming, setRenaming] = useState(false)
+  const [name, setName] = useState(t.name)
+  const [blocking, setBlocking] = useState(false)
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    setName(table?.name ?? '')
-    setTyped('')
-  }, [table])
+  useEffect(() => setName(t.name), [t.name])
+  const blocked = t.state === 'blocked'
+  const link = t.url.replace(/^https?:\/\//, '')
 
   async function rename(e: React.FormEvent) {
     e.preventDefault()
-    if (!table) return
+    const n = tidy(name)
+    if (!n || n === t.name || busy) return
     setBusy(true)
-    const r = await renameTableAction(table.id, name)
+    const r = await renameTableAction(t.id, n)
     setBusy(false)
     if (!r.ok) return onFail(r.error)
-    onDone(`نام میز «${name.trim()}» شد.`)
+    setRenaming(false)
+    onSaid(`نام میز «${n}» شد. QR همان ماند.`)
+    onChanged()
   }
 
-  async function block() {
-    if (!table) return
+  async function block(e: React.FormEvent) {
+    e.preventDefault()
+    if (tidy(typed) !== t.name || busy) return
     setBusy(true)
-    const r = await blockTableAction(table.id, typed)
+    const r = await blockTableAction(t.id, typed)
     setBusy(false)
     if (!r.ok) return onFail(r.error)
-    onDone(`QR «${table.name}» برای همیشه مسدود شد.`)
+    onBlocked()
   }
 
-  const match = !!table && typed.replace(/\s+/g, ' ').trim() === table.name
   return (
-    <Sheet open={!!table} onClose={onClose} title={table?.name ?? ''}>
-      {table && (
-        <div className={styles.sheet}>
-          <p className={kit.hint}>
-            {STATE_LABEL[table.state]} • {faNum(table.guests)} مهمان در ۳۰ روز • <span dir="ltr">{table.url.replace(/^https?:\/\//, '')}</span>
-          </p>
+    <article className={styles.dossier} aria-labelledby="table-title">
+      <button type="button" className={styles.back} onClick={onBack}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+        همه میزها
+      </button>
 
-          <form className={kit.field} onSubmit={rename}>
-            <label className={kit.label} htmlFor="tb-rename">
-              نام یا شماره میز
-            </label>
-            <input id="tb-rename" className={kit.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={TABLE_NAME_MAX} autoComplete="off" />
-            <span className={kit.hint}>QR همان می‌ماند. اگر نام روی کارت چاپ شده، کارت تازه چاپ کن.</span>
-            <div className={kit.sheetActions}>
-              <button type="submit" className={kit.btn} disabled={busy || !name.trim() || name.trim() === table.name}>
-                نگه دار
-              </button>
-            </div>
-          </form>
-
-          <section className={styles.danger} aria-labelledby="tb-block">
-            <h3 id="tb-block" className={styles.dangerTitle}>
-              مسدود کردن برای همیشه
-            </h3>
-            <p className={kit.hint}>
-              برای کارتی که گم شده یا از آن کپی گرفته‌اند. QR این میز دیگر هیچ‌وقت به حساب میز نمی‌آید و برنمی‌گردد؛ منو باز می‌شود ولی بازدیدش بی‌میز ثبت می‌شود. برای همین میز باید کارت تازه بسازی و چاپ کنی. برای خاموشی چندروزه، کلید «روشن / خاموش» کافی است.
+      <section className={styles.card}>
+        <header className={styles.top}>
+          <div className={styles.titleBox}>
+            <h2 id="table-title" className={styles.title}>
+              {t.name}
+            </h2>
+            <p className={styles.meta}>
+              {blocked ? `مسدود${t.blockedAt ? ` از ${dayOf(t.blockedAt)}` : ''}` : `ساخته ${dayOf(t.createdAt)}`} • کد <span dir="ltr">{t.code}</span>
             </p>
-            <label className={kit.label} htmlFor="tb-typed">
-              برای تأیید، نام میز را بنویس: «{table.name}»
-            </label>
-            <input id="tb-typed" className={kit.input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
-            <div className={kit.sheetActions}>
-              <button type="button" className={kit.btnDanger} onClick={block} disabled={busy || !match}>
-                برای همیشه مسدود کن
+          </div>
+          {!blocked && (
+            <button type="button" className={kit.btn} onClick={onPrint}>
+              <PrintGlyph />
+              چاپ کارت
+            </button>
+          )}
+        </header>
+
+        {blocked ? (
+          <p className={styles.retired}>{STATE_HINT.blocked}</p>
+        ) : (
+          <>
+            <div className={styles.face}>
+              {/* the card as it stands on the table (and as it prints) */}
+              <figure className={styles.tent} data-off={t.state === 'paused' || undefined} aria-label={`کارت ${t.name}`}>
+                <span className={styles.tentKicker}>منوی آبی</span>
+                <span className={styles.qr} dangerouslySetInnerHTML={{ __html: t.qr ?? '' }} aria-hidden="true" />
+                <span className={styles.tentName}>{t.name}</span>
+              </figure>
+              <div className={styles.faceText}>
+                <button type="button" role="switch" aria-checked={t.state === 'active'} className={styles.switchRow} onClick={() => onPause(t.state === 'active')}>
+                  <span className={styles.switchText}>
+                    <b>{t.state === 'active' ? 'QR روشن است' : 'QR خاموش است'}</b>
+                    <small>{STATE_HINT[t.state]}</small>
+                  </span>
+                  <span className={styles.lever} aria-hidden="true">
+                    <span />
+                  </span>
+                </button>
+                <div className={styles.share}>
+                  <span className={styles.shareLabel}>نشانی کارت</span>
+                  <span className={styles.link} dir="ltr">
+                    {link}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.keys}>
+              <button type="button" className={keys.cBtn} onClick={() => navigator.clipboard?.writeText(t.url).then(() => onSaid('نشانی کپی شد.'), () => onFail('کپی نشد؛ نشانی را از روی کارت بخوان.'))}>
+                <CopyGlyph />
+                کپی نشانی
               </button>
-              <button type="button" className={kit.btnGhost} onClick={onClose}>
-                نه، بماند
+              <button type="button" className={keys.cBtn} aria-expanded={renaming} onClick={() => (setRenaming((v) => !v), setName(t.name))}>
+                <PenGlyph />
+                تغییر نام
               </button>
             </div>
-          </section>
-        </div>
+
+            {renaming && (
+              <form className={styles.rename} onSubmit={rename}>
+                <label className={kit.label} htmlFor="tb-rename">
+                  نام یا شماره میز
+                </label>
+                <div className={styles.renameRow}>
+                  <input id="tb-rename" className={kit.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={TABLE_NAME_MAX} autoComplete="off" autoFocus />
+                  <button type="submit" className={kit.btn} disabled={busy || !tidy(name) || tidy(name) === t.name}>
+                    نگه دار
+                  </button>
+                </div>
+                <span className={kit.hint}>QR همان می‌ماند. اگر نام روی کارت چاپ شده، کارت تازه چاپ کن.</span>
+              </form>
+            )}
+          </>
+        )}
+      </section>
+
+      <p className={styles.tally} aria-label="اسکن‌های این کارت">
+        <span>
+          <b>{faNum(t.today)}</b> امروز
+        </span>
+        <span>
+          <b>{faNum(t.week)}</b> ۷ روز
+        </span>
+        <span>
+          <b>{faNum(t.month)}</b> ۳۰ روز
+        </span>
+      </p>
+      <p className={styles.note}>{t.guests ? `${faNum(t.guests)} مهمان در ۳۰ روز گذشته منو را از این میز باز کرده‌اند.` : 'در ۳۰ روز گذشته کسی منو را از این میز باز نکرده.'}</p>
+
+      {!blocked && (
+        <section className={styles.danger} aria-labelledby="tb-block">
+          <div className={styles.dangerHead}>
+            <span className={styles.dangerText}>
+              <b id="tb-block">مسدود کردن برای همیشه</b>
+              <small>برای کارتی که گم شده یا از آن کپی گرفته‌اند. برای خاموشی چندروزه، همان کلید بالا کافی است.</small>
+            </span>
+            {!blocking && (
+              <button type="button" className={keys.cBtn} data-tone="red" aria-expanded={false} onClick={() => setBlocking(true)}>
+                مسدود کردن…
+              </button>
+            )}
+          </div>
+          {blocking && (
+            <form className={styles.confirm} onSubmit={block}>
+              <p className={kit.hint}>برنمی‌گردد. QR این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید و برای همین میز باید کارت تازه بسازی و چاپ کنی.</p>
+              <label className={kit.label} htmlFor="tb-typed">
+                برای تأیید، نام میز را بنویس: «{t.name}»
+              </label>
+              <input id="tb-typed" className={kit.input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
+              <div className={styles.confirmKeys}>
+                <button type="submit" className={`${keys.cBtn} ${styles.final}`} data-tone="red" data-solid disabled={busy || tidy(typed) !== t.name}>
+                  برای همیشه مسدود کن
+                </button>
+                <button type="button" className={keys.cBtn} onClick={() => (setBlocking(false), setTyped(''))}>
+                  نه، بماند
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
       )}
-    </Sheet>
+    </article>
   )
 }
 
-/** What the printer gets: one A6 card per table, each on its own page. */
+/** What the printer gets: one A6 card per table, each on its own page, straight in <body>. */
 function PrintCards({ tables, site, onDone }: { tables: Table[]; site: string; onDone: () => void }) {
   useEffect(() => {
     const done = () => onDone()
@@ -293,15 +403,15 @@ function PrintCards({ tables, site, onDone }: { tables: Table[]; site: string; o
   }, [onDone])
   return createPortal(
     <div className={styles.print} aria-hidden="true">
-      {tables.map((t) => (
-        <div key={t.id} className={styles.printCard}>
+      {tables.map((x) => (
+        <div key={x.id} className={styles.printCard}>
           <p className={styles.printTitle}>منوی آبی</p>
           <p className={styles.printLine}>دوربین گوشی را روی کد بگیرید</p>
-          <div className={styles.printQr} dangerouslySetInnerHTML={{ __html: t.qr ?? '' }} />
+          <div className={styles.printQr} dangerouslySetInnerHTML={{ __html: x.qr ?? '' }} />
           <p className={styles.printUrl} dir="ltr">
-            {site}/m/{t.code}
+            {site}/m/{x.code}
           </p>
-          <p className={styles.printName}>{t.name}</p>
+          <p className={styles.printName}>{x.name}</p>
         </div>
       ))}
     </div>,
@@ -309,20 +419,45 @@ function PrintCards({ tables, site, onDone }: { tables: Table[]; site: string; o
   )
 }
 
+const icon = { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 function PrintGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg {...icon}>
       <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
       <path d="M7 14h10v6H7z" />
     </svg>
   )
 }
-function DotsGlyph() {
+function PlusGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-      <circle cx="6" cy="12" r="1.8" />
-      <circle cx="12" cy="12" r="1.8" />
-      <circle cx="18" cy="12" r="1.8" />
+    <svg {...icon} strokeWidth={2.4}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+function TableGlyph() {
+  return (
+    <svg {...icon}>
+      <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="14" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="4.5" y="14" width="5.5" height="5.5" rx="1" />
+      <path d="M14 14h2.2v2.2M19.5 14v.01M17.3 17.3h2.2v2.2M14 19.5h2.2" />
+    </svg>
+  )
+}
+function CopyGlyph() {
+  return (
+    <svg {...icon}>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </svg>
+  )
+}
+function PenGlyph() {
+  return (
+    <svg {...icon}>
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+      <path d="m13.5 6.5 4 4" />
     </svg>
   )
 }

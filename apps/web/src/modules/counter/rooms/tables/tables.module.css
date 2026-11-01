@@ -1,17 +1,19 @@
-/* ═══════════════════ «میزها و QR»: the table cards, as they stand on the tables.
-   Laid out like «امروز»: on a wide screen the counter's side (the day's count, the new table, the
-   printer) stays put and only the cards beside it scroll. The cards themselves are the one warm
-   thing on the night wall: cream paper, navy QR, the table's name in the display face, exactly
-   what the printer gets. */
+/* ═══════════════════ «میزها و QR»: laid out like «امروز» and «نظرسنجی‌ها», with nothing of its
+   own but the counter's (the navy side panel's rows, «من»'s night boxes, night tiles, one cream
+   key): the list stays put beside the table in hand. Its one picture is the card itself, on the
+   café's paper, as it stands on the table and as it prints. */
 
 .room {
+  --panel-edge: var(--c-edge);
   display: grid;
   gap: 14px;
 }
-.side {
-  display: grid;
-  gap: 12px;
-  align-content: start;
+/* phones and tablets: the list is the page; a table opens over it */
+@media (max-width: 1023.98px) {
+  .room[data-reading] .side,
+  .room:not([data-reading]) .main {
+    display: none;
+  }
 }
 @media (min-width: 1024px) {
   .room {
@@ -28,24 +30,500 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  .back {
+    display: none !important;
+  }
 }
 
-/* ─────────── the day at a glance: three quiet cells, as on «امروز» */
+/* ─────────── the side: a field that makes a table, four state keys, the list */
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.maker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 14px 4px;
+  border-radius: 16px;
+  background: color-mix(in oklab, #fff 6%, var(--night-up));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-300);
+  transition: background-color var(--t-fast);
+}
+.maker:focus-within {
+  background: color-mix(in oklab, #fff 11%, var(--night-up));
+  box-shadow:
+    inset 0 0 0 1px var(--abi-300),
+    0 0 0 4px rgb(152 191 226 / 0.18);
+}
+.maker > svg {
+  flex: none;
+}
+.maker input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16px: the phone never zooms in */
+  font-weight: 700;
+  outline: none;
+}
+.maker input::placeholder {
+  color: rgb(255 255 255 / 0.45);
+}
+.make {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--abi-900);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-fast);
+}
+.make:active {
+  transform: scale(0.94);
+}
+.make:disabled {
+  background: var(--c-raise);
+  color: var(--c-text-3);
+  cursor: default;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--night) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px; /* with the track, 44px */
+  padding-inline: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--abi-300);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.filter i {
+  min-inline-size: 20px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  color: var(--cream);
+  font-size: 0.7rem;
+  font-style: normal;
+  line-height: 20px;
+  text-align: center;
+}
+.filter[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.filter[aria-pressed='true'] i {
+  background: var(--night);
+}
+
+.listPanel {
+  display: grid;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.row:hover {
+  background: var(--c-raise);
+}
+.row[aria-current] {
+  background: var(--c-raise-2);
+  box-shadow: inset -3px 0 0 var(--abi-300);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.rowText b {
+  overflow: hidden;
+  font-size: 0.94rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rowText small,
+.rowNum small {
+  color: var(--c-text-3);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.rowNum {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  line-height: 1.3;
+}
+.rowNum b {
+  font-size: 1rem;
+  font-weight: 900;
+}
+.rowNum b[data-zero] {
+  color: var(--c-text-3);
+}
+/* the state as a dot: teal while the QR counts, a hollow ring while it is off, a struck ring when blocked */
+.dot {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--c-line-strong);
+}
+.dot[data-s='active'] {
+  background: var(--ok-lit);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--ok-lit) 22%, transparent);
+}
+.dot[data-s='paused'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--c-line-strong);
+}
+.dot[data-s='blocked'] {
+  background: linear-gradient(135deg, transparent 42%, var(--c-line-strong) 42% 58%, transparent 58%);
+  box-shadow: inset 0 0 0 2px var(--c-line-strong);
+}
+.nothing {
+  padding: 18px 12px;
+  color: var(--c-text-3);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+.printAll {
+  inline-size: 100%;
+  border-radius: 14px;
+  background: var(--c-tint);
+}
+.warn {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  color: var(--c-text-3);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+/* ─────────── the table in hand */
+
+.main {
+  display: grid;
+  min-width: 0;
+}
+.dossier {
+  display: grid;
+  gap: 12px;
+  container-type: inline-size;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-height: 44px;
+  padding-inline: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titleBox {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.title {
+  overflow-wrap: anywhere;
+  color: var(--cream);
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+.meta {
+  margin-top: 2px;
+  color: var(--c-label);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.retired {
+  padding-top: 14px;
+  border-top: 1px solid var(--c-hair);
+  color: var(--c-text-3);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+/* the card beside its lever and address; on a narrow screen, the card on top */
+.face {
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-hair);
+}
+@container (min-width: 520px) {
+  .face {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.tent {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  justify-self: center;
+  inline-size: min(100%, 200px);
+  margin: 0;
+  padding: 16px 14px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 0 5.6px color-mix(in oklab, var(--abi-900) 45%, transparent);
+  color: var(--abi-900);
+}
+.tentKicker {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+.qr {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 140px;
+  aspect-ratio: 1;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--bone);
+  transition: opacity var(--t-base);
+}
+.qr svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.tentName {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* switched off: the code fades on the card, the words stay */
+.tent[data-off] .qr {
+  opacity: 0.3;
+}
+
+.faceText {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-height: 64px;
+  padding: 10px 12px 10px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.switchRow:hover {
+  background: var(--c-raise-2);
+}
+.switchRow:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 2px;
+}
+.switchText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.switchText b {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.switchText small {
+  color: var(--c-text-3);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.7;
+}
+/* the menu room's lever: «on» is the runner's teal */
+.lever {
+  position: relative;
+  flex: none;
+  inline-size: 44px;
+  block-size: 26px;
+  border-radius: 999px;
+  background: var(--c-raise-3);
+  transition: background-color var(--t-fast);
+}
+.lever span {
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--abi-300);
+  transition:
+    inset-inline-start var(--t-fast),
+    background-color var(--t-fast);
+}
+.switchRow[aria-checked='true'] .lever {
+  background: var(--siniz);
+}
+.switchRow[aria-checked='true'] .lever span {
+  inset-inline-start: 21px;
+  background: var(--cream);
+}
+
+.share {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-inline: 4px;
+}
+.shareLabel {
+  color: var(--c-label);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.link {
+  overflow: hidden;
+  color: var(--abi-100);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 6px;
+}
+.rename {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-hair);
+}
+.renameRow {
+  display: flex;
+  gap: 8px;
+}
+.renameRow input {
+  flex: 1;
+  min-width: 0;
+}
 
 .tally {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  color: var(--c-text-3);
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--c-text-3);
 }
 .tally > span {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 8px;
   border-radius: 14px;
   background: var(--c-item);
@@ -53,322 +531,80 @@
   white-space: nowrap;
 }
 .tally b {
-  font-size: 1.05rem;
+  color: var(--cream);
+  font-size: 1.1rem;
   font-weight: 900;
-  color: var(--cream);
 }
-
-/* ─────────── a new table: one line and the key */
-
-.maker {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 20px;
-  background: var(--c-panel);
-  box-shadow: inset 0 0 0 1px var(--c-edge);
-}
-.makerLabel {
-  font-size: 0.95rem;
-  font-weight: 900;
-  color: var(--cream);
-}
-.makerRow {
-  display: flex;
-  gap: 8px;
-}
-.makerInput {
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 700;
-}
-.makerInput::placeholder {
+.note {
+  margin-top: -4px;
+  padding-inline: 4px;
   color: var(--c-text-3);
-  font-weight: 600;
-}
-.makerInput:focus-visible {
-  outline: 2px solid var(--abi-300);
-  outline-offset: 1px;
-}
-.makerHint {
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.8;
-  color: var(--c-label);
-}
-.printAll {
-  justify-content: center;
-}
-.warn {
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
   font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.8;
-  color: var(--c-text-2);
+  font-weight: 600;
 }
 
-/* ─────────── the cards */
-
-.main {
+/* the way out for good: a night box, red only in its key */
+.danger {
   display: grid;
-  gap: 18px;
-  min-width: 0;
-}
-.empty {
-  padding: 26px 18px;
-  border: 1.5px dashed var(--c-line-strong);
-  border-radius: 22px;
-  text-align: center;
-  color: var(--abi-200);
-  font-weight: 700;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
-  gap: 14px;
-  list-style: none;
-}
-.card {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px;
-  border-radius: 22px;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
   background: var(--c-item);
   box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
-
-/* the card in miniature: cream paper, a hairline frame, the QR on white */
-.tent {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 14px 12px 12px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 4.6px color-mix(in oklab, var(--abi-900) 40%, transparent);
-  color: var(--abi-900);
-  font: inherit;
-  cursor: pointer;
-  transition: transform var(--t-base) var(--ease-stamp), opacity var(--t-base);
-}
-.tent:active {
-  transform: scale(0.97);
-}
-.tent:focus-visible {
-  outline: 2px solid var(--abi-300);
-  outline-offset: 3px;
-}
-.tentKicker {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  line-height: 1.2;
-}
-.qr {
-  width: 100%;
-  max-width: 132px;
-  aspect-ratio: 1;
-  padding: 8px;
-  border-radius: 6px;
-  background: var(--bone);
-}
-.qr :global(svg) {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.qr :global(path[stroke]) {
-  stroke: var(--abi-900);
-}
-.tentName {
-  max-width: 100%;
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* a table switched off: the card fades, a band across says so */
-.card[data-state='paused'] .qr,
-.card[data-state='paused'] .tentKicker,
-.card[data-state='paused'] .tentName {
-  opacity: 0.38;
-}
-.ribbon {
-  position: absolute;
-  inset-inline: 10px;
-  top: 50%;
-  translate: 0 -50%;
-  padding: 6px 0;
-  border-radius: 8px;
-  background: var(--abi-900);
-  color: var(--cream);
-  font-weight: 900;
-  font-size: 0.95rem;
-  text-align: center;
-}
-
-.counts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  text-align: center;
-}
-.counts dt {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--c-label);
-}
-.counts dd {
-  font-size: 1rem;
-  font-weight: 900;
-  color: var(--cream);
-}
-.keys {
+.dangerHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 12px;
 }
-
-.iconKey {
-  --btn-size: 44px;
-}
-/* the lever has its own row (two cards fit side by side on a phone), print and «…» under it */
-.toggle {
-  display: inline-flex;
-  flex: 1 1 100%;
-  order: -1;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--c-text-2);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.toggle:focus-visible {
-  outline: 2px solid var(--abi-300);
-  outline-offset: 2px;
-}
-.lever {
-  position: relative;
-  flex: none;
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--c-raise-3);
-  transition: background-color var(--t-base);
-}
-.lever::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--c-text-3);
-  transition: inset-inline-start var(--t-base) var(--ease-stamp);
-}
-.toggle[aria-checked='true'] .lever {
-  background: var(--abi-600);
-}
-.toggle[aria-checked='true'] .lever::after {
-  inset-inline-start: 19px;
-  background: var(--saffron);
-}
-
-/* blocked tables, folded away at the end: a record, never a card again */
-.retired {
-  border-radius: 18px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-}
-.retired summary {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--c-text-3);
-  cursor: pointer;
-}
-.retired ul {
+.dangerText {
+  flex: 1 1 220px;
+  min-width: 0;
   display: grid;
   gap: 2px;
-  padding: 0 16px 12px;
-  list-style: none;
 }
-.retired li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  padding: 8px 0;
-  border-top: 1px solid var(--c-hair);
+.dangerText b {
+  color: var(--cream);
+  font-size: 0.95rem;
+  font-weight: 800;
 }
-.retired b {
-  color: var(--c-text-2);
-  text-decoration: line-through;
-  text-decoration-color: var(--c-line-strong);
-}
-.retired small {
-  font-size: 0.76rem;
+.dangerText small {
+  color: var(--c-text-3);
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--c-label);
+  line-height: 1.7;
 }
-
-/* ─────────── the drawer */
-
-.sheet {
-  display: grid;
-  gap: 22px;
-}
-.danger {
+.confirm {
   display: grid;
   gap: 8px;
-  padding-top: 18px;
-  border-top: 1px dashed var(--rule-strong);
+  padding-top: 12px;
+  border-top: 1px solid var(--c-hair);
 }
-.dangerTitle {
-  font-size: 1rem;
-  font-weight: 900;
-  color: var(--red-ink);
+/* the final red key stays a quiet outline until the name is typed right */
+.confirmKeys .final[data-solid]:disabled {
+  background: color-mix(in oklab, var(--red-lit) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-lit) 24%, transparent);
+  color: color-mix(in oklab, var(--red-lit) 70%, transparent);
+  opacity: 1;
+}
+.confirmKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tent,
   .lever,
-  .lever::after {
+  .lever span,
+  .qr,
+  .make {
     transition: none;
   }
 }
 
-/* ─────────── printing: one A6 card per page, as scripts/qr.ts drew them */
+/* ─────────── the printer's cards */
 
 .print {
   display: none;

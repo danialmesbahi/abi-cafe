@@ -654,6 +654,15 @@ Four materials, each with one job and one share of a screen:
   `Question`). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
+- **«میزها و QR»** (`rooms/tables/TableRoom.tsx`): laid out like «نظرسنجی‌ها», with nothing of
+  its own but the counter's: a side that stays put (a night field that makes a table, with a cream
+  + key; four state keys with counts; the tables as the side panel's rows with a dot: teal while the
+  QR counts, a hollow ring while it is off, a struck ring once blocked; today's scans) and beside it
+  the table in hand: its name, the one cream key «چاپ کارت», the card itself on the café's paper
+  as it stands on the table (its code fades while it is off) beside the menu room's lever in the
+  runner's teal and the card's address, night keys (`.cBtn`), three quiet cells. Blocking for good is
+  its own night box at the foot, red only in its key, and asks for the table's name typed. Cards print
+  one per A6 page, portalled into `<body>`. On phones the list is the page and a table opens over it.
 - **«صفحه اول»** (`rooms/home/ShopWindow.tsx`, `PageMap.tsx`): laid out like «امروز», with nothing
   of its own but the counter's. The side that stays put is «نقشه صفحه»: the homepage from top to
   bottom as the side panel's navy rows (its place on a small tile, the section's name, who fills it as

@@ -197,8 +197,8 @@ export const REAL_MENU: RealCategory[] = [
     items: [
       { slug: 'brave-blue', title: 'بریو بلو', latin: 'Brave Blue', description: 'انبه، آب انبه، توت‌فرنگی، سیروپ رزبری، سیروپ پشن.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
       { slug: 'kind-blue', title: 'کایند بلو', latin: 'Kind Blue', description: 'شاتوت، انبه، آب انبه، بستنی، سیروپ بابل‌گام.', price: null, tags: ['cold', 'dairy', 'caffeine-free'] },
-      { slug: 'wild-blue', title: 'وایلد بلو', latin: 'Wild Blue', description: 'شاتوت، توت‌فرنگی، آب آلبالو، آب لیموی تازه، سیروپ رزبری، کمی نمک.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
-      { slug: 'prize-blue', title: 'پرایز بلو', latin: 'Prize Blue', description: 'موز یخ‌زده، آناناس، آب انبه، آب آناناس.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+      { slug: 'wild-blue', title: 'وایلد بلو', latin: 'Wild Blue', description: 'شاتوت، توت‌فرنگی، آلبالو، آب آلبالو، آب لیموی تازه، سیروپ رزبری، کمی نمک.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+      { slug: 'prize-blue', title: 'پرایز بلو', latin: 'Prize Blue', description: 'موز یخ‌زده، انبه، آناناس، آب انبه، آب آناناس.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
     ],
   },
   {

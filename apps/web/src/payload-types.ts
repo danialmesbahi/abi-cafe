@@ -539,7 +539,14 @@ export interface MenuItem {
           | 'pistachio'
           | 'honey'
           | 'peanut'
-          | 'tahini';
+          | 'tahini'
+          | 'mango'
+          | 'strawberry'
+          | 'mulberry'
+          | 'sour-cherry'
+          | 'pineapple'
+          | 'pomegranate'
+          | 'curacao';
         share: number;
         id?: string | null;
       }[]

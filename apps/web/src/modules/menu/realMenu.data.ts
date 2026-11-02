@@ -180,6 +180,25 @@ export const REAL_MENU: RealCategory[] = [
       { slug: 'orange-juice', title: 'آب پرتقال', latin: 'Orange Juice', price: 280000, tags: ['cold', 'caffeine-free', 'vegan'] },
       { slug: 'cantaloupe-juice', title: 'آب طالبی', latin: 'Cantaloupe Juice', price: 230000, tags: ['cold', 'caffeine-free', 'vegan'] },
       { slug: 'banana-milk', title: 'شیرموز', latin: 'Banana Milk', price: 280000, tags: ['cold', 'dairy', 'caffeine-free'] },
+      // the bar's own mocktails (Dani, 2026-11-03): the guest reads what is in the glass, never the recipe's grams
+      { slug: 'darling-drink', title: 'دارلینگ درینک', latin: 'Darling Drink', description: 'توت‌فرنگی، آلبالو، آب آلبالو، آب آناناس، سیروپ بابل‌گام، سودا.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+      { slug: 'ocean-drink', title: 'اوشن درینک', latin: 'Ocean Drink', description: 'آناناس، آب آناناس، سیروپ نارگیل، بلوکاراسائو، آب لیموی تازه، سودا.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+      { slug: 'devils-drink', title: 'دویلز درینک', latin: 'Devils Drink', description: 'زرشک، آلبالو، لیمو، آب آلبالو، آب انار، سیروپ رزبری، نمک و فلفل، سودا.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+      { slug: 'calm-drink', title: 'کام درینک', latin: 'Calm Drink', description: 'آناناس، لیمو، آب آناناس، آب پرتقال، سانکوییک، سیروپ پشن، سیروپ بابل‌گام، سودا.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+    ],
+  },
+  {
+    slug: 'smoothies',
+    title: 'اسموتی',
+    intro: 'خانواده «بلو»، چهار اسموتی میوه‌ای کافه آبی.',
+    emblem: 'iced',
+    ink: 'tile',
+    order: 53,
+    items: [
+      { slug: 'brave-blue', title: 'بریو بلو', latin: 'Brave Blue', description: 'انبه، آب انبه، توت‌فرنگی، سیروپ رزبری، سیروپ پشن.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+      { slug: 'kind-blue', title: 'کایند بلو', latin: 'Kind Blue', description: 'شاتوت، انبه، آب انبه، بستنی، سیروپ بابل‌گام.', price: null, tags: ['cold', 'dairy', 'caffeine-free'] },
+      { slug: 'wild-blue', title: 'وایلد بلو', latin: 'Wild Blue', description: 'شاتوت، توت‌فرنگی، آب آلبالو، آب لیموی تازه، سیروپ رزبری، کمی نمک.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
+      { slug: 'prize-blue', title: 'پرایز بلو', latin: 'Prize Blue', description: 'موز یخ‌زده، آناناس، آب انبه، آب آناناس.', price: null, tags: ['cold', 'caffeine-free', 'vegan'] },
     ],
   },
   {
@@ -337,4 +356,13 @@ export const TASTE: Record<string, { t: [number, number]; l?: [Ingredient, numbe
   'tahini-shake': { t: [1, 7], l: [['tahini', 20], ['icecream', 60], ['cream', 20]] },
   'vanilla-shake': { t: [0, 9], l: [['icecream', 75], ['cream', 25]] },
   'brookie-shake': { t: [1, 10], l: [['chocolate', 25], ['icecream', 55], ['cream', 20]] },
+  // the smoothies and mocktails, from the bar's own recipes (Dani, 2026-11-03)
+  'darling-drink': { t: [0, 8], l: [['strawberry', 20], ['sour-cherry', 20], ['pineapple', 10], ['soda', 25], ['ice', 25]] },
+  'ocean-drink': { t: [0, 6], l: [['pineapple', 30], ['curacao', 15], ['lemon', 5], ['soda', 25], ['ice', 25]] },
+  'devils-drink': { t: [0, 4], l: [['sour-cherry', 20], ['pomegranate', 15], ['lemon', 10], ['soda', 30], ['ice', 25]] },
+  'calm-drink': { t: [0, 7], l: [['pineapple', 20], ['orange', 25], ['lemon', 5], ['soda', 25], ['ice', 25]] },
+  'brave-blue': { t: [0, 7], l: [['mango', 65], ['strawberry', 25], ['syrup', 10]] },
+  'kind-blue': { t: [0, 8], l: [['mulberry', 30], ['mango', 50], ['icecream', 20]] },
+  'wild-blue': { t: [0, 5], l: [['mulberry', 15], ['strawberry', 15], ['sour-cherry', 45], ['lemon', 15], ['syrup', 10]] },
+  'prize-blue': { t: [0, 6], l: [['banana', 25], ['pineapple', 35], ['mango', 40]] },
 }

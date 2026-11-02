@@ -120,5 +120,13 @@ export const INGREDIENTS = [
   { value: 'honey', label: 'عسل', color: '#dca22e' },
   { value: 'peanut', label: 'کره بادام‌زمینی', color: '#b98549' },
   { value: 'tahini', label: 'ارده', color: '#cfae7e' },
+  // the smoothies and mocktails (2026-11-03): their fruit, and the curaçao that makes «Ocean» blue
+  { value: 'mango', label: 'انبه', color: '#f4b33a' },
+  { value: 'strawberry', label: 'توت‌فرنگی', color: '#d9435a' },
+  { value: 'mulberry', label: 'شاتوت', color: '#5b1f3f' },
+  { value: 'sour-cherry', label: 'آلبالو', color: '#9e1b32' },
+  { value: 'pineapple', label: 'آناناس', color: '#f3d35b' },
+  { value: 'pomegranate', label: 'انار', color: '#b5203a' },
+  { value: 'curacao', label: 'بلوکاراسائو', color: '#2f8fd0' },
 ] as const
 export type Ingredient = (typeof INGREDIENTS)[number]['value']

@@ -575,7 +575,12 @@ Four materials, each with one job and one share of a screen:
 - **Back to the top**: the header's logo, on the homepage, sails back to the top. On every
   page, once you are a screen and a half down, a round navy key appears in the corner (a
   cream rim fills as you read down the page); it keeps its corner on the menu too, where the
-  menu's dock sits between it and the mini player on their line.
+  menu's dock sits between it and the mini player on their line. The floating keys share one set
+  of tokens (`--float-edge`, `--float-key`, `--float-gap`, `--float-bottom` in `global.css`): the
+  same line clear of the notch and the home bar, 52px keys (44px on 320px phones), and the dock
+  holds exactly the room between the two corner keys. Its keys never shrink; when that room is
+  short the tray keeps its drawing and count and drops its words, so nothing ever slides under a
+  corner key, from the smallest phone to the widest, in the app or a browser.
 - **Mini player**: away from the gramophone, a round key in the corner across from the
   back-to-top key and its twin (same size, same line, same navy face on its base, same cream
   rim, here filling as the record plays), so it covers nothing: a little record turns on it

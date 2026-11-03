@@ -681,20 +681,28 @@
   }
 
   /* the dock: three keys of their own (no board behind them), on the line and at the size of the
-     back-to-top key (start) and the mini player (end), between them: the map, the tray, the die */
+     back-to-top key (start) and the mini player (end), between them: the map, the tray, the die.
+     It holds exactly the room between those two corner keys (the --float-* tokens in global.css),
+     its keys never shrink, and the tray drops its words when that room is short, so nothing
+     ever slides under a corner key, on any phone, in the app or a browser. */
   .dock {
     position: fixed;
     z-index: 30;
-    inset-inline: 76px;
-    bottom: calc(18px + env(safe-area-inset-bottom));
+    inset-inline: calc(var(--float-edge) + var(--float-key) + var(--float-gap));
+    bottom: var(--float-bottom);
     display: flex;
     justify-content: center;
     pointer-events: none;
+    container: dock / inline-size;
   }
   .dockBoard {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--float-gap);
+    max-width: 100%;
+  }
+  .dockBoard > * {
+    flex: none;
   }
   /* the dock lets taps through between its keys; the tray's sheet (a dialog inside it) takes them */
   .dock dialog {
@@ -702,7 +710,7 @@
   }
   .dockKey.dockKey {
     display: inline-flex;
-    --btn-size: 52px;
+    --btn-size: var(--float-key);
     pointer-events: auto;
     box-shadow:
       0 var(--depth) 0 var(--btn-base),
@@ -749,7 +757,7 @@
   }
   .dockBoard .trayBtn {
     width: auto;
-    min-height: 52px;
+    min-height: var(--float-key);
     gap: 6px;
     padding-inline: 10px 14px;
     font-size: 0.8rem;
@@ -780,8 +788,9 @@
   .dockBoard .trayTotal {
     display: none;
   }
-  /* narrow phones (360–380px): the tray keeps its drawing and count, its words go to the reader */
-  @media (max-width: 380px) {
+  /* short of room (every phone but the widest, a full tray's count included): the tray keeps its
+     drawing and count, its words go to the reader */
+  @container dock (max-width: 269px) {
     .dockBoard .trayLabel {
       position: absolute;
       width: 1px;
@@ -790,7 +799,7 @@
       clip-path: inset(50%);
     }
     .dockBoard .trayBtn {
-      padding-inline: 14px;
+      padding-inline: 10px;
     }
   }
 }

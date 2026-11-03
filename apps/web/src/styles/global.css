@@ -25,6 +25,20 @@
   --skel-paper: color-mix(in oklab, currentColor 8%, transparent);
   --skel-line: color-mix(in oklab, currentColor 9%, transparent);
   --skel-light: rgb(255 255 255 / 0.45);
+  /* the keys that float at the thumb (back to top, the mini player, the menu's dock between them):
+     one line, one size, one gap, clear of the notch and the home bar in a browser or the app */
+  --float-edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --float-key: 52px;
+  --float-gap: 10px;
+  --float-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+/* the smallest phones (320px): the floating keys come down to the tap minimum so all five fit */
+@media (max-width: 359px) {
+  :root {
+    --float-edge: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --float-key: var(--tap);
+    --float-gap: 6px;
+  }
 }
 
 *,

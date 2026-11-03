@@ -293,3 +293,30 @@ test.describe('flavour map (ask the barista)', () => {
     await expect(deck).not.toContainText(/ژامبون|سوسیس/)
   })
 })
+
+test.describe('the keys at the thumb', () => {
+  // the back-to-top key, the dock (the barista, the tray, the die) and the mini player's corner
+  // share one line: on every phone from 320px to 430px, with a full tray, none touches another
+  for (const width of [320, 375, 390, 430]) {
+    test(`never overlap at ${width}px`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'the dock is a phone’s')
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto('/menu')
+      await page.locator('article[data-slug]').getByRole('button', { name: 'افزودن هات چاکلت به سینی' }).click()
+      await expect(page.locator('#abi-tray button')).toBeEnabled()
+      await page.evaluate(() => scrollTo(0, innerHeight * 2.5))
+      const top = page.getByRole('button', { name: 'برگشت به بالای صفحه' })
+      await expect(top).toBeVisible()
+      const keys = page.locator('[role="toolbar"][aria-label="ابزار منو"] > button, #abi-tray > button')
+      const rows = await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.right, r.width, r.height]))
+      const t = (await top.boundingBox())!
+      // right to left: the back-to-top key on the right, the mini player's corner its mirror on the left
+      const miniRight = width - t.x
+      for (const [left, right, w, h] of rows) {
+        expect(left).toBeGreaterThan(miniRight)
+        expect(right).toBeLessThan(t.x)
+        if (Math.abs(w - h) < 1) expect(w).toBeCloseTo(t.width, 0) // round keys keep the corner keys' size
+      }
+    })
+  }
+})

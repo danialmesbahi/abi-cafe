@@ -1,15 +1,15 @@
 /* The mini player: a round key in the corner, the twin of the back-to-top key across the page
-   (ui/backtotop.module.css): the same 52px navy face on its darker base, the same line, the same
+   (ui/backtotop.module.css): the same navy face (--float-key) on its darker base, the same line, the same
    cream rim (here: how far the record has played). A little record turns on it under a cream
    tonearm. A tap opens a small night-blue card just above it; it folds back by itself, quickly.
    Nothing here blurs the page behind it or animates while folded but the record's label. */
 .mini {
   position: fixed;
   z-index: 35;
-  inset-inline-end: 16px;
-  inset-block-end: calc(18px + env(safe-area-inset-bottom));
-  width: 52px;
-  height: 52px;
+  inset-inline-end: var(--float-edge);
+  inset-block-end: var(--float-bottom);
+  width: var(--float-key);
+  height: var(--float-key);
   transition: inset-block-end 320ms var(--ease-slide);
   animation: miniIn 360ms var(--ease-stamp);
 }
@@ -22,7 +22,7 @@
 
 /* ─── the key: the site's round key (.btn .btn--round, navy) with a record on it */
 .puck {
-  --btn-size: 52px;
+  --btn-size: var(--float-key);
 }
 .puck:focus-visible {
   outline: 3px solid var(--abi-300);

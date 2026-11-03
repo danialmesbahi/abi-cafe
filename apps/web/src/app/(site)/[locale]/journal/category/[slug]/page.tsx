@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { breadcrumbJsonLd, JsonLd } from '@/lib/jsonld'
+import { clip, og, shareCard } from '@/lib/seo'
 import { JournalIndex } from '@/modules/content/components/JournalIndex'
 import { getJournalCategories, getPosts } from '@/modules/content/queries'
 import type { Post } from '@/payload-types'
@@ -19,7 +20,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const cat = (await getJournalCategories()).find((c) => c.slug === decodeURIComponent(slug))
   if (!cat) return {}
-  return { title: `${cat.title} | مجله`, description: cat.description ?? undefined, alternates: { canonical: `/journal/category/${cat.slug}` } }
+  // the section's own words, then its newest stories, so even a short section says what it holds
+  const latest = await getPosts({ limit: 3, category: cat.slug! })
+  const titles = (latest.docs as Post[]).map((p) => `«${p.title}»`).join('، ')
+  const description = clip([cat.description || `نوشته‌های بخش «${cat.title}» در مجله کافه آبی، بوشهر.`, titles && `تازه‌ترین‌ها: ${titles}.`].filter(Boolean).join(' '))
+  return {
+    title: `${cat.title} | مجله`,
+    description,
+    alternates: { canonical: `/journal/category/${cat.slug}` },
+    openGraph: og(`/journal/category/${cat.slug}`, { images: [shareCard(`/journal/category/${cat.slug}`, cat.title)] }),
+  }
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -30,14 +30,14 @@
   filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.35));
 }
 .stamp {
-  --ink: #c8693f;
+  --ink: var(--brick);
   display: grid;
   justify-items: center;
   gap: 4px;
   width: 112px;
   padding: 10px 8px 9px;
   border: 0;
-  background: var(--receipt, #fbf6ea);
+  background: var(--receipt);
   color: var(--abi-900);
   font: inherit;
   cursor: pointer;
@@ -87,7 +87,7 @@
 .stampCount {
   font-size: 0.72rem;
   font-weight: 900;
-  color: color-mix(in oklab, var(--ink) 62%, #10142e);
+  color: color-mix(in oklab, var(--ink) 62%, var(--night));
 }
 .stamp[data-hidden] {
   opacity: 0.6;
@@ -95,14 +95,14 @@
 .newStamp {
   background: transparent;
   color: var(--cream);
-  outline: 2px dashed rgb(255 255 255 / 0.35);
+  outline: 2px dashed var(--c-line-strong);
   outline-offset: -6px;
   -webkit-mask: none;
   mask: none;
 }
 .newStamp .stampArt {
   border-style: dashed;
-  border-color: rgb(255 255 255 / 0.5);
+  border-color: var(--c-line-strong);
   background: transparent;
   color: var(--cream);
 }
@@ -119,7 +119,7 @@
   height: 36px;
   border: 0;
   border-radius: 50%;
-  background: var(--brass, #d9b26a);
+  background: var(--gold);
   color: var(--abi-950);
   font-size: 1.1rem;
   font-weight: 900;
@@ -146,7 +146,7 @@
   min-height: 48px;
   padding: 0 16px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--c-raise-2);
   color: var(--abi-200);
 }
 .search input {
@@ -167,7 +167,7 @@
 .arrange {
   min-height: 48px;
   padding: 0 18px;
-  border: 1.5px solid rgb(255 255 255 / 0.25);
+  border: 1.5px solid var(--c-line-strong);
   border-radius: 999px;
   background: transparent;
   color: var(--cream);
@@ -176,13 +176,13 @@
   cursor: pointer;
 }
 .arrange[aria-pressed='true'] {
-  border-color: var(--brass, #d9b26a);
-  background: var(--brass, #d9b26a);
+  border-color: var(--gold);
+  background: var(--gold);
   color: var(--abi-950);
 }
 
 .catHead {
-  --ink: #c8693f;
+  --ink: var(--brick);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -205,7 +205,7 @@
 }
 .catHidden {
   margin-top: 4px;
-  color: #f3d79a;
+  color: var(--gold-soft);
   font-weight: 800;
   font-size: 0.86rem;
 }
@@ -239,7 +239,7 @@
   padding: 0 10px 14px;
   border: 0;
   border-radius: 22px;
-  background: var(--paper, #fbf6ea);
+  background: var(--paper);
   color: var(--abi-900);
   font: inherit;
   text-align: center;
@@ -257,7 +257,7 @@
   height: 112px;
   margin-top: -14px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 60%, #9cc4e8, #4f80bd);
+  background: radial-gradient(circle at 50% 60%, var(--abi-300), var(--abi-500));
   color: #fff;
   overflow: hidden;
   box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.7);
@@ -295,23 +295,23 @@
   font-weight: 900;
 }
 .badges em[data-k='hidden'] {
-  background: #e9e5dc;
-  color: #6b6658;
+  background: var(--sand);
+  color: var(--fg-muted);
 }
 .badges em[data-k='out'] {
-  background: #fbe9e5;
+  background: var(--red-wash);
   color: var(--red-ink);
 }
 .badges em[data-k='special'] {
-  background: #fde9d2;
-  color: #a4471f;
+  background: var(--cream-soft);
+  color: var(--red-ink);
 }
 .card[data-status='hidden'] {
   opacity: 0.62;
 }
 .newCard {
   align-content: center;
-  border: 2px dashed rgb(255 255 255 / 0.3);
+  border: 2px dashed var(--c-line-strong);
   background: transparent;
   color: var(--cream);
   box-shadow: none;
@@ -320,7 +320,7 @@
   font-family: var(--font-display);
   font-size: 2.6rem;
   line-height: 1;
-  color: var(--brass, #d9b26a);
+  color: var(--gold);
 }
 .move {
   position: absolute;
@@ -634,13 +634,13 @@
   box-shadow: inset 0 0 0 1.5px var(--abi-900);
 }
 .statusBtn[aria-checked='true'][data-k='available'] {
-  background: #e5f1e8;
+  background: var(--ok-wash);
 }
 .statusBtn[aria-checked='true'][data-k='soldOut'] {
-  background: #fbe9e5;
+  background: var(--red-wash);
 }
 .statusBtn[aria-checked='true'][data-k='hidden'] {
-  background: #ece8df;
+  background: var(--sand);
 }
 
 /* the guest's view, beside the form (or over it on a phone) */
@@ -656,11 +656,7 @@
 }
 .preview {
   display: grid;
-  gap: 14px;
-  padding: 16px 14px;
-  border-radius: 22px;
-  background: var(--paper, #fbf6ea);
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.1);
+  gap: 10px;
 }
 .previewLabel {
   font-size: 0.78rem;
@@ -674,6 +670,7 @@
   border-radius: 22px;
   overflow: hidden;
   background: #fff;
+  box-shadow: 0 14px 30px -18px rgb(27 37 99 / 0.55);
 }
 .miniText {
   display: grid;
@@ -692,7 +689,7 @@
   text-align: right;
 }
 .miniNote {
-  color: #a4471f;
+  color: var(--brick);
   font-weight: 800;
 }
 .miniDesc {
@@ -719,7 +716,7 @@
 /* ─────────── category editor */
 
 .catPreview {
-  --ink: #c8693f;
+  --ink: var(--brick);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -810,7 +807,7 @@
 }
 .monthBand {
   padding: 6px 4px 5px;
-  background: #f1e7cf;
+  background: var(--sand);
   font-family: var(--font-display);
   font-size: 1.05rem;
   line-height: 1.2;
@@ -827,7 +824,7 @@
 }
 .month[aria-pressed='true'] .monthBand {
   background: var(--red-ink);
-  color: #fbf1d9;
+  color: var(--cream-soft);
 }
 .month[data-first] {
   transform: rotate(-2deg);
@@ -862,7 +859,7 @@
   gap: 2px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #fbf1d9;
+  background: var(--cream-soft);
   color: var(--abi-900);
   line-height: 1.8;
   box-shadow: inset 0 0 0 1.5px var(--red-ink);
@@ -872,35 +869,24 @@
   font-weight: 600;
 }
 .seasonSum[data-phase='over'] {
-  background: #ece8de;
-  box-shadow: inset 0 0 0 1.5px #8c877a;
+  background: var(--sand);
+  box-shadow: inset 0 0 0 1.5px var(--fg-soft);
 }
-/* the card's design (the month's or season's print) as a small swatch: its picture fading into
-   its own colour, its name, and a word that it follows the dates */
+/* the card's design (the month's or season's decorations) as a small swatch: its garland across
+   the top (SeasonMini) on its own colour, its name, and a word that it follows the dates */
 .seasonTheme {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
   gap: 12px;
+  --mini-band: 2.6rem;
   min-height: 76px;
-  padding: 10px 14px;
+  padding: calc(var(--mini-band) + 6px) 14px 10px;
   overflow: hidden;
   border-radius: 14px;
   background: var(--st-bg);
   color: var(--st-ink);
-}
-.seasonTheme img {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 58%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 78% 60%;
-  -webkit-mask-image: linear-gradient(to right, #000 30%, transparent);
-  mask-image: linear-gradient(to right, #000 30%, transparent);
 }
 .seasonTheme span {
   display: grid;
@@ -920,9 +906,262 @@
 }
 .badges em[data-k='season'] {
   background: var(--red-ink);
-  color: #fbf1d9;
+  color: var(--cream-soft);
 }
 .badges em[data-k='season'][data-phase='over'] {
-  background: #e9e5dc;
-  color: #6b6658;
+  background: var(--sand);
+  color: var(--fg-muted);
+}
+
+/* ─── «قفسه انتخاب‌ها»: jars on the shelf behind the bar, each a choice drinks share */
+.shelves {
+  display: grid;
+  gap: 16px;
+}
+.jars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 14px;
+  list-style: none;
+  /* the plank under the jars */
+  background: linear-gradient(to top, var(--wood) 0 10px, var(--wood-dark) 10px 12px, transparent 12px) bottom / 100% 100% no-repeat;
+}
+.jar {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  min-height: 96px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--abi-900);
+  border-radius: 22px 22px 14px 14px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: inset 0 10px 0 -4px rgb(27 37 99 / 0.12);
+}
+.jarNew {
+  border-style: dashed;
+  place-content: center;
+  text-align: center;
+}
+.jarName {
+  font-weight: 800;
+}
+.jarOpts {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--abi-700);
+}
+.shelfActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* an option: its name, what it changes in the price, more or less, and × */
+.variantList li.optionRow {
+  grid-template-columns: 1fr 120px 44px 44px;
+}
+.sign {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--abi-900);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sign:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ─────────── night: the item's form, the category's stamp and the season on the night wall
+   (a scope: `night` on the form's box; the guest's card in the preview keeps the site's paper) */
+.night .previewLabel {
+  color: var(--abi-300);
+}
+.night .x,
+.night .word button,
+.night .layerList button {
+  background: var(--c-raise-2);
+  color: var(--cream);
+}
+.night .tagChip,
+.night .lengthBtn,
+.night .paint {
+  border-color: var(--c-line-strong);
+  background: transparent;
+  color: var(--abi-100);
+}
+.night .tagChip[aria-pressed='true'],
+.night .lengthBtn[aria-checked='true'] {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.night .words {
+  border-color: var(--c-line-strong);
+  background: var(--c-raise);
+}
+.night .words:focus-within {
+  border-color: var(--abi-300);
+  box-shadow: 0 0 0 4px rgb(152 191 226 / 0.18);
+}
+.night .word {
+  background: var(--c-raise-2);
+  color: var(--cream);
+}
+.night .wordInput {
+  color: var(--cream);
+}
+.night .wordInput::placeholder {
+  color: rgb(255 255 255 / 0.38);
+}
+.night .slider small,
+.night .layerEmpty,
+.night .monthYear {
+  color: var(--abi-300);
+}
+.night .slider input {
+  accent-color: var(--abi-300);
+}
+.night .unset {
+  color: var(--abi-300);
+}
+.night .layers,
+.night .noteBox,
+.night .catPreview {
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.night .layerList li {
+  background: var(--c-raise);
+}
+.night .layerDot,
+.night .paint span {
+  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
+}
+.night .emblemBtn {
+  border-color: var(--c-line-strong);
+  background: var(--c-raise);
+  color: var(--cream);
+}
+.night .emblemBtn[aria-checked='true'] {
+  border-color: var(--cream);
+  box-shadow: inset 0 0 0 2px var(--cream);
+}
+.night .inkBtn {
+  border-color: var(--abi-950);
+  box-shadow: 0 0 0 1.5px var(--c-line-strong);
+}
+.night .inkBtn[aria-checked='true'] {
+  box-shadow: 0 0 0 3px var(--cream);
+}
+.night .noteBox .unset {
+  color: var(--red-lit);
+}
+.night .month {
+  border-color: var(--c-line-strong);
+  background: var(--c-raise);
+  color: var(--cream);
+}
+.night .monthBand {
+  background: var(--c-raise-2);
+}
+.night .month[aria-pressed='true'] {
+  border-color: var(--red-lit);
+  box-shadow: inset 0 0 0 1px var(--red-lit);
+}
+.night .month[aria-pressed='true'] .monthBand {
+  background: var(--red-ink);
+  color: var(--cream-soft);
+}
+.night .seasonSum {
+  background: var(--c-raise);
+  color: var(--cream);
+  box-shadow: inset 0 0 0 1.5px var(--red-lit);
+}
+.night .seasonSum[data-phase='over'] {
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
+}
+/* the guest's card keeps its own paper and ink, whatever the room around it */
+.night .miniStage,
+.night .miniText {
+  color: var(--abi-900);
+}
+/* the card's steam stays inside its picture (it once drifted over the form beside it) */
+.miniStage > * {
+  position: relative;
+  overflow: hidden;
+}
+.miniStage svg {
+  pointer-events: none;
+}
+
+/* the category's stamp on the night: its ink on a night tile, not a white square */
+.night .stampArt {
+  background: color-mix(in oklab, var(--ink) 30%, var(--abi-900));
+  border-color: color-mix(in oklab, var(--ink) 60%, #fff);
+  color: var(--cream);
+}
+.night .catPreview strong {
+  color: var(--cream);
+}
+
+/* the guest's card in the preview: its picture in a frame of its own (the guest sheet is laid out
+   elsewhere; the preview keeps a steady size whatever the picture) */
+.pvStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 210px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, var(--abi-100), #fff 70%);
+}
+.pvStage[data-temp='cold'] {
+  background: radial-gradient(circle at 50% 60%, var(--abi-200), #fff 72%);
+}
+.pvArt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.pvArt > svg {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  width: 90px;
+  translate: -50% 0;
+  pointer-events: none;
+  color: var(--abi-300);
+}
+.pvImg {
+  max-width: 78%;
+  max-height: 88%;
+  object-fit: contain;
+}
+.pvEmblem {
+  display: grid;
+  place-items: center;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: var(--cream-soft);
+  color: var(--abi-900);
+}
+.pvRubber {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
 }

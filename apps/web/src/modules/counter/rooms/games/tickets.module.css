@@ -1,0 +1,416 @@
+/* ═══════════════════ «باجه‌ی بلیت»: the counter's ticket booth.
+   Night surfaces like every room; the tickets themselves are cream paper with a torn-off stub,
+   a perforated edge and navy print, the one warm thing on the page. */
+
+.booth {
+  display: grid;
+  gap: 28px;
+}
+
+/* ─────────── the machine: how many, and the key */
+
+.machine {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.machineTitle {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  color: var(--cream);
+}
+.machineLine {
+  margin-top: 2px;
+  color: var(--abi-200);
+  font-weight: 600;
+  line-height: 1.9;
+  max-width: 46ch;
+}
+.machineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.step {
+  --btn-size: 48px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.count {
+  display: grid;
+  justify-items: center;
+  min-width: 64px;
+  color: var(--cream);
+  line-height: 1;
+}
+.count b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+.count span {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--abi-200);
+}
+.issue {
+  flex: 1 1 auto;
+  max-width: 320px;
+  font-size: 1.05rem;
+}
+
+/* ─────────── today's tickets, table by table */
+
+.listTitle {
+  margin-bottom: 12px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--abi-100);
+}
+.empty {
+  padding: 26px 18px;
+  border: 1.5px dashed var(--c-line-strong);
+  border-radius: 22px;
+  text-align: center;
+  color: var(--abi-200);
+  font-weight: 700;
+}
+.tables {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 1100px) {
+  .tables {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.table {
+  padding: 14px 14px 8px;
+  border-radius: 22px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.tableHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 4px;
+  padding-bottom: 8px;
+}
+.tableName {
+  font-weight: 900;
+  color: var(--cream);
+}
+.tableMeta {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+.tableKeys,
+.rowKeys {
+  display: flex;
+  gap: 8px;
+}
+.iconKey {
+  --btn-size: 44px;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.iconDanger {
+  --btn-bg: var(--red-lit);
+  --btn-base: color-mix(in oklab, var(--red-lit) 55%, transparent);
+  color: var(--red-lit);
+}
+.rows {
+  display: grid;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  border-top: 1px solid var(--c-hair);
+}
+.seat {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--c-raise-2);
+  color: var(--abi-100);
+  font-weight: 900;
+  font-size: 0.86rem;
+}
+.avatar,
+.avatarEmpty {
+  width: 44px;
+  height: 44px;
+}
+.avatar {
+  object-fit: contain;
+}
+.avatarEmpty {
+  border-radius: 50%;
+  border: 1.5px dashed var(--c-line-strong);
+}
+.who {
+  display: grid;
+  min-width: 0;
+}
+.who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cream);
+  font-weight: 800;
+}
+.who small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+.who small [dir='ltr'] {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--abi-100);
+}
+.on {
+  color: var(--ok-lit);
+}
+.row[data-state='over'],
+.row[data-state='revoked'] {
+  opacity: 0.55;
+}
+.row[data-state='revoked'] .who b {
+  text-decoration: line-through;
+}
+.askLine {
+  line-height: 1.9;
+  font-weight: 600;
+}
+
+/* ─────────── the big ticket, for a phone to scan */
+
+.show {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--abi-950);
+  color: var(--cream);
+}
+.show::backdrop {
+  background: transparent;
+}
+.showIn {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 16px;
+  min-height: 100%;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+}
+.showTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 560px);
+}
+.showCount {
+  font-weight: 900;
+  color: var(--abi-100);
+}
+.showClose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-raise-2);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+.bigTicket {
+  --cut: 64px;
+  position: relative;
+  align-self: center;
+  display: grid;
+  grid-template-columns: var(--cut) minmax(0, 1fr);
+  width: min(100%, 520px);
+  border-radius: 18px;
+  background: var(--cream);
+  color: var(--abi-900);
+  /* the two notches where the stub tears off (the stub stands on the start side, the right) */
+  mask:
+    radial-gradient(circle 11px at calc(100% - var(--cut)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 11px at calc(100% - var(--cut)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.bigStub {
+  display: grid;
+  place-items: center;
+  border-inline-end: 2px dashed rgb(27 37 99 / 0.35);
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  color: var(--abi-700);
+}
+.bigBody {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 18px 20px;
+  text-align: center;
+}
+.bigKicker {
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: var(--abi-700);
+}
+.bigQr {
+  width: min(64vw, 46vh, 320px);
+  aspect-ratio: 1;
+}
+.bigQr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bigCode {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.3em;
+}
+.bigLine {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: rgb(27 37 99 / 0.78);
+  line-height: 1.8;
+}
+.bigTicket[data-scanned] .bigQr,
+.bigTicket[data-scanned] .bigCode {
+  opacity: 0.25;
+}
+/* the rubber stamp a scanned ticket takes */
+.stamp {
+  position: absolute;
+  inset-block-start: 42%;
+  inset-inline-start: 50%;
+  padding: 6px 18px;
+  border: 4px solid var(--palm);
+  border-radius: 12px;
+  color: var(--palm);
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  translate: 50% 0;
+  rotate: -9deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: stampIn 420ms var(--ease-stamp) both;
+  }
+}
+@keyframes stampIn {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+.showKeys {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.showArrow {
+  --btn-size: 52px;
+}
+
+/* ─────────── printing: only the table's tickets, on the receipt printer's paper */
+
+.print {
+  display: none;
+}
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+  :global(body) * {
+    visibility: hidden;
+  }
+  .print,
+  .print * {
+    visibility: visible;
+  }
+  .print {
+    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 72mm;
+    color: #000;
+    background: #fff;
+  }
+  .printTicket {
+    display: grid;
+    justify-items: center;
+    gap: 2mm;
+    padding: 4mm 0 6mm;
+    border-bottom: 1px dashed #000;
+    break-inside: avoid;
+    text-align: center;
+  }
+  .printHead {
+    font-family: var(--font-display);
+    font-size: 15pt;
+  }
+  .printSeat {
+    font-weight: 800;
+    font-size: 10pt;
+  }
+  .printQr {
+    width: 48mm;
+    aspect-ratio: 1;
+  }
+  .printQr svg {
+    width: 100%;
+    height: 100%;
+  }
+  .printQr :global(path) {
+    stroke: #000;
+  }
+  .printCode {
+    font-size: 16pt;
+    font-weight: 900;
+    word-spacing: 0.3em;
+  }
+  .printLine {
+    font-size: 8pt;
+    line-height: 1.7;
+  }
+}

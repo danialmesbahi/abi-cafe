@@ -1,355 +1,1402 @@
-/* ═══════════════════ «اتاقک شنیدن»: message slips from the red telephone and rubber stamps. */
+/* ═══════════════════ «صداها»: the voices from the red telephone, as the side panel's rows.
+   The counter's night (--night tiles on the navy wall), cream words, the sky edge for what is
+   open, the phone's red only for voice and time, saffron for the chosen ones, the runner's teal
+   for what is on the wall. Laid out like «امروز»: on a wide screen the field and the shelves are
+   one column that stays put, and only the list beside it scrolls; a row opens in place. */
 
-.piles {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 18px;
-  overflow-x: auto;
-  scrollbar-width: none;
+.room {
+  --panel: var(--c-panel);
+  --panel-edge: var(--c-edge);
+  display: grid;
+  gap: 12px;
 }
-.pile {
-  flex: none;
-  display: inline-flex;
+/* phones and tablets: the side's parts join the page in this order */
+.side {
+  display: contents;
+}
+.finder {
+  order: 1;
+}
+.shelves {
+  order: 2;
+}
+.list {
+  order: 3;
+}
+.tips {
+  order: 4;
+  display: none;
+}
+@media (min-width: 1024px) {
+  .room {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+  /* held in place, scrolling on its own only if it is taller than the screen */
+  .side {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 12px;
+    max-height: calc(100dvh - 32px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .tips {
+    display: block;
+  }
+}
+.list {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ─────────── the field: on phones it rides in a strip of the top bar's own glass, edge to edge,
+   under the bar while the bar is there and at the very top when the bar steps aside */
+
+.finder {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 60px);
+  z-index: 5;
+  margin-inline: -16px;
+  padding: 8px 16px 10px;
+  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--c-hair);
+  transition:
+    top 320ms var(--ease-slide),
+    padding-top 320ms var(--ease-slide);
+}
+:global(html):has(header[data-away]) .finder {
+  top: 0;
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+@media (min-width: 640px) {
+  .finder {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+/* a wide screen has no top bar: the field simply heads the side column, which itself stays put */
+@media (min-width: 1024px) {
+  .finder,
+  :global(html):has(header[data-away]) .finder {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder {
+    transition: none;
+  }
+}
+
+.search {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1.5px solid rgb(255 255 255 / 0.2);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--abi-100);
+  gap: 10px;
+  padding-inline: 14px 4px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--cream) 6%, var(--night-up));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-300);
+  transition: background-color var(--t-fast);
+}
+.search:focus-within {
+  background: color-mix(in oklab, var(--cream) 11%, var(--night-up));
+}
+.search svg {
+  flex: none;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
   font: inherit;
-  font-weight: 800;
+  font-size: 1rem; /* 16px: the phone never zooms in */
+  font-weight: 700;
+  outline: none;
+}
+.search input::placeholder {
+  color: rgb(255 255 255 / 0.5);
+  font-weight: 500;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--abi-300);
   cursor: pointer;
 }
-.pile span {
-  min-width: 26px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.12);
-  font-size: 0.8rem;
-  text-align: center;
-}
-.pile[aria-selected='true'] {
-  border-color: var(--cream);
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.pile[aria-selected='true'] span {
-  background: var(--abi-900);
+.clear:hover {
+  background: var(--c-raise);
   color: var(--cream);
 }
-.pile[data-alert] span {
-  background: #d8412f;
-  color: #fff;
+
+/* ─────────── the shelves: phones, five cells in two rows (three, then two) that all show at
+   once; a wide screen, one panel of rows in the side column, like the side panel's own rooms */
+
+.shelves {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.shelf {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  color: var(--abi-100);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast);
+}
+.shelf:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.shelf:hover {
+  background: color-mix(in oklab, var(--cream) 5%, var(--panel));
+}
+.shelf:active {
+  transform: scale(0.97);
+}
+.shelfName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shelfCount {
+  flex: none;
+  font-weight: 900;
+  color: var(--cream);
+}
+.shelf[aria-selected='true'] {
+  background: var(--abi-300);
+  box-shadow: none;
+  color: var(--abi-950);
+}
+.shelf[aria-selected='true'] .shelfCount {
+  color: var(--abi-950);
+}
+.shelf[data-alert] .shelfCount {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--red-lit);
+  color: var(--abi-950);
+  text-align: center;
+}
+@media (min-width: 1024px) {
+  .shelves {
+    display: grid;
+    grid-template-columns: none;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 20px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--panel-edge);
+  }
+  .shelf,
+  .shelf:nth-child(n + 4) {
+    position: relative;
+    grid-column: auto;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 13px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.95rem;
+  }
+  .shelf:hover {
+    background: var(--c-raise);
+  }
+  .shelfCount {
+    font-weight: 800;
+    color: var(--abi-200);
+  }
+  /* the shelf you are on: lit like the room you are in on the side panel */
+  .shelf[aria-selected='true'] {
+    background: color-mix(in oklab, var(--abi-300) 16%, transparent);
+    color: var(--cream);
+  }
+  .shelf[aria-selected='true'] .shelfCount {
+    color: var(--cream);
+  }
+  .shelf[aria-selected='true']::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    width: 3px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--abi-300);
+    box-shadow: 0 0 10px 1px color-mix(in oklab, var(--abi-300) 60%, transparent);
+    transform: translateY(-50%);
+  }
+  .shelf[data-alert] .shelfCount {
+    color: var(--abi-950);
+  }
 }
 
-.desk {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  max-width: 640px;
-  margin: 0 auto;
+.tips {
+  margin: 0;
+  padding-inline: 6px;
+  font-size: 0.78rem;
+  line-height: 2.2;
+  color: var(--abi-200);
 }
-.queue {
-  font-size: 0.82rem;
-  font-weight: 800;
+.tips kbd {
+  display: inline-block;
+  min-width: 26px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 -1px 0 var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.found {
+  margin: 0;
+  padding-inline: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--abi-200);
 }
 
-/* ─────────── the slip */
+/* ─────────── the days: one quiet heading over each day's tapes */
 
-.slip {
-  --mood: #3a70a6;
-  position: relative;
+.dayGroup {
   display: grid;
+  gap: 8px;
+}
+.dayGroup + .dayGroup {
+  margin-top: 10px;
+}
+.day {
+  display: flex;
+  align-items: center;
   gap: 10px;
-  width: 100%;
-  padding: 0 16px 14px;
-  border-radius: 6px 6px 16px 16px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 33px, rgb(27 37 99 / 0.08) 33px 34px),
-    #fbf6ea;
-  color: var(--abi-900);
-  box-shadow:
-    0 1px 0 rgb(0 0 0 / 0.06),
-    0 24px 40px -26px rgb(0 0 0 / 0.95);
+  margin: 0;
+  padding-inline: 4px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.day::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c-raise-2);
+}
+.dayCount {
+  order: 2;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+
+/* ─────────── the shelf of tapes: every voice is the guest's own cassette, the same tape as on
+   the site's voices page (the shell in its feeling's colour, the label in their words, their
+   photo), side by side like tapes on a shelf: two by two on a phone, more on a wide screen.
+   The open one lifts and its drawer takes the whole width under its row. */
+
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  grid-auto-flow: row dense;
+  gap: 14px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .rows {
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 18px 16px;
+  }
+}
+.item {
+  --mood: var(--abi-400);
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 10px 6px;
+  border-radius: 18px;
+  /* the feeling's light falls on the shelf under its tape */
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 12%, transparent), transparent 70%), var(--c-item);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mood) 20%, var(--c-item-edge));
+  transition:
+    box-shadow var(--t-fast),
+    transform 220ms var(--ease-slide);
+}
+.item[data-open],
+.item[data-playing] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--mood) 60%, transparent);
+}
+.item[data-open] {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--mood) 20%, transparent), transparent 80%), var(--c-item);
+}
+
+/* the tape is the play key */
+.tapeKey {
+  position: relative;
+  margin-bottom: 8px;
+  transition: transform 220ms var(--ease-slide);
+}
+.tapeHit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cassette {
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.35));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tapeKey:has(.tapeHit:hover) {
+    transform: translateY(-3px) rotate(-1.5deg);
+  }
+}
+.tapeKey:has(.tapeHit:active) {
+  transform: scale(0.96);
+}
+.item[data-playing] .tapeKey {
+  transform: translateY(-3px);
+}
+/* the round key on the tape's lower corner, inside its shell and clear of the reels */
+.tapeIcon {
+  position: absolute;
+  inset-inline-end: 5%;
+  inset-block-end: 7%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  color: var(--abi-950);
+}
+@media (max-width: 639px) {
+  .tapeIcon {
+    width: 28px;
+    height: 28px;
+  }
+  .tapeIcon svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+.tapeHit[aria-pressed='true'] .tapeIcon {
+  background: var(--red-lit);
+}
+/* what to know before deciding, under the name: words in ink, meaning in a dot (sky for «only for
+   the café», the phone's red for a voice still waiting, saffron for the chosen) */
+.rowMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--abi-100);
+}
+.rowMark::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--abi-300);
+}
+.rowMark[data-s='pending']::before {
+  background: var(--red);
+}
+.rowMark[data-s='featured']::before {
+  background: var(--saffron);
+}
+.rowMark[data-s='hidden']::before,
+.rowMark[data-s='rejected']::before {
+  background: var(--abi-200);
+}
+
+.rowMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  align-content: center;
+  padding: 2px 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rowTitle {
+  display: -webkit-box;
   overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--cream);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
-.slip[data-big] {
-  padding: 0 20px 18px;
+.rowMeta {
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--abi-200);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .slip[data-big] {
-    animation: slideIn 520ms var(--ease-slide) both;
+.rowWhen {
+  margin-inline-start: 6px;
+  white-space: nowrap;
+}
+.rowStats {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+  color: var(--abi-100);
+  font-weight: 700;
+}
+.rowStats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* the feeling, in its own colour, as the tape's little tag */
+.feeling {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-end: 4px;
+  font-weight: 800;
+  color: var(--cream);
+}
+.feeling::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mood);
+}
+
+/* ─────────── the open voice, the top tape of the deck (`deck.module.css` lays the deck out; these are its parts) */
+
+/* ── who, what, when */
+.top {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .top {
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 16px;
   }
-  .slip[data-stamped] {
-    animation: slideOut 380ms 520ms ease-in both;
+}
+.topTape {
+  padding-top: 2px;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.35));
+}
+.topText {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.detailTitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--cream);
+}
+@media (min-width: 640px) {
+  .detailTitle {
+    font-size: 1.45rem;
   }
 }
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(26px) rotate(-1.5deg);
-  }
+.muted {
+  font-weight: 600;
+  color: var(--abi-200);
 }
-@keyframes slideOut {
-  to {
-    opacity: 0;
-    transform: translateX(-60%) rotate(-6deg);
-  }
-}
-.slipHead {
+/* label beside value: «موضوع یک قصه • از علی • حس دلتنگ» */
+.about {
   display: flex;
   flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+}
+.about > div {
+  display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin: 0 -16px;
-  padding: 10px 16px;
-  background: #d8412f;
-  color: #fff;
+  gap: 5px;
 }
-.slip[data-big] .slipHead {
-  margin: 0 -20px;
-  padding: 12px 20px;
-}
-.slipKicker {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-}
-.slipWhen {
-  font-size: 0.76rem;
+.about dt {
+  font-size: 0.74rem;
   font-weight: 700;
-  opacity: 0.92;
+  color: var(--abi-200);
 }
-.slipBody {
+.about dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--mood);
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.25);
+}
+.sent {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--red-lit);
+}
+/* ── the transport: one row on a wide screen; on a phone the wave takes its own line */
+.player {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'play clock speed'
+    'wave wave wave';
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--night-deep) 45%, var(--night-up));
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+}
+@media (min-width: 640px) {
+  .player {
+    grid-template-columns: 52px minmax(0, 1fr) auto auto;
+    grid-template-areas: 'play wave clock speed';
+  }
+}
+.playBig {
+  grid-area: play;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--abi-950);
+  cursor: pointer;
+  transition: transform var(--t-fast);
+}
+.playBig[aria-pressed='true'] {
+  background: var(--red-lit);
+}
+.playBig:active {
+  transform: scale(0.94);
+}
+.wave {
+  grid-area: wave;
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+/* how far listeners stayed: a soft shade along the foot of the wave */
+.retention {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: 100%;
+  height: 14px;
+  pointer-events: none;
+}
+.retention path {
+  fill: color-mix(in oklab, var(--mood) 35%, transparent);
+}
+.clock {
+  grid-area: clock;
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--cream);
+}
+.clockOf {
+  font-weight: 600;
+  color: var(--abi-200);
+}
+.speed {
+  grid-area: speed;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.speed:hover {
+  background: var(--c-raise-3);
+}
+
+/* ── what the sender allowed */
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--abi-100);
+}
+.consent[data-ok] {
+  color: var(--ok-lit);
+}
+.consentMark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-raise-2);
+}
+
+/* ── the tabs: three equal keys on one rail, the open one lit like the shelf you are on */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--night) 70%, transparent);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--abi-100);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.tab:hover {
+  color: var(--cream);
+}
+.tab[aria-selected='true'] {
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+}
+.tabCount {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+.tabDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--abi-300);
+}
+
+/* the numbers */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+}
+.tile b {
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--cream);
+}
+.tileWord {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.tileSub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--abi-100);
+}
+/* a phone: one row each, the number at the start and its words beside it */
+@media (max-width: 560px) {
+  .tiles {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .tile {
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+    padding: 10px 12px;
+  }
+  .tile b {
+    grid-row: span 3;
+    font-size: 1.35rem;
+    text-align: center;
+  }
+}
+.meter {
+  display: block;
+  height: 5px;
+  margin-block: 3px 1px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cream);
+}
+.trend {
   display: flex;
   align-items: center;
   gap: 14px;
+  margin-top: 12px;
 }
-.play {
+.bars {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--mood);
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.6);
-  transition: transform var(--t-fast) var(--ease-stamp);
-}
-.slip[data-big] .play {
-  width: 72px;
-  height: 72px;
-}
-.play:active {
-  transform: scale(0.92);
-}
-.play[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 6px color-mix(in oklab, var(--mood) 25%, transparent),
-    0 8px 16px -8px rgb(0 0 0 / 0.6);
-}
-.slipText {
-  min-width: 0;
-}
-.slipTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.35rem;
-  line-height: 1.35;
-}
-.slip[data-big] .slipTitle {
-  font-size: clamp(1.5rem, 6vw, 2rem);
-}
-.slipMeta {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: rgb(27 37 99 / 0.76);
-  line-height: 1.8;
-}
-.mood {
-  color: var(--mood);
-  font-weight: 900;
-}
-.wave {
-  padding: 4px 0;
-  cursor: pointer;
-}
-.consent {
-  justify-self: start;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: #ece8df;
-  color: #6b6658;
-  font-size: 0.76rem;
-  font-weight: 800;
-}
-.consent[data-ok] {
-  background: #e5f1e8;
-  color: #2f6b3f;
-}
-.words summary {
-  min-height: 40px;
   display: flex;
-  align-items: center;
-  font-weight: 900;
-  font-size: 0.88rem;
-  color: var(--abi-700);
-  cursor: pointer;
+  align-items: flex-end;
+  gap: 3px;
+  width: 112px;
+  height: 32px;
+  direction: ltr; /* time runs left to right, like the wave */
 }
-.words[open] {
+.bars span {
+  flex: 1;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--mood) 80%, transparent);
+}
+.bars span[data-zero] {
+  background: var(--c-raise-2);
+}
+.bars span[data-today] {
+  background: var(--cream);
+}
+.trendText {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: var(--abi-100);
+}
+.trendText b {
+  margin-inline-end: 4px;
+  font-weight: 800;
+  color: var(--cream);
+}
+.statsNote {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--abi-200);
+}
+.empty {
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--c-tint);
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: var(--abi-100);
+}
+
+/* the details */
+.aboutPanel {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
-.status {
+.factSub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--abi-100);
+}
+.state {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  color: var(--cream);
+}
+.state[data-s='pending'] {
+  background: var(--abi-300);
+  color: var(--abi-950);
+}
+.state[data-s='approved'] {
+  background: var(--ok-lit);
+  color: var(--abi-950);
+}
+.state[data-s='featured'] {
+  background: var(--gold);
+  color: var(--abi-950);
+}
+/* ── the tape's record: one night box, a head with its one key, then a fact a line */
+.record {
+  display: grid;
+  border-radius: 16px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+}
+.recordHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 0.82rem;
-  font-weight: 900;
-  color: var(--abi-600);
+  gap: 12px;
+  min-height: 60px;
+  padding-block: 8px;
+  padding-inline: 14px 8px;
+  border-bottom: 1px solid var(--c-hair);
 }
-.openBtn {
+.recordHead h4 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.recordRows {
+  display: grid;
+  margin: 0;
+}
+.recordRows + .recordRows,
+.editForm + .recordRows {
+  border-top: 1px solid var(--c-hair);
+}
+/* a fact: its name at the start, the value beside it, on one baseline */
+.recordRows > div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 14px;
+}
+.recordRows > div + div {
+  border-top: 1px solid var(--c-hair);
+}
+.recordRows dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+.recordRows dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--cream);
+}
+.recordKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.recordKeys a {
+  text-decoration: none;
+}
+
+/* ── putting right what the sender wrote: in the record itself, the counter's dark fields and chips */
+.editForm {
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+}
+.editRow {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+.editLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+.editLabel small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--c-label);
+}
+.editInput {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  outline: none;
+  transition: box-shadow var(--t-fast);
+}
+.editInput::placeholder {
+  color: var(--abi-300);
+  font-weight: 600;
+}
+.editInput:focus {
+  box-shadow:
+    inset 0 0 0 1.5px var(--abi-300),
+    0 0 0 4px color-mix(in oklab, var(--abi-300) 22%, transparent);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 40px;
   padding: 0 14px;
-  border: 1.5px solid var(--abi-900);
+  border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: var(--abi-900);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-100);
   font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-fast);
+}
+.chip:hover {
+  background: var(--c-raise-2);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+/* the one chosen: cream, as the counter's tracks */
+.chip[aria-checked='true'] {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+}
+/* a feeling wears the colour of its tape */
+.chipInk {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tape);
+  box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.2);
+}
+.editKeys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-hair);
+}
+.editState {
+  flex: 1;
+  min-width: 140px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--c-label);
+}
+
+/* ── the photo's switch: the photo is its mark, a lever at the end (the runner's teal: on the wall) */
+.photoSwitch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 14px;
+  padding-inline-start: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow var(--t-fast);
+}
+.photoSwitch:hover {
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.photoSwitch img {
+  grid-row: span 2;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  transition:
+    opacity var(--t-fast),
+    filter var(--t-fast);
+}
+.photoSwitch strong {
+  align-self: end;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.photoSwitch small {
+  align-self: start;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--abi-200);
+}
+.knob {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--c-raise-3);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  transition: background-color var(--t-fast);
+}
+.knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--abi-200);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transition:
+    transform 240ms var(--ease-stamp),
+    background-color var(--t-fast);
+}
+.photoSwitch[aria-checked='true'] .knob {
+  background: var(--siniz);
+  box-shadow: none;
+}
+.photoSwitch[aria-checked='true'] .knob::after {
+  background: var(--cream);
+  transform: translateX(-16px);
+}
+/* hidden from the site: the photo fades, still here for us */
+.photoSwitch[aria-checked='false'] img {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+/* the words: fields of the night, calm when touched */
+.words {
+  display: grid;
+  gap: 14px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.fieldHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fieldLabel {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.fieldTag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--abi-300) 18%, transparent);
+  color: var(--abi-200);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.fieldTag[data-private] {
+  background: var(--c-raise-2);
+  color: var(--abi-100);
+}
+.fieldHint {
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--abi-200);
+}
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--night) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16px: the phone never zooms in */
+  font-weight: 600;
+  line-height: 1.8;
+  outline: none;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+textarea.input {
+  resize: vertical;
+}
+.input::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.input:focus {
+  background: var(--night);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 70%, transparent);
+}
+.fieldCount {
+  justify-self: end;
+  margin-bottom: -2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--abi-200);
+}
+
+/* the room's own keys on the night (the kit's are for paper) */
+.act,
+.actDanger,
+.actDangerSolid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast);
+}
+.act:active,
+.actDanger:active,
+.actDangerSolid:active {
+  transform: scale(0.96);
+}
+.act {
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  color: var(--cream);
+}
+.act:hover {
+  background: var(--c-raise-2);
+}
+.actDanger {
+  background: color-mix(in oklab, var(--red-lit) 12%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--red-lit);
+  color: var(--red-lit);
+}
+.actDanger:hover {
+  background: color-mix(in oklab, var(--red-lit) 20%, transparent);
+}
+.actDangerSolid {
+  background: var(--red-lit);
+  color: var(--abi-950);
+}
+.actDangerSolid:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* erasing, apart, at the foot of the details */
+.erase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.erase > div {
+  flex: 1 1 200px;
+}
+.eraseTitle {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.eraseHint {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: var(--abi-100);
+}
+.askLine {
+  margin: 0;
+  line-height: 1.9;
+  font-weight: 600;
+}
+
+/* ─────────── the key that starts on what waits: one wide cream key over the queue */
+.start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 1rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform var(--t-fast);
+}
+.start:active {
+  transform: scale(0.98);
+}
+.startCount {
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.7;
 }
 
-/* the stamp's impression on the paper */
-.impression {
-  --ink: #2f6b3f;
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  translate: -50% -50%;
-  padding: 4px 18px;
-  border: 4px double var(--ink);
-  border-radius: 10px;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 7vw, 2.2rem);
-  white-space: nowrap;
-  rotate: -12deg;
-  opacity: 0.8;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.slip:not([data-big]) .impression {
-  top: 22px;
-  left: 14px;
-  translate: 0 0;
-  font-size: 1rem;
-  padding: 1px 10px;
-  border-width: 3px;
-  rotate: 8deg;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .slip[data-stamped] .impression {
-    animation: thump 380ms var(--ease-stamp) both;
-  }
-}
-@keyframes thump {
-  from {
-    opacity: 0;
-    scale: 2.2;
-  }
-}
+/* ─────────── when there is nothing to show */
 
-/* ─────────── the rubber stamps */
-
-.stamps {
+.none {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 28px 12px;
+  color: var(--abi-200);
+  text-align: center;
+}
+.none p {
+  margin: 0;
+}
+.elsewhere {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  width: 100%;
+  gap: 8px;
 }
-.stampBtn {
-  --ink: #2f6b3f;
-  flex: 1 1 130px;
-  min-height: 64px;
-  padding: 6px;
-  border: 0;
-  border-radius: 16px;
-  /* the wooden handle above the rubber */
-  background: linear-gradient(180deg, #b5824f, #8a5a31);
-  cursor: pointer;
-  box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.9);
-  transition: transform 120ms var(--ease-stamp);
-}
-.stampBtn:active {
-  transform: translateY(3px) scale(0.97);
-}
-.stampFace {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  min-height: 52px;
-  border: 3px double var(--ink);
-  border-radius: 10px;
-  background: #fbf6ea;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-}
-.stampBtn:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-.stampBtn[aria-pressed='true'] .stampFace {
-  background: var(--ink);
-  color: #fbf6ea;
-}
-.backBtn {
-  flex: 1 1 100%;
-  min-height: 44px;
-  border: 0;
-  background: none;
-  color: var(--abi-700);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  list-style: none;
-}
-
 .quiet {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 40px 20px;
+  padding: 36px 12px;
   color: var(--abi-200);
-  font-weight: 700;
   text-align: center;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .quiet svg {
-    animation: rest 4s ease-in-out infinite;
-  }
-}
-@keyframes rest {
-  50% {
-    transform: translateY(-4px);
-  }
+.quiet p {
+  margin: 0;
 }

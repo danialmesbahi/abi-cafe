@@ -1,0 +1,8 @@
+Use your image generation tool (image editing). The first two attached images are ask.png and serve.png, a scene of Bozorgmehr behind the café counter. The other attached images are photos of the real Bozorgmehr.
+
+Edit BOTH images in exactly the same way, keeping everything else identical (style, framing, pose, background, colours):
+1. His moustache is far too thick. In the photos it is a THIN, sparse, short dark moustache; his beard is short dark stubble on the jaw, a little denser on the chin. Redraw the moustache thin and sparse like the photos, and the stubble as short and light; keep his warm smile and keep the face in the same flat ink-and-fill style as the rest of the picture.
+2. Make his face a touch longer and leaner with a more pointed chin, like the photos, and the nose long and straight; keep the black square glasses and the straw boater.
+3. The counter's front (the band below the walnut countertop, at the bottom of the picture) is salmon pink: repaint it as pale cream Bushehr coral-stone blocks with thin navy ink joints, like the attached earlier counter scene.
+
+Save as design/generated/v2/flavor/bozorgmehr4/ask.png and design/generated/v2/flavor/bozorgmehr4/serve.png (same 1024x1024). Both must still match each other everywhere except his arms and expression. Reply with the list of paths.

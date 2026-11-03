@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
 test('gramophone: pick a record, it plays, keeps playing across pages, pauses', async ({ page }) => {
   await page.goto('/#music')
@@ -39,21 +40,36 @@ test('gramophone: pick a record, it plays, keeps playing across pages, pauses', 
   // navigate away: the mini player keeps the record spinning
   // client-side navigation (through the header): audio must survive it
   await page.mouse.wheel(0, -400) // the header tucks away while scrolling down; scrolling up brings it back
-  await page.locator('a[href="/journal"]:visible').first().click()
-  await expect(page).toHaveURL(/\/journal$/)
+  // (the journal while it is open; while «موتورخانه» keeps it off, the voices)
+  const away = (await isOn('/journal')) ? '/journal' : '/voices'
+  await page.locator(`a[href="${away}"]:visible`).first().click()
+  await expect(page).toHaveURL(new RegExp(`${away}$`))
   const mini = page.getByRole('region', { name: 'پخش‌کننده موسیقی' })
   await expect(mini).toBeVisible()
+  // a little record in the corner, folded; a tap opens its card
+  const puck = mini.getByRole('button', { name: new RegExp(`^«${second}»`) })
+  await expect(puck).toHaveAttribute('aria-expanded', 'false')
+  // (by keyboard: in dev, Next's indicator badge sits in the same corner)
+  await puck.press('Enter')
+  await expect(puck).toHaveAttribute('aria-expanded', 'true')
   await expect(mini).toContainText(second)
+  await expect(mini.getByRole('button', { name: 'صفحه قبلی' })).toBeVisible()
   await expect(mini.getByRole('button', { name: 'صفحه بعدی' })).toBeVisible()
   await expect(mini.getByRole('link', { name: /^رفتن به گرامافون/ })).toHaveAttribute('href', '/#music')
   await mini.getByRole('button', { name: /^توقف/ }).click()
   await expect(mini.getByRole('button', { name: /^پخش/ })).toBeVisible()
-  // by keyboard: in dev, Next's indicator badge sits over the capsule's far corner on phones
-  await mini.getByRole('button', { name: 'بستن پخش‌کننده' }).press('Enter')
-  await expect(mini).toBeHidden()
+  // Escape folds the card back into the record; a tap on the record opens it again
+  await page.keyboard.press('Escape')
+  await expect(puck).toHaveAttribute('aria-expanded', 'false')
+  await puck.press('Enter')
+  await expect(puck).toHaveAttribute('aria-expanded', 'true')
+  // a tap on the record folds it too (no close key: it folds by itself)
+  await puck.press('Enter')
+  await expect(puck).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('journal: index with sections and lead story; article reads cleanly', async ({ page }) => {
+  test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
   await page.goto('/journal')
   await expect(page.getByRole('heading', { level: 1, name: 'مجله آبی' })).toBeVisible()
   const sections = page.getByRole('navigation', { name: 'بخش‌های مجله' })

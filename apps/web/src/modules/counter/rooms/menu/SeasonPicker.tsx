@@ -3,10 +3,12 @@
 import { JALALI_MONTHS, addMonths, daysBetween, jalaliDayMonth, monthsRange, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
+import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
 import kit from '../rooms.module.css'
 import styles from './menudesk.module.css'
+import L from './ledger.module.css'
 
 export interface SeasonDraft {
   seasonal: boolean
@@ -50,12 +52,16 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
 
   return (
     <div className={styles.pane}>
-      <button type="button" role="switch" aria-checked={d.seasonal} className={kit.switch} onClick={() => onChange({ seasonal: !d.seasonal })}>
-        <span>
+      <button type="button" role="checkbox" aria-checked={d.seasonal} className={L.check} onClick={() => onChange({ seasonal: !d.seasonal })}>
+        <span className={L.checkBox} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+        </span>
+        <span className={L.checkText}>
           آیتم فصلی
           <small>فقط در یک بازه سرو می‌شود و بعد از آن دیگر هرگز؛ روی صفحه‌ی اول با شمارش معکوس می‌آید.</small>
         </span>
-        <span className={kit.lever} aria-hidden="true" />
       </button>
 
       {d.seasonal && (
@@ -120,13 +126,13 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
             <p className={kit.hint}>یک ماه را بزن.</p>
           )}
 
-          {/* the card's design follows the dates: the month's print, or the season's */}
+          {/* the card's design follows the dates: the month's decorations, or the season's */}
           {theme && (
             <div className={`${styles.seasonTheme} ${t.theme}`} data-theme={theme}>
-              <img src={`/brand/seasons/${theme}.webp`} alt="" />
+              <SeasonMini theme={theme} />
               <span>
                 <strong>طرح کارت: {seasonThemeName(theme)}</strong>
-                <small>خودکار از روی تاریخ‌ها؛ روی صفحه‌ی اول همین طرح پشت نوشیدنی می‌آید.</small>
+                <small>خودکار از روی تاریخ‌ها؛ روی صفحه‌ی اول همین طرح دور کارت می‌آید.</small>
               </span>
             </div>
           )}

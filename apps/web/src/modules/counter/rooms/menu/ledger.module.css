@@ -1,0 +1,677 @@
+/* «دفتر منو»: the open item on the night wall (paper is kept for the guest's card in the preview
+   only), its sections and its save bar. The
+   room around it (the side menu, the sections, the rows) lives in
+   room.module.css. Phones: the receipt covers the list. Wide screens: it takes the section's
+   place, and when it is wide enough the guest's card stands beside the form. */
+
+/* ─────────── the open item: a paper receipt */
+
+.editCol {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .editCol {
+    position: sticky;
+    top: 16px;
+    height: calc(var(--screen, 100dvh) - 32px); /* trimmed to what is left of the screen as you scroll (MenuDesk) */
+  }
+}
+.panel {
+  container: panel / inline-size;
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  background: var(--abi-950);
+  color: var(--cream);
+  animation: rise 260ms var(--ease-slide);
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .panel {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    height: 100%;
+    padding-top: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--abi-900) 45%, var(--abi-950));
+    box-shadow:
+      inset 0 0 0 1px rgb(152 191 226 / 0.16),
+      0 24px 50px -30px rgb(0 0 0 / 0.9);
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+.panelTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 16px 10px;
+}
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.86rem;
+  background: var(--c-raise);
+  color: var(--abi-100);
+  cursor: pointer;
+}
+.panelThumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--ink) 25%, var(--abi-900));
+  color: var(--cream);
+}
+.panelThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.panelName {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.panelName b {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.panelName small {
+  color: var(--abi-300);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  margin: 0 16px 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgb(152 191 226 / 0.1);
+  color: var(--abi-200);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+.sec .note {
+  margin: 0;
+}
+.note a {
+  color: var(--cream);
+  font-weight: 900;
+}
+/* the item's parts: tabs across the top of a narrow receipt, a column of its own on a wide one */
+.jump {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 16px 10px;
+  border-bottom: 1px solid var(--c-line);
+}
+.jumpNum {
+  display: none;
+}
+.jump .jumpDelete {
+  color: var(--red-lit);
+}
+.jumpDelete {
+  flex: none;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--red-lit);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* after each part: the next one, one press away */
+.nextPart {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+  color: var(--abi-100);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .nextPart:hover {
+    background: var(--c-raise);
+  }
+}
+.jump::-webkit-scrollbar {
+  display: none;
+}
+.jump button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-raise);
+  color: var(--abi-100);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.jump button[aria-current] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.jump button[data-miss]::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--saffron);
+}
+.panelMid {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.body {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 16px 16px 32px;
+}
+.body::-webkit-scrollbar {
+  display: none;
+}
+/* the fields on this receipt: 16px, and the edge darkens instead of a ring */
+.body :is(input, textarea, select):focus {
+  box-shadow: none;
+}
+/* each part of the item is a card of its own on the receipt */
+.sec {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--abi-900) 70%, var(--abi-950));
+  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.14);
+  scroll-margin-top: 12px;
+}
+.secName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--cream);
+}
+/* name and Latin name side by side when there is room */
+.pair {
+  display: grid;
+  gap: 14px;
+}
+@container panel (min-width: 620px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.priceBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: var(--c-raise);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.priceBox b {
+  font-variant-numeric: tabular-nums;
+}
+.priceBox a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.priceBox small {
+  color: var(--abi-300);
+  font-size: 0.78rem;
+}
+.variantPrice {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--c-raise);
+  color: var(--abi-200);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.small {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 0.86rem;
+}
+.danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-line);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red-lit);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.previewCol {
+  display: none;
+}
+.previewCol[data-peek] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 16px;
+  background: var(--abi-950);
+}
+.previewCol::-webkit-scrollbar {
+  display: none;
+}
+.saveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-line);
+  background: inherit;
+}
+.saveState {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--abi-300);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.saveState[data-warn] {
+  flex-basis: 100%;
+  color: var(--red-lit);
+}
+@media (min-width: 1024px) {
+  .saveBar {
+    padding-bottom: 12px;
+  }
+}
+
+/* a phone's bar keeps to the state and the save; «بعدی» is in the head */
+.saveBar .nextKey {
+  display: none;
+}
+
+/* a receipt wide enough: the guest's card stays beside the form, no need to peek */
+@container panel (min-width: 700px) {
+  .panelMid {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  .jump {
+    grid-column: 1 / -1;
+  }
+  .previewCol,
+  .previewCol[data-peek] {
+    position: static;
+    display: block;
+    overflow-y: auto;
+    padding: 16px 0 24px 16px;
+    background: none;
+  }
+  .saveBar .peekKey {
+    display: none;
+  }
+  .saveBar .nextKey {
+    display: inline-flex;
+  }
+}
+/* the work table on a big screen: room for the guest's card at its own size */
+/* a wide receipt: the parts as a column of their own, the form, and the guest's card */
+@container panel (min-width: 920px) {
+  .panelMid {
+    grid-template-columns: 200px minmax(0, 1fr) 300px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .jump {
+    grid-column: auto;
+    flex-direction: column;
+    gap: 4px;
+    overflow: auto;
+    padding: 14px 12px;
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--c-line);
+  }
+  .jump button {
+    min-height: 46px;
+    padding: 0 10px;
+    border-radius: 13px;
+    background: none;
+    text-align: start;
+  }
+  .jumpName {
+    flex: 1;
+  }
+  .jumpNum {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--c-raise-2);
+    font-size: 0.78rem;
+  }
+  .jump button[aria-current] .jumpNum {
+    background: var(--cream);
+    color: var(--abi-900);
+  }
+  .jumpDelete {
+    margin-top: auto;
+    border-radius: 13px;
+    text-align: start;
+  }
+}
+@container panel (min-width: 1100px) {
+  .panelMid {
+    grid-template-columns: 220px minmax(0, 1fr) 340px;
+  }
+}
+
+/* «۲ از ۱۶» and the two steps through the list you opened it from */
+.walk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 0;
+}
+.walk small {
+  margin-inline-end: 4px;
+  color: var(--abi-300);
+  font-weight: 700;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.walk button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--c-raise);
+  color: var(--cream);
+  cursor: pointer;
+}
+.walk button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (hover: hover) {
+  .walk button:not(:disabled):hover {
+    background: var(--c-raise-3);
+  }
+}
+/* a phone: the name keeps its room, the steps stay at the thumb's reach */
+@container panel (max-width: 460px) {
+  .walk small,
+  .panelTop:has(.walk) .panelThumb {
+    display: none;
+  }
+  .walk {
+    gap: 2px;
+  }
+}
+
+/* on the guests' menu or not: a switch in the head (a row of its own on a narrow receipt) */
+.statusSwitch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 6px 4px 14px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.statusText {
+  display: grid;
+  line-height: 1.35;
+}
+.statusText b {
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+.statusText small {
+  color: var(--abi-300);
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+.knob {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--c-raise-3);
+  transition: background-color var(--t-fast);
+}
+.knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--abi-300);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: inset-inline-start var(--t-fast);
+}
+/* the same switch as on the list's rows: on the menu is the runner's teal (done and open) */
+.statusSwitch[aria-checked='true'] .knob {
+  background: var(--siniz);
+}
+.statusSwitch[aria-checked='true'] .knob::after {
+  inset-inline-start: 25px;
+  background: var(--cream);
+}
+@media (prefers-reduced-motion: reduce) {
+  .knob,
+  .knob::after {
+    transition: none;
+  }
+}
+@container panel (max-width: 639px) {
+  .statusSwitch {
+    order: 9;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .closeWord {
+    display: none;
+  }
+  .close {
+    padding: 0;
+    width: 44px;
+  }
+}
+
+/* where on the guest menu the card turns up: its meal and category, the moods it answers, the picks */
+.whereBox {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.whereTitle {
+  margin: 0;
+  color: var(--abi-300);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-align: center;
+}
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.where li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--c-raise);
+  color: var(--abi-100);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* a choice inside a form, kept with «ذخیره»: a box that is ticked (switches are for what acts at once) */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--c-line-strong);
+  border-radius: 16px;
+  background: var(--c-tint);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+.check[aria-checked='true'] {
+  border-color: var(--abi-300);
+}
+.checkBox {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--c-line-strong);
+  background: transparent;
+  color: transparent;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast);
+}
+.check[aria-checked='true'] .checkBox {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.checkText {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.checkText small {
+  color: var(--abi-300);
+  font-weight: 600;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkBox {
+    transition: none;
+  }
+}

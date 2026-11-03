@@ -1,0 +1,11 @@
+Use your image generation tool (gpt-image) with a TRANSPARENT background. Match EXACTLY the style, scale, line weight, colours and the strict TOP-DOWN viewpoint of the first attached reference (style-cup-whale.png: a cappuccino seen exactly from above on a cream saucer with a sky-blue band, drawn for Cafe Abi). The other references show the same drinks from the side, in the menu's style. Flat fills, loose hand-drawn navy ink outlines #1b2563, sky blue #6fa5d4, cream #f4e5bf, subtle risograph texture, no gradients, no photorealism, no text, no letters, no logos.
+
+Create these two files, each 1400x1400, a PNG with a FULLY TRANSPARENT background (real alpha; no table, no colour, no checkerboard), the object centred and lit from the upper left like the reference, at the SAME scale as the reference cup (the saucer about 88% of the image):
+
+1) design/generated/v2/menu-hero/cup-iced.png
+An iced latte in a tall clear ribbed glass seen exactly from above: a round glass rim, inside it a few clear ice cubes floating in milky coffee with a soft swirl of cream that loosely curls like a whale's tail, a blue-and-white striped paper straw leaning across, standing on a round cream saucer/coaster with the same sky-blue band as the reference. Cool and refreshing.
+
+2) design/generated/v2/menu-hero/cup-chocolate.png
+A hot chocolate in a sky-blue ceramic mug seen exactly from above on the same cream saucer with a sky-blue band, the handle pointing to the lower right, the surface a smooth milk foam dusted with cocoa powder through a stencil in the shape of a small humpback whale (the whale reads as a cocoa silhouette on the foam), three little white marshmallows floating near the rim, a small teaspoon on the saucer.
+
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images; make sure it is 1400x1400 and really transparent around the saucer; regenerate once if it comes back on a filled background). Work only on these files; do not touch anything else in the repository. Reply only with the list of saved paths.

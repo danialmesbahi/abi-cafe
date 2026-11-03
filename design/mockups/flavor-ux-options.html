@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Bozorgmehr UX options</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#1b2563; --cobalt:#2b5690; --sky:#6fa5d4; --cream:#f4e5bf; --paper:#fbf6ea; --saffron:#e6b43f; --muted:#5b6286; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; background:#e9e2d0; font-family:Vazirmatn, sans-serif; color:var(--navy); }
+  .row { display:flex; gap:28px; justify-content:center; align-items:flex-start; }
+  .col { display:grid; gap:10px; justify-items:center; }
+  .label { font-family:Lalezar; font-size:26px; }
+  .sub { font-size:13px; color:var(--muted); max-width:340px; text-align:center; line-height:1.7; }
+  .phone { position:relative; width:340px; height:700px; border-radius:36px; background:var(--paper); box-shadow:0 0 0 8px #111, 0 30px 50px -30px #000; overflow:hidden; }
+  .scene { position:relative; width:100%; aspect-ratio:3/2; background:center/cover; }
+  .display { font-family:Lalezar; }
+  .btn { display:flex; align-items:center; gap:10px; width:100%; min-height:54px; padding:8px 14px; border-radius:16px; background:#fff; box-shadow:0 0 0 2px var(--navy), 0 3px 0 var(--navy); font-weight:800; font-size:15px; }
+  .btn small { display:block; font-weight:600; font-size:11px; color:var(--muted); }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; background:#fff; box-shadow:0 0 0 1.5px var(--navy); font-size:12px; font-weight:800; }
+  .chip.on { background:var(--navy); color:var(--paper); }
+  .top { display:flex; align-items:center; gap:8px; padding:12px 14px; }
+  .x { margin-inline-start:auto; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; box-shadow:0 0 0 2px var(--navy); font-weight:800; }
+  .dots { display:flex; gap:5px; } .dots i { width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--navy); } .dots i.on { width:20px; border-radius:4px; background:var(--navy); }
+  .card { flex:none; width:230px; border-radius:20px; background:#fff; box-shadow:0 0 0 2px var(--navy), 0 4px 0 var(--navy); padding:12px; display:grid; gap:6px; }
+  .card img { width:100%; aspect-ratio:1; object-fit:contain; background:var(--cream); border-radius:14px; }
+  .add { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+  .add b { background:var(--navy); color:var(--paper); border-radius:99px; padding:6px 12px; font-size:13px; }
+  .bubble { margin:0 12px; padding:10px 14px; border-radius:18px; background:#fff; box-shadow:0 0 0 2px var(--navy); font-size:15px; }
+  .me { margin:6px 12px 0 auto; width:max-content; max-width:70%; padding:8px 14px; border-radius:18px 18px 4px 18px; background:var(--navy); color:var(--paper); font-weight:800; font-size:14px; }
+  .him { display:flex; gap:8px; align-items:flex-end; margin:8px 12px 0; }
+  .him img { width:30px; height:30px; border-radius:50%; box-shadow:0 0 0 2px var(--navy); }
+  .him p { margin:0; padding:8px 12px; border-radius:18px 18px 18px 4px; background:#fff; box-shadow:0 0 0 1.5px var(--navy); font-size:14px; }
+  .dock { position:absolute; inset-inline:0; bottom:0; padding:10px 12px 16px; background:linear-gradient(transparent, var(--paper) 22%); display:grid; gap:8px; }
+  .grid9 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 12px; }
+  .grid9 div { aspect-ratio:1; border-radius:14px; background:#fff; box-shadow:0 0 0 1.5px var(--navy); display:grid; place-items:center; text-align:center; font-size:11px; font-weight:800; padding:4px; }
+  .grid9 div.on { background:var(--navy); color:var(--paper); }
+  .axis { font-size:11px; color:var(--muted); font-weight:800; margin:6px 14px; display:flex; justify-content:space-between; }
+  .tag { position:absolute; bottom:8%; padding:2px 7px; border-radius:8px; background:var(--paper); box-shadow:0 0 0 1.5px var(--navy), 0 2px 0 var(--navy); font-size:10px; font-weight:800; }
+  .cup { position:absolute; bottom:16%; width:22%; }
+</style>
+</head>
+<body>
+<div class="row">
+
+  <!-- A: full-screen sheet, one big question at a time at the thumb -->
+  <div class="col">
+    <div class="label">الف • پیشخوان تمام‌صفحه</div>
+    <div class="phone">
+      <div class="top"><b class="display" style="font-size:20px">از بزرگمهر بپرس</b><span class="dots" style="margin-inline-start:auto"><i class="on"></i><i></i><i></i></span><span class="x" style="margin-inline-start:10px">✕</span></div>
+      <div class="scene" style="background-image:url(http://localhost:3000/brand/flavor/bozorgmehr-v8-ask.webp)"></div>
+      <div class="bubble display" style="margin-top:12px">سلام! من بزرگمهرم. گرم می‌خوای یا خنک؟</div>
+      <div class="dock" style="gap:10px">
+        <div class="btn">☀︎ <span>گرم<small>چای، قهوه داغ</small></span></div>
+        <div class="btn">❄︎ <span>خنک<small>آیس، شربت، شیک</small></span></div>
+        <div class="btn">◐ <span>فرقی نداره</span></div>
+      </div>
+    </div>
+    <div class="sub">با دکمه «چی بنوشم؟» از پایین یک صفحه کامل باز می‌شود، روی منو. سه سؤال یک‌ضربه‌ای (گرم یا خنک، چقدر قوی، چقدر شیرین) پایین صفحه، جلوی شست. دکمه برگشت گوشی و ✕ می‌بندندش و منو همان‌جا که بود می‌ماند.</div>
+  </div>
+
+  <!-- A result -->
+  <div class="col">
+    <div class="label">الف • پیشنهادها</div>
+    <div class="phone">
+      <div class="top"><b class="display" style="font-size:20px">از بزرگمهر بپرس</b><span class="x">✕</span></div>
+      <div class="scene" style="background-image:url(http://localhost:3000/brand/flavor/bozorgmehr-v8-serve.webp)">
+        <img class="cup" style="inset-inline-start:39%" src="http://localhost:3000/api/media/file/cappuccino.webp?prefix=media">
+      </div>
+      <div class="bubble display" style="margin-top:10px">خنک، قوی، کمی شیرین؟ این سه تا!</div>
+      <div style="display:flex; gap:12px; overflow:hidden; padding:12px 12px 0">
+        <div class="card"><img src="http://localhost:3000/api/media/file/iced-americano.webp?prefix=media"><b>آیس آمریکانو</b><div class="add"><span>۹۵٬۰۰۰</span><b>+ به سینی</b></div></div>
+        <div class="card"><img src="http://localhost:3000/api/media/file/iced-latte.webp?prefix=media"><b>آیس لته</b></div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; padding:12px"><span class="chip">خنک ✎</span><span class="chip">قوی ✎</span><span class="chip">کمی شیرین ✎</span><span class="chip" style="margin-inline-start:auto">سه تای دیگه</span></div>
+    </div>
+    <div class="sub">نوشیدنی‌ها یک‌به‌یک و بزرگ، با ورق زدن (۱ از ۳)، هر کدام با «+ به سینی». جواب‌ها تراشه‌اند و با یک ضربه عوض می‌شوند. تکرار نداریم: یا لیوان روی پیشخوان است یا کارت.</div>
+  </div>
+
+  <!-- B: chat -->
+  <div class="col">
+    <div class="label">ب • گفت‌وگو</div>
+    <div class="phone">
+      <div class="scene" style="aspect-ratio:2/1; background-image:url(http://localhost:3000/brand/flavor/bozorgmehr-v8-ask.webp); background-position:50% 40%"></div>
+      <div class="him"><img src="http://localhost:3000/brand/flavor/bozorgmehr-v8-face.webp"><p>سلام! من بزرگمهرم. امروز چی لازم داری؟</p></div>
+      <div class="me">بیدارم کن ☕</div>
+      <div class="him"><img src="http://localhost:3000/brand/flavor/bozorgmehr-v8-face.webp"><p>قوی، حتماً! با شیرینی چطوری؟</p></div>
+      <div class="dock">
+        <div style="display:flex; gap:6px; justify-content:center"><span class="chip">تلخ</span><span class="chip">کمی شیرین</span><span class="chip">شیرین</span></div>
+      </div>
+    </div>
+    <div class="sub">مثل چت: او می‌پرسد، جواب‌ها حباب‌های کوچک پایین صفحه‌اند و جواب تو به گفت‌وگو اضافه می‌شود. آخرش یک «پیام» با سه نوشیدنی ورق‌خور. آشنا و صمیمی است، ولی صحنه پیشخوان کوچک می‌شود.</div>
+  </div>
+
+  <!-- C: one-tap grid -->
+  <div class="col">
+    <div class="label">ج • یک ضربه</div>
+    <div class="phone">
+      <div class="top"><img src="http://localhost:3000/brand/flavor/bozorgmehr-v8-face.webp" style="width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--navy)"><b class="display" style="font-size:18px">کجای این جدولی؟</b></div>
+      <div class="axis"><span>تلخ</span><span>شیرین ←</span></div>
+      <div class="grid9">
+        <div>بیدارباش</div><div>قوی، کمی شیرین</div><div>انرژی شیرین</div>
+        <div>معمولی تلخ</div><div class="on">معمولی</div><div>معمولی شیرین</div>
+        <div>سبک و ساده</div><div>سبک، کمی شیرین</div><div>دسرِ نوشیدنی</div>
+      </div>
+      <div class="axis"><span>↓ سبک</span><span></span></div>
+      <div style="display:flex; gap:10px; overflow:hidden; padding:6px 12px">
+        <div class="card" style="width:150px"><img src="http://localhost:3000/api/media/file/cappuccino.webp?prefix=media"><b style="font-size:13px">کاپوچینو</b></div>
+        <div class="card" style="width:150px"><img src="http://localhost:3000/api/media/file/latte.webp?prefix=media"><b style="font-size:13px">لته</b></div>
+      </div>
+    </div>
+    <div class="sub">بدون سؤال: یک جدول سه‌درسه از قوی تا سبک و تلخ تا شیرین. یک ضربه و نوشیدنی‌ها همان‌جا. سریع‌ترین است، ولی بزرگمهر فقط یک چهره کوچک می‌شود.</div>
+  </div>
+
+</div>
+</body>
+</html>

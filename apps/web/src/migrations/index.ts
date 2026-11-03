@@ -5,6 +5,34 @@ import * as migration_20261001_224607_v3_staff_keys from './20261001_224607_v3_s
 import * as migration_20261002_131854_v4_counter_rooms from './20261002_131854_v4_counter_rooms';
 import * as migration_20261003_204607_v5_seasonal_items from './20261003_204607_v5_seasonal_items';
 import * as migration_20261003_212156_v6_home_sections from './20261003_212156_v6_home_sections';
+import * as migration_20261004_151351_v7_voice_photos from './20261004_151351_v7_voice_photos';
+import * as migration_20261004_164725_v8_staff_photos from './20261004_164725_v8_staff_photos';
+import * as migration_20261004_191816_v9_menu_meals from './20261004_191816_v9_menu_meals';
+import * as migration_20261005_022113_v10_about_faq from './20261005_022113_v10_about_faq';
+import * as migration_20261006_065057_v11_web_vitals from './20261006_065057_v11_web_vitals';
+import * as migration_20261006_192307_v12_voice_moods from './20261006_192307_v12_voice_moods';
+import * as migration_20261006_233000_v13_game_passes from './20261006_233000_v13_game_passes';
+import * as migration_20261007_004153_v14_menu_choices from './20261007_004153_v14_menu_choices';
+import * as migration_20261007_015741_v15_members from './20261007_015741_v15_members';
+import * as migration_20261013_041521_v16_staff_notes from './20261013_041521_v16_staff_notes';
+import * as migration_20261013_041522_v17_tasks_key from './20261013_041522_v17_tasks_key';
+import * as migration_20261013_053221_v18_engine_room from './20261013_053221_v18_engine_room';
+import * as migration_20261013_055625_v19_watch_events from './20261013_055625_v19_watch_events';
+import * as migration_20261016_150125_v20_voice_listens from './20261016_150125_v20_voice_listens';
+import * as migration_20261017_080213_v21_home_instagram from './20261017_080213_v21_home_instagram';
+import * as migration_20261017_162618_v22_track_duration from './20261017_162618_v22_track_duration';
+import * as migration_20261017_221037_v22_instagram_abicafebar from './20261017_221037_v22_instagram_abicafebar';
+import * as migration_20261020_225353_v23_card_skins from './20261020_225353_v23_card_skins';
+import * as migration_20261028_010023_v24_voice_photo_shown from './20261028_010023_v24_voice_photo_shown';
+import * as migration_20261029_115200_v25a_menu_emblems_tags from './20261029_115200_v25a_menu_emblems_tags';
+import * as migration_20261029_120000_v25_real_menu from './20261029_120000_v25_real_menu';
+import * as migration_20261031_015029_v26a_cup_ingredients from './20261031_015029_v26a_cup_ingredients';
+import * as migration_20261031_015100_v26_cup_layers from './20261031_015100_v26_cup_layers';
+import * as migration_20261101_002200_v27_cafe_tables from './20261101_002200_v27_cafe_tables';
+import * as migration_20261101_002201_v27a_tables_key from './20261101_002201_v27a_tables_key';
+import * as migration_20261102_233138_v28a_drink_ingredients from './20261102_233138_v28a_drink_ingredients';
+import * as migration_20261102_233200_v28_new_drinks from './20261102_233200_v28_new_drinks';
+import * as migration_20261103_004500_v29_new_drinks_art from './20261103_004500_v29_new_drinks_art';
 
 export const migrations = [
   {
@@ -40,6 +68,146 @@ export const migrations = [
   {
     up: migration_20261003_212156_v6_home_sections.up,
     down: migration_20261003_212156_v6_home_sections.down,
-    name: '20261003_212156_v6_home_sections'
+    name: '20261003_212156_v6_home_sections',
+  },
+  {
+    up: migration_20261004_151351_v7_voice_photos.up,
+    down: migration_20261004_151351_v7_voice_photos.down,
+    name: '20261004_151351_v7_voice_photos',
+  },
+  {
+    up: migration_20261004_164725_v8_staff_photos.up,
+    down: migration_20261004_164725_v8_staff_photos.down,
+    name: '20261004_164725_v8_staff_photos',
+  },
+  {
+    up: migration_20261004_191816_v9_menu_meals.up,
+    down: migration_20261004_191816_v9_menu_meals.down,
+    name: '20261004_191816_v9_menu_meals',
+  },
+  {
+    up: migration_20261005_022113_v10_about_faq.up,
+    down: migration_20261005_022113_v10_about_faq.down,
+    name: '20261005_022113_v10_about_faq',
+  },
+  {
+    up: migration_20261006_065057_v11_web_vitals.up,
+    down: migration_20261006_065057_v11_web_vitals.down,
+    name: '20261006_065057_v11_web_vitals',
+  },
+  {
+    up: migration_20261006_192307_v12_voice_moods.up,
+    down: migration_20261006_192307_v12_voice_moods.down,
+    name: '20261006_192307_v12_voice_moods',
+  },
+  {
+    up: migration_20261006_233000_v13_game_passes.up,
+    down: migration_20261006_233000_v13_game_passes.down,
+    name: '20261006_233000_v13_game_passes',
+  },
+  {
+    up: migration_20261007_004153_v14_menu_choices.up,
+    down: migration_20261007_004153_v14_menu_choices.down,
+    name: '20261007_004153_v14_menu_choices',
+  },
+  {
+    up: migration_20261007_015741_v15_members.up,
+    down: migration_20261007_015741_v15_members.down,
+    name: '20261007_015741_v15_members',
+  },
+  {
+    up: migration_20261013_041521_v16_staff_notes.up,
+    down: migration_20261013_041521_v16_staff_notes.down,
+    name: '20261013_041521_v16_staff_notes',
+  },
+  {
+    up: migration_20261013_041522_v17_tasks_key.up,
+    down: migration_20261013_041522_v17_tasks_key.down,
+    name: '20261013_041522_v17_tasks_key',
+  },
+  {
+    up: migration_20261013_053221_v18_engine_room.up,
+    down: migration_20261013_053221_v18_engine_room.down,
+    name: '20261013_053221_v18_engine_room',
+  },
+  {
+    up: migration_20261013_055625_v19_watch_events.up,
+    down: migration_20261013_055625_v19_watch_events.down,
+    name: '20261013_055625_v19_watch_events',
+  },
+  {
+    up: migration_20261016_150125_v20_voice_listens.up,
+    down: migration_20261016_150125_v20_voice_listens.down,
+    name: '20261016_150125_v20_voice_listens',
+  },
+  {
+    up: migration_20261017_080213_v21_home_instagram.up,
+    down: migration_20261017_080213_v21_home_instagram.down,
+    name: '20261017_080213_v21_home_instagram',
+  },
+  {
+    up: migration_20261017_162618_v22_track_duration.up,
+    down: migration_20261017_162618_v22_track_duration.down,
+    name: '20261017_162618_v22_track_duration',
+  },
+  {
+    up: migration_20261017_221037_v22_instagram_abicafebar.up,
+    down: migration_20261017_221037_v22_instagram_abicafebar.down,
+    name: '20261017_221037_v22_instagram_abicafebar',
+  },
+  {
+    up: migration_20261020_225353_v23_card_skins.up,
+    down: migration_20261020_225353_v23_card_skins.down,
+    name: '20261020_225353_v23_card_skins',
+  },
+  {
+    up: migration_20261028_010023_v24_voice_photo_shown.up,
+    down: migration_20261028_010023_v24_voice_photo_shown.down,
+    name: '20261028_010023_v24_voice_photo_shown',
+  },
+  {
+    up: migration_20261029_115200_v25a_menu_emblems_tags.up,
+    down: migration_20261029_115200_v25a_menu_emblems_tags.down,
+    name: '20261029_115200_v25a_menu_emblems_tags',
+  },
+  {
+    up: migration_20261029_120000_v25_real_menu.up,
+    down: migration_20261029_120000_v25_real_menu.down,
+    name: '20261029_120000_v25_real_menu',
+  },
+  {
+    up: migration_20261031_015029_v26a_cup_ingredients.up,
+    down: migration_20261031_015029_v26a_cup_ingredients.down,
+    name: '20261031_015029_v26a_cup_ingredients',
+  },
+  {
+    up: migration_20261031_015100_v26_cup_layers.up,
+    down: migration_20261031_015100_v26_cup_layers.down,
+    name: '20261031_015100_v26_cup_layers',
+  },
+  {
+    up: migration_20261101_002200_v27_cafe_tables.up,
+    down: migration_20261101_002200_v27_cafe_tables.down,
+    name: '20261101_002200_v27_cafe_tables',
+  },
+  {
+    up: migration_20261101_002201_v27a_tables_key.up,
+    down: migration_20261101_002201_v27a_tables_key.down,
+    name: '20261101_002201_v27a_tables_key',
+  },
+  {
+    up: migration_20261102_233138_v28a_drink_ingredients.up,
+    down: migration_20261102_233138_v28a_drink_ingredients.down,
+    name: '20261102_233138_v28a_drink_ingredients',
+  },
+  {
+    up: migration_20261102_233200_v28_new_drinks.up,
+    down: migration_20261102_233200_v28_new_drinks.down,
+    name: '20261102_233200_v28_new_drinks',
+  },
+  {
+    up: migration_20261103_004500_v29_new_drinks_art.up,
+    down: migration_20261103_004500_v29_new_drinks_art.down,
+    name: '20261103_004500_v29_new_drinks_art',
   },
 ];

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════ «منوی آبی»
-   The menu as a table you sit at: a blue tiled wall on top, drawn drinks standing
-   on coasters, a tray at your thumb, and a sea chart of flavour for the curious. */
+   The menu as a table you sit at: the table itself on top (menuHero.module.css), drawn
+   drinks, a tray at your thumb, and a sea chart of flavour for the curious. */
 
 .menu {
   position: relative;
@@ -12,212 +12,184 @@
   --rail-top: 0px;
 }
 
-/* ─────────── masthead: the blue tiled wall */
+/* ─────────── the menu's bar: the header's own signboard (global .signboard) holding the search,
+   the die, the moods, the meals and the categories, every control from the design system (the
+   search is the site's .searchfield, the moods .toggle keys that stay down).
+   On a phone it lies on the table's edge under the hero, then stays at the top while reading in
+   the header's place (the menu holds the header tucked away, HeaderShell), two tiers high and
+   always the same height: the search key, the meals and the moods' key; then every meal's
+   categories on one rail. The flavour map, the die and the tray are on a dock at the thumb.
+   On a desktop it is a side menu. */
 
-.mast {
-  position: relative;
-  margin-block-start: calc(-1 * var(--header-space));
-  padding-block: calc(var(--header-space) + var(--s3)) var(--s5);
-  color: var(--cream);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='212' height='175'%3E%3Cg fill='none' stroke='%236fa5d4' stroke-opacity='0.36' stroke-width='1.04' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(42.5 50) rotate(-6) scale(1.25)'%3E%3Cpath d='M-4.6-8C-4.6-4-2-2.2-2.2 1-2.4 3-3.6 3.8-3.6 4.8L3.6 4.8C3.6 3.8 2.4 3 2.2 1 2-2.2 4.6-4 4.6-8Z'/%3E%3Cpath d='M-4.2-5.4C-1.4-4.6 1.4-4.6 4.2-5.4'/%3E%3Cellipse cy='6.2' rx='7.6' ry='1.7'/%3E%3C/g%3E%3Cg transform='translate(145 32.5) rotate(4) scale(1.25)'%3E%3Cpath d='M-6-3 6-3C6 3 3.4 5 0 5S-6 3-6-3Z'/%3E%3Cpath d='M6-1.4c3 0 3 3.6-.6 3.6'/%3E%3Cellipse cy='6.4' rx='8.4' ry='1.6'/%3E%3C/g%3E%3Cg transform='translate(145 17.5) scale(0.75)'%3E%3Cpath d='M0 0c-2.6-2.4 2.6-4.4 0-7.2s2.4-4.6 0-7'/%3E%3C/g%3E%3Cg transform='translate(102.5 95) rotate(28)'%3E%3Cellipse rx='4.4' ry='6.6'/%3E%3Cpath d='M-.9-5.7c2.6 2.6-.9 7.9 1.8 11.4'/%3E%3C/g%3E%3Cg transform='translate(187.5 122.5) rotate(-20) scale(0.875)'%3E%3Cellipse rx='4.4' ry='6.6'/%3E%3Cpath d='M-.9-5.7c2.6 2.6-.9 7.9 1.8 11.4'/%3E%3C/g%3E%3Cg transform='translate(37.5 140) rotate(20) scale(1.125)'%3E%3Cpath d='M0 8C0 0 0-4 0-9M0-2-5-6M0-2 5-6.4M0 3-4.4 0M0 3 4.6-.4M0-6.4-3-9M0-6.4 3-9.2'/%3E%3C/g%3E%3Cg transform='translate(137.5 152.5) rotate(-6) scale(1.025)'%3E%3Cpath d='M-6-3 6-3C6 3 3.4 5 0 5S-6 3-6-3Z'/%3E%3Cpath d='M6-1.4c3 0 3 3.6-.6 3.6'/%3E%3Cellipse cy='6.4' rx='8.4' ry='1.6'/%3E%3C/g%3E%3Cg transform='translate(77.5 20) scale(1.25)' fill='%236fa5d4' fill-opacity='0.36' stroke='none'%3E%3Ccircle r='1.1'/%3E%3C/g%3E%3Cg transform='translate(77.5 195) scale(1.25)' fill='%236fa5d4' fill-opacity='0.36' stroke='none'%3E%3Ccircle r='1.1'/%3E%3C/g%3E%3Cg transform='translate(75 157.5) scale(1.25)' fill='%23d9b26a' fill-opacity='0.79' stroke='none'%3E%3Ccircle r='1.2'/%3E%3C/g%3E%3Cg transform='translate(75 -17.5) scale(1.25)' fill='%23d9b26a' fill-opacity='0.79' stroke='none'%3E%3Ccircle r='1.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 212px 175px,
-    radial-gradient(ellipse 60% 80% at 85% 0%, rgb(111 165 212 / 0.35), transparent 70%),
-    var(--abi-900);
+.stickMark {
+  display: block;
+  height: 0;
 }
-.mastInner {
-  position: relative;
+.barShell {
+  position: sticky;
+  top: calc(var(--rail-top) + 8px);
+  z-index: 20;
+  margin: calc(-1 * var(--s3)) max(10px, (100% - 60rem) / 2) 0;
+  border-radius: 20px;
+  transition: top 420ms var(--ease-slide);
+}
+.moodBar {
   display: grid;
-  gap: var(--s1);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'search search search'
+    'ask ask ask'
+    'moods moods moods'
+    'tools tools tools'
+    'meals meals meals'
+    'cats cats cats';
+  align-items: center;
+  column-gap: 8px;
+  padding: 12px 12px 10px;
 }
-.hello {
-  justify-self: start;
-  padding: 0.15rem 0.85rem;
-  border-radius: var(--r-pill);
-  background: var(--abi-400);
-  color: var(--abi-950);
-  font-weight: 800;
-  font-size: var(--step--1);
+.ask {
+  display: contents;
 }
-.title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(3.3rem, 15vw, 6.4rem);
-  line-height: 1.05;
-  color: var(--cream);
-  text-shadow: 0.05em 0.05em 0 var(--abi-600);
-}
-.mastLine {
-  max-width: 34rem;
-  color: color-mix(in oklab, var(--cream) 82%, var(--abi-400));
-  font-size: var(--step--1);
-  line-height: 1.9;
-}
-.shelf {
-  isolation: isolate;
-  position: absolute;
-  top: calc(var(--header-space) + var(--s2));
-  inset-inline-end: var(--gutter);
-  display: flex;
-  align-items: flex-end;
-  pointer-events: none;
-}
-.shelf img {
-  width: 84px;
-  height: 84px;
-  margin-inline-start: -22px;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.25));
-}
-.shelf img:nth-child(3) {
-  display: none;
-}
-.shelf::after {
-  content: '';
-  position: absolute;
-  inset-inline: -10px;
-  bottom: 10px;
-  height: 7px;
-  border-radius: 4px;
-  background: var(--cream);
-  box-shadow: 0 5px 0 var(--abi-600);
-  z-index: -1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .shelf img {
-    animation: bob 5s ease-in-out infinite;
-    animation-delay: calc(var(--k) * -1.7s);
-  }
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-5px) rotate(-2deg);
-  }
-}
-@media (min-width: 900px) {
-  .shelf {
-    top: calc(var(--header-space) + var(--s1));
-    inset-inline-end: max(var(--gutter), calc((100% - 76rem) / 2));
-  }
-  .shelf img {
-    width: 190px;
-    height: 190px;
-    margin-inline-start: -46px;
-  }
-  .shelf img:nth-child(3) {
-    display: block;
-  }
-  .shelf::after {
-    bottom: 22px;
-    height: 10px;
-  }
-}
-@media (max-width: 380px) {
-  .shelf {
-    display: none;
-  }
-}
-.mastTiles {
-  position: absolute;
-  inset-inline: 0;
-  bottom: -17px;
-  height: 18px;
-  background: repeating-linear-gradient(90deg, var(--abi-900) 0 22px, var(--abi-400) 22px 44px);
-  -webkit-mask: radial-gradient(11px 17px at 11px 0, #000 98%, transparent) 0 0 / 22px 18px repeat-x;
-  mask: radial-gradient(11px 17px at 11px 0, #000 98%, transparent) 0 0 / 22px 18px repeat-x;
-  z-index: 1;
-}
-
-/* tools */
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-block-start: var(--s2);
-}
+/* the search: the site's own field (.searchfield, global.css) */
 .search {
-  flex: 1 1 100%;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding-inline: 1rem 0.5rem;
-  border-radius: var(--r-pill);
-  background: var(--paper);
-  color: var(--abi-900);
-  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.6);
+  grid-area: search;
 }
-.search svg {
+.searchClear {
   flex: none;
-  color: var(--abi-600);
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--step-0);
-  color: inherit;
-  outline: none;
-}
-.search input::placeholder {
-  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
-}
-.search:focus-within {
-  outline: 3px solid var(--abi-400);
-  outline-offset: 2px;
-}
-@media (min-width: 720px) {
-  .search {
-    flex: 1 1 18rem;
-  }
-}
-.viewSwitch {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.18);
-}
-.viewSwitch button,
-.die {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
+  border-radius: 50%;
+  background: var(--abi-100);
+  color: var(--abi-900);
   cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-  -webkit-tap-highlight-color: transparent;
 }
-.viewSwitch button[aria-pressed='true'] {
+/* a desktop's side menu: the flavour map and the die, a row of their own under the moods */
+.tools {
+  grid-area: tools;
+  display: grid;
+  /* the die keeps its own short width; «چی سفارش بدم؟» and its line take the rest */
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  margin-block-start: 0.9rem;
+  padding-block-start: 0.9rem;
+  border-top: 1.5px dashed rgb(27 37 99 / 0.22);
+}
+.tools :global(.btn) {
+  min-height: 46px;
+  padding-inline: 0.8em;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.tools :global(.btn)[aria-pressed='true'] {
+  --btn-face: var(--abi-900);
+  color: var(--cream);
+}
+/* the keys stay paper and their signs carry the colour: a white die in three-quarter view (its lit
+   top, two sky sides, a saffron pip on top), and for «چی سفارش بدم؟» the barista's own face */
+.dieTop {
+  fill: var(--bone);
+}
+.dieLeft {
+  fill: var(--abi-100);
+}
+.dieRight {
+  fill: var(--abi-200);
+}
+.dieEdge {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.dieRim {
+  fill: none;
+  stroke: var(--abi-900);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.dieSun {
+  fill: var(--saffron);
+}
+.diePips {
+  fill: var(--abi-900);
+}
+.tools .die3d {
+  width: 24px;
+  height: 24px;
+}
+.baristaFace {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  object-fit: cover;
   background: var(--cream);
-  color: var(--abi-900);
 }
-.die {
-  background: var(--red);
-  color: #fff;
-  padding-inline: 0.5rem 1rem;
-  box-shadow: 0 8px 20px -10px rgb(216 65 47 / 0.8);
+.askWords {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+  text-align: start;
 }
-.die svg {
-  color: var(--abi-900);
+.askWords small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.75;
+  /* where a font runs wider the line breaks inside the key, never out of it */
+  white-space: normal;
+  text-wrap: balance;
 }
-.die:active {
-  transform: scale(0.96);
+.tools :global(.btn):has(.baristaFace) {
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 0.45em;
+  padding-inline: 0.35em 0.7em;
 }
-.die[data-rolling] svg {
-  animation: roll 700ms var(--ease-stamp);
+.toolDie .dieCount {
+  inset-block-start: -8px;
+  inset-inline-start: -6px;
+}
+.toolDie[data-rolling] svg {
+  animation: roll 650ms var(--ease-stamp);
+}
+/* the search folded into a round key (only while stuck beside the meals) */
+.searchKey.searchKey {
+  grid-area: skey;
+  display: none;
+  --btn-size: 44px;
+  --depth: 3px;
+}
+/* the die's count when moods are on (the dock's die, the side menu's) */
+.dieCount {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-start: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 5px;
+  border: 2px solid var(--cream-soft);
+  border-radius: 12px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+@keyframes fieldIn {
+  from {
+    opacity: 0.4;
+    clip-path: inset(0 0 0 82% round 26px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 26px);
+  }
 }
 @keyframes roll {
   0% {
@@ -233,196 +205,1006 @@
     transform: rotate(-360deg) scale(1);
   }
 }
-
-/* ─────────── this hour */
-
-.picks {
-  padding-block: var(--s5) var(--s1);
+.askMood {
+  grid-area: ask;
+  margin: 0.75rem 0.2rem 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: rgb(27 37 99 / 0.72);
 }
-.picksTitle {
+/* the moods: .toggle keys that stay down while they are on */
+.moods {
+  grid-area: moods;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.7rem;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-2);
-  color: var(--abi-900);
-}
-.picksTitle small {
-  font-family: var(--font-text);
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--abi-600);
-}
-.picksList {
-  list-style: none;
-  display: flex;
-  gap: var(--s2);
-  margin: 0;
-  padding-block: var(--s1) var(--s2);
-  padding-inline: max(var(--gutter), calc((100% - 76rem) / 2));
+  gap: 0.45rem;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
+  margin-inline: -12px;
+  padding: 1px 12px 5px;
 }
-.picksList::-webkit-scrollbar {
+.moods::-webkit-scrollbar {
   display: none;
 }
-.picksList li {
+.mood {
   flex: none;
-  scroll-snap-align: start;
+  gap: 0.35rem;
+  padding-inline: 0.6rem 0.8rem;
 }
-.picksList button {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-  width: 112px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  color: var(--abi-900);
-  -webkit-tap-highlight-color: transparent;
-}
-.pickArt {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #fff 0 34%, var(--abi-100) 35% 100%);
-  border: 2px solid var(--abi-200);
-  transition: transform var(--t-base) var(--ease-stamp);
-}
-.pickArt img {
-  width: 96px;
-  height: 96px;
-  object-fit: contain;
-  translate: 0 -6px;
-}
-.picksList button:hover .pickArt,
-.picksList button:focus-visible .pickArt {
-  transform: translateY(-4px) rotate(-4deg);
-}
-.pickGhost {
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-  width: 112px;
-}
-.pickGhost .pickArt {
-  border-style: dashed;
-  background: var(--abi-50);
-}
-.pickName {
-  font-weight: 800;
-  font-size: var(--step--1);
-  text-align: center;
-  line-height: 1.5;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .picksList li {
-    animation: dropIn 560ms var(--ease-stamp) both;
-    animation-delay: calc(var(--i) * 70ms);
-  }
-}
-@keyframes dropIn {
-  from {
-    opacity: 0;
-    transform: translateY(-18px) scale(0.9);
-  }
+.mood[aria-pressed='true']::after {
+  content: '✕';
+  font-size: 0.66rem;
+  opacity: 0.7;
 }
 
-/* ─────────── the coaster rail: a navy bar of its own, never confused with the drinks */
-
-.rail {
-  position: sticky;
-  top: var(--rail-top);
-  z-index: 20;
-  margin-block-start: var(--s2);
-  background: var(--abi-900);
-  box-shadow: 0 12px 24px -16px rgb(14 18 56 / 0.8);
-  transition: top 420ms var(--ease-slide);
-}
-@media (min-width: 900px) {
-  .rail {
-    width: min(100% - 2 * var(--gutter), 76rem);
-    margin-inline: auto;
-    border-radius: var(--r-pill);
-  }
-}
-.railScroll {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.railScroll::-webkit-scrollbar {
-  display: none;
-}
-.railList {
-  list-style: none;
-  display: flex;
+/* the meals (when the kitchen has any): breakfast, the café, dinner, on a navy track; the one you
+   are in is a cream key standing on it. Pressing one opens its categories and goes to it. */
+.mealTabs {
+  grid-area: meals;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 4px;
-  width: max-content;
-  margin: 0 auto;
-  padding: 7px var(--gutter);
+  margin-block-start: 0.7rem;
+  padding: 4px 4px 6px;
+  border-radius: 16px;
+  background: var(--abi-900);
 }
-@media (min-width: 900px) {
-  .railList {
-    padding-inline: 7px;
-  }
-}
-.coasterLink {
+.mealTab {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: center;
+  gap: 0.35rem;
   min-height: 46px;
-  padding-block: 3px;
-  padding-inline: 3px 14px;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: rgb(251 243 220 / 0.85);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    transform 140ms var(--ease-light),
+    box-shadow 140ms var(--ease-light);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mealTab:hover {
+  color: var(--cream);
+  background: rgb(255 255 255 / 0.08);
+}
+.mealTab[aria-pressed='true'] {
+  background: var(--cream-soft);
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 #b9a678;
+  transform: translateY(-1px);
+}
+.mealTab svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.mealTab b {
+  display: block;
+  font-weight: 900;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.mealTab small {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.3;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.mealTab em {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: 4px;
+  padding: 0 0.4rem;
   border-radius: var(--r-pill);
-  color: color-mix(in oklab, var(--cream) 78%, transparent);
+  background: var(--red);
+  color: #fff;
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 900;
+  line-height: 1.6;
+}
+
+/* the categories: a whole line of their own under a painted dashed rule */
+.cats {
+  grid-area: cats;
+  margin-block-start: 0.65rem;
+  padding-block-start: 0.55rem;
+  border-top: 1.5px dashed rgb(27 37 99 / 0.22);
+}
+.catScroll {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin-inline: -12px;
+  padding-inline: 12px;
+}
+.catScroll::-webkit-scrollbar {
+  display: none;
+}
+.catChip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding-block: 3px;
+  padding-inline: 3px 0.6rem;
+  border-radius: var(--r-pill);
+  color: var(--abi-900);
   text-decoration: none;
-  font-weight: 800;
+  font-weight: 900;
   font-size: var(--step--1);
   white-space: nowrap;
   transition:
     background-color var(--t-fast),
-    color var(--t-fast);
+    color var(--t-fast),
+    opacity var(--t-fast);
   -webkit-tap-highlight-color: transparent;
 }
-.coasterDisc {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--abi-800);
-  overflow: hidden;
-  transition: transform var(--t-base) var(--ease-stamp);
-}
-.coasterDisc img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  scale: 1.25;
-  translate: 0 2px;
-}
-.coasterLink:hover {
-  color: var(--cream);
-  background: rgb(255 255 255 / 0.08);
-}
-.coasterLink[aria-current='true'] {
-  background: var(--cream);
+.catChip:hover {
   color: var(--abi-900);
 }
-.coasterLink[aria-current='true'] .coasterDisc {
-  background: var(--abi-400);
-  transform: rotate(-12deg);
+.catDisc {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+  color: var(--abi-700);
+}
+.catDisc img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* how many: a quiet number after the name */
+.catCount {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: rgb(27 37 99 / 0.55);
+}
+.catChip[data-meal] .catDisc {
+  color: #85600a;
+}
+.catChip[data-meal][aria-current='true'] .catDisc {
+  color: #f6d48a;
+}
+.catChip[aria-current='true'] {
+  color: var(--abi-900);
+}
+/* the one being read: a navy tab with cream words, its drawing on a small cream disc inside the
+   tab (never larger, never past the tab's edge) */
+.catChip {
+  position: relative;
+}
+.catChip[aria-current='true'] {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.catChip[aria-current='true'] .catCount {
+  color: rgb(251 243 220 / 0.7);
+}
+.catDisc {
+  overflow: hidden;
+  border-radius: 50%;
+  transition: background-color var(--t-fast);
+}
+.catChip[aria-current='true'] .catDisc {
+  background: var(--cream);
+}
+.catDisc:has(img) {
+  padding: 3px;
+}
+.catChip[aria-disabled='true'] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ─── the parts a phone adds (a desktop's side menu shows none of them): the moods' key and panel,
+   the meals' names in the rail, and the dock at the thumb */
+.moodKey.moodKey {
+  grid-area: mkey;
+  display: none;
+  --btn-size: 46px;
+  --depth: 3px;
+}
+/* how many moods are on: the tray's own red count */
+.moodCount {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 5px;
+  border: 2px solid var(--cream-soft);
+  border-radius: 11px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.moodPanel {
+  display: contents;
+}
+.moodPanelHead,
+.moodPanelFoot,
+.railMeal {
+  display: none;
+}
+.dock,
+.dockBoard {
+  display: contents;
+}
+.dockKey {
+  display: none;
+}
+
+/* ─── a phone (and a tablet): two tiers that never change height, so nothing under the bar moves
+   when it sticks. Above: the search key, the meals' track and the moods' key (the search opens in
+   the meals' place, the key becoming its ×). Below: every meal's categories on one rail, each
+   meal's name before its own; swiped by hand into the breakfast's, the track turns to breakfast. */
+@media (max-width: 999px) {
+  /* no board behind the bar: each part stands on its own over the page, the round keys at the
+     size and in the columns of the back-to-top key (under the search) and the mini player (under
+     the moods' key), the page showing between them */
+  .barShell.barShell {
+    margin-inline: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .moodBar {
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
+    grid-template-areas:
+      'skey meals mkey'
+      'cats cats cats';
+    column-gap: 8px;
+    row-gap: 8px;
+    padding: 0 16px;
+  }
+  .moodBar > *,
+  .ask > * {
+    pointer-events: auto;
+  }
+  .barShell:not([data-meals]) .moodBar {
+    grid-template-areas:
+      'search search mkey'
+      'cats cats cats';
+  }
+  .barShell[data-meals][data-searching] .moodBar {
+    grid-template-areas:
+      'skey search search'
+      'cats cats cats';
+  }
+  .askMood,
+  .tools {
+    display: none;
+  }
+  .barShell[data-meals] .searchKey.searchKey {
+    display: inline-flex;
+  }
+  .searchKey.searchKey,
+  .moodKey.moodKey {
+    --btn-size: 52px;
+    box-shadow:
+      0 var(--depth) 0 var(--btn-base),
+      0 8px 14px -8px rgb(14 18 56 / 0.55);
+  }
+  .barShell[data-meals]:not([data-searching]) .search,
+  .barShell[data-searching] .mealTabs,
+  .barShell[data-meals][data-searching] .moodKey.moodKey {
+    display: none;
+  }
+  .moodKey.moodKey {
+    display: inline-flex;
+  }
+  .search input {
+    font-size: 16px;
+  }
+  /* while a search shows its few results the page keeps a screen's height, so the bar stays put */
+  .main {
+    min-height: 100dvh;
+  }
+
+  /* the meals: their navy track, as high as the keys beside it; the one being read stands on it */
+  .mealTabs {
+    margin: 0;
+    padding: 4px 4px 5px;
+    border-radius: 16px;
+    box-shadow: 0 8px 14px -8px rgb(14 18 56 / 0.55);
+  }
+  .mealTab {
+    min-height: 43px;
+    padding-inline: 4px;
+    border-radius: 12px;
+  }
+  .mealTab svg {
+    display: none;
+  }
+  .mealTab small {
+    font-size: 0.6rem;
+    line-height: 1.2;
+  }
+  /* «الان» becomes a red dot on the meal being served */
+  .mealTab em {
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+  }
+
+  /* the categories: their own small signboard, one rail, the far end fading where more waits */
+  .cats {
+    margin: 0;
+    padding: 6px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--board, var(--cream-soft));
+    box-shadow:
+      0 0 0 2px var(--abi-900),
+      inset 0 0 0 4px var(--board, var(--cream-soft)),
+      inset 0 0 0 5px #1b25634d,
+      0 14px 26px -14px rgb(14 18 56 / 0.6);
+  }
+  .catScroll {
+    margin: 0;
+    padding-inline: 2px;
+    border-radius: 14px;
+    mask-image: linear-gradient(to right, transparent 0, #000 18px);
+  }
+  .catScroll {
+    gap: 2px;
+  }
+  .catChip {
+    min-height: 44px;
+    gap: 6px;
+    padding-inline: 4px 8px;
+    border-radius: 0;
+    color: rgb(27 37 99 / 0.7);
+    font-size: 0.8rem;
+    font-weight: 800;
+    transition: color 160ms ease;
+  }
+  .catChip {
+    border-radius: 14px;
+  }
+  .catScroll {
+    padding-block-start: 8px;
+    margin-block-start: -8px;
+  }
+  .catDisc {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* the search opens out of its key, the field growing from the start side */
+  .barShell[data-searching] .search {
+    animation: fieldIn 360ms var(--ease-slide) both;
+  }
+  .railMeal {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    margin-inline: 14px 2px;
+    padding-inline: 12px 4px;
+    border-inline-start: 1.5px dashed rgb(27 37 99 / 0.3);
+    color: var(--abi-900);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .railMeal:first-child {
+    margin-inline-start: 0;
+    padding-inline-start: 2px;
+    border: 0;
+  }
+  .railMeal[data-closed] {
+    color: rgb(27 37 99 / 0.6);
+  }
+  .railMeal svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* the moods: a signboard that drops from the bar over the page (nothing under it moves) */
+  .moodPanel {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 16px;
+    top: calc(100% + 8px);
+    display: none;
+    gap: 0.8rem;
+    padding: 0.9rem;
+    box-shadow:
+      0 0 0 2px var(--abi-900),
+      inset 0 0 0 4px var(--board, var(--cream-soft)),
+      inset 0 0 0 5px #1b25634d,
+      0 22px 40px -18px rgb(14 18 56 / 0.6);
+  }
+  .moodPanel[data-open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the bar's grid areas do not reach into the panel: its rows simply stack */
+  .moodPanel > * {
+    grid-area: auto;
+  }
+  .moodPanelHead {
+    display: block;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.4;
+    color: var(--abi-900);
+  }
+  .moodPanel .moods {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 0 4px;
+    overflow: visible;
+  }
+  .moodPanel .mood {
+    min-height: 44px;
+  }
+  .moodPanelFoot {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .moodPanelFoot :global(.btn):first-child {
+    flex: 1;
+  }
+
+  /* the dock: three keys of their own (no board behind them), on the line and at the size of the
+     back-to-top key (start) and the mini player (end), between them: the map, the tray, the die.
+     It holds exactly the room between those two corner keys (the --float-* tokens in global.css),
+     its keys never shrink, and the tray drops its words when that room is short, so nothing
+     ever slides under a corner key, on any phone, in the app or a browser. */
+  .dock {
+    position: fixed;
+    z-index: 30;
+    inset-inline: calc(var(--float-edge) + var(--float-key) + var(--float-gap));
+    bottom: var(--float-bottom);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    container: dock / inline-size;
+  }
+  .dockBoard {
+    display: flex;
+    align-items: center;
+    gap: var(--float-gap);
+    max-width: 100%;
+  }
+  .dockBoard > * {
+    flex: none;
+  }
+  /* the dock lets taps through between its keys; the tray's sheet (a dialog inside it) takes them */
+  .dock dialog {
+    pointer-events: auto;
+  }
+  .dockKey.dockKey {
+    display: inline-flex;
+    --btn-size: var(--float-key);
+    pointer-events: auto;
+    box-shadow:
+      0 var(--depth) 0 var(--btn-base),
+      0 8px 14px -8px rgb(14 18 56 / 0.55);
+  }
+  .dockKey svg {
+    width: 24px;
+    height: 24px;
+  }
+  .dockKey .die3d {
+    width: 28px;
+    height: 28px;
+  }
+  /* «چی سفارش بدم؟» on the dock: the barista's face fills the round key inside its navy rim */
+  .dockKey.dockKey:has(.baristaFace) {
+    overflow: hidden;
+    padding: 0;
+  }
+  .dockKey .baristaFace {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .dockKey.dockKey[aria-pressed='true'] {
+    background: var(--abi-900);
+    color: var(--cream);
+  }
+  .dockDie .dieCount {
+    inset-block-start: -6px;
+    inset-inline-start: auto;
+    inset-inline-end: -6px;
+  }
+  .dockDie[data-rolling] svg {
+    animation: roll 650ms var(--ease-stamp);
+  }
+  /* the tray in the middle: its navy key, a pill as high as the round keys; asleep while empty,
+     its count a cream coin once something is on it */
+  .dockBoard .trayBar.trayBar {
+    position: static;
+    display: contents;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+  .dockBoard .trayBtn {
+    width: auto;
+    min-height: var(--float-key);
+    gap: 6px;
+    padding-inline: 10px 14px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    box-shadow:
+      0 4px 0 var(--abi-950),
+      0 8px 14px -8px rgb(14 18 56 / 0.55);
+    transition: transform 120ms var(--ease-light);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .dockBoard .trayBtn:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--abi-950);
+  }
+  .dockBoard .trayBtn:disabled {
+    border-color: transparent;
+    background: var(--cream-soft);
+    color: rgb(27 37 99 / 0.55);
+    box-shadow:
+      0 0 0 2px rgb(27 37 99 / 0.35),
+      0 4px 0 2px rgb(27 37 99 / 0.2);
+    cursor: default;
+  }
+  .dockBoard .trayLabel {
+    flex: none;
+  }
+  .dockBoard .trayTotal {
+    display: none;
+  }
+  /* short of room (every phone but the widest, a full tray's count included): the tray keeps its
+     drawing and count, its words go to the reader */
+  @container dock (max-width: 269px) {
+    .dockBoard .trayLabel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .dockBoard .trayBtn {
+      padding-inline: 10px;
+    }
+  }
+}
+
+/* a meal's head on the page: one framed piece, a strip of its own table drawn from above (the café's
+   bar on the wool runner, the breakfast on the gingham, the dinner on the walnut slab by candle),
+   shown whole, over a name band in that table's own deepest tone, so the drawing settles into it
+   instead of ending at a line: the meal's sign and name in Lalezar on one side, its hours on the
+   other. The meal being served says so with a red dot in the band; one out of its hours is quieter,
+   its table's colours softened. */
+.mealGroup + .mealGroup {
+  margin-block-start: var(--s6);
+}
+.mealHead {
+  /* the band's tone: the café's honey wood, the breakfast's gingham, the dinner's night walnut */
+  --mh-band: #6e3c17;
+  --mh-text: var(--cream-soft);
+  --mh-sign: var(--saffron);
+  position: relative;
+  display: grid;
+  margin-block: var(--s5) var(--s1);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--mh-band);
+  color: var(--mh-text);
+  box-shadow:
+    0 0 0 1px rgb(27 37 99 / 0.14),
+    0 16px 26px -22px rgb(14 18 56 / 0.7);
+  scroll-margin-top: calc(var(--rail-top) + 120px);
+}
+/* a hairline of light just inside the frame, like the edge of a printed card */
+.mealHead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  pointer-events: none;
+}
+.mealArt {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 1;
+  min-block-size: 108px;
+  /* a wide desktop column trims a little of the table's far edges rather than standing taller */
+  max-block-size: 240px;
+}
+/* the drawing's near edge sinking into the band's tone */
+.mealArt::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 28%;
+  /* eased, so the drawing gives way slowly and the band never starts at a line */
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--mh-band) 12%, transparent) 30%,
+    color-mix(in srgb, var(--mh-band) 45%, transparent) 60%,
+    color-mix(in srgb, var(--mh-band) 85%, transparent) 85%,
+    var(--mh-band)
+  );
+  pointer-events: none;
+}
+.mealArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+.mealBand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  min-block-size: 56px;
+  padding-block: 0.5rem 0.6rem;
+  padding-inline: 0.75rem 0.9rem;
+}
+.mealTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 5.6vw, 1.8rem);
+  line-height: 1.1;
+}
+/* the meal's sign in a small ring of its own light */
+.mealTitle svg {
+  box-sizing: content-box;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 7px;
+  border-radius: 50%;
+  color: var(--mh-sign);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+/* its hours on a quiet chip at the band's far end */
+.mealHours {
+  padding: 0.15rem 0.7rem;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.09);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--mh-text) 86%, transparent);
+}
+/* the meal being served: a red dot and its words, the phone's red for time, lit for the dark band */
+.mealOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: #ffd2c8;
+  font-weight: 900;
+}
+.mealOpen::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.3);
+}
+.mealGroup[data-meal='breakfast'] .mealHead {
+  --mh-band: var(--abi-700);
+}
+.mealGroup[data-meal='dinner'] .mealHead {
+  --mh-band: #2e1b10;
+  --mh-sign: #fde9b0;
+}
+/* out of its hours: the table's colours softened, the band and its words quieter */
+.mealHead[data-closed] .mealArt img {
+  filter: saturate(0.55) brightness(0.96);
+}
+.mealHead[data-closed] .mealTitle {
+  color: color-mix(in srgb, var(--mh-text) 78%, transparent);
+}
+.mealHead[data-closed] .mealTitle svg {
+  opacity: 0.7;
+}
+.mealHead[data-closed] .mealHours {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+/* the first category under a meal sits closer to its frame */
+.mealHead + .section {
+  padding-block-start: var(--s3);
+}
+@media (min-width: 700px) {
+  .mealBand {
+    min-block-size: 64px;
+    padding-block: 0.6rem 0.7rem;
+    padding-inline: 1rem 1.2rem;
+  }
+  .mealTitle {
+    font-size: 2rem;
+  }
+}
+
+/* ─────────── a desktop: the bar is a side menu that stays beside the menu while it scrolls */
+.body {
+  position: relative;
+}
+@media (min-width: 1000px) {
+  .body {
+    display: grid;
+    grid-template-columns: 19.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s5);
+    width: min(100% - 2 * var(--gutter), 86rem);
+    margin-inline: auto;
+    padding-block-start: var(--s4);
+  }
+  .body :global(.wrap) {
+    width: 100%;
+  }
+  .barShell {
+    top: calc(var(--rail-top) + 1rem);
+    /* short: the controls and a window onto the categories (the list scrolls), never past the screen */
+    max-height: min(38rem, calc(100dvh - var(--rail-top) - 2rem));
+    margin: 0;
+    border-radius: 22px;
+    /* the controls stay put; only the list of categories under them scrolls (with no scrollbar:
+       the site shows none) */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .moodBar {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+    padding: 1rem;
+  }
+  .cats {
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    /* the list fades at its foot where more waits */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  }
+  .cats::-webkit-scrollbar {
+    display: none;
+  }
+  .moods {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0 0 4px;
+    overflow: visible;
+  }
+  .catScroll {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .catChip {
+    padding-inline-end: 0.5rem;
+    white-space: normal;
+  }
+  .catCount {
+    margin-inline-start: auto;
+  }
+  /* the side menu, as an index: each meal a head in the display face, its categories under it */
+  .railMeal {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-block: 0.9rem 0.25rem;
+    padding-inline: 4px;
+    color: var(--abi-900);
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .railMeal:first-child {
+    margin-block-start: 0;
+  }
+  .railMeal[data-closed] {
+    color: rgb(27 37 99 / 0.6);
+  }
+  .railMeal svg {
+    width: 22px;
+    height: 22px;
+  }
+  .catChip {
+    margin-inline-start: 0.6rem;
+    padding-inline: 4px 0.6rem;
+    border-radius: 12px;
+    color: rgb(27 37 99 / 0.75);
+    font-weight: 800;
+    transition:
+      background-color var(--t-fast),
+      color var(--t-fast),
+      box-shadow var(--t-fast);
+  }
+  .catChip:hover {
+    background: rgb(27 37 99 / 0.05);
+  }
+  .catChip[aria-current='true'],
+  .catChip[aria-current='true']:hover {
+    background: var(--abi-900);
+  }
+
+  .catDisc {
+    width: 30px;
+    height: 30px;
+  }
+  .mealTab {
+    flex-direction: column;
+    gap: 0.1rem;
+    text-align: center;
+    min-height: 64px;
+  }
+  .main .section,
+  .main .mealHead {
+    scroll-margin-top: calc(var(--header-space) + 1rem);
+  }
+  .main .seasonList {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .main .results,
+  .main .found,
+  .main .noMatch {
+    margin-block-start: 0;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .main .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ─────────── filtered: how many, and never a dead end */
+
+.found {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-block-start: var(--s3);
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--abi-200);
+  border-radius: 16px;
+  background: var(--abi-50);
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+.found button {
+  font-size: 0.82rem;
+}
+.noMatch {
+  margin-block-start: var(--s3);
+  padding: var(--s3);
+  border: 1.5px solid rgb(27 37 99 / 0.1);
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+}
+.noMatch p {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.noMatch div {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: var(--s2);
+}
+.noMatch button {
+  justify-content: space-between;
+}
+.noMatch small {
+  font-weight: 700;
+  opacity: 0.8;
+}
+.moodHint.moodHint {
+  margin-block-end: var(--s2);
+  font-size: 0.86rem;
+}
+.folded.folded {
+  justify-content: space-between;
+  width: 100%;
+  margin-block-start: var(--s3);
+  font-size: 0.86rem;
+}
+.gridRest {
+  opacity: 0.85;
+}
+
+
+
+/* ─────────── only this season: one quiet line, never louder than the menu */
+
+.season {
+  padding-block: var(--s3) 0;
+}
+.seasonTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-block-end: 0.6rem;
+}
+.seasonDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.18);
+}
+.seasonList {
+  list-style: none;
+  display: flex;
+  gap: 0.7rem;
+  margin: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.seasonList::-webkit-scrollbar {
+  display: none;
+}
+.seasonList li {
+  flex: none;
+}
+/* with a mouse there is no swipe: the cards wrap into rows that share the width, none cut off */
+@media (hover: hover) and (pointer: fine) {
+  .seasonList {
+    --tile-w: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    overflow: visible;
+  }
 }
 
 /* ─────────── sections */
@@ -433,101 +1215,138 @@
 .section {
   position: relative;
   padding-block: var(--s5) var(--s2);
-  scroll-margin-top: calc(var(--rail-top) + 70px);
+  scroll-margin-top: calc(var(--rail-top) + 190px);
 }
 .anchor {
   position: absolute;
   inset-block-start: calc(-1 * (var(--header-space) + 64px));
 }
+/* a category's head: its own little drawing standing alone (no tile, no coaster), its name in
+   Lalezar, and a hairline running from the name to how many, so the eye reads across to the
+   count the way it reads to a price on a printed menu. Its line in the café's voice sits under
+   the name, not under the drawing. */
 .sectionHead {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 44px minmax(0, max-content) minmax(1.25rem, 1fr) auto;
   align-items: center;
-  column-gap: 0.8rem;
+  column-gap: 0.7rem;
   margin-block-end: var(--s3);
-  color: var(--cat, var(--abi-900));
 }
-.sectionNum {
+.sectionArt {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  font-family: var(--font-display);
-  font-size: var(--step-0);
-  line-height: 1;
+  color: var(--abi-700);
+}
+.sectionArt img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  /* a drawing stands on the line the name stands on */
+  translate: 0 1px;
 }
 .sectionTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.9rem, 7vw, 3rem);
-  line-height: 1.2;
+  font-size: clamp(1.45rem, 5.4vw, 1.8rem);
+  line-height: 1.25;
+  color: var(--abi-900);
+}
+.sectionRule {
+  block-size: 1px;
+  background: rgb(27 37 99 / 0.16);
+  translate: 0 2px;
 }
 .sectionCount {
-  padding: 0.1rem 0.7rem;
-  border-radius: var(--r-pill);
-  background: var(--cat-soft, var(--abi-100));
-  color: var(--abi-900);
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--fg-muted);
+  white-space: nowrap;
 }
+/* its line in the café's own voice, under the name */
 .sectionIntro {
   grid-column: 2 / -1;
+  max-width: 40rem;
+  margin-block-start: 0.15rem;
   font-size: var(--step--1);
   color: var(--fg-muted);
-  line-height: 1.9;
+  line-height: 1.85;
 }
 .emptyCat {
   padding-block: var(--s2);
   color: var(--fg-muted);
 }
 
-/* ─────────── the grid of coasters */
+/* ─────────── the grid of items */
 
 .grid {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s4) var(--s2);
+  gap: var(--s5) 0.8rem;
   margin: 0;
-  padding: var(--s3) 0 0;
+  padding: var(--s4) 0 0;
 }
 @media (min-width: 640px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s5) var(--s2);
   }
 }
 @media (min-width: 1000px) {
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s5) var(--s3);
+    gap: var(--s6) var(--s3);
   }
 }
 .cardLi {
   min-width: 0;
 }
+/* each category's ink (set in its room), barely there on its cards' plates and edges */
+.section {
+  --cat: var(--abi-600);
+  --cat-soft: color-mix(in oklab, var(--cat) 6%, #fff);
+}
+/* the café's inks, one weight (modules/menu/constants.ts INKS); no red: red means time */
+.section[data-ink='clay'] {
+  --cat: var(--brick);
+}
+.section[data-ink='tile'] {
+  --cat: var(--abi-600);
+}
+.section[data-ink='ink'] {
+  --cat: var(--abi-900);
+}
+.section[data-ink='palm'] {
+  --cat: var(--siniz);
+}
+.section[data-ink='vermilion'] {
+  --cat: var(--walnut);
+}
+.section[data-ink='saffron'] {
+  --cat: var(--brass);
+}
+/* every card wears the seasonal card's frame and stitched panel (season.module.css .item; the
+   café's own blue for every item that is not seasonal): the drawing stands in its own light at the
+   top of the panel, the words sit under it, and the price and a small + key share the foot */
 .card {
   position: relative;
   height: 100%;
-  border-radius: 22px;
-  background: var(--paper);
-  border: 1.5px solid color-mix(in oklab, var(--abi-900) 12%, transparent);
-  box-shadow: 0 1px 0 rgb(14 18 56 / 0.04);
-  transition:
-    box-shadow var(--t-base),
-    border-color var(--t-base);
-}
-.card:hover {
-  border-color: color-mix(in oklab, var(--cat, var(--abi-600)) 50%, transparent);
-  box-shadow: 0 18px 30px -22px rgb(14 18 56 / 0.5);
+  min-width: 0;
+  border-radius: 20px;
+  background: #fff;
+  border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
+  /* no shadow: under the mouse it rises and its edge darkens to navy (.lift-card); never a
+     category's red, which would read as an error */
+  --lift-edge: color-mix(in oklab, var(--abi-900) 30%, transparent);
 }
 .cardHit {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   width: 100%;
   height: 100%;
-  padding: 0 0.85rem 0.8rem;
+  padding: 0 0.9rem 0.8rem;
   border: 0;
   border-radius: inherit;
   background: none;
@@ -537,79 +1356,246 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* the drawing stands on its coaster, rising a little above the card's edge */
+/* every drawing in the same box, standing on the same line, inside the card (it never pokes past
+   the card's edge, not even when it lifts under the mouse) */
 .cardArt {
   position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  margin: calc(-1 * var(--s3)) -0.35rem 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  height: clamp(124px, 33vw, 196px);
+  margin: 0.55rem -0.35rem 0;
+  padding-block-end: 7%;
+}
+.cardArt[data-tide]::before {
+  /* the drawing floats free on the card, so its skeleton takes the house corner */
+  border-radius: var(--r-2);
+}
+.card[data-season] .cardFoot {
+  border-block-start: 0;
 }
 .cardImg {
-  position: relative;
-  width: 100%;
-  height: auto;
-  transition: transform 420ms var(--ease-stamp);
-  transform-origin: 50% 85%;
+  width: auto;
+  /* a little headroom for the lift under the mouse */
+  height: 94%;
+  max-width: 94%;
+  object-fit: contain;
+  transition: transform 460ms var(--ease-stamp);
+  transform-origin: 50% 88%;
 }
 .cardEmblem {
-  position: relative;
   display: grid;
   place-items: center;
   width: 60%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--cat-soft, var(--abi-100));
-  color: var(--cat, var(--abi-900));
+  /* a drawing not made yet: the «آ» cream and the café's ink, the same on every card */
+  background: var(--cream-soft);
+  color: var(--abi-800);
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
 }
 @media (hover: hover) {
   .card:hover .cardImg {
-    transform: translateY(-8px) rotate(-3deg);
+    transform: translateY(-5px) rotate(-2deg);
   }
 }
 .cardHit:active .cardImg {
   transform: translateY(-4px) scale(0.97);
 }
+.cardBody {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding-block-start: 0.65rem;
+}
 .cardName {
-  font-weight: 800;
+  font-weight: 900;
   font-size: var(--step-0);
   line-height: 1.5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cardLatin {
+  justify-self: start;
+  max-width: 100%;
+  margin-block-start: -0.15rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--fg-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .cardSub {
-  font-size: 0.76rem;
-  line-height: 1.6;
+  margin-block-start: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.7;
   color: var(--fg-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* taste, quietly: hot or cold, and how strong in coffee beans */
+.cardTaste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.55rem;
+  margin-block-start: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--fg-soft);
+}
+/* which choices it has, quietly, on what is left of the line */
+.cardChoices {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.cardTaste [data-temp]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 0.3rem;
+  border-radius: 50%;
+  vertical-align: 0.1em;
+  background: var(--temp);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--temp) 25%, transparent);
+}
+/* the word in ink, the warmth in its dot: hot is the lamp's saffron, cold the sky (red is time) */
+.cardTaste [data-temp] {
+  color: var(--abi-900);
+}
+.cardTaste [data-temp='hot'] {
+  --temp: var(--saffron);
+}
+.cardTaste [data-temp='cold'] {
+  --temp: var(--abi-400);
+}
+.beans {
+  display: inline-flex;
+  gap: 1.5px;
+}
+.beans svg {
+  fill: color-mix(in oklab, var(--walnut) 20%, transparent);
+}
+.beans svg[data-on] {
+  fill: #6b3f22;
+}
+.beans path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.1;
+}
+.beans svg:not([data-on]) path {
+  stroke: transparent;
+}
 .cardFoot {
   display: flex;
   align-items: center;
   min-height: 40px;
-  margin-block-start: 0.4rem;
-  padding-inline-end: 46px;
+  margin-block-start: 0.6rem;
+  padding-inline-end: 48px;
 }
+/* the key stands further in on the stitched cards (season.module.css .item) */
+.card[data-theme] .cardFoot {
+  padding-inline-end: 52px;
+}
+@media (max-width: 380px) {
+  .card[data-theme] .cardFoot {
+    padding-inline-end: 44px;
+  }
+  .card[data-theme] .cardPrice {
+    font-size: 0.8rem;
+  }
+}
+/* the price never runs under the + key: when the card is narrow the unit drops under the number */
 .cardPrice {
-  font-weight: 800;
-  font-size: var(--step--1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25rem;
+  min-width: 0;
+  font-weight: 900;
+  font-size: var(--step-0);
+  line-height: 1.25;
   color: var(--abi-900);
+  white-space: nowrap;
+}
+.cardPrice small {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+/* a phone: a compact card (about 240px), one line about the drink, the foot close under it */
+@media (max-width: 639px) {
+  .grid {
+    gap: var(--s4) 0.7rem;
+  }
+  .cardHit {
+    padding: 0 0.75rem 0.65rem;
+  }
+  .cardArt {
+    height: clamp(100px, 27vw, 126px);
+    margin-block-start: 0.55rem;
+  }
+  .cardBody {
+    padding-block-start: 0.45rem;
+  }
+  .cardSub {
+    font-size: 0.74rem;
+  }
+  .cardTaste {
+    margin-block-start: 0.25rem;
+  }
+  .cardFoot {
+    margin-block-start: 0.45rem;
+    min-height: 38px;
+  }
+  .add {
+    inset-block-end: 0.65rem;
+    inset-inline-end: 0.6rem;
+    width: 38px;
+    height: 38px;
+  }
+}
+/* the smallest phones (iPhone SE): a smaller price and key so the two never touch */
+@media (max-width: 380px) {
+  .cardHit {
+    padding-inline: 0.65rem;
+  }
+  .cardPrice {
+    font-size: 0.86rem;
+  }
+  .cardFoot {
+    padding-inline-end: 44px;
+  }
+  .add {
+    width: 36px;
+    height: 36px;
+    inset-inline-end: 0.5rem;
+  }
 }
 .add {
   position: absolute;
-  inset-block-end: 0.7rem;
-  inset-inline-end: 0.7rem;
+  inset-block-end: 0.8rem;
+  inset-inline-end: 0.75rem;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 50%;
   background: var(--abi-900);
   color: var(--cream);
   cursor: pointer;
-  box-shadow: 0 6px 14px -6px rgb(14 18 56 / 0.7);
   transition:
     transform var(--t-fast) var(--ease-stamp),
     background-color var(--t-fast);
@@ -618,45 +1604,53 @@
 .add:hover {
   background: var(--abi-700);
 }
-.add:active {
-  transform: scale(0.86) rotate(90deg);
+/* a small key with a full-size touch: the press reaches past its rim */
+.add::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
 }
+/* filtered: the moods it matches, under its name */
+.cardWhy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block-start: 0.3rem;
+}
+.cardWhy span {
+  padding: 0 0.45rem;
+  border-radius: 8px;
+  background: var(--abi-100);
+  color: var(--abi-700);
+  font-size: 0.66rem;
+  font-weight: 900;
+  line-height: 1.6;
+}
+/* a meal not served now: when it is, instead of a price and a key */
+.cardClosed {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+/* «ویژه» is a rubber stamp pressed on the card's corner */
 .cardRubber {
   position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-start: 0.5rem;
-  font-size: 0.78rem;
-  background: var(--paper);
-  rotate: -8deg;
-}
-.cardPick,
-.cardNew {
-  position: absolute;
   inset-block-start: 0.6rem;
-  inset-inline-end: 0.6rem;
-  padding: 0.05rem 0.55rem;
-  border-radius: var(--r-pill);
-  font-size: 0.7rem;
-  font-weight: 800;
-}
-.cardPick {
-  background: var(--cream);
-  color: var(--abi-900);
-  border: 1.5px solid var(--abi-900);
-}
-.cardNew {
-  background: var(--abi-400);
-  color: var(--abi-950);
+  inset-inline-start: 0.6rem;
+  font-size: 0.78rem;
+  background: rgb(255 255 255 / 0.9);
+  rotate: -8deg;
 }
 /* a seasonal item: a red calendar tab, and a red rim around the card */
 .cardSeason {
   position: absolute;
   inset-block-start: -0.55rem;
-  inset-inline-end: 0.6rem;
+  inset-inline-end: 0.8rem;
   padding: 0.1rem 0.6rem 0.2rem;
   border-radius: 6px;
   background: var(--red-ink);
-  color: #fbf1d9;
+  color: var(--cream-soft);
   font-family: var(--font-display);
   font-size: 0.85rem;
   box-shadow: 0 2px 0 #7c1f12;
@@ -668,9 +1662,6 @@
 .card[data-season] .cardSub {
   color: var(--red-ink);
   font-weight: 700;
-}
-.cardPick ~ .cardNew {
-  inset-block-start: 2.3rem;
 }
 .soldOut {
   font-size: var(--step--1);
@@ -685,41 +1676,87 @@
   color: var(--fg-soft);
   text-decoration: line-through;
 }
+@media (min-width: 1000px) {
+  .cardHit {
+    padding: 0 1.1rem 1rem;
+  }
+  .cardName {
+    font-size: var(--step-1);
+  }
+  .cardSub {
+    font-size: 0.84rem;
+  }
+  .cardTaste {
+    font-size: 0.74rem;
+  }
+  .cardPrice {
+    font-size: var(--step-1);
+  }
+  .add {
+    inset-block-end: 1rem;
+    inset-inline-end: 0.95rem;
+    width: 42px;
+    height: 42px;
+  }
+  .cardFoot {
+    min-height: 42px;
+  }
+}
 
 /* ─────────── notes, footer */
 
+/* a category's note (and the menu's own at its foot): a printed slip set on the paper, white like
+   the item cards and flat with a fine edge, its title after a saffron dot; never wider than a
+   comfortable line */
 .note {
+  max-width: 36rem;
   margin-block: var(--s4) var(--s1);
-  padding: var(--s2) var(--s3);
-  border-radius: 18px;
-  border: 2px dashed color-mix(in oklab, var(--cat, var(--abi-600)) 45%, transparent);
-  background: var(--cat-soft, var(--abi-50));
-  text-align: center;
+  padding: 14px 18px 15px;
+  border-radius: 16px;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--rule);
 }
 .noteTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-1);
-  color: color-mix(in oklab, var(--cat, var(--abi-900)) 70%, var(--abi-950));
+  line-height: 1.5;
+  color: var(--abi-900);
 }
+.noteTitle::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--saffron);
+}
+.noteBody {
+  margin: 2px 0 0;
+  font-size: var(--step--1);
+  line-height: 1.9;
+  color: var(--fg-muted);
+  white-space: pre-line;
+}
+/* the menu's foot, under a fine rule: its own slip, then the price unit in small print */
 .menuFoot {
   margin-block-start: var(--s5);
+  padding-block-start: var(--s3);
+  border-block-start: 1px solid var(--rule);
   display: grid;
   gap: var(--s2);
 }
-.offMenu {
-  padding: var(--s3);
-  border-radius: 22px;
-  background: var(--abi-900);
-  color: var(--cream);
-  font-size: var(--step-1);
-  line-height: 1.8;
-  text-align: center;
+.menuFoot .note {
+  margin: 0;
 }
 .priceNote {
+  margin: 0;
   font-size: var(--step--1);
-  color: var(--fg-muted);
-  text-align: center;
+  color: var(--fg-soft);
 }
 
 /* ─────────── search results */
@@ -736,176 +1773,6 @@
   color: var(--fg-muted);
 }
 
-/* ─────────── the sheet (item card, tray) */
-
-.sheet {
-  position: fixed;
-  inset: auto 0 0 0;
-  width: 100%;
-  max-width: 100%;
-  max-height: 92dvh;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 26px 26px 0 0;
-  background: var(--paper);
-  color: var(--abi-900);
-  box-shadow: 0 -20px 60px -20px rgb(14 18 56 / 0.5);
-  overflow: auto;
-  overscroll-behavior: contain;
-  transition: transform var(--t-base) var(--ease-slide);
-}
-.sheet::backdrop {
-  background: rgb(14 18 56 / 0.55);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-.sheet[open] {
-  animation: sheetUp var(--t-slow) var(--ease-slide);
-}
-@keyframes sheetUp {
-  from {
-    transform: translateY(100%);
-  }
-}
-@media (min-width: 900px) {
-  .sheet {
-    inset: 0 auto 0 0;
-    width: min(30rem, 42vw);
-    max-height: 100dvh;
-    height: 100dvh;
-    border-radius: 0 26px 26px 0;
-  }
-  [dir='ltr'] .sheet {
-    inset: 0 0 0 auto;
-    border-radius: 26px 0 0 26px;
-  }
-  .sheet[open] {
-    animation-name: sheetSide;
-  }
-  [dir='ltr'] .sheet[open] {
-    animation-name: sheetSideLtr;
-  }
-}
-@keyframes sheetSide {
-  from {
-    transform: translateX(-100%);
-  }
-}
-@keyframes sheetSideLtr {
-  from {
-    transform: translateX(100%);
-  }
-}
-.sheetBody {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-.handleZone {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  height: 28px;
-  touch-action: none;
-  cursor: grab;
-}
-.handle {
-  width: 44px;
-  height: 5px;
-  border-radius: 5px;
-  background: rgb(255 255 255 / 0.7);
-}
-@media (min-width: 900px) {
-  .handleZone {
-    display: none;
-  }
-}
-.sheetClose {
-  position: absolute;
-  inset-block-start: 12px;
-  inset-inline-end: 12px;
-  z-index: 4;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--abi-900);
-  font-size: 1.8rem;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: 0 6px 16px -8px rgb(14 18 56 / 0.6);
-}
-
-/* stage: the drink under a sky */
-.stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: var(--s4) var(--s3) var(--s2);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='155'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.32' stroke-width='1.04' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(52.5 55) scale(1.25)'%3E%3Cpath d='M-12-1.6C-7 3.6 6 3.6 11-2.6L12.4-4.6'/%3E%3Cpath d='M-12-1.6 11-2.2'/%3E%3Cpath d='M-1.6-2-1.6-15'/%3E%3Cpath d='M-9.6-15.4C-5-14 1-11 6.6-6.4'/%3E%3Cpath d='M-9-14.8C-6.6-9-4-5-1.6-3.2L6-6'/%3E%3Cpath d='M-13 6.4c2.2-1.4 4.4-1.4 6.6 0s4.4 1.4 6.6 0 4.4-1.4 6.6 0'/%3E%3C/g%3E%3Cg transform='translate(147.5 130) scale(0.975)'%3E%3Cpath d='M-12-1.6C-7 3.6 6 3.6 11-2.6L12.4-4.6'/%3E%3Cpath d='M-12-1.6 11-2.2'/%3E%3Cpath d='M-1.6-2-1.6-15'/%3E%3Cpath d='M-9.6-15.4C-5-14 1-11 6.6-6.4'/%3E%3Cpath d='M-9-14.8C-6.6-9-4-5-1.6-3.2L6-6'/%3E%3Cpath d='M-13 6.4c2.2-1.4 4.4-1.4 6.6 0s4.4 1.4 6.6 0 4.4-1.4 6.6 0'/%3E%3C/g%3E%3Cg transform='translate(87.5 27.5) scale(1.25)' fill='%23d9b26a' fill-opacity='0.70' stroke='none'%3E%3Ccircle r='2.4'/%3E%3C/g%3E%3Cg transform='translate(147.5 50) scale(1.25)'%3E%3Cpath d='M-6 0c2-1.3 4-1.3 6 0s4 1.3 6 0'/%3E%3C/g%3E%3Cg transform='translate(37.5 127.5) scale(1.125)'%3E%3Cpath d='M-6 0c2-1.3 4-1.3 6 0s4 1.3 6 0'/%3E%3C/g%3E%3Cg transform='translate(120 87.5) scale(1.25)' fill='%23ffffff' fill-opacity='0.32' stroke='none'%3E%3Ccircle r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 200px 155px,
-    radial-gradient(circle at 50% 60%, var(--abi-300), var(--abi-500));
-  border-radius: 26px 26px 0 0;
-  overflow: hidden;
-}
-.stage[data-temp='cold'] {
-  background-color: var(--abi-400);
-}
-@media (min-width: 900px) {
-  .stage {
-    border-radius: 0 26px 0 0;
-  }
-}
-.stageArt {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(68vw, 280px);
-  aspect-ratio: 1;
-}
-.stageImg {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: auto;
-}
-.stageEmblem {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 70%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--paper);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sheet[open] .stageImg {
-    animation: setDown 620ms 80ms var(--ease-stamp) both;
-  }
-}
-@keyframes setDown {
-  from {
-    opacity: 0;
-    transform: translateY(-40px) rotate(-6deg) scale(0.92);
-  }
-}
-.stageRubber {
-  position: absolute;
-  z-index: 2;
-  inset-block-end: 1rem;
-  inset-inline-start: 1rem;
-  font-size: 1.05rem;
-  background: var(--paper);
-}
 .steam {
   position: absolute;
   z-index: 2;
@@ -943,43 +1810,6 @@
   }
 }
 
-.sheetText {
-  display: grid;
-  gap: var(--s2);
-  padding: var(--s3) var(--gutter) var(--s3);
-}
-.sheetCat {
-  justify-self: start;
-  padding: 0.05rem 0.7rem;
-  border-radius: var(--r-pill);
-  background: var(--cat-soft, var(--abi-100));
-  color: color-mix(in oklab, var(--cat, var(--abi-900)) 70%, var(--abi-950));
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-.sheetTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-4);
-  line-height: 1.15;
-  margin-block-start: -0.4rem;
-}
-.sheetLatin {
-  justify-self: start;
-  margin-block-start: -0.9rem;
-  color: var(--abi-600);
-  letter-spacing: 0.04em;
-}
-.sheetNote {
-  padding: 0.6rem 0.9rem;
-  border-inline-start: 4px solid var(--red);
-  background: var(--abi-50);
-  font-weight: 700;
-  color: var(--abi-900);
-}
-.sheetDesc {
-  line-height: 2;
-}
 .miniHead {
   font-size: 0.8rem;
   font-weight: 800;
@@ -1025,11 +1855,6 @@
 }
 
 /* in the cup */
-.inCup {
-  padding: var(--s2);
-  border-radius: 20px;
-  background: var(--abi-50);
-}
 .cup {
   display: grid;
   grid-template-columns: 110px 1fr;
@@ -1045,7 +1870,7 @@
   transform-origin: 50% 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sheet[open] .pour {
+  [open] .pour {
     animation: pourUp 700ms var(--ease-slide) both;
     animation-delay: calc(300ms + var(--d));
   }
@@ -1081,100 +1906,6 @@
   color: var(--abi-600);
 }
 
-.ingredients ul {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-}
-.ingredients li {
-  padding: 0.2rem 0.8rem;
-  border-radius: var(--r-pill);
-  background: var(--abi-100);
-  color: var(--abi-900);
-  font-weight: 700;
-  font-size: var(--step--1);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sheet[open] .ingredients li {
-    animation: drop 480ms var(--ease-stamp) both;
-    animation-delay: calc(260ms + var(--i) * 80ms);
-  }
-}
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.85);
-  }
-}
-.sheetTags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.9rem;
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--fg-muted);
-}
-.sheetTags span::before {
-  content: '● ';
-  font-size: 0.6em;
-  vertical-align: 0.2em;
-  color: var(--abi-400);
-}
-.related ul {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-}
-.related button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 56px;
-  padding-block: 0.3rem;
-  padding-inline: 0.3rem 0.6rem;
-  border: 1.5px solid var(--rule);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
-  cursor: pointer;
-  text-align: start;
-}
-.related button:hover {
-  border-color: var(--abi-400);
-}
-.related img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-}
-.relDot {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--abi-100);
-}
-
-/* the action bar: stays at the thumb */
-.sheetAction {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  display: grid;
-  gap: 0.6rem;
-  margin-block-start: auto;
-  padding: var(--s2) var(--gutter) calc(var(--s2) + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--paper) 78%, color-mix(in oklab, var(--paper) 0%, transparent));
-}
 .variants {
   display: flex;
   flex-wrap: wrap;
@@ -1196,49 +1927,6 @@
   background: var(--abi-900);
   color: var(--cream);
 }
-.addBig {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  min-height: 56px;
-  padding: 0 1.4rem;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: var(--abi-900);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  font-size: var(--step-0);
-  cursor: pointer;
-  box-shadow: 0 10px 24px -12px rgb(14 18 56 / 0.8);
-  transition: transform var(--t-fast) var(--ease-stamp);
-}
-.addBig:only-child,
-.trayFooter .addBig {
-  justify-content: center;
-}
-.addBig:hover {
-  background: var(--abi-800);
-}
-.addBig:active {
-  transform: scale(0.98);
-}
-.addBig :global(.num) {
-  padding: 0.1rem 0.7rem;
-  border-radius: var(--r-pill);
-  background: var(--abi-400);
-  color: var(--abi-950);
-  font-size: var(--step--1);
-}
-.soldOutNote {
-  padding: var(--s2);
-  border-radius: 16px;
-  background: #fbe9e5;
-  color: var(--red-ink);
-  font-weight: 700;
-}
 
 /* ─────────── the tray */
 
@@ -1254,11 +1942,11 @@
   transform: translateY(150%);
   transition: transform 460ms var(--ease-stamp);
 }
-.trayBar[data-visible] {
+.trayBar[data-full] {
   transform: none;
   visibility: visible;
 }
-.trayBar:not([data-visible]) {
+.trayBar:not([data-full]) {
   visibility: hidden;
   transition:
     transform 460ms var(--ease-stamp),
@@ -1268,66 +1956,57 @@
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  width: min(100%, 26rem);
-  min-height: 60px;
-  padding-inline: 0.6rem 1.2rem;
-  border: 0;
+  gap: 8px;
+  min-height: 52px;
+  padding-inline: 12px 16px;
+  border: 2px solid var(--abi-900);
   border-radius: var(--r-pill);
   background: var(--abi-900);
   color: var(--cream);
   font: inherit;
+  font-size: 0.85rem;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow:
-    0 0 0 4px var(--paper),
-    0 18px 36px -14px rgb(14 18 56 / 0.8);
 }
 .trayIcon {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--abi-400);
-  color: var(--abi-950);
+  width: 28px;
+  height: 28px;
+}
+/* the count: a cream coin inside the key (red is for time and voice); it hops once per new item */
+.trayCount {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 5px;
+  border-radius: var(--r-pill);
+  background: var(--cream);
+  color: var(--abi-900);
+  font-size: 0.8rem;
+  line-height: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trayIcon {
+  .trayCount {
     animation: bump 480ms var(--ease-stamp);
   }
 }
 @keyframes bump {
   30% {
-    transform: scale(1.25) rotate(-8deg);
+    transform: scale(1.3);
   }
 }
-.trayCount {
-  position: absolute;
-  top: -4px;
-  inset-inline-end: -4px;
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding-inline: 4px;
-  border-radius: 11px;
-  background: var(--red);
-  color: #fff;
-  font-size: 0.75rem;
-  border: 2px solid var(--abi-900);
-}
 .trayLabel {
-  flex: 1;
-  text-align: start;
+  flex: none;
 }
+/* the total: plain words after a thin rule, no pill of its own */
 .trayTotal {
-  padding: 0.25rem 0.8rem;
-  border-radius: var(--r-pill);
-  background: var(--cream);
-  color: var(--abi-900);
-  font-size: var(--step--1);
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid rgb(244 229 191 / 0.3);
+  font-weight: 600;
+  opacity: 0.8;
 }
 .toast {
   position: fixed;
@@ -1374,445 +2053,10 @@
   transform-origin: 50% 50%;
 }
 
-.traySheet {
-  background: var(--paper);
-}
-/* the barista card takes the whole screen: easy to read across a counter */
-.traySheet[data-barista] {
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 0;
-}
-.trayBody {
-  display: grid;
-  gap: var(--s2);
-  padding: var(--s3) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom));
-}
-.trayHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.trayHead .sheetClose {
-  position: static;
-}
-.trayList {
-  list-style: none;
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-}
-.trayList li {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.5rem;
-  border-radius: 18px;
-  background: #fff;
-  border: 1.5px solid var(--rule);
-}
-.trayArt {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--abi-100);
-  object-fit: contain;
-}
-.trayName {
-  flex: 1;
-  display: grid;
-  font-weight: 800;
-  line-height: 1.5;
-}
-.trayName small {
-  font-weight: 600;
-  color: var(--fg-muted);
-}
-.qty {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 3px;
-  border-radius: var(--r-pill);
-  background: var(--abi-50);
-}
-.qty button {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 1.2rem;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgb(14 18 56 / 0.2);
-}
-.qty :global(.num) {
-  min-width: 1.6rem;
-  text-align: center;
-  font-weight: 800;
-}
-.trayFooter {
-  display: grid;
-  gap: 0.6rem;
-}
-.trayTotalRow {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.6rem 0.2rem;
-  border-block: 1.5px dashed var(--rule-strong);
-  font-weight: 800;
-  font-size: var(--step-1);
-}
-.clearBtn {
-  justify-self: center;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 0;
-  background: none;
-  color: var(--red-ink);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-/* the card for the barista: big, high contrast, readable across a counter */
-.traySheet[data-barista] {
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.barista {
-  display: grid;
-  gap: var(--s3);
-  padding: var(--s4) var(--gutter) calc(var(--s4) + env(safe-area-inset-bottom));
-}
-.baristaHello {
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  line-height: 1.4;
-  color: var(--abi-300);
-}
-.barista ul {
-  list-style: none;
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-}
-.barista li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  font-size: var(--step-3);
-  font-weight: 800;
-  line-height: 1.4;
-}
-.barista li small {
-  font-size: 0.55em;
-  color: var(--abi-300);
-}
-.baristaQty {
-  flex: none;
-  min-width: 2.4em;
-  color: var(--abi-400);
-}
-.baristaTotal {
-  padding-block-start: var(--s2);
-  border-block-start: 2px dashed rgb(255 255 255 / 0.3);
-  font-size: var(--step-1);
-  font-weight: 800;
-}
-
-/* ─────────── the flavour map: an old sea chart */
-
-.map {
-  display: grid;
-  gap: var(--s2);
-  padding-block: var(--s5) var(--s3);
-}
-.mapHead {
-  display: grid;
-  gap: 0.4rem;
-}
-.mapTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-3);
-  color: var(--abi-900);
-}
-.mapFilters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-block-start: 0.3rem;
-}
-.mapFilters button {
-  min-height: 40px;
-  padding: 0 1rem;
-  border: 1.5px solid var(--abi-900);
-  border-radius: var(--r-pill);
-  background: var(--paper);
-  color: var(--abi-900);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
-  cursor: pointer;
-}
-.mapFilters button[aria-pressed='true'] {
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.chart,
-.mapLoading {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1.08;
-  border-radius: 26px;
-}
-@media (min-width: 760px) {
-  .chart,
-  .mapLoading {
-    aspect-ratio: 16 / 10;
-  }
-}
-.mapLoading {
-  background: var(--abi-50);
-}
-.chart {
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 50%, rgb(255 255 255 / 0.55), transparent 70%),
-    var(--abi-100) var(--grain);
-  border: 3px solid var(--abi-900);
-  outline: 1.5px solid var(--abi-900);
-  outline-offset: -10px;
-  touch-action: none;
-  user-select: none;
-  cursor: crosshair;
-}
-.chartGrid {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.chartGrid line {
-  stroke: var(--abi-300);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-.chartGrid .axis {
-  stroke: var(--abi-600);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 5;
-}
-.rose {
-  position: absolute;
-  top: 18px;
-  inset-inline-end: 18px;
-  width: 44px;
-  height: 44px;
-  fill: var(--red);
-  stroke: var(--abi-900);
-  stroke-width: 1.2;
-  opacity: 0.85;
-}
-.quad {
-  position: absolute;
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 3.4vw, 1.6rem);
-  color: color-mix(in oklab, var(--abi-900) 26%, transparent);
-  pointer-events: none;
-}
-/* inline-start = bitter, top = strong */
-.q1 {
-  top: 7%;
-  inset-inline-start: 7%;
-}
-.q2 {
-  top: 7%;
-  inset-inline-end: 7%;
-  margin-inline-end: 44px;
-}
-.q3 {
-  bottom: 7%;
-  inset-inline-start: 7%;
-}
-.q4 {
-  bottom: 7%;
-  inset-inline-end: 7%;
-}
-.axisLabel {
-  position: absolute;
-  padding: 0 0.6rem;
-  border-radius: var(--r-pill);
-  background: var(--abi-900);
-  color: var(--cream);
-  font-size: 0.72rem;
-  font-weight: 800;
-  pointer-events: none;
-}
-.axTop {
-  top: -12px;
-  left: 50%;
-  translate: -50% 0;
-}
-.axBottom {
-  bottom: -12px;
-  left: 50%;
-  translate: -50% 0;
-}
-.axStart,
-.axEnd {
-  top: 50%;
-  translate: 0 -50%;
-}
-.axStart {
-  inset-inline-start: -8px;
-}
-.axEnd {
-  inset-inline-end: -8px;
-}
-.token {
-  position: absolute;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  width: 46px;
-  padding: 0;
-  border: 0;
-  background: none;
-  translate: 50% -50%;
-  cursor: pointer;
-  transition: scale var(--t-base) var(--ease-stamp);
-  -webkit-tap-highlight-color: transparent;
-}
-[dir='ltr'] .token {
-  translate: -50% -50%;
-}
-.token img,
-.tokenDot {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--paper);
-  border: 2px solid var(--abi-300);
-  object-fit: contain;
-}
-.token[data-temp='hot'] img {
-  border-color: #e9a28f;
-}
-.token[data-temp='cold'] img {
-  border-color: var(--abi-400);
-}
-.tokenName {
-  position: absolute;
-  top: 100%;
-  margin-block-start: 2px;
-  padding: 0 0.45rem;
-  border-radius: var(--r-pill);
-  background: var(--paper);
-  color: var(--abi-900);
-  font-size: 0.66rem;
-  font-weight: 800;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity var(--t-fast);
-}
-.token:hover,
-.token:focus-visible {
-  z-index: 3;
-  scale: 1.15;
-}
-.token:hover .tokenName,
-.token:focus-visible .tokenName,
-.token[data-near] .tokenName {
-  opacity: 1;
-}
-.token[data-near] {
-  z-index: 2;
-  scale: 1.22;
-}
-.token[data-near] img {
-  border: 3px solid var(--abi-900);
-  box-shadow: 0 0 0 4px rgb(111 165 212 / 0.55);
-}
-@media (min-width: 760px) {
-  .token {
-    width: 62px;
-  }
-  .token img,
-  .tokenDot {
-    width: 62px;
-    height: 62px;
-  }
-  .tokenName {
-    font-size: 0.74rem;
-  }
-}
-.pin {
-  position: absolute;
-  z-index: 4;
-  translate: 50% -100%;
-  cursor: grab;
-  filter: drop-shadow(0 6px 6px rgb(14 18 56 / 0.35));
-  transition:
-    inset-inline-start 80ms linear,
-    top 80ms linear;
-}
-[dir='ltr'] .pin {
-  translate: -50% -100%;
-}
-.pin:focus-visible {
-  outline: 3px solid var(--abi-900);
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-.nearList ul {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-}
-.nearList button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding-block: 4px;
-  padding-inline: 4px 14px;
-  border: 1.5px solid var(--abi-900);
-  border-radius: var(--r-pill);
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.nearList img {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--abi-100);
-  object-fit: contain;
-}
-
 /* ─────────── every button is a key (as .btn in global.css and the hero's keys): a face on a
    darker base, lifting on hover, sinking onto the base when pressed, leaning toward the mouse
    (data-key + ui/KeyMagnet). */
 .add,
-.addBig,
-.die,
 .trayBtn {
   --depth: 4px;
   --base: var(--abi-950);
@@ -1822,18 +2066,16 @@
     background-color var(--t-fast),
     translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
-.add,
-.addBig {
+.add {
+  --depth: 2px;
   box-shadow: 0 var(--depth) 0 var(--base);
 }
 .trayBtn {
   box-shadow:
     0 var(--depth) 0 var(--base),
-    0 0 0 4px var(--paper),
-    0 18px 36px -14px rgb(14 18 56 / 0.8);
+    0 8px 14px -8px rgb(14 18 56 / 0.55);
 }
-.add:hover,
-.addBig:hover {
+.add:hover {
   transform: translateY(-2px);
   box-shadow: 0 calc(var(--depth) + 2px) 0 var(--base);
 }
@@ -1841,11 +2083,9 @@
   transform: translateY(-2px);
   box-shadow:
     0 calc(var(--depth) + 2px) 0 var(--base),
-    0 0 0 4px var(--paper),
-    0 20px 36px -14px rgb(14 18 56 / 0.8);
+    0 10px 16px -8px rgb(14 18 56 / 0.55);
 }
-.add:active,
-.addBig:active {
+.add:active {
   transform: translateY(var(--depth));
   box-shadow: 0 0 0 var(--base);
   transition-duration: 70ms;
@@ -1854,23 +2094,6 @@
   transform: translateY(var(--depth));
   box-shadow:
     0 0 0 var(--base),
-    0 0 0 4px var(--paper),
-    0 10px 24px -14px rgb(14 18 56 / 0.8);
-  transition-duration: 70ms;
-}
-/* the die on the navy masthead: a red key on a deep red base */
-.die {
-  --base: #7c1f12;
-}
-.die[data-key] {
-  box-shadow: 0 var(--depth) 0 var(--base);
-}
-.die:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--base);
-}
-.die:active {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 var(--base);
+    0 4px 10px -8px rgb(14 18 56 / 0.55);
   transition-duration: 70ms;
 }

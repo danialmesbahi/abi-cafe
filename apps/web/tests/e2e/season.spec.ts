@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { addMonths, monthsRange, toJalali } from '../../src/lib/jalali'
 import { tehranDate } from '../../src/lib/tehran'
 import { MONTH_THEMES } from '../../src/modules/menu/season'
-import { adminApi } from './helpers'
+import { adminApi, settled } from './helpers'
 
 /**
  * A seasonal item («فقط مهرماه») is on the menu and on the homepage (a compact seasonal card) only in its
@@ -12,6 +12,7 @@ test.describe.configure({ mode: 'serial' })
 
 const SLUG = 'mocha'
 const SECOND = 'espresso'
+const MORE = ['latte', 'cappuccino']
 const now = toJalali(tehranDate())
 const thisMonth = monthsRange(now.jy, now.jm)
 const lastYear = (() => {
@@ -30,8 +31,7 @@ async function setSeason(data: Record<string, unknown>, slug = SLUG) {
 
 const OFF = { seasonal: false, seasonStart: null, seasonEnd: null, seasonLabel: null, seasonNote: null }
 test.afterAll(async () => {
-  await setSeason(OFF)
-  await setSeason(OFF, SECOND)
+  for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(OFF, slug)
 })
 
 test('in its month: its seasonal card counts down on the homepage, the menu card wears its label', async ({ page }) => {
@@ -43,10 +43,12 @@ test('in its month: its seasonal card counts down on the homepage, the menu card
   await expect(sheet.getByText('آیتم فصلی')).toBeVisible()
   await expect(sheet.getByRole('timer')).toBeVisible()
   await expect(sheet.getByText('دیگر سرو نمی‌شود')).toBeVisible()
-  // one month: the card wears that month's print
+  // one month: the card wears that month's decorations around its empty panel (a fan behind it,
+  // the garland, a sprig in each corner, its things on the panel's edge, the bottom strip)
   const theme = MONTH_THEMES[now.jm - 1]!
   await expect(sheet).toHaveAttribute('data-theme', theme)
-  await expect(sheet.locator('img').first()).toHaveAttribute('src', new RegExp(`seasons(%2F|/)${theme}\\.webp`))
+  for (const piece of ['garland', 'perch', 'back', 'strip']) await expect(sheet.locator(`img[data-piece="${piece}"]`)).toHaveAttribute('src', `/brand/seasons/layers/${theme}/${piece}.webp`)
+  await expect(sheet.locator('img[data-piece="corner"]')).toHaveCount(4)
   // it is not repeated among the day's picks (the menu's own cards) below
   await expect(page.locator(`section[data-slot="today"] article[data-slug="${SLUG}"]`)).toHaveCount(0)
 
@@ -64,6 +66,7 @@ test('several at once ride a rail on a phone: side by side, swiped, with dots', 
   const cards = rail.getByRole('article')
   expect(await cards.count()).toBeGreaterThan(1)
   // side by side: the second card starts on the same line as the first
+  await settled(page)
   const [a, b] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()]
   expect(Math.abs(a!.y - b!.y)).toBeLessThan(2)
   const dots = page.getByRole('group', { name: 'کارت‌های فصلی' }).getByRole('button')
@@ -71,6 +74,50 @@ test('several at once ride a rail on a phone: side by side, swiped, with dots', 
   await dots.nth(1).click()
   await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true')
   await setSeason(OFF, SECOND)
+})
+
+test.describe('a desktop with four or more', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false })
+
+  test("they become the season's deck: the list names every card, a row brings its card up", async ({ page }) => {
+    const on = { seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end }
+    for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(on, slug)
+    await page.goto('/')
+    const list = page.getByRole('navigation', { name: 'فهرست آیتم‌های فصلی' })
+    await expect(list).toBeVisible()
+    const rows = list.getByRole('listitem')
+    expect(await rows.count()).toBeGreaterThan(3)
+    const first = list.locator('[aria-current]')
+    const name = await first.locator('strong').textContent()
+    // the card in hand is the marked row's; the others lie under it
+    await expect(page.locator('[data-pos="0"] h3')).toHaveText(name!)
+    // no keys under the list: it deals by itself, and a row brings its own card to the top
+    await expect(list.getByRole('button', { name: 'کارت بعدی' })).toHaveCount(0)
+    const last = rows.last().getByRole('button')
+    const lastName = await last.locator('strong').textContent()
+    await last.click()
+    await expect(last).toHaveAttribute('aria-current', 'true')
+    await expect(page.locator('[data-pos="0"] h3')).toHaveText(lastName!)
+    for (const slug of [SECOND, ...MORE]) await setSeason(OFF, slug)
+  })
+
+  test('the deck deals by itself every few seconds and waits under the mouse', async ({ page }) => {
+    const on = { seasonal: true, seasonStart: thisMonth.start, seasonEnd: thisMonth.end }
+    for (const slug of [SLUG, SECOND, ...MORE]) await setSeason(on, slug)
+    await page.goto('/')
+    const list = page.getByRole('navigation', { name: 'فهرست آیتم‌های فصلی' })
+    await list.scrollIntoViewIfNeeded()
+    await page.mouse.move(2, 2)
+    const top = page.locator('[data-pos="0"] h3')
+    const name = await top.textContent()
+    await expect(top).not.toHaveText(name!, { timeout: 9_000 })
+    // under the mouse it waits
+    await page.locator('[data-pos="0"]').hover()
+    const held = await top.textContent()
+    await page.waitForTimeout(7_500)
+    await expect(top).toHaveText(held!)
+    for (const slug of [SECOND, ...MORE]) await setSeason(OFF, slug)
+  })
 })
 
 test('after its last day it is gone from the menu and the homepage', async ({ page }) => {

@@ -1,0 +1,2 @@
+The attached decoration sheets (mehr, aban, azar, autumn) were made earlier for the same cards; match them exactly. Generate ONLY this one image:
+- design/generated/v2/season-layers/strips-autumn.png : the STRIP SHEET for four months (rows in this order): mehr (golden quinces, a split pomegranate, amber and olive autumn leaves), aban (wet blue-green leaves with raindrops around a small red umbrella), azar (pomegranates, a watermelon wedge, dark leaves and pomegranate seeds), autumn (dates, a pomegranate and rust and ochre leaves).

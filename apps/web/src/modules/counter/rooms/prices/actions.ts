@@ -73,3 +73,29 @@ export async function bulkPriceAction(input: { categoryId: number | null; percen
     return { ok: false, error: say(e) }
   }
 }
+
+/**
+ * What each option of a shelf changes in the price («شیر بادام» +۲۰٬۰۰۰، «۳۰/۷۰» −۱۰٬۰۰۰).
+ * Only the numbers travel; the options' names are read back from the shelf itself.
+ */
+export async function setShelfPricesAction(id: number, extras: { id: string; extra: number | null }[]): Promise<Done> {
+  try {
+    const me = await actor('prices', 'menu')
+    const payload = await getPayloadClient()
+    const shelf = await payload.findByID({ collection: 'menu-choices', id, depth: 0, user: me, overrideAccess: false })
+    const delta = (v: number | null) => (v === null || Number.isNaN(v) || v === 0 ? null : Math.max(-MAX, Math.min(MAX, Math.round(v))))
+    const next = new Map(extras.map((e) => [e.id, delta(e.extra)]))
+    await payload.update({
+      collection: 'menu-choices',
+      id,
+      data: { options: (shelf.options ?? []).map((o) => ({ ...o, extra: o.id && next.has(o.id) ? next.get(o.id)! : o.extra })) },
+      user: me,
+      overrideAccess: false,
+    })
+    await logRoom('prices', `فرق قیمت‌های «${shelf.name}» عوض شد`, me)
+    revalidatePath('/counter/prices')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}

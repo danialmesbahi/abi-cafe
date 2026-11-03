@@ -1,203 +1,702 @@
-/* ═══════════════════ «ویترین»: the homepage in miniature, pane by pane, edited where it sits. */
+/* ═══════════════════ «صفحه اول» («ویترین»): laid out like «امروز». The counter's own language
+   and nothing of its own: beside the list, held in place, the map of the page (the side panel's
+   navy rows) and the one cream «بچین»; in the list every section of the homepage, in its order, as
+   «من»'s night box, edited where it sits. The two drawings it shows (the harbour, the wall) are
+   the site's own, as guests meet them. */
 
 .room {
   display: grid;
-  gap: 16px;
-  max-width: 980px;
+  gap: 14px;
+  /* phones: room under the last pane for the key at the thumb */
   padding-bottom: 96px;
 }
-.lead {
-  color: var(--abi-200);
-  font-weight: 700;
-  line-height: 1.9;
+@media (min-width: 1024px) {
+  .room {
+    grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+    padding-bottom: 0;
+  }
 }
-.pane {
-  position: relative;
+
+/* ─────────── the side: the map, then the key that keeps it all */
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .side {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+}
+
+/* navy: the side panel's own surface */
+.map,
+.keep {
   display: grid;
   gap: 10px;
-  padding: 18px;
-  border-radius: 24px;
-  background: var(--receipt, #fbf6ea);
-  color: var(--abi-900);
-  box-shadow: 0 20px 40px -26px rgb(0 0 0 / 0.9);
-  overflow: hidden;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-edge);
 }
-.paneTitle,
-.paneTitleStatic {
-  width: 100%;
+.mapHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mapTitle {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.mapNote {
+  flex: 1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--c-label);
+}
+.mapNote b {
+  color: var(--gold);
+  font-weight: 800;
+}
+.mapKey {
+  min-height: 40px;
+  padding-inline: 12px;
+  font-size: 0.82rem;
+}
+
+/* phones, folded: one row of pills that take you to a pane */
+.jumps {
+  display: flex;
+  gap: 6px;
+  margin: 0 -14px;
+  padding: 0 14px 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.jumps::-webkit-scrollbar {
+  display: none;
+}
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-inline: 8px 14px;
   border: 0;
-  border-bottom: 1.5px dashed transparent;
-  background: none;
+  border-radius: 999px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-100);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.jump > span {
+  display: grid;
+  place-items: center;
+  min-inline-size: 24px;
+  block-size: 24px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  color: var(--abi-200);
+  font-size: 0.72rem;
+}
+.jump[aria-current] {
+  background: var(--cream);
+  box-shadow: none;
   color: var(--abi-900);
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 400;
-  line-height: 1.3;
 }
-.paneTitle:hover,
-.paneTitle:focus {
-  outline: none;
-  border-bottom-color: rgb(27 37 99 / 0.3);
+.jump[aria-current] > span {
+  background: var(--abi-900);
+  color: var(--cream);
 }
-.paneHint {
+.bands {
+  display: none;
+  gap: 2px;
+  list-style: none;
+}
+.map[data-open] .bands {
+  display: grid;
+}
+.map[data-open] .jumps {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .mapKey,
+  .jumps,
+  .map[data-open] .jumps {
+    display: none;
+  }
+  .bands {
+    display: grid;
+  }
+}
+
+.band {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* the whole row is the way to its pane; the light of the room you are in, as on the side panel */
+.go {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.go:hover {
+  background: var(--c-raise);
+}
+.go[aria-current] {
+  background: var(--c-raise-2);
+  box-shadow: inset -3px 0 0 var(--abi-300);
+}
+.no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 9px;
+  background: var(--c-raise);
+  color: var(--abi-300);
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.go[aria-current] .no {
+  background: var(--abi-300);
+  color: var(--abi-950);
+}
+.what {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.what strong {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.what small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--c-text-3);
+}
+.whatLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* who fills a section: by hand (brass), by itself (sky), in another room (a hairline) */
+.tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--abi-400) 24%, transparent);
+  color: var(--abi-100);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+.tag[data-tone='hand'] {
+  background: color-mix(in oklab, var(--gold) 20%, transparent);
+  color: var(--gold);
+}
+.tag[data-tone='away'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--c-text-3);
+}
+/* a change that is not on the site yet */
+.dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent);
+}
+.pin {
+  flex: none;
+  padding-inline: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--c-label);
+}
+.moves {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+.move {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  color: var(--abi-200);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast) var(--ease-stamp);
+}
+@media (min-width: 1024px) {
+  .move {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+  }
+}
+.move:hover {
+  background: var(--c-raise-2);
+  color: var(--cream);
+}
+.move:active {
+  transform: scale(0.92);
+}
+.move[data-dir='down'] svg {
+  rotate: 180deg;
+}
+.move:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.orderReset {
+  justify-self: start;
+  min-height: 40px;
+  font-size: 0.82rem;
+}
+/* the moved band glides to its place (view transitions); the rest hold still */
+::view-transition-group(*) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* the key that keeps it all: wide screens, under the map */
+.keep {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .keep {
+    display: grid;
+  }
+}
+.keepLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 0.84rem;
   font-weight: 700;
-  color: rgb(27 37 99 / 0.76);
+  color: var(--c-text-3);
 }
-.reset {
+.keepLine i {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--ok-lit);
+}
+.keepLine[data-dirty] {
+  color: var(--cream);
+}
+.keepLine[data-dirty] i {
+  background: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--gold) 22%, transparent);
+}
+.keepKeys {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.revert {
   justify-self: start;
+  min-height: 36px;
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--abi-700);
+  color: var(--abi-200);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
 }
+.keepHint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--c-label);
+}
 
-/* the harbour */
-.hero {
-  gap: 0;
+.keepKeys a,
+.paneEnd a,
+.bar a {
+  text-decoration: none;
+}
+
+/* phones: the same keys at the thumb, above the «بخش‌ها» key */
+.bar {
+  position: fixed;
+  z-index: 25;
+  inset-inline: 10px;
+  bottom: calc(var(--nav-h, 70px) + env(safe-area-inset-bottom) + 18px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-edge);
+  backdrop-filter: blur(10px);
+}
+.bar .keepLine {
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 6px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+/* on a phone the key to the site is only its arrow */
+.bar a {
+  inline-size: 44px;
   padding: 0;
-  overflow: hidden;
-  background: linear-gradient(180deg, #a9cfee, #e3f0f9 80%);
-  color: var(--abi-900);
+  font-size: 0;
 }
-.heroText {
-  position: relative;
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}
+
+/* ─────────── the list: every pane of the page, «من»'s night box */
+
+.main {
   display: grid;
-  gap: 6px;
-  padding: 22px 20px 6px;
+  gap: 14px;
+  min-width: 0;
 }
-.heroScene {
-  position: relative;
+.pane {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  /* a jump lands with the head in view, under the phone's top bar */
+  scroll-margin-top: 76px;
 }
-.heroArt {
-  display: block;
-  width: 100%;
-  height: auto;
+@media (min-width: 1024px) {
+  .pane {
+    padding: 18px;
+    scroll-margin-top: 16px;
+  }
 }
-/* the guest's two buttons, shown for placement only */
-.keys {
+.paneHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.paneHead .no {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+.paneWho {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.paneTitle {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  margin-top: 4px;
-}
-.keySolid,
-.keyLine {
-  padding: 6px 14px 7px;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  box-shadow: 0 3px 0 var(--abi-950);
-}
-.keySolid {
-  background: var(--abi-900);
+  font-size: 1.05rem;
+  font-weight: 900;
   color: var(--cream);
+  outline: none;
 }
-.keyLine {
-  background: #f8f1df;
-  color: var(--abi-900);
-  box-shadow:
-    inset 0 0 0 1.5px var(--abi-900),
-    0 3px 0 var(--abi-900);
+.waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold);
 }
-.inline {
-  position: relative;
-  display: block;
+.waiting::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--gold);
 }
-.headline {
-  width: 100%;
-  border: 0;
-  border-bottom: 2px dashed rgb(27 37 99 / 0.25);
-  background: none;
-  color: var(--abi-900);
+.paneLine {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--c-text-3);
+}
+.paneEnd {
+  flex: none;
+}
+@media (max-width: 639.98px) {
+  .paneHead {
+    flex-wrap: wrap;
+  }
+  .paneEnd {
+    flex-basis: 100%;
+  }
+}
+
+/* fields: the night forms (rooms.module.css `.night`), a label row with its count */
+.fields {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--abi-200);
+}
+.count {
+  font-weight: 700;
+  color: var(--c-label);
+}
+.count[data-near] {
+  color: var(--gold);
+}
+.hint {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--c-text-3);
+}
+.hint a {
+  color: var(--abi-200);
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+.two {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 760px) {
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.field .headline {
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 9vw, 3.6rem);
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+/* the harbour, as guests meet it: the words in the sky, the café below, the chalkboard on the
+   drawing's pavement (the board only stands there while it has a line) */
+.harbour {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--abi-300), var(--abi-100) 80%);
+  color: var(--abi-900);
+}
+.sky {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 16px 18px 4px;
+}
+.place {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.45);
+  color: var(--abi-800);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.harbourHead {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4.4vw, 2.6rem);
+  font-weight: 400;
   line-height: 1.2;
   text-shadow: 0.04em 0.04em 0 rgb(255 255 255 / 0.55);
 }
-.headline:focus,
-.lede:focus {
-  outline: none;
-  border-bottom-color: #f3dc8b;
-}
-.count {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: 8px;
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: rgb(27 37 99 / 0.6);
-}
-.lede {
-  width: 100%;
-  border: 0;
-  border-bottom: 1.5px dashed rgb(27 37 99 / 0.22);
-  background: none;
-  color: var(--abi-900);
-  font: inherit;
+.harbourLede {
+  display: -webkit-box;
+  max-width: 46ch;
+  overflow: hidden;
+  font-size: 0.86rem;
   font-weight: 700;
-  line-height: 1.9;
-  resize: none;
+  line-height: 1.8;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
-.lede::placeholder {
-  color: rgb(27 37 99 / 0.45);
+.scene {
+  position: relative;
 }
-
-/* the chalk line */
-/* the sidewalk chalkboard, standing on the drawing's pavement as on the site */
-.chalk {
+.scene img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1280 / 587;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+/* a wide screen shows the café's front and the pavement, not the whole sky over it */
+@media (min-width: 1024px) {
+  .scene img {
+    aspect-ratio: 1280 / 420;
+  }
+}
+.board {
   position: absolute;
-  left: 3%;
+  inset-inline-end: 3%;
   bottom: 5%;
   display: grid;
-  gap: 2px;
-  width: min(42%, 14rem);
-  padding: 8px 10px 9px;
-  border: 5px solid #c98f55;
+  gap: 1px;
+  inline-size: min(42%, 13rem);
+  padding: 6px 9px 7px;
+  border: 4px solid var(--wood-light);
   border-radius: 7px;
-  background: #2c3b3a;
-  color: #f4f1e8;
-  box-shadow:
-    0 0 0 2px var(--abi-900),
-    inset 0 0 0 1.5px var(--abi-900),
-    0 10px 18px -10px rgb(0 0 0 / 0.6);
-}
-.chalkLabel {
-  font-size: 0.72rem;
-  font-weight: 900;
-  color: #f3dc8b;
-}
-.chalkText {
-  border: 0;
-  background: none;
-  color: #f4f1e8;
+  background: color-mix(in oklab, var(--siniz) 30%, var(--abi-950));
+  color: var(--cream-soft);
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: clamp(0.78rem, 1.8vw, 1rem);
   line-height: 1.45;
-  resize: none;
+  overflow-wrap: anywhere;
+  box-shadow: 0 0 0 2px var(--abi-900);
 }
-.chalkText:focus {
-  outline: none;
-}
-.chalkText::placeholder {
-  color: rgb(243 239 228 / 0.45);
-}
-.chalkCount {
-  justify-self: end;
-  font-size: 0.68rem;
-  color: rgb(243 239 228 / 0.6);
+.board small {
+  font-family: var(--font-text);
+  font-size: 0.66rem;
+  font-weight: 900;
+  color: var(--gold-soft);
 }
 
-/* the four plates */
+/* today's picks: the seasonal cards in the colours they wear on the homepage, then four plates */
+.seasons {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .seasons {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+.season {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  --mini-band: 2.4rem;
+  gap: 2px;
+  padding: calc(var(--mini-band) + 4px) 12px 8px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--st-bg);
+  color: var(--st-ink);
+}
+/* its signal light: red while it is on, sky while it is still coming */
+.seasonBand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+.seasonBand::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--red) 25%, transparent);
+}
+.season[data-phase='soon'] .seasonBand::before {
+  background: var(--abi-400);
+  box-shadow: 0 0 0 3px rgb(111 165 212 / 0.25);
+}
+.seasonBody {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.seasonBody img,
+.seasonEmpty {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.seasonBody > span:last-child {
+  display: grid;
+  gap: 2px;
+  color: var(--st-accent);
+}
+.seasonBody small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--st-soft);
+}
+
 .plates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   list-style: none;
 }
 @media (min-width: 640px) {
@@ -205,153 +704,202 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-.plate {
+.plate,
+.story {
   display: grid;
-  justify-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 10px;
+  gap: 8px;
+  inline-size: 100%;
+  padding: 8px 8px 10px;
   border: 0;
-  border-radius: 20px;
-  background: #fff;
-  color: var(--abi-900);
+  border-radius: 16px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  color: var(--cream);
   font: inherit;
-  font-weight: 900;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.08);
-  transition: transform var(--t-fast) var(--ease-stamp);
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast) var(--ease-stamp);
 }
-.plate:hover {
-  transform: translateY(-3px);
+.plate:hover,
+.story:hover {
+  background: var(--c-raise-2);
 }
-/* as on the homepage and the menu: just the drink */
-.plateArt {
+.plate:active,
+.story:active {
+  transform: scale(0.97);
+}
+.plate[data-empty],
+.story[data-empty] {
+  background: transparent;
+  box-shadow: none;
+  outline: 1.5px dashed var(--c-line-strong);
+  outline-offset: -1.5px;
+  color: var(--c-text-3);
+}
+/* as on the homepage and the menu: just the drink, standing on its plate */
+.plateArt,
+.storyArt {
   position: relative;
   display: grid;
-  place-items: end center;
-  width: 100%;
+  place-items: center;
+  inline-size: 100%;
   aspect-ratio: 1;
-  overflow: visible;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--abi-400) 14%, var(--night));
+}
+.plate[data-empty] .plateArt,
+.story[data-empty] .storyArt {
+  background: transparent;
 }
 .plateArt img {
-  position: relative;
-  width: 84%;
-  height: 84%;
-  margin-block-end: 8%;
+  inline-size: 82%;
+  block-size: 82%;
   object-fit: contain;
 }
-.empty {
+.plateArt b,
+.storyArt b {
   font-family: var(--font-display);
-  font-size: 2.4rem;
-  color: #fff;
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--abi-300);
 }
-.plateName {
-  font-size: 0.9rem;
-  text-align: center;
+.plateName,
+.storyName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* the wall */
+/* the wall: its drawing beside its words */
 .wall {
-  grid-template-columns: 1fr;
+  display: grid;
+  gap: 14px;
 }
 @media (min-width: 760px) {
   .wall {
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 180px minmax(0, 1fr);
     align-items: start;
   }
 }
 .wallArt {
-  width: 100%;
+  display: block;
+  overflow: hidden;
   border-radius: 14px;
-  object-fit: cover;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 720 / 900;
+  max-height: 260px;
 }
-.wallText {
-  display: grid;
-  gap: 8px;
+@media (max-width: 759.98px) {
+  .wallArt {
+    aspect-ratio: 16 / 9;
+  }
+}
+.wallArt img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
 }
 .linkPick {
-  justify-self: start;
-  min-height: 42px;
-  padding: 0 14px;
-  border: 1.5px dashed rgb(27 37 99 / 0.3);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--abi-800);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--c-line-strong);
+  border-radius: 16px;
+  background: var(--c-raise);
+  color: var(--cream);
   font: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: start;
   cursor: pointer;
 }
+.linkPick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linkPick[data-empty] {
+  color: rgb(255 255 255 / 0.45);
+}
+.linkPick svg {
+  flex: none;
+  color: var(--abi-300);
+}
+.linkPick:hover {
+  background: var(--c-raise-2);
+}
 
-/* stories */
+/* the journal: three stories */
 .stories {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
   list-style: none;
 }
-.story {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  padding: 0 0 12px;
-  border: 0;
-  border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-weight: 900;
-  text-align: start;
+.storyArt {
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  cursor: pointer;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.08);
 }
-.story img,
-.storyEmpty {
-  width: 100%;
-  aspect-ratio: 16 / 9;
+.storyArt img {
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
-  background: var(--abi-50);
-}
-.storyEmpty {
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  color: var(--abi-400);
-}
-.story > span:last-child {
-  padding: 0 12px;
-  line-height: 1.6;
 }
 
-.choices {
+/* the survey: one pill, chosen in cream */
+.pills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.choice {
-  min-height: 42px;
-  padding: 0 14px;
-  border: 1.5px solid rgb(27 37 99 / 0.2);
+.pill {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
   border-radius: 999px;
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-100);
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 800;
   cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
 }
-.choice[aria-pressed='true'] {
-  border-color: var(--abi-900);
-  background: var(--abi-900);
-  color: var(--cream);
+.pill:hover {
+  background: var(--c-raise-2);
+}
+.pill[aria-pressed='true'] {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
 }
 
+/* the sections filled in their own rooms: only their place on the page */
+.away {
+  padding-block: 12px;
+}
+.away .paneHead {
+  align-items: center;
+}
+
+/* ─────────── the picker: a night popup of rows */
+
+.pickFind {
+  min-height: 48px;
+}
 .pickList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 8px;
   list-style: none;
 }
@@ -362,14 +910,21 @@
   width: 100%;
   min-height: 60px;
   padding: 8px 10px;
-  border: 1.5px solid rgb(27 37 99 / 0.14);
+  border: 0;
   border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  color: var(--cream);
   font: inherit;
   font-weight: 800;
   text-align: start;
   cursor: pointer;
+}
+.pick:hover {
+  background: var(--c-raise-2);
+}
+.pick[aria-current] {
+  box-shadow: inset 0 0 0 2px var(--abi-300);
 }
 .pick img,
 .pickNone {
@@ -379,134 +934,26 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  object-fit: cover;
-  background: var(--abi-100);
-  color: var(--abi-700);
-}
-
-.saveBar {
-  position: fixed;
-  z-index: 25;
-  inset-inline: 12px;
-  bottom: calc(var(--nav-h, 68px) + env(safe-area-inset-bottom) + 22px);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 620px;
-  margin-inline: auto;
-  padding: 10px;
-  padding-inline-start: 18px;
-  border-radius: 999px;
-  background: #15172a;
-  color: var(--abi-200);
-  font-weight: 700;
-  font-size: 0.84rem;
-  box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.9);
-}
-.saveBar > span {
-  flex: 1;
-}
-.saveBar[data-dirty] {
-  background: #2b5690;
-  color: #fff;
-}
-.view {
-  color: inherit;
-  font-weight: 900;
-  white-space: nowrap;
-}
-@media (min-width: 1024px) {
-  .saveBar {
-    bottom: 22px;
-    inset-inline-start: 276px;
-  }
-}
-
-/* today's picks: the kicker guests read, and the seasonal cards above the picks */
-.paneKicker {
-  font-size: 0.84rem;
-  font-weight: 800;
-  color: var(--abi-600);
-}
-.paneHint a {
-  color: var(--abi-700);
-  font-weight: 800;
-}
-.seasons {
-  display: grid;
-  gap: 10px;
-  list-style: none;
-}
-/* the seasonal card in the colours it wears on the homepage: its month's or season's print at
-   the far end, fading into the card's own ground (seasonThemes.module.css), words on the ground */
-.season {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 4px;
-  padding: 12px 14px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--st-bg);
-  color: var(--st-ink);
-}
-.seasonArt {
-  position: absolute;
-  z-index: -1;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 48%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 78% 60%;
-  -webkit-mask-image: linear-gradient(to right, #000 35%, transparent);
-  mask-image: linear-gradient(to right, #000 35%, transparent);
-}
-/* the words stay on the card's own ground, clear of the print */
-.season > :not(.seasonArt) {
-  max-inline-size: 60%;
-}
-/* the seasonal card's signal light: red while it is on, blue while it is still coming */
-.seasonBand {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-}
-.seasonBand::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 3px rgb(216 65 47 / 0.25);
-}
-.season[data-phase='soon'] .seasonBand::before {
-  background: var(--abi-400);
-  box-shadow: 0 0 0 3px rgb(111 165 212 / 0.25);
-}
-.seasonBody {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-}
-.seasonBody img,
-.seasonBody .empty {
-  flex: none;
-  width: 56px;
-  height: 56px;
   object-fit: contain;
+  background: var(--c-raise-2);
+  color: var(--abi-200);
+  font-family: var(--font-display);
+  font-weight: 400;
 }
-.seasonBody > span:last-child {
+.pickName {
+  min-width: 0;
   display: grid;
-  gap: 2px;
-  color: var(--st-accent);
+  gap: 1px;
 }
-.seasonBody small {
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.7;
-  color: var(--st-soft);
+.pickName small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-label);
+}
+.pickNothing {
+  grid-column: 1 / -1;
+  padding: 24px;
+  color: var(--c-text-3);
+  font-weight: 700;
+  text-align: center;
 }

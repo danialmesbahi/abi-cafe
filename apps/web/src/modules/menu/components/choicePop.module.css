@@ -1,0 +1,293 @@
+/* ─── a drink's choices: the barista's order slip, raised by the + key. It is a piece of the card
+   it came from, in that card's dress (its skin or its month: the --st-* colours it inherits from the
+   card, seasonThemes.module.css): the same frame round the same stitched panel, its words in the
+   card's ink, its tiles and its key in the card's key colour. The drink on its plate and its name at
+   the head, one row of tiles per choice (what each adds under its name), and one key with the total.
+   On a phone it rises from the bottom of the screen (the thumb's reach); with a mouse it stands
+   over the key, its tail pointing at it. */
+.pop {
+  --frame: 7px;
+  --fg-muted: var(--st-soft);
+  --rule: var(--st-line);
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  gap: 0;
+  width: min(26rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: visible;
+  padding: 1rem 1.1rem 1.1rem;
+  /* the card's frame round its panel, lit from the top like the card's */
+  border: var(--frame) solid transparent;
+  border-radius: 22px;
+  background:
+    radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%) padding-box,
+    var(--st-deep) border-box;
+  color: var(--st-ink);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(6 9 34 / 0.14),
+    0 22px 40px -18px rgb(5 7 26 / 0.6);
+  /* the card's fine stitch inside the frame */
+  outline: 1.5px dashed var(--st-line);
+  outline-offset: calc(-1 * var(--frame) - 6px);
+  transform-origin: var(--tail-x, 50%) 100%;
+}
+.pop[data-below] {
+  transform-origin: var(--tail-x, 50%) 0;
+}
+.pop:popover-open {
+  display: grid;
+  animation: rise 220ms var(--ease-slide);
+}
+.pop::backdrop {
+  background: transparent;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+/* the small tail pointing at the key, in the frame's colour */
+.pop::after {
+  content: '';
+  position: absolute;
+  inset-block-end: calc(-1 * var(--frame) - 6px);
+  inset-inline-start: calc(var(--tail, 50%) - var(--frame) - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--st-deep);
+  rotate: 45deg;
+}
+.pop[data-over] {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pop[data-over]::after {
+  display: none;
+}
+.pop[data-below]::after {
+  inset-block: calc(-1 * var(--frame) - 6px) auto;
+}
+
+/* the head: the drink in its light on a plate a step toward the frame, its name in Lalezar and its
+   latin name */
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 0.85rem;
+  padding-block-end: 0.9rem;
+}
+.plate {
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding-block-end: 6px;
+  border-radius: 16px;
+  background:
+    radial-gradient(closest-side, var(--st-halo), transparent),
+    color-mix(in srgb, var(--st-deep) 45%, var(--st-sky));
+  box-shadow: inset 0 0 0 1px var(--st-line);
+}
+.plate img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+.title {
+  grid-column: 2;
+  align-self: end;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.2;
+}
+.latin {
+  grid-column: 2;
+  align-self: start;
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+.head:not(:has(.plate)) .title,
+.head:not(:has(.plate)) .latin {
+  grid-column: 1 / -1;
+}
+
+/* one row per choice: its name, then its tiles in an even grid (every tile in sight) */
+.row {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.85rem;
+  border-block-start: 1px solid var(--rule);
+}
+.name {
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: 0.5rem;
+  padding-block-end: 3px;
+}
+/* the tiles are the card's keys: a pale face on the panel, rimmed and based in the key's colour,
+   the words in the card's ink; pressed, the key's own face and word */
+.keys :global(.toggle) {
+  border-color: var(--st-go);
+  background: var(--st-face);
+  color: var(--st-ink);
+  box-shadow: 0 var(--tg-depth) 0 var(--st-go-base);
+  flex-direction: column;
+  gap: 0.05rem;
+  min-height: 48px;
+  padding: 0.35em 0.6em;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
+}
+@media (hover: hover) {
+  .keys :global(.toggle:hover) {
+    box-shadow: 0 calc(var(--tg-depth) + 1px) 0 var(--st-go-base);
+  }
+}
+.keys :global(.toggle:active),
+.keys :global(.toggle[aria-pressed='true']) {
+  box-shadow:
+    0 0 0 var(--st-go-base),
+    inset 0 2px 0 rgb(0 0 0 / 0.2);
+}
+.keys :global(.toggle[aria-pressed='true']) {
+  background: var(--st-go);
+  color: var(--st-go-ink);
+}
+/* the keyboard's place: a stitched line inside the tile, like a postmark's edge */
+.keys :global(.toggle:focus-visible) {
+  outline: 1.5px dashed currentColor;
+  outline-offset: -6px;
+}
+.keys :global(.toggle:disabled) {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+.keys small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+/* the foot: the key that puts it on the tray, with its total */
+.foot {
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--rule);
+}
+.put {
+  --btn-bg: var(--st-go);
+  --btn-fg: var(--st-go-ink);
+  --btn-base: var(--st-go-base);
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+.put:focus-visible {
+  outline: 1.5px dashed var(--st-go-ink);
+  outline-offset: -7px;
+}
+
+/* a phone: the slip rises from the bottom with a grip at its top, the page dimmed behind it */
+@media (max-width: 639px) {
+  .pop {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: calc(100dvh - 48px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 1.6rem 1.1rem calc(1rem + env(safe-area-inset-bottom));
+    border-width: var(--frame) var(--frame) 0;
+    border-radius: 24px 24px 0 0;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.28),
+      0 -18px 40px -20px rgb(5 7 26 / 0.55);
+    transform-origin: 50% 100%;
+  }
+  .pop:popover-open {
+    animation: slideUp 320ms var(--ease-slide);
+  }
+  .pop::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.6rem;
+    inset-inline-start: calc(50% - 20px);
+    width: 40px;
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--st-ink) 28%, transparent);
+  }
+  .pop::after {
+    display: none;
+  }
+  .pop::backdrop {
+    background: rgb(14 18 56 / 0.35);
+  }
+  .pop:popover-open::backdrop {
+    animation: dim 320ms ease;
+  }
+  .pop[data-torn]::backdrop {
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop:popover-open,
+  .pop:popover-open::backdrop {
+    animation: none;
+  }
+}
+
+/* ─── the same choices in the item's sheet: a small name over each row of keys */
+.sheetRow {
+  display: grid;
+  gap: 0.35rem;
+}
+.sheetName {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--abi-700);
+}
+/* the total ticks over like the register's drum when a choice changes it */
+.total {
+  display: inline-block;
+  animation: tick 260ms var(--ease-stamp);
+}
+@keyframes tick {
+  from {
+    opacity: 0.2;
+    transform: translateY(-40%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .total {
+    animation: none;
+  }
+}

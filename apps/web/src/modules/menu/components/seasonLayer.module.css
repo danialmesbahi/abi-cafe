@@ -1,0 +1,33 @@
+/* A seasonal card's decorations on a small tile (SeasonMini: the staff rooms' previews of the
+   card): the garland hung across the tile's top, a sprig in its far top corner (drawn for the
+   start corner, so mirrored here). The words below keep the tile's own ground. */
+.mini {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.mini img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+/* the tile keeps --mini-band free at its top for the garland */
+.mini .garland {
+  top: 2px;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: calc(var(--mini-band, 2.6rem) + 0.5rem);
+  margin-inline: auto;
+}
+.mini .corner {
+  top: -4px;
+  left: -4px;
+  width: calc(var(--mini-band, 2.6rem) * 1.6);
+  scale: -1 1;
+}
+.mini:dir(ltr) .corner {
+  left: auto;
+  right: -4px;
+}

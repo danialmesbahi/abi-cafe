@@ -1,0 +1,8 @@
+Use your image generation tool in IMAGE EDITING mode. Attached image 1 is the APPROVED portrait of Bozorgmehr (the café's owner): his face in it is the likeness that must be kept exactly. Images 2 and 3 are ask.png and serve.png, a scene of him behind the café counter, but with the WRONG face. Images 4 and 5 are photos of him, for reference.
+
+Edit image 2, then image 3, the same way:
+1. Replace his head and face with EXACTLY the face of image 1: same face shape, nose, lips, eyes and eyebrows, glasses, close-cropped hair, the stubble covering the whole jaw and chin, the straw boater with its tan band. Same likeness, no beautifying or simplifying. Turn it slightly to fit the body; in ask.png a friendly, open half-smile as if asking a question, in serve.png a pleased smile.
+2. Make the WHOLE picture one style: render the scene (wall, shelves, cups, samovar, espresso machine, lamp, window and sea, counter, his shirt and arms) in exactly the same drawing style as the portrait in image 1: the same navy ink line, the same flat-colour fills with the same light paper grain and the same fine ink texture, so his face does not look pasted on and nothing looks more realistic or more simplified than anything else.
+3. Keep EVERYTHING else as it is: the 1536x1024 framing, his pose and hands, his size and position, the walnut countertop band EMPTY across the whole width (nothing on it), the cream coral-stone counter front, the colours. No text, letters or numbers anywhere.
+
+Save as design/generated/v2/flavor/bozorgmehr8/ask.png and design/generated/v2/flavor/bozorgmehr8/serve.png (1536x1024). The two must match everywhere except his arms and smile. Reply with the list of paths.

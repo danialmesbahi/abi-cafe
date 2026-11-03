@@ -11,8 +11,8 @@ export function Eye({ open }: { open: boolean }) {
         <path d="M2.5 12C6 6.5 10.5 4 16 4s10 2.5 13.5 8C26 17.5 21.5 20 16 20S6 17.5 2.5 12Z" fill="#fff" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         {/* the coffee-bean iris */}
         <g className={styles.bean}>
-          <ellipse cx="16" cy="12" rx="4.6" ry="5.6" fill="#5b3220" transform="rotate(-18 16 12)" />
-          <path d="M14.4 7.6c2.6 2.2 0.6 6.6 3.2 8.8" fill="none" stroke="#d9b26a" strokeWidth="1.3" strokeLinecap="round" />
+          <ellipse cx="16" cy="12" rx="4.6" ry="5.6" fill="var(--walnut)" transform="rotate(-18 16 12)" />
+          <path d="M14.4 7.6c2.6 2.2 0.6 6.6 3.2 8.8" fill="none" stroke="var(--gold)" strokeWidth="1.3" strokeLinecap="round" />
         </g>
       </g>
       {/* the lid: closed it is a line with lashes */}

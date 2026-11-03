@@ -1,6 +1,14 @@
-import { request, type APIRequestContext } from '@playwright/test'
+import { expect, request, type APIRequestContext, type Page } from '@playwright/test'
 
 export const BASE = process.env.E2E_BASE_URL || 'http://localhost:3000'
+
+/**
+ * Blocks and rows rising into view (ui/SiteMotion.tsx) move for a moment, each row a little
+ * after the one before; wait until nothing is mid-rise before comparing positions.
+ */
+export async function settled(page: Page) {
+  await expect(page.locator('[data-shown="in"]')).toHaveCount(0)
+}
 
 /**
  * The keeper the tests act as: a dedicated test account when the local .env has one
@@ -21,4 +29,12 @@ export async function adminApi(): Promise<APIRequestContext> {
   const { token } = await res.json()
   await ctx.dispose()
   return request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE, Authorization: `JWT ${token}` } })
+}
+
+/** «موتورخانه»: is this guest section switched on here? (The journal starts off until it is opened.) */
+export async function isOn(path: string): Promise<boolean> {
+  const ctx = await request.newContext({ baseURL: BASE })
+  const status = (await ctx.get(path)).status()
+  await ctx.dispose()
+  return status !== 404
 }

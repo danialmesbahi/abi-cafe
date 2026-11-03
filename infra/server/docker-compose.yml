@@ -1,0 +1,168 @@
+# Cafe Abi on one rented server, following the dev branch (docs/demo-server-fa.md).
+# Run from this folder: ./update.sh (first time: ./setup.sh). Values come from ./.env (never committed).
+name: abi-demo
+
+x-site: &site
+  PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+  IP_HASH_SALT: ${IP_HASH_SALT}
+  NEXT_PUBLIC_SITE_URL: https://${DEMO_DOMAIN}
+  S3_BUCKET: abi-media
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+  S3_FORCE_PATH_STYLE: "true"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: abi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: abi
+    # Only this machine can reach it (the build renders pages from the database).
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U abi -d abi"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=256
+    ports: ["127.0.0.1:8333:8333"]
+    volumes:
+      - s3data:/data
+      - ./s3.json:/etc/seaweedfs/s3.json:ro
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save "" --appendonly no
+
+  web:
+    image: abi-demo-web
+    build:
+      context: ../..
+      target: run
+      network: host
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+        DATABASE_URL: postgres://abi:${POSTGRES_PASSWORD}@127.0.0.1:5432/abi
+        PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+        NEXT_PUBLIC_SITE_URL: https://${DEMO_DOMAIN}
+        S3_BUCKET: abi-media
+        S3_ENDPOINT: http://127.0.0.1:8333
+        S3_REGION: us-east-1
+        S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+        S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+        S3_FORCE_PATH_STYLE: "true"
+        # The page's security policy lets the browser reach the game server only at this address.
+        GAMES_PUBLIC_URL: wss://${GAMES_DOMAIN}
+        ALT_SITE_URLS: ${ALT_SITE_URLS:-}
+        GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+        BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
+    restart: unless-stopped
+    environment:
+      <<: *site
+      DATABASE_URL: postgres://abi:${POSTGRES_PASSWORD}@postgres:5432/abi
+      S3_ENDPOINT: http://s3:8333
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      ALT_SITE_URLS: ${ALT_SITE_URLS:-}
+      GAMES_SECRET: ${GAMES_SECRET}
+      GAMES_PUBLIC_URL: wss://${GAMES_DOMAIN}
+      # «موتورخانه» (./engine-setup.sh writes the first two)
+      ENGINE_OWNER: ${ENGINE_OWNER:-}
+      ENGINE_TOTP_SECRET: ${ENGINE_TOTP_SECRET:-}
+      ENGINE_FORCE_OFF: ${ENGINE_FORCE_OFF:-}
+      # Homepage Instagram posts (docs/demo-server-fa.md → «اینستاگرام از راه پل»)
+      INSTAGRAM_READER: ${INSTAGRAM_READER:-}
+      INSTAGRAM_PROXY: ${INSTAGRAM_PROXY:-}
+    volumes:
+      - webcache:/app/apps/web/.next/cache
+    depends_on:
+      postgres: { condition: service_healthy }
+      s3: { condition: service_started }
+
+  games:
+    image: abi-demo-games
+    build:
+      context: ../..
+      target: games
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+    restart: unless-stopped
+    environment:
+      GAMES_SECRET: ${GAMES_SECRET}
+      REDIS_URL: redis://redis:6379
+    depends_on: [redis]
+
+  # The Iran end of the Germany bridge's tunnel (docs/demo-server-fa.md → «پل آلمان»).
+  # Runs when .env has COMPOSE_PROFILES=bridge, BRIDGE_URL and BRIDGE_AUTH.
+  bridge-client:
+    image: jpillora/chisel:1.10.1
+    container_name: abi-bridge-client
+    profiles: [bridge]
+    restart: unless-stopped
+    command: client --keepalive 25s ${BRIDGE_URL:-http://bridge.invalid:8088} R:127.0.0.1:18080:caddy:80
+    environment:
+      AUTH: ${BRIDGE_AUTH:-}
+    depends_on: [caddy]
+
+  # The way out to Instagram (filtered in Iran): a second tunnel to the bridge that only opens its
+  # SOCKS exit (INSTAGRAM_PROXY=socks5://bridge-exit:1080). Kept apart from bridge-client, so a
+  # bridge that refuses it never takes the site's own tunnel down.
+  bridge-exit:
+    image: jpillora/chisel:1.10.1
+    container_name: abi-bridge-exit
+    profiles: [bridge]
+    restart: unless-stopped
+    command: client --keepalive 25s ${BRIDGE_URL:-http://bridge.invalid:8088} 0.0.0.0:1080:socks
+    environment:
+      AUTH: ${BRIDGE_AUTH:-}
+
+  # One-off: migrations + seed (`docker compose run --rm tools`). Not a running service.
+  tools:
+    image: abi-demo-tools
+    profiles: [tools]
+    build:
+      context: ../..
+      target: tools
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+    network_mode: host
+    environment:
+      <<: *site
+      DATABASE_URL: postgres://abi:${POSTGRES_PASSWORD}@127.0.0.1:5432/abi
+      S3_ENDPOINT: http://127.0.0.1:8333
+      SEED_DEMO: ${SEED_DEMO:-false}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN}
+      GAMES_DOMAIN: ${GAMES_DOMAIN}
+      REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-www.${DEMO_DOMAIN}}
+      CDN_RANGES: ${CDN_RANGES:-}
+      ALT_DOMAINS: ${ALT_DOMAINS:-}
+      ALT_GAMES_DOMAINS: ${ALT_GAMES_DOMAINS:-}
+    volumes:
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ./auth:/etc/caddy/auth:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, games]
+
+volumes:
+  pgdata:
+  s3data:
+  webcache:
+  caddy_data:
+  caddy_config:

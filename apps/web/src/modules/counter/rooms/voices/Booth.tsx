@@ -1,341 +1,377 @@
 'use client'
 
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { formatDuration } from '@/lib/persian'
-import { Waveform } from '@/ui/Waveform'
-import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
-import { Sheet, faNum, useToast } from '../kit'
+import { Cassette } from '@/modules/voices/components/Cassette'
+import { MOOD_LABELS } from '@/modules/voices/constants'
+import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { decideVoiceAction, eraseVoiceAction, voiceWordsAction } from './actions'
+import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
+import { useAudio } from './audio'
+import type { Details } from './Back'
 import type { BoothVoice, VoiceStatus } from './data'
+import { Deck } from './Deck'
+import { findVoices, SHELVES, shelfCounts, type Shelf } from './find'
+import { day, hour, inkOf, KEYS, nameOf, STATUS_WORD } from './words'
 import styles from './booth.module.css'
 
-const MOOD_HEX: Record<string, string> = { calm: '#3a70a6', joy: '#e0a73a', nostalgic: '#c8693f', inspired: '#d8412f', tender: '#6fa5d4', playful: '#4f7d5b' }
-type Pile = 'waiting' | 'wall' | 'aside'
-const pileOf = (s: VoiceStatus): Pile => (s === 'pending' ? 'waiting' : s === 'approved' || s === 'featured' ? 'wall' : 'aside')
-
-const STAMPS: { status: VoiceStatus; label: string; ink: string; needsConsent?: boolean; said: string }[] = [
-  { status: 'approved', label: 'روی دیوار', ink: '#2f6b3f', needsConsent: true, said: 'روی دیوار صداها رفت.' },
-  { status: 'featured', label: 'برگزیده', ink: '#b8321f', needsConsent: true, said: 'برگزیده شد و اول دیوار نشست.' },
-  { status: 'hidden', label: 'فقط ما بشنویم', ink: '#46516f', said: 'پیش خودمان ماند.' },
-  { status: 'rejected', label: 'رد', ink: '#6b6658', said: 'کنار گذاشته شد.' },
-]
-const STATUS_WORD: Record<VoiceStatus, string> = { pending: 'منتظر', approved: 'روی دیوار', featured: 'برگزیده', hidden: 'فقط ما', rejected: 'رد شده' }
-const when = (iso: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(new Date(iso))
+/** The list's days: «امروز», «دیروز», then the date, newest first (the list already comes newest first). */
+function byDay(voices: BoothVoice[]) {
+  const now = Date.now()
+  const today = day.format(now)
+  const yesterday = day.format(now - 864e5)
+  const groups: { key: string; label: string; voices: BoothVoice[] }[] = []
+  for (const v of voices) {
+    const key = day.format(new Date(v.at))
+    const last = groups[groups.length - 1]
+    if (last?.key === key) last.voices.push(v)
+    else groups.push({ key, label: key === today ? 'امروز' : key === yesterday ? 'دیروز' : key, voices: [v] })
+  }
+  return groups
+}
+/** The deck's last decision, which its «برگردان» key takes back. */
+type Last = { id: number; was: VoiceStatus; now: VoiceStatus }
 
 /**
- * «اتاقک شنیدن»: voices left on the café's red telephone arrive as message slips. One slip
- * at a time: listen, then press a rubber stamp. The slip takes the stamp and the next one
- * slides in. What is on the wall and what was set aside wait in their own piles.
+ * «صداها»: the voices left on the café's red telephone, as rows in the side panel's language.
+ * One field finds any voice (Persian, English or Finglish; title, sender, notes, feeling,
+ * subject), and the shelves beside it say how many each holds. A tape pressed opens the shelf as
+ * a deck in a sheet (`Deck`), at that tape: thrown or keyed, each decision brings up the next
+ * tape. What waits is always first, with a key to start on its queue. Laid out like «امروز»: on a
+ * wide screen the field and the shelves are one column that stays put while only the list beside
+ * it scrolls.
  */
 export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; canErase: boolean }) {
   const [voices, setVoices] = useState(initial)
-  const [pile, setPile] = useState<Pile>(initial.some((v) => v.status === 'pending') ? 'waiting' : 'wall')
-  const [stamped, setStamped] = useState<{ id: number; status: VoiceStatus } | null>(null)
-  const [open, setOpen] = useState<BoothVoice | null>(null)
+  const [shelf, setShelf] = useState<Shelf>(initial.some((v) => v.status === 'pending') ? 'waiting' : 'wall')
+  const [query, setQuery] = useState('')
+  const [deck, setDeck] = useState(false)
+  const [openId, setOpenId] = useState<number | null>(null)
+  const [last, setLast] = useState<Last | null>(null)
   const [, start] = useTransition()
   const toast = useToast()
   const audio = useAudio()
+  const field = useRef<HTMLInputElement>(null)
 
-  const waiting = voices.filter((v) => v.status === 'pending')
-  const current = waiting[0] ?? null
-  const counts = { waiting: waiting.length, wall: voices.filter((v) => pileOf(v.status) === 'wall').length, aside: voices.filter((v) => pileOf(v.status) === 'aside').length }
+  const listed = useMemo(() => findVoices(voices, shelf, query), [voices, shelf, query])
+  const counts = useMemo(() => shelfCounts(voices, query), [voices, query])
+  const open = voices.find((v) => v.id === openId) ?? null
+  // a search that finds nothing here but something on another shelf says where
+  const elsewhere = query.trim() && !listed.length ? SHELVES.filter((s) => s.id !== shelf && counts[s.id] > 0 && !(shelf === 'wall' && s.id === 'featured')) : []
 
-  function decide(v: BoothVoice, status: VoiceStatus, fromSlip = false) {
-    const stamp = STAMPS.find((s) => s.status === status)
-    if (stamp?.needsConsent && !v.consent) return toast.fail('فرستنده اجازه‌ی انتشار نداده؛ این صدا فقط می‌تواند پیش خودمان بماند.')
+  const patch = (id: number, p: Partial<BoothVoice>) => setVoices((all) => all.map((x) => (x.id === id ? { ...x, ...p } : x)))
+
+  /** The deck moves on from the open tape to the one after it (and plays it, if this one was playing). */
+  function moveOn(v: BoothVoice) {
+    if (openId !== v.id) return
+    const wasPlaying = audio.id === v.id && audio.playing
+    const next = listed[listed.findIndex((x) => x.id === v.id) + 1] ?? null
     audio.stop()
+    setOpenId(next?.id ?? null)
+    if (next && wasPlaying) audio.toggle(next)
+  }
+
+  /** A decision; in the deck it brings up the next tape. */
+  function decide(v: BoothVoice, status: VoiceStatus) {
+    const key = KEYS.find((k) => k.status === status)
+    if (key?.needsConsent && !v.consent) return toast.fail('فرستنده اجازه انتشار نداده؛ این صدا فقط می‌تواند پیش خودمان بماند.')
+    moveOn(v)
+    if (status === v.status) return
     const was = v.status
-    const apply = () => setVoices((all) => all.map((x) => (x.id === v.id ? { ...x, status } : x)))
-    if (fromSlip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setStamped({ id: v.id, status })
-      setTimeout(() => (setStamped(null), apply()), 900)
-    } else apply()
-    setOpen((o) => (o && o.id === v.id ? { ...o, status } : o))
+    patch(v.id, { status })
+    setLast({ id: v.id, was, now: status })
     start(async () => {
       const r = await decideVoiceAction(v.id, status)
       if (!r.ok) {
-        setVoices((all) => all.map((x) => (x.id === v.id ? { ...x, status: was } : x)))
-        toast.fail(r.error)
-        return
+        patch(v.id, { status: was })
+        setLast(null)
+        return toast.fail(r.error)
       }
-      toast.say(`${v.title || (v.name ? `صدای ${v.name}` : 'این صدا')} ${stamp?.said ?? 'برگشت به صف.'}`, () => {
-        setVoices((all) => all.map((x) => (x.id === v.id ? { ...x, status: was } : x)))
-        start(async () => void (await decideVoiceAction(v.id, was)))
-      })
+      toast.say(`${nameOf(v)}: ${key?.said ?? 'برگشت به صف.'}`, () => undo({ id: v.id, was, now: status }))
+    })
+  }
+
+  /** Take a decision back: the tape returns to where it was, on top of the deck. */
+  function undo(l: Last | null = last) {
+    if (!l) return
+    patch(l.id, { status: l.was })
+    setLast(null)
+    audio.stop()
+    setOpenId(l.id)
+    start(async () => {
+      const back = await decideVoiceAction(l.id, l.was)
+      if (!back.ok) (patch(l.id, { status: l.now }), toast.fail(back.error))
+    })
+  }
+
+  function showPhoto(v: BoothVoice, shown: boolean) {
+    patch(v.id, { photoShown: shown })
+    start(async () => {
+      const r = await voicePhotoShownAction(v.id, shown)
+      if (!r.ok) return patch(v.id, { photoShown: !shown }), toast.fail(r.error)
+      toast.say(shown ? 'عکس دوباره روی سایت دیده می‌شود.' : 'عکس از سایت برداشته شد؛ پیش خودمان می‌ماند.', () => showPhoto({ ...v, photoShown: shown }, !shown))
+    })
+  }
+
+  function saveDetails(v: BoothVoice, d: Details) {
+    const was: Details = { title: v.title, name: v.name, theme: v.theme, mood: v.mood }
+    patch(v.id, d)
+    start(async () => {
+      const r = await voiceDetailsAction(v.id, d)
+      if (!r.ok) return patch(v.id, was), toast.fail(r.error)
+      toast.say('جزئیات نوار درست شد.', () => saveDetails({ ...v, ...d }, was))
     })
   }
 
   function saveWords(v: BoothVoice, caption: string, notes: string) {
-    setVoices((all) => all.map((x) => (x.id === v.id ? { ...x, caption, notes } : x)))
+    const was = { caption: v.caption, notes: v.notes }
+    patch(v.id, { caption, notes })
     start(async () => {
       const r = await voiceWordsAction(v.id, { caption, notes })
-      if (!r.ok) return toast.fail(r.error)
+      if (!r.ok) return patch(v.id, was), toast.fail(r.error)
       toast.say('یادداشت نوشته شد.')
     })
   }
 
+  function pickShelf(s: Shelf) {
+    setShelf(s)
+    setLast(null)
+  }
+
+  /** Open the shelf as a deck, at this tape (playing it, when its tape was pressed). */
+  function openDeck(v: BoothVoice, play = false) {
+    setOpenId(v.id)
+    setDeck(true)
+    if (play && !(audio.id === v.id && audio.playing)) audio.toggle(v)
+  }
+  function closeDeck() {
+    setDeck(false)
+    setOpenId(null)
+    setLast(null)
+    audio.pause()
+  }
+
+  // «/» goes to the field; the space bar plays or stops the last voice played (the deck has its own keys)
   useEffect(() => {
-    if (pile !== 'waiting' || !current) return
+    if (deck) return
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest('input, textarea, dialog')) return
-      if (e.key === ' ') (e.preventDefault(), audio.toggle(current))
+      const typing = (e.target as HTMLElement)?.closest('input, textarea, dialog, button, summary')
+      if (e.key === '/' && !typing) return e.preventDefault(), field.current?.focus()
+      if (typing) return
+      const heard = voices.find((v) => v.id === audio.id)
+      if (e.key === ' ' && heard) return e.preventDefault(), audio.toggle(heard)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const listed = voices.filter((v) => pileOf(v.status) === pile)
-
   return (
-    <>
-      <div className={styles.piles} role="tablist" aria-label="صداها">
-        {(
-          [
-            ['waiting', 'منتظر شنیدن'],
-            ['wall', 'روی دیوار'],
-            ['aside', 'کنار گذاشته'],
-          ] as [Pile, string][]
-        ).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={pile === id} className={styles.pile} data-alert={id === 'waiting' && counts.waiting > 0 ? true : undefined} onClick={() => setPile(id)}>
-            {label}
-            <span>{faNum(counts[id])}</span>
-          </button>
-        ))}
+    <div className={styles.room}>
+      {/* the counter's side of the page. Phones: its parts sit in the page's own order (see the CSS);
+          wide screens: one column that stays put while only the list beside it scrolls */}
+      <div className={styles.side}>
+        <div className={styles.finder}>
+          <label className={styles.search}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <input
+              ref={field}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+              placeholder="عنوان، نام، حال، یادداشت…"
+              aria-label="پیدا کردن صدا"
+              enterKeyHint="search"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query && (
+              <button type="button" className={styles.clear} onClick={() => (setQuery(''), field.current?.focus())} aria-label="پاک کردن جستجو">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            )}
+          </label>
+        </div>
+
+        <div className={styles.shelves} role="tablist" aria-label="وضعیت صداها">
+          {SHELVES.map((s) => (
+            <button key={s.id} type="button" role="tab" aria-selected={shelf === s.id} className={styles.shelf} data-alert={s.id === 'waiting' && counts.waiting > 0 && !query.trim() ? true : undefined} onClick={() => pickShelf(s.id)}>
+              <span className={styles.shelfName}>{s.label}</span>
+              <span className={styles.shelfCount}>{faNum(counts[s.id])}</span>
+            </button>
+          ))}
+        </div>
+
+        <p className={styles.tips}>
+          <kbd>فاصله</kbd> پخش و توقف • <kbd>/</kbd> جستجو
+        </p>
       </div>
 
-      {pile === 'waiting' &&
-        (current ? (
-          <div className={styles.desk}>
-            <Slip key={current.id} v={current} audio={audio} stamped={stamped?.id === current.id ? stamped.status : null} big onWords={saveWords} />
-            <p className={styles.queue}>
-              {faNum(1)} از {faNum(waiting.length)}
-              {waiting.length > 1 && ' • بعدی زیرش منتظر است'}
-            </p>
-            <div className={styles.stamps} role="group" aria-label="تصمیم">
-              {STAMPS.map((s) => (
-                <button
-                  key={s.status}
-                  type="button"
-                  className={styles.stampBtn}
-                  style={{ '--ink': s.ink } as React.CSSProperties}
-                  disabled={Boolean(stamped) || (s.needsConsent && !current.consent)}
-                  title={s.needsConsent && !current.consent ? 'فرستنده اجازه‌ی انتشار نداده' : undefined}
-                  onClick={() => decide(current, s.status, true)}
-                >
-                  <span className={styles.stampFace}>{s.label}</span>
+      {/* the tapes are drawn already: their photos need no arrival (and the page script must not touch them before React does) */}
+      <section className={styles.list} aria-label={SHELVES.find((s) => s.id === shelf)!.label} data-settle-off>
+        {query.trim() && listed.length > 0 && <p className={styles.found}>{faNum(listed.length)} صدا پیدا شد</p>}
+        {/* what waits is listened to as a deck, in the list's order */}
+        {shelf === 'waiting' && !query.trim() && listed.length > 0 && (
+          <button type="button" className={`${kit.btnCream} ${styles.start}`} onClick={() => openDeck(listed[0]!, true)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+            </svg>
+            گوش دادن به صف
+            <span className={styles.startCount}>{faNum(listed.length)} نوار</span>
+          </button>
+        )}
+
+        {listed.length ? (
+          // newest first, under one heading per day (a search lists by how well each answers instead)
+          (query.trim() ? [{ key: 'found', label: '', voices: listed }] : byDay(listed)).map((g) => (
+            <div key={g.key} className={styles.dayGroup}>
+              {g.label && (
+                <h3 className={styles.day} suppressHydrationWarning>
+                  {g.label}
+                  <span className={styles.dayCount}>{faNum(g.voices.length)} صدا</span>
+                </h3>
+              )}
+              <ul className={styles.rows}>
+                {g.voices.map((v) => (
+                  <li key={v.id} className={styles.item} data-open={openId === v.id || undefined} data-playing={(audio.id === v.id && audio.playing) || undefined} style={{ '--mood': inkOf(v) } as React.CSSProperties}>
+                    <TapeCard
+                      v={v}
+                      playing={audio.id === v.id && audio.playing}
+                      progress={audio.id === v.id ? audio.progress : 0}
+                      onPlay={() => openDeck(v, true)}
+                      onOpen={() => openDeck(v)}
+                      showStatus={shelf === 'wall' || Boolean(query.trim())}
+                      showDay={Boolean(query.trim())}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        ) : elsewhere.length ? (
+          <div className={styles.none}>
+            <p>اینجا صدایی با «{query.trim()}» نیست.</p>
+            <div className={styles.elsewhere}>
+              {elsewhere.map((s) => (
+                <button key={s.id} type="button" className={kit.btnGhost} onClick={() => pickShelf(s.id)}>
+                  {faNum(counts[s.id])} صدا در «{s.label}»
                 </button>
               ))}
             </div>
           </div>
-        ) : (
+        ) : query.trim() ? (
+          <p className={styles.none}>هیچ صدایی با «{query.trim()}» پیدا نشد. با بخشی از عنوان، نام فرستنده یا حالش امتحان کن.</p>
+        ) : shelf === 'waiting' ? (
           <div className={styles.quiet}>
-            <svg viewBox="0 0 120 90" width="140" aria-hidden="true">
-              <path d="M20 58c0-18 18-30 40-30s40 12 40 30v8H20z" fill="#d8412f" />
-              <path d="M30 40c-10-14 6-30 30-30s40 16 30 30" fill="none" stroke="#d8412f" strokeWidth="9" strokeLinecap="round" />
-              <circle cx="60" cy="56" r="13" fill="#fbf6ea" />
-              <circle cx="60" cy="56" r="4" fill="#1b2563" />
+            <svg viewBox="0 0 120 90" width="120" aria-hidden="true">
+              <path d="M20 58c0-18 18-30 40-30s40 12 40 30v8H20z" fill="var(--red-lit)" />
+              <path d="M30 40c-10-14 6-30 30-30s40 16 30 30" fill="none" stroke="var(--red-lit)" strokeWidth="9" strokeLinecap="round" />
+              <circle cx="60" cy="56" r="13" fill="var(--abi-950)" />
+              <circle cx="60" cy="56" r="4" fill="var(--red-lit)" />
             </svg>
             <p>تلفن قرمز ساکت است. صدای تازه‌ای منتظر نیست.</p>
           </div>
-        ))}
-
-      {pile !== 'waiting' &&
-        (listed.length ? (
-          <ul className={styles.list}>
-            {listed.map((v) => (
-              <li key={v.id}>
-                <Slip v={v} audio={audio} onOpen={() => setOpen(v)} />
-              </li>
-            ))}
-          </ul>
         ) : (
-          <p className={kit.empty}>{pile === 'wall' ? 'هنوز صدایی روی دیوار نیست.' : 'چیزی کنار گذاشته نشده.'}</p>
-        ))}
-
-      <Sheet open={Boolean(open)} onClose={() => (audio.stop(), setOpen(null))} title={open ? open.title || (open.name ? `صدای ${open.name}` : 'صدایی از آبی') : ''}>
-        {open && (
-          <>
-            <Slip v={open} audio={audio} onWords={saveWords} />
-            <div className={styles.stamps} role="group" aria-label="تصمیم">
-              {STAMPS.map((s) => (
-                <button key={s.status} type="button" className={styles.stampBtn} aria-pressed={open.status === s.status} style={{ '--ink': s.ink } as React.CSSProperties} disabled={s.needsConsent && !open.consent} onClick={() => decide(open, s.status)}>
-                  <span className={styles.stampFace}>{s.label}</span>
-                </button>
-              ))}
-              <button type="button" className={styles.backBtn} onClick={() => decide(open, 'pending')}>
-                برگردان به صف
-              </button>
-            </div>
-            {canErase && <EraseButton v={open} onErased={() => (setVoices((all) => all.filter((x) => x.id !== open.id)), setOpen(null), toast.say('صدا برای همیشه پاک شد.'))} onError={toast.fail} />}
-          </>
+          <p className={styles.none}>{shelf === 'wall' ? 'هنوز صدایی روی دیوار نیست.' : shelf === 'featured' ? 'هنوز صدایی برگزیده نشده.' : 'این قفسه خالی است.'}</p>
         )}
-      </Sheet>
-      {toast.view}
-    </>
-  )
-}
+      </section>
 
-/* ------------------------------------------------------------------ one message slip */
-
-function Slip({
-  v,
-  audio,
-  big,
-  stamped,
-  onOpen,
-  onWords,
-}: {
-  v: BoothVoice
-  audio: ReturnType<typeof useAudio>
-  big?: boolean
-  stamped?: VoiceStatus | null
-  onOpen?: () => void
-  onWords?: (v: BoothVoice, caption: string, notes: string) => void
-}) {
-  const playing = audio.id === v.id && audio.playing
-  const ink = MOOD_HEX[v.mood] ?? '#3a70a6'
-  const stamp = STAMPS.find((s) => s.status === (stamped ?? (big ? null : v.status)))
-  const [caption, setCaption] = useState(v.caption)
-  const [notes, setNotes] = useState(v.notes)
-  const dirty = caption !== v.caption || notes !== v.notes
-  return (
-    <article className={styles.slip} data-big={big || undefined} data-stamped={stamped || undefined} style={{ '--mood': ink } as React.CSSProperties}>
-      <header className={styles.slipHead}>
-        <span className={styles.slipKicker}>پیام از تلفن قرمز</span>
-        <time className={styles.slipWhen} dateTime={v.at}>
-          {when(v.at)}
-        </time>
-      </header>
-      <div className={styles.slipBody}>
-        <button type="button" className={styles.play} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
-          {playing ? (
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-              <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-              <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-            </svg>
-          )}
-        </button>
-        <div className={styles.slipText}>
-          <h3 className={styles.slipTitle}>{v.title || (v.name ? `صدای ${v.name}` : 'صدای بی‌نام')}</h3>
-          <p className={styles.slipMeta}>
-            <span className={styles.mood}>{MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}</span> • {THEME_LABELS[v.theme as keyof typeof THEME_LABELS] ?? v.theme} • <span className="num">{formatDuration(v.durationMs)}</span>
-            {v.name && v.title && <> • {v.name}</>}
-          </p>
-        </div>
-      </div>
-      <div className={styles.wave} dir="ltr" onPointerDown={(e) => audio.id === v.id && audio.seek((e.clientX - e.currentTarget.getBoundingClientRect().left) / e.currentTarget.clientWidth)}>
-        <Waveform peaks={v.peaks} progress={audio.id === v.id ? audio.progress : 0} color={ink} rest={`color-mix(in oklab, ${ink} 24%, transparent)`} height={big ? 90 : 52} />
-      </div>
-      <p className={styles.consent} data-ok={v.consent || undefined}>
-        {v.consent ? '✓ فرستنده اجازه‌ی انتشار داده' : 'فرستنده فقط برای کافه فرستاده (انتشار ممکن نیست)'}
-      </p>
-      {onWords && (
-        <details className={styles.words} open={Boolean(v.caption || v.notes) || undefined}>
-          <summary>یادداشت‌ها</summary>
-          <label className={kit.field}>
-            <span className={kit.label}>یک جمله کنار صدا (عمومی)</span>
-            <input className={kit.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
-          </label>
-          <label className={kit.field}>
-            <span className={kit.label}>یادداشت داخلی (فقط کارکنان)</span>
-            <textarea className={kit.textarea} value={notes} rows={2} onChange={(e) => setNotes(e.target.value)} />
-          </label>
-          {dirty && (
-            <button type="button" className={kit.btn} onClick={() => onWords(v, caption, notes)}>
-              نوشتن یادداشت
-            </button>
-          )}
-        </details>
-      )}
-      {!big && (
-        <p className={styles.status}>
-          {STATUS_WORD[v.status]}
-          {onOpen && (
-            <button type="button" className={styles.openBtn} onClick={onOpen}>
-              باز کردن
-            </button>
-          )}
-        </p>
-      )}
-      {stamp && (
-        <span className={styles.impression} style={{ '--ink': stamp.ink } as React.CSSProperties} aria-hidden={!stamped || undefined}>
-          {stamp.label}
-        </span>
-      )}
-    </article>
-  )
-}
-
-function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => void; onError: (t: string) => void }) {
-  const [sure, setSure] = useState(false)
-  const [busy, start] = useTransition()
-  return (
-    <div className={kit.sheetActions}>
-      <button
-        type="button"
-        className={kit.btnDanger}
-        disabled={busy}
-        onClick={() =>
-          sure
-            ? start(async () => {
-                const r = await eraseVoiceAction(v.id)
-                if (!r.ok) return onError(r.error)
-                onErased()
-              })
-            : setSure(true)
-        }
-      >
-        {sure ? 'بله، فایل صدا برای همیشه پاک شود' : 'پاک کردن برای همیشه'}
-      </button>
+      <Deck
+        open={deck}
+        list={listed}
+        v={open}
+        label={query.trim() ? `${SHELVES.find((s) => s.id === shelf)!.label}، با «${query.trim()}»` : SHELVES.find((s) => s.id === shelf)!.label}
+        waiting={shelf === 'waiting'}
+        audio={audio}
+        canErase={canErase}
+        canUndo={Boolean(last)}
+        toast={deck ? toast.view : null}
+        onClose={closeDeck}
+        onGo={(id) => (audio.stop(), setOpenId(id))}
+        onDecide={decide}
+        onUndo={() => undo()}
+        onWords={saveWords}
+        onPhotoShown={showPhoto}
+        onDetails={saveDetails}
+        onErased={(v) => (moveOn(v), setVoices((all) => all.filter((x) => x.id !== v.id)), toast.say('صدا برای همیشه پاک شد.'))}
+        onError={toast.fail}
+      />
+      {!deck && toast.view}
     </div>
   )
 }
 
-/* ------------------------------------------------------------------ one audio channel for the booth */
+/* ------------------------------------------------------------------ one row */
 
-function useAudio() {
-  const ref = useRef<HTMLAudioElement | null>(null)
-  const [id, setId] = useState<number | null>(null)
-  const [playing, setPlaying] = useState(false)
-  const [progress, setProgress] = useState(0)
-  useEffect(() => () => ref.current?.pause(), [])
-  const el = () => {
-    if (!ref.current) {
-      const a = new Audio()
-      a.preload = 'metadata'
-      a.addEventListener('timeupdate', () => a.duration && setProgress(a.currentTime / a.duration))
-      a.addEventListener('ended', () => (setPlaying(false), setProgress(1)))
-      a.addEventListener('pause', () => setPlaying(false))
-      a.addEventListener('play', () => setPlaying(true))
-      ref.current = a
-    }
-    return ref.current
-  }
-  return {
-    id,
-    playing,
-    progress,
-    toggle(v: BoothVoice) {
-      const a = el()
-      if (id === v.id) return a.paused ? void a.play() : a.pause()
-      a.src = v.url
-      setId(v.id)
-      setProgress(0)
-      void a.play().catch(() => setPlaying(false))
-    },
-    seek(x: number) {
-      const a = el()
-      if (a.duration) a.currentTime = Math.max(0, Math.min(1, x)) * a.duration
-    },
-    stop() {
-      ref.current?.pause()
-      setId(null)
-      setProgress(0)
-    },
-  }
+/** One voice on the shelf: the guest's own cassette (the same tape as on the site's voices page:
+ *  the shell in the colour of its feeling, the label in their words, their photo), and under it
+ *  its name and length. Pressing the tape opens the deck at it and plays it; the words open the deck. */
+function TapeCard({ v, playing, progress, showStatus, showDay, onPlay, onOpen }: { v: BoothVoice; playing: boolean; progress: number; showStatus: boolean; showDay: boolean; onPlay: () => void; onOpen: () => void }) {
+  // a word under the name: the shelf it sits on (when the list mixes shelves), or what to know before deciding
+  const mark = showStatus && v.status !== 'approved' ? { s: v.status, word: STATUS_WORD[v.status] } : !v.consent && v.status === 'pending' ? { s: 'private', word: 'فقط برای کافه' } : null
+  return (
+    <>
+      <div className={styles.tapeKey}>
+        <Cassette shell={inkOf(v)} title={v.title || undefined} name={v.name || undefined} photo={v.photo ?? undefined} playing={playing} progress={progress} className={styles.cassette} />
+        {/* the whole tape is the key (a key may not hold the tape's own boxes, so it lies over it) */}
+        <button type="button" className={styles.tapeHit} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
+          <span className={styles.tapeIcon} aria-hidden="true">
+          {playing ? (
+            <svg viewBox="0 0 24 24" width="16" height="16">
+              <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+              <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="16" height="16">
+              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+            </svg>
+          )}
+          </span>
+        </button>
+      </div>
+      <button type="button" className={styles.rowMain} onClick={onOpen} aria-haspopup="dialog">
+        <span className={styles.rowTitle}>
+          {nameOf(v)}
+        </span>
+        {mark && (
+          <span className={styles.rowMark} data-s={mark.s}>
+            {mark.word}
+          </span>
+        )}
+        <span className={styles.rowMeta}>
+          <span className={styles.feeling}>{MOOD_LABELS[v.mood as keyof typeof MOOD_LABELS] ?? v.mood}</span> <span className="num">{formatDuration(v.durationMs)}</span>
+          <span className={styles.rowWhen}>
+            {showDay && <>{day.format(new Date(v.at))}، </>}
+            ساعت {hour.format(new Date(v.at))}
+          </span>
+          {(v.status === 'approved' || v.status === 'featured' || v.stats.plays > 0) && (
+            <span className={styles.rowStats}>
+              <span title="بار شنیده شد">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+                  <rect x="3" y="14" width="4.5" height="6" rx="1.5" />
+                  <rect x="16.5" y="14" width="4.5" height="6" rx="1.5" />
+                </svg>
+                {faNum(v.stats.plays)}
+                <span className="sr-only"> بار شنیده شد</span>
+              </span>
+              <span title="بار دیده شد">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                {faNum(v.stats.seen)}
+                <span className="sr-only"> بار دیده شد</span>
+              </span>
+            </span>
+          )}
+        </span>
+      </button>
+    </>
+  )
 }

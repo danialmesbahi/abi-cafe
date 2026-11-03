@@ -1,3 +1,5 @@
+import { offKeys } from '@/modules/engine/state'
+
 /**
  * «تابلوی کلیدها»: access is a set of keys per person, granted by whoever holds the
  * "staff" key. Role presets are only starting points. Client-safe (no server imports).
@@ -7,14 +9,17 @@ export const KEYS = [
   { key: 'prices', label: 'قیمت‌ها', hint: 'تغییر قیمت آیتم‌ها و نسخه‌ها', ring: 'counter', ink: 'saffron' },
   { key: 'menu', label: 'منو', hint: 'ساختن و ویرایش آیتم‌ها و دسته‌ها', ring: 'counter', ink: 'tile' },
   { key: 'journal', label: 'مجله', hint: 'نوشته‌ها، بخش‌ها، برچسب‌ها و نویسنده‌ها', ring: 'stories', ink: 'ink' },
-  { key: 'art', label: 'هنر', hint: 'هنرمندان، نمایشگاه‌ها و آثار', ring: 'stories', ink: 'vermilion' },
+  { key: 'art', label: 'هنر', hint: 'هنرمندان، نمایشگاه‌ها و آثار', ring: 'stories', ink: 'clay' },
   { key: 'events', label: 'رویدادها', hint: 'شب موسیقی، کارگاه، کتاب‌خوانی و …', ring: 'stories', ink: 'palm' },
   { key: 'music', label: 'گرامافون', hint: 'آهنگ‌های آبی و جلدهایشان', ring: 'stories', ink: 'ink' },
   { key: 'home', label: 'صفحه‌ی اول', hint: 'ترکیب و متن‌های صفحه‌ی اول', ring: 'stories', ink: 'sky' },
-  { key: 'voices', label: 'صداها', hint: 'شنیدن، تأیید و انتشار صداهای مهمان‌ها', ring: 'guests', ink: 'vermilion' },
+  { key: 'voices', label: 'صداها', hint: 'شنیدن، تأیید و انتشار صداهای مهمان‌ها', ring: 'guests', ink: 'red' },
   { key: 'surveys', label: 'نظرسنجی‌ها', hint: 'ساختن نظرسنجی و دیدن نتایج', ring: 'guests', ink: 'saffron' },
+  { key: 'tables', label: 'میزها و QR', hint: 'ساختن میز، چاپ QR روی میز و دیدن بازدید منو از هر میز', ring: 'guests', ink: 'sky' },
+  { key: 'games', label: 'بلیت بازی', hint: 'دادن بلیت بخش بازی به مهمان‌ها و دیدن بلیت‌های امروز', ring: 'guests', ink: 'palm' },
   { key: 'reports', label: 'آمار', hint: 'بازدیدها، پرطرفدارها و گزارش‌ها', ring: 'house', ink: 'tile' },
   { key: 'settings', label: 'تنظیمات کافه', hint: 'ساعت کاری، آدرس و تعطیلی‌ها', ring: 'house', ink: 'palm' },
+  { key: 'tasks', label: 'کارها و یادداشت‌ها', hint: 'گذاشتن کار و یادداشت برای هر نفر، و دیدن اینکه دیده یا انجام شده', ring: 'house', ink: 'saffron' },
   { key: 'staff', label: 'کارکنان', hint: 'تابلوی کلیدها: آدم‌ها و دسترسی‌هایشان', ring: 'house', ink: 'ink' },
 ] as const
 
@@ -33,7 +38,7 @@ export const RINGS = [
 export const PRESETS = [
   { preset: 'owner', label: 'مدیر', keys: KEY_NAMES },
   { preset: 'barista', label: 'باریستا', keys: ['today'] as KeyName[] },
-  { preset: 'cashier', label: 'صندوق‌دار', keys: ['today', 'prices'] as KeyName[] },
+  { preset: 'cashier', label: 'صندوق‌دار', keys: ['today', 'prices', 'games'] as KeyName[] },
   { preset: 'content', label: 'محتوا و هنر', keys: ['journal', 'art', 'events', 'music', 'home', 'voices', 'surveys'] as KeyName[] },
 ] as const
 export type PresetName = (typeof PRESETS)[number]['preset']
@@ -55,12 +60,19 @@ export interface KeyHolder {
   active?: boolean | null
 }
 
-/** The keys a person actually holds (explicit keys, or migrated from v1 roles). Inactive people hold none. */
-export function keysOf(user: KeyHolder | null | undefined): Set<KeyName> {
+/** The keys a person has been given (explicit keys, or migrated from v1 roles). Inactive people hold none. */
+export function grantedKeys(user: KeyHolder | null | undefined): Set<KeyName> {
   if (!user || user.active === false) return new Set()
   const explicit = (user.keys ?? []).filter((k): k is KeyName => KEY_NAMES.includes(k as KeyName))
   if (explicit.length) return new Set(explicit)
   return new Set((user.roles ?? []).flatMap((r) => (r ? LEGACY_ROLE_KEYS[r] ?? [] : [])))
+}
+
+/** The keys a person actually holds: those given, less any whose rooms «موتورخانه» has switched off. */
+export function keysOf(user: KeyHolder | null | undefined): Set<KeyName> {
+  const own = grantedKeys(user)
+  for (const k of offKeys()) own.delete(k)
+  return own
 }
 
 /** Does this person hold any of these keys? */

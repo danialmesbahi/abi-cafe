@@ -6,7 +6,10 @@
   "description": "Public API contracts (zod) shared by the web client, route handlers and tests.",
   "exports": {
     ".": "./src/index.ts",
-    "./constants": "./src/constants.ts"
+    "./constants": "./src/constants.ts",
+    "./games": "./src/games.ts",
+    "./game-token": "./src/gameToken.ts",
+    "./members": "./src/members.ts"
   },
   "scripts": {
     "test": "vitest run"

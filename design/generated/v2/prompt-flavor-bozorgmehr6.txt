@@ -1,0 +1,8 @@
+Use your image generation tool (image editing). Attached image 1 is portrait.png, images 2 and 3 are ask.png and serve.png, a scene of Bozorgmehr behind his café counter, all in the café's flat navy-ink line style. Images 4–7 are photos of the real Bozorgmehr.
+
+Edit ALL THREE images in exactly the same way, keeping everything else identical (style, framing, pose, background, colours, the empty countertop):
+1. The hat band is red: in the photos it is a plain thin band of darker tan straw. Repaint the band tan/light brown, no red on the hat.
+2. Make him more recognisable, closer to the photos: a LONGER, LEANER, NARROWER face with slightly hollow cheeks and high cheekbones; a LONGER, more prominent straight nose; thicker, darker, straighter eyebrows sitting low; a slightly fuller lower lip. Keep the close-cropped hair, the thin moustache, the light chin stubble and soul patch, the thick black square glasses, his friendly half smile.
+3. Keep the face drawn with the same few flat ink lines and flat fills as the rest of the picture: no realistic shading, no hatching.
+
+Save as design/generated/v2/flavor/bozorgmehr6/portrait.png (1024x1024), design/generated/v2/flavor/bozorgmehr6/ask.png and design/generated/v2/flavor/bozorgmehr6/serve.png (1536x1024). ask and serve must still match each other everywhere except his arms. No text, letters or numbers anywhere. Reply with the list of paths.

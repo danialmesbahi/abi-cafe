@@ -1,0 +1,2741 @@
+/* «منو»: the room that runs the guest menu, laid out like the guest menu itself. A short side
+   menu on the night wall (the field, the meals with their hours, the sections, the categories
+   of the meal in hand) that never needs to scroll, and the section beside it. Phones: the field
+   and the meals ride under the top bar, the sections are one key away, and an item opens over
+   the list. Rows, switches and marks speak the counter's own language (quiet rows, a sky light
+   on the one you are in, the category's ink as a soft tile). */
+
+.room {
+  --paper-ink: var(--abi-900);
+  --panel: var(--c-panel);
+  --panel-edge: var(--c-edge);
+  --hair: var(--c-hair);
+  --lit-red: color-mix(in oklab, var(--red) 60%, #fff);
+  --lit-teal: color-mix(in oklab, var(--siniz) 45%, #fff);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.side {
+  display: contents;
+}
+.find {
+  order: 1;
+}
+.stage {
+  order: 2;
+  container: stage / inline-size;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding-bottom: 96px;
+}
+.box,
+.sideKeys {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .room {
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .side {
+    grid-column: 1;
+    grid-row: 1;
+    /* held in the room's frame (HeldPage.tsx): its first card 19px below the top, level with the
+       board over the list (its 3px rim goes above) */
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 10px;
+    max-height: calc(var(--screen, 100dvh) - 32px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .stage,
+  .editCol {
+    grid-column: 2;
+    grid-row: 1;
+    padding-bottom: 32px;
+  }
+  .box,
+  .sideKeys {
+    display: grid;
+  }
+  .find {
+    order: -1;
+  }
+  .side > * {
+    min-width: 0;
+  }
+  .navKey {
+    min-height: 36px;
+  }
+  /* the item page takes the section's place */
+  .room[data-open] .stage,
+  .room:not([data-open]) .editCol {
+    display: none;
+  }
+}
+
+
+/* ─────────── the field and the meals: under the top bar on phones, heading the side on wide screens */
+
+.find {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 60px);
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  margin-inline: -16px;
+  padding: 8px 16px 10px;
+  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--hair);
+  transition:
+    top 320ms var(--ease-slide),
+    padding-top 320ms var(--ease-slide);
+}
+:global(html):has(header[data-away]) .find {
+  top: 0;
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+@media (min-width: 640px) {
+  .find {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .find,
+  :global(html):has(header[data-away]) .find {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .find {
+    transition: none;
+  }
+}
+.find > * {
+  min-width: 0;
+}
+.findRow {
+  display: flex;
+  gap: 8px;
+}
+.search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 14px 4px;
+  border-radius: 16px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-300);
+  transition: background-color var(--t-fast);
+}
+.search:focus-within {
+  background: var(--c-raise-2);
+}
+.search svg {
+  flex: none;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16px: the phone never zooms in */
+  font-weight: 700;
+  outline: none;
+}
+.search input::placeholder {
+  color: rgb(255 255 255 / 0.45);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--abi-300);
+  cursor: pointer;
+}
+.slash {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .slash {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    margin-inline-end: 10px;
+    border-radius: 7px;
+    background: var(--c-raise-2);
+    color: var(--abi-300);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+}
+.sectionsKey {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 44%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (min-width: 1024px) {
+  .sectionsKey {
+    display: none;
+  }
+}
+
+/* the meals: the guest menu's own tabs, each with its hours */
+.meals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.meals button {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--c-text-2);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.meals small {
+  font-weight: 600;
+  font-size: 0.68rem;
+  color: var(--abi-300);
+  white-space: nowrap;
+}
+.meals button[aria-checked='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.meals button[aria-checked='true'] small {
+  color: var(--abi-700);
+}
+@media (hover: hover) {
+  .meals button[aria-checked='false']:hover {
+    background: var(--c-raise);
+  }
+}
+
+/* ─────────── the side's sections and categories */
+
+.box {
+  gap: 2px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
+}
+.nav {
+  display: grid;
+  gap: 2px;
+}
+.navKey {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--c-text-2);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.navKey i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.76rem;
+  color: var(--c-label);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.navName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.navIcon {
+  flex: none;
+  color: var(--abi-300);
+}
+.navKey[aria-current] {
+  background: var(--c-raise-2);
+  color: var(--cream);
+}
+.navKey[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 20px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.6);
+}
+.navKey[aria-current] .navIcon {
+  color: var(--cream);
+}
+.navKey[data-hidden] .navName {
+  color: var(--c-text-3);
+}
+@media (hover: hover) {
+  .navKey:hover {
+    background: var(--c-raise);
+    color: var(--cream);
+  }
+}
+.ink {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline: 4px 5px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 30%, transparent);
+}
+.catChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-raise);
+  color: var(--c-text-2);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .catChip:not([aria-current]):hover {
+    background: var(--c-raise-2);
+    color: var(--cream);
+  }
+}
+.sideKeys {
+  gap: 6px;
+}
+.newKey {
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.newKey:active {
+  transform: scale(0.97);
+}
+.guestLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 12px;
+  color: var(--abi-300);
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .guestLink:hover {
+    background: var(--c-raise);
+    color: var(--cream);
+  }
+}
+
+/* ─────────── a section's head */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-inline: 4px;
+}
+.headTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.headMeta {
+  color: var(--abi-300);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.lead {
+  max-width: 70ch;
+  margin: 0;
+  padding-inline: 4px;
+  color: var(--abi-200);
+  font-size: 0.86rem;
+  line-height: 1.9;
+}
+.lead a {
+  color: var(--cream);
+}
+
+/* ─────────── the board over the list: the filters, the legend, the meal's categories.
+   Phones: the filters slide sideways under the head; the categories ride under the field and the
+   meals. Wide: one board held at the top of the section's frame while the list scrolls under it. */
+
+.toolbar {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .toolbar {
+    position: sticky;
+    top: 19px;
+    z-index: 5;
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
+    /* a hairline only: no shadow, nothing painted around it; the rows pass under it */
+    box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
+  }
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+/* a narrow screen: the filters stay one row and slide sideways */
+@media (max-width: 639px) {
+  .filters {
+    flex-wrap: nowrap;
+    margin-inline: -4px;
+    padding: 2px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .pickWrap,
+  .reset {
+    flex: none;
+  }
+}
+
+/* a filter: a key that opens the counter's own list */
+.pickWrap {
+  position: relative;
+}
+.pickWrap[data-open] {
+  z-index: 30;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.pick em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--abi-300);
+}
+.pick svg {
+  color: var(--abi-300);
+  transition: transform var(--t-fast);
+}
+.pick[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.pick[data-on] {
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: none;
+}
+.pick[data-on] em,
+.pick[data-on] svg {
+  color: var(--abi-700);
+}
+@media (hover: hover) {
+  .pick:not([data-on]):hover {
+    background: var(--c-raise-2);
+  }
+}
+.pickDim {
+  display: none;
+}
+/* the list: a night card under the key */
+.pickMenu {
+  /* laid over everything; Dropdown places it under (or over) its key */
+  position: fixed;
+  z-index: 80;
+  display: grid;
+  gap: 2px;
+  min-width: 230px;
+  max-height: min(60vh, 420px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--abi-900);
+  box-shadow:
+    inset 0 0 0 1px rgb(152 191 226 / 0.22),
+    0 22px 44px -16px rgb(0 0 0 / 0.9);
+  color: var(--cream);
+  animation: pickIn 160ms var(--ease-slide);
+}
+@keyframes pickIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.pickTitle {
+  padding: 6px 10px 4px;
+  color: var(--abi-300);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+.pickMenu [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+}
+.pickMenu [role='option']:focus-visible,
+.pickMenu [role='option']:hover {
+  background: var(--c-raise-2);
+}
+.pickMenu [role='option'][aria-selected='true'] {
+  background: rgb(244 229 191 / 0.12);
+  color: var(--cream);
+  font-weight: 900;
+}
+.pickTick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: transparent;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+}
+.pickMenu [aria-selected='true'] .pickTick {
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: none;
+}
+.pickName {
+  flex: 1;
+}
+.pickMenu [role='option'] i {
+  font-style: normal;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  color: var(--abi-200);
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* a phone: the list rises from the bottom as a sheet, over a dimmed page */
+@media (max-width: 639px) {
+  .pickDim {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: block;
+    background: rgb(5 7 26 / 0.6);
+  }
+  .pickMenu {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 71;
+    min-width: 0;
+    max-height: 70dvh;
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    animation: pickUp 220ms var(--ease-slide);
+  }
+  .pickTitle {
+    padding: 4px 10px 8px;
+    font-size: 0.86rem;
+    color: var(--cream);
+  }
+  .pickMenu [role='option'] {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+}
+@keyframes pickUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pickMenu,
+  .pick svg {
+    animation: none;
+    transition: none;
+  }
+}
+.reset {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--abi-300);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ─────────── the items: a card per category, a quiet row per item */
+
+.legend {
+  display: none;
+}
+@media (min-width: 640px) {
+  .legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: auto;
+    color: var(--c-label);
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .legend .hasIcon:not(:first-child) {
+    margin-inline-start: 6px;
+  }
+}
+/* the meal's categories. Phones: a sliding row in the top bar's own glass, just under the field and
+   the meals (their height is measured into --find-h). Wide: chips that wrap inside the board. */
+.catBar {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 60px + var(--find-h, 122px));
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  margin-inline: -16px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--hair);
+  transition: top 320ms var(--ease-slide);
+}
+:global(html):has(header[data-away]) .catBar {
+  top: var(--find-h, 122px);
+}
+@media (min-width: 640px) {
+  .catBar {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .catBar,
+  :global(html):has(header[data-away]) .catBar {
+    position: static;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 10px 0 0;
+    overflow: visible;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-top: 1px solid rgb(152 191 226 / 0.14);
+    transition: none;
+  }
+  .catBar .catChip {
+    min-height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catBar {
+    transition: none;
+  }
+}
+.catBar::-webkit-scrollbar {
+  display: none;
+}
+.catChip {
+  flex: none;
+  white-space: nowrap;
+}
+.catChip[aria-current] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+
+
+.cat {
+  border-radius: 18px;
+  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the board held over it */
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  overflow: hidden;
+}
+.catHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--hair);
+  background: var(--c-tint);
+}
+.catMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--ink) 26%, transparent);
+  color: color-mix(in oklab, var(--ink) 40%, #fff);
+}
+.catName {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: var(--cream);
+  scroll-margin-top: calc(env(safe-area-inset-top) + 60px + var(--find-h, 122px) + 72px);
+}
+@media (min-width: 1024px) {
+  .catName {
+    scroll-margin-top: 170px;
+  }
+}
+/* a narrow section: the keys keep their drawings and drop their words, so the name has room */
+@container stage (max-width: 639px) {
+  .keyWord {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.catMeta {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--c-label);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.catKeys {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.catKeys {
+  gap: 6px !important;
+}
+.catKeys button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.catKeys button[aria-pressed='true'] {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+}
+@media (hover: hover) {
+  .catKeys button:not([aria-pressed='true']):hover {
+    background: var(--c-raise);
+    color: var(--cream);
+  }
+}
+/* phones add from the key at the thumb */
+.wideKey {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  .wideKey {
+    display: inline-flex !important;
+  }
+}
+.emptyCat {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--abi-300);
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: start;
+  cursor: pointer;
+}
+.emptyCat b {
+  color: var(--cream);
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 36px 16px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.16);
+  color: var(--abi-200);
+  text-align: center;
+}
+.empty p {
+  max-width: 44ch;
+  margin: 0;
+  line-height: 1.9;
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-inline-end: 8px;
+  border-top: 1px solid var(--hair);
+  transition: background-color var(--t-fast);
+}
+.row:first-child {
+  border-top: 0;
+}
+.row[data-here] {
+  background: var(--c-raise);
+}
+.row[data-here]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 22px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.6);
+}
+@media (hover: hover) {
+  .row:hover {
+    background: var(--c-tint);
+  }
+}
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 7px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--ink, var(--abi-300)) 20%, transparent);
+  color: color-mix(in oklab, var(--ink, var(--abi-300)) 45%, #fff);
+}
+.thumb[data-pic] {
+  background: var(--c-raise-2);
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.name b {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--cream);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row[data-off] .name b,
+.row[data-off] .thumb {
+  opacity: 0.5;
+}
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+.sub:empty {
+  display: none;
+}
+.latin {
+  font-size: 0.74rem;
+  color: var(--c-label);
+  white-space: nowrap;
+}
+.sub em {
+  padding: 0 7px;
+  border-radius: 6px;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.7rem;
+  line-height: 1.7;
+  background: var(--c-raise);
+  color: var(--c-text-3);
+}
+.sub em[data-k='out'],
+.sub em[data-k='season'],
+.sub em[data-k='special'] {
+  background: color-mix(in oklab, var(--red) 16%, transparent);
+  color: var(--lit-red);
+}
+.sub em[data-k='pick'] {
+  background: color-mix(in oklab, var(--saffron) 16%, transparent);
+  color: var(--saffron);
+}
+.sub em[data-k='new'] {
+  background: color-mix(in oklab, var(--siniz) 30%, transparent);
+  color: var(--lit-teal);
+}
+/* how complete the guest's card is: a picture, a few words, a place on the map; lit when there,
+   faint and crossed when not (the legend above the list says which is which) */
+.has {
+  display: none;
+}
+.hasIcon {
+  flex: none;
+  color: var(--lit-teal);
+}
+.hasIcon:not([data-ok]) {
+  color: var(--c-label);
+}
+.hasCross {
+  stroke: color-mix(in oklab, var(--abi-300) 70%, transparent);
+}
+.price {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--cream);
+  font-weight: 800;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* no price yet is a gap to fill, not an error: a dashed slot, never the phone's red */
+.price[data-none] {
+  color: var(--abi-300);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+  border-radius: 10px;
+  outline: 1.5px dashed transparent;
+}
+@media (hover: hover) {
+  a.price {
+    text-decoration: underline dotted transparent;
+    text-underline-offset: 5px;
+  }
+  a.price:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (hover: hover) {
+  a.price:hover {
+    background: var(--c-raise-2);
+  }
+}
+/* the switch: on the menu or not (the counter's lever, as in «امروز») */
+.lever {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lever span {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--c-raise-3);
+  transition: background-color var(--t-fast);
+}
+.lever span::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--abi-300);
+  transition:
+    inset-inline-start var(--t-fast),
+    background-color var(--t-fast);
+}
+.lever[aria-checked='true'] span {
+  background: var(--siniz);
+}
+.lever[aria-checked='true'] span::after {
+  inset-inline-start: 21px;
+  background: var(--cream);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lever span,
+  .lever span::after {
+    transition: none;
+  }
+}
+.move {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+.move button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise-2);
+  color: var(--cream);
+  cursor: pointer;
+}
+.move button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.catList {
+  display: grid;
+  gap: 12px;
+}
+/* a very wide section: the categories two by two, so no line runs across empty space */
+@container stage (min-width: 1000px) {
+  .catList {
+    display: block;
+    columns: 2;
+    column-gap: 14px;
+  }
+  .catList > .cat {
+    break-inside: avoid;
+    margin-bottom: 14px;
+  }
+}
+
+/* a section wide enough: a column for each thing, under a quiet head */
+@container stage (min-width: 640px) {
+  .has {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    width: 84px;
+  }
+  .rowMain {
+    padding-inline-end: 0;
+  }
+  .row > .price,
+  .row > .move {
+    width: 112px;
+  }
+  .row > .move {
+    justify-content: center;
+  }
+}
+
+/* ─────────── the item page (its paper lives in ledger.module.css) */
+
+.editCol {
+  min-width: 0;
+}
+
+/* the key at the thumb (phones) */
+.fab {
+  position: fixed;
+  z-index: 29;
+  inset-inline-start: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.95rem;
+  box-shadow:
+    0 16px 32px -8px rgb(0 0 0 / 0.9),
+    0 4px 10px -2px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+}
+.fab span {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.fab:active {
+  transform: scale(0.95);
+}
+@media (min-width: 1024px) {
+  .fab {
+    display: none;
+  }
+}
+
+/* ─────────── meals and categories */
+
+.mealGrid {
+  display: grid;
+  gap: 12px;
+}
+@container stage (min-width: 900px) {
+  .mealGrid {
+    display: block;
+    columns: 2;
+    column-gap: 12px;
+  }
+  .mealGrid > .mealCol {
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+}
+.mealCol {
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  overflow: hidden;
+}
+.mealHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 56px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--hair);
+  background: var(--c-tint);
+}
+.mealHead h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.mealHead small {
+  color: var(--abi-300);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.mealHead .lineKey {
+  margin-inline-start: auto;
+}
+.mealHead .hours + .lineKey {
+  margin-inline-start: 0;
+}
+.mealHead .hours {
+  margin-inline-start: auto;
+}
+.hours {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--abi-300);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.timePick {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--abi-300);
+  font-weight: 900;
+  direction: ltr;
+}
+.hours[data-form] {
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+.hoursSave {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.catLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 4px 8px 4px 6px;
+  border-top: 1px solid var(--hair);
+}
+.catLineMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .catLineMain:hover {
+    background: var(--c-raise);
+  }
+}
+.mealHead + .catLine {
+  border-top: 0;
+}
+.catLine[data-off] .catLineName b {
+  color: var(--c-text-3);
+}
+.catLineName {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.catLineName b {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--cream);
+}
+.catLineName small {
+  color: var(--c-label);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.catLine .move button {
+  width: 36px;
+  height: 40px;
+  background: none;
+}
+.lineKey[aria-pressed='true'] {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+}
+.lineKey {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .lineKey:hover,
+  .catLine .move button:not(:disabled):hover {
+    background: var(--c-raise);
+    color: var(--cream);
+  }
+}
+.addLine {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  background: none;
+  color: var(--abi-300);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-align: start;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .addLine:hover {
+    background: var(--c-tint);
+    color: var(--cream);
+  }
+}
+
+/* ─────────── the flavour map: the guest's own map, for laying the menu out by hand */
+
+/* phones: the map, the item in hand riding at the bottom of the screen, then what has no place.
+   Wide: the map, and beside it the item in hand over what has no place. */
+.flavor {
+  display: grid;
+  gap: 12px;
+}
+@container stage (min-width: 760px) {
+  .flavor {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .flavor > .plotFrame {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .handSlot {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .flavor > .offMap {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+@container stage (max-width: 759px) {
+  .inHandNone {
+    display: none;
+  }
+  .handSlot {
+    position: sticky;
+    bottom: calc(env(safe-area-inset-bottom) + 84px);
+    z-index: 6;
+  }
+  .inHand {
+    box-shadow: 0 -10px 30px -8px rgb(0 0 0 / 0.7);
+  }
+}
+.handSlot:empty {
+  display: none;
+}
+.flavor[data-dragging] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* the map in its frame: «پرقدرت» above, «ملایم» below, «تلخ» at the start edge, «شیرین» at the end */
+.plotFrame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    '. top .'
+    'start plot end'
+    '. bottom .';
+  align-items: center;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--abi-200);
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.plotFrame > .plot {
+  grid-area: plot;
+}
+.axTop {
+  grid-area: top;
+}
+.axBottom {
+  grid-area: bottom;
+}
+.axStart {
+  grid-area: start;
+}
+.axEnd {
+  grid-area: end;
+}
+.plot {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  max-height: calc(100dvh - 170px);
+  border-radius: 22px;
+  background: radial-gradient(120% 90% at 50% 40%, color-mix(in oklab, var(--abi-800) 55%, var(--abi-950)), var(--abi-950));
+  box-shadow:
+    inset 0 0 0 1px var(--panel-edge),
+    0 18px 40px -26px rgb(0 0 0 / 0.9);
+  touch-action: none;
+  overflow: hidden;
+}
+@container stage (min-width: 760px) {
+  .plot {
+    aspect-ratio: 1.12;
+  }
+}
+/* an item in hand: the map shows it is ready to take a tap or a drop */
+.plot[data-armed],
+.plot[data-over] {
+  box-shadow:
+    inset 0 0 0 2px rgb(244 229 191 / 0.45),
+    0 18px 40px -26px rgb(0 0 0 / 0.9);
+}
+.plot[data-armed] {
+  cursor: crosshair;
+}
+.plotGrid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.plotGrid line {
+  stroke: rgb(255 255 255 / 0.06);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.plotGrid g[data-mid] line {
+  stroke: rgb(152 191 226 / 0.28);
+  stroke-dasharray: 4 4;
+}
+/* the four corners' names, as on the guest map, faint */
+.quad {
+  position: absolute;
+  color: rgb(152 191 226 / 0.42);
+  font-size: 0.74rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+.q1 {
+  top: 3%;
+  inset-inline-start: 10%;
+}
+.q2 {
+  top: 3%;
+  inset-inline-end: 10%;
+}
+.q3 {
+  bottom: 3%;
+  inset-inline-start: 10%;
+}
+.q4 {
+  bottom: 3%;
+  inset-inline-end: 10%;
+}
+.tickX,
+.tickY {
+  position: absolute;
+  color: rgb(152 191 226 / 0.55);
+  font-size: 0.64rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.tickX {
+  bottom: 1.2%;
+  translate: 50% 0;
+}
+.tickY {
+  inset-inline-start: 2.2%;
+  translate: 0 -50%;
+}
+/* where a dragged item would land: its cell, and the two lines through it */
+.spotCell {
+  position: absolute;
+  width: 8.4%;
+  height: 8.4%;
+  translate: 50% -50%;
+  border-radius: 8px;
+  background: rgb(244 229 191 / 0.12);
+  box-shadow: inset 0 0 0 1.5px rgb(244 229 191 / 0.55);
+  pointer-events: none;
+}
+.spotLineX,
+.spotLineY {
+  position: absolute;
+  background: rgb(244 229 191 / 0.22);
+  pointer-events: none;
+}
+.spotLineX {
+  inset-inline: 8%;
+  height: 1px;
+}
+.spotLineY {
+  top: 8%;
+  bottom: 8%;
+  width: 1px;
+  translate: 50% 0;
+}
+/* an item on the map: its drawing in a ring of its category's ink; its name when it is pointed at,
+   in hand or dragged */
+.pin {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  translate: 50% -50%;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.pinArt {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--abi-900) 80%, var(--ink, var(--abi-300)));
+  box-shadow:
+    0 0 0 2px var(--ink, var(--abi-300)),
+    0 4px 10px rgb(0 0 0 / 0.45);
+  color: var(--cream);
+  transition: transform var(--t-fast);
+}
+.pinArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.pin[data-off] .pinArt {
+  opacity: 0.45;
+}
+.pinName {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  inset-inline-start: 50%;
+  translate: 50% 0;
+  display: none;
+  gap: 1px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+.pinName b {
+  color: var(--abi-700);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.pin[aria-pressed='true'],
+.pin[data-drag] {
+  z-index: 4;
+}
+.pin[aria-pressed='true'] .pinArt,
+.pin[data-drag] .pinArt {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 8px 18px rgb(0 0 0 / 0.55);
+}
+.pin[aria-pressed='true'] .pinName,
+.pin[data-drag] .pinName,
+.pin:focus-visible .pinName {
+  display: grid;
+}
+.pin[data-drag] {
+  cursor: grabbing;
+}
+@media (hover: hover) {
+  .pin:hover {
+    z-index: 3;
+  }
+  .pin:hover .pinName {
+    display: grid;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinArt {
+    transition: none;
+  }
+}
+/* what is carried off the map or in from the list, under the hand */
+.ghost {
+  position: fixed;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  translate: -50% -120%;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-weight: 900;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+
+/* the item in hand: a night card, its numbers stepped one by one */
+.inHand {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--abi-900);
+  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.22);
+  color: var(--cream);
+}
+.inHandHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.inHandHead > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.inHandHead b {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.inHandHead small {
+  color: var(--abi-300);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.inHandX {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  color: var(--abi-200);
+  cursor: pointer;
+}
+.stepper {
+  display: grid;
+  grid-template-columns: 1fr 44px 70px 44px;
+  align-items: center;
+  gap: 6px;
+}
+.stepLabel {
+  display: grid;
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+.stepLabel small {
+  color: var(--abi-300);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.stepper button {
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.stepper b {
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.stepper b small {
+  color: var(--abi-300);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.inHandCall,
+.inHandNone {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.85;
+}
+.inHandCall {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(244 229 191 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(244 229 191 / 0.3);
+  color: var(--cream);
+  font-weight: 800;
+  text-align: center;
+}
+.inHandNone {
+  padding: 14px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.2);
+  color: var(--abi-200);
+}
+.inHandKeys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.inHandKeys button,
+.inHandMid {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.inHandKeys button[data-quiet],
+.inHandMid {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+  color: var(--abi-100);
+}
+
+/* what has no place yet: a tray to drag from, and to drop onto to take an item off the map */
+.offMap {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  transition:
+    box-shadow var(--t-fast),
+    background-color var(--t-fast);
+}
+.offMap[data-target] {
+  outline: 2px dashed rgb(152 191 226 / 0.45);
+  outline-offset: -6px;
+}
+.offMap[data-over] {
+  background: linear-gradient(color-mix(in oklab, var(--red) 14%, transparent), color-mix(in oklab, var(--red) 14%, transparent)), var(--c-item);
+  outline-color: var(--red-lit);
+}
+.offMap h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.offMap h3 i {
+  font-style: normal;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  color: var(--abi-300);
+  font-size: 0.76rem;
+}
+.offMap p {
+  margin: 0;
+  color: var(--abi-300);
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+.offDrop {
+  padding: 18px 10px;
+  text-align: center;
+  font-weight: 800;
+}
+.offList {
+  display: grid;
+  gap: 4px;
+}
+.offList button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 2px 4px 2px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-tint);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.86rem;
+  text-align: start;
+  cursor: grab;
+}
+.offList button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.offList .thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.offList button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.offList button[data-carried] {
+  opacity: 0.35;
+}
+.grip {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--abi-300);
+  touch-action: none;
+}
+@media (hover: hover) {
+  .offList button:not([aria-pressed='true']):hover {
+    background: var(--c-raise-2);
+  }
+}
+
+/* ─────────── the seasonal calendar */
+
+.year {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  overflow-x: auto;
+}
+.yearHead,
+.lane {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) repeat(12, minmax(44px, 1fr));
+  align-items: center;
+  gap: 0 2px;
+  min-width: 720px;
+}
+.yearHead span {
+  padding: 4px 0;
+  border-radius: 8px;
+  color: var(--abi-300);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-align: center;
+}
+.yearHead span[data-now] {
+  background: var(--c-raise-2);
+  color: var(--cream);
+}
+.lanes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lane {
+  min-height: 52px;
+  border-top: 1px solid var(--hair);
+}
+.laneName {
+  grid-column: 1;
+  display: grid;
+  min-height: 48px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.laneName b {
+  font-size: 0.9rem;
+}
+.laneName small {
+  color: var(--abi-300);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.laneName em {
+  font-style: normal;
+}
+.laneName em[data-phase='live'] {
+  color: var(--lit-teal);
+}
+.laneName em[data-phase='soon'] {
+  color: var(--saffron);
+}
+@media (hover: hover) {
+  .laneName:hover {
+    background: var(--c-raise);
+  }
+}
+.laneBar {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  overflow: hidden;
+  min-height: 14px;
+  align-self: center;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 25%, transparent);
+  font-size: 0;
+}
+.laneNone {
+  grid-column: 2 / -1;
+  color: var(--abi-300);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding-inline: 8px;
+}
+
+/* a phone: the calendar becomes a plain list (the dates are written under each name) */
+@container stage (max-width: 639px) {
+  .year {
+    overflow: visible;
+  }
+  .yearHead {
+    display: none;
+  }
+  .lane {
+    display: block;
+    min-width: 0;
+  }
+  .lanes .lane:first-child {
+    border-top: 0;
+  }
+  .laneBar,
+  .laneNone {
+    display: none;
+  }
+}
+
+/* ─────────── the marks */
+
+.marks {
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  overflow: hidden;
+}
+.marksHead,
+.markRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 64px 56px;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 8px;
+}
+.marksHead {
+  min-height: 40px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--c-label);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.marksHead span:nth-child(n + 2) {
+  text-align: center;
+}
+.marksList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.markRow {
+  min-height: 60px;
+  border-top: 1px solid var(--hair);
+}
+.markRow:first-child {
+  border-top: 0;
+}
+.markRow[data-off] .markName b {
+  opacity: 0.5;
+}
+.markName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.markName > span:last-child {
+  min-width: 0;
+  display: grid;
+}
+.markName b {
+  overflow: hidden;
+  color: var(--cream);
+  font-size: 0.92rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.markName small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-label);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.markCell {
+  display: grid;
+  place-items: center;
+  color: var(--c-label);
+}
+/* «ویژه» is the menu's red stamp (design-language: the phone's red) */
+.special {
+  padding: 0 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--red) 16%, transparent);
+  color: var(--lit-red);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+
+/* ─────────── the signboard */
+
+.signGrid {
+  display: grid;
+  gap: 10px;
+}
+@container stage (min-width: 640px) {
+  .signGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.signCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.signCard h3 {
+  margin: 0;
+  color: var(--abi-300);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.signCard p {
+  margin: 0;
+  color: var(--cream);
+  font-weight: 700;
+  line-height: 1.8;
+}
+.signCard a {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.3);
+  color: var(--abi-200);
+  font-weight: 800;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.signCard small {
+  color: var(--abi-300);
+  font-size: 0.78rem;
+}
+
+/* ─────────── the choices' shelf: the jars as a list, the open jar on the receipt's paper */
+
+.jars {
+  display: grid;
+  gap: 12px;
+}
+@container stage (min-width: 760px) {
+  .jars {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.jarList {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.jarNew {
+  min-height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.jarCard {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.jarCard b {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+.jarCard span {
+  overflow: hidden;
+  color: var(--abi-200);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.jarCard small {
+  color: var(--c-label);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.jarCard[aria-current] {
+  background: var(--c-raise-2);
+}
+.jarCard[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 50%;
+  width: 3px;
+  height: 22px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.6);
+}
+@media (hover: hover) {
+  .jarCard:hover {
+    background: var(--c-raise);
+  }
+}
+.jarPaper {
+  container: jar / inline-size;
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--abi-900) 45%, var(--abi-950));
+  box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
+  color: var(--cream);
+}
+.jarHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.jarHead h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+}
+.jarBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.optBlock {
+  display: grid;
+  gap: 8px;
+}
+.optTitle {
+  margin: 0;
+  font-weight: 900;
+  font-size: 0.92rem;
+}
+.optLock {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--c-raise);
+  color: var(--abi-300);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.optList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* one option: its place (the first is the default), its name, what it adds or takes off, its keys */
+.optRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--abi-900) 70%, var(--abi-950));
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+}
+.optRow[data-default] {
+  box-shadow: inset 0 0 0 1.5px var(--abi-300);
+}
+.optMark {
+  justify-self: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--c-raise);
+  color: var(--abi-300);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+.optRow[data-default] .optMark {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.optPrice {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.optSign {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--c-raise);
+}
+.optSign button {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--abi-100);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.optSign button[aria-checked='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.optSign button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.optMoney {
+  flex: 1;
+  min-width: 120px;
+}
+.optKeys {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.optKeys button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--c-raise);
+  color: var(--cream);
+  cursor: pointer;
+}
+.optKeys button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@container jar (min-width: 760px) {
+  .optRow {
+    grid-template-columns: 64px minmax(0, 1fr) auto auto;
+  }
+  .optPrice,
+  .optKeys {
+    grid-column: auto;
+    grid-row: 1;
+  }
+  .optMoney {
+    width: 140px;
+    flex: none;
+  }
+}
+.optAdd {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.35);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.jarUsers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jarUsers button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.jarBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+.jarBar > span {
+  flex: 1;
+  min-width: 140px;
+  color: var(--abi-300);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.jarBar > span[data-warn] {
+  color: var(--red-lit);
+}
+.jarDelete {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--red-lit);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+/* ─────────── the item page: a wide screen gives it the whole room, side menu and all, so nothing else asks for attention */
+@media (min-width: 1024px) {
+  .room[data-open] .side {
+    display: none;
+  }
+  .room[data-open] .editCol {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ─────────── the signboard, written in place */
+.signSwitch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 6px 6px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.signSwitch > span:first-child {
+  flex: 1;
+  display: grid;
+}
+.signSwitch b {
+  font-weight: 900;
+}
+.signSwitch small {
+  color: var(--abi-300);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.signSwitch .lever {
+  pointer-events: none;
+}
+.signSwitch[aria-checked='true'] .lever span {
+  background: var(--siniz);
+}
+.signSwitch[aria-checked='true'] .lever span::after {
+  inset-inline-start: 21px;
+  background: var(--cream);
+}
+.signField {
+  display: grid;
+  gap: 6px;
+}
+.signField input,
+.signField textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  resize: vertical;
+}
+.signField input::placeholder,
+.signField textarea::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.signField input:focus,
+.signField textarea:focus {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 1px;
+}
+.signField small {
+  color: var(--c-label);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.signSave {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.signSave:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.signCard .signLock {
+  margin: 0;
+  color: var(--abi-300);
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+}
+
+/* a narrow shelf (a phone): each option on three short lines, its name across the row, its price
+   under it and its keys at the end, so the name is never squeezed */
+@container jar (max-width: 519px) {
+  .optRow {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .optMark {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .optRow > input {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .optPrice {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .optKeys {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
+
+/* a form's slot that opens the counter's own list (the item's category, a category's meal) */
+.dropField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--c-line-strong);
+  border-radius: 16px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.dropField em {
+  font-style: normal;
+}
+.dropField svg {
+  flex: none;
+  color: var(--abi-300);
+  transition: transform var(--t-fast);
+}
+.dropField[aria-expanded='true'] {
+  border-color: var(--abi-300);
+  background: var(--c-raise-2);
+}
+.dropField[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.dropField[data-small] {
+  width: auto;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 10px;
+  gap: 4px;
+  border-radius: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.pickWrap[data-look='field'] {
+  width: 100%;
+}
+.timePick .pickWrap[data-look='field'] {
+  width: auto;
+}
+.pickMenu[data-small] {
+  min-width: 120px;
+  max-height: min(46vh, 320px);
+}
+/* the signboard's cards: the key that saves sits at the foot of each, level across a row */
+.signCard > button[type='submit'] {
+  align-self: flex-start;
+  margin-top: auto;
+}
+/* the seasonal calendar: this month as a faint column through every lane */
+.yearHead span[data-now] {
+  box-shadow: 0 0 0 1px rgb(152 191 226 / 0.3);
+}
+
+/* a smaller map (a tablet or a phone): smaller drawings, so neighbours and the edge numbers stay clear */
+@container stage (max-width: 1000px) {
+  .pin {
+    width: 36px;
+    height: 36px;
+  }
+  .pinArt {
+    width: 28px;
+    height: 28px;
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
+import { og } from '@/lib/seo'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 
 export const revalidate = 300
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   title: 'نظر بده',
   description: 'نظرسنجی‌های کوتاه کافه آبی و پیام صوتی برای ما.',
   alternates: { canonical: '/surveys' },
+  openGraph: og('/surveys'),
 }
 
 export default async function SurveysPage() {
@@ -26,7 +28,7 @@ export default async function SurveysPage() {
       </header>
 
       {surveys.length > 0 ? (
-        <ol style={{ listStyle: 'none', display: 'grid', gap: 'var(--s2)' }}>
+        <ol style={{ listStyle: 'none', display: 'grid', gap: 'var(--s2)' }} data-reveal-kids>
           {surveys.map((s, i) => (
             <li key={s.id}>
               <Link

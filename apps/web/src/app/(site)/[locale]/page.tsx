@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/persian'
+import { og } from '@/lib/seo'
 import { PostCard } from '@/modules/content/components/PostCard'
 import { getPosts } from '@/modules/content/queries'
 import { EMBLEM_ART } from '@/modules/menu/constants'
@@ -10,15 +10,23 @@ import { SeasonFeature, type SeasonPick } from '@/modules/menu/components/Season
 import { getMenu, type MenuItemVM } from '@/modules/menu/queries'
 import { Gramophone } from '@/modules/music/components/Gramophone'
 import { getRecords } from '@/modules/music/queries'
-import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { SpotlightWall } from '@/modules/site/components/SpotlightWall'
 import { HarborHero } from '@/modules/site/components/HarborHero'
+import { daypartNow } from '@/modules/site/daypart'
 import { HomeFlow } from '@/modules/site/components/HomeFlow'
+import { HomeInstall } from '@/modules/site/components/HomeInstall'
+import { InstagramShelf } from '@/modules/site/components/InstagramShelf'
+import { getInstagramProfile } from '@/modules/site/instagram'
+import { getInstagramFeed } from '@/modules/site/instagramFeed'
+import { INSTAGRAM_SAMPLE } from '@/modules/site/instagramSample'
 import { getHomePage, getSiteSettings } from '@/modules/site/queries'
 import { homeOrder } from '@/modules/site/sections'
+import { HomeAsk } from '@/modules/surveys/components/HomeAsk'
 import { getOpenSurveys } from '@/modules/surveys/queries'
-import { VoiceLine } from '@/modules/voices/components/VoiceLine'
-import { getPublicVoices } from '@/modules/voices/queries'
+import { offSections } from '@/modules/engine/server'
+import type { SectionId } from '@/modules/engine/sections'
+import { PhoneCorner } from '@/modules/voices/components/PhoneCorner'
+import { countPublicVoices, getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
 import styles from './home.module.css'
@@ -26,20 +34,25 @@ import styles from './home.module.css'
 export const revalidate = 600
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { alternates: { canonical: '/' } }
+  return { alternates: { canonical: '/' }, openGraph: og('/') }
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  const [home, site, menu, posts, voices, surveys, records] = await Promise.all([
+  const [home, site, menu, posts, voices, shelf, surveys, records, off] = await Promise.all([
     getHomePage(locale),
     getSiteSettings(locale),
     getMenu(locale),
     getPosts({ limit: 3 }),
-    getPublicVoices({ limit: 3 }),
+    getPublicVoices({ limit: 12 }),
+    countPublicVoices(),
     getOpenSurveys(),
     getRecords(locale),
+    offSections(),
   ])
+  // sections switched off in «موتورخانه» leave the home page too
+  const isOn = (id: SectionId) => !off.includes(id)
+  const [igFeed, igProfile] = isOn('instagram') && site.instagram ? await Promise.all([getInstagramFeed(), getInstagramProfile(site.instagram)]) : [null, null]
 
   const allItems = menu.categories.flatMap((c) => c.items.map((i) => ({ ...i, emblem: c.emblem, category: c.title })))
   const chosenIds = (home.featuredItems ?? []).map((i) => String(i && typeof i === 'object' ? i.id : i))
@@ -71,9 +84,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     season: it.season!,
   }))
   const chosenPosts = (home.featuredPosts ?? []).filter((p): p is Post => Boolean(p) && typeof p === 'object')
-  const journal = (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3)
-  const invitedSurvey =
-    (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
+  const journal = isOn('journal') ? (chosenPosts.length ? chosenPosts : (posts.docs as Post[])).slice(0, 3) : []
+  const invitedSurvey = !isOn('surveys')
+    ? undefined
+    : (home.survey && typeof home.survey === 'object' && surveys.find((s) => s.id === String((home.survey as { id: number }).id))) || surveys[0]
 
   // No preload hint for the hero drawing: the <img> is in the first HTML with fetchPriority=high,
   // and a hint here would ride along every prefetch of «/» and make every page download it.
@@ -81,7 +95,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       {/* 1 · The door */}
-      <HarborHero headline={home.headline || 'آبی منتظرته'} lede={home.lede} note={home.announcement} />
+      <HarborHero headline={home.headline || 'آبی منتظرته'} place={`کافه هنری در ${site.city || 'بوشهر'}`} lede={home.lede} note={home.announcement} initialPart={daypartNow()} />
 
       {/* Everything below the door, in the order «صفحه اول» chose (the numbers are the default order) */}
       <HomeFlow order={homeOrder(home.sections)} className={styles.flow}>
@@ -89,7 +103,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* 2 · Today's picks: seasonal items as compact night-blue cards under the title, then the
           day's choices as the menu's own cards (the hero stays the only full-width moment) */}
       <section data-slot="today" className={styles.today} aria-labelledby="today-title">
-        <div className="wrap">
+        <div className="wrap" data-reveal>
           <header className={styles.head}>
             <div className={styles.headText}>
               <p className="kicker">پیشنهاد امروز</p>
@@ -113,8 +127,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* 3 · The gramophone */}
+      {isOn('music') && (
       <section data-slot="music" id="music" className={styles.music} aria-labelledby="music-title">
-        <div className={`wrap ${styles.musicWrap}`}>
+        <div className={`wrap ${styles.musicWrap}`} data-reveal>
           <header className={styles.musicHead}>
             <p className={styles.musicKicker}>گرامافون آبی</p>
             <h2 id="music-title" className={`display ${styles.musicTitle}`}>
@@ -127,10 +142,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {records.length > 0 ? <Gramophone records={records} /> : <p className={styles.musicEmpty}>صفحه‌های آبی به‌زودی می‌رسند.</p>}
         </div>
       </section>
+      )}
 
       {/* 4 · Light the wall */}
       <section data-slot="wall" className={styles.wallSection} aria-labelledby="wall-title">
-        <div className={`wrap ${styles.wallGrid}`}>
+        <div className={`wrap ${styles.wallGrid}`} data-reveal-kids>
           <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نه پرتره رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
             <p className={styles.wallKicker}>روی دیوار</p>
@@ -139,54 +155,50 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </h2>
             {home.wallText && <p className={styles.wallBody}>{home.wallText}</p>}
             {home.wallArtist && <p className={styles.wallArtist}>{home.wallArtist}</p>}
+            {isOn('journal') && (
             <Link
               href={home.wallLink && typeof home.wallLink === 'object' && home.wallLink.slug ? `/journal/${home.wallLink.slug}` : '/journal/category/artists'}
               className="btn btn--cream"
             >
               هنرمندان آبی <span className="arrow arrow--fwd" aria-hidden="true" />
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 5 · The red phone */}
-      <section data-slot="phone" className={styles.phone} aria-labelledby="phone-title">
-        <div className={`wrap ${styles.phoneGrid}`}>
-          <div className={styles.phoneArt}>
-            <Image src="/brand/art/phone.webp" alt="تلفن قرمز قدیمی روی میز چوبی" width={600} height={600} sizes="(min-width: 960px) 32vw, 80vw" />
-          </div>
-          <div className={styles.phoneText}>
-            <p className="kicker">تلفن قرمز</p>
-            <h2 id="phone-title" className={styles.h2}>
-              یک پیام برای آبی بگذار
-            </h2>
-            <p className={styles.phoneLede}>
-              از حالت، از یک خاطره، یا از چیزی که دوست داری به ما بگویی. همه را می‌شنویم؛ اگر خودت بخواهی، صدایت در «صداهای آبی» می‌ماند.
-            </p>
-            <div className={styles.phoneCtas}>
-              <Link href="/voices/record" className="btn btn--red btn--big">
-                پیام صوتی بگذار
-              </Link>
-              <Link href="/voices" className="link-ink">
-                صداهای آبی را بشنو
-              </Link>
-            </div>
-            {voices.length > 0 && (
-              <div className={styles.phoneVoices}>
-                {voices.map((v, i) => (
-                  <VoiceLine key={v.id} voice={v} index={i} compact />
-                ))}
-              </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* 6 · Journal */}
+      {/* 5 · The phone corner: a guest on the line to hear, an empty chair to answer from */}
+      {isOn('voices') && (
+      <section data-slot="phone" className={styles.phone} aria-labelledby="phone-title">
+        <div className="wrap">
+          <header className={styles.head}>
+            <div className={styles.headText}>
+              <p className="kicker">صداهای آبی</p>
+              <h2 id="phone-title" className={`display ${styles.h2}`}>
+                یک نفر پشت خط است
+              </h2>
+              <p className={styles.phoneLede}>مهمان‌های آبی اینجا از دلشان گفته‌اند. گوشی را بردار و گوش کن؛ بعد اگر خواستی، تو هم چیزی بگو.</p>
+            </div>
+          </header>
+          <PhoneCorner voices={voices} total={shelf} />
+        </div>
+      </section>
+      )}
+
+      {/* 6 · The café's latest Instagram posts, from our own shelf (modules/site/instagramFeed.ts) */}
+      {isOn('instagram') && site.instagram && (
+        <section data-slot="instagram" className={styles.instagram} aria-labelledby="instagram-title">
+          <div className="wrap" data-reveal>
+            <InstagramShelf handle={site.instagram} feed={igFeed ?? INSTAGRAM_SAMPLE} profile={igProfile} titleId="instagram-title" />
+          </div>
+        </section>
+      )}
+
+      {/* 7 · Journal */}
       {journal.length > 0 && (
         <section data-slot="journal" className={styles.journal} aria-labelledby="journal-title">
           <div className="wrap">
-            <header className={styles.head}>
+            <header className={styles.head} data-reveal>
               <div>
                 <p className="kicker">مجله</p>
                 <h2 id="journal-title" className={styles.h2}>
@@ -197,49 +209,29 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 همه نوشته‌ها
               </Link>
             </header>
-            <div className={styles.journalGrid}>
-              {journal.map((p) => (
-                <PostCard key={p.id} post={p} />
+            <div className={styles.journalGrid} data-reveal-kids>
+              {journal.map((p, i) => (
+                <PostCard key={p.id} post={p} variant={i === 0 ? 'default' : 'row'} />
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* 7 · Visit + survey */}
-      <section data-slot="visit" className={styles.visit} aria-labelledby="visit-title">
-        <div className={`wrap ${styles.visitGrid}`}>
-          <div className={styles.visitCard}>
-            <p className={styles.visitKicker}>سر بزنید</p>
-            <h2 id="visit-title" className={styles.visitTitle}>
-              {site.name}، {site.city}
-            </h2>
-            {site.address && <p>{site.address}</p>}
-            <OpeningHours hours={site.hours ?? []} />
-            <div className={styles.visitLinks}>
-              {site.mapUrl && (
-                <a href={site.mapUrl} className="btn btn--cream" rel="noopener" target="_blank">
-                  مسیر روی نقشه
-                </a>
-              )}
-              {site.instagram && (
-                <a href={`https://instagram.com/${site.instagram}`} className="btn btn--ghost-light" rel="noopener" target="_blank">
-                  <span className="latin">@{site.instagram}</span>
-                </a>
-              )}
-            </div>
+      {/* 8 · Your say: «صندوق نظر آبی», a slip for each way to tell the café something (the
+          address and hours live in the footer and the café's schema on every page) */}
+      {(invitedSurvey || isOn('voices') || site.instagram || site.mapUrl || site.profiles?.length) && (
+        <section data-slot="visit" className={styles.visit} aria-labelledby="ask-title">
+          <div className="wrap" data-reveal>
+            <HomeAsk survey={invitedSurvey} voices={isOn('voices')} site={site} titleId="ask-title" />
           </div>
-          <div className={styles.surveyCard}>
-            <p className="kicker">نظرت را بگو</p>
-            <h2 className={styles.surveyTitle}>{invitedSurvey ? invitedSurvey.title : 'به آبی بگو'}</h2>
-            <p>{invitedSurvey?.intro ?? 'نظرت را با یک پیام صوتی کوتاه برای ما بفرست.'}</p>
-            <Link href={invitedSurvey ? `/surveys/${invitedSurvey.slug}` : '/voices/record'} className="btn">
-              {invitedSurvey ? 'شروع؛ کمتر از یک دقیقه' : 'پیام صوتی'}
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
       </HomeFlow>
+
+      {/* Last, just above the footer and outside the chosen order: Abi as an app on the guest's
+          own phone (the steps differ per phone; opened as the app, it is not there) */}
+      <HomeInstall />
     </>
   )
 }

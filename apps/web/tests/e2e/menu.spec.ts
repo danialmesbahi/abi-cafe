@@ -16,7 +16,10 @@ test.describe('QR → menu', () => {
   test('coaster rail jumps to a section and marks it current', async ({ page }) => {
     await page.goto('/menu')
     const rail = page.getByRole('navigation', { name: 'دسته‌های منو' })
-    const tea = rail.getByRole('link', { name: 'چای', exact: true })
+    // with the kitchen's meals on, the café's categories open under «کافه»
+    const cafe = page.getByRole('group', { name: 'وعده‌ها' }).getByRole('button', { name: /کافه/ })
+    if (await cafe.count()) await cafe.click()
+    const tea = rail.getByRole('link', { name: /^چای\s/ })
     await tea.click()
     await expect(tea).toHaveAttribute('aria-current', 'true')
     await expect(page.locator('#cat-tea')).toBeInViewport({ ratio: 0.1 })
@@ -39,9 +42,29 @@ test.describe('QR → menu', () => {
     await expect(page.getByRole('dialog')).toBeHidden()
   })
 
+  test('closing a popup leaves the page where it was, even after a jump to a category (#tea)', async ({ page }) => {
+    await page.goto('/menu#tea')
+    const open = page.locator(card('latte'))
+    await open.scrollIntoViewIfNeeded()
+    const y = await page.evaluate(() => scrollY)
+    for (const close of ['Escape', 'back'] as const) {
+      await open.click()
+      await expect(page.getByRole('dialog', { name: 'لته کلاسیک' })).toBeVisible()
+      if (close === 'back') await page.goBack()
+      else await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+      // stepping back onto «#tea» once carried the page off to the tea
+      await page.waitForTimeout(800)
+      expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(4)
+    }
+  })
+
   test('Persian-aware search finds items across spelling variants and handles no results', async ({ page }) => {
     await page.goto('/menu')
     await expect(page.getByText(/بخیر/).first()).toBeVisible() // the greeting is set once the page is interactive
+    // beside the meals on a phone the search is a key that opens the field in the meals' place
+    const key = page.getByRole('button', { name: 'باز کردن جستجو' })
+    if (await key.isVisible()) await key.click()
     const box = page.getByRole('searchbox', { name: 'جستجو در منو' })
     const results = page.getByRole('region', { name: 'نتیجه جستجو' })
     await box.fill('لته') // matches لته, آیس لته
@@ -49,73 +72,251 @@ test.describe('QR → menu', () => {
     await expect(results.locator(card('iced-latte'))).toBeVisible()
     await box.fill('چاي') // Arabic yeh must still match «چای»
     await expect(results.locator(card('black-tea'))).toBeVisible()
-    await box.fill('پیتزا')
+    await box.fill('همبرگر')
     await expect(page.getByText('در منو نیست')).toBeVisible()
   })
 
-  test('the die opens a real item', async ({ page }) => {
+  test('the table follows the hour: navy at night, and the hour’s own greeting', async ({ page }) => {
+    await page.goto('/menu?hour=night')
+    await expect(page.getByText('شب بخیر')).toBeVisible()
+    await expect(page.locator('header[data-part="night"]')).toBeVisible()
+    await page.goto('/menu?hour=evening')
+    await expect(page.getByText('عصر بخیر')).toBeVisible()
+  })
+
+  test('a seasonal drink sits in its own quiet line and opens', async ({ page }) => {
     await page.goto('/menu')
-    await page.getByRole('button', { name: 'انتخاب با تاس' }).click()
+    const line = page.getByRole('region', { name: 'فقط این فصل' })
+    test.skip((await line.count()) === 0, 'no seasonal item today')
+    await line.getByRole('button').first().click()
     await expect(page.getByRole('dialog')).toBeVisible()
+  })
+
+  test('the die shows its pick on a card, and the card opens the item', async ({ page }) => {
+    await page.goto('/menu')
+    await expect(page.getByText(/بخیر/).first()).toBeVisible() // interactive before the die is thrown
+    await page.getByRole('button', { name: 'انتخاب با تاس' }).first().click()
+    const card = page.getByRole('dialog', { name: /^تاس:/ })
+    await expect(card).toBeVisible()
+    await card.getByRole('button', { name: 'ببینمش' }).click()
     await expect(page).toHaveURL(/\?item=/)
+  })
+
+  test('the die throws again with something new, and the phone’s back closes only its card', async ({ page }) => {
+    await page.goto('/menu')
+    await expect(page.getByText(/بخیر/).first()).toBeVisible()
+    await page.getByRole('button', { name: 'انتخاب با تاس' }).first().click()
+    const card = page.getByRole('dialog', { name: /^تاس:/ })
+    const again = card.getByRole('button', { name: 'یه تاس دیگه' }).last()
+    await expect(again).toBeEnabled() // the dice have stopped
+    const first = await card.getAttribute('aria-label')
+    await again.click()
+    await expect(again).toBeEnabled()
+    expect(await card.getAttribute('aria-label')).not.toBe(first)
+    await page.goBack()
+    await expect(card).toBeHidden()
+    await expect(page).toHaveURL(/\/menu$/)
+  })
+})
+
+test.describe('this hour', () => {
+  test('the hour’s drinks are the menu’s own cards: + puts one on the tray, the card opens it', async ({ page }) => {
+    await page.goto('/menu?hour=noon')
+    const shelf = page.locator('section[aria-labelledby="picks-title"]')
+    await expect(shelf.getByRole('heading', { level: 2, name: 'پیشنهاد این ساعت' })).toBeVisible()
+    await expect(shelf).toContainText('تا ساعت ۴ عصر')
+    const picks = shelf.locator('article[data-pick]')
+    await expect(picks.first()).toBeVisible()
+
+    // a drink with versions asks first, in a small card risen from its + key
+    const plain = picks.filter({ has: page.getByRole('button', { name: /^افزودن .* به سینی$/ }) })
+    const card = (await plain.count()) ? plain.first() : picks.first()
+    const slug = (await card.getAttribute('data-pick'))!
+    await card.locator('[data-key]').click()
+    const pop = page.getByRole('dialog', { name: /^انتخاب‌های / })
+    if (await pop.isVisible()) await pop.getByRole('button', { name: /روی سینی/ }).click()
+    await expect(page.getByRole('status')).toContainText('روی سینی رفت')
+    // a shelf card keeps its + (no − count +, too narrow beside the price), the count worn on it
+    await expect(shelf.locator(`article[data-pick="${slug}"]`).getByRole('group')).toHaveCount(0)
+    await expect(shelf.locator(`article[data-pick="${slug}"] [data-key]`)).toContainText('۱')
+
+    await shelf.locator(`article[data-pick="${slug}"] button[aria-haspopup="dialog"]`).click()
+    await expect(page).toHaveURL(new RegExp(`item=${slug}`))
+    await expect(page.getByRole('dialog').first()).toBeVisible()
   })
 })
 
 test.describe('the tray', () => {
   test('add from a card and from an item card, change quantity, show the barista, survives reload', async ({ page }) => {
     await page.goto('/menu')
+    // on a phone the tray is a key on the dock, there but asleep while empty; on a desktop a bar that hides
     const tray = page.locator('#abi-tray button')
-    await expect(tray).toBeHidden()
+    await expect(tray).toBeDisabled()
 
-    await page.getByRole('button', { name: 'افزودن آمریکانو به سینی' }).click()
-    await expect(page.getByRole('status')).toContainText('آمریکانو روی سینی رفت')
+    // the category's own cards (the hour's shelf may hold the same drinks: those are data-pick)
+    const cards = page.locator('article[data-slug]')
+    await cards.getByRole('button', { name: 'افزودن هات چاکلت به سینی' }).click()
+    await expect(page.getByRole('status')).toContainText('هات چاکلت روی سینی رفت')
     await expect(tray).toBeVisible()
+    await expect(tray).toBeEnabled()
 
-    // A drink with versions asks which one first.
-    await page.getByRole('button', { name: 'انتخاب نسخه اسپرسو' }).click()
-    const sheet = page.getByRole('dialog', { name: 'اسپرسو' })
-    await sheet.getByRole('radio', { name: '۵۰/۵۰' }).click()
-    await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
-    await expect(sheet).toBeHidden()
+    // A drink with choices asks first, in a small card risen from its + key.
+    await cards.getByRole('button', { name: 'انتخاب‌های اسپرسو' }).click()
+    const pop = page.getByRole('dialog', { name: 'انتخاب‌های اسپرسو' })
+    await expect(pop).toBeVisible()
+    await expect(pop.getByRole('button', { name: '۱۰۰ عربیکا' })).toHaveAttribute('aria-pressed', 'true')
+    await pop.getByRole('button', { name: '۳۰/۷۰ روبوستا، دبل' }).click()
+    await expect(pop.getByRole('button', { name: '۳۰/۷۰ روبوستا، دبل' })).toHaveAttribute('aria-pressed', 'true')
+    await pop.getByRole('button', { name: /روی سینی/ }).click()
+    await expect(pop).toBeHidden()
+    await expect(page.getByRole('status')).toContainText('اسپرسو (۳۰/۷۰ روبوستا، دبل) روی سینی رفت')
 
     await page.reload()
     await tray.click()
     const dlg = page.getByRole('dialog', { name: 'سینی' })
-    await expect(dlg.getByText('آمریکانو')).toBeVisible()
-    await expect(dlg.getByText('۵۰/۵۰')).toBeVisible()
-    await dlg.getByRole('group', { name: 'تعداد آمریکانو' }).getByRole('button', { name: 'یکی بیشتر' }).click()
-    await expect(dlg.getByRole('group', { name: 'تعداد آمریکانو' })).toContainText('۲')
+    await expect(dlg.getByText('هات چاکلت')).toBeVisible()
+    await expect(dlg.getByText('۳۰/۷۰ روبوستا، دبل')).toBeVisible()
+    await dlg.getByRole('group', { name: 'تعداد هات چاکلت' }).getByRole('button', { name: 'یکی بیشتر' }).click()
+    await expect(dlg.getByRole('group', { name: 'تعداد هات چاکلت' })).toContainText('۲')
 
     await dlg.getByRole('button', { name: 'نشان دادن به باریستا' }).click()
     await expect(dlg.getByText('سلام! لطفاً این‌ها را برای ما آماده کنید:')).toBeVisible()
     await dlg.getByRole('button', { name: 'بازگشت به سینی' }).click()
     await dlg.getByRole('button', { name: 'خالی کردن سینی' }).click()
     await expect(dlg).toBeHidden()
-    await expect(tray).toBeHidden()
+    await expect(tray).toBeDisabled()
   })
 })
 
-test.describe('flavour map', () => {
-  test('switch view, move the pin with the keyboard, open a drink from the map', async ({ page }) => {
-    await page.goto('/menu')
-    await page.getByRole('button', { name: 'نقشه طعم' }).click()
-    await expect(page.getByRole('heading', { name: 'نقشه طعم' })).toBeVisible()
-    // every drawing on the map really loads (a broken image URL only shows up in a production build)
-    await expect
-      .poll(async () => page.locator('button[data-token] img').evaluateAll((imgs) => (imgs as HTMLImageElement[]).filter((i) => !(i.complete && i.naturalWidth > 0)).length))
-      .toBe(0)
-    const near = page.locator('[aria-live="polite"]', { hasText: 'نزدیک به سلیقه تو' })
-    const before = await near.innerText()
+test.describe('the item sheet', () => {
+  test('lists every choice, picks nothing for the guest, and adds nothing until all are picked', async ({ page }) => {
+    await page.goto('/menu?item=iced-latte')
+    const sheet = page.getByRole('dialog', { name: 'آیس لته' })
+    await expect(sheet).toBeVisible()
+    const choices = sheet.getByRole('region', { name: 'انتخاب‌هایت' })
+    await expect(choices.getByRole('radiogroup')).toHaveCount(2)
+    // nothing is chosen for the guest
+    await expect(choices.getByRole('radio', { checked: true })).toHaveCount(0)
 
-    const pin = page.getByRole('slider', { name: 'سلیقه من' })
-    await pin.focus()
-    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp') // strongest
-    await expect(pin).toHaveAttribute('aria-valuetext', /قدرت ۱۰/)
-    await expect(near).not.toHaveText(before)
-    await expect(near).toContainText('اسپرسو')
+    // the key at the thumb says how many are left; pressing it says what is missing and adds nothing
+    await sheet.getByRole('button', { name: /۲ انتخاب مانده/ }).click()
+    await expect(sheet.getByRole('status')).toContainText('اول نسخه را انتخاب کن')
+    await expect(page.locator('#abi-tray button')).toBeDisabled()
 
-    await page.getByRole('button', { name: 'سرد' }).click()
-    await page.getByRole('button', { name: /^آیس لته؛/ }).click()
-    await expect(page.getByRole('dialog', { name: 'آیس لته' })).toBeVisible()
+    // picking moves nothing: every group stays in view as it was
+    await choices.getByRole('radio', { name: /۳۰\/۷۰ روبوستا/ }).click()
+    await choices.getByRole('radio', { name: /بدون سیروپ/ }).click()
+    await expect(choices.getByRole('radio', { checked: true })).toHaveCount(2)
+    await expect(sheet.getByText('۳۰/۷۰ روبوستا • بدون سیروپ')).toBeVisible()
+
+    await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
+    await expect(sheet).toBeHidden()
+    await expect(page.getByRole('status').filter({ hasText: 'روی سینی رفت' })).toContainText('آیس لته')
   })
+})
+test.describe('flavour map (ask the barista)', () => {
+  test('a page of its own: a drink, its three answers, three drinks at a time, back to a question, open a drink, the phone\'s back closes it', async ({ page }) => {
+    await page.goto('/menu')
+    await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
+    // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
+    await page.getByRole('button', { name: /چی سفارش بدم|چی بنوشم/ }).filter({ visible: true }).first().click()
+    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    await expect(map).toBeVisible()
+    // first what you'd like: a drink or one of the kitchen's meals
+    await expect(map.getByRole('img', { name: 'سؤال ۱ از ۴' })).toBeVisible()
+    await expect(map.getByRole('button', { name: /^صبحانه/ })).toBeVisible()
+    await map.getByRole('button', { name: /^نوشیدنی/ }).click()
+
+    await map.getByRole('button', { name: /^گرم/ }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۳ از ۴' })).toBeVisible()
+    // back a question, the answer kept, then on
+    await map.getByRole('button', { name: 'سؤال قبل' }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۴' })).toBeVisible()
+    await map.getByRole('button', { name: /^گرم/ }).click()
+    await map.getByRole('button', { name: /بیدارم کن/ }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۴ از ۴' })).toBeVisible()
+    await expect(map.getByText(/قوی، حتماً/)).toBeVisible()
+    await map.getByRole('button', { name: /^تلخ/ }).click()
+
+    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(espresso|americano)$/)
+    await expect(deck.getByRole('listitem')).toHaveCount(3)
+    // only drinks: a cake has a sweetness too, but it is not a drink
+    await expect(deck).not.toContainText(/کیک|کوکی/)
+    // the three stand on his counter, and their drawings really load
+    const onCounter = map.getByRole('list', { name: 'روی پیشخوان' }).getByRole('button', { name: /^دیدن «(اسپرسو|آمریکانو)»$/ }).first()
+    await expect(onCounter).toBeVisible()
+    await expect.poll(async () => onCounter.locator('img').evaluate((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0)).toBe(true)
+    await map.getByRole('button', { name: /سه تای دیگه/ }).click()
+    await expect(map.getByText('اینم سه تای دیگه.')).toBeVisible()
+    await expect(map.getByRole('button', { name: /سه تای دیگه|از سه تای اول/ })).toContainText('۲ از ۳')
+
+    // an answer stays as a chip that takes you back to its question, the others kept
+    await map.getByRole('button', { name: 'عوض کردن «گرم»' }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۴' })).toBeVisible()
+    await map.getByRole('button', { name: /^خنک/ }).click()
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', 'iced-americano')
+
+    // a drink opens over it, and back comes back to it; the phone's back then closes it, the menu kept
+    await map.getByRole('button', { name: 'دیدن «آیس آمریکانو»' }).click()
+    await expect(page.getByRole('dialog', { name: 'آیس آمریکانو' })).toBeVisible()
+    await page.goBack()
+    await expect(map).toBeVisible()
+    await page.goBack()
+    await expect(map).toBeHidden()
+    await expect(page).toHaveURL(/\/menu/)
+  })
+
+  test('a meal: meat or not and how hungry, then the meal\'s own items', async ({ page }) => {
+    await page.goto('/menu')
+    await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
+    await page.getByRole('button', { name: /چی سفارش بدم/ }).filter({ visible: true }).first().click()
+    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    await map.getByRole('button', { name: /^شام/ }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
+    await expect(map.getByText(/شام، عالیه/)).toBeVisible()
+    await map.getByRole('button', { name: /^با گوشت/ }).click()
+    await map.getByRole('button', { name: /حسابی سیرم کن/ }).click()
+
+    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    // the dinner's fullest plate with meat first, and never a drink or a breakfast
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', 'chicken-steak')
+    await expect(deck).not.toContainText(/املت|لته|دیپ|سیب‌زمینی سرخ‌کرده/)
+    // a changed «what» starts its own questions afresh
+    await map.getByRole('button', { name: 'عوض کردن «شام»' }).click()
+    await map.getByRole('button', { name: /^صبحانه/ }).click()
+    await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
+    await map.getByRole('button', { name: /^گیاهی/ }).click()
+    await map.getByRole('button', { name: /یه چیز سبک/ }).click()
+    // the lightest breakfasts (one with its drawing goes before one still waiting for it)
+    await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(fried-eggs|lentil-soup|bean-stew)$/)
+    await expect(deck).not.toContainText(/ژامبون|سوسیس/)
+  })
+})
+
+test.describe('the keys at the thumb', () => {
+  // the back-to-top key, the dock (the barista, the tray, the die) and the mini player's corner
+  // share one line: on every phone from 320px to 430px, with a full tray, none touches another
+  for (const width of [320, 375, 390, 430]) {
+    test(`never overlap at ${width}px`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'the dock is a phone’s')
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto('/menu')
+      await page.locator('article[data-slug]').getByRole('button', { name: 'افزودن هات چاکلت به سینی' }).click()
+      await expect(page.locator('#abi-tray button')).toBeEnabled()
+      await page.evaluate(() => scrollTo(0, innerHeight * 2.5))
+      const top = page.getByRole('button', { name: 'برگشت به بالای صفحه' })
+      await expect(top).toBeVisible()
+      const keys = page.locator('[role="toolbar"][aria-label="ابزار منو"] > button, #abi-tray > button')
+      const rows = await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.right, r.width, r.height]))
+      const t = (await top.boundingBox())!
+      // right to left: the back-to-top key on the right, the mini player's corner its mirror on the left
+      const miniRight = width - t.x
+      for (const [left, right, w, h] of rows) {
+        expect(left).toBeGreaterThan(miniRight)
+        expect(right).toBeLessThan(t.x)
+        if (Math.abs(w - h) < 1) expect(w).toBeCloseTo(t.width, 0) // round keys keep the corner keys' size
+      }
+    })
+  }
 })

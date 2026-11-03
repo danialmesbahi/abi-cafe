@@ -1,0 +1,470 @@
+/* «آبی روی گوشی» (HomeInstall.tsx): a night band like the gramophone's, a big phone at night
+   with the harbour's waves on its screen and Abi's icon among the apps, what the app opens
+   into, then the steps this phone needs. */
+.section {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--s5);
+  background:
+    radial-gradient(1.4px 1.4px at 12% 9%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1.2px 1.2px at 78% 6%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 52% 15%, rgb(255 255 255 / 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 30% 34%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(1px 1px at 92% 40%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1.3px 1.3px at 6% 58%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(1px 1px at 64% 72%, rgb(255 255 255 / 0.35), transparent),
+    radial-gradient(ellipse 70% 40% at 60% 40%, rgb(111 165 212 / 0.26), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 20% 90%, rgb(230 180 63 / 0.1), transparent 70%),
+    var(--abi-950);
+  color: #fff;
+}
+/* opened as the installed app: gone before any script runs */
+@media (display-mode: standalone) {
+  .section {
+    display: none;
+  }
+}
+/* on the homepage the footer's small install key steps aside for this section */
+:global(body):has(.section) :global([data-install-key='site']) {
+  display: none;
+}
+
+/* a crescent over the harbour, as in the hero's night: the lit sliver with a few worn seas and
+   craters, a soft terminator, the rest of the disc faintly there in earthshine, and a cream glow */
+.moon {
+  --d: 26px;
+  --crater: color-mix(in oklab, var(--cream) 84%, var(--abi-950));
+  position: absolute;
+  inset-block-start: var(--s4);
+  inset-inline-end: max(var(--s3), calc(50% - 34rem));
+  width: var(--d);
+  height: var(--d);
+  filter: drop-shadow(0 0 calc(var(--d) * 0.18) color-mix(in oklab, var(--cream) 45%, transparent))
+    drop-shadow(0 0 calc(var(--d) * 0.6) color-mix(in oklab, var(--cream) 18%, transparent));
+}
+.moon::before,
+.moon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+/* the dark of the moon, only just seen against the night */
+.moon::before {
+  background: radial-gradient(circle at 40% 60%, color-mix(in oklab, var(--abi-400) 10%, transparent), color-mix(in oklab, var(--abi-400) 4%, transparent) 70%);
+}
+/* the lit crescent, turned as the hero's: the earth's shadow takes the top corner, cut by a
+   circle the moon's own size */
+.moon::after {
+  background:
+    radial-gradient(circle at 34% 86%, var(--crater) 0 3%, transparent 7%),
+    radial-gradient(circle at 11% 58%, var(--crater) 0 2%, transparent 5%),
+    radial-gradient(ellipse 15% 10% at 20% 74%, color-mix(in oklab, var(--crater) 75%, transparent), transparent),
+    radial-gradient(ellipse 9% 14% at 10% 66%, color-mix(in oklab, var(--crater) 45%, transparent), transparent),
+    radial-gradient(ellipse 12% 8% at 28% 84%, color-mix(in oklab, var(--crater) 40%, transparent), transparent),
+    radial-gradient(circle at 26% 72%, var(--cream-soft) 0 22%, var(--cream) 58%, color-mix(in oklab, var(--cream) 88%, var(--abi-950)) 100%);
+  mask: radial-gradient(circle farthest-side at 67% 33%, transparent 69%, #000 74.6%);
+}
+
+/* on a phone the section stays short: the title, then a small phone beside what the app opens
+   into, then the steps; on a wide screen the big phone stands beside all of it */
+.grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'head head' 'phone inside' 'text text';
+  gap: var(--s3);
+  align-items: center;
+  text-align: start;
+}
+@media (min-width: 820px) {
+  .section {
+    padding-block: var(--s6) calc(var(--s6) + var(--s2));
+  }
+  .moon {
+    --d: 38px;
+  }
+  .grid {
+    grid-template-columns: auto minmax(0, 30rem);
+    grid-template-areas: 'phone head' 'phone inside' 'phone text';
+    grid-template-rows: auto auto 1fr;
+    justify-content: center;
+    align-items: start;
+    column-gap: var(--s6);
+    row-gap: var(--s3);
+  }
+  .head {
+    align-self: end;
+  }
+}
+
+.head {
+  grid-area: head;
+  display: grid;
+  gap: var(--s0);
+  justify-items: inherit;
+}
+.kicker {
+  margin: 0;
+  color: var(--abi-300);
+  font-size: var(--step--1);
+  font-weight: 800;
+}
+.title {
+  margin: 0;
+  font-size: clamp(1.75rem, 7vw, 2.9rem);
+  line-height: 1.25;
+  color: var(--cream);
+  text-wrap: balance;
+}
+.lede {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--abi-200);
+  font-size: var(--step-0);
+  line-height: 1.9;
+}
+@media (max-width: 819px) {
+  .lede {
+    font-size: 0.92rem;
+    line-height: 1.8;
+  }
+}
+
+/* the phone: a dark body with its keys on the edges; on the screen the harbour at night, the
+   lock-screen clock and Abi's icon in a row of the visitor's own apps */
+.phone {
+  grid-area: phone;
+  position: relative;
+  width: 244px;
+  aspect-ratio: 244 / 496;
+  zoom: 0.5;
+  padding: 9px;
+  border-radius: 46px;
+  background: linear-gradient(160deg, #1d2560, #0a0d26 40%, #0a0d26 70%, #1a2156);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 0 0 1px rgb(0 0 0 / 0.4),
+    0 50px 70px -36px #000,
+    0 0 120px -20px rgb(111 165 212 / 0.35);
+}
+@media (min-width: 820px) {
+  .phone {
+    zoom: 1;
+  }
+}
+/* power key on one edge, the volume keys on the other */
+.phone::before,
+.phone::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: #1d2560;
+}
+.phone::before {
+  inset-inline-end: -3px;
+  inset-block-start: 128px;
+  height: 64px;
+}
+.phone::after {
+  inset-inline-start: -3px;
+  inset-block-start: 104px;
+  height: 40px;
+  box-shadow: 0 54px 0 #1d2560;
+}
+.screen {
+  position: relative;
+  height: 100%;
+  border-radius: 37px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 74% 30%, rgb(230 180 63 / 0.22), transparent 26%),
+    radial-gradient(ellipse 90% 50% at 50% 0%, rgb(111 165 212 / 0.35), transparent 70%),
+    linear-gradient(var(--abi-800), var(--abi-900) 50%, var(--abi-950));
+  color: #fff;
+}
+.screen > * {
+  position: absolute;
+}
+/* the screen's glass catches a little light */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.09), transparent 38%);
+  pointer-events: none;
+}
+.island {
+  z-index: 3;
+  inset-block-start: 10px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 74px;
+  height: 22px;
+  border-radius: 12px;
+  background: #05071a;
+}
+.day,
+.time {
+  z-index: 2;
+  inset-inline: 0;
+  text-align: center;
+}
+.day {
+  inset-block-start: 46px;
+  color: var(--abi-200);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.time {
+  inset-block-start: 62px;
+  color: var(--cream-soft);
+  font-size: 3.1rem;
+  font-weight: 300;
+  line-height: 1.15;
+}
+/* the harbour: three faint lines of sea, the waves of the icon */
+.waves {
+  inset-block-end: 70px;
+  inset-inline: 0;
+  width: 100%;
+  height: 90px;
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.16;
+}
+/* the visitor's own apps, as quiet glass, and Abi among them */
+.home {
+  z-index: 2;
+  inset-block-start: 170px;
+  inset-inline: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px 14px;
+}
+.home i,
+.dock i {
+  aspect-ratio: 1;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+}
+.dock {
+  z-index: 2;
+  inset-block-end: 10px;
+  inset-inline: 10px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding: 11px 13px;
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(8px);
+}
+
+/* the one real app on the screen: Abi, under its own name */
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+}
+.icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 13px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.35),
+    0 0 26px 2px rgb(230 180 63 / 0.25),
+    0 10px 18px -8px #000;
+}
+.name {
+  position: absolute;
+  inset-block-start: calc(100% + 5px);
+  inset-inline: -30px;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.text {
+  grid-area: text;
+  display: grid;
+  gap: var(--s3);
+  justify-items: inherit;
+  align-content: start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* what the app opens straight into: on a phone a column of rows between hairlines beside the
+   small phone; on a wide screen three columns between hairlines */
+.inside {
+  grid-area: inside;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  width: 100%;
+}
+.inside li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.7rem;
+  align-items: center;
+  padding-block: 0.6rem;
+}
+.inside li + li {
+  border-block-start: 1px solid rgb(255 255 255 / 0.12);
+}
+.inside svg {
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.inside svg circle[fill] {
+  fill: var(--saffron);
+}
+.inside b {
+  color: var(--cream-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.inside small {
+  color: var(--abi-300);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+@media (min-width: 820px) {
+  .inside {
+    grid-template-columns: repeat(3, 1fr);
+    width: min(100%, 28rem);
+    padding-block: var(--s2);
+    border-block: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .inside li {
+    grid-template-columns: none;
+    align-content: start;
+    justify-items: start;
+    gap: 0.2rem;
+    padding-block: 0;
+    padding-inline: var(--s2);
+  }
+  .inside li:first-child {
+    padding-inline-start: 0;
+  }
+  .inside li + li {
+    border-block-start: 0;
+    border-inline-start: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .inside svg {
+    grid-row: auto;
+    margin-block-end: 0.3rem;
+  }
+}
+
+/* the action: the key, the steps or one line. It keeps its height while the page finds out
+   which phone this is, so nothing jumps when it fills in. */
+.act {
+  width: 100%;
+  min-height: 3.6rem;
+  display: grid;
+}
+@media (min-width: 820px) {
+  .act {
+    justify-items: start;
+  }
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s0);
+  width: 100%;
+  max-width: 26rem;
+  text-align: start;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: var(--tap);
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--r-2);
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  font-size: 0.95rem;
+}
+.num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--cream);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+.say {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.7;
+}
+.say small {
+  display: block;
+  color: var(--abi-200);
+  font-size: 0.8rem;
+}
+.glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.25);
+  color: var(--cream);
+}
+.glyph svg {
+  width: 20px;
+  height: 20px;
+}
+.note,
+.done {
+  margin: 0;
+  max-width: 26rem;
+  color: var(--abi-200);
+  line-height: 1.9;
+}
+.done {
+  color: var(--cream);
+  font-weight: 800;
+}
+
+/* the icon drops onto the home screen once, when the section comes into view */
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grid:not([data-shown='wait']) .icon {
+    animation: land 900ms var(--ease-stamp) 350ms both;
+  }
+}

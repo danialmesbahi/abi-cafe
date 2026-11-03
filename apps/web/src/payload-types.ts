@@ -68,10 +68,14 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    'staff-photos': StaffPhoto;
     'audit-log': AuditLog;
+    'staff-notes': StaffNote;
+    'staff-note-marks': StaffNoteMark;
     media: Media;
     'menu-categories': MenuCategory;
     'menu-items': MenuItem;
+    'menu-choices': MenuChoice;
     'price-changes': PriceChange;
     posts: Post;
     'journal-categories': JournalCategory;
@@ -80,8 +84,16 @@ export interface Config {
     surveys: Survey;
     'survey-responses': SurveyResponse;
     voices: Voice;
+    'voice-photos': VoicePhoto;
+    'game-passes': GamePass;
+    members: Member;
+    'member-sessions': MemberSession;
+    'member-codes': MemberCode;
+    'member-photos': MemberPhoto;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
+    'cafe-tables': CafeTable;
+    'engine-log': EngineLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -91,10 +103,14 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    'staff-photos': StaffPhotosSelect<false> | StaffPhotosSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
+    'staff-notes': StaffNotesSelect<false> | StaffNotesSelect<true>;
+    'staff-note-marks': StaffNoteMarksSelect<false> | StaffNoteMarksSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'menu-categories': MenuCategoriesSelect<false> | MenuCategoriesSelect<true>;
     'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
+    'menu-choices': MenuChoicesSelect<false> | MenuChoicesSelect<true>;
     'price-changes': PriceChangesSelect<false> | PriceChangesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'journal-categories': JournalCategoriesSelect<false> | JournalCategoriesSelect<true>;
@@ -103,8 +119,16 @@ export interface Config {
     surveys: SurveysSelect<false> | SurveysSelect<true>;
     'survey-responses': SurveyResponsesSelect<false> | SurveyResponsesSelect<true>;
     voices: VoicesSelect<false> | VoicesSelect<true>;
+    'voice-photos': VoicePhotosSelect<false> | VoicePhotosSelect<true>;
+    'game-passes': GamePassesSelect<false> | GamePassesSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
+    'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
+    'member-codes': MemberCodesSelect<false> | MemberCodesSelect<true>;
+    'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
+    'cafe-tables': CafeTablesSelect<false> | CafeTablesSelect<true>;
+    'engine-log': EngineLogSelect<false> | EngineLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -118,11 +142,13 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     'home-page': HomePage;
+    'engine-room': EngineRoom;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'engine-room': EngineRoomSelect<false> | EngineRoomSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'fa';
@@ -195,11 +221,18 @@ export interface User {
         | 'home'
         | 'voices'
         | 'surveys'
+        | 'tables'
+        | 'games'
         | 'reports'
         | 'settings'
+        | 'tasks'
         | 'staff'
       )[]
     | null;
+  /**
+   * Set by each person from «من».
+   */
+  photo?: (number | null) | StaffPhoto;
   tagInk?: ('sky' | 'cream' | 'vermilion' | 'tile' | 'saffron' | 'palm') | null;
   active?: boolean | null;
   mustChangePassword?: boolean | null;
@@ -227,6 +260,37 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-photos".
+ */
+export interface StaffPhoto {
+  id: number;
+  owner?: (number | null) | User;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    face?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-log".
  */
 export interface AuditLog {
@@ -237,6 +301,37 @@ export interface AuditLog {
   summary?: string | null;
   actorId?: string | null;
   actorName?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-notes".
+ */
+export interface StaffNote {
+  id: number;
+  kind: 'task' | 'note';
+  text: string;
+  detail?: string | null;
+  everyone?: boolean | null;
+  people?: (number | User)[] | null;
+  repeat: 'once' | 'daily';
+  active?: boolean | null;
+  author?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-note-marks".
+ */
+export interface StaffNoteMark {
+  id: number;
+  note?: (number | null) | StaffNote;
+  person?: (number | null) | User;
+  day: string;
+  seenAt?: string | null;
+  doneAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -314,9 +409,49 @@ export interface MenuCategory {
   intro?: string | null;
   order: number;
   emblem?:
-    ('cup' | 'iced' | 'estekan' | 'pot' | 'bottle' | 'cake' | 'sandwich' | 'dhow' | 'whaleshark' | 'palm') | null;
+    | (
+        | 'cup'
+        | 'iced'
+        | 'estekan'
+        | 'pot'
+        | 'bottle'
+        | 'cake'
+        | 'sandwich'
+        | 'dhow'
+        | 'whaleshark'
+        | 'palm'
+        | 'pan'
+        | 'plate'
+        | 'bowl'
+      )
+    | null;
   ink?: ('clay' | 'tile' | 'ink' | 'palm' | 'vermilion' | 'saffron') | null;
+  cardSkin?:
+    | (
+        | 'auto'
+        | 'house'
+        | 'clay'
+        | 'tile'
+        | 'ink'
+        | 'siniz'
+        | 'walnut'
+        | 'brass'
+        | 'saffron'
+        | 'turquoise'
+        | 'tv'
+        | 'fig'
+        | 'rose'
+        | 'paper'
+        | 'night'
+      )
+    | null;
   visible?: boolean | null;
+  /**
+   * Meals show only in their hours.
+   */
+  meal: 'always' | 'breakfast' | 'lunch' | 'dinner';
+  servedFrom?: string | null;
+  servedTo?: string | null;
   notes?:
     | {
         title: string;
@@ -355,6 +490,10 @@ export interface MenuItem {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Picked by the guest at the + key.
+   */
+  choices?: (number | MenuChoice)[] | null;
   ingredients?:
     | {
         name: string;
@@ -383,7 +522,31 @@ export interface MenuItem {
           | 'syrup'
           | 'juice'
           | 'soda'
-          | 'distillate';
+          | 'distillate'
+          | 'matcha'
+          | 'spirulina'
+          | 'green-tea'
+          | 'hibiscus'
+          | 'borage'
+          | 'saffron'
+          | 'rosewater'
+          | 'lemon'
+          | 'mint'
+          | 'orange'
+          | 'watermelon'
+          | 'cantaloupe'
+          | 'banana'
+          | 'pistachio'
+          | 'honey'
+          | 'peanut'
+          | 'tahini'
+          | 'mango'
+          | 'strawberry'
+          | 'mulberry'
+          | 'sour-cherry'
+          | 'pineapple'
+          | 'pomegranate'
+          | 'curacao';
         share: number;
         id?: string | null;
       }[]
@@ -397,7 +560,27 @@ export interface MenuItem {
   isRecommended?: boolean | null;
   isNew?: boolean | null;
   specialNote?: string | null;
-  tags?: ('hot' | 'cold' | 'caffeine-free' | 'dairy' | 'nuts' | 'gluten' | 'vegan' | 'local')[] | null;
+  cardSkin?:
+    | (
+        | 'house'
+        | 'clay'
+        | 'tile'
+        | 'ink'
+        | 'siniz'
+        | 'walnut'
+        | 'brass'
+        | 'saffron'
+        | 'turquoise'
+        | 'tv'
+        | 'fig'
+        | 'rose'
+        | 'paper'
+        | 'night'
+      )
+    | null;
+  tags?:
+    | ('hot' | 'cold' | 'caffeine-free' | 'dairy' | 'nuts' | 'gluten' | 'vegan' | 'local' | 'egg' | 'vegetarian')[]
+    | null;
   sortOrder?: number | null;
   seasonal?: boolean | null;
   seasonStart?: string | null;
@@ -408,6 +591,28 @@ export interface MenuItem {
    * Auto-generated from title when empty.
    */
   slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu-choices".
+ */
+export interface MenuChoice {
+  id: number;
+  name: string;
+  options?:
+    | {
+        label: string;
+        extra?: number | null;
+        /**
+         * Set from the «today» room
+         */
+        outOn?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -663,8 +868,28 @@ export interface Voice {
   consentPublish?: boolean | null;
   title?: string | null;
   displayName?: string | null;
-  mood: 'calm' | 'joy' | 'nostalgic' | 'inspired' | 'tender' | 'playful';
+  mood:
+    | 'calm'
+    | 'joy'
+    | 'nostalgic'
+    | 'inspired'
+    | 'tender'
+    | 'playful'
+    | 'love'
+    | 'grateful'
+    | 'hopeful'
+    | 'amazed'
+    | 'thoughtful'
+    | 'sad';
   theme: 'experience' | 'feeling' | 'memory' | 'feedback' | 'story' | 'letter';
+  /**
+   * Hide it if unsuitable; the photo and the voice stay.
+   */
+  photo?: (number | null) | VoicePhoto;
+  /**
+   * Off: only staff see the photo.
+   */
+  photoShown?: boolean | null;
   /**
    * Shown next to the voice.
    */
@@ -700,6 +925,139 @@ export interface Voice {
   focalY?: number | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "voice-photos".
+ */
+export interface VoicePhoto {
+  id: number;
+  /**
+   * Follows its voice.
+   */
+  public?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    frame?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "game-passes".
+ */
+export interface GamePass {
+  id: number;
+  codeHash: string;
+  codeSealed?: string | null;
+  batch?: string | null;
+  seat?: number | null;
+  issuedBy?: (number | null) | User;
+  status: 'new' | 'active' | 'revoked';
+  activatedAt?: string | null;
+  expiresAt: string;
+  deviceHash?: string | null;
+  guestName?: string | null;
+  avatar?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  phoneKey: string;
+  phoneSealed: string;
+  phoneMasked?: string | null;
+  name?: string | null;
+  avatar?: string | null;
+  photo?: (number | null) | MemberPhoto;
+  status: 'active' | 'blocked';
+  consentAt?: string | null;
+  consentVersion?: string | null;
+  marketingOptIn?: boolean | null;
+  lastSeenAt?: string | null;
+  staffNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-photos".
+ */
+export interface MemberPhoto {
+  id: number;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    face?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-sessions".
+ */
+export interface MemberSession {
+  id: number;
+  member: number | Member;
+  secretHash: string;
+  expiresAt: string;
+  lastSeenAt?: string | null;
+  device?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-codes".
+ */
+export interface MemberCode {
+  id: number;
+  phoneKey: string;
+  codeHash: string;
+  expiresAt: string;
+  tries?: number | null;
+  used?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Records on the homepage gramophone.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -713,6 +1071,10 @@ export interface Track {
   sleeve?: (number | null) | Media;
   tone?: ('sky' | 'cream' | 'navy' | 'red' | 'palm' | 'sand') | null;
   order?: number | null;
+  /**
+   * Read from the file.
+   */
+  duration?: number | null;
   published?: boolean | null;
   prefix?: string | null;
   _objectKey?: string | null;
@@ -747,9 +1109,15 @@ export interface AnalyticsEvent {
     | 'voice_record_start'
     | 'voice_submit'
     | 'voice_play'
+    | 'voice_seen'
+    | 'voice_reach'
     | 'music_play'
     | 'article_read'
-    | 'nav_click';
+    | 'nav_click'
+    | 'web_vital'
+    | 'client_error'
+    | 'not_found'
+    | 'server_error';
   path: string;
   sid?: string | null;
   source?: string | null;
@@ -764,6 +1132,35 @@ export interface AnalyticsEvent {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cafe-tables".
+ */
+export interface CafeTable {
+  id: number;
+  name: string;
+  code: string;
+  status: 'active' | 'paused' | 'blocked';
+  blockedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-log".
+ */
+export interface EngineLog {
+  id: number;
+  event: 'enter' | 'fail' | 'locked' | 'switch' | 'leave';
+  who?: string | null;
+  section?: string | null;
+  side?: string | null;
+  before?: string | null;
+  after?: string | null;
+  device?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -897,8 +1294,20 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'staff-photos';
+        value: number | StaffPhoto;
+      } | null)
+    | ({
         relationTo: 'audit-log';
         value: number | AuditLog;
+      } | null)
+    | ({
+        relationTo: 'staff-notes';
+        value: number | StaffNote;
+      } | null)
+    | ({
+        relationTo: 'staff-note-marks';
+        value: number | StaffNoteMark;
       } | null)
     | ({
         relationTo: 'media';
@@ -911,6 +1320,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'menu-items';
         value: number | MenuItem;
+      } | null)
+    | ({
+        relationTo: 'menu-choices';
+        value: number | MenuChoice;
       } | null)
     | ({
         relationTo: 'price-changes';
@@ -945,12 +1358,44 @@ export interface PayloadLockedDocument {
         value: number | Voice;
       } | null)
     | ({
+        relationTo: 'voice-photos';
+        value: number | VoicePhoto;
+      } | null)
+    | ({
+        relationTo: 'game-passes';
+        value: number | GamePass;
+      } | null)
+    | ({
+        relationTo: 'members';
+        value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'member-sessions';
+        value: number | MemberSession;
+      } | null)
+    | ({
+        relationTo: 'member-codes';
+        value: number | MemberCode;
+      } | null)
+    | ({
+        relationTo: 'member-photos';
+        value: number | MemberPhoto;
+      } | null)
+    | ({
         relationTo: 'tracks';
         value: number | Track;
       } | null)
     | ({
         relationTo: 'analytics-events';
         value: number | AnalyticsEvent;
+      } | null)
+    | ({
+        relationTo: 'cafe-tables';
+        value: number | CafeTable;
+      } | null)
+    | ({
+        relationTo: 'engine-log';
+        value: number | EngineLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1002,6 +1447,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   title?: T;
   keys?: T;
+  photo?: T;
   tagInk?: T;
   active?: T;
   mustChangePassword?: T;
@@ -1027,6 +1473,40 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-photos_select".
+ */
+export interface StaffPhotosSelect<T extends boolean = true> {
+  owner?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        face?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-log_select".
  */
 export interface AuditLogSelect<T extends boolean = true> {
@@ -1036,6 +1516,35 @@ export interface AuditLogSelect<T extends boolean = true> {
   summary?: T;
   actorId?: T;
   actorName?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-notes_select".
+ */
+export interface StaffNotesSelect<T extends boolean = true> {
+  kind?: T;
+  text?: T;
+  detail?: T;
+  everyone?: T;
+  people?: T;
+  repeat?: T;
+  active?: T;
+  author?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-note-marks_select".
+ */
+export interface StaffNoteMarksSelect<T extends boolean = true> {
+  note?: T;
+  person?: T;
+  day?: T;
+  seenAt?: T;
+  doneAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1117,7 +1626,11 @@ export interface MenuCategoriesSelect<T extends boolean = true> {
   order?: T;
   emblem?: T;
   ink?: T;
+  cardSkin?: T;
   visible?: T;
+  meal?: T;
+  servedFrom?: T;
+  servedTo?: T;
   notes?:
     | T
     | {
@@ -1146,6 +1659,7 @@ export interface MenuItemsSelect<T extends boolean = true> {
         price?: T;
         id?: T;
       };
+  choices?: T;
   ingredients?:
     | T
     | {
@@ -1168,6 +1682,7 @@ export interface MenuItemsSelect<T extends boolean = true> {
   isRecommended?: T;
   isNew?: T;
   specialNote?: T;
+  cardSkin?: T;
   tags?: T;
   sortOrder?: T;
   seasonal?: T;
@@ -1176,6 +1691,24 @@ export interface MenuItemsSelect<T extends boolean = true> {
   seasonLabel?: T;
   seasonNote?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menu-choices_select".
+ */
+export interface MenuChoicesSelect<T extends boolean = true> {
+  name?: T;
+  options?:
+    | T
+    | {
+        label?: T;
+        extra?: T;
+        outOn?: T;
+        id?: T;
+      };
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1392,6 +1925,8 @@ export interface VoicesSelect<T extends boolean = true> {
   displayName?: T;
   mood?: T;
   theme?: T;
+  photo?: T;
+  photoShown?: T;
   curatorCaption?: T;
   durationMs?: T;
   peaks?: T;
@@ -1417,6 +1952,138 @@ export interface VoicesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "voice-photos_select".
+ */
+export interface VoicePhotosSelect<T extends boolean = true> {
+  public?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        frame?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "game-passes_select".
+ */
+export interface GamePassesSelect<T extends boolean = true> {
+  codeHash?: T;
+  codeSealed?: T;
+  batch?: T;
+  seat?: T;
+  issuedBy?: T;
+  status?: T;
+  activatedAt?: T;
+  expiresAt?: T;
+  deviceHash?: T;
+  guestName?: T;
+  avatar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  phoneKey?: T;
+  phoneSealed?: T;
+  phoneMasked?: T;
+  name?: T;
+  avatar?: T;
+  photo?: T;
+  status?: T;
+  consentAt?: T;
+  consentVersion?: T;
+  marketingOptIn?: T;
+  lastSeenAt?: T;
+  staffNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-sessions_select".
+ */
+export interface MemberSessionsSelect<T extends boolean = true> {
+  member?: T;
+  secretHash?: T;
+  expiresAt?: T;
+  lastSeenAt?: T;
+  device?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-codes_select".
+ */
+export interface MemberCodesSelect<T extends boolean = true> {
+  phoneKey?: T;
+  codeHash?: T;
+  expiresAt?: T;
+  tries?: T;
+  used?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-photos_select".
+ */
+export interface MemberPhotosSelect<T extends boolean = true> {
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        face?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tracks_select".
  */
 export interface TracksSelect<T extends boolean = true> {
@@ -1426,6 +2093,7 @@ export interface TracksSelect<T extends boolean = true> {
   sleeve?: T;
   tone?: T;
   order?: T;
+  duration?: T;
   published?: T;
   prefix?: T;
   _objectKey?: T;
@@ -1453,6 +2121,33 @@ export interface AnalyticsEventsSelect<T extends boolean = true> {
   ref?: T;
   device?: T;
   props?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cafe-tables_select".
+ */
+export interface CafeTablesSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  status?: T;
+  blockedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-log_select".
+ */
+export interface EngineLogSelect<T extends boolean = true> {
+  event?: T;
+  who?: T;
+  section?: T;
+  side?: T;
+  before?: T;
+  after?: T;
+  device?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1552,6 +2247,23 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Facts only.
+   */
+  aboutStory?: string | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  profiles?:
+    | {
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
   showPrices?: boolean | null;
   priceUnitNote?: string | null;
   offMenuNote?: string | null;
@@ -1575,9 +2287,30 @@ export interface HomePage {
   wallImage?: (number | null) | Media;
   wallArtist?: string | null;
   wallLink?: (number | null) | Post;
-  sections?: ('today' | 'music' | 'wall' | 'phone' | 'journal' | 'visit')[] | null;
+  sections?: ('today' | 'music' | 'wall' | 'phone' | 'instagram' | 'journal' | 'visit')[] | null;
   featuredPosts?: (number | Post)[] | null;
   survey?: (number | null) | Survey;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-room".
+ */
+export interface EngineRoom {
+  id: number;
+  modes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastStep?: number | null;
+  fails?: number | null;
+  lockedUntil?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1622,6 +2355,20 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         closes?: T;
         id?: T;
       };
+  aboutStory?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  profiles?:
+    | T
+    | {
+        url?: T;
+        id?: T;
+      };
   showPrices?: T;
   priceUnitNote?: T;
   offMenuNote?: T;
@@ -1648,6 +2395,19 @@ export interface HomePageSelect<T extends boolean = true> {
   sections?: T;
   featuredPosts?: T;
   survey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "engine-room_select".
+ */
+export interface EngineRoomSelect<T extends boolean = true> {
+  modes?: T;
+  lastStep?: T;
+  fails?: T;
+  lockedUntil?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -6,11 +6,14 @@ import { SECURE_COOKIES } from '@/lib/site'
 import { LIMIT_SCALE, ipHash, json, rateLimit, sameOrigin, verifyFormToken } from '@/lib/security'
 import { isSurveyOpen } from '@/modules/surveys/queries'
 import { toQuestionShapes, type StoredQuestion } from '@/modules/surveys/shape'
+import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
 /** POST /api/public/surveys/:slug → store one validated response. */
 export async function POST(req: Request, ctx: { params: Promise<{ slug: string }> }) {
+  const closed = await apiGate('surveys', req.method)
+  if (closed) return closed
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const { slug } = await ctx.params
   const ip = ipHash(req.headers)

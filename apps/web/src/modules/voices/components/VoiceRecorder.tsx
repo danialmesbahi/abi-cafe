@@ -280,7 +280,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
 
   const step = take ? 3 : recording || phase.k === 'processing' ? 2 : 1
   return (
-    <div className={`${styles.recorder} ${embedded ? styles.embedded : ''}`}>
+    <div className={`${styles.recorder} ${embedded ? styles.embedded : ''}`} data-recording={recording || undefined}>
       {!embedded && (
         <ol className={styles.steps} aria-label="مراحل">
           {['موضوع', 'ضبط', 'بفرست'].map((label, i) => (

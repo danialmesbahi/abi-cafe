@@ -1,0 +1,70 @@
+# Behind the ArvanCloud CDN (./cdn-mode.sh on). The CDN edge holds the public certificate.
+# It reaches this server over HTTPS with Caddy's own internal certificate (origin protocol
+# «خودکار» or HTTPS), or over plain HTTP; both routes below are the same.
+# Only the CDN's own ranges may pass on the visitor's address in X-Forwarded-For, plus private
+# addresses: the Germany bridge's tunnel (infra/server/bridge) arrives from this host itself.
+# Caddy works out the visitor once and hands the app exactly one address (TRUSTED_PROXY_HOPS=1).
+{
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		trusted_proxies static {$CDN_RANGES} private_ranges
+		client_ip_headers X-Forwarded-For
+		trusted_proxies_strict
+	}
+}
+
+(routes) {
+	@games host {$GAMES_DOMAIN} {$ALT_GAMES_DOMAINS}
+	handle @games {
+		header X-Robots-Tag "noindex"
+		reverse_proxy games:2567
+	}
+
+	@main host {$DEMO_DOMAIN} {$ALT_DOMAINS}
+	handle @main {
+		# Resized images are WebP only, so they need no Vary: Accept; without it (and with
+		# an inline disposition) the CDN caches them instead of bypassing every request.
+		@img path /_next/image /_next/image.webp
+		header @img -Vary
+		# and always WebP: a first visitor that doesn't say it takes WebP (a crawler, curl) would
+		# otherwise leave a JPEG in the edge for everyone after it
+		request_header @img Accept "image/webp,*/*"
+		header @img >Content-Disposition inline
+		# A page the site marks shareable (src/proxy.ts: s-maxage) also carries Next's Vary on its
+		# router headers (rsc, next-router-*), and ArvanCloud never caches a response that varies on
+		# those. A full page load is never router data (that always comes with ?_rsc=…, its own
+		# cache key), so for those requests only the encoding varies.
+		@page {
+			method GET
+			not header RSC *
+			not query _rsc=*
+			not path /api/* /_next/* /counter /counter/* /admin /admin/*
+		}
+		header @page >Vary "Accept-Encoding"
+		encode zstd gzip
+		import /etc/caddy/auth/*.caddy
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	# www of the second address stays on it (guests in Iran keep a domestic address)
+	@altwww host www.{$ALT_DOMAINS}
+	handle @altwww {
+		redir https://{$ALT_DOMAINS}{uri} permanent
+	}
+
+	handle {
+		redir https://{$DEMO_DOMAIN}{uri} permanent
+	}
+}
+
+{$DEMO_DOMAIN} {$ALT_DOMAINS} {$GAMES_DOMAIN} {$ALT_GAMES_DOMAINS} {$REDIRECT_DOMAINS} {
+	tls internal
+	import routes
+}
+
+http:// {
+	import routes
+}

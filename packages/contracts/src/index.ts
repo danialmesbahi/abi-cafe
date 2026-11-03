@@ -10,11 +10,13 @@ import {
   ANALYTICS_EVENTS,
   MOODS,
   VOICE_LIMITS,
+  VOICE_MOODS,
   VOICE_THEMES,
   ratingBounds,
   type AnswerValue,
   type QuestionShape,
 } from './constants'
+import { AVATARS, NAME_MAX, type AvatarSlug } from './games'
 
 export * from './constants'
 
@@ -30,7 +32,7 @@ const spamGuard = {
 export const voiceSubmissionSchema = z.object({
   displayName: z.string().trim().max(40).optional().default(''),
   title: z.string().trim().max(80).optional().default(''),
-  mood: z.enum(MOODS),
+  mood: z.enum(VOICE_MOODS),
   theme: z.enum(VOICE_THEMES),
   durationMs: z.coerce.number().int().min(VOICE_LIMITS.minDurationMs).max(VOICE_LIMITS.maxDurationMs),
   peaks: z
@@ -139,3 +141,30 @@ export const analyticsEventSchema = z.object({
 })
 
 export const analyticsBatchSchema = z.object({ events: z.array(analyticsEventSchema).min(1).max(20) })
+
+/* ------------------------------------------------------------------- games */
+
+export const passClaimSchema = z.object({ code: z.string().trim().min(1).max(40) })
+
+/** A guest's name in the games section: a nickname, never a link or a phone number. */
+export const guestNameSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2)
+    .max(NAME_MAX)
+    .refine((s) => !/(https?:|www\.|@|\.(com|ir|net|org)\b)/i.test(s), 'link')
+    .refine((s) => (s.match(/[0-9۰-۹٠-٩]/g) ?? []).length <= 3, 'digits'),
+  avatar: z.enum(AVATARS.map((a) => a.slug) as [AvatarSlug, ...AvatarSlug[]]),
+})
+export type GuestNameInput = z.infer<typeof guestNameSchema>
+
+/* ----------------------------------------------------------------- members */
+
+/** «کارت آبی»: ask for a code. */
+export const memberCodeSchema = z.object({ phone: z.string().trim().min(10).max(24), token: z.string().min(10).max(400) })
+/** «کارت آبی»: answer with the code. */
+export const memberVerifySchema = z.object({ phone: z.string().trim().min(10).max(24), code: z.string().trim().min(1).max(12) })
+/** The name and drink on a card: the same rules as a name at the games' tables, where it also shows. */
+export const memberProfileSchema = guestNameSchema
+export type MemberProfileInput = z.infer<typeof memberProfileSchema>

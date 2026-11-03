@@ -1,0 +1,136 @@
+/* ─────────── «پیشنهاد این ساعت»: the banners' navy strip, then the menu's cards stood up on a shelf */
+
+.picks {
+  container-type: inline-size;
+  padding-block: var(--s4) 0;
+}
+
+/* the strip: the hour's sign in a saffron disc, the title, and at its end until when and why */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 58px;
+  padding: 0.5rem 0.9rem 0.5rem 1.1rem;
+  border-radius: 18px;
+  background: var(--abi-900);
+  color: var(--cream-soft);
+  box-shadow: 0 10px 20px -14px rgb(14 18 56 / 0.6);
+}
+.disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--saffron) 22%, var(--abi-900));
+  color: var(--saffron);
+}
+.title {
+  margin: 0;
+  font-size: clamp(1.25rem, 4.6vw, 1.6rem);
+  line-height: 1.25;
+  color: var(--cream-soft);
+}
+.when {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: end;
+  color: color-mix(in oklab, var(--cream-soft) 82%, transparent);
+}
+/* until when: time, so the phone's red dot */
+.until {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--cream-soft);
+}
+.until::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--red) 32%, transparent);
+}
+
+/* the shelf: cards you swipe on a phone, one beside the other; it only ever moves sideways (an
+   up-and-down swipe on it scrolls the page) */
+.list {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding-block: 1rem 0.6rem;
+  padding-inline: max(var(--gutter), calc((100% - 76rem) / 2));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+.list::-webkit-scrollbar {
+  display: none;
+}
+.list > li {
+  flex: none;
+  width: 172px;
+  scroll-snap-align: start;
+}
+/* the same size as a card, so nothing moves when the hour's drinks arrive */
+.ghost {
+  height: 262px;
+  border-radius: 20px;
+  border: 1.5px dashed var(--abi-200);
+  background: var(--abi-50);
+}
+/* with a mouse there is no swipe: the cards share the width in one row, none cut off */
+@media (hover: hover) and (pointer: fine) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr));
+    overflow: visible;
+  }
+  .list > li {
+    width: auto;
+  }
+}
+/* beside the menu's side rail the shelf keeps the column's own edges: one row of as many cards as
+   fit at a card's own width (all six on a wide screen), never squeezed and never a lone card on a
+   second row: the hour's later picks give way (the list is ranked, the café's own first) */
+@media (min-width: 1000px) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr));
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .list > li {
+    width: auto;
+  }
+  /* n cards of 10.25rem with 12px between them */
+  @container (max-width: 1043px) {
+    .list > li:nth-child(n + 6) {
+      display: none;
+    }
+  }
+  @container (max-width: 867px) {
+    .list > li:nth-child(n + 5) {
+      display: none;
+    }
+  }
+  @container (max-width: 691px) {
+    .list > li:nth-child(n + 4) {
+      display: none;
+    }
+  }
+}

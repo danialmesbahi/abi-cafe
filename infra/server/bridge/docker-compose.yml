@@ -1,0 +1,56 @@
+# The Germany bridge (docs/demo-server-fa.md → «پل آلمان»). Lives in /opt/abi-bridge with this
+# folder's files, users.json (the tunnel's user and password, never in the repo) and a .env with
+# CDN_RANGES (ArvanCloud's ranges, the same list as the Iran server's .env).
+services:
+  tunnel:
+    image: jpillora/chisel:1.10.1
+    container_name: abi-tunnel
+    restart: unless-stopped
+    network_mode: host
+    # --socks5: the Iran server's way out to Instagram (its bridge-exit container); only for users.json's user
+    command: server --port 8088 --reverse --socks5 --authfile /users.json
+    volumes: [./users.json:/users.json:ro]
+
+  shelf:
+    image: nginx:1.27-alpine
+    container_name: abi-shelf
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - shelf_cache:/var/cache/abi
+      - ./instagram-out:/srv/instagram:ro
+    depends_on: [tunnel]
+
+  # Reads the café's public Instagram page every few hours (no login, no API) into ./instagram-out;
+  # abi-shelf hands it to the Iran server on 127.0.0.1:18082, through the tunnel's SOCKS exit.
+  instagram:
+    build: ./instagram
+    container_name: abi-instagram
+    restart: unless-stopped
+    environment:
+      INSTAGRAM_HANDLE: ${INSTAGRAM_HANDLE:-abicafebar}
+      EVERY_HOURS: ${INSTAGRAM_EVERY_HOURS:-6}
+      OUT: /out
+    volumes:
+      - ./instagram-out:/out
+
+  front:
+    image: caddy:2-alpine
+    container_name: abi-front
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      CDN_RANGES: ${CDN_RANGES:-}
+      SITE_DOMAINS: ${SITE_DOMAINS:-abicafe.com www.abicafe.com}
+      GAMES_DOMAIN: ${GAMES_DOMAIN:-games.abicafe.com}
+      MAIN_DOMAIN: ${MAIN_DOMAIN:-abicafe.com}
+      REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-abicafe.ir www.abicafe.ir}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [tunnel, shelf]
+
+volumes:
+  caddy_data:
+  shelf_cache:

@@ -10,17 +10,31 @@ export const SITE_ID = `${SITE_URL}/#website`
 
 const DAY_MAP = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
-export function cafeJsonLd(site: SiteSetting) {
-  const sameAs = [site.instagram && `https://www.instagram.com/${site.instagram}/`].filter(Boolean)
+/**
+ * Another, unrelated café is also called «کافه آبی» (in Shiraz). Names with the city and this
+ * line keep search and answer engines from merging the two (the same words go in /llms.txt).
+ */
+export const CITY_NAMES = ['کافه آبی بوشهر', 'Cafe Abi Bushehr']
+/** How guests type the name without the hat on آ («کافه ابی»): Search Console shows it is searched as
+ *  often as the proper spelling, so the café answers to both. */
+export const TYPED_NAMES = ['کافه ابی', 'کافه ابی بوشهر']
+export const NOT_TO_CONFUSE = 'کافه آبی در بوشهر است و با «کافه آبی» شیراز ارتباطی ندارد.'
+
+/** `priceRange` is worked out from the menu's own prices (modules/site/queries), never typed in. */
+export function cafeJsonLd(site: SiteSetting, extra: { priceRange?: string } = {}) {
+  // the café's own pages elsewhere (Instagram, Google Maps, Neshan, Balad…): one place, many profiles
+  const sameAs = [site.instagram && `https://www.instagram.com/${site.instagram}/`, ...(site.profiles ?? []).map((p) => p.url)].filter(Boolean)
   return {
     '@context': 'https://schema.org',
     '@type': 'CafeOrCoffeeShop',
     '@id': ORG_ID,
     name: site.name,
-    alternateName: [site.latinName, 'Abi Cafe', 'کافه آبی'].filter(Boolean),
+    alternateName: [...new Set([site.latinName, 'Abi Cafe', 'کافه آبی', ...CITY_NAMES, ...TYPED_NAMES].filter(Boolean))],
     description: site.description || undefined,
+    disambiguatingDescription: NOT_TO_CONFUSE,
     url: SITE_URL,
-    logo: absolute('/brand/logo-full.svg'),
+    // a square raster logo: Google's logo guidelines ask for a crawlable bitmap of at least 112px
+    logo: { '@type': 'ImageObject', url: absolute('/brand/icon-512.png'), width: 512, height: 512 },
     image: [absolute('/brand/og.jpg'), absolute('/brand/hero/front-wide-1600.webp'), absolute('/brand/scenes/hero-interior.webp')],
     hasMenu: absolute('/menu'),
     servesCuisine: ['Coffee', 'Tea', 'قهوه', 'چای'],
@@ -34,6 +48,9 @@ export function cafeJsonLd(site: SiteSetting) {
     },
     containedInPlace: { '@type': 'City', name: 'Bushehr', alternateName: 'بوشهر' },
     geo: site.lat && site.lng ? { '@type': 'GeoCoordinates', latitude: site.lat, longitude: site.lng } : undefined,
+    hasMap: site.mapUrl || (site.lat && site.lng ? `https://www.google.com/maps/search/?api=1&query=${site.lat},${site.lng}` : undefined),
+    currenciesAccepted: 'IRR',
+    priceRange: extra.priceRange,
     telephone: site.phone || undefined,
     openingHoursSpecification: site.hours?.length
       ? site.hours.map((h) => ({
@@ -54,6 +71,8 @@ export function websiteJsonLd(site: SiteSetting) {
     '@id': SITE_ID,
     url: SITE_URL,
     name: site.name,
+    // the name Google shows above the result, with the city for the café of the same name elsewhere
+    alternateName: [site.latinName || 'Cafe Abi', ...CITY_NAMES],
     inLanguage: 'fa-IR',
     publisher: { '@id': ORG_ID },
   }

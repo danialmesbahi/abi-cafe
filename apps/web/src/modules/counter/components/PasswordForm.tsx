@@ -1,57 +1,166 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useActionState, useEffect } from 'react'
-import { changePasswordAction, type ActionResult } from '../actions'
+import { useActionState, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { changePasswordAction, type PasswordResult } from '../actions'
+import { useToast } from '../rooms/kit'
 import { JsFlag } from './JsFlag'
+import { PenIcon } from './NameEditor'
+import { LockIcon, NewLockIcon, NightField, PasswordInput } from './NightField'
 import styles from './counter.module.css'
 
-/** Change my password. On a first sign-in (one-time key) there is no "current password" step. */
-export function PasswordForm({ first }: { first: boolean }) {
-  const [state, action, pending] = useActionState<ActionResult | null, FormData>(changePasswordAction, null)
+type Field = 'current' | 'next' | 'again'
+const MIN = 8
 
+/**
+ * «من»: my password. Folded to one row («رمز ورود» and a «عوض کردن» button) until it is needed;
+ * open, it asks for the current password, the new one and the new one again, ticks off the two
+ * rules as you type (eight letters, the same twice), and says any problem under its own field.
+ * Saved, it folds back with a short receipt. On a first sign-in (a one-time password) it is open
+ * from the start, has no "current" step, and goes on to «خانه» when done.
+ */
+export function PasswordForm({ first }: { first: boolean }) {
+  const [state, action, pending] = useActionState<PasswordResult | null, FormData>(changePasswordAction, null)
   const router = useRouter()
+  const [open, setOpen] = useState(first)
+  const [next, setNext] = useState('')
+  const [again, setAgain] = useState('')
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
+  const [saved, setSaved] = useState(false)
+  const refs = { current: useRef<HTMLInputElement>(null), next: useRef<HTMLInputElement>(null), again: useRef<HTMLInputElement>(null) }
+  const panel = useId()
+  const { say, view } = useToast()
 
   useEffect(() => {
-    if (state?.ok && first) router.replace('/counter')
-  }, [state, first, router])
+    if (!state) return
+    if (state.ok) {
+      if (first) return router.replace('/counter')
+      setOpen(false)
+      setSaved(true)
+      setNext('')
+      setAgain('')
+      setErrors({})
+      say('رمز تازه ثبت شد.')
+      return
+    }
+    // the form clears its fields after every try; the rules start over with them
+    setNext('')
+    setAgain('')
+    const field = state.field ?? 'next'
+    setErrors({ [field]: state.error })
+    refs[field].current?.focus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state])
+
+  const long = next.length >= MIN
+  const same = again.length > 0 && next === again
+
+  // read from the form itself (the fields are not held by React, so nothing typed early is lost)
+  function check(e: FormEvent<HTMLFormElement>) {
+    const form = new FormData(e.currentTarget)
+    const [n, a] = [String(form.get('next') ?? ''), String(form.get('again') ?? '')]
+    const found: Partial<Record<Field, string>> = {}
+    if (!first && !String(form.get('current') ?? '')) found.current = 'رمز فعلی را بنویس.'
+    if (n.length < MIN) found.next = n ? 'رمز تازه دست‌کم ۸ حرف باشد.' : 'رمز تازه را بنویس.'
+    else if (n !== a) found.again = a ? 'با رمز تازه یکی نیست.' : 'رمز تازه را یک بار دیگر بنویس.'
+    if (Object.keys(found).length) {
+      e.preventDefault()
+      setErrors(found)
+      const firstBad = (['current', 'next', 'again'] as Field[]).find((f) => found[f])!
+      refs[firstBad].current?.focus()
+      return
+    }
+    setErrors({})
+  }
+
+  const clear = (f: Field) => errors[f] && setErrors((e) => ({ ...e, [f]: undefined }))
+
+  const toggle = () => {
+    setSaved(false)
+    setOpen((o) => {
+      if (!o) requestAnimationFrame(() => (first ? refs.next : refs.current).current?.focus())
+      return !o
+    })
+  }
 
   return (
-    <form action={action} className={styles.meCard} aria-labelledby="pw-title">
-      <h2 id="pw-title" className={styles.sheetTitle} style={{ fontSize: '1.5rem' }}>
-        {first ? 'رمز خودت را بساز' : 'عوض کردن رمز'}
-      </h2>
-      <JsFlag />
-      {first && <p className={styles.firstNote}>با یک کلید یک‌بارمصرف آمدی. حالا رمزی بساز که فقط خودت بدانی؛ از این به بعد با همین وارد می‌شوی.</p>}
-      {state && !state.ok && (
-        <p className={styles.error} role="alert">
-          {state.error}
-        </p>
-      )}
-      {state?.ok && !first && (
-        <p className={styles.ok} role="status">
-          رمز تازه ثبت شد.
-        </p>
-      )}
-      {!first && (
-        <div className={styles.field}>
-          <label htmlFor="pw-current">رمز فعلی</label>
-          <input id="pw-current" name="current" type="password" className={styles.input} dir="ltr" autoComplete="current-password" required />
+    <div className={styles.meItem} role="group" aria-labelledby="pw-title" data-open={open || undefined}>
+      <div className={styles.meRow}>
+        <span className={styles.meRowMark} aria-hidden="true">
+          <LockIcon />
+        </span>
+        <div className={styles.meRowText}>
+          <h3 id="pw-title">{first ? 'رمز خودت را بساز' : 'رمز ورود'}</h3>
+          <small>
+            {saved ? (
+              <span className={styles.meSaved}>✓ رمز تازه ثبت شد</span>
+            ) : first ? (
+              'با یک رمز یک‌بارمصرف آمدی؛ حالا رمزی بساز که فقط خودت بدانی.'
+            ) : (
+              'رمزی که فقط خودت می‌دانی'
+            )}
+          </small>
         </div>
-      )}
-      <div className={styles.rowFields}>
-        <div className={styles.field}>
-          <label htmlFor="pw-next">رمز تازه</label>
-          <input id="pw-next" name="next" type="password" className={styles.input} dir="ltr" autoComplete="new-password" minLength={8} required />
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="pw-again">دوباره</label>
-          <input id="pw-again" name="again" type="password" className={styles.input} dir="ltr" autoComplete="new-password" minLength={8} required />
-        </div>
+        {!first && (
+          <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={toggle} aria-expanded={open} aria-controls={panel}>
+            {!open && <PenIcon />}
+            {open ? 'بی‌خیال' : 'عوض کردن'}
+          </button>
+        )}
       </div>
-      <button type="submit" className={styles.solidBtn} disabled={pending}>
-        {pending ? 'در حال ثبت…' : first ? 'بساز و برو تو' : 'ثبت رمز تازه'}
-      </button>
-    </form>
+
+      <div id={panel} className={styles.meFold} hidden={!open}>
+        <form action={action} onSubmit={check} noValidate className={styles.mePwForm}>
+          <JsFlag />
+          {!first && (
+            <NightField id="pw-current" label="رمز فعلی" error={errors.current} icon={<LockIcon />} eye>
+              <PasswordInput
+                ref={refs.current}
+                id="pw-current"
+                name="current"
+                autoComplete="current-password"
+                onChange={() => clear('current')}
+                invalid={Boolean(errors.current)}
+                described={Boolean(errors.current)}
+              />
+            </NightField>
+          )}
+          <NightField id="pw-next" label="رمز تازه" error={errors.next} icon={<NewLockIcon />} eye>
+            <PasswordInput
+              ref={refs.next}
+              id="pw-next"
+              name="next"
+              autoComplete="new-password"
+              onChange={(e) => (setNext(e.target.value), clear('next'))}
+              invalid={Boolean(errors.next)}
+              described={Boolean(errors.next)}
+            />
+          </NightField>
+          <NightField id="pw-again" label="رمز تازه، یک بار دیگر" error={errors.again} icon={<NewLockIcon />} eye>
+            <PasswordInput
+              ref={refs.again}
+              id="pw-again"
+              name="again"
+              autoComplete="new-password"
+              onChange={(e) => (setAgain(e.target.value), clear('again'))}
+              invalid={Boolean(errors.again)}
+              described={Boolean(errors.again)}
+            />
+          </NightField>
+
+          <ul className={styles.meRules} aria-label="شرط‌های رمز تازه">
+            <li data-ok={long || undefined}>دست‌کم ۸ حرف</li>
+            <li data-ok={same || undefined}>هر دو بار یکی</li>
+          </ul>
+
+          <button type="submit" className={`${styles.cBtn} ${styles.mePwGo}`} data-tone="brass" data-solid="" disabled={pending} aria-busy={pending || undefined}>
+            {pending && <span className={styles.siSpin} aria-hidden="true" />}
+            {pending ? 'در حال ثبت' : first ? 'بساز و برو به خانه' : 'ثبت رمز تازه'}
+          </button>
+          {!first && <p className={styles.meNote}>با رمز تازه، گوشی‌ها و کامپیوترهای دیگری که با این حساب باز بودند بیرون می‌روند.</p>}
+        </form>
+      </div>
+      {view}
+    </div>
   )
 }

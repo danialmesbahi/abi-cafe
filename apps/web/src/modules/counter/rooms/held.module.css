@@ -1,0 +1,35 @@
+/* the held frame of a room (HeldPage.tsx): phones and tablets don't have it */
+.held {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .held {
+    /* the screen's height in the shell's own pixels (the shell is zoomed on a big monitor) */
+    --screen: 100dvh;
+    display: block;
+    height: var(--screen);
+    /* the whole height of the screen (the page's 28px head room and 48px foot are taken back), so
+       the page itself never scrolls and the rows run under the held board to the screen's edge;
+       the sides reach into the page's gutter so a lifted card or a focus ring is never cut */
+    margin: -28px -16px -48px;
+    padding-inline: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line) transparent;
+  }
+  /* the head keeps the place it had on the page */
+  .held > :first-child {
+    margin-top: 46px;
+  }
+}
+@media (min-width: 1700px) {
+  .held {
+    --screen: calc(100dvh / 1.12);
+  }
+}
+@media (min-width: 2200px) {
+  .held {
+    --screen: calc(100dvh / 1.32);
+  }
+}

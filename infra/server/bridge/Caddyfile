@@ -1,0 +1,48 @@
+# The Germany bridge (abi-bridge). abicafe.com comes in here for everyone (Arvan CDN → this
+# server), in Iran and abroad, Google included. The Iran server keeps a tunnel open to this machine
+# (chisel, port 8088) that lands on 127.0.0.1:18080; requests go through it, Host unchanged.
+# When Iran's international link is cut, abicafe.com is pointed straight at the Iran server
+# instead (docs/demo-server-fa.md → «پل آلمان»), and this bridge simply gets no traffic.
+# Only the CDN's ranges may pass on the visitor's address; anyone else's X-Forwarded-For is replaced.
+{
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		trusted_proxies static {$CDN_RANGES}
+		client_ip_headers X-Forwarded-For
+		trusted_proxies_strict
+	}
+}
+
+(bridge) {
+	header X-Bridge abi-bridge
+	# the old addresses (abicafe.ir, www) only send guests to the main one; answered right here,
+	# so they work from abroad too (Arvan's foreign edges can't reach the Iran server)
+	@old host {$REDIRECT_DOMAINS}
+	handle @old {
+		redir https://{$MAIN_DOMAIN}{uri} permanent
+	}
+	# files that never change come from the bridge's own shelf (nginx.conf, abi-shelf), so a slow
+	# or cut link to Iran doesn't stall a page's CSS, scripts, fonts and pictures
+	@shelf path /_next/static/* /_next/image /_next/image.webp /brand/*
+	handle @shelf {
+		reverse_proxy 127.0.0.1:18081 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:18080 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+}
+
+# The CDN reaches us over HTTPS (origin protocol «خودکار») with this internal certificate, or over HTTP.
+{$SITE_DOMAINS} {$GAMES_DOMAIN} {$REDIRECT_DOMAINS} {
+	tls internal
+	import bridge
+}
+
+http:// {
+	import bridge
+}

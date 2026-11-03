@@ -1,0 +1,1308 @@
+/* ═══════════════════ «قیمت‌ها»: the price ledger.
+   Night panels of rows in the side panel's language; each price a field on its row. Saffron
+   marks what still needs a price, teal what was just written. No ornaments: the numbers are it.
+   Laid out as «امروز» and the menu room: a short side that never scrolls (the finder, what is
+   left, what just changed) and, beside it, the categories on a board that stays at the top. */
+
+.room {
+  --row-edge: var(--c-hair);
+  --tile: var(--c-raise);
+  --tile-up: var(--c-raise-2);
+  --muted: var(--c-text-3);
+  display: grid;
+  gap: 14px;
+  /* one column that never grows past the screen (the sliding strip would widen it) */
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.main {
+  container: ledger / inline-size;
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  padding-bottom: 32px;
+}
+
+/* the counter's side, as in «امروز». Phones and tablets: its parts join the page in this order
+   (what is left to do, the finder held at the top, the categories, the ledger, what just changed) */
+.side {
+  display: contents;
+}
+.card {
+  order: 1;
+}
+.finder {
+  order: 2;
+}
+.main {
+  order: 3;
+}
+.recentCard {
+  order: 4;
+}
+.keys {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  /* nothing left to do: no card for it on a phone */
+  .card:not([data-warn]):not(.recentCard) {
+    display: none;
+  }
+  .room[data-bulk] .main {
+    padding-bottom: 380px;
+  }
+}
+/* while a bulk change is open, the side is only it: no finder, nothing else to do on the way */
+.room[data-bulk] .finder,
+.room[data-bulk] .card,
+.room[data-bulk] .keys {
+  display: none;
+}
+/* wide screens: the side is one short column on the right that stays put (it scrolls on its own,
+   with no bar to see, only on a very short screen). The room scrolls in its held frame
+   (HeldPage.tsx): the page head goes first, then the side and the board over the ledger stay at
+   the frame's top edge and only the rows move, ending at that edge */
+@media (min-width: 1024px) {
+  .room {
+    grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
+    gap: 22px;
+  }
+  .side {
+    /* its first card 19px below the top, level with the board (its 3px rim goes above) */
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 12px;
+    max-height: calc(var(--screen, 100dvh) - 32px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .side::-webkit-scrollbar {
+    display: none;
+  }
+  .finder {
+    order: 0;
+  }
+  .bulk {
+    order: 1;
+  }
+  .card {
+    order: 2;
+  }
+  .recentCard {
+    order: 3;
+  }
+  .keys {
+    order: 4;
+    display: grid;
+  }
+  /* a ledger is read across: rows stay short enough that a name and its price are one glance */
+  .main {
+    max-width: 900px;
+  }
+}
+
+
+/* ─────────── the finder: held at the top, under the phone's bar (which slides away on scroll) */
+
+.finder {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 60px);
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  margin-inline: -16px;
+  padding: 8px 16px 10px;
+  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--row-edge);
+  transition:
+    top 320ms var(--ease-slide),
+    padding-top 320ms var(--ease-slide);
+}
+:global(html):has(header[data-away]) .finder {
+  top: 0;
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+@media (min-width: 640px) {
+  .finder {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+/* a wide screen has no top bar: the finder simply heads the side column, which itself stays put */
+@media (min-width: 1024px) {
+  .finder,
+  :global(html):has(header[data-away]) .finder {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder {
+    transition: none;
+  }
+}
+
+.searchRow {
+  display: flex;
+  gap: 8px;
+}
+/* wide screens: the field across the column, the two tools under it with their names */
+@media (min-width: 1024px) {
+  .searchRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .searchRow .search {
+    grid-column: 1 / -1;
+  }
+}
+.search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding-inline: 14px 4px;
+  border-radius: 16px;
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--row-edge);
+  color: var(--abi-300);
+  transition: box-shadow var(--t-fast);
+}
+.search:focus-within {
+  background: color-mix(in oklab, var(--night-up) 70%, var(--abi-800));
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16px: the phone never zooms in */
+  font-weight: 700;
+}
+.search input:focus {
+  outline: none;
+}
+.search input::placeholder {
+  color: rgb(255 255 255 / 0.42);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search input:disabled {
+  opacity: 0.5;
+}
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--abi-300);
+  cursor: pointer;
+}
+.tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  width: 56px;
+  min-height: 50px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.2);
+  color: var(--abi-200);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.1;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast) var(--ease-stamp);
+}
+.tool:hover {
+  background: var(--tile-up);
+}
+.tool:active {
+  transform: scale(0.94);
+}
+.tool:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tool b {
+  font-weight: 900;
+}
+.toolLabel {
+  display: none;
+}
+.toolCap {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+@media (min-width: 1024px) {
+  .tool {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 14px;
+    color: var(--abi-300);
+  }
+  .tool:active {
+    transform: scale(0.97);
+  }
+  .toolLabel {
+    display: inline;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--cream);
+    white-space: nowrap;
+  }
+  .toolCap {
+    display: none;
+  }
+}
+
+.seg {
+  display: flex;
+  gap: 6px;
+}
+.seg[hidden] {
+  display: none;
+}
+.seg button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+.seg button:hover {
+  color: var(--cream);
+}
+.seg button[aria-checked='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.seg button[data-warn]:not([aria-checked='true']) {
+  color: var(--gold);
+}
+.seg button[aria-checked='true'] .badge {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.seg button:not([data-warn]):not([aria-checked='true']) .badge {
+  background: var(--c-raise-2);
+  color: inherit;
+}
+.seg button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--gold);
+  color: var(--abi-900);
+  font-size: 0.74rem;
+  font-weight: 900;
+}
+
+.notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--gold) 14%, transparent);
+  color: var(--gold-soft);
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+/* ─────────── the categories. Phones: a strip that slides sideways inside the held finder, no bar
+   to see. Wide screens: a board over the ledger that stays at the top while the rows scroll under it
+   (as the menu room's). The category being read wears the cream face. */
+
+.cats {
+  display: flex;
+  gap: 6px;
+}
+.cats.catsWide {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .cats.catsWide {
+    display: flex;
+  }
+  .cats.catsPhone {
+    display: none;
+  }
+}
+.catsPhone {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.catsPhone::-webkit-scrollbar {
+  display: none;
+}
+/* a sliding strip fades at its far end, so it reads as «more this way» */
+.catsPhone {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22px);
+  mask-image: linear-gradient(to right, transparent, #000 22px);
+}
+@media (min-width: 640px) {
+  .catsPhone {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .catsWide {
+    position: sticky;
+    top: 19px;
+    z-index: 5;
+    flex-wrap: wrap;
+    padding: 10px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
+    /* a hairline only: no shadow, nothing painted around it */
+    box-shadow: inset 0 0 0 1px rgb(152 191 226 / 0.16);
+  }
+}
+/* a narrow ledger (a small laptop): the board is one row that slides, never a wall of chips */
+@container ledger (max-width: 719px) {
+  .cats.catsWide {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .catsWide::-webkit-scrollbar {
+    display: none;
+  }
+  .catsWide {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22px);
+    mask-image: linear-gradient(to right, transparent, #000 22px);
+  }
+}
+.cats a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: var(--c-raise);
+  color: var(--c-text-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast);
+}
+@media (hover: hover) {
+  .cats a:not([aria-current]):hover {
+    background: var(--c-raise-2);
+    color: var(--cream);
+  }
+}
+.cats a[aria-current] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.cats .ink {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--cat, var(--abi-300)) 30%, transparent);
+}
+.catWarn {
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--gold) 20%, transparent);
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 20px;
+  text-align: center;
+}
+.cats a[aria-current] .catWarn {
+  background: var(--abi-900);
+}
+
+/* a category's ink: the menu's own, lifted for the night («vermilion» is the walnut ink's old name) */
+.room [data-ink='clay'] {
+  --cat: var(--lit-clay);
+}
+.room [data-ink='tile'] {
+  --cat: var(--lit-tile);
+}
+.room [data-ink='ink'] {
+  --cat: var(--lit-ink);
+}
+.room [data-ink='palm'] {
+  --cat: var(--lit-palm);
+}
+.room [data-ink='saffron'] {
+  --cat: var(--lit-saffron);
+}
+.room [data-ink='vermilion'],
+.room [data-ink='walnut'] {
+  --cat: var(--lit-walnut);
+}
+.ink {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat, var(--abi-300));
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--cat, var(--abi-300)) 18%, transparent);
+}
+
+/* ─────────── a category: one night card, its head on top and its rows under it (as the menu room's) */
+
+.group {
+  border-radius: 18px;
+  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the board held over it */
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  overflow: hidden;
+  /* under the phone's held finder (bar, field, filters and the strip) */
+  scroll-margin-top: calc(env(safe-area-inset-top) + 236px);
+}
+.room[data-bulk] .group {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 130px);
+}
+@media (min-width: 1024px) {
+  .group {
+    scroll-margin-top: 136px;
+  }
+  .room[data-bulk] .group {
+    scroll-margin-top: 92px;
+  }
+}
+.gHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--row-edge);
+  background: var(--c-tint);
+}
+.gHead h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.count b {
+  color: var(--gold);
+  font-weight: 800;
+}
+/* the category's bulk change: a real key, its word beside the ٪ once there is room */
+.pct {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.pct b {
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+.pctWord {
+  display: none;
+}
+@media (min-width: 640px) {
+  .pctWord {
+    display: inline;
+  }
+}
+@media (hover: hover) {
+  .pct:hover {
+    background: var(--c-raise-2);
+    color: var(--cream);
+  }
+}
+.gHint {
+  margin: 0;
+  padding: 10px 14px 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item + .item,
+.shelf + .shelf {
+  border-top: 1px solid var(--row-edge);
+}
+.item {
+  scroll-margin-block: calc(env(safe-area-inset-top) + 236px) 120px;
+  transition: background-color 600ms;
+}
+@media (min-width: 1024px) {
+  .item {
+    scroll-margin-block: 136px 24px;
+  }
+}
+.item[data-flash] {
+  background: color-mix(in oklab, var(--abi-300) 14%, transparent);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 7px 8px 7px 14px;
+}
+.sub {
+  min-height: 50px;
+  padding-inline-start: 30px;
+}
+.sub .name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: grid;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--cream);
+}
+.name small {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: end;
+  justify-self: start;
+  color: var(--muted);
+}
+.was {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ok-lit);
+}
+.out {
+  justify-self: start;
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.row[data-out] > .name {
+  color: var(--muted);
+}
+/* a dotted leader from the name to its price, as on a printed price list: the eye goes across */
+.leader {
+  flex: 1 1 12px;
+  min-width: 12px;
+  align-self: center;
+  border-bottom: 2px dotted var(--c-line);
+}
+/* who changed it last: wide screens only, a quiet column before the price */
+.when {
+  display: none;
+  flex: none;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@media (min-width: 640px) and (max-width: 1023.98px), (min-width: 1280px) {
+  .when {
+    display: block;
+  }
+}
+
+/* ─────────── the price field */
+
+.field {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 122px;
+  min-height: 46px;
+  padding-inline: 12px 10px;
+  border-radius: 13px;
+  background: var(--tile);
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16px: no zoom on phones */
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-align: left;
+}
+.field input:focus {
+  outline: none;
+}
+.field input::placeholder {
+  direction: rtl;
+  text-align: right;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.field i {
+  flex: none;
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.field:hover {
+  background: var(--tile-up);
+}
+.field:focus-within {
+  background: color-mix(in oklab, var(--abi-300) 22%, transparent);
+}
+.field[data-warn] {
+  background: color-mix(in oklab, var(--gold) 12%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--gold) 55%, transparent);
+}
+.field[data-warn] input::placeholder {
+  color: var(--gold);
+}
+.field[data-warn]:focus-within {
+  background: color-mix(in oklab, var(--gold) 22%, transparent);
+}
+.field[data-bad] {
+  box-shadow: inset 0 0 0 1.5px var(--red-lit);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field[data-bad] {
+    animation: nudge 300ms;
+  }
+}
+@keyframes nudge {
+  25% {
+    translate: 4px 0;
+  }
+  75% {
+    translate: -4px 0;
+  }
+}
+
+/* a choice's direction: dearer (+) or cheaper (−), the one in force lit */
+.sign {
+  flex: none;
+  display: flex;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--tile);
+}
+.sign button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.sign button[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.sign button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.shelf {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelfName {
+  padding: 14px 14px 2px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--abi-300);
+}
+
+/* the bulk preview, where the field was */
+.preview {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 122px;
+  min-height: 46px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.preview s {
+  font-weight: 600;
+}
+.preview b {
+  color: var(--gold);
+  font-size: 1.05rem;
+}
+
+.none,
+.quiet {
+  margin: 0;
+  padding: 28px 8px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+}
+.quiet {
+  padding: 4px 0;
+  text-align: start;
+  font-size: 0.84rem;
+}
+
+/* ─────────── the side's cards: what is left to do, what just changed */
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.card h2 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.card[data-warn] h2 {
+  color: var(--gold);
+}
+.tally,
+.recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tally li,
+.recent li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tally li span,
+.recent li > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tally b {
+  color: var(--gold);
+}
+.move {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.move s {
+  color: var(--muted);
+}
+.move b {
+  color: var(--cream);
+}
+.fill {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-stamp);
+}
+/* phones: what is left is one line above the finder, its key beside it (the list is on wide screens) */
+@media (max-width: 1023.98px) {
+  .card[data-warn] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 8px;
+    padding-inline-start: 16px;
+    border-radius: 18px;
+    background: linear-gradient(color-mix(in oklab, var(--gold) 9%, transparent), color-mix(in oklab, var(--gold) 9%, transparent)), var(--c-item);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 30%, transparent);
+  }
+  .card[data-warn] h2 {
+    flex: 1;
+    min-width: 0;
+  }
+  .card[data-warn] .tally {
+    display: none;
+  }
+  .card[data-warn] .fill {
+    flex: none;
+    padding: 0 18px;
+  }
+}
+.fill:active {
+  transform: scale(0.96);
+}
+.link {
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1.5px rgb(152 191 226 / 0.28);
+  color: var(--abi-200);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .link:hover {
+    background: var(--c-raise-2);
+    color: var(--cream);
+  }
+}
+.keys {
+  gap: 4px;
+  margin: 0;
+  padding-inline: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.keys kbd {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--tile-up);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+
+/* ─────────── the bulk bar: at the thumb on phones, under the ledger's column on wide screens */
+
+.bulk {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 12px;
+  bottom: calc(var(--nav-h, 70px) + env(safe-area-inset-bottom) + 12px);
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 14px;
+  border-radius: 22px;
+  /* solid: the rows it previews pass under it, never through it */
+  background: color-mix(in oklab, var(--abi-900) 96%, var(--abi-950));
+  box-shadow:
+    inset 0 0 0 1px var(--row-edge),
+    0 -12px 40px -12px rgb(0 0 0 / 0.85);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bulk {
+    animation: rise 320ms var(--ease-slide);
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+/* wide screens: the whole side column while it is open, as the ledger beside it previews it */
+@media (min-width: 1024px) {
+  .bulk {
+    position: static;
+    max-width: none;
+    margin: 0;
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--gold) 40%, transparent);
+  }
+}
+.bulk:focus {
+  outline: none;
+}
+.bulkTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.bulkMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--gold) 16%, transparent);
+  color: var(--gold);
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+.bulkTop h2 {
+  flex: none;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+/* where: the whole menu or one category, a night tile with a chevron */
+.scope {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.scope select {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px 34px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+.scope select:hover {
+  background: var(--c-raise-2);
+}
+.scope select option {
+  background: var(--abi-900);
+  color: var(--cream);
+}
+.scope svg {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--c-label);
+  pointer-events: none;
+}
+/* which way and how much: «گران‌تر / ارزان‌تر» beside the − ٪ + dial */
+.bulkDial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.way {
+  flex: none;
+  display: flex;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--row-edge);
+}
+.way button {
+  min-height: 38px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.way button[aria-checked='true'] {
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+}
+.way button[data-way='up'][aria-checked='true'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--gold) 60%, transparent);
+}
+.way button[data-way='down'][aria-checked='true'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ok-lit) 60%, transparent);
+}
+.dial {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bulkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bulkLabel {
+  flex: none;
+  min-width: 42px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.step {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tile);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.percent {
+  flex: 1;
+  min-width: 58px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+.percent[data-way='down'] {
+  color: var(--ok-lit);
+}
+.chips {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+}
+.chips button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--tile);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chips button[aria-pressed='true'],
+.chips button[aria-checked='true'] {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+/* what the change will do, in one line */
+.bulkSum {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--c-text-2);
+}
+.bulkSum b {
+  color: var(--gold);
+  font-weight: 900;
+}
+/* the way out: «انصراف» (a night key) and «ثبت» (brass), side by side */
+.bulkKeys {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--row-edge);
+}
+.bulkKeys > button {
+  min-height: 48px;
+}
+
+/* the ledger under a bulk change: one line held over it says it is only a preview */
+.previewNote {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 60px);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--abi-900) 92%, var(--abi-950));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 40%, transparent);
+  font-size: 0.84rem;
+  color: var(--c-text-2);
+  transition: top 320ms var(--ease-slide);
+}
+.previewNote b {
+  color: var(--gold);
+  font-weight: 800;
+}
+:global(html):has(header[data-away]) .previewNote {
+  top: calc(env(safe-area-inset-top) + 8px);
+}
+@media (min-width: 1024px) {
+  .previewNote,
+  :global(html):has(header[data-away]) .previewNote {
+    top: 19px;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .previewNote {
+    transition: none;
+  }
+}
+
+/* ─────────── the price book (a night sheet) */
+
+.book {
+  display: grid;
+  gap: 18px;
+}
+.book ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bookDay {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--abi-300);
+}
+.bookRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c-hair);
+  font-size: 0.9rem;
+  color: var(--cream);
+}
+.bookItem {
+  font-weight: 800;
+}
+.bookItem small {
+  font-weight: 600;
+  color: var(--c-text-3);
+}
+.bookRow .move s {
+  color: var(--c-text-3);
+}
+.bookWho {
+  grid-column: 1 / -1;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--c-text-3);
+}

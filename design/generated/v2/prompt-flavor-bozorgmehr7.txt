@@ -1,0 +1,13 @@
+Use your image generation tool in IMAGE EDITING mode, with attached image 1 (a photo of Bozorgmehr, the owner of Cafe Abi) as the base image to edit. Attached image 2 is the café's official illustration, the style to match. Images 3–4 are more photos of the same man, for reference only.
+
+Turn the photo (image 1) into an illustration by TRACING it. This is a likeness job: people who know him must recognise him instantly, so DO NOT redesign, idealise, beautify, slim, age down or "cartoonify" his face. Keep EXACTLY the photo's geometry: the same head angle, the same face shape and width, the same jaw, the same nose (its length, width and rounded tip), the same mouth and full lips with the same slightly open expression, the same eyes (large, dark, heavy upper lids) and the same thick eyebrows, the same ears, the same glasses frame shape, the same hat and its angle, the same shirt collar. Trace the contours where they are in the photo.
+
+Facial hair exactly as in the photo: short dark STUBBLE covering the whole jaw, chin and cheeks evenly, and a short sparse moustache joined to it. NOT a pencil moustache, NOT a soul patch, NOT a goatee.
+
+Style (from image 2): confident hand-drawn navy ink outlines #1b2563 of one even weight, FLAT colour fills only: his warm olive-tan skin as one flat tone plus at most one flat shadow tone, the stubble as a flat slightly darker tone with a few short ink flecks, straw hat in flat warm straw colours with a few ink lines for the weave and a plain tan band, black glasses, the crimson shirt with simplified elephants in cobalt, cream and saffron. A subtle risograph paper grain. NO realistic shading, NO gradients, NO photographic texture. Replace the background with a flat cream #f4e5bf. Remove the subtitles and every letter or logo (no text anywhere, nothing written on the glasses).
+
+Output a square 1024x1024 head-and-shoulders portrait, the whole hat inside the frame. Save it as design/generated/v2/flavor/bozorgmehr7/portrait.png.
+
+Then make a second version from attached image 3 the same way (trace it, same rules; his sunglasses become the same thick black square glasses with clear lenses and his eyes visible, everything else traced from that photo). Save it as design/generated/v2/flavor/bozorgmehr7/portrait-b.png.
+
+Reply with the list of paths.

@@ -19,6 +19,9 @@ import { fileURLToPath } from 'url'
 
 import { AnalyticsEvents } from './modules/analytics/collections/AnalyticsEvents'
 import { Posts } from './modules/content/collections/Posts'
+import { GamePasses } from './modules/games/collections/GamePasses'
+import { CafeTables } from './modules/tables/collections/CafeTables'
+import { memberCollections } from './modules/members/collections'
 import { Authors, JournalCategories, Tags } from './modules/content/collections/Taxonomy'
 import { AuditLog } from './modules/identity/collections/AuditLog'
 import { Users } from './modules/identity/collections/Users'
@@ -28,12 +31,18 @@ import { Tracks } from './modules/music/collections/Tracks'
 import { MenuCategories } from './modules/menu/collections/MenuCategories'
 import { PriceChanges } from './modules/menu/collections/PriceChanges'
 import { MenuItems } from './modules/menu/collections/MenuItems'
+import { MenuChoices } from './modules/menu/collections/MenuChoices'
+import { StaffPhotos } from './modules/identity/collections/StaffPhotos'
 import { HomePage, SiteSettings } from './modules/site/globals'
+import { EngineLog, EngineRoom } from './modules/engine/collections'
+import { bootEngine } from './modules/engine/boot'
 import { SurveyResponses } from './modules/surveys/collections/SurveyResponses'
 import { Surveys } from './modules/surveys/collections/Surveys'
+import { VoicePhotos } from './modules/voices/collections/VoicePhotos'
 import { Voices } from './modules/voices/collections/Voices'
 import { migrations } from './migrations'
-import { SECURE_COOKIES } from './lib/site'
+import { ALT_URLS, SECURE_COOKIES } from './lib/site'
+import { StaffNoteMarks, StaffNotes } from './modules/team/collections/StaffNotes'
 import { persianText } from './lib/persianText'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -60,8 +69,8 @@ if (process.env.NODE_ENV === 'production' && (process.env.PAYLOAD_SECRET ?? '').
 export default buildConfig({
   serverURL: siteUrl,
   secret: process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret',
-  csrf: [siteUrl, ...devOrigins],
-  cors: [siteUrl],
+  csrf: [siteUrl, ...ALT_URLS, ...devOrigins],
+  cors: [siteUrl, ...ALT_URLS],
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
@@ -90,12 +99,16 @@ export default buildConfig({
   collections: [
     // identity
     Users,
+    StaffPhotos,
     AuditLog,
+    StaffNotes,
+    StaffNoteMarks,
     // media
     Media,
     // menu
     MenuCategories,
     MenuItems,
+    MenuChoices,
     PriceChanges,
     // content
     Posts,
@@ -106,12 +119,24 @@ export default buildConfig({
     Surveys,
     SurveyResponses,
     Voices,
+    VoicePhotos,
+    // games
+    GamePasses,
+    // «کارت آبی» (guests' own cards)
+    ...memberCollections,
     // music
     Tracks,
     // analytics
     AnalyticsEvents,
+    CafeTables,
+    // «موتورخانه» (the developer's switches; closed to everyone through Payload)
+    EngineLog,
   ],
-  globals: [SiteSettings, HomePage],
+  globals: [SiteSettings, HomePage, EngineRoom],
+  // «موتورخانه»: the switches are in force from the first request on (proxy, access rules, pages)
+  onInit: async (payload) => {
+    await bootEngine(payload)
+  },
   editor: lexicalEditor(),
   graphQL: { disable: true },
   upload: { limits: { fileSize: 15 * 1024 * 1024 } },
@@ -150,7 +175,10 @@ export default buildConfig({
       enabled: useS3,
       collections: {
         media: { prefix: 'media' },
+        'staff-photos': { prefix: 'staff-photos' },
         voices: { prefix: 'voices' },
+        'voice-photos': { prefix: 'voice-photos' },
+        'member-photos': { prefix: 'member-photos' },
         tracks: { prefix: 'tracks' },
       },
       bucket: process.env.S3_BUCKET || 'unset',

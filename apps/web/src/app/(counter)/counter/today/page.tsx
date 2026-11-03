@@ -15,8 +15,8 @@ export default async function TodayRoom() {
   const total = board.categories.reduce((n, c) => n + c.items.length, 0)
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="today" title="امروز پشت پیشخوان" line={total ? 'هر چیزی تمام شد، روی تخته بزن؛ منوی مهمان‌ها همان لحظه عوض می‌شود.' : 'هنوز آیتمی روی منو نیست.'} />
-      <TodayBoard board={board} dayLine={tehranDayLine()} />
+      <RoomHead keyName="today" title="امروز پشت پیشخوان" line={total ? tehranDayLine() : `${tehranDayLine()} • هنوز آیتمی روی منو نیست.`} />
+      <TodayBoard board={board} />
     </Shell>
   )
 }

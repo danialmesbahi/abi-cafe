@@ -1,352 +1,957 @@
-/* ═══════════════════ «تابلوی سر در»: the hanging name board, the brass hours plaque, the cards. */
+/* ═══════════════════ «تنظیمات کافه»: the café as the world reads it.
+   The «امروز» layout: on a wide screen the café's card (as Google and the maps show it) and the
+   save stand in a side column that stays put, and only the list beside it scrolls. Content wears
+   «من»'s night box (--c-item), what is held beside it the navy (--c-panel). Keys are 12px tiles,
+   cream only for the one main action; choices are pills. Only the counter's ladder of colours. */
 
 .room {
   display: grid;
-  gap: 22px;
-  padding-bottom: 90px;
+  gap: 16px;
+  padding-bottom: 120px;
 }
-
-/* the hanging board: an iron bracket, two chains, painted wood */
-.signWrap {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  padding-top: 18px;
+/* phones and tablets: the card first, then the list; the save floats over the page while needed */
+.side {
+  display: contents;
 }
-.bracket {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(80%, 380px);
-  height: 8px;
-  translate: -50% 0;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #2c2f45, #15172a);
-  box-shadow: 0 4px 8px rgb(0 0 0 / 0.4);
+.card {
+  order: 1;
 }
-.sign {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-width: min(84%, 340px);
-  margin-top: 46px;
-  padding: 16px 30px 18px;
-  border: 5px solid #8a5a31;
-  border-radius: 14px;
-  background:
-    repeating-linear-gradient(180deg, rgb(255 255 255 / 0) 0 12px, rgb(255 255 255 / 0.05) 12px 13px),
-    linear-gradient(170deg, #3a70a6, #2b5690);
-  color: #fbf1da;
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.2),
-    0 22px 30px -18px rgb(0 0 0 / 0.9);
-  transform-origin: 50% -46px;
+.save {
+  order: 3;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .sign {
-    animation: sway 6s ease-in-out infinite;
-  }
-}
-@keyframes sway {
-  0%,
-  100% {
-    rotate: -1.4deg;
-  }
-  50% {
-    rotate: 1.4deg;
-  }
-}
-.sign strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2rem, 8vw, 2.8rem);
-  line-height: 1.2;
-  text-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
-}
-.sign small {
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #f4e5bf;
-}
-.chainL,
-.chainR {
-  position: absolute;
-  top: -50px;
-  width: 6px;
-  height: 50px;
-  background: repeating-linear-gradient(180deg, #8d8aa0 0 7px, transparent 7px 9px);
-  border-radius: 3px;
-}
-.chainL {
-  left: 18%;
-}
-.chainR {
-  right: 18%;
-}
-
-.grid {
+.list {
+  order: 2;
   display: grid;
   gap: 16px;
 }
-@media (min-width: 1000px) {
-  .grid {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 1024px) {
+  .map {
+    height: 128px;
+  }
+  .room {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     align-items: start;
+    gap: 24px;
+    padding-bottom: 40px;
+  }
+  .side {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 12px;
+    max-height: calc(100dvh - 32px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .side::-webkit-scrollbar {
+    display: none;
   }
 }
+
+/* ─────────── the café's card */
+
 .card {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+/* a drawn map of the shore (no tiles from anywhere): streets, the sea, and the café's pin */
+.map {
+  position: relative;
+  height: 96px;
+  background:
+    linear-gradient(160deg, transparent 0 58%, color-mix(in oklab, var(--abi-400) 30%, var(--night)) 58% 100%),
+    repeating-linear-gradient(28deg, transparent 0 30px, var(--c-raise) 30px 33px),
+    repeating-linear-gradient(-62deg, transparent 0 44px, var(--c-tint) 44px 47px),
+    color-mix(in oklab, var(--abi-900) 70%, var(--night));
+  transition: box-shadow var(--t-fast);
+}
+.drop {
+  position: absolute;
+  top: 20px;
+  inset-inline-start: 42%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--c-line-strong);
+}
+.drop::after {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: var(--c-line-strong);
+}
+.map[data-placed] .drop {
+  background: var(--gold);
+  box-shadow: 0 8px 16px -6px rgb(0 0 0 / 0.6);
+}
+.map[data-placed] .drop::after {
+  background: var(--night);
+}
+.sea {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 12px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--abi-200);
+}
+.mapKey {
+  position: absolute;
+  inset-inline-start: 12px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--night) 82%, transparent);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-100);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mapKey[data-miss] {
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 50%, transparent);
+}
+.map[data-lit] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.cardBody {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+.cardName,
+.cardDesc,
+.hours {
+  margin-inline: -8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.cardName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.cardName strong {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--cream);
+}
+.cardName small {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--c-label);
+}
+.cardDesc {
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.85;
+  color: var(--c-text-2);
+}
+.hours {
+  display: grid;
+  gap: 6px;
+  padding-block: 6px;
+}
+.openNow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+.openNow b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 900;
+  color: var(--c-text-2);
+}
+.openNow b::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-line-strong);
+}
+.openNow[data-open] b {
+  color: var(--ok-lit);
+}
+.openNow[data-open] b::before {
+  background: var(--ok-lit);
+  box-shadow: 0 0 8px var(--ok-lit);
+}
+.cardWeek {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.cardWeek div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cardWeek dt {
+  color: var(--c-text-3);
+}
+.cardWeek dd {
+  margin: 0;
+  color: var(--c-text-2);
+}
+/* a line of the card: a fact (it takes you to its field) or, in saffron, one that is missing */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-inline: -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.line:hover {
+  background: var(--c-tint);
+}
+.line svg {
+  flex: none;
+  color: var(--abi-300);
+}
+.line span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.line[data-miss] {
+  color: var(--gold);
+  font-weight: 800;
+}
+.line[data-miss] svg {
+  color: var(--gold);
+}
+.cardName[data-lit],
+.cardDesc[data-lit],
+.hours[data-lit],
+.line[data-lit] {
+  background: color-mix(in oklab, var(--gold) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 50%, transparent);
+}
+.acts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+.acts span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  color: var(--abi-200);
+  font-size: 0.72rem;
+  font-weight: 800;
+  transition: opacity var(--t-fast);
+}
+.acts span[data-off] {
+  opacity: 0.4;
+}
+.acts span[data-lit] {
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+
+/* ─────────── saving */
+
+.save {
+  position: fixed;
+  z-index: 25;
+  inset-inline: 12px;
+  bottom: calc(var(--nav-h, 68px) + env(safe-area-inset-bottom) + 18px);
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--c-panel);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 0 0 1px var(--c-edge),
+    0 20px 40px -16px rgb(0 0 0 / 0.9);
+  translate: 0 calc(100% + 120px);
+  transition: translate 320ms var(--ease-slide, ease);
+}
+.save[data-dirty] {
+  translate: 0 0;
+}
+.save p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+.save p b {
+  color: var(--gold);
+  font-weight: 900;
+}
+.save p i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+.save p small {
+  flex-basis: 100%;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--c-label);
+}
+.saveKeys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+@media (max-width: 1023px) {
+  .save p small {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .save {
+    position: static;
+    max-width: none;
+    margin: 0;
+    padding: 14px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px var(--c-edge);
+    translate: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save {
+    transition: none;
+  }
+}
+
+/* ─────────── keys: 12px tiles, cream solid only for the main action */
+
+.tile,
+.tileMain,
+.tileSm,
+.tileAdd,
+.tileIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--t-fast) var(--ease-stamp),
+    background-color var(--t-fast),
+    opacity var(--t-fast);
+}
+.tile:hover,
+.tileSm:hover,
+.tileAdd:hover,
+.tileIcon:hover {
+  background: var(--c-raise-2);
+}
+.tile:active,
+.tileMain:active,
+.tileSm:active,
+.tileAdd:active,
+.tileIcon:active {
+  transform: scale(0.96);
+}
+.tileMain {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+  font-weight: 900;
+}
+.tile:disabled,
+.tileMain:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+.tileSm {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+.tileSm[data-dashed],
+.tileAdd {
+  background: transparent;
+  box-shadow: none;
+  outline: 1px dashed var(--c-line-strong);
+  outline-offset: -1px;
+  color: var(--abi-200);
+}
+.tileSm[data-quiet] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--abi-200);
+}
+.tileAdd {
+  justify-self: start;
+}
+.tileIcon {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--abi-200);
+}
+
+/* ─────────── the list: «من»'s night boxes */
+
+.box {
   display: grid;
   gap: 14px;
   padding: 18px;
-  border-radius: 22px;
-  background: var(--receipt, #fbf6ea);
-  color: var(--abi-900);
-  box-shadow: 0 20px 40px -26px rgb(0 0 0 / 0.9);
+  border-radius: 20px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  scroll-margin-top: 80px;
 }
-.cardTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.5rem;
+.boxHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.boxKey {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--c-raise);
+  color: var(--abi-300);
+}
+.boxHead h2 {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.boxHead small {
+  margin-inline-start: auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--c-label);
 }
 .two {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
-@media (min-width: 560px) {
+@media (min-width: 640px) {
   .two {
     grid-template-columns: 1fr 1fr;
   }
 }
-.prefixed {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  direction: ltr;
-}
-.prefixed > span {
-  font-weight: 900;
-  color: var(--abi-600);
-}
 
-/* the brass plaque */
-.plaque {
-  position: relative;
+/* fields on the night */
+.field {
   display: grid;
-  gap: 12px;
-  padding: 26px 20px 20px;
-  border-radius: 16px;
-  background: linear-gradient(160deg, #ecd08f, #c99f52 50%, #a47d38);
-  color: #3b2a0c;
-  box-shadow:
-    inset 0 2px 0 rgb(255 248 220 / 0.8),
-    inset 0 -3px 0 rgb(90 62 18 / 0.4),
-    0 24px 40px -24px rgb(0 0 0 / 0.9);
-}
-@media (min-width: 1000px) {
-  .plaque {
-    grid-row: span 2;
-  }
-}
-.screw {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff1c6, #8d6a2d 70%);
-  box-shadow: 0 1px 1px rgb(0 0 0 / 0.4);
-}
-.screw::after {
-  content: '';
-  position: absolute;
-  inset: 5px 2px;
-  background: rgb(60 40 10 / 0.6);
-  rotate: 35deg;
-}
-.screw[data-pos='a'] {
-  top: 10px;
-  left: 10px;
-}
-.screw[data-pos='b'] {
-  top: 10px;
-  right: 10px;
-}
-.screw[data-pos='c'] {
-  bottom: 10px;
-  left: 10px;
-}
-.screw[data-pos='d'] {
-  bottom: 10px;
-  right: 10px;
-}
-.plaqueTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.8rem;
-  text-align: center;
-  text-shadow: 0 1px 0 rgb(255 248 220 / 0.6);
-}
-.days {
-  display: grid;
+  align-content: start;
   gap: 6px;
-  list-style: none;
+  min-width: 0;
 }
-.day {
-  display: grid;
-  grid-template-columns: 82px auto 1fr;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: rgb(255 248 220 / 0.35);
-}
-.day[data-closed] {
-  background: rgb(60 40 10 / 0.1);
-}
-@media (max-width: 520px) {
-  .day {
-    grid-template-columns: 1fr auto;
-  }
-  .shifts {
-    grid-column: 1 / -1;
-  }
-}
-.dayName {
-  font-weight: 900;
-}
-.dayToggle {
-  min-width: 64px;
-  min-height: 36px;
-  border: 0;
-  border-radius: 999px;
-  background: #2f6b3f;
-  color: #fff;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-.dayToggle[aria-checked='false'] {
-  background: rgb(60 40 10 / 0.35);
-}
-.shifts {
+.labelRow,
+.groupHead {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.shift {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 800;
-  font-size: 0.86rem;
-}
-.shift input {
-  min-height: 40px;
-  padding: 0 8px;
-  border: 1.5px solid rgb(60 40 10 / 0.3);
-  border-radius: 10px;
-  background: #fff8e8;
-  color: #3b2a0c;
-  font: inherit;
-  font-weight: 800;
-}
-.mini,
-.copy {
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1.5px solid rgb(60 40 10 / 0.35);
-  border-radius: 999px;
-  background: transparent;
-  color: #3b2a0c;
-  font: inherit;
-  font-size: 0.76rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-.copy {
-  margin-inline-start: auto;
-}
-.reads {
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgb(255 248 220 / 0.55);
-}
-.readsLabel {
-  margin-bottom: 6px;
-  font-size: 0.78rem;
-  font-weight: 900;
-}
-.reads dl > div {
-  display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  padding: 3px 0;
-  font-weight: 700;
 }
-.reads dt {
-  font-weight: 900;
+.label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--c-label);
+}
+.count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.75;
+  color: var(--c-text-3);
+}
+.hint svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  color: var(--abi-300);
+}
+.in {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in oklab, #fff 6%, var(--night));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: box-shadow var(--t-fast);
+}
+textarea.in {
+  line-height: 1.85;
+  resize: vertical;
+}
+.in::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.in:focus {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--abi-300),
+    0 0 0 4px rgb(152 191 226 / 0.14);
+}
+.in[dir='ltr'] {
+  text-align: left;
+}
+.prefixed {
+  position: relative;
+  display: block;
+}
+.prefixed > span {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  font-weight: 800;
+  color: var(--c-label);
+  pointer-events: none;
+}
+.prefixed .in {
+  display: block;
+  padding-left: 32px;
 }
 
+/* the place on the map */
 .geo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
+  gap: 12px;
+  padding: 12px 14px;
   border-radius: 14px;
-  background: #fff;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
 }
-.pin {
-  width: 22px;
-  height: 22px;
-  border-radius: 50% 50% 50% 0;
-  background: var(--red-ink, #d8412f);
-  rotate: -45deg;
-  box-shadow: inset 0 0 0 6px #fff4;
+.geoMark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--gold) 14%, transparent);
+  color: var(--gold);
+}
+.geoMark[data-placed] {
+  background: color-mix(in oklab, var(--ok-lit) 16%, transparent);
+  color: var(--ok-lit);
 }
 .geoText {
-  flex: 1;
+  flex: 1 1 180px;
+  display: grid;
+  font-size: 0.88rem;
   font-weight: 800;
-  font-size: 0.86rem;
+  color: var(--c-text-2);
 }
-.mapLink {
-  font-weight: 900;
-  color: var(--abi-700);
+.geoText small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--c-text-3);
+  text-align: start;
 }
 
-.saveBar {
-  position: fixed;
-  z-index: 25;
-  inset-inline: 12px;
-  bottom: calc(var(--nav-h, 68px) + env(safe-area-inset-bottom) + 22px);
+/* questions and links */
+.group {
+  display: grid;
+  gap: 10px;
+}
+.qas {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qa {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+}
+.qaNum {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 10px;
+  border-radius: 9px;
+  background: var(--c-raise);
+  color: var(--abi-300);
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.qaFields {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.qaFields .in:first-child {
+  font-weight: 800;
+}
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.linkMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--c-raise);
+  color: var(--abi-200);
+}
+
+/* the prices switch: a lever, saffron when on */
+.switch {
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 560px;
-  margin-inline: auto;
-  padding: 10px 10px 10px 18px;
-  padding-inline-start: 18px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+.switch > span:first-child {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.switch small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--c-text-3);
+}
+.lever {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 30px;
   border-radius: 999px;
-  background: #15172a;
-  color: var(--abi-200);
-  font-weight: 700;
-  font-size: 0.86rem;
-  box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.9);
+  background: var(--c-raise-2);
   transition: background-color var(--t-base);
 }
-.saveBar span {
-  flex: 1;
+.lever::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--abi-200);
+  transition: inset-inline-start var(--t-base) var(--ease-stamp);
 }
-.saveBar[data-dirty] {
-  background: #2b5690;
-  color: #fff;
+.switch[aria-checked='true'] .lever {
+  background: color-mix(in oklab, var(--gold) 32%, transparent);
 }
-@media (min-width: 1024px) {
-  .saveBar {
-    bottom: 22px;
-    inset-inline-start: 276px;
+.switch[aria-checked='true'] .lever::after {
+  inset-inline-start: 24px;
+  background: var(--gold);
+}
+
+/* ─────────── the week as bars along the day */
+
+.week {
+  display: grid;
+  gap: 4px;
+}
+.scale,
+.dayRow {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .scale,
+  .dayRow {
+    grid-template-columns: 84px minmax(0, 1fr) 84px;
+    gap: 12px;
   }
+}
+.ticks {
+  position: relative;
+  height: 16px;
+  margin-inline: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--c-label);
+}
+.ticks span {
+  position: absolute;
+  top: 0;
+  translate: 50% 0;
+}
+.days {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0;
+}
+.day[data-editing] {
+  padding: 8px;
+  margin-inline: -8px;
+  border-radius: 14px;
+  background: var(--c-tint);
+}
+.dayName {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--cream);
+}
+.day[data-closed] .dayName {
+  color: var(--c-text-3);
+}
+.track {
+  position: relative;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--c-tint);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  cursor: copy;
+  touch-action: pan-y;
+}
+.day[data-closed] .track {
+  background: repeating-linear-gradient(45deg, transparent 0 8px, var(--c-tint) 8px 16px);
+}
+.closedTag {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--c-text-3);
+  pointer-events: none;
+}
+.seg {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 36px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--abi-300) 30%, var(--night));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--abi-300) 70%, transparent);
+  cursor: default;
+}
+.segText {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+@container (max-width: 76px) {
+  .segText {
+    font-size: 0;
+  }
+}
+/* the ends you drag: a grip, with a reach of 44px around it */
+.handle {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 24px;
+  margin-inline: 3px;
+  border-radius: 6px;
+  background: var(--abi-200);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.handle::before {
+  content: '';
+  position: absolute;
+  inset: -10px -12px;
+}
+.handle::after {
+  content: '';
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--abi-900);
+  box-shadow: 4px 0 0 var(--abi-900);
+  translate: -2px 0;
+}
+.handle:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.pill {
+  justify-self: stretch;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
+  color: var(--abi-100);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pill[aria-pressed='true'] {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+}
+/* a day written exactly */
+.dayEdit {
+  display: grid;
+  gap: 8px;
+}
+.exact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.exactName {
+  flex-basis: 100%;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--c-label);
+}
+.exact label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+.exact input {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in oklab, #fff 6%, var(--night));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  color-scheme: dark;
+  font: inherit;
+  font-weight: 800;
+  direction: ltr;
+}
+.exact input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--abi-300);
+}
+.exactKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

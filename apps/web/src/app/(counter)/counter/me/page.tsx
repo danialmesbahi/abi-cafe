@@ -1,69 +1,127 @@
 import type { Metadata } from 'next'
-import { KEY_BY_NAME, holds } from '@/modules/identity/keys'
-import { logoutAction } from '@/modules/counter/actions'
-import { KeyArt } from '@/modules/counter/components/KeyArt'
+import Link from 'next/link'
+import { KEY_BY_NAME } from '@/modules/identity/keys'
+import { KeyChip, TAG_FACE } from '@/modules/counter/components/KeyArt'
+import { LogoutKey } from '@/modules/counter/components/LogoutKey'
+import { NameEditor } from '@/modules/counter/components/NameEditor'
+import { PhotoPicker } from '@/modules/counter/components/PhotoPicker'
 import { PasswordForm } from '@/modules/counter/components/PasswordForm'
 import { Shell } from '@/modules/counter/components/Shell'
+import { onHover } from '@/modules/counter/components/now'
 import styles from '@/modules/counter/components/counter.module.css'
-import { requireStaff } from '@/modules/counter/session'
+import { RING_ORDER, roomsOf } from '@/modules/counter/roomList'
+import { photoOf, requireStaff } from '@/modules/counter/session'
+import { toFaDigits } from '@/lib/persian'
 
 export const metadata: Metadata = { title: 'من' }
 export const dynamic = 'force-dynamic'
 
+/**
+ * «من», in the side panel's own language: night boxes of flat rows (a small tinted mark, the
+ * words, one compact key), quiet group names, nothing decorative.
+ *  - beside me (one column; the start column on a wide screen): my photo, name and title; then
+ *    «حساب من» (name, username, password) with the way out of this device as its last row;
+ *  - «دسترسی‌های من»: every section I hold, by group as in the side panel (a row opens it). On a
+ *    wide screen it stands in its own column, two rows abreast.
+ * On a first sign-in only the new password (and the way out) is asked for.
+ */
 export default async function MePage() {
   const staff = await requireStaff()
   const first = Boolean(staff.mustChangePassword)
+  const rooms = roomsOf(staff)
+  const groups = RING_ORDER.map((g) => ({ ...g, rooms: rooms.filter((r) => r.ring === g.ring) })).filter((g) => g.rooms.length)
 
   return (
-    <Shell staff={staff} here="me">
-      <div className={styles.boardHead}>
-        <div>
-          <h1 className={styles.boardTitle}>{staff.name}</h1>
-          <p className={styles.boardLine}>
-            {staff.title ? `${staff.title} • ` : ''}
-            <span dir="ltr">{staff.username ?? staff.email}</span>
-          </p>
+    <Shell staff={staff}>
+      <div className={styles.mePage} data-first={first || undefined}>
+        <div className={styles.meSide}>
+          <header className={`${styles.meBox} ${styles.meHead}`}>
+            <PhotoPicker name={staff.name} ink={TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!} photo={await photoOf(staff)} />
+            <div className={styles.meWho}>
+              <h1 className={styles.meName}>{staff.name}</h1>
+              <p className={styles.meRole}>{staff.title || 'پشت پیشخوان کافه آبی'}</p>
+            </div>
+          </header>
+
+          <section className={`${styles.meBox} ${styles.meList}`} aria-labelledby="me-account">
+            <h2 id="me-account" className={styles.meGroup}>
+              حساب من
+            </h2>
+            {!first && <NameEditor name={staff.name} />}
+            {!first && (
+              <div className={styles.meItem}>
+                <div className={styles.meRow}>
+                  <span className={styles.meRowMark} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="3.6" />
+                      <path d="M15.6 12v1.4a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7" />
+                    </svg>
+                  </span>
+                  <div className={styles.meRowText}>
+                    <h3>نام کاربری</h3>
+                    <p className={styles.meValue}>
+                      <bdi dir="ltr">{staff.username ?? staff.email}</bdi>
+                    </p>
+                  </div>
+                  <small className={styles.meFixed}>فقط با مدیر کافه</small>
+                </div>
+              </div>
+            )}
+            <PasswordForm first={first} />
+            <LogoutKey />
+          </section>
         </div>
-      </div>
 
-      <PasswordForm first={first} />
-
-      {!first && (
-        <>
-          <h2 className={styles.sectionTitle}>
-            دسته‌کلید من
-            <small>کلیدها را مدیر کافه آویزان می‌کند</small>
-          </h2>
-          <div className={styles.ring}>
-            {staff.keysHeld.length ? (
-              staff.keysHeld.map((k, i) => (
-                <span key={k} className={styles.ringKey} style={{ '--i': i } as React.CSSProperties}>
-                  <KeyArt name={k} size={60} />
-                  {KEY_BY_NAME[k].label}
-                </span>
+        {!first && (
+          <section className={`${styles.meBox} ${styles.meList} ${styles.meAccess}`} aria-labelledby="me-access">
+            <h2 id="me-access" className={styles.meGroup}>
+              دسترسی‌های من
+              <small>{rooms.length ? `${toFaDigits(rooms.length)} بخش • مدیر کافه تعیین می‌کند` : 'مدیر کافه تعیین می‌کند'}</small>
+            </h2>
+            {groups.length ? (
+              groups.map((g) => (
+                <div key={g.ring} className={styles.meRing} role="group" aria-label={g.label}>
+                  <span className={styles.meRingName} aria-hidden="true">
+                    {g.label}
+                  </span>
+                  <ul className={styles.meDoors}>
+                    {g.rooms.map((r) => {
+                      const inner = (
+                        <>
+                          <KeyChip name={r.key} className={styles.meDoorMark} />
+                          <span className={styles.meDoorText}>
+                            <strong>{r.title}</strong>
+                            <small>{KEY_BY_NAME[r.key].hint}</small>
+                          </span>
+                        </>
+                      )
+                      return (
+                        <li key={r.key}>
+                          {r.soon ? (
+                            <span className={styles.meDoor} data-soon="">
+                              {inner}
+                              <em className={styles.meSoon}>به‌زودی</em>
+                            </span>
+                          ) : (
+                            <Link href={r.href as never} className={styles.meDoor} {...onHover}>
+                              {inner}
+                              <svg className={styles.meDoorGo} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                                <path d="M14 6l-6 6 6 6" />
+                              </svg>
+                            </Link>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
               ))
             ) : (
-              <span className={styles.boardLine}>هنوز کلیدی نداری.</span>
+              <p className={styles.meNote}>هنوز به بخشی دسترسی نداری؛ از مدیر کافه بخواه برایت باز کند.</p>
             )}
-          </div>
-        </>
-      )}
-
-      {!first && holds(staff, 'staff') && (
-        <p className={styles.boardLine} style={{ marginTop: 26 }}>
-          برای کارهای خیلی کم‌پیش‌آمد، {' '}
-          <a href="/admin" style={{ color: 'var(--abi-200)', fontWeight: 800 }}>
-            پنل فنی
-          </a>{' '}
-          هم هست؛ فقط کسی که کلید «کارکنان» دارد به آن راه دارد.
-        </p>
-      )}
-
-      <form action={logoutAction} style={{ marginTop: 26 }}>
-        <button type="submit" className={styles.ghostBtn} style={{ color: 'var(--cream)', borderColor: 'var(--cream)', width: '100%' }}>
-          خروج از این دستگاه
-        </button>
-      </form>
+          </section>
+        )}
+      </div>
     </Shell>
   )
 }

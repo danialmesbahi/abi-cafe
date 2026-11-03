@@ -16,6 +16,29 @@
   color-scheme: light;
   --header-h: 56px;
   --header-space: 78px;
+  /* the skeleton (see «arrival» below): one neutral look for every picture, block and line on its
+     way, taken from the colour of the words around it (currentColor), so it sits on any card's own
+     colour, on paper and on the counter's night alike; a light passes over. A drawing (the menu's
+     PNG items, data-tide-on="ink") never gets a box: the café's whale (the header's
+     humpback, .skel-whale) swims in its place in that same shade, the way a whale swims. Nothing
+     sets its own skeleton colours. */
+  --skel-paper: color-mix(in oklab, currentColor 8%, transparent);
+  --skel-line: color-mix(in oklab, currentColor 9%, transparent);
+  --skel-light: rgb(255 255 255 / 0.45);
+  /* the keys that float at the thumb (back to top, the mini player, the menu's dock between them):
+     one line, one size, one gap, clear of the notch and the home bar in a browser or the app */
+  --float-edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --float-key: 52px;
+  --float-gap: 10px;
+  --float-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+/* the smallest phones (320px): the floating keys come down to the tap minimum so all five fit */
+@media (max-width: 359px) {
+  :root {
+    --float-edge: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --float-key: var(--tap);
+    --float-gap: 6px;
+  }
 }
 
 *,
@@ -35,6 +58,38 @@
   height: 0;
 }
 
+/* an app, not a document: a long press or a drag picks nothing up. No text selection, no
+   iOS «save / open» callout, no dragging pictures or links out (ui/AppFeel.tsx blocks the
+   touch long-press menu and native drags too). Form fields keep selecting and pasting, and
+   reading text marked [data-selectable] (a journal article's words) can be selected and copied. */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img,
+svg,
+a,
+video {
+  -webkit-user-drag: none;
+}
+input,
+textarea,
+select,
+[contenteditable]:not([contenteditable='false']),
+[data-selectable] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+/* reading text that may be quoted (a journal article): its words select, its pictures don't */
+[data-selectable] img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -48,9 +103,23 @@ html {
   }
 }
 
+/* A sheet open on a touch screen: the page behind it holds still, so a pull on the sheet
+   (ui/SheetSwipe.tsx) never scrolls the page and brings the header back. Pulled down, the
+   sheet's shade lightens with it. */
+@media (pointer: coarse) {
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+dialog[data-sheet-pull]::backdrop {
+  opacity: var(--sheet-fade, 1);
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
+  /* the page's own layer: the footer sits under it (z-index -1) and stays clickable */
+  isolation: isolate;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-text);
@@ -112,6 +181,11 @@ ol {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
+}
+/* a ring for the keyboard only: after a touch or a click (focus handed back by a sheet, a key
+   pressed by finger) nothing gets a rim (html[data-keys] is set by ui/AppFeel on Tab or an arrow) */
+html:not([data-keys]) :focus-visible {
+  outline: none !important;
 }
 
 ::selection {
@@ -220,6 +294,75 @@ ol {
   text-decoration: none;
 }
 
+/* ----------------------------------------------------------------- cards */
+
+/* Cards are paper on the café's table: they never cast a shadow. Resting, a card is flat with a
+   fine edge. Under the mouse it rises a little on a soft spring and its edge takes its
+   section's ink (--lift-edge); pressed, it settles back. A touch screen gets no hover: the card
+   only settles under the finger. Used by the menu's cards, the seasonal cards and the journal's
+   postcards. Only a special card (.lift-card--shine: the seasonal ones) also has a warm light
+   pass over it once, right to left, like over a key: everyday cards stay quiet. */
+.lift-card {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 560ms cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    border-color 300ms ease;
+}
+.lift-card--shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 32%, rgb(255 246 222 / 0.4) 47%, rgb(255 246 222 / 0.12) 55%, transparent 68%) no-repeat;
+  background-size: 260% 100%;
+  background-position: -10% 0;
+  opacity: 0;
+}
+@media (hover: hover) {
+  .lift-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--lift-edge, color-mix(in oklab, var(--abi-900) 32%, transparent));
+  }
+  .lift-card--shine:hover::after {
+    opacity: 1;
+    background-position: 110% 0;
+    transition:
+      background-position 1100ms cubic-bezier(0.3, 0.6, 0.2, 1),
+      opacity 160ms ease;
+  }
+}
+.lift-card:active {
+  transform: translateY(-1px);
+  transition-duration: 140ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift-card,
+  .lift-card:hover,
+  .lift-card:active {
+    transform: none;
+    transition: border-color 300ms ease;
+  }
+  .lift-card--shine::after {
+    display: none;
+  }
+}
+
+/* The café's signboard: a cream board, a navy ink outline and a thin painted frame inside, like the
+   header's capsule and the café's own sign in the hero. Boards that hold controls wear it (the menu's
+   bar). */
+.signboard {
+  border-radius: 18px;
+  background: var(--board, var(--cream-soft));
+  color: var(--abi-900);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    inset 0 0 0 4px var(--board, var(--cream-soft)),
+    inset 0 0 0 5px rgb(27 37 99 / 0.3);
+}
+
 /* --------------------------------------------------------------- buttons */
 
 .btn {
@@ -297,7 +440,7 @@ ol {
 }
 /* an outlined key: a cream face with an ink rim on the same ink base (the hero's second key) */
 .btn--ghost {
-  --btn-face: #f8f1df;
+  --btn-face: var(--cream-soft);
   --btn-base: var(--btn-bg);
   color: var(--btn-bg);
 }
@@ -313,6 +456,69 @@ ol {
   padding-inline: 1.7em;
   --depth: 5px;
 }
+/* a round key with only an icon (the gramophone's and the music player's keys, the crate's
+   arrows): any colour above, its size from --btn-size (44px by default) */
+.btn--round {
+  flex: none;
+  width: var(--btn-size, var(--tap));
+  height: var(--btn-size, var(--tap));
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+.btn--round svg {
+  display: block;
+}
+/* Chips and filters are toggles: a small key that stays down while it is on. Off, a cream face
+   with an ink rim standing on its ink base; pressed, it sinks onto the base and takes the ink.
+   Its ink is --tg-ink (navy by default). */
+.toggle {
+  --tg-ink: var(--abi-900);
+  --tg-depth: 3px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 40px;
+  padding: 0.25em 0.85em;
+  border: 1.5px solid var(--tg-ink);
+  border-radius: 14px;
+  background: var(--cream-soft);
+  color: var(--tg-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 var(--tg-depth) 0 var(--tg-ink);
+  transition:
+    transform 140ms var(--ease-light),
+    box-shadow 140ms var(--ease-light),
+    background-color 160ms ease,
+    color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .toggle:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 calc(var(--tg-depth) + 1px) 0 var(--tg-ink);
+  }
+}
+.toggle:active,
+.toggle[aria-pressed='true'] {
+  transform: translateY(var(--tg-depth));
+  box-shadow:
+    0 0 0 var(--tg-ink),
+    inset 0 2px 0 rgb(0 0 0 / 0.2);
+  transition-duration: 70ms;
+}
+.toggle[aria-pressed='true'] {
+  background: var(--tg-ink);
+  color: var(--cream);
+}
+
 /* a custom key (its own face and base) opts into the lean with data-key */
 [data-key] {
   translate: calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px);
@@ -419,6 +625,245 @@ button:hover .arrow--fwd {
   }
 }
 
+/* Arrival (ui/SiteMotion.tsx) and the skeleton (ui/Skeleton.tsx). One neutral look for everything
+   on its way, the public site and the staff rooms alike, so a box always reads «on its way», never
+   as lined paper, a coloured patch that fights its card, or an empty card:
+   - a drawing in a frame marked data-tide-on="ink" (the menu's items: transparent PNGs that stand
+     free on their card) waits as the café's whale in the neutral shade, swimming in place where the
+     drawing will stand (a slow rise and dip, its tail beating, its flipper sculling). No box and no
+     corners, so the drawing that lands takes its place without a square ever showing;
+   - a picture that fills its box (a frame marked data-tide-on, img[data-tide], .skel-pic) waits as
+     a rounded neutral block; a block (.skel-block) is the same, a line of words (.skel-line) a
+     rounded bar of it; a light passes over all of them (still, with reduced motion); a whole
+     outline (.skel-wait) only fades in if it takes a moment;
+   - when a picture lands it comes up while its skeleton fades from under it. A lazy picture that
+     has no box of its own (a drawing that floats free) just fades in.
+   Blocks marked data-reveal (and rows of a data-reveal-kids list) that start below the fold rise
+   into place; after a link, the next page settles in. Opacity, transform and the skeleton's
+   background only. The rise is a keyframe animation with !important on its waiting state, so a
+   block's own transition or transform (a module's hover) can never swallow it. */
+@keyframes tide {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes land-soft {
+  from {
+    opacity: 0.5;
+  }
+}
+@keyframes tide-drain {
+  to {
+    background-color: transparent;
+    background-size: 0 0;
+  }
+}
+@keyframes skel-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skel-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes shown {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.4;
+  }
+}
+img[data-tide],
+.skel-pic,
+[data-tide='box']::before,
+[data-tide='drain']::before {
+  background: linear-gradient(105deg, transparent 38%, var(--skel-light) 50%, transparent 62%) 0 0 / 300% 100% no-repeat, var(--skel-paper);
+}
+/* a picture painted on itself still waits with round corners, never a sharp square */
+img[data-tide] {
+  border-radius: var(--r-2);
+}
+/* a drawing's frame: no box. SiteMotion puts the café's whale in it (.skel-whale: the header's
+   humpback without its spout), swimming in place the way a whale does: its body rises and dips
+   with a slow pitch, its tail beats twice to each rise, its flipper sculls, and it glides a little
+   forward and back. Its shade is the colour of the words around it, so it sits on any card. Only
+   a whale near the screen swims (SiteMotion sets data-swim): the rest wait still, so a long menu
+   never animates a hundred of them through a scroll. */
+[data-tide-on='ink'][data-tide]::before {
+  display: none;
+}
+.skel-whale {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity 480ms var(--ease-light);
+}
+[data-tide='drain'] > .skel-whale {
+  opacity: 0;
+}
+.skel-whale svg {
+  width: min(62%, 220px);
+  overflow: visible;
+  fill: currentColor;
+  opacity: 0.26;
+}
+.skel-whale svg * {
+  transform-box: view-box;
+}
+.skel-body {
+  transform-origin: 22px 15px;
+}
+.skel-fluke {
+  transform-origin: 36.8px 10.4px;
+}
+.skel-flipper {
+  transform-origin: 14px 18px;
+}
+@keyframes skel-glide {
+  0%,
+  100% {
+    translate: 4% 0;
+  }
+  50% {
+    translate: -4% 0;
+  }
+}
+@keyframes skel-pitch {
+  0%,
+  100% {
+    translate: 0 1.2px;
+    rotate: -3deg;
+  }
+  50% {
+    translate: 0 -1.2px;
+    rotate: 3deg;
+  }
+}
+@keyframes skel-beat {
+  0%,
+  100% {
+    rotate: 10deg;
+  }
+  50% {
+    rotate: -16deg;
+  }
+}
+@keyframes skel-scull {
+  0%,
+  100% {
+    rotate: 6deg;
+  }
+  50% {
+    rotate: -8deg;
+  }
+}
+/* a marked frame holds its skeleton (unless its own module already places it) */
+:where([data-tide-on]) {
+  position: relative;
+}
+/* a frame marked data-tide-on holds the skeleton itself, behind its picture (the menu's cards, rows
+   and item sheet): the picture is free to be moved and grown into its frame (inkCenter.ts) and the
+   skeleton stays the frame's own size and shape, the same for every item */
+[data-tide='box'],
+[data-tide='drain'] {
+  isolation: isolate;
+}
+[data-tide='box']::before,
+[data-tide='drain']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.skel-pic,
+.skel-block,
+.skel-line {
+  display: block;
+  border-radius: var(--r-2);
+}
+.skel-block {
+  background: linear-gradient(105deg, transparent 38%, var(--skel-light) 50%, transparent 62%) 0 0 / 300% 100% no-repeat, var(--skel-paper);
+}
+/* with reduced motion it still waits (the global rule only shortens it), so a quick page never flashes */
+.skel-wait {
+  animation: skel-in 320ms ease-out 260ms both;
+}
+.skel-line {
+  height: 0.75em;
+  margin-block: 0.45em;
+  border-radius: var(--r-pill);
+  background: linear-gradient(105deg, transparent 38%, var(--skel-light) 50%, transparent 62%) 0 0 / 300% 100% no-repeat, var(--skel-line);
+}
+[data-shown='wait'] {
+  opacity: 0 !important;
+  transform: translateY(18px) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  img[data-tide][data-settle='wait'],
+  [data-tide='box']::before,
+  .skel-pic,
+  .skel-block,
+  .skel-line {
+    animation: tide 1.8s var(--ease-light) infinite;
+  }
+  img[data-settle='arrive'] {
+    animation: land 420ms var(--ease-light) both;
+  }
+  img[data-tide][data-settle='arrive'] {
+    animation:
+      land-soft 420ms var(--ease-light) both,
+      tide-drain 480ms var(--ease-light) both;
+  }
+  [data-tide='drain']::before {
+    animation: skel-out 480ms var(--ease-light) both;
+  }
+  .skel-whale[data-swim] svg {
+    animation: skel-glide 9s ease-in-out infinite;
+  }
+  [data-swim] .skel-body {
+    animation: skel-pitch 3.2s ease-in-out infinite;
+  }
+  [data-swim] .skel-fluke {
+    animation: skel-beat 1.6s ease-in-out infinite;
+  }
+  [data-swim] .skel-flipper {
+    animation: skel-scull 3.2s ease-in-out infinite;
+  }
+  [data-shown='in'] {
+    animation: shown 640ms var(--ease-slide) calc(var(--shown-i, 0) * 70ms) both !important;
+  }
+  main[data-arrive] {
+    animation: page-in 380ms var(--ease-light);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tide='drain']::before {
+    display: none;
+  }
+}
+@media print {
+  [data-shown] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -472,6 +917,74 @@ button:hover .arrow--fwd {
   border-color: var(--abi-600);
   outline: none;
   box-shadow: 0 0 0 4px var(--abi-100);
+}
+/* a field cut into a signboard: a pale cream slot with the board's navy ink rim and a little shade
+   along its top edge (the menu's search) */
+.input--slot {
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-pill);
+  background: var(--cream-soft);
+  color: var(--abi-900);
+  font-weight: 700;
+  box-shadow: inset 0 3px 0 rgb(27 37 99 / 0.08);
+}
+.input--slot::placeholder {
+  color: rgb(27 37 99 / 0.6);
+  font-weight: 600;
+}
+.input--slot:focus {
+  border-color: var(--abi-900);
+  box-shadow:
+    inset 0 3px 0 rgb(27 37 99 / 0.08),
+    0 0 0 4px var(--abi-200);
+}
+/* the site's search field (the menu, the voices' shelf): a white pill with its navy ink rim on a
+   navy base, the glass in blue at its start, the field itself borderless inside. Pressed it shows
+   no ring (the caret is enough), and its text is 16px so a phone never zooms in on it. */
+.searchfield {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 52px;
+  padding-inline: 1rem 0.3rem;
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-900);
+}
+.searchfield > svg {
+  flex: none;
+  color: var(--abi-600);
+}
+.searchfield input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, var(--step-0));
+  font-weight: 700;
+  outline: none;
+}
+.searchfield input::placeholder {
+  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  font-weight: 600;
+}
+.searchfield input::-webkit-search-cancel-button {
+  display: none;
+}
+.searchfield input:focus,
+.searchfield input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .check {

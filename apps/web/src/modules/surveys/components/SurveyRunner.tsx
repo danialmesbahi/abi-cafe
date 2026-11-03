@@ -10,6 +10,7 @@ import { MOOD_INK, MOOD_LABELS } from '@/modules/voices/constants'
 import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
 import { fetchToken } from '@/modules/voices/components/audio'
 import type { PublicQuestion, PublicSurvey } from '../queries'
+import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
 
 type Answers = Record<string, AnswerValue>
@@ -20,12 +21,14 @@ type Stage = 'intro' | 'questions' | 'sending' | 'done' | 'already' | 'error'
  * a row of stamps; answers survive a refresh (sessionStorage) and a failed send.
  */
 export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
-  const storeKey = `abi.survey.${survey.id}`
+  const storeKey = surveyStoreKey(survey.id)
   const [stage, setStage] = useState<Stage>('intro')
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<Answers>({})
   const [error, setError] = useState<string | null>(null)
   const [dir, setDir] = useState<1 | -1>(1)
+  // nothing is written back until what was saved has been read (else the empty first state wins)
+  const [restored, setRestored] = useState(false)
   const startedAt = useRef<number>(0)
   const token = useRef<string | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -35,26 +38,34 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(`${storeKey}.done`)) return setStage('already')
+      if (localStorage.getItem(surveyDoneKey(survey.id))) return setStage('already')
       const saved = sessionStorage.getItem(storeKey)
       if (saved) {
-        const s = JSON.parse(saved) as { answers: Answers; i: number }
+        const s = JSON.parse(saved) as SavedSurvey
         setAnswers(s.answers ?? {})
         setI(Math.min(s.i ?? 0, qs.length - 1))
+        // the first answer was given on the home page: carry on from the next question
+        if (s.begun) {
+          startedAt.current = Date.now()
+          setStage('questions')
+          track('survey_start', { survey: survey.slug, from: 'home' })
+        }
       }
     } catch {
       /* storage unavailable: fine */
     }
+    setRestored(true)
     void fetchToken('survey').then((t) => (token.current = t))
-  }, [storeKey, qs.length])
+  }, [storeKey, qs.length, survey.id, survey.slug])
 
   useEffect(() => {
+    if (!restored) return
     try {
       sessionStorage.setItem(storeKey, JSON.stringify({ answers, i }))
     } catch {
       /* ignore */
     }
-  }, [answers, i, storeKey])
+  }, [answers, i, storeKey, restored])
 
   useEffect(() => {
     if (stage === 'questions') cardRef.current?.focus({ preventScroll: true })
@@ -119,7 +130,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         track('survey_complete', { survey: survey.slug })
         try {
           sessionStorage.removeItem(storeKey)
-          if (survey.oncePerVisitor) localStorage.setItem(`${storeKey}.done`, '1')
+          if (survey.oncePerVisitor) localStorage.setItem(surveyDoneKey(survey.id), '1')
         } catch {
           /* ignore */
         }
@@ -218,7 +229,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   )
 }
 
-function Question({ q, value, onChange, surveySlug }: { q: PublicQuestion; value: AnswerValue | undefined; onChange: (v: AnswerValue, auto?: boolean) => void; surveySlug: string }) {
+export function Question({ q, value, onChange, surveySlug }: { q: PublicQuestion; value: AnswerValue | undefined; onChange: (v: AnswerValue, auto?: boolean) => void; surveySlug: string }) {
   const labelled = { 'aria-labelledby': `q-${q.id}` }
   switch (q.type) {
     case 'single':

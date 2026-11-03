@@ -1,6 +1,7 @@
 import { analyticsBatchSchema } from '@abi/contracts'
 import { getPayloadClient } from '@/lib/payload'
 import { ipHash, rateLimit, sameOrigin } from '@/lib/security'
+import { attribute, tableStates } from '@/modules/tables/codes'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,16 +29,22 @@ export async function POST(req: Request) {
 
   const payload = await getPayloadClient()
   const device = deviceOf(ua)
+  // a table switched off in «میزها و QR» still opens the menu, but its visits are no longer its own
+  const states = await tableStates().catch(() => new Map())
   await Promise.all(
-    parsed.data.events.map((e) =>
-      payload
-        .create({
-          collection: 'analytics-events',
-          overrideAccess: true,
-          data: { name: e.name, path: e.path, sid: e.sid, source: e.source, ref: e.ref, props: e.props ?? {}, device },
-        })
-        .catch(() => undefined),
-    ),
+    // server errors are written by the server itself (instrumentation.ts), never taken from a browser
+    parsed.data.events
+      .filter((e) => e.name !== 'server_error')
+      .map((raw) => attribute(raw, states))
+      .map((e) =>
+        payload
+          .create({
+            collection: 'analytics-events',
+            overrideAccess: true,
+            data: { name: e.name, path: e.path, sid: e.sid, source: e.source, ref: e.ref, props: e.props ?? {}, device },
+          })
+          .catch(() => undefined),
+      ),
   )
   return done
 }

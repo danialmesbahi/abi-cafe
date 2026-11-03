@@ -1,0 +1,10 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached style references (the official Cafe Abi illustrations: the red phone and the whale with the necklace): flat fills, loose confident hand-drawn navy ink outlines #1b2563, warm cream #f4e5bf, walnut #7a4a2a, light wood #c98a4b, subtle risograph print texture and paper grain, charming, artistic, calm. No gradients, no photorealism, no 3D render, no people, no text, no letters, no numbers, no logos anywhere.
+
+The attached PHOTO (photo-7) shows the real object: Cafe Abi's whale-tail necklace, a carved dark-wood whale tail on a thin brown waxed cord with wooden beads (light, dark and medium wood) above it.
+
+Create ONE file with a FULLY TRANSPARENT background (real alpha channel; no colour, no checkerboard, no paper, no shadow on the background):
+
+design/generated/v2/footer/pendant.png  (600x1400, portrait)
+The whale-tail pendant hanging STRAIGHT DOWN, seen from the front, perfectly vertical and centred horizontally (x=300). A single thin brown cord comes down from the very top edge (y=0) to the beads, so it can be continued in code; under the cord, five wooden beads stacked vertically (light, dark, light, dark, light), then the carved wooden whale tail with its two flukes spread, about 300px wide, its bottom tip at about y=1300. Wood grain drawn in the house style. Nothing else.
+
+Save the final PNG exactly at the given path (create the folder; copy it from wherever the tool writes images; make sure the size is right and that it really is transparent where requested; if it comes back with a filled background, generate it once more). Work only on this file; do not touch anything else in the repository. Reply only with the saved path.

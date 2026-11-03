@@ -1,0 +1,15 @@
+Use your image generation tool (gpt-image), size 1536x1024, with a FULLY TRANSPARENT background. Match EXACTLY the style, line weight, colours and the strict TOP-DOWN viewpoint (seen exactly from above, like a flat-lay) of the first attached reference (a cappuccino on a cream saucer with a sky-blue band, drawn for Cafe Abi, an art cafe in Bushehr, Iran): flat fills, loose hand-drawn navy ink outlines #1b2563, sky blue #6fa5d4, cream #f4e5bf, warm food colours where needed, subtle risograph texture, soft daylight from the upper left. No gradients, no photorealism, no 3D, no text, no letters, no logos, no people, no hands, NO cast shadows (shadows are added later), no tablecloth under the pieces.
+
+The second attached reference is a PHOTO of a real table in the cafe, seen from above: the gingham cloth, a clear glass of water with a pothos cutting in it, and a small bamboo napkin box with white paper napkins. The pieces below will be laid on that gingham cloth in the hero of the menu page. They must be drawn COMPLETE and INTACT: every plate is a full, perfect circle with its whole rim visible, nothing cut off, nothing broken, nothing chipped, no food hanging past the rim.
+
+Create ONE sheet, design/generated/v2/menu-hero/cloth-table-sheet.png, 1536x1024, FULLY TRANSPARENT background, an invisible 3 x 2 grid of 512x512 cells. Each piece is centred in its cell with at least 50 px of empty transparent space on every side, so no piece touches a cell edge or another piece. All pieces at ONE scale: a dinner plate (26 cm) is about 400 px across.
+ Top row:
+ (a) a Persian breakfast on a cream plate with a sky-blue band (26 cm): two folded pieces of lavash/sangak bread, a block of white cheese (paneer) with a pinch of herbs, walnut halves, fresh herbs (basil, mint), cucumber slices and a soft-boiled egg in a small cream egg cup, all neatly INSIDE the rim;
+ (b) the cafe's dinner: a cream plate with a thin navy rim (26 cm) of tagliatelle in a light tomato sauce with basil and shaved parmesan, everything inside the rim; NO napkin, NO cutlery in this cell;
+ (c) a folded cream linen napkin with a thin sky-blue stripe, a fork and a knife laid on it, about 22 cm long.
+ Bottom row:
+ (d) the clear drinking glass of water with a pothos cutting, from above: the round glass rim (about 7 cm, pale blue-green glass, a few water highlights) with heart-shaped pothos leaves fanning out of it, about 25 cm across the leaves;
+ (e) the small square bamboo napkin box (about 12 cm) with a stack of white paper napkins, the top napkin folded;
+ (f) a small cream saucer (12 cm) with five dates.
+
+Save the final PNG exactly at that path (copy it from wherever the tool writes images; make sure it is 1536x1024 and transparent around the pieces; regenerate once if it comes back on a filled background or a piece is cut). Work only on this file; do not touch anything else in the repository. Reply only with the saved path.

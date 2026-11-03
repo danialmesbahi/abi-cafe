@@ -74,6 +74,29 @@ const paths: Record<Exclude<EmblemKey, 'dhow' | 'whaleshark'>, React.ReactNode> 
       <path d="M16 42h16" />
     </>
   ),
+  pan: (
+    <>
+      <circle cx="20" cy="26" r="13" />
+      <path d="M33 26h10" />
+      <path d="M15 25c0-4 3-6 6-5s5 1 5 4-2 6-6 6-5-2-5-5z" />
+      <circle cx="20" cy="25" r="2.5" />
+    </>
+  ),
+  plate: (
+    <>
+      <circle cx="24" cy="26" r="11" />
+      <circle cx="24" cy="26" r="6" />
+      <path d="M7 12v8a2 2 0 0 0 2 2v18M9 12v7M11 12v8a2 2 0 0 1-2 2" />
+      <path d="M41 12c-3 2-4 6-4 10h4v18" />
+    </>
+  ),
+  bowl: (
+    <>
+      <path d="M7 24h34a17 17 0 0 1-34 0z" />
+      <path d="M17 40h14" />
+      <path d="M14 24c-1-5 2-9 6-10 0 4-2 8-6 10zM22 24c1-6 5-10 10-10-1 5-5 9-10 10zM31 24c1-3 4-5 7-5-1 3-3 5-7 5z" />
+    </>
+  ),
 }
 
 const artStamps = {

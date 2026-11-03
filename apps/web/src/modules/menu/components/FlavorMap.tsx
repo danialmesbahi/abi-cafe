@@ -1,200 +1,474 @@
 'use client'
 
-/* eslint-disable @next/next/no-img-element */
-import { useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+import { ITEM_ART } from './itemArt'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
+import type { Pick } from '../choices'
+import type { Emblem as EmblemKey, Meal } from '../constants'
+import { hasMeat, hourFa, type MealNow } from '../mood'
 import type { MenuItemVM } from '../queries'
-import styles from './menu.module.css'
+import { ItemRow } from './ItemRow'
+import { MealGlyph } from './MealGlyph'
+import { pushPopupStep } from './popupStep'
+import rowStyles from './itemRow.module.css'
+import styles from './flavorMap.module.css'
 
-type Filter = 'all' | 'hot' | 'cold' | 'nocaf'
+type Temp = 'any' | 'hot' | 'cold'
+type Course = 'drink' | Exclude<Meal, 'always'>
+type Props = {
+  items: MenuItemVM[]
+  /** the kitchen's meals (breakfast, dinner), each with its hours; none: he asks only about drinks */
+  meals: MealNow[]
+  emblemOf: (item: MenuItemVM) => EmblemKey
+  /** «شام از ساعت ۱۹» for an item of a meal out of its hours (its + is closed, as on the menu) */
+  closedOf: (item: MenuItemVM) => string | undefined
+  showPrices: boolean
+  onOpen: (slug: string) => void
+  onAdd: (item: MenuItemVM, from: HTMLElement | null, pick?: Pick) => void
+  onClose: () => void
+}
+type Mark = 'sun' | 'snow' | 'half' | 'bean' | 'cube' | 'meat' | 'leaf' | 'bowl' | Meal
+type Answer = { label: string; sub: string; mark: Mark; n?: number; ok?: string; t?: Temp; at?: number; veg?: boolean | null; c?: Course }
+type Question = { id: 'course' | 'temp' | 'strong' | 'sweet' | 'meat' | 'fill'; answers: Answer[] }
+/** answers by the place of their question on his path (at most four: what, then three about a drink) */
+type Talk = { step: number; answers: (number | null)[] }
 
-/** Taste (0–10) → map percent. Horizontal: bitter (start/right in RTL) → sweet. Vertical: gentle (bottom) → strong (top). */
-const toPos = (sweet: number, strength: number) => ({ x: 8 + sweet * 8.4, y: 92 - strength * 8.4 })
+/** His questions, one tap each, and a word for his reply to each. A drink: hot or cold, how strong,
+ *  how sweet (a point on the items' 0–10 scale). A meal: meat or not, and how hungry (light is the
+ *  lower prices of that meal, hearty the higher: a tray or a plate, not a fried egg or fries). */
+const TEMP: Question = {
+  id: 'temp',
+  answers: [
+    { label: 'خنک', sub: 'آیس، شربت، شیک', t: 'cold', ok: 'خنک، عالیه.', mark: 'snow' },
+    { label: 'گرم', sub: 'چای و قهوه داغ', t: 'hot', ok: 'گرم، چشم.', mark: 'sun' },
+    { label: 'فرقی نداره', sub: 'هر چی بهتره', t: 'any', ok: 'باشه.', mark: 'half' },
+  ],
+}
+const STRONG: Question = {
+  id: 'strong',
+  answers: [
+    { label: 'بیدارم کن', sub: 'قوی و پرانرژی', at: 9, n: 3, ok: 'قوی، حتماً!', mark: 'bean' },
+    { label: 'یه چیز معمولی', sub: 'نه خیلی قوی، نه سبک', at: 5, n: 2, ok: 'معمولی، باشه.', mark: 'bean' },
+    { label: 'آروم و سبک', sub: 'ملایم و بی‌دردسر', at: 1.5, n: 1, ok: 'سبک، چشم.', mark: 'bean' },
+  ],
+}
+const SWEET: Question = {
+  id: 'sweet',
+  answers: [
+    { label: 'تلخ', sub: 'بی‌شکر', at: 0.5, n: 0, mark: 'cube' },
+    { label: 'کمی شیرین', sub: 'یه حبه کافیه', at: 4, n: 1, mark: 'cube' },
+    { label: 'شیرین', sub: 'هرچی شیرین‌تر بهتر', at: 8.5, n: 2, mark: 'cube' },
+  ],
+}
+const MEAT: Question = {
+  id: 'meat',
+  answers: [
+    { label: 'با گوشت', sub: 'مرغ، ژامبون یا گوشت', veg: false, ok: 'با گوشت، باشه.', mark: 'meat' },
+    { label: 'گیاهی', sub: 'بی‌گوشت', veg: true, ok: 'گیاهی، چشم.', mark: 'leaf' },
+    { label: 'فرقی نداره', sub: 'هر چی بهتره', veg: null, ok: 'باشه.', mark: 'half' },
+  ],
+}
+const FILL: Question = {
+  id: 'fill',
+  answers: [
+    { label: 'یه چیز سبک', sub: 'کم‌حجم و سرپایی', at: 0, n: 1, mark: 'bowl' },
+    { label: 'معمولی', sub: 'نه کم، نه زیاد', at: 0.5, n: 2, mark: 'bowl' },
+    { label: 'حسابی سیرم کن', sub: 'یه وعده کامل', at: 1, n: 3, mark: 'bowl' },
+  ],
+}
+const SAY: Record<Question['id'], string> = {
+  course: 'سلام! من بزرگمهرم. چی میل داری؟',
+  temp: 'خنک می‌خوای یا گرم؟',
+  strong: 'چقدر قوی باشه؟',
+  sweet: 'با شیرینی چطوری؟',
+  meat: 'با گوشت باشه یا گیاهی؟',
+  fill: 'چقدر گرسنه‌ای؟',
+}
+/** how many he offers, closest first, three at a time */
+const OFFER = 9
+const SERVE = 3
+const KEY = 'abi:barista'
+const FRESH: Talk = { step: 0, answers: [null, null, null, null] }
+const ART = '/brand/flavor/bozorgmehr-v8'
 
 /**
- * «نقشه طعم». Every drink placed by how strong and how sweet it is, drawn like an old sea
- * chart. Drag the pin to where your taste is today; the three nearest drinks light up.
- * The same items are always available in the list view: this is a way to discover, not
- * the only way in.
+ * «از بزرگمهر بپرس» (the flavour map): the «چی سفارش بدم؟» key opens it as a page of its own over
+ * the menu. Bozorgmehr, the café's owner and the face of its brand, stands behind his counter (art
+ * traced from his photos, design/references/17–20, two poses, asking and serving) and asks his
+ * questions, each answered with one tap on a big key at the thumb. First what you'd like: a drink,
+ * or one of the kitchen's meals (breakfast, dinner; only when the menu has them). A drink: hot or
+ * cold, how strong, how sweet. A meal: meat or not, how hungry. Then he sets the three closest on his
+ * counter, and under his line come what you said (chips that take you back to that question) and the
+ * same three as the menu's own rows (price, + key, tray; a meal out of its hours says when it opens,
+ * as on the menu); «سه تای دیگه» brings the next three of the closest nine.
+ *
+ * It closes with its ×, Esc or the phone's back (it is a step in the history), and the menu is where
+ * it was; opening an item goes over it and comes back to it. The page behind holds still; an item put
+ * on the tray shows it on its own row (the + turns into its count). The talk is kept for the visit
+ * (sessionStorage). Only CSS motion; the scene loads only with this view.
  */
-export function FlavorMap({ items, onOpen }: { items: MenuItemVM[]; onOpen: (slug: string) => void }) {
-  const [filter, setFilter] = useState<Filter>('all')
-  const [pin, setPin] = useState({ sweet: 5, strength: 5 })
-  const boxRef = useRef<HTMLDivElement>(null)
-  const dragging = useRef(false)
-
-  const mapped = useMemo(() => items.filter((i) => i.strength !== null && i.sweetness !== null && i.status !== 'soldOut'), [items])
-  const shown = mapped.filter((i) => (filter === 'all' ? true : filter === 'nocaf' ? i.tags.includes('caffeine-free') : i.temp === filter))
-
-  // Place tokens and relax overlaps once per filter (deterministic, ~40 items max).
-  const placed = useMemo(() => {
-    const pts = shown.map((i) => ({ i, ...toPos(i.sweetness!, i.strength!) }))
-    for (let k = 0; k < 80; k++) {
-      for (let a = 0; a < pts.length; a++)
-        for (let b = a + 1; b < pts.length; b++) {
-          const A = pts[a]!
-          const B = pts[b]!
-          const dx = B.x - A.x
-          const dy = B.y - A.y
-          const d = Math.hypot(dx, dy) || 0.01
-          const min = 11
-          if (d < min) {
-            const push = (min - d) / 2
-            const ux = dx / d || 0.7
-            const uy = dy / d || 0.7
-            A.x -= ux * push
-            A.y -= uy * push
-            B.x += ux * push
-            B.y += uy * push
-          }
-        }
-      for (const p of pts) {
-        p.x = Math.min(94, Math.max(6, p.x))
-        p.y = Math.min(94, Math.max(6, p.y))
-      }
-    }
-    return pts
-  }, [shown])
-
-  const nearest = useMemo(
-    () =>
-      [...shown]
-        .map((i) => ({ i, d: Math.hypot(i.sweetness! - pin.sweet, i.strength! - pin.strength) }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 3)
-        .map((x) => x.i),
-    [shown, pin],
+export function FlavorMap(props: Props) {
+  const { items, meals, emblemOf, onClose } = props
+  // what you'd like: a drink, or a meal of the kitchen (with its hours)
+  const COURSE = useMemo<Question>(
+    () => ({
+      id: 'course',
+      answers: [
+        { label: 'نوشیدنی', sub: 'قهوه، چای، شربت', c: 'drink', ok: 'نوشیدنی، چشم.', mark: 'always' },
+        ...meals.map((m): Answer => ({ label: m.label, sub: `از ساعت ${hourFa(m.from)} تا ${hourFa(m.to)}`, c: m.meal, ok: `${m.label}، عالیه.`, mark: m.meal })),
+      ],
+    }),
+    [meals],
   )
-  const near = new Set(nearest.map((i) => i.slug))
-
-  const moveTo = (clientX: number, clientY: number) => {
-    const r = boxRef.current?.getBoundingClientRect()
-    if (!r) return
-    let fx = (clientX - r.left) / r.width
-    const fy = (clientY - r.top) / r.height
-    if (document.dir === 'rtl') fx = 1 - fx
-    setPin({ sweet: clamp(((fx * 100 - 8) / 84) * 10), strength: clamp(((92 - fy * 100) / 84) * 10) })
+  const hasCourse = meals.length > 0
+  const pathOf = (answers: Talk['answers']): Question[] => {
+    if (!hasCourse) return [TEMP, STRONG, SWEET]
+    const c = answers[0] === null ? 'drink' : COURSE.answers[answers[0]!]?.c
+    return [COURSE, ...(c === 'drink' ? [TEMP, STRONG, SWEET] : [MEAT, FILL])]
   }
-  const pinPos = toPos(pin.sweet, pin.strength)
+  const [talk, setTalk] = useState<Talk>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Talk | null
+      const fits = saved && saved.answers?.length === 4 && saved.step >= 0 && saved.step <= pathOf(saved.answers).length
+      if (fits && (saved.answers[0] === null || saved.answers[0] < (hasCourse ? COURSE.answers.length : TEMP.answers.length))) return saved
+    } catch {}
+    return FRESH
+  })
+  const [chosen, setChosen] = useState<number | null>(null)
+  const [at, setAt] = useState(0)
+  const panel = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const line = useRef<HTMLParagraphElement>(null)
+  const moved = useRef(false)
 
-  return (
-    <section className={styles.map} aria-labelledby="map-title">
-      <header className={styles.mapHead}>
-        <h2 id="map-title" className={styles.mapTitle}>
-          نقشه طعم
-        </h2>
-        <p className={styles.fine}>سنجاق را جایی بگذار که امروز دلت می‌خواهد؛ سه نوشیدنیِ نزدیک روشن می‌شوند.</p>
-        <div className={styles.mapFilters} role="group" aria-label="صافی">
-          {(
-            [
-              ['all', 'همه'],
-              ['hot', 'گرم'],
-              ['cold', 'سرد'],
-              ['nocaf', 'بدون کافئین'],
-            ] as [Filter, string][]
-          ).map(([f, label]) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </header>
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(talk))
+    } catch {}
+  }, [talk])
 
-      <div
-        ref={boxRef}
-        className={styles.chart}
-        onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest('button[data-token]')) return
-          dragging.current = true
-          e.currentTarget.setPointerCapture(e.pointerId)
-          moveTo(e.clientX, e.clientY)
-        }}
-        onPointerMove={(e) => dragging.current && moveTo(e.clientX, e.clientY)}
-        onPointerUp={() => (dragging.current = false)}
-        onPointerCancel={() => (dragging.current = false)}
-      >
-        <svg className={styles.chartGrid} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {[20, 40, 60, 80].map((v) => (
-            <g key={v}>
-              <line x1={v} x2={v} y1="0" y2="100" />
-              <line y1={v} y2={v} x1="0" x2="100" />
-            </g>
-          ))}
-          <line className={styles.axis} x1="50" x2="50" y1="0" y2="100" />
-          <line className={styles.axis} y1="50" y2="50" x1="0" x2="100" />
-        </svg>
-        <svg className={styles.rose} viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="17" fill="none" />
-          <path d="M20 3 L23 20 L20 37 L17 20 Z M3 20 L20 17 L37 20 L20 23 Z" />
-        </svg>
-        <span className={`${styles.quad} ${styles.q1}`}>بیدارباش</span>
-        <span className={`${styles.quad} ${styles.q2}`}>انرژیِ شیرین</span>
-        <span className={`${styles.quad} ${styles.q3}`}>سبک و ساده</span>
-        <span className={`${styles.quad} ${styles.q4}`}>دسرِ نوشیدنی</span>
-        <span className={`${styles.axisLabel} ${styles.axTop}`}>پرقدرت</span>
-        <span className={`${styles.axisLabel} ${styles.axBottom}`}>ملایم</span>
-        <span className={`${styles.axisLabel} ${styles.axStart}`}>تلخ</span>
-        <span className={`${styles.axisLabel} ${styles.axEnd}`}>شیرین</span>
+  // a step in the history (the phone's back closes it), the page behind held still, the focus inside
+  // and given back to the key when it closes
+  useEffect(() => {
+    const from = document.activeElement as HTMLElement | null
+    if (!history.state?.abiMap) pushPopupStep({ abiMap: true })
+    const onPop = () => {
+      if (!history.state?.abiMap) onClose()
+    }
+    addEventListener('popstate', onPop)
+    const root = document.documentElement
+    const was = root.style.overflow
+    root.style.overflow = 'hidden'
+    title.current?.focus({ preventScroll: true })
+    return () => {
+      removeEventListener('popstate', onPop)
+      root.style.overflow = was
+      from?.focus?.({ preventScroll: true })
+    }
+  }, [onClose])
+  const close = () => (history.state?.abiMap ? history.back() : onClose())
 
-        {placed.map(({ i, x, y }) => (
-          <button
-            key={i.slug}
-            type="button"
-            data-token
-            className={styles.token}
-            data-near={near.has(i.slug) || undefined}
-            data-temp={i.temp ?? undefined}
-            style={{ insetInlineStart: `${x}%`, top: `${y}%` }}
-            onClick={() => onOpen(i.slug)}
-            aria-label={`${i.title}؛ قدرت ${toFaDigits(i.strength!)}، شیرینی ${toFaDigits(i.sweetness!)} از ۱۰`}
-          >
-            {i.image ? <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=128&q=75`} alt="" width={56} height={56} loading="lazy" /> : <span className={styles.tokenDot} />}
-            <span className={styles.tokenName}>{i.title}</span>
+  // after a step: his new line takes the focus, and the sheet goes back to its top
+  useEffect(() => {
+    if (!moved.current) return
+    moved.current = false
+    line.current?.focus({ preventScroll: true })
+    panel.current?.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
+  }, [talk.step])
+
+  const { step, answers } = talk
+  const path = pathOf(answers)
+  const served = step === path.length
+  const got = (id: Question['id']) => {
+    const n = path.findIndex((q) => q.id === id)
+    return n === -1 || answers[n] === null ? null : (path[n]!.answers[answers[n]!] ?? null)
+  }
+  const course: Course = got('course')?.c ?? 'drink'
+  const meal = course === 'drink' ? null : (meals.find((m) => m.meal === course) ?? null)
+  const temp = got('temp')
+  const strong = got('strong')
+  const sweet = got('sweet')
+  const meat = got('meat')
+  const fill = got('fill')
+  const offer = useMemo(() => {
+    if (meal) {
+      // the meal's own items; how filling is where its price stands among that meal's (a missing price is in the middle)
+      const pool = meal.categories.flatMap((c) => c.items).filter((i) => i.status !== 'soldOut')
+      const prices = pool.map((i) => i.price).filter((p): p is number => p !== null).sort((a, b) => a - b)
+      const rank = (i: MenuItemVM) => (i.price === null || prices.length < 2 ? 0.5 : prices.indexOf(i.price) / (prices.length - 1))
+      const want = fill?.at ?? 0.5
+      return pool
+        .filter((i) => meat?.veg == null || !hasMeat(i) === meat.veg)
+        .map((i) => ({ i, d: Math.abs(rank(i) - want) + (i.image ? 0 : 0.15) }))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, OFFER)
+        .map((r) => r.i)
+    }
+    const t = temp?.t ?? 'any'
+    const st = strong?.at ?? 5
+    const sw = sweet?.at ?? 4
+    return (
+      items
+        // drinks only (they are hot or cold); a cake has a sweetness too, but it is not a drink
+        .filter((i) => i.temp !== null && i.strength !== null && i.sweetness !== null && i.status !== 'soldOut' && (t === 'any' || i.temp === t))
+        // a drink with its drawing goes before one still waiting for it
+        .map((i) => ({ i, d: Math.hypot(i.strength! - st, i.sweetness! - sw) + (i.image ? 0 : 0.6) }))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, OFFER)
+        .map((r) => r.i)
+    )
+  }, [items, meal, meat, fill, temp, strong, sweet])
+  // three at a time; «سه تای دیگه» brings the next three of the closest nine
+  const rounds = Math.max(1, Math.ceil(offer.length / SERVE))
+  const round = at % rounds
+  const three = offer.slice(round * SERVE, round * SERVE + SERVE)
+  useEffect(() => setAt(0), [offer])
+
+  const go = (next: Partial<Talk>) => {
+    moved.current = next.step !== undefined && next.step !== step
+    setTalk((t) => ({ ...t, ...next }))
+  }
+  // a pressed answer stays pressed for a beat, so the guest sees it was taken, then he answers;
+  // after a changed answer he goes on to the first question still open, else serves again (a
+  // changed «what» starts its own questions afresh)
+  const answer = (k: number) => {
+    if (chosen !== null || served) return
+    const nextAnswers = [...answers]
+    if (path[step]!.id === 'course' && answers[step] !== k) nextAnswers.fill(null)
+    nextAnswers[step] = k
+    const length = pathOf(nextAnswers).length
+    const open = nextAnswers.findIndex((a, n) => a === null && n > step && n < length)
+    const next = { answers: nextAnswers, step: open === -1 ? length : open }
+    if (still()) return go(next)
+    setChosen(k)
+    setTimeout(() => {
+      setChosen(null)
+      go(next)
+    }, 240)
+  }
+
+  const ask = served ? null : path[step]!
+  // his reply to the last answer, then his next question
+  const before = step > 0 ? (path[step - 1]!.answers[answers[step - 1]!]?.ok ?? '') : ''
+  const say = ask
+    ? ask.id === 'course'
+      ? SAY.course
+      : step === 0
+        ? `سلام! من بزرگمهرم. ${SAY[ask.id]}`
+        : `${before} ${SAY[ask.id]}`.trim()
+    : offer.length
+      ? round === 0
+        ? meal && !meal.open
+          ? `${meal.label} ${meal.tomorrow ? 'فردا ' : ''}از ساعت ${hourFa(meal.from)} سرو می‌شه. اینا رو برای اون موقع پیدا کردم.`
+          : 'بفرما! این سه تا رو برات پیدا کردم.'
+        : 'اینم سه تای دیگه.'
+      : 'با این سلیقه چیزی نداریم. یه جواب رو عوض کن.'
+
+  // on the page's body, so it stands over the site's bar (the menu lives in the page's own layer)
+  return createPortal(
+    <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="map-title" onKeyDown={(e) => e.key === 'Escape' && close()}>
+      <div className={styles.backdrop} onClick={close} aria-hidden="true" />
+      <div ref={panel} className={styles.panel} data-served={served || undefined}>
+        <header className={styles.top}>
+          <h2 id="map-title" ref={title} tabIndex={-1} className={`display ${styles.title}`}>
+            از بزرگمهر بپرس
+          </h2>
+          {!served && (
+            <span className={styles.dots} role="img" aria-label={`سؤال ${toFaDigits(step + 1)} از ${toFaDigits(path.length)}`}>
+              {path.map((q, n) => (
+                <i key={q.id} data-on={n <= step ? '' : undefined} />
+              ))}
+            </span>
+          )}
+          <button type="button" className={`btn btn--ghost btn--round ${styles.close}`} onClick={close} aria-label="بستن و برگشت به منو">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" />
+            </svg>
           </button>
-        ))}
+        </header>
 
-        <span
-          className={styles.pin}
-          style={{ insetInlineStart: `${pinPos.x}%`, top: `${pinPos.y}%` }}
-          role="slider"
-          tabIndex={0}
-          aria-label="سلیقه من"
-          aria-valuetext={`قدرت ${toFaDigits(Math.round(pin.strength))}، شیرینی ${toFaDigits(Math.round(pin.sweet))} از ۱۰`}
-          onKeyDown={(e) => {
-            const d = 0.5
-            const k = e.key
-            if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) return
-            e.preventDefault()
-            const rtl = document.dir === 'rtl'
-            setPin((p) => ({
-              sweet: clamp(p.sweet + (k === 'ArrowLeft' ? (rtl ? d : -d) : k === 'ArrowRight' ? (rtl ? -d : d) : 0)),
-              strength: clamp(p.strength + (k === 'ArrowUp' ? d : k === 'ArrowDown' ? -d : 0)),
-            }))
-          }}
-        >
-          <svg viewBox="0 0 30 40" width="30" height="40" aria-hidden="true">
-            <path d="M15 39 C6 26 2 20 2 14 a13 13 0 0 1 26 0 c0 6-4 12-13 25z" fill="#d8412f" stroke="#1b2563" strokeWidth="2.4" />
-            <circle cx="15" cy="14" r="5" fill="#fff" />
-          </svg>
-        </span>
-      </div>
+        <div className={styles.scene} data-served={served || undefined}>
+          <Image className={styles.pose} src={`${ART}-ask.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" priority data-tide-on />
+          <Image className={`${styles.pose} ${styles.serve}`} src={`${ART}-serve.webp`} alt="" width={1536} height={1024} sizes="(min-width: 600px) 560px, 100vw" />
+          {/* only those with their drawing stand on the counter (one still waiting for it is in the rows) */}
+          {served && three.some((it) => it.image) && (
+            <ul key={`${round}-${answers.join()}`} className={styles.counter} aria-label="روی پیشخوان">
+              {three.map(
+                (it, k) =>
+                  it.image && (
+                    <li key={it.slug} style={{ ['--k' as string]: k }}>
+                      <button type="button" className={styles.onCounter} onClick={() => props.onOpen(it.slug)} aria-label={`دیدن «${it.title}»`}>
+                        <Image className={styles.onCounterArt} src={it.image.src} alt="" {...ITEM_ART} />
+                      </button>
+                    </li>
+                  ),
+              )}
+            </ul>
+          )}
+        </div>
 
-      <div className={styles.nearList} aria-live="polite">
-        <p className={styles.miniHead}>نزدیک به سلیقه تو</p>
-        <ul>
-          {nearest.map((i) => (
-            <li key={i.slug}>
-              <button type="button" onClick={() => onOpen(i.slug)}>
-                {i.image && <img src={`/_next/image?url=${encodeURIComponent(i.image.src)}&w=96&q=75`} alt="" width={40} height={40} />}
-                <span>{i.title}</span>
+        <div className={styles.bubble}>
+          <p key={`${step}-${offer.length > 0}`} ref={line} className={`display ${styles.line}`} tabIndex={-1} aria-live="polite">
+            {say}
+          </p>
+        </div>
+
+        {served && (
+          <div className={styles.results}>
+            {/* what you said, a tap takes you back to that question */}
+            <div className={styles.said}>
+              {path.map((q, k) => {
+                const a = answers[k] === null ? null : q.answers[answers[k]!]
+                return (
+                  a && (
+                    <button key={k} type="button" className={`toggle ${styles.chip}`} onClick={() => go({ step: k })} aria-label={`عوض کردن «${a.label}»`}>
+                      {a.label}
+                      <Pen />
+                    </button>
+                  )
+                )
+              })}
+              <button type="button" className={styles.link} onClick={() => go({ ...FRESH })}>
+                از اول
               </button>
-            </li>
-          ))}
-          {nearest.length === 0 && <li className={styles.fine}>با این صافی چیزی روی نقشه نیست.</li>}
-        </ul>
+            </div>
+            {three.length > 0 && (
+              <div className={rowStyles.sheet}>
+                <ul key={`${round}-${answers.join()}`} className={`${rowStyles.list} ${styles.deal}`} aria-label="پیشنهادهای بزرگمهر">
+                  {/* all three in the house dress («آبی کافه»), so his three read as one set, not three categories */}
+                  {three.map((it) => (
+                    <ItemRow key={it.slug} item={{ ...it, skin: undefined }} emblem={emblemOf(it)} showPrices={props.showPrices} onOpen={props.onOpen} onAdd={props.onAdd} closed={props.closedOf(it)} />
+                  ))}
+                </ul>
+              </div>
+            )}
+            {rounds > 1 && (
+              <button
+                type="button"
+                className={`btn ${styles.more}`}
+                onClick={() => {
+                  // the next three, and back up to see them set on his counter
+                  setAt(at + 1)
+                  panel.current?.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' })
+                }}
+              >
+                {round === rounds - 1 ? 'از سه تای اول' : 'سه تای دیگه'}
+                <small>
+                  {toFaDigits(round + 1)} از {toFaDigits(rounds)}
+                </small>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* at the thumb: his question's three answers */}
+        {ask && (
+          <div className={styles.foot}>
+            <div className={styles.answers} role="group" aria-label={say}>
+              {ask.answers.map((a, k) => (
+                <button key={a.label} type="button" className={`btn btn--ghost ${styles.answer}`} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
+                  <Marks a={a} />
+                  <span className={styles.answerText}>
+                    <b>{a.label}</b>
+                    <small>{a.sub}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {step > 0 && (
+              <button type="button" className={styles.link} onClick={() => go({ step: step - 1 })}>
+                سؤال قبل
+              </button>
+            )}
+          </div>
+        )}
       </div>
-    </section>
+    </div>,
+    document.body,
   )
 }
 
-const clamp = (v: number) => Math.min(10, Math.max(0, v))
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** On an answer key: a sun or a snowflake (hot / cold), beans (how strong), sugar cubes (how sweet;
+ *  no sugar is a cube struck through), the meal's own sign (what), a drumstick or a leaf (meat or
+ *  not), bowls (how hungry). */
+function Marks({ a }: { a: Answer }) {
+  const { mark, n = 0 } = a
+  if (mark === 'always' || mark === 'breakfast' || mark === 'lunch' || mark === 'dinner')
+    return (
+      <span className={styles.marks} data-mark={mark} aria-hidden="true">
+        <MealGlyph meal={mark} size={28} />
+      </span>
+    )
+  if (mark === 'sun' || mark === 'snow' || mark === 'half' || mark === 'meat' || mark === 'leaf')
+    return (
+      <span className={styles.marks} data-mark={mark} aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {mark === 'sun' ? (
+            <>
+              <circle cx="10" cy="10" r="3.6" fill="currentColor" />
+              <path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M4.3 15.7l1.6-1.6M14.1 5.9l1.6-1.6" />
+            </>
+          ) : mark === 'snow' ? (
+            <path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M8 3.5l2 2 2-2M8 16.5l2-2 2 2" />
+          ) : mark === 'meat' ? (
+            <>
+              <ellipse cx="12.3" cy="7.7" rx="5" ry="4" transform="rotate(-45 12.3 7.7)" fill="currentColor" />
+              <path d="M9 11l-4 4" />
+              <circle cx="4.2" cy="14.3" r="1.4" />
+              <circle cx="5.7" cy="15.8" r="1.4" />
+            </>
+          ) : mark === 'leaf' ? (
+            <>
+              <path d="M4 16C4 8 9 3.5 17 3.5 17 11.5 12 16 4 16z" fill="currentColor" />
+              <path d="M3 17l8-8" stroke="var(--mark-cut, var(--cream-soft))" />
+            </>
+          ) : (
+            <>
+              <circle cx="10" cy="10" r="7" />
+              <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" />
+            </>
+          )}
+        </svg>
+      </span>
+    )
+  return (
+    <span className={styles.marks} aria-hidden="true">
+      {mark === 'cube' && n === 0 ? (
+        <svg viewBox="0 0 14 14" width="15" height="15">
+          <rect x="2" y="2" width="10" height="10" rx="2" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M1.5 12.5l11-11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      ) : (
+        Array.from({ length: n }, (_, j) =>
+          mark === 'bean' ? (
+            <svg key={j} viewBox="0 0 10 13" width="10" height="13">
+              <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" fill="currentColor" />
+              <path d="M5 1.6c-1.6 2.4-1.6 7.4 0 9.8" stroke="var(--mark-cut, var(--cream-soft))" strokeWidth="1.2" fill="none" />
+            </svg>
+          ) : mark === 'bowl' ? (
+            <svg key={j} viewBox="0 0 12 10" width="12" height="10">
+              <path d="M1 4h10a5 5 0 0 1-10 0z" fill="currentColor" />
+              <path d="M4.5 2.4c-.6-.7.6-1.1 0-1.8M7.5 2.4c-.6-.7.6-1.1 0-1.8" stroke="currentColor" strokeWidth="1" strokeLinecap="round" fill="none" />
+            </svg>
+          ) : (
+            <svg key={j} viewBox="0 0 10 10" width="11" height="11">
+              <rect x="0.8" y="0.8" width="8.4" height="8.4" rx="1.8" fill="#fff" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+          ),
+        )
+      )}
+    </span>
+  )
+}
+
+function Pen() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13.5 3.5l3 3L7 16H4v-3z" />
+    </svg>
+  )
+}

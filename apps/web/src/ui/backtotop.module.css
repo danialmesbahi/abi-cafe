@@ -4,12 +4,12 @@
   --depth: 4px;
   position: fixed;
   z-index: 34;
-  inset-inline-start: 16px;
-  inset-block-end: calc(18px + env(safe-area-inset-bottom));
+  inset-inline-start: var(--float-edge);
+  inset-block-end: var(--float-bottom);
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: var(--float-key);
+  height: var(--float-key);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -79,10 +79,6 @@
 }
 .top:hover .arrow {
   transform: translateY(-2px);
-}
-/* above the mini player and the menu's tray when they are showing */
-:global(body:has([aria-label='پخش‌کننده موسیقی'], #abi-tray[data-visible])) .top {
-  inset-block-end: calc(92px + env(safe-area-inset-bottom));
 }
 @media (prefers-reduced-motion: reduce) {
   .top,

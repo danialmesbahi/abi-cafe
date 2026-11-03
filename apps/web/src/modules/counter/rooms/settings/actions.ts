@@ -29,6 +29,13 @@ export async function saveSignboardAction(b: Signboard): Promise<Done> {
     const lng = b.lng === null || Number.isNaN(b.lng) ? null : Math.max(-180, Math.min(180, b.lng))
     const mapUrl = b.mapUrl.trim()
     if (mapUrl && !/^https:\/\//.test(mapUrl)) return { ok: false, error: 'پیوند نقشه باید با https:// شروع شود.' }
+    const faq = b.faq
+      .map((q) => ({ question: q.question.trim().slice(0, 120), answer: q.answer.trim().slice(0, 500) }))
+      .filter((q) => q.question || q.answer)
+      .slice(0, 12)
+    if (faq.some((q) => !q.question || !q.answer)) return { ok: false, error: 'هر پرسش جواب می‌خواهد (و هر جواب پرسش).' }
+    const profiles = b.profiles.map((u) => u.trim()).filter(Boolean).slice(0, 8)
+    if (profiles.some((u) => !/^https:\/\/\S+$/.test(u))) return { ok: false, error: 'پیوند صفحه‌ها باید با https:// شروع شود.' }
     const payload = await getPayloadClient()
     await payload.updateGlobal({
       slug: 'site-settings',
@@ -47,6 +54,9 @@ export async function saveSignboardAction(b: Signboard): Promise<Done> {
         showPrices: b.showPrices,
         priceUnitNote: b.priceUnitNote.trim().slice(0, 80),
         offMenuNote: b.offMenuNote.trim().slice(0, 600),
+        aboutStory: b.aboutStory.trim().slice(0, 1500),
+        faq,
+        profiles: profiles.map((url) => ({ url })),
       },
       user: me,
       overrideAccess: false,

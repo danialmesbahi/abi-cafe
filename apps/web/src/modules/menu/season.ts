@@ -48,8 +48,9 @@ export function seasonAutoLabel(start: string, end: string): string {
 }
 
 /**
- * Every seasonal card wears a design of its own time: twelve month prints and four season
- * prints (public/brand/seasons/<theme>.webp, colours in season.module.css).
+ * Every seasonal card wears a design of its own time: twelve months and four seasons, each its
+ * own layered pieces (public/brand/seasons/layers/<theme>/, see SeasonLayer.tsx; colours in
+ * seasonThemes.module.css).
  * - inside one Jalali month («فقط تیرماه», «فقط تا ۱۵ مرداد» from the 1st): that month;
  * - inside one season but longer than a month («فقط پاییز», «از مهر تا آبان»): that season;
  * - across seasons: whatever its middle day falls in (a month, or its season if it runs 3+ months),

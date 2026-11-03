@@ -85,6 +85,13 @@ export function rateLimit(key: string, baseLimit: number, windowMs: number, now 
   return { ok: true, retryAfter: 0 }
 }
 
+/** Whether a key is already over its limit, without counting this look as a hit. */
+export function overLimit(key: string, baseLimit: number, windowMs: number, now = Date.now()): { over: boolean; retryAfter: number } {
+  const hits = (windows.get(key) ?? []).filter((t) => now - t < windowMs)
+  if (hits.length < baseLimit * LIMIT_SCALE) return { over: false, retryAfter: 0 }
+  return { over: true, retryAfter: Math.ceil((windowMs - (now - hits[0]!)) / 1000) }
+}
+
 /** Forget a key's hits (e.g. a successful sign-in: only failed attempts should count against an IP). */
 export function forgetRate(key: string) {
   windows.delete(key)
@@ -131,6 +138,20 @@ export const CONTAINER_MIME: Record<AudioContainer, { mime: string; ext: string 
   mp3: { mime: 'audio/mpeg', ext: 'mp3' },
   wav: { mime: 'audio/wav', ext: 'wav' },
   aac: { mime: 'audio/aac', ext: 'aac' },
+}
+
+/* -------------------------------------------------------------- image sniff */
+
+export type ImageKind = 'jpeg' | 'png' | 'webp'
+
+/** Identify a guest photo from its magic bytes (JPEG, PNG or WebP only). */
+export function sniffImage(buf: Uint8Array): ImageKind | null {
+  if (buf.length < 12) return null
+  const at = (i: number, ...bytes: number[]) => bytes.every((b, k) => buf[i + k] === b)
+  if (at(0, 0xff, 0xd8, 0xff)) return 'jpeg'
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return 'png'
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return 'webp'
+  return null
 }
 
 export const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>

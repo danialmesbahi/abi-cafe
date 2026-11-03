@@ -67,13 +67,13 @@ export function JournalIndex({
           <>
             {showLead && (
               <div className={styles.lead}>
-                <PostCard post={lead} variant="lead" priority />
+                <PostCard post={lead} variant="lead" priority heading="h2" />
               </div>
             )}
             {grid.length > 0 && (
-              <div className={styles.grid}>
+              <div className={styles.grid} data-reveal-kids>
                 {grid.map((p) => (
-                  <PostCard key={p.id} post={p} />
+                  <PostCard key={p.id} post={p} heading="h2" />
                 ))}
               </div>
             )}

@@ -1,0 +1,373 @@
+/* ─────────── «از بزرگمهر بپرس» (FlavorMap.tsx, the flavour map): a page of its own over the menu.
+   On a phone it fills the screen, over the site's bar and the dock; on a wide screen it is a
+   phone-wide panel over the dimmed menu. Top: the name, the step's dots and the ×; then Bozorgmehr behind his counter
+   (the art in /brand/flavor: bozorgmehr-v8-ask, -serve, -face, his face traced from his photo), his
+   line in a speech bubble under him, and at the thumb his question's three answers; served, three
+   drinks on his counter, and under his line what you said as chips and the same three as the menu's
+   own rows. --line is where the countertop is in the art (from the top), so the drinks stand on it. */
+
+.sheet {
+  position: fixed;
+  /* over the site's bar (40), the back-to-top key and the dock */
+  z-index: 45;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(14 18 56 / 0.5);
+  animation: fade 240ms ease both;
+}
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--cream-soft);
+  color: var(--abi-900);
+  animation: rise 360ms var(--ease-stamp) both;
+}
+@media (min-width: 600px) {
+  .sheet {
+    align-items: center;
+    padding: 24px;
+  }
+  .panel {
+    width: min(100%, 520px);
+    height: auto;
+    max-height: min(880px, calc(100dvh - 48px));
+    border-radius: 28px;
+    box-shadow:
+      0 0 0 2px var(--abi-900),
+      0 30px 60px -30px rgb(14 18 56 / 0.8);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ───── the top: the name, which question (three dots), and the × */
+.top {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 8px 16px 8px 10px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--cream-soft);
+}
+.title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.title:focus {
+  outline: none;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  margin-inline-start: auto;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--abi-900);
+  transition: width 240ms var(--ease-stamp);
+}
+.dots i[data-on] {
+  width: 18px;
+  border-radius: 4px;
+  background: var(--abi-900);
+}
+.close.close {
+  --btn-size: 44px;
+  flex: none;
+  margin-inline-start: 4px;
+}
+.panel[data-served] .close {
+  margin-inline-start: auto;
+}
+
+/* ───── the scene: him in two poses (asking, then serving), and the drink in view on the counter */
+.scene {
+  --line: 78%;
+  position: relative;
+  flex: none;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  margin-inline: 12px;
+  border-radius: 22px;
+  background: var(--abi-100);
+  box-shadow: 0 0 0 2px var(--abi-900);
+}
+.pose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.serve {
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.scene[data-served] .serve {
+  opacity: 1;
+}
+/* the three drinks, standing on the countertop in front of him, set down one after another; a tap
+   opens one */
+.counter {
+  position: absolute;
+  inset-inline: 6%;
+  bottom: calc(100% - var(--line));
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.counter > li {
+  width: 21%;
+  animation: set 520ms var(--ease-stamp) both;
+  animation-delay: calc(var(--k) * 110ms + 200ms);
+}
+.onCounter {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.onCounter:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.onCounterArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 4px rgb(14 18 56 / 0.3));
+}
+@keyframes set {
+  from {
+    opacity: 0;
+    transform: translateY(-14%) scale(0.8);
+  }
+}
+
+/* ───── his line, in a speech bubble under him, its tail up to him */
+.bubble {
+  position: relative;
+  flex: none;
+  margin: 14px 12px 0;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    0 3px 0 var(--abi-900);
+}
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: #fff;
+  box-shadow: -2px -2px 0 0 var(--abi-900);
+}
+.line {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--abi-900);
+  animation: say 300ms var(--ease-light) both;
+}
+.line:focus {
+  outline: none;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ───── served: what you said, then the three as the menu's own rows, and three more */
+.results {
+  display: grid;
+  gap: 12px;
+  padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
+}
+.results > :global(*) {
+  margin-block: 0;
+}
+.deal > li {
+  animation: deal 420ms var(--ease-stamp) both;
+}
+.deal > li:nth-child(2) {
+  animation-delay: 60ms;
+}
+.deal > li:nth-child(3) {
+  animation-delay: 120ms;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.more.more {
+  justify-self: center;
+  gap: 8px;
+}
+.more small {
+  font-size: 0.74rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+/* ───── at the thumb: the three answers (or, served, what you said), at the bottom of the screen */
+.foot {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  margin-block-start: auto;
+  padding: 18px 12px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--cream-soft) 18px);
+}
+.answers {
+  display: grid;
+  gap: 8px;
+}
+.answer.answer {
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  text-align: start;
+}
+.answerText {
+  display: grid;
+  line-height: 1.45;
+}
+.answerText b {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.answerText small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+/* the answer taken (for a beat before he replies, and the one given when you come back to it) */
+.answer[aria-pressed='true'] {
+  --btn-face: var(--abi-900);
+  --mark-cut: var(--abi-900);
+  color: var(--cream-soft);
+}
+.answer[aria-pressed='true'] small,
+.answer[aria-pressed='true'] .marks {
+  color: var(--cream-soft);
+}
+.marks {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  width: 40px;
+  color: var(--walnut);
+}
+.marks[data-mark='sun'] {
+  color: var(--saffron);
+}
+.marks[data-mark='snow'] {
+  color: var(--abi-700);
+}
+.marks[data-mark='half'] {
+  color: var(--abi-900);
+}
+.marks[data-mark='always'],
+.marks[data-mark='leaf'] {
+  color: var(--abi-700);
+}
+.marks[data-mark='breakfast'],
+.marks[data-mark='lunch'],
+.marks[data-mark='meat'] {
+  color: var(--saffron);
+}
+.marks[data-mark='dinner'] {
+  color: var(--abi-900);
+}
+.link {
+  justify-self: center;
+  min-height: var(--tap);
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--abi-700);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.chip.chip {
+  min-height: 40px;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .panel,
+  .line,
+  .counter > li,
+  .deal > li {
+    animation: none !important;
+  }
+  .serve,
+  .dots i {
+    transition: none;
+  }
+}

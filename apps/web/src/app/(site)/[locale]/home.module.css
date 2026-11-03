@@ -11,6 +11,12 @@
   font-size: clamp(2rem, 7vw, 3rem);
   line-height: 1.2;
 }
+/* a narrow phone keeps «امروز این‌ها را بچش» and the «همه منو» key on one line */
+@media (max-width: 399px) {
+  .h2:global(.display) {
+    font-size: 1.75rem;
+  }
+}
 .muted {
   color: var(--fg-muted);
 }
@@ -75,6 +81,35 @@
 }
 .musicEmpty {
   color: var(--abi-200);
+}
+/* phones and tablets: the gramophone on the right beside the words, the deck and the crate
+   across the whole width under them (the gramophone's own grid steps aside, display: contents) */
+@media (max-width: 959px) {
+  .musicWrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    grid-template-areas:
+      'stage head'
+      'deck deck'
+      'crate crate';
+    gap: var(--s2) var(--s1);
+    align-items: center;
+  }
+  .musicHead {
+    grid-area: head;
+    gap: 0.4rem;
+    margin-block-end: 0;
+  }
+  .musicTitle {
+    font-size: var(--step-3);
+  }
+  .musicLede {
+    font-size: var(--step--1);
+    line-height: 1.85;
+  }
+  .musicEmpty {
+    grid-column: 1 / -1;
+  }
 }
 /* desktop: the gramophone stands beside the words and the crate (the gramophone's own grid
    steps aside with display: contents) */
@@ -145,73 +180,26 @@
   color: var(--cream);
 }
 
-/* ─── 5 · the red phone */
+/* ─── 5 · the phone corner (modules/voices/components/PhoneCorner) */
 .phone {
   padding-block: var(--s6);
-  background: var(--abi-50);
-}
-.phoneGrid {
-  display: grid;
-  gap: var(--s4);
-  align-items: center;
-}
-@media (min-width: 960px) {
-  .phoneGrid {
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: var(--s6);
-  }
-}
-.phoneArt {
-  width: min(100%, 26rem);
-  justify-self: center;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 0 0 10px #fff, var(--shadow-lift);
-  rotate: -3deg;
-}
-.phoneArt img {
-  width: 100%;
-  height: auto;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .phoneArt:hover {
-    animation: ring 0.5s ease-in-out 2;
-  }
-}
-@keyframes ring {
-  25% {
-    rotate: -7deg;
-  }
-  75% {
-    rotate: 1deg;
-  }
-}
-.phoneText {
-  display: grid;
-  gap: var(--s2);
-  justify-items: start;
+  background: var(--bg);
 }
 .phoneLede {
+  margin: 0;
+  margin-block-start: var(--s0);
   color: var(--fg-muted);
   font-size: var(--step-0);
-  max-width: 34rem;
-}
-.phoneCtas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s3);
-}
-.phoneVoices {
-  width: 100%;
-  margin-block-start: var(--s2);
-  padding: 0 var(--s3);
-  border-radius: var(--r-3);
-  background: #fff;
-  box-shadow: var(--shadow-paper);
+  max-width: 36rem;
 }
 
-/* ─── 6 · journal */
+/* ─── 6 · Instagram (modules/site/components/instagramShelf.module.css) */
+.instagram {
+  padding-block: var(--s6);
+  background: var(--bg);
+}
+
+/* ─── 7 · journal */
 .journal {
   padding-block: var(--s6);
   background: var(--bg);
@@ -226,64 +214,25 @@
   }
 }
 
-/* ─── 7 · visit + survey */
+/* ─── 7 · your say (the napkin itself is modules/surveys/components/homeAsk.module.css) */
 .visit {
   padding-block: var(--s6);
   background: var(--bg);
 }
-/* on the same paper as the section above, the cards need no second gap */
-.today + .visit,
-.journal + .visit {
+
+/* sections on the same paper, one after another (in whatever order «ویترین» sets), share one gap */
+:is(.today, .phone, .journal, .visit) + :is(.today, .phone, .journal, .visit) {
   padding-block-start: 0;
 }
-.visitGrid {
-  display: grid;
-  gap: var(--s3);
-}
-@media (min-width: 900px) {
-  .visitGrid {
-    grid-template-columns: 1.3fr 1fr;
+
+/* ─── phones: every section breathes a little less, so the homepage stays a short walk */
+@media (max-width: 759px) {
+  .today,
+  .music,
+  .wallSection,
+  .phone,
+  .journal,
+  .visit {
+    padding-block: var(--s5);
   }
-}
-.visitCard {
-  display: grid;
-  gap: var(--s2);
-  align-content: start;
-  padding: var(--s5) var(--s4);
-  border-radius: var(--r-3);
-  background:
-    radial-gradient(circle at 90% 10%, rgb(244 229 191 / 0.35), transparent 40%),
-    var(--abi-600);
-  color: #fff;
-}
-.visitKicker {
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--cream);
-}
-.visitTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--step-4);
-  line-height: 1.1;
-}
-.visitLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1);
-  margin-block-start: var(--s1);
-}
-.surveyCard {
-  display: grid;
-  gap: var(--s2);
-  justify-items: start;
-  align-content: center;
-  padding: var(--s5) var(--s4);
-  border-radius: var(--r-3);
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.surveyTitle {
-  font-size: var(--step-2);
-  font-weight: 900;
 }

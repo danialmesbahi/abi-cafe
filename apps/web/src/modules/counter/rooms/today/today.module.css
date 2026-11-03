@@ -1,585 +1,1142 @@
-/* ═══════════════════ «تخته‌ی امروز»: the café's chalkboard.
-   Slate in a wooden frame, chalk in five soft colours, paper notes held by brass pins,
-   a ledge with a stick of chalk and an eraser. Tap a drink: «تموم شد» is written across it. */
+/* ═══════════════════ «امروز»: what is different today, first.
+   The counter's own language (the navy wall, the side panel's rows and ink marks, brass for what
+   is pinned), arranged for a shift: the tray of what ran out on top, one field that finds anything,
+   the menu folded under it. On a wide screen the counter's side (the field, the tray, the guests'
+   lines) is one column that stays put, and only the menu beside it scrolls. */
 
-.frame {
-  --slate: #1c2f31;
-  --chalk: #f3efe4;
-  --chalk-dim: rgb(243 239 228 / 0.62);
-  --chalk-pink: #f6b4a6;
-  --chalk-yellow: #f3dc8b;
-  --chalk-blue: #a9d0ef;
-  --chalk-green: #b9dcb0;
-  --chalk-peach: #f3c49b;
-  position: relative;
-  padding: 12px;
-  border-radius: 22px;
-  /* the wooden frame: warm boards with a little grain */
-  background:
-    repeating-linear-gradient(92deg, rgb(94 58 28 / 0) 0 22px, rgb(94 58 28 / 0.16) 22px 23px, rgb(94 58 28 / 0) 23px 41px),
-    repeating-linear-gradient(2deg, rgb(255 230 190 / 0) 0 6px, rgb(255 230 190 / 0.08) 6px 7px),
-    linear-gradient(160deg, #c99560, #a46d3d 45%, #8a5a31);
-  box-shadow:
-    inset 0 2px 0 rgb(255 225 185 / 0.45),
-    inset 0 -2px 0 rgb(60 34 14 / 0.5),
-    0 30px 60px -30px rgb(0 0 0 / 0.9);
+.room {
+  --panel: var(--c-panel);
+  --panel-edge: var(--c-edge);
+  --out: var(--red-lit);
+  display: grid;
+  gap: 14px;
 }
-@media (min-width: 760px) {
-  .frame {
-    padding: 16px;
-    border-radius: 26px;
-  }
-}
-.board {
-  position: relative;
-  padding: 18px 14px 64px;
-  border-radius: 12px;
-  color: var(--chalk);
-  background:
-    radial-gradient(ellipse 60% 40% at 18% 22%, rgb(255 255 255 / 0.06), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 82% 68%, rgb(255 255 255 / 0.05), transparent 70%),
-    radial-gradient(ellipse 80% 20% at 50% 100%, rgb(255 255 255 / 0.05), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--slate);
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.4),
-    inset 0 10px 30px rgb(0 0 0 / 0.35);
-  overflow: clip; /* not a scroll box: the tools below can still stick to the screen */
-}
-@media (min-width: 760px) {
-  .board {
-    padding: 26px 26px 76px;
-  }
-}
-
-/* ─────────── chalk writing */
-
-.boardTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-}
-.date {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 6vw, 2.1rem);
-  line-height: 1.2;
-  color: var(--chalk);
-  filter: url(#chalk-edge);
-  text-shadow: 0 0 6px rgb(255 255 255 / 0.18);
+/* phones and tablets: the side's parts join the page in this order */
+.side {
+  display: contents;
 }
 .tally {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-weight: 800;
-  font-size: 0.86rem;
-  color: var(--chalk-dim);
+  order: 1;
 }
-.tally b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.35rem;
-  color: var(--chalk);
-  margin-inline-end: 4px;
+.tray {
+  order: 2;
 }
-.tally [data-out] b {
-  color: var(--chalk-pink);
-}
-
-.chalkTitle {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.55rem;
-  color: var(--chalk-yellow);
-  filter: url(#chalk-edge);
-  text-shadow: 0 0 6px rgb(243 220 139 / 0.2);
-}
-.pinsHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 26px 0 12px;
-}
-.pinsHead small {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--chalk-dim);
-}
-
-/* the day's announcement: a line written across the top in big chalk, underlined twice */
 .announce {
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  margin-top: 16px;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 0.04);
-  color: var(--chalk);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
+  order: 3;
 }
-.announce:hover {
-  background: rgb(255 255 255 / 0.08);
+.finder {
+  order: 4;
 }
-.announceLabel {
-  font-size: 0.78rem;
-  font-weight: 900;
-  color: var(--chalk-blue);
+.menu {
+  order: 5;
 }
-.announceText {
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 5vw, 1.9rem);
-  line-height: 1.5;
-  text-decoration: underline wavy rgb(243 239 228 / 0.35);
-  text-underline-offset: 10px;
-  text-decoration-thickness: 1.5px;
-  filter: url(#chalk-edge);
-}
-.announce[data-empty] .announceText {
-  color: var(--chalk-dim);
-  text-decoration: none;
-  font-size: clamp(1.1rem, 4.4vw, 1.4rem);
-}
-.announceHint {
-  margin-top: 6px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--chalk-dim);
-}
-
-/* ─────────── pinned paper notes */
-
-.pins {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(200px, 72%);
-  gap: 16px;
-  margin: 0 -14px;
-  padding: 10px 14px 18px;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.pins::-webkit-scrollbar {
-  display: none;
-}
-.pins > li {
-  scroll-snap-align: start;
-}
-@media (min-width: 760px) {
-  .pins {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    margin: 0;
-    padding: 10px 0 8px;
-    overflow: visible;
-  }
-}
-.note {
-  position: relative;
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  grid-template-rows: auto 1fr;
-  gap: 2px 12px;
-  min-height: 112px;
-  padding: 18px 14px 14px;
-  border-radius: 4px 4px 14px 4px;
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / 0.04), transparent 30%),
-    #fbf3dc;
-  color: var(--abi-900);
-  rotate: var(--tilt, -1.5deg);
-  box-shadow:
-    0 2px 0 rgb(0 0 0 / 0.08),
-    0 18px 26px -18px rgb(0 0 0 / 0.9);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .note {
-    animation: pinIn 520ms var(--ease-stamp) both;
-  }
-}
-@keyframes pinIn {
-  from {
-    opacity: 0;
-    transform: translateY(-14px) scale(0.96);
-  }
-}
-.pin {
-  position: absolute;
-  top: -7px;
-  inset-inline-start: 50%;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff1c6, #d9b26a 45%, #8d6a2d);
-  box-shadow: 0 4px 5px -1px rgb(0 0 0 / 0.55);
-}
-.noteArt {
-  grid-row: span 2;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: radial-gradient(circle at 50% 60%, #9cc4e8, #4f80bd);
-}
-.noteTitle {
-  align-self: end;
-  padding-inline-end: 22px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.25rem;
-  line-height: 1.3;
-}
-.noteLine {
-  align-self: start;
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--abi-700);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  line-height: 1.7;
-  text-align: start;
-  text-decoration: underline dotted rgb(27 37 99 / 0.35);
-  text-underline-offset: 5px;
-  cursor: pointer;
-}
-.unpin {
-  position: absolute;
-  top: 8px;
-  inset-inline-end: 8px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(27 37 99 / 0.07);
-  color: var(--abi-900);
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-.addPin {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 112px;
-  border: 2px dashed rgb(243 239 228 / 0.35);
-  border-radius: 14px;
-  background: transparent;
-  color: var(--chalk);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.addPin:hover {
-  background: rgb(255 255 255 / 0.05);
-}
-.addPin span {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--chalk-yellow);
-}
-
-/* ─────────── the list in chalk */
-
-.tools {
-  position: sticky;
-  top: calc(env(safe-area-inset-top) + 60px); /* under the phone's top bar */
-  z-index: 3;
-  display: grid;
-  gap: 10px;
-  margin: 0 -14px 4px;
-  padding: 10px 14px;
-  background: linear-gradient(180deg, var(--slate) 75%, transparent);
-}
-@media (min-width: 760px) {
-  .tools {
-    margin: 0 -26px 4px;
-    padding: 10px 26px;
-  }
+.specials {
+  order: 6;
 }
 @media (min-width: 1024px) {
-  .tools {
-    top: 0;
+  .room {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+  /* the field first, then the day; held in place, scrolling on its own only if it is taller than the screen */
+  .side {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 12px;
+    max-height: calc(100dvh - 32px);
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .finder {
+    order: 0;
+  }
+}
+
+/* ─────────── the day at a glance: three quiet cells in one row (the date is in the head above) */
+
+.tally {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+.tally > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  white-space: nowrap;
+}
+.tally b {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.tally [data-out] b {
+  color: var(--out);
+}
+
+/* ─────────── shared panel head */
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.panelTitle {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--cream);
+}
+.panelNote {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--c-label);
+}
+
+/* ─────────── the tray: what ran out */
+
+.tray {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 14px 14px 14px;
+  border-radius: 20px;
+  background: linear-gradient(color-mix(in oklab, var(--out) 9%, transparent), color-mix(in oklab, var(--out) 9%, transparent)), var(--c-item);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--out) 28%, transparent);
+}
+/* the light at its edge, like the room you are in on the side panel, in the colour of «تموم شد» */
+.tray::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 18px;
+  width: 3px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--out);
+  box-shadow: 0 0 10px 1px color-mix(in oklab, var(--out) 60%, transparent);
+}
+.tray[data-empty] {
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.tray[data-empty]::before {
+  background: var(--abi-300);
+  box-shadow: 0 0 10px 1px rgb(152 191 226 / 0.5);
+}
+.trayCount {
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--out);
+  color: var(--abi-950);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 32px;
+  text-align: center;
+}
+.tray[data-empty] .trayCount {
+  background: var(--c-raise-2);
+  color: var(--abi-300);
+}
+.trayList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  padding-inline-start: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--night) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--out) 30%, transparent);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast) var(--ease-stamp);
+}
+.chip:hover {
+  background: color-mix(in oklab, var(--night) 80%, transparent);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chipText {
+  display: grid;
+  line-height: 1.35;
+  text-align: start;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--out) 75%, transparent);
+  text-decoration-thickness: 2px;
+}
+.chipText small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--abi-300);
+}
+.chipBack {
+  flex: none;
+  color: var(--out);
+}
+.trayHint,
+.trayNone {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--c-text-3);
+}
+
+/* ─────────── the finder */
+
+.menu {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+/* the field rides in a strip of the top bar's own glass, edge to edge, so nothing scrolls by
+   above or behind it. Under the bar while the bar is there; when the bar steps aside on the way
+   down, the strip takes its place at the top (and covers the notch), on the same 320ms slide. */
+.finder {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 60px);
+  z-index: 5;
+  margin-inline: -16px;
+  padding: 8px 16px 10px;
+  background: color-mix(in oklab, var(--abi-950) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--c-hair);
+  transition:
+    top 320ms var(--ease-slide),
+    padding-top 320ms var(--ease-slide);
+}
+:global(html):has(header[data-away]) .finder {
+  top: 0;
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+@media (min-width: 640px) {
+  .finder {
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
+}
+/* a wide screen has no top bar: the field simply heads the side column, which itself stays put */
+@media (min-width: 1024px) {
+  .finder,
+  :global(html):has(header[data-away]) .finder {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finder {
+    transition: none;
   }
 }
 .search {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 14px;
-  border-bottom: 2px solid rgb(243 239 228 / 0.4);
-  color: var(--chalk-dim);
+  gap: 10px;
+  padding-inline: 14px 4px;
+  border-radius: 16px;
+  background: color-mix(in oklab, #fff 6%, var(--night-up));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-300);
+  transition: background-color var(--t-fast);
+}
+.search:focus-within {
+  background: color-mix(in oklab, #fff 11%, var(--night-up));
+}
+.search svg {
+  flex: none;
 }
 .search input {
   flex: 1;
   min-width: 0;
+  min-height: 52px;
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--chalk);
+  color: var(--cream);
   font: inherit;
-  font-size: 1.05rem;
+  font-size: 1rem; /* 16px: the phone never zooms in */
   font-weight: 700;
-}
-.search input::placeholder {
-  color: rgb(243 239 228 / 0.45);
-}
-.search input:focus {
   outline: none;
 }
-.search:focus-within {
-  border-bottom-color: var(--chalk-yellow);
-  color: var(--chalk-yellow);
+.search input::placeholder {
+  color: rgb(255 255 255 / 0.45);
 }
-
-.group {
-  margin-top: 18px;
+.search input::-webkit-search-cancel-button {
+  display: none;
 }
-.groupTitle {
-  display: inline-block;
-  margin-bottom: 12px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.3rem;
-  color: var(--chalk-peach);
-  border-bottom: 2px solid currentColor;
-  filter: url(#chalk-edge);
-}
-.groupTitle[data-ink='tile'],
-.groupTitle[data-ink='ink'] {
-  color: var(--chalk-blue);
-}
-.groupTitle[data-ink='palm'] {
-  color: var(--chalk-green);
-}
-.groupTitle[data-ink='vermilion'] {
-  color: var(--chalk-pink);
-}
-.groupTitle[data-ink='saffron'] {
-  color: var(--chalk-yellow);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
-  gap: 10px;
-  list-style: none;
-}
-@media (min-width: 760px) {
-  .tiles {
-    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-    gap: 14px;
-  }
-}
-.tile {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 150px;
-  padding: 12px 6px 10px;
-  border: 0;
-  border-radius: 16px;
-  background: transparent;
-  color: var(--chalk);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.tile:hover {
-  background: rgb(255 255 255 / 0.05);
-}
-.tile:active .plate {
-  transform: scale(0.94);
-}
-.plate {
+.clear {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  border: 2px solid rgb(243 239 228 / 0.55);
-  background: rgb(255 255 255 / 0.05);
-  overflow: hidden;
-  transition:
-    transform var(--t-fast) var(--ease-stamp),
-    filter 400ms,
-    opacity 400ms;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--abi-300);
+  cursor: pointer;
 }
-@media (min-width: 760px) {
-  .plate {
-    width: 92px;
-    height: 92px;
+.clear:hover {
+  background: var(--c-raise);
+  color: var(--cream);
+}
+
+/* ─────────── the menu, folded by category */
+
+/* phones: one row per category, like the side panel's rows, so a long name stays on one line;
+   tablets: folded categories two by two, an open one takes the whole width */
+.groups {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  .group[data-open],
+  .shelfLabel {
+    grid-column: 1 / -1;
   }
 }
-.plate img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.shelfLabel {
+  margin-top: 6px;
+  padding-inline: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--c-label);
 }
-.plateEmpty {
-  width: 40%;
-  height: 40%;
-  border-radius: 50%;
-  border: 2px dashed rgb(243 239 228 / 0.4);
+.sides + .shelfLabel {
+  margin-top: -4px;
 }
-.tileName {
-  font-weight: 800;
-  font-size: 0.95rem;
-  line-height: 1.4;
+
+/* the two sides of the list: the menu's items, or the shelves of choices. A small dark track with a
+   cream thumb that slides under the chosen side; each side carries its count, red when something ran out */
+.sides {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  inline-size: 100%;
+  max-inline-size: 380px;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--night) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--panel-edge);
 }
-.tileSeason {
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: #ff9d8a;
-}
-.tileState {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--chalk-green);
-}
-.tile[aria-pressed='true'] .plate {
-  filter: grayscale(1);
-  opacity: 0.4;
-}
-.tile[aria-pressed='true'] .tileName {
-  color: var(--chalk-dim);
-}
-.tile[aria-pressed='true'] .tileState {
-  color: var(--chalk-pink);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.05rem;
-  filter: url(#chalk-edge);
-}
-/* the chalk cross, drawn across the plate when it runs out */
-.strike {
+.sides::before {
+  content: '';
   position: absolute;
-  top: 20px;
-  left: 50%;
-  width: 104px;
-  height: 64px;
-  translate: -50% 0;
-  pointer-events: none;
-  overflow: visible;
+  inset-block: 2px;
+  inset-inline-start: 2px;
+  inline-size: calc(50% - 2px);
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  transition: inset-inline-start var(--t-base) var(--ease-stamp);
 }
-.strike path {
-  fill: none;
-  stroke: var(--chalk-pink);
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  stroke-dasharray: 130;
-  stroke-dashoffset: 130;
-  opacity: 0.92;
-  filter: url(#chalk-edge);
-  transition: stroke-dashoffset 380ms ease-in;
-}
-.strike path:nth-child(2) {
-  transition-delay: 220ms;
-}
-.tile[aria-pressed='true'] .strike path {
-  stroke-dashoffset: 0;
+.sides[data-view='shelves']::before {
+  inset-inline-start: 50%;
 }
 @media (prefers-reduced-motion: reduce) {
-  .strike path {
+  .sides::before {
     transition: none;
   }
 }
-@media (min-width: 760px) {
-  .strike {
-    width: 124px;
-    height: 76px;
+.sideKey {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px; /* with the track, the key is 44px tall */
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--abi-300);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-fast);
+}
+.sideKey:hover {
+  color: var(--cream);
+}
+.sideKey[aria-selected='true'] {
+  color: var(--night);
+}
+.sideCount {
+  min-inline-size: 22px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  color: var(--cream);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+.sideKey[aria-selected='true'] .sideCount {
+  background: var(--night);
+  color: var(--cream);
+}
+.sideCount[data-out] {
+  background: var(--out);
+  color: var(--night);
+}
+.sideKey[aria-selected='true'] .sideCount[data-out] {
+  background: var(--night);
+  color: var(--out);
+}
+@media (min-width: 1024px) {
+  .groups {
+    display: block;
+  }
+  .group,
+  .shelfLabel {
+    margin-bottom: 12px;
   }
 }
-.nothing {
-  margin: 30px 0;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  color: var(--chalk-dim);
+@media (min-width: 1280px) {
+  .groups {
+    columns: 2;
+    column-gap: 14px;
+  }
+  .group {
+    break-inside: avoid;
+  }
+  .shelfLabel {
+    column-span: all;
+  }
 }
-
-/* the ledge at the bottom of the board, with chalk and an eraser */
-.ledge {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 26px;
-  background: linear-gradient(180deg, #b5824f, #8a5a31);
-  box-shadow: 0 -3px 8px rgb(0 0 0 / 0.35);
+.group {
+  --cat: var(--abi-300);
+  border-radius: 18px;
+  /* a listed card (counter.module.css → --c-item): «من»'s night box, beneath the finder held over it */
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
-.chalkStick {
-  position: absolute;
-  bottom: 18px;
-  inset-inline-start: 22%;
-  width: 46px;
-  height: 9px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #fff, #ddd6c4);
-  rotate: -6deg;
+/* the menu's category inks, lifted for the night («vermilion» is the walnut ink's old name) */
+.group[data-ink='clay'] {
+  --cat: var(--lit-clay);
 }
-.eraser {
-  position: absolute;
-  bottom: 18px;
-  inset-inline-end: 18%;
-  width: 70px;
-  height: 20px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #f1e3c5 0 45%, #46516f 45%);
-  rotate: 3deg;
+.group[data-ink='tile'] {
+  --cat: var(--lit-tile);
 }
-
-/* ─────────── sheets */
-
-.pickList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-  list-style: none;
+.group[data-ink='palm'] {
+  --cat: var(--lit-palm);
 }
-.pick {
+.group[data-ink='saffron'] {
+  --cat: var(--lit-saffron);
+}
+.group[data-ink='vermilion'],
+.group[data-ink='walnut'] {
+  --cat: var(--lit-walnut);
+}
+.groupH {
+  font: inherit;
+}
+.groupHead {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 60px;
-  padding: 8px 10px;
-  border: 1.5px solid rgb(27 37 99 / 0.14);
-  border-radius: 16px;
-  background: #fff;
+  min-height: 52px;
+  padding: 6px 14px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: start;
+}
+button.groupHead {
+  cursor: pointer;
+}
+.groupInk {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--cat) 18%, transparent);
+}
+.groupName {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.45;
+}
+.groupCount {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+.groupOut {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--out) 18%, transparent);
+  color: var(--out);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.chev {
+  flex: none;
+  color: var(--abi-300);
+  transition: rotate var(--t-base) var(--ease-stamp);
+}
+.group[data-open] .chev {
+  rotate: 180deg;
+}
+.group .rows {
+  padding: 0 6px 8px;
+}
+
+/* ─────────── a row: tap it, and it ran out; tap again, and it is back.
+   The drawing in a paper frame (big enough to know the drink at a glance), what staff are asked
+   about under the name, and one wide key that says the state in a word. Running out stamps «تموم»
+   across the drawing and tints the whole row, so the gaps in a category read from across the bar. */
+
+.rows {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+.row {
+  --ok: var(--ok-lit);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 74px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.row:hover {
+  background: var(--c-raise);
+}
+.row:active {
+  background: var(--c-raise-2);
+}
+.menu > .rows .row {
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.rowName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.row .rowName {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+.rowTitle {
+  min-width: 0;
+}
+.rowSub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--c-label);
+}
+.star {
+  flex: none;
+  color: var(--gold);
+}
+
+/* what staff are asked about: the price as it is said («۱۲۰ هزار»), the versions, the menu's tags */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--abi-300);
+}
+.facts:empty {
+  display: none;
+}
+.price {
+  color: var(--cream);
+  font-weight: 800;
+}
+.tag {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--c-raise);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tag[data-tone='gold'] {
+  background: color-mix(in oklab, var(--gold) 16%, transparent);
+  color: var(--gold);
+}
+.back {
+  color: var(--c-text-3);
+}
+/* a shelf option ran out: the drinks that use it say so on their own row */
+.lacks {
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--out);
+}
+
+/* the drawing, framed like a small menu card */
+.frame {
+  position: relative;
+  flex: none;
+}
+.row .mark {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cat) 30%, transparent);
+}
+.row img.mark {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 3px 8px rgb(0 0 0 / 0.3);
+}
+.stamp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.stamp span {
+  padding: 0 6px;
+  border: 2px solid var(--out);
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--night) 72%, transparent);
+  color: var(--out);
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 20px;
+  rotate: -14deg;
+}
+
+/* the key: «هست» with a small lamp while it is on the menu, a full red «تموم شد» once it ran out */
+.key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 86px;
+  height: 44px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 40%, transparent);
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast),
+    color var(--t-fast);
+}
+.key i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 22%, transparent);
+}
+.row:hover .key {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 70%, transparent);
+}
+
+.row[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--out) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--out) 26%, transparent);
+}
+.row[aria-pressed='true']:hover {
+  background: color-mix(in oklab, var(--out) 13%, transparent);
+}
+.row[aria-pressed='true'] .rowTitle {
+  color: var(--c-text-3);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--out) 80%, transparent);
+  text-decoration-thickness: 2px;
+}
+.row[aria-pressed='true'] .mark {
+  filter: grayscale(1) brightness(0.7);
+}
+.row[aria-pressed='true'] .key {
+  background: var(--out);
+  color: var(--night);
+  box-shadow: none;
+}
+
+/* a shelf option has no drawing (its shelf is the head above it): a shorter row, the name first */
+.row[data-kind='opt'] {
+  min-height: 58px;
+  padding-inline-start: 14px;
+}
+
+/* the narrowest phones: a little less frame and key, so the name keeps its room */
+@media (max-width: 400px) {
+  .row {
+    gap: 10px;
+    padding-inline: 6px;
+  }
+  .row .mark {
+    width: 54px;
+    height: 54px;
+  }
+  .key {
+    min-width: 74px;
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp span {
+    animation: stamp 260ms var(--ease-stamp);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* the mark at the start: the drawing, or the first letter on the category's ink */
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: color-mix(in oklab, var(--cat) 16%, transparent);
+  color: var(--cat);
+  font-weight: 900;
+  font-size: 1rem;
+  transition:
+    filter var(--t-fast),
+    opacity var(--t-fast);
+}
+img.mark {
+  background: var(--abi-100);
+}
+.markSmall {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.mark[data-ink='clay'] {
+  --cat: var(--lit-clay);
+}
+.mark[data-ink='tile'] {
+  --cat: var(--lit-tile);
+}
+.mark[data-ink='palm'] {
+  --cat: var(--lit-palm);
+}
+.mark[data-ink='saffron'] {
+  --cat: var(--lit-saffron);
+}
+.mark[data-ink='vermilion'],
+.mark[data-ink='walnut'] {
+  --cat: var(--lit-walnut);
+}
+
+.nothing {
+  padding: 22px 10px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+
+/* ─────────── for the guests: the announcement and the specials */
+
+/* the announcement is the one paper note on the night wall (the counter's receipt paper, navy ink),
+   so it is seen at a glance; its key says what a tap does */
+.announce {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 16px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--receipt);
+  box-shadow: 0 14px 28px -18px rgb(0 0 0 / 0.9);
   color: var(--abi-900);
   font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-stamp);
+}
+.announce:active {
+  transform: scale(0.98);
+}
+.announceHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.announceHead svg {
+  flex: none;
+}
+.announceTitle {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+.announceKey {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--abi-900);
+  color: var(--cream);
+  font-size: 0.85rem;
   font-weight: 800;
+}
+.announceText {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.7;
+}
+.announce[data-empty] .announceText {
+  font-weight: 700;
+  color: color-mix(in oklab, var(--abi-900) 78%, transparent);
+}
+.announceHint {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: color-mix(in oklab, var(--abi-900) 75%, transparent);
+}
+.specials {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.specialList {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+.special {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  padding-inline-end: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--gold) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 26%, transparent);
+}
+.specialArt {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--abi-100);
+}
+.specialText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
   text-align: start;
   cursor: pointer;
 }
-.pick:hover {
-  border-color: var(--abi-600);
+.specialText strong {
+  font-size: 0.94rem;
+  font-weight: 800;
 }
-.pick img,
-.pick > span {
+.specialText span {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in oklab, var(--gold) 85%, var(--cream));
+}
+.specialText span[data-empty] {
+  color: var(--c-text-3);
+}
+.unpin {
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--c-text-3);
+  font: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.unpin:hover {
+  color: var(--cream);
+  background: var(--c-raise);
+}
+.addSpecial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1.5px dashed color-mix(in oklab, var(--gold) 45%, transparent);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.addSpecial svg {
+  flex: none;
+}
+
+/* ─────────── inside the sheets (night) */
+
+/* the four places: the slots in one row, what they mean beside them */
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.slotRow {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 2px; /* room for the gold ring of a filled place */
+}
+.slot {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px dashed color-mix(in oklab, var(--gold) 45%, transparent);
   object-fit: cover;
+}
+img.slot,
+.slot[data-full] {
+  border: 0;
   background: var(--abi-100);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.slotsText {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--c-text-3);
+}
+
+/* the menu, a night panel per category (as on the page), its name as the panel's quiet head */
+.pickPanels {
+  display: grid;
+  gap: 12px;
+}
+.pickPanel {
+  --cat: var(--abi-300);
+  padding: 4px 6px 6px;
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.pickGroup {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 2px 8px 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--c-label);
+}
+.pickList {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
+.pickItem[data-open] {
+  border-radius: 14px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 40%, transparent);
+}
+/* a row: the mark, the name, the round key; one height, everything on the row's middle line */
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+.pick:hover {
+  background: var(--c-raise);
+}
+.pickItem[data-open] .pick:hover {
+  background: transparent;
+}
+.pickPlus {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--gold) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 34%, transparent);
+  color: var(--gold);
+}
+.pickPlus svg {
+  display: block;
+  transition: rotate var(--t-base) var(--ease-stamp);
+}
+.pick[aria-expanded='true'] .pickPlus {
+  background: var(--gold);
+  box-shadow: none;
+  color: var(--abi-950);
+}
+.pick[aria-expanded='true'] .pickPlus svg {
+  rotate: 45deg;
+}
+/* the open row's one line, under its name, and the key that makes it a special */
+.pickNote {
+  display: grid;
+  gap: 10px;
+  padding: 2px 8px 10px;
+}
+.noteField {
+  display: grid;
+  gap: 6px;
+}
+.noteField > span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--c-text-3);
+}
+.noteField input,
+.noteField textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.8;
+  resize: none;
+}
+.noteField input:focus,
+.noteField textarea:focus {
+  outline: none;
+  background: var(--c-raise-2);
+}
+.noteField input::placeholder,
+.noteField textarea::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.noteField small {
+  justify-self: end;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--c-text-3);
 }
 .ideas {
   display: flex;
@@ -587,21 +1144,35 @@
   gap: 8px;
 }
 .idea {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
-  border: 1.5px dashed rgb(27 37 99 / 0.3);
+  border: 1.5px dashed var(--c-line-strong);
   border-radius: 999px;
   background: transparent;
-  color: var(--abi-800);
+  color: var(--abi-100);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
 }
-
-/* a big screen on the counter: more of the board at once */
-@media (min-width: 1400px) {
-  .tiles {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
+.sheetKeys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* one hand: the keys share the sheet's width */
+.sheetKeys > * {
+  flex: 1 1 0;
+}
+.wipe {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid color-mix(in oklab, var(--red-lit) 70%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--red-lit);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }

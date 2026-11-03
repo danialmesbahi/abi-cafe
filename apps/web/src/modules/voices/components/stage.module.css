@@ -1,0 +1,54 @@
+/* ─────────── where the recorder stands: its shadow, and a warm light while it plays */
+
+@property --mood {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4cf8a;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: min(92%, 440px);
+  margin-inline: auto;
+  padding-block-end: 14px;
+}
+/* the recorder's shadow on the shelf */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  inset-block-end: 2px;
+  z-index: -1;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(27 37 99 / 0.2), transparent 70%);
+}
+.on {
+  position: relative;
+}
+.glow {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  z-index: -1;
+  width: 100%;
+  margin-inline: auto;
+  aspect-ratio: 1.6;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, color-mix(in oklab, var(--mood) 55%, transparent), transparent 66%);
+  opacity: 0.55;
+  transition:
+    opacity 700ms ease,
+    --mood 900ms ease;
+  pointer-events: none;
+}
+.stage[data-lit] .glow {
+  opacity: 1;
+}
+@media (max-width: 599px) {
+  .stage {
+    width: min(80%, 340px);
+  }
+}

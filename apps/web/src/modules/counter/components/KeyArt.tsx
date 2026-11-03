@@ -1,14 +1,31 @@
+import { color } from '@abi/tokens'
 import { KEY_BY_NAME, type KeyName } from '@/modules/identity/keys'
 
-/** Bow colours: the café's category inks, drawn on brass. */
+/**
+ * Bow colours: the café's inks from the site's tokens, drawn on brass (SVG fills, so plain hex).
+ * The phone's red is only the voices' key; «vermilion» is the old name of the clay ink a person's tag
+ * can still carry (the portraits' vermilion as an ink), «palm» now draws the runner's teal.
+ */
 export const INK_HEX: Record<string, string> = {
-  sky: '#6fa5d4',
-  tile: '#3a70a6',
-  ink: '#1b2563',
-  vermilion: '#d8412f',
-  saffron: '#e0a73a',
-  palm: '#4f7d5b',
-  cream: '#f4e5bf',
+  sky: color.abi400,
+  tile: color.abi600,
+  ink: color.abi900,
+  red: color.red,
+  clay: color.brick,
+  vermilion: color.brick,
+  saffron: color.saffron,
+  palm: color.siniz,
+  cream: color.cream,
+}
+
+/** A person's tag on the night (face discs without a photo, the rail's dot): light enough for a navy initial. */
+export const TAG_FACE: Record<string, string> = {
+  sky: 'var(--lit-sky)',
+  tile: 'var(--lit-tile)',
+  cream: 'var(--cream)',
+  vermilion: 'var(--lit-clay)',
+  saffron: 'var(--lit-saffron)',
+  palm: 'var(--lit-palm)',
 }
 
 /** A tiny glyph inside each key's bow (24×24 space, stroke = white). */
@@ -59,10 +76,24 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
   ),
   home: <path d="M4.5 11.5 12 5l7.5 6.5V19.5h-5v-5h-5v5h-5z" />,
   voices: <path d="M3 12h2.5l2-5 3 11 3-14 3 10 1.5-3H21" />,
+  tables: (
+    <>
+      <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="14" y="4.5" width="5.5" height="5.5" rx="1" />
+      <rect x="4.5" y="14" width="5.5" height="5.5" rx="1" />
+      <path d="M14 14h2.2v2.2M19.5 14v.01M17.3 17.3h2.2v2.2M14 19.5h2.2" />
+    </>
+  ),
   surveys: (
     <>
       <path d="M4.5 5.5h15v10h-9l-4.5 4v-4h-1.5z" />
       <path d="M8.5 10.5h7" />
+    </>
+  ),
+  games: (
+    <>
+      <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" />
+      <path d="M14.5 8v1.6M14.5 11.2v1.6M14.5 14.4V16" />
     </>
   ),
   reports: <path d="M5 19.5V13M10 19.5V8.5M15 19.5v-6M20 19.5V5" />,
@@ -70,6 +101,12 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
     <>
       <circle cx="12" cy="12" r="7.5" />
       <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  tasks: (
+    <>
+      <path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v13.5l-3-2-3 2-3-2-3 2V6A1.5 1.5 0 0 1 7 4.5z" />
+      <path d="m9 10 1.6 1.6L14.5 8M9.5 14.5h5" />
     </>
   ),
   staff: (
@@ -88,8 +125,8 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
 export function KeyArt({ name, held = true, size = 64, title }: { name: KeyName; held?: boolean; size?: number; title?: string }) {
   const k = KEY_BY_NAME[name]
   const bow = INK_HEX[k.ink] ?? INK_HEX.sky
-  const brass = held ? '#d9b26a' : 'none'
-  const line = held ? '#1b2563' : 'currentColor'
+  const brass = held ? color.saffron : 'none'
+  const line = held ? color.abi900 : 'currentColor'
   return (
     <svg
       viewBox="0 0 96 40"
@@ -112,9 +149,55 @@ export function KeyArt({ name, held = true, size = 64, title }: { name: KeyName;
       {/* bow */}
       <circle cx="20" cy="20" r="17" fill={held ? bow : 'none'} stroke={line} strokeWidth="2.4" strokeDasharray={held ? undefined : '3 3'} />
       <circle cx="20" cy="20" r="12.5" fill="none" stroke={held ? 'rgb(255 255 255 / .35)' : 'none'} strokeWidth="1.2" />
-      <g transform="translate(8 8)" fill="none" stroke={held ? (k.ink === 'saffron' ? '#1b2563' : '#fff') : 'currentColor'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(8 8)" fill="none" stroke={held ? (k.ink === 'saffron' ? color.abi900 : '#fff') : 'currentColor'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         {GLYPH[name]}
       </g>
     </svg>
+  )
+}
+
+/** Just the key's bow: its ink, its glyph. The small mark of a room in the side panel and the key-ring sheet. */
+export function KeyBow({ name, size = 30 }: { name: KeyName; size?: number }) {
+  const k = KEY_BY_NAME[name]
+  return (
+    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
+      <circle cx="20" cy="20" r="18.5" fill={INK_HEX[k.ink] ?? INK_HEX.sky} />
+      <circle cx="20" cy="20" r="14" fill="none" stroke="rgb(255 255 255 / .3)" strokeWidth="1" />
+      <g transform="translate(8 8)" fill="none" stroke={k.ink === 'saffron' ? color.abi900 : '#fff'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        {GLYPH[name]}
+      </g>
+    </svg>
+  )
+}
+
+/** A room's glyph on its own, drawn in currentColor (24×24). */
+export function KeyGlyph({ name, size = 24, strokeWidth = 1.9 }: { name: KeyName; size?: number; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {GLYPH[name]}
+    </svg>
+  )
+}
+
+/** The same inks, lifted to read on the night wall (icons, glows and hairlines on dark surfaces): the counter's --lit-* tokens. */
+export const INK_LIGHT: Record<string, string> = {
+  sky: 'var(--lit-sky)',
+  tile: 'var(--lit-tile)',
+  ink: 'var(--lit-ink)',
+  red: 'var(--lit-red)',
+  clay: 'var(--lit-clay)',
+  vermilion: 'var(--lit-clay)',
+  saffron: 'var(--lit-saffron)',
+  palm: 'var(--lit-palm)',
+  cream: 'var(--cream)',
+}
+
+/** A room's mark on the night wall: its glyph in its lifted ink, on a soft tile of the same ink. */
+export function KeyChip({ name, className }: { name: KeyName; className?: string }) {
+  const ink = INK_LIGHT[KEY_BY_NAME[name].ink] ?? INK_LIGHT.sky
+  return (
+    <span className={className} style={{ '--chip': ink } as React.CSSProperties} aria-hidden="true">
+      <KeyGlyph name={name} size={22} strokeWidth={1.9} />
+    </span>
   )
 }

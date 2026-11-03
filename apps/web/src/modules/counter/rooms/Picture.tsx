@@ -8,7 +8,7 @@ import kit from './rooms.module.css'
 import styles from './picture.module.css'
 
 /** Shrink a phone photo before it travels over the café Wi-Fi (keeps transparency: WebP). */
-async function shrink(file: File, max = 1800): Promise<File> {
+export async function shrink(file: File, max = 1800): Promise<File> {
   if (!/^image\/(png|jpe?g|webp)$/.test(file.type) || file.size < 600_000) return file
   try {
     const bmp = await createImageBitmap(file)

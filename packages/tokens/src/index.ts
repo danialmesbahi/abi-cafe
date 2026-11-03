@@ -15,13 +15,16 @@ export const color = {
   abi900: '#1b2563',
   abi950: '#0e1238',
   cream: '#f4e5bf',
-  paper: '#fbf9f4',
+  paper: '#f6f1e6',
   sand: '#efe7d6',
   red: '#d8412f',
   redInk: '#b8321f',
   saffron: '#e6b43f',
+  brass: '#85600a',
   palm: '#4c6b58',
   walnut: '#7a4a2a',
+  brick: '#aa4a3a',
+  siniz: '#1f7074',
 } as const
 
 export const motion = {

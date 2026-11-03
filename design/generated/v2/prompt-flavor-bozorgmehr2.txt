@@ -1,0 +1,24 @@
+Use your image generation tool. IMPORTANT: the result must be immediately recognisable as the REAL person in the attached photos (Bozorgmehr, the owner of Cafe Abi). The previous attempt failed because it drew a generic, round-faced, cute young man. Study the photos carefully and keep HIS face: likeness matters more than anything else.
+
+His face, from the photos:
+- a long, lean, narrow face with a strong pointed chin and a defined jawline; high cheekbones and slightly hollow cheeks; NOT round, NOT chubby, NOT boyish; a man of about thirty;
+- a long straight nose with a slightly broad tip;
+- dark, thick, straight eyebrows; dark brown deep-set eyes with slightly heavy lids;
+- a thin dark moustache and short dark stubble that is denser on the chin and along the jaw (a short chin beard);
+- full lips, the lower lip noticeably full;
+- olive, warm skin; short dark hair under the hat;
+- thick black square-framed glasses (as in the first photo);
+- a flat-crowned, flat-brimmed natural straw boater with a thin brown band, worn straight;
+- a red camp-collar short-sleeved shirt printed all over with Indian-style elephants in blue, yellow and cream; a thin cord necklace with small dark wooden beads and a small pendant.
+
+Draw him in the illustration style of the attached scene images (loose confident navy ink outlines, flat fills, warm risograph texture), but keep the facial proportions and features faithful to the photos, like a skilled portrait illustrator would: a stylised drawing that his friends would instantly recognise.
+
+Make three images:
+
+1. design/generated/v2/flavor/bozorgmehr2/portrait.png : a square 1024x1024 head-and-shoulders portrait of him, facing the viewer with a warm half smile, on a plain flat cream background (#f4e5bf). The face should fill most of the frame (the hat brim near the top edge, the shirt collar at the bottom).
+
+2. design/generated/v2/flavor/bozorgmehr2/ask.png : EDIT the attached scene image "ask" (the café counter scene): keep everything exactly the same (frame, camera, counter, empty countertop, back bar, window and harbour, lamp, plants, colours), and only redraw the man behind the counter as Bozorgmehr with the face of image 1, same pose and size as in the scene (leaning on the counter with forearms crossed), talking to the guest with a warm smile, mouth slightly open, looking at the viewer.
+
+3. design/generated/v2/flavor/bozorgmehr2/serve.png : EDIT the attached scene image "serve" in the same way: the same Bozorgmehr presenting the empty countertop with an open palm and a proud smile. It must match image 2 pixel for pixel everywhere except his pose and expression.
+
+No text, letters, logos or speech bubbles. Save each final PNG exactly at the given path. Reply with the list of paths.

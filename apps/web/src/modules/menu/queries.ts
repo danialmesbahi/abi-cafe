@@ -1,10 +1,12 @@
 import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
-import type { MenuCategory, MenuItem } from '@/payload-types'
+import type { MenuCategory, MenuChoice, MenuItem } from '@/payload-types'
 import { tehranDate } from '@/lib/tehran'
-import type { DietTag, Emblem, Ingredient, Ink } from './constants'
+import type { DietTag, Emblem, Ingredient, Ink, Meal } from './constants'
 import { offSeason, toSeasonVM, type SeasonVM } from './season'
+import type { ChoiceGroupVM } from './choices'
+import { categorySkin, itemSkin, type Skin } from './skins'
 
 /** Serializable view model sent to the menu client: only what the UI needs. */
 export interface MenuItemVM {
@@ -16,6 +18,8 @@ export interface MenuItemVM {
   price: number | null
   priceNote?: string
   variants: { label: string; price: number | null }[]
+  /** groups of options picked at the + key: «دانه»، «شیر» */
+  choices: ChoiceGroupVM[]
   ingredients: string[]
   tags: DietTag[]
   status: 'available' | 'soldOut'
@@ -25,12 +29,16 @@ export interface MenuItemVM {
   specialNote?: string
   image?: { src: string; thumb: string; alt: string; width: number; height: number; blur?: string }
   categorySlug: string
+  /** the kitchen's meal its category is served at; none: the café's own menu */
+  meal?: Exclude<Meal, 'always'>
   strength: number | null
   sweetness: number | null
   layers: { ingredient: Ingredient; share: number }[]
   temp: 'hot' | 'cold' | null
   /** a seasonal item in its days: «فقط تیرماه», with when it closes for good */
   season?: SeasonVM
+  /** the dress its card wears (skins.ts): its own, else its category's; none is «آبی کافه» */
+  skin?: Skin
 }
 
 export interface MenuCategoryVM {
@@ -40,8 +48,14 @@ export interface MenuCategoryVM {
   intro?: string
   emblem: Emblem
   ink: Ink
+  /** the dress its items' cards wear unless an item has its own (skins.ts) */
+  skin: Skin
   notes: { title: string; body: string }[]
   items: MenuItemVM[]
+  /** «always» is the café's menu; a meal shows only between its hours (Tehran, «08:00») */
+  meal: Meal
+  servedFrom?: string
+  servedTo?: string
 }
 
 export interface MenuSettingsVM {
@@ -57,7 +71,16 @@ export function isSoldOut(i: Pick<MenuItem, 'status' | 'soldOutOn'>, today = teh
   return i.status === 'soldOut' || i.soldOutOn === today
 }
 
-function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
+/** The shelves an item takes, in their order; an option run out today shows as out. */
+export function toChoicesVM(shelves: MenuItem['choices'], today = tehranDate()): ChoiceGroupVM[] {
+  return (shelves ?? [])
+    .filter((s): s is MenuChoice => typeof s === 'object' && s !== null)
+    .sort((a, b) => (a.sortOrder ?? 10) - (b.sortOrder ?? 10))
+    .map((s) => ({ name: s.name, options: (s.options ?? []).map((o) => ({ label: o.label, extra: o.extra ?? null, ...(o.outOn === today ? { out: true } : {}) })) }))
+    .filter((g) => g.options.length > 0)
+}
+
+function toItemVM(i: MenuItem, categorySlug: string, dress: Skin = 'house', meal?: Meal | null): MenuItemVM {
   const img = asMedia(i.image)
   return {
     id: String(i.id),
@@ -68,6 +91,7 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
     price: i.price ?? null,
     priceNote: i.priceNote || undefined,
     variants: (i.variants ?? []).map((v) => ({ label: v.label, price: v.price ?? null })),
+    choices: toChoicesVM(i.choices),
     ingredients: (i.ingredients ?? []).map((x) => x.name),
     tags: (i.tags ?? []) as DietTag[],
     status: isSoldOut(i) ? 'soldOut' : 'available',
@@ -87,11 +111,13 @@ function toItemVM(i: MenuItem, categorySlug: string): MenuItemVM {
           }
         : undefined,
     categorySlug,
+    ...(meal && meal !== 'always' ? { meal } : {}),
     strength: i.strength ?? null,
     sweetness: i.sweetness ?? null,
     layers: (i.layers ?? []).map((l) => ({ ingredient: l.ingredient as Ingredient, share: l.share })),
     temp: i.tags?.includes('cold') ? 'cold' : i.tags?.includes('hot') ? 'hot' : null,
     season: toSeasonVM(i),
+    ...(itemSkin(i, dress) !== 'house' ? { skin: itemSkin(i, dress) } : {}),
   }
 }
 
@@ -113,16 +139,23 @@ export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategory
     byCat.set(cid, [...(byCat.get(cid) ?? []), it])
   }
 
-  const categories = cats.docs.map((c: MenuCategory) => ({
+  const categories = cats.docs.map((c: MenuCategory) => {
+    const skin = categorySkin(c)
+    return {
     id: String(c.id),
     slug: c.slug ?? String(c.id),
     title: c.title,
     intro: c.intro || undefined,
     emblem: (c.emblem ?? 'cup') as Emblem,
     ink: (c.ink ?? 'clay') as Ink,
+    skin,
     notes: (c.notes ?? []).map((n) => ({ title: n.title, body: n.body })),
-    items: (byCat.get(String(c.id)) ?? []).map((i) => toItemVM(i, c.slug ?? String(c.id))),
-  }))
+    items: (byCat.get(String(c.id)) ?? []).map((i) => toItemVM(i, c.slug ?? String(c.id), skin, (c as { meal?: Meal }).meal)),
+    meal: ((c as { meal?: Meal }).meal ?? 'always') as Meal,
+    servedFrom: (c as { servedFrom?: string | null }).servedFrom || undefined,
+    servedTo: (c as { servedTo?: string | null }).servedTo || undefined,
+    }
+  })
 
   return {
     categories,

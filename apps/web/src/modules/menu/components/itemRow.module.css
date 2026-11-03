@@ -1,0 +1,531 @@
+/* ─────────── the menu's items (/menu): each a horizontal card (ItemRow) in the menu cards'
+   own dress (season.module.css article.item: the frame and stitched panel in the café's blue, a
+   seasonal item in its month with its garland, sprigs and strip), one under the other with room
+   between them. The drawing in its well at the start; the name with its latin name under it and its
+   flag at the row's end; one line about it; its taste; on the foot the price with the + key
+   (− count + once it is on the tray). Two columns once the list is wide enough.
+
+   One measure for every card: the words, the well and the key all keep --in from the card's edge
+   (the stitch runs 12px in, so they clear it by the same 8px), the well spans the words' full
+   height, and the price sits on the key's own line.
+
+   And one size: every card is the same height (--h for the words, so the well is --tile by --h),
+   a seasonal one included (it wears its month on the same 6px rim), so on a page of cards every
+   drawing stands in the same place. The words keep fixed lines: the name (two lines at most), the
+   latin name with the flag at its end, then the line about it and the taste, which give way whole
+   (never cut in half) when a long name needs the room; the foot always sits at the bottom. */
+
+.sheet {
+  container-type: inline-size;
+  margin-block-start: var(--s3);
+}
+.list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+.li {
+  min-width: 0;
+}
+@container (min-width: 46rem) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.row {
+  /* the well's width grows with the phone (the list's width), the words' height is fixed */
+  --tile: clamp(108px, 34cqi, 132px);
+  --h: 146px;
+  --in: 20px;
+  --gap: 14px;
+  --key: 40px;
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  border-radius: 20px;
+}
+/* every card, seasonal or not: the panel 6px in all round (the cards' taller crown is for a drink
+   that stands up), so the stitch runs evenly round the row and every card has the same make */
+.row.row.row {
+  --band: 6px;
+  --floor: 6px;
+}
+/* (outweighs the cards' own padding: the crown and the floor are the dress's, the rest is --in) */
+.row.row.row > .hit {
+  display: grid;
+  grid-template-columns: var(--tile) minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--band) + var(--in) - 6px) var(--in) calc(var(--floor) + var(--in) - 6px);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hit:focus-visible {
+  outline: 2px solid var(--abi-600);
+  outline-offset: -2px;
+}
+
+/* ─── the drawing in its well, as tall as the words beside it: a step deeper than the panel's sky,
+   and the warm light behind the drink (the month's, on a seasonal item) */
+.art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--h);
+  border-radius: 12px;
+  background:
+    radial-gradient(70% 60% at 50% 50%, var(--st-halo), transparent),
+    color-mix(in srgb, var(--st-deep) 55%, var(--st-sky));
+  box-shadow: inset 0 0 0 1px var(--st-line);
+  overflow: hidden;
+}
+.img {
+  /* in the middle of the well and as large as it allows, no shadow under it (centerInk with
+     `middle` centres the ink and grows it to fill this square, so it turns about its centre) */
+  width: min(100% - 10px, var(--h) - 10px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform-origin: 50% 50%;
+  transition: transform 460ms var(--ease-stamp);
+}
+.emblem {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cream-soft);
+  color: var(--abi-800);
+  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
+}
+/* «ویژه»: the rubber stamp, pressed on the well's corner */
+.stamp {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 6px;
+  font-size: 0.72rem;
+  background: rgb(255 255 255 / 0.9);
+  rotate: -8deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hit:hover .img {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+  .hit:hover .name {
+    color: var(--abi-700);
+  }
+}
+.hit:active .img {
+  transform: translateY(-2px) scale(0.96);
+}
+
+/* ─── the words, on fixed lines: the name, its latin name with the flag, then 6px to the line
+   about it, 6px to its taste, the foot at the bottom */
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--h);
+}
+.name {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-weight: 900;
+  font-size: var(--step-0);
+  line-height: 1.4;
+  transition: color var(--t-fast);
+}
+/* the latin name, and the flag at the line's end (the cards' own flag or the season's ribbon);
+   the line keeps its height when a drink has neither */
+.meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 20px;
+}
+.meta > :not(.latin) {
+  flex: none;
+  margin: 0;
+  margin-inline-start: auto;
+}
+.latin {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--fg-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* the line about it and its taste: a stack that only shows whole lines (a column that wraps, the
+   lines that do not fit go to a second column, out of sight) */
+.mid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  row-gap: 6px;
+  padding-block-start: 6px;
+  overflow: hidden;
+}
+.mid > * {
+  flex: none;
+  width: 100%;
+}
+.sub {
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* a seasonal item's last day, in the month's ink, before the line about it */
+.until {
+  font-weight: 800;
+  color: var(--st-accent);
+}
+.why {
+  display: flex;
+  gap: 4px;
+  overflow: hidden;
+}
+.why > span {
+  flex: none;
+  padding: 0 0.45rem;
+  border-radius: 8px;
+  background: var(--abi-100);
+  color: var(--abi-700);
+  font-size: 0.66rem;
+  font-weight: 900;
+  line-height: 1.6;
+}
+.taste {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--abi-900);
+}
+.taste [data-temp]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  vertical-align: 0.1em;
+  background: var(--temp);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--temp) 25%, transparent);
+}
+.taste [data-temp='hot'] {
+  --temp: var(--saffron);
+}
+.taste [data-temp='cold'] {
+  --temp: var(--abi-400);
+}
+.beans {
+  display: inline-flex;
+  gap: 1.5px;
+}
+.beans svg {
+  fill: color-mix(in oklab, var(--walnut) 20%, transparent);
+}
+.beans svg[data-on] {
+  fill: #6b3f22;
+}
+.beans path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.1;
+}
+.beans svg:not([data-on]) path {
+  stroke: transparent;
+}
+/* on «شب بندر», the one dark dress (skins.ts): beans roasted light enough to read on its navy */
+.row[data-skin='night'] .beans svg {
+  fill: rgb(251 243 220 / 0.2);
+}
+.row[data-skin='night'] .beans svg[data-on] {
+  fill: #d6a067;
+}
+
+/* the foot: the price on the key's own line (the key stands at its end, outside the words) */
+/* the foot, under a fine dashed rule like a bill's: the price, large, level with the key */
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: calc(var(--key) + 8px);
+  padding-block-start: 8px;
+  padding-inline-end: calc(var(--key) + 10px);
+  border-block-start: 1px dashed color-mix(in srgb, var(--st-line) 80%, var(--abi-900) 12%);
+}
+/* on the tray the key is − count +, about twice as wide */
+.row[data-tray] .foot {
+  padding-inline-end: calc(var(--key) * 2 + 8px);
+}
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  column-gap: 5px;
+  font-weight: 900;
+  font-size: 1.16rem;
+  line-height: 1.2;
+  color: var(--abi-900);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.price small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.soldOut {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--red-ink);
+}
+.closed {
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+/* ─── the + key, and the − count + key it becomes: the cards' key (article.item > [data-key] gives
+   it the month's colour) with its own base, standing --in from the corner on the price's line */
+.add,
+.stepper {
+  position: absolute;
+  --depth: 3px;
+  box-shadow: 0 var(--depth) 0 var(--base);
+}
+.row.row.row > [data-key] {
+  inset-block-end: calc(var(--floor) + var(--in) - 6px);
+  inset-inline-end: var(--in);
+  height: var(--key);
+}
+.row.row.row > .add {
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-light),
+    box-shadow 160ms var(--ease-light),
+    background-color var(--t-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+/* a full-size touch around the key */
+.add::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+.add:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--base);
+}
+.add:active {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--base);
+  transition-duration: 70ms;
+}
+/* how many are on the tray (a drink with choices): the tray's own red count */
+.count {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  box-shadow: 0 0 0 2px #fff;
+}
+.row.row.row > span.stepper {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding-inline: 2px;
+  border-radius: 999px;
+  animation: stepIn 260ms var(--ease-stamp);
+}
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: calc(var(--key) - 10px);
+  height: calc(var(--key) - 4px);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stepper button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.stepper button:active {
+  background: rgb(255 255 255 / 0.2);
+}
+.stepper .qty {
+  min-width: 16px;
+  font-weight: 900;
+  font-size: 0.95rem;
+  text-align: center;
+}
+@keyframes stepIn {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+/* sold out, or a meal not served now: the card stays, quieter */
+.row[data-soldout] .img {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.row[data-soldout] .name {
+  color: var(--fg-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.row[data-closed] .img {
+  opacity: 0.7;
+}
+
+/* ─── stood up (the hour's picks, `stand`): the same card, its well across the top, then the name,
+   its taste and the foot; every card on the shelf as tall as the tallest, the foot at the bottom.
+   The well, the words and the key keep the same --in as every card, so the key clears the stitch.
+   (Two classes, so it holds over the sizes below.) */
+.row.stand {
+  --tile: 100%;
+  --h: 118px;
+  --in: 20px;
+  --gap: 10px;
+  --key: 38px;
+}
+.row.row.row.stand > .hit {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+.stand .body {
+  height: auto;
+}
+.stand .meta,
+.stand .sub,
+.stand .why {
+  display: none;
+}
+.stand .name {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+}
+.stand .mid {
+  flex: 1 0 auto;
+  padding-block: 2px 8px;
+}
+/* a shelf card is too narrow for «تومان» beside the key: the bare price, as on a chalkboard, full
+   size and always clear of the key (on the tray the key keeps its size and wears the count) */
+.stand .foot {
+  padding-inline-end: calc(var(--key) + 6px);
+}
+.stand .price {
+  font-size: 1.08rem;
+}
+.stand .price small {
+  display: none;
+}
+
+/* the smallest phones (iPhone SE 1st gen): everything a step smaller, the same proportions */
+@media (max-width: 359px) {
+  .row {
+    --tile: 96px;
+    --h: 140px;
+    --in: 16px;
+    --gap: 12px;
+    --key: 38px;
+  }
+  .name {
+    font-size: 0.94rem;
+  }
+  .price {
+    font-size: 1.04rem;
+  }
+  .sub {
+    font-size: 0.74rem;
+  }
+}
+@media (min-width: 1000px) {
+  .row {
+    --tile: 160px;
+    --h: 160px;
+    --in: 22px;
+    --gap: 18px;
+    --key: 42px;
+  }
+  .name {
+    font-size: var(--step-1);
+  }
+  .price {
+    font-size: 1.32rem;
+  }
+  .latin {
+    font-size: 0.74rem;
+  }
+  .sub {
+    font-size: 0.84rem;
+  }
+  .taste {
+    font-size: 0.72rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .img,
+  .add {
+    transition: none;
+  }
+  .row.row.row > span.stepper {
+    animation: none;
+  }
+}

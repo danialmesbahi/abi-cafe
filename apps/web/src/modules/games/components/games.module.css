@@ -1,0 +1,615 @@
+/* ═══════════════════ «بازی‌های آبی»: the door, the name, the hall.
+   The site's paper and ink: navy words on cream, the menu's drinks as faces, the signboard for
+   anything that holds controls, and keys from the design system. */
+
+.page {
+  width: min(100% - 2 * var(--gutter), 52rem);
+  margin-inline: auto;
+  padding-block: var(--s3) var(--s6);
+}
+.top {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-end: var(--s3);
+}
+.h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 9vw, 3.4rem);
+  line-height: 1.1;
+  color: var(--abi-900);
+}
+.lede {
+  max-width: 34rem;
+  font-size: var(--step--1);
+  line-height: 1.9;
+  color: var(--fg-muted);
+}
+.bad {
+  margin-top: 0.6rem;
+  color: var(--red-ink);
+  font-weight: 700;
+  font-size: var(--step--1);
+  line-height: 1.8;
+}
+
+/* ─────────── a field, as the voices' search draws it: a white pill with a navy rim on its base */
+
+.field {
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding-inline: 1rem 0.5rem;
+  border: 2px solid var(--abi-900);
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-900);
+}
+.field[data-bad] {
+  border-color: var(--red-ink);
+  box-shadow: 0 3px 0 var(--red-ink);
+}
+.field > svg {
+  flex: none;
+  color: var(--abi-600);
+}
+.field input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: inherit;
+  outline: none;
+}
+.field input[dir='ltr'] {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.2em;
+  text-align: left;
+}
+.field input::placeholder {
+  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  font-size: var(--step-0);
+  font-weight: 600;
+  word-spacing: normal;
+}
+.field input:focus,
+.field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.fieldAvatar {
+  flex: none;
+  object-fit: contain;
+}
+
+/* ─────────── the door */
+
+.door {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: var(--s3) var(--s2) var(--s4);
+  border: 1.5px solid var(--rule);
+  border-radius: 28px;
+  background: #fffaf0;
+  text-align: center;
+}
+.doorTicket {
+  --cut: 34px;
+  display: grid;
+  grid-template-columns: var(--cut) 1fr;
+  width: 150px;
+  height: 78px;
+  border-radius: 12px;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 2px var(--abi-900);
+  rotate: -5deg;
+  mask:
+    radial-gradient(circle 8px at calc(100% - var(--cut)) 0, #0000 96%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 8px at calc(100% - var(--cut)) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat;
+}
+.doorStub {
+  border-inline-end: 2px dashed rgb(27 37 99 / 0.45);
+}
+.doorLines {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding-inline: 16px;
+}
+.doorLines i {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--abi-900);
+}
+.doorLines i:nth-child(2) {
+  width: 70%;
+  background: var(--red-ink);
+}
+.doorLines i:nth-child(3) {
+  width: 45%;
+}
+.doorTitle {
+  margin-top: 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  color: var(--abi-900);
+}
+.doorLine {
+  max-width: 30rem;
+  line-height: 1.9;
+  color: var(--fg-muted);
+}
+.codeForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  width: min(100%, 26rem);
+  margin-top: 0.4rem;
+}
+.codeForm .field {
+  flex: 1 1 14rem;
+}
+.codeForm > :global(.btn) {
+  flex: 1 1 6rem;
+  min-height: 56px;
+}
+
+/* ─────────── the name and the drink */
+
+.naming {
+  display: grid;
+  gap: 0.7rem;
+}
+.nameLabel {
+  font-weight: 800;
+  color: var(--abi-900);
+}
+.drinks {
+  margin-top: var(--s2);
+  padding: 0;
+  border: 0;
+}
+.drinkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+.drink {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem 0.3rem 0.5rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-light),
+    border-color 160ms ease,
+    background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.drink img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  transition: transform 300ms var(--ease-stamp);
+}
+.drink[aria-pressed='true'] {
+  border: 2px solid var(--abi-900);
+  background: var(--abi-50, #eef4fb);
+  box-shadow: 0 3px 0 var(--abi-900);
+}
+.drink[aria-pressed='true'] img {
+  transform: translateY(-4px) scale(1.08);
+}
+.namingKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: var(--s2);
+}
+.namingKeys > :global(.btn--big) {
+  flex: 1 1 14rem;
+}
+
+/* ─────────── the hall: you */
+
+.me {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-block-end: var(--s3);
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 26px;
+  background: #fffaf0;
+}
+.meAvatar {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-block: -14px -4px;
+}
+.meWords {
+  flex: 1;
+  min-width: 0;
+}
+.meHi {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.3;
+  color: var(--abi-900);
+  overflow-wrap: anywhere;
+}
+.meLine {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.meEdit {
+  --btn-size: 46px;
+}
+.dot {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+}
+.dot i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--palm);
+}
+.dot[data-line='connecting'] i {
+  background: var(--saffron);
+}
+.dot[data-line='offline'] i,
+.dot[data-line='replaced'] i,
+.dot[data-line='expired'] i {
+  background: var(--red-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dot[data-line='connecting'] i {
+    animation: blink 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes blink {
+  to {
+    opacity: 0.3;
+  }
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-block-end: var(--s3);
+  padding: 0.8rem 1rem;
+  border-radius: 20px;
+  background: var(--abi-100);
+  color: var(--abi-900);
+  font-weight: 700;
+}
+
+/* ─────────── the hall: who is here */
+
+.section {
+  margin-block-end: var(--s4);
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin-block-end: var(--s2);
+}
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.3;
+  color: var(--abi-900);
+}
+.sectionLine {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.empty {
+  padding: var(--s3) var(--s2);
+  border: 1.5px dashed var(--rule-strong);
+  border-radius: 22px;
+  text-align: center;
+  line-height: 1.9;
+  color: var(--fg-muted);
+}
+.guests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+}
+.guest {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem 0.75rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.guest img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-top: -18px;
+}
+.guestName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+}
+.guestStatus {
+  padding: 0.05rem 0.6rem;
+  border-radius: var(--r-pill);
+  background: #e8efe9;
+  color: #2f5a3b;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.guest[data-status='playing'] {
+  cursor: default;
+  background: #fbf7ee;
+}
+.guest[data-status='playing'] img {
+  opacity: 0.6;
+}
+.guest[data-status='playing'] .guestStatus {
+  background: var(--abi-100);
+  color: var(--abi-700);
+}
+.guest:disabled {
+  transform: none;
+}
+
+/* ─────────── the shelf of games */
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+}
+.shelfGame {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px dashed var(--rule-strong);
+  border-radius: 20px;
+  color: var(--fg-muted);
+}
+.shelfGame[data-ready] {
+  border-style: solid;
+  border-color: var(--rule);
+  background: #fff;
+  color: var(--abi-900);
+}
+.shelfGame span {
+  display: grid;
+}
+.shelfGame b {
+  font-weight: 800;
+}
+.shelfGame small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+
+/* ─────────── the sheet: pick a game, wait for the answer */
+
+.sheet {
+  width: min(100% - 24px, 30rem);
+  max-height: 86dvh;
+  margin: auto auto 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: #fffaf0;
+  color: var(--abi-900);
+  box-shadow:
+    0 0 0 2px var(--abi-900),
+    inset 0 0 0 5px #fffaf0,
+    inset 0 0 0 6px rgb(27 37 99 / 0.3);
+}
+@media (min-width: 700px) {
+  .sheet {
+    margin: auto;
+  }
+}
+.sheet::backdrop {
+  background: rgb(15 20 60 / 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: rise 320ms var(--ease-slide) both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.sheetIn {
+  display: grid;
+  gap: var(--s2);
+  padding: 1.1rem 1.1rem 1.3rem;
+}
+.sheetTop {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.sheetTop img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+.sheetTitle {
+  flex: 1;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+.sheetClose {
+  --btn-size: 44px;
+  font-size: 1.4rem;
+}
+.pick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  list-style: none;
+}
+.pickGame {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.8rem 0.3rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--abi-900);
+  font: inherit;
+  cursor: pointer;
+}
+.pickGame small {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+.pickGame:disabled {
+  border-style: dashed;
+  background: transparent;
+  color: color-mix(in oklab, var(--abi-900) 50%, transparent);
+  cursor: default;
+  transform: none;
+}
+.waiting {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  text-align: center;
+  line-height: 1.9;
+}
+.waiting .countdown {
+  width: 100%;
+}
+
+/* ─────────── an invite, at the thumb */
+
+.invites {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+.invite {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  width: min(100%, 28rem);
+  padding: 0.9rem 1rem 1.1rem;
+  overflow: hidden;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invite {
+    animation: rise 380ms var(--ease-stamp) both;
+  }
+}
+.invite img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+.inviteWords {
+  line-height: 1.7;
+}
+.inviteKeys {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.6rem;
+}
+.inviteKeys > :global(.btn) {
+  flex: 1;
+}
+.countdown {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(27 37 99 / 0.12);
+  overflow: hidden;
+}
+.invite .countdown {
+  position: absolute;
+  inset-inline: 14px;
+  inset-block-end: 7px;
+}
+.countdown > span {
+  display: block;
+  height: 100%;
+  background: var(--abi-900);
+  transform-origin: right;
+}
+.closed {
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--r-pill);
+  background: var(--abi-900);
+  color: var(--cream);
+  font-weight: 700;
+  pointer-events: auto;
+}

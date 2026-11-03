@@ -1,0 +1,10 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (they are the official Cafe Abi illustrations): flat fills in sky blue #6fa5d4, deeper blue #3a70a6, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, occasional warm accents (red #d8412f, amber, coffee browns where the subject needs them), subtle risograph print texture, charming and artistic, no gradients, no photorealism, no text, no letters, no logos anywhere.
+Draw each as ONE single object (a drink, or a dish on its own plate, bowl or tray), centered, three-quarter view from slightly above, on a FULLY TRANSPARENT background (PNG with alpha channel, no backdrop, no floor), square 1024x1024, the object filling about 72% of the canvas height, identical scale and viewpoint across the whole set so they look like one family. A very soft small contact shadow directly under the object is allowed. Nothing else in the frame.
+Generate these images, one file per item:
+- design/generated/v2/items/date-omelette.png : a small cast-iron pan of omelette with soft dark dates and walnut pieces, dusted with cinnamon
+- design/generated/v2/items/bushehri-tray.png : a wooden breakfast tray from Bushehr: a bowl of thick herb soup (aash), a small dish of halva, a round sweet stuffed bread (komaj), dates with a little bowl of tahini, white cheese and cucumber, and an estekan of tea
+- design/generated/v2/items/english-tray.png : a large plate of English breakfast: fried egg, sausages, smoked ham, baked beans and sautéed mushrooms
+- design/generated/v2/items/spinach-omelette.png : a small cast-iron pan of spinach omelette (nargesi): eggs over wilted green spinach with white feta and green onion
+- design/generated/v2/items/matcha-latte.png : a white ceramic cup of hot matcha latte, pale green with a white milk-foam leaf
+- design/generated/v2/items/matcha.png : a small handleless ceramic bowl of bright green whisked matcha tea with a bamboo whisk beside it
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images) and make sure the background is transparent. Reply with the list of paths.

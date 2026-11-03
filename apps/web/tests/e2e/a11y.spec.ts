@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { isOn } from './helpers'
 
-const pages = ['/', '/menu', '/journal', '/journal/espresso-ratios', '/voices', '/voices/record', '/surveys', '/privacy', '/counter/login']
+const pages = ['/', '/menu', '/journal', '/journal/espresso-ratios', '/voices', '/voices/record', '/surveys', '/privacy', '/about', '/counter/login']
 
 for (const path of pages) {
   test(`a11y: ${path} has no serious or critical axe violations`, async ({ page }) => {
+    if (path.startsWith('/journal')) test.skip(!(await isOn('/journal')), 'the journal is switched off in «موتورخانه»')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path)
     await page.waitForLoadState('networkidle')
@@ -36,7 +38,15 @@ test('a11y: menu flavour map and an open item card have no serious or critical a
   await page.getByRole('dialog', { name: 'لته کلاسیک' }).waitFor()
   await check()
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'نقشه طعم' }).click()
-  await page.getByRole('slider', { name: 'سلیقه من' }).waitFor()
+  await page.getByRole('button', { name: /چی سفارش بدم|چی بنوشم/ }).filter({ visible: true }).first().click()
+  const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+  await map.getByRole('button', { name: /^نوشیدنی/ }).waitFor()
+  await check()
+  // and with his drinks
+  await map.getByRole('button', { name: /^نوشیدنی/ }).click()
+  await map.getByRole('button', { name: /^خنک/ }).click()
+  await map.getByRole('button', { name: /بیدارم کن/ }).click()
+  await map.getByRole('button', { name: /^تلخ/ }).click()
+  await page.getByRole('list', { name: 'پیشنهادهای بزرگمهر' }).waitFor()
   await check()
 })

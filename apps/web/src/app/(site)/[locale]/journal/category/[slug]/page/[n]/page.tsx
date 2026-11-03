@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { breadcrumbJsonLd, JsonLd } from '@/lib/jsonld'
 import { toFaDigits } from '@/lib/persian'
+import { og, shareCard } from '@/lib/seo'
 import { JournalIndex } from '@/modules/content/components/JournalIndex'
 import { getJournalCategories, getPosts } from '@/modules/content/queries'
 import type { Post } from '@/payload-types'
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug, n } = await params
   const cat = (await getJournalCategories()).find((c) => c.slug === decodeURIComponent(slug))
   if (!cat) return {}
-  return { title: `${cat.title}، صفحه ${toFaDigits(pageOf(n))} | مجله`, alternates: { canonical: `/journal/category/${cat.slug}/page/${pageOf(n)}` } }
+  return { title: `${cat.title}، صفحه ${toFaDigits(pageOf(n))} | مجله`, alternates: { canonical: `/journal/category/${cat.slug}/page/${pageOf(n)}` }, openGraph: og(`/journal/category/${cat.slug}/page/${pageOf(n)}`, { images: [shareCard(`/journal/category/${cat.slug}`, cat.title)] }) }
 }
 
 /** /journal/category/<section>/page/2…: a section's later pages. */

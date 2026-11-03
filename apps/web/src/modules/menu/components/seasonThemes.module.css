@@ -1,18 +1,23 @@
-/* ═══════ The seasonal cards' designs: twelve month prints and four season prints.
-   The picture is public/brand/seasons/<theme>.webp (house style, made with Codex from
-   design/generated/v2/prompt-seasons-*.txt); these are its colours. Which one a card wears
-   comes from its dates (`seasonTheme` in modules/menu/season.ts).
+/* ═══════ The seasonal cards' designs: twelve months and four seasons.
+   The pieces are public/brand/seasons/layers/<theme>/ (house style, made with Codex from
+   design/generated/v2/prompt-season-layers-*.txt, see SeasonLayer.tsx); these are their
+   colours. Which one a card wears comes from its dates (`seasonTheme` in modules/menu/season.ts).
 
-   Every print leaves an open field of sky (or wall) on its left two fifths, where the drink
-   stands; the card's ground is that sky's colour, so the framed print sits in its own light.
-     --st-sky     the print's own field, measured from the picture
-     --st-deep    the same colour a step deeper, at the far edge of the card
-     --st-ink     names, numbers          --st-soft   kicker, note, labels
-     --st-accent  the season's word: the month's own fruit or light
+   The card's ground is the month's own sky, so its pieces stand in their own light. Every
+   colour belongs to the month's own things (its fruit, flowers or light), never an alarm: on a
+   blue sky the key is the sun, an apricot or a lime, not a red; red is kept for the last three
+   days only.
+     --st-sky     the month's own field
+     --st-deep    the same colour a step deeper: the frame around the panel
+     --st-ink     names, numbers          --st-soft   labels, notes
+     --st-accent  the season's word on its ribbon (a text colour: AA on the sky)
+     --st-mark    the month's colour as a mark: the countdown's line, the ribbon's tint
      --st-line    the countdown's track   --st-warn   the last three days
-     --st-go*     the key «تا هست، بچشش»
-   Light skies take the café's navy ink and a navy key; dark skies take cream words and a cream
-   key. Both keep text at AA contrast. */
+     --st-go*     the key «تا هست، بچشش» (face, word, base)
+     --st-halo    the soft light behind the drink
+     --st-lift    the panel's lighter top
+     --st-face    a key's face on the panel, off (the + key's choices, ChoicePop)
+   Light skies take the café's navy ink, dark skies cream words; every pair keeps AA contrast. */
 .theme {
   --st-sky: #24316f;
   --st-deep: #0e1238;
@@ -20,14 +25,21 @@
   --st-ink: #fbf3dc;
   --st-soft: rgb(251 243 220 / 0.82);
   --st-accent: var(--saffron);
+  --st-mark: var(--st-accent);
   --st-line: rgb(251 243 220 / 0.2);
   --st-warn: #ffb0a2;
-  --st-go: var(--cream);
+  --st-go: var(--st-mark);
   --st-go-ink: var(--abi-900);
-  --st-go-base: #b9a678;
+  --st-go-base: color-mix(in srgb, var(--st-go) 55%, #000);
+  /* the light behind the drink: a warm glow of the month's colour on a dark sky */
+  --st-halo: color-mix(in srgb, var(--st-mark) 32%, transparent);
+  /* the panel's top, where the garland's light falls (a dark sky stays itself, so its light
+     words keep their contrast) */
+  --st-lift: var(--st-sky);
+  --st-face: color-mix(in srgb, var(--st-deep) 70%, transparent);
 }
 
-/* light skies: navy ink, a navy key */
+/* light skies: navy ink */
 .theme:is(
     [data-theme='farvardin'],
     [data-theme='ordibehesht'],
@@ -41,98 +53,188 @@
     [data-theme='autumn']
   ) {
   --st-ink: #1b2563;
-  --st-soft: rgb(27 37 99 / 0.8);
-  --st-line: rgb(27 37 99 / 0.2);
+  --st-soft: rgb(27 37 99 / 0.82);
+  --st-line: rgb(27 37 99 / 0.18);
   --st-warn: #a8231b;
-  --st-go: var(--abi-900);
-  --st-go-ink: var(--cream);
-  --st-go-base: #060922;
+  --st-halo: rgb(255 255 255 / 0.62);
+  --st-lift: color-mix(in srgb, var(--st-sky) 82%, #fff);
+  --st-face: color-mix(in srgb, var(--st-lift) 40%, #fff);
 }
 
-/* ─── spring: Nowruz on the windowsill, Damask roses, the first fruit */
+/* ─── spring: Nowruz greens, Damask roses, apricots, the bitter-orange blossom */
 .theme[data-theme='farvardin'] {
   --st-sky: #93caf0;
   --st-deep: #7db6e2;
-  --st-accent: #a8231b;
+  --st-accent: #135c33;
+  --st-mark: #2e8b57;
+  --st-go: #18663a;
+  --st-go-ink: var(--cream);
 }
 .theme[data-theme='ordibehesht'] {
   --st-sky: #f9e3ba;
   --st-deep: #f1cfa6;
-  --st-accent: #a31f4c;
+  --st-accent: #8f1d4c;
+  --st-mark: #c2477a;
+  --st-go: #8f1d4c;
+  --st-go-ink: var(--cream);
 }
 .theme[data-theme='khordad'] {
   --st-sky: #5fa5df;
   --st-deep: #4b93d0;
-  --st-accent: #8e1426;
+  --st-accent: #102a63;
+  --st-mark: #f2a24a;
+  --st-go: #f6b25e;
 }
 .theme[data-theme='spring'] {
   --st-sky: #7ebae9;
   --st-deep: #69a6da;
-  --st-accent: #9c1e52;
+  --st-accent: #0e4a3a;
+  --st-mark: #f39a3d;
+  --st-go: #f7a94e;
 }
 
-/* ─── summer: the Gulf at noon, ripe dates, the last grapes */
+/* ─── summer: the Gulf's sun, ripe dates, figs and grapes, limes */
 .theme[data-theme='tir'] {
   --st-sky: #3fa6e6;
   --st-deep: #3392d6;
-  --st-accent: #8e1426;
+  --st-accent: #0b2d55;
+  --st-mark: #ffcf5a;
+  --st-go: #ffd36b;
 }
 .theme[data-theme='mordad'] {
   --st-sky: #fbdc99;
   --st-deep: #f3c97f;
-  --st-accent: #8a3d06;
+  --st-accent: #7a3a05;
+  --st-mark: #b8651b;
+  --st-go: #7a3a05;
+  --st-go-ink: var(--cream);
 }
 .theme[data-theme='shahrivar'] {
-  --st-sky: #4b74bf;
+  --st-sky: #4369b0;
   --st-deep: #2f4f93;
-  --st-accent: #d3ec9e;
+  --st-accent: #eef8cf;
+  --st-mark: #c9e58a;
+  --st-go: #d6ec9f;
 }
 .theme[data-theme='summer'] {
   --st-sky: #4aa3e4;
   --st-deep: #3a90d4;
-  --st-accent: #8e1426;
+  --st-accent: #0b2d55;
+  --st-mark: #b6e36b;
+  --st-go: #c1ea7a;
 }
 
-/* ─── autumn: quinces, the first rain, Yalda's pomegranates */
+/* ─── autumn: quinces, the first rain, Yalda's pomegranates, dates */
 .theme[data-theme='mehr'] {
   --st-sky: #f9d69d;
   --st-deep: #f0c283;
-  --st-accent: #93400b;
+  --st-accent: #823c07;
+  --st-mark: #c87a1f;
+  --st-go: #823c07;
+  --st-go-ink: var(--cream);
 }
 .theme[data-theme='aban'] {
   --st-sky: #629ace;
   --st-deep: #5389be;
-  --st-accent: #8e1426;
+  --st-accent: #0d2a52;
+  --st-mark: #f2cf7a;
+  --st-go: #f5d78e;
 }
 .theme[data-theme='azar'] {
   --st-sky: #102653;
   --st-deep: #0a1838;
-  --st-accent: #ffb655;
+  --st-accent: #ffc27a;
+  --st-mark: #ffb655;
+  --st-go: #ffb655;
 }
 .theme[data-theme='autumn'] {
   --st-sky: #e4c294;
   --st-deep: #d6ae7c;
-  --st-accent: #8a3a10;
+  --st-accent: #6f300e;
+  --st-mark: #b5652a;
+  --st-go: #6f300e;
+  --st-go-ink: var(--cream);
 }
 
-/* ─── winter: tangerines by the window, the Sadeh fire, the eve of Nowruz */
+/* ─── winter: tangerines, the Sadeh fire, hyacinths, oranges */
 .theme[data-theme='dey'] {
   --st-sky: #132758;
   --st-deep: #0b183a;
-  --st-accent: #ffae55;
+  --st-accent: #ffbf73;
+  --st-mark: #ffae55;
+  --st-go: #ffae55;
 }
 .theme[data-theme='bahman'] {
   --st-sky: #4f6d8c;
   --st-deep: #2a3f55;
-  --st-accent: #ffaa5e;
+  --st-accent: #ffe7c4;
+  --st-mark: #ffaa5e;
+  --st-go: #ffb873;
 }
 .theme[data-theme='esfand'] {
   --st-sky: #5a5ea6;
   --st-deep: #3a3d7e;
-  --st-accent: #c9ef9b;
+  --st-accent: #e4f7c4;
+  --st-mark: #c9ef9b;
+  --st-go: #c9ef9b;
 }
 .theme[data-theme='winter'] {
   --st-sky: #1c5596;
   --st-deep: #123a6d;
-  --st-accent: #ffb25e;
+  --st-accent: #ffc27a;
+  --st-mark: #ffb25e;
+  --st-go: #ffb25e;
+}
+
+/* ═══ «خانه»: every other item on the menu wears the same frame and stitched panel without a
+   season's decorations, in the café's own blue: a pale sky, its frame a step deeper, the navy
+   ink and the navy + key. Hot stays the menu's red (the seasonal remap would turn it blue). */
+.theme[data-theme='house'] {
+  --st-sky: #e8f0f9;
+  --st-deep: #cddff1;
+  --st-lift: #fbfdff;
+  --st-ink: #1b2563;
+  --st-soft: rgb(27 37 99 / 0.8);
+  --st-line: rgb(27 37 99 / 0.17);
+  --st-accent: var(--abi-700);
+  --st-mark: var(--abi-500);
+  --st-warn: #a8231b;
+  --st-go: var(--abi-900);
+  --st-go-ink: var(--cream);
+  --st-go-base: var(--abi-950);
+  --st-halo: rgb(255 255 255 / 0.8);
+  --st-face: #fff;
+}
+
+/* ═══ «پوسته‌ها»: the dresses a house card may wear (modules/menu/skins.ts, the one source of their
+   colours: ItemRow and ItemCard set them on the card as --sk-*). The same frame, stitched panel,
+   well and key, only in another colour of the café: the frame and the panel in it, the stitch, the
+   flag and the + key in its ink. A seasonal card never takes one (it wears its month). */
+.theme[data-theme='house'][data-skin] {
+  --st-deep: var(--sk-frame);
+  --st-sky: var(--sk-panel);
+  --st-lift: color-mix(in srgb, var(--sk-panel) 30%, #fff);
+  --st-line: color-mix(in srgb, var(--sk-key) 30%, transparent);
+  --st-accent: var(--sk-accent);
+  --st-mark: var(--sk-accent);
+  --st-go: var(--sk-key);
+  --st-go-ink: var(--sk-go-ink);
+  --st-go-base: color-mix(in srgb, var(--sk-key) 58%, #000);
+  --st-halo: rgb(255 255 255 / 0.85);
+  --st-face: color-mix(in srgb, var(--sk-panel) 40%, #fff);
+}
+/* «جوهری»: the logo's navy as the frame round a pale panel */
+.theme[data-theme='house'][data-skin='ink'] {
+  --st-line: rgb(27 37 99 / 0.26);
+}
+/* «شب بندر»: the blue hour over the port, the one dark dress: cream words, the saffron key */
+.theme[data-theme='house'][data-skin='night'] {
+  --st-lift: #2c3a7e;
+  --st-ink: #fbf3dc;
+  --st-soft: rgb(251 243 220 / 0.82);
+  --st-line: rgb(251 243 220 / 0.22);
+  --st-warn: #ffb0a2;
+  --st-go-base: #9a7416;
+  --st-face: #182158;
+  --st-halo: color-mix(in srgb, var(--saffron) 30%, transparent);
 }

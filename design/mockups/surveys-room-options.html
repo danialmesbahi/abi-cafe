@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اتاق نظرسنجی‌ها: سه طرح</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* only the official tokens (packages/tokens) and the counter's ladder (counter.module.css .body) */
+:root{
+  --abi-100:#e1ecf7;--abi-200:#c3d9ef;--abi-300:#98bfe2;--abi-400:#6fa5d4;--abi-900:#1b2563;--abi-950:#0e1238;
+  --cream:#f4e5bf;--cream-soft:#faf2dc;--saffron:#e6b43f;--red:#d8412f;--siniz:#1f7074;--walnut:#7a4a2a;--brick:#aa4a3a;
+  --night:var(--abi-950);--night-up:var(--abi-900);
+  --gold:var(--saffron);
+  --red-lit:color-mix(in oklab,var(--red) 65%,#fff);
+  --ok-lit:color-mix(in oklab,var(--siniz) 45%,#fff);
+  --c-panel:color-mix(in oklab,var(--abi-900) 94%,transparent);
+  --c-tint:rgb(255 255 255 / .04);--c-raise:rgb(255 255 255 / .085);--c-raise-2:rgb(255 255 255 / .13);--c-raise-3:rgb(255 255 255 / .18);
+  --c-edge:rgb(255 255 255 / .15);--c-hair:rgb(255 255 255 / .11);--c-line:rgb(255 255 255 / .2);--c-line-strong:rgb(255 255 255 / .32);
+  --c-text-2:color-mix(in oklab,var(--cream) 94%,transparent);--c-text-3:color-mix(in oklab,var(--cream) 78%,transparent);--c-label:var(--abi-300);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--night);color:var(--cream);font-family:Vazirmatn,sans-serif;font-size:15px;line-height:1.6;padding:24px 16px 80px}
+h1{font-family:Lalezar;font-weight:400;font-size:1.9rem;color:var(--cream)}
+.intro{max-width:980px;margin:0 auto 28px;color:var(--c-text-3)}
+.intro p{margin-top:6px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pick a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-line);color:var(--cream);text-decoration:none;font-weight:800}
+.pick a b{font-family:Lalezar;font-weight:400;font-size:1.2rem;color:var(--gold)}
+section.opt{max-width:1240px;margin:0 auto 56px}
+.optHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.optHead b{font-family:Lalezar;font-weight:400;font-size:2rem;color:var(--gold)}
+.optHead h2{font-size:1.25rem;font-weight:900}
+.why{color:var(--c-text-3);max-width:820px;margin-bottom:14px}
+.why li{margin-inline-start:18px}
+.frame{border-radius:22px;padding:18px;background:color-mix(in oklab,var(--night) 80%,#000);box-shadow:inset 0 0 0 1px var(--c-edge)}
+/* the room head (RoomHead) */
+.head{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--c-hair)}
+.mark{inline-size:40px;block-size:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in oklab,var(--abi-400) 22%,transparent);color:var(--abi-300);font-size:1.1rem}
+.head h3{font-size:1.2rem;font-weight:800}
+.head small{display:block;color:var(--c-text-3);font-size:.82rem;font-weight:600}
+.head .end{margin-inline-start:auto;display:flex;gap:8px}
+/* the «امروز» grid */
+.room{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+.side{display:grid;gap:12px;position:sticky;top:16px}
+.panel{background:var(--c-panel);box-shadow:inset 0 0 0 1px var(--c-edge);border-radius:20px;padding:14px;display:grid;gap:10px}
+.pHead{display:flex;justify-content:space-between;align-items:center}
+.pTitle{font-size:.95rem;font-weight:900}
+.pNote{font-size:.78rem;font-weight:700;color:var(--c-label)}
+.search{display:flex;align-items:center;gap:10px;min-height:48px;padding-inline:14px;border-radius:16px;background:color-mix(in oklab,#fff 6%,var(--night-up));box-shadow:inset 0 0 0 1px var(--c-line);color:var(--abi-300);font-weight:600}
+.search span{color:rgb(255 255 255 / .45)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-line);font-size:.82rem;font-weight:800;color:var(--abi-200)}
+.chip[aria-pressed=true]{background:var(--cream);color:var(--abi-900);box-shadow:none}
+.chip i{font-style:normal;min-width:20px;padding:0 6px;border-radius:999px;background:var(--c-raise-2);color:var(--cream);font-size:.72rem;text-align:center;line-height:20px}
+.chip[aria-pressed=true] i{background:var(--night);}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tally span{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;background:var(--c-panel);box-shadow:inset 0 0 0 1px var(--c-edge);font-size:.8rem;font-weight:700;color:var(--c-text-3)}
+.tally b{font-size:1.05rem;font-weight:900;color:var(--cream)}
+.rows{list-style:none;display:grid;gap:2px}
+.row{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:14px}
+.row[aria-current]{background:var(--c-raise-2);box-shadow:inset -3px 0 0 var(--abi-300)}
+.dot{inline-size:10px;block-size:10px;border-radius:50%;flex:none;background:var(--c-line-strong)}
+.dot[data-s=open]{background:var(--ok-lit)}
+.dot[data-s=closed]{background:transparent;box-shadow:inset 0 0 0 2px var(--c-line-strong)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:800;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t small{color:var(--c-text-3);font-size:.76rem;font-weight:600}
+.num{font-weight:900;font-size:.95rem}
+.num small{display:block;font-size:.68rem;font-weight:700;color:var(--c-label);text-align:center}
+/* keys: one cream key per screen, the rest are night tiles (.cBtn) */
+.btn{min-height:44px;padding:0 18px;border-radius:14px;border:0;background:var(--cream);color:var(--abi-900);font:inherit;font-weight:900;display:inline-flex;align-items:center;gap:8px}
+.cBtn{min-height:44px;padding:0 14px;border-radius:14px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-line);color:var(--cream);font-weight:800;font-size:.86rem;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);padding:2px;border-radius:999px;background:color-mix(in oklab,var(--night) 70%,transparent);box-shadow:inset 0 0 0 1px var(--c-edge)}
+.seg span{min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font-weight:800;font-size:.84rem;color:var(--abi-300)}
+.seg span[aria-checked=true]{background:var(--cream);color:var(--abi-900)}
+.drop{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border-radius:14px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-line);font-weight:800}
+.drop small{color:var(--c-label);font-weight:700}
+.share{display:flex;gap:12px;align-items:center}
+.qr{inline-size:72px;block-size:72px;border-radius:10px;background:#fff;flex:none;display:grid;place-items:center;color:var(--abi-900);font-weight:900;font-size:.7rem}
+.link{direction:ltr;text-align:left;font-weight:700;color:var(--abi-200);font-size:.86rem}
+.main{display:grid;gap:14px}
+.card{background:var(--c-panel);box-shadow:inset 0 0 0 1px var(--c-edge);border-radius:20px;padding:16px}
+.qT{display:flex;gap:10px;align-items:baseline;font-weight:800}
+.qT em{font-style:normal;font-weight:900;color:var(--c-label)}
+.qM{font-size:.78rem;color:var(--c-text-3);font-weight:600;margin:2px 0 10px}
+.bars{list-style:none;display:grid;gap:8px}
+.bars li{display:grid;grid-template-columns:110px 1fr 74px;gap:10px;align-items:center;font-size:.86rem;font-weight:700}
+.bar{block-size:10px;border-radius:999px;background:var(--c-raise);overflow:hidden}
+.bar i{display:block;block-size:100%;inline-size:var(--w);border-radius:999px;background:var(--abi-300)}
+.bars li:first-child .bar i{background:var(--gold)}
+.bars small{color:var(--c-text-3);text-align:end}
+.avg{display:flex;gap:16px;align-items:end}
+.avg>b{font-family:Lalezar;font-weight:400;font-size:2.4rem;line-height:1;color:var(--cream)}
+.avg>b small{display:block;font-family:Vazirmatn;font-size:.72rem;color:var(--c-label);font-weight:700}
+.cols{display:flex;gap:6px;align-items:end;block-size:70px;flex:1}
+.cols span{flex:1;block-size:100%;grid-template-rows:1fr auto;align-items:end;display:grid;justify-items:center;gap:4px;font-size:.72rem;color:var(--c-text-3);font-weight:700}
+.cols span i{display:block;inline-size:100%;block-size:var(--h);border-radius:6px 6px 2px 2px;background:var(--abi-300)}
+.notes{list-style:none;display:grid;gap:8px}
+.notes li{padding:10px 12px;border-radius:14px;background:var(--c-raise);font-size:.88rem;color:var(--c-text-2)}
+.notes li time{display:block;font-size:.72rem;color:var(--c-label);font-weight:700;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.qIndex{list-style:none;display:grid;gap:2px}
+.qIndex li{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:12px;font-size:.88rem;font-weight:700}
+.qIndex li[aria-current]{background:var(--c-raise-2);box-shadow:inset -3px 0 0 var(--abi-300)}
+.qIndex .g{inline-size:28px;block-size:28px;border-radius:9px;display:grid;place-items:center;background:var(--c-raise);color:var(--abi-300);flex:none;font-size:.85rem}
+.qIndex .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qIndex small{color:var(--c-label);font-weight:800}
+.pager{display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;gap:4px;padding:2px;border-radius:999px;background:color-mix(in oklab,var(--night) 70%,transparent);box-shadow:inset 0 0 0 1px var(--c-edge);inline-size:max-content}
+.tabs span{min-height:40px;padding:0 18px;display:flex;align-items:center;gap:6px;border-radius:999px;font-weight:800;font-size:.86rem;color:var(--abi-300)}
+.tabs span[aria-selected=true]{background:var(--cream);color:var(--abi-900)}
+.edit{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-hair)}
+.edit .top{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:800;color:var(--c-label)}
+.edit .tools{display:flex;gap:4px}
+.edit .tools span{inline-size:36px;block-size:36px;border-radius:10px;display:grid;place-items:center;background:var(--c-raise-2);color:var(--cream)}
+.field{min-height:44px;padding:0 12px;border-radius:12px;background:var(--c-raise);box-shadow:inset 0 0 0 1px var(--c-line-strong);display:flex;align-items:center;font-weight:600;color:var(--c-text-2)}
+.field.dim{color:rgb(255 255 255 / .38)}
+.add{display:flex;gap:6px;flex-wrap:wrap}
+.add span{min-height:40px;padding:0 12px;border-radius:12px;border:1px dashed var(--c-line-strong);display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.82rem;color:var(--abi-200)}
+.warn{padding:10px 12px;border-radius:14px;background:color-mix(in oklab,var(--gold) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--gold) 40%,transparent);font-size:.84rem;font-weight:700;color:var(--cream)}
+.phone{margin-top:12px;font-size:.86rem;color:var(--c-text-3)}
+.phone b{color:var(--abi-200)}
+@media (max-width:900px){.room{grid-template-columns:1fr}.side{position:static}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>اتاق «نظرسنجی‌ها»: سه طرح</h1>
+  <p>هر سه روی شب پیشخوان (‎--abi-950‎)، با همان چیدمان «امروز»: ستون راست که سر جایش می‌ماند (جست‌وجو، فیلترها، فهرست) و بخش اصلی که کنارش اسکرول می‌شود. در هر صفحه فقط یک دکمه کرم هست؛ بقیه کاشی‌های شب‌اند. منوهای کشویی کارت شب‌اند، نه فهرست مرورگر. فقط رنگ‌های رسمی.</p>
+  <p>فرقشان در ساختار است: کجا کار اصلی اتفاق می‌افتد.</p>
+  <div class="pick"><a href="#a"><b>الف</b> فهرست و پرونده</a><a href="#b"><b>ب</b> پرسش به پرسش</a><a href="#c"><b>ج</b> میز کار با سه زبانه</a></div>
+</div>
+
+<!-- ═══════════════ A -->
+<section class="opt" id="a">
+  <div class="optHead"><b>الف</b><h2>فهرست و پرونده</h2></div>
+  <ul class="why">
+    <li>ستون راست: جست‌وجو، فیلتر وضعیت (همه، باز، پیش‌نویس، بسته) و فهرست نظرسنجی‌ها با تعداد پاسخ.</li>
+    <li>بخش اصلی: پرونده نظرسنجی انتخاب‌شده. بالا وضعیت و نشانی و QR، بعد همه نتیجه‌ها در دو ستون.</li>
+    <li>نوشتن پرسش‌ها مثل امروز در یک شیت باز می‌شود. ساده‌ترین تغییر نسبت به الان.</li>
+  </ul>
+  <div class="frame">
+    <div class="head"><span class="mark">✎</span><div><h3>نظرسنجی‌ها</h3><small>۲ نظرسنجی باز است • ۴۸ پاسخ این هفته</small></div><div class="end"><span class="btn">+ نظرسنجی تازه</span></div></div>
+    <div class="room">
+      <aside class="side">
+        <div class="search">⌕ <span>پیدا کردن نظرسنجی</span></div>
+        <div class="chips"><span class="chip" aria-pressed="true">همه <i>۵</i></span><span class="chip">باز <i>۲</i></span><span class="chip">پیش‌نویس <i>۲</i></span><span class="chip">بسته <i>۱</i></span></div>
+        <div class="panel">
+          <ul class="rows">
+            <li class="row" aria-current="true"><span class="dot" data-s="open"></span><span class="t"><b>یک دقیقه با آبی</b><small>باز • تا ۲۰ آبان</small></span><span class="num">۱۲۴<small>+۳۱</small></span></li>
+            <li class="row"><span class="dot" data-s="open"></span><span class="t"><b>منوی صبحانه</b><small>باز</small></span><span class="num">۵۲<small>+۱۷</small></span></li>
+            <li class="row"><span class="dot"></span><span class="t"><b>شب‌های موسیقی</b><small>پیش‌نویس • ۶ پرسش</small></span><span class="num">—</span></li>
+            <li class="row"><span class="dot"></span><span class="t"><b>نوشیدنی پاییز</b><small>پیش‌نویس • ۳ پرسش</small></span><span class="num">—</span></li>
+            <li class="row"><span class="dot" data-s="closed"></span><span class="t"><b>تابستان ۱۴۰۵</b><small>بسته</small></span><span class="num">۲۱۰</span></li>
+          </ul>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="card" style="display:grid;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b style="font-size:1.1rem;font-weight:900">یک دقیقه با آبی</b><div class="qM" style="margin:0">۵ پرسش • هر نفر یک بار</div></div><div class="seg" style="min-width:300px"><span>پیش‌نویس</span><span aria-checked="true">باز</span><span>بسته</span></div></div>
+          <div class="share"><span class="qr">QR</span><div style="flex:1"><p class="pNote">نشانی کوتاه برای میزها</p><p class="link">abicafe.com/s/yek-daghighe</p></div><span class="cBtn">کپی</span><span class="cBtn">QR برای چاپ</span><span class="cBtn">مثل مهمان</span><span class="cBtn">پرسش‌ها ✎</span><span class="cBtn">اکسل ↓</span></div>
+        </div>
+        <div class="tally"><span><b>۱۲۴</b> پاسخ</span><span><b>۳۱</b> این هفته</span><span><b>۴٫۳</b> میانگین امتیاز</span></div>
+        <div class="grid2">
+          <div class="card"><div class="qT"><em>۱</em>قهوه امروز چطور بود؟</div><p class="qM">۱۲۰ نفر</p><div class="avg"><b>۴٫۳<small>از ۵</small></b><div class="cols"><span><i style="--h:6%"></i>۱</span><span><i style="--h:10%"></i>۲</span><span><i style="--h:22%"></i>۳</span><span><i style="--h:64%"></i>۴</span><span><i style="--h:100%"></i>۵</span></div></div></div>
+          <div class="card"><div class="qT"><em>۲</em>بیشتر برای چی میای؟</div><p class="qM">۱۱۸ نفر</p><ul class="bars"><li>قهوه<span class="bar"><i style="--w:62%"></i></span><small>۷۳ • ۶۲٪</small></li><li>کار و درس<span class="bar"><i style="--w:21%"></i></span><small>۲۵ • ۲۱٪</small></li><li>دوستان<span class="bar"><i style="--w:17%"></i></span><small>۲۰ • ۱۷٪</small></li></ul></div>
+          <div class="card" style="grid-column:1/-1"><div class="qT"><em>۳</em>یک چیز که دوست داری عوض شود</div><p class="qM">۴۶ نفر نوشته‌اند</p><ul class="notes"><li>صندلی‌های کنار پنجره بیشتر شود.<time>۵ آبان</time></li><li>شیر جو دوسر هم داشته باشید.<time>۴ آبان</time></li></ul></div>
+        </div>
+      </div>
+    </div>
+    <p class="phone"><b>روی گوشی:</b> جست‌وجو و فیلترها بالا، فهرست زیرش؛ زدن یک نظرسنجی پرونده‌اش را روی فهرست باز می‌کند و دکمه برگشت به فهرست می‌برد.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ B -->
+<section class="opt" id="b">
+  <div class="optHead"><b>ب</b><h2>پرسش به پرسش</h2></div>
+  <ul class="why">
+    <li>ستون راست ناوبر خود نظرسنجی است: یک منوی کشویی شب برای عوض کردن نظرسنجی، وضعیت، نشانی و QR، و فهرست پرسش‌ها با تعداد جواب هرکدام.</li>
+    <li>بخش اصلی همیشه یک پرسش را بزرگ و کامل نشان می‌دهد، با «قبلی/بعدی». جواب‌های نوشتنی همه می‌آیند، با جست‌وجو در متنشان.</li>
+    <li>برای وقتی که پاسخ‌ها زیاد است و می‌خواهی با دقت بخوانی.</li>
+  </ul>
+  <div class="frame">
+    <div class="head"><span class="mark">✎</span><div><h3>نظرسنجی‌ها</h3><small>۲ نظرسنجی باز است • ۴۸ پاسخ این هفته</small></div><div class="end"><span class="cBtn">+ نظرسنجی تازه</span></div></div>
+    <div class="room">
+      <aside class="side">
+        <div class="drop"><span>یک دقیقه با آبی</span><small>۵ نظرسنجی ▾</small></div>
+        <div class="seg"><span>پیش‌نویس</span><span aria-checked="true">باز</span><span>بسته</span></div>
+        <div class="tally"><span><b>۱۲۴</b> پاسخ</span><span><b>۳۱</b> هفته</span><span><b>۴٫۳</b> امتیاز</span></div>
+        <div class="panel">
+          <div class="pHead"><span class="pTitle">پرسش‌ها</span><span class="pNote">۵ از ۲۰</span></div>
+          <ul class="qIndex">
+            <li><span class="g">★</span><span class="t">قهوه امروز چطور بود؟</span><small>۱۲۰</small></li>
+            <li><span class="g">◉</span><span class="t">بیشتر برای چی میای؟</span><small>۱۱۸</small></li>
+            <li aria-current="true"><span class="g">✎</span><span class="t">یک چیز که دوست داری عوض شود</span><small>۴۶</small></li>
+            <li><span class="g">☺</span><span class="t">حالت الان چطوره؟</span><small>۹۰</small></li>
+            <li><span class="g">◎</span><span class="t">با صدای خودت بگو</span><small>۸</small></li>
+          </ul>
+        </div>
+        <div class="panel"><div class="share"><span class="qr">QR</span><div><p class="link">abicafe.com/s/yek-daghighe</p><div style="display:flex;gap:6px;margin-top:6px"><span class="cBtn">کپی</span><span class="cBtn">چاپ</span></div></div></div></div>
+      </aside>
+      <div class="main">
+        <div class="card" style="display:grid;gap:12px">
+          <div class="pager"><span class="cBtn">→ قبلی</span><span class="pNote">پرسش ۳ از ۵ • نوشتنی</span><span class="cBtn">بعدی ←</span></div>
+          <div><div class="qT" style="font-size:1.15rem"><em>۳</em>یک چیز که دوست داری عوض شود</div><p class="qM">۴۶ نفر نوشته‌اند • ۱۲ تا این هفته</p></div>
+          <div class="search">⌕ <span>جست‌وجو در جواب‌ها</span></div>
+          <div class="chips"><span class="chip" aria-pressed="true">تازه‌ترین</span><span class="chip">این هفته <i>۱۲</i></span><span class="chip">بلندترین</span></div>
+          <ul class="notes">
+            <li>صندلی‌های کنار پنجره بیشتر شود.<time>۵ آبان</time></li>
+            <li>شیر جو دوسر هم داشته باشید.<time>۴ آبان</time></li>
+            <li>موسیقی شب‌ها کمی آرام‌تر.<time>۴ آبان</time></li>
+            <li>پریز برق کنار میزهای بلند.<time>۳ آبان</time></li>
+          </ul>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><span class="cBtn">اکسل ↓</span><span class="btn">نوشتن پرسش‌ها</span></div>
+      </div>
+    </div>
+    <p class="phone"><b>روی گوشی:</b> منوی کشویی و وضعیت بالا؛ پرسش‌ها یک ردیف افقی می‌شوند و با کشیدن انگشت از پرسشی به پرسش بعد می‌روی.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ C -->
+<section class="opt" id="c">
+  <div class="optHead"><b>ج</b><h2>میز کار با سه زبانه</h2></div>
+  <ul class="why">
+    <li>ستون راست مثل الف: جست‌وجو، فیلتر وضعیت و فهرست.</li>
+    <li>بخش اصلی سه زبانه دارد: «نتیجه‌ها»، «پرسش‌ها» و «انتشار». پرسش‌ها همان‌جا، در جای خودشان ویرایش می‌شوند، بدون شیت؛ دکمه کرم «ذخیره» فقط وقتی چیزی عوض شده روشن است.</li>
+    <li>«انتشار» یکجا: وضعیت، بسته شدن خودکار، هر نفر یک بار، نشانی، QR و اکسل. برای کسی که زیاد نظرسنجی می‌سازد.</li>
+  </ul>
+  <div class="frame">
+    <div class="head"><span class="mark">✎</span><div><h3>نظرسنجی‌ها</h3><small>۲ نظرسنجی باز است • ۴۸ پاسخ این هفته</small></div><div class="end"><span class="cBtn">+ نظرسنجی تازه</span></div></div>
+    <div class="room">
+      <aside class="side">
+        <div class="search">⌕ <span>پیدا کردن نظرسنجی</span></div>
+        <div class="chips"><span class="chip" aria-pressed="true">همه <i>۵</i></span><span class="chip">باز <i>۲</i></span><span class="chip">پیش‌نویس <i>۲</i></span><span class="chip">بسته <i>۱</i></span></div>
+        <div class="panel">
+          <ul class="rows">
+            <li class="row"><span class="dot" data-s="open"></span><span class="t"><b>یک دقیقه با آبی</b><small>باز</small></span><span class="num">۱۲۴</span></li>
+            <li class="row"><span class="dot" data-s="open"></span><span class="t"><b>منوی صبحانه</b><small>باز</small></span><span class="num">۵۲</span></li>
+            <li class="row" aria-current="true"><span class="dot"></span><span class="t"><b>شب‌های موسیقی</b><small>پیش‌نویس • ۳ پرسش</small></span><span class="num">—</span></li>
+            <li class="row"><span class="dot" data-s="closed"></span><span class="t"><b>تابستان ۱۴۰۵</b><small>بسته</small></span><span class="num">۲۱۰</span></li>
+          </ul>
+        </div>
+      </aside>
+      <div class="main">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="tabs"><span>نتیجه‌ها</span><span aria-selected="true">پرسش‌ها ۳</span><span>انتشار</span></div>
+          <span class="btn">ذخیره</span>
+        </div>
+        <div class="card" style="display:grid;gap:10px">
+          <div class="field">شب‌های موسیقی</div>
+          <div class="field dim">جمله آغاز (اختیاری)</div>
+          <div class="edit"><div class="top"><span>★ ۱. امتیاز</span><span class="tools"><span>↑</span><span>↓</span><span>×</span></span></div><div class="field">آخرین شب موسیقی چطور بود؟</div></div>
+          <div class="edit"><div class="top"><span>◉ ۲. یک انتخاب</span><span class="tools"><span>↑</span><span>↓</span><span>×</span></span></div><div class="field">کدام سبک را بیشتر دوست داری؟</div><div class="grid2" style="gap:6px"><div class="field">جاز</div><div class="field">سنتی</div><div class="field">بندری</div><div class="field dim">+ گزینه</div></div></div>
+          <div class="edit"><div class="top"><span>✎ ۳. نوشتن</span><span class="tools"><span>↑</span><span>↓</span><span>×</span></span></div><div class="field">چه آهنگی دوست داری بشنوی؟</div></div>
+          <div class="add"><span>★ امتیاز</span><span>◉ یک انتخاب</span><span>☑ چند انتخاب</span><span>↔ طیف</span><span>☺ حال و هوا</span><span>✎ نوشتن</span><span>◎ صدا</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="phone"><b>روی گوشی:</b> فهرست، بعد زبانه‌ها بالای صفحه؛ دکمه «ذخیره» پایین صفحه زیر شست می‌نشیند.</p>
+  </div>
+</section>
+
+</body>
+</html>

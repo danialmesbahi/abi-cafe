@@ -448,6 +448,38 @@
   width: min(100% - 2 * var(--gutter), var(--measure));
   margin: var(--s4) auto 0;
 }
+/* «در منوی آبی»: the menu items this story names, each opening its own card on the menu */
+.onMenu {
+  display: grid;
+  gap: var(--s1);
+}
+.onMenuTitle {
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--abi-600);
+}
+.onMenu ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+}
+.onMenu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: var(--r-pill);
+  background: var(--abi-50);
+  box-shadow: inset 0 0 0 1px var(--abi-200);
+  color: var(--abi-800);
+  font-weight: 800;
+  text-decoration: none;
+}
+.onMenu a:hover {
+  background: var(--abi-100);
+}
 .tags {
   list-style: none;
   display: flex;

@@ -2,9 +2,9 @@ import { issueFormToken, json } from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
-const PURPOSES = new Set(['voice', 'survey'])
+const PURPOSES = new Set(['voice', 'survey', 'member'])
 
-/** GET /api/public/token?for=voice|survey → short-lived signed form token. */
+/** GET /api/public/token?for=voice|survey|member → short-lived signed form token. */
 export function GET(req: Request) {
   const purpose = new URL(req.url).searchParams.get('for') ?? ''
   if (!PURPOSES.has(purpose)) return json({ error: 'bad_purpose' }, 400)

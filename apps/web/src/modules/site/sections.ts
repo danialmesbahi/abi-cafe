@@ -4,16 +4,17 @@
  * in the order «صفحه اول» chose (the `sections` field of the `home-page` global).
  * Plain module: the page, the room, the schema and the server action all read it.
  */
-export const HOME_SECTIONS = ['today', 'music', 'wall', 'phone', 'journal', 'visit'] as const
+export const HOME_SECTIONS = ['today', 'music', 'wall', 'phone', 'instagram', 'journal', 'visit'] as const
 export type HomeSection = (typeof HOME_SECTIONS)[number]
 
 export const HOME_SECTION_LABELS: Record<HomeSection, { fa: string; en: string }> = {
   today: { fa: 'پیشنهاد امروز', en: "Today's picks" },
   music: { fa: 'گرامافون', en: 'Gramophone' },
   wall: { fa: 'دیوار', en: 'The wall' },
-  phone: { fa: 'تلفن قرمز و صداها', en: 'Red phone & voices' },
+  phone: { fa: 'گوشه تلفن و صداها', en: 'Phone corner & voices' },
+  instagram: { fa: 'تازه‌های اینستاگرام', en: 'Instagram' },
   journal: { fa: 'مجله', en: 'Journal' },
-  visit: { fa: 'سر بزنید و نظرسنجی', en: 'Visit & survey' },
+  visit: { fa: 'به آبی بگو', en: 'Tell Abi' },
 }
 
 /** A stored order made whole: unknown or repeated names dropped, missing ones back in their default place. */

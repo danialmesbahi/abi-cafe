@@ -4,8 +4,9 @@ The digital platform of Cafe Abi, an art café in Bushehr, Iran. It covers:
 
 - **The public site**: homepage «بندر آبی», QR menu with tray and flavour map, journal, surveys, guest voice messages, gramophone.
 - **The staff space «پشت پیشخوان»** (`/counter`): one designed room per job, opened by per-person access keys.
+- **The games «بازی‌های آبی»** (`/games`): guests with a ticket from the counter play together in real time, on a separate game server (`apps/games`).
 
-Persian-first and RTL. Two developers work on it in parallel, each with Claude, each on their own branch (see "Team workflow").
+Persian-first and RTL. Two developers work on it in parallel, each with Claude, both on the `dev` branch (see "Team workflow").
 
 ## Start here (cheap context first)
 
@@ -18,11 +19,13 @@ Persian-first and RTL. Two developers work on it in parallel, each with Claude, 
    - `docs/phase2-design-fa.md`: the approved plan for the staff space, keys and future areas.
    - `docs/staff-guide-fa.md`: what each staff room does, from the user's side.
    - `docs/team-workflow-fa.md`: branches, areas, migrations, setup on a new machine (Persian, for the humans).
+   - `docs/demo-server-fa.md`: the rented server that runs the `demo` branch online (`infra/server/`, auto-update every 2 min, indexed by Google).
 
 ## Stack and layout
 
 - Monorepo with npm workspaces.
 - `apps/web`: Next.js 16 (App Router, `src/proxy.ts`, not middleware) and Payload 3.90 in one process.
+- `apps/games`: the game server (Colyseus 0.18, WebSocket on :2567; Redis when `REDIS_URL` is set). It trusts only tickets the site signed; see `docs/architecture.md` → Games.
 - Postgres via the Drizzle adapter. S3-compatible storage (SeaweedFS locally).
 
 ```
@@ -32,7 +35,7 @@ apps/web/src/
   app/(payload)/…           generated Payload admin + REST (do not hand-edit importMap.js)
   app/api/public/…          the ONLY public write endpoints (validated, rate limited)
   modules/<domain>/         collections + queries (view models) + components, per domain:
-    identity  menu  content  surveys  voices  music  analytics  media  site  counter
+    identity  menu  content  surveys  voices  music  analytics  media  site  counter  games
   modules/counter/rooms/<room>/   data.ts (server reads) · actions.ts ('use server') ·
                                   <Room>.tsx (client) · <room>.module.css
   lib/        persian text, security, tehran date, SEO/JSON-LD, revalidate, payload client
@@ -48,10 +51,12 @@ design/              references, generation prompts, patterns (not shipped)
 | What | Command |
 |---|---|
 | Install | `npm install` |
-| Infra (Postgres :5433, S3 :8333) | `docker compose up -d` |
+| Infra (Postgres :5433, S3 :8333, Redis :6379) | `docker compose up -d` |
 | Seed (first admin, menu, art; `SEED_DEMO=true` adds demo content) | `npm run seed` |
 | Dev server (http://localhost:3000) | `npm run dev` |
-| The real, fast site locally (production build, http://localhost:3000; dev mode compiles every page on demand and feels slow) | `npm run preview` |
+| Game server (ws://localhost:2567, for `/games`) | `npm run games` |
+| The main site on :3000: production build of the latest pushed `dev` (see "The main site on :3000") | `npm run preview:main` |
+| Phone / iPad simulator windows (every start of day; `--test` for a headless check) | `node scripts/sim/phone.cjs <url>`, `node scripts/sim/ipad.cjs <url>` |
 | Typecheck | `npm run typecheck` |
 | Unit tests (vitest) | `npm test` |
 | E2E (Playwright; starts dev if none is running) | `npm run test:e2e`, add `-- --project=desktop` etc. |
@@ -69,7 +74,8 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   2. add a door in `modules/counter/doors.ts`;
   3. add a room under `modules/counter/rooms/` and `app/(counter)/counter/`;
   4. add collection access via `allow(...)`/`guardFields`.
-- `/admin` (raw Payload) is the keeper's tool only (`staff` key). Staff never land there; never link a door to it.
+- `/admin` (raw Payload) is closed to everyone, the keeper included (proxy redirect + `access.admin: () => false`). Never link to it; anything staff need gets a room.
+- «موتورخانه» (`/counter/engine`, `modules/engine`, `docs/engine-room-fa.md`) is the developer's private switchboard: each section (`engine/sections.ts`) is on, read-only, under repair or off, for guests and for the counter separately. A new guest section or room gets an entry there, a `SectionGate` layout and `apiGate` in its public routes. The journal starts off. Only `ENGINE_OWNER` with a TOTP code (`ENGINE_TOTP_SECRET`) gets in; never add it to the keys.
 - Public writes never use Payload's REST. They go through `app/api/public/*`: contract validation, origin check, signed form token, rate limit.
 
 **Design** (the user's bar is very high; see `docs/design-language.md`)
@@ -87,6 +93,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - No photographs on the public site. Every illustration is generated with Codex CLI in the house style; prompts are in `design/generated/v2/prompt-*.txt`.
   - Ask the user before generating new art.
 - Background patterns come from `design/patterns/` (sea, dhow, cafe notebook). They stay faint and never compete with content.
+- **Loading:** the first screen is instant. Only the hero loads eagerly; every other picture is lazy, sized (CLS 0) and waits in the one neutral skeleton (frame marked `data-tide-on`, `"ink"` for a transparent menu drawing, which waits as the café's whale in a neutral shade, with no box; `ui/Skeleton.tsx`), never an empty box, a coloured patch or a one-off loader. Live-read rooms get a `loading.tsx`. Rules in `docs/design-language.md` → «Loading».
 
 **Keep the whole project in sync** (the user's standing rule)
 - Every change to something guests see also updates every place that shows, edits or describes it:
@@ -108,9 +115,22 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - Server components can't import values from `'use client'` files. Split shared constants into a plain module (e.g. `rooms/settings/week.ts`).
 - Zod must never reach the browser. Use `@abi/contracts/constants` on the client.
 - `revalidatePath` is stale-while-revalidate. CMS hooks call it on change.
-- Dev uses schema **push**; production uses **migrations**. Any collection or field change needs a migration in the same PR.
+- Dev uses schema **push**; production uses **migrations**. Any collection or field change needs a migration in the same commit.
 - Phones on the LAN (`http://<pc-ip>:3000`) work only because of `allowedDevOrigins` in `next.config.ts`.
 - `apps/web/next-env.d.ts` is generated and git-ignored; `npm run typecheck` regenerates it.
+
+## The main site on :3000 (what the user and their phone open)
+
+- `http://localhost:3000` is always a **production build of the latest pushed `origin/dev`**. Never run `npm run dev`, `npm run start` or `npm run preview` on 3000.
+- **After every push to `dev`, run `npm run preview:main`.** It:
+  - fetches `origin/dev` and does nothing if :3000 already serves that commit (`-- --force` rebuilds anyway);
+  - builds in its own git worktree outside the repo (`%LOCALAPPDATA%\abi-cafe-preview\site`), so other sessions' uncommitted work in this folder is never touched or shipped;
+  - builds into the slot that is not live (`.next-a`/`.next-b`), then swaps the server, so :3000 stays up during the build;
+  - waits if another session is already refreshing, then prints the URLs for this PC and the phone.
+- The phone URL is `http://<this PC's IPv4>:3000`. The IP changes with the network (cable vs Wi-Fi), so read it from the script's output, not from memory. Phone and PC must be on the same network (or both on Tailscale).
+- If another project owns 3000 on a machine, `ABI_MAIN_PORT` in that machine's `apps/web/.env` moves it (Dani's Mac: 3200, since 2026-10-29). The script never stops a server it did not start.
+- The server log is `%LOCALAPPDATA%\abi-cafe-preview\server.log`.
+- Your own work in progress is previewed on a dev server on another port (e.g. 3300, `.claude/launch.json`), never on 3000.
 
 ## Secrets and local data
 
@@ -122,9 +142,12 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 
 ## Team workflow (short version; details in `docs/team-workflow-fa.md`)
 
-**Branches**
-- `main` always works. Work on `feat/<area>-<topic>` or `fix/<area>-<topic>`, branched from fresh `main`.
-- Merge `main` into your branch often. Open a PR to `main`. No direct pushes to `main` once branches are in use.
+**Branches: `main`, `dev` and `demo`** (the user's rule since 2026-10-04; `demo` added 2026-10-13)
+- `main` is the approved, working site. Nobody works on it or pushes to it directly.
+- `dev` is where the site is built, by everyone, until it is finished. Pull before you start (`git pull --rebase`), commit small, push often, never force-push, never delete `dev`.
+- `demo` is what the online server (abicafe.com) runs. Nobody commits to it; when the user asks, merge `dev` into it (fast-forward) and the server deploys itself within minutes (`docs/demo-server-fa.md`). At launch the server follows `main` instead.
+- No other branches. When the user approves a stage, open a PR `dev` → `main`, let CI pass, merge it with a merge commit, and keep `dev`.
+- Claude sessions follow the same rule: commit and push to `dev`, even when the session was handed another branch name (e.g. `claude/…`). Don't open a PR to `main` unless the user asks for that stage to go out.
 
 **One area per person at a time** (e.g. the public menu vs a staff room), so you rarely touch the same files.
 
@@ -134,9 +157,9 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - `next.config.ts`, `src/proxy.ts`, `package.json` / lockfile
 
 **Migrations**
-- Create one only after merging the latest `main`.
-- If two branches both add one, the second to merge deletes theirs and runs `migrate:create` again on top of `main`.
-- Never edit a migration that is already on `main`.
+- Create one only after pulling the latest `dev`.
+- If two people add one at the same time, the second to push deletes theirs, pulls, and runs `migrate:create` again on top.
+- Never edit a migration that is already pushed.
 
 **Generated files**
 - `payload-types.ts` and `admin/importMap.js`: regenerate them (`generate:types`, `generate:importmap`), don't hand-merge.
@@ -151,10 +174,10 @@ This project has a graphify knowledge graph in `graphify-out/` (committed: `grap
 **Rules**
 - For codebase or architecture questions, first run `graphify query "<question>"`, or `graphify path "<A>" "<B>"` / `graphify explain "<concept>"`. These return a scoped subgraph, usually much smaller than `GRAPH_REPORT.md` or raw grep output.
 - Read `graphify-out/GRAPH_REPORT.md` only for a broad architecture review, or when query/path/explain don't surface enough.
-- After modifying code files, run `graphify update .` to keep the graph current. It is AST-only, with no LLM cost. Commit the updated `graph.json` with your change.
+- The graph must always match `dev` (the user's standing rule). The pre-commit hook runs `graphify update .` (AST-only, no LLM cost) and stages `graph.json` and `GRAPH_REPORT.md` into every commit that touches code or docs. If it prints `[graph] ... WITHOUT a graph update`, run `graphify update .` yourself and commit the graph files before you push.
 - After changing docs (`*.md`), run `/graphify . --update` in Claude to re-extract them.
 
-**Once per clone:** run `graphify hook install`. It registers the graph.json merge driver (and post-commit/checkout rebuilds).
+**Once per clone:** run `sh scripts/install-git-hooks.sh`. It registers the graph.json merge driver and the post-checkout rebuild, and installs the pre-commit hook above (replacing graphify's post-commit rebuild, which left the graph uncommitted).
 
 **Shared hooks:** `.claude/settings.json` holds graphify's PreToolUse hooks (`graphify hook-guard`), which nudge searches and reads toward the graph.
 - They call `graphify` from PATH.

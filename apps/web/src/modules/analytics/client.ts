@@ -47,6 +47,9 @@ export function setSource(src: string) {
   }
 }
 
+/** Send what is queued now (for a page that is about to go away). */
+export const flushTrack = () => flush()
+
 function flush() {
   timer = null
   if (!queue.length) return

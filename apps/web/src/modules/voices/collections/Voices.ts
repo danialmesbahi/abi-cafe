@@ -1,6 +1,6 @@
-import type { CollectionBeforeChangeHook, CollectionConfig, FieldAccess, Where } from 'payload'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionBeforeChangeHook, CollectionConfig, FieldAccess, Where } from 'payload'
 import { APIError } from 'payload'
-import { AUDIO_MIME_TYPES, MOODS, VOICE_THEMES } from '@abi/contracts/constants'
+import { AUDIO_MIME_TYPES, VOICE_MOODS, VOICE_THEMES } from '@abi/contracts/constants'
 import { allow } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
 import { auditHooks } from '@/modules/identity/collections/AuditLog'
@@ -20,6 +20,31 @@ const moderationGuard: CollectionBeforeChangeHook = ({ data, originalDoc, req, o
     data.moderatedBy = req.user.id
   }
   return data
+}
+
+const idOf = (v: unknown): number | null => (v && typeof v === 'object' ? Number((v as { id: unknown }).id) : v == null ? null : Number(v)) || null
+
+/** The pinned photo is public exactly while its voice is (on the wall and with consent), unless staff have hidden it. */
+const syncPhoto: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+  const photo = idOf(doc.photo)
+  const before = idOf(previousDoc?.photo)
+  const isPublic = (PUBLIC_STATUSES as readonly string[]).includes(doc.status) && Boolean(doc.consentPublish) && doc.photoShown !== false
+  if (before && before !== photo) {
+    // a moderator took the photo off this voice: it goes with it
+    await req.payload.delete({ collection: 'voice-photos', id: before, overrideAccess: true, req }).catch(() => undefined)
+  }
+  if (photo) {
+    // No `context` here: Payload merges an operation's context into the shared `req`, so a
+    // `disableRevalidate` set for the photo would also stop this voice's own revalidation below,
+    // and a voice taken off the wall would stay on the site.
+    await req.payload.update({ collection: 'voice-photos', id: photo, data: { public: isPublic }, overrideAccess: true, req }).catch(() => undefined)
+  }
+  return doc
+}
+const dropPhoto: CollectionAfterDeleteHook = async ({ doc, req }) => {
+  const photo = idOf(doc.photo)
+  if (photo) await req.payload.delete({ collection: 'voice-photos', id: photo, overrideAccess: true, req }).catch(() => undefined)
+  return doc
 }
 
 const audit = auditHooks('voices', {
@@ -66,8 +91,8 @@ export const Voices: CollectionConfig = {
   },
   hooks: {
     beforeChange: [moderationGuard],
-    afterChange: [({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterChange],
-    afterDelete: [({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterDelete],
+    afterChange: [syncPhoto, ({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterChange],
+    afterDelete: [dropPhoto, ({ doc, req }) => (revalidateSite(['/', '/voices'], req), doc), audit.afterDelete],
   },
   fields: [
     {
@@ -102,7 +127,7 @@ export const Voices: CollectionConfig = {
           name: 'mood',
           type: 'select',
           required: true,
-          options: MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })),
+          options: VOICE_MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })),
           label: { fa: 'حال', en: 'Mood' },
         },
         {
@@ -114,6 +139,20 @@ export const Voices: CollectionConfig = {
           label: { fa: 'موضوع', en: 'Theme' },
         },
       ],
+    },
+    {
+      name: 'photo',
+      type: 'upload',
+      relationTo: 'voice-photos',
+      label: { fa: 'عکسی که مهمان کنار صدایش گذاشته', en: 'Guest photo' },
+      admin: { description: { fa: 'اگر عکس مناسب نیست، «نمایش عکس» را خاموش کن؛ عکس و صدا سر جایشان می‌مانند.', en: 'Hide it if unsuitable; the photo and the voice stay.' } },
+    },
+    {
+      name: 'photoShown',
+      type: 'checkbox',
+      defaultValue: true,
+      label: { fa: 'نمایش عکس روی سایت', en: 'Show the photo on the site' },
+      admin: { description: { fa: 'خاموش: عکس فقط برای کارکنان دیده می‌شود و روی برچسب نوار و دیوار صداها نمی‌آید.', en: 'Off: only staff see the photo.' } },
     },
     {
       name: 'curatorCaption',

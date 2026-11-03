@@ -1,0 +1,11 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached reference images (official Cafe Abi illustrations, an art café on the sea front of Bushehr, Iran): flat fills in sky blue #6fa5d4, cobalt #2b5690, warm cream #f4e5bf, loose confident hand-drawn navy ink outlines #1b2563, the barista's red #d8412f, small saffron #e6b43f accents, subtle risograph print texture, charming and artistic, no photorealism, no gradients. ABSOLUTELY NO text, letters, numbers, logos or speech bubbles anywhere.
+
+The barista is the café's own barista from the attached counter illustration: a friendly young man with short dark hair, round glasses, a cream straw fedora hat with a navy band, and a red short-sleeved shirt.
+
+Make two square 1024x1024 images of the same scene:
+
+1. design/generated/v2/flavor/barista/ask.png : seen from a guest's seat, straight on. The barista stands behind the café counter, centred, from the waist up, leaning a little forward with his forearms resting on the countertop and a warm, curious smile, as if asking the guest a question, looking at the viewer. The counter is built of pale Bushehr coral-stone blocks with a smooth light walnut-wood top. The countertop runs across the WHOLE width of the image in the lower third and is COMPLETELY EMPTY and clear (no cups, no objects on it at all), because drinks will be placed on it later. Behind him: a back bar with a cream wall, open shelves with a row of white cups, an espresso machine and a grinder on one side, a brass samovar on the other, a navy enamel pendant lamp hanging above his head, and on the left a window looking out to the blue sea of the Bushehr harbour with a small wooden dhow and white old houses. A potted green plant on a shelf. Calm, warm, inviting; plenty of light.
+
+2. design/generated/v2/flavor/barista/serve.png : EXACTLY the same image, same camera, same background, same counter and same barista, identical in every detail, except his pose: he now gestures with one open palm toward the empty countertop in front of him, presenting it to the guest with a proud happy smile and raised eyebrows. The countertop is still completely empty.
+
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images). Reply with the list of paths.

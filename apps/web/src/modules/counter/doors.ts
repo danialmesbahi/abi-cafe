@@ -3,18 +3,18 @@ import { getPayloadClient } from '@/lib/payload'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { holds, type KeyName } from '@/modules/identity/keys'
+import { tableStates } from '@/modules/tables/codes'
+import { roomsOf, type Room } from './roomList'
 import type { Staff } from './session'
 
 /**
- * The doors on «امروز»: one per area this person holds a key to, each with a live line.
- * Every door opens a room of «پشت پیشخوان»; the raw panel is never a door.
+ * The cards on the home page: one per section this person may open, each with a live number and
+ * line. Every card opens a page of «پشت پیشخوان»; the raw panel is never one of them.
  */
-export interface Door {
-  key: KeyName
-  title: string
+export interface Door extends Room {
+  /** the live number, big on the door (Persian digits); absent when there is nothing to count */
+  stat?: string
   line: string
-  href: string
-  soon?: boolean
   urgent?: boolean
 }
 
@@ -30,7 +30,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
   const count = (collection: Parameters<typeof payload.count>[0]['collection'], where?: object) =>
     payload.count({ collection, where: where as never, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
 
-  const [soldOut, items, pending, responses, views, people, posts, tracks] = await Promise.all([
+  const [soldOut, items, pending, responses, views, people, posts, tracks, playing, notes, tableScans] = await Promise.all([
     has('today') ? count('menu-items', { or: [{ status: { equals: 'soldOut' } }, { soldOutOn: { equals: tehranDate() } }] }) : 0,
     has('menu') || has('prices') ? count('menu-items', { status: { not_equals: 'hidden' } }) : 0,
     has('voices') ? count('voices', { status: { equals: 'pending' } }) : 0,
@@ -39,28 +39,49 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     has('staff') ? count('users', { active: { not_equals: false } }) : 0,
     has('journal') ? count('posts', { _status: { equals: 'draft' } }) : 0,
     has('music') ? count('tracks', { published: { equals: true } }) : 0,
+    has('games') ? count('game-passes', { and: [{ status: { equals: 'active' } }, { expiresAt: { greater_than: new Date().toISOString() } }] }) : 0,
+    has('tasks') ? count('staff-notes', { active: { equals: true } }) : 0,
+    has('tables') ? tableScansSince(startOfDay) : 0,
   ])
 
-  const doors: Door[] = []
-  if (has('today'))
-    doors.push({
-      key: 'today',
-      title: 'امروز پشت پیشخوان',
-      line: soldOut ? `${fa(soldOut)} آیتم «تموم شد» خورده` : 'همه‌چیز امروز هست',
-      href: '/counter/today',
-    })
-  if (has('prices')) doors.push({ key: 'prices', title: 'قیمت‌ها', line: `${fa(items)} آیتم روی منو`, href: '/counter/prices' })
-  if (has('menu')) doors.push({ key: 'menu', title: 'منو', line: `${fa(items)} آیتم، در دسته‌ها`, href: '/counter/menu' })
-  if (has('voices'))
-    doors.push({ key: 'voices', title: 'صداها', line: pending ? `${fa(pending)} صدا منتظر شنیدن` : 'صدای تازه‌ای منتظر نیست', href: '/counter/voices', urgent: pending > 0 })
-  if (has('surveys')) doors.push({ key: 'surveys', title: 'نظرسنجی‌ها', line: `${fa(responses)} پاسخ در هفته گذشته`, href: '/counter/surveys' })
-  if (has('journal')) doors.push({ key: 'journal', title: 'مجله', line: posts ? `${fa(posts)} پیش‌نویس منتظر` : 'پیش‌نویسی نمانده', href: '/counter/journal' })
-  if (has('music')) doors.push({ key: 'music', title: 'گرامافون', line: `${fa(tracks)} صفحه روی گرامافون`, href: '/counter/music' })
-  if (has('art')) doors.push({ key: 'art', title: 'هنر و نمایشگاه‌ها', line: 'به‌زودی همین‌جا', href: '#', soon: true })
-  if (has('events')) doors.push({ key: 'events', title: 'رویدادها', line: 'به‌زودی همین‌جا', href: '#', soon: true })
-  if (has('home')) doors.push({ key: 'home', title: 'صفحه اول', line: 'ترکیب و متن‌ها', href: '/counter/home' })
-  if (has('reports')) doors.push({ key: 'reports', title: 'آمار', line: `${fa(views)} بازدید از نیمه‌شب`, href: '/counter/reports' })
-  if (has('settings')) doors.push({ key: 'settings', title: 'تنظیمات کافه', line: 'ساعت، آدرس، تعطیلی‌ها', href: '/counter/settings' })
-  if (has('staff')) doors.push({ key: 'staff', title: 'تابلوی کلیدها', line: `${fa(people)} نفر روی تابلو`, href: '/counter/keys' })
-  return doors
+  const live: Record<KeyName, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
+    today: soldOut ? { stat: fa(soldOut), line: 'آیتم «تموم شد» خورده' } : { line: 'همه‌چیز امروز هست' },
+    prices: { stat: fa(items), line: 'آیتم روی منو' },
+    menu: { stat: fa(items), line: 'آیتم، در دسته‌ها' },
+    voices: pending ? { stat: fa(pending), line: 'صدا منتظر شنیدن', urgent: true } : { line: 'صدای تازه‌ای منتظر نیست' },
+    surveys: { stat: fa(responses), line: 'پاسخ در هفته گذشته' },
+    tables: tableScans ? { stat: fa(tableScans), line: 'اسکن QR میز از نیمه‌شب' } : { line: 'میز بساز، QR چاپ کن' },
+    games: playing ? { stat: fa(playing), line: 'بلیت بازی فعال' } : { line: 'بلیت بده، بازی شروع شود' },
+    journal: posts ? { stat: fa(posts), line: 'پیش‌نویس منتظر' } : { line: 'پیش‌نویسی نمانده' },
+    music: { stat: fa(tracks), line: 'صفحه روی گرامافون' },
+    art: { line: 'به‌زودی همین‌جا' },
+    events: { line: 'به‌زودی همین‌جا' },
+    home: { line: 'ترکیب و متن‌ها' },
+    reports: { stat: fa(views), line: 'بازدید از نیمه‌شب' },
+    settings: { line: 'ساعت، آدرس، تعطیلی‌ها' },
+    tasks: notes ? { stat: fa(notes), line: 'کار و یادداشت روی صفحه‌ی افراد' } : { line: 'برای کسی کاری بگذار' },
+    staff: { stat: fa(people), line: 'نفر در کافه' },
+  }
+  return roomsOf(staff).map((r) => ({ ...r, ...live[r.key] }))
+}
+
+/** Scans of the tables' QRs since a moment (a table that is off no longer carries its code, so it is not counted). */
+async function tableScansSince(at: Date): Promise<number> {
+  const codes = [...(await tableStates()).keys()]
+  if (!codes.length) return 0
+  const payload = await getPayloadClient()
+  return payload
+    .count({ collection: 'analytics-events', where: { and: [{ name: { equals: 'qr_open' } }, { source: { in: codes.map((c) => `qr:${c}`) } }, { createdAt: { greater_than: at.toISOString() } }] }, overrideAccess: true })
+    .then((r) => r.totalDocs)
+    .catch(() => 0)
+}
+
+/** The one thing worth a red dot in the side panel of every room: voices waiting to be heard. */
+export async function waitingVoices(staff: Staff): Promise<number> {
+  if (!holds(staff, 'voices')) return 0
+  const payload = await getPayloadClient()
+  return payload
+    .count({ collection: 'voices', where: { status: { equals: 'pending' } }, overrideAccess: true })
+    .then((r) => r.totalDocs)
+    .catch(() => 0)
 }

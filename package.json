@@ -9,9 +9,11 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @abi/web",
+    "games": "npm run dev -w @abi/games",
     "build": "npm run build -w @abi/web",
     "start": "npm run start -w @abi/web",
     "preview": "npm run preview -w @abi/web",
+    "preview:main": "node scripts/preview-main.mjs",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
     "seed": "npm run seed -w @abi/web",

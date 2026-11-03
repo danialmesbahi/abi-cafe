@@ -1,5 +1,5 @@
-/* The homepage's picks (HomePicks.tsx): the menu's own grid and cards, plus a short note when
-   a drink goes on the tray from here. */
+/* The homepage's picks (HomePicks.tsx): the menu's own list of cards (itemRow.module.css), plus a
+   short note when a drink goes on the tray from here. */
 .grid {
   padding-block-start: var(--s4);
 }
@@ -7,7 +7,8 @@
   position: fixed;
   z-index: 31;
   inset-inline: 0;
-  inset-block-end: calc(24px + env(safe-area-inset-bottom));
+  /* just above the floating keys' line (back to top, the mini player), never on it */
+  inset-block-end: calc(var(--float-bottom) + var(--float-key) + 12px);
   width: fit-content;
   max-width: calc(100% - 2 * var(--gutter, 16px));
   margin-inline: auto;

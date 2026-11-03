@@ -1,4 +1,5 @@
 import type { Access, FieldAccess, PayloadRequest } from 'payload'
+import { pausedKeys } from '@/modules/engine/state'
 import { holds, type KeyHolder, type KeyName } from './keys'
 
 /**
@@ -12,13 +13,19 @@ const userOf = (req: PayloadRequest) => req.user as (KeyHolder & { id?: number |
 export const allow =
   (...keys: KeyName[]): Access =>
   ({ req }) =>
-    holds(userOf(req), ...keys)
+    holdsWorking(userOf(req), keys)
 
 /** Field-level twin of `allow`. */
 export const allowField =
   (...keys: KeyName[]): FieldAccess =>
   ({ req }) =>
-    holds(userOf(req), ...keys)
+    holdsWorking(userOf(req), keys)
+
+/** Holds one of these keys, and its room is not under repair in «موتورخانه» (switched-off keys are never held). */
+function holdsWorking(user: KeyHolder | null | undefined, keys: KeyName[]) {
+  const paused = pausedKeys()
+  return holds(user, ...keys.filter((k) => !paused.has(k)))
+}
 
 /** Any signed-in, active staff member. */
 export const isStaff: Access = ({ req }) => {

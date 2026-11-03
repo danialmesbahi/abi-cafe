@@ -1,0 +1,621 @@
+/* ─────────── «گوشه تلفن»: the café's phone corner on the homepage */
+
+.corner {
+  display: grid;
+  gap: var(--s3);
+  align-items: center;
+}
+@media (min-width: 1200px) {
+  .corner {
+    grid-template-columns: 1.55fr 1fr;
+    gap: var(--s4);
+  }
+}
+
+/* the drawing: square from its middle on phones (the call strip sits on the floor under the
+   table), 3:2 from tablets up */
+.scene {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--abi-900);
+}
+@media (min-width: 760px) {
+  .scene {
+    aspect-ratio: 3 / 2;
+    border-radius: 32px;
+  }
+}
+/* a window into the drawing, closer than the whole of it so the phone reads: --z is the zoom,
+   --ox/--oy where the window starts (fractions of the drawing) */
+.stage {
+  --z: 1.5625;
+  --ox: 0.18;
+  --oy: 0.025;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--z) * 100%);
+  aspect-ratio: 3 / 2;
+  translate: calc(var(--ox) * -100%) calc(var(--oy) * -100%);
+}
+@media (min-width: 760px) {
+  .stage {
+    --z: 1.316;
+    --ox: 0.12;
+    --oy: 0.1;
+  }
+}
+.room {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* the handset (drawn in place on a canvas the size of the drawing; its flight is PhoneCorner's
+   own, frame by frame) and its coiled cord. This inner layer only rattles while it rings. */
+.handset {
+  transform-box: view-box;
+}
+.cord {
+  fill: none;
+  stroke: #1d1f2e;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* the voice: three arcs off the earpiece, lit one after another while a voice plays */
+.waves {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms;
+}
+.waves path {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+/* each arc is cream on an ink line, so it reads on the green painting and the cream wall alike */
+.waves .waveInk {
+  stroke: var(--abi-900);
+  stroke-width: 17;
+}
+.corner[data-state='talking'] .waves {
+  opacity: 1;
+  transition-delay: 600ms;
+}
+.waves g:nth-child(2) {
+  opacity: 0.75;
+}
+.waves g:nth-child(3) {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='talking'] .waves g {
+    animation: voice 1.5s ease-in-out infinite;
+  }
+  .corner[data-state='talking'] .waves g:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .corner[data-state='talking'] .waves g:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+@keyframes voice {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.rings {
+  transform-box: view-box;
+  opacity: 0;
+  pointer-events: none;
+}
+.rings path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.corner[data-state='ringing'] .rings {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='ringing'] .handset {
+    animation: rattle 3s ease-in-out infinite;
+  }
+  .corner[data-state='ringing'] .rings {
+    animation: ring 3s ease-out infinite;
+  }
+}
+@keyframes rattle {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+  8%,
+  16%,
+  24% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+@keyframes ring {
+  0% {
+    opacity: 0;
+    scale: 0.9;
+  }
+  6%,
+  26% {
+    opacity: 1;
+    scale: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+/* the incoming call: a dark strip along the bottom of the drawing, like a phone's own */
+.call {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--s1);
+  width: min(23rem, calc(100% - 2 * var(--s1)));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 0.6rem;
+  padding-inline: 0.85rem 1.1rem;
+  border-radius: 22px;
+  background: rgb(14 18 56 / 0.9);
+  box-shadow: 0 14px 28px -16px rgb(14 18 56 / 0.7);
+  color: #fff;
+}
+@media (min-width: 960px) {
+  .call {
+    bottom: var(--s3);
+    width: min(27rem, calc(100% - 2 * var(--s3)));
+    padding: 0.8rem;
+    padding-inline: 1.1rem 1.4rem;
+    gap: var(--s2);
+  }
+}
+/* the answer key and, while it rings, two soft cream ripples spreading from its very centre (the
+   ripples hang on this holder, which is exactly the key's face, so they never drift off it) */
+/* the answer key is the site's own key (it lifts, leans toward the mouse, sinks when pressed);
+   while it rings, two soft cream ripples hang on the key itself, a circle round its face and the
+   base under it, so they move with it and always sit round what the eye sees */
+.answer {
+  --btn-size: 3.25rem;
+}
+@media (min-width: 960px) {
+  .answer {
+    --btn-size: 3.5rem;
+  }
+}
+.answer::before,
+.answer::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(-2px - var(--depth) / 2);
+  top: -2px;
+  width: calc(100% + 4px + var(--depth));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgb(244 229 191 / 0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+.corner[data-state='ringing'] .answer::before {
+  opacity: 0.6;
+  scale: 1.14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='ringing'] .answer::before,
+  .corner[data-state='ringing'] .answer::after {
+    animation: ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+  .corner[data-state='ringing'] .answer::after {
+    animation-delay: 1.2s;
+  }
+}
+@keyframes ripple {
+  0% {
+    opacity: 0.85;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.42;
+  }
+}
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--cream);
+}
+.cueDot {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--red);
+}
+.corner[data-state='held'] .cueDot,
+.corner[data-state='done'] .cueDot {
+  background: var(--cream);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .corner[data-state='ringing'] .cueDot,
+  .corner[data-state='talking'] .cueDot {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(216 65 47 / 0.3);
+  }
+}
+.caller {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.about {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 0;
+  font-size: var(--step--1);
+  color: rgb(255 255 255 / 0.74);
+  white-space: nowrap;
+  min-width: 0;
+}
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.mood::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--shell);
+  box-shadow: 0 0 0 1.5px #fff;
+}
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 1.75rem;
+  font-size: var(--step--1);
+  color: rgb(255 255 255 / 0.8);
+}
+.voice svg {
+  flex: 1;
+  min-width: 0;
+}
+.skip {
+  flex: none;
+  font-size: var(--step--1);
+  padding-inline: 1em;
+}
+
+/* the phone card: «نوبت توست» above the tear, the shelf of the other voices below it. The two
+   halves are cut round where they meet and the card is inked by its own outline (drop shadows
+   on the whole card, so the line follows the cuts) */
+.ticket {
+  display: grid;
+  filter: drop-shadow(0 2px 0 var(--abi-900)) drop-shadow(0 -2px 0 var(--abi-900)) drop-shadow(2px 0 0 var(--abi-900))
+    drop-shadow(-2px 0 0 var(--abi-900)) drop-shadow(0 18px 18px rgb(14 18 56 / 0.16));
+}
+.turn,
+.shelf {
+  --cut: radial-gradient(circle at 0 var(--at), transparent 12px, #000 12.5px),
+    radial-gradient(circle at 100% var(--at), transparent 12px, #000 12.5px);
+  -webkit-mask: var(--cut);
+  -webkit-mask-composite: source-in;
+  mask: var(--cut);
+  mask-composite: intersect;
+}
+.turn {
+  --at: 100%;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+  padding: var(--s3) var(--s3) calc(var(--s3) + 0.25rem);
+  border-radius: 26px 26px 0 0;
+  background: #fff;
+}
+.turnCue {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--fg-muted);
+}
+.corner[data-state='done'] .turnCue {
+  color: var(--red-ink);
+}
+.turnTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.3;
+  color: var(--abi-900);
+}
+.turnText {
+  margin: 0;
+  max-width: 36ch;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.85;
+}
+.record {
+  margin-block-start: var(--s1);
+}
+.recDot {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* the perforation between the halves */
+.tear {
+  position: relative;
+  z-index: 1;
+  height: 0;
+  margin-inline: 18px;
+  border-block-start: 2px dashed var(--bg);
+  translate: 0 -1px;
+}
+
+.shelf {
+  --at: 0%;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3);
+  padding-block-start: calc(var(--s3) + 0.25rem);
+  border-radius: 0 0 26px 26px;
+  background: var(--abi-900);
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf:focus-visible {
+  outline: 3px solid var(--saffron);
+  outline-offset: -8px;
+}
+/* the cover: three tapes off the shelf on /voices, fanned like a hand of cards */
+.tapes {
+  position: relative;
+  flex: none;
+  width: 5.3rem;
+  height: 3.9rem;
+}
+@media (min-width: 400px) {
+  .tapes {
+    width: 6.2rem;
+    height: 4.4rem;
+  }
+}
+.tape {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.5rem;
+  width: 4.3rem;
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.tape:nth-child(1) {
+  z-index: 3;
+  transform: rotate(-7deg);
+}
+.tape:nth-child(2) {
+  z-index: 2;
+  transform: translate(-0.55rem, -0.35rem) rotate(4deg);
+}
+.tape:nth-child(3) {
+  z-index: 1;
+  transform: translate(-1.1rem, -0.6rem) rotate(13deg);
+}
+@media (hover: hover) {
+  .shelf:hover .tape:nth-child(1) {
+    transform: translateY(-0.2rem) rotate(-10deg);
+  }
+  .shelf:hover .tape:nth-child(2) {
+    transform: translate(-0.9rem, -0.55rem) rotate(4deg);
+  }
+  .shelf:hover .tape:nth-child(3) {
+    transform: translate(-1.7rem, -0.75rem) rotate(17deg);
+  }
+}
+.shelfWords {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.1rem;
+}
+.shelfTitle {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+.shelfLine {
+  font-size: var(--step--1);
+  line-height: 1.7;
+  color: rgb(255 255 255 / 0.78);
+}
+.go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--abi-900);
+  transition: scale 200ms var(--ease-light);
+}
+.shelf:hover .go {
+  scale: 1.08;
+}
+.shelf:active .go {
+  scale: 0.94;
+}
+
+@media (min-width: 400px) {
+  .tape {
+    width: 5rem;
+  }
+}
+/* tablets and small laptops: the card spans the width under the drawing, with room for a
+   bigger cover and bigger words */
+@media (min-width: 760px) and (max-width: 1199px) {
+  /* the words on one side, the red key on the other */
+  .turn {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s4);
+  }
+  .record {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    margin: 0;
+  }
+}
+@media (min-width: 760px) {
+  .turn {
+    padding: var(--s4) var(--s4) calc(var(--s4) + 0.25rem);
+  }
+  .turnTitle {
+    font-size: var(--step-3);
+    line-height: 1.2;
+  }
+  .shelf {
+    gap: var(--s3);
+    padding: calc(var(--s3) + 0.5rem) var(--s4) var(--s4);
+  }
+  .shelfTitle {
+    font-size: var(--step-2);
+  }
+  .tapes {
+    width: 8rem;
+    height: 5.4rem;
+  }
+  .tape {
+    width: 6.4rem;
+  }
+  .go {
+    width: var(--tap);
+    height: var(--tap);
+  }
+}
+
+/* wide screens: the card stands beside the drawing, as tall as it; the stub reads like a record
+   sleeve, its cover above and its words under it */
+@media (min-width: 1200px) {
+  .ticket {
+    align-self: stretch;
+    grid-template-rows: 1fr auto auto;
+  }
+  .turn {
+    align-content: center;
+    gap: 0.4rem;
+    padding: var(--s3) var(--s4) calc(var(--s3) + 0.25rem);
+  }
+  .turnTitle {
+    font-size: var(--step-2);
+    line-height: 1.3;
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'tapes tapes'
+      'words go';
+    align-items: end;
+    gap: var(--s2);
+    padding: calc(var(--s3) + 0.25rem) var(--s4) var(--s3);
+  }
+  .shelfTitle {
+    font-size: var(--step-1);
+  }
+  .tapes {
+    grid-area: tapes;
+    width: 10rem;
+    height: 5.8rem;
+  }
+  .tape {
+    width: 6.8rem;
+  }
+  .shelfWords {
+    grid-area: words;
+  }
+  .go {
+    grid-area: go;
+  }
+}
+
+/* a narrow phone (SE): the whole stub is the link, so its arrow steps aside for the words */
+@media (max-width: 399px) {
+  .turn {
+    padding-inline: var(--s2);
+  }
+  .shelf {
+    gap: var(--s1);
+    padding-inline: var(--s2);
+  }
+  .go {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .mood {
+    display: none;
+  }
+}

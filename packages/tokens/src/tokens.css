@@ -15,16 +15,22 @@
   --abi-900: #1b2563; /* the logo ink */
   --abi-950: #0e1238; /* blue hour */
 
-  /* companions */
+  /* companions. The colour system («چهار رنگ، یک دیوار», docs/design-language.md → Colour):
+     paper 60% (ground and quiet), blue 30% (the café: ink, frames, sky fields),
+     saffron 8% (warmth and light: «داغ», stars, the season), the phone's red 2% (time and voice
+     only: «الان», «فقط این فصل», last days, the tray's count, leaving a voice). */
   --cream: #f4e5bf; /* the big «آ» shape of the avatar */
   --cream-soft: #faf2dc;
-  --paper: #fbf9f4; /* clean reading paper */
+  --paper: #f6f1e6; /* reading paper, a shade warm so white cards stand out on it */
   --sand: #efe7d6;
   --red: #d8412f; /* barista shirt, rotary phone */
   --red-ink: #b8321f; /* red, AA on paper */
-  --saffron: #e6b43f;
+  --saffron: #e6b43f; /* a fill or a dot, never text */
+  --brass: #85600a; /* saffron as text: AA on paper, white and cream */
   --palm: #4c6b58;
   --walnut: #7a4a2a;
+  --brick: #aa4a3a; /* the portraits' vermilion as an ink (AA on paper) */
+  --siniz: #1f7074; /* the woven runner's deep teal (AA on paper) */
 
   /* legacy aliases (modules still reference them) */
   --ink: var(--abi-900);
@@ -44,7 +50,7 @@
   --bg-raised: #ffffff;
   --fg: var(--abi-900);
   --fg-muted: #46507d;
-  --fg-soft: #6a7196;
+  --fg-soft: #646b90;
   --accent: var(--abi-600);
   --rule: rgb(27 37 99 / 0.12);
   --rule-strong: rgb(27 37 99 / 0.28);

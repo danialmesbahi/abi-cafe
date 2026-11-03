@@ -82,3 +82,34 @@ test('closed survey shows a calm closed state', async ({ page }) => {
   }).toPass({ timeout: 15_000 })
   await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'open' } })
 })
+
+test('the survey tile on the home page answers the first question and the survey carries on from the second', async ({ page }) => {
+  await page.goto('/')
+  // the survey «صفحه اول» chose, else the newest open one
+  const keys = page.locator('[data-slot=visit]').getByRole('radio')
+  test.skip(!(await keys.count()), 'no survey with a one-tap first question on the home page')
+  const first = keys.first()
+  const label = (await first.innerText()).trim()
+  await first.click()
+  await expect(page).toHaveURL(/\/surveys\/[^/]+$/)
+  // straight on the second question, no intro
+  await expect(page.getByText(/^۲ \//)).toBeVisible()
+  await page.getByRole('button', { name: 'قبلی' }).click()
+  await expect(page.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true')
+})
+
+test('«به آبی بگو» has a tile for each way, each leading somewhere real', async ({ page }) => {
+  await page.goto('/')
+  const table = page.locator('[data-slot=visit]')
+  const tiles = table.locator('li[data-way]')
+  test.skip(!(await tiles.count()), 'no way to tell the café anything is on')
+  // every tile has a heading and something to press
+  for (const tile of await tiles.all()) {
+    await expect(tile.getByRole('heading')).toBeVisible()
+    expect(await tile.locator('a, button').count()).toBeGreaterThan(0)
+  }
+  const record = table.getByRole('link', { name: 'گوشی را بردار' })
+  if (await record.count()) await expect(record).toHaveAttribute('href', '/voices/record')
+  // reviews go to Google Maps
+  await expect(table.getByRole('link', { name: 'نوشتن نظر در گوگل مپ' })).toHaveAttribute('href', /google\.|goo\.gl|g\.page/)
+})

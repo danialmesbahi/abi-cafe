@@ -1,0 +1,23 @@
+Use your image generation tool. Draw ONE coherent illustration from scratch, then one edit of it.
+
+Two things matter most, and earlier attempts failed both:
+(1) ONE STYLE for the whole picture. The face and skin must be drawn exactly like everything else: flat fills, loose confident navy ink outlines (#1b2563), a little risograph grain. NO realistic shading, NO photographic skin texture, NO soft gradients on the face. The face is a flat, graphic, editorial illustration, like the café's own art in the attached illustrations (the counter scene, the espresso cup, the hero shopfront).
+(2) LIKENESS. The man is Bozorgmehr, the owner of Cafe Abi (attached photos). Draw him as a skilled editorial illustrator / caricaturist would: simplified and flat, but instantly recognisable to anyone who knows him. Push his distinctive features a little:
+- a LONG, NARROW face with a long, pointed, prominent chin and a sharp jaw; lean cheeks with high cheekbones; never round, never boyish;
+- a long straight nose with a slightly broad tip;
+- thick dark straight eyebrows; deep-set dark eyes;
+- a thin dark moustache, and short dark stubble that forms a small chin beard (darker on the chin than on the cheeks);
+- full lips, the lower lip clearly fuller;
+- olive skin; short dark hair;
+- thick BLACK square-framed glasses;
+- a flat-crowned natural straw boater with a flat brim and a thin brown band;
+- a red camp-collar short-sleeved shirt with a repeating print of Indian-style elephants in blue, yellow and cream;
+- a thin cord necklace with small dark wooden beads.
+
+Palette: sky blue #6fa5d4, cobalt #2b5690, warm cream #f4e5bf, navy ink #1b2563, his red shirt #d8412f, saffron #e6b43f accents, walnut wood. No text, letters, logos or speech bubbles anywhere.
+
+1. design/generated/v2/flavor/bozorgmehr3/ask.png : square 1024x1024. The café counter seen straight on from a guest's seat, composed like the attached counter scene: a smooth walnut countertop running across the whole width in the lower third (its front edge at about 78% of the height), COMPLETELY EMPTY; pale coral-stone blocks of the counter's front below it. Behind the counter, Bozorgmehr from the waist up, centred, LARGER than in the attached scene (his head and hat about a quarter of the image width), leaning forward with his forearms on the countertop, talking warmly to the guest: a friendly smile, mouth a little open, looking at the viewer. Behind him, kept simple and calm so he stands out: a cream wall, open walnut shelves with white cups, an espresso machine at one side, a brass samovar at the other, a navy enamel pendant lamp above, and on the left a window onto the blue Bushehr harbour with a small dhow and white houses.
+
+2. design/generated/v2/flavor/bozorgmehr3/serve.png : an EDIT of image 1, identical in every pixel except his arms and expression: he presents the empty countertop in front of him with one open palm, smiling proudly. Same camera, same framing, same position and size of everything.
+
+Save each final PNG exactly at the given path. Reply with the list of paths.

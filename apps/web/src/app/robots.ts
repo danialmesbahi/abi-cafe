@@ -8,12 +8,14 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        // QR aliases duplicate /menu and surveys; the admin and APIs are not content.
-        disallow: ['/admin', '/api/', '/m$', '/m/', '/s/', '/voices/record'],
+        // Uploaded pictures (menu drawings, article covers, share cards) live under /api/media/file;
+        // they must stay crawlable or Google drops them from image search and article results.
+        allow: ['/', '/api/media/file/'],
+        // QR aliases duplicate /menu and surveys; the admin and other APIs are not content.
+        // Pages that only make sense to a guest (the recorder) say noindex themselves instead.
+        disallow: ['/admin', '/api/', '/m$', '/m/', '/s/'],
       },
     ],
     sitemap: absolute('/sitemap.xml'),
-    host: absolute('/'),
   }
 }

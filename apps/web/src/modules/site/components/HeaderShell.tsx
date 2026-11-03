@@ -6,6 +6,8 @@ import styles from './chrome.module.css'
 /**
  * The floating header tucks away while you read downward and returns the moment you
  * scroll up (or reach the top). Pure class toggle; the bar itself is server-rendered.
+ * A page can hold it tucked away (`html[data-header-hold]`): the menu does on a phone while its own
+ * bar is at the top, so the header doesn't drop in over it when you scroll back up.
  */
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const [hidden, setHidden] = useState(false)
@@ -20,8 +22,10 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
         raf = 0
         const y = scrollY
         const dy = y - last.current
-        if (Math.abs(dy) > 6) {
-          setHidden(dy > 0 && y > 160)
+        // a sheet is open (the menu's item card, the tray…): the header stays as it was under it
+        if (document.querySelector('dialog:modal')) last.current = y
+        else if (Math.abs(dy) > 6) {
+          setHidden(y > 160 && (dy > 0 || 'headerHold' in document.documentElement.dataset))
           last.current = y
         }
         setScrolled(y > 12)

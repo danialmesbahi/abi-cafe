@@ -22,6 +22,8 @@ export interface DeskItem {
   price: number | null
   priceNote: string
   variants: { id: string; label: string; price: number | null }[]
+  /** the shelves it takes («دانه قهوه»، «شیر»), by id */
+  choices: number[]
   ingredients: string[]
   image: DeskImage | null
   strength: number | null
@@ -33,6 +35,8 @@ export interface DeskItem {
   isNew: boolean
   specialNote: string
   tags: string[]
+  /** its card's own dress (skins.ts); empty: its category's */
+  cardSkin: string
   sortOrder: number
   /** «فقط تیرماه»: Tehran days (YYYY-MM-DD), empty when not seasonal */
   seasonal: boolean
@@ -47,15 +51,29 @@ export interface DeskCategory {
   intro: string
   emblem: string
   ink: string
+  /** its items' cards' dress (skins.ts); «auto»: the one of its ink */
+  cardSkin: string
   visible: boolean
   order: number
   notes: { title: string; body: string }[]
+  meal: string
+  servedFrom: string
+  servedTo: string
+}
+/** «قفسه انتخاب‌ها»: choices many drinks share */
+export interface DeskShelf {
+  id: number
+  name: string
+  options: { id: string; label: string; extra: number | null; outOn: string }[]
 }
 export interface Desk {
   categories: DeskCategory[]
   items: DeskItem[]
+  shelves: DeskShelf[]
   canPrices: boolean
   showPrices: boolean
+  /** the menu's signboard, kept in «تنظیمات» (and the day's line in «امروز»): shown here, changed there */
+  sign: { priceUnitNote: string; offMenuNote: string; announcement: string; canSettings: boolean; canToday: boolean }
 }
 
 export const toDeskImage = (m: unknown): DeskImage | null => {
@@ -73,10 +91,12 @@ export const toDeskImage = (m: unknown): DeskImage | null => {
 
 export async function getDesk(staff: Staff): Promise<Desk> {
   const payload = await getPayloadClient()
-  const [cats, items, site] = await Promise.all([
+  const [cats, items, site, home, shelves] = await Promise.all([
     payload.find({ collection: 'menu-categories', sort: 'order', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
     payload.find({ collection: 'menu-items', sort: 'sortOrder', limit: 500, depth: 1, pagination: false, user: staff, overrideAccess: false }),
-    payload.findGlobal({ slug: 'site-settings', depth: 0, select: { showPrices: true } }),
+    payload.findGlobal({ slug: 'site-settings', depth: 0, select: { showPrices: true, priceUnitNote: true, offMenuNote: true } }),
+    payload.findGlobal({ slug: 'home-page', depth: 0, select: { announcement: true } }),
+    payload.find({ collection: 'menu-choices', sort: 'sortOrder', limit: 100, depth: 0, pagination: false, user: staff, overrideAccess: false }),
   ])
   return {
     categories: cats.docs.map((c) => ({
@@ -85,9 +105,13 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       intro: c.intro ?? '',
       emblem: c.emblem ?? 'cup',
       ink: c.ink ?? 'clay',
+      cardSkin: c.cardSkin ?? 'auto',
       visible: c.visible !== false,
       order: c.order ?? 10,
       notes: (c.notes ?? []).map((n) => ({ title: n.title, body: n.body })),
+      meal: (c as { meal?: string }).meal ?? 'always',
+      servedFrom: (c as { servedFrom?: string | null }).servedFrom ?? '',
+      servedTo: (c as { servedTo?: string | null }).servedTo ?? '',
     })),
     items: items.docs.map((i) => ({
       id: i.id,
@@ -99,6 +123,7 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       price: i.price ?? null,
       priceNote: i.priceNote ?? '',
       variants: (i.variants ?? []).map((v, n) => ({ id: v.id ?? `v${n}`, label: v.label, price: v.price ?? null })),
+      choices: (i.choices ?? []).map((c) => (typeof c === 'object' ? c.id : c)),
       ingredients: (i.ingredients ?? []).map((x) => x.name),
       image: toDeskImage(i.image),
       strength: i.strength ?? null,
@@ -110,6 +135,7 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       isNew: Boolean(i.isNew),
       specialNote: i.specialNote ?? '',
       tags: (i.tags ?? []) as string[],
+      cardSkin: i.cardSkin ?? '',
       sortOrder: i.sortOrder ?? 10,
       seasonal: Boolean(i.seasonal),
       seasonStart: i.seasonStart ?? '',
@@ -117,7 +143,15 @@ export async function getDesk(staff: Staff): Promise<Desk> {
       seasonLabel: i.seasonLabel ?? '',
       seasonNote: i.seasonNote ?? '',
     })),
+    shelves: shelves.docs.map((s) => ({ id: s.id, name: s.name, options: (s.options ?? []).map((o, n) => ({ id: o.id ?? `o${n}`, label: o.label, extra: o.extra ?? null, outOn: o.outOn ?? '' })) })),
     canPrices: holds(staff, 'prices'),
     showPrices: site.showPrices !== false,
+    sign: {
+      priceUnitNote: (site as { priceUnitNote?: string | null }).priceUnitNote ?? '',
+      offMenuNote: (site as { offMenuNote?: string | null }).offMenuNote ?? '',
+      announcement: (home as { announcement?: string | null }).announcement ?? '',
+      canSettings: holds(staff, 'settings'),
+      canToday: holds(staff, 'today'),
+    },
   }
 }

@@ -12,7 +12,7 @@ export const SiteSettings: GlobalConfig = {
   label: { fa: 'اطلاعات کافه', en: 'Café details' },
   admin: { group },
   access: { read: () => true, update: allow('settings') },
-  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu', '/journal', '/voices'], req), doc)] },
+  hooks: { afterChange: [({ doc, req }) => (revalidateSite(['/', '/menu', '/journal', '/voices', '/about'], req), doc)] },
   fields: [
     {
       type: 'tabs',
@@ -29,7 +29,7 @@ export const SiteSettings: GlobalConfig = {
               maxLength: 300,
               label: { fa: 'معرفی یک‌جمله‌ای (برای موتورهای جستجو و هوش مصنوعی)', en: 'One-line description' },
             },
-            { name: 'instagram', type: 'text', defaultValue: 'abicafeart', label: { fa: 'اینستاگرام (بدون @)', en: 'Instagram handle' } },
+            { name: 'instagram', type: 'text', defaultValue: 'abicafebar', label: { fa: 'اینستاگرام (بدون @)', en: 'Instagram handle' } },
             { name: 'phone', type: 'text', label: { fa: 'تلفن', en: 'Phone' } },
           ],
         },
@@ -74,6 +74,48 @@ export const SiteSettings: GlobalConfig = {
                     { name: 'opens', type: 'text', required: true, label: { fa: 'از (۲۴ ساعته، مثل 09:00)', en: 'Opens' }, validate: (v: string | null | undefined) => (!v || /^\d{2}:\d{2}$/.test(v) ? true : 'HH:MM') },
                     { name: 'closes', type: 'text', required: true, label: { fa: 'تا', en: 'Closes' }, validate: (v: string | null | undefined) => (!v || /^\d{2}:\d{2}$/.test(v) ? true : 'HH:MM') },
                   ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          // What search and answer engines quote: the café's own story and the questions guests ask.
+          // Feeds /about, its FAQ structured data and /llms.txt; only what is written here is said.
+          label: { fa: 'درباره و پرسش‌ها', en: 'About & FAQ' },
+          fields: [
+            {
+              name: 'aboutStory',
+              type: 'textarea',
+              localized: true,
+              maxLength: 1500,
+              label: { fa: 'داستان کافه (چند بند کوتاه)', en: 'About the café' },
+              admin: { description: { fa: 'از کی، چه کسانی، چه چیزی آبی را آبی می‌کند. فقط واقعیت.', en: 'Facts only.' } },
+            },
+            {
+              name: 'faq',
+              type: 'array',
+              maxRows: 12,
+              label: { fa: 'پرسش‌های پرتکرار', en: 'FAQ' },
+              labels: { singular: { fa: 'پرسش', en: 'Question' }, plural: { fa: 'پرسش‌ها', en: 'Questions' } },
+              fields: [
+                { name: 'question', type: 'text', required: true, localized: true, maxLength: 120, label: { fa: 'پرسش', en: 'Question' } },
+                { name: 'answer', type: 'textarea', required: true, localized: true, maxLength: 500, label: { fa: 'جواب کوتاه', en: 'Answer' } },
+              ],
+            },
+            {
+              name: 'profiles',
+              type: 'array',
+              maxRows: 8,
+              label: { fa: 'صفحه کافه در جاهای دیگر (گوگل مپ، نشان، بلد، تلگرام…)', en: 'Other profiles' },
+              labels: { singular: { fa: 'پیوند', en: 'Link' }, plural: { fa: 'پیوندها', en: 'Links' } },
+              fields: [
+                {
+                  name: 'url',
+                  type: 'text',
+                  required: true,
+                  label: { fa: 'نشانی کامل (https://…)', en: 'URL' },
+                  validate: (v: string | null | undefined) => (!v || /^https:\/\/[^\s]+$/.test(v) ? true : 'https://…'),
                 },
               ],
             },

@@ -19,6 +19,10 @@ export interface Signboard {
   showPrices: boolean
   priceUnitNote: string
   offMenuNote: string
+  /** «درباره آبی»: the café's story, the questions guests ask, its pages elsewhere */
+  aboutStory: string
+  faq: { question: string; answer: string }[]
+  profiles: string[]
 }
 
 export async function getSignboard(staff: Staff): Promise<Signboard> {
@@ -42,5 +46,8 @@ export async function getSignboard(staff: Staff): Promise<Signboard> {
     showPrices: s.showPrices !== false,
     priceUnitNote: s.priceUnitNote ?? '',
     offMenuNote: s.offMenuNote ?? '',
+    aboutStory: s.aboutStory ?? '',
+    faq: (s.faq ?? []).map((q) => ({ question: q.question, answer: q.answer })),
+    profiles: (s.profiles ?? []).map((p) => p.url),
   }
 }

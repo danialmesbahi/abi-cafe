@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import QRCode from 'qrcode'
 import { Shell } from '@/modules/counter/components/Shell'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
-import { Notebook } from '@/modules/counter/rooms/surveys/Notebook'
+import { SurveyDesk } from '@/modules/counter/rooms/surveys/SurveyDesk'
 import { getNotebook } from '@/modules/counter/rooms/surveys/data'
 import { requireStaff } from '@/modules/counter/session'
 
@@ -21,8 +21,8 @@ export default async function SurveysRoom() {
   const open = surveys.filter((s) => s.status === 'open').length
   return (
     <Shell staff={staff} here="today">
-      <RoomHead keyName="surveys" title="نظرسنجی‌ها" line={open ? `${open.toLocaleString('fa-IR')} نظرسنجی باز است. هر صفحه‌ی دفتر، حرف مهمان‌ها را با دست کشیده.` : 'دفتر نظرهای آبی: بپرس، باز کن، و بخوان مهمان‌ها چه گفته‌اند.'} />
-      <Notebook surveys={surveys} qr={qr} site={SITE} />
+      <RoomHead keyName="surveys" title="نظرسنجی‌ها" line={open ? `${open.toLocaleString('fa-IR')} نظرسنجی باز است؛ پاسخ‌ها همین‌جا جمع می‌شوند.` : 'بپرس، بازش کن و بخوان مهمان‌ها چه گفته‌اند.'} />
+      <SurveyDesk surveys={surveys} qr={qr} site={SITE} />
     </Shell>
   )
 }

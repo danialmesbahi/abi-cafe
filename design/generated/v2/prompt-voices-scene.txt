@@ -1,0 +1,19 @@
+Use your image generation tool. Make ONE illustration sheet for the Cafe Abi website in the house style of the attached drawings (the blue cassette radio and the red phone drawings): flat fills, loose confident hand-drawn navy ink outlines (#1b2563) of ONE consistent weight, subtle risograph print texture and paper grain, charming and slightly caricatured (rounded, a little chunky, friendly), not photorealistic, no gradients, no 3D render. Light from the upper left on everything.
+
+The attached PHOTOS show the real red telephone of Cafe Abi. Draw THAT phone faithfully (it must be recognisable as this exact phone), simplified into the house style:
+- a 1970s German table phone (like a FeTAp 611): seen from the FRONT and a little from above; the front face is an almost SQUARE slab with softly rounded corners, slightly narrower at the top, bright tomato red #d8412f with cream highlights; a thin darker red base line at the bottom,
+- across the top, two short WHITE-CREAM cradle cups (#f4ece0) at the left and right, where the handset rests,
+- in the middle of the square face, a round finger wheel: a clear plastic ring with ten cream finger holes, over a round BLACK centre disc (draw it plain black with one white band across it, no letters, no numbers), and a small silver finger stop at the lower right,
+- a black coiled cord coming out of its LEFT side.
+
+Beside it, its answering machine: a 1980s cassette answering machine that is clearly the SAME FAMILY as the attached blue cassette radio: a chunky rounded CREAM body with a SKY BLUE (#6fa5d4) top panel and navy outline, the same cream and blue and the same drawing as that radio; low and wide (about the phone's height, about 1.7 times its width); on the top panel, right of centre, a cassette compartment with a cream frame: a RECTANGULAR window about 45 percent of the machine's width and about 1.8 times wider than tall, and INSIDE the window only a flat, plain, dark navy (#141834) rectangle with nothing in it (a cassette is drawn there in code); on the left of the panel a round speaker grille of cream dots on blue like the radio's; a small round red light near the window; four chunky cream keys along the front edge with nothing printed on them.
+
+The two are CONNECTED: a black telephone line runs from the back right of the phone body, curves loosely across the table between them, and plugs into the left side of the answering machine, so it reads that the phone is wired to the machine.
+
+LAYOUT on a fully TRANSPARENT background (PNG with alpha), image 2400x1500:
+- TOP, spanning the width: the phone body WITHOUT its handset (the two cream cradle cups empty and clearly visible) on the left, the cable, and the answering machine on the right, side by side on one shared baseline, nicely composed as a pair, the phone a little taller than the machine.
+- BOTTOM, separately, with wide empty space above it: the HANDSET alone (same red, its two ends cream-white underneath, a short black coiled cord hanging from its LEFT end), lying horizontally, at the exact scale that fits the empty cradle cups above.
+
+No table, no ground shadow, no background, no people, no text, no letters, no numbers, no logos.
+
+Save the final PNG exactly at design/generated/v2/voices/scene-sheet.png (copy it from wherever the tool writes images). Reply with the path.

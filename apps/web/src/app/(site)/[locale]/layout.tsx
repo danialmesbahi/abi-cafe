@@ -3,14 +3,25 @@ import { notFound } from 'next/navigation'
 import { fontVariables } from '@/app/fonts'
 import { isLocale, localeMeta, locales } from '@/i18n/config'
 import { cafeJsonLd, JsonLd, websiteJsonLd } from '@/lib/jsonld'
+import { OG_IMAGE } from '@/lib/seo'
 import { SITE_URL } from '@/lib/site'
 import { AnalyticsTracker } from '@/modules/analytics/AnalyticsTracker'
+import { WebVitals } from '@/modules/analytics/WebVitals'
 import { MiniPlayer } from '@/modules/music/components/MiniPlayer'
+import { FooterGate } from '@/modules/site/components/FooterGate'
 import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
-import { getSiteSettings } from '@/modules/site/queries'
+import { ErrorWatch } from '@/modules/analytics/ErrorWatch'
+import { offSections } from '@/modules/engine/server'
+import { getPriceRange, getSiteSettings } from '@/modules/site/queries'
+import { AppFeel } from '@/ui/AppFeel'
 import { BackToTop } from '@/ui/BackToTop'
 import { KeyMagnet } from '@/ui/KeyMagnet'
+import { LiveRefresh } from '@/ui/LiveRefresh'
+import { ServiceWorker } from '@/ui/ServiceWorker'
+import { SheetSwipe } from '@/ui/SheetSwipe'
+import { SiteMotion } from '@/ui/SiteMotion'
+import { siteWorker, swUrl } from '@/lib/pwa'
 import '@/styles/global.css'
 
 // Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
@@ -18,7 +29,8 @@ import '@/styles/global.css'
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
 export const viewport: Viewport = {
-  themeColor: '#f6efe4',
+  // the pages' own paper (--paper), so a phone's bars and the page are one colour, as on a desktop
+  themeColor: '#f6f1e6',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -38,11 +50,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       type: 'website',
       siteName: name,
       locale: isLocale(locale) ? localeMeta[locale].ogLocale : 'fa_IR',
-      images: [{ url: '/brand/og.jpg', width: 1200, height: 630, alt: name }],
+      images: [{ ...OG_IMAGE, alt: name }],
     },
     twitter: { card: 'summary_large_image' },
-    icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/apple-touch-icon.png' },
+    icons: { icon: [{ url: '/brand/favicon.svg', type: 'image/svg+xml' }], apple: '/brand/app/abi-apple-touch.png' },
     formatDetection: { telephone: false },
+    // installed from the home screen it opens as its own app (manifest.ts, /sw.js)
+    appleWebApp: { capable: true, title: 'آبی اسپیس کافه', statusBarStyle: 'default' },
+    // Ownership proof for Google Search Console and Bing Webmaster Tools (set at build time).
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined,
+    },
   }
 }
 
@@ -50,7 +69,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const meta = localeMeta[locale]
-  const site = await getSiteSettings(locale)
+  const [site, priceRange, hidden] = await Promise.all([getSiteSettings(locale), getPriceRange(locale).catch(() => undefined), offSections()])
 
   return (
     <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
@@ -58,16 +77,26 @@ export default async function SiteLayout({ children, params }: { children: React
         <a className="skip-link" href="#main">
           پرش به محتوای اصلی
         </a>
-        <SiteHeader />
+        <SiteHeader hidden={hidden} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <SiteFooter site={site} />
+        {/* only the home page and the pages a guest reads end under the footer (footerPages.ts) */}
+        <FooterGate>
+          <SiteFooter site={site} hidden={hidden} />
+        </FooterGate>
         <MiniPlayer />
         <AnalyticsTracker />
+        <WebVitals />
+        <ErrorWatch />
+        <AppFeel />
+        <SheetSwipe />
+        <SiteMotion />
+        <ServiceWorker url={swUrl('/sw.js', siteWorker())} scope="/" mode="auto" />
+        <LiveRefresh rendered={Date.now()} />
         <KeyMagnet />
         <BackToTop />
-        <JsonLd data={[cafeJsonLd(site), websiteJsonLd(site)]} />
+        <JsonLd data={[cafeJsonLd(site, { priceRange }), websiteJsonLd(site)]} />
       </body>
     </html>
   )

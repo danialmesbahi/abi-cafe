@@ -1,14 +1,14 @@
 /* ═══════ «فقط تیرماه»: seasonal items as compact cards (SeasonFeature.tsx).
    The hero is the page's only full-width moment, so these stay inside the content width, under
-   the section's title. Each card wears its month's or season's print (seasonThemes.module.css:
-   the picture and its colours) in a frame of its own; the drink stands beside it on the card's
-   ground (never on the picture), and the words sit on that ground too. Bold enough to be seen,
-   calm enough not to compete with the harbour above.
+   the section's title. Each card is decorated with its month's or season's garland, sprigs and
+   things around an empty panel where the drink and the words sit (colours in
+   seasonThemes.module.css). Bold enough to be seen, calm enough not to compete with the harbour
+   above.
 
-   Several at once never pile up. One card spans the row. On a desktop two share the row; three
-   or more ride a rail (two in view and the next one peeking, arrow keys and dots under it).
-   On a phone two or more ride the rail too: one card in view, the next peeking in from the
-   edge, swiped by hand. */
+   Several at once never pile up. One card spans the row. On a desktop two or three share the
+   row; four or more become the season's deck (the card in hand on top, the next ones under it
+   like postcards on the table) with the season's list beside it. On a phone two or more ride a
+   rail: one card in view, the next peeking in from the edge, swiped by hand, dots under it. */
 .season {
   margin-block: var(--s1) var(--s5);
 }
@@ -21,8 +21,12 @@
   .season[data-count='2'] .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .season[data-count='3']:not([data-many]) .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-/* the rail: cards side by side, swiped (or moved by the keys); it scrolls, the page doesn't */
+/* the rail: cards side by side, swiped (or moved by the keys); it scrolls, the page doesn't.
+   A little room above and below lets a card rise under the mouse without being clipped. */
 @media (max-width: 899px) {
   .season:not([data-count='1']) .cards {
     grid-auto-flow: column;
@@ -31,44 +35,296 @@
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
-    /* the rail runs to the screen's edges; room under the cards for their shadows */
     margin-inline: calc(-1 * var(--gutter));
-    padding: 4px var(--gutter) 26px;
-    margin-block-end: -22px;
+    padding: 8px var(--gutter) 10px;
+    margin-block: -8px -10px;
   }
 }
+/* ─── the season's deck (a desktop, four or more): the card in hand on top, the next ones under
+   it, turned a little like postcards on the café's table, and the season's list beside it */
 @media (min-width: 900px) {
+  .season[data-many] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
+    column-gap: var(--s5);
+    align-items: center;
+  }
   .season[data-many] .cards {
-    grid-auto-flow: column;
-    grid-auto-columns: calc((100% - var(--s3)) / 2.12);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    padding-block: 4px 26px;
-    margin-block-end: -22px;
+    display: grid;
+    /* every card on the same spot; room above and to the left for the edges beneath (the
+       cards lie toward the list, never mirrored: physical sides on purpose) */
+    padding: 34px 0 6px 42px;
+    outline: none;
+    /* a sideways throw deals; scrolling the page still works */
+    touch-action: pan-y;
+  }
+  .season[data-many] .cards:focus-visible {
+    outline: 3px solid var(--abi-500);
+    outline-offset: 6px;
+    border-radius: 28px;
+  }
+  .season[data-many] .cards > li {
+    grid-area: 1 / 1;
+    transform-origin: 75% 100%;
+    transition:
+      transform 640ms cubic-bezier(0.2, 0.9, 0.3, 1.1),
+      opacity 420ms ease,
+      filter 420ms ease;
+  }
+  .season[data-many] .cards > li[data-pos='0'] {
+    z-index: 4;
+  }
+  .season[data-many] .cards > li[data-pos='1'] {
+    z-index: 3;
+    transform: translate(-21px, -16px) rotate(-2.2deg) scale(0.97);
+    filter: brightness(0.95) saturate(0.9);
+    cursor: pointer;
+  }
+  .season[data-many] .cards > li[data-pos='2'] {
+    z-index: 2;
+    transform: translate(-40px, -31px) rotate(-4.4deg) scale(0.94);
+    filter: brightness(0.9) saturate(0.8);
+    cursor: pointer;
+  }
+  .season[data-many] .cards > li[data-pos='3'] {
+    z-index: 1;
+    transform: translate(-40px, -31px) rotate(-4.4deg) scale(0.94);
+    opacity: 0;
+  }
+  /* a card beneath leans out a little under the mouse: it can be picked */
+  @media (hover: hover) {
+    .season[data-many] .cards > li[data-pos='1']:hover {
+      transform: translate(-26px, -24px) rotate(-3deg) scale(0.97);
+      filter: none;
+    }
+    .season[data-many] .cards > li[data-pos='2']:hover {
+      transform: translate(-46px, -40px) rotate(-5.4deg) scale(0.94);
+      filter: none;
+    }
+  }
+  /* dealing: the card in hand slides off to the side and slips under the deck; going back, the
+     bottom card comes round and lands on top */
+  .season[data-many] .cards > li[data-deal='out'] {
+    animation: dealOut 640ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .season[data-many] .cards > li[data-deal='in'] {
+    animation: dealIn 640ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .season[data-many] .cards[data-dragging] {
+    cursor: grabbing;
+  }
+}
+@keyframes dealOut {
+  0% {
+    z-index: 6;
+    transform: none;
+  }
+  45% {
+    z-index: 6;
+    transform: translate(46%, -5%) rotate(7deg);
+  }
+  55% {
+    z-index: 0;
+  }
+  100% {
+    z-index: 0;
+  }
+}
+@keyframes dealIn {
+  0% {
+    z-index: 0;
+    transform: translate(-40px, -31px) rotate(-4.4deg) scale(0.94);
+  }
+  45% {
+    z-index: 6;
+    transform: translate(46%, -5%) rotate(7deg);
+  }
+  100% {
+    z-index: 6;
+    transform: none;
   }
 }
 .cards > li {
   scroll-snap-align: start;
 }
 
-/* under the rail: a dot per card (the one in view is a short bar) and, with a mouse, two keys */
-.railNav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s2);
-  margin-block-start: var(--s2);
+/* the season's list (a desktop's deck): a cream card of its own, «این فصل در آبی», every
+   item a row in its own card's colours (a round tile with its drink, its name, its season and
+   the days left); the one in hand is lit in its card's sky, edged in its colour, and a thin line
+   under it fills until the next card is dealt. No keys under it: the deck deals by itself,
+   and a row brings its own card up. */
+.index {
+  display: none;
 }
 @media (min-width: 900px) {
-  .season:not([data-many]) .railNav {
-    display: none;
+  .season[data-many] .index {
+    display: grid;
+    gap: 0.85rem;
+    align-content: center;
+    padding: 1.1rem 1rem 1rem;
+    border-radius: 24px;
+    background: #fbf6ea;
+    box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.1);
+    outline: 1.5px dashed rgb(27 37 99 / 0.14);
+    outline-offset: -8px;
   }
 }
-.dots {
+.indexHead {
   display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-inline: 0.5rem;
+}
+.indexTitle {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--abi-900);
+}
+.indexCount {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.08);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--abi-700);
+}
+.indexList {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  max-height: 23rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--abi-900);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    box-shadow 300ms ease;
+}
+@media (hover: hover) {
+  .row:hover:not([aria-current]) {
+    background: rgb(27 37 99 / 0.05);
+  }
+}
+/* the card in hand: its own sky, its own words, its colour along the start edge */
+.row[aria-current] {
+  background: var(--st-sky);
+  color: var(--st-ink);
+  box-shadow:
+    inset 4px 0 0 var(--st-mark),
+    0 0 0 1px rgb(27 37 99 / 0.06);
+}
+.row[aria-current]:dir(rtl) {
+  box-shadow:
+    inset -4px 0 0 var(--st-mark),
+    0 0 0 1px rgb(27 37 99 / 0.06);
+}
+.row:focus-visible {
+  outline: 3px solid var(--abi-500);
+  outline-offset: 2px;
+}
+/* its drink on a round tile of its card's sky, ringed in its colour */
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--st-lift, var(--st-sky)), var(--st-sky));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--st-mark) 70%, transparent);
+}
+.swatch img {
+  width: 80%;
+  height: auto;
+}
+.rowText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rowText strong {
+  overflow: hidden;
+  font-weight: 900;
+  font-size: 1rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rowText small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--abi-600);
+}
+.row[aria-current] .rowText small {
+  color: var(--st-soft);
+}
+.rowLeft {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(27 37 99 / 0.07);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--abi-700);
+  white-space: nowrap;
+}
+.row[aria-current] .rowLeft {
+  background: color-mix(in srgb, var(--st-ink) 10%, transparent);
+  color: var(--st-ink);
+}
+/* the time until the next card: a thin line along the lit row's foot */
+.rowTime {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--st-mark);
+  transform-origin: right;
+  transform: scaleX(0);
+}
+.rowTime:dir(ltr) {
+  transform-origin: left;
+}
+.season[data-running] .rowTime {
+  animation: autoFill var(--auto, 6500ms) linear forwards;
+}
+@keyframes autoFill {
+  to {
+    transform: scaleX(1);
+  }
+}
+/* a phone: under the rail a dot per card (the one in view is a short bar) */
+.dots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
   align-items: center;
   gap: 2px;
+  margin-block-start: var(--s3);
+}
+@media (min-width: 900px) {
+  .dots {
+    display: none;
+  }
 }
 .dotKey {
   display: grid;
@@ -95,59 +351,41 @@
   width: 22px;
   background: var(--abi-900);
 }
+/* the dot in view fills with a lighter line until the next card slides in */
+.dotKey {
+  position: relative;
+}
+.dotKey[aria-current]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 8px;
+  margin: -4px 0 0 -11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  transform-origin: right;
+  transform: scaleX(0);
+}
+.season[data-running] .dotKey[aria-current]::after {
+  animation: autoFill var(--auto, 6500ms) linear forwards;
+}
 .dotKey:focus-visible {
   outline: 2px solid var(--abi-500);
   outline-offset: 1px;
   border-radius: 8px;
 }
-.arrows {
-  display: flex;
-  gap: 0.55rem;
-}
-/* the keys: a navy face on a darker base, like every key on the site */
-.arrowKey {
-  --depth: 4px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--abi-900);
-  color: var(--cream);
-  box-shadow: 0 var(--depth) 0 #060922;
-  cursor: pointer;
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    opacity var(--t-fast),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-.arrowKey:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 #060922;
-}
-.arrowKey:active:not(:disabled) {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 #060922;
-  transition-duration: 70ms;
-}
-.arrowKey:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.arrowKey:focus-visible {
-  outline: 3px solid var(--abi-500);
-  outline-offset: 3px;
-}
-/* touch screens swipe: dots only, centred */
-@media (hover: none) {
-  .arrows {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .dotKey::before,
+  .season[data-many] .cards > li {
+    transition: none;
   }
-  .railNav {
-    justify-content: center;
+  .season[data-many] .cards > li[data-deal],
+  .rowTime,
+  .dotKey::after {
+    animation: none;
   }
 }
 
@@ -156,7 +394,6 @@
   container-type: inline-size;
 }
 .card {
-  --drink: clamp(5rem, 22cqi, 8.5rem);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -164,35 +401,64 @@
   overflow: hidden;
   border-radius: 22px;
   color: var(--st-ink);
-  /* the print's own sky, a step deeper, under the words and around the framed print */
-  background: linear-gradient(to bottom, var(--st-sky), var(--st-deep) 70%);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 18px 36px -24px rgb(14 18 56 / 0.75);
-  transition:
-    transform var(--t-base) var(--ease-slide),
-    box-shadow var(--t-base);
-}
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 24px 40px -22px rgb(14 18 56 / 0.8);
+  /* no cast shadow: a fine light edge; under the mouse it rises and a warm light passes over it
+     (.lift-card in global.css) */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
-/* Three parts that never overlap: the month's print in its own frame, the drink on the card's
-   ground, and the words. The drink and its words are one pair: the drink stands beside its
-   season, name and clock (the head), as tall as they are and centred on them; the countdown's
-   line, its last day and the key run underneath (the body). A narrow card puts the print
-   across the top; a wide one sets it beside the pair. */
+/* The card is decorated like a hand-made card, never a picture behind it: an empty inner
+   panel in the month's own sky holds the drink and the words, and nothing is ever laid over
+   them. Around that panel the card wears its month's (or season's) decorations (SeasonLayer):
+     - a garland hung across its top, between two sprigs bursting from its top corners;
+     - two or three of its things sitting on the panel's top edge;
+     - a fan of its leaves peeking out from behind the panel;
+     - a strip of its leaves and fruit laid along the bottom edge, between two sprigs growing
+       up from the bottom corners.
+   Inside, the drink stands large in a soft light of its own beside its name, the season's word
+   sits on a ribbon of its colour, the clock is one little frame of four windows (days, hours,
+   minutes, seconds), the price is on a tag, and the key and the countdown's line wear the
+   month's own colour (never an alarm red; red is for the last three days only).
+   The frame around the panel is the same sky a step deeper. Under the mouse the decorations
+   part a little from the panel (the front ones toward the pointer, the fan behind away from
+   it); on a phone they shift as the card travels up the screen (--tx, --ty from useDepth). The
+   garland sways slowly; nothing moves with reduced motion.
+
+   Inside the panel the season's ribbon runs across the top, then the drink, large, beside its
+   name (the head); the clock, the countdown's line, its last day and the key run underneath
+   (the body). A wide card sets the ribbon, head and body beside the drink. */
 .card {
-  grid-template-columns: var(--drink) minmax(0, 1fr);
+  /* the crown above the panel, where the garland hangs */
+  --band: clamp(4.4rem, 21cqi, 6.5rem);
+  --drink: clamp(7.5rem, 42cqi, 11rem);
+  /* the floor under the panel, where the bottom strip lies */
+  --floor: clamp(1.7rem, 8cqi, 2.6rem);
+  align-content: stretch;
+  padding: var(--band) 9px var(--floor);
+  background: var(--st-deep);
+}
+/* a narrow card (a phone): the name in big letters on the start side with the season's ribbon
+   under it, the drink large beside them, lifted toward the garland; then the clock and the rest
+   across the panel. Short, so a phone shows the whole card */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--drink);
   grid-template-areas:
-    'scene scene'
-    'art head'
+    'head art'
+    'kick art'
     'body body';
   grid-template-rows: auto auto 1fr;
-  column-gap: 1rem;
+  column-gap: 0.85rem;
   align-content: start;
-  padding: 10px 1.1rem 1.15rem;
+  padding: 1.5rem 0.95rem 1.7rem;
+  border-radius: 15px;
+  /* the month's sky, a little lighter where the light falls from the garland */
+  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(6 9 34 / 0.1);
+  /* a fine stitch around it, like a hand-made card */
+  outline: 1.5px dashed var(--st-line);
+  outline-offset: -7px;
 }
 .head {
   grid-area: head;
@@ -200,8 +466,10 @@
   align-content: center;
   align-self: center;
   gap: 0.3rem;
+  align-self: end;
   min-width: 0;
-  padding-block: 0.7rem 0.2rem;
+  padding-block: 0.2rem 0.45rem;
+  text-align: start;
 }
 .body {
   grid-area: body;
@@ -212,42 +480,112 @@
   margin-block-start: 0.45rem;
 }
 
-/* the month's print, framed: sharp and whole, nothing laid over it (10px from the card's edge) */
-.scene {
-  grid-area: scene;
-  position: relative;
-  height: clamp(6.75rem, 32cqi, 9.5rem);
-  margin-inline: calc(10px - 1.1rem);
-  overflow: hidden;
-  border-radius: 15px;
+/* the decorations: in front of the panel's edge (trim) or behind it (back) */
+.trim {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
   pointer-events: none;
 }
-.scene::after {
-  content: '';
+.trim img,
+.back,
+.foot1,
+.foot2 {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  translate: calc(var(--tx, 0) * var(--depth)) calc(var(--ty, 0) * var(--depth));
+  transition: translate 500ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
-.sceneImg {
-  object-fit: cover;
-  object-position: 62% 60%;
-  transition: transform var(--t-slow) var(--ease-slide);
+/* the garland, hung across the top between the corners; its box ends just under the panel's
+   edge (every garland fits it whole), so its pendants never reach the words */
+.trim .garland {
+  --depth: 6px;
+  top: 3px;
+  left: 0;
+  right: 0;
+  width: min(100% - 2.5rem, var(--band) * 5);
+  height: calc(var(--band) + 0.85rem);
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: 50% 0;
+  transform-origin: 50% 0;
+  animation: sway 8s ease-in-out infinite;
 }
-.card:hover .sceneImg {
-  transform: scale(1.03);
+@keyframes sway {
+  50% {
+    rotate: 1.2deg;
+  }
+}
+/* sprigs bursting from both top corners (drawn for the right one; the left wears it mirrored) */
+.corner {
+  --depth: 8px;
+  top: -6px;
+  width: calc(var(--band) * 1.05);
+}
+.cornerR {
+  right: -6px;
+}
+.cornerL {
+  left: -6px;
+  scale: -1 1;
+}
+/* its things, sitting on the panel's top edge beside the start corner */
+.perch {
+  --depth: 5px;
+  bottom: calc(100% - var(--band) - 7px);
+  inset-inline-start: 24%;
+  width: calc(var(--band) * 1.05);
+}
+/* its strip of leaves and fruit laid along the bottom edge, over the panel's lower rim */
+.strip {
+  --depth: 5px;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  width: min(100% - 3rem, var(--floor) * 9);
+  margin-inline: auto;
+}
+/* sprigs growing up from both bottom corners, behind the panel (the top sprig, turned over) */
+.foot1,
+.foot2 {
+  --depth: -3px;
+  z-index: -1;
+  bottom: -6px;
+  width: calc(var(--band) * 0.95);
+}
+.foot1 {
+  right: -6px;
+  scale: 1 -1;
+}
+.foot2 {
+  left: -6px;
+  scale: -1 -1;
+}
+/* a fan of leaves behind the panel, only its tips showing above the edge */
+.back {
+  --depth: -4px;
+  z-index: -1;
+  bottom: calc(100% - var(--band) - 2.2rem);
+  inset-inline-end: 22%;
+  width: calc(var(--band) * 1.5);
 }
 
-/* the drink itself, nothing under it but its shadow, standing on the card's own ground */
+/* the drink itself, nothing under it but its shadow, on the panel */
 .art {
   grid-area: art;
   position: relative;
   display: grid;
   place-items: end center;
   align-self: center;
+  justify-self: center;
   width: var(--drink);
   aspect-ratio: 1;
-  margin-block-start: 0.7rem;
+  margin-block: -1.1rem 0.2rem;
+  /* a soft light behind the drink, so it reads first */
+  background: radial-gradient(closest-side, var(--st-halo), transparent);
 }
 .art::before {
   content: '';
@@ -269,8 +607,10 @@
   transform-origin: 50% 92%;
   transition: transform var(--t-slow) var(--ease-slide);
 }
-.card:hover .img {
-  transform: translateY(-5px) rotate(-2deg);
+@media (hover: hover) {
+  .card:hover .img {
+    transform: translateY(-5px) rotate(-2deg);
+  }
 }
 .art:not([data-drawn]) .img {
   width: 88%;
@@ -284,68 +624,119 @@
   display: none;
 }
 
-/* a wide card (one seasonal item on a tablet or a desktop): the print on one side, the pair
-   (drink and head) beside it, the body under the pair */
-@container (min-width: 700px) {
+/* a wide card (one seasonal item on a tablet or a desktop): the drink on the start side of the
+   panel, the head and the body beside it */
+@container (min-width: 620px) {
   .card {
-    --drink: clamp(9rem, 17cqi, 11.5rem);
-    grid-template-columns: minmax(0, 0.9fr) var(--drink) minmax(0, 1.1fr);
+    --drink: clamp(12rem, 30cqi, 17rem);
+    padding: var(--band) 11px var(--floor);
+    min-height: 19rem;
+  }
+  .panel {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     grid-template-areas:
-      'scene art head'
-      'scene body body';
-    grid-template-rows: auto 1fr;
+      'art kick'
+      'art head'
+      'art body';
+    grid-template-rows: auto auto 1fr;
     column-gap: 1.6rem;
-    padding: 12px;
-    padding-inline-end: 2rem;
-    min-height: 15rem;
-    background: linear-gradient(to left, var(--st-sky), var(--st-deep) 75%);
+    padding: 1.6rem 2rem 2rem;
   }
-  .card:dir(ltr) {
-    background: linear-gradient(to right, var(--st-sky), var(--st-deep) 75%);
+  .kicker {
+    justify-self: start;
   }
-  .scene {
+  .kickWord {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: auto;
     height: auto;
-    margin: 0;
+    overflow: visible;
+    clip-path: none;
   }
   .art {
-    margin-block-start: 0.6rem;
+    margin-block-start: 0;
   }
   .head {
-    padding-block: 1rem 0;
-  }
-  .body {
-    padding-block-end: 0.6rem;
+    padding-block: 0.6rem 0;
+    text-align: start;
   }
 }
 
-/* phones: a little tighter, so two or three specials never fill the screen */
+/* phones: tighter, so a card stays near 400px tall and the screen keeps room around it (a
+   lower crown, a smaller drink, a slimmer clock, the price beside the key without its tag) */
 @media (max-width: 639px) {
-  .card .name {
-    font-size: 1.4rem;
+  .card {
+    --band: clamp(3.5rem, 18cqi, 4.6rem);
+    --drink: clamp(6.5rem, 35cqi, 9rem);
+    --floor: clamp(1.5rem, 7cqi, 2rem);
   }
-  .card .days {
-    font-size: 1.55rem;
+  .card .panel {
+    padding: 1.15rem 0.85rem 1.2rem;
   }
-  .card .hms {
-    margin-inline-start: 0.15rem;
-    font-size: 0.9rem;
+  .card .art {
+    margin-block: -0.9rem 0;
+  }
+  .card .head {
+    padding-block: 0.1rem 0.35rem;
+  }
+  .card .clock {
+    margin-block-end: 0.25rem;
+    padding-block: 0.35rem 0.3rem;
+  }
+  .card .unit {
+    grid-template-rows: 1.45rem 0.9rem;
+  }
+  .card .unit b {
+    font-size: 1.2rem;
+  }
+  .card .unit small {
+    font-size: 0.66rem;
+  }
+  .card .body {
+    gap: 0.3rem;
+    margin-block-start: 0.3rem;
+  }
+  .card .never {
+    font-size: 0.74rem;
   }
   .card .foot {
-    gap: 0.4rem 0.8rem;
+    margin-block-start: 0.25rem;
+  }
+  .card .name {
+    font-size: 1.85rem;
+    line-height: 1.25;
+  }
+  .card .foot {
+    justify-content: space-between;
+    gap: 0.4rem 0.6rem;
   }
   .card .go {
-    min-height: 36px;
-    padding-inline: 0.85rem 0.7rem;
+    font-size: 0.86rem;
+  }
+  .card .price {
+    padding: 0;
+    background: none;
     font-size: 0.86rem;
   }
 }
 
 /* the words */
+/* the season's word on a little ribbon of its own colour */
 .kicker {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.4rem;
+  grid-area: kick;
+  align-self: start;
+  justify-self: start;
+  width: fit-content;
+  padding: 0.2rem 0.7rem 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
   font-size: 0.8rem;
   font-weight: 800;
   color: var(--st-soft);
@@ -353,9 +744,19 @@
 .kicker strong {
   color: var(--st-accent);
   font-weight: 900;
+  white-space: nowrap;
 }
 .sep {
   opacity: 0.5;
+}
+/* «آیتم فصلی •»: shown on a wide card; a narrow one keeps only the season on its ribbon */
+.kickWord {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* the café's one red, as a small signal light */
 .dot {
@@ -375,7 +776,7 @@
 .name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.5rem, 4.6vw, 2rem);
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
   line-height: 1.2;
 }
 .nameLink {
@@ -407,35 +808,47 @@
   overflow: hidden;
 }
 
-/* the clock, in one line: «۱۸ روز ۲۲:۵۸:۴۴ مانده» */
+/* the clock: one little frame, four equal windows side by side (days, hours, minutes,
+   seconds); in each the number sits in the middle of a fixed line, its word on a fixed line
+   under it, so all four line up; the days are told apart by the month's colour only */
 .clock {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.15rem 0.4rem;
-  margin-block-start: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block-end: 0.35rem;
+  padding-block: 0.5rem 0.45rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--st-ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--st-line);
 }
-.days {
-  font-family: var(--font-display);
-  font-size: 2rem;
+.unit {
+  display: grid;
+  grid-template-rows: 1.75rem 1rem;
+  place-items: center;
+  min-width: 0;
+}
+.unit + .unit {
+  border-inline-start: 1px solid var(--st-line);
+}
+.unit b {
+  display: block;
+  font-weight: 900;
+  font-size: 1.4rem;
   line-height: 1;
   color: var(--st-ink);
 }
-.daysLabel {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--st-soft);
+.unit[data-days] b {
+  color: var(--st-accent);
 }
-.hms {
-  margin-inline-start: 0.35rem;
-  font-weight: 800;
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-ink);
+.unit small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--st-soft);
 }
 .track {
   position: relative;
-  height: 3px;
+  height: 5px;
   margin-block-start: 0.2rem;
   border-radius: 999px;
   background: var(--st-line);
@@ -447,16 +860,17 @@
   inset-inline-start: 0;
   width: calc(var(--gone, 0) * 100%);
   border-radius: inherit;
-  background: var(--st-ink);
+  background: var(--st-mark);
   transition: width 1s linear;
 }
 .never {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--st-warn);
+  color: var(--st-soft);
 }
-/* its last three days: the day count and the line turn red */
-.card[data-final] .days {
+/* its last three days (and only then): the day count, the last day and the line turn red */
+.card[data-final] .unit[data-days] b,
+.card[data-final] .never {
   color: var(--st-warn);
 }
 .card[data-final] .gone {
@@ -470,37 +884,32 @@
   gap: 0.5rem 1rem;
   margin-block-start: 0.45rem;
 }
+/* the key «تا هست، بچشش» is the site's own key (.btn in global.css) in the month's colours;
+   it is the card's handle, so it rises and sinks with the whole card */
 .go {
+  --btn-bg: var(--st-go);
+  --btn-fg: var(--st-go-ink);
+  --btn-base: var(--st-go-base);
   white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 40px;
-  padding-inline: 1rem 0.85rem;
-  border-radius: 999px;
-  background: var(--st-go);
-  color: var(--st-go-ink);
-  font-size: 0.92rem;
-  font-weight: 900;
-  box-shadow: 0 4px 0 var(--st-go-base);
 }
-.go {
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-.card:hover .go {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 var(--st-go-base);
+@media (hover: hover) {
+  .card:hover .go {
+    transform: translateY(-2px);
+    box-shadow: 0 calc(var(--depth) + 2px) 0 var(--btn-base);
+    background-position: 160% 0, 0 0;
+  }
 }
 .card:active .go {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 var(--st-go-base);
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--btn-base);
   transition-duration: 70ms;
 }
+/* the price on a small tag */
 .price {
   white-space: nowrap;
+  padding: 0.2rem 0.65rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--st-ink) 8%, transparent);
   font-weight: 900;
   color: var(--st-ink);
 }
@@ -535,13 +944,432 @@
   color: rgb(244 229 191 / 0.8);
 }
 
+/* ─── the small card (SeasonTile: the menu's «فقط این فصل» line). The homepage card's own frame
+   and decorations in their same layers, read from the same rules above (.trim, .garland,
+   .corner, .perch, .strip behind/in front exactly as on the big card), only on a lower crown and
+   floor; they part from the panel half as far. The stitched panel holds the name, the season on
+   its ribbon (with the red signal) and its last day, the drink at its end. */
+.card.tile {
+  --band: 2.2rem;
+  --floor: 1rem;
+  display: block;
+  /* a rail keeps it small; a grid of rows (the menu with a mouse) lets it fill its column */
+  width: var(--tile-w, 15.5rem);
+  padding: var(--band) 7px var(--floor);
+  border: 0;
+  border-radius: 18px;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.card.tile:focus-visible {
+  outline: 3px solid var(--abi-500);
+  outline-offset: 2px;
+}
+.tile .trim img,
+.tile .back,
+.tile .foot1,
+.tile .foot2 {
+  translate: calc(var(--tx, 0) * var(--depth) / 2) calc(var(--ty, 0) * var(--depth) / 2);
+}
+.tile .trim .garland {
+  top: 1px;
+  height: calc(var(--band) + 0.6rem);
+}
+.tile .corner {
+  top: -4px;
+  width: calc(var(--band) * 1.25);
+}
+.tile .cornerR {
+  right: -4px;
+}
+.tile .cornerL {
+  left: -4px;
+}
+.tile .perch {
+  bottom: calc(100% - var(--band) - 5px);
+  inset-inline-start: 20%;
+  width: calc(var(--band) * 1.1);
+}
+.tile .back {
+  bottom: calc(100% - var(--band) - 1.1rem);
+  width: calc(var(--band) * 1.6);
+}
+.tile .foot1,
+.tile .foot2 {
+  bottom: -4px;
+  width: calc(var(--band) * 1.1);
+}
+.tile .strip {
+  bottom: 1px;
+  width: min(100% - 2.5rem, var(--floor) * 9);
+}
+.tilePanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.8rem 0.6rem;
+  border-radius: 12px;
+  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(6 9 34 / 0.1);
+  outline: 1.5px dashed var(--st-line);
+  outline-offset: -5px;
+}
+/* the drink in the middle of its end of the panel, as large as the panel allows, no shadow under
+   it (centerInk with `middle` centres its ink and grows it to fill the square) */
+.tileArt {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--st-halo), transparent);
+}
+.tileArt img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+.tileArt:not([data-drawn]) img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--cream);
+  filter: none;
+}
+.tileWords {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.tileWords b {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--st-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tileRibbon {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.55rem 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--st-accent);
+  white-space: nowrap;
+}
+.tileRibbon .dot {
+  width: 0.45rem;
+  height: 0.45rem;
+}
+.tileWords small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--st-soft);
+  white-space: nowrap;
+}
+
+/* ─── a seasonal item in the menu's list (ItemCard with seasonCardClass and SeasonDress): the
+   same size as every other item, but it wears its month like the homepage card. The frame in the
+   month's deeper colour, the stitched panel in its sky, the fan and the bottom sprigs behind the
+   panel, the garland between the two top sprigs and the strip along the bottom in front of it;
+   the drink stands in front of all of it, a little into the garland. Its words take the month's
+   ink, the season sits on its ribbon with the red signal, and the + key wears the month's colour.
+   (article.item outweighs the menu's own .card and .card[data-season] rules.) */
+article.item {
+  --band: 2.3rem;
+  --floor: 1.1rem;
+  --lift-edge: var(--st-mark);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--st-deep);
+}
+article.item[data-season] {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+article.item::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--band) 6px var(--floor);
+  border-radius: 16px;
+  background: radial-gradient(130% 80% at 50% 0%, var(--st-lift), var(--st-sky) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(6 9 34 / 0.1);
+  outline: 1.5px dashed var(--st-line);
+  outline-offset: -6px;
+}
+.item .back,
+.item .foot1,
+.item .foot2 {
+  z-index: -2;
+}
+.item .trim img,
+.item .back,
+.item .foot1,
+.item .foot2 {
+  translate: none;
+}
+.item .trim .garland {
+  top: 1px;
+  height: calc(var(--band) + 0.6rem);
+}
+.item .corner {
+  top: -4px;
+  width: calc(var(--band) * 1.2);
+}
+.item .cornerR {
+  right: -4px;
+}
+.item .cornerL {
+  left: -4px;
+}
+.item .back {
+  bottom: calc(100% - var(--band) - 1.1rem);
+  width: calc(var(--band) * 1.6);
+}
+.item .foot1,
+.item .foot2 {
+  bottom: -4px;
+  width: calc(var(--band) * 1.1);
+}
+.item .strip {
+  bottom: 1px;
+  width: min(100% - 2rem, var(--floor) * 9);
+}
+/* the words in the month's ink (the menu's own colours, redrawn inside the card) */
+.item > button:first-of-type {
+  --abi-900: var(--st-ink);
+  --abi-600: var(--st-accent);
+  --fg-muted: var(--st-soft);
+  --fg-soft: var(--st-soft);
+  --red-ink: var(--st-accent);
+  padding-block: calc(var(--band) + 0.15rem) calc(var(--floor) + 0.55rem);
+  /* the words keep a clear margin inside the stitch */
+  padding-inline: 1.05rem;
+  color: var(--st-ink);
+}
+@media (max-width: 380px) {
+  .item > button:first-of-type {
+    padding-inline: 0.9rem;
+  }
+}
+/* the drink in front of everything, lifted a little into the garland, on a lower box so the card
+   keeps its neighbours' height */
+.item [data-art] {
+  z-index: 3;
+  height: clamp(88px, 24vw, 112px);
+  margin-block-start: -0.9rem;
+}
+@media (min-width: 640px) {
+  .item [data-art] {
+    height: clamp(112px, 30vw, 176px);
+  }
+}
+/* under the mouse it only leans (it already stands in the garland; it never climbs out of the card) */
+@media (hover: hover) {
+  .item:hover [data-art] img {
+    transform: rotate(-2deg);
+  }
+}
+.item [data-art]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 10% 14% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--st-halo), transparent);
+}
+.itemRibbon {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-end: 0.2rem;
+  padding: 0.05rem 0.55rem 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 34%, transparent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: var(--st-accent);
+  white-space: nowrap;
+}
+.itemRibbon .dot {
+  width: 0.45rem;
+  height: 0.45rem;
+}
+/* the + key in the month's colour, and it stays the month's under the mouse (a step lighter) */
+article.item > [data-key] {
+  --base: var(--st-go-base);
+  z-index: 3;
+  inset-block-end: calc(var(--floor) + 0.3rem);
+  /* well inside the stitch, never on it */
+  inset-inline-end: 1.3rem;
+  background: var(--st-go);
+  color: var(--st-go-ink);
+}
+@media (max-width: 380px) {
+  article.item > [data-key] {
+    width: 34px;
+    height: 34px;
+    inset-inline-end: 1.15rem;
+  }
+}
+article.item > [data-key]:hover {
+  background: color-mix(in srgb, var(--st-go) 86%, #fff);
+}
+.item > :global(.rubber) {
+  z-index: 3;
+}
+
+/* ─── a seasonal item on the menu's list of horizontal cards (ItemRow, seasonRowClass): the very
+   make of every other card there (the same 6px rim, set by itemRow.module.css), so it is the same
+   size and its drawing stands where every other drawing stands. It keeps the month: its colours,
+   its ribbon and its key, and a lighter dress laid on the card instead of a crown and a floor:
+   its garland hung over the drawing's well, a sprig in each top corner, and the strip along the
+   bottom edge between the price and the key. (--in, --tile and --key are the row's measures.) */
+.flat .back,
+.flat .foot1,
+.flat .foot2 {
+  display: none;
+}
+/* the garland hung across the top of the drawing's well, as over the drink on the big card: the
+   drink stands on the well's floor, so the garland fills the empty light above it and never
+   touches the words, the card or its size */
+.flat .trim .garland {
+  top: calc(var(--band) + var(--in) - 9px);
+  left: auto;
+  right: auto;
+  inset-inline-start: calc(var(--in) - 6px);
+  width: calc(var(--tile) + 12px);
+  height: 30px;
+  margin: 0;
+  object-position: 50% 0;
+}
+.flat .corner {
+  top: -3px;
+  width: 30px;
+}
+.flat .cornerR {
+  right: -3px;
+}
+.flat .cornerL {
+  left: -3px;
+}
+.flat .strip {
+  bottom: 0;
+  width: min(100% - var(--in) * 2 - var(--key) * 2, 9rem);
+}
+
+/* ─── every other item (houseCardClass, theme «house» in seasonThemes.module.css): the same
+   frame and stitched panel, without the garland or the strip, so its crown and floor are only a
+   rim; the drink keeps the seasonal card's height of card by standing taller, and still rises a
+   little over the panel's top edge. */
+article.item[data-theme='house'] {
+  --band: 0.85rem;
+  --floor: 6px;
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+.item[data-theme='house'] > button:first-of-type {
+  --red-ink: #b8321f;
+}
+/* the + key well inside the stitch on the low floor (the foot rises with it) */
+.item[data-theme='house'] > button:first-of-type {
+  padding-block-end: 1.35rem;
+}
+article.item[data-theme='house'] > [data-key] {
+  inset-block-end: 1.35rem;
+}
+.item[data-theme='house'] [data-art] {
+  height: clamp(122px, 33vw, 146px);
+}
+@media (min-width: 640px) {
+  .item[data-theme='house'] [data-art] {
+    height: clamp(146px, 34vw, 210px);
+  }
+}
+@media (hover: hover) {
+  .item[data-theme='house']:hover [data-art] img {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+/* its flags (the barista's pick, new) on the same ribbon as the season's word */
+.item[data-theme='house'] [data-flag] {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-block-end: 0.2rem;
+  padding: 0.05rem 0.55rem 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--st-mark) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--st-mark) 30%, transparent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  line-height: 1.6;
+  color: var(--st-accent);
+  white-space: nowrap;
+}
+.item[data-theme='house'] [data-flag]::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.item[data-theme='house'] [data-flag='new'] {
+  --st-mark: var(--red);
+  color: #b8321f;
+}
+
+/* a house card in another dress (skins.ts, seasonThemes.module.css «پوسته‌ها»): the name under the
+   mouse takes the dress's ink; «شب بندر», the dark one, keeps every word light on its navy */
+.item[data-theme='house'][data-skin] > button:first-of-type {
+  --abi-700: var(--st-accent);
+}
+article.item[data-theme='house'][data-skin='night'] {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.item[data-theme='house'][data-skin='night'] > button:first-of-type {
+  --red-ink: #ffb0a2;
+}
+.item[data-theme='house'][data-skin='night'] [data-flag='new'] {
+  --st-mark: #ffb0a2;
+  color: #ffb0a2;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .dot {
+  .dot,
+  .garland {
     animation: none;
   }
   .card,
   .img,
-  .sceneImg,
+  .trim img,
+  .back,
+  .foot1,
+  .foot2,
   .go,
   .gone {
     transition: none;

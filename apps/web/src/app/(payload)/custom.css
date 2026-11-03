@@ -20,6 +20,32 @@
   --font-body: 'Vazirmatn', system-ui, sans-serif;
 }
 
+/* like the rest of Abi, an app rather than a document: nothing is selected, dragged out or
+   saved by a long press, except where the work needs it: every field, the rich-text editor and
+   code (their text types, selects, copies and pastes as usual). Uploading files by dropping them
+   and reordering rows still work (they don't use the browser's own dragging of the page). */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img,
+a {
+  -webkit-user-drag: none;
+}
+input,
+textarea,
+select,
+[contenteditable]:not([contenteditable='false']),
+[contenteditable] *,
+pre,
+code {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 /* like the rest of Abi: no visible scrollbars anywhere; scrolling itself is unchanged */
 * {
   scrollbar-width: none !important;

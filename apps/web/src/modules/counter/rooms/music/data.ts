@@ -14,11 +14,13 @@ export interface CrateRecord {
   sleeve: DeskImage | null
   published: boolean
   order: number
+  /** seconds; null until the file has been measured */
+  duration: number | null
 }
 
 export async function getCrate(staff: Staff): Promise<CrateRecord[]> {
   const payload = await getPayloadClient()
-  const res = await payload.find({ collection: 'tracks', sort: 'order', limit: 100, depth: 1, pagination: false, user: staff, overrideAccess: false })
+  const res = await payload.find({ collection: 'tracks', sort: 'order', limit: 200, depth: 1, pagination: false, user: staff, overrideAccess: false })
   return res.docs.map((t) => ({
     id: t.id,
     title: t.title,
@@ -29,5 +31,6 @@ export async function getCrate(staff: Staff): Promise<CrateRecord[]> {
     sleeve: toDeskImage(t.sleeve),
     published: t.published !== false,
     order: t.order ?? 10,
+    duration: typeof t.duration === 'number' && t.duration > 0 ? Math.round(t.duration) : null,
   }))
 }

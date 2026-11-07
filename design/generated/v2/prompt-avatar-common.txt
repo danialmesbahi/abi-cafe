@@ -1,0 +1,11 @@
+You are making a profile picture for the Instagram page of Cafe Abi («کافه آبی»), an art café in Bushehr, Iran.
+Use your image generation tool. Output one square PNG, 1024x1024, saved at the exact path given below. Do not write any other files.
+
+House style (match the attached style references): flat retro print illustration, navy ink line (#1b2563) with flat fills,
+a faint printed grain, no gradients, no photographic detail, no 3D render look.
+Palette — use ONLY these colours, nothing else:
+  navy ink #1b2563, cobalt #2b5690, sky blue #6fa5d4, pale sky #98bfe2, cream #f4e5bf, paper #f6f1e6,
+  phone red #d8412f, saffron #e6b43f.
+It will be shown as a SMALL CIRCLE (about 110 px wide on a phone): Instagram crops the square to a circle,
+so keep everything important inside the central circle (diameter 80% of the canvas), use one big bold silhouette,
+strong contrast, very few details. No text, no letters, no numbers, no logos, no watermark, no border, no frame.

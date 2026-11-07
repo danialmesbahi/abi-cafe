@@ -1,0 +1,6 @@
+Path: design/generated/v2/avatar/phone.png
+Subject: the café's red rotary telephone (attached photo of the real phone and the café's existing red-phone illustration),
+seen from straight above or a slight three-quarter top view, centred, filling about 70% of the canvas, the handset resting
+on the cradle, a short curly navy cord making one graceful loop. The dial is cream with small saffron finger holes, no digits.
+Background: a flat sky blue #6fa5d4 field. The phone body is phone red #d8412f with navy ink outlines and cream highlights.
+Bold, iconic, readable as a red phone even at 100 px.

@@ -61,4 +61,26 @@ async function out(name, layers) {
       { svg: `<path d="M0 858 q 60 -20 120 0${' t 120 0'.repeat(9)} V ${N} H 0 Z" fill="${T.a950}" fill-opacity=".55"/>` + waves(858, 4, 40, T.pale, 0.6, 20, 120, 9) + dots([[300, 820, 6], [770, 812, 5], [745, 790, 3]], T.pale, 0.8) },
     ])
   }
+  // v5 (Dani: «آبی» must read clearly): the mark large and lit, the whale smaller, finer detail
+  const glow = (cx, cy, rx, ry, op) => `<defs><radialGradient id="gl${cx}${cy}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${T.pale}" stop-opacity="${op}"/><stop offset="1" stop-color="${T.pale}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#gl${cx}${cy})"/>`
+  const stars = dots([[230, 300, 4], [282, 228, 3], [170, 430, 3], [868, 420, 3], [905, 330, 4], [760, 140, 3], [345, 150, 3]], T.saffron, 0.8)
+  const moon = (x, y, r) => `${glow(x, y, r * 2.4, r * 2.4, 0.3)}<circle cx="${x}" cy="${y}" r="${r}" fill="${T.saffron}"/>`
+  const reflect = (x, y0) => [[56, 0], [40, 9], [30, -7], [16, 4]].map(([w, dx], i) => `<rect x="${x - w / 2 + dx}" y="${y0 + i * 20}" width="${w}" height="5" rx="2.5" fill="${T.saffron}" opacity="${0.6 - i * 0.13}"/>`).join('')
+  const Mh = 440
+  await out('v5-fluke', [
+    { svg: night + glow(540, 330, 360, 300, 0.32) + stars + moon(842, 262, 30) + mark(T.cream, 540, 318, Mh) },
+    { src: A + 'fluke-cut.png', w: 380, x: 350, y: 584 },
+    { svg: `<path d="M0 808 q 55 -16 110 0${' t 110 0'.repeat(10)} V ${N} H 0 Z" fill="${T.a950}" fill-opacity=".6"/>`
+        + `<ellipse cx="540" cy="816" rx="150" ry="16" fill="none" stroke="${T.pale}" stroke-width="5" stroke-opacity=".75"/><ellipse cx="540" cy="822" rx="240" ry="26" fill="none" stroke="${T.pale}" stroke-width="4" stroke-opacity=".4"/>`
+        + waves(860, 3, 38, T.pale, 0.5, 16, 110, 8) + reflect(842, 838) + dots([[372, 790, 6], [712, 784, 5], [690, 760, 3], [395, 765, 3]], T.pale, 0.85) },
+  ])
+  const deep = `<defs><linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.a600}"/><stop offset=".5" stop-color="${T.a800}"/><stop offset="1" stop-color="${T.a950}"/></linearGradient></defs>`
+  const beams = [[380, 300, 210], [560, 470, 330], [720, 640, 520]].map(([x1, x2, x3]) => `<path d="M${x1} 600 L${x1 + 70} 600 L${x3 + 60} ${N} L${x2 - 60} ${N} Z" fill="${T.pale}" opacity=".07"/>`).join('')
+  await out('v5-underwater', [
+    { svg: night + deep + glow(540, 300, 360, 270, 0.32) + stars + moon(850, 250, 30) + mark(T.cream, 540, 300, 420)
+        + `<path d="M0 600 q 55 -18 110 0${' t 110 0'.repeat(10)} V ${N} H 0 Z" fill="url(#d)"/>` + beams
+        + `<path d="M-20 600 q 55 -18 110 0${' t 110 0'.repeat(11)}" fill="none" stroke="${T.pale}" stroke-width="9" stroke-linecap="round" stroke-opacity=".8"/>`
+        + dots([[742, 660, 8], [756, 636, 6], [748, 616, 4]], T.pale, 0.85) },
+    { w: 600, x: 230, y: 650, rot: -6 },
+  ])
 })()

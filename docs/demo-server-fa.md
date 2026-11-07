@@ -73,7 +73,8 @@
 
 **روی سرور ایران**: `./one-door.sh`. این اسکریپت در `.env` این‌ها را می‌گذارد و بعد `./update.sh --force` می‌زند (آدرس‌های سایت موقع build در سیاست امنیتی صفحه نوشته می‌شوند):
 - `ALT_DOMAINS`، `ALT_SITE_URLS` و `ALT_GAMES_DOMAINS` خالی، و `abicafe.ir` و `www.abicafe.ir` در `REDIRECT_DOMAINS`.
-- `COMPOSE_PROFILES=bridge`، `BRIDGE_URL=http://<IP پل>:8088` و `BRIDGE_AUTH` (بدون نمایش)، تا کانتینر `abi-bridge-client` تونل را باز نگه دارد.
+- `COMPOSE_PROFILES=bridge`، `BRIDGE_URL=https://<IP پل>` و `BRIDGE_AUTH` (بدون نمایش)، تا کانتینر `abi-bridge-client` تونل را باز نگه دارد.
+- **تونل رمزدار** (از ۲۰۲۶-۱۱-۰۷): تونل ساده روی پورت ۸۰۸۸ از آن شب وسط راه دستکاری می‌شد. وصل می‌شد، ولی هیچ درخواستی از آن رد نمی‌شد (در لاگ پل: `unexpected packet in response to channel open`). حالا تونل با TLS روی پورت ۴۴۳ پل و با نام خود سایت می‌رود، پس مثل یک بازدید HTTPS معمولی دیده می‌شود. `Caddyfile` پل درخواست‌هایی را که پروتکل WebSocket آن‌ها `chisel-v3` است به تونل (۸۰۸۸ روی خود پل) می‌دهد. سرور ایران گواهی پل را با گواهی ریشه Caddy پل می‌سنجد. این گواهی در `/etc/abi-bridge-ca.crt` روی سرور ایران است و از پل این‌طور گرفته می‌شود: `docker exec abi-front cat /data/caddy/pki/authorities/local/root.crt`. اگر کانتینر `abi-front` پل از نو ساخته شد ولی حجم `caddy_data` ماند، گواهی همان می‌ماند.
 - `TRUSTED_PROXY_HOPS=1`: `Caddyfile.cdn` آدرس‌های خصوصی را هم معتمد می‌داند، چون تونل از خود سرور می‌آید. Caddy آدرس واقعی بازدیدکننده را یک بار حساب می‌کند و فقط همان را به سایت می‌دهد.
 
 **اینستاگرام از راه پل** (از ۲۰۲۶-۱۰-۱۷): سرور ایران به اینستاگرام نمی‌رسد (فیلتر است). سایت پروفایل و پست‌های صفحه اول را از راه پل می‌گیرد (`lib/outbound.ts`):

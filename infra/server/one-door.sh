@@ -21,7 +21,9 @@ setvar ALT_GAMES_DOMAINS ''
 setvar REDIRECT_DOMAINS "\"$(printf '%s\n' $(get REDIRECT_DOMAINS) "$other" "www.$other" | sort -u | tr '\n' ' ' | sed 's/ $//')\""
 setvar TRUSTED_PROXY_HOPS 1
 setvar COMPOSE_PROFILES bridge
-[ -n "$ip" ] && setvar BRIDGE_URL "http://$ip:8088"
+[ -n "$ip" ] && setvar BRIDGE_URL "https://$ip"
+# the tunnel checks the bridge against its Caddy's root certificate (docs/demo-server-fa.md → «پل آلمان»)
+[ -s /etc/abi-bridge-ca.crt ] || { echo "/etc/abi-bridge-ca.crt missing: copy it from the bridge: docker exec abi-front cat /data/caddy/pki/authorities/local/root.crt"; exit 1; }
 if [ -z "$(get BRIDGE_AUTH)" ] && [ -f /opt/abi-bridge/env ]; then
   auth=$(sed -n 's/^AUTH=//p' /opt/abi-bridge/env)
   [ -n "$auth" ] && setvar BRIDGE_AUTH "$auth"

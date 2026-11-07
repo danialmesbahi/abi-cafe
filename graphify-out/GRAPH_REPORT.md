@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-11-07)
 
 ## Corpus Check
-- 541 files · ~325,373 words
+- 541 files · ~325,159 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 90 file(s) not represented in the graph (top: .css 77, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f00ef5dc`
+- Built from commit: `b532fb52`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -733,17 +733,17 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `llms.ts`, `Gramophone.tsx`, `MusicRoom.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `useFreshMenu.ts`, `server-only`, `TableRoom.tsx`, `counter/actions.ts`, `WritingDesk.tsx`, `MyCard.tsx`, `tehranDate`, `[locale]/page.tsx`, `site.ts`, `MenuExperience.tsx`, `[slug]/page/[n]/page.tsx`, `ItemSheet.tsx`, `engine/sections.ts`, `formatPrice`, `persianText.ts`, `PhoneCorner.tsx`, `Stats.tsx`, `instagramFeed.ts`, `toFaDigits`, `FlavorMap.tsx`, `payload.ts`, `views.tsx`, `apps_web_src_modules_counter_components_counter_module`, `[locale]/games/page.tsx`, `RecordFlow.tsx`, `MenuDesk.tsx`, `DieCard.tsx`, `next`, `EngineRoom.tsx`, `security.ts`, `track`, `VoiceRecorder.tsx`, `web/package.json`, `WaysTable.tsx`, `tehranDate`, `payload`, `ShopWindow.tsx`, `engine/server.ts`, `surveys/queries.ts`, `Tapes.tsx`, `next.config.ts`, `(payload)/layout.tsx`, `[locale]/menu/page.tsx`, `SectionGate.tsx`, `session.ts`, `counter/page.tsx`, `state.ts`, `[locale]/layout.tsx`, `SailNav.tsx`, `watch.ts`, `avatarSrc`, `server-only`, `SeasonFeature.tsx`, `SurveyDesk.tsx`?**
-  _High betweenness centrality (0.210) - this node is a cross-community bridge._
+  _High betweenness centrality (0.208) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `llms.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.09988385598141696 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `trayStore.ts` to `llms.ts`, `Gramophone.tsx`, `Booth.tsx`, `DoozTable.tsx`, `MusicRoom.tsx`, `useFreshMenu.ts`, `journal/[slug]/page.tsx`, `games.ts`, `server-only`, `TableRoom.tsx`, `counter/actions.ts`, `PageLoading.tsx`, `WritingDesk.tsx`, `MyCard.tsx`, `tehranDate`, `[locale]/page.tsx`, `MenuExperience.tsx`, `PricesRoom.tsx`, `ItemSheet.tsx`, `formatPrice`, `Browse.tsx`, `PhoneCorner.tsx`, `Stats.tsx`, `toFaDigits`, `FlavorMap.tsx`, `payload.ts`, `views.tsx`, `apps_web_src_modules_counter_components_counter_module`, `RecordFlow.tsx`, `MenuDesk.tsx`, `TodayBoard.tsx`, `player.ts`, `DieCard.tsx`, `EngineRoom.tsx`, `track`, `VoiceRecorder.tsx`, `web/package.json`, `WaysTable.tsx`, `tehranDate`, `next`, `ShopWindow.tsx`, `Tapes.tsx`, `Composer.tsx`, `Insights.tsx`, `games.ts`, `(payload)/layout.tsx`, `session.ts`, `[locale]/layout.tsx`, `SailNav.tsx`, `watch.ts`, `SignboardRoom.tsx`, `avatarSrc`, `SurveyResults.tsx`, `SeasonFeature.tsx`, `SurveyDesk.tsx`, `SheetSwipe.tsx`, `SeasonLayer.tsx`?**
-  _High betweenness centrality (0.152) - this node is a cross-community bridge._
+  _High betweenness centrality (0.151) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.12834224598930483 - nodes in this community are weakly interconnected._
 - **Why does `toFaDigits()` connect `toFaDigits` to `llms.ts`, `Gramophone.tsx`, `Booth.tsx`, `journal/[slug]/page.tsx`, `server-only`, `MyCard.tsx`, `site.ts`, `MenuExperience.tsx`, `[slug]/page/[n]/page.tsx`, `ItemSheet.tsx`, `formatPrice`, `Browse.tsx`, `PhoneCorner.tsx`, `Stats.tsx`, `instagramFeed.ts`, `FlavorMap.tsx`, `views.tsx`, `trayStore.ts`, `RecordFlow.tsx`, `MenuDesk.tsx`, `MenuDesk`, `VoiceRecorder.tsx`, `WaysTable.tsx`, `tehranDate`, `next`, `ShopWindow.tsx`, `surveys/queries.ts`, `Tapes.tsx`, `games.ts`, `jalali.ts`, `[locale]/menu/page.tsx`, `persian.ts`, `session.ts`, `watch.ts`, `SignboardRoom.tsx`, `SeasonFeature.tsx`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

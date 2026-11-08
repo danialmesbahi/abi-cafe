@@ -2,77 +2,56 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { AVATARS, NAME_MAX, avatarSrc, type AvatarSlug } from '@abi/contracts/games'
-import { MEMBER_PHOTO, OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
+import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
 import { toFaDigits } from '@/lib/persian'
-import { announceCard } from './cardHint'
-import { CardHome } from './CardHome'
 import type { MemberCard } from '../card'
-import styles from './card.module.css'
+import { announceCard } from './cardHint'
+import { ProfileForm } from './ProfileForm'
+import { ProfileHome, type TabId } from './ProfileHome'
+import s from './profile.module.css'
 
-/**
- * «کارت آبی»: one page that is the whole card. Signed out it is the sign-up, a passenger card of
- * «بندر آبی» that takes three stamps (number, code, name); signed in it is the card itself.
- */
-export function MyCard({ initial, card }: { initial: MemberView | null; card: MemberCard | null }) {
+/** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
+export function MyCard({ initial, card, startTab }: { initial: MemberView | null; card: MemberCard | null; startTab: TabId | null }) {
   const [member, setMember] = useState<MemberView | null>(initial)
-  const [editing, setEditing] = useState(false)
-  // each turn of the card starts at the top, like a new page would
-  const turn = !member ? 'in' : !member.name || editing ? 'name' : 'card'
+  const turn = !member ? 'in' : !member.name ? 'name' : 'home'
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [turn])
   const done = (m: MemberView | null) => {
     setMember(m)
-    setEditing(false)
     announceCard()
   }
   if (!member) return <SignIn onIn={done} />
-  if (!member.name || editing) return <Profile member={member} first={!member.name} onDone={done} onCancel={member.name ? () => setEditing(false) : undefined} />
-  return <CardHome member={member} initial={card} onEdit={() => setEditing(true)} onOut={() => done(null)} />
+  if (!member.name)
+    return (
+      <Step at={2} title="اسمت روی کارت">
+        <p className={s.fine}>این اسم و این چهره زیر صداهایت و سر میز بازی دیده می‌شود.</p>
+        <ProfileForm member={member} first onDone={done} />
+      </Step>
+    )
+  return <ProfileHome member={member} initial={card} startTab={startTab} onSaved={done} onOut={() => done(null)} />
 }
 
-/* ------------------------------------------------------------------ stamps */
-
-const STEPS = ['شماره', 'کد', 'اسم'] as const
-
-function Stamps({ at }: { at: 0 | 1 | 2 | 3 }) {
+function Step({ at, title, children }: { at: 0 | 1 | 2; title: string; children: React.ReactNode }) {
   return (
-    <ol className={styles.stamps} aria-label={`مرحله‌ی ${toFaDigits(at + 1)} از ۳`}>
-      {STEPS.map((s, i) => (
-        <li key={s} className={styles.stampSpot} data-state={i < at ? 'done' : i === at ? 'now' : 'next'} aria-current={i === at ? 'step' : undefined}>
-          <span className={styles.stampInk}>{s}</span>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-function Ticket({ at, title, children }: { at: 0 | 1 | 2; title: string; children: React.ReactNode }) {
-  return (
-    <div className={styles.page}>
-      <article className={styles.ticket}>
-        <header className={styles.ticketHead}>
-          <span className={`display ${styles.ticketBrand}`}>کارت آبی</span>
-          <span className={styles.ticketPort}>بندر آبی ✦ بوشهر</span>
-        </header>
-        <div className={styles.ticketBody}>
-          <h1 className={`display ${styles.h1}`}>{title}</h1>
-          {children}
-        </div>
-        <footer className={styles.ticketStub}>
-          <Stamps at={at} />
-        </footer>
-      </article>
+    <div className={s.signin}>
+      <header className={s.signinHead}>
+        <span className="kicker">کارت آبی</span>
+        <h1 className={`display ${s.title}`}>{title}</h1>
+        <ol className={s.steps} aria-label={`مرحله ${toFaDigits(at + 1)} از ۳`}>
+          {[0, 1, 2].map((i) => (
+            <li key={i} data-on={i === at || undefined} data-done={i < at || undefined} aria-current={i === at ? 'step' : undefined} />
+          ))}
+        </ol>
+      </header>
+      <div className={s.card}>{children}</div>
     </div>
   )
 }
 
-/* ----------------------------------------------------------------- sign in */
-
 const ERRORS: Record<string, string> = {
   phone: 'این شماره موبایل ایران نیست. مثل ۰۹۱۲۳۴۵۶۷۸۹ بنویس.',
-  daily: 'امروز به اندازه‌ی کافی کد فرستادیم. فردا دوباره امتحان کن.',
+  daily: 'امروز به اندازه کافی کد فرستادیم. فردا دوباره امتحان کن.',
   rate_limited: 'کمی صبر کن و دوباره امتحان کن.',
   off: 'کارت آبی هنوز باز نشده.',
   expired: 'وقت این کد تمام شد. یک کد تازه بگیر.',
@@ -84,6 +63,14 @@ const ERRORS: Record<string, string> = {
 async function post<T>(url: string, body: unknown): Promise<{ ok: boolean; status: number; body: T }> {
   const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   return { ok: res.ok, status: res.status, body: (await res.json().catch(() => ({}))) as T }
+}
+
+function ErrorLine({ text }: { text: string | null }) {
+  return (
+    <div id="card-error" role="alert">
+      {text && <p className="notice notice--error">{text}</p>}
+    </div>
+  )
 }
 
 function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
@@ -139,7 +126,7 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
         setStep('code')
         requestAnimationFrame(() => codeInput.current?.focus())
       } else if (r.body.error === 'wait') {
-        setError(`یک کد همین الان فرستادیم. ${toFaDigits(r.body.retryAfter ?? 60)} ثانیه‌ی دیگر می‌شود دوباره خواست.`)
+        setError(`یک کد همین الان فرستادیم. ${toFaDigits(r.body.retryAfter ?? 60)} ثانیه دیگر می‌شود دوباره خواست.`)
         if (mobile === m) setStep('code')
       } else setError(ERRORS[r.body.error ?? ''] ?? 'نشد. دوباره امتحان کن.')
     } catch {
@@ -178,235 +165,89 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
 
   if (step === 'phone')
     return (
-      <Ticket at={0} title="کارت آبی بگیر">
-        <p className={styles.lede}>با کارت، اسمت زیر صداهایت می‌آید و سر میز بازی با اسم خودت می‌نشینی. بدون کارت هم همه‌جای آبی باز است.</p>
-        <form className={styles.form} onSubmit={send} noValidate>
-          <label className={styles.label} htmlFor="card-phone">
-            شماره موبایلت
-          </label>
-          <input
-            id="card-phone"
-            className={`input input--slot ${styles.phone}`}
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel"
-            dir="ltr"
-            placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            aria-invalid={Boolean(error) || undefined}
-            aria-describedby="card-consent card-error"
-          />
-          <p id="card-consent" className={styles.fine}>
+      <Step at={0} title="کارت آبی بگیر">
+        <p className={s.fine}>با کارت، اسمت زیر صداهایت می‌آید و سر میز بازی با اسم خودت می‌نشینی. بدون کارت هم همه‌جای آبی باز است.</p>
+        <form className={s.form} onSubmit={send} noValidate>
+          <div className="field">
+            <label htmlFor="card-phone">شماره موبایلت</label>
+            <input
+              id="card-phone"
+              className={`input ${s.ltr}`}
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              dir="ltr"
+              placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby="card-consent card-error"
+            />
+          </div>
+          <p id="card-consent" className={s.fine}>
             شماره‌ات فقط برای ورود است: پیامک تبلیغاتی نمی‌فرستیم و به کسی نمی‌دهیم. با گرفتن کد، <Link href="/privacy" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
           </p>
-          <p id="card-error" className={styles.error} role="alert">
-            {error}
-          </p>
-          <button className="btn btn--big" type="submit" disabled={busy}>
-            {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
-          </button>
+          <ErrorLine text={error} />
+          <div className={s.keys}>
+            <button className="btn" type="submit" disabled={busy}>
+              {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
+            </button>
+          </div>
         </form>
-      </Ticket>
+      </Step>
     )
 
   const wait = Math.max(0, Math.ceil((resendAt - now) / 1000))
   return (
-    <Ticket at={1} title="کد را بزن">
-      <p className={styles.lede}>
+    <Step at={1} title="کد را بزن">
+      <p className={s.fine}>
         یک کد {toFaDigits(OTP_LENGTH)} رقمی به <span className="num" dir="ltr">{toFaDigits(maskMobile(mobile ?? ''))}</span> فرستادیم.
       </p>
       {devCode && (
-        <p className={styles.devCode}>
-          کد آزمایشی (فقط روی نسخه‌ی توسعه، پیامکی نرفته): <b className="num">{toFaDigits(devCode)}</b>
+        <p className="notice">
+          کد آزمایشی (فقط روی نسخه توسعه، پیامکی نرفته): <b className="num">{toFaDigits(devCode)}</b>
         </p>
       )}
       <form
-        className={styles.form}
+        className={s.form}
         onSubmit={(e) => {
           e.preventDefault()
           void verify()
         }}
         noValidate
       >
-        <label className={styles.label} htmlFor="card-code">
-          کد پیامک
-        </label>
-        <input
-          id="card-code"
-          ref={codeInput}
-          className={`input input--slot ${styles.code}`}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          dir="ltr"
-          maxLength={OTP_LENGTH + 4}
-          value={code}
-          onChange={(e) => {
-            setCode(e.target.value)
-            if (normalizeOtp(e.target.value)) void verify(e.target.value)
-          }}
-          aria-invalid={Boolean(error) || undefined}
-          aria-describedby="card-error"
-        />
-        <p id="card-error" className={styles.error} role="alert">
-          {error}
-        </p>
-        <button className="btn btn--big" type="submit" disabled={busy || !normalizeOtp(code)}>
-          {busy ? 'در حال بررسی…' : 'ورود'}
-        </button>
-        <div className={styles.row}>
-          <button className="btn btn--ghost" type="button" onClick={() => (setStep('phone'), setError(null))}>
-            شماره را عوض کن
+        <div className="field">
+          <label htmlFor="card-code">کد پیامک</label>
+          <input
+            id="card-code"
+            ref={codeInput}
+            className={`input ${s.ltr}`}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            dir="ltr"
+            maxLength={OTP_LENGTH + 4}
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value)
+              if (normalizeOtp(e.target.value)) void verify(e.target.value)
+            }}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby="card-error"
+          />
+        </div>
+        <ErrorLine text={error} />
+        <div className={s.keys}>
+          <button className="btn" type="submit" disabled={busy || !normalizeOtp(code)}>
+            {busy ? 'در حال بررسی…' : 'ورود'}
           </button>
           <button className="btn btn--ghost" type="button" disabled={wait > 0 || busy} onClick={() => void send()}>
             {wait > 0 ? `کد تازه تا ${toFaDigits(wait)} ثانیه` : 'کد تازه بفرست'}
           </button>
         </div>
-      </form>
-    </Ticket>
-  )
-}
-
-/* ----------------------------------------------------------------- profile */
-
-/** Crop the photo square and shrink it in the browser: quicker to send, and its EXIF/GPS is gone. */
-async function squarePhoto(file: File): Promise<Blob> {
-  let source: CanvasImageSource & { width: number; height: number }
-  try {
-    source = await createImageBitmap(file, { imageOrientation: 'from-image' })
-  } catch {
-    const img = new Image()
-    img.src = URL.createObjectURL(file)
-    await img.decode()
-    source = img
-  }
-  const s = Math.min(source.width, source.height)
-  const side = Math.min(MEMBER_PHOTO.side, s)
-  const canvas = document.createElement('canvas')
-  canvas.width = side
-  canvas.height = side
-  const ctx = canvas.getContext('2d')!
-  // a see-through picture sits on the card's paper, not on black
-  ctx.fillStyle = '#f8f1df'
-  ctx.fillRect(0, 0, side, side)
-  ctx.drawImage(source, (source.width - s) / 2, (source.height - s) / 2, s, s, 0, 0, side, side)
-  return new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), 'image/jpeg', 0.86))
-}
-
-function Profile({ member, first, onDone, onCancel }: { member: MemberView; first: boolean; onDone: (m: MemberView) => void; onCancel?: () => void }) {
-  const [name, setName] = useState(member.name)
-  const [avatar, setAvatar] = useState<AvatarSlug>((AVATARS.find((a) => a.slug === member.avatar)?.slug ?? AVATARS[0]!.slug) as AvatarSlug)
-  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
-  const [keepPhoto, setKeepPhoto] = useState(Boolean(member.photo))
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const file = useRef<HTMLInputElement>(null)
-  const face = photo?.url ?? (keepPhoto ? member.photo : null) ?? avatarSrc(avatar)
-
-  async function pick(f: File | undefined) {
-    if (!f) return
-    try {
-      const blob = await squarePhoto(f)
-      setPhoto({ blob, url: URL.createObjectURL(blob) })
-      setError(null)
-    } catch {
-      setError('این عکس باز نشد. یک عکس دیگر امتحان کن.')
-    }
-  }
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault()
-    const n = name.trim()
-    if (n.length < 2) return setError('یک اسم دو حرفی یا بیشتر.')
-    setBusy(true)
-    setError(null)
-    const form = new FormData()
-    form.set('meta', JSON.stringify({ name: n, avatar, removePhoto: !photo && !keepPhoto }))
-    if (photo) form.set('photo', photo.blob, 'face.jpg')
-    try {
-      const res = await fetch('/api/public/members/me', { method: 'POST', body: form })
-      const body = (await res.json().catch(() => ({}))) as { member?: MemberView; error?: string; issues?: string[] }
-      if (res.ok && body.member) return onDone(body.member)
-      if (body.issues?.some((i) => i === 'link' || i === 'digits')) setError('اسم بدون لینک و شماره.')
-      else if (body.error === 'photo_too_large' || body.error === 'photo_type') setError('این عکس را نتوانستیم بگذاریم. یک عکس دیگر امتحان کن.')
-      else setError('این اسم را نتوانستیم بگذاریم. یک اسم کوتاه‌تر امتحان کن.')
-    } catch {
-      setError(ERRORS.network!)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <Ticket at={2} title={first ? 'اسمت روی کارت' : 'کارتت را عوض کن'}>
-      <p className={styles.lede}>این اسم و این چهره زیر صداهایت و سر میز بازی دیده می‌شود.</p>
-      <form className={styles.form} onSubmit={save} noValidate>
-        <label className={styles.label} htmlFor="card-name">
-          اسمت چیه؟
-        </label>
-        <input
-          id="card-name"
-          className="input input--slot"
-          maxLength={NAME_MAX}
-          autoComplete="nickname"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          aria-describedby="card-error"
-        />
-
-        <fieldset className={styles.faces}>
-          <legend className={styles.label}>چهره‌ات</legend>
-          <div className={styles.facePreview}>
-            <span className={`stamp ${styles.faceStamp}`}>
-              <span className="stamp__inner">
-                <img src={face} alt="" width={120} height={120} data-photo={photo || (keepPhoto && member.photo) ? '' : undefined} />
-              </span>
-            </span>
-            <div className={styles.faceKeys}>
-              <button className="btn btn--cream" type="button" onClick={() => file.current?.click()}>
-                {photo || (keepPhoto && member.photo) ? 'عکس دیگر' : 'عکس خودم'}
-              </button>
-              {(photo || (keepPhoto && member.photo)) && (
-                <button className="btn btn--ghost" type="button" onClick={() => (setPhoto(null), setKeepPhoto(false))}>
-                  بدون عکس
-                </button>
-              )}
-              <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => void pick(e.target.files?.[0])} />
-            </div>
-          </div>
-          <p className={styles.fine}>{photo || (keepPhoto && member.photo) ? 'عکست جای نوشیدنی می‌نشیند.' : 'یا یکی از نوشیدنی‌های آبی:'}</p>
-          <div className={styles.drinkGrid} role="group" aria-label="نوشیدنی‌ها">
-            {AVATARS.map((a) => (
-              <button
-                key={a.slug}
-                type="button"
-                className={styles.drink}
-                aria-pressed={avatar === a.slug}
-                onClick={() => {
-                  setAvatar(a.slug)
-                  setPhoto(null)
-                  setKeepPhoto(false)
-                }}
-              >
-                <img src={avatarSrc(a.slug)} alt="" width={56} height={56} />
-                <span>{a.label}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <p id="card-error" className={styles.error} role="alert">
-          {error}
-        </p>
-        <button className="btn btn--big" type="submit" disabled={busy}>
-          {busy ? 'در حال مهر زدن…' : first ? 'مهرش کن' : 'ذخیره'}
+        <button className={`link-ink ${s.linkKey}`} type="button" onClick={() => (setStep('phone'), setError(null))}>
+          شماره را عوض کن
         </button>
-        {onCancel && (
-          <button className="btn btn--ghost" type="button" onClick={onCancel}>
-            بی‌خیال
-          </button>
-        )}
       </form>
-    </Ticket>
+    </Step>
   )
 }

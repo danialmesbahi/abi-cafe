@@ -680,13 +680,17 @@ Four materials, each with one job and one share of a screen:
   (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
   points live, the one cream key «مهرش کن». A rubber stamp comes down on the card, then the desk
   clears for the next guest. «قواعد کارت آبی» is a night sheet, only for the «تنظیمات» key.
-- **«کارت من»** (`members/components/CardHome.tsx`, `/me`): the card is the hero and its art is
-  the rank's (`/brand/cards/*.webp`, from `design/generated/v2/cards/lux5`). The art keeps its logo
-  top right and medallion top left; the words (rank in Lalezar, name, «عضو ۰۰۷», «۱۲ از ۴۰» on
-  نهنگ) sit low on the right, in container units so the card is the same at any size. A tap turns
-  it over to the café's paper: QR and six digits, a thin line for the minute left. Under it, on
-  the site's paper with nothing metallic: the points, one thin line to the next rank, the
-  warning only when a fall is under two weeks away, the last ten stamps.
+- **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`): nothing of its own but the site's: paper
+  with white cards (1.5px `--rule`), Lalezar for titles, `.btn` at its normal size, `.input`, `.check`,
+  `.notice`, `.eyebrow-chip`, the voices' segmented for the four tabs (کارت، امتیاز، فعالیت، تنظیمات;
+  `?tab=`, roving arrows, the last tab remembered) and the menu's sheet for choosing a face. A compact
+  white identity card stays above the tabs. The card itself is the rank's art (`/brand/cards/*.webp`);
+  the art keeps its logo top right and medallion top left, and the words sit low on the right in
+  container units (`CardFront`). A tap turns it over to a white back with the QR and six digits; each
+  face hides itself halfway through the turn, since Safari ignores `backface-visibility` in a button.
+  Numbers sit in cream cells, the way to the next rank is one thin line, ranks are a list with each
+  rank's small card. Signing in is the same family: a kicker, a Lalezar title, three dots and one
+  white card. What does not exist yet says «به‌زودی» and shows no sample data.
 - **«صفحه اول»** (`rooms/home/ShopWindow.tsx`, `PageMap.tsx`): laid out like «امروز», with nothing
   of its own but the counter's. The side that stays put is «نقشه صفحه»: the homepage from top to
   bottom as the side panel's navy rows (its place on a small tile, the section's name, who fills it as

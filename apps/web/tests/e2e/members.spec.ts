@@ -3,9 +3,9 @@ import { expect, request, test, type Page } from '@playwright/test'
 import { BASE, KEEPER, isOn } from './helpers'
 
 /**
- * «کارت آبی» end to end: a guest gets a card (the dev SMS shows its code on the page), turns it
- * over for the code that changes every minute; the cashier reads that code in «امتیاز», stamps a
- * bill and can take it back; the guest sees the points. The card is torn up at the end.
+ * «کارت من» end to end: a guest gets a card (the dev SMS shows its code on the page), reads the
+ * code that changes every minute; the cashier stamps a bill in «امتیاز» and can take it back; the
+ * guest walks every tab of the profile, changes settings, asks for a printed card and deletes it all.
  */
 test.describe.configure({ mode: 'serial' })
 
@@ -28,13 +28,17 @@ async function signInStaff(page: Page) {
 async function getCard(page: Page, name: string) {
   const phone = `0912${String(Date.now()).slice(-7)}`
   await page.goto('/me', { waitUntil: 'networkidle' })
+  await axe(page)
   await page.getByLabel('شماره موبایلت').fill(phone)
   await page.waitForTimeout(900) // the form's token refuses anything quicker than a person
   await page.getByRole('button', { name: 'کد را بفرست' }).click()
   const code = latin((await page.locator('b.num').first().textContent())!)
+  await axe(page)
   await page.getByLabel('کد پیامک').fill(code)
-  await page.getByLabel('اسمت چیه؟').fill(name)
-  await page.getByRole('button', { name: 'مهرش کن' }).click()
+  await expect(page.getByLabel('اسم روی کارت')).toBeVisible()
+  await axe(page)
+  await page.getByLabel('اسم روی کارت').fill(name)
+  await page.getByRole('button', { name: 'کارتم را بساز' }).click()
   await expect(page.getByRole('button', { name: 'نشان دادن کد کارت' })).toBeVisible()
 }
 
@@ -45,23 +49,26 @@ async function readCode(page: Page) {
   return latin((await digits.textContent())!)
 }
 
-test('a card, its code, a stamp, an undo, and the points on the card', async ({ browser }) => {
+const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true })
+
+test('the whole profile: card, code, stamp, undo, every tab, settings, print request, delete', async ({ browser }) => {
   test.skip(!(await isOn('/me')), 'cards are off here')
-  test.setTimeout(120_000)
-  const baseURL = BASE
-  const guestCtx = await browser.newContext({ baseURL })
-  const staffCtx = await browser.newContext({ baseURL, viewport: { width: 1360, height: 900 } })
+  test.setTimeout(180_000)
+  const guestCtx = await browser.newContext({ baseURL: BASE })
+  const staffCtx = await browser.newContext({ baseURL: BASE, viewport: { width: 1360, height: 900 } })
   const guest = await guestCtx.newPage()
   const staff = await staffCtx.newPage()
   const name = `تست ${[...String(Date.now()).slice(-4)].map((d) => 'ابپتجدرزسش'[Number(d)]).join('')}`
 
   await getCard(guest, name)
-  await expect(guest.getByText('موج', { exact: true }).first()).toBeVisible()
-  await expect(guest.getByText(/عضو [۰-۹]{3,}/)).toBeVisible()
-  await expect(guest.getByText('مهرهای اخیر')).toBeVisible()
+  await expect(guest.getByRole('heading', { level: 1, name })).toBeVisible()
+  await expect(guest.getByText(/عضو [۰-۹]{3,}/).first()).toBeVisible()
+  await expect(tab(guest, 'کارت')).toHaveAttribute('aria-selected', 'true')
   await axe(guest)
   const code = await readCode(guest)
   await axe(guest)
+  await guest.getByRole('button', { name: 'کارت چاپی می‌خواهم' }).click()
+  await expect(guest.getByRole('button', { name: 'درخواستت رسید' })).toBeDisabled()
 
   await signInStaff(staff)
   await staff.goto('/counter/points', { waitUntil: 'networkidle' })
@@ -71,44 +78,90 @@ test('a card, its code, a stamp, an undo, and the points on the card', async ({ 
   await staff.getByLabel('کد کارت مهمان').fill(code)
   await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
   await axe(staff)
-
   await staff.getByLabel('مبلغ سفارش (تومان)').fill('۳۲۹۰۰۰')
-  await expect(staff.getByText('۳۲ امتیاز')).toBeVisible()
+  await expect(staff.locator('#points-earned')).toHaveText('۳۲ امتیاز')
   await staff.getByRole('button', { name: 'مهرش کن' }).click()
   await expect(staff.getByRole('status')).toContainText(`۳۲ امتیاز برای ${name}`)
-  await expect(staff.getByRole('listitem').filter({ hasText: name }).first()).toContainText('+۳۲')
+  const spike = staff.locator('ol li').filter({ hasText: name }).first()
+  await expect(spike).toContainText('+۳۲')
 
   // undone from the toast: a new line in the ledger, the receipt stays on the spike, struck through
   await staff.getByRole('button', { name: 'برگردون' }).first().click()
-  await expect(staff.getByRole('listitem').filter({ hasText: name }).first()).toContainText('برگشت خورد')
+  await expect(spike).toContainText('برگشت خورد')
 
   // a fresh stamp on the same card, with the day's slot given back
   await staff.getByLabel('کد کارت مهمان').fill(code)
   await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
   await staff.getByLabel('مبلغ سفارش (تومان)').fill('1,200,000')
-  await expect(staff.getByText('۱۲۰ امتیاز')).toBeVisible()
+  await expect(staff.locator('#points-earned')).toHaveText('۱۲۰ امتیاز')
   await staff.getByRole('button', { name: 'مهرش کن' }).click()
   await expect(staff.getByRole('status')).toContainText('کارتش شد «مد»')
 
-  // the guest's card: the new rank, the total, one line (the undone stamp cancels out)
-  await guest.reload({ waitUntil: 'networkidle' })
-  await expect(guest.getByText('مد', { exact: true }).first()).toBeVisible()
-  await expect(guest.getByRole('region', { name: 'امتیاز' })).toContainText('۱۲۰')
-  await expect(guest.getByRole('region', { name: 'امتیاز' })).toContainText('۱۸۰ امتیاز تا «توفان»')
-  await expect(guest.getByRole('region', { name: 'مهرهای اخیر' }).getByRole('listitem')).toHaveCount(1)
+  // the print request reaches the room, and leaves it when done
+  await staff.reload({ waitUntil: 'networkidle' })
+  await staff.getByRole('button', { name: `چاپ کارت ${name} انجام شد` }).click()
+  await expect(staff.getByRole('button', { name: `چاپ کارت ${name} انجام شد` })).toHaveCount(0)
 
-  await guest.getByRole('button', { name: 'پاره کردن کارت' }).click()
-  await guest.getByRole('button', { name: 'پاره‌اش کن' }).click()
+  // a game ticket claimed while signed in shows under «فعالیت»
+  await staff.goto('/counter/games', { waitUntil: 'networkidle' })
+  await staff.getByRole('button', { name: /بلیت بده/ }).click()
+  const ticket = staff.getByRole('dialog', { name: /بلیت نفر/ }).locator('p[dir="ltr"]')
+  await expect(ticket).toHaveText(/[۰-۹]/, { timeout: 15_000 })
+  const claim = await guest.request.post('/api/public/games/claim', { data: { code: latin((await ticket.textContent())!).replace(/\D/g, '') }, headers: { Origin: BASE } })
+  expect(claim.ok()).toBe(true)
+
+  // deep link, and every tab is clean
+  await guest.goto('/me?tab=points', { waitUntil: 'networkidle' })
+  await expect(tab(guest, 'امتیاز')).toHaveAttribute('aria-selected', 'true')
+  await expect(guest.getByRole('tabpanel')).toContainText('۱۸۰ امتیاز تا «توفان»')
+  await expect(guest.getByRole('region', { name: 'تاریخچه' }).getByRole('listitem')).toHaveCount(1) // the undone stamp cancels out
+  await expect(guest.getByRole('region', { name: 'پله‌های کارت' }).getByText('الان اینجایی')).toBeVisible()
+  await axe(guest)
+
+  // keyboard: left is next in a right-to-left row; the last tab comes back without the address
+  await tab(guest, 'امتیاز').focus()
+  await guest.keyboard.press('ArrowLeft')
+  await expect(tab(guest, 'فعالیت')).toBeFocused()
+  await expect(guest).toHaveURL(/tab=activity/)
+  await expect(guest.getByRole('tabpanel')).toContainText('بازی‌های آبی')
+  await expect(guest.getByRole('tabpanel')).toContainText('هنوز با این کارت صدایی نگذاشته‌ای')
+  await axe(guest)
+  await guest.goto('/me', { waitUntil: 'networkidle' })
+  await expect(tab(guest, 'فعالیت')).toHaveAttribute('aria-selected', 'true')
+
+  // settings that really save
+  await tab(guest, 'تنظیمات').click()
+  await axe(guest)
+  await guest.getByRole('tabpanel').getByLabel('اسم روی کارت').fill(`${name}ی`)
+  await guest.getByRole('button', { name: 'ذخیره', exact: true }).click()
+  await expect(guest.getByRole('heading', { level: 1, name: `${name}ی` })).toBeVisible()
+  await guest.getByRole('button', { name: 'عوض کردن چهره' }).click()
+  await axe(guest)
+  await guest.getByRole('button', { name: 'کرک' }).click()
+  await guest.getByLabel('پیامک خبرهای آبی را می‌خواهم').check()
+  await expect(guest.getByRole('tabpanel').getByRole('status').last()).toHaveText('ذخیره شد.')
+  await guest.reload({ waitUntil: 'networkidle' })
+  await expect(guest.getByLabel('پیامک خبرهای آبی را می‌خواهم')).toBeChecked()
+
+  await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
+  await guest.getByRole('button', { name: 'نه، بماند' }).click()
+  await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
+  await guest.getByRole('button', { name: 'پاکش کن' }).click()
+  await expect(guest.getByLabel('شماره موبایلت')).toBeVisible()
+  await guest.reload({ waitUntil: 'networkidle' })
   await expect(guest.getByLabel('شماره موبایلت')).toBeVisible()
   await guestCtx.close()
   await staffCtx.close()
 })
 
-test('the ledger cannot be written around the room', async () => {
+test('nothing of a card can be reached around it', async () => {
   test.skip(!(await isOn('/me')), 'cards are off here')
-  const anon = await request.newContext({ baseURL: BASE })
+  const anon = await request.newContext({ baseURL: BASE, extraHTTPHeaders: { Origin: BASE } })
   expect((await anon.get('/api/member-points')).status()).toBe(403)
   expect((await anon.post('/api/member-points', { data: { member: 1, points: 999, reason: 'gift' } })).status()).toBe(403)
-  expect((await anon.get('/api/public/members/pass')).status()).toBe(401)
+  expect((await anon.get('/api/member-print-requests')).status()).toBe(403)
+  for (const path of ['/api/public/members/pass', '/api/public/members/ledger']) expect((await anon.get(path)).status()).toBe(401)
+  expect((await anon.post('/api/public/members/print')).status()).toBe(401)
+  expect((await anon.patch('/api/public/members/me', { data: { marketing: true } })).status()).toBe(401)
   await anon.dispose()
 })

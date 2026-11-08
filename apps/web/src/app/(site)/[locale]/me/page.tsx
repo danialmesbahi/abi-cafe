@@ -15,9 +15,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function MePage() {
+const TAB_IDS = ['card', 'points', 'activity', 'settings'] as const
+
+export default async function MePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   if (!membersEnabled()) notFound()
   const me = await currentMember()
+  const { tab } = await searchParams
   const card = me?.view.name ? await memberCard(me.id) : null
-  return <MyCard initial={me?.view ?? null} card={card} />
+  return <MyCard initial={me?.view ?? null} card={card} startTab={TAB_IDS.find((t) => t === tab) ?? null} />
 }

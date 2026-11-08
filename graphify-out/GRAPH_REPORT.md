@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-11-08)
 
 ## Corpus Check
-- 591 files · ~357,244 words
+- 591 files · ~357,453 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 96 file(s) not represented in the graph (top: .css 83, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `89aafe53`
+- Built from commit: `511da6a9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -787,13 +787,13 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `Gramophone.tsx`, `config.ts`, `MusicRoom.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `react`, `TabPoints.tsx`, `server-only`, `TableRoom.tsx`, `counter/actions.ts`, `WritingDesk.tsx`, `VoiceRecorder.tsx`, `counter/page.tsx`, `[locale]/page.tsx`, `revalidate.ts`, `toFaDigits`, `MenuExperience.tsx`, `[slug]/page/[n]/page.tsx`, `ItemSheet.tsx`, `points/actions.ts`, `boot.ts`, `formatPrice`, `LiveRefresh.tsx`, `PhoneCorner.tsx`, `Stats.tsx`, `serverErrors.ts`, `[locale]/layout.tsx`, `apiGate`, `Tapes.tsx`, `react`, `apiGate`, `security.ts`, `RecordFlow.tsx`, `MenuDesk.tsx`, `state.ts`, `SurveyRunner.tsx`, `EngineRoom.tsx`, `apiGate`, `SeasonFeature.tsx`, `home/data.ts`, `web/package.json`, `WaysTable.tsx`, `Shell.tsx`, `ShopWindow.tsx`, `faNum`, `next.config.ts`, `surveys/queries.ts`, `SailNav.tsx`, `(payload)/layout.tsx`, `[locale]/menu/page.tsx`, `SailNav.tsx`, `SectionGate.tsx`, `keys.ts`, `[locale]/games/page.tsx`, `TableBell.tsx`, `track`, `menu/[slug]/page.tsx`, `watch.ts`, `counter/page.tsx`, `InstagramShelf.tsx`, `HourPicks.tsx`, `CardStamp.tsx`?**
-  _High betweenness centrality (0.229) - this node is a cross-community bridge._
+  _High betweenness centrality (0.228) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `site.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `site.ts`, `Gramophone.tsx`, `config.ts`, `Booth.tsx`, `MusicRoom.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `TabPoints.tsx`, `DoozTable.tsx`, `games.ts`, `server-only`, `TableRoom.tsx`, `counter/actions.ts`, `WritingDesk.tsx`, `VoiceRecorder.tsx`, `counter/page.tsx`, `[locale]/page.tsx`, `toFaDigits`, `MenuExperience.tsx`, `persian.ts`, `SurveyResults.tsx`, `ItemSheet.tsx`, `points/actions.ts`, `formatPrice`, `LiveRefresh.tsx`, `PhoneCorner.tsx`, `Stats.tsx`, `[locale]/layout.tsx`, `Tapes.tsx`, `trayStore.ts`, `react`, `RecordFlow.tsx`, `MenuDesk.tsx`, `faNum`, `SurveyRunner.tsx`, `EngineRoom.tsx`, `SeasonFeature.tsx`, `home/data.ts`, `web/package.json`, `WaysTable.tsx`, `Shell.tsx`, `ShopWindow.tsx`, `MenuDesk`, `calls.ts`, `faNum`, `Insights.tsx`, `SailNav.tsx`, `(payload)/layout.tsx`, `[locale]/menu/page.tsx`, `SailNav.tsx`, `keys.ts`, `SheetSwipe.tsx`, `TableBell.tsx`, `track`, `menu/[slug]/page.tsx`, `watch.ts`, `SignboardRoom.tsx`, `HourPicks.tsx`, `CardStamp.tsx`, `HomeInstall.tsx`?**
-  _High betweenness centrality (0.163) - this node is a cross-community bridge._
+  _High betweenness centrality (0.162) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08709273182957393 - nodes in this community are weakly interconnected._
 - **Why does `@payloadcms/db-postgres` connect `@payloadcms/db-postgres` to `20261001_224607_v3_staff_keys.ts`, `20261004_164725_v8_staff_photos.ts`, `20260930_015645_v2_music.ts`, `20261013_055625_v19_watch_events.ts`, `20260930_022547_v2_menu_taste.ts`, `20261006_192307_v12_voice_moods.ts`, `20261013_053221_v18_engine_room.ts`, `20261108_142917_v30a_points_key.ts`, `ref_path`, `20261003_204607_v5_seasonal_items.ts`, `20261101_002201_v27a_tables_key.ts`, `20261102_233138_v28a_drink_ingredients.ts`, `Stats.tsx`, `20261006_233000_v13_game_passes.ts`, `20261108_142916_v30_member_points.ts`, `20261007_004153_v14_menu_choices.ts`, `20261013_041522_v17_tasks_key.ts`, `20261005_022113_v10_about_faq.ts`, `20261013_041521_v16_staff_notes.ts`, `20261016_150125_v20_voice_listens.ts`, `20261017_080213_v21_home_instagram.ts`, `20261017_162618_v22_track_duration.ts`, `20260929_223055_initial.ts`, `20261017_221037_v22_instagram_abicafebar.ts`, `20261003_212156_v6_home_sections.ts`, `20261031_015029_v26a_cup_ingredients.ts`, `migrations/index.ts`, `20261101_002200_v27_cafe_tables.ts`, `menu/queries.ts`, `20261031_015100_v26_cup_layers.ts`, `20261108_151803_v31_member_links.ts`, `web/package.json`, `20261108_164101_v32_seen_tier.ts`, `calls.ts`, `Insights.tsx`, `payload.config.ts`, `20261004_151351_v7_voice_photos.ts`, `seed.ts`, `watch.ts`, `20261002_131854_v4_counter_rooms.ts`, `card.ts`?**

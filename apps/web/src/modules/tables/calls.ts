@@ -20,8 +20,8 @@ const UNANSWERED_MS = 4 * 60_000
 const OPEN_MS = 30 * 60_000
 /** the guest keeps seeing «داره میاد» this long */
 const COMING_MS = 15 * 60_000
-/** after someone said they were coming, the same reason can be called again only after this */
-const RECALL_MS = 3 * 60_000
+/** right after «دارم میام», the same reason waits this long: a double tap is not a new call */
+const RECALL_MS = 20_000
 
 interface Live {
   id: number
@@ -190,14 +190,21 @@ export async function staffCalls(staff: Staff): Promise<StaffCalls> {
   return { v, duty, calls }
 }
 
-export type PlaceResult = { ok: true; id: number } | { ok: false; error: 'busy' }
+export type PlaceResult = { ok: true; id: number } | { ok: false; error: 'busy' } | { ok: false; error: 'soon'; retryAfter: number }
 
-/** A call from a table. A second tap joins the call already ringing; `retry` rings anew after one that reached nobody. */
+/**
+ * A call from a table. A second tap joins the call already ringing; `retry` rings anew after one
+ * that reached nobody. Once someone has said they are coming the table can call again, for
+ * anything, after a moment.
+ */
 export function placeCall(table: { id: number; name: string }, reason: CallReason, retry: boolean): Promise<PlaceResult> {
   return alone<PlaceResult>(`t${table.id}:${reason}`, { ok: false, error: 'busy' }, async () => {
     const [list, duty] = await Promise.all([liveCalls(), dutyMap()])
     const now = Date.now()
-    const same = list.find((c) => c.tableId === table.id && c.reason === reason && (c.status === 'open' || now - (c.ackedAt ?? 0) < RECALL_MS))
+    const here = list.filter((c) => c.tableId === table.id && c.reason === reason)
+    const same = here.find((c) => c.status === 'open')
+    const taken = same ? undefined : here.find((c) => c.status === 'coming' && now - (c.ackedAt ?? 0) < RECALL_MS)
+    if (taken) return { ok: false, error: 'soon', retryAfter: Math.ceil((RECALL_MS - (now - (taken.ackedAt ?? 0))) / 1000) }
     const payload = await getPayloadClient()
     if (same) {
       const state = stateOf(same, duty, now)

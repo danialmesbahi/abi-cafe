@@ -21,5 +21,6 @@ export async function POST(req: Request) {
   const flood = rateLimit(`table-call:${sitting.id}`, 20, 600_000)
   if (!flood.ok) return json({ error: 'rate_limited', retryAfter: flood.retryAfter }, 429, { 'Retry-After': String(flood.retryAfter) })
   const placed = await placeCall(sitting, body.data.reason, !!body.data.retry)
-  return placed.ok ? json(placed) : json({ error: placed.error }, 409)
+  if (placed.ok) return json(placed)
+  return placed.error === 'soon' ? json(placed, 429, { 'Retry-After': String(placed.retryAfter) }) : json(placed, 409)
 }

@@ -67,6 +67,14 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
 
   await expect(guest.getByText(`${chosen.trim().split(/\s+/)[0]} داره میاد`)).toBeVisible({ timeout: 25_000 })
 
+  // the table can need someone again: the key is free once the call is answered, after a moment
+  await guest.getByRole('button', { name: 'حساب می‌خوام' }).click()
+  await expect(guest.getByText('همین الان یکی داره میاد')).toBeVisible()
+  await guest.waitForTimeout(21_000)
+  await guest.getByRole('button', { name: 'حساب می‌خوام' }).click()
+  await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
+  await expect(alert).toBeVisible({ timeout: 25_000 })
+
   // a reason nobody answers: the guest is told at once
   await guest.getByRole('button', { name: 'یه کاری داشتم' }).click()
   await expect(guest.getByText('زنگ به پیشخوان نرسید')).toBeVisible({ timeout: 25_000 })

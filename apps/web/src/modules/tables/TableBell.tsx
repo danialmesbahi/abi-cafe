@@ -132,7 +132,10 @@ export function TableBell({ keyClass }: { keyClass: string }) {
       if (res.status === 401) {
         noteSitting(0)
         setError('این یک ساعت تموم شده. برای صدا زدن، QR میز را دوباره اسکن کنید.')
-      } else if (res.status === 429) setError('چند بار پشت هم زنگ زدید. لطفاً کمی صبر کنید.')
+      } else if (res.status === 429) {
+        const why = (await res.json().catch(() => null)) as { error?: string } | null
+        setError(why?.error === 'soon' ? 'همین الان یکی داره میاد پیشتون. اگه باز کاری بود، چند ثانیه دیگه بزنید.' : 'چند بار پشت هم زنگ زدید. لطفاً کمی صبر کنید.')
+      }
       else if (!res.ok && res.status !== 409) setError('زنگ فرستاده نشد. لطفاً یه سر به پیشخوان بزنید.')
     } catch {
       setError('اینترنت گوشی وصل نیست، زنگ فرستاده نشد. لطفاً یه سر به پیشخوان بزنید.')
@@ -141,8 +144,9 @@ export function TableBell({ keyClass }: { keyClass: string }) {
   const cancel = (id: number) => void post('cancel', { id }).catch(() => undefined)
 
   if (!until) return null
-  const calls = view?.calls ?? []
-  const called = new Set(calls.map((c) => c.reason))
+  // the newest call of each reason; one that someone has answered leaves its key free to press again
+  const calls = [...new Map((view?.calls ?? []).map((c) => [c.reason, c])).values()]
+  const ringing = new Set(calls.filter((c) => c.state !== 'coming').map((c) => c.reason))
   const mood = calls.some((c) => c.state === 'unreached' || c.state === 'unanswered') ? 'failed' : calls.some((c) => c.state === 'ringing') ? 'ringing' : calls.some((c) => c.state === 'coming') ? 'coming' : undefined
 
   return (
@@ -183,7 +187,7 @@ export function TableBell({ keyClass }: { keyClass: string }) {
             </p>
           )}
           <div className={styles.reasons}>
-            {CALL_REASONS.filter((r) => !called.has(r.key)).map((r) => (
+            {CALL_REASONS.filter((r) => !ringing.has(r.key)).map((r) => (
               <button key={r.key} type="button" className="btn btn--cream" onClick={() => void call(r.key)}>
                 {r.label}
               </button>

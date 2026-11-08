@@ -71,7 +71,7 @@ export interface Line {
   points: number
 }
 
-const lineOf = (r: CardRules, tier: number) => [0, r.maddAt, r.toofanAt, r.omghAt][tier] ?? 0
+export const lineOf = (r: CardRules, tier: number) => [0, r.maddAt, r.toofanAt, r.omghAt][tier] ?? 0
 
 export function addDays(day: string, n: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
@@ -185,6 +185,40 @@ export function standingOf(all: readonly Line[], rules: CardRules, today: string
     next = { tier: tier + 1, left: Math.max(0, at - held), fraction: Math.min(1, Math.max(0, (held - from) / (at - from))) }
   }
   return { tier: seat ? NAHANG : tier, total, held, seat, next, drop }
+}
+
+/**
+ * How many more visits the next rank is, at this guest's own pace: the points of their visits in
+ * the window, per visit. Null until there are two visits to average (a guess from one bill is noise).
+ */
+export function paceOf(orders: readonly Line[], rules: Pick<CardRules, 'windowDays'>, today: string, left: number): { perVisit: number; visits: number } | null {
+  const after = addDays(today, -rules.windowDays)
+  const byDay = new Map<string, number>()
+  for (const l of orders) if (l.points > 0 && l.day > after && l.day <= today) byDay.set(l.day, (byDay.get(l.day) ?? 0) + l.points)
+  if (byDay.size < 2) return null
+  const perVisit = Math.round([...byDay.values()].reduce((a, b) => a + b, 0) / byDay.size)
+  if (perVisit <= 0) return null
+  return { perVisit, visits: Math.max(1, Math.ceil(left / perVisit)) }
+}
+
+/** What holds the card's rank through the month that is running, in one fact the page can say. */
+export type Keep =
+  | { kind: 'floor' }
+  | { kind: 'seat'; until: string }
+  | { kind: 'safe'; over: number }
+  | { kind: 'seen'; until: string }
+  | { kind: 'come'; by: string }
+
+export function keepOf(all: readonly Line[], rules: CardRules, standing: Pick<Standing, 'tier' | 'seat'>, today: string): Keep {
+  const first = firstOfNextMonth(today)
+  const lastDay = addDays(first, -1)
+  if (standing.seat) return { kind: 'seat', until: lastDay }
+  if (standing.tier <= 0) return { kind: 'floor' }
+  const lines = all.filter((l) => l.day <= today)
+  if (fallsOn(lines, rules, standing.tier, first)) return { kind: 'come', by: lastDay }
+  const atClose = pointsInWindow(lines, rules, lastDay)
+  const line = lineOf(rules, standing.tier)
+  return atClose >= line ? { kind: 'safe', over: atClose - line } : { kind: 'seen', until: lastDay }
 }
 
 /** This Jalali month so far: `orders` are the stamps of real bills, `lines` every live line. */

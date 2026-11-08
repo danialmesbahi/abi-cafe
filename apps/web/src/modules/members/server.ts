@@ -258,6 +258,12 @@ export async function setMarketing(memberId: number, on: boolean): Promise<void>
 }
 
 /** Ask for a printed card; asking again while one waits changes nothing. */
+/** The guest has seen where their card stands now: its moment is not shown again. */
+export async function markRankSeen(memberId: number, tier: number): Promise<void> {
+  const payload = await getPayloadClient()
+  await payload.update({ collection: 'members', id: memberId, data: { seenTier: tier }, depth: 0, overrideAccess: true })
+}
+
 export async function requestPrint(memberId: number): Promise<void> {
   const payload = await getPayloadClient()
   const { totalDocs } = await payload.count({ collection: 'member-print-requests', where: { and: [{ member: { equals: memberId } }, { status: { equals: 'open' } }] }, overrideAccess: true })

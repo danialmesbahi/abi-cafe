@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
 import { passCode, passMatches, passSecondsLeft, passWindow } from '@/modules/members/pass'
-import { DEFAULT_RULES, NAHANG, addDays, cleanRules, dealSeats, earnedTier, monthStatus, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
+import { DEFAULT_RULES, NAHANG, addDays, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
 import { normalizePassCode, parseToman } from '@abi/contracts/members'
+import { relDay, weeksOf } from '@/modules/members/components/memberDates'
 
 const r = DEFAULT_RULES
 const j = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
@@ -152,5 +153,39 @@ describe('the code that changes every minute', () => {
   it('reads Persian digits from the cashier', () => {
     expect(normalizePassCode('۱۲۳ ۴۵۶')).toBe('123456')
     expect(normalizePassCode('12345')).toBeNull()
+  })
+})
+
+describe('what the page says about the road ahead', () => {
+  it('estimates visits only from two visits or more', () => {
+    expect(paceOf([{ day: '2026-11-01', points: 40 }], r, '2026-11-08', 100)).toBeNull()
+    expect(paceOf([{ day: '2026-11-01', points: 40 }, { day: '2026-11-03', points: 20 }], r, '2026-11-08', 100)).toEqual({ perVisit: 30, visits: 4 })
+  })
+  it('counts two bills of one day as one visit, and ignores what left the window', () => {
+    expect(paceOf([{ day: '2026-11-01', points: 10 }, { day: '2026-11-01', points: 30 }, { day: '2026-11-03', points: 40 }, { day: '2026-01-01', points: 900 }], r, '2026-11-08', 40)).toEqual({ perVisit: 40, visits: 1 })
+  })
+  it('says what holds the rank', () => {
+    const today = '2026-11-08'
+    expect(keepOf([], r, { tier: 0, seat: null }, today)).toEqual({ kind: 'floor' })
+    expect(keepOf([], r, { tier: 4, seat: 3 }, today).kind).toBe('seat')
+    expect(keepOf([{ day: '2026-11-01', points: 150 }], r, { tier: 1, seat: null }, today)).toEqual({ kind: 'safe', over: 50 })
+    expect(keepOf([{ day: '2026-11-01', points: 50 }], r, { tier: 1, seat: null }, today).kind).toBe('seen')
+    expect(keepOf([{ day: '2026-09-01', points: 50 }], r, { tier: 1, seat: null }, today)).toEqual({ kind: 'come', by: '2026-11-21' })
+  })
+})
+
+describe('dates a guest reads', () => {
+  it('speaks of the last week, and gives a date after it', () => {
+    expect(relDay('2026-11-08', '2026-11-08')).toBe('امروز')
+    expect(relDay('2026-11-07', '2026-11-08')).toBe('دیروز')
+    expect(relDay('2026-11-05', '2026-11-08')).toBe('۳ روز پیش')
+    expect(relDay('2026-10-20', '2026-11-08')).toBe('۲۸ مهر')
+    expect(relDay('2025-10-20', '2026-11-08')).toBe('۲۸ مهر ۱۴۰۴')
+  })
+  it('lays thirteen Saturday weeks that end with this one', () => {
+    const w = weeksOf('2026-11-08') // a Sunday
+    expect(w).toHaveLength(13)
+    expect(new Date(`${w[0]![0]}T00:00:00Z`).getUTCDay()).toBe(6)
+    expect(w[12]).toContain('2026-11-08')
   })
 })

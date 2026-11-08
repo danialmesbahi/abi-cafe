@@ -52,6 +52,8 @@ export const Members: CollectionConfig = {
     { name: 'consentVersion', type: 'text', admin: { readOnly: true } },
     { name: 'marketingOptIn', type: 'checkbox', defaultValue: false, label: { fa: 'پیامک خبری می‌خواهد', en: 'Marketing SMS' }, admin: { readOnly: true } },
     { name: 'lastSeenAt', type: 'date', index: true, label: { fa: 'آخرین بازدید', en: 'Last seen' }, admin: { readOnly: true } },
+    // the rank the guest last saw: one higher or lower now gets its moment, once, on any phone
+    { name: 'seenTier', type: 'number', defaultValue: 0, admin: { hidden: true }, access: { read: () => false, create: () => false, update: () => false } },
     { name: 'staffNote', type: 'textarea', maxLength: 500, label: { fa: 'یادداشت کارکنان', en: 'Staff note' } },
     // «عضو ۰۰۷»: handed out in order when the card is made
     { name: 'memberNo', type: 'number', unique: true, index: true, label: { fa: 'شماره عضویت', en: 'Member no.' }, admin: { readOnly: true }, access: { create: () => false, update: () => false } },

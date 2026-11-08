@@ -10,6 +10,7 @@ import { BASE, KEEPER, isOn } from './helpers'
 test.describe.configure({ mode: 'serial' })
 
 const axe = async (page: Page) => {
+  await page.waitForTimeout(700) // the page's own fade-in, read halfway, is not a contrast problem
   const results = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
@@ -39,14 +40,14 @@ async function getCard(page: Page, name: string) {
   await axe(page)
   await page.getByLabel('اسم روی کارت').fill(name)
   await page.getByRole('button', { name: 'کارتم را بساز' }).click()
-  await expect(page.getByRole('button', { name: 'نشان دادن کد کارت' })).toBeVisible()
+  await expect(page.getByRole('tablist')).toBeVisible()
 }
 
 async function readCode(page: Page) {
-  await page.getByRole('button', { name: 'نشان دادن کد کارت' }).click()
-  const digits = page.locator('[aria-live="polite"][dir="ltr"]')
-  await expect(digits).toHaveText(/^[۰-۹]{6}$/, { timeout: 15_000 })
-  return latin((await digits.textContent())!)
+  // the code is on the page already: nothing to press at the till
+  const digits = page.locator('[data-pass-code]').first()
+  await expect(digits).toHaveAttribute('data-pass-code', /^\d{6}$/, { timeout: 15_000 })
+  return (await digits.getAttribute('data-pass-code'))!
 }
 
 const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true })
@@ -71,7 +72,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(guest.getByRole('button', { name: 'درخواستت رسید' })).toBeDisabled()
 
   await signInStaff(staff)
-  await staff.goto('/counter/points', { waitUntil: 'networkidle' })
+  await staff.goto('/counter/points', { waitUntil: 'load' })
   await axe(staff)
   await staff.getByLabel('کد کارت مهمان').fill('000000')
   await expect(staff.getByRole('alert').first()).toContainText(/کد|کارت/)
@@ -85,9 +86,15 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   const spike = staff.locator('ol li').filter({ hasText: name }).first()
   await expect(spike).toContainText('+۳۲')
 
+  // the moment the cashier presses, the guest's page knows: the stamp lands, the words are read out
+  await expect(guest.getByText('مهر خورد')).toBeVisible({ timeout: 15_000 })
+  await expect(guest.locator('p[role="status"]')).toHaveText('۳۲ امتیاز به کارتت اضافه شد.')
+  await axe(guest)
+
   // undone from the toast: a new line in the ledger, the receipt stays on the spike, struck through
   await staff.getByRole('button', { name: 'برگردون' }).first().click()
   await expect(spike).toContainText('برگشت خورد')
+  await expect(guest.getByText('یک مهر برگشت خورد.')).toBeVisible({ timeout: 15_000 })
 
   // a fresh stamp on the same card, with the day's slot given back
   await staff.getByLabel('کد کارت مهمان').fill(code)
@@ -97,13 +104,22 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await staff.getByRole('button', { name: 'مهرش کن' }).click()
   await expect(staff.getByRole('status')).toContainText('کارتش شد «مد»')
 
+  // a new rank: the stamp first, then the old card turns into the new one, once
+  await expect(guest.getByText('مهر خورد')).toBeVisible({ timeout: 15_000 })
+  const rite = guest.getByRole('dialog', { name: 'کارتت مد شد' })
+  await expect(rite).toBeVisible({ timeout: 15_000 })
+  await expect(rite.getByRole('button', { name: 'ذخیره برای استوری' })).toBeVisible()
+  await axe(guest)
+  await Promise.all([guest.waitForResponse((r) => r.url().endsWith('/members/seen') && r.ok()), rite.getByRole('button', { name: 'باشه' }).click()])
+  await expect(rite).toBeHidden()
+
   // the print request reaches the room, and leaves it when done
-  await staff.reload({ waitUntil: 'networkidle' })
+  await staff.reload({ waitUntil: 'load' })
   await staff.getByRole('button', { name: `چاپ کارت ${name} انجام شد` }).click()
   await expect(staff.getByRole('button', { name: `چاپ کارت ${name} انجام شد` })).toHaveCount(0)
 
   // a game ticket claimed while signed in shows under «فعالیت»
-  await staff.goto('/counter/games', { waitUntil: 'networkidle' })
+  await staff.goto('/counter/games', { waitUntil: 'load' })
   await staff.getByRole('button', { name: /بلیت بده/ }).click()
   const ticket = staff.getByRole('dialog', { name: /بلیت نفر/ }).locator('p[dir="ltr"]')
   await expect(ticket).toHaveText(/[۰-۹]/, { timeout: 15_000 })
@@ -111,12 +127,27 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   expect(claim.ok()).toBe(true)
 
   // deep link, and every tab is clean
-  await guest.goto('/me?tab=points', { waitUntil: 'networkidle' })
+  await guest.goto('/me?tab=points', { waitUntil: 'load' })
   await expect(tab(guest, 'امتیاز')).toHaveAttribute('aria-selected', 'true')
-  await expect(guest.getByRole('tabpanel')).toContainText('۱۸۰ امتیاز تا «توفان»')
-  await expect(guest.getByRole('region', { name: 'تاریخچه' }).getByRole('listitem')).toHaveCount(1) // the undone stamp cancels out
-  await expect(guest.getByRole('region', { name: 'پله‌های کارت' }).getByText('الان اینجایی')).toBeVisible()
+  await expect(tab(guest, 'امتیاز')).toHaveAttribute('aria-selected', 'true')
+  await expect(guest.getByRole('dialog', { name: 'کارتت مد شد' })).toBeHidden() // seen once is seen
+  const history = guest.getByRole('region', { name: 'تاریخچه' })
+  await expect(history.locator('tr[data-line]')).toHaveCount(1) // the undone stamp cancels out
+  await expect(history.getByRole('columnheader', { name: 'امتیاز' })).toBeVisible()
+  await expect(guest.getByRole('region', { name: 'پله‌های کارت' }).locator('li[aria-current="step"]')).toContainText('مد')
+  await guest.setViewportSize({ width: 1280, height: 800 })
+  await expect(history.getByRole('cell', { name: '۱٬۲۰۰٬۰۰۰ تومان' })).toBeVisible()
   await axe(guest)
+  // a phone keeps the row short and opens its details on a tap
+  await guest.setViewportSize({ width: 390, height: 800 })
+  await expect(history.getByRole('columnheader', { name: 'مبلغ' })).toBeHidden()
+  await guest.getByRole('button', { name: /^جزئیات/ }).click()
+  await expect(history.locator('dl')).toContainText('۱٬۲۰۰٬۰۰۰ تومان')
+  await axe(guest)
+
+  await tab(guest, 'کارت').click()
+  await expect(guest.getByRole('region', { name: 'هدف بعدی' })).toContainText('۱۸۰ امتیاز تا توفان')
+  await tab(guest, 'امتیاز').click()
 
   // keyboard: left is next in a right-to-left row; the last tab comes back without the address
   await tab(guest, 'امتیاز').focus()
@@ -126,21 +157,25 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(guest.getByRole('tabpanel')).toContainText('بازی‌های آبی')
   await expect(guest.getByRole('tabpanel')).toContainText('هنوز با این کارت صدایی نگذاشته‌ای')
   await axe(guest)
-  await guest.goto('/me', { waitUntil: 'networkidle' })
+  await guest.goto('/me', { waitUntil: 'load' })
   await expect(tab(guest, 'فعالیت')).toHaveAttribute('aria-selected', 'true')
 
   // settings that really save
   await tab(guest, 'تنظیمات').click()
   await axe(guest)
+  await guest.getByRole('button', { name: 'ویرایش اسم' }).click()
   await guest.getByRole('tabpanel').getByLabel('اسم روی کارت').fill(`${name}ی`)
   await guest.getByRole('button', { name: 'ذخیره', exact: true }).click()
   await expect(guest.getByRole('heading', { level: 1, name: `${name}ی` })).toBeVisible()
-  await guest.getByRole('button', { name: 'عوض کردن چهره' }).click()
+  await guest.getByRole('button', { name: 'برگردون' }).click()
+  await expect(guest.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
   await axe(guest)
   await guest.getByRole('button', { name: 'کرک' }).click()
+  await expect(guest.getByRole('button', { name: 'کرک' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(guest.getByText('چهره‌ات عوض شد.')).toBeVisible()
   await guest.getByLabel('پیامک خبرهای آبی را می‌خواهم').check()
-  await expect(guest.getByRole('tabpanel').getByRole('status').last()).toHaveText('ذخیره شد.')
-  await guest.reload({ waitUntil: 'networkidle' })
+  await expect(guest.getByText('ذخیره شد.')).toBeVisible()
+  await guest.reload({ waitUntil: 'load' })
   await expect(guest.getByLabel('پیامک خبرهای آبی را می‌خواهم')).toBeChecked()
 
   await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
@@ -148,7 +183,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
   await guest.getByRole('button', { name: 'پاکش کن' }).click()
   await expect(guest.getByLabel('شماره موبایلت')).toBeVisible()
-  await guest.reload({ waitUntil: 'networkidle' })
+  await guest.reload({ waitUntil: 'load' })
   await expect(guest.getByLabel('شماره موبایلت')).toBeVisible()
   await guestCtx.close()
   await staffCtx.close()

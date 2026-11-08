@@ -983,6 +983,7 @@ export interface Member {
   consentVersion?: string | null;
   marketingOptIn?: boolean | null;
   lastSeenAt?: string | null;
+  seenTier?: number | null;
   staffNote?: string | null;
   memberNo?: number | null;
   codeSecret?: string | null;
@@ -2071,6 +2072,7 @@ export interface MembersSelect<T extends boolean = true> {
   consentVersion?: T;
   marketingOptIn?: T;
   lastSeenAt?: T;
+  seenTier?: T;
   staffNote?: T;
   memberNo?: T;
   codeSecret?: T;

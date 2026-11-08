@@ -680,17 +680,24 @@ Four materials, each with one job and one share of a screen:
   (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
   points live, the one cream key «مهرش کن». A rubber stamp comes down on the card, then the desk
   clears for the next guest. «قواعد کارت آبی» is a night sheet, only for the «تنظیمات» key.
-- **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`): nothing of its own but the site's: paper
-  with white cards (1.5px `--rule`), Lalezar for titles, `.btn` at its normal size, `.input`, `.check`,
-  `.notice`, `.eyebrow-chip`, the voices' segmented for the four tabs (کارت، امتیاز، فعالیت، تنظیمات;
-  `?tab=`, roving arrows, the last tab remembered) and the menu's sheet for choosing a face. A compact
-  white identity card stays above the tabs. The card itself is the rank's art (`/brand/cards/*.webp`);
-  the art keeps its logo top right and medallion top left, and the words sit low on the right in
-  container units (`CardFront`). A tap turns it over to a white back with the QR and six digits; each
-  face hides itself halfway through the turn, since Safari ignores `backface-visibility` in a button.
-  Numbers sit in cream cells, the way to the next rank is one thin line, ranks are a list with each
-  rank's small card. Signing in is the same family: a kicker, a Lalezar title, three dots and one
-  white card. What does not exist yet says «به‌زودی» and shows no sample data.
+- **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; مسیرها در `docs/profiles-plan-fa.md` §۹): paper with white
+  cards (1.5px `--rule`), Lalezar for titles and big numbers, the site's own controls. A phone is one column: who, the tabs, the
+  card and its code, then the tab. From 1024px two columns inside `.wrap`: a held side panel (about 380px, sticky under the header
+  and following its state) with who, the card and the code on every tab, and the tabs beside it. The tabs (کارت، امتیاز، فعالیت،
+  تنظیمات; `?tab=`, roving arrows, the last tab remembered) are the menu's own: a `.signboard` holding a navy track with a cream key
+  standing on it, held under the header. **The code is always up**: a white slip under the card (QR, six Persian digits three and
+  three, a ring for the minute that turns red for its last ten seconds, Wake Lock while it shows). The card's art keeps its logo top
+  right and medallion top left, the words low on the right in container units (`CardFront`); a tap turns it to a large QR, each face
+  hiding itself halfway through the turn since Safari ignores `backface-visibility` in a button. **The stamp's moment**
+  (`PassPanel`): while the code is up the page asks `/members/pulse` every few seconds; the counter's own rubber stamp comes down on
+  the card, the slip gives way to «مهر خورد» with the points counting up and the line filling, a short vibration, then calm (3.8s; no
+  motion with reduced motion). **A rank's moment** (`Ceremony`): once, on any phone (`seenTier`), a sheet where the old card turns into
+  the new one, one line, and a 9:16 story picture drawn in the browser from the card's art. A step down is one kind line, never a
+  sheet. Absence is one calm notice with a real date. The ladder is the five cards in a row with a marker where you stand; the history
+  a real table by Jalali month with each month's total (a phone keeps three columns and opens a row on a tap); dates are relative for a
+  week. A new card gets three steps and the ladder instead of zeroes. What does not exist yet is a dashed slot saying «به‌زودی», never
+  sample data. Settings save at once with «برگردون»: the name in place, the face from a grid of the café's drinks, a photo through a
+  round crop. Signing in is one sheet with three named steps, beside the card on a wide screen.
 - **«صفحه اول»** (`rooms/home/ShopWindow.tsx`, `PageMap.tsx`): laid out like «امروز», with nothing
   of its own but the counter's. The side that stays put is «نقشه صفحه»: the homepage from top to
   bottom as the side panel's navy rows (its place on a small tile, the section's name, who fills it as

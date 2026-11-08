@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
 import { toFaDigits } from '@/lib/persian'
 import type { MemberCard } from '../card'
+import { CardFront } from './CardFront'
 import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
 import { ProfileHome, type TabId } from './ProfileHome'
@@ -13,6 +14,8 @@ import s from './profile.module.css'
 /** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
 export function MyCard({ initial, card, startTab }: { initial: MemberView | null; card: MemberCard | null; startTab: TabId | null }) {
   const [member, setMember] = useState<MemberView | null>(initial)
+  // an old card signing in on a new phone goes straight home, and is told so
+  const [welcome, setWelcome] = useState(false)
   const turn = !member ? 'in' : !member.name ? 'name' : 'home'
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -21,30 +24,72 @@ export function MyCard({ initial, card, startTab }: { initial: MemberView | null
     setMember(m)
     announceCard()
   }
-  if (!member) return <SignIn onIn={done} />
+  if (!member)
+    return (
+      <SignIn
+        onIn={(m) => {
+          setWelcome(Boolean(m.name))
+          done(m)
+        }}
+      />
+    )
   if (!member.name)
     return (
       <Step at={2} title="اسمت روی کارت">
         <p className={s.fine}>این اسم و این چهره زیر صداهایت و سر میز بازی دیده می‌شود.</p>
-        <ProfileForm member={member} first onDone={done} />
+        <ProfileForm member={member} onDone={done} />
       </Step>
     )
-  return <ProfileHome member={member} initial={card} startTab={startTab} onSaved={done} onOut={() => done(null)} />
+  return <ProfileHome member={member} initial={card} startTab={startTab} welcome={welcome} onSaved={done} onOut={() => done(null)} />
 }
 
+const STEPS = ['شماره', 'کد', 'اسم']
+
+/** Signing in is one sheet: three named steps, and beside it on a wide screen what the card is. */
 function Step({ at, title, children }: { at: 0 | 1 | 2; title: string; children: React.ReactNode }) {
   return (
     <div className={s.signin}>
-      <header className={s.signinHead}>
-        <span className="kicker">کارت آبی</span>
-        <h1 className={`display ${s.title}`}>{title}</h1>
-        <ol className={s.steps} aria-label={`مرحله ${toFaDigits(at + 1)} از ۳`}>
-          {[0, 1, 2].map((i) => (
-            <li key={i} data-on={i === at || undefined} data-done={i < at || undefined} aria-current={i === at ? 'step' : undefined} />
-          ))}
+      <div className={s.signinSheet}>
+        <header className={s.signinHead}>
+          <span className="kicker">کارت آبی</span>
+          <h1 className={`display ${s.title}`}>{title}</h1>
+          <ol className={s.steps} aria-label={`مرحله ${toFaDigits(at + 1)} از ۳`}>
+            {STEPS.map((name, i) => (
+              <li key={name} data-on={i === at || undefined} data-done={i < at || undefined} aria-current={i === at ? 'step' : undefined}>
+                <i aria-hidden="true">{i < at ? '✓' : toFaDigits(i + 1)}</i>
+                <span>{name}</span>
+              </li>
+            ))}
+          </ol>
+        </header>
+        <div className={s.card}>{children}</div>
+      </div>
+      <aside className={s.signinSide} aria-label="کارت آبی چیست">
+        <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="440px" />
+        <ol className={s.teach}>
+          <li>
+            <i className={`display ${s.teachNo}`} aria-hidden="true">۱</i>
+            <span className={s.rowText}>
+              <b>کد را سر صندوق نشان بده</b>
+              <small>هر دقیقه یک کد تازه روی کارتت.</small>
+            </span>
+          </li>
+          <li>
+            <i className={`display ${s.teachNo}`} aria-hidden="true">۲</i>
+            <span className={s.rowText}>
+              <b>امتیاز بگیر</b>
+              <small>با هر خرید، مهر می‌خورد.</small>
+            </span>
+          </li>
+          <li>
+            <i className={`display ${s.teachNo}`} aria-hidden="true">۳</i>
+            <span className={s.rowText}>
+              <b>کارتت بالا می‌رود</b>
+              <small>از موج تا نهنگ.</small>
+            </span>
+          </li>
         </ol>
-      </header>
-      <div className={s.card}>{children}</div>
+      </aside>
     </div>
   )
 }
@@ -178,6 +223,7 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
               autoComplete="tel"
               dir="ltr"
               placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"
+              enterKeyHint="send"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               aria-invalid={Boolean(error) || undefined}

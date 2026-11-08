@@ -2,12 +2,12 @@ import 'server-only'
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import { sql } from '@payloadcms/db-postgres'
 import QRCode from 'qrcode'
-import { JALALI_MONTHS } from '@/lib/jalali'
+import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { getPayloadClient } from '@/lib/payload'
 import { formatNumber } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { passCode, passMatches, passSecondsLeft, passWindow } from './pass'
-import { RANKS, cleanRules, dealSeats, monthStatus, seatWindow, standingOf, visitsOf, type CardRules, type Line, type Standing } from './ranks'
+import { RANKS, addDays, cleanRules, dealSeats, keepOf, monthStatus, paceOf, seatWindow, standingOf, visitsOf, type CardRules, type Keep, type Line, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -17,7 +17,7 @@ const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only
 
 type Row = Record<string, unknown>
 type Drizzle = { execute: (q: unknown) => Promise<{ rows: Row[] }> }
-type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; day: string; createdAt: string; reverses?: unknown; reversedBy?: unknown }
+type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; day: string; createdAt: string; staff?: unknown; reverses?: unknown; reversedBy?: unknown }
 
 export const newCodeSecret = () => randomBytes(24).toString('base64url')
 
@@ -79,6 +79,19 @@ export interface LedgerLine {
   reason: string
   amount: number | null
   at: string
+  /** the Tehran day it counts for */
+  day: string
+  /** who stamped it: a first name only */
+  staff: string | null
+}
+
+/** One Jalali month of the whole ledger, for the head of its part of the history. */
+export interface MonthTotal {
+  key: string
+  name: string
+  year: number
+  points: number
+  stamps: number
 }
 
 export const LEDGER_PAGE = 20
@@ -112,9 +125,20 @@ export interface MemberCard {
   ledger: { lines: LedgerLine[]; more: boolean }
   voices: ActivityLine[]
   games: ActivityLine[]
+  /** the Tehran day this was read, so relative dates agree between server and browser */
+  today: string
+  rules: Pick<CardRules, 'tomansPerPoint' | 'dailyStamps' | 'windowDays' | 'absenceDays'>
+  /** the next rank at this guest's own pace, once there are two visits to go by */
+  pace: { perVisit: number; visits: number } | null
+  keep: Keep
+  months: MonthTotal[]
+  /** the Tehran days with a bill in the last 13 weeks */
+  rhythm: string[]
+  /** the rank the guest was last shown (a higher or lower one now gets its moment) */
+  seen: number
 }
 
-type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null }
+type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null }
 
 async function cardFields(memberId: number): Promise<CardFields> {
   const payload = await getPayloadClient()
@@ -125,7 +149,16 @@ async function cardFields(memberId: number): Promise<CardFields> {
   return (await withNumber((no) => payload.update({ collection: 'members', id: memberId, data: data(no), depth: 0, overrideAccess: true }))) as unknown as CardFields
 }
 
-const lineView = (d: LedgerDoc): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt })
+const lineView = (d: LedgerDoc, staff: Map<number, string>): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt, day: d.day, staff: typeof d.staff === 'number' ? (staff.get(d.staff) ?? null) : null })
+
+/** The first names of whoever stamped these lines: all a guest needs to see of a colleague. */
+async function staffNames(docs: LedgerDoc[]): Promise<Map<number, string>> {
+  const ids = [...new Set(docs.map((d) => d.staff).filter((s): s is number => typeof s === 'number'))]
+  if (!ids.length) return new Map()
+  const payload = await getPayloadClient()
+  const { docs: people } = await payload.find({ collection: 'users', where: { id: { in: ids } }, pagination: false, limit: ids.length, depth: 0, overrideAccess: true })
+  return new Map(people.map((u) => [u.id as number, String((u as { name?: string | null }).name ?? '').trim().split(/\s+/)[0] ?? '']))
+}
 
 /** One page of the ledger, newest first (a stamp undone and its undoing are left out). */
 export async function ledgerPage(memberId: number, page: number): Promise<{ lines: LedgerLine[]; more: boolean }> {
@@ -139,7 +172,30 @@ export async function ledgerPage(memberId: number, page: number): Promise<{ line
     depth: 0,
     overrideAccess: true,
   })
-  return { lines: (res.docs as unknown as LedgerDoc[]).map(lineView), more: res.hasNextPage }
+  const docs = res.docs as unknown as LedgerDoc[]
+  const staff = await staffNames(docs)
+  return { lines: docs.map((d) => lineView(d, staff)), more: res.hasNextPage }
+}
+
+/** The newest line of the ledger, stamped or undone: all a page waiting at the till has to ask. */
+export async function latestLine(memberId: number): Promise<{ id: number; points: number; undone: boolean } | null> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({ collection: 'member-points', where: { member: { equals: memberId } }, sort: '-createdAt', limit: 1, pagination: false, depth: 0, overrideAccess: true })
+  const d = docs[0] as unknown as LedgerDoc | undefined
+  return d ? { id: d.id, points: d.points, undone: Boolean(d.reverses) } : null
+}
+
+function monthsOf(live: LedgerDoc[]): MonthTotal[] {
+  const out = new Map<string, MonthTotal>()
+  for (const d of live) {
+    const j = toJalali(d.day)
+    const key = `${j.jy}-${j.jm}`
+    const m = out.get(key) ?? { key, name: JALALI_MONTHS[j.jm - 1]!, year: j.jy, points: 0, stamps: 0 }
+    m.points += d.points
+    if (d.reason === 'order') m.stamps++
+    out.set(key, m)
+  }
+  return [...out.values()]
 }
 
 const VOICE_NOTE: Record<string, string> = { pending: 'منتظر شنیدن کافه', approved: 'روی نوارهای آبی', featured: 'برگزیده آبی', hidden: 'پنهان شده', rejected: 'منتشر نشد' }
@@ -187,6 +243,13 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     ladder: ladderOf(standing.tier, rules),
     ledger,
     ...activity,
+    today,
+    rules: { tomansPerPoint: rules.tomansPerPoint, dailyStamps: rules.dailyStamps, windowDays: rules.windowDays, absenceDays: rules.absenceDays },
+    pace: standing.next ? paceOf(orders, rules, today, standing.next.left) : null,
+    keep: keepOf(linesOf(live), rules, standing, today),
+    months: monthsOf(live),
+    rhythm: [...new Set(orders.filter((l) => l.points > 0 && l.day > addDays(today, -91)).map((l) => l.day))],
+    seen: fields.seenTier ?? 0,
   }
 }
 

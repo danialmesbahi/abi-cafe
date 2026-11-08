@@ -1,0 +1,232 @@
+'use client'
+
+import { NAME_MAX, type AvatarSlug } from '@abi/contracts/games'
+import type { MemberView } from '@abi/contracts/members'
+import Link from 'next/link'
+import { useCallback, useRef, useState } from 'react'
+import { toFaDigits } from '@/lib/persian'
+import type { MemberCard } from '../card'
+import { FaceGrid, sendProfile } from './ProfileForm'
+import { PhotoCrop } from './PhotoCrop'
+import { Section } from './ProfileParts'
+import s from './profile.module.css'
+
+type Toast = { say: (text: string, undo?: () => void) => void; fail: (text: string) => void }
+
+/** The name, written where it stands: Enter keeps it, Esc leaves it. */
+function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promise<string | null> }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(name)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const open = useRef<HTMLButtonElement>(null)
+
+  function close() {
+    setEditing(false)
+    setError(null)
+    requestAnimationFrame(() => open.current?.focus())
+  }
+  async function keep(e: React.FormEvent) {
+    e.preventDefault()
+    const n = draft.trim()
+    if (n === name) return close()
+    if (n.length < 2) return setError('یک اسم دو حرفی یا بیشتر.')
+    setBusy(true)
+    const bad = await onSave(n)
+    setBusy(false)
+    if (bad) setError(bad)
+    else close()
+  }
+
+  if (!editing)
+    return (
+      <div className={s.nameRow}>
+        <span className={s.rowText}>
+          <small>اسم روی کارت</small>
+          <b>{name}</b>
+        </span>
+        <button
+          ref={open}
+          type="button"
+          className="btn btn--ghost"
+          aria-label="ویرایش اسم"
+          onClick={() => {
+            setDraft(name)
+            setEditing(true)
+          }}
+        >
+          ویرایش
+        </button>
+      </div>
+    )
+  return (
+    <form className={s.form} onSubmit={keep} noValidate>
+      <div className="field">
+        <label htmlFor="card-name">اسم روی کارت</label>
+        <input
+          id="card-name"
+          className="input"
+          autoFocus
+          maxLength={NAME_MAX}
+          autoComplete="nickname"
+          enterKeyHint="done"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              close()
+            }
+          }}
+          aria-describedby="card-name-error"
+        />
+      </div>
+      <div id="card-name-error" role="alert">
+        {error && <p className="notice notice--error">{error}</p>}
+      </div>
+      <div className={s.keys}>
+        <button type="submit" className="btn" disabled={busy}>
+          {busy ? 'در حال ذخیره…' : 'ذخیره'}
+        </button>
+        <button type="button" className="btn btn--ghost" onClick={close}>
+          انصراف
+        </button>
+      </div>
+    </form>
+  )
+}
+
+export function TabSettings({ member, card, toast, onSaved, onOut }: { member: MemberView; card: MemberCard; toast: Toast; onSaved: (m: MemberView) => void; onOut: () => void }) {
+  const [marketing, setMarketing] = useState(card.marketing)
+  const [cropping, setCropping] = useState<File | null>(null)
+  const [tearing, setTearing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [outBad, setOutBad] = useState(false)
+  const stopCrop = useCallback(() => setCropping(null), [])
+  const badCrop = useCallback(() => {
+    setCropping(null)
+    toast.fail('این عکس باز نشد. یک عکس دیگر امتحان کن.')
+  }, [toast])
+
+  /** Saves at once and offers the way back: the old photo is fetched first so «برگردون» can restore it. */
+  async function commit(change: { name?: string; avatar?: string; photo?: Blob | null }, said: string): Promise<string | null> {
+    const was = member
+    let oldPhoto: Blob | null = null
+    if (change.photo !== undefined && was.photo) oldPhoto = await fetch(was.photo).then((r) => (r.ok ? r.blob() : null)).catch(() => null)
+    try {
+      const next = await sendProfile({ name: change.name ?? was.name, avatar: change.avatar ?? was.avatar, ...(change.photo !== undefined ? { photo: change.photo } : {}) })
+      onSaved(next)
+      toast.say(said, () => {
+        const back = { name: was.name, avatar: was.avatar, ...(change.photo !== undefined ? { photo: oldPhoto } : {}) }
+        sendProfile(back)
+          .then(onSaved)
+          .catch((e: Error) => toast.fail(e.message))
+      })
+      return null
+    } catch (e) {
+      return (e as Error).message
+    }
+  }
+  const quietly = (p: Promise<string | null>) => void p.then((bad) => bad && toast.fail(bad))
+
+  async function toggle(on: boolean) {
+    setMarketing(on)
+    const res = await fetch('/api/public/members/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ marketing: on }) }).catch(() => null)
+    if (res?.ok) toast.say('ذخیره شد.')
+    else {
+      setMarketing(!on)
+      toast.fail('نشد. دوباره امتحان کن.')
+    }
+  }
+  async function leave(how: 'out' | 'tear') {
+    setBusy(true)
+    setOutBad(false)
+    try {
+      const res = how === 'out' ? await fetch('/api/public/members/logout', { method: 'POST' }) : await fetch('/api/public/members/me', { method: 'DELETE' })
+      if (res.ok) onOut()
+      else setOutBad(true)
+    } catch {
+      setOutBad(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className={`${s.tabBody} ${s.settings}`}>
+      <Section title="اسم و چهره">
+        <NameRow name={member.name} onSave={(name) => commit({ name }, 'اسمت عوض شد.')} />
+        <div className={s.hair} />
+        <FaceGrid
+          avatar={member.avatar}
+          hasPhoto={Boolean(member.photo)}
+          photoUrl={member.photo}
+          onAvatar={(a: AvatarSlug) => quietly(commit({ avatar: a, ...(member.photo ? { photo: null } : {}) }, 'چهره‌ات عوض شد.'))}
+          onFile={setCropping}
+          onNoPhoto={() => quietly(commit({ photo: null }, 'عکس برداشته شد.'))}
+        />
+        {cropping && (
+          <PhotoCrop
+            file={cropping}
+            onCancel={stopCrop}
+            onBad={badCrop}
+            onDone={(blob) => {
+              setCropping(null)
+              quietly(commit({ photo: blob }, 'عکست گذاشته شد.'))
+            }}
+          />
+        )}
+      </Section>
+      <div className={s.settingsSide}>
+        <Section title="حساب">
+          <div className={s.stack}>
+            <div className={s.nameRow}>
+              <span className={s.rowText}>
+                <small>شماره موبایل</small>
+                <b className="num" dir="ltr">
+                  {toFaDigits(card.phone)}
+                </b>
+              </span>
+            </div>
+            <label className="check">
+              <input type="checkbox" checked={marketing} onChange={(e) => void toggle(e.target.checked)} />
+              <span>پیامک خبرهای آبی را می‌خواهم</span>
+            </label>
+            <p>
+              <Link href="/privacy" className="link-ink">
+                حریم خصوصی آبی
+              </Link>
+            </p>
+            <div className={s.keys}>
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => void leave('out')}>
+                خروج از این گوشی
+              </button>
+            </div>
+          </div>
+        </Section>
+        <Section title="پاک کردن حساب">
+          {tearing ? (
+            <div className="notice notice--error" role="group" aria-label="پاک کردن حساب">
+              <p>کارت، شماره، عکس و امتیازهایت پاک می‌شود و برنمی‌گردد. صداهایت می‌مانند، بی‌نام.</p>
+              <div className={s.keys}>
+                <button type="button" className="btn btn--red" disabled={busy} onClick={() => void leave('tear')}>
+                  پاکش کن
+                </button>
+                <button type="button" className="btn btn--ghost" onClick={() => setTearing(false)}>
+                  نه، بماند
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className={s.meta}>کارت و امتیازها برای همیشه پاک می‌شود.</p>
+              <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setTearing(true)}>
+                پاک کردن حساب
+              </button>
+            </>
+          )}
+          {outBad && <p className="notice notice--error">نشد. دوباره امتحان کن.</p>}
+        </Section>
+      </div>
+    </div>
+  )
+}

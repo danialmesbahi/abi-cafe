@@ -1,0 +1,86 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { adminApi, BASE, KEEPER } from './helpers'
+
+/** «صدا زدن»: a guest calls from a table's QR, the counter hears it and answers. */
+
+async function signIn(page: Page) {
+  await page.goto('/counter/login', { waitUntil: 'networkidle' })
+  await page.getByLabel('نام کاربری').fill(KEEPER.id)
+  await page.getByLabel('رمز', { exact: true }).fill(KEEPER.password)
+  await page.getByRole('button', { name: 'ورود' }).click()
+  await expect(page).not.toHaveURL(/\/counter\/login$/, { timeout: 15_000 })
+}
+
+/** The room's key, pressed until the page has come alive under the finger. */
+async function openDuties(page: Page, sheet: Locator) {
+  await expect(async () => {
+    await page.getByRole('button', { name: 'زنگ میزها: کی جواب می‌دهد؟' }).click({ timeout: 3000 })
+    await expect(sheet).toBeVisible({ timeout: 1500 })
+  }).toPass({ timeout: 30_000 })
+}
+
+test.describe.configure({ mode: 'serial' })
+test.skip(({ browserName }) => browserName !== 'chromium', 'one browser is enough')
+
+test('a call rings at the counter, and «دارم میام» reaches the guest', async ({ browser }) => {
+  test.setTimeout(150_000)
+  const api = await adminApi()
+  const code = `calltest${Date.now().toString(36)}`
+  const made = await api.post('/api/cafe-tables', { data: { name: `میز تست ${code.slice(-4)}`, code, status: 'active' } })
+  expect(made.ok()).toBeTruthy()
+  const tableId = (await made.json()).doc.id as number
+
+  const staffCtx = await browser.newContext({ baseURL: BASE })
+  const staff = await staffCtx.newPage()
+  await signIn(staff)
+  await staff.goto('/counter/tables', { waitUntil: 'domcontentloaded' })
+  await expect(staff.getByRole('button', { name: 'زنگ میزها: کی جواب می‌دهد؟' })).toBeVisible({ timeout: 30_000 })
+
+  // the keeper answers «حساب»
+  const bill = staff.getByRole('group', { name: 'حساب می‌خوام' })
+  await openDuties(staff, bill)
+  const myName = (await (await api.get('/api/users/me')).json()).user.name as string
+  const me = bill.getByRole('button', { name: myName, exact: true })
+  await me.scrollIntoViewIfNeeded()
+  if ((await me.getAttribute('aria-pressed')) !== 'true') await me.click()
+  await expect(me).toHaveAttribute('aria-pressed', 'true')
+  const chosen = await me.innerText()
+  // a device learns it is on duty on its next look; loading the page again is that look
+  await staff.goto('/counter/today', { waitUntil: 'domcontentloaded' })
+  await staff.waitForResponse((r) => r.url().includes('/api/counter/calls'), { timeout: 30_000 })
+
+  const guestCtx = await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 780 }, hasTouch: true })
+  const guest = await guestCtx.newPage()
+  await guest.goto(`/m/${code}`, { waitUntil: 'domcontentloaded' })
+  const bell = guest.getByRole('button', { name: 'صدا زدن از میز' })
+  await expect(bell).toBeVisible({ timeout: 30_000 })
+  await bell.click()
+  await guest.getByRole('button', { name: 'حساب می‌خوام' }).click()
+  await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
+
+  // the counter, on any page
+  const alert = staff.getByRole('alert').filter({ hasText: code.slice(-4) })
+  await expect(alert).toBeVisible({ timeout: 25_000 })
+  await expect(alert).toContainText('حساب می‌خواد')
+  await alert.getByRole('button', { name: 'دارم میام' }).click()
+  await expect(alert).toBeHidden({ timeout: 10_000 })
+
+  await expect(guest.getByText(`${chosen.trim().split(/\s+/)[0]} داره میاد`)).toBeVisible({ timeout: 25_000 })
+
+  // a reason nobody answers: the guest is told at once
+  await guest.getByRole('button', { name: 'یه کاری داشتم' }).click()
+  await expect(guest.getByText('زنگ به پیشخوان نرسید')).toBeVisible({ timeout: 25_000 })
+  await expect(guest.getByRole('button', { name: 'دوباره زنگ بزن' })).toBeVisible()
+
+  // leave the keeper off duty: the other counter tests wait for a quiet network
+  await staff.goto('/counter/tables', { waitUntil: 'domcontentloaded' })
+  await openDuties(staff, bill)
+  const mine = staff.getByRole('group', { name: 'حساب می‌خوام' }).getByRole('button', { name: myName, exact: true })
+  await mine.click()
+  await expect(mine).toHaveAttribute('aria-pressed', 'false')
+
+  await guestCtx.close()
+  await staffCtx.close()
+  await api.patch(`/api/cafe-tables/${tableId}`, { data: { status: 'blocked' } })
+  await api.dispose()
+})

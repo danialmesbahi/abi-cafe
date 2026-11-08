@@ -37,6 +37,7 @@ import * as migration_20261108_142916_v30_member_points from './20261108_142916_
 import * as migration_20261108_142917_v30a_points_key from './20261108_142917_v30a_points_key';
 import * as migration_20261108_151803_v31_member_links from './20261108_151803_v31_member_links';
 import * as migration_20261108_164101_v32_seen_tier from './20261108_164101_v32_seen_tier';
+import * as migration_20261108_170451_v33_table_calls from './20261108_170451_v33_table_calls';
 
 export const migrations = [
   {
@@ -232,6 +233,11 @@ export const migrations = [
   {
     up: migration_20261108_164101_v32_seen_tier.up,
     down: migration_20261108_164101_v32_seen_tier.down,
-    name: '20261108_164101_v32_seen_tier'
+    name: '20261108_164101_v32_seen_tier',
+  },
+  {
+    up: migration_20261108_170451_v33_table_calls.up,
+    down: migration_20261108_170451_v33_table_calls.down,
+    name: '20261108_170451_v33_table_calls'
   },
 ];

@@ -61,6 +61,18 @@ export function verifyFormToken(
   return { ok: true }
 }
 
+/** A value only this server can have written (a guest's table cookie). */
+export const sealValue = (value: string) => `${b64(value)}.${sign(b64(value))}`
+
+export function openSeal(sealed: string | undefined): string | null {
+  const [payload, sig] = (sealed ?? '').split('.')
+  if (!payload || !sig) return null
+  const expected = Buffer.from(sign(payload))
+  const given = Buffer.from(sig)
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
+  return Buffer.from(payload, 'base64url').toString()
+}
+
 /* ---------------------------------------------------------------- rate limit */
 
 /**

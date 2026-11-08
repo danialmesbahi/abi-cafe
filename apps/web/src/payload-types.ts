@@ -95,6 +95,8 @@ export interface Config {
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'cafe-tables': CafeTable;
+    'table-calls': TableCall;
+    'call-duties': CallDuty;
     'engine-log': EngineLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -132,6 +134,8 @@ export interface Config {
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'cafe-tables': CafeTablesSelect<false> | CafeTablesSelect<true>;
+    'table-calls': TableCallsSelect<false> | TableCallsSelect<true>;
+    'call-duties': CallDutiesSelect<false> | CallDutiesSelect<true>;
     'engine-log': EngineLogSelect<false> | EngineLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -1193,6 +1197,33 @@ export interface CafeTable {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "table-calls".
+ */
+export interface TableCall {
+  id: number;
+  table: number | CafeTable;
+  tableName: string;
+  reason: 'order' | 'bill' | 'water' | 'other';
+  status: 'open' | 'coming' | 'canceled';
+  ackedBy?: (number | null) | User;
+  ackedName?: string | null;
+  ackedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "call-duties".
+ */
+export interface CallDuty {
+  id: number;
+  reason: 'order' | 'bill' | 'water' | 'other';
+  staff?: (number | User)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "engine-log".
  */
 export interface EngineLog {
@@ -1443,6 +1474,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cafe-tables';
         value: number | CafeTable;
+      } | null)
+    | ({
+        relationTo: 'table-calls';
+        value: number | TableCall;
+      } | null)
+    | ({
+        relationTo: 'call-duties';
+        value: number | CallDuty;
       } | null)
     | ({
         relationTo: 'engine-log';
@@ -2218,6 +2257,31 @@ export interface CafeTablesSelect<T extends boolean = true> {
   code?: T;
   status?: T;
   blockedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "table-calls_select".
+ */
+export interface TableCallsSelect<T extends boolean = true> {
+  table?: T;
+  tableName?: T;
+  reason?: T;
+  status?: T;
+  ackedBy?: T;
+  ackedName?: T;
+  ackedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "call-duties_select".
+ */
+export interface CallDutiesSelect<T extends boolean = true> {
+  reason?: T;
+  staff?: T;
   updatedAt?: T;
   createdAt?: T;
 }

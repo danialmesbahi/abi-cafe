@@ -163,6 +163,14 @@ Guests who ordered play together in real time: دوز now; منچ, تخته‌ن
 - Run it with `npm run games` (dev, reads `apps/web/.env`); `preview:main` and the Playwright
   config start it too; in production it is the Dockerfile's `games` target.
 
+## Calling from a table («صدا زدن»)
+
+Scanning a table's QR (`/m/<code>`) opens an hour's sitting: a signed cookie sent only to `/api/public/table/*`, so the pages the CDN keeps never carry it. A guest calls for one of four fixed reasons (`modules/tables/limits.ts`); the people who answer each reason are set in «میزها و QR» (`call-duties`). The calls are rows in `table-calls`, and they end by age, never by a cron.
+
+Live delivery is `modules/tables/calls.ts`: one version number and its waiters on `globalThis` (one web process, as `lib/live.ts`). Phones hold a plain long ask of at most 20 s, answered the moment anything moves, so it crosses Arvan and the proxies untouched and heals itself by asking again. Only staff on duty hold one; others look in every 20 s (a held request would keep e2e's `networkidle` waiting forever). A staff device reports the calls on its screen (`heard`), which is what tells the guest the bell really reached someone: otherwise the guest is told it did not get through after 10 s.
+
+Sound: `CallAlerts.tsx` plays a chime and two pre-made clips (`public/brand/calls/v1`, `scripts/call-voices.mjs`, Gemini TTS, table numbers 1 to 40 and one line per reason). `/brand` is cached for a year, so changed clips need a new folder. A browser sounds only with the page open and after one touch; there is no push to a locked phone.
+
 ## Security summary
 
 CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone self only);

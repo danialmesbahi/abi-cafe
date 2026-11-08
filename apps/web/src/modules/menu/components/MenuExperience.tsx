@@ -21,6 +21,7 @@ import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranM
 import type { Meal } from '../constants'
 import { MealGlyph } from './MealGlyph'
 import { pushPopupStep } from './popupStep'
+import { TableBell } from '@/modules/tables/TableBell'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, type TrayStock } from './trayStore'
@@ -1105,6 +1106,7 @@ export function MenuExperience({
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} />
+          <TableBell keyClass={styles.dockKey} />
           {hasAnyItems && (
             <button
               type="button"

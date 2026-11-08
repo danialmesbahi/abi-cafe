@@ -21,6 +21,7 @@ import { AnalyticsEvents } from './modules/analytics/collections/AnalyticsEvents
 import { Posts } from './modules/content/collections/Posts'
 import { GamePasses } from './modules/games/collections/GamePasses'
 import { CafeTables } from './modules/tables/collections/CafeTables'
+import { CallDuties, TableCalls } from './modules/tables/collections/TableCalls'
 import { CardRulesGlobal, memberCollections } from './modules/members/collections'
 import { Authors, JournalCategories, Tags } from './modules/content/collections/Taxonomy'
 import { AuditLog } from './modules/identity/collections/AuditLog'
@@ -129,6 +130,8 @@ export default buildConfig({
     // analytics
     AnalyticsEvents,
     CafeTables,
+    TableCalls,
+    CallDuties,
     // «موتورخانه» (the developer's switches; closed to everyone through Payload)
     EngineLog,
   ],

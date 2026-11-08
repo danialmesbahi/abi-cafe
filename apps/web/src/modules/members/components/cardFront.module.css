@@ -5,7 +5,7 @@
   container-type: inline-size;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: 4.2cqw;
+  border-radius: 4.2% / 6.3%; /* a container's own size can't use its own cqw */
   background: var(--night);
   isolation: isolate;
 }

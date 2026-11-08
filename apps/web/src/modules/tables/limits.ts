@@ -24,6 +24,7 @@ export const CALL_REASONS = [
   { key: 'bill', label: 'حساب می‌خوام', line: 'حساب می‌خواد' },
   { key: 'water', label: 'آب یا دستمال', line: 'آب یا دستمال می‌خواد' },
   { key: 'other', label: 'یه کاری داشتم', line: 'کارتون داره' },
+  { key: 'urgent', label: 'کار خیلی فوری', line: 'کار خیلی فوری داره' },
 ] as const
 export type CallReason = (typeof CALL_REASONS)[number]['key']
 export const CALL_REASON_KEYS = CALL_REASONS.map((r) => r.key) as CallReason[]
@@ -44,6 +45,8 @@ export interface GuestTable {
   table: string
   until: number
   calls: GuestCall[]
+  /** how long (ms) each reason's key still rests after its last press */
+  wait: Partial<Record<CallReason, number>>
 }
 
 export interface StaffCall {

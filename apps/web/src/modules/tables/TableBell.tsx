@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { closeIcon, useFold } from '@/modules/menu/components/popFold'
 import p from '@/modules/menu/components/popups.module.css'
+import { toFaDigits } from '@/lib/persian'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -16,13 +17,21 @@ const bellIcon = (
   </svg>
 )
 
-function Line({ call, onCancel, onRetry }: { call: GuestCall; onCancel: () => void; onRetry: () => void }) {
+function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; onEnd: () => void; onRetry: () => void }) {
   const r = CALL_REASON[call.reason]
+  const again = (
+    <button type="button" className="btn" disabled={left > 0} onClick={onRetry}>
+      دوباره زنگ بزن{left > 0 && <span className="num"> ({toFaDigits(left)})</span>}
+    </button>
+  )
   if (call.state === 'coming')
     return (
       <div className={styles.state} data-state="coming" role="status">
         <b>{call.who ? `${call.who} داره میاد` : 'الان میان پیشتون'}</b>
         <small>{r.label}</small>
+        <button type="button" className="btn" onClick={onEnd}>
+          اومد
+        </button>
       </div>
     )
   if (call.state === 'ringing')
@@ -30,18 +39,19 @@ function Line({ call, onCancel, onRetry }: { call: GuestCall; onCancel: () => vo
       <div className={styles.state} data-state="ringing" role="status">
         <b>داره زنگ می‌خوره…</b>
         <small>{r.label}</small>
-        <button type="button" className="btn btn--ghost" onClick={onCancel}>
-          منصرف شدم
-        </button>
+        <div className={styles.keys}>
+          {again}
+          <button type="button" className="btn btn--ghost" onClick={onEnd}>
+            منصرف شدم
+          </button>
+        </div>
       </div>
     )
   return (
     <div className={styles.state} data-state="failed" role="alert">
       <b>{call.state === 'unreached' ? 'زنگ به پیشخوان نرسید' : 'هنوز کسی جواب نداده'}</b>
       <small>لطفاً یه سر به پیشخوان بزنید، یا دوباره زنگ بزنید.</small>
-      <button type="button" className="btn" onClick={onRetry}>
-        دوباره زنگ بزن
-      </button>
+      {again}
     </div>
   )
 }
@@ -55,6 +65,16 @@ export function TableBell({ keyClass }: { keyClass: string }) {
   const [view, setView] = useState<GuestTable | null>(null)
   const [error, setError] = useState('')
   const [isOpen, setOpen] = useState(false)
+  // when each reason's key may be pressed again (this phone's clock); the seconds tick while any rests
+  const [rest, setRest] = useState<Partial<Record<CallReason, number>>>({})
+  const [now, setNow] = useState(0)
+  const resting = Object.values(rest).some((t) => (t ?? 0) > now)
+  useEffect(() => {
+    if (!resting) return
+    const t = setInterval(() => setNow(Date.now()), 500)
+    return () => clearInterval(t)
+  }, [resting])
+  const leftOf = (r: CallReason) => Math.max(0, Math.ceil(((rest[r] ?? 0) - now) / 1000))
   const ref = useRef<HTMLDialogElement>(null)
   const was = useRef<Map<number, GuestCall['state']>>(new Map())
   useFold(ref, isOpen)
@@ -101,6 +121,9 @@ export function TableBell({ keyClass }: { keyClass: string }) {
               navigator.vibrate?.(180)
             }
             setView(next)
+            const at = Date.now()
+            setNow(at)
+            setRest(Object.fromEntries(Object.entries(next.wait).map(([r, ms]) => [r, at + (ms ?? 0)])))
             setError('')
           } else await new Promise((r) => setTimeout(r, (pause = Math.min(pause * 2, 8000))))
         } catch {
@@ -127,6 +150,9 @@ export function TableBell({ keyClass }: { keyClass: string }) {
 
   const call = async (reason: CallReason, retry = false) => {
     setError('')
+    const at = Date.now()
+    setNow(at)
+    setRest((old) => ({ ...old, [reason]: at + 20_000 }))
     try {
       const res = await post('call', { reason, retry })
       if (res.status === 401) {
@@ -134,19 +160,20 @@ export function TableBell({ keyClass }: { keyClass: string }) {
         setError('این یک ساعت تموم شده. برای صدا زدن، QR میز را دوباره اسکن کنید.')
       } else if (res.status === 429) {
         const why = (await res.json().catch(() => null)) as { error?: string } | null
-        setError(why?.error === 'soon' ? 'همین الان یکی داره میاد پیشتون. اگه باز کاری بود، چند ثانیه دیگه بزنید.' : 'چند بار پشت هم زنگ زدید. لطفاً کمی صبر کنید.')
+        setError(why?.error === 'soon' ? 'چند ثانیه دیگه دوباره بزنید.' : 'چند بار پشت هم زنگ زدید. لطفاً کمی صبر کنید.')
       }
       else if (!res.ok && res.status !== 409) setError('زنگ فرستاده نشد. لطفاً یه سر به پیشخوان بزنید.')
     } catch {
       setError('اینترنت گوشی وصل نیست، زنگ فرستاده نشد. لطفاً یه سر به پیشخوان بزنید.')
     }
   }
-  const cancel = (id: number) => void post('cancel', { id }).catch(() => undefined)
+  const end = (id: number) => {
+    post('cancel', { id }).catch(() => setError('اینترنت گوشی وصل نیست. لطفاً دوباره بزنید.'))
+  }
 
   if (!until) return null
-  // the newest call of each reason; one that someone has answered leaves its key free to press again
-  const calls = [...new Map((view?.calls ?? []).map((c) => [c.reason, c])).values()]
-  const ringing = new Set(calls.filter((c) => c.state !== 'coming').map((c) => c.reason))
+  const calls = view?.calls ?? []
+  const called = new Set(calls.map((c) => c.reason))
   const mood = calls.some((c) => c.state === 'unreached' || c.state === 'unanswered') ? 'failed' : calls.some((c) => c.state === 'ringing') ? 'ringing' : calls.some((c) => c.state === 'coming') ? 'coming' : undefined
 
   return (
@@ -177,7 +204,7 @@ export function TableBell({ keyClass }: { keyClass: string }) {
           {calls.length > 0 && (
             <div className={styles.states}>
               {calls.map((c) => (
-                <Line key={c.id} call={c} onCancel={() => cancel(c.id)} onRetry={() => void call(c.reason, true)} />
+                <Line key={c.id} call={c} left={leftOf(c.reason)} onEnd={() => end(c.id)} onRetry={() => void call(c.reason, true)} />
               ))}
             </div>
           )}
@@ -187,11 +214,15 @@ export function TableBell({ keyClass }: { keyClass: string }) {
             </p>
           )}
           <div className={styles.reasons}>
-            {CALL_REASONS.filter((r) => !ringing.has(r.key)).map((r) => (
-              <button key={r.key} type="button" className="btn btn--cream" onClick={() => void call(r.key)}>
-                {r.label}
-              </button>
-            ))}
+            {CALL_REASONS.filter((r) => !called.has(r.key)).map((r) => {
+              const left = leftOf(r.key)
+              return (
+                <button key={r.key} type="button" className={`btn ${r.key === 'urgent' ? 'btn--red' : 'btn--cream'}`} disabled={left > 0} onClick={() => void call(r.key)}>
+                  {r.label}
+                  {left > 0 && <span className="num"> ({toFaDigits(left)})</span>}
+                </button>
+              )
+            })}
           </div>
         </div>
       </dialog>

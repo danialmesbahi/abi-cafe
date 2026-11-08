@@ -31,6 +31,7 @@ const takes = [
     ...tables(1, 20),
   ],
   tables(21, 40),
+  [{ id: 'reason-urgent', text: 'کار خیلی فوری داره' }],
 ]
 const only = process.env.TAKE ? [Number(process.env.TAKE)] : takes.map((_, i) => i)
 

@@ -8,7 +8,10 @@ import styles from './callalerts.module.css'
 
 /** Spoken clips, made ahead of time (scripts/call-voices.mjs). A clip that is missing is simply skipped. */
 const CLIPS = '/brand/calls/v1'
-const AGAIN_MS = 9000
+/** the quiet between rounds: a normal call waits, a very urgent one barely stops */
+const AGAIN_MS = 6000
+const URGENT_AGAIN_MS = 150
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 class Voice {
   ctx: AudioContext | null = null
@@ -53,6 +56,27 @@ class Voice {
     })
     return at + 0.6
   }
+  /** The siren of a very urgent call: quick, high, two alternating notes that cannot be mistaken for the chime. */
+  private alarm(at: number) {
+    const ctx = this.ctx!
+    const beep = 0.17
+    for (let i = 0; i < 8; i++) {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const start = at + i * beep
+      osc.type = 'square'
+      osc.frequency.value = i % 2 ? 740 : 1100
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.exponentialRampToValueAtTime(0.32, start + 0.012)
+      gain.gain.setValueAtTime(0.32, start + beep - 0.03)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + beep - 0.004)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(start)
+      osc.stop(start + beep)
+      this.live.push(osc)
+    }
+    return at + 8 * beep + 0.08
+  }
   stop() {
     for (const n of this.live) {
       try {
@@ -63,11 +87,13 @@ class Voice {
     }
     this.live = []
   }
+  /** Say a call; answers with how long it takes (ms). */
   async say(call: StaffCall) {
-    if (!this.ready) return
+    if (!this.ready) return 1000
     const ctx = this.ctx!
     const [table, line] = await Promise.all([this.clip(call.no ? `table-${call.no}` : 'table-any'), this.clip(`reason-${call.reason}`)])
-    let at = this.chime(ctx.currentTime + 0.03)
+    const from = ctx.currentTime
+    let at = call.reason === 'urgent' ? this.alarm(from + 0.03) : this.chime(from + 0.03)
     for (const buffer of [table, line]) {
       if (!buffer) continue
       const src = ctx.createBufferSource()
@@ -77,6 +103,7 @@ class Voice {
       this.live.push(src)
       at += buffer.duration + 0.05
     }
+    return Math.ceil((at - from) * 1000)
   }
 }
 
@@ -180,19 +207,19 @@ export function CallAlerts() {
   useEffect(() => {
     const v = voice.current
     if (!sound || !v || !key) return
-    const round = () => {
-      setNow(Date.now())
-      void (async () => {
+    let on = true
+    void (async () => {
+      while (on) {
+        setNow(Date.now())
         for (const c of calls) {
-          await v.say(c)
-          await new Promise((r) => setTimeout(r, 2600))
+          if (!on) return
+          await sleep((await v.say(c)) + 300)
         }
-      })()
-    }
-    round()
-    const t = setInterval(round, Math.max(AGAIN_MS, calls.length * 3200))
+        await sleep(calls.some((c) => c.reason === 'urgent') ? URGENT_AGAIN_MS : AGAIN_MS)
+      }
+    })()
     return () => {
-      clearInterval(t)
+      on = false
       v.stop()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -234,7 +261,7 @@ export function CallAlerts() {
       )}
       <div role="alert" className={styles.calls}>
         {calls.slice(0, 3).map((c) => (
-          <div key={c.id} className={styles.call}>
+          <div key={c.id} className={styles.call} data-call data-urgent={c.reason === 'urgent' || undefined}>
             <div>
               <b className={styles.table}>{c.table}</b>
               <span>{CALL_REASON[c.reason].line}</span>

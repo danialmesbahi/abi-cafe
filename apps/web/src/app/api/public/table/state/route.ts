@@ -1,6 +1,6 @@
 import { json, rateLimit } from '@/lib/security'
 import { apiGate } from '@/modules/engine/server'
-import { callsVersion, tableCalls, waitForChange } from '@/modules/tables/calls'
+import { callsVersion, tableCalls, tableCooldowns, waitForChange } from '@/modules/tables/calls'
 import { currentSitting } from '@/modules/tables/sitting'
 
 export const dynamic = 'force-dynamic'
@@ -15,5 +15,5 @@ export async function GET(req: Request) {
   const since = Number(new URL(req.url).searchParams.get('v')) || 0
   await waitForChange(since, req.signal)
   const v = callsVersion()
-  return json({ v, table: sitting.name, until: sitting.until, calls: await tableCalls(sitting.id) })
+  return json({ v, table: sitting.name, until: sitting.until, calls: await tableCalls(sitting.id), wait: tableCooldowns(sitting.id) })
 }

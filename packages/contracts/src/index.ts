@@ -164,7 +164,7 @@ export type GuestNameInput = z.infer<typeof guestNameSchema>
 /** A guest's phone opens a sitting at the table whose QR it scanned. */
 export const tableOpenSchema = z.object({ code: z.string().regex(/^[a-z0-9-]{1,40}$/), token: z.string().min(10).max(400) })
 /** A guest calls the counter from their table (`retry`: the last try did not reach anyone). */
-export const tableCallSchema = z.object({ reason: z.enum(['order', 'bill', 'water', 'other']), retry: z.boolean().optional() })
+export const tableCallSchema = z.object({ reason: z.enum(['order', 'bill', 'water', 'other', 'urgent']), retry: z.boolean().optional() })
 export const tableCallCancelSchema = z.object({ id: z.number().int().positive() })
 
 /** «کارت آبی»: ask for a code. */

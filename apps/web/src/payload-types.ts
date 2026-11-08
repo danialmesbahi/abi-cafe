@@ -1203,7 +1203,7 @@ export interface TableCall {
   id: number;
   table: number | CafeTable;
   tableName: string;
-  reason: 'order' | 'bill' | 'water' | 'other';
+  reason: 'order' | 'bill' | 'water' | 'other' | 'urgent';
   status: 'open' | 'coming' | 'canceled';
   ackedBy?: (number | null) | User;
   ackedName?: string | null;
@@ -1217,7 +1217,7 @@ export interface TableCall {
  */
 export interface CallDuty {
   id: number;
-  reason: 'order' | 'bill' | 'water' | 'other';
+  reason: 'order' | 'bill' | 'water' | 'other' | 'urgent';
   staff?: (number | User)[] | null;
   updatedAt: string;
   createdAt: string;

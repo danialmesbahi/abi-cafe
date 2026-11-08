@@ -45,6 +45,9 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   if ((await me.getAttribute('aria-pressed')) !== 'true') await me.click()
   await expect(me).toHaveAttribute('aria-pressed', 'true')
   const chosen = await me.innerText()
+  const urgentDuty = staff.getByRole('group', { name: 'کار خیلی فوری' }).getByRole('button', { name: myName, exact: true })
+  if ((await urgentDuty.getAttribute('aria-pressed')) !== 'true') await urgentDuty.click()
+  await expect(urgentDuty).toHaveAttribute('aria-pressed', 'true')
   // a device learns it is on duty on its next look; loading the page again is that look
   await staff.goto('/counter/today', { waitUntil: 'domcontentloaded' })
   await staff.waitForResponse((r) => r.url().includes('/api/counter/calls'), { timeout: 30_000 })
@@ -59,7 +62,7 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
 
   // the counter, on any page
-  const alert = staff.getByRole('alert').filter({ hasText: code.slice(-4) })
+  const alert = staff.locator('[data-call]').filter({ hasText: code.slice(-4) })
   await expect(alert).toBeVisible({ timeout: 25_000 })
   await expect(alert).toContainText('حساب می‌خواد')
   await alert.getByRole('button', { name: 'دارم میام' }).click()
@@ -67,18 +70,39 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
 
   await expect(guest.getByText(`${chosen.trim().split(/\s+/)[0]} داره میاد`)).toBeVisible({ timeout: 25_000 })
 
-  // the table can need someone again: the key is free once the call is answered, after a moment
-  await guest.getByRole('button', { name: 'حساب می‌خوام' }).click()
-  await expect(guest.getByText('همین الان یکی داره میاد')).toBeVisible()
-  await guest.waitForTimeout(21_000)
-  await guest.getByRole('button', { name: 'حساب می‌خوام' }).click()
+  // while someone is on the way the reason rests; «اومد» ends it and frees the key at once
+  await expect(guest.getByRole('button', { name: 'حساب می‌خوام' })).toBeHidden()
+  await guest.getByRole('button', { name: 'اومد', exact: true }).click()
+  const billKey = guest.getByRole('button', { name: 'حساب می‌خوام' })
+  await expect(billKey).toBeEnabled({ timeout: 10_000 })
+  await billKey.click()
   await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
   await expect(alert).toBeVisible({ timeout: 25_000 })
+
+  // still ringing and nobody took it: after 20 seconds the guest can ring again
+  const again = guest.getByRole('button', { name: /دوباره زنگ بزن/ })
+  await expect(again).toBeDisabled()
+  await expect(again).toBeEnabled({ timeout: 25_000 })
+  await again.click()
+  await expect(again).toBeDisabled()
+  await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
+  await expect(alert).toBeVisible({ timeout: 25_000 })
+
+  // very urgent: the alert stands apart until someone takes it
+  await guest.getByRole('button', { name: 'کار خیلی فوری' }).click()
+  const urgent = staff.locator('[data-urgent]')
+  await expect(urgent).toContainText('کار خیلی فوری داره', { timeout: 25_000 })
+  await urgent.getByRole('button', { name: 'دارم میام' }).click()
+  await expect(urgent).toBeHidden({ timeout: 10_000 })
+  await expect(guest.getByRole('button', { name: 'اومد', exact: true })).toBeVisible({ timeout: 25_000 })
 
   // a reason nobody answers: the guest is told at once
   await guest.getByRole('button', { name: 'یه کاری داشتم' }).click()
   await expect(guest.getByText('زنگ به پیشخوان نرسید')).toBeVisible({ timeout: 25_000 })
-  await expect(guest.getByRole('button', { name: 'دوباره زنگ بزن' })).toBeVisible()
+  await expect(guest.getByRole('button', { name: /دوباره زنگ بزن/ }).first()).toBeVisible()
+
+  await alert.getByRole('button', { name: 'دارم میام' }).click()
+  await expect(alert).toBeHidden({ timeout: 10_000 })
 
   // leave the keeper off duty: the other counter tests wait for a quiet network
   await staff.goto('/counter/tables', { waitUntil: 'domcontentloaded' })
@@ -86,6 +110,10 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   const mine = staff.getByRole('group', { name: 'حساب می‌خوام' }).getByRole('button', { name: myName, exact: true })
   await mine.click()
   await expect(mine).toHaveAttribute('aria-pressed', 'false')
+  const mineUrgent = staff.getByRole('group', { name: 'کار خیلی فوری' }).getByRole('button', { name: myName, exact: true })
+  await mineUrgent.click()
+  await expect(mineUrgent).toHaveAttribute('aria-pressed', 'false')
+  await staff.waitForTimeout(1500) // the keys answer at once; let the server catch up before the page closes
 
   await guestCtx.close()
   await staffCtx.close()

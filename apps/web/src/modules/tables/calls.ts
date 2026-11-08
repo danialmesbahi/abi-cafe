@@ -20,8 +20,8 @@ const UNANSWERED_MS = 4 * 60_000
 const OPEN_MS = 30 * 60_000
 /** the guest keeps seeing «داره میاد» this long */
 const COMING_MS = 15 * 60_000
-/** right after «دارم میام», the same reason waits this long: a double tap is not a new call */
-const RECALL_MS = 20_000
+/** a reason's key rests this long after every press */
+const COOLDOWN_MS = 20_000
 
 interface Live {
   id: number
@@ -39,12 +39,14 @@ interface Hub {
   seen: Map<number, number>
   heard: Map<number, number>
   busy: Set<string>
+  /** when each table last pressed each reason (`table:reason`) */
+  pressed: Map<string, number>
   calls: { v: number; until: number; list: Live[] } | null
   duty: { v: number; map: Map<CallReason, Set<number>> } | null
 }
-const KEY = Symbol.for('abi.tableCalls')
+const KEY = Symbol.for('abi.tableCalls.2')
 const g = globalThis as typeof globalThis & { [KEY]?: Hub }
-const hub = (): Hub => (g[KEY] ??= { v: Date.now(), waiters: new Set(), seen: new Map(), heard: new Map(), busy: new Set(), calls: null, duty: null })
+const hub = (): Hub => (g[KEY] ??= { v: Date.now(), waiters: new Set(), seen: new Map(), heard: new Map(), busy: new Set(), pressed: new Map(), calls: null, duty: null })
 
 export const callsVersion = () => hub().v
 
@@ -153,6 +155,17 @@ function stateOf(c: Live, duty: Map<CallReason, Set<number>>, now: number): Call
   return online && age < UNREACHED_MS ? 'ringing' : 'unreached'
 }
 
+/** How long each reason's key still rests at this table. */
+export function tableCooldowns(tableId: number): Partial<Record<CallReason, number>> {
+  const now = Date.now()
+  const wait: Partial<Record<CallReason, number>> = {}
+  for (const r of CALL_REASON_KEYS) {
+    const left = (hub().pressed.get(`${tableId}:${r}`) ?? 0) + COOLDOWN_MS - now
+    if (left > 0) wait[r] = left
+  }
+  return wait
+}
+
 export async function tableCalls(tableId: number): Promise<GuestCall[]> {
   const [list, duty] = await Promise.all([liveCalls(), dutyMap()])
   const now = Date.now()
@@ -187,31 +200,34 @@ export async function staffCalls(staff: Staff): Promise<StaffCalls> {
   const calls = list
     .filter((c) => c.status === 'open' && duty.includes(c.reason))
     .map((c) => ({ id: c.id, table: c.table, no: numberIn(c.table), reason: c.reason, at: c.at }))
+    .sort((a, b) => Number(b.reason === 'urgent') - Number(a.reason === 'urgent'))
   return { v, duty, calls }
 }
 
 export type PlaceResult = { ok: true; id: number } | { ok: false; error: 'busy' } | { ok: false; error: 'soon'; retryAfter: number }
 
 /**
- * A call from a table. A second tap joins the call already ringing; `retry` rings anew after one
- * that reached nobody. Once someone has said they are coming the table can call again, for
- * anything, after a moment.
+ * A call from a table. A second tap joins the call already ringing. Each press rests the reason's
+ * key for 20 seconds; after that, `retry` rings again for a call nobody has taken yet. A call
+ * someone is coming for stays until the guest says «اومد» (or it ages out).
  */
 export function placeCall(table: { id: number; name: string }, reason: CallReason, retry: boolean): Promise<PlaceResult> {
   return alone<PlaceResult>(`t${table.id}:${reason}`, { ok: false, error: 'busy' }, async () => {
-    const [list, duty] = await Promise.all([liveCalls(), dutyMap()])
+    const list = await liveCalls()
     const now = Date.now()
     const here = list.filter((c) => c.tableId === table.id && c.reason === reason)
     const same = here.find((c) => c.status === 'open')
-    const taken = same ? undefined : here.find((c) => c.status === 'coming' && now - (c.ackedAt ?? 0) < RECALL_MS)
-    if (taken) return { ok: false, error: 'soon', retryAfter: Math.ceil((RECALL_MS - (now - (taken.ackedAt ?? 0))) / 1000) }
+    if (same && !retry) return { ok: true, id: same.id }
+    const taken = here.find((c) => c.status === 'coming')
+    if (!same && taken) return { ok: true, id: taken.id }
+    const key = `${table.id}:${reason}`
+    const left = (hub().pressed.get(key) ?? 0) + COOLDOWN_MS - now
+    if (left > 0) return { ok: false, error: 'soon', retryAfter: Math.ceil(left / 1000) }
     const payload = await getPayloadClient()
-    if (same) {
-      const state = stateOf(same, duty, now)
-      if (!retry || (state !== 'unreached' && state !== 'unanswered')) return { ok: true, id: same.id }
-      await payload.update({ collection: 'table-calls', id: same.id, data: { status: 'canceled' }, overrideAccess: true })
-    }
+    if (same) await payload.update({ collection: 'table-calls', id: same.id, data: { status: 'canceled' }, overrideAccess: true })
     const doc = await payload.create({ collection: 'table-calls', data: { table: table.id, tableName: table.name, reason, status: 'open' }, overrideAccess: true })
+    hub().pressed.set(key, now)
+    if (hub().pressed.size > 2000) hub().pressed.clear()
     bump()
     // the guest's screen moves on by itself once these times pass
     setTimeout(bump, UNREACHED_MS + 300).unref?.()
@@ -220,12 +236,17 @@ export function placeCall(table: { id: number; name: string }, reason: CallReaso
   })
 }
 
+/**
+ * The guest ends a call: «منصرف شدم» while it rings, «اومد» once someone came (which frees the
+ * reason's key at once). A served call keeps its `ackedAt`, which is what tells it from a cancelled one.
+ */
 export async function cancelCall(id: number, tableId: number): Promise<boolean> {
   return alone(`c${id}`, false, async () => {
     const payload = await getPayloadClient()
     const doc = await payload.findByID({ collection: 'table-calls', id, depth: 0, overrideAccess: true, disableErrors: true })
-    if (!doc || doc.table !== tableId || doc.status !== 'open') return false
+    if (!doc || doc.table !== tableId || (doc.status !== 'open' && doc.status !== 'coming')) return false
     await payload.update({ collection: 'table-calls', id, data: { status: 'canceled' }, overrideAccess: true })
+    if (doc.status === 'coming') hub().pressed.delete(`${tableId}:${doc.reason}`)
     bump()
     return true
   })

@@ -6,7 +6,7 @@ import { currentSitting } from '@/modules/tables/sitting'
 
 export const dynamic = 'force-dynamic'
 
-/** POST /api/public/table/cancel  { id }: «منصرف شدم», for a call still ringing at this table. */
+/** POST /api/public/table/cancel  { id }: this table ends one of its calls («منصرف شدم» or «اومد»). */
 export async function POST(req: Request) {
   const closed = await apiGate('calls', req.method)
   if (closed) return closed

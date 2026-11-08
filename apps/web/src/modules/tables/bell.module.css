@@ -61,6 +61,15 @@
   justify-self: start;
   margin-block-start: 6px;
 }
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+.keys :global(.btn) {
+  margin: 0;
+}
 .state[data-state='ringing'] {
   color: var(--red);
 }

@@ -198,8 +198,9 @@ test.describe('the item sheet', () => {
     // nothing is chosen for the guest
     await expect(choices.getByRole('radio', { checked: true })).toHaveCount(0)
 
-    // the key at the thumb says how many are left; pressing it says what is missing and adds nothing
-    await sheet.getByRole('button', { name: /۲ انتخاب مانده/ }).click()
+    // the key at the thumb always says what it does; beside it, how many are left; pressing it says what is missing and adds nothing
+    await expect(sheet.getByRole('status')).toContainText('۲ انتخاب مانده')
+    await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
     await expect(sheet.getByRole('status')).toContainText('اول نسخه را انتخاب کن')
     await expect(page.locator('#abi-tray button')).toBeDisabled()
 

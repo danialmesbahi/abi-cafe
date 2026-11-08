@@ -67,6 +67,9 @@ Four materials, each with one job and one share of a screen:
   the café (its six inks, saffron, the turquoise cubbies, the orange TV, the fig, the pink cushion,
   the printed menu's paper, the blue hour), words stay navy (cream on «شب بندر», the one dark
   dress) and a unit test keeps every pair AA. No red: it means time. A seasonal card keeps its month.
+  The item's window (`ItemSheet`) wears the same dress as its card: panel as its ground, frame tinting
+  the gingham and lace, the card's ink for words, its key colour for the strong fills and the bar at
+  the thumb.
 - **Feelings** (`MOOD_TAPE`): told apart inside the café's gamut (sea, sky, teals, saffron and
   ochre, walnut, vermilion and coral) by lightness, never by violet, pink or lime.
 - **Exempt:** the seasonal cards' monthly themes (`seasonThemes.module.css`) and the illustrations
@@ -502,12 +505,14 @@ Four materials, each with one job and one share of a screen:
   کم‌شیرین، لبنیات, then its season's own card with the days left); **«انتخاب‌هایت»**: every group
   with more than one option in full and numbered in order (the one to answer now has a saffron
   number and «قدم بعدی», answered ones a navy tick and their answer, the rest «لازم»), and each
-  option an outlined 56px key with a ring (chosen: the navy ink, a white ring), its little drawing (the blend's arabica share, the milk's
+  option an outlined 56px key with a ring (chosen: the card's key colour, a ring of its ink), its little drawing (the blend's arabica share, the milk's
   colour as a small square, the syrup's drop) and what it adds. **Nothing is picked for the guest
-  and nothing moves when they pick**; until every group has an answer the key at the thumb says how
-  many are left (or names the last one) with the price so far, and pressing it scrolls to the first
-  missing group, lights it once and says what is missing; then it is the navy «به سینی اضافه کن»
-  with the total and the picks above it. Then «در فنجان» (a roomy navy tile with a tall glass, each layer named level with it on a dashed
+  and nothing moves when they pick**. The bar at the thumb is its own solid band in the card's key
+  colour (a line of the key's ink above it, so nothing scrolling under can swallow the key): on one
+  side the price so far and how many are left (or the picks, once whole), on the other the key, turned
+  inside out, which always reads «به سینی اضافه کن» with the tray's icon. Until every group has an answer
+  it is outlined and pressing it scrolls to the first missing group, lights it once and says what is
+  missing. Then «در فنجان» (a roomy tile in the card's key colour with a tall glass, each layer named level with it on a dashed
   line with its share and the chosen milk named; strength and sweetness side by side with a large
   number; the ingredients under their own small heading) and the day's specials (or the season's
   other things): each a small piece of the same table, gingham with its lace at the card's scale and

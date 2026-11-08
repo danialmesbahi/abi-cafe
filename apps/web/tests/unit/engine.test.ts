@@ -28,7 +28,7 @@ describe('«موتورخانه»: sections and modes', () => {
     expect(sectionOfPath('/privacy')).toBeNull()
   })
   it('keeps only known sections and modes each side allows', () => {
-    const m = cleanModes({ guest: { journal: 'off', menu: 'readonly', voices: 'readonly', nope: 'off', today: 'off' }, counter: { journal: 'maintenance', members: 'off', voices: 'readonly' } })
+    const m = cleanModes({ guest: { journal: 'off', menu: 'readonly', voices: 'readonly', nope: 'off', today: 'off' }, counter: { journal: 'maintenance', about: 'off', voices: 'readonly' } })
     expect(m.guest).toEqual({ journal: 'off', voices: 'readonly' })
     expect(m.counter).toEqual({ journal: 'maintenance' })
   })

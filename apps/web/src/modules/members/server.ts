@@ -15,6 +15,7 @@ import {
 import { isAvatar } from '@abi/contracts/games'
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
+import { newCodeSecret, withNumber } from './card'
 import { showsCodeOnScreen, smsDriver } from './sms'
 
 /**
@@ -164,12 +165,15 @@ export async function verifyCode(mobile: string, code: string, userAgent: string
   let member = existing.docs[0] as MemberDoc | undefined
   if (member?.status === 'blocked') return { ok: false, error: 'blocked' }
   if (!member) {
-    member = (await payload.create({
-      collection: 'members',
-      data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now },
-      overrideAccess: true,
-      depth: 1,
-    })) as MemberDoc
+    member = await withNumber(
+      async (memberNo) =>
+        (await payload.create({
+          collection: 'members',
+          data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now, memberNo, codeSecret: newCodeSecret() },
+          overrideAccess: true,
+          depth: 1,
+        })) as MemberDoc,
+    )
   } else {
     await payload.update({ collection: 'members', id: member.id, data: { lastSeenAt: now }, overrideAccess: true, depth: 0 })
   }
@@ -264,6 +268,7 @@ export async function deleteMember(memberId: number): Promise<void> {
   const payload = await getPayloadClient()
   const doc = (await payload.findByID({ collection: 'members', id: memberId, overrideAccess: true, depth: 0 })) as MemberDoc & { phoneKey: string }
   await payload.delete({ collection: 'member-sessions', where: { member: { equals: memberId } }, overrideAccess: true })
+  await payload.delete({ collection: 'member-points', where: { member: { equals: memberId } }, overrideAccess: true })
   await payload.delete({ collection: 'member-codes', where: { phoneKey: { equals: doc.phoneKey } }, overrideAccess: true })
   await payload.delete({ collection: 'members', id: memberId, overrideAccess: true })
   if (typeof doc.photo === 'number') await payload.delete({ collection: 'member-photos', id: doc.photo, overrideAccess: true }).catch(() => undefined)

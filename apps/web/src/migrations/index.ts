@@ -33,6 +33,8 @@ import * as migration_20261101_002201_v27a_tables_key from './20261101_002201_v2
 import * as migration_20261102_233138_v28a_drink_ingredients from './20261102_233138_v28a_drink_ingredients';
 import * as migration_20261102_233200_v28_new_drinks from './20261102_233200_v28_new_drinks';
 import * as migration_20261103_004500_v29_new_drinks_art from './20261103_004500_v29_new_drinks_art';
+import * as migration_20261108_142916_v30_member_points from './20261108_142916_v30_member_points';
+import * as migration_20261108_142917_v30a_points_key from './20261108_142917_v30a_points_key';
 
 export const migrations = [
   {
@@ -209,5 +211,15 @@ export const migrations = [
     up: migration_20261103_004500_v29_new_drinks_art.up,
     down: migration_20261103_004500_v29_new_drinks_art.down,
     name: '20261103_004500_v29_new_drinks_art',
+  },
+  {
+    up: migration_20261108_142916_v30_member_points.up,
+    down: migration_20261108_142916_v30_member_points.down,
+    name: '20261108_142916_v30_member_points',
+  },
+  {
+    up: migration_20261108_142917_v30a_points_key.up,
+    down: migration_20261108_142917_v30a_points_key.down,
+    name: '20261108_142917_v30a_points_key',
   },
 ];

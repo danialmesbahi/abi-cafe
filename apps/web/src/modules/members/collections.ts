@@ -1,9 +1,11 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionBeforeValidateHook, type CollectionAfterChangeHook, type CollectionConfig, type GlobalConfig } from 'payload'
 import { PHOTO_MIME_TYPES } from '@abi/contracts/constants'
 import { NAME_MAX } from '@abi/contracts/games'
-import { cleanFa } from '@/lib/persian'
+import { cleanFa, formatNumber } from '@/lib/persian'
 import { allow } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
+import { tehranDate } from '@/lib/tehran'
+import { cleanRules, pointsFor, rulesProblem } from './ranks'
 
 /**
  * «کارت آبی»: guests' own cards, kept apart from the staff's `users`. A guest never signs in to
@@ -51,6 +53,12 @@ export const Members: CollectionConfig = {
     { name: 'marketingOptIn', type: 'checkbox', defaultValue: false, label: { fa: 'پیامک خبری می‌خواهد', en: 'Marketing SMS' }, admin: { readOnly: true } },
     { name: 'lastSeenAt', type: 'date', index: true, label: { fa: 'آخرین بازدید', en: 'Last seen' }, admin: { readOnly: true } },
     { name: 'staffNote', type: 'textarea', maxLength: 500, label: { fa: 'یادداشت کارکنان', en: 'Staff note' } },
+    // «عضو ۰۰۷»: handed out in order when the card is made
+    { name: 'memberNo', type: 'number', unique: true, index: true, label: { fa: 'شماره عضویت', en: 'Member no.' }, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
+    // the card's own key to the code that changes every minute (./pass.ts); nobody ever reads it
+    { name: 'codeSecret', type: 'text', admin: { hidden: true }, access: { read: () => false, create: () => false, update: () => false } },
+    // a printed plastic card will carry one static code of its own (not issued yet)
+    { name: 'printedCode', type: 'text', unique: true, index: true, label: { fa: 'کد کارت چاپی', en: 'Printed card code' }, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
   ],
 }
 
@@ -105,4 +113,122 @@ export const MemberPhotos: CollectionConfig = {
   fields: [],
 }
 
-export const memberCollections = [Members, MemberSessions, MemberCodes, MemberPhotos]
+/**
+ * Every collection rule of the ledger lives here, so no way in can skip them: the points of an
+ * order come from the rules, the day's cap is one unique slot per stamp, and nobody edits a line
+ * (a mistake is undone by a new line). `staff` and `day` are always set here, never by the sender.
+ */
+const stampRules: CollectionBeforeValidateHook = async ({ operation, data, req }) => {
+  if (operation !== 'create' || !data) return data
+  const user = req.user as Parameters<typeof holds>[0] & { id?: number }
+  const today = tehranDate()
+  const out = { ...data, staff: user?.id ?? null, day: today, daySlot: null }
+  const memberId = typeof data.member === 'object' ? data.member?.id : data.member
+
+  if (data.reverses) {
+    const was = await req.payload.findByID({ collection: 'member-points', id: data.reverses, depth: 0, overrideAccess: true, req })
+    if (was.reversedBy || was.reverses) throw new APIError('این امتیاز قبلاً برگشته.', 400)
+    if (was.day !== today && !holds(user, 'settings')) throw new APIError('فقط امتیازهای امروز برمی‌گردند.', 400)
+    return { ...out, member: was.member, points: -was.points, orderAmount: was.orderAmount, reason: 'correction' }
+  }
+  if (data.reason !== 'order') {
+    if (!holds(user, 'settings')) throw new APIError('هدیه و اصلاح دستی فقط با کلید تنظیمات کافه است.', 403)
+    if (!Number.isInteger(data.points) || !data.points) throw new APIError('امتیاز باید یک عدد صحیح باشد.', 400)
+    return out
+  }
+  const rules = cleanRules(await req.payload.findGlobal({ slug: 'card-rules', depth: 0, overrideAccess: true, req }))
+  const amount = Number(data.orderAmount)
+  const points = pointsFor(amount, rules)
+  if (!Number.isInteger(amount) || points < 1) throw new APIError(`این مبلغ به یک امتیاز نمی‌رسد (هر ${formatNumber(rules.tomansPerPoint)} تومان یک امتیاز).`, 400)
+  if (amount > ORDER_MAX) throw new APIError('این مبلغ زیادی بزرگ است. دوباره نگاه کن.', 400)
+  const { docs } = await req.payload.find({
+    collection: 'member-points',
+    where: { and: [{ member: { equals: memberId } }, { day: { equals: today } }, { daySlot: { exists: true } }] },
+    limit: rules.dailyStamps,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  })
+  const taken = new Set(docs.map((d) => d.daySlot))
+  for (let n = 1; n <= rules.dailyStamps; n++) {
+    const slot = `${memberId}|${today}|${n}`
+    if (!taken.has(slot)) return { ...out, points, daySlot: slot }
+  }
+  throw new APIError(`این کارت امروز ${formatNumber(rules.dailyStamps)} بار مهر خورده؛ سهم امروزش پر است.`, 400)
+}
+
+/** Undoing a stamp marks the old line and gives the day's slot back. */
+const markReversed: CollectionAfterChangeHook = async ({ operation, doc, req }) => {
+  if (operation === 'create' && doc.reverses) {
+    const id = typeof doc.reverses === 'object' ? doc.reverses.id : doc.reverses
+    await req.payload.update({ collection: 'member-points', id, data: { reversedBy: doc.id, daySlot: null }, depth: 0, overrideAccess: true, req })
+  }
+  return doc
+}
+
+/** The biggest single order a stamp will take (a slip of the thumb, not a real bill). */
+const ORDER_MAX = 100_000_000
+
+export const MemberPoints: CollectionConfig = {
+  slug: 'member-points',
+  labels: { singular: { fa: 'خط امتیاز', en: 'Points entry' }, plural: { fa: 'دفتر امتیاز', en: 'Points ledger' } },
+  admin: { group, hidden: true, defaultColumns: ['member', 'points', 'orderAmount', 'reason', 'staff', 'createdAt'] },
+  access: { read: allow('points'), create: allow('points'), update: () => false, delete: () => false },
+  timestamps: true,
+  hooks: { beforeValidate: [stampRules], afterChange: [markReversed] },
+  fields: [
+    { name: 'member', type: 'relationship', relationTo: 'members', required: true, index: true },
+    { name: 'points', type: 'number', required: true, label: { fa: 'امتیاز', en: 'Points' } },
+    { name: 'orderAmount', type: 'number', min: 0, label: { fa: 'مبلغ سفارش (تومان)', en: 'Order (toman)' } },
+    {
+      name: 'reason',
+      type: 'select',
+      required: true,
+      defaultValue: 'order',
+      index: true,
+      label: { fa: 'دلیل', en: 'Reason' },
+      options: [
+        { value: 'order', label: { fa: 'خرید', en: 'Order' } },
+        { value: 'correction', label: { fa: 'اصلاح', en: 'Correction' } },
+        { value: 'gift', label: { fa: 'هدیه', en: 'Gift' } },
+      ],
+    },
+    { name: 'staff', type: 'relationship', relationTo: 'users', label: { fa: 'کارکن', en: 'Staff' } },
+    { name: 'day', type: 'text', required: true, index: true, admin: { hidden: true } },
+    // member|day|n: unique, so two tills can't both take the day's last stamp
+    { name: 'daySlot', type: 'text', unique: true, admin: { hidden: true } },
+    { name: 'reverses', type: 'relationship', relationTo: 'member-points', unique: true, label: { fa: 'برگشتِ', en: 'Reverses' } },
+    { name: 'reversedBy', type: 'relationship', relationTo: 'member-points', index: true, label: { fa: 'برگشت با', en: 'Reversed by' } },
+  ],
+}
+
+/** «قواعد کارت آبی»: every number behind the points and ranks, in the manager's hands. */
+export const CardRulesGlobal: GlobalConfig = {
+  slug: 'card-rules',
+  label: { fa: 'قواعد کارت آبی', en: 'Card rules' },
+  admin: { group, hidden: true },
+  access: { read: allow('points', 'settings'), update: allow('settings') },
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        const problem = rulesProblem(cleanRules(data))
+        if (problem) throw new APIError(problem, 400)
+        return data
+      },
+    ],
+  },
+  fields: (
+    [
+      ['tomansPerPoint', 'هر چند تومان یک امتیاز', 10_000],
+      ['dailyStamps', 'سقف مهر هر کارت در روز', 3],
+      ['windowDays', 'بازه شمردن امتیاز (روز)', 90],
+      ['maddAt', 'خط مد', 100],
+      ['toofanAt', 'خط توفان', 300],
+      ['omghAt', 'خط عمق', 800],
+      ['nahangSeats', 'صندلی‌های نهنگ', 40],
+      ['absenceDays', 'غیبت پیش از افت رتبه (روز)', 30],
+    ] as const
+  ).map(([name, fa, defaultValue]) => ({ name, type: 'number' as const, required: true, min: 1, defaultValue, label: { fa, en: name } })),
+}
+
+export const memberCollections = [Members, MemberSessions, MemberCodes, MemberPhotos, MemberPoints]

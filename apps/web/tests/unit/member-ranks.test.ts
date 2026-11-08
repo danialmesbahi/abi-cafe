@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest'
+import { fromJalali } from '@/lib/jalali'
+import { passCode, passMatches, passSecondsLeft, passWindow } from '@/modules/members/pass'
+import { DEFAULT_RULES, NAHANG, addDays, cleanRules, dealSeats, earnedTier, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, type Line } from '@/modules/members/ranks'
+import { normalizePassCode, parseToman } from '@abi/contracts/members'
+
+const r = DEFAULT_RULES
+const j = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
+const stamp = (day: string, points: number): Line => ({ day, points })
+
+describe('points of an order', () => {
+  it('counts whole points only', () => {
+    expect(pointsFor(329_000, r)).toBe(32)
+    expect(pointsFor(9_999, r)).toBe(0)
+  })
+  it('reads an amount in any usual spelling', () => {
+    expect(parseToman('۳۲۰٬۰۰۰')).toBe(320000)
+    expect(parseToman('320,000')).toBe(320000)
+    expect(parseToman('۱۲ ۵۰۰')).toBe(12500)
+    expect(parseToman('12a')).toBeNull()
+  })
+})
+
+describe('the rules', () => {
+  it('falls back to the proposals for anything missing or broken', () => {
+    expect(cleanRules({ tomansPerPoint: 5000, maddAt: -3, omghAt: null })).toEqual({ ...r, tomansPerPoint: 5000 })
+  })
+  it('refuses lines out of order and a window under the absence', () => {
+    expect(rulesProblem(r)).toBeNull()
+    expect(rulesProblem({ ...r, toofanAt: 50 })).toBeTruthy()
+    expect(rulesProblem({ ...r, windowDays: 20 })).toBeTruthy()
+  })
+})
+
+describe('the window', () => {
+  it('holds exactly the last windowDays', () => {
+    const end = j(8, 17)
+    expect(pointsInWindow([stamp(addDays(end, -89), 7), stamp(addDays(end, -90), 100)], r, end)).toBe(7)
+  })
+})
+
+describe('going up', () => {
+  it('rises the moment a line is met, and skips ranks when the points allow', () => {
+    expect(earnedTier([stamp(j(7, 1), 99)], r, j(7, 1))).toBe(0)
+    expect(earnedTier([stamp(j(7, 1), 99), stamp(j(7, 2), 1)], r, j(7, 2))).toBe(1)
+    expect(earnedTier([stamp(j(7, 1), 900)], r, j(7, 1))).toBe(3)
+  })
+  it('is not lifted by a line of the future', () => {
+    expect(earnedTier([stamp(j(7, 1), 150), stamp(j(7, 3), 400)], r, j(7, 2))).toBe(1)
+  })
+})
+
+describe('coming down', () => {
+  const big = [stamp(j(1, 10), 350)] // توفان in فروردین
+  it('holds while the window still has the points, however long the absence', () => {
+    expect(earnedTier(big, r, j(3, 20))).toBe(2)
+  })
+  it('falls one step per month once absent and under the line', () => {
+    // the window empties in تیر: تیر ۱ is still inside 90 days, مرداد ۱ is not
+    expect(earnedTier(big, r, j(4, 20))).toBe(2)
+    expect(earnedTier(big, r, j(5, 1))).toBe(1)
+    expect(earnedTier(big, r, j(5, 31))).toBe(1)
+    expect(earnedTier(big, r, j(6, 1))).toBe(0)
+    expect(earnedTier(big, r, j(12, 1))).toBe(0)
+  })
+  it('does not punish a guest who keeps coming, however little they spend', () => {
+    const steady = [stamp(j(1, 10), 350), ...[2, 3, 4, 5, 6, 7].map((m) => stamp(j(m, 5), 1))]
+    expect(earnedTier(steady, r, j(7, 20))).toBe(2)
+  })
+  it('counts a correction against the window', () => {
+    expect(earnedTier([stamp(j(7, 1), 150), stamp(j(7, 2), -100)], r, j(7, 2))).toBe(1)
+    expect(standingOf([stamp(j(7, 1), 150), stamp(j(7, 2), -100)], r, j(7, 2)).held).toBe(50)
+  })
+})
+
+describe('the table of نهنگ', () => {
+  const rows = [
+    { member: 1, points: 900, no: 1 },
+    { member: 2, points: 1200, no: 2 },
+    { member: 3, points: 900, no: 3 },
+    { member: 4, points: 799, no: 4 },
+  ]
+  it('seats by points over the line of عمق, older cards first on a tie', () => {
+    expect([...dealSeats(rows, r)]).toEqual([[2, 1], [1, 2], [3, 3]])
+  })
+  it('has no more chairs than seats', () => {
+    expect(dealSeats(rows, { ...r, nahangSeats: 1 }).size).toBe(1)
+  })
+  it('deals from the month that just closed', () => {
+    expect(seatWindow(r, j(8, 17)).end).toBe(j(7, 30))
+  })
+  it('wears the rank whatever the ledger earned', () => {
+    expect(standingOf([stamp(j(7, 1), 900)], r, j(8, 1), 12)).toMatchObject({ tier: NAHANG, seat: 12, next: null, drop: null })
+  })
+})
+
+describe('what the card says', () => {
+  it('shows what is left to the next rank', () => {
+    expect(standingOf([stamp(j(7, 1), 150)], r, j(7, 2)).next).toEqual({ tier: 2, left: 150, fraction: 0.25 })
+  })
+  it('has no line after عمق', () => {
+    expect(standingOf([stamp(j(7, 1), 900)], r, j(7, 2)).next).toBeNull()
+  })
+  it('warns only when the fall is near and real', () => {
+    const big = [stamp(j(1, 10), 350)]
+    expect(standingOf(big, r, j(4, 10)).drop).toBeNull() // more than two weeks to go
+    expect(standingOf(big, r, j(4, 25)).drop).toEqual({ on: j(5, 1), inDays: 7 })
+    expect(standingOf([...big, stamp(j(4, 24), 1)], r, j(4, 25)).drop).toBeNull() // came back
+  })
+})
+
+describe('the code that changes every minute', () => {
+  const t = 1_800_000_000_000
+  it('is six digits and differs by card and by minute', () => {
+    const a = passCode('k', 's1', passWindow(t))
+    expect(a).toMatch(/^\d{6}$/)
+    expect(a).not.toBe(passCode('k', 's2', passWindow(t)))
+    expect(a).not.toBe(passCode('k', 's1', passWindow(t) + 1))
+    expect(a).not.toBe(passCode('other-key', 's1', passWindow(t)))
+  })
+  it('is good a minute either side and no further', () => {
+    const c = passCode('k', 's', passWindow(t))
+    expect(passMatches('k', 's', c, t)).toBe(true)
+    expect(passMatches('k', 's', c, t + 60_000)).toBe(true)
+    expect(passMatches('k', 's', c, t - 60_000)).toBe(true)
+    expect(passMatches('k', 's', c, t + 120_000)).toBe(false)
+  })
+  it('counts down the minute', () => {
+    expect(passSecondsLeft(60_000)).toBe(60)
+    expect(passSecondsLeft(119_000)).toBe(1)
+  })
+  it('reads Persian digits from the cashier', () => {
+    expect(normalizePassCode('۱۲۳ ۴۵۶')).toBe('123456')
+    expect(normalizePassCode('12345')).toBeNull()
+  })
+})

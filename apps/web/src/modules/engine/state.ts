@@ -24,7 +24,15 @@ function keysIn(mode: CounterMode): Set<KeyName> {
   for (const s of SECTIONS as readonly Section[]) if (s.counter && counterModeNow(s.id as SectionId) === mode) s.counter.forEach((k) => out.add(k))
   return out
 }
+/** No cards, no stamps: the points room stays shut for as long as `MEMBERS_ENABLED` keeps the cards shut. */
+const cardsShut = () => process.env.MEMBERS_ENABLED === 'false' || (process.env.NODE_ENV === 'production' && process.env.MEMBERS_ENABLED !== 'true')
+
 /** Keys whose rooms are switched off: nobody holds them while they are off. */
-export const offKeys = () => (typeof window === 'undefined' ? keysIn('off') : new Set<KeyName>())
+export const offKeys = () => {
+  if (typeof window !== 'undefined') return new Set<KeyName>()
+  const off = keysIn('off')
+  if (cardsShut()) off.add('points')
+  return off
+}
 /** Keys whose rooms are under repair: the door stays, the room and its writes are closed. */
 export const pausedKeys = () => (typeof window === 'undefined' ? keysIn('maintenance') : new Set<KeyName>())

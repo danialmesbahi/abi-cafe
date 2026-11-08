@@ -1,0 +1,153 @@
+import 'server-only'
+import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
+import { sql } from '@payloadcms/db-postgres'
+import QRCode from 'qrcode'
+import { getPayloadClient } from '@/lib/payload'
+import { tehranDate } from '@/lib/tehran'
+import { passCode, passMatches, passSecondsLeft, passWindow } from './pass'
+import { cleanRules, dealSeats, seatWindow, standingOf, type CardRules, type Line, type Standing } from './ranks'
+
+/**
+ * The card's life after sign-up: its number, the code the cashier reads, and where it stands
+ * in the ledger. Used by the guest's own card and by «امتیاز» behind the counter.
+ */
+const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only-secret'
+
+type Row = Record<string, unknown>
+type Drizzle = { execute: (q: unknown) => Promise<{ rows: Row[] }> }
+type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; day: string; createdAt: string; reverses?: unknown; reversedBy?: unknown }
+
+export const newCodeSecret = () => randomBytes(24).toString('base64url')
+
+const isTaken = (e: unknown, field: string) => (e as { data?: { errors?: { path?: string }[] } })?.data?.errors?.some((x) => x.path === field) ?? false
+
+/** Make something that needs the next member number; if another phone took it first, take the one after. */
+export async function withNumber<T>(make: (no: number) => Promise<T>): Promise<T> {
+  const payload = await getPayloadClient()
+  for (let attempt = 0; ; attempt++) {
+    const { docs } = await payload.find({ collection: 'members', where: { memberNo: { exists: true } }, sort: '-memberNo', limit: 1, depth: 0, overrideAccess: true })
+    try {
+      return await make((docs[0]?.memberNo ?? 0) + 1)
+    } catch (e) {
+      if (attempt >= 4 || !isTaken(e, 'memberNo')) throw e
+    }
+  }
+}
+
+export async function loadRules(): Promise<CardRules> {
+  const payload = await getPayloadClient()
+  return cleanRules(await payload.findGlobal({ slug: 'card-rules', depth: 0, overrideAccess: true }))
+}
+
+async function ledgerOf(memberId: number): Promise<LedgerDoc[]> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({ collection: 'member-points', where: { member: { equals: memberId } }, sort: '-createdAt', pagination: false, limit: 20_000, depth: 0, overrideAccess: true })
+  return docs as unknown as LedgerDoc[]
+}
+
+/** A stamp undone and its undoing cancel out: neither counts, neither is listed. */
+const isLive = (d: LedgerDoc) => !d.reverses && !d.reversedBy
+const linesOf = (docs: LedgerDoc[]): Line[] => docs.filter(isLive).map((d) => ({ day: d.day, points: d.points }))
+
+/** This month's table of نهنگ, dealt from the ledger as it stood when last month closed. */
+export async function seatsNow(rules: CardRules, today = tehranDate()): Promise<Map<number, number>> {
+  const payload = await getPayloadClient()
+  const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
+  const { after, end } = seatWindow(rules, today)
+  const { rows } = await db.execute(
+    sql`select p.member_id as member, sum(p.points)::int as points, coalesce(m.member_no, 2147483647) as no
+        from member_points p join members m on m.id = p.member_id
+        where p.day > ${after} and p.day <= ${end} and p.reverses_id is null and p.reversed_by_id is null and m.status = 'active'
+        group by p.member_id, m.member_no
+        having sum(p.points) >= ${rules.omghAt}`,
+  )
+  return dealSeats(rows.map((r) => ({ member: Number(r.member), points: Number(r.points), no: Number(r.no) })), rules)
+}
+
+export async function standingFor(memberId: number, rules?: CardRules): Promise<{ standing: Standing; rules: CardRules; docs: LedgerDoc[] }> {
+  const r = rules ?? (await loadRules())
+  const today = tehranDate()
+  const [docs, seats] = await Promise.all([ledgerOf(memberId), seatsNow(r, today)])
+  return { standing: standingOf(linesOf(docs), r, today, seats.get(memberId) ?? null), rules: r, docs }
+}
+
+export interface LedgerLine {
+  id: number
+  points: number
+  reason: string
+  amount: number | null
+  at: string
+}
+
+/** Everything the guest's own card shows, beyond their name. */
+export interface MemberCard {
+  no: number | null
+  standing: Standing
+  seats: number
+  lines: LedgerLine[]
+}
+
+type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null }
+
+async function cardFields(memberId: number): Promise<CardFields> {
+  const payload = await getPayloadClient()
+  const doc = (await payload.findByID({ collection: 'members', id: memberId, depth: 0, overrideAccess: true })) as unknown as CardFields
+  if (doc.memberNo && doc.codeSecret) return doc
+  // a card made before numbers existed (the migration fills these on the server; a dev database has pushed schema)
+  const data = (no: number) => ({ memberNo: doc.memberNo ?? no, codeSecret: doc.codeSecret ?? newCodeSecret() })
+  return (await withNumber((no) => payload.update({ collection: 'members', id: memberId, data: data(no), depth: 0, overrideAccess: true }))) as unknown as CardFields
+}
+
+export async function memberCard(memberId: number): Promise<MemberCard> {
+  const [fields, { standing, rules, docs }] = await Promise.all([cardFields(memberId), standingFor(memberId)])
+  const lines = docs
+    .filter(isLive)
+    .slice(0, 10)
+    .map((d) => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt }))
+  return { no: fields.memberNo ?? null, standing, seats: rules.nahangSeats, lines }
+}
+
+/** What the card's back shows right now: this minute's code, as digits and as a QR. */
+export interface Pass {
+  code: string
+  qr: string
+  secondsLeft: number
+}
+
+export async function passFor(memberId: number): Promise<Pass> {
+  const { codeSecret } = await cardFields(memberId)
+  const now = Date.now()
+  const code = passCode(SECRET, codeSecret!, passWindow(now))
+  const qr = await QRCode.toString(code, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1b2563', light: '#0000' } })
+  return { code, qr, secondsLeft: passSecondsLeft(now) }
+}
+
+export type Found = { kind: 'one'; id: number } | { kind: 'none' } | { kind: 'clash' }
+
+/** Whose card shows this code right now? Two cards can draw the same six digits: then ask for the next minute's. */
+export async function findByPass(code: string): Promise<Found> {
+  const payload = await getPayloadClient()
+  const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
+  const { rows } = await db.execute(sql`select id, code_secret from members where status = 'active' and code_secret is not null`)
+  const now = Date.now()
+  const hits = rows.filter((r) => passMatches(SECRET, String(r.code_secret), code, now))
+  if (!hits.length) return { kind: 'none' }
+  return hits.length > 1 ? { kind: 'clash' } : { kind: 'one', id: Number(hits[0]!.id) }
+}
+
+/** The cashier found the card: this says so for a few minutes, so a slow bill doesn't outlive the code. */
+const GRANT_MS = 10 * 60_000
+const grantSig = (id: number, exp: number) => createHmac('sha256', SECRET).update(`member-grant|${id}|${exp}`).digest('base64url')
+
+export function signGrant(id: number): string {
+  const exp = Date.now() + GRANT_MS
+  return `${id}.${exp}.${grantSig(id, exp)}`
+}
+
+export function openGrant(grant: string): number | null {
+  const [id, exp, sig] = String(grant).split('.')
+  if (!id || !exp || !sig || !/^\d+$/.test(id) || !/^\d+$/.test(exp) || Number(exp) < Date.now()) return null
+  const want = Buffer.from(grantSig(Number(id), Number(exp)))
+  const got = Buffer.from(sig)
+  return want.length === got.length && timingSafeEqual(want, got) ? Number(id) : null
+}

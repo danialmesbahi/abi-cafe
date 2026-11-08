@@ -1,0 +1,325 @@
+'use client'
+
+import { PASS_CODE_LENGTH, normalizePassCode, parseToman } from '@abi/contracts/members'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import { toFaDigits } from '@/lib/persian'
+import { CardFront } from '@/modules/members/components/CardFront'
+import { RANKS, memberNoLabel, pointsFor, type CardRules } from '@/modules/members/ranks'
+import { Sheet, faMoney, faNum, useToast } from '../kit'
+import kit from '../rooms.module.css'
+import { findCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
+import type { PointsBoard, Stamp } from './data'
+import { Scanner } from './Scanner'
+import styles from './points.module.css'
+
+const clock = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tehran' })
+
+/**
+ * «امتیاز»: the till's stamp and its receipt spike, laid out like «امروز». The desk reads a
+ * card's code (typed, or by the camera), shows whose card it is, takes the bill and stamps it;
+ * every stamp goes on the brass spike beside it, newest on top, and one is undone by a new line
+ * in the ledger, never by erasing. On a phone the desk comes first, the spike under it.
+ */
+export function PointsRoom({ board }: { board: PointsBoard }) {
+  const router = useRouter()
+  const toast = useToast()
+  const [, start] = useTransition()
+  const [stamps, setStamps] = useState(board.stamps)
+  const [code, setCode] = useState('')
+  const [card, setCard] = useState<FoundCard | null>(null)
+  const [amount, setAmount] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [struck, setStruck] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [canScan, setCanScan] = useState(false)
+  const [ruling, setRuling] = useState(false)
+  const codeRef = useRef<HTMLInputElement>(null)
+  const amountRef = useRef<HTMLInputElement>(null)
+  const looking = useRef('')
+
+  useEffect(() => setStamps(board.stamps), [board.stamps])
+  useEffect(() => setCanScan(Boolean(navigator.mediaDevices?.getUserMedia)), [])
+
+  const value = parseToman(amount)
+  const earned = card && value ? pointsFor(value, { tomansPerPoint: card.rate }) : 0
+  const full = card ? card.today >= card.cap : false
+
+  async function look(raw: string) {
+    const c = normalizePassCode(raw)
+    if (!c || looking.current === c) return
+    looking.current = c
+    setBusy(true)
+    setError(null)
+    const r = await findCardAction(c)
+    looking.current = ''
+    setBusy(false)
+    if (!r.ok) {
+      setError(r.error)
+      setCode('')
+      codeRef.current?.focus()
+      return
+    }
+    setCard(r.card)
+    setAmount('')
+    requestAnimationFrame(() => amountRef.current?.focus())
+  }
+
+  function reset() {
+    setCard(null)
+    setCode('')
+    setAmount('')
+    setError(null)
+    setStruck(false)
+    requestAnimationFrame(() => codeRef.current?.focus())
+  }
+
+  async function stamp(e: React.FormEvent) {
+    e.preventDefault()
+    if (!card || busy || !earned || full) return
+    setBusy(true)
+    setError(null)
+    const r = await stampAction(card.grant, amount)
+    setBusy(false)
+    if (!r.ok) return setError(r.error)
+    const line: Stamp = { id: r.id, name: card.name, no: card.no, amount: value ?? 0, points: r.points, at: new Date().toISOString(), undone: false }
+    setStamps((s) => [line, ...s])
+    setStruck(true)
+    window.setTimeout(reset, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 900)
+    toast.say(`${faNum(r.points)} امتیاز برای ${card.name}${r.rose ? `؛ کارتش شد «${r.rose}»` : ''}`, () => void undo(r.id))
+    start(() => router.refresh())
+  }
+
+  async function undo(id: number) {
+    setStamps((s) => s.map((x) => (x.id === id ? { ...x, undone: true } : x)))
+    const r = await undoStampAction(id)
+    if (!r.ok) {
+      setStamps((s) => s.map((x) => (x.id === id ? { ...x, undone: false } : x)))
+      return toast.fail(r.error)
+    }
+    toast.say('مهر برگشت خورد.')
+    start(() => router.refresh())
+  }
+
+  const live = stamps.filter((s) => !s.undone)
+  const given = live.reduce((n, s) => n + s.points, 0)
+
+  return (
+    <div className={styles.room}>
+      <section className={styles.desk} aria-label="مهر کارت">
+        {!card ? (
+          <form
+            className={styles.read}
+            onSubmit={(e) => {
+              e.preventDefault()
+              void look(code)
+            }}
+            noValidate
+          >
+            <label className={styles.readLabel} htmlFor="points-code">
+              کد کارت مهمان
+            </label>
+            <div className={styles.slotRow}>
+              <input
+                id="points-code"
+                ref={codeRef}
+                className={styles.slot}
+                inputMode="numeric"
+                autoComplete="off"
+                dir="ltr"
+                autoFocus
+                maxLength={PASS_CODE_LENGTH + 2}
+                placeholder="۰۰۰۰۰۰"
+                value={toFaDigits(code)}
+                disabled={busy}
+                onChange={(e) => {
+                  setCode(e.target.value)
+                  setError(null)
+                  if (normalizePassCode(e.target.value)) void look(e.target.value)
+                }}
+                aria-describedby="points-error"
+              />
+              {canScan && (
+                <button type="button" className={styles.scanKey} onClick={() => setScanning(true)} aria-label="اسکن با دوربین">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4M7 12h10" />
+                  </svg>
+                </button>
+              )}
+            </div>
+            <p id="points-error" className={styles.error} role="alert">
+              {error}
+            </p>
+            <p className={styles.hint}>کد شش‌رقمی پشت کارت مهمان است و هر دقیقه عوض می‌شود.</p>
+          </form>
+        ) : (
+          <form className={styles.bill} onSubmit={stamp} noValidate>
+            <div className={styles.who}>
+              <div className={styles.cardHold}>
+                <CardFront tier={card.tier} name={card.name} no={card.no} seat={card.seat} seats={card.seats} sizes="(max-width: 480px) 60vw, 240px" />
+                {struck && (
+                  <span className={styles.imprint} aria-hidden="true">
+                    مهر خورد
+                  </span>
+                )}
+              </div>
+              <div className={styles.whoText}>
+                <h2 className={styles.name}>{card.name}</h2>
+                <p className={styles.meta}>
+                  {card.no != null && <>عضو {toFaDigits(memberNoLabel(card.no))} • </>}
+                  {RANKS[card.tier]?.name}
+                </p>
+                <p className={styles.meta}>{faNum(card.held)} امتیاز در بازه</p>
+                <div className={styles.pips} role="img" aria-label={`امروز ${faNum(card.today)} از ${faNum(card.cap)} مهر`}>
+                  {Array.from({ length: card.cap }, (_, i) => (
+                    <i key={i} data-on={i < card.today || undefined} />
+                  ))}
+                  <span>امروز</span>
+                </div>
+              </div>
+            </div>
+
+            <label className={styles.readLabel} htmlFor="points-amount">
+              مبلغ سفارش (تومان)
+            </label>
+            <input
+              id="points-amount"
+              ref={amountRef}
+              className={styles.amount}
+              inputMode="numeric"
+              autoComplete="off"
+              dir="ltr"
+              value={amount}
+              disabled={full}
+              onChange={(e) => {
+                const n = parseToman(e.target.value)
+                setAmount(n === null ? '' : faMoney(n))
+                setError(null)
+              }}
+              aria-describedby="points-earned points-error"
+            />
+            <p id="points-earned" className={styles.earned} aria-live="polite">
+              {full ? `سهم امروز این کارت پر است (${faNum(card.cap)} مهر).` : value ? (earned ? `${faNum(earned)} امتیاز` : `کمتر از ${faMoney(card.rate)} تومان امتیاز ندارد`) : `هر ${faMoney(card.rate)} تومان یک امتیاز`}
+            </p>
+            <p id="points-error" className={styles.error} role="alert">
+              {error}
+            </p>
+            <div className={styles.keys}>
+              <button className={styles.stampKey} type="submit" disabled={busy || !earned || full}>
+                {busy ? 'در حال مهر زدن…' : 'مهرش کن'}
+              </button>
+              <button className={styles.otherKey} type="button" onClick={reset} disabled={busy}>
+                کارت دیگر
+              </button>
+            </div>
+          </form>
+        )}
+        {board.canRule && (
+          <button type="button" className={styles.rulesKey} onClick={() => setRuling(true)}>
+            قواعد کارت آبی
+          </button>
+        )}
+      </section>
+
+      <aside className={styles.side} aria-labelledby="spike-h">
+        <header className={styles.sideHead}>
+          <h2 id="spike-h">سیخ فیش امروز</h2>
+          <p>
+            {faNum(live.length)} مهر • {faNum(given)} امتیاز
+          </p>
+        </header>
+        {stamps.length ? (
+          <ol className={styles.spike}>
+            {stamps.map((s) => (
+              <li key={s.id} className={styles.slip} data-undone={s.undone || undefined}>
+                <div className={styles.slipWho}>
+                  <b>{s.name}</b>
+                  <span>
+                    {s.no != null && <>عضو {toFaDigits(memberNoLabel(s.no))} • </>}
+                    {clock.format(new Date(s.at))}
+                  </span>
+                </div>
+                <div className={styles.slipSum}>
+                  <b>{s.undone ? 'برگشت خورد' : `+${faNum(s.points)}`}</b>
+                  <span>{faMoney(s.amount)} تومان</span>
+                </div>
+                {!s.undone && (
+                  <button type="button" className={styles.slipUndo} onClick={() => void undo(s.id)} aria-label={`برگرداندن مهر ${s.name}`}>
+                    برگردون
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className={kit.empty}>امروز هنوز کارتی مهر نخورده.</p>
+        )}
+      </aside>
+
+      {scanning && (
+        <Scanner
+          onClose={() => setScanning(false)}
+          onCode={(c) => {
+            setScanning(false)
+            setCode(c)
+            void look(c)
+          }}
+        />
+      )}
+      {board.canRule && <RulesSheet open={ruling} rules={board.rules} onClose={() => setRuling(false)} onSaved={() => (toast.say('قواعد ذخیره شد.'), start(() => router.refresh()))} />}
+      {toast.view}
+    </div>
+  )
+}
+
+const RULE_ROWS: { k: keyof CardRules; label: string; hint: string }[] = [
+  { k: 'tomansPerPoint', label: 'هر چند تومان یک امتیاز', hint: 'باقی‌مانده مبلغ حساب نمی‌شود.' },
+  { k: 'dailyStamps', label: 'سقف مهر هر کارت در روز', hint: 'برگشت‌خورده‌ها جزو سقف نیستند.' },
+  { k: 'windowDays', label: 'بازه شمردن امتیاز (روز)', hint: 'رتبه با امتیاز همین چند روز آخر سنجیده می‌شود.' },
+  { k: 'maddAt', label: 'خط مد', hint: 'امتیاز لازم در بازه' },
+  { k: 'toofanAt', label: 'خط توفان', hint: 'امتیاز لازم در بازه' },
+  { k: 'omghAt', label: 'خط عمق', hint: 'امتیاز لازم در بازه؛ نهنگ‌ها هم از بالای همین خط انتخاب می‌شوند.' },
+  { k: 'nahangSeats', label: 'صندلی‌های نهنگ', hint: 'اول هر ماه، از روی ماه تمام‌شده' },
+  { k: 'absenceDays', label: 'غیبت پیش از افت رتبه (روز)', hint: 'هر ماه حداکثر یک پله پایین می‌آید.' },
+]
+
+function RulesSheet({ open, rules, onClose, onSaved }: { open: boolean; rules: CardRules; onClose: () => void; onSaved: () => void }) {
+  const [form, setForm] = useState<Record<string, string>>(() => Object.fromEntries(RULE_ROWS.map((r) => [r.k, String(rules[r.k])])))
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    const r = await saveRulesAction(form)
+    setBusy(false)
+    if (!r.ok) return setError(r.error)
+    onClose()
+    onSaved()
+  }
+  return (
+    <Sheet open={open} onClose={onClose} title="قواعد کارت آبی" tone="night">
+      <form className={`${kit.night} ${styles.rules}`} onSubmit={save} noValidate>
+        <p className={kit.hint}>این عددها پیشنهادی‌اند تا مدیر عددهای واقعی را بنویسد.</p>
+        {RULE_ROWS.map((r) => (
+          <div className={kit.field} key={r.k}>
+            <label className={kit.label} htmlFor={`rule-${r.k}`}>
+              {r.label}
+            </label>
+            <input id={`rule-${r.k}`} className={kit.input} inputMode="numeric" dir="ltr" value={toFaDigits(form[r.k] ?? '')} onChange={(e) => setForm((f) => ({ ...f, [r.k]: e.target.value }))} aria-describedby={`rule-${r.k}-hint`} />
+            <span id={`rule-${r.k}-hint`} className={kit.hint}>
+              {r.hint}
+            </span>
+          </div>
+        ))}
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+        <button className={kit.btnCream} type="submit" disabled={busy}>
+          {busy ? 'در حال ذخیره…' : 'ذخیره'}
+        </button>
+      </form>
+    </Sheet>
+  )
+}

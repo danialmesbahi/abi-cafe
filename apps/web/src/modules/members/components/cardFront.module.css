@@ -1,0 +1,56 @@
+/* The card itself: metal art with words struck on it. Sized by its holder; 3:2 always. */
+.card {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 4.2cqw;
+  background: var(--night);
+  isolation: isolate;
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* struck low on the right, where the art is quiet */
+.words {
+  position: absolute;
+  inset-block-end: 6.5cqw;
+  inset-inline-start: 7cqw;
+  display: grid;
+  justify-items: start;
+  gap: 0.6cqw;
+  max-width: 31cqw;
+  color: var(--saffron);
+  text-align: start;
+}
+.rank {
+  font-size: 9.6cqw;
+  line-height: 1.15;
+  text-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.55);
+}
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--cream);
+  font-size: 4.4cqw;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.6);
+}
+.name[data-long] {
+  font-size: 3.3cqw;
+}
+.no {
+  color: var(--cream);
+  font-size: 3.2cqw;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 0.88;
+  text-shadow: 0 0.2cqw 0.5cqw rgb(0 0 0 / 0.6);
+}

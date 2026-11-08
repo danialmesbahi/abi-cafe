@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { NAME_MAX } from '@abi/contracts/games'
-import { allow } from '@/modules/identity/access'
+import { allow, allowField } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
 
 /**
@@ -47,6 +47,7 @@ export const GamePasses: CollectionConfig = {
     { name: 'activatedAt', type: 'date', label: { fa: 'اولین ورود', en: 'First used' }, admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
     { name: 'expiresAt', type: 'date', required: true, index: true, label: { fa: 'اعتبار تا', en: 'Valid until' }, admin: { date: { pickerAppearance: 'dayAndTime' } } },
     { name: 'deviceHash', type: 'text', admin: { hidden: true } },
+    { name: 'member', type: 'relationship', relationTo: 'members', index: true, admin: { hidden: true }, access: { read: allowField('games', 'staff'), create: () => false, update: () => false } },
     { name: 'guestName', type: 'text', maxLength: NAME_MAX, label: { fa: 'اسم مهمان', en: 'Guest name' } },
     { name: 'avatar', type: 'text', label: { fa: 'نوشیدنی مهمان', en: 'Avatar' }, admin: { readOnly: true } },
   ],

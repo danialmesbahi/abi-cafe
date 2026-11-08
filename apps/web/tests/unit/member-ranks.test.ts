@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
 import { passCode, passMatches, passSecondsLeft, passWindow } from '@/modules/members/pass'
-import { DEFAULT_RULES, NAHANG, addDays, cleanRules, dealSeats, earnedTier, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, type Line } from '@/modules/members/ranks'
+import { DEFAULT_RULES, NAHANG, addDays, cleanRules, dealSeats, earnedTier, monthStatus, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
 import { normalizePassCode, parseToman } from '@abi/contracts/members'
 
 const r = DEFAULT_RULES
@@ -106,6 +106,26 @@ describe('what the card says', () => {
     expect(standingOf(big, r, j(4, 10)).drop).toBeNull() // more than two weeks to go
     expect(standingOf(big, r, j(4, 25)).drop).toEqual({ on: j(5, 1), inDays: 7 })
     expect(standingOf([...big, stamp(j(4, 24), 1)], r, j(4, 25)).drop).toBeNull() // came back
+  })
+})
+
+describe('how often the guest comes', () => {
+  // 2026-11-07 is a Saturday: a Tehran week starts there
+  const sat = '2026-11-07'
+  it('counts days with a bill, not bills', () => {
+    const orders = [stamp(sat, 10), stamp(sat, 5), stamp(addDays(sat, 1), 8)]
+    expect(visitsOf(orders, addDays(sat, 1))).toMatchObject({ month: 2 })
+  })
+  it('counts weeks in a row, and this week being empty so far does not break it', () => {
+    const orders = [stamp(addDays(sat, -1), 5), stamp(addDays(sat, -8), 5), stamp(addDays(sat, -22), 5)]
+    expect(visitsOf(orders, sat).streak).toBe(2)
+    expect(visitsOf([...orders, stamp(sat, 3)], sat).streak).toBe(3)
+    expect(visitsOf(orders, addDays(sat, 14)).streak).toBe(0)
+  })
+  it('splits this month by stamps of bills and all its points', () => {
+    const orders = [stamp(j(8, 2), 30)]
+    const lines = [...orders, stamp(j(8, 3), 20), stamp(j(7, 30), 99)]
+    expect(monthStatus(lines, orders, j(8, 17))).toEqual({ jm: 8, stamps: 1, points: 50 })
   })
 })
 

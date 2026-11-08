@@ -19,6 +19,8 @@ export interface Stamp {
 export interface PointsBoard {
   stamps: Stamp[]
   rules: CardRules
+  /** guests waiting for a printed card */
+  prints: { id: number; name: string; no: number | null; at: string }[]
   /** may this person change «قواعد کارت آبی»? */
   canRule: boolean
 }
@@ -28,7 +30,7 @@ type Doc = { id: number; points: number; orderAmount?: number | null; createdAt:
 /** Today's stamps, newest on top of the spike. A stamp undone stays on it, struck through. */
 export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
   const payload = await getPayloadClient()
-  const [{ docs }, rules] = await Promise.all([
+  const [{ docs }, rules, asked] = await Promise.all([
     payload.find({
       collection: 'member-points',
       where: { and: [{ day: { equals: tehranDate() } }, { reason: { equals: 'order' } }] },
@@ -39,10 +41,15 @@ export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
       overrideAccess: false,
     }),
     loadRules(),
+    payload.find({ collection: 'member-print-requests', where: { status: { equals: 'open' } }, sort: 'createdAt', limit: 200, depth: 1, user: staff, overrideAccess: false }),
   ])
   const stamps = (docs as unknown as Doc[]).map((d) => {
     const m = d.member && typeof d.member === 'object' ? d.member : null
     return { id: d.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, amount: d.orderAmount ?? 0, points: d.points, at: d.createdAt, undone: Boolean(d.reversedBy) }
   })
-  return { stamps, rules, canRule: holds(staff, 'settings') }
+  const prints = asked.docs.map((p) => {
+    const m = p.member && typeof p.member === 'object' ? p.member : null
+    return { id: p.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, at: p.createdAt }
+  })
+  return { stamps, rules, prints, canRule: holds(staff, 'settings') }
 }

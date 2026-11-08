@@ -251,6 +251,19 @@ export async function updateProfile(memberId: number, change: ProfileChange): Pr
   return view
 }
 
+/** The one consent a guest can change after sign-up: news by SMS (off until they say otherwise). */
+export async function setMarketing(memberId: number, on: boolean): Promise<void> {
+  const payload = await getPayloadClient()
+  await payload.update({ collection: 'members', id: memberId, data: { marketingOptIn: on }, overrideAccess: true, depth: 0 })
+}
+
+/** Ask for a printed card; asking again while one waits changes nothing. */
+export async function requestPrint(memberId: number): Promise<void> {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({ collection: 'member-print-requests', where: { and: [{ member: { equals: memberId } }, { status: { equals: 'open' } }] }, overrideAccess: true })
+  if (!totalDocs) await payload.create({ collection: 'member-print-requests', data: { member: memberId, status: 'open' }, overrideAccess: true, depth: 0 })
+}
+
 /** Sign this phone out (the card stays). */
 export async function signOut(): Promise<void> {
   const jar = await cookies()
@@ -269,6 +282,10 @@ export async function deleteMember(memberId: number): Promise<void> {
   const doc = (await payload.findByID({ collection: 'members', id: memberId, overrideAccess: true, depth: 0 })) as MemberDoc & { phoneKey: string }
   await payload.delete({ collection: 'member-sessions', where: { member: { equals: memberId } }, overrideAccess: true })
   await payload.delete({ collection: 'member-points', where: { member: { equals: memberId } }, overrideAccess: true })
+  await payload.delete({ collection: 'member-print-requests', where: { member: { equals: memberId } }, overrideAccess: true })
+  // what the guest left stays, without a name on it
+  await payload.update({ collection: 'voices', where: { member: { equals: memberId } }, data: { displayName: null, photoShown: false, member: null }, overrideAccess: true, depth: 0 })
+  await payload.update({ collection: 'game-passes', where: { member: { equals: memberId } }, data: { guestName: null, avatar: null, member: null }, overrideAccess: true, depth: 0 })
   await payload.delete({ collection: 'member-codes', where: { phoneKey: { equals: doc.phoneKey } }, overrideAccess: true })
   await payload.delete({ collection: 'members', id: memberId, overrideAccess: true })
   if (typeof doc.photo === 'number') await payload.delete({ collection: 'member-photos', id: doc.photo, overrideAccess: true }).catch(() => undefined)

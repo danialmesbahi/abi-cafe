@@ -1,3 +1,5 @@
+import { currentMember } from '@/modules/members/server'
+import { membersEnabled } from '@/modules/members/sms'
 import { randomUUID } from 'crypto'
 import { isAllowedAudioMime, isAllowedPhotoMime, VOICE_LIMITS, VOICE_PHOTO_LIMITS, voiceSubmissionSchema } from '@abi/contracts'
 import { getPayloadClient } from '@/lib/payload'
@@ -116,6 +118,7 @@ export async function POST(req: Request) {
         survey: surveyId,
         photo: photoId,
         ipHash: ip,
+        member: membersEnabled() ? (await currentMember())?.id : undefined,
       },
       file: { data: buffer, mimetype: mime, name: `voice-${randomUUID()}.${ext}`, size: buffer.length },
     })

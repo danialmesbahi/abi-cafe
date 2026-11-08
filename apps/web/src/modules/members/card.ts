@@ -2,10 +2,12 @@ import 'server-only'
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 import { sql } from '@payloadcms/db-postgres'
 import QRCode from 'qrcode'
+import { JALALI_MONTHS } from '@/lib/jalali'
 import { getPayloadClient } from '@/lib/payload'
+import { formatNumber } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { passCode, passMatches, passSecondsLeft, passWindow } from './pass'
-import { cleanRules, dealSeats, seatWindow, standingOf, type CardRules, type Line, type Standing } from './ranks'
+import { RANKS, cleanRules, dealSeats, monthStatus, seatWindow, standingOf, visitsOf, type CardRules, type Line, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -79,15 +81,40 @@ export interface LedgerLine {
   at: string
 }
 
-/** Everything the guest's own card shows, beyond their name. */
-export interface MemberCard {
-  no: number | null
-  standing: Standing
-  seats: number
-  lines: LedgerLine[]
+export const LEDGER_PAGE = 20
+
+export interface RungView {
+  name: string
+  art: string
+  line: string
+  state: 'done' | 'now' | 'next'
 }
 
-type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null }
+export interface ActivityLine {
+  id: number
+  title: string
+  note: string
+  at: string
+}
+
+/** Everything the guest's own page shows, beyond their name and face. */
+export interface MemberCard {
+  no: number | null
+  phone: string
+  marketing: boolean
+  printAsked: boolean
+  standing: Standing
+  seats: number
+  windowDays: number
+  month: { name: string; stamps: number; points: number }
+  visits: { month: number; year: number; streak: number }
+  ladder: RungView[]
+  ledger: { lines: LedgerLine[]; more: boolean }
+  voices: ActivityLine[]
+  games: ActivityLine[]
+}
+
+type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null }
 
 async function cardFields(memberId: number): Promise<CardFields> {
   const payload = await getPayloadClient()
@@ -98,13 +125,69 @@ async function cardFields(memberId: number): Promise<CardFields> {
   return (await withNumber((no) => payload.update({ collection: 'members', id: memberId, data: data(no), depth: 0, overrideAccess: true }))) as unknown as CardFields
 }
 
+const lineView = (d: LedgerDoc): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt })
+
+/** One page of the ledger, newest first (a stamp undone and its undoing are left out). */
+export async function ledgerPage(memberId: number, page: number): Promise<{ lines: LedgerLine[]; more: boolean }> {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'member-points',
+    where: { and: [{ member: { equals: memberId } }, { reverses: { exists: false } }, { reversedBy: { exists: false } }] },
+    sort: '-createdAt',
+    limit: LEDGER_PAGE,
+    page,
+    depth: 0,
+    overrideAccess: true,
+  })
+  return { lines: (res.docs as unknown as LedgerDoc[]).map(lineView), more: res.hasNextPage }
+}
+
+const VOICE_NOTE: Record<string, string> = { pending: 'منتظر شنیدن کافه', approved: 'روی نوارهای آبی', featured: 'برگزیده آبی', hidden: 'پنهان شده', rejected: 'منتشر نشد' }
+
+async function activityOf(memberId: number): Promise<{ voices: ActivityLine[]; games: ActivityLine[] }> {
+  const payload = await getPayloadClient()
+  const [voices, games] = await Promise.all([
+    payload.find({ collection: 'voices', where: { member: { equals: memberId } }, sort: '-createdAt', limit: 20, depth: 0, overrideAccess: true }),
+    payload.find({ collection: 'game-passes', where: { member: { equals: memberId } }, sort: '-activatedAt', limit: 20, depth: 0, overrideAccess: true }),
+  ])
+  return {
+    voices: voices.docs.map((v) => ({ id: v.id as number, title: v.title || 'صدای بی‌عنوان', note: VOICE_NOTE[v.status] ?? '', at: v.createdAt })),
+    games: games.docs.map((g) => ({ id: g.id as number, title: 'بازی‌های آبی', note: '', at: g.activatedAt ?? g.createdAt })),
+  }
+}
+
+function ladderOf(tier: number, rules: CardRules): RungView[] {
+  const lines = ['شروع هر کارت', `از ${formatNumber(rules.maddAt)} امتیاز`, `از ${formatNumber(rules.toofanAt)} امتیاز`, `از ${formatNumber(rules.omghAt)} امتیاز`, `${formatNumber(rules.nahangSeats)} صندلی، اول هر ماه`]
+  return RANKS.map((r, i) => ({ name: r.name, art: r.art, line: lines[i]!, state: i < tier ? 'done' : i === tier ? 'now' : 'next' }))
+}
+
 export async function memberCard(memberId: number): Promise<MemberCard> {
-  const [fields, { standing, rules, docs }] = await Promise.all([cardFields(memberId), standingFor(memberId)])
-  const lines = docs
-    .filter(isLive)
-    .slice(0, 10)
-    .map((d) => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt }))
-  return { no: fields.memberNo ?? null, standing, seats: rules.nahangSeats, lines }
+  const payload = await getPayloadClient()
+  const today = tehranDate()
+  const [fields, { standing, rules, docs }, ledger, activity, asked] = await Promise.all([
+    cardFields(memberId),
+    standingFor(memberId),
+    ledgerPage(memberId, 1),
+    activityOf(memberId),
+    payload.count({ collection: 'member-print-requests', where: { and: [{ member: { equals: memberId } }, { status: { equals: 'open' } }] }, overrideAccess: true }),
+  ])
+  const live = docs.filter(isLive)
+  const orders = linesOf(live.filter((d) => d.reason === 'order'))
+  const month = monthStatus(linesOf(live), orders, today)
+  return {
+    no: fields.memberNo ?? null,
+    phone: fields.phoneMasked ?? '',
+    marketing: Boolean(fields.marketingOptIn),
+    printAsked: asked.totalDocs > 0,
+    standing,
+    seats: rules.nahangSeats,
+    windowDays: rules.windowDays,
+    month: { name: JALALI_MONTHS[month.jm - 1]!, stamps: month.stamps, points: month.points },
+    visits: visitsOf(orders, today),
+    ladder: ladderOf(standing.tier, rules),
+    ledger,
+    ...activity,
+  }
 }
 
 /** What the card's back shows right now: this minute's code, as digits and as a QR. */

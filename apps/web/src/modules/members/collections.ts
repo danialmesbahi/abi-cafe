@@ -231,4 +231,31 @@ export const CardRulesGlobal: GlobalConfig = {
   ).map(([name, fa, defaultValue]) => ({ name, type: 'number' as const, required: true, min: 1, defaultValue, label: { fa, en: name } })),
 }
 
-export const memberCollections = [Members, MemberSessions, MemberCodes, MemberPhotos, MemberPoints]
+/** A guest asked for a printed card. Staff see it in «امتیاز» and mark it done; no date or price is promised. */
+export const MemberPrintRequests: CollectionConfig = {
+  slug: 'member-print-requests',
+  labels: { singular: { fa: 'درخواست کارت چاپی', en: 'Card print request' }, plural: { fa: 'درخواست‌های کارت چاپی', en: 'Card print requests' } },
+  admin: { group, hidden: true },
+  access: { read: allow('points'), create: () => false, update: allow('points'), delete: () => false },
+  timestamps: true,
+  hooks: {
+    beforeChange: [({ operation, data, req }) => (operation === 'update' && data.status === 'done' ? { ...data, doneBy: req.user?.id ?? null } : data)],
+  },
+  fields: [
+    { name: 'member', type: 'relationship', relationTo: 'members', required: true, index: true, access: { update: () => false } },
+    {
+      name: 'status',
+      type: 'select',
+      required: true,
+      defaultValue: 'open',
+      index: true,
+      options: [
+        { value: 'open', label: { fa: 'در انتظار', en: 'Open' } },
+        { value: 'done', label: { fa: 'چاپ شد', en: 'Done' } },
+      ],
+    },
+    { name: 'doneBy', type: 'relationship', relationTo: 'users', access: { update: () => false } },
+  ],
+}
+
+export const memberCollections = [Members, MemberSessions, MemberCodes, MemberPhotos, MemberPoints, MemberPrintRequests]

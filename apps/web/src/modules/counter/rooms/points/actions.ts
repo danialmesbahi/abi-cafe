@@ -115,6 +115,20 @@ export async function undoStampAction(id: number): Promise<Done> {
   }
 }
 
+/** The printed card went to the guest: the request leaves the list. */
+export async function printDoneAction(id: number): Promise<Done> {
+  try {
+    const me = await actor('points')
+    const payload = await getPayloadClient()
+    await payload.update({ collection: 'member-print-requests', id, data: { status: 'done' }, user: me, overrideAccess: false, depth: 0 })
+    await logRoom('points', `کارت چاپی انجام شد (درخواست ${toFaDigits(id)})`, me)
+    revalidatePath('/counter/points')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
 /** The limits of each number the manager can write (the ranks' lines are checked against each other too). */
 const RULE_LIMITS: Record<keyof CardRules, [number, number]> = {
   tomansPerPoint: [1_000, 10_000_000],

@@ -71,7 +71,7 @@ export type Claim = { ok: true; pass: GuestPass } | { ok: false; error: 'unknown
  * A phone claims a pass with its code. The first phone wins; the same phone may claim again
  * (a second scan) and simply comes back in.
  */
-export async function claimPass(code: string): Promise<Claim> {
+export async function claimPass(code: string, memberId?: number): Promise<Claim> {
   const payload = await getPayloadClient()
   const found = await payload.find({ collection: 'game-passes', where: { codeHash: { equals: hashCode(code) } }, limit: 1, overrideAccess: true, depth: 0 })
   const pass = found.docs[0] as PassDoc | undefined
@@ -90,7 +90,7 @@ export async function claimPass(code: string): Promise<Claim> {
     collection: 'game-passes',
     // claim it only if nobody claimed it in the meantime
     where: { and: [{ id: { equals: pass.id } }, { status: { equals: 'new' } }] },
-    data: { status: 'active', activatedAt: new Date().toISOString(), expiresAt, deviceHash: sha(secret), codeSealed: null },
+    data: { status: 'active', activatedAt: new Date().toISOString(), expiresAt, deviceHash: sha(secret), codeSealed: null, ...(memberId ? { member: memberId } : {}) },
     overrideAccess: true,
     depth: 0,
   })

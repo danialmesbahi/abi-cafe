@@ -1,7 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionBeforeChangeHook, CollectionConfig, FieldAccess, Where } from 'payload'
 import { APIError } from 'payload'
 import { AUDIO_MIME_TYPES, VOICE_MOODS, VOICE_THEMES } from '@abi/contracts/constants'
-import { allow } from '@/modules/identity/access'
+import { allow, allowField } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
 import { auditHooks } from '@/modules/identity/collections/AuditLog'
 import { revalidateSite } from '@/lib/revalidate'
@@ -185,6 +185,8 @@ export const Voices: CollectionConfig = {
       access: { read: privateField },
     },
     { name: 'moderatedAt', type: 'date', admin: { readOnly: true, position: 'sidebar' }, access: { read: privateField } },
+    // whose card left it, if any: only the card's own page and the staff ever follow this
+    { name: 'member', type: 'relationship', relationTo: 'members', index: true, admin: { hidden: true }, access: { read: allowField('voices', 'staff'), create: () => false, update: () => false } },
     { name: 'ipHash', type: 'text', index: true, admin: { hidden: true }, access: { read: () => false } },
   ],
 }

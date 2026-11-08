@@ -187,5 +187,36 @@ export function standingOf(all: readonly Line[], rules: CardRules, today: string
   return { tier: seat ? NAHANG : tier, total, held, seat, next, drop }
 }
 
+/** This Jalali month so far: `orders` are the stamps of real bills, `lines` every live line. */
+export function monthStatus(lines: readonly Line[], orders: readonly Line[], today: string): { jm: number; stamps: number; points: number } {
+  const j = toJalali(today)
+  const start = fromJalali({ jy: j.jy, jm: j.jm, jd: 1 })
+  const here = (l: Line) => l.day >= start && l.day <= today
+  return { jm: j.jm, stamps: orders.filter(here).length, points: lines.filter(here).reduce((s, l) => s + l.points, 0) }
+}
+
+/** Iran's weeks start on Saturday; 1970-01-03 was one. */
+const weekOf = (day: string) => Math.floor((Date.parse(`${day}T00:00:00Z`) / 864e5 - 2) / 7)
+
+/**
+ * How often the guest comes, counted in days with a bill: this month, this Jalali year, and the
+ * weeks in a row (this week counts if it has one, and an empty week so far doesn't break the run).
+ */
+export function visitsOf(orders: readonly Line[], today: string): { month: number; year: number; streak: number } {
+  const days = new Set(orders.filter((l) => l.points > 0 && l.day <= today).map((l) => l.day))
+  const j = toJalali(today)
+  const monthStart = fromJalali({ jy: j.jy, jm: j.jm, jd: 1 })
+  const yearStart = fromJalali({ jy: j.jy, jm: 1, jd: 1 })
+  const weeks = new Set([...days].map(weekOf))
+  let w = weekOf(today)
+  if (!weeks.has(w)) w--
+  let streak = 0
+  while (weeks.has(w)) {
+    streak++
+    w--
+  }
+  return { month: [...days].filter((d) => d >= monthStart).length, year: [...days].filter((d) => d >= yearStart).length, streak }
+}
+
 /** «۷» → «عضو ۰۰۷» (Latin digits; callers turn them Persian). */
 export const memberNoLabel = (no: number) => String(no).padStart(3, '0')

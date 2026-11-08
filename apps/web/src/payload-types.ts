@@ -91,6 +91,7 @@ export interface Config {
     'member-codes': MemberCode;
     'member-photos': MemberPhoto;
     'member-points': MemberPoint;
+    'member-print-requests': MemberPrintRequest;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'cafe-tables': CafeTable;
@@ -127,6 +128,7 @@ export interface Config {
     'member-codes': MemberCodesSelect<false> | MemberCodesSelect<true>;
     'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
     'member-points': MemberPointsSelect<false> | MemberPointsSelect<true>;
+    'member-print-requests': MemberPrintRequestsSelect<false> | MemberPrintRequestsSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'cafe-tables': CafeTablesSelect<false> | CafeTablesSelect<true>;
@@ -914,6 +916,7 @@ export interface Voice {
   moderatorNotes?: string | null;
   moderatedBy?: (number | null) | User;
   moderatedAt?: string | null;
+  member?: (number | null) | Member;
   ipHash?: string | null;
   prefix?: string | null;
   _objectKey?: string | null;
@@ -962,26 +965,6 @@ export interface VoicePhoto {
       filename?: string | null;
     };
   };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "game-passes".
- */
-export interface GamePass {
-  id: number;
-  codeHash: string;
-  codeSealed?: string | null;
-  batch?: string | null;
-  seat?: number | null;
-  issuedBy?: (number | null) | User;
-  status: 'new' | 'active' | 'revoked';
-  activatedAt?: string | null;
-  expiresAt: string;
-  deviceHash?: string | null;
-  guestName?: string | null;
-  avatar?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1039,6 +1022,27 @@ export interface MemberPhoto {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "game-passes".
+ */
+export interface GamePass {
+  id: number;
+  codeHash: string;
+  codeSealed?: string | null;
+  batch?: string | null;
+  seat?: number | null;
+  issuedBy?: (number | null) | User;
+  status: 'new' | 'active' | 'revoked';
+  activatedAt?: string | null;
+  expiresAt: string;
+  deviceHash?: string | null;
+  member?: (number | null) | Member;
+  guestName?: string | null;
+  avatar?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "member-sessions".
  */
 export interface MemberSession {
@@ -1080,6 +1084,18 @@ export interface MemberPoint {
   daySlot?: string | null;
   reverses?: (number | null) | MemberPoint;
   reversedBy?: (number | null) | MemberPoint;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-print-requests".
+ */
+export interface MemberPrintRequest {
+  id: number;
+  member: number | Member;
+  status: 'open' | 'done';
+  doneBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1410,6 +1426,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'member-points';
         value: number | MemberPoint;
+      } | null)
+    | ({
+        relationTo: 'member-print-requests';
+        value: number | MemberPrintRequest;
       } | null)
     | ({
         relationTo: 'tracks';
@@ -1965,6 +1985,7 @@ export interface VoicesSelect<T extends boolean = true> {
   moderatorNotes?: T;
   moderatedBy?: T;
   moderatedAt?: T;
+  member?: T;
   ipHash?: T;
   prefix?: T;
   _objectKey?: T;
@@ -2028,6 +2049,7 @@ export interface GamePassesSelect<T extends boolean = true> {
   activatedAt?: T;
   expiresAt?: T;
   deviceHash?: T;
+  member?: T;
   guestName?: T;
   avatar?: T;
   updatedAt?: T;
@@ -2129,6 +2151,17 @@ export interface MemberPointsSelect<T extends boolean = true> {
   daySlot?: T;
   reverses?: T;
   reversedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-print-requests_select".
+ */
+export interface MemberPrintRequestsSelect<T extends boolean = true> {
+  member?: T;
+  status?: T;
+  doneBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

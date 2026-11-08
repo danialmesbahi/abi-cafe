@@ -8,7 +8,7 @@ import { CardFront } from '@/modules/members/components/CardFront'
 import { RANKS, memberNoLabel, pointsFor, type CardRules } from '@/modules/members/ranks'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { findCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
+import { findCardAction, printDoneAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
 import { Scanner } from './Scanner'
 import styles from './points.module.css'
@@ -254,6 +254,34 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
           </ol>
         ) : (
           <p className={kit.empty}>امروز هنوز کارتی مهر نخورده.</p>
+        )}
+        {board.prints.length > 0 && (
+          <section className={styles.prints} aria-labelledby="prints-h">
+            <h2 id="prints-h">درخواست کارت چاپی</h2>
+            <ul>
+              {board.prints.map((p) => (
+                <li key={p.id}>
+                  <span>
+                    <b>{p.name}</b>
+                    {p.no != null && <small>عضو {toFaDigits(memberNoLabel(p.no))}</small>}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.slipUndo}
+                    onClick={async () => {
+                      const r = await printDoneAction(p.id)
+                      if (!r.ok) return toast.fail(r.error)
+                      toast.say('از فهرست برداشته شد.')
+                      start(() => router.refresh())
+                    }}
+                    aria-label={`چاپ کارت ${p.name} انجام شد`}
+                  >
+                    چاپ شد
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </aside>
 

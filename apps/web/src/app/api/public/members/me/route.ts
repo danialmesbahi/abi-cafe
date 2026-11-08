@@ -4,7 +4,7 @@ import { MEMBER_PHOTO } from '@abi/contracts/members'
 import { cleanFa } from '@/lib/persian'
 import { ipHash, json, rateLimit, sameOrigin, sniffImage } from '@/lib/security'
 import { memberCard } from '@/modules/members/card'
-import { currentMember, deleteMember, updateProfile, type ProfileChange } from '@/modules/members/server'
+import { currentMember, deleteMember, setMarketing, updateProfile, type ProfileChange } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
 import { apiGate } from '@/modules/engine/server'
 
@@ -58,8 +58,26 @@ export async function POST(req: Request) {
   return json({ member: await updateProfile(me.id, change) })
 }
 
+/** PATCH /api/public/members/me  { marketing: boolean }: news by SMS, on or off. */
+export async function PATCH(req: Request) {
+  const closed = await apiGate('members', req.method)
+  if (closed) return closed
+  if (!membersEnabled()) return json({ error: 'off' }, 404)
+  if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
+  const burst = rateLimit(`member-me:${ipHash(req.headers)}`, 30, 10 * 60_000)
+  if (!burst.ok) return json({ error: 'rate_limited' }, 429)
+  const me = await currentMember()
+  if (!me) return json({ error: 'signed_out' }, 401)
+  const body = (await req.json().catch(() => null)) as { marketing?: unknown } | null
+  if (typeof body?.marketing !== 'boolean') return json({ error: 'invalid' }, 400)
+  await setMarketing(me.id, body.marketing)
+  return json({ ok: true, marketing: body.marketing })
+}
+
 /** DELETE /api/public/members/me: the guest tears up their card. */
 export async function DELETE(req: Request) {
+  const closed = await apiGate('members', req.method)
+  if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const me = await currentMember()

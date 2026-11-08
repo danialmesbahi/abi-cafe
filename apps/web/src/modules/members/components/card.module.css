@@ -252,53 +252,6 @@
   outline-offset: 2px;
 }
 
-/* ---------------------------------------------------------------- card */
-
-.cardBody {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: var(--s2);
-  padding: var(--s3) 1.2rem var(--s3);
-}
-.cardBody .faceStamp img {
-  width: 132px;
-  height: 132px;
-}
-.cardPostmark {
-  position: absolute;
-  inset-inline-start: 104px;
-  top: 12px;
-  color: rgb(27 37 99 / 0.35);
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
-.cardWho {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-}
-.cardLabel {
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--fg-muted);
-}
-.cardName {
-  margin: 0;
-  font-size: var(--step-4);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.ticket[data-done] {
-  animation: cardIn 520ms var(--ease-stamp) both;
-}
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px) rotate(-2deg);
-  }
-}
 
 .perks h2 {
   margin: 0 0 0.4rem;
@@ -371,8 +324,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stampSpot[data-state='done'],
-  .ticket[data-done] {
+  .stampSpot[data-state='done'] {
     animation: none;
   }
   .drink,

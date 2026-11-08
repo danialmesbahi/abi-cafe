@@ -3,19 +3,20 @@ import { isAllowedPhotoMime } from '@abi/contracts/constants'
 import { MEMBER_PHOTO } from '@abi/contracts/members'
 import { cleanFa } from '@/lib/persian'
 import { ipHash, json, rateLimit, sameOrigin, sniffImage } from '@/lib/security'
+import { memberCard } from '@/modules/members/card'
 import { currentMember, deleteMember, updateProfile, type ProfileChange } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
 import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
-/** GET /api/public/members/me: the card this phone holds (401 when none). */
+/** GET /api/public/members/me: the card this phone holds and where it stands (401 when none). */
 export async function GET() {
   const closed = await apiGate('members', 'GET')
   if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   const me = await currentMember()
-  return me ? json({ member: me.view }) : json({ error: 'signed_out' }, 401)
+  return me ? json({ member: me.view, card: await memberCard(me.id) }) : json({ error: 'signed_out' }, 401)
 }
 
 /**

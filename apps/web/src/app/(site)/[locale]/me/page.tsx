@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { MyCard } from '@/modules/members/components/MyCard'
+import { memberCard } from '@/modules/members/card'
 import { currentMember } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
 
@@ -17,5 +18,6 @@ export const metadata: Metadata = {
 export default async function MePage() {
   if (!membersEnabled()) notFound()
   const me = await currentMember()
-  return <MyCard initial={me?.view ?? null} />
+  const card = me?.view.name ? await memberCard(me.id) : null
+  return <MyCard initial={me?.view ?? null} card={card} />
 }

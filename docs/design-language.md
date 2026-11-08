@@ -673,6 +673,20 @@ Four materials, each with one job and one share of a screen:
   runner's teal and the card's address, night keys (`.cBtn`), three quiet cells. Blocking for good is
   its own night box at the foot, red only in its key, and asks for the table's name typed. Cards print
   one per A6 page, portalled into `<body>`. On phones the list is the page and a table opens over it.
+- **«امتیاز»** (`rooms/points/PointsRoom.tsx`): laid out like «امروز». The side that stays put is
+  the day's receipts on a brass spike (one rod through a punched hole in every night box, its point
+  on top, its foot below; an undone receipt stays, struck through). Beside it the desk: one big
+  night field for the card's six digits with a camera key; once found, the member's real card
+  (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
+  points live, the one cream key «مهرش کن». A rubber stamp comes down on the card, then the desk
+  clears for the next guest. «قواعد کارت آبی» is a night sheet, only for the «تنظیمات» key.
+- **«کارت من»** (`members/components/CardHome.tsx`, `/me`): the card is the hero and its art is
+  the rank's (`/brand/cards/*.webp`, from `design/generated/v2/cards/lux5`). The art keeps its logo
+  top right and medallion top left; the words (rank in Lalezar, name, «عضو ۰۰۷», «۱۲ از ۴۰» on
+  نهنگ) sit low on the right, in container units so the card is the same at any size. A tap turns
+  it over to the café's paper: QR and six digits, a thin line for the minute left. Under it, on
+  the site's paper with nothing metallic: the points, one thin line to the next rank, the
+  warning only when a fall is under two weeks away, the last ten stamps.
 - **«صفحه اول»** (`rooms/home/ShopWindow.tsx`, `PageMap.tsx`): laid out like «امروز», with nothing
   of its own but the counter's. The side that stays put is «نقشه صفحه»: the homepage from top to
   bottom as the side panel's navy rows (its place on a small tile, the section's name, who fills it as

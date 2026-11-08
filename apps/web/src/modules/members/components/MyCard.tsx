@@ -5,15 +5,16 @@ import { useEffect, useRef, useState } from 'react'
 import { AVATARS, NAME_MAX, avatarSrc, type AvatarSlug } from '@abi/contracts/games'
 import { MEMBER_PHOTO, OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
 import { toFaDigits } from '@/lib/persian'
-import { Postmark } from '@/ui/Postmark'
 import { announceCard } from './cardHint'
+import { CardHome } from './CardHome'
+import type { MemberCard } from '../card'
 import styles from './card.module.css'
 
 /**
  * «کارت آبی»: one page that is the whole card. Signed out it is the sign-up, a passenger card of
  * «بندر آبی» that takes three stamps (number, code, name); signed in it is the card itself.
  */
-export function MyCard({ initial }: { initial: MemberView | null }) {
+export function MyCard({ initial, card }: { initial: MemberView | null; card: MemberCard | null }) {
   const [member, setMember] = useState<MemberView | null>(initial)
   const [editing, setEditing] = useState(false)
   // each turn of the card starts at the top, like a new page would
@@ -28,7 +29,7 @@ export function MyCard({ initial }: { initial: MemberView | null }) {
   }
   if (!member) return <SignIn onIn={done} />
   if (!member.name || editing) return <Profile member={member} first={!member.name} onDone={done} onCancel={member.name ? () => setEditing(false) : undefined} />
-  return <CardFace member={member} onEdit={() => setEditing(true)} onOut={() => done(null)} />
+  return <CardHome member={member} initial={card} onEdit={() => setEditing(true)} onOut={() => done(null)} />
 }
 
 /* ------------------------------------------------------------------ stamps */
@@ -407,97 +408,5 @@ function Profile({ member, first, onDone, onCancel }: { member: MemberView; firs
         )}
       </form>
     </Ticket>
-  )
-}
-
-/* -------------------------------------------------------------------- card */
-
-const sinceMonth = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { month: 'long', timeZone: 'Asia/Tehran' })
-const sinceYear = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', timeZone: 'Asia/Tehran' })
-const since = (iso: string) => `${sinceMonth.format(new Date(iso))} ${sinceYear.format(new Date(iso))}`
-
-function CardFace({ member, onEdit, onOut }: { member: MemberView; onEdit: () => void; onOut: () => void }) {
-  const [tearing, setTearing] = useState(false)
-  const [busy, setBusy] = useState(false)
-
-  async function leave(how: 'out' | 'tear') {
-    setBusy(true)
-    try {
-      const res = how === 'out' ? await fetch('/api/public/members/logout', { method: 'POST' }) : await fetch('/api/public/members/me', { method: 'DELETE' })
-      if (res.ok) onOut()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className={styles.page}>
-      <article className={styles.ticket} data-done="">
-        <header className={styles.ticketHead}>
-          <span className={`display ${styles.ticketBrand}`}>کارت آبی</span>
-          <span className={styles.ticketPort}>بندر آبی ✦ بوشهر</span>
-        </header>
-        <div className={styles.cardBody}>
-          <span className={`stamp ${styles.faceStamp}`}>
-            <span className="stamp__inner">
-              <img src={member.photo ?? avatarSrc(member.avatar)} alt="" width={132} height={132} data-photo={member.photo ? '' : undefined} />
-            </span>
-          </span>
-          <Postmark size={96} className={styles.cardPostmark} />
-          <div className={styles.cardWho}>
-            <span className={styles.cardLabel}>مسافر</span>
-            <h1 className={`display ${styles.cardName}`}>{member.name}</h1>
-            <span className={styles.cardLabel}>از {since(member.since)}</span>
-          </div>
-        </div>
-        <footer className={styles.ticketStub}>
-          <Stamps at={3} />
-        </footer>
-      </article>
-
-      <section className={styles.perks} aria-labelledby="perks-h">
-        <h2 id="perks-h" className="display">
-          کارت به چه کار می‌آید
-        </h2>
-        <ul>
-          <li>
-            <Link href="/voices" className="link-ink">
-              صداها
-            </Link>
-            : اسم و چهره‌ات زیر صدایی که می‌گذاری.
-          </li>
-          <li>
-            <Link href="/games" className="link-ink">
-              بازی‌های آبی
-            </Link>
-            : سر میز با اسم خودت.
-          </li>
-        </ul>
-      </section>
-
-      <div className={styles.cardKeys}>
-        <button className="btn" type="button" onClick={onEdit}>
-          عوض کردن اسم و چهره
-        </button>
-        <button className="btn btn--ghost" type="button" disabled={busy} onClick={() => void leave('out')}>
-          خروج از این گوشی
-        </button>
-        {tearing ? (
-          <div className={styles.tear} role="group" aria-label="پاره کردن کارت">
-            <p>کارت، شماره و عکست پاک می‌شود. صداهایت می‌مانند، بی‌نام.</p>
-            <button className="btn btn--red" type="button" disabled={busy} onClick={() => void leave('tear')}>
-              پاره‌اش کن
-            </button>
-            <button className="btn btn--ghost" type="button" onClick={() => setTearing(false)}>
-              نه، بماند
-            </button>
-          </div>
-        ) : (
-          <button className={`link-ink ${styles.tearLink}`} type="button" onClick={() => setTearing(true)}>
-            پاره کردن کارت
-          </button>
-        )}
-      </div>
-    </div>
   )
 }

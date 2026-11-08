@@ -26,3 +26,25 @@ Notes
 - The free Gemini tier gives the TTS models 10 requests a day; Pro TTS and Lyria (music) have no free quota.
 - Gemini TTS sometimes reads the style prompt aloud before the line. Check with `stt.mjs` and trim (`ffmpeg -ss`).
 - Renders live in `out/` (git-ignored).
+
+## Version 2: «یه شب، یه گوشی» (vertical 9:16, Gen Z, 60 fps)
+
+A group chat → a link → the real site on a phone, cut to an original 140 bpm bandari-trap beat; narration by Zephyr;
+the café's own song «ساعت آبیه» plays when the record lands on the gramophone and carries the ending.
+
+| File | What it does |
+|---|---|
+| `capture*.mjs` | Real phone screens of the site from the main preview (:3200) → `out/screens` |
+| `narration2.json`, `out/voice2/script-fa.txt` | The eight lines (the take is read from the vowel-marked script) |
+| `split-voice.mjs` | Cuts one narration take into lines by its silences |
+| `build-timeline2.mjs` | Sections snapped to whole bars, long enough for each line → `film2/timeline.js` |
+| `film2/index.html` | The vertical film (`seek(t)`) |
+| `score2.mjs` | The beat, chat pops, risers, impacts, tape stop → `out/score2.wav` |
+| `mix2.mjs` | Narration + beat + the song excerpt (from the site's own track) → `out/abi-teaser-v2.mp4` |
+
+```bash
+node build-timeline2.mjs && node score2.mjs && FILM=film2 OUT=out/film2-silent.mp4 node render.mjs video 60 && node mix2.mjs
+```
+
+The ranks (موج، مد، توفان، عمق، نهنگ) and «وایب» come from the card concept that is not final yet: change them in
+`film2/index.html` (`RANKS`, the stickers) and in `narration2.json`.

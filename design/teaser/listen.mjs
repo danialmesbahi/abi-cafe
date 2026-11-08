@@ -7,7 +7,7 @@ const [file, q] = process.argv.slice(2)
 const mime = { '.mp3': 'audio/mp3', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.mp4': 'video/mp4' }[path.extname(file)]
 for (let attempt = 0; attempt < 4; attempt++) {
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', { method: 'POST',
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.LISTEN_MODEL ?? 'gemini-3.8-flash'}:generateContent`, { method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify({ contents: [{ parts: [{ inlineData: { mimeType: mime, data: fs.readFileSync(file).toString('base64') } }, { text: q }] }] }) })
     const j = await r.json(); const t = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join('')

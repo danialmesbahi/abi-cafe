@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Abi teaser 2: one night, one phone</title>
+<!--
+  The vertical teaser (1080×1920): a group chat, a link, and then the real site on a phone, cut to a 140 bpm
+  bandari-trap beat. Deterministic: window.seek(t) draws the frame at t seconds (?t=12 to look, ?play to watch).
+  Real screens come from capture*.mjs (out/screens), the art from the site's /brand and the card concepts.
+-->
+<style>
+@font-face{font-family:Lalezar;src:url(../../../apps/web/public/brand/share/lalezar.ttf)}
+@font-face{font-family:Vazir;src:url(../../../apps/web/public/brand/fonts/vazirmatn-arabic-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:VazirLatin;src:url(../../../apps/web/public/brand/fonts/vazirmatn-latin-wght-normal.woff2);font-weight:100 900}
+:root{
+  --abi-100:#e1ecf7;--abi-200:#c3d9ef;--abi-300:#98bfe2;--abi-400:#6fa5d4;--abi-500:#4d88c0;--abi-600:#3a70a6;
+  --abi-700:#2b5690;--abi-800:#223f73;--abi-900:#1b2563;--abi-950:#0e1238;
+  --cream:#f4e5bf;--cream-soft:#faf2dc;--paper:#f6f1e6;--red:#d8412f;--saffron:#e6b43f;--brass:#85600a;
+}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--abi-950);font-family:Vazir,VazirLatin}
+.abs{position:absolute;left:0;top:0;transform-origin:50% 50%}
+img{display:block;position:absolute;left:0;top:0;transform-origin:50% 50%}
+.lz{font-family:Lalezar;font-weight:400}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.sec{position:absolute;inset:0;visibility:hidden}
+.sticker{font-family:Lalezar;color:var(--cream-soft);-webkit-text-stroke:14px var(--abi-950);paint-order:stroke fill;text-shadow:0 10px 0 var(--abi-950);white-space:nowrap;line-height:1.1}
+.bub{position:absolute;max-width:640px;padding:22px 30px 24px;border-radius:38px;font-size:44px;font-weight:600;line-height:1.45;direction:rtl;box-shadow:0 10px 24px -8px rgba(0,0,0,.35)}
+.in{background:var(--cream-soft);color:var(--abi-950);border-bottom-right-radius:10px}
+.out{background:var(--abi-600);color:#fff;border-bottom-left-radius:10px}
+.who{display:block;font-size:30px;font-weight:800;margin-bottom:4px}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;mix-blend-mode:overlay;pointer-events:none;opacity:.10}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 55%,rgba(14,18,56,.6));pointer-events:none}
+</style>
+<script src="timeline.js"></script>
+</head>
+<body>
+<div id="stage">
+  <div id="cam"></div>
+  <canvas id="grain" width="540" height="960"></canvas><div id="vig"></div>
+  <div id="subs" class="abs" style="left:60px;top:1700px;width:960px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;direction:rtl"></div>
+  <div id="flash" class="abs" style="width:1080px;height:1920px;background:var(--cream-soft);opacity:0"></div>
+  <div id="fade" class="abs" style="width:1080px;height:1920px;background:#000"></div>
+</div>
+<script>
+'use strict'
+const A = '../../../apps/web/public/brand/', S = '../out/screens/', C = '../../generated/v2/cards/'
+const W = 1080, H = 1920, TL = globalThis.TL, B = TL.beat, BAR = TL.bar, SEC = TL.sec
+const cam = document.getElementById('cam')
+const P = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+const mix = (a, b, p) => a + (b - a) * p
+const E = {
+  io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out: t => 1 - Math.pow(1 - t, 3), out5: t => 1 - Math.pow(1 - t, 5),
+  in: t => t * t * t, sine: t => -(Math.cos(Math.PI * t) - 1) / 2,
+  back: t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2) },
+  elastic: t => t === 0 || t === 1 ? t : Math.pow(2, -10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI) / 3) + 1,
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function el(parent, css = '', html = '', cls = 'abs') { const e = document.createElement('div'); e.className = cls; e.style.cssText = css; if (html) e.innerHTML = html; parent.appendChild(e); return e }
+function pic(parent, src, w, css = '') { const i = document.createElement('img'); i.src = src; i.style.cssText = `width:${w}px;${css}`; parent.appendChild(i); return i }
+function put(e, { x = 0, y = 0, s = 1, sx, sy, r = 0, o = 1, f, ry, rx } = {}) {
+  let tr = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`
+  if (ry || rx) tr = `perspective(2200px) ${tr} rotateY(${(ry || 0).toFixed(2)}deg) rotateX(${(rx || 0).toFixed(2)}deg)`
+  e.style.transform = tr + ` rotate(${r.toFixed(3)}deg) scale(${(sx ?? s).toFixed(4)},${(sy ?? s).toFixed(4)})`
+  e.style.opacity = Math.max(0, Math.min(1, o)).toFixed(3); if (f !== undefined) e.style.filter = f
+}
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])
+// a section is a layer that only exists between its edges (with a little overlap for the transitions)
+function section(name) { const s = el(cam, '', '', 'sec'); s._n = name; return s }
+const live = (s, t, pre = 0, post = 0) => { const a = SEC[s._n]; const on = t >= a.t0 - pre && t < a.t1 + post; s.style.visibility = on ? 'visible' : 'hidden'; return on ? t - a.t0 : null }
+// beats of a section: b(u) → index of the beat we are on
+const pop = (u, at, d = .32) => E.back(P(u, at, at + d))
+
+/* ---------- shared backdrop: night water, slow waves, specks ---------- */
+const bg = el(cam, 'width:1080px;height:1920px;background:radial-gradient(ellipse 120% 70% at 50% 35%,var(--abi-800),var(--abi-950) 70%)')
+const bgWaves = el(cam, 'left:-300px;width:1680px;height:1920px', `<svg width="1680" height="1920" fill="none" stroke="#3a70a6" stroke-width="3" opacity=".22">${Array.from({ length: 16 }, (_, i) => { const y = 80 + i * 120; let d = `M0 ${y}`; for (let x = 0; x <= 1680; x += 140) d += ` Q${x + 70} ${y + (i % 2 ? 22 : -22)} ${x + 140} ${y}`; return `<path d="${d}"/>` }).join('')}</svg>`)
+const glowA = el(cam, 'left:-200px;top:300px;width:1480px;height:1480px;border-radius:50%;background:radial-gradient(circle,rgba(230,180,63,.22),transparent 60%);mix-blend-mode:screen')
+
+/* ================= HOOK + LINK: the group chat ================= */
+const chat = section('hook'); chat._n = 'hook'
+const chatBg = el(chat, 'width:1080px;height:1920px;background:linear-gradient(var(--abi-950),#121a4a)')
+const chatHead = el(chat, 'left:0;top:0;width:1080px;height:230px;background:rgba(27,37,99,.92);display:flex;align-items:flex-end;gap:24px;padding:0 50px 34px;box-sizing:border-box;direction:rtl', `
+  <div style="position:relative;width:110px;height:110px;border-radius:50%;background:var(--abi-600);display:grid;place-items:center;font-size:62px">🌊</div>
+  <div style="position:relative"><div style="font-size:50px;font-weight:800;color:var(--cream-soft)">بچه‌های اسکله</div><div class="typing" style="font-size:32px;color:var(--abi-300)">مهسا، آرین، نیکا، تو</div></div>`)
+const bubbles = [
+  ['in', 'مهسا', 'امشب کجا بریم؟ 🙄', 0],
+  ['in', 'آرین', 'حوصله‌م پوکید', 2],
+  ['in', 'نیکا', 'یه جای خفن بگید دیگه 😩', 4],
+].map(([k, who, txt, beat]) => ({ e: el(chat, '', `<span class="who" style="color:${k === 'in' ? 'var(--abi-600)' : '#fff'}">${who}</span>${txt}`, `abs bub ${k}`), beat }))
+const typing = el(chat, 'left:60px;top:1180px;width:150px;height:84px;border-radius:42px;background:var(--abi-600);display:flex;gap:14px;align-items:center;justify-content:center', '<i style="width:18px;height:18px;border-radius:50%;background:#fff;display:block"></i><i style="width:18px;height:18px;border-radius:50%;background:#fff;display:block"></i><i style="width:18px;height:18px;border-radius:50%;background:#fff;display:block"></i>')
+const linkB = el(chat, 'width:700px;border-radius:38px;border-bottom-left-radius:10px;background:var(--abi-600);overflow:hidden;box-shadow:0 18px 40px -10px rgba(0,0,0,.5);direction:rtl', `
+  <img src="${A}og.jpg" style="position:relative;width:700px;height:368px;object-fit:cover">
+  <div style="padding:22px 30px 26px;color:#fff"><div style="font-size:42px;font-weight:800">کافه آبی، بوشهر</div><div style="font-family:VazirLatin;font-size:34px;color:var(--abi-200);direction:ltr;text-align:right">abicafe.com</div><div style="font-size:40px;font-weight:600;margin-top:12px">بچه‌ها اینو ببینید</div></div>`)
+const reacts = ['🔥', '😍', '🤯'].map((e, i) => el(chat, `font-size:70px;left:${120 + i * 100}px;top:1800px`, e))
+const tap = el(chat, 'width:150px;height:150px;border-radius:50%;border:8px solid var(--cream-soft);box-sizing:border-box')
+function drawChat(t) {
+  const a = SEC.hook.t0, end = SEC.link.t1
+  const on = t < end + .05; chat.style.visibility = on ? 'visible' : 'hidden'; if (!on) return
+  const u = t - a
+  // messages arrive on the beat and push the older ones up
+  let y = 1500
+  const shown = bubbles.map(b => P(u, .15 + b.beat * B, .15 + b.beat * B + .22))
+  const linkIn = P(t, SEC.link.t0, SEC.link.t0 + .25)
+  const stack = [...bubbles.map((b, i) => ({ e: b.e, p: shown[i], h: 190, x: 1080 - 60 - 560 })), { e: linkB, p: linkIn, h: 690, x: 60 }]
+  let lift = 0; for (const s of stack) lift += E.out(s.p) * (s.h + 30)
+  let cy = 1650 - lift
+  for (const s of stack) { const p = E.out5(s.p); put(s.e, { x: s.x, y: cy + (1 - p) * 60, s: mix(.85, 1, E.back(s.p)), o: p }); cy += p * (s.h + 30) }
+  bubbles.forEach(b => b.e.style.width = '560px'); bubbles.forEach(b => b.e.style.boxSizing = 'border-box')
+  put(typing, { x: 0, y: 1690 - 1180, o: P(u, 2 * B + .4, 2 * B + .6) * (1 - linkIn), s: 1 })
+  typing.querySelectorAll('i').forEach((d, i) => d.style.transform = `translateY(${(Math.sin(u * 9 - i) * 8).toFixed(1)}px)`)
+  reacts.forEach((r, i) => { const q = pop(t - SEC.link.t0, .9 + i * B * .5, .3); put(r, { x: 0, y: -165, s: q, o: q, r: (i - 1) * 12 }) })
+  // the thumb taps the link, then we fall into it
+  const tt = t - SEC.link.t0, tp = P(tt, 2.35, 2.75)
+  put(tap, { x: 330, y: 1300, s: mix(.4, 1.6, E.out(tp)), o: tp > 0 ? (1 - tp) * .9 : 0 })
+  const dive = E.in(P(t, end - .45, end))
+  put(chatBg, { o: 1 }); chat.style.transformOrigin = '410px 1400px'
+  chat.style.transform = `scale(${(1 + dive * 4).toFixed(3)})`; chat.style.filter = `blur(${(dive * 14).toFixed(1)}px)`
+  chat.style.opacity = (1 - P(t, end - .1, end + .05)).toFixed(3)
+  put(chatHead, { y: 0 })
+}
+
+/* ================= the phone (HOME → VOICE) ================= */
+const PW = 700, PH = Math.round(PW * 2532 / 1170), SW = PW - 36, SH = PH - 36, SCALE = SW / 1170
+const phone = el(cam, `left:190px;top:330px;width:${PW}px;height:${PH}px;border-radius:96px;background:var(--abi-950);box-shadow:0 0 0 4px #2b3a7a,0 60px 120px -30px rgba(0,0,0,.8),0 0 160px rgba(111,165,212,.25);transform-origin:50% 50%`)
+const screen = el(phone, `left:18px;top:18px;width:${SW}px;height:${SH}px;border-radius:80px;overflow:hidden;background:var(--paper)`)
+const notch = el(phone, `left:${PW / 2 - 90}px;top:34px;width:180px;height:50px;border-radius:25px;background:#05071a;z-index:3`)
+const shine = el(phone, `width:${PW}px;height:${PH}px;border-radius:96px;background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(255,255,255,.06));pointer-events:none;z-index:4`)
+// screen layers: each is a real screenshot; y is the scroll in screenshot pixels (at 3x)
+const shots = {}
+for (const n of ['home', 'menu-top', 'tray-1', 'tray-3', 'ask-1', 'ask-3', 'ask-5', 'games', 'voices']) { shots[n] = pic(screen, S + n + '.jpg', SW, 'opacity:0') }
+const doozEl = el(screen, `width:${SW}px;height:${SH}px;background:var(--paper);opacity:0;direction:rtl`)
+{ // the dooz board: drinks are the players, like in the real hall
+  el(doozEl, 'left:0;top:150px;width:664px;text-align:center;font-family:Lalezar;font-size:64px;color:var(--abi-900)', 'دوز')
+  el(doozEl, 'left:0;top:250px;width:664px;display:flex;justify-content:center;gap:40px;font-size:30px;font-weight:700;color:var(--abi-700)', `<span style="position:relative;display:flex;align-items:center;gap:10px"><img src="${A}items/iced-latte.webp" style="position:relative;width:64px">نیکا</span><span style="position:relative">در برابر</span><span style="position:relative;display:flex;align-items:center;gap:10px"><img src="${A}items/karak.webp" style="position:relative;width:64px">تو</span>`)
+  const g = el(doozEl, 'left:62px;top:380px;width:540px;height:540px;border-radius:40px;background:var(--cream-soft);box-shadow:inset 0 0 0 4px var(--abi-200)')
+  for (let i = 1; i < 3; i++) { el(g, `left:${i * 180 - 3}px;top:30px;width:6px;height:480px;border-radius:3px;background:var(--abi-300)`); el(g, `top:${i * 180 - 3}px;left:30px;height:6px;width:480px;border-radius:3px;background:var(--abi-300)`) }
+  doozEl._cells = [4, 0, 8, 2, 6, 1].map((c, i) => { const im = pic(g, A + 'items/' + (i % 2 ? 'iced-latte' : 'karak') + '.webp', 140, 'opacity:0'); im._c = c; return im })
+  doozEl._line = el(g, 'left:40px;top:267px;width:460px;height:10px;border-radius:5px;background:var(--saffron);transform-origin:100% 50%;box-shadow:0 0 30px var(--saffron)')
+  doozEl._win = el(doozEl, 'left:0;top:960px;width:664px;text-align:center;font-family:Lalezar;font-size:96px;color:var(--abi-900)', 'بردی! 🏆')
+  doozEl._chips = el(doozEl, 'left:0;top:1110px;width:664px;display:flex;justify-content:center;gap:18px;direction:rtl', ['منچ', 'تخته‌نرد'].map(x => `<span style="position:relative;padding:14px 28px;border-radius:40px;background:var(--abi-900);color:var(--cream-soft);font-size:32px;font-weight:700">${x} <span style="color:var(--abi-300);font-weight:500">به‌زودی</span></span>`).join(''))
+}
+function showShot(t, list) {   // list: [[t0, name, y0, y1, dur]] in order; crossfade 0.12s between them
+  const on = {}
+  for (let i = 0; i < list.length; i++) { const [t0, n, y0 = 0, y1 = y0, d = 1.2] = list[i]; const t1 = list[i + 1]?.[0] ?? Infinity
+    if (t >= t0 - .001 && t < t1 + .12) { const ex = isFinite(t1) ? P(t, t1, t1 + .12) : 0; const o = i === 0 ? 1 - ex : Math.min(P(t, t0, t0 + .12), 1 - ex); on[n] = { o, y: mix(y0, y1, E.io(P(t, t0, t0 + d))) } } }
+  for (const [n, e] of Object.entries(shots)) { const s = on[n]; if (s) put(e, { y: -s.y * SCALE, o: s.o }); else e.style.opacity = 0 }
+  return on
+}
+// small pops that live on top of the phone
+const badge = el(cam, 'width:120px;height:120px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:66px;box-shadow:0 10px 30px rgba(216,65,47,.5)', '<span class="lz" style="position:relative;top:6px">۱</span>')
+const flyers = ['items/matcha.webp', 'items/iced-spirulina-latte.webp', 'items/mocha.webp'].map(s => pic(cam, A + s, 230, 'opacity:0;filter:drop-shadow(0 20px 20px rgba(0,0,0,.35))'))
+const bzFace = el(cam, 'width:260px;height:260px;border-radius:50%;overflow:hidden;border:10px solid var(--cream-soft);box-shadow:0 20px 50px rgba(0,0,0,.45)', `<img src="${A}flavor/bozorgmehr-v8-face.webp" style="position:relative;width:260px;height:260px;object-fit:cover">`)
+const bzSay = el(cam, 'padding:20px 34px 26px;border-radius:40px;background:var(--cream-soft);color:var(--abi-950);font-size:46px;font-weight:800;white-space:nowrap;box-shadow:0 14px 30px rgba(0,0,0,.35)', 'بفرما! اینا مال توئه')
+const waveBars = Array.from({ length: 22 }, (_, i) => el(cam, `left:${220 + i * 30}px;top:1560px;width:16px;height:150px;border-radius:8px;background:var(--red)`))
+const record = el(cam, 'width:420px;height:420px;border-radius:50%;background:repeating-radial-gradient(circle,#1b2563 0 4px,#2b5690 4px 7px);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 6px rgba(152,191,226,.35)', '<div style="position:absolute;left:150px;top:150px;width:120px;height:120px;border-radius:50%;background:var(--saffron)"></div><div style="position:absolute;left:204px;top:204px;width:12px;height:12px;border-radius:50%;background:#0e1238"></div><div style="position:absolute;inset:30px;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 12%,rgba(250,242,220,.18) 16%,transparent 22% 62%,rgba(250,242,220,.14) 66%,transparent 72%)"></div>')
+
+// the café's own record: now playing
+const nowPlaying = el(cam, 'left:80px;top:1250px;width:920px;height:250px;border-radius:44px;background:rgba(14,18,56,.92);box-shadow:0 30px 60px rgba(0,0,0,.5);display:flex;align-items:center;gap:34px;padding:0 34px;box-sizing:border-box;direction:rtl', `
+  <img src="${A}sleeves/saat-abi.webp" style="position:relative;width:180px;height:180px;border-radius:18px;object-fit:cover">
+  <div style="position:relative;flex:1"><div style="font-size:30px;font-weight:700;color:var(--abi-300)">از جعبه صفحه‌های آبی</div><div style="font-family:Lalezar;font-size:76px;color:var(--cream-soft);line-height:1.2">ساعت آبیه</div>
+  <div class="eq" style="position:relative;display:flex;gap:8px;height:40px;align-items:flex-end">${'<i style="display:block;width:10px;background:var(--saffron);border-radius:5px;height:20px"></i>'.repeat(9)}</div></div>`)
+const lyric = el(cam, 'left:40px;width:1000px;top:1700px;text-align:center;font-size:54px;font-weight:700;color:var(--cream-soft);text-shadow:0 4px 18px rgba(0,0,0,.7);font-style:italic', '♪ یه جایی بین خنده و سکوت، ساعت آبیه ♪')
+// big sticker titles, one per section
+function sticker(text, size = 150, extra = '') { const e = el(cam, `left:0;width:1080px;top:0;text-align:center;font-size:${size}px;${extra}`, `<span class="sticker" style="display:inline-block">${text}</span>`); return e }
+const st = {
+  home: sticker('کافه آبی', 170), menu: sticker('سینی‌تو پر کن', 132), ask: sticker('از بزرگمهر بپرس', 124),
+  games: sticker('بازی‌های آبی', 140), voice: sticker('صدات رو بذار', 140), record: sticker('آهنگ خود کافه', 132),
+}
+const homeWords = ['قهوه.', 'هنر.', 'آدم‌ها.'].map((w, i) => el(cam, 'left:0;width:1080px;top:0;text-align:center;font-size:96px', `<span class="sticker" style="display:inline-block;color:${['var(--cream-soft)', 'var(--abi-300)', 'var(--saffron)'][i]}">${w}</span>`))
+
+function drawPhone(t) {
+  const a = SEC.home.t0, z = SEC.record.t1
+  const on = t >= a - .05 && t < z + .3; phone.style.visibility = on ? 'visible' : 'hidden'
+  if (!on) { for (const e of [nowPlaying, lyric, badge, bzFace, bzSay, record, ...flyers, ...waveBars, ...homeWords, ...Object.values(st)]) e.style.opacity = 0; return }
+  const card = t >= SEC.card.t0 - .3 && t < SEC.card.t1 + .1
+  // phone pose: arrives from the link with a whip, leaves for the cards, comes back for the voices
+  const arrive = E.out5(P(t, a, a + .55)), away = E.in(P(t, SEC.card.t0 - .35, SEC.card.t0)), back = E.out5(P(t, SEC.voice.t0, SEC.voice.t0 + .5)), bye = E.in(P(t, z - .3, z + .25))
+  let s = mix(2.6, 1, arrive), y = 0, r = 0, ry = Math.sin(t * .7) * 6, o = 1
+  if (t >= SEC.card.t0 - .35 && t < SEC.voice.t0) { s = 1 - away * .3; y = away * 1400; o = 1 - away }
+  if (t >= SEC.voice.t0) { s = mix(.7, 1, back) * (1 - bye * .4); y = (1 - back) * 1400 - bye * 900; o = 1 - bye }
+  // zooms into the part of the screen that matters (fx, fy in screen px)
+  const focus = (t0, t1, k, fx, fy) => { const p = E.io(P(t, t0, t0 + .35)) * (1 - E.io(P(t, t1 - .3, t1))); return { p, k, fx, fy } }
+  const zs = [
+    focus(SEC.menu.t0 + BAR, SEC.menu.t0 + BAR * 2, 1.55, 200, 1360),
+    focus(SEC.menu.t0 + BAR * 2, SEC.menu.t1, 1.5, 330, 1450),
+    focus(SEC.ask.t0 + BAR * 2, SEC.ask.t1, 1.3, 330, 520),
+    focus(SEC.voice.t0 + BAR * .9, SEC.voice.t0 + BAR * 1.9, 1.6, 330, 270),
+    focus(SEC.record.t0 - .2, SEC.record.t1 + .3, 1.35, 300, 330),
+  ]
+  let zk = 1, zx = 0, zy = 0
+  for (const f of zs) if (f.p > 0) { zk = mix(1, f.k, f.p); zx = (PW / 2 - 18 - f.fx) * (zk - 1) * f.p; zy = (PH / 2 - 18 - f.fy) * (zk - 1) * f.p }
+  put(phone, { x: zx, y: y + zy, s: s * zk, r, ry: card ? 0 : ry, rx: 2, o })
+  // what the screen shows
+  const M = SEC.menu, K = SEC.ask, G = SEC.games, V = SEC.voice
+  const list = [[a, 'home', 0, 1900, BAR * 2 - .2], [M.t0, 'menu-top', 0, 0], [M.t0 + BAR, 'tray-1'], [M.t0 + BAR * 2, 'tray-3'],
+    [K.t0, 'ask-1'], [K.t0 + BAR, 'ask-3'], [K.t0 + BAR * 2, 'ask-5'], [G.t0, 'games'], [G.t0 + BAR, '_dooz'], [V.t0, 'voices', 0, 0], [V.t0 + BAR * 1.9, 'home', 3050, 3250, BAR]]
+  showShot(t, list)
+  const dz = P(t, G.t0 + BAR, G.t0 + BAR + .12) * (1 - P(t, V.t0 - .4, V.t0 - .2)); doozEl.style.opacity = dz.toFixed(3)
+  if (dz > 0) { const u = t - (G.t0 + BAR)
+    doozEl._cells.forEach((im, i) => { const q = pop(u, i * B * .5 + .1, .25); put(im, { x: 20 + (im._c % 3) * 180, y: 20 + Math.floor(im._c / 3) * 180, s: q, o: q }) })
+    // karak takes the middle row
+    const lp = E.out5(P(u, 3 * B + .05, 3 * B + .4)); put(doozEl._line, { sx: lp, s: 1, o: lp > 0 ? 1 : 0 })
+    doozEl._cells.forEach(im => { if ([4].includes(im._c)) {} })
+    const wp = pop(u, 3 * B + .35, .35); put(doozEl._win, { s: wp, o: wp }); put(doozEl._chips, { o: E.out(P(u, 4 * B + .2, 4 * B + .5)), y: (1 - E.out(P(u, 4 * B + .2, 4 * B + .5))) * 30 })
+  }
+  // tray badge + items flying into it
+  const mu = t - M.t0
+  const nb = mu > BAR ? (mu > BAR * 2 ? 3 : 1) : 0
+  badge.firstChild.textContent = fa(nb)
+  const bp = Math.max(pop(mu, BAR, .3), pop(mu, BAR * 2, .3) * (mu > BAR * 2 ? 1 : 0))
+  put(badge, { x: 760, y: 1500, s: nb ? (mu > BAR * 2 ? mix(.6, 1, pop(mu, BAR * 2, .3)) : bp) * (1 + Math.max(0, 1 - Math.abs(mu - BAR * 2) / .15) * .3) : 0, o: nb && t < M.t1 + .1 ? 1 : 0 })
+  flyers.forEach((f, i) => { const at = i === 0 ? BAR - .35 : BAR * 2 - .5 + i * .12; const q = E.io(P(mu, at, at + .4)); put(f, { x: mix(i % 2 ? 900 : -120, 760, q), y: mix(700 + i * 120, 1450, q) - Math.sin(q * 3.14) * 260, s: mix(1, .35, q), r: (1 - q) * (i % 2 ? 20 : -20), o: q > 0 && q < 1 ? 1 : 0 }) })
+  // Bozorgmehr pops out of the phone
+  const ku = t - K.t0, kp = pop(ku, .1, .45) * (1 - E.in(P(t, K.t1 - .25, K.t1)))
+  put(bzFace, { x: 780, y: 280, s: kp, r: -8 + Math.sin(ku * 3) * 3, o: kp > .01 ? 1 : 0 })
+  const sp = pop(ku, BAR * 2 + .1, .35) * (1 - E.in(P(t, K.t1 - .25, K.t1)))
+  put(bzSay, { x: 380, y: 1540, s: sp, r: 3, o: sp > .01 ? 1 : 0 })
+  // voices: red waveform under the phone, then a record flies onto the gramophone
+  const vu = t - V.t0
+  waveBars.forEach((b, i) => { const v = .25 + .75 * Math.abs(Math.sin(vu * 9 + i * .9) * Math.sin(vu * 3.1 + i * .37)); const q = P(vu, .4, .7) * (1 - P(vu, BAR * 1.8, BAR * 1.9)); put(b, { sy: v, o: q }) })
+  const rp = E.io(P(t, SEC.record.t0 - .65, SEC.record.t0)), rOut = 1 - E.in(P(t, z - .4, z))
+  put(record, { x: mix(1100, 520, rp), y: mix(1500, 390, rp), r: vu * 200, sy: mix(.9, .2, rp), sx: mix(.9, .5, rp), o: rp > 0 ? rOut : 0 })
+  const ru = t - SEC.record.t0, np = pop(ru, .35, .45) * (1 - E.in(P(t, z - .35, z)))
+  put(nowPlaying, { s: np, o: np > .01 ? 1 : 0, r: -2 })
+  nowPlaying.querySelectorAll('i').forEach((b, i) => b.style.height = (10 + 30 * Math.abs(Math.sin(ru * 5 + i * 1.3) * Math.sin(ru * 2.3 + i))).toFixed(1) + 'px')
+  const ly0 = TL.song.at + .15, ly = P(t, ly0, ly0 + .3) * (1 - P(t, TL.song.at + TL.song.len - .4, TL.song.at + TL.song.len))
+  put(lyric, { o: ly, y: (1 - E.out(P(t, ly0, ly0 + .5))) * 20 })
+  // section stickers above the phone
+  const stickerOf = (e, sec, wob = 0) => { const u = t - SEC[sec].t0, p = pop(u, .05, .4) * (1 - E.in(P(t, SEC[sec].t1 - .2, SEC[sec].t1))); put(e, { y: 120 + (1 - p) * -40, s: p * (1 + Math.max(0, Math.sin(u * Math.PI / B * 2)) * .015), r: -3 + wob, o: p > .01 ? 1 : 0 }) }
+  stickerOf(st.home, 'home'); stickerOf(st.menu, 'menu', 2); stickerOf(st.ask, 'ask', -1); stickerOf(st.games, 'games', 1); stickerOf(st.voice, 'voice', -2); stickerOf(st.record, 'record', 2)
+  const hu = t - a
+  homeWords.forEach((w, i) => { const at = BAR + i * B * 1.33, q = pop(hu, at, .3) * (1 - E.in(P(t, SEC.home.t1 - .2, SEC.home.t1))); put(w, { y: 1560 + i * 0, x: (i - 1) * 300, s: q, r: (i - 1) * 6, o: q > .01 ? 1 : 0 }) })
+}
+
+/* ================= CARD: from wave to whale ================= */
+const cards = el(cam, 'width:1080px;height:1920px;visibility:hidden')
+const cardBg = el(cards, 'width:1080px;height:1920px;background:radial-gradient(ellipse 90% 60% at 50% 45%,#223f73,#0e1238 70%)')
+const RANKS = [['موج', 'ladder/ladder-1-mowj.jpg', 'var(--abi-950)'], ['مد', 'ladder/ladder-2-madd.jpg', 'var(--abi-950)'], ['توفان', 'ladder/ladder-3-toofan.jpg', 'var(--cream)'], ['عمق', 'ladder/ladder-4-omgh.jpg', 'var(--cream)'], ['نهنگ', 'luxe/girih-corner.jpg', 'var(--cream)']]
+const cardEls = RANKS.map(([name, src, ink], i) => {
+  const c = el(cards, 'left:90px;top:640px;width:900px;height:600px;border-radius:44px;overflow:hidden;box-shadow:0 50px 100px -20px rgba(0,0,0,.7);transform-origin:50% 50%')
+  pic(c, C + src, 900, 'height:600px;object-fit:cover')
+  el(c, `right:60px;left:auto;top:50px;font-family:Lalezar;font-size:120px;color:${ink};line-height:1`, name)
+  el(c, `right:64px;left:auto;bottom:56px;top:auto;font-size:40px;font-weight:800;color:${ink}`, i === 4 ? '۱۲ از ۴۰' : 'عضو ۰۰۷')
+  const sheen = el(c, 'width:900px;height:600px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,rgba(230,180,63,.25) 50%,transparent 62%);mix-blend-mode:screen')
+  c._sheen = sheen; return c
+})
+const secret = el(cards, 'left:90px;top:640px;width:900px;height:600px;border-radius:44px;overflow:hidden;box-shadow:0 0 120px rgba(152,191,226,.6)', `<img src="${C}tiers/secret-whale.jpg" style="position:relative;width:900px;height:600px;object-fit:cover">`)
+const rankLabel = el(cards, 'left:0;width:1080px;top:1330px;text-align:center;font-size:56px;font-weight:800;color:var(--abi-200)')
+const vibe = el(cards, 'left:0;width:1080px;top:1420px;text-align:center', '<span class="sticker" style="display:inline-block;font-size:130px;color:var(--saffron)">+۴۰ وایب</span>')
+const cardTitle = el(cards, 'left:0;width:1080px;top:150px;text-align:center', '<span class="sticker" style="display:inline-block;font-size:150px">کارت آبی</span>')
+const only40 = el(cards, 'left:0;width:1080px;top:340px;text-align:center', '<span class="sticker" style="display:inline-block;font-size:96px;color:var(--cream)">فقط ۴۰ نفر</span>')
+const secretTag = el(cards, 'left:0;width:1080px;top:1330px;text-align:center', '<span class="sticker" style="display:inline-block;font-size:92px;color:var(--abi-200)">نسخه مخفی؟</span>')
+function drawCards(t) {
+  const c = SEC.card, on = t >= c.t0 - .3 && t < c.t1 + .05; cards.style.visibility = on ? 'visible' : 'hidden'; if (!on) return
+  const u = t - c.t0, inP = E.out5(P(u, -.3, .2)), outP = E.in(P(t, c.t1 - .3, c.t1))
+  put(cards, { o: inP * (1 - outP), s: 1 + outP * .4 })
+  // four rank cards, one every two beats; the black whale card lands after a breath
+  const long = c.bars > 4, at = (long ? [0, 3, 6, 9] : [0, 2, 4, 6]).map(k => k * B), whaleAt = (long ? 13 : 8) * B, secretAt = (long ? 20 : 13) * B
+  cardEls.forEach((e, i) => {
+    const t0 = i < 4 ? at[i] : whaleAt, t1 = i < 3 ? at[i + 1] : i === 3 ? whaleAt : secretAt
+    const p = E.out5(P(u, t0, t0 + .32)), q = E.in(P(u, t1 - .02, t1 + .22))
+    const slam = i === 4 ? E.out5(P(u, t0, t0 + .25)) : p
+    put(e, { x: (1 - p) * 700 - q * 900, y: i === 4 ? (1 - slam) * -500 : 0, ry: (1 - p) * -50 + q * 40 + Math.sin(u * 2) * 5, rx: Math.cos(u * 1.6) * 4, r: (1 - p) * 10 - q * 8 + (i - 2) * .8, s: i === 4 ? mix(1.5, 1, slam) : 1, o: p * (1 - q) })
+    put(e._sheen, { x: mix(-900, 900, ((u - t0) * .9) % 1.6 / 1.6), o: .9 })
+    if (u >= t0 && u < t1) rankLabel.textContent = ['رتبه اول', 'رتبه دوم', 'رتبه سوم', 'رتبه چهارم', 'بالاترین رتبه'][i]
+  })
+  const sp = E.out5(P(u, secretAt, secretAt + .3)); put(secret, { s: mix(.6, 1, sp) * (1 + Math.sin(u * 4) * .01), r: mix(-20, -3, sp), ry: Math.sin(u * 3) * 10, o: sp, f: `hue-rotate(${(Math.sin((u - secretAt) * 3) * 25).toFixed(0)}deg) saturate(1.15)` })
+  put(rankLabel, { o: P(u, .1, .3) * (1 - P(u, secretAt - .1, secretAt)) })
+  const vp = pop(u, B + .05, .35) * (1 - P(u, whaleAt - .2, whaleAt)); put(vibe, { s: vp, r: -4, o: vp > .01 ? 1 : 0 })
+  put(cardTitle, { s: pop(u, .02, .4), r: -3, o: 1 - P(u, whaleAt - .2, whaleAt) })
+  const op = pop(u, whaleAt + .3, .35) * (1 - P(u, secretAt - .2, secretAt)); put(only40, { y: -200 + 40, s: op, r: 3, o: op > .01 ? 1 : 0 })
+  const sq = pop(u, secretAt + .25, .35); put(secretTag, { s: sq, r: -2, o: sq > .01 ? 1 : 0 })
+}
+
+/* ================= END: the harbour at night, the mark ================= */
+const end = el(cam, 'width:1080px;height:1920px;visibility:hidden;overflow:hidden')
+const endSky = el(end, 'width:1080px;height:1920px;background:linear-gradient(var(--abi-950) 0%,var(--abi-900) 45%,var(--abi-800) 62%)')
+const endStars = []; { const r = rng(4); for (let i = 0; i < 70; i++) endStars.push({ e: el(end, `left:${r() * 1080}px;top:${r() * 1000}px;width:${2 + r() * 3}px;height:${2 + r() * 3}px;border-radius:50%;background:var(--cream-soft)`), ph: r() * 6 }) }
+const endMoon = el(end, 'left:690px;top:300px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 42% 40%,var(--cream-soft),var(--cream) 70%);box-shadow:0 0 90px 30px rgba(244,229,191,.3)')
+const SEA_W = 2600, SEA_Y = 1080, HORIZON = SEA_Y + SEA_W * 900 / 2400 * .302
+const endSea = pic(end, A + 'hero/sea.webp', SEA_W, 'filter:brightness(.55)')
+const endGlint = el(end, `left:610px;top:${HORIZON}px;width:330px;height:600px;background:repeating-linear-gradient(to bottom,rgba(250,242,220,.6) 0 4px,transparent 4px 22px);-webkit-mask-image:radial-gradient(ellipse 50% 60% at 50% 10%,#000,transparent 75%);mix-blend-mode:screen`)
+const endDhow = pic(end, A + 'hero/dhow.webp', 420, 'filter:brightness(.62);transform-origin:50% 100%')
+const wake = el(end, 'width:520px;height:30px;border-radius:50%;background:radial-gradient(ellipse at 100% 50%,rgba(250,242,220,.55),transparent 70%);filter:blur(3px);mix-blend-mode:screen')
+const endWhale = pic(end, A + 'footer/whale-1000.webp', 1000, 'filter:brightness(.55)')
+const endLogo = pic(end, A + 'logo-mark-paper.svg', 320)
+const endQ = el(end, 'left:0;width:1080px;top:0;text-align:center', '<span class="sticker" style="display:inline-block;font-size:128px">تو کدوم موجی؟</span>')
+const endUrl = el(end, 'left:0;width:1080px;top:0;text-align:center;font-family:VazirLatin;font-size:52px;font-weight:700;color:var(--cream-soft);direction:ltr', 'abicafe.com')
+const endIg = el(end, 'left:0;width:1080px;top:0;text-align:center;font-family:VazirLatin;font-size:40px;font-weight:600;color:var(--abi-300);direction:ltr', '@abicafebar')
+function drawEnd(t) {
+  const e = SEC.end, on = t >= e.t0 - .2; end.style.visibility = on ? 'visible' : 'hidden'; if (!on) return
+  const u = t - e.t0
+  put(end, { o: E.out(P(u, -.2, .25)) })
+  const tilt = E.io(P(u, 0, 2.2))
+  const camY = mix(-420, 0, tilt)
+  endStars.forEach(s => put(s.e, { y: camY * .3, o: .3 + .6 * Math.abs(Math.sin(t * 1.4 + s.ph)) }))
+  put(endMoon, { y: camY * .4 })
+  put(endSea, { x: -880 - u * 6, y: SEA_Y + camY })
+  put(endGlint, { y: camY, o: .8 }); endGlint.style.backgroundPosition = `0 ${(u * 26).toFixed(1)}px`
+  // the dhow rides the water: its keel sits on the horizon line and rocks with a slow swell
+  const dx = mix(820, 330, P(u, 0, 7)), swell = Math.sin(u * 1.5) * 5
+  const dw = 420, dh = dw * 350 / 450
+  put(endDhow, { x: dx, y: HORIZON + camY - dh * .93 + swell, r: Math.sin(u * 1.5 + .6) * 2.2 })
+  put(wake, { x: dx + dw * .55, y: HORIZON + camY - 18 + swell * .3, o: .9 })
+  // the whale breaches behind the dhow, on the drop
+  const v8 = TL.voice.v8 - e.t0, wb = P(u, v8 - 1.9, v8 - .2)
+  put(endWhale, { x: 40, y: HORIZON + camY + 60 - Math.sin(wb * Math.PI) * 520, r: mix(-28, 24, wb), s: .8, o: wb > 0 && wb < 1 ? 1 : 0 })
+  const lp = E.out5(P(u, v8 - .3, v8 + .3))
+  put(endLogo, { x: 380, y: 360 + camY * 0, s: mix(.6, 1, lp), o: lp, f: `drop-shadow(0 0 ${(40 * lp).toFixed(0)}px rgba(152,191,226,.7))` })
+  const qp = pop(u, v8 + 1.0, .4); put(endQ, { y: 760, s: qp, r: -3, o: qp > .01 ? 1 : 0 })
+  put(endUrl, { y: 980, o: E.out(P(u, v8 + 1.7, v8 + 2.1)) }); put(endIg, { y: 1060, o: E.out(P(u, v8 + 1.9, v8 + 2.3)) })
+}
+
+/* ---------- subtitles: the narration, word by word ---------- */
+const subs = document.getElementById('subs')
+const LINES = { v1: 'بوشهری‌ها… امشب کجایین؟', v2: 'یه جای خفن سراغ دارم.', v3: 'منو رو ورق بزن، هر چی دلت خواست بنداز تو سینی.', v4: 'نمی‌دونی چی بنوشی؟ از بزرگمهر بپرس.', v5: 'بلیتتو بگیر، با رفیقات دوز بزن. منچ و تخته هم تو راهه.', v6: 'هر بار بیای، وایب جمع می‌کنی. از موج تا نهنگ… ولی فقط چهل نفر نهنگ می‌شن.', v7: 'یه پیغام صوتی بذار، یه صفحه بذار رو گرامافون.', v8: 'کافه آبی. تو کدوم موجی؟' }
+let subId = null, subWords = []
+function drawSubs(t) {
+  let id = null
+  for (const [k, v] of Object.entries(TL.voice)) if (t >= v - .05 && t < v + TL.dur[k] + .25) id = k
+  if (id !== subId) { subs.innerHTML = ''; subWords = []; subId = id
+    if (id) { const ws = LINES[id].split(' '); const tot = ws.reduce((s, w) => s + w.length + 2, 0); let acc = 0
+      ws.forEach(w => { const s = document.createElement('span'); s.textContent = w; s.style.cssText = 'position:relative;font-size:50px;font-weight:800;color:#fff;padding:4px 14px 8px;border-radius:14px;text-shadow:0 3px 10px rgba(0,0,0,.6)'; subs.appendChild(s); subWords.push({ s, at: acc / tot }); acc += w.length + 2 }) } }
+  if (!id) return
+  const k = (t - TL.voice[id]) / TL.dur[id]
+  subWords.forEach((w, i) => { const cur = k >= w.at && (i === subWords.length - 1 || k < subWords[i + 1].at); w.s.style.background = cur ? 'var(--cream-soft)' : 'transparent'; w.s.style.color = cur ? 'var(--abi-950)' : '#fff'; w.s.style.textShadow = cur ? 'none' : '0 3px 10px rgba(0,0,0,.6)'; w.s.style.opacity = k + .02 >= w.at ? 1 : .35 })
+  // keep the captions clear of the stickers in the card and end scenes
+  subs.style.top = (t >= SEC.card.t0 && t < SEC.card.t1 ? 1660 : 1720) + 'px'
+}
+
+/* ---------- camera, grain, flash ---------- */
+const g = document.getElementById('grain').getContext('2d'), gimg = g.createImageData(540, 960)
+function grain(t) { const r = rng(Math.floor(t * 30) + 1), d = gimg.data; for (let i = 0; i < d.length; i += 4) { const v = 128 + (r() - .5) * 140; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255 } g.putImageData(gimg, 0, 0) }
+const flash = document.getElementById('flash'), fade = document.getElementById('fade')
+const DROPS = [SEC.home.t0, SEC.card.t0, TL.voice.v8 - .3]
+function seek(t) {
+  drawChat(t); drawPhone(t); drawCards(t); drawEnd(t); drawSubs(t)
+  // the beat: a small push on every kick (beats 1 and 3 after the drop), a hard punch on the drops
+  let k = 0
+  if (t >= SEC.home.t0) { const bt = (t - SEC.home.t0) % (2 * B); k = Math.exp(-bt / .09) * .012 }
+  let d = 0; for (const x of DROPS) if (t >= x) d = Math.max(d, Math.exp(-(t - x) / .18))
+  const shake = d * 14
+  cam.style.transform = `translate(${(Math.sin(t * 61) * shake + Math.sin(t * .7) * 4).toFixed(2)}px,${(Math.cos(t * 53) * shake + Math.cos(t * .5) * 4).toFixed(2)}px) scale(${(1.01 + k + d * .05).toFixed(4)})`
+  flash.style.opacity = Math.max(...DROPS.map(x => t >= x ? Math.exp(-(t - x) / .08) * .85 : 0)).toFixed(3)
+  put(bgWaves, { x: -((t * 30) % 280), y: Math.sin(t * .4) * 20 })
+  put(glowA, { o: .6 + .4 * Math.sin(t * .8) })
+  grain(t)
+  fade.style.opacity = Math.max(1 - P(t, 0, .35), P(t, TL.end - .7, TL.end)).toFixed(3)
+}
+window.seek = seek; window.TLend = TL.end
+window.ready = Promise.all([document.fonts.load('100px Lalezar'), document.fonts.load('600 40px Vazir'), document.fonts.load('700 40px VazirLatin'), ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => document.fonts.ready)
+const q = new URLSearchParams(location.search)
+if (q.has('play')) { const s0 = performance.now(); const loop = () => { seek((performance.now() - s0) / 1000 % TL.end); requestAnimationFrame(loop) }; window.ready.then(loop) }
+else window.ready.then(() => seek(parseFloat(q.get('t') ?? '0')))
+</script>
+</body>
+</html>

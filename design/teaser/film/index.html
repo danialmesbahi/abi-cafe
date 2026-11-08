@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Abi teaser: the whale's night</title>
+<!--
+  The teaser «شبِ نهنگ» as one deterministic page: window.seek(t) draws the frame at t seconds.
+  render.mjs steps through it frame by frame; open it in a browser with ?t=12 to look at one moment,
+  or ?play to watch it run in real time (no sound). Art comes straight from the site's /brand folder.
+-->
+<style>
+@font-face{font-family:Lalezar;src:url(../../../apps/web/public/brand/share/lalezar.ttf)}
+@font-face{font-family:Vazir;src:url(../../../apps/web/public/brand/fonts/vazirmatn-arabic-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:VazirLatin;src:url(../../../apps/web/public/brand/fonts/vazirmatn-latin-wght-normal.woff2);font-weight:100 900}
+:root{
+  --abi-100:#e1ecf7;--abi-200:#c3d9ef;--abi-300:#98bfe2;--abi-400:#6fa5d4;--abi-500:#4d88c0;--abi-600:#3a70a6;
+  --abi-700:#2b5690;--abi-800:#223f73;--abi-900:#1b2563;--abi-950:#0e1238;
+  --cream:#f4e5bf;--cream-soft:#faf2dc;--paper:#f6f1e6;--red:#d8412f;--saffron:#e6b43f;--brass:#85600a;
+}
+html,body{margin:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--abi-950);font-family:Vazir,VazirLatin}
+.abs{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+img{display:block;position:absolute;left:0;top:0;transform-origin:50% 50%}
+.lz{font-family:Lalezar;font-weight:400;white-space:nowrap;line-height:1.15}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+#grain{position:absolute;inset:0;width:1920px;height:1080px;mix-blend-mode:overlay;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(14,18,56,.75));pointer-events:none}
+.bar{position:absolute;left:0;width:1920px;background:#000;height:138px}
+</style>
+<script src="timeline.js"></script>
+</head>
+<body>
+<div id="stage"><div id="cam"></div><canvas id="grain" width="960" height="540"></canvas><div id="vig"></div><div class="bar" id="barT" style="top:0"></div><div class="bar" id="barB" style="bottom:0;top:auto"></div><div id="fade" class="abs" style="width:1920px;height:1080px;background:#000"></div></div>
+<script>
+'use strict'
+const A = '../../../apps/web/public/brand/'
+const W = 1920, H = 1080
+const cam = document.getElementById('cam')
+
+/* ---------- small toolkit ---------- */
+const P = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+const mix = (a, b, p) => a + (b - a) * p
+const E = {
+  io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  out: t => 1 - Math.pow(1 - t, 3),
+  out5: t => 1 - Math.pow(1 - t, 5),
+  in: t => t * t * t,
+  sine: t => -(Math.cos(Math.PI * t) - 1) / 2,
+  expo: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t),
+  back: t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2) },
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function el(parent, css = '', tag = 'div', html = '') { const e = document.createElement(tag); e.className = 'abs'; e.style.cssText = css; if (html) e.innerHTML = html; parent.appendChild(e); return e }
+function pic(parent, src, w, css = '') { const i = document.createElement('img'); i.src = A + src; i.style.cssText = `width:${w}px;${css}`; parent.appendChild(i); return i }
+function scene() { const s = document.createElement('div'); s.className = 'scene'; cam.appendChild(s); return s }
+// place an element: x/y are its top-left, s scale, r degrees, o opacity, f filter
+function put(e, { x = 0, y = 0, s = 1, sx, sy, r = 0, o = 1, f, ry, rx, z } = {}) {
+  let tr = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`
+  if (ry || rx) tr = `perspective(1800px) ${tr} rotateY(${(ry || 0).toFixed(2)}deg) rotateX(${(rx || 0).toFixed(2)}deg)`
+  tr += ` rotate(${r.toFixed(3)}deg) scale(${(sx ?? s).toFixed(4)},${(sy ?? s).toFixed(4)})`
+  e.style.transform = tr; e.style.opacity = o.toFixed(3)
+  if (f !== undefined) e.style.filter = f
+  if (z !== undefined) e.style.zIndex = z
+}
+const show = (s, o) => { s.style.opacity = o.toFixed(3); s.style.visibility = o <= 0.001 ? 'hidden' : 'visible' }
+// a line of text that rises out of a mask, word by word (right to left reading order)
+function words(parent, text, css, wcss = '') {
+  const box = el(parent, `display:flex;gap:.28em;direction:rtl;${css}`)
+  const ws = text.split(' ').map(w => { const m = el(box, 'position:relative;overflow:hidden;padding:.08em .02em .14em'); const i = el(m, `position:relative;${wcss}`, 'span', w); return i })
+  box._w = ws; return box
+}
+function rise(box, t, t0, step = .09, d = .7, dist = 90) {
+  box._w.forEach((w, i) => { const p = E.out5(P(t, t0 + i * step, t0 + i * step + d)); w.style.transform = `translateY(${((1 - p) * dist).toFixed(1)}%)`; w.style.opacity = p.toFixed(3) })
+}
+const TL = globalThis.TL
+
+/* ================= S1: under the gulf ================= */
+const s1 = scene()
+const s1bg = el(s1, 'width:1920px;height:1080px;background:radial-gradient(ellipse 90% 80% at 50% -12%,var(--abi-600) 0%,var(--abi-800) 30%,var(--abi-950) 78%)')
+const s1glow = el(s1, 'width:1920px;height:1080px;background:linear-gradient(to bottom,var(--abi-300),transparent 55%);mix-blend-mode:screen')
+const shafts = []
+{ const r = rng(7); for (let i = 0; i < 9; i++) shafts.push({ e: el(s1, `left:${-200 + r() * 2200}px;top:-300px;width:${80 + r() * 220}px;height:1900px;background:linear-gradient(to bottom,rgba(195,217,239,.30),rgba(195,217,239,.06) 60%,transparent 85%);filter:blur(${14 + r() * 18}px);mix-blend-mode:screen;transform-origin:50% 0`), ph: r() * 6.28, sp: .2 + r() * .35 }) }
+const specks = []
+{ const r = rng(11); for (let i = 0; i < 110; i++) { const z = r(); specks.push({ e: el(s1, `width:${2 + z * 6}px;height:${2 + z * 6}px;border-radius:50%;background:var(--cream-soft);filter:blur(${(1 - z) * 2.5}px)`), x: r() * W, y: r() * H, z, ph: r() * 6.28 }) } }
+const whale1 = pic(s1, 'footer/whale-1000.webp', 1500, 'transform-origin:60% 50%')
+const s1title = words(s1, 'خلیج فارس', 'left:0;width:1920px;top:330px;justify-content:center;font-size:190px;color:var(--cream-soft)', 'font-family:Lalezar;text-shadow:0 6px 40px rgba(14,18,56,.7)')
+const s1sub = el(s1, 'left:0;width:1920px;top:580px;text-align:center;font-size:36px;font-weight:300;color:var(--abi-200)', 'div', 'یه جایی کنارِ خلیج فارس…')
+const flash = el(s1, 'width:1920px;height:1080px;background:var(--cream-soft)')
+// the underside of the surface: a bright rippling ceiling that comes down as we rise
+const ceil = el(s1, 'left:-100px;width:2120px;height:520px;background:linear-gradient(to bottom,var(--abi-100),rgba(152,191,226,.0));filter:blur(10px);mix-blend-mode:screen;transform-origin:50% 0')
+
+function drawS1(t) {
+  const o = t < TL.surface + .6 ? 1 : 0; show(s1, o); if (!o) return
+  const up = E.in(P(t, TL.rise, TL.surface))
+  put(s1bg, { y: up * 260 }); put(s1glow, { o: .12 + up * .55 })
+  shafts.forEach((s, i) => put(s.e, { x: Math.sin(t * s.sp + s.ph) * 40, r: 14 + Math.sin(t * .3 + i) * 4, o: (.55 + .45 * Math.sin(t * .8 + s.ph)) * (.7 + up * .6) }))
+  specks.forEach(s => { const y = ((s.y - t * (14 + s.z * 34) - up * 900 * s.z) % H + H) % H; put(s.e, { x: s.x + Math.sin(t * .7 + s.ph) * 18 * s.z, y, o: .18 + s.z * .5 }) })
+  // the whale glides in from the far right, comes close, then turns up toward the light
+  const k = P(t, .2, TL.surface), sw = E.sine(k)
+  const wx = mix(1750, -380, E.sine(P(t, .2, TL.rise + .8)))
+  const wy = mix(520, 360, sw) - up * 520
+  const ws = mix(.32, 1.05, E.io(P(t, .2, TL.rise + 1.2)))
+  const wr = Math.sin(t * 1.1) * 1.6 - up * 16
+  put(whale1, { x: wx, y: wy, s: ws, r: wr, f: `brightness(${mix(.35, .85, sw) + up * .3}) blur(${mix(3, 0, E.out(P(t, .2, 4)))}px) saturate(.9)` })
+  rise(s1title, t, 2.7, .16, 1.1, 100); s1title.style.opacity = (1 - P(t, 6.9, 8.2)).toFixed(3); s1title.style.filter = `blur(${(P(t, 6.9, 8.2) * 12).toFixed(1)}px)`
+  put(s1sub, { o: P(t, 3.6, 4.6) * (1 - P(t, 6.9, 8)), y: -P(t, 3.6, 5) * 10 })
+  put(ceil, { y: mix(-520, 0, up), sy: 1 + up * .4, o: up })
+  put(flash, { o: Math.max(0, 1 - Math.abs(t - TL.surface) / .5) * .95 })
+}
+
+/* ================= S2: Bushehr at blue hour ================= */
+const s2 = scene()
+const s2world = el(s2, 'width:1920px;height:1080px;transform-origin:50% 60%')
+el(s2world, 'left:-200px;top:-500px;width:2320px;height:1700px;background:linear-gradient(to bottom,var(--abi-950) 0%,var(--abi-900) 40%,var(--abi-800) 62%,var(--abi-700) 74%)')
+const stars = []
+{ const r = rng(23); for (let i = 0; i < 90; i++) stars.push({ e: el(s2world, `left:${r() * 1920}px;top:${-300 + r() * 760}px;width:${1.5 + r() * 3}px;height:${1.5 + r() * 3}px;border-radius:50%;background:${r() > .8 ? 'var(--saffron)' : 'var(--cream-soft)'}`), ph: r() * 6.28, sp: .6 + r() * 2 }) }
+const moon = el(s2world, 'left:1340px;top:120px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 42% 40%,var(--cream-soft),var(--cream) 70%);box-shadow:0 0 70px 24px rgba(244,229,191,.28),0 0 220px 90px rgba(152,191,226,.16)')
+const cl1 = pic(s2world, 'hero/cloud-1.webp', 620, 'filter:brightness(.42) saturate(.8);opacity:.85')
+const cl2 = pic(s2world, 'hero/cloud-2.webp', 520, 'filter:brightness(.38) saturate(.8);opacity:.7')
+const sea = pic(s2world, 'hero/sea.webp', 2700, 'filter:brightness(.56) saturate(1.05)')
+const beam = el(s2world, 'width:1500px;height:120px;transform-origin:0 50%;background:linear-gradient(to right,rgba(244,229,191,.55),rgba(244,229,191,0));filter:blur(6px);clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);mix-blend-mode:screen')
+const glint = el(s2world, 'left:1255px;top:826px;width:320px;height:420px;background:repeating-linear-gradient(to bottom,rgba(250,242,220,.55) 0 3px,transparent 3px 17px);-webkit-mask-image:radial-gradient(ellipse 50% 60% at 50% 20%,#000,transparent 75%);mix-blend-mode:screen;filter:blur(1.2px)')
+const dhow = pic(s2world, 'hero/dhow.webp', 380, 'filter:brightness(.62) saturate(.95);transform-origin:50% 90%')
+const gulls = pic(s2world, 'hero/gulls.webp', 330, 'filter:brightness(.8)')
+const s2title = words(s2, 'بوشهر', 'left:0;width:1920px;top:250px;justify-content:center;font-size:230px;color:var(--cream-soft)', 'font-family:Lalezar;text-shadow:0 8px 50px rgba(14,18,56,.8)')
+const s2sub = el(s2, 'left:0;width:1920px;top:545px;text-align:center;font-size:40px;font-weight:300;color:var(--abi-200)', 'div', 'ساعتِ آبی')
+
+function drawS2(t) {
+  const o = P(t, TL.surface - .05, TL.surface + .05) * (1 - P(t, TL.prom + .4, TL.prom + 1.4)); show(s2, o); if (!o) return
+  const u = t - TL.surface, len = TL.prom - TL.surface
+  const settle = E.out(P(u, 0, 3.2))
+  put(s2world, { y: mix(330, 0, settle), s: mix(1.02, 1.09, P(u, 0, len + 1.5)), r: mix(-2.2, 0, settle) + Math.sin(t * .6) * .25 })
+  stars.forEach(s => s.e.style.opacity = (.35 + .65 * Math.abs(Math.sin(t * s.sp + s.ph))).toFixed(2))
+  put(cl1, { x: 120 - u * 9, y: 70 }); put(cl2, { x: 900 - u * 6, y: 240 })
+  put(sea, { x: -390 - u * 4, y: 520 })
+  // the lighthouse on the skyline sweeps its light
+  const bx = -390 - u * 4 + 823, by = 520 + 205
+  put(beam, { x: bx, y: by - 60, r: 180 + Math.sin(u * .9) * 28, o: .35 + .65 * Math.pow(Math.max(0, Math.cos(u * .9)), 2) })
+  glint.style.backgroundPosition = `0 ${(u * 22).toFixed(1)}px`; put(glint, { x: 0, y: 0, o: .75 })
+  const dx = mix(1480, 380, E.sine(P(u, 0, len + 2)))
+  put(dhow, { x: dx, y: 505 + Math.sin(u * 1.4) * 6, r: Math.sin(u * 1.1) * 2.2 })
+  const gp = P(u, 1.5, len - .5)
+  put(gulls, { x: mix(2000, -500, gp), y: 210 - Math.sin(gp * 3.14) * 90, sy: .94 + Math.sin(u * 9) * .07, o: gp > 0 && gp < 1 ? 1 : 0 })
+  rise(s2title, t, TL.surface + 1.3, .1, 1.2, 100)
+  s2title.style.opacity = (1 - P(t, TL.surface + 6.2, TL.surface + 7.6)).toFixed(3)
+  s2title.style.filter = `blur(${(P(t, TL.surface + 6.2, TL.surface + 7.6) * 10).toFixed(1)}px)`
+  put(s2sub, { o: P(u, 2.3, 3.3) * (1 - P(u, 6.2, 7.4)), y: (1 - E.out(P(u, 2.3, 3.6))) * 20 })
+}
+
+/* ================= S3: along the promenade to the café ================= */
+const s3 = scene()
+const s3sky = el(s3, 'width:1920px;height:1080px;background:linear-gradient(to bottom,var(--abi-950),var(--abi-900) 55%,var(--abi-800))')
+const s3moon = el(s3, 'left:1500px;top:70px;width:110px;height:110px;border-radius:50%;background:var(--cream);box-shadow:0 0 60px 20px rgba(244,229,191,.25)')
+const strip = el(s3, 'width:3000px;height:1376px;transform-origin:0 0')
+const front = pic(strip, 'hero/front-wide-1920.webp', 3000)
+const night = el(strip, 'width:3000px;height:1376px;background:var(--abi-950);mix-blend-mode:multiply;-webkit-mask-image:url(' + A + 'hero/front-wide-1920.webp);-webkit-mask-size:100% 100%')
+const glow = el(strip, 'left:1330px;top:475px;width:1300px;height:700px;background:radial-gradient(ellipse at 50% 50%,rgba(230,180,63,.75),rgba(230,180,63,.0) 65%);mix-blend-mode:screen;filter:blur(20px)')
+const sign = el(strip, 'left:0;top:0;width:1161px;height:179px;display:flex;align-items:center;justify-content:center;font-size:132px;color:var(--abi-900)', 'div', '<span class="lz" style="position:relative;top:6px">کافه آبی</span>')
+const s3lb = el(s3, 'width:1920px;height:1080px;background:radial-gradient(ellipse 60% 55% at 50% 50%,transparent 40%,rgba(14,18,56,.65))')
+const doorArt = pic(s3, 'sleeves/dar-abi.webp', 1920, 'transform-origin:52% 48%')
+const doorLight = el(s3, 'width:1920px;height:1080px;background:radial-gradient(circle at 50% 50%,var(--cream-soft) 0%,var(--paper) 40%,rgba(246,241,230,0) 75%)')
+
+function drawS3(t) {
+  const o = P(t, TL.prom, TL.prom + 1.2) * (t < TL.inside + .6 ? 1 : 0); show(s3, o); if (!o) return
+  const u = t - TL.prom
+  const pan = E.io(P(u, 0, TL.door - TL.prom - .3))
+  const lit = E.io(P(t, TL.lights, TL.lights + 1.6))
+  // the camera slides along the railing from the palm to the shop, then leans into the door
+  const push = E.in(P(t, TL.door, TL.inside - .5))
+  const sx = mix(0, -1080, pan), sy = -90
+  const doorX = 2685, doorY = 921 // the blue door, in strip pixels
+  const ps = mix(1, 7, push)
+  const dsx = mix(sx + doorX, W / 2, E.out(push)), dsy = mix(sy + doorY, H / 2, E.out(push))
+  put(strip, { x: dsx - doorX * ps, y: dsy - doorY * ps, s: ps })
+  strip.style.transformOrigin = '0 0'
+  put(night, { o: mix(.62, .18, lit) })
+  put(glow, { o: lit * (.85 + Math.sin(t * 7) * .04) })
+  put(sign, { x: 1602, y: 275, o: lit, f: `drop-shadow(0 0 ${(lit * 18).toFixed(1)}px rgba(230,180,63,.8))` })
+  put(s3moon, { x: -u * 6, o: 1 - push })
+  put(s3sky, { o: 1 })
+  // the door itself, close up: the café's own record sleeve «درِ آبی»
+  const dIn = E.io(P(t, TL.door + 1.35, TL.door + 1.9)), dGo = E.in(P(t, TL.inside - 1.0, TL.inside))
+  put(doorArt, { y: -420, s: mix(1.0, 1.25, P(t, TL.door + 1.1, TL.inside)) * (1 + dGo * 2.5), o: dIn, f: `brightness(${mix(.75, 1.15, P(t, TL.door + 1.1, TL.inside))})` })
+  put(doorLight, { o: E.in(P(t, TL.inside - .8, TL.inside)), s: 1 + dGo })
+}
+
+/* ================= S4: behind the door, the site page by page ================= */
+const s4 = scene()
+el(s4, 'width:1920px;height:1080px;background:var(--paper)')
+const waves = el(s4, 'left:-200px;width:2400px;height:1080px', 'div',
+  `<svg width="2400" height="1080" viewBox="0 0 2400 1080" fill="none" stroke="#c3d9ef" stroke-width="2" opacity=".6">${Array.from({ length: 9 }, (_, i) => { const y = 120 + i * 115; let d = `M0 ${y}`; for (let x = 0; x <= 2400; x += 120) d += ` Q${x + 60} ${y + (i % 2 ? 14 : -14)} ${x + 120} ${y}`; return `<path d="${d}"/>` }).join('')}</svg>`)
+const shade = el(s4, 'left:-400px;top:-300px;width:2800px;height:1700px;mix-blend-mode:multiply;filter:blur(55px);opacity:.055', 'div',
+  `<div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 760px,#1b2563 760px 830px),repeating-linear-gradient(0deg,transparent 0 900px,#1b2563 900px 960px)"></div>`)
+const sun = el(s4, 'width:1920px;height:1080px;background:radial-gradient(ellipse 55% 70% at 70% 30%,rgba(230,180,63,.16),transparent 70%);mix-blend-mode:multiply')
+const chapters = []
+function chapter(i, title, sub, fs = 150) {
+  const g = el(s4, 'width:1920px;height:1080px')
+  const art = el(g, 'width:1920px;height:1080px')
+  const num = el(g, 'left:1660px;top:300px;width:84px;height:84px;border-radius:50%;border:3px solid var(--abi-700);color:var(--abi-700);display:grid;place-items:center;font-size:44px', 'div', `<span class="lz" style="position:relative;top:4px">${'۱۲۳۴۵'[i]}</span>`)
+  const h = words(g, title, `right:170px;left:auto;top:400px;font-size:${fs}px;`+'color:var(--abi-900)', 'font-family:Lalezar')
+  const s = el(g, 'right:176px;left:auto;top:620px;font-size:44px;font-weight:500;color:var(--abi-700);white-space:nowrap', 'div', sub)
+  const c = { g, art, num, h, s, t0: TL.ch[i], t1: TL.ch[i + 1] ?? TL.fin }; chapters.push(c); return c
+}
+// shared entrance and exit: content comes in from the right (reading direction) and leaves to the left
+function chapterFrame(c, t) {
+  const on = t >= c.t0 - .2 && t < c.t1 + .6; c.g.style.visibility = on ? 'visible' : 'hidden'; if (!on) return null
+  const u = t - c.t0, out = E.in(P(t, c.t1 - .55, c.t1 + .1))
+  put(c.g, { x: -out * 420, s: 1 + P(t, c.t0, c.t1) * .035, o: 1 - out, f: `blur(${(out * 8).toFixed(1)}px)` })
+  rise(c.h, t, c.t0 + .35, .1, .8, 105)
+  put(c.s, { o: E.out(P(u, .9, 1.6)), y: (1 - E.out(P(u, .9, 1.7))) * 30 })
+  put(c.num, { o: E.out(P(u, .2, .7)), s: mix(.6, 1, E.back(P(u, .2, .8))) })
+  return u
+}
+function card(parent, src, w, pad = 18, extra = '') {
+  const f = el(parent, `padding:${pad}px;background:var(--cream-soft);border-radius:10px;box-shadow:0 30px 60px -20px rgba(14,18,56,.45),0 8px 18px rgba(14,18,56,.18);transform-origin:50% 50%;${extra}`)
+  const i = document.createElement('img'); i.src = A + src; i.style.cssText = `position:relative;width:${w}px;border-radius:4px`; f.appendChild(i); return f
+}
+
+// 1: the menu, items fly into the tray
+const c1 = chapter(0, 'منوی آبی', 'ورق بزن، انتخاب کن، بچین توی سینی')
+const items1 = [['items/cappuccino.webp', 300], ['table/iced-latte.webp', 300], ['items/affogato.webp', 280], ['items/bushehri-tray.webp', 340]].map(([s, w]) => pic(c1.art, s, w, 'filter:drop-shadow(0 22px 22px rgba(14,18,56,.25))'))
+const tray = el(c1.art, 'left:180px;top:860px;width:760px;height:120px;border-radius:60px;background:var(--abi-900);box-shadow:0 20px 40px -10px rgba(14,18,56,.5)')
+const coin = el(tray, 'left:24px;top:20px;width:80px;height:80px;border-radius:50%;background:var(--cream);color:var(--abi-900);display:grid;place-items:center;font-size:48px', 'div', '<span class="lz" style="position:relative;top:4px">۰</span>')
+const trayLabel = el(tray, 'right:44px;left:auto;top:30px;font-size:40px;font-weight:600;color:var(--cream-soft)', 'div', 'سینیِ من')
+const slots = [[640, 860], [520, 860], [400, 860]]
+const home1 = [[160, 170], [520, 120], [280, 470], [610, 420]]
+function drawC1(t) {
+  const u = chapterFrame(c1, t); if (u === null) return
+  items1.forEach((e, i) => {
+    const inP = E.out5(P(u, .1 + i * .18, .9 + i * .18)), fly = i < 3 ? E.io(P(u, 1.9 + i * .55, 2.5 + i * .55)) : 0
+    const [hx, hy] = home1[i], bob = Math.sin(u * 1.6 + i) * 10
+    const tx = i < 3 ? slots[i][0] : hx, ty = i < 3 ? slots[i][1] - 70 : hy
+    put(e, { x: mix(hx + 500, hx, inP) * (1 - fly) + tx * fly, y: (hy + bob) * (1 - fly) + ty * fly + Math.sin(fly * 3.14) * -120, s: mix(.6, 1, inP) * mix(1, .34, fly), r: mix(14, (i % 2 ? 4 : -5), inP) * (1 - fly), o: inP })
+  })
+  const n = [2.5, 3.05, 3.6].filter(x => u > x).length
+  coin.firstChild.textContent = '۰۱۲۳'[n]
+  const pop = Math.max(0, ...[2.5, 3.05, 3.6].map(x => 1 - Math.abs(u - x - .08) / .18))
+  put(coin, { s: 1 + Math.max(0, pop) * .25 })
+  put(tray, { y: (1 - E.out5(P(u, .5, 1.3))) * 260, o: E.out(P(u, .5, 1.1)) })
+}
+
+// 2: Bozorgmehr and the flavour map
+const c2 = chapter(1, 'از بزرگمهر بپرس', 'نمی‌دونی چی بنوشی؟ اون می‌دونه.', 128)
+const bz = card(c2.art, 'flavor/bozorgmehr-v8-serve.webp', 760)
+const ask = el(c2.art, 'left:470px;top:790px;height:110px;padding:0 44px 0 22px;border-radius:55px;background:var(--abi-900);display:flex;align-items:center;gap:22px;box-shadow:0 20px 40px -12px rgba(14,18,56,.55);direction:rtl', 'div',
+  `<img src="${A}flavor/bozorgmehr-v8-face.webp" style="position:relative;width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid var(--cream)"><span style="font-size:44px;font-weight:700;color:var(--cream-soft)">چی بنوشم؟</span>`)
+const dots2 = []
+{ const r = rng(5); for (let i = 0; i < 14; i++) dots2.push({ e: el(c2.art, `width:${14 + r() * 18}px;height:${14 + r() * 18}px;border-radius:50%;background:${['var(--saffron)', 'var(--abi-400)', 'var(--cream)', 'var(--abi-700)'][i % 4]}`), a: r() * 6.28, rr: 360 + r() * 220, sp: .15 + r() * .25 }) }
+function drawC2(t) {
+  const u = chapterFrame(c2, t); if (u === null) return
+  const p = E.out5(P(u, .05, 1.1))
+  put(bz, { x: mix(520, 70, p), y: 200, ry: mix(-55, 0, p), r: mix(6, -2.5, p) + Math.sin(u * .8) * .4, s: mix(.85, 1, p) + u * .006, o: P(u, .05, .4) })
+  put(ask, { s: mix(.4, 1, E.back(P(u, 1.6, 2.2))), o: P(u, 1.6, 1.9) })
+  dots2.forEach((d, i) => { const q = E.out(P(u, 1.0 + i * .05, 2.0 + i * .05)); put(d.e, { x: 560 + Math.cos(d.a + u * d.sp) * d.rr * q, y: 450 + Math.sin(d.a + u * d.sp) * d.rr * .62 * q, o: q * .9 }) })
+}
+
+// 3: the red phone, guests leave a voice message
+const c3 = chapter(2, 'تلفن قرمز', 'گوشی رو بردار و پیغامت رو بذار')
+const ph = card(c3.art, 'art/phone.webp', 620)
+const bars3 = []
+for (let i = 0; i < 36; i++) bars3.push(el(c3.art, `left:${180 + i * 24}px;top:870px;width:14px;height:150px;border-radius:7px;background:var(--red);transform-origin:50% 50%`))
+const rec = el(c3.art, 'left:180px;top:800px;font-size:34px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:12px', 'div', '<span style="position:relative;width:16px;height:16px;border-radius:50%;background:var(--red)"></span><span style="position:relative">۰:۰۰</span>')
+function drawC3(t) {
+  const u = chapterFrame(c3, t); if (u === null) return
+  const p = E.out5(P(u, .05, 1.0))
+  const ring = u < 1.9 ? Math.sin(u * 60) * 2.6 * Math.max(0, Math.sin(u * 3.2)) : 0
+  put(ph, { x: mix(560, 170, p), y: 110, ry: mix(-60, 0, p), r: mix(-8, 2.5, p) + ring, s: mix(.85, 1, p), o: P(u, .05, .4) })
+  const vt = t - TL.voice.n06, env = TL.env06 || []
+  bars3.forEach((b, i) => { const k = Math.floor(Math.max(0, vt) * 30) - (35 - i); const v = k >= 0 && k < env.length ? env[k] : 0; put(b, { sy: .1 + v * .9, o: P(u, .8, 1.2) * (.35 + .65 * (k >= 0 ? 1 : 0)) }) })
+  const secs = Math.max(0, Math.min(TL.dur.n06, vt)); rec.lastChild.textContent = '۰:' + String(Math.floor(secs)).padStart(2, '0').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])
+  put(rec, { o: P(u, .9, 1.3) * (vt > 0 && vt < TL.dur.n06 ? (Math.sin(u * 6) > -.3 ? 1 : .55) : .8) })
+}
+
+// 4: the gramophone, a record from the crate onto the platter
+const c4 = chapter(3, 'گرامافون', 'یه صفحه از جعبه بردار، بذار بخونه')
+const sleeves4 = ['sleeves/shab-hanooz-abi.webp', 'sleeves/abi-hanooz-roshan.webp', 'sleeves/saat-abi.webp'].map(s => pic(c4.art, s, 330, 'border-radius:6px;box-shadow:0 20px 40px -14px rgba(14,18,56,.5)'))
+const disc = el(c4.art, 'width:330px;height:330px;border-radius:50%;background:repeating-radial-gradient(circle,var(--abi-950) 0 3px,#151a45 3px 5px);box-shadow:0 18px 30px -10px rgba(14,18,56,.6)', 'div',
+  '<div style="position:absolute;left:115px;top:115px;width:100px;height:100px;border-radius:50%;background:var(--saffron)"></div><div style="position:absolute;left:160px;top:160px;width:10px;height:10px;border-radius:50%;background:var(--abi-950)"></div><div style="position:absolute;left:30px;top:40px;width:270px;height:250px;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 12%,rgba(250,242,220,.16) 16%,transparent 22% 62%,rgba(250,242,220,.12) 66%,transparent 72%)"></div>')
+const gram = pic(c4.art, 'gramophone.webp', 640)
+const notes4 = []
+for (let i = 0; i < 5; i++) notes4.push(el(c4.art, 'font-size:56px;color:var(--abi-600)', 'div', i % 2 ? '♪' : '♫'))
+function drawC4(t) {
+  const u = chapterFrame(c4, t); if (u === null) return
+  const p = E.out5(P(u, .05, 1.0))
+  put(gram, { x: mix(700, 430, p), y: 330, o: P(u, .05, .4), s: mix(.9, 1, p) })
+  sleeves4.forEach((e, i) => { const q = E.out5(P(u, .2 + i * .12, 1.0 + i * .12)); put(e, { x: 90 + i * 34, y: mix(900, 200 + i * 26, q), r: -10 + i * 7, o: q }) })
+  // the disc slides out of the front sleeve, flies over and settles flat on the platter
+  const out = E.io(P(u, 1.3, 1.9)), fly = E.io(P(u, 1.9, 2.8))
+  const px = 430 + 640 * .43 - 165, py = 330 + 640 * .66 - 165
+  const dx = mix(mix(180, 380, out), px, fly), dy = mix(260, py, fly) - Math.sin(fly * 3.14) * 200
+  put(disc, { x: dx, y: dy, sy: mix(1, .30, fly), sx: mix(1, .82, fly), r: u * (fly >= 1 ? 200 : 40), o: P(u, 1.2, 1.4) })
+  disc.style.zIndex = fly > .8 ? 2 : 0; gram.style.zIndex = fly > .8 ? 1 : 1
+  notes4.forEach((n, i) => { const q = P(u, 3.0 + i * .45, 5.0 + i * .45); put(n, { x: 760 + Math.sin(q * 6 + i) * 40 + i * 30, y: 360 - q * 260, o: Math.sin(q * 3.14) * .9, r: Math.sin(q * 4) * 12 }) })
+}
+
+// 5: the games, a ticket from the counter
+const c5 = chapter(4, 'بازی‌های آبی', 'بلیت از پیشخوان، بازی با هم')
+const qr = (() => { const r = rng(99); let s = ''; for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) { const fin = (x < 3 && y < 3) || (x > 7 && y < 3) || (x < 3 && y > 7); if (fin || r() > .5) s += `<rect x="${x * 10}" y="${y * 10}" width="10" height="10"/>` } return `<svg width="190" height="190" viewBox="0 0 110 110" fill="#1b2563">${s}</svg>` })()
+const ticket = el(c5.art, 'left:0;top:0;width:820px;height:380px;background:var(--cream-soft);border-radius:18px;box-shadow:0 30px 60px -18px rgba(14,18,56,.5);direction:rtl;-webkit-mask:radial-gradient(circle 28px at 0 50%,transparent 27px,#000 28px) left/51% 100% no-repeat,radial-gradient(circle 28px at 100% 50%,transparent 27px,#000 28px) right/51% 100% no-repeat', 'div',
+  `<div style="position:absolute;right:50px;top:44px;font-family:Lalezar;font-size:68px;color:var(--abi-900)">بلیت بازی</div>
+   <div style="position:absolute;right:52px;top:150px;font-size:30px;font-weight:500;color:var(--abi-700)">کد بازی</div>
+   <div style="position:absolute;right:50px;top:196px;display:flex;gap:26px;font-size:78px;font-weight:800;color:var(--abi-900)"><span>۴۸۲۷</span><span>۱۹۳۵</span></div>
+   <div style="position:absolute;left:270px;top:30px;bottom:30px;border-left:4px dashed var(--abi-300)"></div>
+   <div style="position:absolute;left:46px;top:95px">${qr}</div>`)
+const stamp = el(c5.art, 'width:250px;height:250px;border-radius:50%;border:7px solid var(--abi-700);display:grid;place-items:center;mix-blend-mode:multiply', 'div', `<img src="${A}logo-mark.svg" style="position:relative;width:130px;opacity:.9">`)
+function drawC5(t) {
+  const u = chapterFrame(c5, t); if (u === null) return
+  const p = E.out5(P(u, .05, 1.0))
+  put(ticket, { x: mix(520, 150, p), y: mix(80, 300, p), r: mix(14, -4, p), ry: mix(-40, 0, p), o: P(u, .05, .35) })
+  const st = P(u, 1.7, 1.95)
+  put(stamp, { x: 70, y: 520, s: mix(2.2, 1, E.in(st)), r: -14, o: st > 0 ? (st < 1 ? st : .92) : 0 })
+}
+
+function drawS4(t) {
+  const o = P(t, TL.inside - .25, TL.inside + .1) * (t < TL.fin + 1.4 ? 1 : 0); show(s4, o); if (!o) return
+  put(waves, { x: -((t * 18) % 240) })
+  const v = t - TL.inside
+  put(shade, { x: -v * 7, y: Math.sin(v * .2) * 20, r: -9 })
+  put(sun, { o: .8 + .2 * Math.sin(v * .5) })
+  drawC1(t); drawC2(t); drawC3(t); drawC4(t); drawC5(t)
+}
+
+/* ================= S5: the mark ================= */
+const s5 = scene()
+const s5bg = el(s5, 'width:1920px;height:1080px;background:radial-gradient(ellipse 80% 70% at 50% 45%,var(--abi-800),var(--abi-950) 70%)')
+const stars5 = []
+{ const r = rng(31); for (let i = 0; i < 70; i++) stars5.push({ e: el(s5, `left:${r() * 1920}px;top:${r() * 1080}px;width:${1.5 + r() * 2.5}px;height:${1.5 + r() * 2.5}px;border-radius:50%;background:var(--cream-soft)`), ph: r() * 6.28 }) }
+const whale5 = pic(s5, 'footer/whale-1000.webp', 1100, 'filter:brightness(.5) saturate(.8)')
+const logo = pic(s5, 'logo-mark-paper.svg', 300)
+const lname = el(s5, 'left:0;width:1920px;top:690px;text-align:center;font-size:76px;color:var(--cream-soft)', 'div', '<span class="lz">کافه آبی</span>')
+const lsub = el(s5, 'left:0;width:1920px;top:800px;text-align:center;font-size:36px;font-weight:300;color:var(--abi-200)', 'div', 'بندرِ آبیِ تو، حالا روی گوشیت')
+const url = el(s5, 'left:0;width:1920px;top:880px;text-align:center;font-family:VazirLatin;font-size:40px;font-weight:600;color:var(--cream);direction:ltr', 'div', 'abicafe.com')
+const wipe = el(s5, 'width:1920px;height:1080px')
+function drawS5(t) {
+  const o = t >= TL.fin - .1 ? 1 : 0; show(s5, o); if (!o) return
+  const u = t - TL.fin
+  // the night opens as a circle from the middle of the paper
+  const rr = E.io(P(u, 0, 1.3)) * 1200
+  s5.style.clipPath = `circle(${rr.toFixed(1)}px at 50% 50%)`
+  stars5.forEach(s => s.e.style.opacity = (.25 + .5 * Math.abs(Math.sin(t * 1.3 + s.ph))).toFixed(2))
+  put(whale5, { x: mix(1700, -900, P(u, 0, TL.end - TL.fin + 1)), y: 560 + Math.sin(u * .7) * 20, s: .85, r: Math.sin(u * 1.1) * 1.2, o: .55 })
+  const lp = E.out5(P(u, 1.0, 2.6))
+  put(logo, { x: 810, y: 260, s: mix(.75, 1, lp), o: lp, f: `drop-shadow(0 0 ${(30 * lp).toFixed(1)}px rgba(152,191,226,.55))` })
+  put(lname, { o: E.out(P(u, 2.0, 2.8)), y: (1 - E.out(P(u, 2.0, 3))) * 30 })
+  put(lsub, { o: E.out(P(u, 3.0, 3.8)) })
+  put(url, { o: E.out(P(u, 4.4, 5.2)) })
+}
+
+/* ---------- camera, grain, bars, fades ---------- */
+const g = document.getElementById('grain').getContext('2d')
+const gimg = g.createImageData(960, 540)
+function grain(t, amt) {
+  const r = rng(Math.floor(t * 30) + 1), d = gimg.data
+  for (let i = 0; i < d.length; i += 4) { const v = 128 + (r() - .5) * 255 * amt; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255 }
+  g.putImageData(gimg, 0, 0)
+}
+const barT = document.getElementById('barT'), barB = document.getElementById('barB'), fade = document.getElementById('fade'), vig = document.getElementById('vig')
+function seek(t) {
+  drawS1(t); drawS2(t); drawS3(t); drawS4(t); drawS5(t)
+  // a slow handheld drift, calmer on paper
+  const calm = t > TL.inside && t < TL.fin ? .35 : 1
+  cam.style.transform = `translate(${(Math.sin(t * .63) * 5 + Math.sin(t * 1.71) * 2) * calm}px,${(Math.cos(t * .52) * 4 + Math.sin(t * 1.37) * 2) * calm}px) rotate(${Math.sin(t * .41) * .12 * calm}deg) scale(1.012)`
+  // letterbox while we are outside; it opens when the door opens
+  const bars = 1 - E.io(P(t, TL.inside - .6, TL.inside + .6)) + E.io(P(t, TL.fin + .2, TL.fin + 1.6))
+  const bh = Math.min(1, bars) * 138; barT.style.height = barB.style.height = bh + 'px'
+  vig.style.opacity = t > TL.inside && t < TL.fin ? 0 : 1
+  document.getElementById('grain').style.opacity = t > TL.inside && t < TL.fin ? .06 : .14
+  grain(t, .5)
+  fade.style.opacity = Math.max(1 - P(t, 0, 1.4), P(t, TL.end - 1.0, TL.end)).toFixed(3)
+}
+window.seek = seek
+window.TLend = TL.end
+window.ready = Promise.all([document.fonts.load('100px Lalezar'), document.fonts.load('500 40px Vazir'), document.fonts.load('600 40px VazirLatin'), ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => document.fonts.ready)
+const q = new URLSearchParams(location.search)
+if (q.has('play')) { const s0 = performance.now() - (parseFloat(q.get('play')) || 0) * 1000; const loop = () => { seek((performance.now() - s0) / 1000 % TL.end); requestAnimationFrame(loop) }; window.ready.then(loop) }
+else window.ready.then(() => seek(parseFloat(q.get('t') ?? '0')))
+</script>
+</body>
+</html>

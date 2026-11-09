@@ -63,6 +63,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
 
   await getCard(guest, name)
   await expect(guest.getByRole('heading', { level: 1, name })).toBeVisible()
+  await expect(guest.getByRole('banner').getByRole('link', { name: `کارت آبی من، ${name}` })).toBeVisible() // the header's stamp wears their face
   await expect(guest.getByText(/عضو [۰-۹]{3,}/).first()).toBeVisible()
   await expect(tab(guest, 'کارت')).toHaveAttribute('aria-selected', 'true')
   await axe(guest)
@@ -187,6 +188,18 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(guest.getByLabel('شماره موبایلت')).toBeVisible()
   await guestCtx.close()
   await staffCtx.close()
+})
+
+test('the header holds the way to a card, before there is one', async ({ page }) => {
+  test.skip(!(await isOn('/me')), 'cards are off here')
+  await page.goto('/menu', { waitUntil: 'load' })
+  const stamp = page.getByRole('banner').getByRole('link', { name: 'کارت آبی', exact: true })
+  await expect(stamp).toBeVisible()
+  const box = (await stamp.boundingBox())!
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  await stamp.click()
+  await expect(page).toHaveURL(/\/me$/)
+  await expect(page.getByLabel('شماره موبایلت')).toBeVisible()
 })
 
 test('nothing of a card can be reached around it', async () => {

@@ -131,7 +131,7 @@ export function SailNav({ hidden = [] }: { hidden?: string[] }) {
         </ul>
       </nav>
 
-      <CardStamp />
+      {!hidden.includes('members') && <CardStamp />}
 
       <span className={styles.whaleLane} aria-hidden="true">
         <span className={styles.whale}>

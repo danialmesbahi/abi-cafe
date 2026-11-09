@@ -22,7 +22,20 @@
 .headStamp img[data-photo] {
   object-fit: cover;
 }
+.emptyStamp {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px dashed var(--abi-900);
+  border-radius: 50%;
+  background: var(--abi-50);
+  color: var(--abi-900);
+  transition: transform 160ms var(--ease-light);
+}
 .headStamp:hover img,
+.headStamp:hover .emptyStamp,
+.headStamp:focus-visible .emptyStamp,
 .headStamp:focus-visible img {
   transform: rotate(-8deg) scale(1.06);
 }
@@ -32,7 +45,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .headStamp img {
+  .headStamp img,
+  .emptyStamp {
     transition: none;
   }
 }

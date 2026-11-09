@@ -15,7 +15,7 @@
   height: 34px;
   border-radius: 50%;
   object-fit: contain;
-  background: var(--abi-50);
+  background: var(--tint-1);
   box-shadow: 0 0 0 2px var(--abi-900);
   transition: transform 160ms var(--ease-light);
 }
@@ -28,10 +28,10 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 2px dashed var(--abi-900);
+  border: 2px dashed var(--ink-line);
   border-radius: 50%;
-  background: var(--abi-50);
-  color: var(--abi-900);
+  background: var(--tint-1);
+  color: var(--fg);
   transition: transform 160ms var(--ease-light);
 }
 .headStamp:hover img,

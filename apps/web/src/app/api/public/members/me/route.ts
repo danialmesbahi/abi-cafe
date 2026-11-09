@@ -4,7 +4,8 @@ import { MEMBER_PHOTO } from '@abi/contracts/members'
 import { cleanFa } from '@/lib/persian'
 import { ipHash, json, rateLimit, sameOrigin, sniffImage } from '@/lib/security'
 import { memberCard } from '@/modules/members/card'
-import { currentMember, deleteMember, setMarketing, updateProfile, type ProfileChange } from '@/modules/members/server'
+import { currentMember, deleteMember, setMarketing, setTheme, updateProfile, type ProfileChange } from '@/modules/members/server'
+import { MODE_CHOICES, type ModeChoice } from '@/lib/theme'
 import { membersEnabled } from '@/modules/members/sms'
 import { apiGate } from '@/modules/engine/server'
 
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
   return json({ member: await updateProfile(me.id, change) })
 }
 
-/** PATCH /api/public/members/me  { marketing: boolean }: news by SMS, on or off. */
+/** PATCH /api/public/members/me  { marketing: boolean } or { theme }: news by SMS, the site's look. */
 export async function PATCH(req: Request) {
   const closed = await apiGate('members', req.method)
   if (closed) return closed
@@ -68,7 +69,12 @@ export async function PATCH(req: Request) {
   if (!burst.ok) return json({ error: 'rate_limited' }, 429)
   const me = await currentMember()
   if (!me) return json({ error: 'signed_out' }, 401)
-  const body = (await req.json().catch(() => null)) as { marketing?: unknown } | null
+  const body = (await req.json().catch(() => null)) as { marketing?: unknown; theme?: unknown } | null
+  if (typeof body?.theme === 'string') {
+    if (!MODE_CHOICES.includes(body.theme as ModeChoice)) return json({ error: 'invalid' }, 400)
+    await setTheme(me.id, body.theme as ModeChoice)
+    return json({ ok: true, theme: body.theme })
+  }
   if (typeof body?.marketing !== 'boolean') return json({ error: 'invalid' }, 400)
   await setMarketing(me.id, body.marketing)
   return json({ ok: true, marketing: body.marketing })

@@ -100,7 +100,7 @@ export async function requestCode(mobile: string): Promise<CodeResult> {
 /* ------------------------------------------------------------------- cards */
 
 export type PhotoDoc = { url?: string | null; sizes?: { face?: { url?: string | null } } } | number | null | undefined
-type MemberDoc = { id: number; name?: string | null; avatar?: string | null; photo?: PhotoDoc; status?: string | null; createdAt: string }
+type MemberDoc = { id: number; name?: string | null; avatar?: string | null; photo?: PhotoDoc; status?: string | null; createdAt: string; theme?: MemberView['theme'] | null }
 
 export const photoUrl = (p: PhotoDoc) => (p && typeof p === 'object' ? (p.sizes?.face?.url ?? p.url ?? null) : null)
 const viewOf = (m: MemberDoc): MemberView => ({
@@ -108,6 +108,7 @@ const viewOf = (m: MemberDoc): MemberView => ({
   avatar: faceOf(m.avatar),
   photo: photoUrl(m.photo),
   since: m.createdAt,
+  theme: m.theme ?? 'system',
 })
 
 export interface Signed {
@@ -258,6 +259,12 @@ export async function updateProfile(memberId: number, change: ProfileChange): Pr
 export async function setMarketing(memberId: number, on: boolean): Promise<void> {
   const payload = await getPayloadClient()
   await payload.update({ collection: 'members', id: memberId, data: { marketingOptIn: on }, overrideAccess: true, depth: 0 })
+}
+
+/** «شب»: how this guest wants the site to look, on every phone they sign in on. */
+export async function setTheme(memberId: number, theme: MemberView['theme']): Promise<void> {
+  const payload = await getPayloadClient()
+  await payload.update({ collection: 'members', id: memberId, data: { theme }, overrideAccess: true, depth: 0 })
 }
 
 /** Ask for a printed card; asking again while one waits changes nothing. */

@@ -91,7 +91,7 @@
   height: 262px;
   border-radius: 20px;
   border: 1.5px dashed var(--abi-200);
-  background: var(--abi-50);
+  background: var(--tint-1);
 }
 /* with a mouse there is no swipe: the cards share the width in one row, none cut off */
 @media (hover: hover) and (pointer: fine) {

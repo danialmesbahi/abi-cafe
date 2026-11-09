@@ -5,6 +5,7 @@ import type { CharacterSlug, MemberView } from '@abi/contracts/members'
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { setChoice, type ModeChoice } from '@/lib/theme'
 import type { MemberCard } from '../card'
 import { Digits } from './Hero'
 import { FaceGrid, sendProfile } from './ProfileForm'
@@ -13,6 +14,35 @@ import { Section } from './ProfileParts'
 import s from './profile.module.css'
 
 type Toast = { say: (text: string, undo?: () => void) => void; fail: (text: string) => void }
+
+const MODES: { value: ModeChoice; label: string }[] = [
+  { value: 'system', label: 'مثل دستگاهم' },
+  { value: 'light', label: 'روشن' },
+  { value: 'dark', label: 'تاریک' },
+]
+
+/** «شب»: the site's look, for this guest on any phone. It changes at once and is kept on the card. */
+function ModeRow({ theme, toast, onSaved }: { theme: ModeChoice; toast: Toast; onSaved: (t: ModeChoice) => void }) {
+  async function pick(next: ModeChoice) {
+    if (next === theme) return
+    setChoice(next)
+    onSaved(next)
+    const res = await fetch('/api/public/members/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme: next }) }).catch(() => null)
+    if (res?.ok) return
+    setChoice(theme)
+    onSaved(theme)
+    toast.fail('نشد. دوباره امتحان کن.')
+  }
+  return (
+    <div className={s.modeRow} role="group" aria-label="حالت نمایش">
+      {MODES.map((m) => (
+        <button key={m.value} type="button" className={`toggle ${s.modeKey}`} aria-pressed={theme === m.value} onClick={() => void pick(m.value)}>
+          {m.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 /** Asking the till for a card to hold: it goes on a list behind the counter, with the code to print. */
 function PrintRow({ asked: was }: { asked: boolean }) {
@@ -185,8 +215,10 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
     setOutBad(false)
     try {
       const res = how === 'out' ? await fetch('/api/public/members/logout', { method: 'POST' }) : await fetch('/api/public/members/me', { method: 'DELETE' })
-      if (res.ok) onOut()
-      else setOutBad(true)
+      if (res.ok) {
+        setChoice('system')
+        onOut()
+      } else setOutBad(true)
     } catch {
       setOutBad(true)
     } finally {
@@ -219,6 +251,9 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
         )}
       </Section>
       <div className={s.settingsSide}>
+        <Section title="حالت نمایش">
+          <ModeRow theme={member.theme} toast={toast} onSaved={(theme) => onSaved({ ...member, theme })} />
+        </Section>
         <Section title="حساب">
           <div className={s.stack}>
             <div className={s.nameRow}>

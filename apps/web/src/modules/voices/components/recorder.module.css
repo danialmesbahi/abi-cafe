@@ -24,11 +24,11 @@
   transition: border-color var(--t-base);
 }
 .steps li[data-state='current'] {
-  color: var(--abi-900);
+  color: var(--fg);
   border-color: var(--red);
 }
 .steps li[data-state='done'] {
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
   border-color: var(--abi-400);
 }
 .stepNo {
@@ -38,7 +38,7 @@
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background: var(--abi-100);
+  background: var(--tint-2);
   font-size: 0.75rem;
 }
 .steps li[data-state='current'] .stepNo {
@@ -78,7 +78,7 @@
   padding: 0.2rem 0.95rem;
   border: 1.5px solid transparent;
   border-radius: var(--r-pill);
-  background: var(--abi-50);
+  background: var(--tint-1);
   font-size: var(--step--1);
   font-weight: 800;
   transition:
@@ -87,7 +87,7 @@
 }
 .chip input:checked + span {
   background: var(--abi-900);
-  border-color: var(--abi-900);
+  border-color: var(--ink-line);
   color: #fff;
 }
 .chip input:focus-visible + span {
@@ -150,7 +150,7 @@
   fill: color-mix(in oklab, var(--vermilion) calc(var(--level) * 70%), var(--paper));
 }
 .stop {
-  stroke: var(--abi-600);
+  stroke: var(--fg-tile);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
@@ -187,7 +187,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--bg);
   transition:
     border-radius var(--t-base) var(--ease-stamp),
     width var(--t-base),
@@ -279,7 +279,7 @@
   width: 100%;
   padding: var(--s2);
   border-radius: var(--r-2);
-  background: var(--abi-50);
+  background: var(--tint-1);
 }
 .listenWave {
   min-width: 0;
@@ -287,7 +287,7 @@
 .playBtn {
   width: 48px;
   height: 48px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--ink-line);
   border-radius: 50%;
   background: none;
   font-size: 1rem;
@@ -330,7 +330,7 @@
 }
 .mood:has(input:checked) {
   border-color: var(--m);
-  background: color-mix(in oklab, var(--m) 10%, var(--bone));
+  background: color-mix(in oklab, var(--m) 10%, var(--bg-raised));
 }
 .mood:has(input:checked) .blot {
   transform: scale(1.18) rotate(-8deg);
@@ -350,7 +350,7 @@
   width: 100%;
   padding: var(--s2) var(--s3);
   border-radius: var(--r-2);
-  background: var(--abi-50);
+  background: var(--tint-1);
 }
 .moderation {
   font-size: var(--step--1);

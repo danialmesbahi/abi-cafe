@@ -12,6 +12,7 @@ import { TabActivity } from './TabActivity'
 import { TabCard } from './TabCard'
 import { TabPoints } from './TabPoints'
 import { TabSettings } from './TabSettings'
+import { setChoice } from '@/lib/theme'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
@@ -100,6 +101,8 @@ function usePulse(on: boolean, onNew: (l: NonNullable<Last>) => void) {
  */
 export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut }: { member: MemberView; initial: MemberCard | null; startTab: TabId | null; welcome: boolean; onSaved: (m: MemberView) => void; onOut: () => void }) {
   const [card, setCard] = useState(initial)
+  // the look this card keeps follows it to any phone it is opened on
+  useEffect(() => setChoice(member.theme), [member.theme])
   const [failed, setFailed] = useState(false)
   const [tab, setTab] = useState<TabId>(startTab ?? 'card')
   const [moment, setMoment] = useState<Moment | null>(null)

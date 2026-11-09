@@ -5,8 +5,8 @@
 export function Waveform({
   peaks,
   progress = 0,
-  color = 'var(--ink)',
-  rest = 'color-mix(in oklab, var(--ink) 22%, transparent)',
+  color = 'var(--fg)',
+  rest = 'color-mix(in oklab, var(--fg) 22%, transparent)',
   height = 64,
   className,
 }: {

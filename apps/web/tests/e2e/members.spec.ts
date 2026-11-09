@@ -207,6 +207,15 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   // settings that really save
   await tab(guest, 'تنظیمات').click()
   await axe(guest)
+  // «شب»: the look follows the choice at once, stays on the card, and goes back to the device's
+  const mode = () => guest.evaluate(() => document.documentElement.dataset.mode)
+  await guest.getByRole('button', { name: 'تاریک', exact: true }).click()
+  await expect.poll(mode).toBe('dark')
+  await guest.reload({ waitUntil: 'load' })
+  expect(await mode()).toBe('dark')
+  await axe(guest)
+  await guest.getByRole('button', { name: 'مثل دستگاهم' }).click()
+  await expect.poll(mode).toBe('light')
   await guest.getByRole('button', { name: 'ویرایش اسم' }).click()
   await guest.getByRole('tabpanel').getByLabel('اسم روی کارت').fill(`${name}ی`)
   await guest.getByRole('button', { name: 'ذخیره', exact: true }).click()

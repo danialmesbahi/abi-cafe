@@ -128,8 +128,8 @@
   background: rgb(255 255 255 / 0.1);
 }
 .tabs button[aria-selected='true'] {
-  background: var(--cream-soft);
-  color: var(--abi-900);
+  background: var(--bg-soft);
+  color: var(--fg);
   box-shadow: 0 3px 0 var(--cream-edge);
   transform: translateY(-1px);
 }
@@ -172,7 +172,7 @@
   padding: var(--s2);
   border: 1.5px solid var(--rule);
   border-radius: var(--r-3);
-  background: #fff;
+  background: var(--bg-raised);
 }
 @container panel (min-width: 40rem) {
   .card {
@@ -294,8 +294,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--abi-100);
-  color: var(--abi-900);
+  background: var(--tint-2);
+  color: var(--fg);
   font-size: var(--step--1);
   font-style: normal;
   font-weight: 800;
@@ -312,7 +312,7 @@
   padding: var(--s1) var(--s2);
   border: 1.5px solid var(--rule);
   border-radius: var(--r-2);
-  background: #fff;
+  background: var(--bg-raised);
   font-size: var(--step--1);
   font-weight: 700;
 }
@@ -495,7 +495,7 @@
   opacity: 0.55;
 }
 .ladderRow li[data-state='now'] .rungArt {
-  outline: 2.5px solid var(--abi-900);
+  outline: 2.5px solid var(--ink-line);
   outline-offset: 2px;
 }
 
@@ -564,7 +564,7 @@
   padding: 0.4rem 0.2rem;
   border: 1.5px solid var(--rule);
   border-radius: var(--r-2);
-  background: #fff;
+  background: var(--bg-raised);
   color: inherit;
   font: inherit;
   font-size: 0.76rem;
@@ -578,8 +578,8 @@
 }
 .drink[aria-pressed='true'] {
   border-style: solid;
-  border-color: var(--abi-900);
-  background: var(--abi-100);
+  border-color: var(--ink-line);
+  background: var(--tint-2);
 }
 .drink:focus-visible {
   outline: 3px solid var(--focus);
@@ -596,7 +596,7 @@
   place-items: center;
   width: 64px;
   height: 64px;
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
 }
 
 /* the round window over a photo */
@@ -610,7 +610,7 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--sand);
-  outline: 2.5px solid var(--abi-900);
+  outline: 2.5px solid var(--ink-line);
   outline-offset: 2px;
   cursor: grab;
   touch-action: none;
@@ -784,13 +784,13 @@
   height: 26px;
   border-radius: 50%;
   background: var(--rule);
-  color: var(--abi-900);
+  color: var(--fg);
   font-size: 0.8rem;
   font-style: normal;
   font-weight: 800;
 }
 .steps li[data-on] {
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .steps li[data-on] i {
   background: var(--abi-900);
@@ -798,6 +798,7 @@
 }
 .steps li[data-done] i {
   background: var(--saffron);
+  color: var(--abi-950);
 }
 .form {
   display: grid;
@@ -825,4 +826,14 @@
   .side {
     transition: none;
   }
+}
+
+/* «حالت نمایش»: three keys, one row */
+.modeRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s0);
+}
+.modeKey {
+  min-height: var(--tap);
 }

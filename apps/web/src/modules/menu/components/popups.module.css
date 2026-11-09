@@ -21,8 +21,8 @@
   padding: 0;
   border: 0;
   border-radius: 24px 24px 0 0;
-  background: var(--paper);
-  color: var(--abi-900);
+  background: var(--bg);
+  color: var(--fg);
   box-shadow: 0 -24px 60px -24px rgb(14 18 56 / 0.55);
   overflow: auto;
   overscroll-behavior: contain;
@@ -105,7 +105,7 @@
   width: 64%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--bg);
   box-shadow: 0 14px 22px -12px rgb(14 18 56 / 0.5);
 }
 
@@ -139,7 +139,7 @@
   width: 40px;
   height: 5px;
   border-radius: 5px;
-  background: var(--paper);
+  background: var(--bg);
   box-shadow: 0 1px 3px rgb(14 18 56 / 0.35);
 }
 .mini {
@@ -150,7 +150,7 @@
   max-width: calc(100% - 3.5rem);
   padding: 0.15rem 0.8rem 0.15rem 0.2rem;
   border-radius: var(--r-pill);
-  background: var(--paper);
+  background: var(--bg);
   box-shadow: 0 6px 16px -10px rgb(14 18 56 / 0.7);
   font-weight: 800;
   font-size: var(--step--1);
@@ -208,7 +208,7 @@
   margin-block-start: var(--s2);
   margin-inline: calc(-1 * var(--gutter));
   padding: var(--s1) var(--gutter) calc(var(--s2) + env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--paper) 80%, transparent);
+  background: linear-gradient(to top, var(--bg) 80%, transparent);
 }
 .go {
   width: 100%;
@@ -335,7 +335,7 @@
   height: 44px;
   object-fit: contain;
   border-radius: 50%;
-  background: var(--abi-50);
+  background: var(--tint-1);
 }
 .name {
   display: grid;
@@ -516,7 +516,7 @@
     margin-inline-start: 0;
     padding-block-start: calc(var(--bar) - 0.4rem);
     border-radius: 16px;
-    background: var(--paper);
+    background: var(--bg);
     box-shadow:
       0 1px 0 rgb(14 18 56 / 0.06),
       0 18px 40px -22px rgb(14 18 56 / 0.7);
@@ -543,4 +543,10 @@
 .platter img:only-child {
   width: 60%;
   height: 60%;
+}
+
+/* «شب»: the tablecloth with the lights turned down, as on the menu's hero */
+:global(:root[data-mode='dark']) .cloth::before,
+:global(:root[data-mode='dark']) .cloth::after {
+  filter: brightness(0.5) saturate(0.85);
 }

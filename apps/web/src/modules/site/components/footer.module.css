@@ -5,6 +5,12 @@
    site's own paper; the frame is a white card. After sunset (data-sky='night', the hero's
    hours) nothing goes dark: the frame's light strip comes on, warm, and lights the whale. */
 
+:global(:root[data-mode='dark']) .footer {
+  --ink: var(--cream);
+  --muted: var(--abi-300);
+  --link: var(--abi-300);
+  --hair: rgb(234 241 249 / 0.14);
+}
 .footer {
   --ink: var(--abi-900);
   --muted: #4f5a86;
@@ -23,8 +29,8 @@
   position: relative;
   z-index: -1;
   margin-block-start: var(--s3);
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg);
+  color: var(--fg);
   overflow-x: clip;
 }
 .footer a {
@@ -144,7 +150,7 @@
   margin: -34px auto 0;
   border: var(--beam-w) solid var(--beam);
   border-radius: 3px;
-  background: #fff;
+  background: var(--bg-raised);
   box-shadow: var(--shadow-paper);
   transition: box-shadow 1.2s ease;
 }

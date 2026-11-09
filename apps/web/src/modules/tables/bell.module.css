@@ -55,7 +55,7 @@
   font-weight: 400;
 }
 .state small {
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .state :global(.btn) {
   justify-self: start;

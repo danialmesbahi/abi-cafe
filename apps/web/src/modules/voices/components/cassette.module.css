@@ -15,30 +15,30 @@
 }
 .shell {
   fill: var(--shell);
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 3;
 }
 .foot {
   fill: color-mix(in oklab, var(--shell) 82%, #1b2563);
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 3;
   stroke-linejoin: round;
 }
 .ink {
-  fill: var(--ink);
+  fill: var(--fg);
 }
 .screw {
   fill: #fbf3df;
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 2;
 }
 .slot {
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 1.6;
 }
 .label {
   fill: #fbf3df;
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 2.5;
 }
 .stripe {
@@ -47,7 +47,7 @@
 }
 .window {
   fill: #141834;
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 2.5;
 }
 .tape {
@@ -60,11 +60,11 @@
 }
 .hub {
   fill: #fbf3df;
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 2.4;
 }
 .teeth {
-  stroke: var(--ink);
+  stroke: var(--fg);
   stroke-width: 2.4;
   stroke-linecap: round;
 }
@@ -100,14 +100,14 @@
   align-items: center;
   gap: 3.5cqi;
   padding-inline: 2cqi 7cqi;
-  color: var(--ink);
+  color: var(--fg);
 }
 .photo {
   flex: none;
   width: 23cqi;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 0.8cqi solid var(--ink);
+  border: 0.8cqi solid var(--ink-line);
   border-radius: 1.4cqi;
   background: #1b2563;
   position: relative;
@@ -162,5 +162,10 @@
 .blankLines {
   flex: 1;
   height: 70%;
-  background: repeating-linear-gradient(180deg, transparent 0 calc(33% - 1px), rgb(27 37 99 / 0.28) calc(33% - 1px) 33%);
+  background: repeating-linear-gradient(180deg, transparent 0 calc(33% - 1px), rgb(var(--ink-rgb) / 0.28) calc(33% - 1px) 33%);
+}
+
+/* the phone's red as words on the night: the same warm note the seasonal cards use */
+:global(:root[data-mode='dark']) .name {
+  color: #ffb0a2;
 }

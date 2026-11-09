@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react'
+import { HERO_NIGHT_SCRIPT, isDarkNow } from '@/lib/theme'
 import { MenuKey, PhoneKey } from '@/ui/HeroLinks'
 import { DAYPARTS, daypartNow, type Daypart } from '../daypart'
 import { HERO_ART } from './heroArt'
@@ -29,16 +30,22 @@ export function HarborHero({
   /** the hour when the server drew the page, so the sky (and the sun's place in it) does not jump once the page wakes */
   initialPart?: Daypart
 }) {
-  const [part, setPart] = useState<Daypart>(initialPart)
+  // in the dark theme the harbour is always at night (and stays out of the clock's way)
+  const [part, setPart] = useState<Daypart>(() => (isDarkNow() ? 'night' : initialPart))
   const ref = useRef<HTMLElement>(null)
 
   useEffect(() => {
     // `?sky=night` (dawn | day | golden | night) previews another hour; otherwise Bushehr's clock.
     const forced = new URLSearchParams(location.search).get('sky') as Daypart | null
     if (forced && DAYPARTS.includes(forced)) return setPart(forced)
-    setPart(daypartNow())
-    const t = setInterval(() => setPart(daypartNow()), 5 * 60_000)
-    return () => clearInterval(t)
+    const set = () => setPart(isDarkNow() ? 'night' : daypartNow())
+    set()
+    const t = setInterval(set, 5 * 60_000)
+    window.addEventListener('abi-mode', set)
+    return () => {
+      clearInterval(t)
+      window.removeEventListener('abi-mode', set)
+    }
   }, [])
 
   // Parallax: pointer on desktop, scroll everywhere. Writes two CSS variables per frame, at most.
@@ -84,7 +91,8 @@ export function HarborHero({
   }, [])
 
   return (
-    <section ref={ref} className={styles.hero} data-daypart={part} aria-labelledby="hero-title">
+    <section ref={ref} className={styles.hero} data-daypart={part} aria-labelledby="hero-title" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: HERO_NIGHT_SCRIPT }} />
       <div className={styles.sky} aria-hidden="true">
         <span className={styles.stars} />
         <span className={styles.orb} />

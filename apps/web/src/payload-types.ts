@@ -985,6 +985,7 @@ export interface Member {
   status: 'active' | 'blocked';
   consentAt?: string | null;
   consentVersion?: string | null;
+  theme?: ('system' | 'light' | 'dark') | null;
   marketingOptIn?: boolean | null;
   lastSeenAt?: string | null;
   seenTier?: number | null;
@@ -2111,6 +2112,7 @@ export interface MembersSelect<T extends boolean = true> {
   status?: T;
   consentAt?: T;
   consentVersion?: T;
+  theme?: T;
   marketingOptIn?: T;
   lastSeenAt?: T;
   seenTier?: T;

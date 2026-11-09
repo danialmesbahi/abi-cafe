@@ -102,5 +102,7 @@ export interface MemberView {
   avatar: string
   photo: string | null
   since: string
+  /** «شب»: this guest's choice for the site's look (lib/theme.ts); 'system' follows the device */
+  theme: 'system' | 'light' | 'dark'
 }
 export const MEMBER_HINT_COOKIE = 'abi_card'

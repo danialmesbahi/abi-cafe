@@ -39,7 +39,7 @@ export default async function SurveysPage() {
                   gap: 'var(--s2)',
                   alignItems: 'center',
                   padding: 'var(--s3)',
-                  background: 'var(--bone)',
+                  background: 'var(--bg-raised)',
                   border: '1px solid var(--rule)',
                   boxShadow: 'var(--shadow-paper)',
                   textDecoration: 'none',

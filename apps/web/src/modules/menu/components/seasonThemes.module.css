@@ -238,3 +238,56 @@
   --st-face: #182158;
   --st-halo: color-mix(in srgb, var(--saffron) 30%, transparent);
 }
+
+/* ═══ «شب»: the house cards in the dark theme. Each keeps its own colour, carried by the frame
+   and the stitch, on the blue hour; the drawing's well stays lit, a shop window on a dark street.
+   The months keep their own skies (their art is painted on them), so their words stay theirs. */
+:global(:root[data-mode='dark']) .theme {
+  --fg: var(--st-ink);
+  --fg-muted: var(--st-soft);
+  --fg-soft: var(--st-soft);
+  --fg-deep: var(--st-accent);
+  --fg-cobalt: var(--st-accent);
+  --fg-tile: var(--st-accent);
+  --ink-line: var(--st-line);
+}
+:global(:root[data-mode='dark']) .theme[data-theme='house'] {
+  --st-card: #cddff1;
+  --ink-rgb: 234 241 249;
+  --st-deep: color-mix(in oklab, var(--st-card) 24%, var(--abi-950));
+  --st-sky: color-mix(in oklab, var(--st-card) 8%, var(--abi-950));
+  --st-lift: color-mix(in oklab, var(--st-card) 14%, var(--abi-950));
+  --st-well: color-mix(in oklab, var(--st-card) 82%, var(--abi-950));
+  --st-ink: var(--cream);
+  --st-soft: rgb(234 241 249 / 0.78);
+  --st-line: rgb(234 241 249 / 0.18);
+  --st-accent: var(--st-card);
+  --st-mark: var(--st-card);
+  --st-go: var(--st-card);
+  --st-go-ink: var(--abi-950);
+  --st-go-base: color-mix(in oklab, var(--st-card) 40%, var(--abi-950));
+  --st-halo: rgb(255 255 255 / 0.4);
+  --st-face: var(--abi-900);
+  --st-warn: #ffb0a2;
+}
+:global(:root[data-mode='dark']) .theme[data-theme='house'][data-skin] {
+  --st-card: var(--sk-frame);
+  --st-line: rgb(234 241 249 / 0.18);
+  --st-deep: color-mix(in oklab, var(--st-card) 24%, var(--abi-950));
+  --st-sky: color-mix(in oklab, var(--st-card) 8%, var(--abi-950));
+  --st-lift: color-mix(in oklab, var(--st-card) 14%, var(--abi-950));
+  --st-accent: var(--st-card);
+  --st-mark: var(--st-card);
+  --st-go: var(--st-card);
+  --st-go-ink: var(--abi-950);
+  --st-go-base: color-mix(in oklab, var(--st-card) 40%, var(--abi-950));
+  --st-halo: rgb(255 255 255 / 0.4);
+  --st-face: var(--abi-900);
+}
+/* the two dark dresses take their colour from their key, not from their (dark) frame */
+:global(:root[data-mode='dark']) .theme[data-theme='house'][data-skin='ink'] {
+  --st-card: var(--abi-300);
+}
+:global(:root[data-mode='dark']) .theme[data-theme='house'][data-skin='night'] {
+  --st-card: var(--saffron);
+}

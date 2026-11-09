@@ -22,7 +22,7 @@
   z-index: -1;
   height: 18px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgb(27 37 99 / 0.2), transparent 70%);
+  background: radial-gradient(ellipse at center, rgb(var(--ink-rgb) / 0.2), transparent 70%);
 }
 .on {
   position: relative;

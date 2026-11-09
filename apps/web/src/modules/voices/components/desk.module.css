@@ -19,7 +19,7 @@
   z-index: -1;
   height: 4cqi;
   border-radius: 50%;
-  background: radial-gradient(ellipse closest-side at center, rgb(27 37 99 / 0.42), rgb(27 37 99 / 0.18) 55%, transparent);
+  background: radial-gradient(ellipse closest-side at center, rgb(var(--ink-rgb) / 0.42), rgb(var(--ink-rgb) / 0.18) 55%, transparent);
 }
 .desk::before {
   inset-inline-start: 5cqi;
@@ -94,10 +94,10 @@
   white-space: nowrap;
   margin: 0;
   padding: 0.5rem 0.8rem;
-  border: 2px solid var(--abi-900);
+  border: 2px solid var(--ink-line);
   border-radius: 14px;
-  background: var(--cream-soft);
-  color: var(--abi-900);
+  background: var(--bg-soft);
+  color: var(--fg);
   font-size: clamp(0.72rem, 3.2cqi, 0.9rem);
   font-weight: 800;
   line-height: 1.7;
@@ -113,7 +113,7 @@
   inset-block-start: 100%;
   inset-inline-end: 30%;
   border: 8px solid transparent;
-  border-block-start-color: var(--abi-900);
+  border-block-start-color: var(--ink-line);
 }
 @media (prefers-reduced-motion: no-preference) {
   .bubble {

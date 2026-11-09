@@ -164,8 +164,8 @@
     padding: 1.1rem 1rem 1rem;
     border-radius: 24px;
     background: var(--bg-raised);
-    box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.1);
-    outline: 1.5px dashed rgb(27 37 99 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1);
+    outline: 1.5px dashed rgb(var(--ink-rgb) / 0.14);
     outline-offset: -8px;
   }
 }
@@ -179,15 +179,15 @@
 .indexTitle {
   font-family: var(--font-display);
   font-size: 1.35rem;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .indexCount {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
-  background: rgb(27 37 99 / 0.08);
+  background: rgb(var(--ink-rgb) / 0.08);
   font-size: 0.78rem;
   font-weight: 800;
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
 }
 .indexList {
   list-style: none;
@@ -209,7 +209,7 @@
   border: 0;
   border-radius: 16px;
   background: none;
-  color: var(--abi-900);
+  color: var(--fg);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -221,7 +221,7 @@
 }
 @media (hover: hover) {
   .row:hover:not([aria-current]) {
-    background: rgb(27 37 99 / 0.05);
+    background: rgb(var(--ink-rgb) / 0.05);
   }
 }
 /* the card in hand: its own sky, its own words, its colour along the start edge */
@@ -271,7 +271,7 @@
 .rowText small {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--abi-600);
+  color: var(--fg-tile);
 }
 .row[aria-current] .rowText small {
   color: var(--st-soft);
@@ -279,10 +279,10 @@
 .rowLeft {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: rgb(27 37 99 / 0.07);
+  background: rgb(var(--ink-rgb) / 0.07);
   font-size: 0.78rem;
   font-weight: 800;
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
   white-space: nowrap;
 }
 .row[aria-current] .rowLeft {
@@ -342,7 +342,7 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: rgb(27 37 99 / 0.25);
+  background: rgb(var(--ink-rgb) / 0.25);
   transition:
     width var(--t-base) var(--ease-slide),
     background-color var(--t-base);
@@ -1157,7 +1157,10 @@ article.item::before {
 /* the words in the month's ink (the menu's own colours, redrawn inside the card) */
 .item > button:first-of-type {
   --abi-900: var(--st-ink);
+  --fg: var(--st-ink);
+  --ink-line: var(--st-ink);
   --abi-600: var(--st-accent);
+  --fg-tile: var(--st-accent);
   --fg-muted: var(--st-soft);
   --fg-soft: var(--st-soft);
   --red-ink: var(--st-accent);
@@ -1347,6 +1350,7 @@ article.item[data-theme='house'] > [data-key] {
    mouse takes the dress's ink; «شب بندر», the dark one, keeps every word light on its navy */
 .item[data-theme='house'][data-skin] > button:first-of-type {
   --abi-700: var(--st-accent);
+  --fg-cobalt: var(--st-accent);
 }
 article.item[data-theme='house'][data-skin='night'] {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);

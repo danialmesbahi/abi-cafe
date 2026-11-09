@@ -50,6 +50,18 @@ export const Members: CollectionConfig = {
     },
     { name: 'consentAt', type: 'date', label: { fa: 'پذیرش حریم خصوصی', en: 'Consent' }, admin: { readOnly: true } },
     { name: 'consentVersion', type: 'text', admin: { readOnly: true } },
+    {
+      name: 'theme',
+      type: 'select',
+      defaultValue: 'system',
+      label: { fa: 'حالت نمایش', en: 'Display mode' },
+      admin: { readOnly: true },
+      options: [
+        { value: 'system', label: { fa: 'مثل دستگاه', en: 'System' } },
+        { value: 'light', label: { fa: 'روشن', en: 'Light' } },
+        { value: 'dark', label: { fa: 'تاریک', en: 'Dark' } },
+      ],
+    },
     { name: 'marketingOptIn', type: 'checkbox', defaultValue: false, label: { fa: 'پیامک خبری می‌خواهد', en: 'Marketing SMS' }, admin: { readOnly: true } },
     { name: 'lastSeenAt', type: 'date', index: true, label: { fa: 'آخرین بازدید', en: 'Last seen' }, admin: { readOnly: true } },
     // the rank the guest last saw: one higher or lower now gets its moment, once, on any phone

@@ -59,6 +59,18 @@
   --danger: #b3261e;
   --ok: #2f6b3f;
 
+  /* roles that change with the theme (the palette above never does; see «شب» below) */
+  --night: #05070c; /* «صدف شب»: the exact opposite of --paper, a black with a breath of the blue */
+  --fg-deep: var(--abi-800);
+  --fg-cobalt: var(--abi-700);
+  --fg-tile: var(--abi-600);
+  --ink-line: var(--abi-900); /* the thick ink outlines */
+  --ink-rgb: 27 37 99; /* the ink as a thin wash: rgb(var(--ink-rgb) / 0.1) */
+  --bg-soft: var(--cream-soft);
+  --key: var(--cream); /* the light key's face */
+  --tint-1: var(--abi-50);
+  --tint-2: var(--abi-100);
+
   /* type scale: fluid, tuned for Persian glyph height */
   --step--1: clamp(0.84rem, 0.8rem + 0.2vw, 0.94rem);
   --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
@@ -101,6 +113,40 @@
   --shadow-lift: 0 2px 4px rgb(14 18 56 / 0.08), 0 24px 48px -20px rgb(14 18 56 / 0.35);
 
   --tap: 44px;
+}
+
+/* «شب»: the site's dark theme (docs/design-language.md → Colour). The page is --night, the opposite
+   of the paper; cards sit on it in the blue hour (--abi-950), navy keys stay navy, the light keys
+   turn saffron, words are the shell's. `data-mode` is set on <html> before the first paint
+   (lib/theme.ts); the staff rooms never get it. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --bg: var(--night);
+  --bg-raised: var(--abi-950);
+  --bg-soft: var(--abi-950);
+  --sand: var(--abi-900);
+  --tint-1: var(--abi-950);
+  --tint-2: var(--abi-900);
+  --fg: var(--cream);
+  --fg-muted: var(--abi-200);
+  --fg-soft: var(--abi-300);
+  --fg-deep: var(--abi-300);
+  --fg-cobalt: var(--abi-300);
+  --fg-tile: var(--abi-300);
+  --accent: var(--abi-300);
+  --ink-line: rgb(234 241 249 / 0.34);
+  --ink-rgb: 234 241 249;
+  --rule: rgb(234 241 249 / 0.14);
+  --rule-strong: rgb(234 241 249 / 0.3);
+  --key: var(--saffron);
+  --cream-edge: #85600a; /* brass, the saffron key's lower edge */
+  --brass: var(--saffron);
+  --red-ink: var(--red);
+  --focus: var(--saffron);
+  --danger: var(--red);
+  --ok: var(--abi-300);
+  --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 24px 48px -20px rgb(0 0 0 / 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {

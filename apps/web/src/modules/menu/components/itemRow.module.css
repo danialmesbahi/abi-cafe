@@ -89,7 +89,7 @@
   border-radius: 12px;
   background:
     radial-gradient(70% 60% at 50% 50%, var(--st-halo), transparent),
-    color-mix(in srgb, var(--st-deep) 55%, var(--st-sky));
+    var(--st-well, color-mix(in srgb, var(--st-deep) 55%, var(--st-sky)));
   box-shadow: inset 0 0 0 1px var(--st-line);
   overflow: hidden;
 }
@@ -110,9 +110,9 @@
   width: 66%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--cream-soft);
-  color: var(--abi-800);
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
+  background: var(--bg-soft);
+  color: var(--fg-deep);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--ink-rgb) / 0.14);
 }
 /* «ویژه»: the rubber stamp, pressed on the well's corner */
 .stamp {
@@ -128,7 +128,7 @@
     transform: translateY(-4px) rotate(-3deg);
   }
   .hit:hover .name {
-    color: var(--abi-700);
+    color: var(--fg-cobalt);
   }
 }
 .hit:active .img {
@@ -218,8 +218,8 @@
   flex: none;
   padding: 0 0.45rem;
   border-radius: 8px;
-  background: var(--abi-100);
-  color: var(--abi-700);
+  background: var(--tint-2);
+  color: var(--fg-cobalt);
   font-size: 0.66rem;
   font-weight: 900;
   line-height: 1.6;
@@ -231,7 +231,7 @@
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1.5;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .taste [data-temp]::before {
   content: '';
@@ -285,7 +285,7 @@
   height: calc(var(--key) + 8px);
   padding-block-start: 8px;
   padding-inline-end: calc(var(--key) + 10px);
-  border-block-start: 1px dashed color-mix(in srgb, var(--st-line) 80%, var(--abi-900) 12%);
+  border-block-start: 1px dashed color-mix(in srgb, var(--st-line) 80%, var(--ink-line) 12%);
 }
 /* on the tray the key is − count +, about twice as wide */
 .row[data-tray] .foot {
@@ -298,7 +298,7 @@
   font-weight: 900;
   font-size: 1.16rem;
   line-height: 1.2;
-  color: var(--abi-900);
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

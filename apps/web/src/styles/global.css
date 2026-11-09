@@ -434,7 +434,7 @@ html:not([data-keys]) :focus-visible {
   --btn-base: #7c1f12;
 }
 .btn--cream {
-  --btn-bg: var(--key);
+  --btn-bg: var(--cream);
   --btn-fg: var(--abi-900);
   --btn-base: var(--cream-edge);
 }
@@ -1028,7 +1028,7 @@ img[data-tide] {
   border-color: var(--ink-line);
 }
 :root[data-mode='dark'] .toggle {
-  --tg-ink: var(--abi-300);
+  --tg-ink: var(--cream);
 }
 :root[data-mode='dark'] .toggle[aria-pressed='true'] {
   color: var(--abi-950);
@@ -1040,4 +1040,14 @@ img[data-tide] {
 :root[data-mode='dark'] img[src$='/logo-mark.svg'],
 :root[data-mode='dark'] img[src$='/logo-full.svg'] {
   filter: brightness(0) invert(0.95);
+}
+:root[data-mode='dark'] .signboard {
+  box-shadow: 0 0 0 1px var(--ink-line);
+}
+:root[data-mode='dark'] ::placeholder {
+  color: var(--fg-soft);
+  opacity: 1;
+}
+:root[data-mode='dark'] .check input {
+  color-scheme: light;
 }

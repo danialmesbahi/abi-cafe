@@ -66,8 +66,8 @@
   --fg-tile: var(--abi-600);
   --ink-line: var(--abi-900); /* the thick ink outlines */
   --ink-rgb: 27 37 99; /* the ink as a thin wash: rgb(var(--ink-rgb) / 0.1) */
+  --whale-ink: var(--abi-900); /* the header's whale, on the page itself */
   --bg-soft: var(--cream-soft);
-  --key: var(--cream); /* the light key's face */
   --tint-1: var(--abi-50);
   --tint-2: var(--abi-100);
 
@@ -116,8 +116,8 @@
 }
 
 /* «شب»: the site's dark theme (docs/design-language.md → Colour). The page is --night, the opposite
-   of the paper; cards sit on it in the blue hour (--abi-950), navy keys stay navy, the light keys
-   turn saffron, words are the shell's. `data-mode` is set on <html> before the first paint
+   of the paper; cards sit on it in the blue hour (--abi-950), navy keys stay navy, light keys stay
+   light, words are the shell's. `data-mode` is set on <html> before the first paint
    (lib/theme.ts); the staff rooms never get it. */
 :root[data-mode='dark'] {
   color-scheme: dark;
@@ -136,13 +136,11 @@
   --accent: var(--abi-300);
   --ink-line: rgb(234 241 249 / 0.34);
   --ink-rgb: 234 241 249;
+  --whale-ink: var(--abi-400);
   --rule: rgb(234 241 249 / 0.14);
   --rule-strong: rgb(234 241 249 / 0.3);
-  --key: var(--saffron);
-  --cream-edge: #85600a; /* brass, the saffron key's lower edge */
   --brass: var(--saffron);
   --red-ink: var(--red);
-  --focus: var(--saffron);
   --danger: var(--red);
   --ok: var(--abi-300);
   --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);

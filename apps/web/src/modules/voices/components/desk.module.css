@@ -274,3 +274,9 @@
     transition: none;
   }
 }
+
+/* «شب»: the drawing's navy line art (the phone's cord) needs a faint edge on the night */
+:global(:root[data-mode='dark']) .scene img,
+:global(:root[data-mode='dark']) .hs img {
+  filter: drop-shadow(0 0 1px rgb(234 241 249 / 0.65));
+}

@@ -361,7 +361,7 @@
 }
 /* the hero keys (src/ui/HeroLinks) in the night's colours: cream on the dark sky */
 .hero[data-daypart='night'] .primary {
-  --face: var(--key);
+  --face: var(--cream);
   --base: var(--cream-edge);
   --fg: var(--abi-900);
 }

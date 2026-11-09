@@ -143,7 +143,7 @@ export function SailNav({ hidden = [] }: { hidden?: string[] }) {
                 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) perform('play', 1400)
               }}
             >
-              <Whale size={38} ink="var(--abi-900)" belly="#fff" />
+              <Whale size={38} ink="var(--whale-ink)" belly="#fff" />
             </span>
           </span>
         </span>

@@ -128,8 +128,8 @@
   background: rgb(255 255 255 / 0.1);
 }
 .tabs button[aria-selected='true'] {
-  background: var(--bg-soft);
-  color: var(--fg);
+  background: var(--cream-soft);
+  color: var(--abi-900);
   box-shadow: 0 3px 0 var(--cream-edge);
   transform: translateY(-1px);
 }

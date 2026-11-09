@@ -197,7 +197,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--key);
+  background: var(--cream);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -219,7 +219,7 @@
 .glyph rect,
 .glyph circle {
   fill: none;
-  stroke: var(--fg);
+  stroke: var(--abi-900);
   stroke-width: 2;
 }
 .glyph .glyphLabel {
@@ -442,4 +442,10 @@
   display: inline-block;
   margin-inline-end: 0.2em;
   vertical-align: -0.15em;
+}
+/* «شب»: the chosen one stays the light key, as on the paper */
+:global(:root[data-mode='dark']) .sort button[aria-pressed='true'],
+:global(:root[data-mode='dark']) .sort button[aria-selected='true'] {
+  background: var(--cream-soft);
+  color: var(--abi-900);
 }

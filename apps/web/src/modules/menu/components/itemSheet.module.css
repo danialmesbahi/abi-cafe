@@ -1136,8 +1136,12 @@ dialog.sheet {
   }
 }
 
-/* «شب»: the tablecloth with the lights turned down */
-:global(:root[data-mode='dark']) .sheet .cloth::before,
+/* «شب»: the same cloth at night: its checks stay blue under a cobalt light, the lace dims */
+:global(:root[data-mode='dark']) .sheet .cloth::before {
+  background-color: var(--abi-700);
+  background-blend-mode: multiply;
+  filter: none;
+}
 :global(:root[data-mode='dark']) .sheet .cloth::after {
-  filter: brightness(0.5) saturate(0.85);
+  filter: brightness(0.5);
 }

@@ -146,16 +146,16 @@
 }
 .face {
   fill: var(--cream-soft);
-  stroke: var(--fg);
+  stroke: var(--abi-900);
   stroke-width: 1.8;
 }
 .side {
   fill: var(--cream);
-  stroke: var(--fg);
+  stroke: var(--abi-900);
   stroke-width: 1.8;
 }
 .dice circle {
-  fill: var(--fg);
+  fill: var(--abi-900);
 }
 
 /* the card leaning on the glass: a gallery label, as under the café's paintings */

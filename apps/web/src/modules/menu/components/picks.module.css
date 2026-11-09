@@ -37,7 +37,7 @@
 .addedLink {
   padding: 0.3rem 0.8rem;
   border-radius: var(--r-pill);
-  background: var(--key);
+  background: var(--cream);
   color: var(--abi-900);
   text-decoration: none;
   white-space: nowrap;

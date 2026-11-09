@@ -89,7 +89,7 @@
   border-radius: 12px;
   background:
     radial-gradient(70% 60% at 50% 50%, var(--st-halo), transparent),
-    var(--st-well, color-mix(in srgb, var(--st-deep) 55%, var(--st-sky)));
+    color-mix(in srgb, var(--st-deep) 55%, var(--st-sky));
   box-shadow: inset 0 0 0 1px var(--st-line);
   overflow: hidden;
 }

@@ -100,14 +100,14 @@
 }
 .dieEdge {
   fill: none;
-  stroke: var(--fg);
+  stroke: var(--abi-900);
   stroke-width: 1.2;
   stroke-linecap: round;
   opacity: 0.45;
 }
 .dieRim {
   fill: none;
-  stroke: var(--fg);
+  stroke: var(--abi-900);
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
@@ -115,7 +115,7 @@
   fill: var(--saffron);
 }
 .diePips {
-  fill: var(--fg);
+  fill: var(--abi-900);
 }
 .tools .die3d {
   width: 24px;
@@ -128,7 +128,7 @@
   border: 2px solid currentColor;
   border-radius: 50%;
   object-fit: cover;
-  background: var(--key);
+  background: var(--cream);
 }
 .askWords {
   display: grid;
@@ -277,8 +277,8 @@
   background: rgb(255 255 255 / 0.08);
 }
 .mealTab[aria-pressed='true'] {
-  background: var(--bg-soft);
-  color: var(--fg);
+  background: var(--cream-soft);
+  color: var(--abi-900);
   box-shadow: 0 3px 0 var(--cream-edge);
   transform: translateY(-1px);
 }
@@ -405,7 +405,7 @@
   transition: background-color var(--t-fast);
 }
 .catChip[aria-current='true'] .catDisc {
-  background: var(--key);
+  background: var(--cream);
 }
 .catDisc:has(img) {
   padding: 3px;
@@ -1983,7 +1983,7 @@
   height: 24px;
   padding-inline: 5px;
   border-radius: var(--r-pill);
-  background: var(--key);
+  background: var(--cream);
   color: var(--abi-900);
   font-size: 0.8rem;
   line-height: 1;
@@ -2017,7 +2017,7 @@
   translate: -50% 0;
   padding: 0.45rem 1.1rem;
   border-radius: var(--r-pill);
-  background: var(--key);
+  background: var(--cream);
   color: var(--abi-900);
   font-size: var(--step--1);
   font-weight: 800;

@@ -360,8 +360,19 @@
   }
 }
 
-/* «شب»: the same cloth with the lights turned down */
-:global(:root[data-mode='dark']) .table::before,
+/* «شب»: the same cloth at night: its checks stay blue under a cobalt light, the lace dims */
+:global(:root[data-mode='dark']) .table::before {
+  background-color: var(--abi-700);
+  background-blend-mode: multiply;
+  filter: none;
+}
 :global(:root[data-mode='dark']) .table::after {
-  filter: brightness(0.45) saturate(0.85);
+  filter: brightness(0.5);
+}
+/* the printed card lying on the cloth is an object: it stays paper */
+:global(:root[data-mode='dark']) .card {
+  --bg: var(--paper);
+  --fg: var(--abi-900);
+  --fg-muted: #46507d;
+  --ink-line: var(--abi-900);
 }

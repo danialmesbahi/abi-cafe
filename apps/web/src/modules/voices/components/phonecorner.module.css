@@ -89,7 +89,7 @@
 }
 /* each arc is cream on an ink line, so it reads on the green painting and the cream wall alike */
 .waves .waveInk {
-  stroke: var(--fg);
+  stroke: var(--abi-900);
   stroke-width: 17;
 }
 .corner[data-state='talking'] .waves {
@@ -277,7 +277,7 @@
 }
 .corner[data-state='held'] .cueDot,
 .corner[data-state='done'] .cueDot {
-  background: var(--key);
+  background: var(--cream);
 }
 @media (prefers-reduced-motion: no-preference) {
   .corner[data-state='ringing'] .cueDot,
@@ -497,7 +497,7 @@
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 50%;
-  background: var(--key);
+  background: var(--cream);
   color: var(--abi-900);
   transition: scale 200ms var(--ease-light);
 }

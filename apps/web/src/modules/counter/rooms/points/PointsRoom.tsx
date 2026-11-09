@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { CardFront } from '@/modules/members/components/CardFront'
-import { RANKS, memberNoLabel, pointsFor, type CardRules } from '@/modules/members/ranks'
+import { RANKS, memberNoLabel, pointsFor, type CardRules, type Mission } from '@/modules/members/ranks'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { findCardAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
@@ -343,7 +343,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
           }}
         />
       )}
-      {board.canRule && <RulesSheet open={ruling} rules={board.rules} onClose={() => setRuling(false)} onSaved={() => (toast.say('قواعد ذخیره شد.'), start(() => router.refresh()))} />}
+      {board.canRule && <RulesSheet open={ruling} rules={board.rules} missions={board.missions} onClose={() => setRuling(false)} onSaved={() => (toast.say('قواعد ذخیره شد.'), start(() => router.refresh()))} />}
       {toast.view}
     </div>
   )
@@ -360,7 +360,9 @@ const RULE_ROWS: { k: keyof CardRules; label: string; hint: string }[] = [
   { k: 'absenceDays', label: 'غیبت پیش از افت رتبه (روز)', hint: 'هر ماه حداکثر یک پله پایین می‌آید.' },
 ]
 
-function RulesSheet({ open, rules, onClose, onSaved }: { open: boolean; rules: CardRules; onClose: () => void; onSaved: () => void }) {
+function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean; rules: CardRules; missions: Mission[]; onClose: () => void; onSaved: () => void }) {
+  const [tasks, setTasks] = useState(missions)
+  const setTask = (kind: Mission['kind'], change: Partial<Mission>) => setTasks((t) => t.map((m) => (m.kind === kind ? { ...m, ...change } : m)))
   const [form, setForm] = useState<Record<string, string>>(() => Object.fromEntries(RULE_ROWS.map((r) => [r.k, String(rules[r.k])])))
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -368,7 +370,7 @@ function RulesSheet({ open, rules, onClose, onSaved }: { open: boolean; rules: C
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const r = await saveRulesAction(form)
+    const r = await saveRulesAction(form, tasks)
     setBusy(false)
     if (!r.ok) return setError(r.error)
     onClose()
@@ -388,6 +390,37 @@ function RulesSheet({ open, rules, onClose, onSaved }: { open: boolean; rules: C
               {r.hint}
             </span>
           </div>
+        ))}
+        <h3 className={styles.rulesHead}>کارهای مسیر رتبه</h3>
+        <p className={kit.hint}>این‌ها رتبه را بالا نمی‌برند؛ کنار امتیاز به مهمان نشان داده می‌شوند و جایزه دارند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</p>
+        {tasks.map((m) => (
+          <fieldset key={m.kind} className={styles.mission}>
+            <legend className="sr-only">{m.label}</legend>
+            <label className={styles.missionOn}>
+              <input type="checkbox" checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
+              <span>{m.kind === 'invite' ? 'نشان داده شود (هنوز قابل شمردن نیست)' : 'نشان داده شود'}</span>
+            </label>
+            <div className={kit.field}>
+              <label className={kit.label} htmlFor={`m-${m.kind}`}>
+                نوشته
+              </label>
+              <input id={`m-${m.kind}`} className={kit.input} maxLength={60} value={m.label} onChange={(e) => setTask(m.kind, { label: e.target.value })} />
+            </div>
+            <div className={styles.missionRow}>
+              <div className={kit.field}>
+                <label className={kit.label} htmlFor={`t-${m.kind}`}>
+                  چند بار
+                </label>
+                <input id={`t-${m.kind}`} className={kit.input} inputMode="numeric" dir="ltr" value={toFaDigits(m.target)} onChange={(e) => setTask(m.kind, { target: parseToman(e.target.value) ?? 0 })} />
+              </div>
+              <div className={kit.field}>
+                <label className={kit.label} htmlFor={`g-${m.kind}`}>
+                  جایزه
+                </label>
+                <input id={`g-${m.kind}`} className={kit.input} maxLength={40} value={m.reward} onChange={(e) => setTask(m.kind, { reward: e.target.value })} />
+              </div>
+            </div>
+          </fieldset>
         ))}
         <p className={styles.error} role="alert">
           {error}

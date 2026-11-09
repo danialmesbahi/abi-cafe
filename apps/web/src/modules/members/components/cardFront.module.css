@@ -27,6 +27,22 @@
   color: var(--saffron);
   text-align: start;
 }
+.face {
+  display: block;
+  width: 15cqw;
+  height: 15cqw;
+  margin-block-end: 0.8cqw;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.5cqw var(--saffron);
+}
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
 .rank {
   font-size: 9.6cqw;
   line-height: 1.15;

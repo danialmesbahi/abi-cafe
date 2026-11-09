@@ -2479,6 +2479,15 @@ export interface CardRule {
   omghAt: number;
   nahangSeats: number;
   absenceDays: number;
+  missions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2593,6 +2602,7 @@ export interface CardRulesSelect<T extends boolean = true> {
   omghAt?: T;
   nahangSeats?: T;
   absenceDays?: T;
+  missions?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

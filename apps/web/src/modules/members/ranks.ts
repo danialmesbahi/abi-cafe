@@ -221,6 +221,114 @@ export function keepOf(all: readonly Line[], rules: CardRules, standing: Pick<St
   return atClose >= line ? { kind: 'safe', over: atClose - line } : { kind: 'seen', until: lastDay }
 }
 
+/**
+ * The things a guest can do on the way to the next rank, beside earning points. They carry a reward
+ * (a placeholder until the manager writes it) and never lift a rank: ranks stay the ledger's alone.
+ * Surveys are anonymous, so they can never be one. `invite` cannot be measured yet and says «به‌زودی».
+ */
+export const MISSION_KINDS = ['weeks', 'voice', 'games', 'profile', 'invite'] as const
+export type MissionKind = (typeof MISSION_KINDS)[number]
+export interface Mission {
+  kind: MissionKind
+  label: string
+  target: number
+  reward: string
+  on: boolean
+}
+export const DEFAULT_MISSIONS: Mission[] = [
+  { kind: 'weeks', label: 'چند هفته پشت‌سرهم سر بزن', target: 4, reward: 'جایزه', on: true },
+  { kind: 'voice', label: 'یک صدا بگذار', target: 1, reward: 'جایزه', on: true },
+  { kind: 'games', label: 'با کارتت بازی کن', target: 3, reward: 'جایزه', on: true },
+  { kind: 'profile', label: 'چهره کارتت را انتخاب کن', target: 1, reward: 'جایزه', on: true },
+  { kind: 'invite', label: 'یک دوست بیاور', target: 1, reward: 'جایزه', on: true },
+]
+const MEASURED: readonly MissionKind[] = ['weeks', 'voice', 'games', 'profile']
+
+/** Whatever is stored, as the five known missions in their own order (anything broken takes its default). */
+export function cleanMissions(raw: unknown): Mission[] {
+  const list = Array.isArray(raw) ? (raw as Partial<Mission>[]) : []
+  return DEFAULT_MISSIONS.map((d) => {
+    const m = list.find((x) => x?.kind === d.kind)
+    if (!m) return d
+    const target = Number(m.target)
+    return {
+      kind: d.kind,
+      label: typeof m.label === 'string' && m.label.trim() ? m.label.trim().slice(0, 60) : d.label,
+      target: Number.isInteger(target) && target >= 1 && target <= 99 ? target : d.target,
+      reward: typeof m.reward === 'string' && m.reward.trim() ? m.reward.trim().slice(0, 40) : d.reward,
+      on: typeof m.on === 'boolean' ? m.on : d.on,
+    }
+  })
+}
+
+export interface PathStep {
+  kind: 'points' | MissionKind
+  value: number
+  target: number
+  done: boolean
+  /** written by the manager, only for missions */
+  label: string | null
+  reward: string | null
+  /** cannot be measured yet: shown, not counted */
+  soon: boolean
+}
+
+export interface RankPath {
+  /** the next rank by points, when there is one */
+  to: number | null
+  percent: number
+  /** what to do now comes first, what is done comes last */
+  steps: PathStep[]
+}
+
+export type MissionFacts = Record<'weeks' | 'voice' | 'games' | 'profile', number>
+
+/** The road to the next rank: the points first in weight, then what the guest can do today. */
+export function pathOf(st: Pick<Standing, 'next' | 'held'>, rules: CardRules, missions: readonly Mission[], facts: MissionFacts): RankPath {
+  const points: PathStep | null = st.next ? { kind: 'points', value: st.held, target: lineOf(rules, st.next.tier), done: false, label: null, reward: null, soon: false } : null
+  const tasks = missions
+    .filter((m) => m.on)
+    .map((m): PathStep => {
+      const soon = !MEASURED.includes(m.kind)
+      const value = soon ? 0 : Math.min(facts[m.kind as keyof MissionFacts], m.target)
+      return { kind: m.kind, value, target: m.target, done: !soon && value >= m.target, label: m.label, reward: m.reward, soon }
+    })
+  const counted = [...(points ? [points] : []), ...tasks.filter((t) => !t.soon)]
+  const percent = counted.length ? Math.round((counted.reduce((sum, t) => sum + Math.min(1, t.value / t.target), 0) / counted.length) * 100) : 0
+  // something the guest can do right now goes first; a visit-bound step after it
+  const now = (t: PathStep) => (t.kind === 'voice' || t.kind === 'games' || t.kind === 'profile' ? 0 : 1)
+  const open = tasks.filter((t) => !t.done && !t.soon).sort((a, b) => now(a) - now(b))
+  return {
+    to: st.next?.tier ?? null,
+    percent,
+    steps: [...open.slice(0, 1), ...(points ? [points] : []), ...open.slice(1), ...tasks.filter((t) => t.soon), ...tasks.filter((t) => t.done)],
+  }
+}
+
+/** How close the card is to losing a step: a word and, when it is a real risk, the last day to come. */
+export function riskOf(keep: Keep, today: string): { level: 'low' | 'medium' | 'high'; by: string | null } | null {
+  if (keep.kind === 'floor' || keep.kind === 'seat') return null
+  if (keep.kind === 'safe') return { level: 'low', by: null }
+  if (keep.kind === 'seen') return { level: 'medium', by: null }
+  return { level: daysBetween(today, keep.by) <= 14 ? 'high' : 'medium', by: keep.by }
+}
+
+/** Every day the card changed rank, for the guest's timeline. */
+export function rankEvents(all: readonly Line[], rules: CardRules, today: string): { day: string; tier: number; was: number }[] {
+  const lines = all.filter((l) => l.day <= today)
+  if (!lines.length) return []
+  const days = new Set(lines.map((l) => l.day))
+  for (let first = firstOfNextMonth([...days].sort()[0]!); first <= today; first = firstOfNextMonth(first)) days.add(first)
+  const out: { day: string; tier: number; was: number }[] = []
+  let was = 0
+  for (const day of [...days].sort()) {
+    const tier = earnedTier(lines, rules, day)
+    if (tier !== was) out.push({ day, tier, was })
+    was = tier
+  }
+  return out
+}
+
 /** This Jalali month so far: `orders` are the stamps of real bills, `lines` every live line. */
 export function monthStatus(lines: readonly Line[], orders: readonly Line[], today: string): { jm: number; stamps: number; points: number } {
   const j = toJalali(today)

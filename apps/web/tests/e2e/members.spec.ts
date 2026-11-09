@@ -44,17 +44,23 @@ async function getCard(page: Page, name: string) {
 }
 
 async function readCode(page: Page) {
-  // the code is on the page already: nothing to press at the till
+  // one press from anywhere on the card tab
+  await page.getByRole('button', { name: 'نشان دادن کد به صندوق' }).click()
   const digits = page.locator('[data-pass-code]').first()
   await expect(digits).toHaveAttribute('data-pass-code', /^\d{8}$/, { timeout: 15_000 })
-  return (await digits.getAttribute('data-pass-code'))!
+  const code = (await digits.getAttribute('data-pass-code'))!
+  await page.getByRole('button', { name: 'بستن' }).click()
+  return code
 }
 
 /** After a new code: the page has read the card again. */
 async function readCodeWhenNot(page: Page, old: string) {
+  await page.getByRole('button', { name: 'نشان دادن کد به صندوق' }).click()
   const digits = page.locator('[data-pass-code]').first()
   await expect(digits).not.toHaveAttribute('data-pass-code', old, { timeout: 15_000 })
-  return (await digits.getAttribute('data-pass-code'))!
+  const code = (await digits.getAttribute('data-pass-code'))!
+  await page.getByRole('button', { name: 'بستن' }).click()
+  return code
 }
 
 const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true })
@@ -76,8 +82,10 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await axe(guest)
   const code = await readCode(guest)
   await axe(guest)
+  await tab(guest, 'تنظیمات').click()
   await guest.getByRole('button', { name: 'کارت چاپی می‌خواهم' }).click()
   await expect(guest.getByRole('button', { name: 'درخواستت رسید' })).toBeDisabled()
+  await tab(guest, 'کارت').click()
 
   await signInStaff(staff)
   await staff.goto('/counter/points', { waitUntil: 'load' })
@@ -123,6 +131,22 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await Promise.all([guest.waitForResponse((r) => r.url().endsWith('/members/seen') && r.ok()), rite.getByRole('button', { name: 'باشه' }).click()])
   await expect(rite).toBeHidden()
 
+  // the manager writes the road's rewards in the room, and the guest reads them
+  await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
+  const rulesSheet = staff.getByRole('dialog', { name: 'قواعد کارت آبی' })
+  const reward = rulesSheet.getByRole('group', { name: 'یک صدا بگذار' }).getByLabel('جایزه')
+  await reward.fill('جایزه آزمایشی')
+  await axe(staff)
+  await rulesSheet.getByRole('button', { name: 'ذخیره' }).click()
+  await expect(staff.getByRole('status')).toContainText('قواعد ذخیره شد')
+  await guest.reload({ waitUntil: 'load' })
+  await expect(guest.getByRole('region', { name: 'راه تا توفان' })).toContainText('جایزه آزمایشی')
+  await staff.reload({ waitUntil: 'load' })
+  await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
+  await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('group', { name: 'یک صدا بگذار' }).getByLabel('جایزه').fill('جایزه')
+  await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('button', { name: 'ذخیره' }).click()
+  await expect(staff.getByRole('status')).toContainText('قواعد ذخیره شد')
+
   // the print request reaches the room, and leaves it when done
   await staff.reload({ waitUntil: 'load' })
   // what goes on the card's back is in the request
@@ -145,21 +169,19 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(tab(guest, 'امتیاز')).toHaveAttribute('aria-selected', 'true')
   await expect(guest.getByRole('dialog', { name: 'کارتت مد شد' })).toBeHidden() // seen once is seen
   const history = guest.getByRole('region', { name: 'تاریخچه' })
-  await expect(history.locator('tr[data-line]')).toHaveCount(1) // the undone stamp cancels out
-  await expect(history.getByRole('columnheader', { name: 'امتیاز' })).toBeVisible()
+  await expect(history.locator('[data-line]')).toHaveCount(1) // the undone stamp cancels out
+  await expect(history).toContainText('۱٬۲۰۰٬۰۰۰ تومان')
   await expect(guest.getByRole('region', { name: 'پله‌های کارت' }).locator('li[aria-current="step"]')).toContainText('مد')
-  await guest.setViewportSize({ width: 1280, height: 800 })
-  await expect(history.getByRole('cell', { name: '۱٬۲۰۰٬۰۰۰ تومان' })).toBeVisible()
   await axe(guest)
-  // a phone keeps the row short and opens its details on a tap
-  await guest.setViewportSize({ width: 390, height: 800 })
-  await expect(history.getByRole('columnheader', { name: 'مبلغ' })).toBeHidden()
-  await guest.getByRole('button', { name: /^جزئیات/ }).click()
-  await expect(history.locator('dl')).toContainText('۱٬۲۰۰٬۰۰۰ تومان')
-  await axe(guest)
-
   await tab(guest, 'کارت').click()
-  await expect(guest.getByRole('region', { name: 'هدف بعدی' })).toContainText('۱۸۰ امتیاز تا توفان')
+  await expect(guest.getByText('۱۲۰ از ۳۰۰ امتیاز تا توفان')).toBeVisible()
+  const road = guest.getByRole('region', { name: 'راه تا توفان' })
+  await expect(road.getByText('قدم بعدی')).toBeVisible() // what to do now comes first
+  await expect(road.locator('li').first()).toContainText('یک صدا بگذار')
+  await expect(road).toContainText('۱۸۰ امتیاز دیگر تا توفان')
+  await expect(road).toContainText('به‌زودی') // what cannot be measured yet is not pretended
+  await expect(road.getByText('نظرسنجی')).toHaveCount(0)
+  await axe(guest)
   await tab(guest, 'امتیاز').click()
 
   // keyboard: left is next in a right-to-left row; the last tab comes back without the address
@@ -168,7 +190,8 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(tab(guest, 'فعالیت')).toBeFocused()
   await expect(guest).toHaveURL(/tab=activity/)
   await expect(guest.getByRole('tabpanel')).toContainText('بازی‌های آبی')
-  await expect(guest.getByRole('tabpanel')).toContainText('هنوز با این کارت صدایی نگذاشته‌ای')
+  await expect(guest.getByRole('tabpanel')).toContainText('کارتت مد شد') // one timeline: stamps, games, rank changes
+  await expect(guest.getByRole('tabpanel')).toContainText('۱۲۰ امتیاز گرفتی')
   await axe(guest)
   await guest.goto('/me', { waitUntil: 'load' })
   await expect(tab(guest, 'فعالیت')).toHaveAttribute('aria-selected', 'true')

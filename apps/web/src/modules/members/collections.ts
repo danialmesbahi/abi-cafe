@@ -231,7 +231,10 @@ export const CardRulesGlobal: GlobalConfig = {
       ['nahangSeats', 'صندلی‌های نهنگ', 40],
       ['absenceDays', 'غیبت پیش از افت رتبه (روز)', 30],
     ] as const
-  ).map(([name, fa, defaultValue]) => ({ name, type: 'number' as const, required: true, min: 1, defaultValue, label: { fa, en: name } })),
+  )
+    .map(([name, fa, defaultValue]): GlobalConfig['fields'][number] => ({ name, type: 'number', required: true, min: 1, defaultValue, label: { fa, en: name } }))
+    // what a guest can do on the road to a rank, beside points (./ranks.ts); empty means the defaults
+    .concat({ name: 'missions', type: 'json', label: { fa: 'کارهای مسیر رتبه', en: 'Missions' }, admin: { hidden: true } }),
 }
 
 /** A guest asked for a printed card. Staff see it in «امتیاز» and mark it done; no date or price is promised. */

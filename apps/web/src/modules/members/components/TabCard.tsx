@@ -1,76 +1,114 @@
 'use client'
 
-import Image from 'next/image'
-import { useState } from 'react'
+import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
 import type { MemberCard } from '../card'
-import { NAHANG, RANKS, addDays } from '../ranks'
-import { Count, Section, Soon, Track } from './ProfileParts'
-import { Ladder } from './TabPoints'
-import { fa, onDay, relDay } from './memberDates'
+import { RANKS, type PathStep } from '../ranks'
+import { Section, Track } from './ProfileParts'
+import { fa, onDay } from './memberDates'
 import s from './profile.module.css'
 
-const REASON: Record<string, string> = { order: 'خرید', correction: 'اصلاح صندوق', gift: 'هدیه آبی' }
+const UNIT: Partial<Record<PathStep['kind'], string>> = { weeks: 'هفته', games: 'بازی' }
+const LEVEL = { low: 'کم', medium: 'متوسط', high: 'زیاد' }
 
-/** One line of what is next, in the guest's own terms: the next card, how far, how many visits. */
-export function Goal({ card }: { card: MemberCard }) {
-  const st = card.standing
-  const target = st.next ? RANKS[st.next.tier]! : RANKS[NAHANG]!
-  const seated = st.seat != null
+/** One calm line about keeping the rank: never red, always with a date when there is one. */
+function Risk({ card, rank }: { card: MemberCard; rank: string }) {
+  const r = card.risk
+  if (!r) return null
+  const down = card.standing.tier > 0 ? RANKS[card.standing.tier - 1]!.name : ''
+  const words = r.by ? `اگر تا ${onDay(r.by)} سر نزنی، به ${down} برمی‌گردی.` : r.level === 'low' ? `این ماه ${rank} برای تو امن است.` : `این ماه ${rank} می‌ماند، چون این اواخر آمده‌ای.`
   return (
-    <section className={`${s.card} ${s.goal}`} aria-label="هدف بعدی">
-      <span className={s.goalArt} data-tide-on="">
-        <Image src={target.art} alt="" width={1200} height={800} sizes="(min-width: 1024px) 200px, 120px" />
+    <p className={s.risk}>
+      <span>{words}</span>
+      <span className="eyebrow-chip">
+        <i className={s.dot} data-level={r.level} aria-hidden="true" />
+        احتمال افت: {LEVEL[r.level]}
       </span>
-      <div className={s.goalWords}>
-        {st.next ? (
-          <>
-            <span className="kicker">رتبه بعدی</span>
-            <h2 className={`display ${s.goalTitle}`}>
-              <Count value={st.next.left} /> امتیاز تا {target.name}
-            </h2>
-            <p className={s.meta}>{card.pace ? `حدود ${fa(card.pace.visits)} بار آمدن، با میانگین ${fa(card.pace.perVisit)} امتیاز هر بار` : 'بعد از دو بار آمدن می‌گوییم چند بار دیگر مانده.'}</p>
-            <Track value={st.next.fraction} label={`راه تا ${target.name}`} />
-          </>
-        ) : seated ? (
-          <>
-            <span className="kicker">میز نهنگ</span>
-            <h2 className={`display ${s.goalTitle}`}>
-              صندلی {toFaDigits(st.seat!)} از {toFaDigits(card.seats)}
-            </h2>
-            <p className={s.meta}>میز اول هر ماه از نو چیده می‌شود.</p>
-          </>
-        ) : (
-          <>
-            <span className="kicker">میز نهنگ</span>
-            <h2 className={`display ${s.goalTitle}`}>{fa(card.seats)} صندلی، اول هر ماه</h2>
-            <p className={s.meta}>صندلی‌ها به پرامتیازترین کارت‌های عمق می‌رسد. {fa(st.held)} امتیاز در {fa(card.windowDays)} روز اخیر داری.</p>
-          </>
-        )}
-      </div>
-    </section>
+    </p>
   )
 }
 
-/** The first visit: what this card is for, in three steps, instead of a page of zeroes. */
-export function Teach({ card }: { card: MemberCard }) {
+function stepTitle(step: PathStep, card: MemberCard) {
+  if (step.kind !== 'points') return step.label!
+  const st = card.standing
+  return `${fa(st.next!.left)} امتیاز دیگر تا ${RANKS[st.next!.tier]!.name}`
+}
+
+function stepLine(step: PathStep, card: MemberCard) {
+  if (step.kind === 'points') return card.pace ? `حدود ${fa(card.pace.visits)} بار دیگر که بیایی.` : 'هر بار خرید، کدت را به صندوق نشان بده.'
+  if (step.soon) return 'به‌زودی می‌شود این را انجام داد.'
+  if (step.done) return 'انجام شد.'
+  if (step.target > 1) return `${fa(step.value)} از ${fa(step.target)} ${UNIT[step.kind] ?? ''}`
+  return ''
+}
+
+/** The road to the next rank: what to do now on top, every step in plain words. */
+function Path({ card, onSettings }: { card: MemberCard; onSettings: () => void }) {
+  const { path } = card
+  const to = path.to != null ? RANKS[path.to]!.name : null
+  const nowAt = path.steps.findIndex((x) => !x.done && !x.soon)
+  return (
+    <Section title={to ? `راه تا ${to}` : 'کارهای مسیر'} side={<span className="eyebrow-chip">{toFaDigits(path.percent)}٪</span>}>
+      <ol className={s.path}>
+        {path.steps.map((step, i) => {
+          const line = stepLine(step, card)
+          return (
+            <li key={step.kind} data-done={step.done || undefined} data-soon={step.soon || undefined} data-now={i === nowAt || undefined}>
+              <span className={s.mark} aria-hidden="true">
+                {step.done ? (
+                  <svg viewBox="0 0 16 16" width="16" height="16">
+                    <path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : (
+                  toFaDigits(i + 1)
+                )}
+              </span>
+              <div className={s.stepBody}>
+                {i === nowAt && <span className={s.nowTag}>قدم بعدی</span>}
+                <b>{stepTitle(step, card)}</b>
+                {line && <small>{line}</small>}
+                {!step.done && !step.soon && step.target > 1 && <Track value={step.value / step.target} />}
+              </div>
+              <div className={s.stepEnd}>
+                {step.soon ? <span className="eyebrow-chip">به‌زودی</span> : step.reward && <span className="eyebrow-chip">{step.reward}</span>}
+                {!step.done && step.kind === 'voice' && (
+                  <Link href="/voices/record" className="btn btn--ghost">
+                    بگذار
+                  </Link>
+                )}
+                {!step.done && step.kind === 'games' && (
+                  <Link href="/games" className="btn btn--ghost">
+                    برو
+                  </Link>
+                )}
+                {!step.done && step.kind === 'profile' && (
+                  <button type="button" className="btn btn--ghost" onClick={onSettings}>
+                    انتخاب
+                  </button>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      <p className={s.meta}>رتبه با امتیاز بالا می‌رود. کارهای دیگر جایزه دارند.</p>
+    </Section>
+  )
+}
+
+/** The first visit: what this card is for, in three steps. */
+function Teach({ card }: { card: MemberCard }) {
   const steps = [
-    { title: 'کد را سر صندوق نشان بده', line: 'همین کد کنار کارتت، یا QR آن.' },
+    { title: 'کدت را سر صندوق نشان بده', line: 'دکمه آبی زیر کارتت.' },
     { title: 'امتیاز بگیر', line: `هر ${fa(card.rules.tomansPerPoint)} تومان خرید، یک امتیاز.` },
-    { title: 'کارتت بالا می‌رود', line: `با ${card.ladder[1]?.line.replace('از ', '') ?? ''}، کارتت مد می‌شود.` },
+    { title: 'کارتت بالا می‌رود', line: 'از موج تا نهنگ.' },
   ]
   return (
-    <section className={s.card} aria-label="کارتت چطور کار می‌کند">
-      <header className={s.cardHead}>
-        <div>
-          <span className="kicker">سه قدم تا اولین مهر</span>
-          <h2 className={`display ${s.h2}`}>کارتت آماده است</h2>
-        </div>
-      </header>
+    <Section title="کارتت چطور کار می‌کند">
       <ol className={s.teach}>
         {steps.map((t, i) => (
           <li key={t.title}>
-            <i className={`display ${s.teachNo}`} aria-hidden="true">
+            <i className={s.mark} aria-hidden="true">
               {toFaDigits(i + 1)}
             </i>
             <span className={s.rowText}>
@@ -80,122 +118,25 @@ export function Teach({ card }: { card: MemberCard }) {
           </li>
         ))}
       </ol>
-      <Ladder card={card} />
-    </section>
-  )
-}
-
-function PrintRow({ asked: was }: { asked: boolean }) {
-  const [asked, setAsked] = useState(was)
-  const [busy, setBusy] = useState(false)
-  const [bad, setBad] = useState(false)
-  async function ask() {
-    setBusy(true)
-    setBad(false)
-    try {
-      const res = await fetch('/api/public/members/print', { method: 'POST' })
-      if (res.ok) setAsked(true)
-      else setBad(true)
-    } catch {
-      setBad(true)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <Section title="کارت چاپی">
-      <p className={s.meta}>{asked ? 'درخواستت به صندوق رسید. آماده که شد، همان‌جا خبرت می‌کنند.' : 'اگر کارت را در دست می‌خواهی، به صندوق خبر می‌دهیم.'}</p>
-      {bad && <p className="notice notice--error">نرسید. دوباره امتحان کن.</p>}
-      <div className={s.keys}>
-        <button type="button" className="btn btn--ghost" disabled={asked || busy} onClick={() => void ask()}>
-          {asked ? 'درخواستت رسید' : 'کارت چاپی می‌خواهم'}
-        </button>
-      </div>
     </Section>
   )
 }
 
-export function TabCard({ card, rank, seenMore, onDropRead }: { card: MemberCard; rank: string; seenMore: () => void; onDropRead: (() => void) | null }) {
-  const st = card.standing
-  const fresh = st.total === 0 && !card.ledger.lines.length
-  const last = card.ledger.lines[0]
+export function TabCard({ card, rank, onSettings, onDropRead }: { card: MemberCard; rank: string; onSettings: () => void; onDropRead: (() => void) | null }) {
+  const fresh = card.standing.total === 0 && !card.ledger.lines.length
   return (
     <div className={s.tabBody}>
       {onDropRead && (
         <div className={`notice ${s.kind}`}>
-          <p>این مدت کمتر دیدیمت و کارتت {rank} شد. هر وقت برگردی، از همین‌جا با هم ادامه می‌دهیم.</p>
+          <p>این مدت کمتر دیدیمت و کارتت {rank} شد. هر وقت برگردی، از همین‌جا ادامه می‌دهیم.</p>
           <button type="button" className="btn btn--ghost" onClick={onDropRead}>
             باشه
           </button>
         </div>
       )}
-      {st.drop && (
-        <p className={`notice ${s.calm}`}>
-          <i className={s.dot} aria-hidden="true" />
-          تا {onDay(addDays(st.drop.on, -1))} بیا تا {rank} بمانی.
-        </p>
-      )}
-      {fresh ? (
-        <Teach card={card} />
-      ) : (
-        <>
-          <Goal card={card} />
-          <div className={s.twoUp}>
-            <Section title={`${card.month.name} تو`}>
-              <dl className={s.stats}>
-                <div>
-                  <dt>مهر</dt>
-                  <dd className="display">
-                    <Count value={card.month.stamps} />
-                  </dd>
-                </div>
-                <div>
-                  <dt>امتیاز</dt>
-                  <dd className="display">
-                    <Count value={card.month.points} />
-                  </dd>
-                </div>
-                <div>
-                  <dt>آخرین مهر</dt>
-                  <dd className={s.statWord}>{last ? relDay(last.day, card.today) : 'هنوز نه'}</dd>
-                </div>
-              </dl>
-            </Section>
-            <Section
-              title="مهرهای اخیر"
-              side={
-                <button type="button" className={`link-ink ${s.linkKey}`} onClick={seenMore}>
-                  همه تاریخچه
-                </button>
-              }
-            >
-              <ol className={s.rows}>
-                {card.ledger.lines.slice(0, 3).map((l) => (
-                  <li key={l.id} className={s.recent}>
-                    <span className={s.rowText}>
-                      <b>{REASON[l.reason] ?? ''}</b>
-                      <small>{relDay(l.day, card.today)}</small>
-                    </span>
-                    <b className="num" dir="ltr">
-                      {l.points > 0 ? '+' : ''}
-                      {fa(l.points)}
-                    </b>
-                  </li>
-                ))}
-              </ol>
-            </Section>
-          </div>
-        </>
-      )}
-      <div className={s.twoUp}>
-        <PrintRow asked={card.printAsked} />
-        <Section title="کیف مزیت‌ها">
-          <div className={s.soonList}>
-            <Soon title={`مزیت‌های ${rank}`} line="آبی به‌زودی می‌نویسد." />
-            <Soon title="باشگاه‌های آبی" line="هنوز چیزی این‌جا نیست." />
-          </div>
-        </Section>
-      </div>
+      {fresh && <Teach card={card} />}
+      <Risk card={card} rank={rank} />
+      <Path card={card} onSettings={onSettings} />
     </div>
   )
 }

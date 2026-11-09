@@ -40,6 +40,7 @@ import * as migration_20261108_164101_v32_seen_tier from './20261108_164101_v32_
 import * as migration_20261108_170451_v33_table_calls from './20261108_170451_v33_table_calls';
 import * as migration_20261108_173557_v34_urgent_call from './20261108_173557_v34_urgent_call';
 import * as migration_20261109_151154_v35_permanent_card_code from './20261109_151154_v35_permanent_card_code';
+import * as migration_20261109_172630_v36_card_missions from './20261109_172630_v36_card_missions';
 
 export const migrations = [
   {
@@ -250,6 +251,11 @@ export const migrations = [
   {
     up: migration_20261109_151154_v35_permanent_card_code.up,
     down: migration_20261109_151154_v35_permanent_card_code.down,
-    name: '20261109_151154_v35_permanent_card_code'
+    name: '20261109_151154_v35_permanent_card_code',
+  },
+  {
+    up: migration_20261109_172630_v36_card_missions.up,
+    down: migration_20261109_172630_v36_card_missions.down,
+    name: '20261109_172630_v36_card_missions'
   },
 ];

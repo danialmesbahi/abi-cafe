@@ -9,12 +9,13 @@ import styles from './cardFront.module.css'
  * the card (container units), so it is the same card at any size. `hero` is the guest's own
  * first screen; behind the counter it is one small picture among others.
  */
-export function CardFront({ tier, name, no, seat, seats, hero = false, sizes }: { tier: number; name: string; no: number | null; seat: number | null; seats: number; hero?: boolean; sizes: string }) {
+export function CardFront({ tier, name, no, seat, seats, hero = false, sizes, face }: { tier: number; name: string; no: number | null; seat: number | null; seats: number; hero?: boolean; sizes: string; face?: React.ReactNode }) {
   const rank = RANKS[tier] ?? RANKS[0]
   return (
     <span className={styles.card} data-tide-on="">
       <Image src={rank.art} alt="" width={1200} height={800} sizes={sizes} priority={hero} className={styles.art} />
       <span className={styles.words}>
+        {face && <span className={styles.face}>{face}</span>}
         <span className={`display ${styles.rank}`}>{rank.name}</span>
         <span className={styles.name} data-long={name.length > 11 || undefined}>
           {name}

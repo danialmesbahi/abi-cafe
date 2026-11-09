@@ -6,12 +6,43 @@ import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { MemberCard } from '../card'
+import { Digits } from './Hero'
 import { FaceGrid, sendProfile } from './ProfileForm'
 import { PhotoCrop } from './PhotoCrop'
 import { Section } from './ProfileParts'
 import s from './profile.module.css'
 
 type Toast = { say: (text: string, undo?: () => void) => void; fail: (text: string) => void }
+
+/** Asking the till for a card to hold: it goes on a list behind the counter, with the code to print. */
+function PrintRow({ asked: was }: { asked: boolean }) {
+  const [asked, setAsked] = useState(was)
+  const [busy, setBusy] = useState(false)
+  const [bad, setBad] = useState(false)
+  async function ask() {
+    setBusy(true)
+    setBad(false)
+    try {
+      const res = await fetch('/api/public/members/print', { method: 'POST' })
+      if (res.ok) setAsked(true)
+      else setBad(true)
+    } catch {
+      setBad(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <>
+      {bad && <p className="notice notice--error">نرسید. دوباره امتحان کن.</p>}
+      <div className={s.keys}>
+        <button type="button" className="btn btn--ghost" disabled={asked || busy} onClick={() => void ask()}>
+          {asked ? 'درخواستت رسید' : 'کارت چاپی می‌خواهم'}
+        </button>
+      </div>
+    </>
+  )
+}
 
 /** The name, written where it stands: Enter keeps it, Esc leaves it. */
 function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promise<string | null> }) {
@@ -63,9 +94,9 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
     <form className={s.form} onSubmit={keep} noValidate>
       <div className="field">
         <label htmlFor="card-name">اسم روی کارت</label>
+        <div className="searchfield">
         <input
           id="card-name"
-          className="input"
           autoFocus
           maxLength={NAME_MAX}
           autoComplete="nickname"
@@ -80,6 +111,7 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
           }}
           aria-describedby="card-name-error"
         />
+        </div>
       </div>
       <div id="card-name-error" role="alert">
         {error && <p className="notice notice--error">{error}</p>}
@@ -213,7 +245,11 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
             </div>
           </div>
         </Section>
-        <Section title="کارت گم شده؟">
+        <Section title="کد کارت">
+          <Digits code={card.pass.code} />
+          <p className={s.meta}>کد کارتت ثابت است و روی کارت چاپی هم همین می‌آید.</p>
+          <PrintRow asked={card.printAsked} />
+          <div className={s.hair} />
           {renewing ? (
             <div className="notice" role="group" aria-label="کد تازه">
               <p>کد فعلی همین حالا از کار می‌افتد و اگر کارت چاپی داری باید دوباره چاپ شود.</p>
@@ -228,7 +264,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
             </div>
           ) : (
             <>
-              <p className={s.meta}>کد کارتت ثابت است. اگر کسی به آن دست پیدا کرد، یک کد تازه بساز.</p>
+              <p className={s.meta}>کارتت گم شد یا کسی کدت را دارد؟ یک کد تازه بساز.</p>
               <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setRenewing(true)}>
                 کد تازه بساز
               </button>

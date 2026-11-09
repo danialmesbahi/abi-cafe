@@ -2,23 +2,18 @@
 
 import type { MemberView } from '@abi/contracts/members'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { toFaDigits } from '@/lib/persian'
 import { Skel } from '@/ui/Skeleton'
 import type { MemberCard } from '../card'
-import { RANKS, memberNoLabel } from '../ranks'
+import { RANKS } from '../ranks'
 import { Ceremony } from './Ceremony'
-import { PassPanel, type Moment } from './PassPanel'
-import { Face, useProfileToast } from './ProfileParts'
+import { Hero, type Moment } from './Hero'
+import { useProfileToast } from './ProfileParts'
 import { TabActivity } from './TabActivity'
 import { TabCard } from './TabCard'
 import { TabPoints } from './TabPoints'
 import { TabSettings } from './TabSettings'
 import { fa } from './memberDates'
 import s from './profile.module.css'
-
-const sinceMonth = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { month: 'long', timeZone: 'Asia/Tehran' })
-const sinceYear = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', timeZone: 'Asia/Tehran' })
-const since = (iso: string) => `${sinceMonth.format(new Date(iso))} ${sinceYear.format(new Date(iso))}`
 
 const G = (d: string) => (
   <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -99,9 +94,9 @@ function usePulse(on: boolean, onNew: (l: NonNullable<Last>) => void) {
 }
 
 /**
- * «کارت من»: who you are, the card and the code for the till, then four tabs. On a phone that is
- * one column with the tabs held under the header; from 1024px the card and the code stay put in a
- * side panel and the tabs use the rest of the width. The tab is in the address and remembered.
+ * «کارت من»: the four tabs, and the card with one sentence and one action. On a phone that is one
+ * column with the tabs held under the header; from 1024px the card stays put in a side panel beside
+ * the tabs. The tab is in the address and remembered.
  */
 export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut }: { member: MemberView; initial: MemberCard | null; startTab: TabId | null; welcome: boolean; onSaved: (m: MemberView) => void; onOut: () => void }) {
   const [card, setCard] = useState(initial)
@@ -205,24 +200,10 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
 
   return (
     <div className={`wrap ${s.page}`}>
+      <h1 className="sr-only">{member.name}</h1>
       <aside className={s.side}>
-        <header className={s.identity}>
-          <Face photo={member.photo} character={member.avatar} motion="full" size={60} />
-          <div className={s.identityText}>
-            <h1 className={`display ${s.name}`}>{member.name}</h1>
-            <p className={s.meta}>
-              {card?.no != null && <>عضو {toFaDigits(memberNoLabel(card.no))}، </>}از {since(member.since)}
-            </p>
-          </div>
-          {card && (
-            <span className="eyebrow-chip">
-              <i className={s.dot} aria-hidden="true" />
-              {rank}
-            </span>
-          )}
-        </header>
         <div className={s.passSpot} data-here={tab === 'card' || undefined}>
-          {card ? <PassPanel member={member} card={card} on={wide || tab === 'card'} moment={moment} /> : !failed && <Skel kind="block" className={s.passWait} />}
+          {card ? <Hero member={member} card={card} moment={moment} /> : !failed && <Skel kind="block" className={s.passWait} />}
         </div>
       </aside>
 
@@ -271,8 +252,8 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
             )
           ) : (
             <>
-              {tab === 'card' && <TabCard card={card} rank={rank} seenMore={() => go('points')} onDropRead={dropped ? seen : null} />}
-              {tab === 'points' && <TabPoints card={card} rank={rank} />}
+              {tab === 'card' && <TabCard card={card} rank={rank} onSettings={() => go('settings')} onDropRead={dropped ? seen : null} />}
+              {tab === 'points' && <TabPoints card={card} />}
               {tab === 'activity' && <TabActivity card={card} />}
               {tab === 'settings' && <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />}
             </>

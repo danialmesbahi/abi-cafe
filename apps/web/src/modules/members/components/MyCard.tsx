@@ -215,9 +215,10 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
         <form className={s.form} onSubmit={send} noValidate>
           <div className="field">
             <label htmlFor="card-phone">شماره موبایلت</label>
+            <div className="searchfield">
             <input
               id="card-phone"
-              className={`input ${s.ltr}`}
+              className={s.ltr}
               type="tel"
               inputMode="numeric"
               autoComplete="tel"
@@ -229,6 +230,7 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
               aria-invalid={Boolean(error) || undefined}
               aria-describedby="card-consent card-error"
             />
+            </div>
           </div>
           <p id="card-consent" className={s.fine}>
             شماره‌ات فقط برای ورود است: پیامک تبلیغاتی نمی‌فرستیم و به کسی نمی‌دهیم. با گرفتن کد، <Link href="/privacy" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
@@ -264,10 +266,11 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
       >
         <div className="field">
           <label htmlFor="card-code">کد پیامک</label>
+          <div className="searchfield">
           <input
             id="card-code"
             ref={codeInput}
-            className={`input ${s.ltr}`}
+            className={s.ltr}
             inputMode="numeric"
             autoComplete="one-time-code"
             dir="ltr"
@@ -280,6 +283,7 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
             aria-invalid={Boolean(error) || undefined}
             aria-describedby="card-error"
           />
+          </div>
         </div>
         <ErrorLine text={error} />
         <div className={s.keys}>

@@ -2,14 +2,14 @@ import 'server-only'
 import { createHmac, timingSafeEqual } from 'crypto'
 import { sql } from '@payloadcms/db-postgres'
 import QRCode from 'qrcode'
-import { cardQrPayload } from '@abi/contracts/members'
+import { cardQrPayload, isCharacter } from '@abi/contracts/members'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { getPayloadClient } from '@/lib/payload'
 import { formatNumber } from '@/lib/persian'
 import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
 import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
-import { RANKS, addDays, cleanRules, dealSeats, keepOf, monthStatus, paceOf, seatWindow, standingOf, visitsOf, type CardRules, type Keep, type Line, type Standing } from './ranks'
+import { RANKS, cleanMissions, cleanRules, dealSeats, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, visitsOf, type CardRules, type Keep, type Line, type Mission, type RankPath, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -19,7 +19,7 @@ const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only
 
 type Row = Record<string, unknown>
 type Drizzle = { execute: (q: unknown) => Promise<{ rows: Row[] }> }
-type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; day: string; createdAt: string; staff?: unknown; reverses?: unknown; reversedBy?: unknown }
+type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; day: string; createdAt: string; reverses?: unknown; reversedBy?: unknown }
 
 const isTaken = (e: unknown, field: string) => (e as { data?: { errors?: { path?: string }[] } })?.data?.errors?.some((x) => x.path === field) ?? false
 
@@ -92,8 +92,6 @@ export interface LedgerLine {
   at: string
   /** the Tehran day it counts for */
   day: string
-  /** who stamped it: a first name only */
-  staff: string | null
 }
 
 /** One Jalali month of the whole ledger, for the head of its part of the history. */
@@ -114,10 +112,14 @@ export interface RungView {
   state: 'done' | 'now' | 'next'
 }
 
-export interface ActivityLine {
-  id: number
+/** One line of the guest's timeline. */
+export interface TimelineItem {
+  id: string
+  kind: 'stamp' | 'voice' | 'game' | 'rank'
   title: string
   note: string
+  /** the Tehran day it belongs to */
+  day: string
   at: string
 }
 
@@ -131,11 +133,9 @@ export interface MemberCard {
   seats: number
   windowDays: number
   month: { name: string; stamps: number; points: number }
-  visits: { month: number; year: number; streak: number }
   ladder: RungView[]
   ledger: { lines: LedgerLine[]; more: boolean }
-  voices: ActivityLine[]
-  games: ActivityLine[]
+  timeline: TimelineItem[]
   /** the Tehran day this was read, so relative dates agree between server and browser */
   today: string
   rules: Pick<CardRules, 'tomansPerPoint' | 'dailyStamps' | 'windowDays' | 'absenceDays'>
@@ -143,15 +143,17 @@ export interface MemberCard {
   pace: { perVisit: number; visits: number } | null
   keep: Keep
   months: MonthTotal[]
-  /** the Tehran days with a bill in the last 13 weeks */
-  rhythm: string[]
+  /** the road to the next rank */
+  path: RankPath
+  /** how close the card is to losing a step */
+  risk: ReturnType<typeof riskOf>
   /** the rank the guest was last shown (a higher or lower one now gets its moment) */
   seen: number
   /** the card's own code, ready before anything else is on the page */
   pass: Pass
 }
 
-type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null }
+type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null; avatar?: string | null; photo?: unknown }
 
 async function cardFields(memberId: number): Promise<CardFields> {
   const payload = await getPayloadClient()
@@ -163,16 +165,7 @@ async function cardFields(memberId: number): Promise<CardFields> {
   )) as unknown as CardFields
 }
 
-const lineView = (d: LedgerDoc, staff: Map<number, string>): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt, day: d.day, staff: typeof d.staff === 'number' ? (staff.get(d.staff) ?? null) : null })
-
-/** The first names of whoever stamped these lines: all a guest needs to see of a colleague. */
-async function staffNames(docs: LedgerDoc[]): Promise<Map<number, string>> {
-  const ids = [...new Set(docs.map((d) => d.staff).filter((s): s is number => typeof s === 'number'))]
-  if (!ids.length) return new Map()
-  const payload = await getPayloadClient()
-  const { docs: people } = await payload.find({ collection: 'users', where: { id: { in: ids } }, pagination: false, limit: ids.length, depth: 0, overrideAccess: true })
-  return new Map(people.map((u) => [u.id as number, String((u as { name?: string | null }).name ?? '').trim().split(/\s+/)[0] ?? '']))
-}
+const lineView = (d: LedgerDoc): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt, day: d.day })
 
 /** One page of the ledger, newest first (a stamp undone and its undoing are left out). */
 export async function ledgerPage(memberId: number, page: number): Promise<{ lines: LedgerLine[]; more: boolean }> {
@@ -186,9 +179,7 @@ export async function ledgerPage(memberId: number, page: number): Promise<{ line
     depth: 0,
     overrideAccess: true,
   })
-  const docs = res.docs as unknown as LedgerDoc[]
-  const staff = await staffNames(docs)
-  return { lines: docs.map((d) => lineView(d, staff)), more: res.hasNextPage }
+  return { lines: (res.docs as unknown as LedgerDoc[]).map(lineView), more: res.hasNextPage }
 }
 
 /** The newest line of the ledger, stamped or undone: all a page waiting at the till has to ask. */
@@ -213,18 +204,24 @@ function monthsOf(live: LedgerDoc[]): MonthTotal[] {
 }
 
 const VOICE_NOTE: Record<string, string> = { pending: 'منتظر شنیدن کافه', approved: 'روی نوارهای آبی', featured: 'برگزیده آبی', hidden: 'پنهان شده', rejected: 'منتشر نشد' }
+const REASON: Record<string, string> = { order: 'خرید', correction: 'اصلاح صندوق', gift: 'هدیه آبی' }
 
-async function activityOf(memberId: number): Promise<{ voices: ActivityLine[]; games: ActivityLine[] }> {
+/** What the manager has set for the road to a rank (the defaults until then). */
+export async function loadMissions(): Promise<Mission[]> {
+  const payload = await getPayloadClient()
+  return cleanMissions(((await payload.findGlobal({ slug: 'card-rules', depth: 0, overrideAccess: true })) as { missions?: unknown }).missions)
+}
+
+async function activityOf(memberId: number) {
   const payload = await getPayloadClient()
   const [voices, games] = await Promise.all([
-    payload.find({ collection: 'voices', where: { member: { equals: memberId } }, sort: '-createdAt', limit: 20, depth: 0, overrideAccess: true }),
-    payload.find({ collection: 'game-passes', where: { member: { equals: memberId } }, sort: '-activatedAt', limit: 20, depth: 0, overrideAccess: true }),
+    payload.find({ collection: 'voices', where: { member: { equals: memberId } }, sort: '-createdAt', limit: 40, depth: 0, overrideAccess: true }),
+    payload.find({ collection: 'game-passes', where: { member: { equals: memberId } }, sort: '-activatedAt', limit: 40, depth: 0, overrideAccess: true }),
   ])
-  return {
-    voices: voices.docs.map((v) => ({ id: v.id as number, title: v.title || 'صدای بی‌عنوان', note: VOICE_NOTE[v.status] ?? '', at: v.createdAt })),
-    games: games.docs.map((g) => ({ id: g.id as number, title: 'بازی‌های آبی', note: '', at: g.activatedAt ?? g.createdAt })),
-  }
+  return { voices: voices.docs, games: games.docs, voiceCount: voices.docs.filter((v) => v.status !== 'rejected').length, gameCount: games.totalDocs }
 }
+
+const faceDay = (iso: string) => tehranDate(new Date(iso))
 
 function ladderOf(tier: number, rules: CardRules): RungView[] {
   const lines = ['شروع هر کارت', `از ${formatNumber(rules.maddAt)} امتیاز`, `از ${formatNumber(rules.toofanAt)} امتیاز`, `از ${formatNumber(rules.omghAt)} امتیاز`, `${formatNumber(rules.nahangSeats)} صندلی، اول هر ماه`]
@@ -234,16 +231,30 @@ function ladderOf(tier: number, rules: CardRules): RungView[] {
 export async function memberCard(memberId: number): Promise<MemberCard> {
   const payload = await getPayloadClient()
   const today = tehranDate()
-  const [fields, { standing, rules, docs }, ledger, activity, asked] = await Promise.all([
+  const [fields, { standing, rules, docs }, ledger, activity, asked, missions] = await Promise.all([
     cardFields(memberId),
     standingFor(memberId),
     ledgerPage(memberId, 1),
     activityOf(memberId),
     payload.count({ collection: 'member-print-requests', where: { and: [{ member: { equals: memberId } }, { status: { equals: 'open' } }] }, overrideAccess: true }),
+    loadMissions(),
   ])
   const live = docs.filter(isLive)
   const orders = linesOf(live.filter((d) => d.reason === 'order'))
   const month = monthStatus(linesOf(live), orders, today)
+  const keep = keepOf(linesOf(live), rules, standing, today)
+  const path = pathOf(standing, rules, missions, {
+    weeks: visitsOf(orders, today).streak,
+    voice: activity.voiceCount,
+    games: activity.gameCount,
+    profile: fields.photo || isCharacter(fields.avatar) ? 1 : 0,
+  })
+  const timeline: TimelineItem[] = [
+    ...live.slice(0, 60).map((d): TimelineItem => ({ id: `s${d.id}`, kind: 'stamp', title: d.points > 0 ? `${formatNumber(d.points)} امتیاز گرفتی` : `${formatNumber(-d.points)} امتیاز کم شد`, note: `${REASON[d.reason] ?? ''}${d.orderAmount ? `، ${formatNumber(d.orderAmount)} تومان` : ''}`, day: d.day, at: d.createdAt })),
+    ...activity.voices.map((v): TimelineItem => ({ id: `v${v.id}`, kind: 'voice', title: v.title || 'صدای بی‌عنوان', note: VOICE_NOTE[v.status] ?? '', day: faceDay(v.createdAt), at: v.createdAt })),
+    ...activity.games.map((g): TimelineItem => { const at = g.activatedAt ?? g.createdAt; return { id: `g${g.id}`, kind: 'game', title: 'بازی‌های آبی', note: '', day: faceDay(at), at } }),
+    ...rankEvents(linesOf(live), rules, today).map((e): TimelineItem => ({ id: `r${e.day}`, kind: 'rank', title: `کارتت ${RANKS[e.tier]!.name} شد`, note: e.tier > e.was ? 'یک پله بالا رفتی' : 'یک پله پایین آمد', day: e.day, at: `${e.day}T23:59:00Z` })),
+  ].sort((a, b) => b.at.localeCompare(a.at))
   return {
     no: fields.memberNo ?? null,
     phone: fields.phoneMasked ?? '',
@@ -253,16 +264,16 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     seats: rules.nahangSeats,
     windowDays: rules.windowDays,
     month: { name: JALALI_MONTHS[month.jm - 1]!, stamps: month.stamps, points: month.points },
-    visits: visitsOf(orders, today),
     ladder: ladderOf(standing.tier, rules),
     ledger,
-    ...activity,
+    timeline,
     today,
     rules: { tomansPerPoint: rules.tomansPerPoint, dailyStamps: rules.dailyStamps, windowDays: rules.windowDays, absenceDays: rules.absenceDays },
     pace: standing.next ? paceOf(orders, rules, today, standing.next.left) : null,
-    keep: keepOf(linesOf(live), rules, standing, today),
+    keep,
+    path,
+    risk: riskOf(keep, today),
     months: monthsOf(live),
-    rhythm: [...new Set(orders.filter((l) => l.points > 0 && l.day > addDays(today, -91)).map((l) => l.day))],
     seen: fields.seenTier ?? 0,
     pass: await passOf(openCardCode(fields.codeSecret)!),
   }

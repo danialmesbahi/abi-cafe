@@ -104,7 +104,9 @@ export function ProfileForm({ member, onDone }: { member: MemberView; onDone: (m
     <form className={s.form} onSubmit={save} noValidate>
       <div className="field">
         <label htmlFor="card-name">اسم روی کارت</label>
-        <input id="card-name" className="input" maxLength={NAME_MAX} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="card-name-error" />
+        <div className="searchfield">
+          <input id="card-name" maxLength={NAME_MAX} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="card-name-error" />
+        </div>
       </div>
       <div className="field">
         <span className="label">چهره‌ات</span>

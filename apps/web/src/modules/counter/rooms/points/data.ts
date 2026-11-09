@@ -2,8 +2,8 @@ import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { tehranDate } from '@/lib/tehran'
 import { holds } from '@/modules/identity/keys'
-import { loadRules, passFor, type Pass } from '@/modules/members/card'
-import type { CardRules } from '@/modules/members/ranks'
+import { loadMissions, loadRules, passFor, type Pass } from '@/modules/members/card'
+import type { CardRules, Mission } from '@/modules/members/ranks'
 import type { Staff } from '../../session'
 
 export interface Stamp {
@@ -19,6 +19,7 @@ export interface Stamp {
 export interface PointsBoard {
   stamps: Stamp[]
   rules: CardRules
+  missions: Mission[]
   /** guests waiting for a printed card */
   prints: { id: number; name: string; no: number | null; at: string; pass: Pass | null }[]
   /** may this person change «قواعد کارت آبی»? */
@@ -30,7 +31,7 @@ type Doc = { id: number; points: number; orderAmount?: number | null; createdAt:
 /** Today's stamps, newest on top of the spike. A stamp undone stays on it, struck through. */
 export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
   const payload = await getPayloadClient()
-  const [{ docs }, rules, asked] = await Promise.all([
+  const [{ docs }, rules, asked, missions] = await Promise.all([
     payload.find({
       collection: 'member-points',
       where: { and: [{ day: { equals: tehranDate() } }, { reason: { equals: 'order' } }] },
@@ -42,6 +43,7 @@ export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
     }),
     loadRules(),
     payload.find({ collection: 'member-print-requests', where: { status: { equals: 'open' } }, sort: 'createdAt', limit: 200, depth: 1, user: staff, overrideAccess: false }),
+    loadMissions(),
   ])
   const stamps = (docs as unknown as Doc[]).map((d) => {
     const m = d.member && typeof d.member === 'object' ? d.member : null
@@ -54,5 +56,5 @@ export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
       return { id: p.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, at: p.createdAt, pass: m ? await passFor(m.id) : null }
     }),
   )
-  return { stamps, rules, prints, canRule: holds(staff, 'settings') }
+  return { stamps, rules, missions, prints, canRule: holds(staff, 'settings') }
 }

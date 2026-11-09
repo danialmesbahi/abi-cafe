@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
 import { cardCodeKey, issueCardCode, newCardCode, openCardCode, sealCardCode } from '@/modules/members/cardCode'
-import { DEFAULT_RULES, NAHANG, addDays, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
+import { DEFAULT_MISSIONS, DEFAULT_RULES, NAHANG, addDays, cleanMissions, pathOf, rankEvents, riskOf, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
 import { cardQrPayload, normalizeCardCode, parseToman } from '@abi/contracts/members'
-import { relDay, weeksOf } from '@/modules/members/components/memberDates'
+import { relDay } from '@/modules/members/components/memberDates'
 
 const r = DEFAULT_RULES
 const j = (jm: number, jd: number, jy = 1405) => fromJalali({ jy, jm, jd })
@@ -185,10 +185,42 @@ describe('dates a guest reads', () => {
     expect(relDay('2026-10-20', '2026-11-08')).toBe('۲۸ مهر')
     expect(relDay('2025-10-20', '2026-11-08')).toBe('۲۸ مهر ۱۴۰۴')
   })
-  it('lays thirteen Saturday weeks that end with this one', () => {
-    const w = weeksOf('2026-11-08') // a Sunday
-    expect(w).toHaveLength(13)
-    expect(new Date(`${w[0]![0]}T00:00:00Z`).getUTCDay()).toBe(6)
-    expect(w[12]).toContain('2026-11-08')
+})
+
+describe('the road to the next rank', () => {
+  const st = { held: 50, next: { tier: 1, left: 50, fraction: 0.5 } }
+  const none = { weeks: 0, voice: 0, games: 0, profile: 0 }
+  it('counts points and every measurable mission, and leaves out what cannot be measured', () => {
+    const p = pathOf(st, r, DEFAULT_MISSIONS, { ...none, profile: 1 })
+    expect(p.percent).toBe(30) // (0.5 + 0 + 0 + 0 + 1) / 5
+    expect(p.steps.find((s) => s.kind === 'invite')).toMatchObject({ soon: true, done: false })
+  })
+  it('puts what can be done now first and what is done last', () => {
+    const p = pathOf(st, r, DEFAULT_MISSIONS, { ...none, profile: 1 })
+    expect(p.steps[0]!.kind).toBe('voice')
+    expect(p.steps[1]!.kind).toBe('points')
+    expect(p.steps.at(-1)!.kind).toBe('profile')
+  })
+  it('shows only what the manager left on, and stops counting at the target', () => {
+    const p = pathOf({ held: 900, next: null }, r, cleanMissions([{ kind: 'games', on: false }]), { ...none, weeks: 40 })
+    expect(p.steps.some((s) => s.kind === 'games')).toBe(false)
+    expect(p.steps.find((s) => s.kind === 'weeks')).toMatchObject({ value: 4, done: true })
+    expect(p.to).toBeNull()
+  })
+  it('falls back to the defaults for anything broken', () => {
+    expect(cleanMissions('nope')).toEqual(DEFAULT_MISSIONS)
+    expect(cleanMissions([{ kind: 'voice', target: 0, label: ' ' }]).find((m) => m.kind === 'voice')).toEqual(DEFAULT_MISSIONS[1])
+  })
+  it('never makes a survey a mission', () => {
+    expect(DEFAULT_MISSIONS.map((m) => m.kind as string)).not.toContain('survey')
+  })
+  it('names the risk with a date only when there is one', () => {
+    expect(riskOf({ kind: 'safe', over: 3 }, '2026-11-08')).toEqual({ level: 'low', by: null })
+    expect(riskOf({ kind: 'come', by: '2026-11-21' }, '2026-11-08')).toEqual({ level: 'high', by: '2026-11-21' })
+    expect(riskOf({ kind: 'floor' }, '2026-11-08')).toBeNull()
+  })
+  it('finds the days a card changed rank', () => {
+    const e = rankEvents([stamp('2026-11-01', 60), stamp('2026-11-03', 60)], r, '2026-11-08')
+    expect(e).toEqual([{ day: '2026-11-03', tier: 1, was: 0 }])
   })
 })

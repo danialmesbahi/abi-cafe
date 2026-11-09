@@ -3,11 +3,11 @@
 import { characterSrc, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
-import { formatNumber, toFaDigits } from '@/lib/persian'
+import { cleanFa, formatNumber, toFaDigits } from '@/lib/persian'
 import { rateLimit } from '@/lib/security'
 import { tehranDate } from '@/lib/tehran'
 import { findByCode, openGrant, renewCode, signGrant, standingFor } from '@/modules/members/card'
-import { DEFAULT_RULES, RANKS, memberNoLabel, rulesProblem, type CardRules } from '@/modules/members/ranks'
+import { DEFAULT_RULES, RANKS, cleanMissions, memberNoLabel, rulesProblem, type CardRules, type Mission } from '@/modules/members/ranks'
 import { photoUrl, type PhotoDoc } from '@/modules/members/server'
 import { actor, logRoom, say, type Done } from '../server'
 
@@ -161,7 +161,7 @@ const RULE_LIMITS: Record<keyof CardRules, [number, number]> = {
   absenceDays: [7, 365],
 }
 
-export async function saveRulesAction(raw: Record<string, string>): Promise<Done> {
+export async function saveRulesAction(raw: Record<string, string>, rawMissions: Mission[]): Promise<Done> {
   try {
     const me = await actor('settings')
     const rules = { ...DEFAULT_RULES }
@@ -174,7 +174,8 @@ export async function saveRulesAction(raw: Record<string, string>): Promise<Done
     const problem = rulesProblem(rules)
     if (problem) return { ok: false, error: problem }
     const payload = await getPayloadClient()
-    await payload.updateGlobal({ slug: 'card-rules', data: rules, user: me, overrideAccess: false, depth: 0 })
+    const missions = cleanMissions((rawMissions ?? []).map((m) => ({ ...m, label: cleanFa(String(m.label ?? '')), reward: cleanFa(String(m.reward ?? '')), target: parseToman(String(m.target ?? '')) ?? 0 })))
+    await payload.updateGlobal({ slug: 'card-rules', data: { ...rules, missions } as never, user: me, overrideAccess: false, depth: 0 })
     await logRoom('points', 'قواعد کارت آبی عوض شد', me)
     revalidatePath('/counter/points')
     return { ok: true }

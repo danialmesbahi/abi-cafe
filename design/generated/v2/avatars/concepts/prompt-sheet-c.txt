@@ -1,0 +1,25 @@
+Use your image generation tool. Create ONE finished concept sheet and save it at the exact path given below. ABSOLUTELY NO text, letters, numbers, captions, labels, logos or signatures anywhere in the image.
+
+This is a sheet of 12 profile characters for Cafe Abi ("Blue Cafe"), an art cafe on the seafront of Bushehr, Iran. Teenagers and Gen Z guests choose one as their profile picture, so it has to look cool enough to want. The attached sheet shows the cast and the layout; keep who each one is, and throw away its cute, kid-cartoon look completely.
+
+STYLE: trendy, edgy, bold, mature, never childish. Think streetwear sticker, collectible designer toy and sleek editorial illustration. Confident poses and attitude; cool expressions with half-lidded eyes and smirks, small eyes rather than big round ones, no open-mouth grinning, sunglasses where they fit. Strong graphic silhouettes, angular confident shapes, hard-edged graphic shading in two or three flat tones, crisp thick lines. Flat vector friendly: clean closed shapes, no gradients, no texture, no noise. Readable at 48 pixels.
+
+Layout: a 4 by 3 grid on a 1536x1024 canvas (4 columns, 3 rows), even spacing, in the same order as the attached sheet. Each character is a head-and-shoulders bust, centred, inside its own filled circle, all circles the same size. Plain flat background of paper #f6f1e6 behind the circles. The circles are dark lacquer, like the attached premium membership card: deep navy #0e1238, navy #1b2563, deep teal #1f7074, oxblood made from brick #aa4a3a darkened toward navy, and near-black navy.
+
+STRICT PALETTE, use only these colours: navy #0e1238 and #1b2563, blues #2b5690 #4d88c0 #98bfe2, cream #f4e5bf, paper #f6f1e6, saffron #e6b43f, brass #85600a, teal #1f7074, brick #aa4a3a, walnut #7a4a2a, palm #4c6b58. No purple, pink, lime, bright orange, pure black or any other hue. Skin, crab and cat colours must be built from walnut, brick, brass and saffron.
+
+The cast, keeping them recognisably from Bushehr and this cafe:
+1. the cafe's humpback whale, long pectoral fin raised like a slow wave of the hand, unimpressed eye, pleated throat
+2. a whale shark with its spotted back and a slow knowing smirk
+3. a little round fish wearing dark sunglasses
+4. a seagull with a saffron beak, side-eye, unbothered
+5. a crab in brick red, claws up like a boxer's guard, smirking
+6. an old sea turtle with half-lidded eyes and round dark glasses
+7. a young pearl diver of the Persian Gulf with a wooden nose clip pushed up and a white cloth head wrap, cool and calm; an invented person, no real person
+8. a Bushehri lenj sailor with a thick moustache, checked cloth headwear, a rope over the shoulder, a hard stare and half a smile; an invented person, no real person
+9. a hermit crab whose shell is a coffee cup with a saucer, looking out from under it
+10. a cat lying on a walnut table edge, one eye half open, entirely unimpressed
+11. a red rotary telephone as a living character, handset worn low like a cap, dial on its face
+12. a palm tree character with a face on its trunk, fronds like a wild hairstyle, sunglasses
+
+Save exactly at: design/generated/v2/avatars/concepts/sheet-c-edgy.png

@@ -436,7 +436,7 @@ html:not([data-keys]) :focus-visible {
 .btn--cream {
   --btn-bg: var(--cream);
   --btn-fg: var(--abi-900);
-  --btn-base: #b9a678;
+  --btn-base: var(--cream-edge);
 }
 /* an outlined key: a cream face with an ink rim on the same ink base (the hero's second key) */
 .btn--ghost {

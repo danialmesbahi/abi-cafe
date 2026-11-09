@@ -48,15 +48,14 @@ Four materials, each with one job and one share of a screen:
 
 | Material | Share | Job | Tokens |
 |---|---|---|---|
-| Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (#fbfcfe, despite the old name the one off-white for faces, bars, ghost keys), `--cream`, `--sand` |
+| Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (#fbfcfe, despite the old name the one off-white for faces, bars, ghost keys), `--cream` (#eaf1f9: words on the night and light keys), `--sand` |
 | Blue | ~30% | the café itself | `--abi-900` ink for words and lines, `--abi-700`/`--abi-600` frames and links, sky fields and the menu's cards |
 | Saffron | ~8% | warmth and light | `--saffron` as a fill or a dot (never text: 1.9:1), `--brass` when it has to be words |
 | The phone's red | ~2% | time and voice only | `--red`/`--red-ink`: «الان», «فقط این فصل» and the last days, the «ویژه» stamp, leaving a voice, errors |
 
 - **Words in ink, meaning in a dot.** Labels stay navy; their meaning sits in a small dot beside
   them: «داغ» a saffron dot, «سرد» a sky dot. Red never decorates and never marks a category.
-- **One warm white.** Off-whites are `--cream-soft`; no new near-white hex. A cool white
-  (`--abi-50`) is only for something that is meant to read as sky.
+- **One off-white.** Off-whites are `--cream-soft`; no new near-white hex.
 - **Category inks** (`INKS` in `modules/menu/constants.ts`, the menu room's swatches): six inks of
   one weight, all AA as text on paper: brick, tile blue, ink, siniz teal, walnut, brass. A drawing
   not made yet shows its emblem in navy on a cream disc, the same on every card.

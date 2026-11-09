@@ -227,7 +227,7 @@
   width: calc(100% + 4px + var(--depth));
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px solid rgb(244 229 191 / 0.75);
+  border: 2px solid rgb(234 241 249 / 0.75);
   opacity: 0;
   pointer-events: none;
 }

@@ -36,7 +36,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #fff8ec;
+  background: var(--cream-soft);
 }
 @media (max-width: 599px) {
   .recKey {
@@ -186,7 +186,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #f4e5bf;
+  background: var(--cream);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -356,7 +356,7 @@ button.duo:focus-visible {
   height: 24px;
   border-radius: 50%;
   background: rgb(27 37 99 / 0.85);
-  color: #fff8ec;
+  color: var(--cream-soft);
 }
 .manual {
   display: grid;

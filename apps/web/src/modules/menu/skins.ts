@@ -25,19 +25,19 @@ interface SkinDef {
 }
 
 export const SKINS = [
-  { value: 'house', label: 'آبی کافه', frame: '#cddff1', panel: '#e8f0f9', key: '#1b2563', accent: '#2b5690', goInk: '#f4e5bf' },
+  { value: 'house', label: 'آبی کافه', frame: '#cddff1', panel: '#e8f0f9', key: '#1b2563', accent: '#2b5690', goInk: '#eaf1f9' },
   { value: 'clay', label: 'سفالی', frame: '#ecc6bb', panel: '#fbf1ed', key: '#aa4a3a' },
   { value: 'tile', label: 'آبی کاشی', frame: '#b4cfec', panel: '#edf4fc', key: '#3a70a6' },
   { value: 'ink', label: 'جوهری', frame: '#1b2563', panel: '#f1f2f9', key: '#1b2563' },
   { value: 'siniz', label: 'سینیزی', frame: '#b5d9d6', panel: '#eef7f5', key: '#1f7074' },
   { value: 'walnut', label: 'گردویی', frame: '#dcc3ac', panel: '#f9f2eb', key: '#7a4a2a' },
   { value: 'brass', label: 'برنجی', frame: '#e3cf98', panel: '#fbf6e7', key: '#85600a' },
-  { value: 'saffron', label: 'زعفرانی', frame: '#f2c85a', panel: '#fff8df', key: '#1b2563', accent: '#85600a', goInk: '#f4e5bf' },
+  { value: 'saffron', label: 'زعفرانی', frame: '#f2c85a', panel: '#fff8df', key: '#1b2563', accent: '#85600a', goInk: '#eaf1f9' },
   { value: 'turquoise', label: 'فیروزه‌ای', frame: '#8fd2de', panel: '#e9f7f9', key: '#0f7486' },
   { value: 'tv', label: 'نارنجی تلویزیون', frame: '#f4bf96', panel: '#fff3ea', key: '#b4521a' },
   { value: 'fig', label: 'برگ انجیر', frame: '#c4d9a6', panel: '#f2f7ea', key: '#4a7628' },
   { value: 'rose', label: 'گلی', frame: '#efbfce', panel: '#fdf1f5', key: '#ab3a63' },
-  { value: 'paper', label: 'کاغذ منو', frame: '#e4d9c1', panel: '#fcf9f1', key: '#1b2563', goInk: '#f4e5bf' },
+  { value: 'paper', label: 'کاغذ منو', frame: '#e4d9c1', panel: '#fcf9f1', key: '#1b2563', goInk: '#eaf1f9' },
   { value: 'night', label: 'شب بندر', frame: '#0e1238', panel: '#24316f', key: '#e6b43f', accent: '#e6b43f', goInk: '#1b2563', dark: true },
 ] as const satisfies readonly SkinDef[]
 export type Skin = (typeof SKINS)[number]['value']

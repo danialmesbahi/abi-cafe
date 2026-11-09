@@ -270,7 +270,7 @@
 }
 /* on «شب بندر», the one dark dress (skins.ts): beans roasted light enough to read on its navy */
 .row[data-skin='night'] .beans svg {
-  fill: rgb(251 243 220 / 0.2);
+  fill: rgb(234 241 249 / 0.2);
 }
 .row[data-skin='night'] .beans svg[data-on] {
   fill: #d6a067;

@@ -52,7 +52,7 @@ export async function storyBlob(tier: number, name: string, no: number | null): 
   x.direction = 'rtl'
   x.textAlign = 'center'
   x.textBaseline = 'alphabetic'
-  x.fillStyle = '#f4e5bf'
+  x.fillStyle = '#eaf1f9'
   x.font = `190px ${display}`
   x.fillText(rank.name, W / 2, cy + ch + 270)
   x.font = `800 66px ${text}`
@@ -60,13 +60,13 @@ export async function storyBlob(tier: number, name: string, no: number | null): 
   x.fillText(name, W / 2, cy + ch + 390)
   if (no != null) {
     x.font = `500 46px ${text}`
-    x.fillStyle = 'rgba(251,243,220,0.75)'
+    x.fillStyle = 'rgba(234,241,249,0.75)'
     x.fillText(`عضو ${toFaDigits(memberNoLabel(no))}`, W / 2, cy + ch + 470)
   }
   x.fillStyle = '#e6b43f'
   x.fillRect(W / 2 - 40, H - 250, 80, 6)
   x.font = `72px ${display}`
-  x.fillStyle = '#f4e5bf'
+  x.fillStyle = '#eaf1f9'
   x.fillText('کافه آبی', W / 2, H - 150)
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), 'image/png'))
 }

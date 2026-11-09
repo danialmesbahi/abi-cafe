@@ -126,7 +126,7 @@
   stroke-linejoin: round;
 }
 .dial {
-  fill: #f4e5bf;
+  fill: var(--cream);
   stroke: var(--fg);
   stroke-width: 1;
 }

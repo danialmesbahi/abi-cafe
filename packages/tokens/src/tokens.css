@@ -19,7 +19,8 @@
      paper 60% (ground and quiet), blue 30% (the café: ink, frames, sky fields),
      saffron 8% (warmth and light: «داغ», stars, the season), the phone's red 2% (time and voice
      only: «الان», «فقط این فصل», last days, the tray's count, leaving a voice). */
-  --cream: #f4e5bf; /* the big «آ» shape of the avatar */
+  --cream: #eaf1f9; /* words on the night, the light keys: «صدف آبی» (was the avatar's #f4e5bf; the name stays) */
+  --cream-edge: #a7b9d0; /* the thick lower edge of a --cream key */
   --cream-soft: #fbfcfe;
   --paper: #f8fafc; /* «صدف آبی»: the page, a white with a breath of the blue, so white cards still lift off it */
   --sand: #ecf1f6;

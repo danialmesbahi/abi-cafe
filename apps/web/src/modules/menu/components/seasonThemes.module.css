@@ -22,11 +22,11 @@
   --st-sky: #24316f;
   --st-deep: #0e1238;
   --st-bg: linear-gradient(160deg, var(--st-sky), var(--st-deep));
-  --st-ink: #fbf3dc;
-  --st-soft: rgb(251 243 220 / 0.82);
+  --st-ink: var(--cream-soft);
+  --st-soft: rgb(234 241 249 / 0.82);
   --st-accent: var(--saffron);
   --st-mark: var(--st-accent);
-  --st-line: rgb(251 243 220 / 0.2);
+  --st-line: rgb(234 241 249 / 0.2);
   --st-warn: #ffb0a2;
   --st-go: var(--st-mark);
   --st-go-ink: var(--abi-900);
@@ -230,9 +230,9 @@
 /* «شب بندر»: the blue hour over the port, the one dark dress: cream words, the saffron key */
 .theme[data-theme='house'][data-skin='night'] {
   --st-lift: #2c3a7e;
-  --st-ink: #fbf3dc;
-  --st-soft: rgb(251 243 220 / 0.82);
-  --st-line: rgb(251 243 220 / 0.22);
+  --st-ink: var(--cream-soft);
+  --st-soft: rgb(234 241 249 / 0.82);
+  --st-line: rgb(234 241 249 / 0.22);
   --st-warn: #ffb0a2;
   --st-go-base: #9a7416;
   --st-face: #182158;

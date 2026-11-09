@@ -260,7 +260,7 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  color: rgb(251 243 220 / 0.85);
+  color: rgb(234 241 249 / 0.85);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -279,7 +279,7 @@
 .mealTab[aria-pressed='true'] {
   background: var(--cream-soft);
   color: var(--abi-900);
-  box-shadow: 0 3px 0 #b9a678;
+  box-shadow: 0 3px 0 var(--cream-edge);
   transform: translateY(-1px);
 }
 .mealTab svg {
@@ -397,7 +397,7 @@
   color: var(--cream);
 }
 .catChip[aria-current='true'] .catCount {
-  color: rgb(251 243 220 / 0.7);
+  color: rgb(234 241 249 / 0.7);
 }
 .catDisc {
   overflow: hidden;
@@ -2004,7 +2004,7 @@
 /* the total: plain words after a thin rule, no pill of its own */
 .trayTotal {
   padding-inline-start: 10px;
-  border-inline-start: 1px solid rgb(244 229 191 / 0.3);
+  border-inline-start: 1px solid rgb(234 241 249 / 0.3);
   font-weight: 600;
   opacity: 0.8;
 }

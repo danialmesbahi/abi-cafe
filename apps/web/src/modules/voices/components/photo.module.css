@@ -59,7 +59,7 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 3px;
-  background: #f4e5bf;
+  background: var(--cream);
 }
 .frame img {
   display: block;

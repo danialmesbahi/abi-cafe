@@ -197,7 +197,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #f4e5bf;
+  background: var(--cream);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -242,7 +242,7 @@
   width: 4px;
   height: 8px;
   border-radius: 2px;
-  background: #fff8ec;
+  background: var(--cream-soft);
 }
 .eq i:nth-child(2) {
   height: 16px;
@@ -421,7 +421,7 @@
   height: 20px;
   border-radius: 50%;
   background: rgb(27 37 99 / 0.85);
-  color: #fff8ec;
+  color: var(--cream-soft);
 }
 /* the tape's feeling, named, with its colour beside it: so a colour can be read anywhere */
 .feel {

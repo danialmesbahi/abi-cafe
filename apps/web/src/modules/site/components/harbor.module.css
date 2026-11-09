@@ -362,7 +362,7 @@
 /* the hero keys (src/ui/HeroLinks) in the night's colours: cream on the dark sky */
 .hero[data-daypart='night'] .primary {
   --face: var(--cream);
-  --base: #b9a678;
+  --base: var(--cream-edge);
   --fg: var(--abi-900);
 }
 /* a lit navy key with a cream rim: solid, so the sky never shows through it */
@@ -458,7 +458,7 @@
   background: radial-gradient(ellipse 30% 22% at 12% 6%, rgb(247 178 103 / 0.55), transparent 70%);
 }
 .hero[data-daypart='night'] .glint {
-  background: radial-gradient(ellipse 18% 30% at 14% 8%, rgb(244 229 191 / 0.3), transparent 70%);
+  background: radial-gradient(ellipse 18% 30% at 14% 8%, rgb(234 241 249 / 0.3), transparent 70%);
 }
 
 .front {
@@ -685,7 +685,7 @@
   box-shadow:
     0 0 0 2px var(--abi-900),
     inset 0 0 0 1.5px var(--abi-900);
-  color: #f4f1e8;
+  color: var(--cream-soft);
   font-size: clamp(0.62rem, calc(var(--img-h) * 0.024), 1rem);
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { avatarSrc } from '@abi/contracts/games'
+import { CharacterFace } from './CharacterFace'
 import { CARD_EVENT, readCardHint, type CardHint } from './cardHint'
 import styles from './card.module.css'
 
@@ -30,7 +30,7 @@ export function CardStamp() {
     )
   return (
     <Link href="/me" className={styles.headStamp} aria-label={`کارت آبی من، ${hint.n}`}>
-      <img src={hint.p || avatarSrc(hint.a)} alt="" width={34} height={34} data-photo={hint.p ? '' : undefined} />
+      {hint.p ? <img src={hint.p} alt="" width={34} height={34} data-photo="" /> : <CharacterFace slug={hint.a} motion="idle" size={34} />}
     </Link>
   )
 }

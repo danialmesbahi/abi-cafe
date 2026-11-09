@@ -9,10 +9,10 @@ import {
   OTP_RESEND_S,
   OTP_TRIES,
   OTP_TTL_S,
+  faceOf,
   maskMobile,
   type MemberView,
 } from '@abi/contracts/members'
-import { isAvatar } from '@abi/contracts/games'
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
 import { renewCode, withCardCode, withNumber } from './card'
@@ -105,7 +105,7 @@ type MemberDoc = { id: number; name?: string | null; avatar?: string | null; pho
 export const photoUrl = (p: PhotoDoc) => (p && typeof p === 'object' ? (p.sizes?.face?.url ?? p.url ?? null) : null)
 const viewOf = (m: MemberDoc): MemberView => ({
   name: m.name ?? '',
-  avatar: isAvatar(m.avatar) ? m.avatar : 'cappuccino',
+  avatar: faceOf(m.avatar),
   photo: photoUrl(m.photo),
   since: m.createdAt,
 })

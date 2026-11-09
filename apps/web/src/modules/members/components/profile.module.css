@@ -112,7 +112,8 @@
   height: 82%;
   object-fit: contain;
 }
-.face img[data-photo] {
+.face img[data-photo],
+.face img[data-char] {
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -858,9 +859,10 @@
   outline-offset: 2px;
 }
 .drink img {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .camera {
   display: grid;

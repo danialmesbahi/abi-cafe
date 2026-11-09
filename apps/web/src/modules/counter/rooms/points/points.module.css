@@ -170,11 +170,6 @@
   box-shadow: 0 0 0 2px var(--gold);
 }
 .face img {
-  width: 82%;
-  height: 82%;
-  object-fit: contain;
-}
-.face img[data-photo] {
   width: 100%;
   height: 100%;
   object-fit: cover;

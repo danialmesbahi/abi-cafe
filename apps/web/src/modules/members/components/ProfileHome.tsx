@@ -1,6 +1,5 @@
 'use client'
 
-import { avatarSrc } from '@abi/contracts/games'
 import type { MemberView } from '@abi/contracts/members'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
@@ -208,7 +207,7 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
     <div className={`wrap ${s.page}`}>
       <aside className={s.side}>
         <header className={s.identity}>
-          <Face src={member.photo ?? avatarSrc(member.avatar)} photo={Boolean(member.photo)} size={60} />
+          <Face photo={member.photo} character={member.avatar} motion="full" size={60} />
           <div className={s.identityText}>
             <h1 className={`display ${s.name}`}>{member.name}</h1>
             <p className={s.meta}>

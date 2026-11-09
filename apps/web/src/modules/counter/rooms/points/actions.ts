@@ -1,7 +1,6 @@
 'use server'
 
-import { avatarSrc } from '@abi/contracts/games'
-import { normalizeCardCode, parseToman } from '@abi/contracts/members'
+import { characterSrc, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
 import { formatNumber, toFaDigits } from '@/lib/persian'
@@ -53,7 +52,7 @@ export async function findCardAction(raw: string): Promise<Done<{ card: FoundCar
     const today = docs.filter((d) => d.day === day && d.reason === 'order' && !d.reversedBy).length
     return {
       ok: true,
-      card: { grant: signGrant(m.id), name: m.name || 'بی‌نام', face: photoUrl(m.photo) ?? avatarSrc(m.avatar ?? ''), isPhoto: Boolean(photoUrl(m.photo)), no: m.memberNo ?? null, tier: standing.tier, seat: standing.seat, seats: rules.nahangSeats, held: standing.held, today, cap: rules.dailyStamps, rate: rules.tomansPerPoint },
+      card: { grant: signGrant(m.id), name: m.name || 'بی‌نام', face: photoUrl(m.photo) ?? characterSrc(m.avatar, 'idle'), isPhoto: Boolean(photoUrl(m.photo)), no: m.memberNo ?? null, tier: standing.tier, seat: standing.seat, seats: rules.nahangSeats, held: standing.held, today, cap: rules.dailyStamps, rate: rules.tomansPerPoint },
     }
   } catch (e) {
     return { ok: false, error: say(e) }

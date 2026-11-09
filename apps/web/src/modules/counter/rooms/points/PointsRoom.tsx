@@ -184,7 +184,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 <div className={styles.person}>
                   <span className={styles.face}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={card.face} alt={`چهره ${card.name}`} width={84} height={84} data-photo={card.isPhoto || undefined} />
+                    <img src={card.face} alt={`چهره ${card.name}`} width={84} height={84} />
                   </span>
                   <div>
                     <h2 className={styles.name}>{card.name}</h2>

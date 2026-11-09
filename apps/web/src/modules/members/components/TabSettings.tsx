@@ -1,7 +1,7 @@
 'use client'
 
-import { NAME_MAX, type AvatarSlug } from '@abi/contracts/games'
-import type { MemberView } from '@abi/contracts/members'
+import { NAME_MAX } from '@abi/contracts/games'
+import type { CharacterSlug, MemberView } from '@abi/contracts/members'
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
@@ -170,7 +170,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
           avatar={member.avatar}
           hasPhoto={Boolean(member.photo)}
           photoUrl={member.photo}
-          onAvatar={(a: AvatarSlug) => quietly(commit({ avatar: a, ...(member.photo ? { photo: null } : {}) }, 'چهره‌ات عوض شد.'))}
+          onAvatar={(a: CharacterSlug) => quietly(commit({ avatar: a, ...(member.photo ? { photo: null } : {}) }, 'چهره‌ات عوض شد.'))}
           onFile={setCropping}
           onNoPhoto={() => quietly(commit({ photo: null }, 'عکس برداشته شد.'))}
         />

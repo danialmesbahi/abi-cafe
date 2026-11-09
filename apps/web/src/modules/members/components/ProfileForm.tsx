@@ -1,13 +1,14 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { AVATARS, NAME_MAX, avatarSrc, type AvatarSlug } from '@abi/contracts/games'
-import type { MemberView } from '@abi/contracts/members'
+import { NAME_MAX } from '@abi/contracts/games'
+import { CHARACTERS, faceOf, type CharacterSlug, type MemberView } from '@abi/contracts/members'
+import { CharacterFace } from './CharacterFace'
 import { Face } from './ProfileParts'
 import { PhotoCrop } from './PhotoCrop'
 import s from './profile.module.css'
 
-/** Writes the card: name and drink always, a new photo or none only when asked. */
+/** Writes the card: name and character always, a new photo or none only when asked. */
 export async function sendProfile(change: { name: string; avatar: string; photo?: Blob | null }): Promise<MemberView> {
   const form = new FormData()
   form.set('meta', JSON.stringify({ name: change.name, avatar: change.avatar, removePhoto: change.photo === null }))
@@ -25,15 +26,15 @@ export async function sendProfile(change: { name: string; avatar: string; photo?
   throw new Error('این را نتوانستیم ذخیره کنیم. یک اسم کوتاه‌تر امتحان کن.')
 }
 
-/** Every face a card can wear: a photo of your own, or one of the café's drinks. */
-export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPhoto }: { avatar: string; hasPhoto: boolean; photoUrl: string | null; onAvatar: (a: AvatarSlug) => void; onFile: (f: File) => void; onNoPhoto?: () => void }) {
+/** Every face a card can wear: a photo of your own, or one of the café's characters. */
+export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPhoto }: { avatar: string; hasPhoto: boolean; photoUrl: string | null; onAvatar: (a: CharacterSlug) => void; onFile: (f: File) => void; onNoPhoto?: () => void }) {
   const file = useRef<HTMLInputElement>(null)
   return (
     <div className={s.stackSm}>
       <div className={s.drinks} role="group" aria-label="چهره کارت">
         <button type="button" className={s.drink} data-own="" aria-pressed={hasPhoto} onClick={() => file.current?.click()}>
           {hasPhoto && photoUrl ? (
-            <Face src={photoUrl} photo size={52} />
+            <Face photo={photoUrl} character="" size={52} />
           ) : (
             <span className={s.camera} aria-hidden="true">
               <svg viewBox="0 0 24 24" width="24" height="24">
@@ -43,11 +44,10 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
           )}
           <span>{hasPhoto ? 'عکس دیگر' : 'عکس خودم'}</span>
         </button>
-        {AVATARS.map((a) => (
-          <button key={a.slug} type="button" className={s.drink} aria-pressed={!hasPhoto && avatar === a.slug} onClick={() => onAvatar(a.slug)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={avatarSrc(a.slug)} alt="" width={52} height={52} loading="lazy" />
-            <span>{a.label}</span>
+        {CHARACTERS.map((c) => (
+          <button key={c.slug} type="button" className={s.drink} aria-pressed={!hasPhoto && avatar === c.slug} onClick={() => onAvatar(c.slug)}>
+            <CharacterFace slug={c.slug} motion="full" size={64} />
+            <span>{c.label}</span>
           </button>
         ))}
       </div>
@@ -74,7 +74,7 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
 /** The last step of signing up: a name and a face, then the card exists. */
 export function ProfileForm({ member, onDone }: { member: MemberView; onDone: (m: MemberView) => void }) {
   const [name, setName] = useState(member.name)
-  const [avatar, setAvatar] = useState<AvatarSlug>((AVATARS.find((a) => a.slug === member.avatar)?.slug ?? AVATARS[0]!.slug) as AvatarSlug)
+  const [avatar, setAvatar] = useState<CharacterSlug>(faceOf(member.avatar))
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null)
   const [cropping, setCropping] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)

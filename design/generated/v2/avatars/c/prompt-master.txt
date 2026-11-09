@@ -1,0 +1,16 @@
+Use your image generation tool. Make 4 separate images, one per character, each 1024x1024, saved at the exact paths below. ABSOLUTELY NO text, letters, numbers, labels or signatures.
+
+Each attached image is one character from the approved sheet. Redraw that SAME character, same pose, same attitude, same design, larger and cleaner, as the final master for vector tracing. Keep the mature, edgy, streetwear-sticker character: half-lidded eyes, small eyes, smirks, nothing cute or childish.
+
+Rules for every image:
+- One perfect filled circle touching all four edges of the canvas, in the flat colour given below. Outside the circle: flat paper #f6f1e6.
+- The character fills the circle as a head-and-shoulders bust and runs off the bottom of the circle.
+- ONLY perfectly flat solid fills with crisp hard edges. No gradients, no texture, no grain, no soft shadows, no blur. Shading is hard-edged shapes only.
+- Thick, even lines in navy #0e1238.
+- Use ONLY these exact colours: #0e1238 #1b2563 #2b5690 #4d88c0 #98bfe2 #f4e5bf #f6f1e6 #e6b43f #85600a #1f7074 #aa4a3a #7a4a2a #4c6b58. Skin, crab and cat are built only from #7a4a2a, #aa4a3a, #85600a, #e6b43f. No other hue at all.
+- Eyes must be clear, simple shapes with a visible lid line.
+
+1. attached image 1 (humpback): circle colour #0e1238. the long pectoral fin stays clearly separate from the body, raised at the side Save exactly at: design/generated/v2/avatars/c/humpback.png
+2. attached image 2 (whale-shark): circle colour #1b2563.  Save exactly at: design/generated/v2/avatars/c/whale-shark.png
+3. attached image 3 (fish): circle colour #1f7074. keep the dark sunglasses Save exactly at: design/generated/v2/avatars/c/fish.png
+4. attached image 4 (gull): circle colour #aa4a3a. one wing visible at the lower side Save exactly at: design/generated/v2/avatars/c/gull.png

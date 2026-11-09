@@ -87,6 +87,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await staff.getByLabel('کد کارت مهمان').fill(code)
   await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
   await expect(staff.getByRole('img', { name: `چهره ${name}` })).toBeVisible() // the cashier checks the person, not a code that changes
+  await expect(staff.getByRole('img', { name: `چهره ${name}` })).toHaveAttribute('src', /\/brand\/avatars\//)
   await axe(staff)
   await staff.getByLabel('مبلغ سفارش (تومان)').fill('۳۲۹۰۰۰')
   await expect(staff.locator('#points-earned')).toHaveText('۳۲ امتیاز')
@@ -182,8 +183,10 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await guest.getByRole('button', { name: 'برگردون' }).click()
   await expect(guest.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
   await axe(guest)
-  await guest.getByRole('button', { name: 'کرک' }).click()
-  await expect(guest.getByRole('button', { name: 'کرک' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(guest.getByRole('group', { name: 'چهره کارت' }).getByRole('button')).toHaveCount(13) // the twelve characters and one's own photo
+  await expect(guest.getByRole('button', { name: 'کرک' })).toHaveCount(0) // no more menu items as faces
+  await guest.getByRole('button', { name: 'گربه' }).click()
+  await expect(guest.getByRole('button', { name: 'گربه' })).toHaveAttribute('aria-pressed', 'true')
   await expect(guest.getByText('چهره‌ات عوض شد.')).toBeVisible()
   await guest.getByLabel('پیامک خبرهای آبی را می‌خواهم').check()
   await expect(guest.getByText('ذخیره شد.')).toBeVisible()

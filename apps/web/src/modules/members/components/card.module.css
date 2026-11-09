@@ -19,7 +19,8 @@
   box-shadow: 0 0 0 2px var(--abi-900);
   transition: transform 160ms var(--ease-light);
 }
-.headStamp img[data-photo] {
+.headStamp img[data-photo],
+.headStamp img[data-char] {
   object-fit: cover;
 }
 .emptyStamp {

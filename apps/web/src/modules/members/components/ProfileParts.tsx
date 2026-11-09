@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { closeIcon } from '@/modules/menu/components/popFold'
+import { CharacterFace } from './CharacterFace'
 import pop from '@/modules/menu/components/popups.module.css'
 import { fa } from './memberDates'
 import s from './profile.module.css'
@@ -58,10 +59,11 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
   )
 }
 
-export function Face({ src, photo, size = 64 }: { src: string; photo: boolean; size?: number }) {
+/** A guest's face: their own photo, or the character they chose (`motion` says how much it moves). */
+export function Face({ photo, character, motion = 'idle', size = 64 }: { photo: string | null; character: string; motion?: 'idle' | 'full'; size?: number }) {
   return (
     <span className={s.face} style={{ '--face': `${size}px` } as React.CSSProperties}>
-      <img src={src} alt="" width={size} height={size} data-photo={photo ? '' : undefined} />
+      {photo ? <img src={photo} alt="" width={size} height={size} data-photo="" /> : <CharacterFace slug={character} motion={motion} size={size} />}
     </span>
   )
 }

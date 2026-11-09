@@ -71,6 +71,12 @@ function CodeSheet({ pass, onClose }: { pass: Pass; onClose: () => void }) {
   )
 }
 
+/** How much of the way to the next rank the points have come: the same number the sentence says. */
+export const pointsShare = (card: MemberCard) => {
+  const points = card.path.steps.find((x) => x.kind === 'points')
+  return points ? Math.min(1, points.value / points.target) : 1
+}
+
 /** Where the guest stands, in one sentence anyone can read. */
 function sentence(card: MemberCard): string {
   const st = card.standing
@@ -108,12 +114,12 @@ export function Hero({ member, card, moment }: { member: MemberView; card: Membe
               </span>{' '}
               امتیاز
             </b>
-            <Track value={st.next?.fraction ?? 1} from={moment.from} />
+            <Track value={pointsShare(card)} from={moment.from} />
           </div>
         ) : (
           <>
             <p className={`display ${s.line}`}>{sentence(card)}</p>
-            {st.next && <Track value={st.next.fraction} label={`راه تا ${RANKS[st.next.tier]!.name}`} />}
+            {st.next && <Track value={pointsShare(card)} label={`راه تا ${RANKS[st.next.tier]!.name}`} />}
           </>
         )}
       </div>

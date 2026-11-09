@@ -456,6 +456,13 @@ html:not([data-keys]) :focus-visible {
   padding-inline: 1.7em;
   --depth: 5px;
 }
+/* a key inside a row of words: the same key at the small end, still a full tap target */
+.btn--small {
+  --depth: 3px;
+  padding: 0.25em 1em 0.3em;
+  font-size: var(--step--1);
+}
+
 /* a round key with only an icon (the gramophone's and the music player's keys, the crate's
    arrows): any colour above, its size from --btn-size (44px by default) */
 .btn--round {

@@ -6,7 +6,7 @@ import { Skel } from '@/ui/Skeleton'
 import type { MemberCard } from '../card'
 import { RANKS } from '../ranks'
 import { Ceremony } from './Ceremony'
-import { Hero, type Moment } from './Hero'
+import { Hero, pointsShare, type Moment } from './Hero'
 import { useProfileToast } from './ProfileParts'
 import { TabActivity } from './TabActivity'
 import { TabCard } from './TabCard'
@@ -150,7 +150,7 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
   }, [initial, read])
 
   usePulse(Boolean(card) && (wide || tab === 'card'), (l) => {
-    const before = cardRef.current?.standing.next?.fraction ?? 0
+    const before = cardRef.current ? pointsShare(cardRef.current) : 0
     void read().then((fresh) => {
       if (!fresh) return
       if (l.undone) return say('یک مهر برگشت خورد.')

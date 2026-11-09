@@ -190,9 +190,10 @@ describe('dates a guest reads', () => {
 describe('the road to the next rank', () => {
   const st = { held: 50, next: { tier: 1, left: 50, fraction: 0.5 } }
   const none = { weeks: 0, voice: 0, games: 0, profile: 0 }
-  it('counts points and every measurable mission, and leaves out what cannot be measured', () => {
+  it('reports the points alone while a rank is ahead, and counts the measurable missions apart', () => {
     const p = pathOf(st, r, DEFAULT_MISSIONS, { ...none, profile: 1 })
-    expect(p.percent).toBe(30) // (0.5 + 0 + 0 + 0 + 1) / 5
+    expect(p.percent).toBe(50) // 50 of the 100 that lift a card to مد; missions lift no rank
+    expect(p.tasks).toEqual({ done: 1, all: 4 })
     expect(p.steps.find((s) => s.kind === 'invite')).toMatchObject({ soon: true, done: false })
   })
   it('puts what can be done now first and what is done last', () => {

@@ -67,31 +67,38 @@ function Path({ card, onSettings }: { card: MemberCard; onSettings: () => void }
                 {i === nowAt && <span className={s.nowTag}>قدم بعدی</span>}
                 <b>{stepTitle(step, card)}</b>
                 {line && <small>{line}</small>}
-                {!step.done && !step.soon && step.target > 1 && <Track value={step.value / step.target} />}
               </div>
               <div className={s.stepEnd}>
                 {step.soon ? <span className="eyebrow-chip">به‌زودی</span> : step.reward && <span className="eyebrow-chip">{step.reward}</span>}
                 {!step.done && step.kind === 'voice' && (
-                  <Link href="/voices/record" className="btn btn--ghost">
+                  <Link href="/voices/record" className="btn btn--ghost btn--small">
                     بگذار
                   </Link>
                 )}
                 {!step.done && step.kind === 'games' && (
-                  <Link href="/games" className="btn btn--ghost">
+                  <Link href="/games" className="btn btn--ghost btn--small">
                     برو
                   </Link>
                 )}
                 {!step.done && step.kind === 'profile' && (
-                  <button type="button" className="btn btn--ghost" onClick={onSettings}>
+                  <button type="button" className="btn btn--ghost btn--small" onClick={onSettings}>
                     انتخاب
                   </button>
                 )}
               </div>
+              {!step.done && !step.soon && step.target > 1 && (
+                <div className={s.stepTrack}>
+                  <Track value={step.value / step.target} />
+                </div>
+              )}
             </li>
           )
         })}
       </ol>
-      <p className={s.meta}>رتبه با امتیاز بالا می‌رود. کارهای دیگر جایزه دارند.</p>
+      <p className={s.meta}>
+        {to ? `درصد بالا فقط از امتیاز است، چون رتبه با امتیاز بالا می‌رود. ` : ''}
+        کارهای دیگر جایزه دارند{path.tasks.all ? ` و ${toFaDigits(path.tasks.done)} از ${toFaDigits(path.tasks.all)} را انجام داده‌ای` : ''}.
+      </p>
     </Section>
   )
 }

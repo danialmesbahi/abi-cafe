@@ -276,7 +276,10 @@ export interface PathStep {
 export interface RankPath {
   /** the next rank by points, when there is one */
   to: number | null
+  /** how far along: the points alone while a rank is ahead, since only points lift a rank */
   percent: number
+  /** the extra things, done and shown (the ones that can be measured) */
+  tasks: { done: number; all: number }
   /** what to do now comes first, what is done comes last */
   steps: PathStep[]
 }
@@ -293,14 +296,16 @@ export function pathOf(st: Pick<Standing, 'next' | 'held'>, rules: CardRules, mi
       const value = soon ? 0 : Math.min(facts[m.kind as keyof MissionFacts], m.target)
       return { kind: m.kind, value, target: m.target, done: !soon && value >= m.target, label: m.label, reward: m.reward, soon }
     })
-  const counted = [...(points ? [points] : []), ...tasks.filter((t) => !t.soon)]
-  const percent = counted.length ? Math.round((counted.reduce((sum, t) => sum + Math.min(1, t.value / t.target), 0) / counted.length) * 100) : 0
+  const measured = tasks.filter((t) => !t.soon)
+  const taskShare = measured.length ? measured.reduce((sum, t) => sum + Math.min(1, t.value / t.target), 0) / measured.length : 0
+  const percent = Math.round((points ? Math.min(1, points.value / points.target) : taskShare) * 100)
   // something the guest can do right now goes first; a visit-bound step after it
   const now = (t: PathStep) => (t.kind === 'voice' || t.kind === 'games' || t.kind === 'profile' ? 0 : 1)
   const open = tasks.filter((t) => !t.done && !t.soon).sort((a, b) => now(a) - now(b))
   return {
     to: st.next?.tier ?? null,
     percent,
+    tasks: { done: measured.filter((t) => t.done).length, all: measured.length },
     steps: [...open.slice(0, 1), ...(points ? [points] : []), ...open.slice(1), ...tasks.filter((t) => t.soon), ...tasks.filter((t) => t.done)],
   }
 }

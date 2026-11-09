@@ -55,7 +55,7 @@ export function Goal({ card }: { card: MemberCard }) {
 /** The first visit: what this card is for, in three steps, instead of a page of zeroes. */
 export function Teach({ card }: { card: MemberCard }) {
   const steps = [
-    { title: 'کد را سر صندوق نشان بده', line: 'همین شش رقم کنار کارتت، یا QR آن.' },
+    { title: 'کد را سر صندوق نشان بده', line: 'همین کد کنار کارتت، یا QR آن.' },
     { title: 'امتیاز بگیر', line: `هر ${fa(card.rules.tomansPerPoint)} تومان خرید، یک امتیاز.` },
     { title: 'کارتت بالا می‌رود', line: `با ${card.ladder[1]?.line.replace('از ', '') ?? ''}، کارتت مد می‌شود.` },
   ]

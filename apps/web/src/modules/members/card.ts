@@ -1,12 +1,14 @@
 import 'server-only'
-import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
+import { createHmac, timingSafeEqual } from 'crypto'
 import { sql } from '@payloadcms/db-postgres'
 import QRCode from 'qrcode'
+import { cardQrPayload } from '@abi/contracts/members'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { getPayloadClient } from '@/lib/payload'
 import { formatNumber } from '@/lib/persian'
+import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
-import { passCode, passMatches, passSecondsLeft, passWindow } from './pass'
+import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
 import { RANKS, addDays, cleanRules, dealSeats, keepOf, monthStatus, paceOf, seatWindow, standingOf, visitsOf, type CardRules, type Keep, type Line, type Standing } from './ranks'
 
 /**
@@ -19,9 +21,18 @@ type Row = Record<string, unknown>
 type Drizzle = { execute: (q: unknown) => Promise<{ rows: Row[] }> }
 type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; day: string; createdAt: string; staff?: unknown; reverses?: unknown; reversedBy?: unknown }
 
-export const newCodeSecret = () => randomBytes(24).toString('base64url')
-
 const isTaken = (e: unknown, field: string) => (e as { data?: { errors?: { path?: string }[] } })?.data?.errors?.some((x) => x.path === field) ?? false
+
+/** Make something that takes a fresh card code; if another card drew the same one, draw again. */
+export async function withCardCode<T>(make: (c: ReturnType<typeof issueCardCode>) => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await make(issueCardCode())
+    } catch (e) {
+      if (attempt >= 4 || !isTaken(e, 'codeKey')) throw e
+    }
+  }
+}
 
 /** Make something that needs the next member number; if another phone took it first, take the one after. */
 export async function withNumber<T>(make: (no: number) => Promise<T>): Promise<T> {
@@ -136,17 +147,20 @@ export interface MemberCard {
   rhythm: string[]
   /** the rank the guest was last shown (a higher or lower one now gets its moment) */
   seen: number
+  /** the card's own code, ready before anything else is on the page */
+  pass: Pass
 }
 
-type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null }
+type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null }
 
 async function cardFields(memberId: number): Promise<CardFields> {
   const payload = await getPayloadClient()
   const doc = (await payload.findByID({ collection: 'members', id: memberId, depth: 0, overrideAccess: true })) as unknown as CardFields
-  if (doc.memberNo && doc.codeSecret) return doc
-  // a card made before numbers existed (the migration fills these on the server; a dev database has pushed schema)
-  const data = (no: number) => ({ memberNo: doc.memberNo ?? no, codeSecret: doc.codeSecret ?? newCodeSecret() })
-  return (await withNumber((no) => payload.update({ collection: 'members', id: memberId, data: data(no), depth: 0, overrideAccess: true }))) as unknown as CardFields
+  if (doc.memberNo && doc.codeKey && openCardCode(doc.codeSecret)) return doc
+  // a card made before numbers and codes existed (the migrations fill these on the server; a dev database has pushed schema)
+  return (await withNumber((no) =>
+    withCardCode(({ codeKey, codeSecret }) => payload.update({ collection: 'members', id: memberId, data: { memberNo: doc.memberNo ?? no, codeKey, codeSecret }, depth: 0, overrideAccess: true })),
+  )) as unknown as CardFields
 }
 
 const lineView = (d: LedgerDoc, staff: Map<number, string>): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt, day: d.day, staff: typeof d.staff === 'number' ? (staff.get(d.staff) ?? null) : null })
@@ -250,35 +264,40 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     months: monthsOf(live),
     rhythm: [...new Set(orders.filter((l) => l.points > 0 && l.day > addDays(today, -91)).map((l) => l.day))],
     seen: fields.seenTier ?? 0,
+    pass: await passOf(openCardCode(fields.codeSecret)!),
   }
 }
 
-/** What the card's back shows right now: this minute's code, as digits and as a QR. */
+/** The code as a card shows it: the digits, and a QR of them. */
 export interface Pass {
   code: string
   qr: string
-  secondsLeft: number
 }
 
+async function passOf(code: string): Promise<Pass> {
+  const qr = await QRCode.toString(cardQrPayload(SITE_URL, code), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1b2563', light: '#0000' } })
+  return { code, qr }
+}
+
+/** The code of one card, for whoever has to print it. */
 export async function passFor(memberId: number): Promise<Pass> {
-  const { codeSecret } = await cardFields(memberId)
-  const now = Date.now()
-  const code = passCode(SECRET, codeSecret!, passWindow(now))
-  const qr = await QRCode.toString(code, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1b2563', light: '#0000' } })
-  return { code, qr, secondsLeft: passSecondsLeft(now) }
+  return passOf(openCardCode((await cardFields(memberId)).codeSecret)!)
 }
 
-export type Found = { kind: 'one'; id: number } | { kind: 'none' } | { kind: 'clash' }
-
-/** Whose card shows this code right now? Two cards can draw the same six digits: then ask for the next minute's. */
-export async function findByPass(code: string): Promise<Found> {
+/** Whose card carries this code? */
+export async function findByCode(code: string): Promise<number | null> {
   const payload = await getPayloadClient()
-  const db = (payload.db as unknown as { drizzle: Drizzle }).drizzle
-  const { rows } = await db.execute(sql`select id, code_secret from members where status = 'active' and code_secret is not null`)
-  const now = Date.now()
-  const hits = rows.filter((r) => passMatches(SECRET, String(r.code_secret), code, now))
-  if (!hits.length) return { kind: 'none' }
-  return hits.length > 1 ? { kind: 'clash' } : { kind: 'one', id: Number(hits[0]!.id) }
+  const { docs } = await payload.find({ collection: 'members', where: { codeKey: { equals: cardCodeKey(code) } }, limit: 1, pagination: false, depth: 0, overrideAccess: true })
+  return (docs[0]?.id as number | undefined) ?? null
+}
+
+/**
+ * A lost card: a fresh code, and the old one stops working at once (a printed card has to be
+ * printed again). With `staff`, the collection's field rules decide; without, it is the guest's own.
+ */
+export async function renewCode(memberId: number, staff?: Parameters<Awaited<ReturnType<typeof getPayloadClient>>['update']>[0]['user']): Promise<void> {
+  const payload = await getPayloadClient()
+  await withCardCode(({ codeKey, codeSecret }) => payload.update({ collection: 'members', id: memberId, data: { codeKey, codeSecret }, depth: 0, ...(staff ? { user: staff, overrideAccess: false } : { overrideAccess: true }) }))
 }
 
 /** The cashier found the card: this says so for a few minutes, so a slow bill doesn't outlive the code. */

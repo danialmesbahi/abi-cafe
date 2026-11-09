@@ -96,10 +96,11 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
   )
 }
 
-export function TabSettings({ member, card, toast, onSaved, onOut }: { member: MemberView; card: MemberCard; toast: Toast; onSaved: (m: MemberView) => void; onOut: () => void }) {
+export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: { member: MemberView; card: MemberCard; toast: Toast; onSaved: (m: MemberView) => void; onOut: () => void; onRenewed: () => void }) {
   const [marketing, setMarketing] = useState(card.marketing)
   const [cropping, setCropping] = useState<File | null>(null)
   const [tearing, setTearing] = useState(false)
+  const [renewing, setRenewing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [outBad, setOutBad] = useState(false)
   const stopCrop = useCallback(() => setCropping(null), [])
@@ -137,6 +138,15 @@ export function TabSettings({ member, card, toast, onSaved, onOut }: { member: M
       setMarketing(!on)
       toast.fail('نشد. دوباره امتحان کن.')
     }
+  }
+  async function renew() {
+    setBusy(true)
+    const res = await fetch('/api/public/members/renew', { method: 'POST' }).catch(() => null)
+    setBusy(false)
+    if (!res?.ok) return toast.fail('نشد. دوباره امتحان کن.')
+    setRenewing(false)
+    onRenewed()
+    toast.say('کد تازه ساخته شد. کد قبلی دیگر کار نمی‌کند.')
   }
   async function leave(how: 'out' | 'tear') {
     setBusy(true)
@@ -202,6 +212,28 @@ export function TabSettings({ member, card, toast, onSaved, onOut }: { member: M
               </button>
             </div>
           </div>
+        </Section>
+        <Section title="کارت گم شده؟">
+          {renewing ? (
+            <div className="notice" role="group" aria-label="کد تازه">
+              <p>کد فعلی همین حالا از کار می‌افتد و اگر کارت چاپی داری باید دوباره چاپ شود.</p>
+              <div className={s.keys}>
+                <button type="button" className="btn" disabled={busy} onClick={() => void renew()}>
+                  بله، کد تازه بساز
+                </button>
+                <button type="button" className="btn btn--ghost" onClick={() => setRenewing(false)}>
+                  نه، بماند
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className={s.meta}>کد کارتت ثابت است. اگر کسی به آن دست پیدا کرد، یک کد تازه بساز.</p>
+              <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setRenewing(true)}>
+                کد تازه بساز
+              </button>
+            </>
+          )}
         </Section>
         <Section title="پاک کردن حساب">
           {tearing ? (

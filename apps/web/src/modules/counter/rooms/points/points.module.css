@@ -147,12 +147,66 @@
   gap: 2px;
   min-width: 0;
 }
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 479.98px) {
+  .person {
+    justify-content: center;
+    text-align: start;
+  }
+}
+.face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cream-soft);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.face img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+.face img[data-photo] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .name {
   margin: 0;
   color: var(--cream);
-  font-size: 1.35rem;
+  font-size: 1.75rem;
   font-weight: 800;
+  line-height: 1.35;
   overflow-wrap: anywhere;
+}
+.rank {
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.renew {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  color: var(--cream);
+  font-size: 0.875rem;
+}
+.renew p {
+  margin: 0;
+  line-height: 1.8;
 }
 .meta {
   margin: 0;
@@ -427,6 +481,26 @@
 .prints small {
   color: var(--c-label);
   font-size: 0.75rem;
+}
+.prints .printCode {
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: start;
+}
+.printQr {
+  flex: none;
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin-inline-start: auto;
+  padding: 5px;
+  border-radius: 8px;
+  background: #fff;
+}
+.printQr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .rules {

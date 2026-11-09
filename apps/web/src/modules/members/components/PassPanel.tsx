@@ -1,9 +1,8 @@
 'use client'
 
-import { PASS_WINDOW_S, type MemberView } from '@abi/contracts/members'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import type { MemberView } from '@abi/contracts/members'
+import { useEffect, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { Skel } from '@/ui/Skeleton'
 import type { MemberCard, Pass } from '../card'
 import { RANKS } from '../ranks'
 import { CardFront } from './CardFront'
@@ -17,54 +16,6 @@ export interface Moment {
   points: number
   /** where the line stood before this stamp */
   from: number
-}
-
-/** This minute's code, read while it is on screen and renewed as each minute turns. */
-function usePass(on: boolean) {
-  const [pass, setPass] = useState<Pass | null>(null)
-  const [left, setLeft] = useState(PASS_WINDOW_S)
-  const [failed, setFailed] = useState(false)
-  const [tries, setTries] = useState(0)
-  const due = useRef(0)
-  useEffect(() => {
-    if (!on) return
-    let dead = false
-    async function pull() {
-      try {
-        const res = await fetch('/api/public/members/pass', { cache: 'no-store' })
-        if (dead) return
-        if (!res.ok) throw new Error('pass')
-        const p = (await res.json()) as Pass
-        due.current = Date.now() + p.secondsLeft * 1000
-        setPass(p)
-        setLeft(p.secondsLeft)
-        setFailed(false)
-      } catch {
-        if (dead) return
-        due.current = Date.now() + 5000
-        setFailed(true)
-      }
-    }
-    void pull()
-    const timer = window.setInterval(() => {
-      const n = Math.max(0, Math.ceil((due.current - Date.now()) / 1000))
-      setLeft(n)
-      if (n <= 0 && due.current) {
-        due.current = Date.now() + 5000 // until the answer lands
-        void pull()
-      }
-    }, 1000)
-    const back = () => {
-      if (document.visibilityState === 'visible') void pull()
-    }
-    document.addEventListener('visibilitychange', back)
-    return () => {
-      dead = true
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', back)
-    }
-  }, [on, tries])
-  return { pass, left, failed, retry: useCallback(() => setTries((t) => t + 1), []) }
 }
 
 /** Keeps the screen on while the code is up, where the phone allows it. */
@@ -99,37 +50,23 @@ function useWake(on: boolean) {
   return held
 }
 
-function Ring({ left }: { left: number }) {
-  const r = 19
-  const round = 2 * Math.PI * r
-  return (
-    <span className={s.ring} data-low={left <= 10 || undefined} aria-hidden="true">
-      <svg viewBox="0 0 44 44" width="44" height="44">
-        <circle cx="22" cy="22" r={r} className={s.ringBack} />
-        <circle cx="22" cy="22" r={r} className={s.ringNow} strokeDasharray={round} strokeDashoffset={round * (1 - left / PASS_WINDOW_S)} />
-      </svg>
-      <b className="num">{toFaDigits(left)}</b>
-    </span>
-  )
-}
+const QR = ({ pass }: { pass: Pass }) => <span className={s.qrArt} dangerouslySetInnerHTML={{ __html: pass.qr }} />
 
-const QR = ({ pass }: { pass: Pass | null }) => (pass ? <span className={s.qrArt} dangerouslySetInnerHTML={{ __html: pass.qr }} /> : <Skel kind="block" className={s.qrWait} />)
-
-/** «۴۸۲ ۹۱۷»: three and three, so a cashier can read it off in one breath. */
+/** «۴۸۲۹ ۱۷۳۶»: four and four, so a cashier can read it off in one breath. */
 function Digits({ code }: { code: string }) {
   return (
     <span className={`num ${s.digits}`} dir="ltr" data-pass-code={code}>
       <span className="sr-only">{[...code].map((d) => toFaDigits(d)).join(' ')}</span>
-      <span aria-hidden="true">{toFaDigits(code.slice(0, 3))}</span>
-      <span aria-hidden="true">{toFaDigits(code.slice(3))}</span>
+      <span aria-hidden="true">{toFaDigits(code.slice(0, 4))}</span>
+      <span aria-hidden="true">{toFaDigits(code.slice(4))}</span>
     </span>
   )
 }
 
-/** The card, and the slip under it with the code for the till: the first thing on the page, always ready. */
+/** The card, and the slip under it with its permanent code for the till: the first thing on the page, always ready. */
 export function PassPanel({ member, card, on, moment }: { member: MemberView; card: MemberCard; on: boolean; moment: Moment | null }) {
   const [flipped, setFlipped] = useState(false)
-  const { pass, left, failed, retry } = usePass(on)
+  const { pass } = card
   const wake = useWake(on)
   const st = card.standing
   useEffect(() => {
@@ -152,7 +89,7 @@ export function PassPanel({ member, card, on, moment }: { member: MemberView; ca
                   </span>
                   <span className={s.backSide}>
                     <span className={s.label}>کد صندوق</span>
-                    {pass ? <Digits code={pass.code} /> : <Skel kind="line" className={s.digitsWait} />}
+                    <Digits code={pass.code} />
                   </span>
                 </>
               )}
@@ -174,21 +111,9 @@ export function PassPanel({ member, card, on, moment }: { member: MemberView; ca
           <div className={s.slipWords}>
             <div className={s.slipHead}>
               <span className={s.label}>کد صندوق</span>
-              {pass && !failed && <Ring left={left} />}
             </div>
-            {failed && !pass ? (
-              <div className={s.slipFail}>
-                <p>کد نیامد. اینترنتت را ببین.</p>
-                <button type="button" className="btn btn--ghost" onClick={retry}>
-                  دوباره
-                </button>
-              </div>
-            ) : pass ? (
-              <Digits code={pass.code} />
-            ) : (
-              <Skel kind="line" className={s.digitsWait} />
-            )}
-            {(pass || !failed) && <p className={s.hint}>{wake ? 'به صندوق نشانش بده. تا این صفحه باز است گوشی خاموش نمی‌شود.' : 'به صندوق نشانش بده. هر دقیقه عوض می‌شود.'}</p>}
+            <Digits code={pass.code} />
+            <p className={s.hint}>{wake ? 'به صندوق نشانش بده. تا این صفحه باز است گوشی خاموش نمی‌شود.' : 'به صندوق نشانش بده. این کد ثابت است و مال کارت توست.'}</p>
           </div>
         </div>
         {moment && (

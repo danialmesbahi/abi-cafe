@@ -46,7 +46,14 @@ async function getCard(page: Page, name: string) {
 async function readCode(page: Page) {
   // the code is on the page already: nothing to press at the till
   const digits = page.locator('[data-pass-code]').first()
-  await expect(digits).toHaveAttribute('data-pass-code', /^\d{6}$/, { timeout: 15_000 })
+  await expect(digits).toHaveAttribute('data-pass-code', /^\d{8}$/, { timeout: 15_000 })
+  return (await digits.getAttribute('data-pass-code'))!
+}
+
+/** After a new code: the page has read the card again. */
+async function readCodeWhenNot(page: Page, old: string) {
+  const digits = page.locator('[data-pass-code]').first()
+  await expect(digits).not.toHaveAttribute('data-pass-code', old, { timeout: 15_000 })
   return (await digits.getAttribute('data-pass-code'))!
 }
 
@@ -75,10 +82,11 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await signInStaff(staff)
   await staff.goto('/counter/points', { waitUntil: 'load' })
   await axe(staff)
-  await staff.getByLabel('کد کارت مهمان').fill('000000')
+  await staff.getByLabel('کد کارت مهمان').fill('00000000')
   await expect(staff.getByRole('alert').first()).toContainText(/کد|کارت/)
   await staff.getByLabel('کد کارت مهمان').fill(code)
   await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
+  await expect(staff.getByRole('img', { name: `چهره ${name}` })).toBeVisible() // the cashier checks the person, not a code that changes
   await axe(staff)
   await staff.getByLabel('مبلغ سفارش (تومان)').fill('۳۲۹۰۰۰')
   await expect(staff.locator('#points-earned')).toHaveText('۳۲ امتیاز')
@@ -116,6 +124,9 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
 
   // the print request reaches the room, and leaves it when done
   await staff.reload({ waitUntil: 'load' })
+  // what goes on the card's back is in the request
+  const faCode = (c: string) => `${c.slice(0, 4)} ${c.slice(4)}`.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!)
+  await expect(staff.getByRole('region', { name: 'درخواست کارت چاپی' })).toContainText(faCode(code))
   await staff.getByRole('button', { name: `چاپ کارت ${name} انجام شد` }).click()
   await expect(staff.getByRole('button', { name: `چاپ کارت ${name} انجام شد` })).toHaveCount(0)
 
@@ -179,6 +190,26 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await guest.reload({ waitUntil: 'load' })
   await expect(guest.getByLabel('پیامک خبرهای آبی را می‌خواهم')).toBeChecked()
 
+  // a lost card: a new code from the guest, then from the till; each time the old one stops working
+  await guest.getByRole('button', { name: 'کد تازه بساز', exact: true }).click()
+  await axe(guest)
+  await guest.getByRole('button', { name: 'بله، کد تازه بساز' }).click()
+  await expect(guest.getByText('کد تازه ساخته شد.', { exact: false })).toBeVisible()
+  await tab(guest, 'کارت').click()
+  const second = await readCodeWhenNot(guest, code)
+  await staff.goto('/counter/points', { waitUntil: 'load' })
+  await staff.getByLabel('کد کارت مهمان').fill(code)
+  await expect(staff.getByRole('alert').first()).toContainText('نخورد')
+  await staff.getByLabel('کد کارت مهمان').fill(second)
+  await expect(staff.getByRole('heading', { name })).toBeVisible({ timeout: 15_000 })
+  await staff.getByRole('button', { name: 'کارت گم شده؟ کد تازه بساز' }).click()
+  await axe(staff)
+  await staff.getByRole('button', { name: 'بله، کد تازه بساز' }).click()
+  await expect(staff.getByRole('status')).toContainText('عوض شد')
+  await staff.getByLabel('کد کارت مهمان').fill(second)
+  await expect(staff.getByRole('alert').first()).toContainText('نخورد')
+  await tab(guest, 'تنظیمات').click()
+
   await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
   await guest.getByRole('button', { name: 'نه، بماند' }).click()
   await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
@@ -208,8 +239,9 @@ test('nothing of a card can be reached around it', async () => {
   expect((await anon.get('/api/member-points')).status()).toBe(403)
   expect((await anon.post('/api/member-points', { data: { member: 1, points: 999, reason: 'gift' } })).status()).toBe(403)
   expect((await anon.get('/api/member-print-requests')).status()).toBe(403)
-  for (const path of ['/api/public/members/pass', '/api/public/members/ledger']) expect((await anon.get(path)).status()).toBe(401)
+  for (const path of ['/api/public/members/pulse', '/api/public/members/ledger']) expect((await anon.get(path)).status()).toBe(401)
   expect((await anon.post('/api/public/members/print')).status()).toBe(401)
+  expect((await anon.post('/api/public/members/renew')).status()).toBe(401)
   expect((await anon.patch('/api/public/members/me', { data: { marketing: true } })).status()).toBe(401)
   await anon.dispose()
 })

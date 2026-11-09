@@ -1,18 +1,23 @@
 'use server'
 
-import { normalizePassCode, parseToman } from '@abi/contracts/members'
+import { avatarSrc } from '@abi/contracts/games'
+import { normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
 import { formatNumber, toFaDigits } from '@/lib/persian'
 import { rateLimit } from '@/lib/security'
 import { tehranDate } from '@/lib/tehran'
-import { findByPass, openGrant, signGrant, standingFor } from '@/modules/members/card'
+import { findByCode, openGrant, renewCode, signGrant, standingFor } from '@/modules/members/card'
 import { DEFAULT_RULES, RANKS, memberNoLabel, rulesProblem, type CardRules } from '@/modules/members/ranks'
+import { photoUrl, type PhotoDoc } from '@/modules/members/server'
 import { actor, logRoom, say, type Done } from '../server'
 
 export interface FoundCard {
   grant: string
   name: string
+  /** the face to check against the person at the till */
+  face: string
+  isPhoto: boolean
   no: number | null
   tier: number
   seat: number | null
@@ -23,33 +28,32 @@ export interface FoundCard {
   rate: number
 }
 
-type MemberDoc = { id: number; name?: string | null; memberNo?: number | null; status?: string | null }
+type MemberDoc = { id: number; name?: string | null; memberNo?: number | null; status?: string | null; avatar?: string | null; photo?: PhotoDoc }
 
 async function cardOf(id: number): Promise<MemberDoc | null> {
   const payload = await getPayloadClient()
-  const m = (await payload.findByID({ collection: 'members', id, depth: 0, overrideAccess: true }).catch(() => null)) as MemberDoc | null
+  const m = (await payload.findByID({ collection: 'members', id, depth: 1, overrideAccess: true }).catch(() => null)) as MemberDoc | null
   return m?.status === 'active' ? m : null
 }
 
-/** The cashier reads a code off a guest's phone: whose card is it, and where does it stand? */
+/** The cashier reads a code off a guest's phone or printed card: whose card is it, and where does it stand? */
 export async function findCardAction(raw: string): Promise<Done<{ card: FoundCard }>> {
   try {
     const me = await actor('points')
-    // six digits are few: a till may look up a card every couple of seconds, not walk the numbers
+    // a till may look up a card every couple of seconds, not walk the numbers
     if (!rateLimit(`points-find:${me.id}`, 30, 60_000).ok) return { ok: false, error: 'کمی صبر کن و دوباره امتحان کن.' }
-    const code = normalizePassCode(String(raw ?? ''))
-    if (!code) return { ok: false, error: 'کد کارت شش رقم است.' }
-    const hit = await findByPass(code)
-    if (hit.kind === 'clash') return { ok: false, error: 'این کد با کارت دیگری یکی شد. یک دقیقه بعد با کد تازه امتحان کن.' }
-    if (hit.kind === 'none') return { ok: false, error: 'این کد به کارتی نخورد. شاید وقتش گذشته؛ کد تازه را بخوان.' }
-    const m = await cardOf(hit.id)
+    const code = normalizeCardCode(String(raw ?? ''))
+    if (!code) return { ok: false, error: 'کد کارت هشت رقم است.' }
+    const id = await findByCode(code)
+    if (id === null) return { ok: false, error: 'این کد به کارتی نخورد. شاید کارت کد تازه گرفته.' }
+    const m = await cardOf(id)
     if (!m) return { ok: false, error: 'این کارت بسته شده.' }
     const { standing, rules, docs } = await standingFor(m.id)
     const day = tehranDate()
     const today = docs.filter((d) => d.day === day && d.reason === 'order' && !d.reversedBy).length
     return {
       ok: true,
-      card: { grant: signGrant(m.id), name: m.name || 'بی‌نام', no: m.memberNo ?? null, tier: standing.tier, seat: standing.seat, seats: rules.nahangSeats, held: standing.held, today, cap: rules.dailyStamps, rate: rules.tomansPerPoint },
+      card: { grant: signGrant(m.id), name: m.name || 'بی‌نام', face: photoUrl(m.photo) ?? avatarSrc(m.avatar ?? ''), isPhoto: Boolean(photoUrl(m.photo)), no: m.memberNo ?? null, tier: standing.tier, seat: standing.seat, seats: rules.nahangSeats, held: standing.held, today, cap: rules.dailyStamps, rate: rules.tomansPerPoint },
     }
   } catch (e) {
     return { ok: false, error: say(e) }
@@ -63,7 +67,7 @@ export async function stampAction(grant: string, rawAmount: string): Promise<Don
   try {
     const me = await actor('points')
     const memberId = openGrant(grant)
-    if (!memberId) return { ok: false, error: 'وقت این کارت گذشت. کد تازه را بخوان.' }
+    if (!memberId) return { ok: false, error: 'وقت این کارت گذشت. کد را دوباره بخوان.' }
     const amount = parseToman(String(rawAmount ?? ''))
     if (!amount) return { ok: false, error: 'مبلغ سفارش را بنویس.' }
     const m = await cardOf(memberId)
@@ -108,6 +112,23 @@ export async function undoStampAction(id: number): Promise<Done> {
     const payload = await getPayloadClient()
     await payload.create({ collection: 'member-points', data: { reverses: id, reason: 'correction' } as never, user: me, overrideAccess: false, depth: 0 })
     await logRoom('points', `برگشت مهر شماره ${toFaDigits(id)}`, me)
+    revalidatePath('/counter/points')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+/** A card reported lost: a new code for it, the old one (and any printed copy) stops working. */
+export async function renewCardAction(grant: string): Promise<Done> {
+  try {
+    const me = await actor('points')
+    const memberId = openGrant(grant)
+    if (!memberId) return { ok: false, error: 'وقت این کارت گذشت. کد را دوباره بخوان.' }
+    const m = await cardOf(memberId)
+    if (!m) return { ok: false, error: 'این کارت بسته شده.' }
+    await renewCode(memberId, me)
+    await logRoom('points', `کد تازه برای کارت ${memberNoLabel(m.memberNo ?? 0)}`, me)
     revalidatePath('/counter/points')
     return { ok: true }
   } catch (e) {

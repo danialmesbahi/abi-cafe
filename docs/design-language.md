@@ -676,7 +676,7 @@ Four materials, each with one job and one share of a screen:
 - **«امتیاز»** (`rooms/points/PointsRoom.tsx`): laid out like «امروز». The side that stays put is
   the day's receipts on a brass spike (one rod through a punched hole in every night box, its point
   on top, its foot below; an undone receipt stays, struck through). Beside it the desk: one big
-  night field for the card's six digits with a camera key; once found, the member's real card
+  night field for the card's eight digits with a camera key; once found, the guest's face and name set large to check against the person, and the member's real card
   (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
   points live, the one cream key «مهرش کن». A rubber stamp comes down on the card, then the desk
   clears for the next guest. «قواعد کارت آبی» is a night sheet, only for the «تنظیمات» key.
@@ -685,8 +685,8 @@ Four materials, each with one job and one share of a screen:
   card and its code, then the tab. From 1024px two columns inside `.wrap`: a held side panel (about 380px, sticky under the header
   and following its state) with who, the card and the code on every tab, and the tabs beside it. The tabs (کارت، امتیاز، فعالیت،
   تنظیمات; `?tab=`, roving arrows, the last tab remembered) are the menu's own: a `.signboard` holding a navy track with a cream key
-  standing on it, held under the header. **The code is always up**: a white slip under the card (QR, six Persian digits three and
-  three, a ring for the minute that turns red for its last ten seconds, Wake Lock while it shows). The card's art keeps its logo top
+  standing on it, held under the header. **The code is always up**: a white slip under the card (QR, eight Persian digits four and
+  four, Wake Lock while it shows). It is the card's permanent code, the one printed on its back. The card's art keeps its logo top
   right and medallion top left, the words low on the right in container units (`CardFront`); a tap turns it to a large QR, each face
   hiding itself halfway through the turn since Safari ignores `backface-visibility` in a button. **The stamp's moment**
   (`PassPanel`): while the code is up the page asks `/members/pulse` every few seconds; the counter's own rubber stamp comes down on

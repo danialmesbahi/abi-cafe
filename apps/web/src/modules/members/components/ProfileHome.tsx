@@ -275,7 +275,7 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
               {tab === 'card' && <TabCard card={card} rank={rank} seenMore={() => go('points')} onDropRead={dropped ? seen : null} />}
               {tab === 'points' && <TabPoints card={card} rank={rank} />}
               {tab === 'activity' && <TabActivity card={card} />}
-              {tab === 'settings' && <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} />}
+              {tab === 'settings' && <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />}
             </>
           )}
         </div>

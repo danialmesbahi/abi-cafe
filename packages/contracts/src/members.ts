@@ -39,14 +39,22 @@ export const localMobile = (m: string) => `0${m}`
 /** `912…` → `۰۹۱۲ ••• ۴۵۶۷`-shaped (Latin digits here; the UI turns them Persian). */
 export const maskMobile = (m: string) => `0${m.slice(0, 3)} ••• ${m.slice(-4)}`
 
-/** The code the cashier reads off a card: six digits, a new one every minute. */
-export const PASS_CODE_LENGTH = 6
-export const PASS_WINDOW_S = 60
+/** The code the cashier reads off a card: eight digits that stay with it, so it can be printed on the card's back. */
+export const CARD_CODE_LENGTH = 8
 
-/** Persian or Latin digits in, the card's six Latin digits out (or null). */
-export function normalizePassCode(raw: string): string | null {
-  const d = latinDigits(raw).replace(/[\s\-]/g, '')
-  return new RegExp(`^\\d{${PASS_CODE_LENGTH}}$`).test(d) ? d : null
+/**
+ * What the QR holds: the site's sign-in page, with the code after `#` (a fragment never reaches a
+ * server or a log), so a phone that scans a card opens the café, not a string of digits. No phone, no name.
+ */
+export const cardQrPayload = (site: string, code: string) => `${site}/me#c=${code}`
+
+/** Typed digits (Persian or Latin, spaced or not) or a scanned QR in, the card's Latin digits out (or null). */
+export function normalizeCardCode(raw: string): string | null {
+  const text = latinDigits(raw)
+  const scanned = new RegExp(`#c=(\\d{${CARD_CODE_LENGTH}})$`).exec(text.trim())
+  if (scanned) return scanned[1]!
+  const d = text.replace(/[\s\-]/g, '')
+  return new RegExp(`^\\d{${CARD_CODE_LENGTH}}$`).test(d) ? d : null
 }
 
 /** An order's amount as typed (۳۲۰٬۰۰۰، 320,000، ۳۲۰ ۰۰۰) → tomans, or null when it is not a whole number. */

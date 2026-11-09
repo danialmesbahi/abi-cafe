@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
-import { passCode, passMatches, passSecondsLeft, passWindow } from '@/modules/members/pass'
+import { cardCodeKey, issueCardCode, newCardCode, openCardCode, sealCardCode } from '@/modules/members/cardCode'
 import { DEFAULT_RULES, NAHANG, addDays, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
-import { normalizePassCode, parseToman } from '@abi/contracts/members'
+import { cardQrPayload, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { relDay, weeksOf } from '@/modules/members/components/memberDates'
 
 const r = DEFAULT_RULES
@@ -130,29 +130,32 @@ describe('how often the guest comes', () => {
   })
 })
 
-describe('the code that changes every minute', () => {
-  const t = 1_800_000_000_000
-  it('is six digits and differs by card and by minute', () => {
-    const a = passCode('k', 's1', passWindow(t))
-    expect(a).toMatch(/^\d{6}$/)
-    expect(a).not.toBe(passCode('k', 's2', passWindow(t)))
-    expect(a).not.toBe(passCode('k', 's1', passWindow(t) + 1))
-    expect(a).not.toBe(passCode('other-key', 's1', passWindow(t)))
+describe('the code that stays with a card', () => {
+  it('is eight random digits', () => {
+    expect(newCardCode()).toMatch(/^\d{8}$/)
+    expect(new Set(Array.from({ length: 50 }, newCardCode)).size).toBeGreaterThan(45)
   })
-  it('is good a minute either side and no further', () => {
-    const c = passCode('k', 's', passWindow(t))
-    expect(passMatches('k', 's', c, t)).toBe(true)
-    expect(passMatches('k', 's', c, t + 60_000)).toBe(true)
-    expect(passMatches('k', 's', c, t - 60_000)).toBe(true)
-    expect(passMatches('k', 's', c, t + 120_000)).toBe(false)
+  it('is found by its key and read only through its seal', () => {
+    const { code, codeKey, codeSecret } = issueCardCode()
+    expect(codeKey).toBe(cardCodeKey(code))
+    expect(codeKey).not.toContain(code)
+    expect(codeSecret).not.toContain(code)
+    expect(openCardCode(codeSecret)).toBe(code)
   })
-  it('counts down the minute', () => {
-    expect(passSecondsLeft(60_000)).toBe(60)
-    expect(passSecondsLeft(119_000)).toBe(1)
+  it('refuses a damaged seal and a value from before codes were permanent', () => {
+    const sealed = sealCardCode('12345678')
+    expect(openCardCode(`${sealed.slice(0, -2)}xx`)).toBeNull()
+    expect(openCardCode('Qk9hcmQtc2VjcmV0LWZyb20tYmVmb3Jl')).toBeNull()
+    expect(openCardCode(null)).toBeNull()
   })
-  it('reads Persian digits from the cashier', () => {
-    expect(normalizePassCode('۱۲۳ ۴۵۶')).toBe('123456')
-    expect(normalizePassCode('12345')).toBeNull()
+  it('reads what a cashier types and what a camera sees', () => {
+    expect(normalizeCardCode('۱۲۳۴ ۵۶۷۸')).toBe('12345678')
+    expect(normalizeCardCode(cardQrPayload('https://example.com', '12345678'))).toBe('12345678')
+    expect(normalizeCardCode('1234567')).toBeNull()
+    expect(normalizeCardCode('https://example.com/menu')).toBeNull()
+  })
+  it('puts no phone and no name in the QR', () => {
+    expect(cardQrPayload('https://example.com', '12345678')).toBe('https://example.com/me#c=12345678')
   })
 })
 

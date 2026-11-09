@@ -114,12 +114,6 @@
   width: 100%;
   height: 100%;
 }
-.qrWait {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--r-1);
-}
 .slipWords {
   display: grid;
   gap: 0.25rem;
@@ -131,7 +125,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s0);
-  min-height: 44px;
 }
 .label {
   color: var(--fg-muted);
@@ -142,14 +135,10 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.4em;
-  font-size: clamp(1.9rem, 12cqw, 2.4rem);
+  font-size: clamp(1.45rem, 9.5cqw, 2.15rem);
   font-weight: 900;
   line-height: 1.15;
   white-space: nowrap;
-}
-.digitsWait {
-  display: block;
-  height: 2.4rem;
 }
 .hint {
   margin: 0;
@@ -157,51 +146,6 @@
   font-size: 0.8rem;
   line-height: 1.7;
 }
-.slipFail {
-  display: grid;
-  gap: var(--s0);
-  justify-items: start;
-}
-.slipFail p {
-  margin: 0;
-  font-size: var(--step--1);
-  font-weight: 700;
-}
-
-/* the minute, running out */
-.ring {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-}
-.ring svg {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-.ring circle {
-  fill: none;
-  stroke-width: 3;
-}
-.ringBack {
-  stroke: var(--rule);
-}
-.ringNow {
-  stroke: var(--abi-600);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1s linear;
-}
-.ring[data-low] .ringNow {
-  stroke: var(--red);
-}
-.ring b {
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
 /* the stamp lands */
 .cardSpot[data-stamped] .flipInner {
   animation: thud 320ms var(--ease-stamp);
@@ -301,7 +245,6 @@
   .flipInner,
   .flipFace,
   .flipBack,
-  .ringNow,
   .riteCard[data-turned] .riteInner {
     transition: none;
   }

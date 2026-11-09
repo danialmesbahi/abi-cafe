@@ -1,6 +1,6 @@
 'use client'
 
-import { normalizePassCode } from '@abi/contracts/members'
+import { normalizeCardCode } from '@abi/contracts/members'
 import { useEffect, useRef, useState } from 'react'
 import { Sheet } from '../kit'
 import styles from './points.module.css'
@@ -34,7 +34,7 @@ export function Scanner({ onCode, onClose }: { onCode: (code: string) => void; o
             canvas.height = v.videoHeight * scale
             ctx.drawImage(v, 0, 0, canvas.width, canvas.height)
             const seen = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts: 'dontInvert' })
-            const code = seen && normalizePassCode(seen.data)
+            const code = seen && normalizeCardCode(seen.data)
             if (code) return done.current(code)
           }
           timer = window.setTimeout(tick, 180)

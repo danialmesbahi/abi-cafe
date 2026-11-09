@@ -71,7 +71,7 @@ function Step({ at, title, children }: { at: 0 | 1 | 2; title: string; children:
             <i className={`display ${s.teachNo}`} aria-hidden="true">۱</i>
             <span className={s.rowText}>
               <b>کد را سر صندوق نشان بده</b>
-              <small>هر دقیقه یک کد تازه روی کارتت.</small>
+              <small>کد کارتت همیشه همان است.</small>
             </span>
           </li>
           <li>

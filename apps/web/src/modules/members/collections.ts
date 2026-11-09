@@ -57,9 +57,10 @@ export const Members: CollectionConfig = {
     { name: 'staffNote', type: 'textarea', maxLength: 500, label: { fa: 'یادداشت کارکنان', en: 'Staff note' } },
     // «عضو ۰۰۷»: handed out in order when the card is made
     { name: 'memberNo', type: 'number', unique: true, index: true, label: { fa: 'شماره عضویت', en: 'Member no.' }, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
-    // the card's own key to the code that changes every minute (./pass.ts); nobody ever reads it
-    { name: 'codeSecret', type: 'text', admin: { hidden: true }, access: { read: () => false, create: () => false, update: () => false } },
-    // a printed plastic card will carry one static code of its own (not issued yet)
+    // the card's permanent code (./cardCode.ts): found only by its HMAC and kept sealed, like the phone number. Only «امتیاز» can issue a new one.
+    { name: 'codeKey', type: 'text', unique: true, index: true, admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
+    { name: 'codeSecret', type: 'text', admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
+    // unused: a printed card carries the card's own code (above)
     { name: 'printedCode', type: 'text', unique: true, index: true, label: { fa: 'کد کارت چاپی', en: 'Printed card code' }, admin: { readOnly: true }, access: { create: () => false, update: () => false } },
   ],
 }

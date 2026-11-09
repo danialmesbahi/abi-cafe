@@ -15,7 +15,7 @@ import {
 import { isAvatar } from '@abi/contracts/games'
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
-import { newCodeSecret, withNumber } from './card'
+import { renewCode, withCardCode, withNumber } from './card'
 import { showsCodeOnScreen, smsDriver } from './sms'
 
 /**
@@ -99,10 +99,10 @@ export async function requestCode(mobile: string): Promise<CodeResult> {
 
 /* ------------------------------------------------------------------- cards */
 
-type PhotoDoc = { url?: string | null; sizes?: { face?: { url?: string | null } } } | number | null | undefined
+export type PhotoDoc = { url?: string | null; sizes?: { face?: { url?: string | null } } } | number | null | undefined
 type MemberDoc = { id: number; name?: string | null; avatar?: string | null; photo?: PhotoDoc; status?: string | null; createdAt: string }
 
-const photoUrl = (p: PhotoDoc) => (p && typeof p === 'object' ? (p.sizes?.face?.url ?? p.url ?? null) : null)
+export const photoUrl = (p: PhotoDoc) => (p && typeof p === 'object' ? (p.sizes?.face?.url ?? p.url ?? null) : null)
 const viewOf = (m: MemberDoc): MemberView => ({
   name: m.name ?? '',
   avatar: isAvatar(m.avatar) ? m.avatar : 'cappuccino',
@@ -166,13 +166,16 @@ export async function verifyCode(mobile: string, code: string, userAgent: string
   if (member?.status === 'blocked') return { ok: false, error: 'blocked' }
   if (!member) {
     member = await withNumber(
-      async (memberNo) =>
-        (await payload.create({
-          collection: 'members',
-          data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now, memberNo, codeSecret: newCodeSecret() },
-          overrideAccess: true,
-          depth: 1,
-        })) as MemberDoc,
+      (memberNo) =>
+        withCardCode(
+          async ({ codeKey, codeSecret }) =>
+            (await payload.create({
+              collection: 'members',
+              data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now, memberNo, codeKey, codeSecret },
+              overrideAccess: true,
+              depth: 1,
+            })) as MemberDoc,
+        ),
     )
   } else {
     await payload.update({ collection: 'members', id: member.id, data: { lastSeenAt: now }, overrideAccess: true, depth: 0 })
@@ -258,6 +261,13 @@ export async function setMarketing(memberId: number, on: boolean): Promise<void>
 }
 
 /** Ask for a printed card; asking again while one waits changes nothing. */
+/** The guest reports their card lost: a new code at once, and a line in the log (never the code itself). */
+export async function renewOwnCode(memberId: number): Promise<void> {
+  await renewCode(memberId)
+  const payload = await getPayloadClient()
+  await payload.create({ collection: 'audit-log', overrideAccess: true, data: { action: 'points', collectionSlug: 'members', docId: String(memberId), summary: 'مهمان برای کارتش کد تازه ساخت', actorId: `member:${memberId}`, actorName: 'خود مهمان' } }).catch(() => undefined)
+}
+
 /** The guest has seen where their card stands now: its moment is not shown again. */
 export async function markRankSeen(memberId: number, tier: number): Promise<void> {
   const payload = await getPayloadClient()

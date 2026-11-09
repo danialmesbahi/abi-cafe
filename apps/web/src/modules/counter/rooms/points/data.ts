@@ -2,7 +2,7 @@ import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { tehranDate } from '@/lib/tehran'
 import { holds } from '@/modules/identity/keys'
-import { loadRules } from '@/modules/members/card'
+import { loadRules, passFor, type Pass } from '@/modules/members/card'
 import type { CardRules } from '@/modules/members/ranks'
 import type { Staff } from '../../session'
 
@@ -20,7 +20,7 @@ export interface PointsBoard {
   stamps: Stamp[]
   rules: CardRules
   /** guests waiting for a printed card */
-  prints: { id: number; name: string; no: number | null; at: string }[]
+  prints: { id: number; name: string; no: number | null; at: string; pass: Pass | null }[]
   /** may this person change «قواعد کارت آبی»? */
   canRule: boolean
 }
@@ -47,9 +47,12 @@ export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
     const m = d.member && typeof d.member === 'object' ? d.member : null
     return { id: d.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, amount: d.orderAmount ?? 0, points: d.points, at: d.createdAt, undone: Boolean(d.reversedBy) }
   })
-  const prints = asked.docs.map((p) => {
-    const m = p.member && typeof p.member === 'object' ? p.member : null
-    return { id: p.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, at: p.createdAt }
-  })
+  // what goes on the card's back
+  const prints = await Promise.all(
+    asked.docs.map(async (p) => {
+      const m = p.member && typeof p.member === 'object' ? p.member : null
+      return { id: p.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, at: p.createdAt, pass: m ? await passFor(m.id) : null }
+    }),
+  )
   return { stamps, rules, prints, canRule: holds(staff, 'settings') }
 }

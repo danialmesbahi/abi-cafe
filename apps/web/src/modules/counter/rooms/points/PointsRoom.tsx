@@ -1,6 +1,6 @@
 'use client'
 
-import { PASS_CODE_LENGTH, normalizePassCode, parseToman } from '@abi/contracts/members'
+import { CARD_CODE_LENGTH, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
@@ -8,10 +8,13 @@ import { CardFront } from '@/modules/members/components/CardFront'
 import { RANKS, memberNoLabel, pointsFor, type CardRules } from '@/modules/members/ranks'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { findCardAction, printDoneAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
+import { findCardAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
 import { Scanner } from './Scanner'
 import styles from './points.module.css'
+
+/** «۴۸۲۹ ۱۷۳۶»: four and four, the way it is printed. */
+const grouped = (code: string) => `${toFaDigits(code.slice(0, 4))} ${toFaDigits(code.slice(4))}`
 
 const clock = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tehran' })
 
@@ -35,6 +38,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
   const [scanning, setScanning] = useState(false)
   const [canScan, setCanScan] = useState(false)
   const [ruling, setRuling] = useState(false)
+  const [renewing, setRenewing] = useState(false)
   const codeRef = useRef<HTMLInputElement>(null)
   const amountRef = useRef<HTMLInputElement>(null)
   const looking = useRef('')
@@ -47,7 +51,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
   const full = card ? card.today >= card.cap : false
 
   async function look(raw: string) {
-    const c = normalizePassCode(raw)
+    const c = normalizeCardCode(raw)
     if (!c || looking.current === c) return
     looking.current = c
     setBusy(true)
@@ -72,7 +76,19 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
     setAmount('')
     setError(null)
     setStruck(false)
+    setRenewing(false)
     requestAnimationFrame(() => codeRef.current?.focus())
+  }
+
+  async function renew() {
+    if (!card || busy) return
+    setBusy(true)
+    const r = await renewCardAction(card.grant)
+    setBusy(false)
+    if (!r.ok) return setError(r.error)
+    toast.say(`کد کارت ${card.name} عوض شد. کد قبلی و کارت چاپی‌اش دیگر کار نمی‌کند.`)
+    reset()
+    start(() => router.refresh())
   }
 
   async function stamp(e: React.FormEvent) {
@@ -129,14 +145,14 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 autoComplete="off"
                 dir="ltr"
                 autoFocus
-                maxLength={PASS_CODE_LENGTH + 2}
-                placeholder="۰۰۰۰۰۰"
+                maxLength={CARD_CODE_LENGTH + 2}
+                placeholder="۰۰۰۰ ۰۰۰۰"
                 value={toFaDigits(code)}
                 disabled={busy}
                 onChange={(e) => {
                   setCode(e.target.value)
                   setError(null)
-                  if (normalizePassCode(e.target.value)) void look(e.target.value)
+                  if (normalizeCardCode(e.target.value)) void look(e.target.value)
                 }}
                 aria-describedby="points-error"
               />
@@ -151,7 +167,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
             <p id="points-error" className={styles.error} role="alert">
               {error}
             </p>
-            <p className={styles.hint}>کد شش‌رقمی پشت کارت مهمان است و هر دقیقه عوض می‌شود.</p>
+            <p className={styles.hint}>کد هشت‌رقمی زیر کارت مهمان در گوشی‌اش است، یا پشت کارت چاپی.</p>
           </form>
         ) : (
           <form className={styles.bill} onSubmit={stamp} noValidate>
@@ -165,11 +181,20 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 )}
               </div>
               <div className={styles.whoText}>
-                <h2 className={styles.name}>{card.name}</h2>
-                <p className={styles.meta}>
-                  {card.no != null && <>عضو {toFaDigits(memberNoLabel(card.no))} • </>}
-                  {RANKS[card.tier]?.name}
-                </p>
+                <div className={styles.person}>
+                  <span className={styles.face}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={card.face} alt={`چهره ${card.name}`} width={84} height={84} data-photo={card.isPhoto || undefined} />
+                  </span>
+                  <div>
+                    <h2 className={styles.name}>{card.name}</h2>
+                    <p className={styles.rank}>
+                      {RANKS[card.tier]?.name}
+                      {card.no != null && <> • عضو {toFaDigits(memberNoLabel(card.no))}</>}
+                    </p>
+                  </div>
+                </div>
+                <p className={styles.meta}>قبل از مهر، اسم و چهره را با خود مهمان بسنج.</p>
                 <p className={styles.meta}>{faNum(card.held)} امتیاز در بازه</p>
                 <div className={styles.pips} role="img" aria-label={`امروز ${faNum(card.today)} از ${faNum(card.cap)} مهر`}>
                   {Array.from({ length: card.cap }, (_, i) => (
@@ -213,6 +238,23 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 کارت دیگر
               </button>
             </div>
+            {renewing ? (
+              <div className={styles.renew} role="group" aria-label="کد تازه">
+                <p>کد فعلی همین حالا از کار می‌افتد و اگر کارت چاپی دارد باید دوباره چاپ شود.</p>
+                <div className={styles.keys}>
+                  <button className={styles.otherKey} type="button" disabled={busy} onClick={() => void renew()}>
+                    بله، کد تازه بساز
+                  </button>
+                  <button className={styles.otherKey} type="button" onClick={() => setRenewing(false)}>
+                    نه
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className={styles.rulesKey} onClick={() => setRenewing(true)}>
+                کارت گم شده؟ کد تازه بساز
+              </button>
+            )}
           </form>
         )}
         {board.canRule && (
@@ -264,7 +306,13 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                   <span>
                     <b>{p.name}</b>
                     {p.no != null && <small>عضو {toFaDigits(memberNoLabel(p.no))}</small>}
+                    {p.pass && (
+                      <b className={styles.printCode} dir="ltr">
+                        {grouped(p.pass.code)}
+                      </b>
+                    )}
                   </span>
+                  {p.pass && <i className={styles.printQr} aria-hidden="true" dangerouslySetInnerHTML={{ __html: p.pass.qr }} />}
                   <button
                     type="button"
                     className={styles.slipUndo}

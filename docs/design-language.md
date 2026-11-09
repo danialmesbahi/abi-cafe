@@ -2,7 +2,7 @@
 
 Blue is the protagonist. The café is literally called "blue": the sky of its own
 illustration, the cobalt of its ceiling light frames and the indigo of its logo. Cream,
-a warm reading paper (`--paper` #f6f1e6, the page on every screen, with white cards standing
+a white with a breath of the blue («صدف آبی», `--paper` #f8fafc, the page on every screen, with white cards standing
 out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 
 ## Where it comes from (the café's own DNA)
@@ -48,7 +48,7 @@ Four materials, each with one job and one share of a screen:
 
 | Material | Share | Job | Tokens |
 |---|---|---|---|
-| Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (the one warm off-white for faces, bars, ghost keys), `--cream`, `--sand` |
+| Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (#fbfcfe, despite the old name the one off-white for faces, bars, ghost keys), `--cream`, `--sand` |
 | Blue | ~30% | the café itself | `--abi-900` ink for words and lines, `--abi-700`/`--abi-600` frames and links, sky fields and the menu's cards |
 | Saffron | ~8% | warmth and light | `--saffron` as a fill or a dot (never text: 1.9:1), `--brass` when it has to be words |
 | The phone's red | ~2% | time and voice only | `--red`/`--red-ink`: «الان», «فقط این فصل» and the last days, the «ویژه» stamp, leaving a voice, errors |

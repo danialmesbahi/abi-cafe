@@ -31,7 +31,7 @@ export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
 export const viewport: Viewport = {
   // the pages' own paper (--paper), so a phone's bars and the page are one colour, as on a desktop
-  themeColor: '#f6f1e6',
+  themeColor: '#f8fafc',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

@@ -100,7 +100,7 @@
   padding: var(--s3) var(--s2) var(--s4);
   border: 1.5px solid var(--rule);
   border-radius: 28px;
-  background: #fffaf0;
+  background: var(--bg-raised);
   text-align: center;
 }
 .doorTicket {
@@ -239,7 +239,7 @@
   padding: 0.8rem 1rem;
   border: 1.5px solid var(--rule);
   border-radius: 26px;
-  background: #fffaf0;
+  background: var(--bg-raised);
 }
 .meAvatar {
   flex: none;
@@ -390,7 +390,7 @@
 }
 .guest[data-status='playing'] {
   cursor: default;
-  background: #fbf7ee;
+  background: var(--sand);
 }
 .guest[data-status='playing'] img {
   opacity: 0.6;
@@ -447,11 +447,11 @@
   padding: 0;
   border: 0;
   border-radius: 28px;
-  background: #fffaf0;
+  background: var(--bg-raised);
   color: var(--abi-900);
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 5px #fffaf0,
+    inset 0 0 0 5px var(--bg-raised),
     inset 0 0 0 6px rgb(27 37 99 / 0.3);
 }
 @media (min-width: 700px) {

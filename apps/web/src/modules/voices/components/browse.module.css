@@ -167,7 +167,7 @@
   outline-offset: 2px;
 }
 .row[data-on] {
-  background: #fff4dc;
+  background: var(--abi-100);
 }
 
 /* the cover: the guest's photo, printed navy on cream; or their tape, in its colour */

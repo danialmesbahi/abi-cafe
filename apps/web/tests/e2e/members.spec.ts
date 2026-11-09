@@ -134,6 +134,7 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   // the manager writes the road's rewards in the room, and the guest reads them
   await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
   const rulesSheet = staff.getByRole('dialog', { name: 'قواعد کارت آبی' })
+  await rulesSheet.getByRole('button', { name: 'توفان' }).click()
   const reward = rulesSheet.getByRole('group', { name: 'یک صدا بگذار' }).getByLabel('جایزه')
   await reward.fill('جایزه آزمایشی')
   await axe(staff)
@@ -143,9 +144,16 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await expect(guest.getByRole('region', { name: 'راه تا توفان' })).toContainText('جایزه آزمایشی')
   await staff.reload({ waitUntil: 'load' })
   await staff.getByRole('button', { name: 'قواعد کارت آبی' }).click()
+  await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('button', { name: 'توفان' }).click()
   await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('group', { name: 'یک صدا بگذار' }).getByLabel('جایزه').fill('جایزه')
   await staff.getByRole('dialog', { name: 'قواعد کارت آبی' }).getByRole('button', { name: 'ذخیره' }).click()
   await expect(staff.getByRole('status')).toContainText('قواعد ذخیره شد')
+
+  // the till can see what still stands between this card and its next rank
+  await staff.getByLabel('کد کارت مهمان').fill(code)
+  await expect(staff.getByText('برای رسیدن به توفان هنوز مانده:')).toBeVisible({ timeout: 15_000 })
+  await expect(staff.getByText('یک صدا بگذار')).toBeVisible()
+  await staff.getByRole('button', { name: 'کارت دیگر' }).click()
 
   // the print request reaches the room, and leaves it when done
   await staff.reload({ waitUntil: 'load' })

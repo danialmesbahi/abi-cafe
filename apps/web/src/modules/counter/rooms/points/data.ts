@@ -3,7 +3,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { tehranDate } from '@/lib/tehran'
 import { holds } from '@/modules/identity/keys'
 import { loadMissions, loadRules, passFor, type Pass } from '@/modules/members/card'
-import type { CardRules, Mission } from '@/modules/members/ranks'
+import type { CardRules, MissionsByRank } from '@/modules/members/ranks'
 import type { Staff } from '../../session'
 
 export interface Stamp {
@@ -19,7 +19,7 @@ export interface Stamp {
 export interface PointsBoard {
   stamps: Stamp[]
   rules: CardRules
-  missions: Mission[]
+  missions: MissionsByRank
   /** guests waiting for a printed card */
   prints: { id: number; name: string; no: number | null; at: string; pass: Pass | null }[]
   /** may this person change «قواعد کارت آبی»? */

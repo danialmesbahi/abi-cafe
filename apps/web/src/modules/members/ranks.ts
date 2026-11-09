@@ -169,9 +169,11 @@ export interface Standing {
 /** How close «you will drop» has to be before it is worth saying. */
 export const WARN_DAYS = 14
 
-export function standingOf(all: readonly Line[], rules: CardRules, today: string, seat: number | null = null): Standing {
+/** `unlocked`: the highest rank whose missions are done; points beyond it wait. */
+export function standingOf(all: readonly Line[], rules: CardRules, today: string, dealt: number | null = null, unlocked: number = NAHANG): Standing {
   const lines = all.filter((l) => l.day <= today)
-  const tier = earnedTier(lines, rules, today)
+  const tier = Math.min(earnedTier(lines, rules, today), unlocked)
+  const seat = unlocked >= NAHANG ? dealt : null
   const held = pointsInWindow(lines, rules, today)
   const total = lines.reduce((s, l) => s + l.points, 0)
   const first = firstOfNextMonth(today)
@@ -222,9 +224,11 @@ export function keepOf(all: readonly Line[], rules: CardRules, standing: Pick<St
 }
 
 /**
- * The things a guest can do on the way to the next rank, beside earning points. They carry a reward
- * (a placeholder until the manager writes it) and never lift a rank: ranks stay the ledger's alone.
- * Surveys are anonymous, so they can never be one. `invite` cannot be measured yet and says «به‌زودی».
+ * A rank asks for more than points: both its line and its own missions (written per rank in
+ * «قواعد کارت آبی»). A rank whose missions are done stays open for good, even if a streak later
+ * lapses, so a card never loses a rank for this; what is open is kept on the member
+ * (`unlockedTier`), raised the next time the card is read. Surveys are anonymous, so they can
+ * never be a mission. `invite` cannot be counted yet: it shows as «به‌زودی» and never blocks.
  */
 export const MISSION_KINDS = ['weeks', 'voice', 'games', 'profile', 'invite'] as const
 export type MissionKind = (typeof MISSION_KINDS)[number]
@@ -235,30 +239,48 @@ export interface Mission {
   reward: string
   on: boolean
 }
-export const DEFAULT_MISSIONS: Mission[] = [
-  { kind: 'weeks', label: 'چند هفته پشت‌سرهم سر بزن', target: 4, reward: 'جایزه', on: true },
-  { kind: 'voice', label: 'یک صدا بگذار', target: 1, reward: 'جایزه', on: true },
-  { kind: 'games', label: 'با کارتت بازی کن', target: 3, reward: 'جایزه', on: true },
-  { kind: 'profile', label: 'چهره کارتت را انتخاب کن', target: 1, reward: 'جایزه', on: true },
-  { kind: 'invite', label: 'یک دوست بیاور', target: 1, reward: 'جایزه', on: true },
-]
-const MEASURED: readonly MissionKind[] = ['weeks', 'voice', 'games', 'profile']
+/** rank (1 مد … 4 نهنگ) → its missions */
+export type MissionsByRank = Record<number, Mission[]>
+export type MissionFacts = Record<'weeks' | 'voice' | 'games' | 'profile', number>
 
-/** Whatever is stored, as the five known missions in their own order (anything broken takes its default). */
-export function cleanMissions(raw: unknown): Mission[] {
-  const list = Array.isArray(raw) ? (raw as Partial<Mission>[]) : []
-  return DEFAULT_MISSIONS.map((d) => {
-    const m = list.find((x) => x?.kind === d.kind)
-    if (!m) return d
-    const target = Number(m.target)
-    return {
-      kind: d.kind,
-      label: typeof m.label === 'string' && m.label.trim() ? m.label.trim().slice(0, 60) : d.label,
-      target: Number.isInteger(target) && target >= 1 && target <= 99 ? target : d.target,
-      reward: typeof m.reward === 'string' && m.reward.trim() ? m.reward.trim().slice(0, 40) : d.reward,
-      on: typeof m.on === 'boolean' ? m.on : d.on,
-    }
-  })
+const MISSION_LABEL: Record<MissionKind, string> = { weeks: 'چند هفته پشت‌سرهم سر بزن', voice: 'یک صدا بگذار', games: 'با کارتت بازی کن', profile: 'چهره کارتت را انتخاب کن', invite: 'یک دوست بیاور' }
+const MEASURED: readonly MissionKind[] = ['weeks', 'voice', 'games', 'profile']
+const row = (kind: MissionKind, target: number): Mission => ({ kind, label: MISSION_LABEL[kind], target: Math.max(1, target), reward: 'جایزه', on: target > 0 })
+/** Proposals only, until the manager writes the real ones; 0 is off. */
+const plan = (weeks: number, voice: number, games: number, profile: number, invite: number) => [row('weeks', weeks), row('voice', voice), row('games', games), row('profile', profile), row('invite', invite)]
+export const DEFAULT_MISSIONS: MissionsByRank = { 1: plan(0, 0, 0, 1, 0), 2: plan(2, 1, 0, 1, 1), 3: plan(4, 1, 3, 1, 1), 4: plan(8, 2, 5, 1, 1) }
+
+/** Whatever is stored, as the five known missions of each rank (anything broken takes its default). */
+export function cleanMissions(raw: unknown): MissionsByRank {
+  const stored = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, Partial<Mission>[]>) : {}
+  const out: MissionsByRank = {}
+  for (const tier of [1, 2, 3, 4]) {
+    const list = Array.isArray(stored[tier]) ? stored[tier] : []
+    out[tier] = DEFAULT_MISSIONS[tier]!.map((d) => {
+      const m = list.find((x) => x?.kind === d.kind)
+      if (!m) return d
+      const target = Number(m.target)
+      return {
+        kind: d.kind,
+        label: typeof m.label === 'string' && m.label.trim() ? m.label.trim().slice(0, 60) : d.label,
+        target: Number.isInteger(target) && target >= 1 && target <= 99 ? target : d.target,
+        reward: typeof m.reward === 'string' && m.reward.trim() ? m.reward.trim().slice(0, 40) : d.reward,
+        on: typeof m.on === 'boolean' ? m.on : d.on,
+      }
+    })
+  }
+  return out
+}
+
+const counted = (m: Mission) => m.on && MEASURED.includes(m.kind)
+/** The missions that still stand between a card and this rank. «به‌زودی» never does. */
+export const blockingMissions = (list: readonly Mission[] | undefined, facts: MissionFacts) => (list ?? []).filter((m) => counted(m) && facts[m.kind as keyof MissionFacts] < m.target)
+
+/** The highest rank whose missions are done, climbing one rank at a time from what is already open. */
+export function unlockedNow(stored: number, missions: MissionsByRank, facts: MissionFacts): number {
+  let tier = stored
+  while (tier < NAHANG && !blockingMissions(missions[tier + 1], facts).length) tier++
+  return tier
 }
 
 export interface PathStep {
@@ -269,44 +291,40 @@ export interface PathStep {
   /** written by the manager, only for missions */
   label: string | null
   reward: string | null
-  /** cannot be measured yet: shown, not counted */
+  /** cannot be counted yet: shown, not needed */
   soon: boolean
 }
 
 export interface RankPath {
-  /** the next rank by points, when there is one */
+  /** the next rank, when there is one */
   to: number | null
-  /** how far along: the points alone while a rank is ahead, since only points lift a rank */
+  /** how far along: points and missions together, each step weighing the same */
   percent: number
-  /** the extra things, done and shown (the ones that can be measured) */
-  tasks: { done: number; all: number }
   /** what to do now comes first, what is done comes last */
   steps: PathStep[]
 }
 
-export type MissionFacts = Record<'weeks' | 'voice' | 'games' | 'profile', number>
-
-/** The road to the next rank: the points first in weight, then what the guest can do today. */
-export function pathOf(st: Pick<Standing, 'next' | 'held'>, rules: CardRules, missions: readonly Mission[], facts: MissionFacts): RankPath {
-  const points: PathStep | null = st.next ? { kind: 'points', value: st.held, target: lineOf(rules, st.next.tier), done: false, label: null, reward: null, soon: false } : null
+/** The road to rank `to`: its points (when it has a line) and its missions. `open`: its missions were done earlier. */
+export function pathOf(st: Pick<Standing, 'next' | 'held'>, rules: CardRules, to: number | null, missions: readonly Mission[], facts: MissionFacts, open = false): RankPath {
+  if (to === null) return { to: null, percent: 100, steps: [] }
+  const line = st.next ? lineOf(rules, st.next.tier) : 0
+  const points: PathStep | null = st.next ? { kind: 'points', value: st.held, target: line, done: st.held >= line, label: null, reward: null, soon: false } : null
   const tasks = missions
     .filter((m) => m.on)
     .map((m): PathStep => {
       const soon = !MEASURED.includes(m.kind)
-      const value = soon ? 0 : Math.min(facts[m.kind as keyof MissionFacts], m.target)
+      const value = soon ? 0 : open ? m.target : Math.min(facts[m.kind as keyof MissionFacts], m.target)
       return { kind: m.kind, value, target: m.target, done: !soon && value >= m.target, label: m.label, reward: m.reward, soon }
     })
-  const measured = tasks.filter((t) => !t.soon)
-  const taskShare = measured.length ? measured.reduce((sum, t) => sum + Math.min(1, t.value / t.target), 0) / measured.length : 0
-  const percent = Math.round((points ? Math.min(1, points.value / points.target) : taskShare) * 100)
+  const needed = [...(points ? [points] : []), ...tasks.filter((t) => !t.soon)]
+  const percent = needed.length ? Math.round((needed.reduce((sum, t) => sum + Math.min(1, t.value / t.target), 0) / needed.length) * 100) : 100
   // something the guest can do right now goes first; a visit-bound step after it
   const now = (t: PathStep) => (t.kind === 'voice' || t.kind === 'games' || t.kind === 'profile' ? 0 : 1)
-  const open = tasks.filter((t) => !t.done && !t.soon).sort((a, b) => now(a) - now(b))
+  const waiting = tasks.filter((t) => !t.done && !t.soon).sort((a, b) => now(a) - now(b))
   return {
-    to: st.next?.tier ?? null,
+    to,
     percent,
-    tasks: { done: measured.filter((t) => t.done).length, all: measured.length },
-    steps: [...open.slice(0, 1), ...(points ? [points] : []), ...open.slice(1), ...tasks.filter((t) => t.soon), ...tasks.filter((t) => t.done)],
+    steps: [...waiting.slice(0, 1), ...(points && !points.done ? [points] : []), ...waiting.slice(1), ...tasks.filter((t) => t.soon), ...(points?.done ? [points] : []), ...tasks.filter((t) => t.done)],
   }
 }
 
@@ -319,7 +337,7 @@ export function riskOf(keep: Keep, today: string): { level: 'low' | 'medium' | '
 }
 
 /** Every day the card changed rank, for the guest's timeline. */
-export function rankEvents(all: readonly Line[], rules: CardRules, today: string): { day: string; tier: number; was: number }[] {
+export function rankEvents(all: readonly Line[], rules: CardRules, today: string, unlocked: number = NAHANG): { day: string; tier: number; was: number }[] {
   const lines = all.filter((l) => l.day <= today)
   if (!lines.length) return []
   const days = new Set(lines.map((l) => l.day))
@@ -327,7 +345,7 @@ export function rankEvents(all: readonly Line[], rules: CardRules, today: string
   const out: { day: string; tier: number; was: number }[] = []
   let was = 0
   for (const day of [...days].sort()) {
-    const tier = earnedTier(lines, rules, day)
+    const tier = Math.min(earnedTier(lines, rules, day), unlocked)
     if (tier !== was) out.push({ day, tier, was })
     was = tier
   }

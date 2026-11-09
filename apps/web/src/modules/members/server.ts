@@ -171,7 +171,7 @@ export async function verifyCode(mobile: string, code: string, userAgent: string
           async ({ codeKey, codeSecret }) =>
             (await payload.create({
               collection: 'members',
-              data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now, memberNo, codeKey, codeSecret },
+              data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now, memberNo, codeKey, codeSecret, unlockedTier: 0 },
               overrideAccess: true,
               depth: 1,
             })) as MemberDoc,

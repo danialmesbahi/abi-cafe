@@ -82,6 +82,10 @@ function sentence(card: MemberCard): string {
   const st = card.standing
   const points = card.path.steps.find((x) => x.kind === 'points')
   if (st.seat != null) return `صندلی ${toFaDigits(st.seat)} از ${toFaDigits(card.seats)} میز نهنگ مال توست`
+  if (st.next && points?.done) {
+    const left = card.path.steps.filter((x) => !x.done && !x.soon).length
+    return `امتیازت کافی است؛ ${toFaDigits(left)} کار تا ${RANKS[st.next.tier]!.name} مانده`
+  }
   if (st.next && points) return st.total ? `${fa(points.value)} از ${fa(points.target)} امتیاز تا ${RANKS[st.next.tier]!.name}` : 'هنوز امتیازی نگرفته‌ای'
   return `${fa(st.held)} امتیاز داری؛ اول هر ماه ${fa(card.seats)} نفر نهنگ می‌شوند`
 }
@@ -117,10 +121,7 @@ export function Hero({ member, card, moment }: { member: MemberView; card: Membe
             <Track value={pointsShare(card)} from={moment.from} />
           </div>
         ) : (
-          <>
-            <p className={`display ${s.line}`}>{sentence(card)}</p>
-            {st.next && <Track value={pointsShare(card)} label={`راه تا ${RANKS[st.next.tier]!.name}`} />}
-          </>
+          <p className={`display ${s.line}`}>{sentence(card)}</p>
         )}
       </div>
       <button type="button" className="btn" onClick={() => setCodeOpen(true)}>

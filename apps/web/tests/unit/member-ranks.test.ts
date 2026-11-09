@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
 import { cardCodeKey, issueCardCode, newCardCode, openCardCode, sealCardCode } from '@/modules/members/cardCode'
-import { DEFAULT_MISSIONS, DEFAULT_RULES, NAHANG, addDays, cleanMissions, pathOf, rankEvents, riskOf, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
+import { DEFAULT_MISSIONS, DEFAULT_RULES, NAHANG, addDays, blockingMissions, cleanMissions, pathOf, rankEvents, riskOf, unlockedNow, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pointsFor, pointsInWindow, rulesProblem, seatWindow, standingOf, visitsOf, type Line } from '@/modules/members/ranks'
 import { cardQrPayload, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { relDay } from '@/modules/members/components/memberDates'
 
@@ -187,41 +187,74 @@ describe('dates a guest reads', () => {
   })
 })
 
+describe('a rank asks for its points and its missions', () => {
+  const lines = [stamp('2026-11-01', 150)]
+  const missions = cleanMissions({ 1: [{ kind: 'voice', on: true, target: 1 }, { kind: 'profile', on: false }, { kind: 'invite', on: true }] })
+  const none = { weeks: 0, voice: 0, games: 0, profile: 0 }
+  it('holds the card back when the points are there and the missions are not', () => {
+    const open = unlockedNow(0, missions, none)
+    expect(open).toBe(0)
+    const st = standingOf(lines, r, '2026-11-08', null, open)
+    expect(st.tier).toBe(0)
+    expect(st.next).toMatchObject({ tier: 1, left: 0 })
+  })
+  it('lets it up when both are done', () => {
+    const open = unlockedNow(0, missions, { ...none, voice: 1 })
+    expect(open).toBeGreaterThanOrEqual(1)
+    expect(standingOf(lines, r, '2026-11-08', null, open).tier).toBe(1)
+  })
+  it('never lets «به‌زودی» block anyone', () => {
+    expect(blockingMissions(missions[1], { ...none, voice: 1 })).toEqual([])
+  })
+  it('does not let missions alone lift a rank', () => {
+    expect(standingOf([stamp('2026-11-01', 10)], r, '2026-11-08', null, 4).tier).toBe(0)
+  })
+  it('keeps a rank open once its missions are done, even if a streak lapses', () => {
+    expect(unlockedNow(2, DEFAULT_MISSIONS, none)).toBe(2)
+  })
+  it('gives no seat at the whale table without its missions, and moves no one else', () => {
+    const big = [stamp('2026-10-20', 900)]
+    expect(standingOf(big, r, '2026-11-08', 3, 3)).toMatchObject({ tier: 3, seat: null })
+    expect(standingOf(big, r, '2026-11-08', 3, 4)).toMatchObject({ tier: 4, seat: 3 })
+  })
+})
+
 describe('the road to the next rank', () => {
   const st = { held: 50, next: { tier: 1, left: 50, fraction: 0.5 } }
   const none = { weeks: 0, voice: 0, games: 0, profile: 0 }
-  it('reports the points alone while a rank is ahead, and counts the measurable missions apart', () => {
-    const p = pathOf(st, r, DEFAULT_MISSIONS, { ...none, profile: 1 })
-    expect(p.percent).toBe(50) // 50 of the 100 that lift a card to مد; missions lift no rank
-    expect(p.tasks).toEqual({ done: 1, all: 4 })
+  const list = cleanMissions({ 1: [{ kind: 'weeks', on: true, target: 4 }, { kind: 'voice', on: true }, { kind: 'games', on: true, target: 3 }, { kind: 'profile', on: true }, { kind: 'invite', on: true }] })[1]!
+  it('weighs points and every countable mission the same, and leaves out «به‌زودی»', () => {
+    const p = pathOf(st, r, 1, list, { ...none, profile: 1 })
+    expect(p.percent).toBe(30) // (0.5 + 0 + 0 + 0 + 1) / 5
     expect(p.steps.find((s) => s.kind === 'invite')).toMatchObject({ soon: true, done: false })
   })
   it('puts what can be done now first and what is done last', () => {
-    const p = pathOf(st, r, DEFAULT_MISSIONS, { ...none, profile: 1 })
+    const p = pathOf(st, r, 1, list, { ...none, profile: 1 })
     expect(p.steps[0]!.kind).toBe('voice')
     expect(p.steps[1]!.kind).toBe('points')
     expect(p.steps.at(-1)!.kind).toBe('profile')
   })
-  it('shows only what the manager left on, and stops counting at the target', () => {
-    const p = pathOf({ held: 900, next: null }, r, cleanMissions([{ kind: 'games', on: false }]), { ...none, weeks: 40 })
-    expect(p.steps.some((s) => s.kind === 'games')).toBe(false)
-    expect(p.steps.find((s) => s.kind === 'weeks')).toMatchObject({ value: 4, done: true })
-    expect(p.to).toBeNull()
+  it('shows missions done earlier as done', () => {
+    expect(pathOf(st, r, 1, list, none, true).steps.find((s) => s.kind === 'voice')).toMatchObject({ done: true })
+  })
+  it('has no road past the top', () => {
+    expect(pathOf({ held: 900, next: null }, r, null, [], none)).toEqual({ to: null, percent: 100, steps: [] })
   })
   it('falls back to the defaults for anything broken', () => {
     expect(cleanMissions('nope')).toEqual(DEFAULT_MISSIONS)
-    expect(cleanMissions([{ kind: 'voice', target: 0, label: ' ' }]).find((m) => m.kind === 'voice')).toEqual(DEFAULT_MISSIONS[1])
+    expect(cleanMissions({ 2: [{ kind: 'voice', target: 0, label: ' ' }] })[2]!.find((m) => m.kind === 'voice')).toEqual(DEFAULT_MISSIONS[2]!.find((m) => m.kind === 'voice'))
   })
   it('never makes a survey a mission', () => {
-    expect(DEFAULT_MISSIONS.map((m) => m.kind as string)).not.toContain('survey')
+    expect(Object.values(DEFAULT_MISSIONS).flat().map((m) => m.kind as string)).not.toContain('survey')
   })
   it('names the risk with a date only when there is one', () => {
     expect(riskOf({ kind: 'safe', over: 3 }, '2026-11-08')).toEqual({ level: 'low', by: null })
     expect(riskOf({ kind: 'come', by: '2026-11-21' }, '2026-11-08')).toEqual({ level: 'high', by: '2026-11-21' })
     expect(riskOf({ kind: 'floor' }, '2026-11-08')).toBeNull()
   })
-  it('finds the days a card changed rank', () => {
-    const e = rankEvents([stamp('2026-11-01', 60), stamp('2026-11-03', 60)], r, '2026-11-08')
-    expect(e).toEqual([{ day: '2026-11-03', tier: 1, was: 0 }])
+  it('finds the days a card changed rank, no higher than it has opened', () => {
+    const e = [stamp('2026-11-01', 60), stamp('2026-11-03', 60)]
+    expect(rankEvents(e, r, '2026-11-08')).toEqual([{ day: '2026-11-03', tier: 1, was: 0 }])
+    expect(rankEvents(e, r, '2026-11-08', 0)).toEqual([])
   })
 })

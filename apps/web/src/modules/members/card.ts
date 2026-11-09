@@ -9,7 +9,7 @@ import { formatNumber } from '@/lib/persian'
 import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
 import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
-import { RANKS, cleanMissions, cleanRules, dealSeats, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, visitsOf, type CardRules, type Keep, type Line, type Mission, type RankPath, type Standing } from './ranks'
+import { NAHANG, RANKS, blockingMissions, cleanMissions, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Keep, type Line, type MissionFacts, type MissionsByRank, type RankPath, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -77,11 +77,43 @@ export async function seatsNow(rules: CardRules, today = tehranDate()): Promise<
   return dealSeats(rows.map((r) => ({ member: Number(r.member), points: Number(r.points), no: Number(r.no) })), rules)
 }
 
-export async function standingFor(memberId: number, rules?: CardRules): Promise<{ standing: Standing; rules: CardRules; docs: LedgerDoc[] }> {
+/** What the guest has done towards a rank's missions, from what is already on record. */
+async function factsOf(memberId: number, docs: LedgerDoc[]): Promise<{ facts: MissionFacts; stored: number | null }> {
+  const payload = await getPayloadClient()
+  const orders = linesOf(docs.filter((d) => isLive(d) && d.reason === 'order'))
+  const [member, voices, games] = await Promise.all([
+    payload.findByID({ collection: 'members', id: memberId, depth: 0, overrideAccess: true }) as unknown as Promise<{ avatar?: string | null; photo?: unknown; unlockedTier?: number | null }>,
+    payload.count({ collection: 'voices', where: { and: [{ member: { equals: memberId } }, { status: { not_equals: 'rejected' } }] }, overrideAccess: true }),
+    payload.count({ collection: 'game-passes', where: { member: { equals: memberId } }, overrideAccess: true }),
+  ])
+  return {
+    facts: { weeks: visitsOf(orders, tehranDate()).streak, voice: voices.totalDocs, games: games.totalDocs, profile: member.photo || isCharacter(member.avatar) ? 1 : 0 },
+    stored: member.unlockedTier ?? null,
+  }
+}
+
+export interface Gate {
+  /** the highest rank whose missions are done */
+  unlocked: number
+  facts: MissionFacts
+  missions: MissionsByRank
+}
+
+export async function standingFor(memberId: number, rules?: CardRules): Promise<{ standing: Standing; rules: CardRules; docs: LedgerDoc[]; gate: Gate }> {
   const r = rules ?? (await loadRules())
   const today = tehranDate()
-  const [docs, seats] = await Promise.all([ledgerOf(memberId), seatsNow(r, today)])
-  return { standing: standingOf(linesOf(docs), r, today, seats.get(memberId) ?? null), rules: r, docs }
+  const [docs, seats, missions] = await Promise.all([ledgerOf(memberId), seatsNow(r, today), loadMissions()])
+  const lines = linesOf(docs)
+  const seat = seats.get(memberId) ?? null
+  const { facts, stored } = await factsOf(memberId, docs)
+  // a card from before missions existed keeps whatever it had already earned
+  const from = stored ?? (seat ? NAHANG : earnedTier(lines, r, today))
+  const unlocked = unlockedNow(from, missions, facts)
+  if (unlocked !== stored) {
+    const payload = await getPayloadClient()
+    await payload.update({ collection: 'members', id: memberId, data: { unlockedTier: unlocked }, depth: 0, overrideAccess: true })
+  }
+  return { standing: standingOf(lines, r, today, seat, unlocked), rules: r, docs, gate: { unlocked, facts, missions } }
 }
 
 export interface LedgerLine {
@@ -206,8 +238,8 @@ function monthsOf(live: LedgerDoc[]): MonthTotal[] {
 const VOICE_NOTE: Record<string, string> = { pending: 'منتظر شنیدن کافه', approved: 'روی نوارهای آبی', featured: 'برگزیده آبی', hidden: 'پنهان شده', rejected: 'منتشر نشد' }
 const REASON: Record<string, string> = { order: 'خرید', correction: 'اصلاح صندوق', gift: 'هدیه آبی' }
 
-/** What the manager has set for the road to a rank (the defaults until then). */
-export async function loadMissions(): Promise<Mission[]> {
+/** What the manager has set for each rank (the defaults until then). */
+export async function loadMissions(): Promise<MissionsByRank> {
   const payload = await getPayloadClient()
   return cleanMissions(((await payload.findGlobal({ slug: 'card-rules', depth: 0, overrideAccess: true })) as { missions?: unknown }).missions)
 }
@@ -218,7 +250,15 @@ async function activityOf(memberId: number) {
     payload.find({ collection: 'voices', where: { member: { equals: memberId } }, sort: '-createdAt', limit: 40, depth: 0, overrideAccess: true }),
     payload.find({ collection: 'game-passes', where: { member: { equals: memberId } }, sort: '-activatedAt', limit: 40, depth: 0, overrideAccess: true }),
   ])
-  return { voices: voices.docs, games: games.docs, voiceCount: voices.docs.filter((v) => v.status !== 'rejected').length, gameCount: games.totalDocs }
+  return { voices: voices.docs, games: games.docs }
+}
+
+/** What still stands between this card and its next rank, for the till. */
+export function stillBlocking(standing: Standing, gate: Gate): { rank: string; missions: string[] } | null {
+  const to = standing.seat != null || standing.tier >= NAHANG ? null : standing.tier + 1
+  if (to === null || gate.unlocked >= to) return null
+  const missions = blockingMissions(gate.missions[to], gate.facts).map((m) => (m.target > 1 ? `${m.label} (${formatNumber(Math.min(gate.facts[m.kind as keyof MissionFacts], m.target))} از ${formatNumber(m.target)})` : m.label))
+  return missions.length ? { rank: RANKS[to]!.name, missions } : null
 }
 
 const faceDay = (iso: string) => tehranDate(new Date(iso))
@@ -231,29 +271,24 @@ function ladderOf(tier: number, rules: CardRules): RungView[] {
 export async function memberCard(memberId: number): Promise<MemberCard> {
   const payload = await getPayloadClient()
   const today = tehranDate()
-  const [fields, { standing, rules, docs }, ledger, activity, asked, missions] = await Promise.all([
+  const [fields, { standing, rules, docs, gate }, ledger, activity, asked] = await Promise.all([
     cardFields(memberId),
     standingFor(memberId),
     ledgerPage(memberId, 1),
     activityOf(memberId),
     payload.count({ collection: 'member-print-requests', where: { and: [{ member: { equals: memberId } }, { status: { equals: 'open' } }] }, overrideAccess: true }),
-    loadMissions(),
   ])
   const live = docs.filter(isLive)
   const orders = linesOf(live.filter((d) => d.reason === 'order'))
   const month = monthStatus(linesOf(live), orders, today)
   const keep = keepOf(linesOf(live), rules, standing, today)
-  const path = pathOf(standing, rules, missions, {
-    weeks: visitsOf(orders, today).streak,
-    voice: activity.voiceCount,
-    games: activity.gameCount,
-    profile: fields.photo || isCharacter(fields.avatar) ? 1 : 0,
-  })
+  const to = standing.seat != null || standing.tier >= NAHANG ? null : standing.tier + 1
+  const path = pathOf(standing, rules, to, to ? (gate.missions[to] ?? []) : [], gate.facts, to !== null && gate.unlocked >= to)
   const timeline: TimelineItem[] = [
     ...live.slice(0, 60).map((d): TimelineItem => ({ id: `s${d.id}`, kind: 'stamp', title: d.points > 0 ? `${formatNumber(d.points)} امتیاز گرفتی` : `${formatNumber(-d.points)} امتیاز کم شد`, note: `${REASON[d.reason] ?? ''}${d.orderAmount ? `، ${formatNumber(d.orderAmount)} تومان` : ''}`, day: d.day, at: d.createdAt })),
     ...activity.voices.map((v): TimelineItem => ({ id: `v${v.id}`, kind: 'voice', title: v.title || 'صدای بی‌عنوان', note: VOICE_NOTE[v.status] ?? '', day: faceDay(v.createdAt), at: v.createdAt })),
     ...activity.games.map((g): TimelineItem => { const at = g.activatedAt ?? g.createdAt; return { id: `g${g.id}`, kind: 'game', title: 'بازی‌های آبی', note: '', day: faceDay(at), at } }),
-    ...rankEvents(linesOf(live), rules, today).map((e): TimelineItem => ({ id: `r${e.day}`, kind: 'rank', title: `کارتت ${RANKS[e.tier]!.name} شد`, note: e.tier > e.was ? 'یک پله بالا رفتی' : 'یک پله پایین آمد', day: e.day, at: `${e.day}T23:59:00Z` })),
+    ...rankEvents(linesOf(live), rules, today, gate.unlocked).map((e): TimelineItem => ({ id: `r${e.day}`, kind: 'rank', title: `کارتت ${RANKS[e.tier]!.name} شد`, note: e.tier > e.was ? 'یک پله بالا رفتی' : 'یک پله پایین آمد', day: e.day, at: `${e.day}T23:59:00Z` })),
   ].sort((a, b) => b.at.localeCompare(a.at))
   return {
     no: fields.memberNo ?? null,

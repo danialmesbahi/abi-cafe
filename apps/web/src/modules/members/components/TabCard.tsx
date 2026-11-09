@@ -31,13 +31,14 @@ function Risk({ card, rank }: { card: MemberCard; rank: string }) {
 function stepTitle(step: PathStep, card: MemberCard) {
   if (step.kind !== 'points') return step.label!
   const st = card.standing
+  if (step.done) return `${fa(step.target)} امتیاز ${RANKS[st.next!.tier]!.name}`
   return `${fa(st.next!.left)} امتیاز دیگر تا ${RANKS[st.next!.tier]!.name}`
 }
 
 function stepLine(step: PathStep, card: MemberCard) {
-  if (step.kind === 'points') return card.pace ? `حدود ${fa(card.pace.visits)} بار دیگر که بیایی.` : 'هر بار خرید، کدت را به صندوق نشان بده.'
-  if (step.soon) return 'به‌زودی می‌شود این را انجام داد.'
   if (step.done) return 'انجام شد.'
+  if (step.kind === 'points') return card.pace ? `حدود ${fa(card.pace.visits)} بار دیگر که بیایی.` : 'هر بار خرید، کدت را به صندوق نشان بده.'
+  if (step.soon) return 'به‌زودی می‌شود این را انجام داد؛ فعلا لازم نیست.'
   if (step.target > 1) return `${fa(step.value)} از ${fa(step.target)} ${UNIT[step.kind] ?? ''}`
   return ''
 }
@@ -48,7 +49,8 @@ function Path({ card, onSettings }: { card: MemberCard; onSettings: () => void }
   const to = path.to != null ? RANKS[path.to]!.name : null
   const nowAt = path.steps.findIndex((x) => !x.done && !x.soon)
   return (
-    <Section title={to ? `راه تا ${to}` : 'کارهای مسیر'} side={<span className="eyebrow-chip">{toFaDigits(path.percent)}٪</span>}>
+    <Section title={to ? `راه تا ${to}` : 'بالاترین پله'} side={to ? <span className="eyebrow-chip">{toFaDigits(path.percent)}٪</span> : undefined}>
+      {!to && <p className={s.meta}>به بالاترین پله رسیده‌ای. میز نهنگ اول هر ماه از نو چیده می‌شود.</p>}
       <ol className={s.path}>
         {path.steps.map((step, i) => {
           const line = stepLine(step, card)
@@ -95,10 +97,7 @@ function Path({ card, onSettings }: { card: MemberCard; onSettings: () => void }
           )
         })}
       </ol>
-      <p className={s.meta}>
-        {to ? `درصد بالا فقط از امتیاز است، چون رتبه با امتیاز بالا می‌رود. ` : ''}
-        کارهای دیگر جایزه دارند{path.tasks.all ? ` و ${toFaDigits(path.tasks.done)} از ${toFaDigits(path.tasks.all)} را انجام داده‌ای` : ''}.
-      </p>
+      <p className={s.meta}>{to ? `برای رسیدن به ${to} هم امتیاز لازم است و هم این کارها. درصد بالا هر دو را با هم حساب می‌کند.` : ''}</p>
     </Section>
   )
 }

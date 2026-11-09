@@ -6,8 +6,8 @@ import { getPayloadClient } from '@/lib/payload'
 import { cleanFa, formatNumber, toFaDigits } from '@/lib/persian'
 import { rateLimit } from '@/lib/security'
 import { tehranDate } from '@/lib/tehran'
-import { findByCode, openGrant, renewCode, signGrant, standingFor } from '@/modules/members/card'
-import { DEFAULT_RULES, RANKS, cleanMissions, memberNoLabel, rulesProblem, type CardRules, type Mission } from '@/modules/members/ranks'
+import { findByCode, openGrant, renewCode, signGrant, standingFor, stillBlocking } from '@/modules/members/card'
+import { DEFAULT_RULES, RANKS, cleanMissions, memberNoLabel, rulesProblem, type CardRules, type MissionsByRank } from '@/modules/members/ranks'
 import { photoUrl, type PhotoDoc } from '@/modules/members/server'
 import { actor, logRoom, say, type Done } from '../server'
 
@@ -25,6 +25,8 @@ export interface FoundCard {
   today: number
   cap: number
   rate: number
+  /** the missions still standing between this card and its next rank */
+  blocked: { rank: string; missions: string[] } | null
 }
 
 type MemberDoc = { id: number; name?: string | null; memberNo?: number | null; status?: string | null; avatar?: string | null; photo?: PhotoDoc }
@@ -47,12 +49,12 @@ export async function findCardAction(raw: string): Promise<Done<{ card: FoundCar
     if (id === null) return { ok: false, error: 'این کد به کارتی نخورد. شاید کارت کد تازه گرفته.' }
     const m = await cardOf(id)
     if (!m) return { ok: false, error: 'این کارت بسته شده.' }
-    const { standing, rules, docs } = await standingFor(m.id)
+    const { standing, rules, docs, gate } = await standingFor(m.id)
     const day = tehranDate()
     const today = docs.filter((d) => d.day === day && d.reason === 'order' && !d.reversedBy).length
     return {
       ok: true,
-      card: { grant: signGrant(m.id), name: m.name || 'بی‌نام', face: photoUrl(m.photo) ?? characterSrc(m.avatar, 'idle'), isPhoto: Boolean(photoUrl(m.photo)), no: m.memberNo ?? null, tier: standing.tier, seat: standing.seat, seats: rules.nahangSeats, held: standing.held, today, cap: rules.dailyStamps, rate: rules.tomansPerPoint },
+      card: { grant: signGrant(m.id), name: m.name || 'بی‌نام', face: photoUrl(m.photo) ?? characterSrc(m.avatar, 'idle'), isPhoto: Boolean(photoUrl(m.photo)), no: m.memberNo ?? null, tier: standing.tier, seat: standing.seat, seats: rules.nahangSeats, held: standing.held, today, cap: rules.dailyStamps, rate: rules.tomansPerPoint, blocked: stillBlocking(standing, gate) },
     }
   } catch (e) {
     return { ok: false, error: say(e) }
@@ -161,7 +163,7 @@ const RULE_LIMITS: Record<keyof CardRules, [number, number]> = {
   absenceDays: [7, 365],
 }
 
-export async function saveRulesAction(raw: Record<string, string>, rawMissions: Mission[]): Promise<Done> {
+export async function saveRulesAction(raw: Record<string, string>, rawMissions: MissionsByRank): Promise<Done> {
   try {
     const me = await actor('settings')
     const rules = { ...DEFAULT_RULES }
@@ -174,7 +176,7 @@ export async function saveRulesAction(raw: Record<string, string>, rawMissions: 
     const problem = rulesProblem(rules)
     if (problem) return { ok: false, error: problem }
     const payload = await getPayloadClient()
-    const missions = cleanMissions((rawMissions ?? []).map((m) => ({ ...m, label: cleanFa(String(m.label ?? '')), reward: cleanFa(String(m.reward ?? '')), target: parseToman(String(m.target ?? '')) ?? 0 })))
+    const missions = cleanMissions(Object.fromEntries(Object.entries(rawMissions ?? {}).map(([tier, list]) => [tier, (list ?? []).map((m) => ({ ...m, label: cleanFa(String(m.label ?? '')), reward: cleanFa(String(m.reward ?? '')), target: parseToman(String(m.target ?? '')) ?? 0 }))])))
     await payload.updateGlobal({ slug: 'card-rules', data: { ...rules, missions } as never, user: me, overrideAccess: false, depth: 0 })
     await logRoom('points', 'قواعد کارت آبی عوض شد', me)
     revalidatePath('/counter/points')

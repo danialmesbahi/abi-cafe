@@ -992,6 +992,7 @@ export interface Member {
   memberNo?: number | null;
   codeKey?: string | null;
   codeSecret?: string | null;
+  unlockedTier?: number | null;
   printedCode?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2117,6 +2118,7 @@ export interface MembersSelect<T extends boolean = true> {
   memberNo?: T;
   codeKey?: T;
   codeSecret?: T;
+  unlockedTier?: T;
   printedCode?: T;
   updatedAt?: T;
   createdAt?: T;

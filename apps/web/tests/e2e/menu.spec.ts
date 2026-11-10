@@ -178,6 +178,13 @@ test.describe('the tray', () => {
     await expect(dlg.getByText('۳۰/۷۰ روبوستا، دبل')).toBeVisible()
     await dlg.getByRole('group', { name: 'تعداد هات چاکلت' }).getByRole('button', { name: 'یکی بیشتر' }).click()
     await expect(dlg.getByRole('group', { name: 'تعداد هات چاکلت' })).toContainText('۲')
+    // the bill: what was picked, the counter's VAT on it, what to pay (demo prices only)
+    const bill = dlg.locator('dl')
+    if (await bill.count()) {
+      await expect(bill).toContainText('جمع سفارش')
+      await expect(bill).toContainText(/مالیات بر ارزش افزوده [۰-۹]+٪/)
+      await expect(bill).toContainText('جمع کل')
+    }
 
     await dlg.getByRole('button', { name: 'نشان دادن به باریستا' }).click()
     await expect(dlg.getByText('سلام! لطفاً این‌ها را برای ما آماده کنید:')).toBeVisible()

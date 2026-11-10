@@ -1048,7 +1048,7 @@ export function MenuExperience({
               )
             })}
 
-            {(settings.offMenuNote || (settings.showPrices && settings.priceUnitNote)) && (
+            {(settings.offMenuNote || (settings.showPrices && (settings.priceUnitNote || settings.taxPercent > 0))) && (
               <footer className={styles.menuFoot}>
                 {settings.offMenuNote && (
                   <aside className={styles.note}>
@@ -1057,6 +1057,11 @@ export function MenuExperience({
                   </aside>
                 )}
                 {settings.showPrices && settings.priceUnitNote && <p className={styles.priceNote}>{settings.priceUnitNote}</p>}
+                {settings.showPrices && settings.taxPercent > 0 && (
+                  <p className={styles.priceNote} data-tax-note>
+                    {toFaDigits(settings.taxPercent)}٪ مالیات بر ارزش افزوده به جمع سفارش اضافه می‌شود.
+                  </p>
+                )}
               </footer>
             )}
           </div>
@@ -1105,7 +1110,7 @@ export function MenuExperience({
               <span className="sr-only">{meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'} از بزرگمهر بپرس</span>
             </button>
           )}
-          <Tray showPrices={settings.showPrices} stock={stock} />
+          <Tray showPrices={settings.showPrices} stock={stock} taxPercent={settings.taxPercent} />
           {hasAnyItems && (
             <button
               type="button"

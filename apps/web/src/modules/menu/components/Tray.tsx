@@ -7,6 +7,7 @@ import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStor
 import styles from './menu.module.css'
 import p from './popups.module.css'
 import { closeIcon, useFold } from './popFold'
+import { withTax } from '../tax'
 
 /**
  * The table's tray. On a phone it is a key on the dock at the thumb (always there, empty or not);
@@ -16,8 +17,10 @@ import { closeIcon, useFold } from './popFold'
  * high-contrast card to show the barista.
  * `stock` is what the menu says now; a line that has sold out since it was picked is struck
  * through and left out of the total and the barista's card.
+ * `taxPercent` is the counter's VAT («تنظیمات کافه»): every total the guest sees includes it, and
+ * the open tray and the barista's card spell it out (what was picked, the tax, what to pay).
  */
-export function Tray({ showPrices, stock }: { showPrices: boolean; stock?: Map<string, TrayStock> }) {
+export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; stock?: Map<string, TrayStock>; taxPercent: number }) {
   const { items, live, count, total, hasUnpriced } = useTray()
   const ref = useRef<HTMLDialogElement>(null)
   const [barista, setBarista] = useState(false)
@@ -45,7 +48,27 @@ export function Tray({ showPrices, stock }: { showPrices: boolean; stock?: Map<s
   // the tray from above holds up to four drawings; the rest is a number in the middle
   const onPlatter = items.filter((l): l is typeof l & { art: string } => !!l.art).slice(0, 4)
   const rest = items.length - onPlatter.length
-  const totalText = showPrices && total > 0 ? `${formatPrice(total)} تومان${hasUnpriced ? ' +' : ''}` : null
+  const bill = withTax(total, taxPercent)
+  const more = hasUnpriced ? ' +' : ''
+  const totalText = showPrices && total > 0 ? `${formatPrice(bill.total)} تومان${more}` : null
+  // the bill under the list: what was picked, the tax on it, what to pay (only when there is tax)
+  const billLines =
+    totalText && bill.tax > 0 ? (
+      <dl className={p.bill}>
+        <div>
+          <dt>جمع سفارش</dt>
+          <dd className="num">{formatPrice(bill.subtotal)} تومان{more}</dd>
+        </div>
+        <div>
+          <dt>مالیات بر ارزش افزوده {toFaDigits(taxPercent)}٪</dt>
+          <dd className="num">{formatPrice(bill.tax)} تومان{more}</dd>
+        </div>
+        <div data-total>
+          <dt>جمع کل</dt>
+          <dd className="num">{totalText}</dd>
+        </div>
+      </dl>
+    ) : null
 
   return (
     <>
@@ -92,7 +115,7 @@ export function Tray({ showPrices, stock }: { showPrices: boolean; stock?: Map<s
                 </li>
               ))}
             </ul>
-            {totalText && <p className="num">جمع: {totalText}</p>}
+            {billLines ?? (totalText && <p className="num">جمع: {totalText}</p>)}
             <button type="button" className="btn btn--cream" onClick={() => setBarista(false)}>
               بازگشت به سینی
             </button>
@@ -146,6 +169,7 @@ export function Tray({ showPrices, stock }: { showPrices: boolean; stock?: Map<s
                   </li>
                 ))}
               </ul>
+              {billLines}
               <div className={p.action}>
                 <button type="button" className={`btn ${p.go}`} data-key onClick={() => setBarista(true)} disabled={count === 0}>
                   نشان دادن به باریستا

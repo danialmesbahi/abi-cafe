@@ -230,7 +230,9 @@ export function TableBell() {
     }
     if (seen === String(until)) return
     setHint(true)
-    const t = setTimeout(() => setHint(false), 9000)
+    // the note's own bar runs out and takes it away (and waits while a finger or mouse is on it);
+    // this is only the backstop for a phone that runs no animations
+    const t = setTimeout(() => setHint(false), 30_000)
     return () => clearTimeout(t)
   }, [until])
 
@@ -278,8 +280,16 @@ export function TableBell() {
   const slot = (
     <span className={styles.slot} data-table-key>
       {hint && !mood && (
-        <span className={styles.hint} role="status">
-          {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
+        <span className={styles.hintLayer}>
+          <span className={styles.hint} role="status">
+            <span className={styles.hintWords}>
+              {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
+            </span>
+            <button type="button" className={styles.hintClose} onClick={() => setHint(false)} aria-label="بستن یادداشت">
+              {closeIcon}
+            </button>
+            <span className={styles.hintTime} aria-hidden="true" onAnimationEnd={() => setHint(false)} />
+          </span>
         </span>
       )}
       <button

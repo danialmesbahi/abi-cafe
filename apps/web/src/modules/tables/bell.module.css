@@ -13,10 +13,8 @@
 }
 /* the key and its note; on a desktop it stands in the tray's bar, level with «سینی من» */
 .slot {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
   max-width: 100%;
   pointer-events: auto;
 }
@@ -78,13 +76,28 @@
   background: color-mix(in oklab, var(--red-ink) 14%, transparent);
 }
 
-/* the first time: a short note over the key, gone by itself */
+/* the first time: a short note over the key. It floats on a layer of its own, so it never moves
+   the keys under it, and a bar along its foot runs out to show it is about to go (resting while a
+   finger or the mouse is on the note); × takes it away at once. */
+.hintLayer {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 14px);
+  inset-inline: -12rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
 .hint {
   position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   width: max-content;
   max-width: min(320px, calc(100vw - 2 * var(--float-edge)));
   margin: 0;
-  padding: 10px 14px;
+  padding: 10px 8px 14px 14px;
+  overflow: hidden;
   border-radius: 14px;
   background: var(--abi-950);
   color: #fff;
@@ -92,10 +105,50 @@
   font-weight: 600;
   line-height: 1.6;
   box-shadow: 0 12px 24px -12px rgb(14 18 56 / 0.7);
+  pointer-events: auto;
   animation: arrive 520ms var(--ease-stamp) 300ms both;
 }
+.hintWords {
+  flex: 1;
+}
+.hintClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-block-start: -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: inherit;
+  cursor: pointer;
+}
+.hintClose svg {
+  width: 12px;
+  height: 12px;
+}
+/* the time left: a line that runs out from the far end toward the key's side */
+.hintTime {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--abi-300);
+  transform-origin: var(--hint-origin, right);
+  animation: runOut 9s linear 820ms both;
+}
+:global([dir='ltr']) .hintTime {
+  --hint-origin: left;
+}
+.hint:hover .hintTime,
+.hint:active .hintTime,
+.hint:focus-within .hintTime {
+  animation-play-state: paused;
+}
 .hint::after {
-  content: "";
+  content: '';
   position: absolute;
   inset-inline-start: calc(50% - 7px);
   bottom: -6px;
@@ -104,6 +157,11 @@
   background: inherit;
   rotate: 45deg;
   border-radius: 2px;
+}
+@keyframes runOut {
+  to {
+    transform: scaleX(0);
+  }
 }
 
 @keyframes arrive {

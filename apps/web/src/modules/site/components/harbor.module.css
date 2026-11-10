@@ -20,7 +20,7 @@
      keys), so a short screen grows the hero instead of setting the keys on the shop's sign */
   --copy-room: 16.5rem;
   height: max(100svh, calc(var(--front-h) + var(--copy-room)));
-  color: var(--fg);
+  color: var(--abi-900);
   background: var(--sky);
   --sky: linear-gradient(180deg, #8fc0ea 0%, #bfdcf3 55%, #e3f0f9 100%);
   transition: background 1.2s ease;
@@ -305,7 +305,7 @@
   padding: 0.15rem 0.55rem 0.15rem 0.85rem;
   border-radius: var(--r-pill);
   background: rgb(255 255 255 / 0.55);
-  color: var(--fg-deep);
+  color: var(--abi-800);
   font-family: var(--font-text);
   font-size: var(--step--1);
   font-weight: 800;
@@ -584,7 +584,7 @@
   gap: 0.5em;
   font-family: var(--font-display);
   font-size: calc(var(--img-h) * 0.058);
-  color: var(--fg-cobalt);
+  color: var(--abi-700);
   white-space: nowrap;
   direction: rtl;
 }
@@ -764,7 +764,7 @@
   bottom: -1.05rem;
   height: 0.6rem;
   border-radius: 50%;
-  background: rgb(var(--ink-rgb) / 0.22);
+  background: rgb(27 37 99 / 0.22);
   filter: blur(2px);
 }
 .hero[data-daypart='night'] .board {
@@ -773,4 +773,12 @@
     0 0 0 2px var(--abi-900),
     inset 0 0 0 1.5px var(--abi-900),
     0 0 28px -2px rgb(255 214 120 / 0.4);
+}
+/* «شب»: the harbour is a painting and keeps its own hour in the dark theme too, so its keys
+   stay as they are drawn by day (the night has its own, above) */
+:global(:root[data-mode='dark']) .hero:not([data-daypart='night']) .secondary {
+  --face: var(--cream-soft);
+  --base: var(--abi-900);
+  --fg: var(--abi-900);
+  --ring: var(--abi-900);
 }

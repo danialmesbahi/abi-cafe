@@ -15,9 +15,11 @@ test.describe('device in dark mode', () => {
     expect(await ground(page)).toBe('rgb(5, 7, 12)')
   })
 
-  test('the harbour is at night', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' })
-    await expect(page.locator('section[data-daypart]')).toHaveAttribute('data-daypart', 'night')
+  test('the harbour keeps the hour of day, and its painted sign its own ink', async ({ page }) => {
+    await page.goto('/?sky=day', { waitUntil: 'load' })
+    await expect(page.locator('section[data-daypart]')).toHaveAttribute('data-daypart', 'day')
+    const sign = page.locator('section[data-daypart] span', { hasText: 'کافه آبی' }).first()
+    expect(await sign.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(43, 86, 144)')
   })
 
   test('a guest who chose light keeps light', async ({ page }) => {

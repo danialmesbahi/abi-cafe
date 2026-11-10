@@ -13,11 +13,6 @@ export const MODE_BAR = { light: '#f8fafc', dark: '#05070c' } as const
 
 export const MODE_SCRIPT = `(function(){var c;try{c=localStorage.getItem('${MODE_KEY}')}catch(e){}var d=c==='dark'||(c!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-mode',d?'dark':'light')})()`
 
-/** The harbour is always at night in the dark theme, from the first paint. */
-export const HERO_NIGHT_SCRIPT = `document.documentElement.getAttribute('data-mode')==='dark'&&document.currentScript.parentElement.setAttribute('data-daypart','night')`
-
-export const isDarkNow = () => typeof document !== 'undefined' && document.documentElement.dataset.mode === 'dark'
-
 export const readChoice = (): ModeChoice => {
   try {
     const c = localStorage.getItem(MODE_KEY)

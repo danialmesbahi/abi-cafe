@@ -1106,7 +1106,6 @@ export function MenuExperience({
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} />
-          <TableBell keyClass={styles.dockKey} />
           {hasAnyItems && (
             <button
               type="button"
@@ -1122,6 +1121,8 @@ export function MenuExperience({
           )}
         </div>
       </div>
+
+      <TableBell />
 
       <ItemSheet
         item={openItemVM}

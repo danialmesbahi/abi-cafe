@@ -55,11 +55,12 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   const guestCtx = await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 780 }, hasTouch: true })
   const guest = await guestCtx.newPage()
   await guest.goto(`/m/${code}`, { waitUntil: 'domcontentloaded' })
-  const bell = guest.getByRole('button', { name: 'صدا زدن از میز' })
+  const bell = guest.getByRole('button', { name: /صدا زدن گارسون/ })
+  const sheet = guest.locator('dialog[open]')
   await expect(bell).toBeVisible({ timeout: 30_000 })
   await bell.click()
   await guest.getByRole('button', { name: 'حساب می‌خوام' }).click()
-  await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
+  await expect(sheet.getByText('داره زنگ می‌خوره')).toBeVisible()
 
   // the counter, on any page
   const alert = staff.locator('[data-call]').filter({ hasText: code.slice(-4) })
@@ -68,7 +69,7 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   await alert.getByRole('button', { name: 'دارم میام' }).click()
   await expect(alert).toBeHidden({ timeout: 10_000 })
 
-  await expect(guest.getByText(`${chosen.trim().split(/\s+/)[0]} داره میاد`)).toBeVisible({ timeout: 25_000 })
+  await expect(sheet.getByText(`${chosen.trim().split(/\s+/)[0]} داره میاد`)).toBeVisible({ timeout: 25_000 })
 
   // while someone is on the way the reason rests; «اومد» ends it and frees the key at once
   await expect(guest.getByRole('button', { name: 'حساب می‌خوام' })).toBeHidden()
@@ -76,7 +77,7 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   const billKey = guest.getByRole('button', { name: 'حساب می‌خوام' })
   await expect(billKey).toBeEnabled({ timeout: 10_000 })
   await billKey.click()
-  await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
+  await expect(sheet.getByText('داره زنگ می‌خوره')).toBeVisible()
   await expect(alert).toBeVisible({ timeout: 25_000 })
 
   // still ringing and nobody took it: after 20 seconds the guest can ring again
@@ -85,7 +86,7 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   await expect(again).toBeEnabled({ timeout: 25_000 })
   await again.click()
   await expect(again).toBeDisabled()
-  await expect(guest.getByText('داره زنگ می‌خوره')).toBeVisible()
+  await expect(sheet.getByText('داره زنگ می‌خوره')).toBeVisible()
   await expect(alert).toBeVisible({ timeout: 25_000 })
 
   // very urgent: the alert stands apart until someone takes it
@@ -98,7 +99,7 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
 
   // a reason nobody answers: the guest is told at once
   await guest.getByRole('button', { name: 'یه کاری داشتم' }).click()
-  await expect(guest.getByText('زنگ به پیشخوان نرسید')).toBeVisible({ timeout: 25_000 })
+  await expect(sheet.getByText('زنگ به پیشخوان نرسید')).toBeVisible({ timeout: 25_000 })
   await expect(guest.getByRole('button', { name: /دوباره زنگ بزن/ }).first()).toBeVisible()
 
   await alert.getByRole('button', { name: 'دارم میام' }).click()

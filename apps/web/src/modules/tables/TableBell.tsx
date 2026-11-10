@@ -1,7 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { closeIcon } from '@/modules/menu/components/popFold'
+import menu from '@/modules/menu/components/menu.module.css'
 import p from '@/modules/menu/components/popups.module.css'
 import { toFaDigits } from '@/lib/persian'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
@@ -104,6 +106,21 @@ function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; o
 
 const HINT = 'abi.table.hinted'
 
+/** A desktop (the menu's own breakpoint) has no dock at the thumb: the key joins the tray's bar. */
+const wideQuery = () => window.matchMedia('(min-width: 1000px)')
+function useTrayBar() {
+  const wide = useSyncExternalStore(
+    (on) => {
+      const m = wideQuery()
+      m.addEventListener('change', on)
+      return () => m.removeEventListener('change', on)
+    },
+    () => wideQuery().matches,
+    () => false,
+  )
+  return wide ? document.getElementById('abi-tray') : null
+}
+
 /**
  * «صدا زدن»: for an hour after a table's QR is scanned, a key of its own rises above the menu's
  * dock: the table's name and «صدا زدن گارسون», and once a call is out, what is happening to it
@@ -127,6 +144,7 @@ export function TableBell() {
   const ref = useRef<HTMLDialogElement>(null)
   const was = useRef<Map<number, GuestCall['state']> | null>(null)
   const [hint, setHint] = useState(false)
+  const tray = useTrayBar()
 
   useEffect(() => {
     const read = () => setUntil(sittingUntil())
@@ -257,31 +275,36 @@ export function TableBell() {
         ? [coming.who ? `${coming.who} داره میاد` : 'الان میان پیشتون', 'رسید؟ اینجا «اومد» را بزنید']
         : ['صدا زدن گارسون', table]
 
+  const slot = (
+    <span className={styles.slot} data-table-key>
+      {hint && !mood && (
+        <span className={styles.hint} role="status">
+          {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
+        </span>
+      )}
+      <button
+        type="button"
+        className={`${menu.trayBtn} ${styles.key}`}
+        data-key
+        data-mood={mood}
+        onClick={() => {
+          setHint(false)
+          show()
+        }}
+        aria-haspopup="dialog"
+      >
+        <span className={styles.bell}>{bellIcon}</span>
+        <span className={styles.words}>
+          <b>{line}</b>
+          {small && <small>{small}</small>}
+        </span>
+      </button>
+    </span>
+  )
+
   return (
     <>
-      <div className={styles.dock}>
-        {hint && !mood && (
-          <p className={styles.hint} role="status">
-            {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
-          </p>
-        )}
-        <button
-          type="button"
-          className={`btn ${mood === 'ringing' ? 'btn--red' : mood === 'failed' ? 'btn--ghost' : ''} ${styles.key}`}
-          data-mood={mood}
-          onClick={() => {
-            setHint(false)
-            show()
-          }}
-          aria-haspopup="dialog"
-        >
-          <span className={styles.bell}>{bellIcon}</span>
-          <span className={styles.words}>
-            <b>{line}</b>
-            {small && <small>{small}</small>}
-          </span>
-        </button>
-      </div>
+      {tray ? createPortal(slot, tray) : <div className={styles.dock}>{slot}</div>}
       <dialog
         ref={ref}
         className={`${p.pop} ${p.tray} ${styles.sheet}`}

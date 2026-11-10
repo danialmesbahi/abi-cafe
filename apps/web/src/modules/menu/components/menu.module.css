@@ -1953,6 +1953,17 @@
     transform 460ms var(--ease-stamp),
     visibility 0s 460ms;
 }
+/* a desktop at a table: the table's key («صدا زدن گارسون», modules/tables) stands in this bar, so
+   the bar stays up for it, the empty tray stepping aside until something is on it */
+.trayBar:has([data-table-key]) {
+  align-items: flex-end;
+  gap: 12px;
+  transform: none;
+  visibility: visible;
+}
+.trayBar:has([data-table-key]):not([data-full]) > .trayBtn {
+  display: none;
+}
 .trayBtn {
   pointer-events: auto;
   display: flex;

@@ -67,6 +67,7 @@
   --ink-line: var(--abi-900); /* the thick ink outlines */
   --ink-rgb: 27 37 99; /* the ink as a thin wash: rgb(var(--ink-rgb) / 0.1) */
   --whale-ink: var(--abi-900); /* the header's whale, on the page itself */
+  --shade-rgb: 27 37 99; /* a thing's own shadow on the table: rgb(var(--shade-rgb) / 0.4) */
   --bg-soft: var(--cream-soft);
   --tint-1: var(--abi-50);
   --tint-2: var(--abi-100);
@@ -143,6 +144,7 @@
   --ink-line: rgb(234 241 249 / 0.34);
   --ink-rgb: 234 241 249;
   --whale-ink: var(--abi-400);
+  --shade-rgb: 0 0 0;
   --field-face: var(--night);
   --field-rim: var(--abi-200);
   --field-base: var(--abi-700);

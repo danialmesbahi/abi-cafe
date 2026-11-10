@@ -662,3 +662,9 @@
 :global(:root[data-mode='dark']) .sparkHead {
   color: var(--brass);
 }
+/* the idea is a note under the same lamp: the logo's ink, a hairline, a soft drop */
+:global(:root[data-mode='dark']) .spark {
+  background: var(--abi-900);
+  border-color: rgb(234 241 249 / 0.14);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.9);
+}

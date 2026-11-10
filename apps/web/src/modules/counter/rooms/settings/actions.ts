@@ -5,6 +5,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { actor, logRoom, say, type Done } from '../server'
 import type { Signboard } from './data'
 import { WEEK } from './week'
+import { taxRate } from '@/modules/menu/tax'
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
@@ -53,6 +54,7 @@ export async function saveSignboardAction(b: Signboard): Promise<Done> {
         hours: [...ranges.values()] as never,
         showPrices: b.showPrices,
         priceUnitNote: b.priceUnitNote.trim().slice(0, 80),
+        taxPercent: Math.round(taxRate(b.taxPercent)),
         offMenuNote: b.offMenuNote.trim().slice(0, 600),
         aboutStory: b.aboutStory.trim().slice(0, 1500),
         faq,

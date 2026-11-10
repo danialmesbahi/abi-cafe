@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore, useTransition, type FocusEvent, type ReactNode } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { MAX_TAX_PERCENT } from '@/modules/menu/tax'
 import { faNum, useToast } from '../kit'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
@@ -27,6 +28,7 @@ const LABELS: Record<keyof Signboard, string> = {
   week: 'ساعت کار',
   showPrices: 'نمایش قیمت‌ها',
   priceUnitNote: 'واحد قیمت',
+  taxPercent: 'مالیات',
   offMenuNote: 'یادداشت پایین منو',
   aboutStory: 'داستان کافه',
   faq: 'پرسش‌ها',
@@ -365,6 +367,25 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
           </button>
           <Field label="یادداشت واحد قیمت" count={[b.priceUnitNote.length, 80]}>
             <input className={styles.in} value={b.priceUnitNote} maxLength={80} onChange={(e) => set('priceUnitNote', e.target.value)} />
+          </Field>
+          <Field
+            label="مالیات بر ارزش افزوده (درصد)"
+            hint={
+              b.taxPercent > 0
+                ? `سینی مهمان جمع سفارش، ${faNum(b.taxPercent)}٪ مالیات و جمع کل را جدا نشان می‌دهد و زیر منو نوشته می‌شود که مالیات اضافه می‌شود.`
+                : 'صفر یعنی بدون مالیات: سینی فقط جمع سفارش را نشان می‌دهد.'
+            }
+          >
+            <input
+              className={styles.in}
+              inputMode="numeric"
+              value={faNum(b.taxPercent)}
+              maxLength={2}
+              onChange={(e) => {
+                const n = Number(toLatinDigits(e.target.value).replace(/\D/g, '') || '0')
+                set('taxPercent', Math.min(MAX_TAX_PERCENT, n))
+              }}
+            />
           </Field>
           <Field label="یادداشت پایین منو" count={[b.offMenuNote.length, 600]} hint="ته منو، روی برگه‌ای با عنوان «خارج از منو» می‌آید.">
             <textarea className={styles.in} rows={3} value={b.offMenuNote} maxLength={600} onChange={(e) => set('offMenuNote', e.target.value)} placeholder="مثلاً: نوشیدنی فصلی امروز را از پیشخوان بپرسید." />

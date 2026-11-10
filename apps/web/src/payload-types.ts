@@ -2266,6 +2266,10 @@ export interface SiteSetting {
     | null;
   showPrices?: boolean | null;
   priceUnitNote?: string | null;
+  /**
+   * Added to the guest tray total and noted under the menu; 0 = none.
+   */
+  taxPercent?: number | null;
   offMenuNote?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2371,6 +2375,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   showPrices?: T;
   priceUnitNote?: T;
+  taxPercent?: T;
   offMenuNote?: T;
   updatedAt?: T;
   createdAt?: T;

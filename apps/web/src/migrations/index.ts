@@ -44,6 +44,7 @@ import * as migration_20261109_172630_v36_card_missions from './20261109_172630_
 import * as migration_20261109_174616_v37_unlocked_tier from './20261109_174616_v37_unlocked_tier';
 import * as migration_20261109_175952_member_theme from './20261109_175952_member_theme';
 import * as migration_20261110_105248_v38_tax_percent from './20261110_105248_v38_tax_percent';
+import * as migration_20261110_140000_v39_dinner_items from './20261110_140000_v39_dinner_items';
 
 export const migrations = [
   {
@@ -275,5 +276,10 @@ export const migrations = [
     up: migration_20261110_105248_v38_tax_percent.up,
     down: migration_20261110_105248_v38_tax_percent.down,
     name: '20261110_105248_v38_tax_percent'
+  },
+  {
+    up: migration_20261110_140000_v39_dinner_items.up,
+    down: migration_20261110_140000_v39_dinner_items.down,
+    name: '20261110_140000_v39_dinner_items',
   },
 ];

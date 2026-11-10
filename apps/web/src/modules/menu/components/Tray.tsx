@@ -139,7 +139,12 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
             <div className={p.paper}>
               <div className={p.trayHead}>
                 <h2 className={p.title}>سینی من</h2>
-                {totalText && <span className={`num ${p.total}`}>{totalText}</span>}
+                {totalText && (
+                  <span className={`num ${p.total}`}>
+                    {totalText}
+                    {bill.tax > 0 && <small>با {toFaDigits(taxPercent)}٪ مالیات</small>}
+                  </span>
+                )}
               </div>
               <p className={p.fine}>این سفارش جایی ثبت نمی‌شود؛ یادداشتی است برای شما و هم‌میزی‌هایتان. آخر کار آن را به باریستا نشان دهید.</p>
               <ul className={p.list}>

@@ -2267,7 +2267,7 @@ export interface SiteSetting {
   showPrices?: boolean | null;
   priceUnitNote?: string | null;
   /**
-   * Added to the guest tray total and noted under the menu; 0 = none.
+   * Added to the guest tray total and noted at the top of the menu; 0 = none.
    */
   taxPercent?: number | null;
   offMenuNote?: string | null;

@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 import { preload } from 'react-dom'
 import { ChalkNote } from '@/modules/site/components/ChalkNote'
+import { toFaDigits } from '@/lib/persian'
 import styles from './menuHero.module.css'
 
 export type Daypart = 'morning' | 'noon' | 'evening' | 'night'
@@ -41,8 +42,23 @@ const LAYERS = [
  * dims under a lamp) and the café's dinner. The menu's bar starts just under the lace. Each thing
  * drifts a little with the pointer and the scroll. The cup is served once the guest's hour is known
  * (the HTML stays cacheable). Only transforms and opacity move.
+ * With prices shown, a price slip is tucked under the card, where every guest sees it first: the
+ * VAT the counter adds to each order (a stamp) and the price unit («تنظیمات کافه» → منوی مهمان‌ها).
  */
-export function MenuHero({ part, hello, announcement }: { part: Daypart | null; hello: string; announcement?: string | null }) {
+export function MenuHero({
+  part,
+  hello,
+  announcement,
+  taxPercent = 0,
+  unitNote,
+}: {
+  part: Daypart | null
+  hello: string
+  announcement?: string | null
+  /** shown only with prices on; 0 = no VAT line */
+  taxPercent?: number
+  unitNote?: string
+}) {
   const ref = useRef<HTMLElement>(null)
   // the cloth is the menu's largest paint (a CSS background, found late without this): fetched with the page
   preload('/brand/table/cloth-gingham-2.webp', { as: 'image', fetchPriority: 'high' })
@@ -103,6 +119,19 @@ export function MenuHero({ part, hello, announcement }: { part: Daypart | null; 
             <h1 className={styles.title}>منوی آبی</h1>
             <p className={styles.line}>روی سینی بچین و آخر کار به باریستا نشانش بده.</p>
           </div>
+          {(taxPercent > 0 || unitNote) && (
+            <p className={styles.slip} data-tax-note={taxPercent > 0 || undefined}>
+              {taxPercent > 0 && (
+                <span className={`num ${styles.stamp}`}>
+                  {toFaDigits(taxPercent)}٪
+                </span>
+              )}
+              <span>
+                {taxPercent > 0 && <b>مالیات بر ارزش افزوده به جمع سفارش اضافه می‌شود.</b>}
+                {unitNote && <small>{unitNote}</small>}
+              </span>
+            </p>
+          )}
           {announcement && (
             <div className={styles.note}>
               <ChalkNote text={announcement} />

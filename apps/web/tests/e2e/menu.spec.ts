@@ -152,6 +152,9 @@ test.describe('the tray', () => {
     // on a phone the tray is a key on the dock, there but asleep while empty; on a desktop a bar that hides
     const tray = page.locator('#abi-tray button')
     await expect(tray).toBeDisabled()
+    // the VAT is told up top, on the slip under the menu card, where every guest sees it first
+    const taxSlip = page.locator('header [data-tax-note]')
+    if (await taxSlip.count()) await expect(taxSlip).toBeInViewport()
 
     // the category's own cards (the hour's shelf may hold the same drinks: those are data-pick)
     const cards = page.locator('article[data-slug]')

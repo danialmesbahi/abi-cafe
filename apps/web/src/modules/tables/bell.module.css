@@ -78,7 +78,8 @@
 
 /* the first time: a short note over the key. It floats on a layer of its own, so it never moves
    the keys under it, and a bar along its foot runs out to show it is about to go (resting while a
-   finger or the mouse is on the note); × takes it away at once. */
+   finger or the mouse is on the note); × takes it away at once. No pointer under it: it sits right
+   over its key. */
 .hintLayer {
   position: absolute;
   z-index: 1;
@@ -87,6 +88,14 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
+}
+/* a phone: the note centres on the screen (between its edges), not on the key, so a long table
+   name never pushes it off one side */
+.dock .slot {
+  position: static;
+}
+.dock .hintLayer {
+  inset-inline: 0;
 }
 .hint {
   position: relative;
@@ -146,17 +155,6 @@
 .hint:active .hintTime,
 .hint:focus-within .hintTime {
   animation-play-state: paused;
-}
-.hint::after {
-  content: '';
-  position: absolute;
-  inset-inline-start: calc(50% - 7px);
-  bottom: -6px;
-  width: 14px;
-  height: 14px;
-  background: inherit;
-  rotate: 45deg;
-  border-radius: 2px;
 }
 @keyframes runOut {
   to {

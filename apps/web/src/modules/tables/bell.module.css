@@ -130,9 +130,18 @@
   }
 }
 
-/* the sheet: a narrow band of cloth, so the reasons are in reach at once */
-.sheet {
-  --cloth-h: calc(var(--bar) + var(--strip));
+/* the sheet: plain paper, no cloth (a call is not a dish); its title and × share one row */
+.paper {
+  padding-block-start: 18px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h2 {
+  margin: 0;
 }
 
 .states {

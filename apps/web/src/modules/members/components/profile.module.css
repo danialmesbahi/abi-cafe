@@ -387,6 +387,55 @@
   gap: var(--s0);
 }
 
+/* what the card does: six tiles, each a way in */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container panel (min-width: 34rem) {
+  .about {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s1);
+  }
+}
+@container panel (min-width: 48rem) {
+  .about {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.aboutTile {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s0);
+  width: 100%;
+  height: 100%;
+  min-height: var(--tap);
+  padding: var(--s1);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-2);
+  background: var(--bg-raised);
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+}
+button.aboutTile {
+  cursor: pointer;
+}
+button.aboutTile:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.aboutTile small {
+  line-height: 1.7;
+}
+.soonLine {
+  color: var(--fg-soft);
+}
+
 /* a new card, three steps */
 .teach {
   display: grid;
@@ -723,6 +772,10 @@
   min-width: 0;
 }
 .signinSide {
+  display: grid;
+  gap: var(--s2);
+}
+.signinArt {
   display: none;
 }
 @media (min-width: 1024px) {
@@ -735,8 +788,10 @@
     padding-block: var(--s4) var(--s6);
   }
   .signinSide {
-    display: grid;
     gap: var(--s3);
+  }
+  .signinArt {
+    display: block;
   }
   .signinSide .teach {
     grid-template-columns: minmax(0, 1fr);

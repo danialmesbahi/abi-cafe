@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { MyCard } from '@/modules/members/components/MyCard'
-import { memberCard } from '@/modules/members/card'
+import { loadRules, memberCard } from '@/modules/members/card'
 import { currentMember } from '@/modules/members/server'
 import { membersEnabled } from '@/modules/members/sms'
 
@@ -22,5 +22,6 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const me = await currentMember()
   const { tab } = await searchParams
   const card = me?.view.name ? await memberCard(me.id) : null
-  return <MyCard initial={me?.view ?? null} card={card} startTab={TAB_IDS.find((t) => t === tab) ?? null} />
+  const rate = card?.rules.tomansPerPoint ?? (await loadRules()).tomansPerPoint
+  return <MyCard initial={me?.view ?? null} card={card} startTab={TAB_IDS.find((t) => t === tab) ?? null} rate={rate} />
 }

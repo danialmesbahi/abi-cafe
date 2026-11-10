@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
 import type { MemberCard } from '../card'
 import { RANKS, type PathStep } from '../ranks'
+import { CardAbout, type AboutTarget } from './CardAbout'
 import { Section, Track } from './ProfileParts'
 import { fa, onDay } from './memberDates'
 import s from './profile.module.css'
@@ -49,7 +50,7 @@ function Path({ card, onSettings }: { card: MemberCard; onSettings: () => void }
   const to = path.to != null ? RANKS[path.to]!.name : null
   const nowAt = path.steps.findIndex((x) => !x.done && !x.soon)
   return (
-    <Section title={to ? `راه تا ${to}` : 'بالاترین پله'} side={to ? <span className="eyebrow-chip">{toFaDigits(path.percent)}٪</span> : undefined}>
+    <Section id="road" title={to ? `راه تا ${to}` : 'بالاترین پله'} side={to ? <span className="eyebrow-chip">{toFaDigits(path.percent)}٪</span> : undefined}>
       {!to && <p className={s.meta}>به بالاترین پله رسیده‌ای. میز نهنگ اول هر ماه از نو چیده می‌شود.</p>}
       <ol className={s.path}>
         {path.steps.map((step, i) => {
@@ -102,34 +103,14 @@ function Path({ card, onSettings }: { card: MemberCard; onSettings: () => void }
   )
 }
 
-/** The first visit: what this card is for, in three steps. */
-function Teach({ card }: { card: MemberCard }) {
-  const steps = [
-    { title: 'کدت را سر صندوق نشان بده', line: 'دکمه آبی زیر کارتت.' },
-    { title: 'امتیاز بگیر', line: `هر ${fa(card.rules.tomansPerPoint)} تومان خرید، یک امتیاز.` },
-    { title: 'کارتت بالا می‌رود', line: 'از موج تا نهنگ.' },
-  ]
-  return (
-    <Section title="کارتت چطور کار می‌کند">
-      <ol className={s.teach}>
-        {steps.map((t, i) => (
-          <li key={t.title}>
-            <i className={s.mark} aria-hidden="true">
-              {toFaDigits(i + 1)}
-            </i>
-            <span className={s.rowText}>
-              <b>{t.title}</b>
-              <small>{t.line}</small>
-            </span>
-          </li>
-        ))}
-      </ol>
+export function TabCard({ card, rank, onGo, onDropRead }: { card: MemberCard; rank: string; onGo: (tab: 'points' | 'activity' | 'settings') => void; onDropRead: (() => void) | null }) {
+  const fresh = card.standing.total === 0 && !card.ledger.lines.length
+  const go = (to: AboutTarget) => (to === 'path' ? document.getElementById('road')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }) : onGo(to))
+  const about = (
+    <Section title="کارت آبی چه کار می‌کند">
+      <CardAbout rate={card.rules.tomansPerPoint} cap={card.rules.dailyStamps} onGo={go} />
     </Section>
   )
-}
-
-export function TabCard({ card, rank, onSettings, onDropRead }: { card: MemberCard; rank: string; onSettings: () => void; onDropRead: (() => void) | null }) {
-  const fresh = card.standing.total === 0 && !card.ledger.lines.length
   return (
     <div className={s.tabBody}>
       {onDropRead && (
@@ -140,9 +121,10 @@ export function TabCard({ card, rank, onSettings, onDropRead }: { card: MemberCa
           </button>
         </div>
       )}
-      {fresh && <Teach card={card} />}
+      {fresh && about}
       <Risk card={card} rank={rank} />
-      <Path card={card} onSettings={onSettings} />
+      <Path card={card} onSettings={() => onGo('settings')} />
+      {!fresh && about}
     </div>
   )
 }

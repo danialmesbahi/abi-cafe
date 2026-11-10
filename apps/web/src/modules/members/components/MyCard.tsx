@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
 import { toFaDigits } from '@/lib/persian'
 import type { MemberCard } from '../card'
+import { CardAbout } from './CardAbout'
 import { CardFront } from './CardFront'
 import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
@@ -12,7 +13,7 @@ import { ProfileHome, type TabId } from './ProfileHome'
 import s from './profile.module.css'
 
 /** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
-export function MyCard({ initial, card, startTab }: { initial: MemberView | null; card: MemberCard | null; startTab: TabId | null }) {
+export function MyCard({ initial, card, startTab, rate }: { initial: MemberView | null; card: MemberCard | null; startTab: TabId | null; rate: number }) {
   const [member, setMember] = useState<MemberView | null>(initial)
   // an old card signing in on a new phone goes straight home, and is told so
   const [welcome, setWelcome] = useState(false)
@@ -27,6 +28,7 @@ export function MyCard({ initial, card, startTab }: { initial: MemberView | null
   if (!member)
     return (
       <SignIn
+        rate={rate}
         onIn={(m) => {
           setWelcome(Boolean(m.name))
           done(m)
@@ -35,8 +37,8 @@ export function MyCard({ initial, card, startTab }: { initial: MemberView | null
     )
   if (!member.name)
     return (
-      <Step at={2} title="اسمت روی کارت">
-        <p className={s.fine}>این اسم و این چهره زیر صداهایت و سر میز بازی دیده می‌شود.</p>
+      <Step at={2} title="اسمت روی کارت" rate={rate}>
+        <p className={s.fine}>این اسم و این چهره روی کارتت می‌نشیند. هر وقت خواستی از تنظیمات عوضش کن.</p>
         <ProfileForm member={member} onDone={done} />
       </Step>
     )
@@ -46,7 +48,7 @@ export function MyCard({ initial, card, startTab }: { initial: MemberView | null
 const STEPS = ['شماره', 'کد', 'اسم']
 
 /** Signing in is one sheet: three named steps, and beside it on a wide screen what the card is. */
-function Step({ at, title, children }: { at: 0 | 1 | 2; title: string; children: React.ReactNode }) {
+function Step({ at, title, rate, children }: { at: 0 | 1 | 2; title: string; rate: number; children: React.ReactNode }) {
   return (
     <div className={s.signin}>
       <div className={s.signinSheet}>
@@ -65,30 +67,11 @@ function Step({ at, title, children }: { at: 0 | 1 | 2; title: string; children:
         <div className={s.card}>{children}</div>
       </div>
       <aside className={s.signinSide} aria-label="کارت آبی چیست">
-        <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="440px" />
-        <ol className={s.teach}>
-          <li>
-            <i className={`display ${s.teachNo}`} aria-hidden="true">۱</i>
-            <span className={s.rowText}>
-              <b>کد را سر صندوق نشان بده</b>
-              <small>کد کارتت همیشه همان است.</small>
-            </span>
-          </li>
-          <li>
-            <i className={`display ${s.teachNo}`} aria-hidden="true">۲</i>
-            <span className={s.rowText}>
-              <b>امتیاز بگیر</b>
-              <small>با هر خرید، مهر می‌خورد.</small>
-            </span>
-          </li>
-          <li>
-            <i className={`display ${s.teachNo}`} aria-hidden="true">۳</i>
-            <span className={s.rowText}>
-              <b>کارتت بالا می‌رود</b>
-              <small>از موج تا نهنگ.</small>
-            </span>
-          </li>
-        </ol>
+        <span className={s.signinArt}>
+          <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="440px" />
+        </span>
+        <h2 className={`display ${s.h2}`}>کارت آبی چه کار می‌کند</h2>
+        <CardAbout rate={rate} />
       </aside>
     </div>
   )
@@ -118,7 +101,7 @@ function ErrorLine({ text }: { text: string | null }) {
   )
 }
 
-function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
+function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number }) {
   const [step, setStep] = useState<'phone' | 'code'>('phone')
   const [phone, setPhone] = useState('')
   const [mobile, setMobile] = useState<string | null>(null)
@@ -210,8 +193,8 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
 
   if (step === 'phone')
     return (
-      <Step at={0} title="کارت آبی بگیر">
-        <p className={s.fine}>با کارت، اسمت زیر صداهایت می‌آید و سر میز بازی با اسم خودت می‌نشینی. بدون کارت هم همه‌جای آبی باز است.</p>
+      <Step at={0} title="کارت آبی بگیر" rate={rate}>
+        <p className={s.fine}>با کارت سر صندوق امتیاز می‌گیری، کارتت رتبه به رتبه بالا می‌رود و همه کارهایت یک‌جا می‌ماند. بدون کارت هم همه‌جای آبی باز است.</p>
         <form className={s.form} onSubmit={send} noValidate>
           <div className="field">
             <label htmlFor="card-phone">شماره موبایلت</label>
@@ -247,7 +230,7 @@ function SignIn({ onIn }: { onIn: (m: MemberView) => void }) {
 
   const wait = Math.max(0, Math.ceil((resendAt - now) / 1000))
   return (
-    <Step at={1} title="کد را بزن">
+    <Step at={1} title="کد را بزن" rate={rate}>
       <p className={s.fine}>
         یک کد {toFaDigits(OTP_LENGTH)} رقمی به <span className="num" dir="ltr">{toFaDigits(maskMobile(mobile ?? ''))}</span> فرستادیم.
       </p>

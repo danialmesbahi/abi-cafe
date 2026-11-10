@@ -9,9 +9,9 @@ import { fa } from './memberDates'
 import s from './profile.module.css'
 
 /** A white site card with a Lalezar title. */
-export function Section({ title, side, className, children }: { title: string; side?: React.ReactNode; className?: string; children: React.ReactNode }) {
+export function Section({ title, side, className, id, children }: { title: string; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className={`${s.card}${className ? ` ${className}` : ''}`} aria-label={title}>
+    <section id={id} className={`${s.card}${className ? ` ${className}` : ''}`} aria-label={title}>
       <header className={s.cardHead}>
         <h2 className={`display ${s.h2}`}>{title}</h2>
         {side}

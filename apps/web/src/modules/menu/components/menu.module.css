@@ -984,9 +984,10 @@
   }
   .barShell {
     top: calc(var(--rail-top) + 1rem);
-    /* as tall as the screen under the header: the controls, then the categories in all the room
-       that is left (the list scrolls inside it) */
-    max-height: calc(100dvh - var(--rail-top) - 2rem);
+    /* as tall as the screen under the header, short of the floating keys' line at the foot (the
+       tray's bar, the table's key, back to top): the controls, then the categories in all the room
+       that is left (the list scrolls inside it), and nothing ever lies over them */
+    max-height: calc(100dvh - var(--rail-top) - 1rem - var(--float-bottom) - var(--float-key) - 18px);
     margin: 0;
     border-radius: 22px;
     /* the controls stay put; only the list of categories under them scrolls (with no scrollbar:

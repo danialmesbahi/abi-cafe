@@ -452,6 +452,9 @@
 .dockBoard {
   display: contents;
 }
+.bellSlot {
+  display: contents;
+}
 .dockKey {
   display: none;
 }
@@ -787,6 +790,37 @@
   }
   .dockBoard .trayTotal {
     display: none;
+  }
+  /* at a table: the waiter's round key joins the dock beside the tray, and the tray turns round
+     too (its drawing, its count on its shoulder as the die's), so four keys sit at the thumb */
+  /* (four keys share the dock: on the narrowest phones each gives up a little size, never shape) */
+  .dockBoard:has([data-table-key]) {
+    --dock-key: min(var(--float-key), calc((100cqi - 18px) / 4));
+    gap: 6px;
+  }
+  .dockBoard:has([data-table-key]) .dockKey.dockKey {
+    --btn-size: var(--dock-key);
+  }
+  .dockBoard:has([data-table-key]) .trayBtn {
+    position: relative;
+    flex: none;
+    justify-content: center;
+    width: var(--dock-key);
+    min-height: var(--dock-key);
+    padding: 0;
+  }
+  .dockBoard:has([data-table-key]) .trayLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dockBoard:has([data-table-key]) .trayCount {
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline-start: -6px;
+    border: 2px solid var(--bg-soft);
   }
   /* short of room (every phone but the widest, a full tray's count included): the tray keeps its
      drawing and count, its words go to the reader */

@@ -2,21 +2,58 @@
    It says the table and the call, and once a call is out, how it stands. Red is voice and time:
    only a call ringing (or one that did not get through) turns it red. */
 
-.dock {
-  position: fixed;
-  z-index: 30;
-  inset-inline: var(--float-edge);
-  bottom: calc(var(--float-bottom) + var(--float-key) + 14px);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
 /* the key and its note; on a desktop it stands in the tray's bar, level with «سینی من» */
 .slot {
   position: relative;
   display: flex;
   max-width: 100%;
   pointer-events: auto;
+}
+/* a phone: one round key on the dock; its note centres over the dock (so on the screen), not on the key */
+.inDock {
+  position: static;
+}
+.inDock .hintLayer {
+  inset-inline: 0;
+}
+
+/* the phone's round key, as the die beside it; only a call out fills it with its colour */
+.round {
+  position: relative;
+}
+.round svg {
+  width: 24px;
+  height: 24px;
+}
+.round[data-mood='ringing'] {
+  --btn-bg: var(--red-ink);
+  --btn-face: var(--red-ink);
+  color: #fff;
+}
+.round[data-mood='ringing'] svg {
+  animation: ring 1.1s var(--ease-light) infinite;
+}
+.round[data-mood='coming'] {
+  --btn-bg: var(--palm);
+  --btn-face: var(--palm);
+  color: #fff;
+}
+.round[data-mood='failed'] {
+  --btn-bg: var(--red-ink);
+}
+/* a call is out: a small mark on the key's shoulder, where the die keeps its count */
+.dot {
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-start: -3px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bg-soft);
+  border-radius: 50%;
+  background: var(--red-ink);
+}
+.round[data-mood='coming'] .dot {
+  background: var(--palm);
 }
 
 /* the tray's own key (menu.module.css .trayBtn), in both themes; only the drawing and two lines are its own */
@@ -88,14 +125,6 @@
   display: flex;
   justify-content: center;
   pointer-events: none;
-}
-/* a phone: the note centres on the screen (between its edges), not on the key, so a long table
-   name never pushes it off one side */
-.dock .slot {
-  position: static;
-}
-.dock .hintLayer {
-  inset-inline: 0;
 }
 .hint {
   position: relative;

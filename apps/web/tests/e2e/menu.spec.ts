@@ -318,6 +318,7 @@ test.describe('the keys at the thumb', () => {
       await page.evaluate(() => scrollTo(0, innerHeight * 2.5))
       const top = page.getByRole('button', { name: 'برگشت به بالای صفحه' })
       await expect(top).toBeVisible()
+      await expect(top).toHaveCSS('transform', 'none') // risen all the way (it grows in as it shows)
       const keys = page.locator('[role="toolbar"][aria-label="ابزار منو"] > button, #abi-tray > button')
       const rows = await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.right, r.width, r.height]))
       const t = (await top.boundingBox())!

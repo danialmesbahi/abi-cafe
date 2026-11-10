@@ -1112,6 +1112,8 @@ export function MenuExperience({
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} taxPercent={settings.taxPercent} />
+          {/* the table's key (modules/tables/TableBell), beside the tray, while the guest sits at a table */}
+          <span id="abi-bell-slot" className={styles.bellSlot} />
           {hasAnyItems && (
             <button
               type="button"

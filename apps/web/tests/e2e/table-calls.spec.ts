@@ -48,6 +48,7 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
   const urgentDuty = staff.getByRole('group', { name: 'کار خیلی فوری' }).getByRole('button', { name: myName, exact: true })
   if ((await urgentDuty.getAttribute('aria-pressed')) !== 'true') await urgentDuty.click()
   await expect(urgentDuty).toHaveAttribute('aria-pressed', 'true')
+  await staff.waitForTimeout(1500) // the keys answer at once; let the server keep them before the page moves on
   // a device learns it is on duty on its next look; loading the page again is that look
   await staff.goto('/counter/today', { waitUntil: 'domcontentloaded' })
   await staff.waitForResponse((r) => r.url().includes('/api/counter/calls'), { timeout: 30_000 })
@@ -118,6 +119,40 @@ test('a call rings at the counter, and «دارم میام» reaches the guest',
 
   await guestCtx.close()
   await staffCtx.close()
+  await api.patch(`/api/cafe-tables/${tableId}`, { data: { status: 'blocked' } })
+  await api.dispose()
+})
+
+test('at a table the waiter joins the dock as a round key, and no key touches another', async ({ browser }) => {
+  const api = await adminApi()
+  const code = `docktest${Date.now().toString(36)}`
+  const made = await api.post('/api/cafe-tables', { data: { name: `میز تست ${code.slice(-4)}`, code, status: 'active' } })
+  const tableId = (await made.json()).doc.id as number
+  for (const width of [320, 390]) {
+    const ctx = await browser.newContext({ baseURL: BASE, viewport: { width, height: 844 }, isMobile: true, hasTouch: true })
+    const page = await ctx.newPage()
+    await page.goto(`/m/${code}`, { waitUntil: 'domcontentloaded' })
+    const bell = page.getByRole('button', { name: /صدا زدن گارسون/ })
+    await expect(bell).toBeVisible({ timeout: 30_000 })
+    await page.locator('article[data-slug]').getByRole('button', { name: /^افزودن .* به سینی$/ }).first().click()
+    await page.evaluate(() => scrollTo(0, innerHeight * 2.5))
+    const top = page.getByRole('button', { name: 'برگشت به بالای صفحه' })
+    await expect(top).toHaveCSS('transform', 'none')
+    const boxes = await page.locator('[role="toolbar"][aria-label="ابزار منو"] > button, #abi-tray > button, [data-table-key] > button').evaluateAll((els) =>
+      els.filter((e) => (e as HTMLElement).offsetWidth).map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right, r.width, r.height]),
+    )
+    expect(boxes.length).toBe(4)
+    const t = (await top.boundingBox())!
+    const sorted = boxes.sort((a, b) => a[0]! - b[0]!)
+    sorted.forEach(([left, right, w, h], i) => {
+      expect(Math.abs(w! - h!)).toBeLessThan(1) // all round, the tray too
+      expect(w!).toBeGreaterThanOrEqual(44) // still a thumb's key
+      expect(right!).toBeLessThan(t.x)
+      expect(left!).toBeGreaterThan(width - t.x)
+      if (i) expect(left!).toBeGreaterThanOrEqual(sorted[i - 1]![1]!)
+    })
+    await ctx.close()
+  }
   await api.patch(`/api/cafe-tables/${tableId}`, { data: { status: 'blocked' } })
   await api.dispose()
 })

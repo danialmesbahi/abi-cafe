@@ -106,9 +106,12 @@ function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; o
 
 const HINT = 'abi.table.hinted'
 
-/** A desktop (the menu's own breakpoint) has no dock at the thumb: the key joins the tray's bar. */
+/**
+ * Where the key stands: on a phone, a round key on the menu's dock beside the tray (as the die and
+ * «از بزرگمهر بپرس»); on a desktop (the menu's own breakpoint), in the tray's bar, the tray's own pill.
+ */
 const wideQuery = () => window.matchMedia('(min-width: 1000px)')
-function useTrayBar() {
+function usePlace() {
   const wide = useSyncExternalStore(
     (on) => {
       const m = wideQuery()
@@ -118,7 +121,9 @@ function useTrayBar() {
     () => wideQuery().matches,
     () => false,
   )
-  return wide ? document.getElementById('abi-tray') : null
+  const [el, setEl] = useState<HTMLElement | null>(null)
+  useEffect(() => setEl(document.getElementById(wide ? 'abi-tray' : 'abi-bell-slot')), [wide])
+  return { wide, el }
 }
 
 /**
@@ -144,7 +149,7 @@ export function TableBell() {
   const ref = useRef<HTMLDialogElement>(null)
   const was = useRef<Map<number, GuestCall['state']> | null>(null)
   const [hint, setHint] = useState(false)
-  const tray = useTrayBar()
+  const place = usePlace()
 
   useEffect(() => {
     const read = () => setUntil(sittingUntil())
@@ -277,32 +282,27 @@ export function TableBell() {
         ? [coming.who ? `${coming.who} داره میاد` : 'الان میان پیشتون', 'رسید؟ اینجا «اومد» را بزنید']
         : ['صدا زدن گارسون', table]
 
-  const slot = (
-    <span className={styles.slot} data-table-key>
-      {hint && !mood && (
-        <span className={styles.hintLayer}>
-          <span className={styles.hint} role="status">
-            <span className={styles.hintWords}>
-              {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
-            </span>
-            <button type="button" className={styles.hintClose} onClick={() => setHint(false)} aria-label="بستن یادداشت">
-              {closeIcon}
-            </button>
-            <span className={styles.hintTime} aria-hidden="true" onAnimationEnd={() => setHint(false)} />
-          </span>
+  const open = () => {
+    setHint(false)
+    show()
+  }
+  const note = hint && !mood && (
+    <span className={styles.hintLayer}>
+      <span className={styles.hint} role="status">
+        <span className={styles.hintWords}>
+          {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
         </span>
-      )}
-      <button
-        type="button"
-        className={`${menu.trayBtn} ${styles.key}`}
-        data-key
-        data-mood={mood}
-        onClick={() => {
-          setHint(false)
-          show()
-        }}
-        aria-haspopup="dialog"
-      >
+        <button type="button" className={styles.hintClose} onClick={() => setHint(false)} aria-label="بستن یادداشت">
+          {closeIcon}
+        </button>
+        <span className={styles.hintTime} aria-hidden="true" onAnimationEnd={() => setHint(false)} />
+      </span>
+    </span>
+  )
+  const slot = place.wide ? (
+    <span className={styles.slot} data-table-key>
+      {note}
+      <button type="button" className={`${menu.trayBtn} ${styles.key}`} data-key data-mood={mood} onClick={open} aria-haspopup="dialog">
         <span className={styles.bell}>{bellIcon}</span>
         <span className={styles.words}>
           <b>{line}</b>
@@ -310,11 +310,26 @@ export function TableBell() {
         </span>
       </button>
     </span>
+  ) : (
+    <span className={`${styles.slot} ${styles.inDock}`} data-table-key>
+      {note}
+      <button
+        type="button"
+        className={`btn btn--ghost btn--round ${menu.dockKey} ${styles.round}`}
+        data-mood={mood}
+        onClick={open}
+        aria-haspopup="dialog"
+        aria-label={mood ? `${line}، ${table}` : `صدا زدن گارسون، ${table}`}
+      >
+        {bellIcon}
+        {mood && <span className={styles.dot} aria-hidden="true" />}
+      </button>
+    </span>
   )
 
   return (
     <>
-      {tray ? createPortal(slot, tray) : <div className={styles.dock}>{slot}</div>}
+      {place.el ? createPortal(slot, place.el) : null}
       <dialog
         ref={ref}
         className={`${p.pop} ${p.tray} ${styles.sheet}`}

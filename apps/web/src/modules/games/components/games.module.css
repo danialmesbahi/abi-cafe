@@ -42,11 +42,11 @@
   gap: 0.5rem;
   min-height: 56px;
   padding-inline: 1rem 0.5rem;
-  border: 2px solid var(--ink-line);
+  border: 2px solid var(--field-rim);
   border-radius: var(--r-pill);
-  background: var(--bg-raised);
+  background: var(--field-face);
   color: var(--fg);
-  box-shadow: 0 3px 0 var(--abi-900);
+  box-shadow: 0 3px 0 var(--field-base);
 }
 .field[data-bad] {
   border-color: var(--red-ink);
@@ -76,7 +76,7 @@
   text-align: left;
 }
 .field input::placeholder {
-  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  color: var(--field-hint);
   font-size: var(--step-0);
   font-weight: 600;
   word-spacing: normal;
@@ -612,4 +612,8 @@
   color: var(--cream);
   font-weight: 700;
   pointer-events: auto;
+}
+:global(:root[data-mode='dark']) .field:focus-within,
+:global(:root[data-mode='dark']) .field:has(input:focus) {
+  border-color: var(--cream);
 }

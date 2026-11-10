@@ -134,3 +134,9 @@
     }
   }
 }
+/* «شب»: on the night it is one of the menu's boards, like the bars above it: the blue hour with
+   a hairline of the shell, not a solid navy block */
+:global(:root[data-mode='dark']) .strip {
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--ink-line);
+}

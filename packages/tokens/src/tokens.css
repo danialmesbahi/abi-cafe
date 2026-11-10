@@ -70,6 +70,12 @@
   --bg-soft: var(--cream-soft);
   --tint-1: var(--abi-50);
   --tint-2: var(--abi-100);
+  /* a text field: a face cut into its board, the ink's rim, a base under it, the hint inside */
+  --field-face: var(--bg-raised);
+  --field-rim: var(--ink-line);
+  --field-base: var(--abi-900);
+  --field-hint: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  --field-halo: var(--abi-100);
 
   /* type scale: fluid, tuned for Persian glyph height */
   --step--1: clamp(0.84rem, 0.8rem + 0.2vw, 0.94rem);
@@ -137,6 +143,11 @@
   --ink-line: rgb(234 241 249 / 0.34);
   --ink-rgb: 234 241 249;
   --whale-ink: var(--abi-400);
+  --field-face: var(--night);
+  --field-rim: var(--abi-200);
+  --field-base: var(--abi-700);
+  --field-hint: var(--abi-300);
+  --field-halo: var(--abi-800);
   --rule: rgb(234 241 249 / 0.14);
   --rule-strong: rgb(234 241 249 / 0.3);
   --brass: var(--saffron);

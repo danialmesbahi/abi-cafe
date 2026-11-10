@@ -923,7 +923,7 @@ img[data-tide] {
 .input:focus {
   border-color: var(--abi-600);
   outline: none;
-  box-shadow: 0 0 0 4px var(--abi-100);
+  box-shadow: 0 0 0 4px var(--field-halo);
 }
 /* a field cut into a signboard: a pale cream slot with the board's navy ink rim and a little shade
    along its top edge (the menu's search) */
@@ -956,11 +956,11 @@ img[data-tide] {
   min-width: 0;
   min-height: 52px;
   padding-inline: 1rem 0.3rem;
-  border: 2px solid var(--ink-line);
+  border: 2px solid var(--field-rim);
   border-radius: var(--r-pill);
-  background: var(--bg-raised);
+  background: var(--field-face);
   color: var(--fg);
-  box-shadow: 0 3px 0 var(--abi-900);
+  box-shadow: 0 3px 0 var(--field-base);
 }
 .searchfield > svg {
   flex: none;
@@ -982,7 +982,7 @@ img[data-tide] {
   outline: none;
 }
 .searchfield input::placeholder {
-  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  color: var(--field-hint);
   font-weight: 600;
 }
 .searchfield input::-webkit-search-cancel-button {
@@ -1045,8 +1045,24 @@ img[data-tide] {
   box-shadow: 0 0 0 1px var(--ink-line);
 }
 :root[data-mode='dark'] ::placeholder {
-  color: var(--fg-soft);
+  color: var(--field-hint);
   opacity: 1;
+}
+/* «شب»: every text field is the same field as on the paper, its colours mirrored: a face cut
+   into the night, the shell-blue rim and a cobalt base under it */
+:root[data-mode='dark'] .input,
+:root[data-mode='dark'] .input--slot {
+  border-color: var(--field-rim);
+  background: var(--field-face);
+  color: var(--fg);
+}
+:root[data-mode='dark'] .input:focus,
+:root[data-mode='dark'] .input--slot:focus,
+:root[data-mode='dark'] .searchfield:focus-within {
+  border-color: var(--cream);
+}
+:root[data-mode='dark'] .input--slot:focus {
+  box-shadow: 0 0 0 4px var(--field-halo);
 }
 :root[data-mode='dark'] .check input {
   color-scheme: light;

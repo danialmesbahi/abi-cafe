@@ -285,12 +285,3 @@
   color: var(--fg-muted);
 }
 
-/* «شب»: the same cloth at night: its checks stay blue under a cobalt light, the lace dims */
-:global(:root[data-mode='dark']) .cloth::before {
-  background-color: var(--abi-700);
-  background-blend-mode: multiply;
-  filter: none;
-}
-:global(:root[data-mode='dark']) .cloth::after {
-  filter: brightness(0.5);
-}

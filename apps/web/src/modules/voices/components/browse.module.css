@@ -22,11 +22,11 @@
   min-height: 54px;
   margin-block: var(--s2) var(--s1);
   padding-inline: 1rem 0.4rem;
-  border: 2px solid var(--ink-line);
+  border: 2px solid var(--field-rim);
   border-radius: var(--r-pill);
-  background: var(--bg-raised);
+  background: var(--field-face);
   color: var(--fg);
-  box-shadow: 0 3px 0 var(--abi-900);
+  box-shadow: 0 3px 0 var(--field-base);
 }
 .search > svg {
   flex: none;
@@ -46,7 +46,7 @@
   outline: none;
 }
 .search input::placeholder {
-  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  color: var(--field-hint);
 }
 .search input::-webkit-search-cancel-button {
   display: none;
@@ -448,4 +448,7 @@
 :global(:root[data-mode='dark']) .sort button[aria-selected='true'] {
   background: var(--cream-soft);
   color: var(--abi-900);
+}
+:global(:root[data-mode='dark']) .search:focus-within {
+  border-color: var(--cream);
 }

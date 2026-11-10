@@ -24,12 +24,24 @@ export const moodLabel = (m: Mood) => MOODS.find((x) => x.value === m)!.label
 export function fits(i: MenuItemVM, m: Mood): boolean {
   if (m === 'cold') return i.temp === 'cold'
   if (m === 'hot') return i.temp === 'hot'
-  if (m === 'calm') return i.tags.includes('caffeine-free')
+  if (m === 'calm') return !hasCaffeine(i)
   if (m === 'sweet') return (i.sweetness ?? 0) >= 5
   // a meal's dish only: every drink is meatless, so «گیاهی» would be the whole bar
   if (m === 'veg') return Boolean(i.meal) && !hasMeat(i)
   if (m === 'meat') return Boolean(i.meal) && hasMeat(i)
   return (i.strength ?? 0) >= 6
+}
+
+/** What in the cup brings caffeine: coffee, tea and matcha (a little cocoa is not counted). */
+const CAFFEINE: ReadonlySet<string> = new Set(['espresso', 'tea', 'green-tea', 'matcha'])
+
+/** Caffeine in it: the «بدون کافئین» tag settles it (a decaf too); otherwise the cup's own layers
+ *  say, and an item with no layers yet keeps the old reading (caffeine unless tagged). The coffee
+ *  beans of «قدرت» show only for these; the strength itself still places the item on the flavour map. */
+export function hasCaffeine(i: Pick<MenuItemVM, 'tags' | 'layers'>): boolean {
+  if (i.tags.includes('caffeine-free')) return false
+  if (i.layers.length === 0) return true
+  return i.layers.some((l) => CAFFEINE.has(l.ingredient))
 }
 
 /** Meat in it, read from its name, its line and its ingredients (an egg is not meat); a «بی‌گوشت» or

@@ -6,6 +6,7 @@ import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
+import { hasCaffeine } from '../mood'
 import { choiceRows, needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ChoicePop } from './ChoicePop'
@@ -13,7 +14,7 @@ import { skinVars } from '../skins'
 import { houseCardClass, SeasonDress, SeasonRibbon, seasonCardClass } from './SeasonFeature'
 import styles from './menu.module.css'
 
-/** Strength 0–10 shown as up to five coffee beans (only when the item has a strength). */
+/** Strength 0–10 shown as up to five coffee beans (only for a caffeinated item with a strength). */
 const beans = (strength: number) => Math.max(1, Math.min(5, Math.round(strength / 2)))
 
 /**
@@ -56,7 +57,7 @@ export const ItemCard = memo(function ItemCard({
   const chooses = choiceRows(item)
     .filter((r) => r.options.length > 1 && (r.name !== 'نسخه' || item.description))
     .map((r) => r.name)
-  const strength = item.strength ? beans(item.strength) : 0
+  const strength = item.strength && hasCaffeine(item) ? beans(item.strength) : 0
   const keyRef = useRef<HTMLButtonElement>(null)
   const popId = useId()
   const choose = needsChoice(item)

@@ -6,6 +6,7 @@ import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
+import { hasCaffeine } from '../mood'
 import { needsChoice, type Pick } from '../choices'
 import { centerInk } from '../inkCenter'
 import { ITEM_ART } from './itemArt'
@@ -61,7 +62,7 @@ export const ItemRow = memo(function ItemRow({
       : item.description || (item.variants.length ? item.variants.map((v) => v.label).join('، ') : undefined)
   // a seasonal item: its last day first, in the month's ink, then the line about it like any other
   const until = item.season ? `تا ${item.season.lastDay}` : null
-  const strength = item.strength ? beans(item.strength) : 0
+  const strength = item.strength && hasCaffeine(item) ? beans(item.strength) : 0
   const keyRef = useRef<HTMLButtonElement>(null)
   const rowRef = useRef<HTMLElement>(null)
   const popId = useId()

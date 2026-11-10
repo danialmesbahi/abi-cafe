@@ -672,7 +672,13 @@ export function MenuExperience({
   return (
     <div className={styles.menu}>
       {/* ─────────── «میز آبی»: the café table from above, the drink of this hour on it */}
-      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} />
+      <MenuHero
+        part={part}
+        hello={part ? DAYPART[part].hello : 'خوش آمدید'}
+        announcement={settings.announcement}
+        taxPercent={settings.showPrices ? settings.taxPercent : 0}
+        unitNote={settings.showPrices ? settings.priceUnitNote : undefined}
+      />
 
       {/* ─────────── the menu's bar: a question, the moods, the categories */}
       <span ref={stickRef} className={styles.stickMark} aria-hidden="true" />
@@ -1048,19 +1054,14 @@ export function MenuExperience({
               )
             })}
 
-            {(settings.offMenuNote || (settings.showPrices && (settings.priceUnitNote || settings.taxPercent > 0))) && (
+            {/* the price unit and the VAT are on the slip under the menu card at the top (MenuHero) */}
+            {settings.offMenuNote && (
               <footer className={styles.menuFoot}>
                 {settings.offMenuNote && (
                   <aside className={styles.note}>
                     <h3 className={styles.noteTitle}>خارج از منو</h3>
                     <p className={styles.noteBody}>{settings.offMenuNote}</p>
                   </aside>
-                )}
-                {settings.showPrices && settings.priceUnitNote && <p className={styles.priceNote}>{settings.priceUnitNote}</p>}
-                {settings.showPrices && settings.taxPercent > 0 && (
-                  <p className={styles.priceNote} data-tax-note>
-                    {toFaDigits(settings.taxPercent)}٪ مالیات بر ارزش افزوده به جمع سفارش اضافه می‌شود.
-                  </p>
                 )}
               </footer>
             )}

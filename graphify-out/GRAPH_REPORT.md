@@ -1,17 +1,17 @@
 # Graph Report - Abi Cafe  (2026-11-10)
 
 ## Corpus Check
-- 607 files · ~366,704 words
+- 607 files · ~366,869 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 96 file(s) not represented in the graph (top: .css 83, (none) 8, .example 2)
 
 ## Summary
-- 3914 nodes · 11355 edges · 194 communities (145 shown, 49 thin omitted)
+- 3914 nodes · 11358 edges · 194 communities (145 shown, 49 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 122 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `338ed1b7`
+- Built from commit: `1416d1eb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -175,7 +175,7 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `getPayloadClient` - 212 edges
-2. `toFaDigits()` - 147 edges
+2. `toFaDigits()` - 149 edges
 3. `next` - 141 edges
 4. `react` - 123 edges
 5. `actor()` - 78 edges
@@ -795,7 +795,7 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `Stats.tsx`, `Gramophone.tsx`, `[locale]/layout.tsx`, `MusicRoom.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `security.ts`, `SurveyDesk.tsx`, `InstagramShelf.tsx`, `server-only`, `menu/actions.ts`, `keys/page.tsx`, `TableRoom.tsx`, `WritingDesk.tsx`, `RecordFlow.tsx`, `notes.ts`, `[locale]/page.tsx`, `server-only`, `counter/me/page.tsx`, `apps_web_src_payload_types`, `react`, `members/me/route.ts`, `MenuExperience.tsx`, `formatPrice`, `ItemSheet.tsx`, `src/constants.ts`, `serverErrors.ts`, `counter/layout.tsx`, `Shell.tsx`, `counter/actions.ts`, `SeasonFeature.tsx`, `views.tsx`, `MenuDesk.tsx`, `getMenu`, `keys.ts`, `ShopWindow.tsx`, `menu/queries.ts`, `PhoneCorner.tsx`, `counter/actions.ts`, `web/package.json`, `EngineRoom.tsx`, `tehranDate`, `PhoneCorner.tsx`, `TabSettings.tsx`, `menu/[slug]/page.tsx`, `json`, `next.config.ts`, `surveys/queries.ts`, `jsonld.tsx`, `SailNav.tsx`, `(payload)/layout.tsx`, `SiteFooter.tsx`, `SectionGate.tsx`, `games/actions.ts`, `[locale]/menu/page.tsx`, `passes.ts`, `EngineRoom.tsx`, `engine/server.ts`, `toFaDigits`, `HourPicks.tsx`, `[locale]/games/page.tsx`, `WaysTable.tsx`, `engine/page.tsx`, `points/actions.ts`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.233) - this node is a cross-community bridge._
+  _High betweenness centrality (0.232) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _34 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stats.tsx` be split into smaller, more focused modules?**

@@ -133,7 +133,7 @@ export const SiteSettings: GlobalConfig = {
               min: 0,
               max: 30,
               label: { fa: 'مالیات بر ارزش افزوده (درصد)', en: 'VAT (percent)' },
-              admin: { description: { fa: 'روی جمع سینی مهمان حساب می‌شود و زیر منو گفته می‌شود؛ صفر یعنی بدون مالیات.', en: 'Added to the guest tray total and noted under the menu; 0 = none.' } },
+              admin: { description: { fa: 'روی جمع سینی مهمان حساب می‌شود و بالای منو گفته می‌شود؛ صفر یعنی بدون مالیات.', en: 'Added to the guest tray total and noted at the top of the menu; 0 = none.' } },
             },
             {
               name: 'offMenuNote',

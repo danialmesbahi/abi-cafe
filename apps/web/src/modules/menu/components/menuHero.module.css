@@ -129,6 +129,53 @@
   font-size: 0.78rem;
   line-height: 1.7;
 }
+/* the price slip tucked under the card (MenuHero): a stamp with the VAT, the price unit beside it */
+.slip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 22rem;
+  margin: calc(-1 * var(--s0)) 0 0;
+  margin-inline-start: 0.6rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--fg);
+  rotate: 1.2deg;
+  box-shadow:
+    0 1px 1px rgb(27 37 99 / 0.12),
+    3px 6px 10px -6px rgb(27 37 99 / 0.3);
+}
+.slip > span:last-child {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.slip b {
+  font-weight: 800;
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+.slip small {
+  color: var(--fg-muted);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+/* the counter's rubber stamp: ink ring, a little askew */
+.stamp {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px currentColor;
+  font-weight: 900;
+  font-size: 0.82rem;
+  rotate: -10deg;
+}
 /* the day's chalkboard, under the card */
 .note {
   position: relative;
@@ -298,6 +345,12 @@
   .line {
     font-size: var(--step--1);
   }
+  .slip b {
+    font-size: 0.82rem;
+  }
+  .slip small {
+    font-size: 0.74rem;
+  }
   /* the chalkboard leans on the card's lower corner */
   .note {
     justify-self: end;
@@ -361,7 +414,8 @@
 }
 
 /* the printed card lying on the cloth is an object: it stays paper */
-:global(:root[data-mode='dark']) .card {
+:global(:root[data-mode='dark']) .card,
+:global(:root[data-mode='dark']) .slip {
   --bg: var(--paper);
   --fg: var(--abi-900);
   --fg-muted: #46507d;

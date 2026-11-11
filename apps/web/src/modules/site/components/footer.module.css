@@ -161,6 +161,14 @@
     0 0 0 1px rgb(255 214 140 / 0.45),
     0 0 56px 8px rgb(255 200 115 / 0.32);
 }
+/* In the dark theme the room is already night: a warm glow on the dark ground reads as a stain,
+   not a lamp. The frame keeps its cobalt beam and paper shadow; the whale keeps its own shadow. */
+:global(:root[data-mode='dark']) .footer[data-sky='night'] .frame {
+  box-shadow: var(--shadow-paper);
+}
+:global(:root[data-mode='dark']) .footer[data-sky='night'] .whale {
+  filter: drop-shadow(0 18px 16px rgb(14 18 56 / 0.13));
+}
 
 .grid {
   display: grid;

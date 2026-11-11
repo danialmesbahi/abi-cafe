@@ -1,5 +1,5 @@
 /* ─────────── «از بزرگمهر بپرس» (FlavorMap.tsx, the flavour map): a page of its own over the menu.
-   On a phone it fills the screen, over the site's bar and the dock; on a wide screen it is a
+   On a phone it fills the screen, over the site's bar (the tray alone stays over it); on a wide screen it is a
    phone-wide panel over the dimmed menu. Top: the name, the step's dots and the ×; then Bozorgmehr behind his counter
    (the art in /brand/flavor: bozorgmehr-v8-ask, -serve, -face, his face traced from his photo), his
    line in a speech bubble under him, and at the thumb his question's three answers; served, three
@@ -8,8 +8,11 @@
 
 .sheet {
   position: fixed;
-  /* over the site's bar (40), the back-to-top key and the dock */
+  /* over the site's bar (40) and the back-to-top key; the tray stays over it (menu.module.css,
+     «the tray over Bozorgmehr»), so what you add from here lands on a tray you can see, and the
+     panel keeps the room at its foot free for it (--tray-room) */
   z-index: 45;
+  --tray-room: calc(var(--float-key) + var(--float-bottom) + 10px);
   inset: 0;
   display: grid;
   justify-items: center;
@@ -35,12 +38,12 @@
 @media (min-width: 600px) {
   .sheet {
     align-items: center;
-    padding: 24px;
+    padding: 24px 24px var(--tray-room);
   }
   .panel {
     width: min(100%, 520px);
     height: auto;
-    max-height: min(880px, calc(100dvh - 48px));
+    max-height: min(880px, calc(100dvh - 24px - var(--tray-room)));
     border-radius: 28px;
     box-shadow:
       0 0 0 2px var(--abi-900),
@@ -224,7 +227,7 @@
 .results {
   display: grid;
   gap: 12px;
-  padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
+  padding: 12px 12px calc(20px + var(--tray-room));
 }
 .results > :global(*) {
   margin-block: 0;
@@ -262,7 +265,7 @@
   display: grid;
   gap: 8px;
   margin-block-start: auto;
-  padding: 18px 12px calc(16px + env(safe-area-inset-bottom));
+  padding: 18px 12px calc(10px + var(--tray-room));
   background: linear-gradient(to bottom, transparent, var(--bg-soft) 18px);
 }
 .answers {
@@ -369,5 +372,15 @@
   .serve,
   .dots i {
     transition: none;
+  }
+}
+
+/* on a wide screen the tray sits under the panel, not over it: its foot needs no room of its own */
+@media (min-width: 600px) {
+  .results {
+    padding-block-end: calc(20px + env(safe-area-inset-bottom));
+  }
+  .foot {
+    padding-block-end: calc(16px + env(safe-area-inset-bottom));
   }
 }

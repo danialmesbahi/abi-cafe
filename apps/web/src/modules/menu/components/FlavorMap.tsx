@@ -268,7 +268,7 @@ export function FlavorMap(props: Props) {
 
   // on the page's body, so it stands over the site's bar (the menu lives in the page's own layer)
   return createPortal(
-    <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="map-title" onKeyDown={(e) => e.key === 'Escape' && close()}>
+    <div className={styles.sheet} data-flavor-map role="dialog" aria-modal="true" aria-labelledby="map-title" onKeyDown={(e) => e.key === 'Escape' && close()}>
       <div className={styles.backdrop} onClick={close} aria-hidden="true" />
       <div ref={panel} className={styles.panel} data-served={served || undefined}>
         <header className={styles.top}>

@@ -725,7 +725,7 @@ export function MenuExperience({
               type="search"
               inputMode="search"
               enterKeyHint="search"
-              placeholder={meals.length ? 'دلت چی می‌خواد؟ لته، املت، پاستا…' : 'دلت چی می‌خواد؟ لته، زعفران…'}
+              placeholder="دلت چی می‌خواد؟"
               autoComplete="off"
               defaultValue=""
               onChange={(e) => {

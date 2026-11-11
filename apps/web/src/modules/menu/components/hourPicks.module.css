@@ -5,7 +5,7 @@
   padding-block: var(--s4) 0;
 }
 
-/* the strip: the hour's sign in a saffron disc, the title, and at its end until when and why */
+/* the strip: the hour's sign in its porthole, the title, and at its end until when and why */
 .strip {
   display: flex;
   align-items: center;
@@ -17,15 +17,31 @@
   color: var(--cream-soft);
   box-shadow: 0 10px 20px -14px rgb(14 18 56 / 0.6);
 }
+/* the hour's sign: a round window onto the sky over the sea at this hour (HourGlyph draws the
+   light and the water), framed by a cream hairline like a ship's porthole */
 .disc {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
+  display: block;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: color-mix(in oklab, var(--saffron) 22%, var(--abi-900));
-  color: var(--saffron);
+  overflow: hidden;
+  background: var(--abi-800);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--cream-soft) 55%, transparent),
+    0 0 0 2px var(--abi-950);
+}
+.disc[data-part='morning'] {
+  background: linear-gradient(to bottom, var(--abi-400), color-mix(in oklab, var(--saffron) 40%, var(--abi-200)));
+}
+.disc[data-part='noon'] {
+  background: linear-gradient(to bottom, var(--abi-500), var(--abi-300));
+}
+.disc[data-part='evening'] {
+  background: linear-gradient(to bottom, var(--abi-800), color-mix(in oklab, var(--saffron) 45%, var(--abi-700)));
+}
+.disc[data-part='night'] {
+  background: linear-gradient(to bottom, var(--abi-950), var(--abi-800));
 }
 .title {
   margin: 0;

@@ -421,7 +421,7 @@ Four materials, each with one job and one share of a screen:
   its ribbon with the red signal and its last day, the drink at the end; its own design, kept as
   it is when the cards below change),
   and **«پیشنهاد این ساعت»** (hidden while moods are on; `HourPicks`, chosen 2026-10-22): the
-  banners' navy name strip (the hour's sign in a saffron disc, the title in Lalezar, at its end
+  banners' navy name strip (the hour's sign: a small porthole onto the sky over the sea at that hour, the light in saffron, the title in Lalezar, at its end
   until when with the phone's red dot and why), then the hour's drinks as the menu's very cards
   stood up (`ItemRow` `stand`: the same dress, well, taste, price and + key, tray and order slip; no
   «تومان», too narrow beside the key, so the bare price at full size; on the tray the + keeps its size

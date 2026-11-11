@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import type { Pick } from '../choices'
 import type { Emblem } from '../constants'
 import type { MenuItemVM } from '../queries'
@@ -9,7 +10,7 @@ import styles from './hourPicks.module.css'
 
 /**
  * «پیشنهاد این ساعت» on the menu: the navy name strip of the menu's banners (the hour's sign in a
- * saffron disc, the title, and at its end until when, with the phone's red dot, and why), then the
+ * sea-and-sky porthole, the title, and at its end until when, with the phone's red dot, and why), then the
  * hour's drinks as the menu's very cards stood up (ItemRow `stand`: the same dress, well, price and
  * + key, the tray and the order slip), a shelf you swipe on a phone and a row that shares the width
  * with a mouse. While the hour is not known yet (the first paint) the shelf holds its place.
@@ -37,7 +38,9 @@ export function HourPicks({
     <section className={styles.picks} aria-labelledby="picks-title" aria-busy={part === null || undefined}>
       <div className="wrap">
         <header className={styles.strip}>
-          <span className={styles.disc}>{part && <HourGlyph part={part} />}</span>
+          <span className={styles.disc} data-part={part ?? undefined}>
+            {part && <HourGlyph part={part} />}
+          </span>
           <h2 id="picks-title" className={`display ${styles.title}`}>
             پیشنهاد این ساعت
           </h2>
@@ -60,31 +63,65 @@ export function HourPicks({
   )
 }
 
-/** The hour's sign, in the meal signs' hand: dawn on the water, the high sun, the low sun over the sea, the moon. */
+/**
+ * The hour's sign: a small round window onto Bushehr's sky over the sea at that hour, drawn in the
+ * café's own palette. The sky is the disc's ground (hourPicks.module.css, by `data-part`); here the
+ * light of the hour in saffron (dawn's half sun, the high sun, the sun going into the sea, the moon
+ * with two stars), the blue water at the window's foot with a cream crest, and the light's
+ * reflection on it.
+ */
 function HourGlyph({ part }: { part: Daypart }) {
-  const p = { width: 22, height: 22, viewBox: '0 0 40 40', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round' as const, 'aria-hidden': true }
-  if (part === 'morning')
-    return (
-      <svg {...p}>
-        <path d="M6 28h28M12 28a8 8 0 0 1 16 0M20 11v4M9 16l3 3M31 16l-3 3" />
-      </svg>
-    )
-  if (part === 'noon')
-    return (
-      <svg {...p}>
-        <circle cx="20" cy="20" r="7" />
-        <path d="M20 4v4M20 32v4M4 20h4M32 20h4M8.7 8.7l2.8 2.8M28.5 28.5l2.8 2.8M8.7 31.3l2.8-2.8M28.5 11.5l2.8-2.8" />
-      </svg>
-    )
-  if (part === 'evening')
-    return (
-      <svg {...p}>
-        <path d="M5 30h30M9 25c3.5-2 7.5-2 11 0s7.5 2 11 0M12 20a8 8 0 0 1 16 0" />
-      </svg>
-    )
+  const id = useId()
+  const sea = (
+    <>
+      <path d="M0 29c3.3-2 6.7-2 10 0s6.7 2 10 0 6.7-2 10 0 6.7 2 10 0V40H0z" fill="var(--abi-700)" />
+      <path d="M0 29c3.3-2 6.7-2 10 0s6.7 2 10 0 6.7-2 10 0 6.7 2 10 0" stroke="var(--cream-soft)" strokeOpacity={0.85} strokeWidth={1.6} />
+    </>
+  )
+  const glint = (w: number) => (
+    <path d={`M${20 - w} 33.5h${2 * w}M${20 - w / 2} 36.5h${w}`} stroke="var(--saffron)" strokeOpacity={0.8} strokeWidth={1.5} />
+  )
   return (
-    <svg {...p}>
-      <path d="M30 24A11 11 0 0 1 16 10a11 11 0 1 0 14 14z" />
+    <svg width="100%" height="100%" viewBox="0 0 40 40" fill="none" strokeLinecap="round" aria-hidden="true">
+      {part === 'morning' && (
+        <>
+          <circle cx="20" cy="29" r="7" fill="var(--saffron)" />
+          <path d="M20 13.5v3.5M10.5 18.5l2.4 2.4M29.5 18.5l-2.4 2.4" stroke="var(--saffron)" strokeWidth={2.2} />
+          {sea}
+          {glint(4)}
+        </>
+      )}
+      {part === 'noon' && (
+        <>
+          <circle cx="20" cy="15" r="5.5" fill="var(--saffron)" />
+          <path
+            d="M20 4.5v2.5M20 23v2.5M9.5 15H12M28 15h2.5M12.6 7.6l1.8 1.8M25.6 20.6l1.8 1.8M12.6 22.4l1.8-1.8M25.6 9.4l1.8-1.8"
+            stroke="var(--saffron)"
+            strokeWidth={2}
+          />
+          {sea}
+          {glint(3)}
+        </>
+      )}
+      {part === 'evening' && (
+        <>
+          <circle cx="20" cy="27" r="9" fill="var(--saffron)" />
+          {sea}
+          {glint(6)}
+        </>
+      )}
+      {part === 'night' && (
+        <>
+          <mask id={id}>
+            <rect width="40" height="40" fill="#fff" />
+            <circle cx="24.6" cy="11.6" r="6.6" fill="#000" />
+          </mask>
+          <circle cx="21" cy="15" r="7.5" fill="var(--saffron)" mask={`url(#${id})`} />
+          <path d="M9.5 8.5v3M8 10h3M31 19v2.4M29.8 20.2h2.4" stroke="var(--cream-soft)" strokeWidth={1.3} />
+          {sea}
+          {glint(2.5)}
+        </>
+      )}
     </svg>
   )
 }

@@ -93,7 +93,7 @@
     0 0 0 16px rgb(247 178 103 / 0.3),
     0 0 80px 30px rgb(247 178 103 / 0.45);
 }
-/* at night the orb is a real crescent, as over «آبی روی گوشی»: the lit sliver with worn seas and
+/* at night the orb is a real crescent: the lit sliver with worn seas and
    craters, a soft terminator, the dark of the disc only just there in earthshine, a cream glow */
 .hero[data-daypart='night'] .orb {
   --crater: color-mix(in oklab, var(--cream) 84%, var(--abi-950));

@@ -1,0 +1,253 @@
+/* «شیشه‌ها»: glass jars on the café's cobalt counter, one for each answer. The jar is a drawing
+   (brand/ask/jar) with a see-through inside; the beans (brand/ask/beans, tiled sideways) stand
+   behind it, clipped to the inside, and rise to --fill. Every jar stands on its own piece of the
+   counter's edge, so jars that wrap onto a second row on a phone stand on a second shelf.
+   Words: the tag is a paper label tied to the jar (an answer's ink as a dot beside its word),
+   the share under it. Reduced motion: no drop, no rise; the levels are simply there. */
+
+.shelf {
+  --jar-w: min(100%, 8.6rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: var(--s1);
+  margin: 0;
+}
+.shelf[data-n='2'],
+.shelf[data-n='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .shelf {
+    grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
+  }
+  .shelf[data-n='2'] { --n: 2; }
+  .shelf[data-n='3'] { --n: 3; }
+  .shelf[data-n='4'] { --n: 4; }
+  .shelf[data-n='5'] { --n: 5; }
+  .shelf[data-n='7'] { --n: 4; }
+  .shelf[data-n='8'] { --n: 4; }
+}
+
+/* ─── one jar: the glass, its tag and its share, standing on the counter's edge */
+.jar {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1.6rem 0.2rem 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the counter's edge under the jar: the top of the cobalt tiles, lit along its lip */
+.jar::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 0.75rem;
+  background: var(--abi-700);
+  box-shadow: inset 0 3px 0 var(--abi-500);
+}
+.jar:focus-visible {
+  outline: none;
+}
+.jar:focus-visible .glass {
+  outline: 3px solid var(--tile);
+  outline-offset: 4px;
+  border-radius: var(--r-2);
+}
+.jar:disabled {
+  cursor: default;
+}
+
+.body {
+  position: relative;
+  display: block;
+  width: var(--jar-w);
+}
+.glass {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  transition: transform 420ms var(--ease-stamp);
+}
+@media (hover: hover) {
+  .shelf:not([data-revealed]) .jar:not(:disabled):hover .glass {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+}
+.shelf:not([data-revealed]) .jar:not(:disabled):active .glass {
+  transform: scale(0.96);
+}
+.jarArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* the beans: behind the glass, inside its walls (measured on the drawing), up to --fill */
+.beans {
+  position: absolute;
+  inset-inline: 9.5%;
+  bottom: 12.5%;
+  height: calc(var(--fill, 0.2) * 67%);
+  border-radius: 0 0 14% 14% / 0 0 12% 12%;
+  background: url('/brand/ask/beans-640.webp') repeat-x center top / 170% auto;
+  background-position-x: calc(var(--k, 0) * 37%);
+  transition: height 900ms var(--ease-light);
+  transition-delay: calc(var(--k, 0) * 60ms + 420ms);
+}
+.jar[aria-checked='true'] .beans {
+  transition-delay: 380ms;
+}
+
+/* the guest's bean, dropped from above the rim onto the beans */
+.drop {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 42%;
+  bottom: calc(12.5% + var(--fill, 0.2) * 67% - 4%);
+  width: 18%;
+  height: auto;
+  animation: drop 620ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+@keyframes drop {
+  0% {
+    transform: translateY(-260%) rotate(-50deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(0) rotate(18deg);
+  }
+  90% {
+    transform: translateY(-14%) rotate(10deg);
+  }
+  100% {
+    transform: translateY(0) rotate(14deg);
+  }
+}
+
+/* ─── the paper tag tied to the jar */
+.tag {
+  position: absolute;
+  z-index: 2;
+  top: 21%;
+  inset-inline-start: 50%;
+  translate: 50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  max-width: calc(var(--jar-w) * 0.92);
+  padding: 0.28rem 0.7rem 0.32rem;
+  border: 1.5px solid var(--ink-line);
+  border-radius: 6px 6px 6px 6px / 6px 6px 8px 8px;
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-paper);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  transform: rotate(calc((var(--k, 0) - 2.5) * 0.7deg));
+  transition: background 220ms ease, color 220ms ease, transform 320ms var(--ease-stamp);
+}
+.dot {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 1.5px rgb(27 37 99 / 0.18);
+}
+.jar[aria-checked='true'] .tag {
+  background: var(--ink);
+  color: var(--cream);
+  transform: rotate(0deg) scale(1.04);
+}
+.jar[aria-checked='true'] .dot {
+  box-shadow: 0 0 0 1.5px var(--cream);
+}
+/* once a jar is chosen, the others step back a little */
+.shelf[data-revealed] .jar:not([aria-checked='true']) .tag {
+  opacity: 0.86;
+}
+
+/* the share, under the tag: there only once the guest has answered */
+.share {
+  position: absolute;
+  top: -0.5rem;
+  inset-inline: 0;
+  text-align: center;
+  min-height: 1.4em;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: var(--fg);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 360ms ease 1100ms, transform 360ms var(--ease-light) 1100ms;
+}
+.shelf[data-revealed] .share {
+  opacity: 1;
+  transform: none;
+}
+.jar[aria-checked='true'] .share {
+  color: var(--fg);
+}
+
+/* ─── under the jars: the hint, then what happened and the key to the rest */
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s2);
+  min-height: 3rem;
+  margin-top: var(--s2);
+}
+.hint,
+.afterLine {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.92rem;
+}
+.afterLine {
+  color: var(--fg);
+  font-weight: 700;
+  animation: rise 420ms var(--ease-light) 900ms both;
+}
+.next {
+  animation: rise 420ms var(--ease-light) 1100ms both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beans,
+  .share,
+  .glass,
+  .tag {
+    transition: none;
+  }
+  .drop,
+  .afterLine,
+  .next {
+    animation: none;
+  }
+}

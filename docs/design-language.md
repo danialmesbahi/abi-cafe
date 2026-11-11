@@ -261,27 +261,21 @@ Four materials, each with one job and one share of a screen:
   voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
-- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`): the ways to tell the
-  café something (`surveys/ways.ts`), kept short: on wide screens the three ways of telling the café stand in one
-  row and a slim navy band closes the section; phones get one compact column. Every tile reads the same way: the wish
-  it answers in brass («یک دقیقه وقت داری؟», «حرفت در نوشتن جا نمی‌شود؟», «جواب می‌خواهی؟»), what you do in Lalezar,
-  short outlined facts (how long, who sees it), one key, and a line on what happens after it; its object sits in the
-  far top corner. Tiles are the site's cards on the four materials. The survey: white with the postcard's airmail
-  edge, its first question answered in place with the site's toggles, then the survey opens on its second
-  (`surveys/handoff.ts`). The voice: cream; the recorder the key opens, drawn at rest (a cassette the size of a word, from
-  the voices page's tapes, the site's `Waveform`, «۰:۰۰ / ۳:۰۰»; on hover its reels turn and the line fills with
-  red), three small promises as words in ink with their meaning in a dot (red «تا ۳ دقیقه», sky «اسم لازم
-  نیست», saffron «پخش فقط با اجازه تو»), the three steps numbered (one row on phones),
-  and the red phone drawn twice, at rest and picked up (`phone-rest`/`phone-up`), crossfaded on hover or focus and on
-  touch as the tile scrolls in. Instagram: sky, its own glyph on its own gradient, and the café's real profile laid out
-  as Instagram's profile, opened and centred: its picture large in the story ring, its display name in Lalezar, the
-  handle and «کافه گالری در بوشهر», its posts, followers and following in three cells (shown only when Instagram answered), and the two keys «پیام» (the DM, with the send arrow) and «دنبال
-  کردن», all read from the
-  public profile page (`modules/site/instagram.ts`, kept 12 hours, served from `/api/public/instagram/avatar` because
-  Instagram's links expire and Instagram is filtered in Iran; when it cannot be reached, the last saved copy stands in).
-  Telling everyone: a review on Google Maps, saffron stars, a folded map, to the café's page from «سر در» (else a
-  search). Single-way tiles are pressable all over; a way that does not exist has no tile. Map reviews are never
-  offered only to happy guests (Google forbids review gating). The address and hours live in the footer and schema.
+- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`; concept «شیشه‌های رأی»,
+  `design/generated/v2/ask/`): the café's counter. Above its cobalt lip, on the page, each way's words (the wish it
+  answers in brass, «یک دقیقه وقت داری؟», «حرفت در نوشتن جا نمی‌شود؟»; what to do in Lalezar; short facts joined
+  with «•») and its objects: the survey's first question as glass jars, one per answer (`JarShelf`, drawings
+  `brand/ask/jar`, `beans`, `bean`), and at the far end the red phone (`phone-rest`/`phone-up`, crossfaded on hover or
+  focus). A tap drops a coffee bean into the guest's jar; then every jar rises to how many guests gave that answer,
+  with its share above it («۳۴٪»). Before the tap all jars stand at the same level, so the crowd never leads the
+  answer; only counts leave the server (`surveys/tally.ts`), and only once a question has 20 answers (`TALLY_MIN`),
+  else the jar shows «دانه تو». The rest of the survey is then one key away («۶ پرسش دیگر»; it opens on the second
+  question, `surveys/handoff.ts`). Below the lip the counter's front of cobalt tiles (abi-700, faint grout) carries
+  the keys and two white cards: Instagram (its own gradient ring, the café's real picture and name from
+  `modules/site/instagram.ts`, counts only when Instagram answered, «پیام» and «دنبال کردن») and a review on Google
+  Maps (folded map, saffron stars). Phones: the jars on two shelves of three, then the tiles with three cards (the
+  phone, Instagram, the map). A way that does not exist is not on the counter. Map reviews are never offered only to
+  happy guests (Google forbids review gating). The address and hours live in the footer and schema.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a
@@ -616,7 +610,9 @@ Four materials, each with one job and one share of a screen:
   says its line, a beep, the tape turns; hang up and the tape is ejected. Then one question a
   screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
 - Art in `public/brand/` is cached for a year: changed art gets a new file name.
-- **Surveys as postcards**.
+- **Surveys on the counter**: one question at a time on the wall over the counter's lip, the keys on its tiles
+  (`SurveyRunner`); a feeling or a single choice is a row of jars (the share of every jar after the guest's
+  bean, then the next question by itself; the bean can move), progress is a row of beans.
 - **«بازی‌های آبی»** (`/games`): the door is a cream ticket with a stub (the code field is the
   voices search field); the guest picks a name and one of the menu's drinks as their face; the
   hall lists who is here as `lift-card`s («آزاد» / «در بازی») over a shelf of games (the ones not
@@ -661,8 +657,8 @@ Four materials, each with one job and one share of a screen:
   `surveys/Composer.tsx`) is one night room over the page, never a long form: a bar that never
   scrolls (close, the state of the changes, the one cream «ذخیره»), the survey's outline (its opening,
   every question as a side-panel row, «+ پرسش تازه», its ending and rules) beside the one part in
-  hand, and beside its fields the guest's own postcard on the site's paper (`SurveyRunner`'s
-  `Question`). What is missing is marked on the outline and said under its field; closing with
+  hand, and beside its fields the guest's own question on the counter (`SurveyRunner`'s
+  `Question`, jars included). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
 - **«میزها و QR»** (`rooms/tables/TableRoom.tsx`): laid out like «نظرسنجی‌ها», with nothing of

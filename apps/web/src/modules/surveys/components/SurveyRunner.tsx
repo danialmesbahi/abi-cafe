@@ -2,25 +2,27 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MOODS, type AnswerValue } from '@abi/contracts/constants'
+import type { AnswerValue } from '@abi/contracts/constants'
 import { track, getSource } from '@/modules/analytics/client'
 import { toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
-import { MOOD_INK, MOOD_LABELS } from '@/modules/voices/constants'
 import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
 import { fetchToken } from '@/modules/voices/components/audio'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
+import { JarShelf, type JarTally } from './JarShelf'
 import styles from './survey.module.css'
 
 type Answers = Record<string, AnswerValue>
 type Stage = 'intro' | 'questions' | 'sending' | 'done' | 'already' | 'error'
 
 /**
- * One question per postcard. Taps on single-choice cards advance by themselves; progress is
- * a row of stamps; answers survive a refresh (sessionStorage) and a failed send.
+ * One question at a time on the café's counter (the language of «به آبی بگو»): a feeling or a
+ * single choice is a row of jars (a bean in the guest's jar, then where everyone stands, then the
+ * next question by itself); the keys sit on the counter's tiles. Progress is a row of beans, one
+ * for each question. Answers survive a refresh (sessionStorage) and a failed send.
  */
-export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
+export function SurveyRunner({ survey, tallies = {} }: { survey: PublicSurvey; tallies?: Record<string, JarTally> }) {
   const storeKey = surveyStoreKey(survey.id)
   const [stage, setStage] = useState<Stage>('intro')
   const [i, setI] = useState(0)
@@ -77,7 +79,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
     track('survey_start', { survey: survey.slug })
   }
 
-  const setAnswer = (v: AnswerValue, autoAdvance = false) => {
+  const setAnswer = (v: AnswerValue, autoAdvance = false, wait = 380) => {
     if (!q) return
     setAnswers((a) => ({ ...a, [q.id]: v }))
     setError(null)
@@ -88,7 +90,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
       setTimeout(() => {
         setDir(1)
         setI((x) => (x === from ? Math.min(qs.length - 1, x + 1) : x))
-      }, reduce ? 0 : 380)
+      }, reduce ? Math.min(wait, 900) : wait)
     }
   }
 
@@ -186,7 +188,9 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
       <ol className={styles.progress} aria-label={`پرسش ${toFaDigits(i + 1)} از ${toFaDigits(qs.length)}`}>
         {qs.map((x, k) => (
           <li key={x.id} data-state={k === i ? 'current' : isAnswered(x) ? 'done' : 'todo'}>
-            <button type="button" onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`} />
+            <button type="button" onClick={() => (setDir(k > i ? 1 : -1), setI(k))} aria-label={`پرسش ${toFaDigits(k + 1)}`}>
+              <img src="/brand/ask/bean-160.webp" alt="" width={160} height={160} decoding="async" />
+            </button>
           </li>
         ))}
       </ol>
@@ -201,7 +205,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
               {q.prompt}
             </h2>
             {q.help && <p className={styles.help}>{q.help}</p>}
-            <Question q={q} value={answers[q.id]} onChange={setAnswer} surveySlug={survey.slug} />
+            <Question q={q} value={answers[q.id]} onChange={setAnswer} surveySlug={survey.slug} tally={tallies[q.id] ?? null} />
             {error && (
               <p className="notice notice--error" role="alert">
                 {error}
@@ -212,7 +216,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
       )}
 
       <div className={styles.nav}>
-        <button type="button" className="btn btn--ghost" onClick={() => go(-1)} disabled={i === 0}>
+        <button type="button" className="btn btn--cream" onClick={() => go(-1)} disabled={i === 0}>
           قبلی
         </button>
         {i < qs.length - 1 ? (
@@ -229,19 +233,25 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   )
 }
 
-export function Question({ q, value, onChange, surveySlug }: { q: PublicQuestion; value: AnswerValue | undefined; onChange: (v: AnswerValue, auto?: boolean) => void; surveySlug: string }) {
+export function Question({
+  q,
+  value,
+  onChange,
+  surveySlug,
+  tally = null,
+}: {
+  q: PublicQuestion
+  value: AnswerValue | undefined
+  onChange: (v: AnswerValue, auto?: boolean, wait?: number) => void
+  surveySlug: string
+  tally?: JarTally
+}) {
   const labelled = { 'aria-labelledby': `q-${q.id}` }
   switch (q.type) {
     case 'single':
-      return (
-        <div role="radiogroup" {...labelled} className={styles.options}>
-          {q.options.map((o) => (
-            <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={styles.option} onClick={() => onChange(o.value, true)}>
-              {o.label}
-            </button>
-          ))}
-        </div>
-      )
+    case 'mood':
+      // jars: the bean drops, the jars show where everyone stands, then the next question
+      return <JarShelf question={q} tally={tally} picked={value} onPick={(v) => onChange(v, true, tally ? 2200 : 1300)} labelledBy={`q-${q.id}`} changeable />
     case 'multiple': {
       const arr = Array.isArray(value) ? value : []
       return (
@@ -257,19 +267,6 @@ export function Question({ q, value, onChange, surveySlug }: { q: PublicQuestion
               </button>
             )
           })}
-        </div>
-      )
-    }
-    case 'mood': {
-      const moods = q.options.length ? q.options.map((o) => ({ value: o.value, label: o.label, ink: MOOD_INK[o.value as keyof typeof MOOD_INK] ?? 'var(--tile)' })) : MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m], ink: MOOD_INK[m] }))
-      return (
-        <div role="radiogroup" {...labelled} className={styles.moods}>
-          {moods.map((m) => (
-            <button key={m.value} type="button" role="radio" aria-checked={value === m.value} className={styles.mood} style={{ '--m': m.ink } as React.CSSProperties} onClick={() => onChange(m.value, true)}>
-              <span className={styles.blot} aria-hidden="true" />
-              {m.label}
-            </button>
-          ))}
         </div>
       )
     }

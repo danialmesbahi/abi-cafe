@@ -5,6 +5,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { og } from '@/lib/seo'
 import { SurveyRunner } from '@/modules/surveys/components/SurveyRunner'
 import { getSurveyBySlug } from '@/modules/surveys/queries'
+import { getTallies } from '@/modules/surveys/tally'
 
 export const revalidate = 60
 
@@ -36,6 +37,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params
   const survey = await getSurveyBySlug(decodeURIComponent(slug))
   if (!survey) notFound()
+  const tallies = survey.state === 'open' ? await getTallies(survey.id, survey.questions) : {}
 
   return (
     <div className="wrap" style={{ maxWidth: '46rem', paddingBlock: 'var(--s3) var(--s5)' }}>
@@ -52,7 +54,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
           <p className="empty__title">این نظرسنجی هنوز پرسشی ندارد.</p>
         </div>
       ) : (
-        <SurveyRunner survey={survey} />
+        <SurveyRunner survey={survey} tallies={tallies} />
       )}
     </div>
   )

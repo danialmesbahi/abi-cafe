@@ -22,8 +22,8 @@
   position: relative;
 }
 .round svg {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
 }
 .round[data-mood='ringing'] {
   --btn-bg: var(--red-ink);
@@ -115,8 +115,7 @@
 
 /* the first time: a short note over the key. It floats on a layer of its own, so it never moves
    the keys under it, and a bar along its foot runs out to show it is about to go (resting while a
-   finger or the mouse is on the note); × takes it away at once. No pointer under it: it sits right
-   over its key. */
+   finger or the mouse is on the note); × takes it away at once; a small point under it aims at its key. */
 .hintLayer {
   position: absolute;
   z-index: 1;
@@ -135,7 +134,6 @@
   max-width: min(320px, calc(100vw - 2 * var(--float-edge)));
   margin: 0;
   padding: 10px 8px 14px 14px;
-  overflow: hidden;
   border-radius: 14px;
   background: var(--abi-950);
   color: #fff;
@@ -167,15 +165,31 @@
   width: 12px;
   height: 12px;
 }
-/* the time left: a line that runs out from the far end toward the key's side */
-.hintTime {
+/* the time left: a line along the note's foot that runs out from the far end toward the key's side */
+.hintTrack {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   height: 4px;
+  overflow: hidden;
+  border-radius: 0 0 14px 14px;
+}
+.hintTime {
+  position: absolute;
+  inset: 0;
   background: var(--abi-300);
   transform-origin: var(--hint-origin, right);
   animation: runOut 9s linear 820ms both;
+}
+/* the point: under the note, right over its key */
+.hintTip {
+  position: absolute;
+  inset-inline-start: calc(var(--tip, 50%) - 9px);
+  top: 100%;
+  width: 0;
+  height: 0;
+  border-inline: 9px solid transparent;
+  border-top: 9px solid var(--abi-950);
 }
 :global([dir='ltr']) .hintTime {
   --hint-origin: left;

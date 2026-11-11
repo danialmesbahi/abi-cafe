@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { closeIcon } from '@/modules/menu/components/popFold'
 import menu from '@/modules/menu/components/menu.module.css'
@@ -17,10 +17,22 @@ const post = (path: string, body: unknown) =>
     body: JSON.stringify(body),
   })
 
+/**
+ * The waiter's key: a counter bell in three-quarter view, drawn as the die beside it on the dock
+ * (its paper top, its two sky sides, the navy rim and the saffron light, from the die's own
+ * colours in menu.module.css), so the keys at the thumb read as one set.
+ */
 const bellIcon = (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
-    <path d="M10 21.5h4" />
+  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" className={menu.die3d}>
+    <path d="M3.6 23.4a12.4 3.9 0 0 0 24.8 0v2.1a12.4 3.9 0 0 1-24.8 0z" className={menu.dieRight} />
+    <ellipse cx="16" cy="23.4" rx="12.4" ry="3.9" className={menu.dieLeft} />
+    <path d="M6.6 23.2C6.6 15.6 10.6 11 16 11s9.4 4.6 9.4 12.2c-2.6 1-5.7 1.5-9.4 1.5s-6.8-.5-9.4-1.5z" className={menu.dieTop} />
+    <path d="M16 11c5.4 0 9.4 4.6 9.4 12.2-1.5.6-3.2 1-5 1.2C20.4 17.4 18.8 12.6 16 11z" className={menu.dieRight} />
+    <path d="M10.1 18.6c.4-2.4 1.6-4.3 3.3-5.3" className={menu.dieEdge} />
+    <path d="M6.6 23.2C6.6 15.6 10.6 11 16 11s9.4 4.6 9.4 12.2M3.6 23.4a12.4 3.9 0 0 0 24.8 0v2.1a12.4 3.9 0 0 1-24.8 0zM3.6 23.4a12.4 3.9 0 0 1 24.8 0" className={menu.dieRim} />
+    <path d="M16 11V8.6" className={menu.dieRim} />
+    <ellipse cx="16" cy="7.6" rx="3.3" ry="1.5" className={menu.dieSun} />
+    <ellipse cx="16" cy="7.6" rx="3.3" ry="1.5" className={menu.dieRim} />
   </svg>
 )
 
@@ -149,6 +161,8 @@ export function TableBell() {
   const ref = useRef<HTMLDialogElement>(null)
   const was = useRef<Map<number, GuestCall['state']> | null>(null)
   const [hint, setHint] = useState(false)
+  const keyRef = useRef<HTMLButtonElement>(null)
+  const hintRef = useRef<HTMLSpanElement>(null)
   const place = usePlace()
 
   useEffect(() => {
@@ -286,23 +300,43 @@ export function TableBell() {
     setHint(false)
     show()
   }
+  // the note's little point aims at the key, wherever the note itself stands (on a phone it is
+  // centred on the screen, the key is one of four on the dock)
+  const aim = useCallback(() => {
+    const k = keyRef.current?.getBoundingClientRect()
+    const h = hintRef.current
+    if (!k || !h) return
+    const box = h.getBoundingClientRect()
+    const centre = k.left + k.width / 2
+    const fromStart = getComputedStyle(h).direction === 'rtl' ? box.right - centre : centre - box.left
+    h.style.setProperty('--tip', `${Math.min(Math.max(fromStart, 22), box.width - 22)}px`)
+  }, [])
+  useLayoutEffect(() => {
+    if (!hint) return
+    aim()
+    addEventListener('resize', aim)
+    return () => removeEventListener('resize', aim)
+  }, [hint, aim, place.el])
   const note = hint && !mood && (
     <span className={styles.hintLayer}>
-      <span className={styles.hint} role="status">
+      <span className={styles.hint} role="status" ref={hintRef} onAnimationEnd={(e) => e.target === e.currentTarget && aim()}>
         <span className={styles.hintWords}>
           {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
         </span>
         <button type="button" className={styles.hintClose} onClick={() => setHint(false)} aria-label="بستن یادداشت">
           {closeIcon}
         </button>
-        <span className={styles.hintTime} aria-hidden="true" onAnimationEnd={() => setHint(false)} />
+        <span className={styles.hintTrack} aria-hidden="true">
+          <span className={styles.hintTime} onAnimationEnd={() => setHint(false)} />
+        </span>
+        <span className={styles.hintTip} aria-hidden="true" />
       </span>
     </span>
   )
   const slot = place.wide ? (
     <span className={styles.slot} data-table-key>
       {note}
-      <button type="button" className={`${menu.trayBtn} ${styles.key}`} data-key data-mood={mood} onClick={open} aria-haspopup="dialog">
+      <button type="button" ref={keyRef} className={`${menu.trayBtn} ${styles.key}`} data-key data-mood={mood} onClick={open} aria-haspopup="dialog">
         <span className={styles.bell}>{bellIcon}</span>
         <span className={styles.words}>
           <b>{line}</b>
@@ -315,6 +349,7 @@ export function TableBell() {
       {note}
       <button
         type="button"
+        ref={keyRef}
         className={`btn btn--ghost btn--round ${menu.dockKey} ${styles.round}`}
         data-mood={mood}
         onClick={open}

@@ -9,8 +9,9 @@ export type AboutTarget = 'points' | 'path' | 'activity' | 'settings'
 /**
  * Everything the card does, in six short tiles; each takes you to where it lives. Only what is
  * built is said; what is not yet says «به‌زودی». `rate`: tomans per point, from the manager's rules.
+ * `rows`: plain lines inside one card (signing in) instead of a tile each.
  */
-export function CardAbout({ rate, cap, onGo }: { rate: number; cap?: number; onGo?: (to: AboutTarget) => void }) {
+export function CardAbout({ rate, cap, onGo, rows }: { rate: number; cap?: number; onGo?: (to: AboutTarget) => void; rows?: boolean }) {
   const items: { icon: GlyphName; title: string; line: string; to: AboutTarget; soon?: string }[] = [
     { icon: 'stamp', title: 'امتیاز سر صندوق', line: `کدت را نشان بده؛ هر ${fa(rate)} تومان خرید یک امتیاز${cap ? `، تا ${fa(cap)} مهر در روز` : ''}.`, to: 'points' },
     { icon: 'road', title: 'راه تا رتبه بعد', line: 'امتیاز به‌اضافه چند کار ساده. هر رتبه کارت خودش را دارد، از موج تا نهنگ.', to: 'path' },
@@ -20,7 +21,7 @@ export function CardAbout({ rate, cap, onGo }: { rate: number; cap?: number; onG
     { icon: 'gift', title: 'جایزه‌ها', line: 'هر کار و هر رتبه جایزه دارد.', to: 'path', soon: 'متن جایزه‌ها: به‌زودی' },
   ]
   return (
-    <ul className={s.about}>
+    <ul className={rows ? s.aboutRows : s.about}>
       {items.map((it) => {
         const inner = (
           <>
@@ -41,7 +42,7 @@ export function CardAbout({ rate, cap, onGo }: { rate: number; cap?: number; onG
                 {inner}
               </button>
             ) : (
-              <div className={s.aboutTile}>{inner}</div>
+              <div className={rows ? s.aboutRow : s.aboutTile}>{inner}</div>
             )}
           </li>
         )

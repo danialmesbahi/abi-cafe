@@ -30,7 +30,7 @@ async function getCard(page: Page, name: string) {
   const phone = `0912${String(Date.now()).slice(-7)}`
   await page.goto('/me', { waitUntil: 'networkidle' })
   await axe(page)
-  await page.getByLabel('شماره موبایلت').fill(phone)
+  await page.getByLabel('شماره موبایل', { exact: true }).fill(phone)
   await page.waitForTimeout(900) // the form's token refuses anything quicker than a person
   await page.getByRole('button', { name: 'کد را بفرست' }).click()
   const code = latin((await page.locator('b.num').first().textContent())!)
@@ -257,9 +257,9 @@ test('the whole profile: card, code, stamp, undo, every tab, settings, print req
   await guest.getByRole('button', { name: 'نه، بماند' }).click()
   await guest.getByRole('button', { name: 'پاک کردن حساب' }).click()
   await guest.getByRole('button', { name: 'پاکش کن' }).click()
-  await expect(guest.getByLabel('شماره موبایلت')).toBeVisible()
+  await expect(guest.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
   await guest.reload({ waitUntil: 'load' })
-  await expect(guest.getByLabel('شماره موبایلت')).toBeVisible()
+  await expect(guest.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
   await guestCtx.close()
   await staffCtx.close()
 })
@@ -273,7 +273,7 @@ test('the header holds the way to a card, before there is one', async ({ page })
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
   await stamp.click()
   await expect(page).toHaveURL(/\/me$/)
-  await expect(page.getByLabel('شماره موبایلت')).toBeVisible()
+  await expect(page.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
 })
 
 test('nothing of a card can be reached around it', async () => {

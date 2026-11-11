@@ -37,42 +37,42 @@ export function MyCard({ initial, card, startTab, rate }: { initial: MemberView 
     )
   if (!member.name)
     return (
-      <Step at={2} title="اسمت روی کارت" rate={rate}>
-        <p className={s.fine}>این اسم و این چهره روی کارتت می‌نشیند. هر وقت خواستی از تنظیمات عوضش کن.</p>
+      <Step at={2} title="اسمت روی کارت" lead="این اسم و این چهره روی کارتت می‌نشیند. بعدا هم از تنظیمات عوض می‌شود." rate={rate}>
         <ProfileForm member={member} onDone={done} />
       </Step>
     )
   return <ProfileHome member={member} initial={card} startTab={startTab} welcome={welcome} onSaved={done} onOut={() => done(null)} />
 }
 
-const STEPS = ['شماره', 'کد', 'اسم']
-
-/** Signing in is one sheet: three named steps, and beside it on a wide screen what the card is. */
-function Step({ at, title, rate, children }: { at: 0 | 1 | 2; title: string; rate: number; children: React.ReactNode }) {
+/**
+ * Signing in is one small sheet in the middle of the page, one thing at a time: the card, which
+ * step this is, one line on what to do, the field and one key. What the card does waits behind a
+ * single line under the sheet, so nothing competes with the form.
+ */
+function Step({ at, title, lead, rate, children }: { at: 0 | 1 | 2; title: string; lead: React.ReactNode; rate: number; children: React.ReactNode }) {
   return (
     <div className={s.signin}>
-      <div className={s.signinSheet}>
-        <header className={s.signinHead}>
-          <span className="kicker">کارت آبی</span>
-          <h1 className={`display ${s.title}`}>{title}</h1>
-          <ol className={s.steps} aria-label={`مرحله ${toFaDigits(at + 1)} از ۳`}>
-            {STEPS.map((name, i) => (
-              <li key={name} data-on={i === at || undefined} data-done={i < at || undefined} aria-current={i === at ? 'step' : undefined}>
-                <i aria-hidden="true">{i < at ? '✓' : toFaDigits(i + 1)}</i>
-                <span>{name}</span>
-              </li>
-            ))}
-          </ol>
-        </header>
-        <div className={s.card}>{children}</div>
-      </div>
-      <aside className={s.signinSide} aria-label="کارت آبی چیست">
+      <section className={s.signinBox} aria-labelledby="signin-title">
         <span className={s.signinArt}>
-          <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="440px" />
+          <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="208px" />
         </span>
-        <h2 className={`display ${s.h2}`}>کارت آبی چه کار می‌کند</h2>
-        <CardAbout rate={rate} />
-      </aside>
+        <header className={s.signinHead}>
+          <span className="kicker">مرحله {toFaDigits(at + 1)} از ۳</span>
+          <h1 id="signin-title" className={`display ${s.title}`}>
+            {title}
+          </h1>
+          <p className={s.fine}>{lead}</p>
+        </header>
+        {children}
+      </section>
+      {at === 0 && (
+        <details className={s.signinMore}>
+          <summary>کارت آبی چه کار می‌کند؟</summary>
+          <div className={s.card}>
+            <CardAbout rate={rate} rows />
+          </div>
+        </details>
+      )}
     </div>
   )
 }
@@ -193,11 +193,10 @@ function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number })
 
   if (step === 'phone')
     return (
-      <Step at={0} title="کارت آبی بگیر" rate={rate}>
-        <p className={s.fine}>با کارت سر صندوق امتیاز می‌گیری، کارتت رتبه به رتبه بالا می‌رود و همه کارهایت یک‌جا می‌ماند. بدون کارت هم همه‌جای آبی باز است.</p>
+      <Step at={0} title="کارت آبی بگیر" lead="شماره موبایلت را بزن تا کد ورود را پیامک کنیم." rate={rate}>
         <form className={s.form} onSubmit={send} noValidate>
           <div className="field">
-            <label htmlFor="card-phone">شماره موبایلت</label>
+            <label htmlFor="card-phone">شماره موبایل</label>
             <div className="searchfield">
             <input
               id="card-phone"
@@ -215,25 +214,32 @@ function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number })
             />
             </div>
           </div>
-          <p id="card-consent" className={s.fine}>
-            شماره‌ات فقط برای ورود است: پیامک تبلیغاتی نمی‌فرستیم و به کسی نمی‌دهیم. با گرفتن کد، <Link href="/privacy" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
-          </p>
           <ErrorLine text={error} />
-          <div className={s.keys}>
-            <button className="btn" type="submit" disabled={busy}>
-              {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
-            </button>
-          </div>
+          <button className={`btn ${s.wide}`} type="submit" disabled={busy}>
+            {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
+          </button>
+          <p id="card-consent" className={s.small}>
+            فقط برای ورود؛ پیامک تبلیغاتی نمی‌فرستیم. با گرفتن کد، <Link href="/privacy" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
+          </p>
         </form>
       </Step>
     )
 
   const wait = Math.max(0, Math.ceil((resendAt - now) / 1000))
   return (
-    <Step at={1} title="کد را بزن" rate={rate}>
-      <p className={s.fine}>
-        یک کد {toFaDigits(OTP_LENGTH)} رقمی به <span className="num" dir="ltr">{toFaDigits(maskMobile(mobile ?? ''))}</span> فرستادیم.
-      </p>
+    <Step
+      at={1}
+      title="کد را بزن"
+      lead={
+        <>
+          کد {toFaDigits(OTP_LENGTH)} رقمی به <span className="num" dir="ltr">{toFaDigits(maskMobile(mobile ?? ''))}</span> پیامک شد.{' '}
+          <button className={`link-ink ${s.inlineKey}`} type="button" onClick={() => (setStep('phone'), setError(null))}>
+            شماره را عوض کن
+          </button>
+        </>
+      }
+      rate={rate}
+    >
       {devCode && (
         <p className="notice">
           کد آزمایشی (فقط روی نسخه توسعه، پیامکی نرفته): <b className="num">{toFaDigits(devCode)}</b>
@@ -269,16 +275,11 @@ function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number })
           </div>
         </div>
         <ErrorLine text={error} />
-        <div className={s.keys}>
-          <button className="btn" type="submit" disabled={busy || !normalizeOtp(code)}>
-            {busy ? 'در حال بررسی…' : 'ورود'}
-          </button>
-          <button className="btn btn--ghost" type="button" disabled={wait > 0 || busy} onClick={() => void send()}>
-            {wait > 0 ? `کد تازه تا ${toFaDigits(wait)} ثانیه` : 'کد تازه بفرست'}
-          </button>
-        </div>
-        <button className={`link-ink ${s.linkKey}`} type="button" onClick={() => (setStep('phone'), setError(null))}>
-          شماره را عوض کن
+        <button className={`btn ${s.wide}`} type="submit" disabled={busy || !normalizeOtp(code)}>
+          {busy ? 'در حال بررسی…' : 'ورود'}
+        </button>
+        <button className={`link-ink ${s.linkKey} ${s.center}`} type="button" disabled={wait > 0 || busy} onClick={() => void send()}>
+          {wait > 0 ? `کد نرسید؟ ${toFaDigits(wait)} ثانیه دیگر دوباره بفرست` : 'کد نرسید؟ دوباره بفرست'}
         </button>
       </form>
     </Step>

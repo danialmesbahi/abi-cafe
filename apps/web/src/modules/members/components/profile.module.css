@@ -757,104 +757,6 @@ button.aboutTile:focus-visible {
   }
 }
 
-/* ---------------------------------------------------------------- signing in */
-.signin {
-  display: grid;
-  gap: var(--s4);
-  width: min(100% - 2 * var(--gutter), 30rem);
-  margin-inline: auto;
-  padding-block: var(--s3) var(--s6);
-}
-.signinSheet {
-  display: grid;
-  align-content: start;
-  gap: var(--s2);
-  min-width: 0;
-}
-.signinSide {
-  display: grid;
-  gap: var(--s2);
-}
-.signinArt {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .signin {
-    grid-template-columns: minmax(0, 30rem) minmax(0, 26rem);
-    justify-content: center;
-    align-items: center;
-    width: min(100% - 2 * var(--gutter), 64rem);
-    gap: var(--s5);
-    padding-block: var(--s4) var(--s6);
-  }
-  .signinSide {
-    gap: var(--s3);
-  }
-  .signinArt {
-    display: block;
-  }
-  .signinSide .teach {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s2);
-  }
-}
-.signinHead {
-  display: grid;
-  gap: 0.2rem;
-}
-.title {
-  margin: 0;
-  font-size: var(--step-3);
-  font-weight: 400;
-  line-height: 1.25;
-}
-.steps {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  margin: var(--s0) 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-  font-weight: 700;
-}
-.steps li {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.steps li + li::before {
-  content: '';
-  width: 1.4rem;
-  height: 2px;
-  margin-inline-end: 0.4rem;
-  border-radius: 2px;
-  background: var(--rule-strong);
-}
-.steps i {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--rule);
-  color: var(--fg);
-  font-size: 0.8rem;
-  font-style: normal;
-  font-weight: 800;
-}
-.steps li[data-on] {
-  color: var(--fg);
-}
-.steps li[data-on] i {
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.steps li[data-done] i {
-  background: var(--saffron);
-  color: var(--abi-950);
-}
 .form {
   display: grid;
   gap: var(--s2);
@@ -891,4 +793,128 @@ button.aboutTile:focus-visible {
 }
 .modeKey {
   min-height: var(--tap);
+}
+
+/* ---------------------------------------------------------------- signing in
+   One small sheet in the middle, as any sign-in page: the card, the step, one line, the field,
+   one key the width of the sheet. What the card does folds away under it. */
+.signin {
+  display: grid;
+  gap: var(--s2);
+  width: min(100% - 2 * var(--gutter), 26rem);
+  margin-inline: auto;
+  padding-block: var(--s3) var(--s6);
+}
+.signinBox {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3) var(--s2);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-3);
+  background: var(--bg-raised);
+}
+@media (min-width: 640px) {
+  .signin {
+    padding-block-start: var(--s4);
+  }
+  .signinBox {
+    padding: var(--s4) var(--s3);
+  }
+}
+.signinArt {
+  display: block;
+  justify-self: center;
+  width: 13rem;
+  max-width: 70%;
+}
+.signinHead {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  text-align: center;
+}
+.title {
+  margin: 0;
+  font-size: var(--step-3);
+  font-weight: 400;
+  line-height: 1.25;
+}
+.wide {
+  width: 100%;
+}
+.center {
+  justify-self: center;
+}
+.small {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.8;
+  text-align: center;
+}
+.inlineKey {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.signinMore summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.signinMore summary::-webkit-details-marker {
+  display: none;
+}
+.signinMore summary::after {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline-start: 0.5em;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+.signinMore[open] summary::after {
+  rotate: 225deg;
+  translate: 0 0.15em;
+}
+.signinMore summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-2);
+}
+
+/* what the card does, as plain lines inside one card */
+.aboutRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aboutRows li + li {
+  border-block-start: 1px solid var(--rule);
+}
+.aboutRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s1);
+  padding-block: var(--s1);
+}
+.aboutRows li:first-child .aboutRow {
+  padding-block-start: 0;
+}
+.aboutRows li:last-child .aboutRow {
+  padding-block-end: 0;
+}
+.aboutRow small {
+  line-height: 1.7;
 }

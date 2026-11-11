@@ -1022,6 +1022,10 @@
        tray's bar, the table's key, back to top): the controls, then the categories in all the room
        that is left (the list scrolls inside it), and nothing ever lies over them */
     max-height: calc(100dvh - var(--rail-top) - 1rem - var(--float-bottom) - var(--float-key) - 18px);
+    /* when the header slides away or back, the panel grows and shrinks with it, never in a jump */
+    transition:
+      top 420ms var(--ease-slide),
+      max-height 420ms var(--ease-slide);
     margin: 0;
     border-radius: 22px;
     /* the controls stay put; only the list of categories under them scrolls (with no scrollbar:
@@ -2143,4 +2147,11 @@
     0 0 0 var(--base),
     0 4px 10px -8px rgb(14 18 56 / 0.55);
   transition-duration: 70ms;
+}
+
+/* a desktop's side menu follows the header in one step for those who ask for less motion */
+@media (min-width: 1000px) and (prefers-reduced-motion: reduce) {
+  .barShell {
+    transition: none;
+  }
 }

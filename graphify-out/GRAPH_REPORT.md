@@ -1,4 +1,4 @@
-# Graph Report - Abi Cafe  (2026-11-11)
+# Graph Report - Abi Cafe  (2026-11-12)
 
 ## Corpus Check
 - 612 files · ~369,907 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6a9f183c`
+- Built from commit: `ea91edb3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

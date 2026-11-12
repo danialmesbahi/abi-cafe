@@ -279,6 +279,24 @@ export function TableBell() {
     post('cancel', { id }).catch(() => setError('اینترنت گوشی وصل نیست. لطفاً دوباره بزنید.'))
   }
 
+  // the note's little point aims at the key, wherever the note itself stands (on a phone it is
+  // centred on the screen, the key is one of four on the dock)
+  const aim = useCallback(() => {
+    const k = keyRef.current?.getBoundingClientRect()
+    const h = hintRef.current
+    if (!k || !h) return
+    const box = h.getBoundingClientRect()
+    const centre = k.left + k.width / 2
+    const fromStart = getComputedStyle(h).direction === 'rtl' ? box.right - centre : centre - box.left
+    h.style.setProperty('--tip', `${Math.min(Math.max(fromStart, 22), box.width - 22)}px`)
+  }, [])
+  useLayoutEffect(() => {
+    if (!hint) return
+    aim()
+    addEventListener('resize', aim)
+    return () => removeEventListener('resize', aim)
+  }, [hint, aim, place.el])
+
   if (!until) return null
   const calls = view?.calls ?? []
   const called = new Set(calls.map((c) => c.reason))
@@ -300,23 +318,6 @@ export function TableBell() {
     setHint(false)
     show()
   }
-  // the note's little point aims at the key, wherever the note itself stands (on a phone it is
-  // centred on the screen, the key is one of four on the dock)
-  const aim = useCallback(() => {
-    const k = keyRef.current?.getBoundingClientRect()
-    const h = hintRef.current
-    if (!k || !h) return
-    const box = h.getBoundingClientRect()
-    const centre = k.left + k.width / 2
-    const fromStart = getComputedStyle(h).direction === 'rtl' ? box.right - centre : centre - box.left
-    h.style.setProperty('--tip', `${Math.min(Math.max(fromStart, 22), box.width - 22)}px`)
-  }, [])
-  useLayoutEffect(() => {
-    if (!hint) return
-    aim()
-    addEventListener('resize', aim)
-    return () => removeEventListener('resize', aim)
-  }, [hint, aim, place.el])
   const note = hint && !mood && (
     <span className={styles.hintLayer}>
       <span className={styles.hint} role="status" ref={hintRef} onAnimationEnd={(e) => e.target === e.currentTarget && aim()}>

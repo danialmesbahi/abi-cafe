@@ -94,7 +94,7 @@ export function HarborHero({
       </div>
 
       <div className={styles.copy}>
-        {/* One title, one line, two keys. Who and where («کافه هنری در بوشهر») is the small chip
+        {/* One title, one line, two keys. Who and where («کافه آبی، کافه هنری در بوشهر») is the small chip
             above the headline and part of the same <h1>, so search engines read it once and
             guests aren't told twice; its little sun or moon follows the hour like the sky. */}
         <h1 id="hero-title" className={styles.title}>

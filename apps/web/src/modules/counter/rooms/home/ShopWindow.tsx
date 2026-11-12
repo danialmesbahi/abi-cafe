@@ -349,7 +349,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           {head('hero', 'بندر آبی', 'بالای صفحه، همیشه اول: همان که مهمان اول می‌بیند.')}
           <figure className={styles.harbour} aria-label="پیش‌نمایش بالای صفحه اول">
             <div className={styles.sky}>
-              <span className={styles.place}>کافه هنری در بوشهر</span>
+              <span className={styles.place}>کافه آبی، کافه هنری در بوشهر</span>
               <strong className={styles.harbourHead}>{w.headline.trim() || 'آبی منتظرته'}</strong>
               {w.lede.trim() && <span className={styles.harbourLede}>{w.lede}</span>}
             </div>

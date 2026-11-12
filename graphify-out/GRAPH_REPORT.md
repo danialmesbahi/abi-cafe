@@ -1,7 +1,7 @@
 # Graph Report - Abi Cafe  (2026-11-12)
 
 ## Corpus Check
-- 612 files · ~369,907 words
+- 612 files · ~369,988 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 97 file(s) not represented in the graph (top: .css 84, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ea91edb3`
+- Built from commit: `75d050c6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

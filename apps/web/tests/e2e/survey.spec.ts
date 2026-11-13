@@ -83,7 +83,7 @@ test('closed survey shows a calm closed state', async ({ page }) => {
   await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'open' } })
 })
 
-test('the jars on the home page take the first answer and the survey carries on from the second', async ({ page }) => {
+test('the home page asks the first question and the survey carries on from the second', async ({ page }) => {
   await page.goto('/')
   // the survey «صفحه اول» chose, else the newest open one
   const keys = page.locator('[data-slot=visit]').getByRole('radio')
@@ -91,28 +91,24 @@ test('the jars on the home page take the first answer and the survey carries on 
   const first = keys.first()
   const label = (await first.innerText()).trim().split('\n')[0]
   await first.click()
-  // the bean drops in the guest's jar, which is now the chosen one; the rest is one key away
+  // the guest's answer is now the chosen one; the rest is one key away
   await expect(first).toHaveAttribute('aria-checked', 'true')
   await page.locator('[data-slot=visit]').getByRole('link', { name: /پرسش دیگر|فرستادن/ }).click()
   await expect(page).toHaveURL(/\/surveys\/[^/]+$/)
   // straight on the second question, no intro
-  await expect(page.getByText(/^۲ \//)).toBeVisible()
+  await expect(page.getByRole('list', { name: /^پرسش ۲ از/ })).toBeVisible()
   await page.getByRole('button', { name: 'قبلی' }).click()
   await expect(page.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true')
 })
 
-test('«به آبی بگو» has a place on the counter for each way, each leading somewhere real', async ({ page }) => {
+test('«به آبی بگو» lists the other ways, each leading somewhere real', async ({ page }) => {
   await page.goto('/')
-  const counter = page.locator('[data-slot=visit]')
-  const ways = counter.locator('section[aria-labelledby^="way-"]')
-  test.skip(!(await ways.count()), 'no way to tell the café anything is on')
-  // every way has a heading and something to press
-  for (const way of await ways.all()) {
-    await expect(way.getByRole('heading')).toBeVisible()
-    expect(await way.locator('a, button').count()).toBeGreaterThan(0)
-  }
-  const record = counter.getByRole('link', { name: 'گوشی را بردار' })
+  const ways = page.locator('[data-slot=visit]').getByRole('navigation', { name: /راه‌های/ })
+  test.skip(!(await ways.count()), 'no other way to tell the café anything is on')
+  const links = ways.getByRole('link')
+  expect(await links.count()).toBeGreaterThan(0)
+  const record = ways.getByRole('link', { name: /با صدای خودت بگو/ })
   if (await record.count()) await expect(record).toHaveAttribute('href', '/voices/record')
   // reviews go to Google Maps
-  await expect(counter.getByRole('link', { name: 'نوشتن نظر' })).toHaveAttribute('href', /google\.|goo\.gl|g\.page/)
+  await expect(ways.getByRole('link', { name: /گوگل مپ/ })).toHaveAttribute('href', /google\.|goo\.gl|g\.page/)
 })

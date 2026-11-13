@@ -261,21 +261,17 @@ Four materials, each with one job and one share of a screen:
   voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
-- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`; concept «شیشه‌های رأی»,
-  `design/generated/v2/ask/`): the café's counter. Above its cobalt lip, on the page, each way's words (the wish it
-  answers in brass, «یک دقیقه وقت داری؟», «حرفت در نوشتن جا نمی‌شود؟»; what to do in Lalezar; short facts joined
-  with «•») and its objects: the survey's first question as glass jars, one per answer (`JarShelf`, drawings
-  `brand/ask/jar`, `beans`, `bean`), and at the far end the red phone (`phone-rest`/`phone-up`, crossfaded on hover or
-  focus). A tap drops a coffee bean into the guest's jar; then every jar rises to how many guests gave that answer,
-  with its share above it («۳۴٪»). Before the tap all jars stand at the same level, so the crowd never leads the
-  answer; only counts leave the server (`surveys/tally.ts`), and only once a question has 20 answers (`TALLY_MIN`),
-  else the jar shows «دانه تو». The rest of the survey is then one key away («۶ پرسش دیگر»; it opens on the second
-  question, `surveys/handoff.ts`). Below the lip the counter's front of cobalt tiles (abi-700, faint grout) carries
-  the keys and two white cards: Instagram (its own gradient ring, the café's real picture and name from
-  `modules/site/instagram.ts`, counts only when Instagram answered, «پیام» and «دنبال کردن») and a review on Google
-  Maps (folded map, saffron stars). Phones: the jars on two shelves of three, then the tiles with three cards (the
-  phone, Instagram, the map). A way that does not exist is not on the counter. Map reviews are never offered only to
-  happy guests (Google forbids review gating). The address and hours live in the footer and schema.
+- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`; chosen 2026-11-13 from
+  four structures, `design/mockups/survey-structures.png`, after the jars were dropped as too loud): no card, no
+  frame, no pictures. The head, then the survey's first question as the section's own heading (800 weight, short
+  facts joined with «•» under it) and its answers as the site's `.toggle`s in an even grid (three across on a phone,
+  one row on wide screens; a radio group, on by `aria-checked`). A tap keeps the answer (`surveys/handoff.ts`) and
+  brings up one `.btn`, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
+  the answer first. Below (beside it from 900px) «یا از راه دیگری بگو»: a plain list of rows with hairline rules,
+  each row one link with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's
+  red), a direct message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not
+  listed. Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
+  live in the footer and schema.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a
@@ -610,9 +606,13 @@ Four materials, each with one job and one share of a screen:
   says its line, a beep, the tape turns; hang up and the tape is ejected. Then one question a
   screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
 - Art in `public/brand/` is cached for a year: changed art gets a new file name.
-- **Surveys on the counter**: one question at a time on the wall over the counter's lip, the keys on its tiles
-  (`SurveyRunner`); a feeling or a single choice is a row of jars (the share of every jar after the guest's
-  bean, then the next question by itself; the bean can move), progress is a row of beans.
+- **Surveys**: one question a screen (`SurveyRunner`). Top: a thin bar of one step per question (each step a full
+  tap target that jumps to it) and «۲ از ۷». Middle: the question large, its answers as the site's `.toggle`s (a
+  feeling, a choice, several choices; long labels in two columns), a rating or a scale as one row of numbered
+  toggles with its two ends named under it (eleven keys wrap to two rows on a phone), a written answer in the
+  site's `.input` at 16px. A feeling, a choice, a rating or a scale moves on by itself after the tap. Bottom, pushed
+  to the end of the screen for the thumb: «بعدی» (or «رد شو», «بفرست») and «قبلی». The end is a navy tick, the
+  thanks and two keys. No card and no pictures.
 - **«بازی‌های آبی»** (`/games`): the door is a cream ticket with a stub (the code field is the
   voices search field); the guest picks a name and one of the menu's drinks as their face; the
   hall lists who is here as `lift-card`s («آزاد» / «در بازی») over a shelf of games (the ones not
@@ -657,8 +657,8 @@ Four materials, each with one job and one share of a screen:
   `surveys/Composer.tsx`) is one night room over the page, never a long form: a bar that never
   scrolls (close, the state of the changes, the one cream «ذخیره»), the survey's outline (its opening,
   every question as a side-panel row, «+ پرسش تازه», its ending and rules) beside the one part in
-  hand, and beside its fields the guest's own question on the counter (`SurveyRunner`'s
-  `Question`, jars included). What is missing is marked on the outline and said under its field; closing with
+  hand, and beside its fields the guest's own question as they will see it (`SurveyRunner`'s
+  `Question`). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
 - **«میزها و QR»** (`rooms/tables/TableRoom.tsx`): laid out like «نظرسنجی‌ها», with nothing of

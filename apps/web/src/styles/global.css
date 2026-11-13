@@ -514,14 +514,17 @@ html:not([data-keys]) :focus-visible {
   }
 }
 .toggle:active,
-.toggle[aria-pressed='true'] {
+.toggle[aria-pressed='true'],
+.toggle[aria-checked='true'] {
   transform: translateY(var(--tg-depth));
   box-shadow:
     0 0 0 var(--tg-ink),
     inset 0 2px 0 rgb(0 0 0 / 0.2);
   transition-duration: 70ms;
 }
-.toggle[aria-pressed='true'] {
+/* a toggle in a radio or checkbox group (a survey's answers) is on by aria-checked */
+.toggle[aria-pressed='true'],
+.toggle[aria-checked='true'] {
   background: var(--tg-ink);
   color: var(--cream);
 }
@@ -1030,7 +1033,8 @@ img[data-tide] {
 :root[data-mode='dark'] .toggle {
   --tg-ink: var(--cream);
 }
-:root[data-mode='dark'] .toggle[aria-pressed='true'] {
+:root[data-mode='dark'] .toggle[aria-pressed='true'],
+:root[data-mode='dark'] .toggle[aria-checked='true'] {
   color: var(--abi-950);
 }
 :root[data-mode='dark'] {

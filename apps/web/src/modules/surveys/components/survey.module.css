@@ -1,358 +1,258 @@
-/* The survey on the café's counter (the language of «به آبی بگو», jars.module.css): the
-   question on the wall, its answers standing on the counter's cobalt lip, the keys on its tiles.
-   Progress is a row of beans, one for each question. */
+/* The survey, one question at a time (the home page asks the first one: FirstAsk).
+   Top: a thin bar of one step per question (each step a full tap target) and «۲ از ۷».
+   Middle: the question large, its answers as the site's toggles or field.
+   Bottom: «بعدی» and «قبلی», pushed to the end of the screen so the thumb finds them.
+   No card, no frame, no pictures: paper, the abi blues, the site's keys. */
 .runner {
-  display: grid;
-  gap: 0;
-}
-.progress {
-  list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin: 0 0 var(--s2);
-  padding: 0;
+  flex-direction: column;
+  gap: var(--s3);
+  min-height: calc(100svh - var(--header-space) - var(--s5) - var(--s3));
 }
-.progress button {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 44px;
+@media (min-width: 900px) {
+  .runner {
+    min-height: min(36rem, calc(100svh - var(--header-space) - var(--s5)));
+  }
+}
+
+/* ─── progress */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.steps {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  flex: 1;
+  min-width: 0;
+}
+.steps button {
+  display: block;
+  width: 100%;
+  height: var(--tap);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.progress img {
-  width: 22px;
-  height: 22px;
-  filter: grayscale(1) opacity(0.28);
-  transition:
-    transform var(--t-base) var(--ease-stamp),
-    filter var(--t-fast);
+.steps button::before {
+  content: '';
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--tint-2);
+  transition: background-color var(--t-fast);
 }
-.progress [data-state='done'] img {
-  filter: none;
+.steps [data-state='done'] button::before,
+.steps [data-state='current'] button::before {
+  background: var(--fg);
 }
-.progress [data-state='current'] img {
-  filter: none;
-  transform: translateY(-4px) rotate(-24deg) scale(1.25);
-}
-.progress button:focus-visible {
-  outline: 3px solid var(--tile);
-  outline-offset: -2px;
-  border-radius: var(--r-1);
+.count {
+  flex: none;
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--fg-soft);
 }
 
-/* the question: on the wall, over the counter's lip */
-.card {
-  position: relative;
-  outline: none;
-}
-.runner .card {
-  padding-bottom: 0.75rem;
-}
-.runner .card::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 0.75rem;
-  background: var(--abi-700);
-  box-shadow: inset 0 3px 0 var(--abi-500);
-}
-/* the intro and the last word: a card of the site's own */
-.card[data-stage] {
-  border: 2px solid var(--ink-line);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow-paper);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .card[data-dir='1'] {
-    animation: cardIn var(--t-slow) var(--ease-slide) both;
-  }
-  .card[data-dir='-1'] {
-    animation: cardBack var(--t-slow) var(--ease-slide) both;
-  }
-}
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateX(-40px) rotate(-2deg);
-  }
-}
-@keyframes cardBack {
-  from {
-    opacity: 0;
-    transform: translateX(40px) rotate(2deg);
-  }
-}
-.cardInner {
+/* ─── the question */
+.q {
   display: grid;
-  gap: var(--s3);
-  justify-items: start;
-  padding: var(--s4) var(--s3);
+  gap: var(--s2);
+  outline: none;
+  animation: q-in 260ms var(--ease-light) both;
 }
-.runner .cardInner {
-  justify-items: stretch;
-  padding: var(--s2) 0 0;
+.q[data-dir='-1'] {
+  animation-name: q-back;
 }
-.runner .cardInner > :not([role='radiogroup']):not([role='group']):not(div) {
-  justify-self: start;
-}
-@media (min-width: 640px) {
-  .cardInner {
-    padding: var(--s5);
+@keyframes q-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
   }
 }
-.title {
-  font-size: var(--step-4);
+@keyframes q-back {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
 }
-.intro {
-  font-size: var(--step-1);
-  color: var(--fg-muted);
-  max-width: 34rem;
+@media (prefers-reduced-motion: reduce) {
+  .q {
+    animation: none;
+  }
 }
-.fine {
+.prompt {
+  margin: var(--s2) 0 0;
+  font-size: clamp(1.45rem, 5.6vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.help {
+  margin: -0.4rem 0 0;
   font-size: var(--step--1);
   color: var(--fg-soft);
 }
-.qNum {
-  font-weight: 800;
-  color: var(--accent);
+
+/* answers: toggles in an even grid; long labels get two columns, then one */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+  margin-top: 0.3rem;
 }
-.qNum span {
-  font-weight: 500;
-  color: var(--fg-soft);
+.choices[data-long] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.prompt {
-  font-size: var(--step-3);
-  line-height: 1.3;
+.choices :global(.toggle),
+.row :global(.toggle) {
+  min-height: var(--tap);
+  font-size: 0.92rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.5;
 }
-.help {
-  margin-block-start: calc(-1 * var(--s2));
-  color: var(--fg-muted);
+@media (min-width: 640px) {
+  .choices {
+    max-width: 34rem;
+  }
+  .choices:not([data-long]) {
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+}
+@media (max-width: 380px) {
+  .choices[data-long] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.options {
+/* a rating or a scale: one row of numbered toggles, ends named below */
+.row {
   display: grid;
-  gap: var(--s1);
-  width: 100%;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0.3rem;
 }
-.option {
+@media (min-width: 640px) {
+  .row:not(.scale) {
+    max-width: 24rem;
+  }
+}
+.scale {
+  gap: 4px;
+}
+.scale :global(.toggle) {
+  padding-inline: 0;
+  border-radius: 10px;
+}
+@media (max-width: 420px) {
+  /* eleven keys on a phone: two rows (۰–۵, ۶–۱۰) so each is still a full tap */
+  .scale {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px 6px;
+  }
+}
+.ends {
   display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 54px;
-  padding: 0.6rem 1rem;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--r-1);
-  background: var(--bg);
-  font-size: var(--step-0);
-  font-weight: 700;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    transform var(--t-fast) var(--ease-stamp);
+  justify-content: space-between;
+  margin: 0.55rem 0 0;
+  padding-inline: 0.2rem;
+  font-size: var(--step--1);
+  color: var(--fg-soft);
 }
-.option:hover {
-  border-color: var(--ink-line);
+.row:not(.scale) + .ends {
+  max-width: 24rem;
 }
-.option:active {
-  transform: scale(0.985);
+
+/* a written answer: the site's field, 16px so a phone never zooms */
+.text {
+  display: grid;
+  gap: 0.35rem;
 }
-.option[aria-checked='true'] {
-  background: var(--ink);
-  border-color: var(--ink-line);
-  color: var(--paper);
+.textarea {
+  min-height: 8.5rem;
+  font-size: 16px;
+  line-height: 1.85;
+  resize: vertical;
+}
+.textarea:focus {
+  box-shadow: none;
+}
+.counter {
+  justify-self: end;
+  font-size: var(--step--1);
+  color: var(--fg-soft);
+}
+
+/* ─── the keys, at the end of the screen */
+.nav {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: var(--s2);
+}
+.nav :global(.btn):first-child {
+  flex: 1;
+}
+@media (min-width: 640px) {
+  .nav :global(.btn):first-child {
+    flex: 0 1 14rem;
+  }
+}
+
+/* ─── the intro (a guest who came without the home page's first answer) and the end */
+.intro,
+.final {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  padding-block: var(--s3);
+}
+.title {
+  margin: 0;
+  font-size: clamp(1.9rem, 6.5vw, 2.6rem);
+  line-height: 1.25;
+  color: var(--fg);
+}
+.lede {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--fg-muted);
+}
+.begin {
+  margin-top: var(--s1);
+}
+.fine {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--fg-soft);
 }
 .tick {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid currentColor;
-  border-radius: 3px;
-  font-size: 0.9rem;
-}
-
-.moods {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s1);
-  width: 100%;
-}
-.mood {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  padding: 0.8rem 0.2rem;
-  border: 1.5px solid transparent;
-  border-radius: var(--r-2);
-  background: none;
-  font-weight: 700;
-  cursor: pointer;
-}
-.mood[aria-checked='true'] {
-  border-color: var(--m);
-  background: color-mix(in oklab, var(--m) 12%, var(--bg-raised));
-}
-.blot {
-  width: 54px;
-  height: 48px;
-  background: var(--m);
-  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%;
-  transition: transform var(--t-base) var(--ease-stamp);
-}
-.mood:nth-child(2n) .blot {
-  border-radius: 45% 55% 40% 60% / 60% 45% 55% 40%;
-}
-.mood[aria-checked='true'] .blot {
-  transform: scale(1.15) rotate(-10deg);
-}
-
-.cups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1);
-}
-.cup {
-  display: grid;
-  justify-items: center;
-  gap: 0.1rem;
-  min-width: 56px;
-  padding: 0.4rem;
-  border: 0;
-  background: none;
-  color: color-mix(in oklab, var(--ink) 30%, transparent);
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    color var(--t-fast),
-    transform var(--t-base) var(--ease-stamp);
-}
-.cup[data-on] {
-  color: var(--clay-deep);
-  transform: translateY(-3px);
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  width: 100%;
-}
-@media (min-width: 640px) {
-  .tiles {
-    grid-template-columns: repeat(11, 1fr);
-  }
-}
-.tile {
-  aspect-ratio: 1;
-  min-height: 46px;
-  border: 1.5px solid var(--tile);
-  border-radius: 2px;
-  background: color-mix(in oklab, var(--sky) 18%, var(--bg-raised));
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  color: var(--fg-tile);
-  cursor: pointer;
-}
-.tile[aria-checked='true'] {
-  background: var(--tile);
-  color: var(--paper);
-  box-shadow: inset 0 0 0 2px #fff;
-}
-.scaleLabels {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s2);
-  margin-block-start: var(--s1);
-  font-size: var(--step--1);
-  color: var(--fg-muted);
-}
-
-.letter {
-  position: relative;
-  width: 100%;
-}
-.textarea {
-  width: 100%;
-  padding: 0.3rem 0.6rem;
-  border: 0;
-  border-block-end: 1.5px solid var(--rule-strong);
-  background: repeating-linear-gradient(transparent 0 calc(2.1em - 1px), var(--rule) calc(2.1em - 1px) 2.1em);
-  font-family: var(--font-serif);
-  font-size: var(--step-1);
-  line-height: 2.1em;
-  resize: vertical;
-}
-.textarea:focus {
-  outline: none;
-  border-color: var(--ink-line);
-}
-.counter {
-  display: block;
-  margin-block-start: 0.3rem;
-  font-size: var(--step--1);
-  color: var(--fg-soft);
-  text-align: end;
-}
-
-.nav {
-  /* the counter's front of cobalt tiles, holding the keys; it stays in reach at the bottom */
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s2);
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  padding: var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom));
-  border-radius: 0 0 var(--r-3) var(--r-3);
-  background-color: var(--abi-700);
-  background-image:
-    linear-gradient(90deg, rgb(255 255 255 / 0.13) 1.5px, transparent 1.5px),
-    linear-gradient(0deg, rgb(255 255 255 / 0.13) 1.5px, transparent 1.5px);
-  background-size: 3rem 3rem;
-}
-
-.final {
-  justify-items: center;
-  text-align: center;
-}
-.finalStamp {
-  display: grid;
-  place-items: center;
-  width: 140px;
-  height: 140px;
-  border: 4px double var(--vermilion);
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  color: var(--vermilion);
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  rotate: -12deg;
+  background: var(--fg);
+  color: var(--bg);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .finalStamp {
-    animation: thump 600ms var(--ease-stamp) both;
-  }
-}
-@keyframes thump {
-  0% {
-    opacity: 0;
-    transform: scale(1.6);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(0.94);
-  }
-  100% {
-    transform: scale(1);
-  }
+.tick svg {
+  width: 26px;
+  height: 26px;
 }
 .finalLinks {
   display: flex;
-  gap: var(--s2);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--s1);
 }

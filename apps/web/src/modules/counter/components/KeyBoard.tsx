@@ -4,12 +4,9 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
-import type { TaskShift } from '@/modules/team/limits'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
-import { setStaffTaskShiftsAction } from '../rooms/tasks/actions'
 import { KeyChip, TAG_FACE } from './KeyArt'
-import { formatStaffShiftsSummary, StaffPersonShiftsField } from './StaffTaskShifts'
 import styles from './counter.module.css'
 
 export interface PersonVM {
@@ -17,7 +14,6 @@ export interface PersonVM {
   name: string
   username: string | null
   title: string | null
-  shifts?: string[]
   tagInk: string
   keys: KeyName[]
   active: boolean
@@ -118,9 +114,7 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
                   {p.name}
                   {p.isMe && <span className={styles.memberBadge}>خودت</span>}
                 </span>
-                <span className={styles.memberRole}>
-                  {[roleOf(p) || 'بدون عنوان', formatStaffShiftsSummary(p.shifts)].filter(Boolean).join(' • ')}
-                </span>
+                <span className={styles.memberRole}>{roleOf(p) || 'بدون عنوان'}</span>
               </span>
               {p.mustChangePassword && <span className={styles.memberWait}>منتظر اولین ورود</span>}
               <span className={styles.memberMarks} aria-label={`${p.keys.length.toLocaleString('fa-IR')} دسترسی`}>
@@ -173,8 +167,6 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
         onClose={() => setOpenId(null)}
         onKeys={applyKeys}
         onDeactivate={(p) => void setActive(p, false)}
-        onShifts={(id, shifts) => patch(id, { shifts })}
-        onToast={(nextToast) => setToast(nextToast)}
         onSaved={(id, p) => {
           patch(id, p)
           setToast({ text: 'به‌روز شد.' })
@@ -243,8 +235,6 @@ function PersonSheet({
   onClose,
   onKeys,
   onDeactivate,
-  onShifts,
-  onToast,
   onSaved,
   onError,
 }: {
@@ -254,8 +244,6 @@ function PersonSheet({
   onClose: () => void
   onKeys: (p: PersonVM, keys: KeyName[], text: string) => Promise<void>
   onDeactivate: (p: PersonVM) => void
-  onShifts: (id: number, shifts: TaskShift[]) => void
-  onToast: (t: Toast) => void
   onSaved: (id: number, p: Partial<PersonVM>) => void
   onError: (text: string) => void
 }) {
@@ -303,7 +291,7 @@ function PersonSheet({
           </div>
           <div className="field">
             <label htmlFor="person-role">عنوان</label>
-            <input id="person-role" className="input" value={title} placeholder="مثلاً باریستا" onChange={(e) => setTitle(e.target.value)} />
+            <input id="person-role" className="input" value={title} placeholder="مثلاً باریستای صبح" onChange={(e) => setTitle(e.target.value)} />
           </div>
         </div>
         <div className="field">
@@ -328,15 +316,6 @@ function PersonSheet({
             ذخیره
           </button>
         )}
-
-        <StaffPersonShiftsField
-          personId={p.id}
-          personName={p.name}
-          shifts={p.shifts}
-          onChange={(next) => onShifts(p.id, next)}
-          onError={onError}
-          onSavedToast={(text, undo) => onToast({ text, undo })}
-        />
 
         <div className="field">
           <span className="label">دسترسی‌های آماده</span>
@@ -433,7 +412,6 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
   const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [title, setTitle] = useState('')
-  const [shifts, setShifts] = useState<TaskShift[]>([])
   const [preset, setPreset] = useState<(typeof PRESETS)[number]['preset']>('barista')
   const [ink, setInk] = useState<string>('sky')
   const [error, setError] = useState<string | null>(null)
@@ -444,7 +422,6 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
     setName('')
     setUsername('')
     setTitle('')
-    setShifts([])
     setPreset('barista')
     setInk('sky')
     setError(null)
@@ -480,10 +457,8 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
               start(async () => {
                 const pr = PRESETS.find((x) => x.preset === preset)!
                 const r = await createPersonAction({ name, username, title, keys: [...pr.keys], tagInk: ink })
-                if (r.ok) {
-                  if (shifts.length > 0) await setStaffTaskShiftsAction(r.id, shifts)
-                  setDone({ username: r.username, password: r.tempPassword })
-                } else setError(r.error)
+                if (r.ok) setDone({ username: r.username, password: r.tempPassword })
+                else setError(r.error)
               })
             }}
             style={{ display: 'grid', gap: 14 }}
@@ -517,9 +492,8 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
             </div>
             <div className="field">
               <label htmlFor="new-role">عنوان (اختیاری)</label>
-              <input id="new-role" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً باریستا" />
+              <input id="new-role" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً باریستای شیفت عصر" />
             </div>
-            <StaffPersonShiftsField shifts={shifts} onChange={setShifts} disabled={pending} />
             <div className="field">
               <span className="label">دسترسی‌های شروع</span>
               <div className={styles.presets}>

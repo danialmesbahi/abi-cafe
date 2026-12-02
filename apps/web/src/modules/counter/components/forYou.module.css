@@ -1,6 +1,5 @@
 /* ═══════════════════ «برای تو»: the manager's tasks and notes on the home page.
-   A night panel like the rooms'; individual tasks have a round tick, competitive («رقابتی»)
-   tasks wear a warm brass trophy/lock badge with clear open/won/closed states, notes have «خواندم». */
+   A night panel like the rooms'; a task is a row with a round tick, a note has «خواندم». */
 
 .box {
   --task: var(--gold);
@@ -46,28 +45,12 @@
 }
 .list {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   list-style: none;
 }
 .item {
   border-radius: 16px;
   background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-}
-.item[data-mode='race'][data-race-state='open'] {
-  background:
-    linear-gradient(135deg, color-mix(in oklab, var(--task) 10%, transparent), transparent 65%),
-    var(--c-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--task) 38%, transparent);
-}
-.item[data-mode='race'][data-race-state='won'] {
-  background:
-    linear-gradient(135deg, color-mix(in oklab, var(--done) 11%, transparent), transparent 65%),
-    var(--c-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--done) 38%, transparent);
-}
-.item[data-mode='race'][data-race-state='closed'] {
-  background: rgb(255 255 255 / 0.025);
   box-shadow: inset 0 0 0 1px var(--c-hair);
 }
 .task,
@@ -89,21 +72,15 @@
   border-radius: 16px;
   transition: background-color var(--t-fast);
 }
-.task:hover:not(:disabled) {
+.task:hover {
   background: var(--c-tint);
-}
-.task:disabled {
-  cursor: default;
-}
-.task[aria-busy='true'] {
-  opacity: 0.72;
 }
 .tick {
   flex: none;
   position: relative;
   width: 28px;
   height: 28px;
-  margin-block-start: 1px;
+  margin-top: 1px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--task) 75%, transparent);
   transition:
@@ -122,40 +99,9 @@
   border-width: 0 0 2.5px 2.5px;
   rotate: -45deg;
 }
-.task:active:not(:disabled) .tick {
+.task:active .tick {
   background: color-mix(in oklab, var(--task) 30%, transparent);
 }
-
-.raceMark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-block-start: 1px;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--task) 18%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--task) 55%, transparent);
-  color: var(--task);
-  transition:
-    transform var(--t-fast) var(--ease-stamp),
-    background-color var(--t-fast);
-}
-.raceTask:active:not(:disabled) .raceMark {
-  transform: scale(0.93);
-  background: color-mix(in oklab, var(--task) 28%, transparent);
-}
-.raceMark[data-state='won'] {
-  background: var(--done);
-  box-shadow: none;
-  color: var(--abi-950);
-}
-.raceMark[data-state='closed'] {
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--c-label);
-}
-
 .noteMark {
   flex: none;
   display: grid;
@@ -170,62 +116,12 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 4px;
-}
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.raceChip,
-.pointsChip,
-.pointsMuted {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding-inline: 8px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-.raceChip {
-  background: var(--task);
-  color: var(--abi-950);
-}
-.raceChip[data-state='won'] {
-  background: var(--done);
-  color: var(--abi-950);
-}
-.raceChip[data-state='closed'] {
-  background: var(--c-raise-2);
-  color: var(--cream);
-}
-.pointsChip {
-  background: color-mix(in oklab, var(--task) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--task) 42%, transparent);
-  color: var(--gold-soft);
-}
-.pointsChip[data-earned] {
-  background: color-mix(in oklab, var(--done) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--done) 42%, transparent);
-  color: var(--done);
-}
-.pointsMuted {
-  background: var(--c-raise);
-  color: var(--c-text-3);
-}
-.raceHint {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--c-text-3);
+  gap: 3px;
 }
 .text {
   font-size: 0.98rem;
   font-weight: 800;
   line-height: 1.7;
-  overflow-wrap: anywhere;
 }
 .detail {
   font-size: 0.86rem;
@@ -233,18 +129,6 @@
   line-height: 1.8;
   white-space: pre-line;
   color: var(--c-text-3);
-  overflow-wrap: anywhere;
-}
-.raceOutcome {
-  font-size: 0.8rem;
-  font-weight: 800;
-  line-height: 1.6;
-}
-.raceOutcome[data-state='won'] {
-  color: var(--done);
-}
-.raceOutcome[data-state='closed'] {
-  color: var(--c-text-2);
 }
 .meta {
   font-size: 0.74rem;
@@ -255,7 +139,7 @@
   flex: none;
   align-self: center;
   min-height: 44px;
-  padding-inline: 16px;
+  padding: 0 16px;
   border: 0;
   border-radius: 999px;
   background: var(--cream);
@@ -266,19 +150,12 @@
   cursor: pointer;
   transition: transform var(--t-fast) var(--ease-stamp);
 }
-.read:active:not(:disabled) {
+.read:active {
   transform: scale(0.95);
 }
-.read:disabled {
-  cursor: default;
-  opacity: 0.65;
-}
-.item[data-done]:not([data-mode='race']) .text {
+.item[data-done] .text {
   text-decoration: line-through;
   text-decoration-color: color-mix(in oklab, var(--done) 70%, transparent);
-  color: var(--c-text-3);
-}
-.item[data-mode='race'][data-race-state='closed'] .text {
   color: var(--c-text-3);
 }
 .doneToggle {
@@ -287,7 +164,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding-inline: 4px;
+  padding: 0 4px;
   border: 0;
   background: none;
   color: var(--done);
@@ -298,12 +175,4 @@
 }
 .doneToggle[aria-expanded='true'] svg {
   rotate: 180deg;
-}
-@media (prefers-reduced-motion: reduce) {
-  .task,
-  .tick,
-  .raceMark,
-  .read {
-    transition: none;
-  }
 }

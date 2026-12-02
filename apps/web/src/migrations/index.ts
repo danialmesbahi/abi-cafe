@@ -34,6 +34,7 @@ import * as migration_20261102_233138_v28a_drink_ingredients from './20261102_23
 import * as migration_20261102_233200_v28_new_drinks from './20261102_233200_v28_new_drinks';
 import * as migration_20261103_004500_v29_new_drinks_art from './20261103_004500_v29_new_drinks_art';
 import * as migration_20261110_105248_v38_tax_percent from './20261110_105248_v38_tax_percent';
+import * as migration_20261202_123000_v39_competitive_tasks from './20261202_123000_v39_competitive_tasks';
 
 export const migrations = [
   {
@@ -215,5 +216,10 @@ export const migrations = [
     up: migration_20261110_105248_v38_tax_percent.up,
     down: migration_20261110_105248_v38_tax_percent.down,
     name: '20261110_105248_v38_tax_percent',
+  },
+  {
+    up: migration_20261202_123000_v39_competitive_tasks.up,
+    down: migration_20261202_123000_v39_competitive_tasks.down,
+    name: '20261202_123000_v39_competitive_tasks'
   },
 ];

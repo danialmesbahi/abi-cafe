@@ -209,6 +209,7 @@ export interface User {
    * e.g. morning barista
    */
   title?: string | null;
+  taskShifts?: ('morning' | 'evening' | 'night')[] | null;
   keys?:
     | (
         | 'today'
@@ -265,8 +266,6 @@ export interface User {
 export interface StaffPhoto {
   id: number;
   owner?: (number | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -311,6 +310,8 @@ export interface AuditLog {
 export interface StaffNote {
   id: number;
   kind: 'task' | 'note';
+  mode: 'individual' | 'race';
+  points: number;
   text: string;
   detail?: string | null;
   everyone?: boolean | null;
@@ -332,6 +333,8 @@ export interface StaffNoteMark {
   day: string;
   seenAt?: string | null;
   doneAt?: string | null;
+  awardedPoints?: number | null;
+  raceSlot?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -345,8 +348,6 @@ export interface Media {
   caption?: string | null;
   credit?: string | null;
   blurDataURL?: string | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -910,8 +911,6 @@ export interface Voice {
   moderatedBy?: (number | null) | User;
   moderatedAt?: string | null;
   ipHash?: string | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -934,8 +933,6 @@ export interface VoicePhoto {
    * Follows its voice.
    */
   public?: boolean | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1005,8 +1002,6 @@ export interface Member {
  */
 export interface MemberPhoto {
   id: number;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1076,8 +1071,6 @@ export interface Track {
    */
   duration?: number | null;
   published?: boolean | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1446,6 +1439,7 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   title?: T;
+  taskShifts?: T;
   keys?: T;
   photo?: T;
   tagInk?: T;
@@ -1477,8 +1471,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface StaffPhotosSelect<T extends boolean = true> {
   owner?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1525,6 +1517,8 @@ export interface AuditLogSelect<T extends boolean = true> {
  */
 export interface StaffNotesSelect<T extends boolean = true> {
   kind?: T;
+  mode?: T;
+  points?: T;
   text?: T;
   detail?: T;
   everyone?: T;
@@ -1545,6 +1539,8 @@ export interface StaffNoteMarksSelect<T extends boolean = true> {
   day?: T;
   seenAt?: T;
   doneAt?: T;
+  awardedPoints?: T;
+  raceSlot?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1557,8 +1553,6 @@ export interface MediaSelect<T extends boolean = true> {
   caption?: T;
   credit?: T;
   blurDataURL?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1936,8 +1930,6 @@ export interface VoicesSelect<T extends boolean = true> {
   moderatedBy?: T;
   moderatedAt?: T;
   ipHash?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1956,8 +1948,6 @@ export interface VoicesSelect<T extends boolean = true> {
  */
 export interface VoicePhotosSelect<T extends boolean = true> {
   public?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2054,8 +2044,6 @@ export interface MemberCodesSelect<T extends boolean = true> {
  * via the `definition` "member-photos_select".
  */
 export interface MemberPhotosSelect<T extends boolean = true> {
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2095,8 +2083,6 @@ export interface TracksSelect<T extends boolean = true> {
   order?: T;
   duration?: T;
   published?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

@@ -1,8 +1,7 @@
-import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
-import { allow, isStaff, nobody } from '@/modules/identity/access'
+import type { Access, CollectionConfig, Where } from 'payload'
+import { allow, isStaff } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
-import { isMarkWrite, writeOwnMark } from '../markAccess'
-import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, validTaskPoints } from '../limits'
+import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX } from '../limits'
 
 /**
  * «کارها و یادداشت‌ها»: what the manager leaves for the people behind the counter. A task is
@@ -35,36 +34,9 @@ export const StaffNotes: CollectionConfig = {
   timestamps: true,
   hooks: {
     beforeChange: [
-      async ({ data, req, operation }) => {
-        if (operation !== 'create') return data
-        if (req.user) data.author = req.user.id
-        if (data.kind === 'note') {
-          data.mode = 'individual'
-          data.points = 0
-          data.repeat = 'once'
-        }
-        if (data.everyone && data.mode !== 'race') {
-          data.people = []
-          return data
-        }
-
-        // Keep a race's roster fixed, including a race sent to «همه».
-        const ids = [...new Set((data.people ?? []) as number[])]
-        const users = await req.payload.find({
-          collection: 'users', req, depth: 0, limit: 0, pagination: false, overrideAccess: true,
-          select: { name: true },
-          where: { and: [
-            { active: { not_equals: false } },
-            ...(data.author ? [{ id: { not_equals: data.author } }] : []),
-            ...(data.everyone ? [] : [{ id: { in: ids } }]),
-          ] },
-        })
-        if (!data.everyone && users.docs.length !== ids.length) throw new APIError('یکی از افراد انتخابی در دسترس نیست.', 400)
-        if (users.docs.length < (data.mode === 'race' ? 2 : 1)) {
-          throw new APIError(data.mode === 'race' ? 'برای رقابت دست‌کم دو نفر را انتخاب کن.' : 'بگو برای چه کسی است.', 400)
-        }
-        data.everyone = false
-        data.people = users.docs.map((person) => person.id)
+      ({ data, req, operation }) => {
+        if (operation === 'create' && req.user) data.author = req.user.id
+        if (data.everyone) data.people = []
         return data
       },
     ],
@@ -72,7 +44,6 @@ export const StaffNotes: CollectionConfig = {
   fields: [
     {
       name: 'kind',
-      access: { update: () => false },
       type: 'select',
       required: true,
       defaultValue: 'task',
@@ -82,23 +53,12 @@ export const StaffNotes: CollectionConfig = {
         { value: 'note', label: { fa: 'یادداشت (خوانده می‌شود)', en: 'Note' } },
       ],
     },
-    {
-      name: 'mode', type: 'select', required: true, defaultValue: 'individual', access: { update: () => false },
-      label: { fa: 'شیوه انجام', en: 'Completion mode' },
-      options: [{ value: 'individual', label: { fa: 'فردی', en: 'Individual' } }, { value: 'race', label: { fa: 'رقابتی', en: 'Race' } }],
-    },
-    {
-      name: 'points', type: 'number', required: true, defaultValue: 1, min: 0, max: TASK_POINTS_MAX,
-      label: { fa: 'امتیاز کار', en: 'Task points' }, access: { update: () => false },
-      validate: (v: unknown) => validTaskPoints(v) || 'امتیاز باید عدد صحیح بین ۰ تا ۱۰۰۰ باشد.',
-    },
     { name: 'text', type: 'text', required: true, maxLength: NOTE_TEXT_MAX, label: { fa: 'متن', en: 'Text' } },
     { name: 'detail', type: 'textarea', maxLength: NOTE_DETAIL_MAX, label: { fa: 'توضیح', en: 'Detail' } },
-    { name: 'everyone', access: { update: () => false }, type: 'checkbox', defaultValue: false, index: true, label: { fa: 'برای همه', en: 'For everyone' } },
-    { name: 'people', access: { update: () => false }, type: 'relationship', relationTo: 'users', hasMany: true, index: true, label: { fa: 'برای این افراد', en: 'For these people' } },
+    { name: 'everyone', type: 'checkbox', defaultValue: false, index: true, label: { fa: 'برای همه', en: 'For everyone' } },
+    { name: 'people', type: 'relationship', relationTo: 'users', hasMany: true, index: true, label: { fa: 'برای این افراد', en: 'For these people' } },
     {
       name: 'repeat',
-      access: { update: () => false },
       type: 'select',
       required: true,
       defaultValue: 'once',
@@ -109,7 +69,7 @@ export const StaffNotes: CollectionConfig = {
       ],
     },
     { name: 'active', type: 'checkbox', defaultValue: true, index: true, label: { fa: 'روی صفحه‌ی افراد', en: 'Active' } },
-    { name: 'author', access: { update: () => false }, type: 'relationship', relationTo: 'users', label: { fa: 'نوشته‌ی', en: 'Author' }, admin: { readOnly: true } },
+    { name: 'author', type: 'relationship', relationTo: 'users', label: { fa: 'نوشته‌ی', en: 'Author' }, admin: { readOnly: true } },
   ],
 }
 
@@ -129,11 +89,10 @@ export const StaffNoteMarks: CollectionConfig = {
   admin: { group: { fa: 'کارکنان', en: 'Staff' }, hidden: () => true },
   access: {
     read: ownMarks,
-    create: isMarkWrite,
-    update: writeOwnMark,
-    delete: nobody,
+    create: isStaff,
+    update: ownMarks,
+    delete: allow('tasks'),
   },
-  indexes: [{ fields: ['note', 'person', 'day'], unique: true }],
   timestamps: true,
   hooks: {
     beforeChange: [
@@ -151,9 +110,6 @@ export const StaffNoteMarks: CollectionConfig = {
     /** the Tehran day for a daily task («2026-10-13»), or «once» */
     { name: 'day', type: 'text', required: true, index: true },
     { name: 'seenAt', type: 'date' },
-    { name: 'doneAt', type: 'date', index: true },
-    // Null means no completed task (an unread/undone mark or a note). Zero is a real completed task.
-    { name: 'awardedPoints', type: 'number', min: 0, max: TASK_POINTS_MAX, label: { fa: 'امتیاز ثبت‌شده', en: 'Awarded points' } },
-    { name: 'raceSlot', type: 'text', unique: true, label: { fa: 'نوبت رقابت', en: 'Race occurrence' } },
+    { name: 'doneAt', type: 'date' },
   ],
 }

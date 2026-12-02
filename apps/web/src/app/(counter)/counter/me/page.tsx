@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { KEY_BY_NAME } from '@/modules/identity/keys'
 import { KeyChip, TAG_FACE } from '@/modules/counter/components/KeyArt'
 import { LogoutKey } from '@/modules/counter/components/LogoutKey'
-import { MeTaskScore } from '@/modules/counter/components/MeTaskScore'
 import { NameEditor } from '@/modules/counter/components/NameEditor'
 import { PhotoPicker } from '@/modules/counter/components/PhotoPicker'
 import { PasswordForm } from '@/modules/counter/components/PasswordForm'
@@ -12,7 +11,6 @@ import { onHover } from '@/modules/counter/components/now'
 import styles from '@/modules/counter/components/counter.module.css'
 import { RING_ORDER, roomsOf } from '@/modules/counter/roomList'
 import { photoOf, requireStaff } from '@/modules/counter/session'
-import { getStaffTaskScore } from '@/modules/team/notes'
 import { toFaDigits } from '@/lib/persian'
 
 export const metadata: Metadata = { title: 'من' }
@@ -30,10 +28,6 @@ export const dynamic = 'force-dynamic'
 export default async function MePage() {
   const staff = await requireStaff()
   const first = Boolean(staff.mustChangePassword)
-  const [photo, score] = await Promise.all([
-    photoOf(staff),
-    first ? Promise.resolve(null) : getStaffTaskScore(staff),
-  ])
   const rooms = roomsOf(staff)
   const groups = RING_ORDER.map((g) => ({ ...g, rooms: rooms.filter((r) => r.ring === g.ring) })).filter((g) => g.rooms.length)
 
@@ -42,14 +36,12 @@ export default async function MePage() {
       <div className={styles.mePage} data-first={first || undefined}>
         <div className={styles.meSide}>
           <header className={`${styles.meBox} ${styles.meHead}`}>
-            <PhotoPicker name={staff.name} ink={TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!} photo={photo} />
+            <PhotoPicker name={staff.name} ink={TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!} photo={await photoOf(staff)} />
             <div className={styles.meWho}>
               <h1 className={styles.meName}>{staff.name}</h1>
               <p className={styles.meRole}>{staff.title || 'پشت پیشخوان کافه آبی'}</p>
             </div>
           </header>
-
-          {!first && score && <MeTaskScore score={score} />}
 
           <section className={`${styles.meBox} ${styles.meList}`} aria-labelledby="me-account">
             <h2 id="me-account" className={styles.meGroup}>

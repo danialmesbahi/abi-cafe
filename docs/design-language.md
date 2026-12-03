@@ -644,6 +644,12 @@ Four materials, each with one job and one share of a screen:
   then the section's mark on a 40px tile of its ink, its name in Vazirmatn (about 1.2rem, 800,
   no display face) and one quiet line under it, at most two lines; the room's own keys sit at
   the end. No big titles: the room's own world starts right under it.
+- **«کارها و یادداشت‌ها» and «برای تو»**: a manager's card wraps even an unbroken title inside
+  the space between its mark and remove key. The board's filter rows scroll horizontally and
+  keep 44px touch targets. On phones the sections key steps aside while the title field has focus.
+  The type, mode and repeat choices are radio groups with one keyboard stop per group. On the
+  employee's board the open key names the action; a completed individual item shows its state and
+  undo. Reopening it returns focus to its action and announces the receipt.
 - **«نظرسنجی‌ها»** (`rooms/surveys/SurveyDesk.tsx`): laid out like «امروز», with nothing of its own
   but the counter's: a side that stays put (the search field, four status keys with counts, the list
   as the side panel's rows with a status dot in the runner's teal, the count of answers and this
@@ -697,7 +703,8 @@ Four materials, each with one job and one share of a screen:
   small sky window, two fields and the cream `.btn` at its everyday size). Fields on night cards
   are `NightField`, drawn like the site's search fields (the shelf of «صداها», the menu): a white
   pill with a 2px ink rim on a hard base, a mark at its start, small round keys inside (the eye,
-  ✓/×), a sky halo when pressed. A missing or wrong field is outlined red and said in one
+  ✓/×), a sky halo when pressed. The password eye has a 44×44px target beside the input,
+  with a gap between tapping and typing. A missing or wrong field is outlined red and said in one
   line under it (and focused); an answer about the whole try is a notice above the fields with a
   title and what to do next; Caps Lock gets an amber heads-up. «من» speaks the side panel's language
   and is built for use, not show (compact night boxes of flat rows: a 34px tinted mark, its words,

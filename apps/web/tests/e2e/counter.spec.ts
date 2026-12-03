@@ -175,27 +175,52 @@ test('a11y: «خانه», the staff page with someone open, and «من» have no
   await check()
 })
 
-test('«من»: a photo of my own, on the counter and gone again', async ({ page }) => {
+test('«من»: a photo of my own, on the counter and gone again', async ({ page, hasTouch }) => {
   // a tiny PNG; the page squares and shrinks it on the phone before it travels
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGPYOJEBK2IYlRAAAP2SFUGtk6UqAAAAAElFTkSuQmCC', 'base64')
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGMwTZ2AFTEMLQkABbtKgSG2BBYAAAAASUVORK5CYII=', 'base64')
   await signIn(page, ADMIN.id, ADMIN.password)
   await page.goto('/counter/me', { waitUntil: 'networkidle' })
-  await page.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
-  await expect(page.getByRole('status')).toContainText('عکست گذاشته شد')
-  await page.reload({ waitUntil: 'networkidle' })
+  const upload = page.locator('input[type=file]')
   const face = page.getByRole('navigation', { name: 'پشت پیشخوان' }).locator('img')
-  await expect(face).toHaveCount(1)
-  expect(await face.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
-  // the × on the circle asks first; closing the question keeps it, «بله» takes it off
-  await page.getByRole('button', { name: 'برداشتن عکس من' }).click()
+  const remove = page.getByRole('button', { name: 'برداشتن عکس من' })
   const ask = page.getByRole('dialog', { name: 'عکست برداشته شود؟' })
-  await ask.getByRole('button', { name: 'بستن' }).click()
-  await expect(ask).toBeHidden()
-  await page.getByRole('button', { name: 'برداشتن عکس من' }).click()
-  await ask.getByRole('button', { name: 'بله، بردار' }).click()
-  await expect(page.getByRole('status')).toContainText('عکس برداشته شد')
-  await page.reload({ waitUntil: 'networkidle' })
-  await expect(page.getByRole('navigation', { name: 'پشت پیشخوان' }).locator('img')).toHaveCount(0)
+  const cancel = ask.getByRole('button', { name: 'بستن' })
+  const confirm = ask.getByRole('button', { name: 'بله، بردار' })
+
+  for (const input of ['pointer', 'keyboard'] as const) {
+    await upload.setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })
+    await expect(page.getByRole('status')).toContainText('عکست گذاشته شد')
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect(face).toHaveCount(1)
+    expect(await face.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+
+    if (input === 'pointer') {
+      const activate = (button: typeof remove) => hasTouch ? button.tap() : button.click()
+      await activate(remove)
+      await activate(cancel)
+      await expect(ask).toBeHidden()
+      await expect(face).toBeVisible()
+      await activate(remove)
+      await activate(confirm)
+    } else {
+      await remove.press('Enter')
+      await expect(cancel).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(ask).toBeHidden()
+      await expect(remove).toBeFocused()
+      await expect(face).toBeVisible()
+      await page.keyboard.press('Enter')
+      await expect(cancel).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(confirm).toBeFocused()
+      await page.keyboard.press('Enter')
+    }
+
+    await expect(ask).toBeHidden()
+    await expect(page.getByRole('status')).toContainText('عکس برداشته شد')
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect(face).toHaveCount(0)
+  }
 })
 
 test('«من»: the password folds open with its rules, and each of my sections says what it is and opens', async ({ page }) => {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState, useTransition, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, useTransition, type KeyboardEvent, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, type TaskShift } from '@/modules/team/limits'
 import type { MarkVM, NoteKind } from '@/modules/team/notes'
@@ -75,6 +75,20 @@ const ShiftIcon = () => (
     <path d="M12 8v4l2.8 1.8" />
   </svg>
 )
+
+// The composer is RTL: left and down advance in reading order, right and up go back.
+function moveRadio(event: KeyboardEvent<HTMLDivElement>) {
+  const step: Record<string, number> = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }
+  const direction = step[event.key]
+  if (!direction) return
+  const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'))
+  const index = options.indexOf(event.target as HTMLButtonElement)
+  if (index < 0) return
+  event.preventDefault()
+  const next = options[(index + direction + options.length) % options.length]
+  next.focus()
+  next.click()
+}
 
 /**
  * «کارها و یادداشت‌ها»: manager board for individual & race tasks (with points and monthly
@@ -375,9 +389,9 @@ export function TasksRoom({
       <div className={styles.room}>
         {/* Composer column */}
         <form className={styles.composer} onSubmit={send} aria-label="نوشتن کار یا یادداشت">
-          <div className={styles.kinds} role="radiogroup" aria-label="نوع">
+          <div className={styles.kinds} role="radiogroup" onKeyDown={moveRadio} aria-label="نوع">
             {(['task', 'note'] as const).map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={kind === k} className={styles.kind} data-kind={k} onClick={() => setKind(k)}>
+              <button key={k} type="button" role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} className={styles.kind} data-kind={k} onClick={() => setKind(k)}>
                 {k === 'task' ? <TaskIcon /> : <NoteIcon />}
                 <span>
                   <b>{k === 'task' ? 'کار' : 'یادداشت'}</b>
@@ -391,11 +405,11 @@ export function TasksRoom({
             <div className={styles.taskSettings}>
               <div className={styles.settingBlock}>
                 <p className={styles.label}>شیوه انجام</p>
-                <div className={styles.modes} role="radiogroup" aria-label="شیوه انجام">
+                <div className={styles.modes} role="radiogroup" onKeyDown={moveRadio} aria-label="شیوه انجام">
                   <button
                     type="button"
                     role="radio"
-                    aria-checked={mode === 'individual'}
+                    aria-checked={mode === 'individual'} tabIndex={mode === 'individual' ? 0 : -1}
                     className={styles.modeBtn}
                     data-mode="individual"
                     onClick={() => setMode('individual')}
@@ -409,7 +423,7 @@ export function TasksRoom({
                   <button
                     type="button"
                     role="radio"
-                    aria-checked={mode === 'race'}
+                    aria-checked={mode === 'race'} tabIndex={mode === 'race' ? 0 : -1}
                     className={styles.modeBtn}
                     data-mode="race"
                     onClick={() => setMode('race')}
@@ -494,6 +508,7 @@ export function TasksRoom({
           <label className={styles.field}>
             <span className="sr-only">{kind === 'task' ? 'کار' : 'یادداشت'}</span>
             <input
+              data-task-title
               value={text}
               maxLength={NOTE_TEXT_MAX}
               onChange={(e) => setText(e.target.value)}
@@ -661,11 +676,11 @@ export function TasksRoom({
           </div>
 
           {kind === 'task' && (
-            <div className={styles.repeat} role="radiogroup" aria-label="تکرار">
-              <button type="button" role="radio" aria-checked={!daily} onClick={() => setDaily(false)}>
+            <div className={styles.repeat} role="radiogroup" onKeyDown={moveRadio} aria-label="تکرار">
+              <button type="button" role="radio" aria-checked={!daily} tabIndex={!daily ? 0 : -1} onClick={() => setDaily(false)}>
                 یک بار
               </button>
-              <button type="button" role="radio" aria-checked={daily} onClick={() => setDaily(true)}>
+              <button type="button" role="radio" aria-checked={daily} tabIndex={daily ? 0 : -1} onClick={() => setDaily(true)}>
                 هر روز
                 <small>{mode === 'race' ? 'هر صبح رقابت تازه باز می‌شود' : 'هر صبح دوباره باز می‌شود'}</small>
               </button>

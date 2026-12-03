@@ -88,3 +88,101 @@ test('the manager can tap a shift on mobile and clear the last assignment', asyn
   await expect(shifts).toBeVisible()
   await expect(shifts.locator('[aria-pressed="true"]')).toHaveCount(0)
 })
+
+test('manager cards wrap identifiers and all board filters remain reachable at 320px', async ({ page }) => {
+  await login(page, 'task-manager')
+  await page.goto('/counter/tasks')
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 640 })
+    for (const length of [72, 120]) {
+      const identifier = 'W'.repeat(length)
+      const title = page.getByText(identifier, { exact: true })
+      const card = page.getByRole('listitem').filter({ has: title })
+      const remove = card.getByRole('button', { name: 'برداشتن «' + identifier + '»' })
+      await expect(remove).toBeVisible()
+      const box = (await card.boundingBox())!
+      const button = (await remove.boundingBox())!
+      expect(button.x).toBeGreaterThanOrEqual(box.x)
+      expect(button.x + button.width).toBeLessThanOrEqual(box.x + box.width)
+      expect(await title.evaluate(el => el.clientHeight > parseFloat(getComputedStyle(el).lineHeight)
+        && el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+
+  await page.setViewportSize({ width: 320, height: 640 })
+  const title = page.getByRole('textbox', { name: 'کار', exact: true })
+  const sections = page.getByRole('button', { name: 'بخش‌ها', exact: true })
+  await title.focus()
+  await expect(title).toBeFocused()
+  await expect(sections).toBeHidden()
+  await title.press('Tab')
+  await expect(sections).toBeVisible()
+
+  const filters = page.getByRole('region', { name: 'جستجو و فیلتر کارها' })
+  for (const chip of await filters.getByRole('group').getByRole('button').all()) {
+    const box = (await chip.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  }
+  const type = filters.getByRole('group', { name: 'فیلتر نوع' })
+  expect(await type.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+  const last = type.getByRole('button').last()
+  await last.click()
+  await expect(last).toHaveAttribute('aria-pressed', 'true')
+  expect(await type.evaluate(el => Math.abs(el.scrollLeft))).toBeGreaterThan(0)
+})
+
+test('each RTL choice group takes one tab stop and arrow keys update the checked option', async ({ page }) => {
+  await login(page, 'task-manager')
+  await page.goto('/counter/tasks')
+  for (const name of ['نوع', 'شیوه انجام', 'تکرار']) {
+    const group = page.getByRole('radiogroup', { name, exact: true })
+    const first = group.getByRole('radio').first()
+    const second = group.getByRole('radio').last()
+    await first.focus()
+    await first.press('ArrowLeft')
+    await expect(second).toBeFocused()
+    await expect(second).toBeChecked()
+    await second.press('ArrowRight')
+    await expect(first).toBeChecked()
+    await first.press('ArrowUp')
+    await expect(second).toBeChecked()
+    await second.press('ArrowDown')
+    await expect(first).toBeFocused()
+    await expect(first).toBeChecked()
+    await first.press('Tab')
+    expect(await group.evaluate(el => el.contains(document.activeElement))).toBe(false)
+    await page.keyboard.press('Shift+Tab')
+    await expect(first).toBeFocused()
+  }
+})
+
+test('undo from the done list and points receipt confirms reopening and restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await login(page, 'task-register')
+  const section = page.getByRole('region', { name: 'برای تو' })
+  const title = 'کنترل رسید آزمون'
+  const action = section.getByRole('button', { name: 'ثبت انجام کار «' + title + '»' })
+  const status = section.getByRole('status')
+  for (const source of ['list', 'receipt']) {
+    await action.click()
+    await expect(status).toContainText('۳ امتیاز گرفتی')
+    const undo = status.getByRole('button', { name: 'برگردون' })
+    const box = (await undo.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+    if (source === 'list') {
+      await section.getByRole('button', { name: /انجام‌شده امروز/ }).click()
+      const completed = section.getByRole('button', { name: 'انجام شد، برگرداندن «' + title + '»' })
+      await expect(completed).toContainText('انجام شد • برگرداندن')
+      await completed.press('Enter')
+    } else {
+      await undo.press('Enter')
+    }
+    await expect(status).toBeVisible()
+    await expect(status).toContainText('کار به فهرست کارهای باز برگشت.')
+    await expect(action).toBeFocused()
+    await expect(section.getByRole('button', { name: /انجام‌شده امروز/ })).toHaveCount(0)
+  }
+  await page.reload()
+  await expect(action).toBeEnabled()
+})

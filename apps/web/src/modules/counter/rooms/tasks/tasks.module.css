@@ -914,6 +914,10 @@
   gap: 8px;
   min-width: 0;
 }
+.filterRow button {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
 .filterTag {
   font-size: 0.74rem;
   font-weight: 800;
@@ -978,6 +982,7 @@
   color: var(--k);
 }
 .cardText {
+  overflow-wrap: anywhere;
   flex: 1;
   min-width: 0;
   display: grid;

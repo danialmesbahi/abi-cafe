@@ -246,6 +246,10 @@
 .raceOutcome[data-state='closed'] {
   color: var(--c-text-2);
 }
+.undoHint {
+  color: var(--done);
+  font-weight: 800;
+}
 .meta {
   font-size: 0.74rem;
   font-weight: 700;

@@ -16,10 +16,15 @@ try {
   const first = await person('task-first', 'باران آزمون', 'باریستا', ['morning'])
   const second = await person('task-second', 'پریا آزمون', 'باریستا', ['morning', 'night'])
   await person('task-evening', 'شبنم آزمون', 'باریستا', ['evening'])
-  await person('task-register', 'امید آزمون', 'صندوق‌دار', ['morning'])
+  const register = await person('task-register', 'امید آزمون', 'صندوق‌دار', ['morning'])
   await payload.create({ collection: 'staff-notes', user: manager, overrideAccess: false, data: {
     text: 'بازبینی آسیاب آزمون', kind: 'task', mode: 'race', repeat: 'once', points: 17, people: [first.id, second.id],
   } })
+  for (const text of ['W'.repeat(72), 'W'.repeat(120), 'کنترل رسید آزمون']) {
+    await payload.create({ collection: 'staff-notes', user: manager, overrideAccess: false, data: {
+      text, kind: 'task', mode: 'individual', repeat: 'once', points: 3, people: [register.id],
+    } })
+  }
 } finally { await payload.destroy() }
 // The Payload CLI also exits explicitly after finishing its work.
 process.exit(0)

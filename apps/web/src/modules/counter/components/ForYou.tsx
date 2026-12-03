@@ -54,7 +54,20 @@ export function ForYou({
   const [pendingIds, setPendingIds] = useState<number[]>([])
   const busyRef = useRef<Set<number>>(new Set())
   const seenSentRef = useRef<Set<string>>(new Set())
+  const sectionRef = useRef<HTMLElement>(null)
+  const undoFocus = useRef<{ id: number; source: Element | null } | null>(null)
   const toast = useToast()
+
+  // Undo moves the row to another list. Focus its action once the server unlocks it,
+  // unless the employee has already moved to another control while waiting.
+  useEffect(() => {
+    const target = undoFocus.current
+    if (!target || pendingIds.includes(target.id)) return
+    undoFocus.current = null
+    if (document.activeElement === document.body || document.activeElement === target.source) {
+      sectionRef.current?.querySelector<HTMLButtonElement>(`[data-note-action="${target.id}"]`)?.focus()
+    }
+  }, [pendingIds])
 
   // Sync with fresh server props on refresh without clobbering an in-flight tap
   useEffect(() => {
@@ -116,6 +129,7 @@ export function ForYou({
     const isRace = itemModeOf(item) === 'race'
     if (isRace && (!isDone || raceStateOf(item, meId) !== 'open')) return
 
+    if (!isDone) undoFocus.current = { id: item.id, source: document.activeElement }
     lockItem(item.id)
     const previous = item
     const nowIso = new Date().toISOString()
@@ -168,6 +182,8 @@ export function ForYou({
           toast.say(message, () => {
             mark({ ...previous, doneAt: nowIso }, false)
           })
+        } else {
+          toast.say(item.kind === 'note' ? 'یادداشت به فهرست خوانده‌نشده برگشت.' : 'کار به فهرست کارهای باز برگشت.')
         }
         startTransition(() => router.refresh())
       } catch {
@@ -181,7 +197,7 @@ export function ForYou({
   }
 
   return (
-    <section className={styles.box} aria-labelledby="for-you">
+    <section ref={sectionRef} className={styles.box} aria-labelledby="for-you">
       <div className={styles.head}>
         <h2 id="for-you" className={styles.title}>
           برای تو
@@ -241,7 +257,8 @@ export function ForYou({
                     disabled={busy}
                     aria-busy={busy || undefined}
                     onClick={() => mark(i, true)}
-                    aria-label={`انجام شد: ${i.text}`}
+                    data-note-action={i.id}
+                    aria-label={`ثبت انجام کار «${i.text}»`}
                   >
                     <span className={styles.tick} aria-hidden="true" />
                     <Body item={i} />
@@ -258,6 +275,7 @@ export function ForYou({
                     <button
                       type="button"
                       className={styles.read}
+                      data-note-action={i.id}
                       disabled={busy}
                       aria-busy={busy || undefined}
                       onClick={() => mark(i, true)}
@@ -292,7 +310,8 @@ export function ForYou({
                       disabled={busy}
                       aria-busy={busy || undefined}
                       onClick={() => mark(i, false)}
-                      aria-label={`برگرداندن: ${i.text}`}
+                      data-note-action={i.id}
+                      aria-label={`${i.kind === 'task' ? 'انجام شد' : 'خوانده شد'}، برگرداندن «${i.text}»`}
                     >
                       <span className={styles.tick} data-on aria-hidden="true" />
                       <Body item={i} done />
@@ -304,7 +323,7 @@ export function ForYou({
           )}
         </>
       )}
-      {toast.view}
+      {toast.view ?? <div className="sr-only" role="status" />}
     </section>
   )
 }
@@ -356,6 +375,7 @@ function Body({
         </span>
       )}
 
+      {done && <small className={styles.undoHint}>{item.kind === 'task' ? 'انجام شد' : 'خوانده شد'} • برگرداندن</small>}
       <small className={styles.meta}>
         {[item.author && `از ${item.author}`, item.daily && 'هر روز', whenFa(item.createdAt)].filter(Boolean).join(' • ')}
       </small>

@@ -132,6 +132,47 @@ test('manager cards wrap identifiers and all board filters remain reachable at 3
   expect(await type.evaluate(el => Math.abs(el.scrollLeft))).toBeGreaterThan(0)
 })
 
+test('manager can undo removal of a 120-character identifier from the receipt', async ({ page }) => {
+  await login(page, 'task-manager')
+  await page.goto('/counter/tasks')
+  const title = 'W'.repeat(120)
+  const remove = page.getByRole('button', { name: 'برداشتن «' + title + '»', exact: true })
+  const receipt = page.getByRole('status').filter({ hasText: title })
+  const message = receipt.getByText('«' + title + '» برداشته شد.', { exact: true })
+  const undo = receipt.getByRole('button', { name: 'برگردون' })
+
+  for (const width of [320, 1280]) {
+    await test.step(`tap undo at ${width}px and verify the restored task after reload`, async () => {
+      await page.setViewportSize({ width, height: 640 })
+      await remove.tap()
+      await expect(remove).toHaveCount(0)
+      await expect(message).toBeVisible()
+      const bounds = (await receipt.boundingBox())!
+      for (const element of [message, undo]) {
+        const box = (await element.boundingBox())!
+        expect(box.x).toBeGreaterThanOrEqual(Math.max(0, bounds.x))
+        expect(box.x + box.width).toBeLessThanOrEqual(Math.min(width, bounds.x + bounds.width))
+        expect(box.y).toBeGreaterThanOrEqual(Math.max(0, bounds.y))
+        expect(box.y + box.height).toBeLessThanOrEqual(Math.min(640, bounds.y + bounds.height))
+      }
+      expect(await message.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      const target = (await undo.boundingBox())!
+      expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44)
+
+      const saved = page.waitForResponse(response =>
+        response.url().endsWith('/counter/tasks') && Boolean(response.request().headers()['next-action']),
+      )
+      await undo.tap()
+      expect((await saved).ok()).toBe(true)
+      await expect(receipt).toHaveCount(0)
+      await expect(remove).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await page.reload()
+      await expect(remove).toBeVisible()
+    })
+  }
+})
+
 test('each RTL choice group takes one tab stop and arrow keys update the checked option', async ({ page }) => {
   await login(page, 'task-manager')
   await page.goto('/counter/tasks')

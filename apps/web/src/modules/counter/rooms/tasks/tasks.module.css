@@ -14,6 +14,15 @@
   gap: 14px;
 }
 
+/* A removed task can have a 120-character identifier without a single space. */
+.wrap > [role='status'] > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.wrap > [role='status'] > button {
+  flex: none;
+}
+
 /* Let WebKit size the shift list before constraining it to the drawer's available height. */
 .wrap > dialog[open] > :last-child {
   flex: 0 1 auto;

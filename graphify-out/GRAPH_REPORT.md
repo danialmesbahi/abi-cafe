@@ -1,19 +1,14 @@
-# Graph Report - Abi Cafe - Counter Tasks  (2026-12-03)
+# Graph Report - abi-tasks-undo.srJzes  (2026-12-03)
 
 ## Corpus Check
-- 561 files · ~339,506 words
+- 561 files · ~339,684 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 92 file(s) not represented in the graph (top: .css 79, (none) 9, .example 2)
+- Unclassified: 91 file(s) not represented in the graph (top: .css 79, (none) 8, .example 2)
 
 ## Summary
 - 3583 nodes · 10202 edges · 173 communities (128 shown, 45 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 119 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
-
-## Graph Freshness
-- Built from commit: `8746f5ee`
-- Run `git rev-parse HEAD` and compare to check if the graph is stale.
-- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Stats.tsx
@@ -28,7 +23,7 @@
 - security.ts
 - dependencies
 - games.ts
-- kit.tsx
+- TicketBooth.tsx
 - menu/actions.ts
 - TableRoom.tsx
 - payload.config.ts
@@ -42,7 +37,7 @@
 - server-only
 - games/package.json
 - PricesRoom.tsx
-- [locale]/menu/page.tsx
+- next
 - TasksRoom.tsx
 - ItemSheet.tsx
 - MenuExperience.tsx
@@ -55,18 +50,18 @@
 - tags.ts
 - instagramFeed.ts
 - counter/layout.tsx
-- counter/page.tsx
+- Shell.tsx
 - Voices.ts
 - contracts/src/index.ts
-- trayStore.ts
 - react
+- counter/me/page.tsx
 - SeasonFeature.tsx
 - instagram.ts
-- MenuDesk.tsx
-- TodayBoard.tsx
+- toFaDigits
+- faNum
 - proxy.ts
-- keys.ts
-- next
+- session.ts
+- requireStaff
 - ShopWindow.tsx
 - contracts/package.json
 - compilerOptions
@@ -92,7 +87,7 @@
 - کار تیمی (Team workflow guide)
 - qr.ts
 - update.sh
-- faNum
+- Composer.tsx
 - طرح پروفایل مهمان‌ها («کارت آبی»)
 - Insights.tsx
 - read.mjs
@@ -113,11 +108,11 @@
 - ping/route.ts
 - games/actions.ts
 - route.tsx
-- say
+- tasks/actions.ts
 - passes.ts
 - EngineRoom.tsx
 - counter-music.spec.ts
-- Shelves.tsx
+- ShelvesView
 - StaffNotes.ts
 - games.spec.ts
 - qrcode
@@ -236,7 +231,7 @@ Nodes (40): dependencies, @abi/contracts, @abi/tokens, @aws-sdk/client-s3, @coly
 Cohesion: 0.08
 Nodes (39): centre(), DoozState, DoozTable(), Player, Tag(), claim(), Door(), go() (+31 more)
 
-### Community 12 - "kit.tsx"
+### Community 12 - "TicketBooth.tsx"
 Cohesion: 0.20
 Nodes (16): revokePassAction(), at(), Batch, clock, dayKey, PrintGlyph(), PrintStrip(), QrGlyph() (+8 more)
 
@@ -292,7 +287,7 @@ Nodes (17): description, @colyseus/sdk, tsx, @types/node, typescript, vitest, na
 Cohesion: 0.07
 Nodes (50): searchKey(), toLatinDigits(), FA, faWord(), haystack, latinWord(), matchScore(), skeletons() (+42 more)
 
-### Community 26 - "[locale]/menu/page.tsx"
+### Community 26 - "next"
 Cohesion: 0.09
 Nodes (39): AboutPage(), generateMetadata(), revalidate, CategoryPage(), generateMetadata(), generateStaticParams(), CategoryPageN(), generateMetadata() (+31 more)
 
@@ -344,7 +339,7 @@ Nodes (16): GET(), feedFile(), fromReader(), getInstagramFeed(), InstagramAccoun
 Cohesion: 0.10
 Nodes (23): CounterLayout(), metadata, viewport, dynamic, LoginPage(), metadata, safeNext(), dynamic (+15 more)
 
-### Community 39 - "counter/page.tsx"
+### Community 39 - "Shell.tsx"
 Cohesion: 0.09
 Nodes (36): art(), dayLine(), dynamic, HELLO, hourNow(), LINE, metadata, Part (+28 more)
 
@@ -356,11 +351,11 @@ Nodes (16): auditHooks(), AuditLog, AuditOptions, audit, dropPhoto(), idOf(), pr
 Cohesion: 0.08
 Nodes (24): token(), until(), wait(), states, ANALYTICS_EVENTS, sign(), signGuestToken(), verifyGuestToken() (+16 more)
 
-### Community 42 - "trayStore.ts"
+### Community 42 - "react"
 Cohesion: 0.17
 Nodes (19): closeIcon, useFold(), Tray(), addToTray(), clearTray(), empty, lines, listeners (+11 more)
 
-### Community 43 - "react"
+### Community 43 - "counter/me/page.tsx"
 Cohesion: 0.12
 Nodes (23): dynamic, MePage(), metadata, LoginResult, PasswordResult, Eye(), JsFlag(), ExitIcon() (+15 more)
 
@@ -372,11 +367,11 @@ Nodes (11): Card(), seasonCardClass, SeasonFeature(), SeasonLeft(), SeasonPick, 
 Cohesion: 0.19
 Nodes (15): GET(), revalidate, Init, kept, outboundFetch(), proxyAgent(), cleanHandle(), count() (+7 more)
 
-### Community 46 - "MenuDesk.tsx"
+### Community 46 - "toFaDigits"
 Cohesion: 0.06
 Nodes (58): toFaDigits(), faMoney(), Desk, DeskCategory, DeskItem, DeskShelf, Dropdown(), HOURS (+50 more)
 
-### Community 47 - "TodayBoard.tsx"
+### Community 47 - "faNum"
 Cohesion: 0.13
 Nodes (22): faNum(), Sheet(), Toast, Board, BoardItem, AnnounceSheet(), Entry, Group (+14 more)
 
@@ -384,11 +379,11 @@ Nodes (22): faNum(), Sheet(), Toast, Board, BoardItem, AnnounceSheet(), Entry, G
 Cohesion: 0.20
 Nodes (15): sectionOfPath(), ensureEngine(), guestMode(), loadEngine(), guestModeNow(), snapshot, config, EDGE_HEADERS (+7 more)
 
-### Community 49 - "keys.ts"
+### Community 49 - "session.ts"
 Cohesion: 0.09
 Nodes (38): dynamic, metadata, dynamic, KeysPage(), metadata, SECURE_COOKIES, PersonVM, Door (+30 more)
 
-### Community 50 - "next"
+### Community 50 - "requireStaff"
 Cohesion: 0.06
 Nodes (52): ClosedRoom(), dynamic, GamesRoom(), metadata, dynamic, HomeRoom(), metadata, dynamic (+44 more)
 
@@ -492,7 +487,7 @@ Nodes (12): args, bareSvg(), codes, dirname, font(), logoInk, main(), out (+4 mo
 Cohesion: 0.22
 Nodes (9): setvar(), one-door.sh script, main(), setup.sh script, deploy(), main(), retry(), update.sh script (+1 more)
 
-### Community 76 - "faNum"
+### Community 76 - "Composer.tsx"
 Cohesion: 0.12
 Nodes (25): Arrow(), blankQ(), Card(), CLOSES, Composer(), add(), remove(), save() (+17 more)
 
@@ -564,7 +559,7 @@ Nodes (19): issuePassesAction(), replacePassAction(), getTickets(), PassDoc, Tic
 Cohesion: 0.15
 Nodes (17): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+9 more)
 
-### Community 97 - "say"
+### Community 97 - "tasks/actions.ts"
 Cohesion: 0.25
 Nodes (12): down(), up(), createNoteAction(), fresh(), markNoteAction(), NoteInput, seenNotesAction(), setNoteActiveAction() (+4 more)
 
@@ -576,7 +571,7 @@ Nodes (25): dynamic, GET(), JoinPage(), metadata, dynamic, GamesPage(), metadata
 Cohesion: 0.14
 Nodes (20): lockAction(), setModeAction(), SwitchResult, clock, COUNTER_HINT, EngineRoom(), EVENT, labelOf() (+12 more)
 
-### Community 102 - "Shelves.tsx"
+### Community 102 - "ShelvesView"
 Cohesion: 0.31
 Nodes (8): deleteShelfAction(), saveShelfAction(), fresh(), newOption(), ShelvesView(), pick(), remove(), save()
 
@@ -712,18 +707,18 @@ Nodes (6): امنیت، به زبان ساده, ترمز اضطراری, حال�
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `[locale]/menu/page.tsx` to `Stats.tsx`, `Gramophone.tsx`, `MusicRoom.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `security.ts`, `InstagramShelf.tsx`, `kit.tsx`, `menu/actions.ts`, `TableRoom.tsx`, `WritingDesk.tsx`, `RecordFlow.tsx`, `[locale]/page.tsx`, `server-only`, `TasksRoom.tsx`, `ItemSheet.tsx`, `MenuExperience.tsx`, `ItemRow.tsx`, `VoiceRecorder.tsx`, `serverErrors.ts`, `counter/layout.tsx`, `counter/page.tsx`, `react`, `SeasonFeature.tsx`, `MenuDesk.tsx`, `proxy.ts`, `keys.ts`, `next`, `ShopWindow.tsx`, `menu/queries.ts`, `PhoneCorner.tsx`, `counter/actions.ts`, `useToast`, `web/package.json`, `engine/sections.ts`, `revalidate.ts`, `src/constants.ts`, `SurveyDesk.tsx`, `ForYou.tsx`, `site.ts`, `SurveyRunner.tsx`, `next.config.ts`, `(payload)/layout.tsx`, `engine/server.ts`, `SiteFooter.tsx`, `SectionGate`, `games/actions.ts`, `route.tsx`, `say`, `passes.ts`, `EngineRoom.tsx`, `persian.ts`, `WaysTable.tsx`, `engine/page.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.225) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `Stats.tsx`, `Gramophone.tsx`, `MusicRoom.tsx`, `members/server.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `security.ts`, `InstagramShelf.tsx`, `TicketBooth.tsx`, `menu/actions.ts`, `TableRoom.tsx`, `WritingDesk.tsx`, `RecordFlow.tsx`, `[locale]/page.tsx`, `server-only`, `TasksRoom.tsx`, `ItemSheet.tsx`, `MenuExperience.tsx`, `ItemRow.tsx`, `VoiceRecorder.tsx`, `serverErrors.ts`, `counter/layout.tsx`, `Shell.tsx`, `counter/me/page.tsx`, `SeasonFeature.tsx`, `toFaDigits`, `proxy.ts`, `session.ts`, `requireStaff`, `ShopWindow.tsx`, `menu/queries.ts`, `PhoneCorner.tsx`, `counter/actions.ts`, `useToast`, `web/package.json`, `engine/sections.ts`, `revalidate.ts`, `src/constants.ts`, `SurveyDesk.tsx`, `ForYou.tsx`, `site.ts`, `SurveyRunner.tsx`, `next.config.ts`, `(payload)/layout.tsx`, `engine/server.ts`, `SiteFooter.tsx`, `SectionGate`, `games/actions.ts`, `route.tsx`, `tasks/actions.ts`, `passes.ts`, `EngineRoom.tsx`, `persian.ts`, `WaysTable.tsx`, `engine/page.tsx`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.222) - this node is a cross-community bridge._
 - **What connects `@colyseus/sdk`, `@types/node`, `tsx` to the rest of the system?**
   _41 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.05154320987654321 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `trayStore.ts` to `Stats.tsx`, `Gramophone.tsx`, `Booth.tsx`, `MusicRoom.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `games.ts`, `kit.tsx`, `TableRoom.tsx`, `PageLoading`, `WritingDesk.tsx`, `RecordFlow.tsx`, `[locale]/page.tsx`, `server-only`, `PricesRoom.tsx`, `[locale]/menu/page.tsx`, `TasksRoom.tsx`, `ItemSheet.tsx`, `MenuExperience.tsx`, `ItemRow.tsx`, `VoiceRecorder.tsx`, `counter/layout.tsx`, `counter/page.tsx`, `react`, `SeasonFeature.tsx`, `MenuDesk.tsx`, `TodayBoard.tsx`, `keys.ts`, `ShopWindow.tsx`, `HomeInstall.tsx`, `menu/queries.ts`, `PhoneCorner.tsx`, `counter/actions.ts`, `useToast`, `web/package.json`, `src/constants.ts`, `SurveyDesk.tsx`, `home/data.ts`, `ForYou.tsx`, `site.ts`, `SurveyRunner.tsx`, `faNum`, `Insights.tsx`, `(payload)/layout.tsx`, `SiteFooter.tsx`, `EngineRoom.tsx`, `persian.ts`, `SignboardRoom.tsx`, `WaysTable.tsx`, `engine/page.tsx`, `Picture.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.165) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `Stats.tsx`, `Gramophone.tsx`, `Booth.tsx`, `MusicRoom.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `games.ts`, `TicketBooth.tsx`, `TableRoom.tsx`, `PageLoading`, `WritingDesk.tsx`, `RecordFlow.tsx`, `[locale]/page.tsx`, `server-only`, `PricesRoom.tsx`, `next`, `TasksRoom.tsx`, `ItemSheet.tsx`, `MenuExperience.tsx`, `ItemRow.tsx`, `VoiceRecorder.tsx`, `counter/layout.tsx`, `Shell.tsx`, `counter/me/page.tsx`, `SeasonFeature.tsx`, `toFaDigits`, `faNum`, `session.ts`, `ShopWindow.tsx`, `HomeInstall.tsx`, `menu/queries.ts`, `PhoneCorner.tsx`, `counter/actions.ts`, `useToast`, `web/package.json`, `src/constants.ts`, `SurveyDesk.tsx`, `home/data.ts`, `ForYou.tsx`, `site.ts`, `SurveyRunner.tsx`, `Composer.tsx`, `Insights.tsx`, `(payload)/layout.tsx`, `SiteFooter.tsx`, `EngineRoom.tsx`, `persian.ts`, `SignboardRoom.tsx`, `WaysTable.tsx`, `engine/page.tsx`, `Picture.tsx`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.161) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.05276907001044932 - nodes in this community are weakly interconnected._
-- **Why does `getPayloadClient` connect `getPayloadClient` to `Stats.tsx`, `Booth.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `security.ts`, `kit.tsx`, `menu/actions.ts`, `TableRoom.tsx`, `notes.ts`, `[locale]/page.tsx`, `server-only`, `PricesRoom.tsx`, `[locale]/menu/page.tsx`, `counter/layout.tsx`, `counter/page.tsx`, `react`, `keys.ts`, `next`, `menu/queries.ts`, `counter/actions.ts`, `src/constants.ts`, `home/data.ts`, `site.ts`, `SurveyRunner.tsx`, `codes.ts`, `engine/server.ts`, `games/actions.ts`, `say`, `passes.ts`, `Shelves.tsx`, `SignboardRoom.tsx`, `engine/page.tsx`, `tables/data.ts`, `Picture.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Why does `getPayloadClient` connect `getPayloadClient` to `Stats.tsx`, `Booth.tsx`, `members/server.ts`, `journal/[slug]/page.tsx`, `security.ts`, `TicketBooth.tsx`, `menu/actions.ts`, `TableRoom.tsx`, `notes.ts`, `[locale]/page.tsx`, `server-only`, `PricesRoom.tsx`, `next`, `counter/layout.tsx`, `Shell.tsx`, `counter/me/page.tsx`, `session.ts`, `requireStaff`, `menu/queries.ts`, `counter/actions.ts`, `src/constants.ts`, `home/data.ts`, `site.ts`, `SurveyRunner.tsx`, `codes.ts`, `engine/server.ts`, `games/actions.ts`, `tasks/actions.ts`, `passes.ts`, `ShelvesView`, `SignboardRoom.tsx`, `engine/page.tsx`, `tables/data.ts`, `Picture.tsx`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

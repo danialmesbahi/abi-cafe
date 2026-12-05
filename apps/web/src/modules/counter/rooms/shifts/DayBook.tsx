@@ -51,6 +51,7 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, crea
   const viewport = useRef<HTMLDivElement>(null)
   const entries = useMemo(() => calendarDay(board,day,filter), [board,day,filter])
   const [inspected, setInspected] = useState<{ key:string; member?:number } | null>(null)
+  const [listOpen, setListOpen] = useState(false)
   const group = inspected && calendarGroups(entries.filter(entry =>
     !inspected.member || entry.draft.personId === inspected.member))
     .find(run => run.entries.some(entry => entry.key === inspected.key))
@@ -83,9 +84,14 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, crea
         {create && <button type="button" className={counter.cBtn+' '+s.add} data-solid data-tone="cream"
           onClick={() => create(kind,day)}><span aria-hidden="true">＋</span>{board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}</button>}
       </header>
-      {board.canManage && <div className={s.controls}><Dropdown label="نمایش برنامه" small look="key" prefix="همکار" all="همه همکاران"
+      {(board.canManage || entries.length > 0) && <div className={s.controls}>
+        {board.canManage && <Dropdown label="نمایش برنامه" small look="key" prefix="همکار" all="همه همکاران"
         value={filter === null ? '' : String(filter)} options={board.people.map(p=>({k:String(p.id),label:p.name}))}
-        onChange={v => setFilter(v ? Number(v) : null)} /></div>}
+        onChange={v => setFilter(v ? Number(v) : null)} />}
+        {entries.length > 0 && <button type="button" className={counter.cBtn} onClick={() => setListOpen(true)}>
+          فهرست بازه‌ها ({toFaDigits(entries.length)})
+        </button>}
+      </div>}
       {create && <p className={s.help}>
         <span>برای {board.canManage ? 'ساخت شیفت' : 'اعلام عدم حضور'} بین دو ساعت بکش.{board.canManage && ' برای جابه‌جایی، خود شیفت را بگیر.'}</span>
         <span>روی ساعت خالی بزن.</span>
@@ -112,15 +118,20 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, crea
           </div>
         </div>
       </div>
-      {entries.length > 0 && <details className={s.dayList}>
-        <summary>فهرست بازه‌ها ({toFaDigits(entries.length)})</summary>
-        {entries.map(entry => <button type="button" key={entry.key} onClick={() => open(entry.draft,entry.part)}>
-          <b>{entry.name}</b><span>{spanLabel(entry.draft.segments[entry.part])}</span>
-          <small>{entry.draft.kind === 'absence' ? 'عدم حضور' : 'شیفت'}</small>
-        </button>)}
-      </details>}
       <footer className={s.legend}><span>شیفت</span><span>عدم حضور</span></footer>
     </div>
+    <Sheet open={listOpen} tone="night" title={'فهرست بازه‌ها • ' + dateLabel(day)} onClose={() => setListOpen(false)}>
+      <div className={s.dayList}>
+        {entries.map(entry => <button type="button" key={entry.key} onClick={() => {
+          setListOpen(false)
+          open(entry.draft,entry.part)
+        }}>
+          <strong><bdi>{entry.name}</bdi></strong>
+          <small>{entry.draft.kind === 'absence' ? 'عدم حضور' : 'شیفت'}</small>
+          <span>{spanLabel(entry.draft.segments[entry.part])}</span>
+        </button>)}
+      </div>
+    </Sheet>
     <Sheet open={!!group} tone="night" title={'برنامه ' + dateLabel(day)} onClose={() => setInspected(null)}>
       {group && <div className={s.roster}>
         {group.entries.map(entry => <article key={entry.key}>

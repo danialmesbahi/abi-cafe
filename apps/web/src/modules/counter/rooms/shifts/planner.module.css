@@ -27,7 +27,8 @@
 .event[draggable=true] { cursor:grab; }
 .event[draggable=true]:active { cursor:grabbing; }
 .cursor { position:absolute; inset-inline:0; z-index:2; border-block-start:1px dashed var(--lit-sky); background:var(--c-panel); color:var(--cream); font-size:.75rem; padding-inline:.3rem; pointer-events:none; }
-.event[data-short] { flex-direction:row; gap:.2rem; align-items:start; }
+.event[data-short] { padding-block:.1rem; }
+.event .time { flex:none; font-weight:700; font-variant-numeric:tabular-nums; }
 .event:hover,.event:focus-visible { z-index:2; outline:2px solid var(--cream); outline-offset:-2px; }
 .now { position:absolute; inline-size:100%; border-block-start:2px solid var(--red-lit); pointer-events:none; z-index:2; }
 .now::before { content:""; position:absolute; inset-block-start:-4px; inline-size:6px; block-size:6px; border-radius:50%; background:var(--red-lit); }
@@ -48,10 +49,12 @@
   .controls { padding:.15rem .65rem .4rem; }
   .viewport { --gutter:2.7rem; --hour:46px; max-block-size:clamp(17rem,54dvh,29rem); }
 }
-.dayList { border-block-start:1px solid var(--c-line); padding-inline:1rem; }
-.dayList summary { min-block-size:44px; align-content:center; cursor:pointer; color:var(--c-label); font-size:.85rem; }
-.dayList button { display:flex; align-items:center; gap:.65rem; min-block-size:44px; inline-size:100%; padding:.3rem; border:0; border-block-start:1px solid var(--c-hair); background:transparent; color:var(--cream); font:inherit; cursor:pointer; }
-.dayList button span { margin-inline-start:auto; }
+.dayList { display:grid; gap:.45rem; }
+.dayList button { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.15rem .65rem; min-block-size:44px; inline-size:100%; padding:.55rem .7rem; border:1px solid var(--c-line); border-radius:10px; background:var(--c-item); color:var(--cream); font:inherit; text-align:start; cursor:pointer; }
+.dayList button:hover,.dayList button:focus-visible { background:var(--c-panel); }
+.dayList button strong { overflow-wrap:anywhere; }
+.dayList button span { grid-column:1/-1; font-size:.85rem; font-variant-numeric:tabular-nums; }
+.dayList button small { color:var(--c-label); }
 .picker { display:grid; gap:.8rem; }
 .monthNav { justify-content:space-between; }
 .picker button {
@@ -71,8 +74,8 @@
 .monthGrid button[data-chosen] { background:var(--lit-sky); color:var(--abi-950); }
 
 .groupEvent { position:absolute; inset-inline:0 3px; border:0; border-inline-start:4px double var(--abi-700); border-radius:7px; display:flex; flex-direction:column; gap:.22rem; padding:.35rem; min-block-size:8px; overflow:hidden; font:inherit; text-align:start; color:var(--abi-950); background:var(--lit-sky); cursor:pointer; }
-.groupEvent b,.groupEvent span,.groupEvent small { overflow-wrap:anywhere; }
-.groupEvent b { font-size:.85rem; }.groupEvent span { font-size:.75rem; }.calendar .groupEvent small { color:var(--abi-900); font-size:.78rem; }
+.groupEvent b { font-size:.85rem; overflow-wrap:anywhere; }
+.groupEvent[data-conflict] { border-inline-start-color:var(--brass); background:color-mix(in srgb,var(--lit-saffron) 65%,var(--cream)); }
 .groupEvent:hover,.groupEvent:focus-visible { outline:2px solid var(--cream); outline-offset:-2px; }
 .roster { display:grid; gap:.65rem; }.roster article { background:var(--c-item); border:1px solid var(--c-line); padding:.8rem; border-radius:12px; }
 .roster header,.roster article > div { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
@@ -81,7 +84,3 @@
 .viewport[data-team-day=true] .canvas { min-inline-size:max(100%,calc(var(--gutter) + var(--days) * 9rem)); }
 .dayTitle { padding:.3rem; align-content:center; overflow-wrap:anywhere; }
 .dayTitle small { font-size:.74rem; color:var(--c-label); font-weight:400; }
-
-.groupEvent .groupLine { display:grid; flex:none; inline-size:100%; padding-block:.2rem; border-block-start:1px solid currentColor; }
-.groupLine strong { font-size:.8rem; line-height:1.5; }
-.groupLine span { font-variant-numeric:tabular-nums; }

@@ -1,17 +1,17 @@
 # Graph Report - Abi Cafe - Shifts  (2026-12-05)
 
 ## Corpus Check
-- 603 files · ~357,225 words
+- 603 files · ~357,418 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 93 file(s) not represented in the graph (top: .css 80, (none) 9, .example 2)
 
 ## Summary
-- 3821 nodes · 11294 edges · 154 communities (140 shown, 14 thin omitted)
+- 3821 nodes · 11295 edges · 154 communities (140 shown, 14 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 136 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad95ae38`
+- Built from commit: `6e7907f7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -290,8 +290,8 @@ Cohesion: 0.15
 Nodes (20): HomeAsk(), instaWay(), art(), Facts(), MapBand(), MiniTape(), PEAKS, Phone() (+12 more)
 
 ### Community 23 - "shifts/actions.ts"
-Cohesion: 0.10
-Nodes (53): down(), up(), acceptCoverageAction(), change(), coverageNeedAction(), deleteAbsenceAction(), deleteShiftAction(), saveAbsenceAction() (+45 more)
+Cohesion: 0.09
+Nodes (56): down(), up(), acceptCoverageAction(), change(), coverageNeedAction(), deleteAbsenceAction(), deleteShiftAction(), saveAbsenceAction() (+48 more)
 
 ### Community 24 - "games/package.json"
 Cohesion: 0.12
@@ -439,7 +439,7 @@ Nodes (22): DEVICES, Drizzle, getStats(), HOSTS, ItemRow, MENU_EVENTS, n(), page
 
 ### Community 60 - "tehran.ts"
 Cohesion: 0.12
-Nodes (15): tehranDate(), Drizzle, getTables(), qrSvg(), Row, tableUrl(), moveDay(), periodDays() (+7 more)
+Nodes (12): tehranDate(), Drizzle, getTables(), qrSvg(), Row, tableUrl(), requireShiftTestDatabase(), address (+4 more)
 
 ### Community 61 - "web/package.json"
 Cohesion: 0.09
@@ -778,7 +778,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08709273182957393 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `trayStore.ts` to `Stats.tsx`, `Gramophone.tsx`, `Booth.tsx`, `track`, `MusicRoom.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `games.ts`, `TicketBooth.tsx`, `home/data.ts`, `LogoutKey.tsx`, `TableRoom.tsx`, `[locale]/layout.tsx`, `WritingDesk.tsx`, `FlavorMap.tsx`, `TodayBoard.tsx`, `[locale]/page.tsx`, `WaysTable.tsx`, `SheetSwipe.tsx`, `PageLoading`, `tehranDate`, `PricesRoom.tsx`, `toFaDigits`, `ItemSheet.tsx`, `MenuExperience.tsx`, `ItemRow.tsx`, `apps_web_src_modules_counter_components_counter_module`, `MenuDesk.tsx`, `Shell.tsx`, `counter/layout.tsx`, `src/constants.ts`, `config.ts`, `views.tsx`, `menu/actions.ts`, `next`, `ShiftRoom.tsx`, `menu/queries.ts`, `session.ts`, `web/package.json`, `time.ts`, `RecordFlow.tsx`, `faNum`, `Insights.tsx`, `menu/[slug]/page.tsx`, `Tapes.tsx`, `KeyBoard.tsx`, `seo-round2.test.ts`, `SailNav.tsx`, `(payload)/layout.tsx`, `SiteFooter.tsx`, `EngineRoom.tsx`, `MyCard.tsx`, `SeasonFeature.tsx`, `SurveyResults.tsx`, `useInstall.ts`, `SignboardRoom.tsx`, `llms.ts`, `engine/page.tsx`?**
-  _High betweenness centrality (0.115) - this node is a cross-community bridge._
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **Should `Booth.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07720782654680064 - nodes in this community are weakly interconnected._
 

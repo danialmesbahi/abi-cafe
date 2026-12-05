@@ -8,6 +8,7 @@ test('an iPhone user can reach the staff picker in the shift sheet', async ({ pa
   await page.getByRole('button', { name: 'ورود', exact: true }).click()
   await expect(page).toHaveURL(/\/counter\/?$/)
   await page.goto('/counter/shifts')
+  await expect(page.getByRole('banner').getByRole('button', { name: 'بخش‌ها', exact: true })).toBeVisible()
   const datePicker = page.getByRole('button', { name: 'انتخاب تاریخ', exact: true })
   const before = await datePicker.getAttribute('data-selected-date')
   await page.getByRole('link', { name: 'روز بعد' }).click()

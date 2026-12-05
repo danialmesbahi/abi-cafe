@@ -92,28 +92,22 @@ export function CalendarColumn({ member, date, entries, manage, now, pick, edit,
     {calendarGroups(entries).map(group => {
       const entry = group.entries[0]
       if (group.entries.length > 1) {
-        const count = new Set(group.entries.map(item => item.draft.personId)).size
-        const label = 'برنامه ' + toFaDigits(count) + ' نفر'
-        const uniqueNames = [...new Set(group.entries.map(item => item.name))]
-        const hasAbsence = group.entries.some(item => item.draft.kind === 'absence')
-        return <button type="button" key={'group-'+entry.key} className={s.groupEvent}
+        const conflict = group.entries.some(item => item.conflict)
+        const label = conflict ? 'تداخل شیفت و عدم حضور' : toFaDigits(group.entries.length) + ' بازه هم‌زمان'
+        return <button type="button" key={'group-'+entry.key} className={s.groupEvent} data-conflict={conflict || undefined}
           style={{insetBlockStart:group.start/14.4+'%',blockSize:(group.end-group.start)/14.4+'%'}}
-          aria-label={label + '، ' + uniqueNames.join('، ') + '، دیدن ساعت هر نفر'}
+          aria-label={entry.name + '، ' + label + '، دیدن جزئیات'}
           onClick={() => inspectGroup(entry)}>
-          <b>{label} ‹</b>
-          {group.end - group.start >= 180 ? group.entries.slice(0,4).map(item =>
-            <span key={item.key} className={s.groupLine}>
-              <strong>{item.name}</strong>
-              <span>{hourText(item.start)} تا {hourText(item.end)}{item.draft.kind === 'absence' && ' • عدم حضور'}</span>
-            </span>) : <small>{uniqueNames.join('، ')}</small>}
-          {hasAbsence && <small>{group.entries.some(item => item.conflict) ? 'تداخل شیفت و عدم حضور' : 'شامل عدم حضور'}</small>}
+          <b>{label}</b>
         </button>
       }
       const away = entry.draft.kind === 'absence'
       const action = away ? 'عدم حضور' : manage && pick ? 'ویرایش' : 'جزئیات'
       const when = hourText(entry.start) + ' تا ' + hourText(entry.end)
+      const length = entry.end - entry.start
+      const short = length < 75
       return <button type="button" key={entry.key} className={s.event} data-away={away || undefined}
-        data-short={entry.end-entry.start<55 || undefined}
+        data-short={short || undefined}
         style={{ insetBlockStart: entry.start/14.4+'%', blockSize:(entry.end-entry.start)/14.4+'%',
           insetInlineStart:0, inlineSize:'calc(100% - 3px)' }}
         aria-label={[entry.name,when,action,entry.conflict && 'تداخل'].filter(Boolean).join('، ')}
@@ -127,8 +121,9 @@ export function CalendarColumn({ member, date, entries, manage, now, pick, edit,
         onDragEnd={endMove}
         title={[entry.name,when,away ? entry.draft.reason : entry.title].filter(Boolean).join(' • ')}
         onClick={() => edit(entry)}>
-        <b>{entry.name}</b><span className={s.time}>{when}</span>
-        <small>{away ? 'عدم حضور' : entry.title}</small>
+        {!short && <b><bdi>{entry.name}</bdi></b>}
+        <span className={s.time}>{when}</span>
+        {(away ? length >= 50 : !short && entry.title) && <small>{away ? 'عدم حضور' : entry.title}</small>}
         {entry.conflict && <small>تداخل</small>}
       </button>
     })}

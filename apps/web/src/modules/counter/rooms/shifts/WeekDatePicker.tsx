@@ -7,7 +7,7 @@ import s from './planner.module.css'
 export function WeekDatePicker({
   day,
   today,
-  todayLabel = 'رفتن به هفته جاری',
+  todayLabel = 'رفتن به امروز',
   onPick,
 }: {
   day: string
@@ -50,6 +50,7 @@ export function WeekDatePicker({
               style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
               aria-label={dateLabel(date)}
               aria-current={date === today ? 'date' : undefined}
+              aria-pressed={date === day}
               data-chosen={date === day || undefined}
               onClick={() => onPick(date)}
             >

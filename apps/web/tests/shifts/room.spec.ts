@@ -504,6 +504,10 @@ test('select time on the calendar and confirm a moved shift', async ({page},info
   await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
   const event = target.getByRole('button',{name:/۱۰:۰۰.*ویرایش/})
   await expect(event).toBeVisible()
+  await page.getByRole('button',{name:/فهرست بازه‌ها/}).click()
+  const list = page.getByRole('dialog',{name:/فهرست بازه‌ها/})
+  await expect(list.getByRole('button',{name:/همکار آزمایشی.*۱۰:۰۰/})).toBeVisible()
+  await list.getByRole('button',{name:'بستن',exact:true}).click()
   if (mobile) return
   await event.scrollIntoViewIfNeeded()
   const sourceBox = (await event.boundingBox())!
@@ -519,6 +523,16 @@ test('select time on the calendar and confirm a moved shift', async ({page},info
   await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
   await expect(target.getByRole('button',{name:/۱۱:۰۰.*ویرایش/})).toBeVisible()
   await expect(event).toHaveCount(0)
+  await target.getByRole('button',{name:/۱۱:۰۰.*ویرایش/}).click()
+  const tomorrow = moveDay(date,1)
+  await setTime(dialog,'آغاز',tomorrow+'T11:00')
+  await setTime(dialog,'پایان',tomorrow+'T10:00')
+  await expect(dialog.getByText(/پایان باید بعد از آغاز باشد/)).toBeVisible()
+  await expect(dialog.getByRole('button',{name:'ثبت شیفت',exact:true})).toBeDisabled()
+  await setTime(dialog,'پایان',tomorrow+'T13:00')
+  await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
+  await page.getByRole('link',{name:'دیدن روز مقصد'}).click()
+  await expect(page.locator('[data-agenda-day="'+tomorrow+'"]').getByRole('button',{name:/۱۱:۰۰ تا ۱۳:۰۰.*ویرایش/})).toBeVisible()
 })
 
 test('schedule a shared time, undo the group and inspect individual day columns', async ({page}, info) => {

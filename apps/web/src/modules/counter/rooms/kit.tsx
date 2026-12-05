@@ -1,19 +1,22 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react'
 import styles from './rooms.module.css'
 
 /* The small things every room shares: a sheet that opens like a drawer, a receipt-toast that
    answers every action at once (with «برگردون» when an action can be undone). */
 
-export function useDialog(open: boolean, onClose: () => void) {
+export function useDialog(open: boolean, onClose: () => void, initialFocus?: RefObject<HTMLElement | null>) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (open && !d.open) d.showModal()
+    if (open && !d.open) {
+      d.showModal()
+      initialFocus?.current?.focus({ preventScroll: true })
+    }
     if (!open && d.open) d.close()
-  }, [open])
+  }, [open, initialFocus])
   return {
     ref,
     onCancel: (e: React.SyntheticEvent) => {
@@ -62,6 +65,8 @@ export function Sheet({
   wide,
   tone,
   bar,
+  className,
+  focusTitle,
   children,
 }: {
   open: boolean
@@ -71,20 +76,23 @@ export function Sheet({
   tone?: 'paper' | 'night'
   /** what stays in the head under the title while the body scrolls (a search) */
   bar?: React.ReactNode
+  className?: string
+  focusTitle?: boolean
   children: React.ReactNode
 }) {
-  const dialog = useDialog(open, onClose)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const dialog = useDialog(open, onClose, focusTitle ? heading : undefined)
   const id = useId()
   return (
-    <dialog className={styles.sheet} data-wide={wide || undefined} data-tone={tone} {...dialog} aria-labelledby={id}>
+    <dialog className={[styles.sheet, className].filter(Boolean).join(' ')} data-wide={wide || undefined} data-tone={tone} {...dialog} aria-labelledby={id}>
       {open && (
         <>
           <div className={styles.sheetHead}>
             <div className={styles.sheetTop}>
-              <h2 id={id} className={styles.sheetTitle}>
+              <h2 id={id} className={styles.sheetTitle} ref={heading} tabIndex={focusTitle ? -1 : undefined}>
                 {title}
               </h2>
-              <button type="button" className={styles.close} onClick={onClose} aria-label="بستن">
+              <button type="button" className={styles.close} data-sheet-close onClick={onClose} aria-label="بستن">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6 6 18" />
                 </svg>

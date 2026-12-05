@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { toFaDigits } from '@/lib/persian'
 import c from '../../components/counter.module.css'
-import { Sheet } from '../kit'
+import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
 import { coveragePlan } from '@/modules/shifts/coverage'
 import type { ShiftBoard } from '@/modules/shifts/contract'
@@ -34,11 +34,11 @@ export function CoverageDesk({ board, since, readOnly }: { board: ShiftBoard; si
   }
   return <>
     <button type="button" className={c.cBtn} onClick={()=>setOpen(true)}>پیشنهاد چیدمان</button>
-    {open && createPortal(<Sheet open title="پوشش نقش‌ها و پیشنهاد چیدمان" tone="night" onClose={()=>{if(!busy) setOpen(false)}}>
+    {open && createPortal(<ShiftSheet open title="پوشش نقش‌ها و پیشنهاد چیدمان" tone="night" onClose={()=>{if(!busy) setOpen(false)}}>
     <div className={s.form}>
       <details open={!board.needs?.length}><summary>تنظیم نیروی لازم برای هر شیفت</summary>
       <p>برای هر بازه مشخص کن کافه چند نفر با چه عنوان کاری لازم دارد. عنوان همکار را در اتاق کارکنان تنظیم کن.</p>
-      <form className={s.coverageForm} onSubmit={e => {
+      <form className={s.coverageForm + ' ' + s.form} onSubmit={e => {
         e.preventDefault()
         const form = new FormData(e.currentTarget)
         change(() => coverageNeedAction({ role: String(form.get('role')), count: Number(form.get('count')),
@@ -69,6 +69,6 @@ export function CoverageDesk({ board, since, readOnly }: { board: ShiftBoard; si
       </>}
       <p role="status">{message}</p>
     </div>
-    </Sheet>, document.body)}
+    </ShiftSheet>, document.body)}
   </>
 }

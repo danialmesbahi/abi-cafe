@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toFaDigits } from '@/lib/persian'
 import c from '../../components/counter.module.css'
-import { Sheet } from '../kit'
+import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
 import type { ClockInput } from '@/modules/shifts/attendance/contract'
 import { at, dayLabel, elapsed, local, status, verdict, type Clock, type Person } from './attendanceView'
@@ -187,12 +187,12 @@ export function AttendanceClock({
         </section>
       </div>
 
-      <Sheet
+      <ShiftSheet
         open={intent?.kind === 'restart'} tone="night" title="شروع بعد از خروج جامانده"
         onClose={() => { if (!lock.current) { setIntent(null); setCode(''); setError('') } }}>
         <p>ساعت خروج نوبت قبلی برای بررسی مدیر می‌ماند. ورود تازه با ساعت فعلی ثبت می‌شود.</p>
         {intent?.kind === 'restart' && codeForm}
-      </Sheet>
+      </ShiftSheet>
     </div>
   )
 }

@@ -376,6 +376,9 @@
   font-size: 1.8rem;
   line-height: 1.25;
 }
+.sheetTitle[tabindex='-1']:focus {
+  outline: none;
+}
 .close {
   flex: none;
   display: grid;

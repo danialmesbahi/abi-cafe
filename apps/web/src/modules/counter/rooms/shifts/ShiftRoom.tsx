@@ -8,12 +8,14 @@ import { SHIFT_REASON_MAX, SHIFT_SEGMENTS_MAX, type Absence, type Shift, type Sh
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
-import { Sheet, useToast } from '../kit'
+import { useToast } from '../kit'
+import { ShiftSheet } from './ShiftSheet'
 import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, deleteShiftAction, saveAbsenceAction, saveShiftAction } from './actions'
 import { ShiftMembers, memberAvailability } from './ShiftMembers'
 import { ClockField } from './ClockField'
 import { Timeline } from './Timeline'
 import { DayBook } from './DayBook'
+import { ShiftChevron } from './ShiftChevron'
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
@@ -278,15 +280,20 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
       </section>
   </>
   const toolbar = <nav className={board.period === 'week' ? plan.toolbar : styles.tools} aria-label="تاریخ برنامه">
-    {board.period === 'day'
-      ? <Link className={counter.cBtn} href={href(day, 'week', filter)} scroll={false}>تقویم روز</Link>
-      : <button className={counter.cBtn} aria-label="انتخاب تاریخ" data-selected-date={day}
-          onClick={() => setCalendar(true)}>{dayName} <span aria-hidden="true">⌄</span></button>}
-    <div>
-      <Link className={counter.cBtn} href={href(moveDay(day, -1))} scroll={false} aria-label="روز قبل" title="روز قبل">›</Link>
-      {day !== today && <Link className={counter.cBtn} href={href(today)} scroll={false}>امروز</Link>}
-      <Link className={counter.cBtn} href={href(moveDay(day, 1))} scroll={false} aria-label="روز بعد" title="روز بعد">‹</Link>
+    <div className={plan.dateSteps}>
+      <Link className={counter.cBtn} href={href(moveDay(day, -1))} scroll={false} aria-label="روز قبل" title="روز قبل">
+        <ShiftChevron direction="previous" />
+      </Link>
+      {board.period === 'day'
+        ? <Link className={counter.cBtn} href={href(day, 'week', filter)} scroll={false}>تقویم روز</Link>
+        : <button className={counter.cBtn} aria-label="انتخاب تاریخ" aria-description={dayName}
+            aria-haspopup="dialog" aria-expanded={calendar} data-selected-date={day}
+            onClick={() => setCalendar(true)}>{dayName} <ShiftChevron direction="down" /></button>}
+      <Link className={counter.cBtn} href={href(moveDay(day, 1))} scroll={false} aria-label="روز بعد" title="روز بعد">
+        <ShiftChevron direction="next" />
+      </Link>
     </div>
+    {day !== today && <Link className={counter.cBtn} href={href(today)} scroll={false}>امروز</Link>}
   </nav>
   return <div className={styles.room} data-shift-room aria-busy={!ready || busy} inert={!ready}>
     {board.period === 'day' && picker}
@@ -300,14 +307,14 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     </section>
     {destinationDay && <Link className={counter.cBtn} href={href(destinationDay)}>دیدن روز مقصد</Link>}
     {toast.view}
-    <Sheet open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
+    <ShiftSheet open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
       {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
         setCalendar(false)
         if (board.days.includes(d)) selectDay(d)
         else router.push(href(d, 'week'))
       }} />}
-    </Sheet>
-    <Sheet open={requests} onClose={() => setRequests(false)} title={board.canManage ? 'درخواست‌های تیم' : 'درخواست‌های من'} tone="night">
+    </ShiftSheet>
+    <ShiftSheet open={requests} onClose={() => setRequests(false)} title={board.canManage ? 'درخواست‌های تیم' : 'درخواست‌های من'} tone="night">
       {!board.absences.length && <p>درخواستی برای روزهای نزدیک ثبت نشده است.</p>}
       {board.absences.map(a => <article className={styles.note} key={a.id}>
         <b>{board.people.find(p => p.id === a.personId)?.name} • {dateLabel(a.start.slice(0,10))}</b>
@@ -320,8 +327,8 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
           if (affected) selectDay(affected)
         }}>دیدن در برنامه</button>}
       </article>)}
-    </Sheet>
-    <Sheet open={!!draft} title={draft?.kind === 'absence' ? 'عدم حضور' : draft?.copy ? 'کپی شیفت' : inspecting ? 'ساعت شیفت' : draft?.source ? 'ویرایش شیفت' : 'افزودن شیفت'} tone="night" onClose={() => edit(null)}>
+    </ShiftSheet>
+    <ShiftSheet open={!!draft} title={draft?.kind === 'absence' ? 'عدم حضور' : draft?.copy ? 'کپی شیفت' : inspecting ? 'ساعت شیفت' : draft?.source ? 'ویرایش شیفت' : 'افزودن شیفت'} tone="night" onClose={() => edit(null)}>
       {draft && inspecting && currentPart && <div className={styles.note}>
         <b>{spanLabel(currentPart)}</b><p>{duration(spanDuration(currentPart))}</p><p>{draft.reason}</p>
         {draft.source && 'rejection' in draft.source && draft.source.rejection && <p>دلیل رد • {draft.source.rejection.reason}</p>}
@@ -337,7 +344,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
             <button className={counter.cBtn} type="button" aria-label="انتخاب روز آغاز"
               data-selected-date={currentPart.start.slice(0,10)} aria-expanded={changeDay === 'start'}
               onClick={() => setChangeDay(changeDay === 'start' ? null : 'start')}>
-              روز {draft.kind === 'absence' ? 'عدم حضور' : 'شیفت'} • {dateLabel(currentPart.start.slice(0,10))} ⌄
+              روز {draft.kind === 'absence' ? 'عدم حضور' : 'شیفت'} • {dateLabel(currentPart.start.slice(0,10))} <ShiftChevron direction="down" />
             </button>
             <div className={styles.dates}>
               {(['start', 'end'] as const).map(key => {
@@ -445,6 +452,6 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
           </div>
         </fieldset>
       </form>}
-    </Sheet>
+    </ShiftSheet>
   </div>
 }

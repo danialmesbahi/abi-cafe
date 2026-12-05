@@ -3,7 +3,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard } from '@/modules/shifts/contract'
 import { tehranMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
-import { Sheet } from '../kit'
+import { ShiftSheet } from './ShiftSheet'
 import { Dropdown } from '../menu/Dropdown'
 import { CalendarColumn, hourText } from './CalendarColumn'
 import { calendarDay, calendarGroups, type CalendarEntry } from './calendarLayout'
@@ -120,7 +120,7 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, crea
       </div>
       <footer className={s.legend}><span>شیفت</span><span>عدم حضور</span></footer>
     </div>
-    <Sheet open={listOpen} tone="night" title={'فهرست بازه‌ها • ' + dateLabel(day)} onClose={() => setListOpen(false)}>
+    <ShiftSheet open={listOpen} tone="night" title={'فهرست بازه‌ها • ' + dateLabel(day)} onClose={() => setListOpen(false)}>
       <div className={s.dayList}>
         {entries.map(entry => <button type="button" key={entry.key} onClick={() => {
           setListOpen(false)
@@ -131,8 +131,8 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, crea
           <span>{spanLabel(entry.draft.segments[entry.part])}</span>
         </button>)}
       </div>
-    </Sheet>
-    <Sheet open={!!group} tone="night" title={'برنامه ' + dateLabel(day)} onClose={() => setInspected(null)}>
+    </ShiftSheet>
+    <ShiftSheet open={!!group} tone="night" title={'برنامه ' + dateLabel(day)} onClose={() => setInspected(null)}>
       {group && <div className={s.roster}>
         {group.entries.map(entry => <article key={entry.key}>
           <header><strong>{entry.name}</strong><small>{entry.title}</small></header>
@@ -145,7 +145,7 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, crea
             onClick={() => { setInspected(null); repeatForOthers(entry.draft) }}>همین شیفت برای همکار دیگر</button>}</div>
         </article>)}
       </div>}
-    </Sheet>
+    </ShiftSheet>
     <div className={s.extras}>{coverage}
       <button className={counter.cBtn} onClick={requests}>درخواست‌های {board.canManage ? 'تیم' : 'من'} ({toFaDigits(board.absences.length)})</button>
       {board.canManage && create && <button className={counter.cBtn} onClick={() => create('absence', day)}>اعلام عدم حضور من</button>}

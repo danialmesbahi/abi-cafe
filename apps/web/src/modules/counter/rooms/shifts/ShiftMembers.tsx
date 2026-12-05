@@ -3,6 +3,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps, validMinute } from '@/modules/shifts/time'
 import { dayWindow, spanLabel } from './timelineLogic'
+import kit from '../rooms.module.css'
 import s from './shifts.module.css'
 
 export function memberAvailability(board: ShiftBoard, id: number, segments: Span[]) {
@@ -25,7 +26,7 @@ export function ShiftMembers({ board, segments, ids, change }: {
   const [query,setQuery] = useState('')
   const shown = board.people.filter(person => [person.name,person.title].join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
   return <fieldset className={s.members}><legend>این شیفت برای چه کسانی است؟</legend>
-    {board.people.length > 8 && <input aria-label="جستجوی نام یا نقش" placeholder="جستجوی نام یا نقش" value={query} onChange={e=>setQuery(e.target.value)} />}
+    {board.people.length > 8 && <input className={kit.input} aria-label="جستجوی نام یا نقش" placeholder="جستجوی نام یا نقش" value={query} onChange={e=>setQuery(e.target.value)} />}
     <div className={s.memberList}>{shown.map(person => {
       const availability = memberAvailability(board,person.id,segments)
       const checked = ids.includes(person.id)

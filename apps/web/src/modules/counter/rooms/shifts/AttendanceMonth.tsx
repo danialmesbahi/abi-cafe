@@ -1,5 +1,7 @@
 'use client'
 
+import { ShiftChevron } from './ShiftChevron'
+
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
@@ -82,13 +84,13 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
       <section className={stats.rangePanel}><div className={s.bar}>
         <h2>{clock.canManage ? 'کارکرد همکاران' : 'کارکرد من'}</h2>
         <div className={s.controls}>
-          <Link href={href(-1)} aria-label="ماه قبل">
-            ›
+          <Link href={href(-1)} aria-label="ماه قبل" title="ماه قبل">
+            <ShiftChevron direction="previous" />
           </Link>
           <b>{monthName}</b>
           {month.end < today && (
-            <Link href={href(1)} aria-label="ماه بعد">
-              ‹
+            <Link href={href(1)} aria-label="ماه بعد" title="ماه بعد">
+              <ShiftChevron direction="next" />
             </Link>
           )}
         </div>
@@ -142,7 +144,7 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
               const filter: string | undefined = ({'تأخیر ورود':'late','خروج زودتر':'early','ورود زودتر':'earlyIn','ماندن بعد از شیفت':'lateOut'} as Record<string,string>)[label]
               const content=<><span className={stats.kpiLabel}>{label}</span><b className={stats.kpiValue} title={value}>{value}</b></>
               return filter ? <button key={label} type="button" className={stats.kpi+' '+s.kpiAction}
-                aria-label={'دیدن روزهای '+label} onClick={()=>{setDayFilter(filter); const list=document.getElementById('work-days'); list?.focus({preventScroll:true}); list?.scrollIntoView({block:'start'})}}>{content}<span className={stats.kpiHint}>دیدن روزها ‹</span></button>
+                aria-label={'دیدن روزهای '+label} onClick={()=>{setDayFilter(filter); const list=document.getElementById('work-days'); list?.focus({preventScroll:true}); list?.scrollIntoView({block:'start'})}}>{content}<span className={stats.kpiHint}>دیدن روزها <ShiftChevron direction="next" /></span></button>
                 : <div className={stats.kpi} key={label}>{content}</div>
             })}
           </div>

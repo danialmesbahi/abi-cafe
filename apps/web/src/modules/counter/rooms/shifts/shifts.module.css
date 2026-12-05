@@ -11,7 +11,23 @@
 .tools, .tools > div { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 nav.tools { justify-content: space-between; }
 .room [aria-current], .tools [aria-pressed=true] { color: var(--lit-sky); border-color: currentColor; background: var(--night-up); }
-.room :focus-visible, .editor :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shiftSheet[data-tone='night'] :is(input:not([type='checkbox'],[type='radio']),textarea,select):focus {
+  outline: none;
+  border-color: var(--shift-field-focus, var(--lit-sky));
+  box-shadow: none;
+}
+:global(html[data-keys]) .shiftSheet[data-tone='night'] :is(input:not([type='checkbox'],[type='radio']),textarea,select):focus-visible {
+  box-shadow: inset 0 0 0 1px var(--shift-field-focus, var(--lit-sky));
+}
+.shiftSheet[data-tone='night'] :is(input,textarea,select)[aria-invalid='true'] {
+  --shift-field-focus: var(--red-lit);
+  border-color: var(--red-lit);
+}
+:global(html[data-keys]) .shiftSheet[data-tone='night'] [data-sheet-close]:focus-visible {
+  outline: 2px solid var(--lit-sky);
+  outline-offset: -3px;
+  box-shadow: none;
+}
 .hint, .editor > p { font-size: .87rem; color: var(--c-text-2); margin-block: .5rem; line-height: 1.8; }
 .lane { margin-block: .9rem; }
 .lane h3 { font-size: .85rem; }

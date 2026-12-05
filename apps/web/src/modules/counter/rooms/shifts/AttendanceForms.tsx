@@ -11,7 +11,7 @@ import { at, dayLabel, local, weekdays, type Clock, type Plans } from './attenda
 import { duration } from './timelineLogic'
 import counter from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
-import { Sheet } from '../kit'
+import { ShiftSheet } from './ShiftSheet'
 import s from './attendance.module.css'
 
 export type Editor =
@@ -130,7 +130,7 @@ export function AttendanceForms({
     }
   }
   return (
-    <Sheet
+    <ShiftSheet
       open
       tone="night"
       onClose={() => {
@@ -294,6 +294,6 @@ export function AttendanceForms({
           </button>
         </fieldset>
       </form>
-    </Sheet>
+    </ShiftSheet>
   )
 }

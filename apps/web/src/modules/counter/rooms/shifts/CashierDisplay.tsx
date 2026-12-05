@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { readCashierCodeAction } from './attendanceActions'
+import { KeyGlyph } from '../../components/KeyArt'
 import s from './attendance.module.css'
 
 export function CashierDisplay() {
@@ -34,9 +35,9 @@ export function CashierDisplay() {
     document.addEventListener('visibilitychange', tick)
     return () => { active = false; clearInterval(timer); document.removeEventListener('visibilitychange', tick) }
   }, [])
-  return <section className={s.ticket} aria-label="نمایشگر صندوق">
-    <header>کد حضور این دقیقه</header>
-    <div className={s.body}>{code ? <><strong className={s.cashierDigits} dir="ltr">{toFaDigits(code)}</strong>
+  return <section className={s.ticket + ' ' + s.terminal} aria-label="نمایشگر صندوق">
+    <header><KeyGlyph name="clock-code" size={22} /><b>کد حضور این دقیقه</b></header>
+    <div className={s.body}>{code ? <><strong className={s.cashierDigits} dir="ltr"><span>{toFaDigits(code.slice(0,3))}</span><span>{toFaDigits(code.slice(3))}</span></strong>
       <p>اعتبار • {toFaDigits(seconds)} ثانیه</p><progress className={s.codeTimer} max={60} value={seconds} aria-label="اعتبار باقی‌مانده کد" /></> : <p role="status">{message}</p>}</div>
     <footer>هر همکار این کد را در «ثبت حضور من» وارد می‌کند. کد هر دقیقه عوض می‌شود.</footer>
   </section>

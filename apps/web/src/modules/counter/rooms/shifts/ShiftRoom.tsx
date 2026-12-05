@@ -10,6 +10,8 @@ import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { Sheet, useToast } from '../kit'
 import { deleteAbsenceAction, deleteShiftAction, saveAbsenceAction, saveShiftAction } from './actions'
+import { Dropdown } from '../menu/Dropdown'
+import { ClockField } from './ClockField'
 import { Timeline } from './Timeline'
 import { WeekBook, shortDate } from './WeekBook'
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
@@ -72,11 +74,11 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     else url.searchParams.delete('person')
     window.history.replaceState(null, '', url)
   }
-  function create(kind: Kind, quick = false) {
+  function create(kind: Kind, quick = false, targetDay = day) {
     const now = tehranMinute(new Date())
-    const start = kind === 'absence' && stamp(day,480) <= now
+    const start = kind === 'absence' && stamp(targetDay,480) <= now
       ? stamp(now.slice(0,10), (Math.floor(offset(now.slice(0,10),now) / 30) + 1) * 30)
-      : stamp(day,480)
+      : stamp(targetDay,480)
     quickEntry.current = quick
     open({ ...newPart(kind,start), personId: kind === 'absence' ? board.meId : person.id })
   }
@@ -222,26 +224,26 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
       </section>
   </>
   const toolbar = <nav className={board.period === 'week' ? plan.toolbar : styles.tools} aria-label="بازه نمایش">
-        {board.period === 'day' ? <Link className={counter.cBtn} href={href(anchor, 'week')} scroll={false}>هفته</Link> : <button className={styles.dateKey} aria-label="انتخاب تاریخ" onClick={() => setCalendar(true)}>
+        {board.period === 'day' ? <Link className={counter.cBtn} href={href(anchor, 'week')} scroll={false}>هفته</Link> : <button className={counter.cBtn} aria-label="انتخاب تاریخ" onClick={() => setCalendar(true)}>
           {shortDate(board.days[0])} تا {shortDate(board.days[6])} <span aria-hidden="true">⌄</span></button>}
-        <div><Link className={counter.cBtn} href={href(moveDay(anchor, -step))} scroll={false} aria-label="دوره قبل">قبلی</Link>
-          <Link className={counter.cBtn} href={href(today)} scroll={false}>{board.period === 'week' ? 'این هفته' : 'امروز'}</Link>
-          <Link className={counter.cBtn} href={href(moveDay(anchor, step))} scroll={false} aria-label="دوره بعد">بعدی</Link></div>
+        <div><Link className={counter.cBtn} href={href(moveDay(anchor, -step))} scroll={false} aria-label="دوره قبل">›</Link>
+          {(board.period === 'day' || !board.days.includes(today)) && <Link className={counter.cBtn} href={href(today)} scroll={false}>{board.period === 'week' ? 'این هفته' : 'امروز'}</Link>}
+          <Link className={counter.cBtn} href={href(moveDay(anchor, step))} scroll={false} aria-label="دوره بعد">‹</Link></div>
       </nav>
   return <div className={styles.room} data-shift-room aria-busy={!ready || busy} inert={!ready}>
     {board.period === 'day' && picker}
     <section className={styles.book} aria-label="دفتر برنامه">
 
       {board.period === 'week' ? <WeekBook board={board} today={today} person={person} selected={expanded}
-        toolbar={toolbar} coverage={coverage} filter={filter} setFilter={filterBy} actions={readOnly ? <p>برنامه فقط خواندنی است.</p> : <>
-          {manage && <button className={plan.primary} onClick={() => create('shift',true)}>شیفت جدید</button>}
-          <button className={manage ? plan.secondary : plan.primary} onClick={() => create('absence',true)}>اعلام عدم حضور من</button>
+        create={manage ? d => create('shift',true,d) : null} toolbar={toolbar} coverage={coverage} filter={filter} setFilter={filterBy} actions={readOnly ? <p>برنامه فقط خواندنی است.</p> : <>
+          {manage && <button className={counter.cBtn} data-solid data-tone="cream" onClick={() => create('shift',true)}>شیفت جدید</button>}
+          <button className={counter.cBtn} data-solid={!manage || undefined} data-tone={!manage ? "cream" : undefined} onClick={() => create('absence',true)}>اعلام عدم حضور من</button>
         </>} requests={() => setRequests(true)}
         select={(d,id) => {
           if (lock.current) return
           setExpanded(d === expanded && id === person.id ? null : d)
           setPersonId(id); setCopiedDay('')
-        }}>{detail}</WeekBook> : <>{toolbar}{detail}{coverage && <div className={plan.dayCoverage}>{coverage}</div>}</>}
+        }}>{detail}</WeekBook> : <>{toolbar}{detail}{coverage && <div>{coverage}</div>}</>}
 
     </section>
     {toast.view}
@@ -267,12 +269,12 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
         {draft.source && 'rejection' in draft.source && draft.source.rejection && <p>دلیل رد • {draft.source.rejection.reason}</p>}
       </div>}
       {draft && !inspecting && <form className={styles.editor + ' ' + kit.night} onSubmit={e => { e.preventDefault(); if (!tool && !outdated && !copyIssue) void apply({ draft }, conflicts.length > 0) }}>
-        <p>{board.people.find(p => p.id === (draft.personId ?? person.id))?.name} • {currentPart && validMinute(currentPart.start) ? dateLabel(currentPart.start.slice(0,10)) : dayName} • وقت تهران</p>
+        {(draft.source || draft.copy || draft.kind==='absence') && <p>{board.people.find(p => p.id === (draft.personId ?? person.id))?.name} • {currentPart && validMinute(currentPart.start) ? dateLabel(currentPart.start.slice(0,10)) : dayName} • وقت تهران</p>}
         <fieldset disabled={busy}>
-          {draft.kind === 'shift' && !draft.source && !draft.copy && <label className={kit.field}>همکار این شیفت
-            <select className={kit.input} value={draft.personId ?? person.id} onChange={e => edit({...draft, personId:Number(e.target.value)})}>
-              {board.people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select></label>}
+          {draft.kind === 'shift' && !draft.source && !draft.copy && <div className={kit.field}>همکار این شیفت
+            <Dropdown label="همکار این شیفت" value={String(draft.personId ?? person.id)}
+              options={board.people.map(p=>({k:String(p.id),label:p.name}))}
+              onChange={v=>edit({...draft,personId:Number(v)})} /></div>}
           {tool !== 'reselect' && draft.segments.length > 1 && <div className={styles.tools} aria-label="انتخاب پاره">
             {draft.segments.map((_, i) => <button className={counter.cBtn} key={i} type="button" aria-pressed={selected === i}
               onClick={() => { setSelected(i); setTool(null) }}>پاره {toFaDigits(i + 1)}</button>)}</div>}
@@ -281,10 +283,10 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
               {(['start', 'end'] as const).map(key => {
                 const label = key === 'start' ? 'آغاز' : 'پایان'
                 const selectedDay = currentPart[key].slice(0,10)
-                return <div key={key}>
+                return <div key={selected + key + (draft.source?.revision ?? 0)}>
                   <label className={kit.field}>ساعت {label}
-                    <input className={kit.input} type="time" required dir="ltr" value={currentPart[key].slice(11)}
-                      onChange={e=>edit(replacePart(draft,selected,{...currentPart,[key]:selectedDay + 'T' + e.target.value}))} />
+                    <ClockField className={kit.input} value={currentPart[key].slice(11)}
+                      onChange={time=>edit(replacePart(draft,selected,{...currentPart,[key]:selectedDay + 'T' + time}))} />
                   </label>
                   <button className={counter.cBtn} type="button" aria-label={'انتخاب روز ' + label}
                     data-selected-date={selectedDay} aria-expanded={changeDay===key} onClick={()=>setChangeDay(changeDay===key?null:key)}>
@@ -310,7 +312,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
               setSelected(0); setTool(null); edit(removeDraftPart(draft, selected))
             }}>حذف این پاره</button>}
           </div>}
-          {draft.kind === 'shift' && !tool && currentPart && <div className={styles.tools}>
+          {draft.kind === 'shift' && !tool && currentPart && <details className={styles.moreTools}><summary>شیفت چندبخشی و کپی</summary><div className={styles.tools}>
             {draft.segments.length < SHIFT_SEGMENTS_MAX && <>
               <button className={counter.cBtn} type="button" onClick={() => {
                 const end = draft.segments.at(-1)!.end
@@ -329,7 +331,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
             {draft.source && draft.segments.length > 1 && <button className={counter.cBtn} type="button" onClick={() => {
               setTarget(moveDay(day, 1)); setTool('copyPart')
             }}>کپی همین پاره به روز دیگر</button>}
-          </div>}
+          </div></details>}
           {tool && tool !== 'reselect' && <div className={styles.segment}>
             <label>{tool === 'split' ? 'زمان تقسیم' : 'روز مقصد'}
               <input className={kit.input} type={tool === 'split' ? 'datetime-local' : 'date'} dir="ltr" value={target} onChange={e => setTarget(e.target.value)} />
@@ -370,7 +372,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
             <label>دلیل رد عدم حضور<textarea className={kit.textarea} required maxLength={SHIFT_REASON_MAX} value={decision} onChange={e => setDecision(e.target.value)} /></label>
           </section>}
           <div className={styles.tools}>
-            <button className={kit.btnCream} disabled={!!outdated || readOnly || !!tool || !!copyIssue} type="submit">{conflicts.length ? 'رد عدم حضور و ثبت شیفت' : draft.copy ? 'ثبت کپی شیفت' : draft.kind === 'shift' ? 'ثبت شیفت' : 'ثبت عدم حضور'}</button>
+            <button className={counter.cBtn} data-tone="brass" data-solid disabled={!!outdated || readOnly || !!tool || !!copyIssue} type="submit">{conflicts.length ? 'رد عدم حضور و ثبت شیفت' : draft.copy ? 'ثبت کپی شیفت' : draft.kind === 'shift' ? 'ثبت شیفت' : 'ثبت عدم حضور'}</button>
             <button className={counter.cBtn} type="button" onClick={() => edit(null)}>لغو</button>
             {draft.source && !outdated && !tool && <button className={counter.cBtn} type="button" onClick={() => void apply({ draft, remove: true })}>حذف بازه</button>}
           </div>

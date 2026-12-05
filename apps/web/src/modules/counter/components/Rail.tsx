@@ -36,7 +36,7 @@ const DOORS_ICON = (
 export function Avatar({ me, size = 36 }: { me: Me; size?: number }) {
   const [failed, setFailed] = useState<string | null>(null)
   return me.photo && me.photo !== failed ? (
-    <img className={styles.dot} src={me.photo} onError={() => setFailed(me.photo ?? null)} alt="" width={size} height={size} style={{ width: size, height: size }} />
+    <img className={styles.dot} src={me.photo} ref={img => { if (img?.complete && !img.naturalWidth) setFailed(me.photo ?? null) }} onError={() => setFailed(me.photo ?? null)} alt="" width={size} height={size} style={{ width: size, height: size }} />
   ) : (
     <span className={styles.dot} style={{ background: me.ink, width: size, height: size }} aria-hidden="true">
       {me.name.trim().charAt(0)}

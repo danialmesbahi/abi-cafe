@@ -9,6 +9,8 @@ import { instant, validMinute } from '@/modules/shifts/time'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { duration } from './timelineLogic'
+import counter from '../../components/counter.module.css'
+import { Dropdown } from '../menu/Dropdown'
 import { Sheet } from '../kit'
 import s from './attendance.module.css'
 
@@ -143,13 +145,8 @@ export function AttendanceForms({
           {editor.kind === 'review' && row && (
             <>
               <p>ورود ثبت‌شده • {at(row.start)}</p>
-              <label>
-                تصمیم
-                <select value={decision} onChange={(e) => setDecision(e.target.value)}>
-                  <option value="approve">تأیید یا اصلاح ساعت</option>
-                  <option value="void">ابطال نوبت</option>
-                </select>
-              </label>
+              <Dropdown label="تصمیم" value={decision} onChange={setDecision}
+                options={[{k:'approve',label:'تأیید یا اصلاح ساعت'},{k:'void',label:'ابطال نوبت'}]}/>
               {decision === 'approve' && (
                 <>
                   <label>
@@ -286,7 +283,7 @@ export function AttendanceForms({
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          <button className={s.primary}>
+          <button className={counter.cBtn} data-solid data-tone="brass">
             {busy
               ? 'در حال ثبت…'
               : editor.kind === 'plan'

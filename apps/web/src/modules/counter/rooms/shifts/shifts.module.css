@@ -59,7 +59,6 @@ nav.tools { justify-content: space-between; }
 .people summary b { color: var(--cream); margin-inline-start: .5rem; }
 .people details[open] summary { margin-block-end: .4rem; }
 
-.dateKey { display: inline-flex; gap: .5rem; align-items: center; background: none; border: 0; padding: 0; color: var(--cream); cursor: pointer; min-block-size: 44px; font: 400 clamp(1.35rem, 2.8vw, 1.95rem) var(--font-display); }
 .chartLabel { font: inherit; cursor: pointer; border: 1px solid var(--c-line); border-radius: 9px; }
 .editor input, .editor textarea { min-inline-size: 0; max-inline-size: 100%; }
 .tools > button, .editor button { white-space: normal; overflow-wrap: anywhere; }
@@ -67,3 +66,6 @@ nav.tools { justify-content: space-between; }
 .dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
 .dates > div { display:grid; align-content:start; gap:.35rem; min-inline-size:0; }
 .dates button { inline-size:100%; min-block-size:44px; gap:.4rem; }
+
+.moreTools summary { min-block-size:44px; align-content:center; color:var(--c-label); font-weight:700; cursor:pointer; }
+.moreTools[open] { padding-block-end:.5rem; border-block-end:1px solid var(--c-hair); }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toFaDigits } from '@/lib/persian'
+import c from '../../components/counter.module.css'
 import { Sheet } from '../kit'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
 import type { ClockInput } from '@/modules/shifts/attendance/contract'
@@ -132,9 +133,14 @@ export function AttendanceClock({
             <span>{dayLabel(today)}</span>
           </header>
           <div className={s.body}>
-            <span className={s.clockLabel}>ساعت تهران</span>
-            <strong className={s.timeNow} dir="ltr">{toFaDigits(face.slice(11))}</strong>
-            <h2 className={s.clockState}>{clock.open ? 'در حال کار' : clock.readOnly ? 'ثبت حضور بسته است' : !clock.configured ? 'محل کافه تنظیم نشده' : 'آماده ثبت ورود'}</h2>
+            <div className={s.clockHead}>
+              <div><span className={s.clockLabel}>وضعیت حضور</span>
+                <h2 className={s.clockState}>{clock.open ? 'در حال کار' : clock.readOnly ? 'ثبت حضور بسته است' : !clock.configured ? 'محل کافه تنظیم نشده' : 'آماده ثبت ورود'}</h2></div>
+              <div className={s.dial}><b dir="ltr">{toFaDigits(face.slice(11))}</b><span>ساعت تهران</span></div>
+            </div>
+            {daily.shifts.length > 0 && <div className={s.shiftToday}><b>شروع شیفت‌های امروز</b>
+              {daily.shifts.map(part=><span key={part.start}>{toFaDigits(part.start.slice(11))} تا {toFaDigits(part.end.slice(11))}{part.end.slice(0,10)!==today && ' روز بعد'}</span>)}
+            </div>}
             {clock.open && <p>آخرین ورود • {at(clock.open.start)}</p>}
             <div className={s.pair}>
               <div>کارکرد تأییدشده امروز<b>{elapsed(daily.workedMs)}</b></div>
@@ -144,10 +150,10 @@ export function AttendanceClock({
           <footer>
             {clock.readOnly ? <p>دفتر فقط خواندنی است.</p> : !clock.configured ? <>
               <p>{clock.canManage ? 'برای شروع ثبت ورود و خروج، محدوده کافه را مشخص کن.' : 'مدیر باید محدوده کافه را مشخص کند تا ثبت حضور باز شود.'}</p>
-              {clock.canManage && <Link className={s.setupLink} href="/counter/shifts?view=month&setup=location">تنظیم محدوده کافه</Link>}
+              {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href="/counter/shifts?view=month&setup=location">تنظیم محدوده کافه</Link>}
             </> : <>
               <p>کد روی صندوق را آماده کن و به گوشی اجازه دسترسی به مکان بده.</p>
-              <button className={s.punch} disabled={busy} onClick={() => choose(clock.open ? 'out' : 'in')}>
+              <button className={c.cBtn} data-solid data-tone="cream" disabled={busy} onClick={() => choose(clock.open ? 'out' : 'in')}>
                 {clock.open ? 'ثبت خروج' : 'ثبت ورود'}
               </button>
               {clock.canRestart && <button onClick={() => choose('restart')}>خروج یادم رفت</button>}
@@ -194,7 +200,7 @@ export function AttendanceClock({
               onChange={e => {setCode(e.target.value); setError('')}} />
           </label>
           {error && <p role="alert">{error}</p>}
-          <button type="submit" className={s.primary} disabled={busy || !clock.configured || !/^[0-9۰-۹٠-٩]{6}$/.test(code)}>
+          <button type="submit" className={c.cBtn} data-solid data-tone="brass" disabled={busy || !clock.configured || !/^[0-9۰-۹٠-٩]{6}$/.test(code)}>
             {busy ? (stage === 'location' ? 'در حال بررسی مکان…' : 'در حال ثبت ساعت…') : 'اجازه مکان و ثبت ساعت'}
           </button>
 

@@ -1,3 +1,4 @@
+import { KeyGlyph } from '@/modules/counter/components/KeyArt'
 import Link from 'next/link'
 import { AttendanceDesk } from '@/modules/counter/rooms/shifts/AttendanceDesk'
 import s from '@/modules/counter/rooms/shifts/attendance.module.css'
@@ -34,17 +35,17 @@ export default async function ShiftPage({
     <nav className={s.tabs} aria-label="دفتر شیفت‌ها">
       {(
         [
-          ['week', 'برنامه هفته'],
-          ['clock', 'ثبت حضور من'],
-          ['month', 'کارکرد ماه'],
+          ['week', 'برنامه هفته','shifts'],
+          ['clock', 'ثبت حضور من','clock-code'],
+          ['month', 'کارکرد ماه','reports'],
         ] as const
-      ).map(([key, label]) => (
+      ).map(([key, label, mark]) => (
         <Link
           key={key}
           href={key === 'week' ? '/counter/shifts' : '/counter/shifts?view=' + key}
           aria-current={view === key ? 'page' : undefined}
         >
-          {label}
+          <KeyGlyph name={mark} size={18}/>{label}
         </Link>
       ))}
     </nav>

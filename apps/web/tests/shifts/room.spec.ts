@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { Pool } from 'pg'
+import { toFaDigits } from '../../src/lib/persian'
 import { tehranDate } from '../../src/lib/tehran'
 import { moveDay, periodDays } from '../../src/modules/shifts/time'
 
@@ -28,7 +29,15 @@ async function selectMember(page: Page) {
   if (await list.isVisible()) {
     if (await list.locator('details').getAttribute('open') === null) await list.locator('summary').click()
     await list.getByRole('button', {name:/همکار آزمایشی/}).click()
-  } else await page.getByLabel('نمایش برنامه').selectOption({label:'همکار آزمایشی'})
+  } else {
+    await page.getByRole('button',{name:/همکار: /}).click()
+    await page.getByRole('option',{name:'همکار آزمایشی'}).click()
+  }
+}
+
+async function moreTools(dialog: Locator) {
+  const details = dialog.locator('details').filter({has: dialog.page().getByText('شیفت چندبخشی و کپی',{exact:true})})
+  if (await details.getAttribute('open') === null) await details.locator('summary').click()
 }
 
 async function setTime(dialog: Locator, label: string, value: string) {
@@ -112,6 +121,7 @@ test('real timetable, pointer input, precise edits and a fresh absence decision'
     await expect(row).toHaveAttribute('title', '۰۹:۰۰ تا ۱۱:۳۰')
     await page.locator('[data-label=shift]').first().press('Enter')
     await setTime(managerDraft, 'آغاز', day + 'T09:07')
+    await moreTools(managerDraft)
     await managerDraft.getByRole('button', button('افزودن پاره')).click()
     await setTime(managerDraft, 'آغاز', day + 'T23:57')
     await setTime(managerDraft, 'پایان', moveDay(day, 1) + 'T00:13')
@@ -224,10 +234,10 @@ test('keyboard cancellation, undo against a new conflict and stale editor retent
     await expect(second).toHaveAttribute('title', '۱۰:۰۰ تا ۱۱:۰۲')
     await save(page)
     await expect(dialog.getByRole('alert')).toBeVisible()
-    await expect(dialog.getByLabel('ساعت پایان',{exact:true})).toHaveValue('12:13')
+    await expect(dialog.getByLabel('ساعت پایان',{exact:true})).toHaveValue(toFaDigits('12:13'))
     await expect(bar).toHaveAttribute('title', '۱۰:۰۰ تا ۱۱:۰۲')
     await dialog.getByRole('button', { name: 'جایگزینی پیش‌نویس با نسخه تازه' }).click()
-    await expect(dialog.getByLabel('ساعت پایان',{exact:true})).toHaveValue('11:02')
+    await expect(dialog.getByLabel('ساعت پایان',{exact:true})).toHaveValue(toFaDigits('11:02'))
   } finally { await member.close(); await other.close() }
 })
 
@@ -244,10 +254,11 @@ test('split a part, copy across midnight, check the destination and scroll on th
   const labels = page.locator('[data-label=shift]')
   await expect(labels).toHaveCount(1)
   await labels.first().click()
+  await moreTools(dialog)
   await dialog.getByRole('button', { name: 'تقسیم پاره' }).click()
   await dialog.getByLabel('زمان تقسیم').fill(day + 'T23:17')
   await dialog.getByRole('button', { name: 'تقسیم در این ساعت' }).click()
-  await expect(dialog.getByLabel('ساعت آغاز',{exact:true})).toHaveValue('23:17')
+  await expect(dialog.getByLabel('ساعت آغاز',{exact:true})).toHaveValue(toFaDigits('23:17'))
   await setTime(dialog, 'آغاز', day + 'T23:48')
   await dialog.getByRole('button', {name:/^ثبت (شیفت|عدم حضور)$/}).click()
   await expect(labels).toHaveCount(2)
@@ -273,7 +284,8 @@ test('split a part, copy across midnight, check the destination and scroll on th
   const destination = moveDay(day, 2)
   async function copy() {
     await labels.last().click()
-    await expect(dialog.getByLabel('ساعت آغاز',{exact:true})).toHaveValue('23:48')
+    await expect(dialog.getByLabel('ساعت آغاز',{exact:true})).toHaveValue(toFaDigits('23:48'))
+    await moreTools(dialog)
     await dialog.getByRole('button', { name: 'کپی شیفت به روز دیگر' }).click()
     await dialog.getByLabel('روز مقصد').fill(destination)
     await dialog.getByRole('button', { name: 'آماده کردن کپی' }).click()
@@ -304,7 +316,7 @@ test('the complete week opens first and a change keeps the same row and week in 
     await page.goto('/counter/shifts?day=' + future)
     const weekly = page.getByRole('region', {name:'دفتر هفته'})
     await expect(weekly.locator('[data-week-day]').first().locator('[data-week-person]:visible')).toHaveCount(1)
-    await expect(weekly.getByLabel('نمایش برنامه')).toHaveValue('')
+    await expect(weekly.getByRole('button',{name:'همکار: همه همکاران'})).toBeVisible()
     await page.getByRole('button', {name:'انتخاب تاریخ'}).click()
     const picker = page.getByRole('dialog')
     const jump = picker.locator('[data-date="' + moveDay(future, 7) + '"]')
@@ -327,6 +339,7 @@ test('the complete week opens first and a change keeps the same row and week in 
     const dialog = page.getByRole('dialog')
     await setTime(dialog, 'آغاز', date + 'T08:12')
     await setTime(dialog, 'پایان', date + 'T11:37')
+    await moreTools(dialog)
     await dialog.getByRole('button',{name:'افزودن پاره'}).click()
     await setTime(dialog, 'آغاز', date + 'T16:24')
     await setTime(dialog, 'پایان', date + 'T19:02')
@@ -340,7 +353,8 @@ test('the complete week opens first and a change keeps the same row and week in 
     await expect(target).toContainText('۱۶:۳۵')
     await expect(target).toHaveAttribute('data-expanded','true')
     if (info.project.name === '1280') {
-      await weekly.getByLabel('نمایش برنامه').selectOption({label:'مدیر آزمایشی'})
+      await weekly.getByRole('button',{name:/همکار: /}).click()
+      await page.getByRole('option',{name:'مدیر آزمایشی'}).click()
       await expect(page.getByRole('region',{name:'برنامه مدیر آزمایشی',exact:true})).toBeVisible()
       await expect(target).toHaveAttribute('data-expanded','true')
     }
@@ -392,12 +406,14 @@ for (const [index, scope] of (['whole', 'one part', 'changed part'] as const).en
       await page.getByRole('button', { name: 'افزودن شیفت', exact: true }).click()
       await setTime(dialog, 'آغاز', day + 'T08:00')
       await setTime(dialog, 'پایان', day + 'T10:00')
+      await moreTools(dialog)
       await dialog.getByRole('button', { name: 'افزودن پاره' }).click()
       await setTime(dialog, 'آغاز', day + 'T15:00')
       await setTime(dialog, 'پایان', day + 'T17:00')
       await dialog.getByRole('button', {name:/^ثبت (شیفت|عدم حضور)$/}).click()
       await expect(dialog).toBeHidden()
       await page.locator('[data-label=shift]').last().click()
+      await moreTools(dialog)
       await dialog.getByRole('button', { name: scope === 'whole' ? 'کپی شیفت به روز دیگر' : 'کپی همین پاره به روز دیگر' }).click()
       await dialog.getByLabel('روز مقصد').fill(destination)
       await dialog.getByRole('button', { name: 'آماده کردن کپی' }).click()
@@ -422,7 +438,7 @@ for (const [index, scope] of (['whole', 'one part', 'changed part'] as const).en
       }
       const firstStart = destination + (scope === 'whole' ? 'T08:00' : 'T15:00')
       const start = dialog.getByLabel('ساعت آغاز',{exact:true})
-      await expect(start).toHaveValue(firstStart.slice(11))
+      await expect(start).toHaveValue(toFaDigits(firstStart.slice(11)))
       await start.fill('')
       await expect(dialog).toBeVisible()
       await expect(copy).toBeDisabled()
@@ -468,10 +484,12 @@ test('the staff and manager can add time directly from the week header', async (
   await page.context().clearCookies()
   await login(page, 'shift-planner')
   await page.goto('/counter/shifts?day=' + day)
-  await expect(page.getByLabel('نمایش برنامه')).toHaveValue('')
+  await expect(page.getByRole('button',{name:'همکار: همه همکاران'})).toBeVisible()
   await expect(page.locator('[data-week-day="' + day + '"]')).toContainText('همکار آزمایشی')
-  await page.getByRole('button',{name:'شیفت جدید'}).click()
-  await dialog.getByLabel('همکار این شیفت').selectOption({label:'همکار آزمایشی'})
+  await page.locator('[data-week-day="'+day+'"]').getByRole('button',{name:/افزودن شیفت برای/}).click()
+  await expect(dialog.getByRole('button',{name:'انتخاب روز آغاز'})).toHaveAttribute('data-selected-date',day)
+  await dialog.getByRole('button',{name:/همکار این شیفت/}).click()
+  await page.getByRole('option',{name:'همکار آزمایشی'}).click()
   await setTime(dialog, 'آغاز', day + 'T14:00')
   await setTime(dialog, 'پایان', day + 'T18:00')
   await dialog.getByRole('button',{name:/^ثبت (شیفت|عدم حضور)$/}).click()

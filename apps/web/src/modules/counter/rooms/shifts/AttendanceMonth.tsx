@@ -7,6 +7,9 @@ import { addMonths, JALALI_MONTHS } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { instant, moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
+import stats from '../reports/stats.module.css'
+import { Dropdown } from '../menu/Dropdown'
+import counter from '../../components/counter.module.css'
 import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import {
@@ -38,6 +41,7 @@ type Props = {
 export function AttendanceMonth({ today, clock, person, people, plans, month, queue, queuePage, setupLocation }: Props) {
   const router = useRouter()
   const [editor, setEditor] = useState<Editor | null>(() => setupLocation ? {kind:'fence',site:clock.site} : null)
+  const [section,setSection] = useState<'days' | 'queue' | 'team'>('days')
   const [dayFilter,setDayFilter] = useState('all')
   const [notice, setNotice] = useState('')
   const [refreshing, startRefresh] = useTransition()
@@ -71,8 +75,9 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
     setEditor({ kind: 'review', row, name })
   }
   return (
-    <div className={s.desk}>
-      <div className={s.bar}>
+    <div className={stats.room + ' ' + s.reportDesk}>
+    <aside className={stats.side} aria-label="بازه و بخش‌های کارکرد">
+      <section className={stats.rangePanel}><div className={s.bar}>
         <h2>{clock.canManage ? 'کارکرد همکاران' : 'کارکرد من'}</h2>
         <div className={s.controls}>
           <Link href={href(-1)} aria-label="ماه قبل">
@@ -87,40 +92,25 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
         </div>
       </div>
       <div className={s.filters}>
-        {clock.canManage && (
-          <label>
-            همکار
-            <select
-              aria-label="همکار"
-              value={person.id}
-              onChange={(e) => router.push(href(0, Number(e.target.value)), { scroll: false })}
-            >
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label>
-          تا تاریخ
-          <select
-            aria-label="تا تاریخ"
-            value={month.through}
-            onChange={(e) => router.push(href(0, person.id, e.target.value), { scroll: false })}
-          >
-            {Array.from({ length: 31 }, (_, i) => moveDay(month.start, i))
-              .filter((day) => day <= month.end && day <= today)
-              .map((day) => (
-                <option key={day} value={day}>
-                  {dayLabel(day)}
-                </option>
-              ))}
-          </select>
-        </label>
+        {clock.canManage && <Dropdown label="همکار" look="key" prefix="همکار"
+          value={String(person.id)} options={people.map(p=>({k:String(p.id),label:p.name}))}
+          onChange={v=>router.push(href(0,Number(v)),{scroll:false})}/>}
+        <Dropdown label="تا تاریخ" look="key" prefix="تا" value={month.through}
+          options={Array.from({length:31},(_,i)=>moveDay(month.start,i)).filter(day=>day<=month.end && day<=today).map(day=>({k:day,label:dayLabel(day)}))}
+          onChange={v=>router.push(href(0,person.id,v),{scroll:false})}/>
       </div>
-      <div className={s.grid}>
+      </section>
+      <nav className={stats.views} aria-label="جزئیات گزارش">
+        {([
+          ['days','ریز روزها',toFaDigits(person.daily.length)+' روز'],
+          ['queue',clock.canManage?'صف بررسی تیم':'پیگیری نوبت‌ها','نوبت‌های باز'],
+          ...(clock.canManage ? [['team','مانده تیم',toFaDigits(people.length)+' نفر'] as const] : [])
+        ] as const).map(([key,label,detail])=><button key={key} className={stats.viewKey} aria-current={section===key?'true':undefined}
+          onClick={()=>setSection(key)}><span>{label}</span><em>{detail}</em></button>)}
+      </nav>
+    </aside>
+    <div className={stats.main}>
+      {section==='days' && <div className={s.reportSummary}>
         <section className={s.ticket}>
           <header>
             <i className={s.mark} aria-hidden="true">
@@ -131,22 +121,29 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
           </header>
           <div className={s.body}>
             <h2><span className={s.balancePeriod}>کارکرد تأییدشده تا {dayLabel(month.through)}</span>{elapsed(person.workedMs)}</h2>
-            <p>موظفی دوره • {person.balanceMs === null ? 'تعیین نشده' : duration(person.targetMinutes)}</p>
-            <p>{headline.period} • {headline.amount}</p>
+            {person.balanceMs !== null && <p>موظفی دوره • {duration(person.targetMinutes)}</p>}
+            {person.balanceMs !== null && <p>{headline.period} • {headline.amount}</p>}
           </div>
-          <footer>{person.missingPlanDays > 0
-              ? toFaDigits(person.missingPlanDays) + ' روز این دوره هنوز موظفی ندارد.'
-              : 'موظفی همه روزهای دوره مشخص است.'}</footer>
+          <footer>
+            {person.missingPlanDays > 0 && <span>{toFaDigits(person.missingPlanDays)} روز این دوره هنوز موظفی ندارد.</span>}
+            {manage && <button className={counter.cBtn} data-tone="cream" data-solid onClick={()=>setEditor({kind:'plan',id:person.id,name:person.name,plans})}>تنظیم موظفی</button>}
+          </footer>
         </section>
         <section className={s.panel}>
           <h2>کارکرد این ماه</h2>
-          <dl className={s.metrics}>
-            {([
-              ['اضافه‌کاری', elapsed(person.overtimeMs)], ['کسری کار', elapsed(person.shortageMs)],
-              ['تأخیر ورود', elapsed(person.deviations.lateIn)], ['ورود زودتر', elapsed(person.deviations.earlyIn)],
-              ['خروج زودتر', elapsed(person.deviations.earlyOut)], ['ماندن بعد از شیفت', elapsed(person.deviations.lateOut)]
-            ] as const).map(([name,value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
-          </dl>
+          <div className={stats.kpis} data-n="3">
+            {[
+              ['اضافه‌کاری',elapsed(person.overtimeMs)], ['کسری کار',elapsed(person.shortageMs)],
+              ['تأخیر ورود',elapsed(person.deviations.lateIn)], ['ورود زودتر',elapsed(person.deviations.earlyIn)],
+              ['خروج زودتر',elapsed(person.deviations.earlyOut)], ['ماندن بعد از شیفت',elapsed(person.deviations.lateOut)]
+            ].map(([label,value])=>{
+              const filter=label==='تأخیر ورود'?'late':label==='خروج زودتر'?'early':null
+              const content=<><span className={stats.kpiLabel}>{label}</span><b className={stats.kpiValue} title={value}>{value}</b></>
+              return filter ? <button key={label} type="button" className={stats.kpi+' '+s.kpiAction}
+                aria-label={'دیدن روزهای '+label} onClick={()=>{setDayFilter(filter); const list=document.getElementById('work-days'); list?.focus({preventScroll:true}); list?.scrollIntoView({block:'start'})}}>{content}<span className={stats.kpiHint}>دیدن روزها ‹</span></button>
+                : <div className={stats.kpi} key={label}>{content}</div>
+            })}
+          </div>
           <details className={s.exceptions}><summary>وضعیت ثبت‌ها</summary>
             <p>بازه پایان‌یافته بدون حضور تأییدشده • {toFaDigits(person.deviations.withoutRecord)}</p>
             <p>نوبت در انتظار بررسی • {toFaDigits(person.pendingCount)}</p>
@@ -154,25 +151,22 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
           </details>
           {manage && (
             <div className={s.controls}>
-              <button onClick={() => setEditor({ kind: 'plan', id: person.id, name: person.name, plans })}>
-                تنظیم موظفی
-              </button>
               <button onClick={() => setEditor({ kind: 'fence', site: clock.site })}>محدوده محل کافه</button>
             </div>
           )}
           {clock.readOnly && <p>دفتر فقط خواندنی است.</p>}
         </section>
-      </div>
+      </div>}
       <p className={s.message} role="status">
         {notice}
       </p>
-      {clock.canManage && (
-        <details className={s.panel}>
-          <summary>مانده همه همکاران تا {dayLabel(month.through)}</summary>
+      {section==='team' && clock.canManage && (
+        <section className={s.panel}>
+          <h2>مانده همه همکاران تا {dayLabel(month.through)}</h2>
           {people.map((p) => {
             const row = monthBalance(p, month, today)
             return (
-              <Link className={s.teamRow} href={href(0, p.id)} key={p.id} scroll={false}>
+              <Link className={s.teamRow} href={href(0, p.id)} onClick={()=>setSection('days')} key={p.id} scroll={false}>
                 <b>{p.name}</b>
                 <span>
                   {row.period} • {row.amount}
@@ -180,9 +174,9 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
               </Link>
             )
           })}
-        </details>
+        </section>
       )}
-      <section className={s.panel}>
+      {section==='queue' && <section className={s.panel}>
         <h2>{clock.canManage ? 'صف بررسی تیم' : 'پیگیری نوبت‌های من'}</h2>
         <small>نوبت‌های باز و در انتظار بررسی از همه ماه‌ها</small>
         {!queue.entries.length && <p>نوبتی در صف نیست.</p>}
@@ -198,13 +192,11 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
           {queuePage > 1 && <Link href={href(0, person.id, month.through, queuePage - 1)}>صفحه قبل صف</Link>}
           {queue.nextPage && <Link href={href(0, person.id, month.through, queue.nextPage)}>ادامه صف</Link>}
         </div>
-      </section>
-      <section className={s.panel}>
-        <h2>ریز کارکرد روزانه</h2>
-        <div className={s.filters}><label>نمایش روزها<select value={dayFilter} onChange={e=>setDayFilter(e.target.value)}>
-          <option value="all">همه روزها</option><option value="recorded">دارای ثبت حضور</option>
-          <option value="late">با تأخیر ورود</option><option value="early">با خروج زودتر</option>
-        </select></label></div>
+      </section>}
+      {section==='days' && <section className={s.panel}>
+        <h2 id="work-days" tabIndex={-1}>ریز کارکرد روزانه</h2>
+        <Dropdown label="نمایش روزها" look="key" prefix="نمایش روزها" value={dayFilter} onChange={setDayFilter}
+          options={[{k:'all',label:'همه روزها'},{k:'recorded',label:'دارای ثبت حضور'},{k:'late',label:'با تأخیر ورود'},{k:'early',label:'با خروج زودتر'}]}/>
         {!visibleDays.length && <p>روزی با این وضعیت در بازه انتخابی نیست.</p>}
         {visibleDays.map(({day:d,rows}) => {
             return (
@@ -233,7 +225,8 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
               </details>
             )
           })}
-      </section>
+      </section>}
+    </div>
       {editor && (
         <AttendanceForms
           editor={editor}

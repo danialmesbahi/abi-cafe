@@ -19,7 +19,6 @@ export default async function ShiftPage({
 }: {
   searchParams: Promise<{
     day?: string
-    layout?: string
     period?: string
     person?: string
     view?: string
@@ -31,19 +30,19 @@ export default async function ShiftPage({
   const params = await searchParams
   const today = tehranDate()
   const day = validDay(params.day) ? params.day : today
-  const view = params.view === 'clock' || params.view === 'month' ? params.view : 'week'
+  const view = params.view === 'clock' || params.view === 'month' ? params.view : 'calendar'
   const navigation = (
     <nav className={s.tabs} aria-label="دفتر شیفت‌ها">
       {(
         [
-          ['week', 'تقویم شیفت‌ها','shifts'],
+          ['calendar', 'تقویم شیفت‌ها','shifts'],
           ['clock', 'ورود و خروج','clock-code'],
           ['month', 'کارکرد ماه','reports'],
         ] as const
       ).map(([key, label, mark]) => (
         <Link
           key={key}
-          href={key === 'week' ? '/counter/shifts' : '/counter/shifts?view=' + key}
+          href={key === 'calendar' ? '/counter/shifts' : '/counter/shifts?view=' + key}
           aria-current={view === key ? 'page' : undefined}
         >
           <KeyGlyph name={mark} size={18}/>{label}
@@ -52,7 +51,7 @@ export default async function ShiftPage({
     </nav>
   )
   const header = <RoomHead keyName="shifts" title="برنامه شیفت‌ها" line="به وقت تهران" />
-  if (view !== 'week')
+  if (view !== 'calendar')
     return (
       <>
         {header}
@@ -73,7 +72,6 @@ export default async function ShiftPage({
         board={board}
         day={day}
         today={today}
-        initialWeek={params.layout !== 'day'}
         initialFilter={board.canManage && String(person.id) === params.person ? person.id : null}
         person={person}
         readOnly={counterModeNow('shifts') === 'readonly'}

@@ -13,20 +13,20 @@ import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, dele
 import { ShiftMembers, memberAvailability } from './ShiftMembers'
 import { ClockField } from './ClockField'
 import { Timeline } from './Timeline'
-import { WeekBook, shortDate } from './WeekBook'
+import { DayBook } from './DayBook'
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
 import { WeekDatePicker } from './WeekDatePicker'
 import styles from './shifts.module.css'
 
-type Props = { coverage: ReactNode; board: ShiftBoard; day: string; today: string; person: ShiftBoard['people'][number]; initialWeek: boolean; initialFilter: number | null; readOnly: boolean }
+type Props = { coverage: ReactNode; board: ShiftBoard; day: string; today: string; person: ShiftBoard['people'][number]; initialFilter: number | null; readOnly: boolean }
 type Change = { draft: Draft; remove?: boolean }
 const newPart = (kind: Kind, start: string): Draft => ({
   kind, segments: [{ start, end: stamp(start.slice(0, 10), offset(start.slice(0, 10), start) + 60) }], reason: '',
 })
 
-export function ShiftRoom({ coverage, board, day: anchor, today, person: initialPerson, initialFilter, initialWeek, readOnly }: Props) {
+export function ShiftRoom({ coverage, board, day: anchor, today, person: initialPerson, initialFilter, readOnly }: Props) {
   const router = useRouter()
   const toast = useToast()
   const [personId, setPersonId] = useState(initialPerson.id)
@@ -44,7 +44,6 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     if (roster.current && window.matchMedia('(min-width: 701px)').matches) roster.current.open = true
   }, [])
   const [chosenDay, setChosenDay] = useState(anchor)
-  const [allDays, setWeekView] = useState(initialWeek)
   const day = board.period === 'week' ? chosenDay : anchor
   const [selected, setSelected] = useState(0)
   const [tool, setTool] = useState<'split' | 'copy' | 'copyPart' | 'reselect' | null>(null)
@@ -64,22 +63,14 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
   const parts = personShifts.flatMap(s => s.segments.map((span, index) => ({ span, draft: shiftDraft(s), index })))
     .filter(p => overlaps(p.span, days)).sort((a, b) => a.span.start.localeCompare(b.span.start))
   const daily = (d: string) => board.minutes.find(m => m.personId === person.id && m.day === d)?.minutes ?? 0
-  const href = (d: string, period = board.period, id = board.period === 'week' ? filter : person.id) =>
-    '/counter/shifts?day=' + d + '&period=' + period + (id ? '&person=' + id : '') + (period === 'week' && !allDays ? '&layout=day' : '')
-  const step = board.period === 'week' ? 7 : 1
+  const href = (date: string, period = board.period, id = board.period === 'week' ? filter : person.id) =>
+    '/counter/shifts?day=' + date + (period === 'day' ? '&period=day' : '') + (id ? '&person=' + id : '')
   function selectDay(date: string) {
     setChosenDay(date)
     const url = new URL(window.location.href)
     if (url.searchParams.get('day') === date) return
     url.searchParams.set('day', date)
     window.history.replaceState(null, '', url)
-  }
-  function setAllDays(week: boolean) {
-    setWeekView(week)
-    const url = new URL(window.location.href)
-    if (week) url.searchParams.delete('layout')
-    else url.searchParams.set('layout','day')
-    window.history.replaceState(null,'',url)
   }
   function filterBy(id: number | null) {
     setFilter(id)
@@ -219,7 +210,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
         undo = { draft: { ...(prior ?? d), personId: prior?.personId ?? owner, copy: undefined, source: saved }, remove: !old }
       }
       const targetDay = d.segments[0].start.slice(0,10)
-      const jumpToWeek = quickEntry.current && !old && !remove && !board.days.includes(targetDay)
+      const jumpToDate = quickEntry.current && !old && !remove && !board.days.includes(targetDay)
       if (quickEntry.current && !old && !remove) {
         quickEntry.current = false
         if (board.days.includes(targetDay)) {
@@ -228,7 +219,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
           selectDay(targetDay)
         } else router.push(href(targetDay, 'week', filter !== null ? owner : null))
       }
-      if (!jumpToWeek) router.refresh()
+      if (!jumpToDate) router.refresh()
       if (d.copy && !remove) setCopiedDay(d.copy.day)
       setDraft(null); setTool(null); setConflicts([]); setDecision('')
       toast.say(confirm ? 'شیفت ثبت شد. دلیل رد در سابقه عدم حضور ثبت شد.' : remove ? 'بازه حذف شد.' : d.kind === 'shift' ? 'شیفت ثبت شد.' : 'عدم حضور ثبت شد.', () => void apply(undo))
@@ -265,7 +256,6 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
           {own && !readOnly && <button className={counter.cBtn} onClick={() => create('absence')}>ثبت عدم حضور</button>}
         </div>
         {busy && <p role="status">در حال ثبت…</p>}
-        {copiedDay && <Link className={counter.cBtn} href={href(copiedDay)}>دیدن روز مقصد</Link>}
       </section>
       <section className={styles.card} aria-label="عدم حضورها"><h3>عدم حضور {person.name}</h3>
         {!personAbsences.length && <p className={styles.hint}>عدم حضوری برای این روز ثبت نشده است.</p>}
@@ -278,24 +268,28 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
         </article>)}
       </section>
   </>
-  const toolbar = <nav className={board.period === 'week' ? plan.toolbar : styles.tools} aria-label="بازه نمایش">
-        {board.period === 'day' ? <Link className={counter.cBtn} href={href(anchor, 'week')} scroll={false}>هفته</Link> : <button className={counter.cBtn} aria-label="انتخاب تاریخ" onClick={() => setCalendar(true)}>
-          {shortDate(board.days[0])} تا {shortDate(board.days[6])} <span aria-hidden="true">⌄</span></button>}
-        <div><Link className={counter.cBtn} href={href(moveDay(day, -step))} scroll={false} aria-label="دوره قبل">›</Link>
-          {(board.period === 'day' || !board.days.includes(today)) && <Link className={counter.cBtn} href={href(today)} scroll={false}>{board.period === 'week' ? 'این هفته' : 'امروز'}</Link>}
-          <Link className={counter.cBtn} href={href(moveDay(day, step))} scroll={false} aria-label="دوره بعد">‹</Link></div>
-      </nav>
+  const toolbar = <nav className={board.period === 'week' ? plan.toolbar : styles.tools} aria-label="تاریخ برنامه">
+    {board.period === 'day'
+      ? <Link className={counter.cBtn} href={href(day, 'week', filter)} scroll={false}>تقویم روز</Link>
+      : <button className={counter.cBtn} aria-label="انتخاب تاریخ" data-selected-date={day}
+          onClick={() => setCalendar(true)}>{dayName} <span aria-hidden="true">⌄</span></button>}
+    <div>
+      <Link className={counter.cBtn} href={href(moveDay(day, -1))} scroll={false} aria-label="روز قبل">›</Link>
+      {day !== today && <Link className={counter.cBtn} href={href(today)} scroll={false}>امروز</Link>}
+      <Link className={counter.cBtn} href={href(moveDay(day, 1))} scroll={false} aria-label="روز بعد">‹</Link>
+    </div>
+  </nav>
   return <div className={styles.room} data-shift-room aria-busy={!ready || busy} inert={!ready}>
     {board.period === 'day' && picker}
     <section className={styles.book} aria-label="دفتر برنامه">
 
       {readOnly && board.period === 'week' && <p role="status">برنامه فقط خواندنی است.</p>}
-      {board.period === 'week' ? <WeekBook board={board} today={today} day={day} selectDay={selectDay}
-        allDays={allDays} setAllDays={setAllDays} filter={filter} setFilter={filterBy}
+      {board.period === 'week' ? <DayBook key={day} board={board} day={day} filter={filter} setFilter={filterBy}
         toolbar={toolbar} coverage={coverage} create={readOnly ? null : (kind,date,from,to,member) => create(kind,true,date,from,to,member)}
         open={open} repeatForOthers={repeatForOthers} requests={() => setRequests(true)} /> : <>{toolbar}{detail}{coverage && <div>{coverage}</div>}</>}
 
     </section>
+    {copiedDay && <Link className={counter.cBtn} href={href(copiedDay)}>دیدن روز مقصد</Link>}
     {toast.view}
     <Sheet open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
       {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
@@ -305,7 +299,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
       }} />}
     </Sheet>
     <Sheet open={requests} onClose={() => setRequests(false)} title={board.canManage ? 'درخواست‌های تیم' : 'درخواست‌های من'} tone="night">
-      {!board.absences.length && <p>برای این هفته درخواستی ثبت نشده است.</p>}
+      {!board.absences.length && <p>درخواستی برای روزهای نزدیک ثبت نشده است.</p>}
       {board.absences.map(a => <article className={styles.note} key={a.id}>
         <b>{board.people.find(p => p.id === a.personId)?.name} • {dateLabel(a.start.slice(0,10))}</b>
         <p>{spanLabel(a)} • {a.reason}</p>
@@ -313,7 +307,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
         {!a.rejection && <button className={counter.cBtn} onClick={() => {
           setRequests(false); if (filter !== null) filterBy(a.personId); else setPersonId(a.personId)
           const affected = board.days.find(d => overlaps(a, dayWindow(d)))
-          if (affected) { selectDay(affected); setAllDays(false) }
+          if (affected) selectDay(affected)
         }}>دیدن در برنامه</button>}
       </article>)}
     </Sheet>

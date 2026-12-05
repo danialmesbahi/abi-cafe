@@ -11,7 +11,6 @@ type Props = {
   date: string
   entries: CalendarEntry[]
   manage: boolean
-  selected: boolean
   now: number | null
   pick: ((start: number, end: number) => void) | null
   edit: (entry: CalendarEntry) => void
@@ -23,7 +22,7 @@ type Props = {
   target: { start:number; end:number } | null
 }
 
-export function CalendarColumn({ member, date, entries, manage, selected, now, pick, edit, inspectGroup, beginMove, moving, onMove, endMove, target }: Props) {
+export function CalendarColumn({ member, date, entries, manage, now, pick, edit, inspectGroup, beginMove, moving, onMove, endMove, target }: Props) {
   const column = useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [selection, setSelection] = useState<[number,number] | null>(null)
@@ -41,7 +40,7 @@ export function CalendarColumn({ member, date, entries, manage, selected, now, p
   const preview = target ? [target.start,target.end] : selection
   return <div ref={column} className={s.column}
     onDragOver={e => { if (moving()) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; onMove(slot(e.clientY),false) } }}
-    onDrop={e => { if (moving()) { e.preventDefault(); onMove(slot(e.clientY),true) } }} data-agenda-day={date} data-calendar-member={member} data-selected={selected || undefined}>
+    onDrop={e => { if (moving()) { e.preventDefault(); onMove(slot(e.clientY),true) } }} data-agenda-day={date} data-calendar-member={member}>
     {pick && <button type="button" className={s.surface} aria-label={command + (member ? ' برای '+member : '') + ' در ' + dateLabel(date)}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return

@@ -35,8 +35,8 @@ export default async function ShiftPage({
     <nav className={s.tabs} aria-label="دفتر شیفت‌ها">
       {(
         [
-          ['week', 'برنامه هفته','shifts'],
-          ['clock', 'ثبت حضور من','clock-code'],
+          ['week', 'تقویم شیفت‌ها','shifts'],
+          ['clock', 'ورود و خروج','clock-code'],
           ['month', 'کارکرد ماه','reports'],
         ] as const
       ).map(([key, label, mark]) => (
@@ -50,7 +50,7 @@ export default async function ShiftPage({
       ))}
     </nav>
   )
-  const header = <RoomHead keyName="shifts" title="برنامه شیفت‌ها" line="برنامه، حضور و کارکرد • به وقت تهران" />
+  const header = <RoomHead keyName="shifts" title="برنامه شیفت‌ها" line="به وقت تهران" />
   if (view !== 'week')
     return (
       <>

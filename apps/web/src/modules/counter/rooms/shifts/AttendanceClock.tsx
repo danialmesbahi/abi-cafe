@@ -105,22 +105,40 @@ export function AttendanceClock({
         if (fresh.ok) {
           setObserved(fresh.data)
           if (!saved && (fresh.data.expected?.id !== intent.expected?.id || fresh.data.expected?.revision !== intent.expected?.revision)) {
-            setIntent(null)
+            setIntent(null); setCode('')
             setError('وضعیت کارت عوض شده است. آخرین رسید را بررسی کن.')
           }
         }
       } catch {
         if (!saved) setError('ارتباط برقرار نشد. قبل از تلاش دوباره، آخرین رسید را بررسی کن.')
       } finally {
-        if (saved) setIntent(null)
+        if (saved) { setIntent(null); setCode('') }
         lock.current = false
         setStage(null)
         router.refresh()
       }
     }
   }
+
+  const command = clock.open ? 'ثبت خروج' : 'ثبت ورود'
+  const codeForm = <form className={s.form} aria-label="ثبت با کد صندوق" onSubmit={e => { e.preventDefault(); void submit() }}>
+    <label>کد شش‌رقمی روی نمایشگر صندوق
+      <input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6} required pattern="[0-9۰-۹٠-٩]{6}"
+        value={code} disabled={busy} onChange={e => {
+          if (!intent) setIntent({ kind: clock.open ? 'out' : 'in', expected: clock.expected })
+          setCode(e.target.value); setError(''); setFeedback('')
+        }} />
+    </label>
+    <small>با ثبت، گوشی یک بار موقعیتت را در کافه بررسی می‌کند.</small>
+    {error && intent && <p role="alert">{error}</p>}
+    <button type="submit" className={c.cBtn} data-solid data-tone="cream"
+      disabled={busy || !intent || !/^[0-9۰-۹٠-٩]{6}$/.test(code)}>
+      {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : intent?.kind === 'restart' ? 'ثبت ورود تازه' : intent?.kind === 'out' ? 'ثبت خروج' : intent?.kind === 'in' ? 'ثبت ورود' : command}
+    </button>
+  </form>
   return (
     <div className={s.desk}>
+      <p className={s.message} role="status">{feedback}</p>
       <div className={s.grid}>
         <section className={s.ticket}>
           <header>
@@ -152,18 +170,15 @@ export function AttendanceClock({
               <p>{clock.canManage ? 'برای شروع ثبت ورود و خروج، محدوده کافه را مشخص کن.' : 'مدیر باید محدوده کافه را مشخص کند تا ثبت حضور باز شود.'}</p>
               {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href="/counter/shifts?view=month&setup=location">تنظیم محدوده کافه</Link>}
             </> : <>
-              <p>کد روی صندوق را آماده کن و به گوشی اجازه دسترسی به مکان بده.</p>
-              <button className={c.cBtn} data-solid data-tone="cream" disabled={busy} onClick={() => choose(clock.open ? 'out' : 'in')}>
-                {clock.open ? 'ثبت خروج' : 'ثبت ورود'}
-              </button>
-              {clock.canRestart && <button onClick={() => choose('restart')}>خروج یادم رفت</button>}
+              {intent?.kind !== 'restart' && codeForm}
+              {clock.canRestart && <button disabled={busy} onClick={() => choose('restart')}>خروج یادم رفت</button>}
             </>}
           </footer>
         </section>
         <section className={s.panel}>
           <h2>رسیدهای امروز</h2>
           {clock.overdue && <p className={s.warn}>از ورودت بیش از ۱۶ ساعت گذشته است. نوبت به بررسی مدیر نیاز دارد.</p>}
-          <p className={s.message} role="status">{feedback}</p>
+
           {error && !intent && <p role="alert">{error}</p>}
           {!receipts.length && <p>اولین ثبت امروزت اینجا می‌آید.</p>}
           {receipts.map((row) => (
@@ -173,38 +188,10 @@ export function AttendanceClock({
       </div>
 
       <Sheet
-        open={!!intent}
-        tone="night"
-        title={
-          intent?.kind === 'restart'
-            ? 'شروع بعد از خروج جامانده'
-            : intent?.kind === 'out'
-              ? 'ثبت خروج من'
-              : 'ثبت ورود من'
-        }
-        onClose={() => {
-          if (!lock.current) setIntent(null)
-        }}
-      >
-        <form className={s.form} onSubmit={e => {e.preventDefault(); void submit()}}>
-          {intent?.kind === 'restart' && (
-            <p>نوبت قبلی با ساعت خروج نامعلوم برای بررسی مدیر می‌ماند. یک ورود تازه با ساعت سرور ثبت می‌شود.</p>
-          )}
-          <p>
-            {clock.configured
-              ? 'با اجازه تو، مکان فقط همین یک بار بررسی می‌شود. فقط نتیجه محدوده در رسید می‌ماند.'
-              : 'محل کافه هنوز تنظیم نشده است. از مدیر بخواه محدوده ثبت حضور را تعیین کند.'}
-          </p>
-          <label>کد شش‌رقمی روی نمایشگر صندوق
-            <input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6} required pattern="[0-9۰-۹٠-٩]{6}" value={code}
-              onChange={e => {setCode(e.target.value); setError('')}} />
-          </label>
-          {error && <p role="alert">{error}</p>}
-          <button type="submit" className={c.cBtn} data-solid data-tone="brass" disabled={busy || !clock.configured || !/^[0-9۰-۹٠-٩]{6}$/.test(code)}>
-            {busy ? (stage === 'location' ? 'در حال بررسی مکان…' : 'در حال ثبت ساعت…') : 'اجازه مکان و ثبت ساعت'}
-          </button>
-
-        </form>
+        open={intent?.kind === 'restart'} tone="night" title="شروع بعد از خروج جامانده"
+        onClose={() => { if (!lock.current) { setIntent(null); setCode(''); setError('') } }}>
+        <p>ساعت خروج نوبت قبلی برای بررسی مدیر می‌ماند. ورود تازه با ساعت فعلی ثبت می‌شود.</p>
+        {intent?.kind === 'restart' && codeForm}
       </Sheet>
     </div>
   )

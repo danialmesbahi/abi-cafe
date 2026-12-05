@@ -63,3 +63,7 @@
 @media(max-width:420px){.tabs a{font-size:.79rem;gap:4px}.tabs svg{inline-size:16px}}
 
 .kpiAction { text-align:start; cursor:pointer; border:0; font:inherit; }
+
+.ticket footer > form { inline-size:100%; }
+.ticket footer > form small,.form small { color:var(--c-text-2); }
+.desk > .message:not(:empty) { padding:.75rem 1rem; background:var(--c-item); color:var(--cream); border-inline-start:3px solid var(--lit-sky); border-radius:10px; }

@@ -1,115 +1,109 @@
-import { Fragment, type ReactNode } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
 import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps } from '@/modules/shifts/time'
-import { KeyGlyph } from '../../components/KeyArt'
-import todayUI from '../today/today.module.css'
-import stats from '../reports/stats.module.css'
+import { toFaDigits } from '@/lib/persian'
 import counter from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
-import { clock, dateLabel, dayWindow, duration, offset } from './timelineLogic'
+import { absenceDraft, clock, dateLabel, dayWindow, shiftDraft, type Draft } from './timelineLogic'
 import s from './planner.module.css'
 
 const short = new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' })
 const weekday = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' })
+const dayNumber = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', timeZone: 'UTC' })
 export const shortDate = (date: string) => short.format(new Date(date + 'T12:00Z'))
 
 type Props = {
   board: ShiftBoard
   today: string
-  selected: string | null
-  person: ShiftBoard['people'][number]
+  day: string
+  selectDay: (day: string) => void
+  allDays: boolean
+  setAllDays: (all: boolean) => void
   filter: number | null
   setFilter: (id: number | null) => void
   toolbar: ReactNode
-  actions: ReactNode
   coverage: ReactNode
-  select: (day: string, id: number) => void
-  create: ((day: string) => void) | null
+  create: ((kind: 'shift' | 'absence', day: string) => void) | null
+  open: (draft: Draft, index: number) => void
   requests: () => void
-  children: ReactNode
 }
 
-function Rail({ day, spans, unavailable }: { day: string; spans: Span[]; unavailable: Span[] }) {
-  const blocks = (values: Span[], absence: boolean) => values.map((part, index) => {
-    const start = Math.max(0, offset(day, part.start))
-    const end = Math.min(1440, offset(day, part.end))
-    return <i key={index} data-absence={absence || undefined}
-      style={{insetInlineStart: start / 14.4 + '%', inlineSize: (end - start) / 14.4 + '%'}} />
-  })
-  return <span className={s.rail} aria-hidden="true">{blocks(spans,false)}{blocks(unavailable,true)}</span>
+function times(span: Span, day: string) {
+  const window = dayWindow(day)
+  return (span.start < window.start ? '۰۰:۰۰' : clock(span.start)) + ' تا ' +
+    (span.end >= window.end ? '۲۴:۰۰' : clock(span.end))
 }
 
-export function WeekBook({ board, today, selected, person, filter, setFilter, toolbar, actions, coverage, select, create, requests, children }: Props) {
-  const people = board.people.filter(p => filter === null || p.id === filter)
-  const absences = board.absences.filter(a => !a.rejection && (filter === null || filter===a.personId))
-  const conflicts = absences.flatMap(a => {
-    const when = board.days.find(day => {
-      const window=dayWindow(day)
-      return board.shifts.some(shift => shift.personId===a.personId && shift.segments.some(part=>
-        overlaps(part, a) && overlaps(part,window) && overlaps(a,window)))
-    })
-    return when ? [{absence:a,day:when}] : []
+export function WeekBook({ board, today, day, selectDay, allDays, setAllDays, filter, setFilter, toolbar, coverage, create, open, requests }: Props) {
+  const people = new Map(board.people.map(person => [person.id, person]))
+  const visible = (id: number) => filter === null || filter === id
+  const agenda = board.days.map(date => {
+    const window = dayWindow(date)
+    const shifts = board.shifts.filter(shift => visible(shift.personId)).flatMap(shift =>
+      shift.segments.flatMap((part, index) => overlaps(part, window) ? [{ shift, part, index }] : [])
+    ).sort((a, b) => a.part.start.localeCompare(b.part.start))
+    const absences = board.absences.filter(a => visible(a.personId) && !a.rejection && overlaps(a, window))
+    return { date, shifts, absences }
   })
-  const assigned = board.minutes.filter(m => m.minutes > 0 && (filter === null || filter===m.personId))
-  const total = board.minutes.filter(m => filter === null || m.personId === filter).reduce((sum,m) => sum + m.minutes, 0)
-  return <section className={s.ledger} aria-label="دفتر هفته">
-    <aside className={s.station}>
-      {toolbar}
-      <div className={s.actions}>{actions}</div>
-      <div className={s.secondaryTools}>{board.canManage && <Dropdown label="نمایش برنامه" small look="key" prefix="همکار" all="همه همکاران"
-        value={filter === null ? '' : String(filter)} options={board.people.map(p=>({k:String(p.id),label:p.name}))}
-        onChange={v=>setFilter(v ? Number(v) : null)} />}
-      {coverage}<button className={counter.cBtn} onClick={requests}>درخواست‌ها <b>{toFaDigits(board.absences.length)}</b></button></div>
-    </aside>
-    <div className={s.main}>
-      <div className={todayUI.tally} aria-label="خلاصه هفته">
-        <span><b>{toFaDigits(new Set(assigned.map(m=>m.personId)).size)}</b> نفر</span>
-        <span><b>{toFaDigits(new Set(assigned.map(m=>m.day)).size)}</b> روز کاری</span>
-        <span><b>{toFaDigits(absences.length)}</b> عدم حضور</span>
+  return <section className={s.week} aria-label="دفتر هفته">
+    <div className={s.calendar}>
+      <header className={s.top}>
+        <h2>{board.canManage ? 'تقویم تیم' : 'تقویم من'}</h2>
+        {toolbar}
+      </header>
+      <div className={s.strip} role="group" aria-label="انتخاب روز هفته">
+        {agenda.map(({ date, shifts, absences }) => {
+          const noon = new Date(date + 'T12:00Z')
+          return <button type="button" key={date} data-week-day={date} aria-pressed={!allDays && day === date}
+            aria-current={date === today ? 'date' : undefined} aria-label={[dateLabel(date), date === today && 'امروز', shifts.length > 0 && 'دارای شیفت', absences.length > 0 && 'دارای عدم حضور'].filter(Boolean).join('، ')}
+            onClick={() => { selectDay(date); setAllDays(false) }}>
+            <span>{weekday.format(noon)}</span><b>{dayNumber.format(noon)}</b>
+            <i aria-hidden="true" data-work={shifts.length > 0} data-away={absences.length > 0}/>
+          </button>
+        })}
       </div>
-      {conflicts.length > 0 && <section className={todayUI.tray} aria-label="تداخل با شیفت">
-        <div className={todayUI.panelHead}><h3 className={todayUI.panelTitle}>تداخل با شیفت</h3><b className={todayUI.trayCount}>{toFaDigits(conflicts.length)}</b></div>
-        <ul className={todayUI.trayList}>{conflicts.map(({absence,day})=><li key={absence.id}><button className={todayUI.chip}
-          onClick={()=>{if(selected!==day || person.id!==absence.personId) select(day,absence.personId); document.getElementById('shift-day-'+day)?.scrollIntoView({block:'nearest'})}}>
-          <span className={todayUI.chipText}><small>{shortDate(day)} • {absence.reason}</small>{board.people.find(p=>p.id===absence.personId)?.name}</span>
-        </button></li>)}</ul>
-      </section>}
-      <div className={s.board+' '+stats.card}>
-      <header className={s.boardHead}><h2><KeyGlyph name="shifts" size={20}/>{board.canManage ? 'برنامه تیم' : 'برنامه من • ' + person.name}</h2><span>جمع شیفت‌ها <b>{duration(total)}</b></span></header>
-      <div className={s.scale}><span>روز</span><div aria-label="ساعت به وقت تهران">{['۰۰','۰۶','۱۲','۱۸','۲۴'].map(n=><span key={n}>{n}</span>)}</div><span/></div>
-      {board.days.map(day=>{
-        const window=dayWindow(day)
-        const rows=people.map(p=>({
-          person:p,
-          spans:board.shifts.filter(sh=>sh.personId===p.id).flatMap(sh=>sh.segments).filter(part=>overlaps(part,window)).sort((a,b)=>a.start.localeCompare(b.start)),
-          unavailable:board.absences.filter(a=>a.personId===p.id && !a.rejection && overlaps(a,window)),
-        })).filter(row=>row.spans.length || row.unavailable.length)
-        const owner=filter ?? rows[0]?.person.id ?? person.id
-        const times=(part:Span)=>(part.start<window.start?'۰۰:۰۰':clock(part.start))+' تا '+(part.end>=window.end?'۲۴:۰۰':clock(part.end))
-        return <Fragment key={day}>
-          <div id={'shift-day-'+day} className={s.agendaRow} data-week-day={day} data-expanded={selected===day} data-today={day===today || undefined}>
-            <button className={s.dayStamp} onClick={()=>select(day,selected===day?person.id:owner)} aria-expanded={selected===day} aria-label={'برنامه '+dateLabel(day)}>
-              <b>{weekday.format(new Date(day+'T12:00Z'))}</b><span>{day===today?'امروز • ':''}{shortDate(day)}</span>
-            </button>
-            <div className={s.events}>
-              {rows.map(({person:p,spans,unavailable})=><button key={p.id} className={s.assignment} data-week-person={p.id}
-                data-current={p.id===person.id} aria-expanded={selected===day && p.id===person.id} onClick={()=>select(day,p.id)}>
-                <Rail day={day} spans={spans} unavailable={unavailable}/>
-                <span className={s.caption}>{board.canManage && <b>{p.name}</b>}
-                  {spans.map(part=><span key={part.start}>{times(part)}</span>)}
-                  {unavailable.map(a=><span key={a.id} className={s.absent}>عدم حضور • {times(a)}</span>)}
-                </span>
-              </button>)}
-              {!rows.length && <button className={s.emptyDay} data-week-person={owner} data-current={owner===person.id} aria-expanded={selected===day}
-                onClick={()=>select(day,owner)}>شیفتی ثبت نشده</button>}
-            </div>
-            {create ? <button type="button" className={s.plus} aria-label={'افزودن شیفت برای '+dateLabel(day)} onClick={()=>create(day)}>+</button>
-              : <button type="button" className={s.plus} aria-label={'جزئیات '+dateLabel(day)} onClick={()=>select(day,owner)} aria-expanded={selected===day}>‹</button>}
-          </div>
-          {selected===day && <section className={s.detail} aria-label={'جزئیات '+dateLabel(day)}>{children}</section>}
-        </Fragment>
-      })}
-    </div></div>
+      <div className={s.viewTools}>
+        <button type="button" className={s.textButton} aria-pressed={allDays} onClick={() => setAllDays(!allDays)}>
+          {allDays ? 'بازگشت به روز انتخابی' : 'نمایش کل هفته'}
+        </button>
+        {board.canManage && <Dropdown label="نمایش برنامه" small look="key" prefix="همکار" all="همه همکاران"
+          value={filter === null ? '' : String(filter)} options={board.people.map(p => ({ k: String(p.id), label: p.name }))}
+          onChange={value => setFilter(value ? Number(value) : null)} />}
+      </div>
+    </div>
+    <div className={s.agenda}>
+      {agenda.filter(item => allDays || item.date === day).map(({ date, shifts, absences }) => <section key={date}
+        className={s.day} aria-label={'برنامه ' + dateLabel(date)} data-agenda-day={date}>
+        <header className={s.dayHead}><div>
+          {date === today && <small>امروز</small>}<h3>{dateLabel(date)}</h3>
+        </div>
+        {create && <button className={counter.cBtn} data-solid data-tone="cream"
+          onClick={() => create(board.canManage ? 'shift' : 'absence', date)}>
+          {board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}
+        </button>}</header>
+        {!shifts.length && <p className={s.empty}>{filter !== null ? 'برای این همکار شیفتی ثبت نشده است.' : 'برای این روز شیفتی ثبت نشده است.'}</p>}
+        {shifts.map(({ shift, part, index }) => <button type="button" key={shift.id + '-' + index}
+          className={s.entry} onClick={() => { selectDay(date); open(shiftDraft(shift), index) }}>
+          <span><b>{people.get(shift.personId)?.name}</b>{people.get(shift.personId)?.title && <small>{people.get(shift.personId)?.title}</small>}</span>
+          <strong>{times(part, date)}</strong><span className={s.verb}>{board.canManage && create ? 'ویرایش' : 'جزئیات'}</span>
+        </button>)}
+        {absences.length > 0 && <div className={s.away}><h4>زمان‌های عدم حضور</h4>
+          {absences.map(a => <button type="button" key={a.id} className={s.entry}
+            onClick={() => { selectDay(date); open(absenceDraft(a), 0) }}>
+            <span><b>{people.get(a.personId)?.name}</b><small>{a.reason}</small></span>
+            <strong>{times(a, date)}</strong><span className={s.verb}>جزئیات</span>
+          </button>)}
+        </div>}
+        {shifts.some(({shift, part}) => absences.some(a => a.personId === shift.personId && overlaps(part,a))) &&
+          <p className={s.conflict}>شیفت و عدم حضور هم‌زمان ثبت شده‌اند. برای بررسی، شیفت همکار را باز کن.</p>}
+      </section>)}
+      <div className={s.extras}>
+        {coverage}
+        <button className={counter.cBtn} onClick={requests}>درخواست‌های {board.canManage ? 'تیم' : 'من'} ({toFaDigits(board.absences.length)})</button>
+        {board.canManage && create && <button className={counter.cBtn} onClick={() => create('absence', day)}>اعلام عدم حضور من</button>}
+        <Link className={s.textButton} href={'/counter/shifts?period=day&day=' + day + (filter ? '&person=' + filter : '')}>خط زمان {shortDate(day)} ‹</Link>
+      </div>
+    </div>
   </section>
 }

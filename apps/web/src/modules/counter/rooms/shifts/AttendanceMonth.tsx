@@ -56,6 +56,8 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
   }).filter(({day,rows}) => {
     if (dayFilter === 'recorded') return rows.some(row => row.status !== 'void')
     if (dayFilter === 'late') return day.shifts.some(part => (part.arrivalMs ?? 0) > 0)
+    if (dayFilter === 'earlyIn') return day.shifts.some(part => (part.arrivalMs ?? 0) < 0)
+    if (dayFilter === 'lateOut') return day.shifts.some(part => (part.departureMs ?? 0) > 0)
     if (dayFilter === 'early') return day.shifts.some(part => (part.departureMs ?? 0) < 0)
     return true
   })
@@ -126,7 +128,7 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
           </div>
           <footer>
             {person.missingPlanDays > 0 && <span>{toFaDigits(person.missingPlanDays)} روز این دوره هنوز موظفی ندارد.</span>}
-            {manage && <button className={counter.cBtn} data-tone="cream" data-solid onClick={()=>setEditor({kind:'plan',id:person.id,name:person.name,plans})}>تنظیم موظفی</button>}
+            {manage && <button className={counter.cBtn} data-tone="cream" data-solid onClick={()=>setEditor({kind:'plan',id:person.id,name:person.name,plans})}>تنظیم ساعت کاری استاندارد</button>}
           </footer>
         </section>
         <section className={s.panel}>
@@ -137,7 +139,7 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
               ['تأخیر ورود',elapsed(person.deviations.lateIn)], ['ورود زودتر',elapsed(person.deviations.earlyIn)],
               ['خروج زودتر',elapsed(person.deviations.earlyOut)], ['ماندن بعد از شیفت',elapsed(person.deviations.lateOut)]
             ].map(([label,value])=>{
-              const filter=label==='تأخیر ورود'?'late':label==='خروج زودتر'?'early':null
+              const filter: string | undefined = ({'تأخیر ورود':'late','خروج زودتر':'early','ورود زودتر':'earlyIn','ماندن بعد از شیفت':'lateOut'} as Record<string,string>)[label]
               const content=<><span className={stats.kpiLabel}>{label}</span><b className={stats.kpiValue} title={value}>{value}</b></>
               return filter ? <button key={label} type="button" className={stats.kpi+' '+s.kpiAction}
                 aria-label={'دیدن روزهای '+label} onClick={()=>{setDayFilter(filter); const list=document.getElementById('work-days'); list?.focus({preventScroll:true}); list?.scrollIntoView({block:'start'})}}>{content}<span className={stats.kpiHint}>دیدن روزها ‹</span></button>
@@ -196,7 +198,7 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
       {section==='days' && <section className={s.panel}>
         <h2 id="work-days" tabIndex={-1}>ریز کارکرد روزانه</h2>
         <Dropdown label="نمایش روزها" look="key" prefix="نمایش روزها" value={dayFilter} onChange={setDayFilter}
-          options={[{k:'all',label:'همه روزها'},{k:'recorded',label:'دارای ثبت حضور'},{k:'late',label:'با تأخیر ورود'},{k:'early',label:'با خروج زودتر'}]}/>
+          options={[{k:'all',label:'همه روزها'},{k:'recorded',label:'دارای ثبت حضور'},{k:'late',label:'با تأخیر ورود'},{k:'early',label:'با خروج زودتر'},{k:'earlyIn',label:'با ورود زودتر'},{k:'lateOut',label:'با ماندن بعد از شیفت'}]}/>
         {!visibleDays.length && <p>روزی با این وضعیت در بازه انتخابی نیست.</p>}
         {visibleDays.map(({day:d,rows}) => {
             return (

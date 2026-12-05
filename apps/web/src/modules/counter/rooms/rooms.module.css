@@ -397,7 +397,8 @@
   transform: scale(0.94);
 }
 .sheetBody {
-  flex: 1;
+  /* Keep the content height in auto-sized dialogs, including mobile WebKit. */
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;

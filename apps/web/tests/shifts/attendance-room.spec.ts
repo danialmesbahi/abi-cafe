@@ -39,9 +39,8 @@ test('cashier display and staff clock verify both ends of an attendance record',
     await page.context().setGeolocation({latitude:0,longitude:0,accuracy:5})
     await page.goto('/counter/shifts?view=clock')
     for (const label of ['ثبت ورود','ثبت خروج']) {
-      await page.getByRole('button',{name:label,exact:true}).click()
-      const sheet = page.getByRole('dialog')
-      const submit = sheet.getByRole('button',{name:'اجازه مکان و ثبت ساعت'})
+      const sheet = page.getByRole('form',{name:'ثبت با کد صندوق'})
+      const submit = sheet.getByRole('button',{name:label,exact:true})
       await expect(submit).toBeDisabled()
       await expect(cashier.getByText(/اعتبار/)).not.toHaveText(/ • [۰-۹] ثانیه$/)
       const input = sheet.getByLabel(/کد شش‌رقمی/)
@@ -55,7 +54,7 @@ test('cashier display and staff clock verify both ends of an attendance record',
       }
       await input.fill((await display.textContent())!.trim())
       await submit.click()
-      await expect(sheet).not.toBeVisible()
+      await expect(input).toHaveValue('')
       await expect(page.getByRole('status').filter({hasText: /ثبت شد/}).first()).toBeVisible()
     }
     await page.goto('/counter/shifts?view=month')

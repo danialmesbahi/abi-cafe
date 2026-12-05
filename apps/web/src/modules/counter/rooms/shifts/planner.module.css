@@ -99,3 +99,39 @@
 .groupEvent .groupLine { display:grid; flex:none; inline-size:100%; padding-block:.2rem; border-block-start:1px solid currentColor; }
 .groupLine strong { font-size:.8rem; line-height:1.5; }
 .groupLine span { font-variant-numeric:tabular-nums; }
+
+.teamWeekStrip { border-block:1px solid var(--c-line); }
+.teamWeekStrip .date { flex-direction:column; flex-wrap:nowrap; gap:.12rem; }
+.teamWeekStrip .date[aria-pressed=true] { background:var(--c-panel); }
+.shiftCount { color:var(--c-label); font-size:.68rem; white-space:nowrap; }
+.selectedAgenda { --identity: minmax(8rem, 1fr); --when: 10rem; --timeline: minmax(9rem, 2fr); --chevron: 1rem; padding:.8rem 1rem 1rem; }
+.agendaHeader { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem; margin-block-end:.6rem; }
+.agendaHeader h3 { margin:0; font:400 1.42rem/1.35 var(--font-display); }
+.agendaHeader button { min-block-size:44px; }
+.agendaRows { display:grid; gap:.4rem; margin:0; padding:0; list-style:none; }
+.agendaScale,.agendaRow { display:grid; grid-template-columns:var(--identity) var(--when) var(--timeline) var(--chevron); gap:.65rem; padding-inline:calc(.7rem + 1px); }
+.agendaAxis { grid-column:3; position:relative; block-size:1.65rem; padding:0; font-size:.72rem; color:var(--c-label); }
+.agendaAxis span { position:absolute; translate:50% 0; }
+.agendaAxis span[data-edge=start] { translate:0; }
+.agendaAxis span[data-edge=end] { translate:100% 0; }
+.agendaAxis,.agendaTrack { font-variant-numeric:tabular-nums; }
+.agendaRow { padding-inline:.7rem; inline-size:100%; min-block-size:58px; align-items:center; padding-block:.45rem; border:1px solid var(--c-line); border-radius:10px; color:var(--cream); background:var(--c-item); font:inherit; text-align:start; cursor:pointer; }
+.agendaRow:hover,.agendaRow:focus-visible { background:var(--c-panel); }
+.agendaIdentity { display:grid; min-inline-size:0; overflow-wrap:anywhere; }
+.agendaIdentity small { color:var(--c-label); font-size:.76rem; }
+.agendaIdentity .agendaConflict { color:var(--lit-saffron); }
+.agendaWhen { font-size:.85rem; font-weight:700; font-variant-numeric:tabular-nums; }
+.agendaTrack { position:relative; display:block; min-inline-size:0; block-size:20px; background:var(--night); border-radius:4px; }
+.agendaTrack i { position:absolute; inset-block:0; inline-size:1px; background:var(--c-line); }
+.agendaTrack .agendaBar { inset-block:4px; inline-size:auto; border-radius:4px; background:var(--lit-sky); }
+.agendaRow[data-away] .agendaBar { background:repeating-linear-gradient(135deg,var(--brass) 0 2px,var(--gold) 2px 5px); }
+.agendaChevron { color:var(--c-label); justify-self:end; }
+.agendaEmpty { margin:0; padding:.85rem; border:1px dashed var(--c-line); border-radius:10px; color:var(--c-label); }
+@media (max-width:800px) {
+  .selectedAgenda { padding-inline:.65rem; }
+  .agendaRow { grid-template-columns:minmax(0,1fr) auto min-content; gap:.25rem .45rem; padding:.5rem; }
+  .agendaScale { display:block; padding-inline:calc(.5rem + 1px); }
+  .agendaTrack { grid-column:1/-1; grid-row:2; }
+  .agendaChevron { grid-column:3; grid-row:1; }
+  .agendaWhen { max-inline-size:9rem; }
+}

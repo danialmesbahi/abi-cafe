@@ -7,6 +7,7 @@ import counter from '../../components/counter.module.css'
 import { Sheet } from '../kit'
 import { Dropdown } from '../menu/Dropdown'
 import { CalendarColumn, hourText } from './CalendarColumn'
+import { SelectedDayAgenda } from './SelectedDayAgenda'
 import { calendarDay, calendarGroups, type CalendarEntry } from './calendarLayout'
 import { dateLabel, offset, stamp, type Draft, spanLabel } from './timelineLogic'
 import s from './planner.module.css'
@@ -66,7 +67,9 @@ export function WeekBook({ board, today, day, selectDay, allDays, setAllDays, fi
     .filter(entry => !inspected.member || entry.draft.personId === inspected.member))
     .find(run => run.entries.some(entry => entry.key === inspected.key))
   const visible = allDays ? agenda : agenda.filter(d => d.date === day)
+  const teamWeek = allDays && board.canManage && filter === null
   const teamDay = !allDays && board.canManage
+  const selectedAgenda = agenda.find(entry => entry.date === day)
   const columns = visible.flatMap(({date,entries}) => {
     const people = teamDay ? board.people.filter(p=>filter === null || p.id === filter) : [undefined]
     return people.map(member => ({
@@ -87,7 +90,8 @@ export function WeekBook({ board, today, day, selectDay, allDays, setAllDays, fi
   useLayoutEffect(() => {
     const el = viewport.current
     const key = [board.days[0], allDays ? 'week' : day, filter].join('/')
-    if (!el || previousView.current === key) return
+    if (!el) { previousView.current = ''; return }
+    if (previousView.current === key) return
     previousView.current = key
     const column = el.querySelector<HTMLElement>('[data-agenda-day="'+day+'"]')
     if (!column) return
@@ -99,13 +103,15 @@ export function WeekBook({ board, today, day, selectDay, allDays, setAllDays, fi
     }
   }, [allDays,day,board.days,firstMinute,filter])
   const kind = board.canManage ? 'shift' : 'absence'
-  function dayButton(date: string) {
+  function dayButton(date: string, count?: number) {
     const noon = new Date(date+'T12:00Z')
     return <button type="button" key={date} className={s.date} data-week-day={date}
       aria-pressed={day === date} aria-current={date === today ? 'date' : undefined}
-      aria-label={dateLabel(date) + (date === today ? '، امروز' : '')}
-      onClick={() => { selectDay(date); setAllDays(false) }}>
+      aria-label={dateLabel(date) + (date === today ? '، امروز' : '') +
+        (count ? '، ' + toFaDigits(count) + ' شیفت' : '')}
+      onClick={() => { selectDay(date); if (!teamWeek) setAllDays(false) }}>
       <span>{weekday.format(noon)}</span><b>{number.format(noon)}</b>
+      {count !== undefined && <small className={s.shiftCount} aria-hidden="true">{count ? toFaDigits(count) + ' شیفت' : '—'}</small>}
     </button>
   }
   return <section className={s.week} aria-label="دفتر هفته">
@@ -125,12 +131,19 @@ export function WeekBook({ board, today, day, selectDay, allDays, setAllDays, fi
           value={filter === null ? '' : String(filter)} options={board.people.map(p=>({k:String(p.id),label:p.name}))}
           onChange={v => setFilter(v ? Number(v) : null)} />}
       </div>
-      {create && <p className={s.help}>
+      {!teamWeek && create && <p className={s.help}>
         <span>برای {board.canManage ? 'ساخت شیفت' : 'اعلام عدم حضور'} بین دو ساعت بکش.{board.canManage && ' برای جابه‌جایی، خود شیفت را بگیر.'}</span>
         <span>روی ساعت خالی بزن.{allDays && ' برای دیدن یک روز، تاریخش را لمس کن.'}</span>
       </p>}
-      {!allDays && <div className={s.strip} role="group" aria-label="انتخاب روز هفته">{board.days.map(dayButton)}</div>}
-      <div ref={viewport} className={s.viewport} tabIndex={0} role="region" aria-label="جدول ساعت‌های کاری"
+      {!allDays && <div className={s.strip} role="group" aria-label="انتخاب روز هفته">{board.days.map(date => dayButton(date))}</div>}
+      {teamWeek && selectedAgenda ? <>
+        <div className={s.strip + ' ' + s.teamWeekStrip} role="group" aria-label="انتخاب روز هفته">
+          {agenda.map(({ date, entries }) => dayButton(date, new Set(entries
+            .filter(entry => entry.draft.kind === 'shift').map(entry => entry.draft.source!.id)).size))}
+        </div>
+        <SelectedDayAgenda day={day} entries={selectedAgenda.entries} editable={!!create}
+          showTimeline={() => setAllDays(false)} open={entry => open(entry.draft, entry.part)} />
+      </> : <div ref={viewport} className={s.viewport} tabIndex={0} role="region" aria-label="جدول ساعت‌های کاری"
         data-team-day={teamDay || undefined} data-mode={allDays ? 'week' : 'day'}>
         <div className={s.canvas} style={{'--days':columns.length} as CSSProperties}>
           <div className={s.headers} role="group" aria-label={allDays ? 'انتخاب روز هفته' : 'روز انتخابی'}>
@@ -150,7 +163,7 @@ export function WeekBook({ board, today, day, selectDay, allDays, setAllDays, fi
               endMove={endMove} target={target?.date === date && target.member === member?.id ? target : null} />)}
           </div>
         </div>
-      </div>
+      </div>}
       {!allDays && visible[0]?.entries.length > 0 && <details className={s.dayList}>
         <summary>فهرست بازه‌های {shortDate(day)} ({toFaDigits(visible[0].entries.length)})</summary>
         {visible[0].entries.map(entry => <button type="button" key={entry.key}

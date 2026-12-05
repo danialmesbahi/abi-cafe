@@ -322,6 +322,7 @@ test('pick a day, add a split shift, edit a listed time and read the whole week'
     const selected = page.locator('[data-week-day="' + date + '"]')
     await selected.click()
     await expect(selected).toHaveAttribute('aria-pressed','true')
+    await page.getByRole('button',{name:/جدول ساعتی روز/}).click()
     await page.reload()
     await expect(selected).toHaveAttribute('aria-pressed','true')
     await expect(page.getByRole('button',{name:'روز',exact:true})).toHaveAttribute('aria-pressed','true')
@@ -536,19 +537,25 @@ test('schedule a shared time, undo the group and inspect individual day columns'
     await dialog.getByRole('button',{name:'ثبت شیفت برای ۳ نفر'}).click()
     await expect(dialog).toBeHidden()
   }
-  const group = page.locator('[data-agenda-day="'+day+'"]').getByRole('button',{name:/برنامه ۳ نفر/})
+  const agenda = page.locator('[data-agenda-day="'+day+'"]')
+  const row = (name: string) => agenda.getByRole('button',{name:new RegExp(name+'.*ویرایش شیفت')})
   await assign()
-  await expect(group).toBeVisible()
+  for (const name of names) await expect(row(name)).toContainText('۱۰:۰۰ تا ۱۴:۰۰')
   await page.getByRole('button',{name:'برگردون'}).click()
-  await expect(group).toHaveCount(0)
+  await expect(agenda.getByRole('button',{name:/ویرایش شیفت/})).toHaveCount(0)
   await assign()
-  await group.click()
-  for (const name of names) {
-    const row = dialog.locator('article').filter({has:page.getByText(name,{exact:true})})
-    await expect(row).toContainText('۱۰:۰۰')
-    await expect(row).toContainText('۱۴:۰۰')
-  }
-  await dialog.getByRole('button',{name:'دیدن برنامه به تفکیک همکار'}).click()
+
+  // An overlapping shift with a different start and finish has its own text and bar.
+  await row(names[1]).click()
+  await setTime(dialog,'آغاز',day+'T11:00')
+  await setTime(dialog,'پایان',day+'T15:00')
+  await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
+  await expect(row(names[1])).toContainText('۱۱:۰۰ تا ۱۵:۰۰')
+  await expect(row(names[0])).toContainText('۱۰:۰۰ تا ۱۴:۰۰')
+  const bar = (name: string) => row(name).locator('[data-agenda-bar]')
+  await expect(bar(names[0])).toHaveCSS('inset-inline-start', '0px')
+  expect(await bar(names[1]).evaluate(el => parseFloat(getComputedStyle(el).insetInlineStart))).toBeGreaterThan(0)
+  await agenda.getByRole('button',{name:/جدول ساعتی روز/}).click()
   for (const name of names) {
     await expect(page.locator('[data-calendar-member="'+name+'"]').getByRole('button',{name:/ویرایش/})).toHaveCount(1)
   }

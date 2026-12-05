@@ -20,13 +20,13 @@ import plan from './planner.module.css'
 import { WeekDatePicker } from './WeekDatePicker'
 import styles from './shifts.module.css'
 
-type Props = { coverage: ReactNode; board: ShiftBoard; day: string; today: string; person: ShiftBoard['people'][number]; initialFilter: number | null; readOnly: boolean }
+type Props = { coverage: ReactNode; board: ShiftBoard; day: string; today: string; person: ShiftBoard['people'][number]; initialWeek: boolean; initialFilter: number | null; readOnly: boolean }
 type Change = { draft: Draft; remove?: boolean }
 const newPart = (kind: Kind, start: string): Draft => ({
   kind, segments: [{ start, end: stamp(start.slice(0, 10), offset(start.slice(0, 10), start) + 60) }], reason: '',
 })
 
-export function ShiftRoom({ coverage, board, day: anchor, today, person: initialPerson, initialFilter, readOnly }: Props) {
+export function ShiftRoom({ coverage, board, day: anchor, today, person: initialPerson, initialFilter, initialWeek, readOnly }: Props) {
   const router = useRouter()
   const toast = useToast()
   const [personId, setPersonId] = useState(initialPerson.id)
@@ -44,7 +44,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     if (roster.current && window.matchMedia('(min-width: 701px)').matches) roster.current.open = true
   }, [])
   const [chosenDay, setChosenDay] = useState(anchor)
-  const [allDays, setAllDays] = useState(false)
+  const [allDays, setWeekView] = useState(initialWeek)
   const day = board.period === 'week' ? chosenDay : anchor
   const [selected, setSelected] = useState(0)
   const [tool, setTool] = useState<'split' | 'copy' | 'copyPart' | 'reselect' | null>(null)
@@ -65,7 +65,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     .filter(p => overlaps(p.span, days)).sort((a, b) => a.span.start.localeCompare(b.span.start))
   const daily = (d: string) => board.minutes.find(m => m.personId === person.id && m.day === d)?.minutes ?? 0
   const href = (d: string, period = board.period, id = board.period === 'week' ? filter : person.id) =>
-    '/counter/shifts?day=' + d + '&period=' + period + (id ? '&person=' + id : '')
+    '/counter/shifts?day=' + d + '&period=' + period + (id ? '&person=' + id : '') + (period === 'week' && !allDays ? '&layout=day' : '')
   const step = board.period === 'week' ? 7 : 1
   function selectDay(date: string) {
     setChosenDay(date)
@@ -73,6 +73,13 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     if (url.searchParams.get('day') === date) return
     url.searchParams.set('day', date)
     window.history.replaceState(null, '', url)
+  }
+  function setAllDays(week: boolean) {
+    setWeekView(week)
+    const url = new URL(window.location.href)
+    if (week) url.searchParams.delete('layout')
+    else url.searchParams.set('layout','day')
+    window.history.replaceState(null,'',url)
   }
   function filterBy(id: number | null) {
     setFilter(id)
@@ -82,14 +89,16 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     else url.searchParams.delete('person')
     window.history.replaceState(null, '', url)
   }
-  function create(kind: Kind, quick = false, targetDay = day) {
+  function create(kind: Kind, quick = false, targetDay = day, from?: number, to?: number) {
     const now = tehranMinute(new Date())
-    const start = kind === 'absence' && stamp(targetDay,480) <= now
+    const start = from !== undefined ? stamp(targetDay,from) : kind === 'absence' && stamp(targetDay,480) <= now
       ? stamp(now.slice(0,10), (Math.floor(offset(now.slice(0,10),now) / 30) + 1) * 30)
       : stamp(targetDay,480)
     quickEntry.current = quick
     if (quick) selectDay(targetDay)
-    open({ ...newPart(kind,start), personId: kind === 'absence' ? board.meId : (board.period === 'week' ? filter ?? undefined : person.id) })
+    const value = newPart(kind,start)
+    if (to !== undefined) value.segments[0].end = stamp(targetDay,to)
+    open({ ...value, personId: kind === 'absence' ? board.meId : (board.period === 'week' ? filter ?? undefined : person.id) })
   }
   function edit(d: Draft | null) {
     if (lock.current) return
@@ -187,7 +196,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
         if (board.days.includes(targetDay)) {
           if (filter !== null && owner !== filter) filterBy(owner)
           else setPersonId(owner)
-          selectDay(targetDay); setAllDays(false)
+          selectDay(targetDay)
         } else router.push(href(targetDay, 'week', filter !== null ? owner : null))
       }
       if (!jumpToWeek) router.refresh()
@@ -254,14 +263,14 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
       {readOnly && board.period === 'week' && <p role="status">برنامه فقط خواندنی است.</p>}
       {board.period === 'week' ? <WeekBook board={board} today={today} day={day} selectDay={selectDay}
         allDays={allDays} setAllDays={setAllDays} filter={filter} setFilter={filterBy}
-        toolbar={toolbar} coverage={coverage} create={readOnly ? null : (kind,date) => create(kind,true,date)}
+        toolbar={toolbar} coverage={coverage} create={readOnly ? null : (kind,date,from,to) => create(kind,true,date,from,to)}
         open={open} requests={() => setRequests(true)} /> : <>{toolbar}{detail}{coverage && <div>{coverage}</div>}</>}
 
     </section>
     {toast.view}
     <Sheet open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
       {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
-        setCalendar(false); setAllDays(false)
+        setCalendar(false)
         if (board.days.includes(d)) selectDay(d)
         else router.push(href(d, 'week'))
       }} />}

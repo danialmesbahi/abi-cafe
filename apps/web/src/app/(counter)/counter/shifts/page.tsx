@@ -19,6 +19,7 @@ export default async function ShiftPage({
 }: {
   searchParams: Promise<{
     day?: string
+    layout?: string
     period?: string
     person?: string
     view?: string
@@ -72,6 +73,7 @@ export default async function ShiftPage({
         board={board}
         day={day}
         today={today}
+        initialWeek={params.layout !== 'day'}
         initialFilter={board.canManage && String(person.id) === params.person ? person.id : null}
         person={person}
         readOnly={counterModeNow('shifts') === 'readonly'}

@@ -324,9 +324,10 @@ test('pick a day, add a split shift, edit a listed time and read the whole week'
     await expect(selected).toHaveAttribute('aria-pressed','true')
     await page.reload()
     await expect(selected).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByRole('button',{name:'روز',exact:true})).toHaveAttribute('aria-pressed','true')
     await selectMember(page)
     const agenda = page.locator('[data-agenda-day="' + date + '"]')
-    await agenda.getByRole('button',{name:'افزودن شیفت'}).click()
+    await page.getByRole('button',{name:'افزودن شیفت',exact:true}).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByRole('button',{name:'انتخاب روز آغاز'})).toHaveAttribute('data-selected-date',date)
     await setTime(dialog,'آغاز',date+'T08:12')
@@ -343,7 +344,7 @@ test('pick a day, add a split shift, edit a listed time and read the whole week'
     await expect(selected).toHaveAttribute('aria-pressed','true')
     await login(member,'shift-member')
     await member.goto('/counter/shifts?day=' + first)
-    await member.getByRole('button',{name:'نمایش کل هفته'}).click()
+    await member.getByRole('button',{name:'هفته',exact:true}).click()
     await expect(member.locator('[data-agenda-day]')).toHaveCount(7)
     const mine = member.locator('[data-agenda-day="' + date + '"]')
     await expect(mine).toContainText('۰۸:۱۲ تا ۱۱:۳۷')
@@ -450,7 +451,7 @@ test('the staff and manager can add time directly from the week header', async (
   const day = caseDay(info.project.name, 21)
   await login(page, 'shift-member')
   await page.goto('/counter/shifts?day=' + day)
-  await page.getByRole('button', {name:'اعلام عدم حضور من'}).click()
+  await page.getByRole('button', {name:'اعلام عدم حضور من',exact:true}).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button',{name:'دانشگاه',exact:true}).click()
   await expect(dialog.getByLabel('دلیل عدم حضور')).toHaveValue('دانشگاه')
@@ -464,7 +465,7 @@ test('the staff and manager can add time directly from the week header', async (
   await page.goto('/counter/shifts?day=' + day)
   await expect(page.getByRole('button',{name:'همکار: همه همکاران'})).toBeVisible()
   await expect(page.locator('[data-agenda-day="' + day + '"]')).toContainText('همکار آزمایشی')
-  await page.locator('[data-agenda-day="'+day+'"]').getByRole('button',{name:'افزودن شیفت'}).click()
+  await page.getByRole('button',{name:'افزودن شیفت',exact:true}).click()
   await expect(dialog.getByRole('button',{name:'انتخاب روز آغاز'})).toHaveAttribute('data-selected-date',day)
   await dialog.getByRole('button',{name:/همکار این شیفت/}).click()
   await page.getByRole('option',{name:'همکار آزمایشی'}).click()
@@ -473,5 +474,50 @@ test('the staff and manager can add time directly from the week header', async (
   await dialog.getByRole('button',{name:/^ثبت (شیفت|عدم حضور)$/}).click()
   await expect(dialog).toBeHidden()
   await expect(page.locator('[data-agenda-day="' + day + '"]')).toContainText('۱۴:۰۰ تا ۱۸:۰۰')
-  await expect(page.locator('[data-agenda-day]').getByRole('button',{name:/همکار آزمایشی.*ویرایش/})).toBeVisible()
+  await expect(page.locator('[data-agenda-day="' + day + '"]').getByRole('button',{name:/همکار آزمایشی.*ویرایش/})).toBeVisible()
+})
+
+test('select time on the calendar and confirm a moved shift', async ({page},info) => {
+  await login(page,'shift-planner')
+  const date = caseDay(info.project.name, 8)
+  await page.goto('/counter/shifts?day=' + date)
+  await selectMember(page)
+  const calendar = page.getByRole('region',{name:'جدول ساعت‌های کاری'})
+  const target = page.locator('[data-agenda-day="'+date+'"]')
+  await page.locator('[data-week-day="'+date+'"]').click()
+  await calendar.scrollIntoViewIfNeeded()
+  await calendar.evaluate(el => { el.scrollTop = (el.querySelector('[data-agenda-day]') as HTMLElement).clientHeight * 8 / 24 })
+  const box = (await target.boundingBox())!
+  const x = box.x + box.width/2
+  const y = (hour: number) => box.y + box.height * (hour+0.02)/24
+  const mobile = !!info.project.use.hasTouch
+  if (mobile) await page.touchscreen.tap(x,y(10))
+  else {
+    await page.mouse.move(x,y(10)); await page.mouse.down()
+    await page.mouse.move(x,y(12),{steps:8}); await page.mouse.up()
+  }
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByLabel('ساعت آغاز',{exact:true})).toHaveValue('۱۰:۰۰')
+  await expect(dialog.getByLabel('ساعت پایان',{exact:true})).toHaveValue(mobile?'۱۱:۰۰':'۱۲:۰۰')
+  await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
+  const event = target.getByRole('button',{name:/۱۰:۰۰.*ویرایش/})
+  await expect(event).toBeVisible()
+  if (mobile) return
+  await page.getByRole('button',{name:'هفته',exact:true}).click()
+  await event.scrollIntoViewIfNeeded()
+  const next = moveDay(date,1)
+  const dest = page.locator('[data-agenda-day="'+next+'"]')
+  const sourceBox = (await event.boundingBox())!
+  const destBox = (await dest.boundingBox())!
+  const xx = destBox.x + destBox.width/2
+  const yy = destBox.y + destBox.height * 11.02/24
+  await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+3)
+  await page.mouse.down()
+  await page.mouse.move(xx,yy,{steps:12})
+  await page.mouse.move(xx,yy+1); await page.mouse.up()
+  await expect(dialog.getByRole('button',{name:'انتخاب روز آغاز'})).toHaveAttribute('data-selected-date',next)
+  await expect(dialog.getByLabel('ساعت آغاز',{exact:true})).toHaveValue('۱۱:۰۰')
+  await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
+  await expect(dest.getByRole('button',{name:/۱۱:۰۰.*ویرایش/})).toBeVisible()
+  await expect(event).toHaveCount(0)
 })

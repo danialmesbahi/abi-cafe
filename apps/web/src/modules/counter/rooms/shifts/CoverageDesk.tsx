@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { toFaDigits } from '@/lib/persian'
+import { Sheet } from '../kit'
 import { coveragePlan } from '@/modules/shifts/coverage'
 import type { ShiftBoard } from '@/modules/shifts/contract'
 import { acceptCoverageAction, coverageNeedAction } from './actions'
@@ -11,6 +13,7 @@ import s from './attendance.module.css'
 
 export function CoverageDesk({ board, since, readOnly }: { board: ShiftBoard; since: string; readOnly: boolean }) {
   const router = useRouter()
+  const [open,setOpen] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, transition] = useTransition()
   const [mask, setMask] = useState(127)
@@ -25,9 +28,11 @@ export function CoverageDesk({ board, since, readOnly }: { board: ShiftBoard; si
       catch { setMessage('ارتباط برقرار نشد. دفتر را تازه کن.') }
     })
   }
-  return <details className={s.panel}>
-    <summary>پوشش نقش‌ها و پیشنهاد چیدمان</summary>
+  return <>
+    <button type="button" onClick={()=>setOpen(true)}>پیشنهاد چیدمان</button>
+    {open && createPortal(<Sheet open title="پوشش نقش‌ها و پیشنهاد چیدمان" tone="night" onClose={()=>{if(!busy) setOpen(false)}}>
     <div className={s.form}>
+      <details open={!board.needs?.length}><summary>تنظیم نیروی لازم برای هر شیفت</summary>
       <p>برای هر بازه مشخص کن کافه چند نفر با چه عنوان کاری لازم دارد. عنوان همکار را در اتاق کارکنان تنظیم کن.</p>
       <form className={s.coverageForm} onSubmit={e => {
         e.preventDefault()
@@ -47,6 +52,7 @@ export function CoverageDesk({ board, since, readOnly }: { board: ShiftBoard; si
       {board.needs?.map(n => <div className={s.teamRow} key={n.id}><span>
         <b>{n.role} • {toFaDigits(n.count)} نفر</b><br />{toFaDigits(n.from)} تا {toFaDigits(n.until)} • {weekdays.filter((_, i) => n.weekdays & (1 << i)).join('، ')}
       </span><button disabled={disabled} onClick={() => change(() => coverageNeedAction(n.id), 'نیاز از برنامه برداشته شد.')}>برداشتن</button></div>)}
+      </details>
       {!!board.needs?.length && <>
         <h3>پیشنهاد همین {board.period === 'week' ? 'هفته' : 'روز'}</h3>
         {proposals.map(p => <p key={p.personId + p.start}>{board.people.find(m => m.id === p.personId)?.name} • {p.role} • {spanText(p.start, p.end)}</p>)}
@@ -59,5 +65,6 @@ export function CoverageDesk({ board, since, readOnly }: { board: ShiftBoard; si
       </>}
       <p role="status">{message}</p>
     </div>
-  </details>
+    </Sheet>, document.body)}
+  </>
 }

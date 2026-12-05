@@ -1,77 +1,167 @@
 import { Fragment, type ReactNode } from 'react'
-import type { ShiftBoard, Span } from '@/modules/shifts/contract'
-import { minutesIn, overlaps } from '@/modules/shifts/time'
-import { clock, dateLabel, dayWindow, duration, offset } from './timelineLogic'
-import counter from '../../components/counter.module.css'
-import styles from './shifts.module.css'
+import { toFaDigits } from '@/lib/persian'
+import { toJalali } from '@/lib/jalali'
+import type { ShiftBoard } from '@/modules/shifts/contract'
+import { overlaps } from '@/modules/shifts/time'
+import { clock, dateLabel, dayWindow } from './timelineLogic'
+import s from './planner.module.css'
 
-export const shortDate = (date: string) => new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(date + 'T12:00Z'))
+const short = new Intl.DateTimeFormat('fa-IR', { month: 'long', day: 'numeric', timeZone: 'UTC' })
 const weekday = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' })
-type Person = ShiftBoard['people'][number]
+export const shortDate = (date: string) => short.format(new Date(date + 'T12:00Z'))
+
 type Props = {
-  board: ShiftBoard; today: string; selected: string | null; person: Person; picker: ReactNode
-  select: (day: string, id: number) => void; choose: (id: number) => void; requests: () => void; children: ReactNode
+  board: ShiftBoard
+  today: string
+  selected: string | null
+  person: ShiftBoard['people'][number]
+  filter: number | null
+  setFilter: (id: number | null) => void
+  toolbar: ReactNode
+  actions: ReactNode
+  coverage: ReactNode
+  select: (day: string, id: number) => void
+  requests: () => void
+  children: ReactNode
 }
-
-function DayHours({ spans, day }: { spans: Span[]; day: string }) {
-  if (!spans.length) return <span className={styles.free}>روز آزاد</span>
-  const window = dayWindow(day)
-  let free = 0
-  return <>
-    {spans.map((s, i) => {
-      const gap = i && spans[i - 1].end < s.start
-      if (gap) free += minutesIn({start:spans[i - 1].end, end:s.start}, window)
-      return <span className={styles.hours} key={s.start}>
-        {gap ? <small>برگشت </small> : null}{s.start < window.start && <small>ادامه از دیشب </small>}
-        <bdi>{s.start < window.start ? '۰۰:۰۰' : clock(s.start)}</bdi> تا <bdi>{s.end >= window.end ? '۲۴:۰۰' : clock(s.end)}</bdi>
-      </span>
-    })}
-    {free > 0 && <small className={styles.breakSum}>فاصله {duration(free)} • جمع {duration(spans.reduce((n, s) => n + minutesIn(s, window), 0))}</small>}
-    <span className={styles.miniDay} aria-hidden="true">{spans.map(s => {
-      const start = Math.max(0, offset(day, s.start)), end = Math.min(1440, offset(day, s.end))
-      return <i key={s.start} style={{insetInlineStart:(start / 14.4) + '%', inlineSize:((end - start) / 14.4) + '%'}} />
-    })}</span>
-  </>
-}
-
-export function WeekBook({ board, today, selected, person, picker, select, choose, requests, children }: Props) {
-  const schedules = new Map<number, Span[]>()
-  for (const s of board.shifts) schedules.set(s.personId, [...(schedules.get(s.personId) ?? []), ...s.segments])
-  for (const spans of schedules.values()) spans.sort((a,b) => a.start.localeCompare(b.start))
-  const waiting = board.absences.filter(a => !a.rejection).length
-  return <section className={styles.weekBook} aria-label="دفتر هفته">
-    <header className={styles.weekHead}>
-      <h2>{board.canManage ? 'برنامه تیم' : 'برنامه من • ' + person.name}</h2>
-      <button className={counter.cBtn} onClick={requests}>درخواست‌ها{waiting ? ' (' + waiting.toLocaleString('fa-IR') + ')' : ''}</button>
-    </header>
-    {picker}
-    <div className={styles.weekColumns}><span>روز</span><div className={styles.staffColumns}>
-      {board.people.map(p => {
-        const total = duration(board.minutes.filter(m => m.personId === p.id).reduce((n,m) => n + m.minutes, 0))
-        return <div key={p.id} data-week-person={p.id} data-current={p.id === person.id}>
-          {board.canManage ? <button className={counter.cBtn} aria-pressed={p.id === person.id} onClick={() => choose(p.id)}>{p.name}</button> : <b>{p.name}</b>}
-          <small>جمع هفته {total}</small>
+export function WeekBook({
+  board,
+  today,
+  selected,
+  person,
+  filter,
+  setFilter,
+  toolbar,
+  actions,
+  coverage,
+  select,
+  requests,
+  children,
+}: Props) {
+  const visiblePeople = board.people.filter((p) => !filter || filter === p.id)
+  const waiting = board.absences.filter((a) => !a.rejection).length
+  return (
+    <section className={s.ledger} aria-label="دفتر هفته">
+      <header className={s.mast}>
+        <div className={s.mastTitle}>
+          <span className={s.calendarMark} aria-hidden="true">
+            {toFaDigits(toJalali(board.days[0]).jd)}
+          </span>
+          <div>
+            <h2>{board.canManage ? 'برنامه تیم' : 'برنامه من • ' + person.name}</h2>
+            {toolbar}
+          </div>
         </div>
+        <div className={s.actions}>{actions}</div>
+      </header>
+      <div className={s.filters}>
+        {board.canManage && (
+          <label>
+            نمایش برنامه{' '}
+            <select
+              value={filter ?? ''}
+              onChange={(e) => setFilter(e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">همه همکاران</option>
+              {board.people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className={s.filterActions}>
+          {coverage}
+          <button type="button" onClick={requests}>
+            درخواست‌ها <b>{toFaDigits(waiting)}</b>
+          </button>
+        </div>
+      </div>
+      {board.days.map((day) => {
+        const window = dayWindow(day)
+        const entries = visiblePeople.flatMap((p) => {
+          const spans = board.shifts
+            .filter((sh) => sh.personId === p.id)
+            .flatMap((sh) => sh.segments)
+            .filter((span) => overlaps(span, window))
+            .sort((a, b) => a.start.localeCompare(b.start))
+          const absences = board.absences.filter((a) => a.personId === p.id && !a.rejection && overlaps(a, window))
+          return spans.length || absences.length ? [{ p, spans, absences }] : []
+        })
+        const id = filter ?? entries[0]?.p.id ?? person.id
+        const times = (start: string, end: string) =>
+          (start < window.start ? '۰۰:۰۰' : clock(start)) + ' تا ' + (end >= window.end ? '۲۴:۰۰' : clock(end))
+        return (
+          <Fragment key={day}>
+            <div
+              className={s.agendaRow}
+              data-week-day={day}
+              data-today={today === day || undefined}
+              data-expanded={selected === day}
+            >
+              <button
+                className={s.dayStamp}
+                onClick={() => select(day, id)}
+                aria-expanded={selected === day}
+                aria-label={'برنامه ' + dateLabel(day)}
+              >
+                <b>{toFaDigits(toJalali(day).jd)}</b>
+                <span>{weekday.format(new Date(day + 'T12:00Z'))}</span>
+              </button>
+              <div className={s.events}>
+                {today === day && <span className={s.today}>امروز</span>}
+                {entries.map(({ p, spans, absences }) => (
+                  <button
+                    type="button"
+                    className={s.event}
+                    key={p.id}
+                    data-week-person={p.id}
+                    data-current={p.id === person.id}
+                    onClick={() => select(day, p.id)}
+                    aria-expanded={selected === day && person.id === p.id}
+                  >
+                    {board.canManage && <strong>{p.name}</strong>}
+                    {spans.map((span) => (
+                      <span key={span.start} className={s.shiftTime}>
+                        {times(span.start, span.end)}
+                      </span>
+                    ))}
+                    {absences.map((a) => (
+                      <span className={s.unavailable} key={a.id}>
+                        عدم حضور • {times(a.start, a.end)}
+                      </span>
+                    ))}
+                  </button>
+                ))}
+                {!entries.length && (
+                  <button
+                    className={s.emptyDay}
+                    data-week-person={id}
+                    data-current={id === person.id}
+                    onClick={() => select(day, id)}
+                  >
+                    شیفتی ثبت نشده
+                  </button>
+                )}
+              </div>
+              <button
+                className={s.disclose}
+                aria-label={(selected === day ? 'بستن' : 'جزئیات') + ' ' + dateLabel(day)}
+                aria-expanded={selected === day}
+                onClick={() => select(day, selected === day ? person.id : id)}
+              >
+                {selected === day ? '−' : '‹'}
+              </button>
+            </div>
+            {selected === day && (
+              <section className={s.detail} aria-label={'جزئیات ' + dateLabel(day)}>
+                {children}
+              </section>
+            )}
+          </Fragment>
+        )
       })}
-    </div><span /></div>
-    {board.days.map(day => {
-      const window = dayWindow(day)
-      return <Fragment key={day}>
-        <button type="button" className={styles.weekRow} data-week-day={day} aria-expanded={selected === day}
-          data-today={today === day || undefined} onClick={e => {
-            const cell = (e.target as Element).closest<HTMLElement>('[data-week-person]')
-            select(day, cell ? Number(cell.dataset.weekPerson) : person.id)
-          }}>
-          <span className={styles.dayName}><b>{weekday.format(new Date(day + 'T12:00Z'))}</b><small>{shortDate(day)}{today === day ? ' • امروز' : ''}</small></span>
-          <span className={styles.staffColumns}>{board.people.map(p => <span className={styles.cell} key={p.id}
-            data-week-person={p.id} data-current={p.id === person.id}>
-            <span className="sr-only">{p.name}، </span>
-            <DayHours day={day} spans={(schedules.get(p.id) ?? []).filter(s => overlaps(s, window))} />
-          </span>)}</span>
-          <span className={styles.chevron} aria-hidden="true">{selected === day ? '−' : '⌄'}</span>
-        </button>
-        {selected === day && <section className={styles.dayDetail} aria-label={'جزئیات ' + dateLabel(day)}>{children}</section>}
-      </Fragment>
-    })}
-  </section>
+    </section>
+  )
 }

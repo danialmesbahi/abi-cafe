@@ -1,0 +1,66 @@
+import { useState } from 'react'
+import { addMonths, fromJalali, jalaliMonthLength, JALALI_MONTHS, toJalali } from '@/lib/jalali'
+import { toFaDigits } from '@/lib/persian'
+import { dateLabel } from './timelineLogic'
+import s from './planner.module.css'
+
+export function WeekDatePicker({
+  day,
+  today,
+  todayLabel = 'رفتن به هفته جاری',
+  onPick,
+}: {
+  day: string
+  today: string
+  todayLabel?: string
+  onPick: (day: string) => void
+}) {
+  const [month, setMonth] = useState(() => toJalali(day))
+  const first = fromJalali({ ...month, jd: 1 })
+  const offset = (new Date(first + 'T12:00Z').getUTCDay() + 1) % 7
+  function move(delta: number) {
+    setMonth((m) => ({ ...addMonths(m.jy, m.jm, delta), jd: 1 }))
+  }
+  return (
+    <div className={s.picker}>
+      <div className={s.monthNav}>
+        <button type="button" onClick={() => move(-1)}>
+          ماه قبل
+        </button>
+        <strong aria-live="polite">
+          {JALALI_MONTHS[month.jm - 1]} {toFaDigits(month.jy)}
+        </strong>
+        <button type="button" onClick={() => move(1)}>
+          ماه بعد
+        </button>
+      </div>
+      <div className={s.monthGrid}>
+        {['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map((label) => (
+          <span key={label} aria-hidden="true">
+            {label}
+          </span>
+        ))}
+        {Array.from({ length: jalaliMonthLength(month.jy, month.jm) }, (_, i) => {
+          const date = fromJalali({ ...month, jd: i + 1 })
+          return (
+            <button
+              type="button"
+              key={date}
+              data-date={date}
+              style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
+              aria-label={dateLabel(date)}
+              aria-current={date === today ? 'date' : undefined}
+              data-chosen={date === day || undefined}
+              onClick={() => onPick(date)}
+            >
+              {toFaDigits(i + 1)}
+            </button>
+          )
+        })}
+      </div>
+      <button type="button" onClick={() => onPick(today)}>
+        {todayLabel}
+      </button>
+    </div>
+  )
+}

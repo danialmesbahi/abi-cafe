@@ -5,7 +5,7 @@ import { requireShiftRoom } from './data'
 import { AttendanceClock } from './AttendanceClock'
 import { AttendanceMonth } from './AttendanceMonth'
 
-type Params = { month?: string; person?: string; through?: string; queue?: string }
+type Params = { setup?: string; month?: string; person?: string; through?: string; queue?: string }
 
 export async function AttendanceDesk({
   view,
@@ -60,6 +60,7 @@ export async function AttendanceDesk({
       month={{ jy, jm, ...range, through: report.through }}
       plans={plans}
       queue={queue}
+      setupLocation={params.setup === 'location' && clock.canManage && !clock.readOnly}
       queuePage={queuePage}
     />
   )

@@ -3,6 +3,8 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import type { AttendanceResult, Entry } from '@/modules/shifts/attendance/contract'
+import { toFaDigits } from '@/lib/persian'
+import { onePosition } from './position'
 import { instant, validMinute } from '@/modules/shifts/time'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, local, weekdays, type Clock, type Plans } from './attendanceView'
@@ -37,6 +39,19 @@ export function AttendanceForms({
   const plan = plans.find((p) => p.effective <= effective)
   const row = editor.kind === 'review' ? editor.row : null
   const fence = editor.kind === 'fence' ? editor.site?.fence : null
+  const [center, setCenter] = useState({ latitude: String(fence?.latitude ?? ''), longitude: String(fence?.longitude ?? '') })
+  const [locating, setLocating] = useState(false)
+  const [positionHint, setPositionHint] = useState('')
+  async function locateCafe() {
+    setLocating(true)
+    setPositionHint('')
+    try {
+      const sample = await onePosition()
+      if (!sample) { setPositionHint('مکان دریافت نشد. دسترسی مکان را بررسی کن یا مختصات را وارد کن.'); return }
+      setCenter({latitude:String(sample.latitude), longitude:String(sample.longitude)})
+      setPositionHint('دقت مکان حدود ' + toFaDigits(Math.ceil(sample.accuracy)) + ' متر است. مرکز و شعاع را پیش از ذخیره بررسی کن.')
+    } finally { setLocating(false) }
+  }
   async function save(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
     if (lock.current) return
@@ -124,7 +139,7 @@ export function AttendanceForms({
       }
     >
       <form className={s.form} onSubmit={save}>
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy || locating}>
           {editor.kind === 'review' && row && (
             <>
               <p>ورود ثبت‌شده • {at(row.start)}</p>
@@ -232,6 +247,8 @@ export function AttendanceForms({
               </label>
               {enabled ? (
                 <>
+                  <button type="button" onClick={()=>void locateCafe()}>{locating ? 'در حال دریافت مکان…' : 'استفاده از مکان فعلی من در کافه'}</button>
+                  {positionHint && <p role="status">{positionHint}</p>}
                   <div className={s.pair}>
                     {(['latitude', 'longitude'] as const).map((key, i) => (
                       <label key={key}>
@@ -244,7 +261,8 @@ export function AttendanceForms({
                           min={i ? -180 : -90}
                           max={i ? 180 : 90}
                           name={key}
-                          defaultValue={fence?.[key]}
+                          value={center[key]}
+                          onChange={e => setCenter({...center,[key]:e.target.value})}
                         />
                       </label>
                     ))}

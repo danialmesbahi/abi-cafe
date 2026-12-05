@@ -34,8 +34,9 @@ const DOORS_ICON = (
 
 /** Your face behind the counter: your photo, or your initial on your tag's colour. */
 export function Avatar({ me, size = 36 }: { me: Me; size?: number }) {
-  return me.photo ? (
-    <img className={styles.dot} src={me.photo} alt="" width={size} height={size} style={{ width: size, height: size }} />
+  const [failed, setFailed] = useState<string | null>(null)
+  return me.photo && me.photo !== failed ? (
+    <img className={styles.dot} src={me.photo} onError={() => setFailed(me.photo ?? null)} alt="" width={size} height={size} style={{ width: size, height: size }} />
   ) : (
     <span className={styles.dot} style={{ background: me.ink, width: size, height: size }} aria-hidden="true">
       {me.name.trim().charAt(0)}

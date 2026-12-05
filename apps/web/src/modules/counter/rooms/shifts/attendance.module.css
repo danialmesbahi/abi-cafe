@@ -53,3 +53,17 @@
 .coverageForm fieldset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
 .coverageForm fieldset label { display: inline-flex; align-items: center; gap: .25rem; min-block-size: 44px; }
 .coverageForm input[type=checkbox] { inline-size: 1.25rem; min-block-size: 1.25rem; }
+.tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); inline-size:100%; gap:0; }
+.tabs a { text-align:center; }
+.timeNow { display:block; inline-size:fit-content; font:400 clamp(2.9rem,8vw,4rem)/1.2 var(--font-display); font-variant-numeric:tabular-nums; }
+.clockLabel { font-size:.82rem; }
+.body .clockState { font-size:1.45rem; margin-block:.4rem 1rem; }
+.pair { padding-block-start:.8rem; border-block-start:1px solid var(--abi-400); }
+.ticket .punch,.setupLink { inline-size:100%; text-align:center; }
+.setupLink { border-radius:10px; background:var(--abi-900); color:white; padding:.7rem; text-decoration:none; min-block-size:44px; }
+.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem 1rem; }
+.metrics dt { color:var(--c-text-2); font-size:.82rem; }
+.metrics dd { margin:0; font-weight:700; }
+.exceptions { border-block-start:1px solid var(--c-hair); }
+.codeTimer { inline-size:100%; accent-color:var(--abi-700); }
+@media(max-width:420px){.tabs a{padding-inline:.2rem;font-size:.8rem}}

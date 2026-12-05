@@ -65,12 +65,13 @@ export default async function ShiftPage({
     <>
       {header}
       {navigation}
-      {board.canManage && <CoverageDesk board={board} since={tehranMinute(new Date())} readOnly={counterModeNow('shifts') === 'readonly'} />}
       <ShiftRoom
         key={[day, board.period].join('/')}
+        coverage={board.canManage ? <CoverageDesk board={board} since={tehranMinute(new Date())} readOnly={counterModeNow('shifts') === 'readonly'} /> : null}
         board={board}
         day={day}
         today={today}
+        initialFilter={board.canManage && String(person.id) === params.person ? person.id : null}
         person={person}
         readOnly={counterModeNow('shifts') === 'readonly'}
       />

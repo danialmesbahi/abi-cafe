@@ -1,41 +1,17 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toFaDigits } from '@/lib/persian'
 import { Sheet } from '../kit'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
-import type { ClockInput, PositionSample } from '@/modules/shifts/attendance/contract'
+import type { ClockInput } from '@/modules/shifts/attendance/contract'
 import { at, dayLabel, elapsed, local, status, verdict, type Clock, type Person } from './attendanceView'
+import { onePosition } from './position'
 import { duration } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
 import s from './attendance.module.css'
-
-async function onePosition(): Promise<PositionSample> {
-  if (!navigator.geolocation) return null
-  return new Promise((resolve) => {
-    // A browser can leave the permission prompt open before its own timeout starts.
-    const timer = window.setTimeout(() => resolve(null), 8500)
-    function finish(value: PositionSample) {
-      window.clearTimeout(timer)
-      resolve(value)
-    }
-    try {
-      navigator.geolocation.getCurrentPosition(
-        ({ coords }) =>
-          finish({
-            latitude: coords.latitude,
-            longitude: coords.longitude,
-            accuracy: coords.accuracy,
-          }),
-        () => finish(null),
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 },
-      )
-    } catch {
-      finish(null)
-    }
-  })
-}
 
 export function AttendanceClock({
   clock: initialClock,
@@ -59,7 +35,8 @@ export function AttendanceClock({
       ? observed
       : initialClock
   const [intent, setIntent] = useState<Pick<ClockInput, 'kind' | 'expected'> | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [stage, setStage] = useState<'location' | 'saving' | null>(null)
+  const busy = stage !== null
   const lock = useRef(false)
   const [feedback, setFeedback] = useState('')
   const [code, setCode] = useState('')
@@ -89,20 +66,25 @@ export function AttendanceClock({
     .reverse()
   function choose(kind: ClockInput['kind']) {
     setError('')
+    setFeedback('')
     setCode('')
     setIntent({ kind, expected: clock.expected })
   }
   async function submit() {
     if (!intent || lock.current) return
     lock.current = true
-    setBusy(true)
+    setStage('location')
+    setError('')
+    let saved = false
     try {
       const position = await onePosition()
+      setStage('saving')
       const result = await stampAttendanceAction({ ...intent, position, code })
       if (!result.ok) {
         setError(result.error)
         return
       }
+      saved = true
       const row = result.data
       const out = intent.kind === 'out'
       setFeedback(
@@ -119,13 +101,19 @@ export function AttendanceClock({
     } finally {
       try {
         const fresh = await readClockAction()
-        if (fresh.ok) setObserved(fresh.data)
+        if (fresh.ok) {
+          setObserved(fresh.data)
+          if (!saved && (fresh.data.expected?.id !== intent.expected?.id || fresh.data.expected?.revision !== intent.expected?.revision)) {
+            setIntent(null)
+            setError('وضعیت کارت عوض شده است. آخرین رسید را بررسی کن.')
+          }
+        }
       } catch {
-        setError('وضعیت تازه ساعت در دسترس نیست. رسیدها را دوباره بررسی کن.')
+        if (!saved) setError('ارتباط برقرار نشد. قبل از تلاش دوباره، آخرین رسید را بررسی کن.')
       } finally {
-        setIntent(null)
+        if (saved) setIntent(null)
         lock.current = false
-        setBusy(false)
+        setStage(null)
         router.refresh()
       }
     }
@@ -144,38 +132,40 @@ export function AttendanceClock({
             <span>{dayLabel(today)}</span>
           </header>
           <div className={s.body}>
-            <p>{clock.open ? 'آخرین ورود • ' + at(clock.open.start) : 'ساعت ثبت به وقت تهران'}</p>
-            <h2>{clock.open ? 'در حال کار' : receipts.length ? 'آماده نوبت بعد' : 'آماده ورود'}</h2>
-            <p>کارکرد تأییدشده امروز • {elapsed(daily.workedMs)}</p>
-            <p>موظفی امروز • {daily.targetMinutes === null ? 'تعیین نشده' : duration(daily.targetMinutes)}</p>
+            <span className={s.clockLabel}>ساعت تهران</span>
+            <strong className={s.timeNow} dir="ltr">{toFaDigits(face.slice(11))}</strong>
+            <h2 className={s.clockState}>{clock.open ? 'در حال کار' : clock.readOnly ? 'ثبت حضور بسته است' : !clock.configured ? 'محل کافه تنظیم نشده' : 'آماده ثبت ورود'}</h2>
+            {clock.open && <p>آخرین ورود • {at(clock.open.start)}</p>}
+            <div className={s.pair}>
+              <div>کارکرد تأییدشده امروز<b>{elapsed(daily.workedMs)}</b></div>
+              <div>موظفی امروز<b>{daily.targetMinutes === null ? 'تعیین نشده' : duration(daily.targetMinutes)}</b></div>
+            </div>
           </div>
           <footer>
-            <span className={s.clockFace}>
-              ساعت سرور<b dir="ltr">{toFaDigits(face.slice(11))}</b>
-            </span>
-            {clock.readOnly ? (
-              <p>دفتر فقط خواندنی است.</p>
-            ) : (
-              <>
-                <button className={s.punch} disabled={busy} onClick={() => choose(clock.open ? 'out' : 'in')}>
-                  {clock.open ? 'ثبت خروج' : 'ثبت ورود'}
-                </button>
-                {clock.canRestart && <button onClick={() => choose('restart')}>خروج یادم رفت</button>}
-              </>
-            )}
+            {clock.readOnly ? <p>دفتر فقط خواندنی است.</p> : !clock.configured ? <>
+              <p>{clock.canManage ? 'برای شروع ثبت ورود و خروج، محدوده کافه را مشخص کن.' : 'مدیر باید محدوده کافه را مشخص کند تا ثبت حضور باز شود.'}</p>
+              {clock.canManage && <Link className={s.setupLink} href="/counter/shifts?view=month&setup=location">تنظیم محدوده کافه</Link>}
+            </> : <>
+              <p>کد روی صندوق را آماده کن و به گوشی اجازه دسترسی به مکان بده.</p>
+              <button className={s.punch} disabled={busy} onClick={() => choose(clock.open ? 'out' : 'in')}>
+                {clock.open ? 'ثبت خروج' : 'ثبت ورود'}
+              </button>
+              {clock.canRestart && <button onClick={() => choose('restart')}>خروج یادم رفت</button>}
+            </>}
           </footer>
         </section>
         <section className={s.panel}>
           <h2>رسیدهای امروز</h2>
           {clock.overdue && <p className={s.warn}>از ورودت بیش از ۱۶ ساعت گذشته است. نوبت به بررسی مدیر نیاز دارد.</p>}
+          <p className={s.message} role="status">{feedback}</p>
+          {error && !intent && <p role="alert">{error}</p>}
           {!receipts.length && <p>اولین ثبت امروزت اینجا می‌آید.</p>}
           {receipts.map((row) => (
             <AttendanceEntry key={row.id} row={row} />
           ))}
         </section>
       </div>
-      <p role="status">{feedback}</p>
-      {error && <p role="alert">{error}</p>}
+
       <Sheet
         open={!!intent}
         tone="night"
@@ -190,7 +180,7 @@ export function AttendanceClock({
           if (!lock.current) setIntent(null)
         }}
       >
-        <div className={s.form}>
+        <form className={s.form} onSubmit={e => {e.preventDefault(); void submit()}}>
           {intent?.kind === 'restart' && (
             <p>نوبت قبلی با ساعت خروج نامعلوم برای بررسی مدیر می‌ماند. یک ورود تازه با ساعت سرور ثبت می‌شود.</p>
           )}
@@ -200,14 +190,15 @@ export function AttendanceClock({
               : 'محل کافه هنوز تنظیم نشده است. از مدیر بخواه محدوده ثبت حضور را تعیین کند.'}
           </p>
           <label>کد شش‌رقمی روی نمایشگر صندوق
-            <input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6} value={code}
-              onChange={e => setCode(e.target.value)} />
+            <input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6} required pattern="[0-9۰-۹٠-٩]{6}" value={code}
+              onChange={e => {setCode(e.target.value); setError('')}} />
           </label>
-          <button className={s.primary} disabled={busy || !clock.configured || !/^[0-9۰-۹٠-٩]{6}$/.test(code)} onClick={() => void submit()}>
-            {busy ? 'در حال ثبت…' : 'اجازه مکان و ثبت ساعت'}
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" className={s.primary} disabled={busy || !clock.configured || !/^[0-9۰-۹٠-٩]{6}$/.test(code)}>
+            {busy ? (stage === 'location' ? 'در حال بررسی مکان…' : 'در حال ثبت ساعت…') : 'اجازه مکان و ثبت ساعت'}
           </button>
 
-        </div>
+        </form>
       </Sheet>
     </div>
   )

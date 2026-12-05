@@ -37,6 +37,7 @@ export function CashierDisplay() {
   return <section className={s.ticket} aria-label="نمایشگر صندوق">
     <header>کد حضور این دقیقه</header>
     <div className={s.body}>{code ? <><strong className={s.cashierDigits} dir="ltr">{toFaDigits(code)}</strong>
-      <p>اعتبار • {toFaDigits(seconds)} ثانیه</p></> : <p role="status">{message}</p>}</div>
+      <p>اعتبار • {toFaDigits(seconds)} ثانیه</p><progress className={s.codeTimer} max={60} value={seconds} aria-label="اعتبار باقی‌مانده کد" /></> : <p role="status">{message}</p>}</div>
+    <footer>هر همکار این کد را در «ثبت حضور من» وارد می‌کند. کد هر دقیقه عوض می‌شود.</footer>
   </section>
 }

@@ -55,48 +55,15 @@ nav.tools { justify-content: space-between; }
 .gapLabel { color: var(--c-text-2); border-block-end: 1px dashed var(--c-line); }
 .leader { position: absolute; inset-block-end: 0; border-inline-start: 1px solid var(--c-line-strong); pointer-events: none; }
 
-.weekBook { border: 1px solid var(--c-line); border-radius: 16px; overflow: clip; background: var(--c-item); }
-.weekHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; padding: .8rem 1rem; border-block-end: 1px solid var(--c-line); }
-.weekHead h2 { margin: 0; font: 400 clamp(1.4rem, 3vw, 2rem) var(--font-display); }
-.weekBook .weekRow { display: grid; grid-template-columns: minmax(5.5rem, .8fr) 2.4fr minmax(3rem, .7fr) 1rem; align-items: center; gap: .55rem; inline-size: 100%; min-block-size: 56px; border: 0; border-block-end: 1px solid var(--c-hair); border-radius: 0; background: transparent; padding: .5rem 1rem; text-align: start; }
-.weekRow[data-today=true] { border-inline-start: 3px solid var(--gold); }
-.weekBook .weekRow[aria-expanded=true] { background: var(--night-up); }
-.dayName b { display: block; }
-.free, .chevron { color: var(--c-text-2); }
-.dayDetail { display: grid; gap: .55rem; padding: .5rem; background: var(--night); }
-@media (max-width: 600px) {
-  .weekBook .weekRow { grid-template-columns: 4.5rem minmax(0, 1fr) .8rem; gap: .35rem; padding-inline: .65rem; }
-  .dayName { font-size: .85rem; }
-  .dayDetail { padding: .35rem; }
-}
-
 .people summary { cursor: pointer; min-block-size: 44px; align-content: center; color: var(--c-label); }
 .people summary b { color: var(--cream); margin-inline-start: .5rem; }
 .people details[open] summary { margin-block-end: .4rem; }
 
 .dateKey { display: inline-flex; gap: .5rem; align-items: center; background: none; border: 0; padding: 0; color: var(--cream); cursor: pointer; min-block-size: 44px; font: 400 clamp(1.35rem, 2.8vw, 1.95rem) var(--font-display); }
-.weekHead h2 { font: 800 1.05rem var(--font-text), sans-serif; }
-.weekBook .weekRow, .weekColumns { grid-template-columns: 5.4rem minmax(0,1fr) 1rem; gap: .65rem; }
-.weekBook .weekRow { font: inherit; color: var(--cream); cursor: pointer; }
-.weekColumns { display: grid; align-items: center; background: var(--c-panel); border-block-end: 1px solid var(--c-line); font-size: .84rem; padding: .35rem 1rem; }
-.staffColumns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .4rem; }
-.cell { min-inline-size: 0; display: grid; align-content: center; gap: .12rem; border-inline-start: 1px solid var(--c-line); padding-inline-start: .55rem; }
-.cell .hours { display: block; font-variant-numeric: tabular-nums; font-size: .86rem; font-weight: 750; }
-.hours small { display: inline; }
-.cell .breakSum { font-size: .72rem; color: var(--lit-saffron); }
-.miniDay { display: block; position: relative; max-inline-size: 9rem; block-size: 3px; border-radius: 2px; background: var(--c-line); margin-block: .2rem; }
-.miniDay i { position: absolute; block-size: 100%; background: var(--lit-sky); }
-.weekPicker { display: none; }
-.teamLanes .lane { border-block-start: 1px solid var(--c-hair); padding-block-start: .6rem; }
 .chartLabel { font: inherit; cursor: pointer; border: 1px solid var(--c-line); border-radius: 9px; }
 .editor input, .editor textarea { min-inline-size: 0; max-inline-size: 100%; }
 .tools > button, .editor button { white-space: normal; overflow-wrap: anywhere; }
-@media (max-width: 700px) {
-  .weekBook .weekRow, .weekColumns { grid-template-columns: 4.6rem minmax(0,1fr) .75rem; gap: .4rem; padding-inline: .65rem; }
-  .weekPicker { display: block; }
-  .weekPicker .people { background: transparent; border: 0; padding-block: .15rem; }
-  .weekPicker + .weekColumns { display: none; }
-  .staffColumns [data-current=false], .teamLanes { display: none; }
-  .weekHead { padding: .5rem .65rem; }
-  .weekHead h2 { font-size: 1rem; }
-}
+
+.dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+.dates > div { display:grid; align-content:start; gap:.35rem; min-inline-size:0; }
+.dates button { inline-size:100%; min-block-size:44px; gap:.4rem; }

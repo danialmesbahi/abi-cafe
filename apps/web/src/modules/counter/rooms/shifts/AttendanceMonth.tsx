@@ -31,17 +31,30 @@ type Props = {
   plans: Plans
   month: { jy: number; jm: number; start: string; end: string; through: string }
   queue: Queue
+  setupLocation: boolean
   queuePage: number
 }
 
-export function AttendanceMonth({ today, clock, person, people, plans, month, queue, queuePage }: Props) {
+export function AttendanceMonth({ today, clock, person, people, plans, month, queue, queuePage, setupLocation }: Props) {
   const router = useRouter()
-  const [editor, setEditor] = useState<Editor | null>(null)
+  const [editor, setEditor] = useState<Editor | null>(() => setupLocation ? {kind:'fence',site:clock.site} : null)
+  const [dayFilter,setDayFilter] = useState('all')
   const [notice, setNotice] = useState('')
   const [refreshing, startRefresh] = useTransition()
   const manage = clock.canManage && !clock.readOnly && !refreshing
   const headline = monthBalance(person, month, today)
   const monthName = JALALI_MONTHS[month.jm - 1] + ' ' + toFaDigits(month.jy)
+  const visibleDays = person.daily.slice().reverse().map(day => {
+    const start = instant(day.day + 'T00:00')
+    const end = instant(moveDay(day.day, 1) + 'T00:00')
+    const rows = person.entries.filter(e => Date.parse(e.start) < end && (e.end ? Date.parse(e.end) > start : Date.parse(e.start) >= start))
+    return {day,rows}
+  }).filter(({day,rows}) => {
+    if (dayFilter === 'recorded') return rows.some(row => row.status !== 'void')
+    if (dayFilter === 'late') return day.shifts.some(part => (part.arrivalMs ?? 0) > 0)
+    if (dayFilter === 'early') return day.shifts.some(part => (part.departureMs ?? 0) < 0)
+    return true
+  })
   function href(delta = 0, member = person.id, through = month.through, page = queuePage) {
     const { jy, jm } = addMonths(month.jy, month.jm, delta)
     const query = new URLSearchParams({
@@ -117,35 +130,28 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
             <span>{monthName}</span>
           </header>
           <div className={s.body}>
-            <h2>
-              <span className={s.balancePeriod}>{headline.period}</span>{' '}
-              {headline.amount}
-            </h2>
-            <div className={s.pair}>
-              <div>
-                کارکرد تأییدشده<b>{elapsed(person.workedMs)}</b>
-              </div>
-              <div>
-                موظفی معلوم<b>{person.balanceMs === null ? 'تعیین نشده' : duration(person.targetMinutes)}</b>
-              </div>
-            </div>
+            <h2><span className={s.balancePeriod}>کارکرد تأییدشده تا {dayLabel(month.through)}</span>{elapsed(person.workedMs)}</h2>
+            <p>موظفی دوره • {person.balanceMs === null ? 'تعیین نشده' : duration(person.targetMinutes)}</p>
+            <p>{headline.period} • {headline.amount}</p>
           </div>
-          <footer>
-            {person.missingPlanDays > 0
-              ? 'گزارش ناقص • ' + toFaDigits(person.missingPlanDays) + ' روز بدون موظفی'
-              : 'موظفی همه روزهای دوره مشخص است.'}
-          </footer>
+          <footer>{person.missingPlanDays > 0
+              ? toFaDigits(person.missingPlanDays) + ' روز این دوره هنوز موظفی ندارد.'
+              : 'موظفی همه روزهای دوره مشخص است.'}</footer>
         </section>
         <section className={s.panel}>
           <h2>کارکرد این ماه</h2>
-          <p>جمع اضافه‌کاری روزها • {elapsed(person.overtimeMs)}</p>
-          <p>جمع کسری روزها • {elapsed(person.shortageMs)}</p>
-          <p>تأخیر ورود • {elapsed(person.deviations.lateIn)} • ورود زودتر • {elapsed(person.deviations.earlyIn)}</p>
-          <p>خروج زودتر • {elapsed(person.deviations.earlyOut)} • ماندن بعد از شیفت • {elapsed(person.deviations.lateOut)}</p>
-          <p>بازه پایان‌یافته بدون حضور تأییدشده • {toFaDigits(person.deviations.withoutRecord)}</p>
-          <p>نوبت در انتظار بررسی • {toFaDigits(person.pendingCount)}</p>
-          <p>ورود بی‌خروج • {toFaDigits(person.incompleteCount)}</p>
-          <p>فقط نوبت تأییدشده در مانده حساب می‌شود.</p>
+          <dl className={s.metrics}>
+            {([
+              ['اضافه‌کاری', elapsed(person.overtimeMs)], ['کسری کار', elapsed(person.shortageMs)],
+              ['تأخیر ورود', elapsed(person.deviations.lateIn)], ['ورود زودتر', elapsed(person.deviations.earlyIn)],
+              ['خروج زودتر', elapsed(person.deviations.earlyOut)], ['ماندن بعد از شیفت', elapsed(person.deviations.lateOut)]
+            ] as const).map(([name,value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+          </dl>
+          <details className={s.exceptions}><summary>وضعیت ثبت‌ها</summary>
+            <p>بازه پایان‌یافته بدون حضور تأییدشده • {toFaDigits(person.deviations.withoutRecord)}</p>
+            <p>نوبت در انتظار بررسی • {toFaDigits(person.pendingCount)}</p>
+            <p>ورود بی‌خروج • {toFaDigits(person.incompleteCount)}</p>
+          </details>
           {manage && (
             <div className={s.controls}>
               <button onClick={() => setEditor({ kind: 'plan', id: person.id, name: person.name, plans })}>
@@ -195,15 +201,12 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
       </section>
       <section className={s.panel}>
         <h2>ریز کارکرد روزانه</h2>
-        {person.daily
-          .slice()
-          .reverse()
-          .map((d) => {
-            const start = instant(d.day + 'T00:00'),
-              end = instant(moveDay(d.day, 1) + 'T00:00')
-            const rows = person.entries.filter(
-              (e) => Date.parse(e.start) < end && (e.end ? Date.parse(e.end) > start : Date.parse(e.start) >= start),
-            )
+        <div className={s.filters}><label>نمایش روزها<select value={dayFilter} onChange={e=>setDayFilter(e.target.value)}>
+          <option value="all">همه روزها</option><option value="recorded">دارای ثبت حضور</option>
+          <option value="late">با تأخیر ورود</option><option value="early">با خروج زودتر</option>
+        </select></label></div>
+        {!visibleDays.length && <p>روزی با این وضعیت در بازه انتخابی نیست.</p>}
+        {visibleDays.map(({day:d,rows}) => {
             return (
               <details className={s.day} key={person.id + '-' + d.day}>
                 <summary>

@@ -27,7 +27,7 @@ export function current(doc: Revision | undefined, ref: Revision) {
 type Tx = PostgresAdapter['sessions'][string]['db']
 type Options = { req: PayloadRequest; user: User; overrideAccess: false; depth: 0 }
 export type ScheduleStore = { payload: Payload; tx: Tx; options: Options }
-type Locks = { personId: number; shiftId?: number; allowInactive?: boolean }
+type Locks = { personId: number; additionalPeople?: number[]; shiftId?: number; allowInactive?: boolean }
 
 export async function inSchedule<T>(staff: Staff, manage: boolean, lock: Locks | null,
   work: (store: ScheduleStore) => Promise<T>): Promise<T> {
@@ -41,7 +41,7 @@ export async function inSchedule<T>(staff: Staff, manage: boolean, lock: Locks |
     const tx = req.transactionID && (payload.db as Pick<PostgresAdapter, 'sessions'>).sessions[await req.transactionID]?.db
     if (!tx) throw Error('ثبت برنامه در دسترس نیست.')
     if (lock) {
-      const ids = new Set([checkedId(staff.id), checkedId(lock.personId)])
+      const ids = new Set([checkedId(staff.id), checkedId(lock.personId), ...(lock.additionalPeople ?? []).map(checkedId)])
       if (lock.shiftId !== undefined) {
         // A reassignment must also lock the previous person's calendar. Re-read the
         // revision after the locks in case another planner moved it in the meantime.

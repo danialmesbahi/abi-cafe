@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { dateLabel } from './timelineLogic'
-import type { CalendarEntry } from './calendarLayout'
+import { calendarGroups, type CalendarEntry } from './calendarLayout'
 import s from './planner.module.css'
 
 export const hourText = (minute: number) => toFaDigits(String(Math.floor(minute / 60)).padStart(2,'0') + ':' + String(minute % 60).padStart(2,'0'))
 
 type Props = {
+  member?: string
   date: string
   entries: CalendarEntry[]
   manage: boolean
@@ -14,6 +15,7 @@ type Props = {
   now: number | null
   pick: ((start: number, end: number) => void) | null
   edit: (entry: CalendarEntry) => void
+  inspectGroup: (entry: CalendarEntry) => void
   beginMove: (entry: CalendarEntry, minute: number) => void
   moving: () => boolean
   onMove: (minute: number, confirm: boolean) => void
@@ -21,10 +23,11 @@ type Props = {
   target: { start:number; end:number } | null
 }
 
-export function CalendarColumn({ date, entries, manage, selected, now, pick, edit, beginMove, moving, onMove, endMove, target }: Props) {
+export function CalendarColumn({ member, date, entries, manage, selected, now, pick, edit, inspectGroup, beginMove, moving, onMove, endMove, target }: Props) {
   const column = useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [selection, setSelection] = useState<[number,number] | null>(null)
+  const pendingRange = useRef<[number,number] | null>(null)
   const anchor = useRef<{ minute: number; pointer: number } | null>(null)
   function slot(y: number) {
     const rect = column.current!.getBoundingClientRect()
@@ -38,10 +41,11 @@ export function CalendarColumn({ date, entries, manage, selected, now, pick, edi
   const preview = target ? [target.start,target.end] : selection
   return <div ref={column} className={s.column}
     onDragOver={e => { if (moving()) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; onMove(slot(e.clientY),false) } }}
-    onDrop={e => { if (moving()) { e.preventDefault(); onMove(slot(e.clientY),true) } }} data-agenda-day={date} data-selected={selected || undefined}>
-    {pick && <button type="button" className={s.surface} aria-label={command + ' در ' + dateLabel(date)}
+    onDrop={e => { if (moving()) { e.preventDefault(); onMove(slot(e.clientY),true) } }} data-agenda-day={date} data-calendar-member={member} data-selected={selected || undefined}>
+    {pick && <button type="button" className={s.surface} aria-label={command + (member ? ' برای '+member : '') + ' در ' + dateLabel(date)}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return
+        pendingRange.current = null
         const minute = slot(e.clientY)
         anchor.current = { minute, pointer:e.pointerId }
         if (e.pointerType !== 'touch') {
@@ -58,9 +62,8 @@ export function CalendarColumn({ date, entries, manage, selected, now, pick, edi
       onPointerUp={e => {
         if (anchor.current?.pointer !== e.pointerId) return
         const from = anchor.current.minute
-        const limits = range(from, e.pointerType === 'touch' ? from : slot(e.clientY))
+        pendingRange.current = range(from, e.pointerType === 'touch' ? from : slot(e.clientY))
         clear(); setCursor(null)
-        pick(...limits)
       }}
       onPointerCancel={clear} onLostPointerCapture={clear} onPointerLeave={() => setCursor(null)}
       onBlur={() => setCursor(null)}
@@ -80,16 +83,40 @@ export function CalendarColumn({ date, entries, manage, selected, now, pick, edi
           pick(...range(cursor,cursor)); setCursor(null)
         }
       }}
-      onClick={e => { if (e.detail === 0) pick(480,540) }} />}
+      onClick={e => {
+        // Opening on pointerup lets a touch's following native click land inside the new dialog.
+        const limits = e.detail === 0 ? range(480,480) : pendingRange.current
+        pendingRange.current = null
+        if (limits) pick(...limits)
+      }} />}
     {cursor !== null && !preview && <span className={s.cursor} style={{insetBlockStart:cursor/14.4+'%'}}>＋ {hourText(cursor)}</span>}
-    {entries.map(entry => {
+    {calendarGroups(entries).map(group => {
+      const entry = group.entries[0]
+      if (group.entries.length > 1) {
+        const count = new Set(group.entries.map(item => item.draft.personId)).size
+        const label = 'برنامه ' + toFaDigits(count) + ' نفر'
+        const uniqueNames = [...new Set(group.entries.map(item => item.name))]
+        const hasAbsence = group.entries.some(item => item.draft.kind === 'absence')
+        return <button type="button" key={'group-'+entry.key} className={s.groupEvent}
+          style={{insetBlockStart:group.start/14.4+'%',blockSize:(group.end-group.start)/14.4+'%'}}
+          aria-label={label + '، ' + uniqueNames.join('، ') + '، دیدن ساعت هر نفر'}
+          onClick={() => inspectGroup(entry)}>
+          <b>{label} ‹</b>
+          {group.end - group.start >= 180 ? group.entries.slice(0,4).map(item =>
+            <span key={item.key} className={s.groupLine}>
+              <strong>{item.name}</strong>
+              <span>{hourText(item.start)} تا {hourText(item.end)}{item.draft.kind === 'absence' && ' • عدم حضور'}</span>
+            </span>) : <small>{uniqueNames.join('، ')}</small>}
+          {hasAbsence && <small>{group.entries.some(item => item.conflict) ? 'تداخل شیفت و عدم حضور' : 'شامل عدم حضور'}</small>}
+        </button>
+      }
       const away = entry.draft.kind === 'absence'
       const action = away ? 'عدم حضور' : manage && pick ? 'ویرایش' : 'جزئیات'
       const when = hourText(entry.start) + ' تا ' + hourText(entry.end)
       return <button type="button" key={entry.key} className={s.event} data-away={away || undefined}
         data-short={entry.end-entry.start<55 || undefined}
         style={{ insetBlockStart: entry.start/14.4+'%', blockSize:(entry.end-entry.start)/14.4+'%',
-          insetInlineStart:entry.lane/entry.lanes*100+'%', inlineSize:'calc('+100/entry.lanes+'% - 3px)' }}
+          insetInlineStart:0, inlineSize:'calc(100% - 3px)' }}
         aria-label={[entry.name,when,action,entry.conflict && 'تداخل'].filter(Boolean).join('، ')}
         draggable={!away && manage && !!pick}
         onDragStart={e => {

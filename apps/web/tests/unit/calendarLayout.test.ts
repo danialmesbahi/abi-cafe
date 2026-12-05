@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
-import { calendarDay } from '../../src/modules/counter/rooms/shifts/calendarLayout'
+import { calendarDay, calendarGroups } from '../../src/modules/counter/rooms/shifts/calendarLayout'
 import type { ShiftBoard } from '../../src/modules/shifts/contract'
 
-test('the calendar clips overnight work and gives overlapping events separate lanes', () => {
+test('the calendar clips overnight work and groups overlapping times and identifies individual conflicts', () => {
   const day = '2026-12-05'
   const span = (from: string, to: string) => ({ start: day+'T'+from, end: day+'T'+to })
   const board: ShiftBoard = {
@@ -17,8 +17,8 @@ test('the calendar clips overnight work and gives overlapping events separate la
   const [carry,other,away,last] = calendarDay(board,day,null)
   expect([carry.start,carry.end,carry.conflict]).toEqual([0,120,true])
   expect([other.conflict,away.conflict]).toEqual([false,true])
-  expect([carry.lanes,other.lanes,away.lanes]).toEqual([3,3,3])
-  expect(new Set([carry.lane,other.lane,away.lane]).size).toBe(3)
-  expect([last.lane,last.lanes,last.part]).toEqual([0,1,1])
-  expect(calendarDay(board,day,1).map(e=>e.lanes)).toEqual([2,2])
+  const groups = calendarGroups([carry,other,away,last])
+  expect(groups.map(g=>[g.start,g.end,g.entries.length])).toEqual([[0,180,3],[210,240,1]])
+  expect(calendarGroups(calendarDay(board,day,1))[0].entries).toEqual([carry,away])
+  expect(calendarGroups([carry,{...other,start:carry.end}])).toHaveLength(2)
 })

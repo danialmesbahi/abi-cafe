@@ -6,6 +6,7 @@ import { minutesIn, moveDay } from '@/modules/shifts/time'
 export type Kind = 'shift' | 'absence'
 export type Draft = {
   kind: Kind
+  memberIds?: number[]
   personId?: number
   segments: Span[]
   reason: string

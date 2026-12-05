@@ -13,7 +13,7 @@ import { actor } from '@/modules/counter/rooms/server'
 import { deleteShiftAction, saveAbsenceAction, saveShiftAction, deleteAbsenceAction } from '@/modules/counter/rooms/shifts/actions'
 import type { ShiftResult, Span } from '@/modules/shifts/contract'
 import { shiftBoard } from '@/modules/shifts/store'
-import { saveShift, saveAbsence } from '@/modules/shifts/write'
+import { createTeamShifts, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
 import { requireShiftTestDatabase } from './environment'
 import { down, up } from '@/migrations/20261203_141509_v40_staff_shifts'
 
@@ -266,4 +266,19 @@ it('uses job titles and absences to propose a week, and applies only the reviewe
   expect(revised.gaps).toEqual([{role:'باریستا',start:day+'T10:00',end:day+'T11:00',count:1}])
   await acceptPlan(planner,day,'day',since,revised.proposals)
   expect(coveragePlan(await shiftBoard(planner,day,'day'),since).proposals).toHaveLength(0)
+})
+
+it('rolls back all team assignments on a busy calendar and preserves group edits on stale undo', async () => {
+  const day = '2090-09-01'
+  const morning = [span('08:00','12:00',day)]
+  const evening = [span('16:00','19:00',day)]
+  const ids = [alice.id,bob.id]
+  saved(await saveShift(planner,{personId:bob.id,segments:morning}))
+  await expect(createTeamShifts(planner,ids,morning)).rejects.toThrow(bob.name)
+  expect((await shiftBoard(alice,day,'day')).shifts).toHaveLength(0)
+  const refs = await createTeamShifts(planner,ids,evening)
+  saved(await saveShift(planner,{personId:bob.id,existing:refs[1],segments:[span('16:00','20:00',day)]}))
+  await expect(undoTeamShifts(planner,refs)).rejects.toThrow()
+  expect((await shiftBoard(alice,day,'day')).shifts.map(s=>s.id)).toEqual([refs[0].id])
+  expect((await shiftBoard(bob,day,'day')).shifts).toHaveLength(2)
 })

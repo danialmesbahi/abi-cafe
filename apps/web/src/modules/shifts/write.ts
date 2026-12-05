@@ -1,9 +1,10 @@
 import 'server-only'
+import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 import type { Staff } from '@/modules/counter/session'
 import { SHIFT_REASON_MAX, type AbsenceInput, type Revision, type ShiftInput, type ShiftResult } from './contract'
 import { checkedSpan, overlaps, shiftSegments, tehranMinute } from './time'
-import { absenceView, checkedId, checkRevision, current, inSchedule, inWindow } from './store'
+import { absenceView, checkedId, checkRevision, current, inSchedule, inWindow, type ScheduleStore } from './store'
 
 function reason(value: string) {
   const text = typeof value === 'string' && value.trim()
@@ -20,8 +21,13 @@ export async function saveShift(staff: Staff, input: ShiftInput): Promise<ShiftR
     if (ref) throw Error('رونوشت باید به عنوان شیفت تازه ثبت شود.')
   }
   const segments = shiftSegments(input.segments)
-  const envelope = { start: segments[0].start, end: segments[segments.length-1].end }
-  return inSchedule(staff, true, { personId, shiftId: ref?.id ?? input.copyFrom?.id }, async ({ payload, options }) => {
+  return inSchedule(staff, true, { personId, shiftId: ref?.id ?? input.copyFrom?.id }, store =>
+    writeShift(store, input, segments))
+}
+
+async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput, segments: ShiftInput['segments']): Promise<ShiftResult> {
+    const { personId, existing: ref } = input
+    const envelope = { start: segments[0].start, end: segments[segments.length-1].end }
     if (ref) current(await payload.findByID({ ...options, collection: 'staff-shifts', id: ref.id }), ref)
     if (input.copyFrom) {
       const source = await payload.findByID({ ...options, collection: 'staff-shifts', id: input.copyFrom.id, disableErrors: true })
@@ -58,6 +64,44 @@ export async function saveShift(staff: Staff, input: ShiftInput): Promise<ShiftR
       } })
     }
     return { ok: true, id: saved.id }
+}
+
+export type CreatedShift = Revision & { personId: number }
+
+export async function createTeamShifts(staff: Staff, people: number[], times: ShiftInput['segments']) {
+  if (!Array.isArray(people) || people.length < 2) throw Error('همکاران شیفت را انتخاب کن.')
+  const ids = [...new Set(people.map(checkedId))]
+  if (ids.length !== people.length) throw Error('هر همکار را یک بار انتخاب کن.')
+  const segments = shiftSegments(times)
+  return inSchedule(staff, true, { personId: ids[0], additionalPeople: ids.slice(1) }, async store => {
+    const names = await store.tx.execute<{ id:number; name:string }>(sql`SELECT id,name FROM users WHERE id IN (${sql.join(ids.map(id => sql`${id}`),sql`, `)})`)
+    const roster = new Map(names.rows.map(row => [row.id,row.name]))
+    const saved: CreatedShift[] = []
+    for (const personId of ids) {
+      try {
+        const result = await writeShift(store, { personId, segments }, segments)
+        if (!result.ok) throw Error(result.conflicts?.length ? 'در این ساعت عدم حضور دارد.' : result.error)
+        saved.push({ personId, id: result.id, revision: 1 })
+      } catch (err) {
+        // Throw so earlier inserts in the same request roll back.
+        throw Error(roster.get(personId) + ' • ' + (err instanceof Error ? err.message : 'شیفت ثبت نشد.'))
+      }
+    }
+    return saved
+  })
+}
+
+export async function undoTeamShifts(staff: Staff, rows: CreatedShift[]) {
+  if (!Array.isArray(rows) || !rows.length) throw Error('شیفتی برای بازگرداندن انتخاب نشده است.')
+  rows.forEach(checkRevision)
+  const ids = rows.map(row => checkedId(row.personId))
+  await inSchedule(staff, true, { personId: ids[0], additionalPeople: ids.slice(1) }, async ({payload,options}) => {
+    for (const row of rows) {
+      const saved = await payload.findByID({ ...options, collection:'staff-shifts', id:row.id })
+      current(saved,row)
+      if (saved.person !== row.personId) throw Error('همکار این شیفت تغییر کرده است.')
+      await payload.delete({ ...options, collection:'staff-shifts', id:row.id })
+    }
   })
 }
 

@@ -467,12 +467,12 @@ test('the staff and manager can add time directly from the week header', async (
   await expect(page.locator('[data-agenda-day="' + day + '"]')).toContainText('همکار آزمایشی')
   await page.getByRole('button',{name:'افزودن شیفت',exact:true}).click()
   await expect(dialog.getByRole('button',{name:'انتخاب روز آغاز'})).toHaveAttribute('data-selected-date',day)
-  await dialog.getByRole('button',{name:/همکار این شیفت/}).click()
-  await page.getByRole('option',{name:'همکار آزمایشی'}).click()
+  await dialog.getByRole('checkbox',{name:'همکار آزمایشی',exact:true}).check()
   await setTime(dialog, 'آغاز', day + 'T14:00')
   await setTime(dialog, 'پایان', day + 'T18:00')
   await dialog.getByRole('button',{name:/^ثبت (شیفت|عدم حضور)$/}).click()
   await expect(dialog).toBeHidden()
+  await selectMember(page)
   await expect(page.locator('[data-agenda-day="' + day + '"]')).toContainText('۱۴:۰۰ تا ۱۸:۰۰')
   await expect(page.locator('[data-agenda-day="' + day + '"]').getByRole('button',{name:/همکار آزمایشی.*ویرایش/})).toBeVisible()
 })
@@ -520,4 +520,36 @@ test('select time on the calendar and confirm a moved shift', async ({page},info
   await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
   await expect(dest.getByRole('button',{name:/۱۱:۰۰.*ویرایش/})).toBeVisible()
   await expect(event).toHaveCount(0)
+})
+
+test('schedule a shared time, undo the group and inspect individual day columns', async ({page}, info) => {
+  const day = caseDay(info.project.name, 11)
+  const names = ['همکار آزمایشی','برنامه‌ریز آزمایشی','صندوق آزمایشی']
+  await login(page,'shift-planner')
+  await page.goto('/counter/shifts?day=' + day)
+  const dialog = page.getByRole('dialog')
+  async function assign() {
+    await page.getByRole('button',{name:'افزودن شیفت',exact:true}).click()
+    await setTime(dialog,'آغاز',day+'T10:00')
+    await setTime(dialog,'پایان',day+'T14:00')
+    for (const name of names) await dialog.getByRole('checkbox',{name,exact:true}).check()
+    await dialog.getByRole('button',{name:'ثبت شیفت برای ۳ نفر'}).click()
+    await expect(dialog).toBeHidden()
+  }
+  const group = page.locator('[data-agenda-day="'+day+'"]').getByRole('button',{name:/برنامه ۳ نفر/})
+  await assign()
+  await expect(group).toBeVisible()
+  await page.getByRole('button',{name:'برگردون'}).click()
+  await expect(group).toHaveCount(0)
+  await assign()
+  await group.click()
+  for (const name of names) {
+    const row = dialog.locator('article').filter({has:page.getByText(name,{exact:true})})
+    await expect(row).toContainText('۱۰:۰۰')
+    await expect(row).toContainText('۱۴:۰۰')
+  }
+  await dialog.getByRole('button',{name:'دیدن برنامه به تفکیک همکار'}).click()
+  for (const name of names) {
+    await expect(page.locator('[data-calendar-member="'+name+'"]').getByRole('button',{name:/ویرایش/})).toHaveCount(1)
+  }
 })

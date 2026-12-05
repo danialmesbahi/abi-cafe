@@ -83,3 +83,19 @@
 .monthGrid button { padding:.1rem; }
 .monthGrid button[aria-current] { border-color:var(--lit-sky); }
 .monthGrid button[data-chosen] { background:var(--lit-sky); color:var(--abi-950); }
+
+.groupEvent { position:absolute; inset-inline:0 3px; border:0; border-inline-start:4px double var(--abi-700); border-radius:7px; display:flex; flex-direction:column; gap:.22rem; padding:.35rem; min-block-size:8px; overflow:hidden; font:inherit; text-align:start; color:var(--abi-950); background:var(--lit-sky); cursor:pointer; }
+.groupEvent b,.groupEvent span,.groupEvent small { overflow-wrap:anywhere; }
+.groupEvent b { font-size:.85rem; }.groupEvent span { font-size:.75rem; }.calendar .groupEvent small { color:var(--abi-900); font-size:.78rem; }
+.groupEvent:hover,.groupEvent:focus-visible { outline:2px solid var(--cream); outline-offset:-2px; }
+.roster { display:grid; gap:.65rem; }.roster article { background:var(--c-item); border:1px solid var(--c-line); padding:.8rem; border-radius:12px; }
+.roster header,.roster article > div { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
+.roster strong,.roster p { overflow-wrap:anywhere; }.roster p { margin:.35rem 0 .65rem; }.roster small { color:var(--c-label); }
+
+.viewport[data-team-day=true] .canvas { min-inline-size:max(100%,calc(var(--gutter) + var(--days) * 9rem)); }
+.dayTitle { padding:.3rem; align-content:center; overflow-wrap:anywhere; }
+.dayTitle small { font-size:.74rem; color:var(--c-label); font-weight:400; }
+
+.groupEvent .groupLine { display:grid; flex:none; inline-size:100%; padding-block:.2rem; border-block-start:1px solid currentColor; }
+.groupLine strong { font-size:.8rem; line-height:1.5; }
+.groupLine span { font-variant-numeric:tabular-nums; }

@@ -69,3 +69,13 @@ nav.tools { justify-content: space-between; }
 
 .moreTools summary { min-block-size:44px; align-content:center; color:var(--c-label); font-weight:700; cursor:pointer; }
 .moreTools[open] { padding-block-end:.5rem; border-block-end:1px solid var(--c-hair); }
+
+.members legend { font:800 1rem/1.8 var(--font-text); margin-block-end:.45rem; }
+.memberList { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.4rem; }
+.editor .memberList label { display:grid; grid-template-columns:1.15rem minmax(0,1fr) auto; align-items:center; gap:.5rem; min-block-size:48px; border:1px solid var(--c-line); background:var(--c-item); padding:.45rem .6rem; border-radius:10px; cursor:pointer; }
+.memberList label[data-checked=true] { background:var(--c-panel); border-color:var(--lit-sky); }
+.memberList input { inline-size:1.05rem; block-size:1.05rem; accent-color:var(--lit-sky); }
+.memberList small,.memberList b { display:block; overflow-wrap:anywhere; }.memberList small,.members p { font-size:.8rem; color:var(--c-label); }
+.memberList em { font-size:.76rem; font-style:normal; color:var(--c-label); }
+.memberList label:is([data-state=busy],[data-state=away],[data-state=unknown]) em { grid-column:2/-1; color:var(--lit-saffron); }
+.editor .createActions { position:sticky; inset-block-end:0; background:var(--night); border-block-start:1px solid var(--c-line); padding-block:.55rem; z-index:1; }

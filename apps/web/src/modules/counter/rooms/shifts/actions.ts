@@ -5,7 +5,7 @@ import type { Assignment, Need } from '@/modules/shifts/coverage'
 import type { ShiftPeriod } from '@/modules/shifts/contract'
 import { revalidatePath } from 'next/cache'
 import type { AbsenceInput, Revision, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
-import { deleteAbsence, deleteShift, saveAbsence, saveShift } from '@/modules/shifts/write'
+import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, deleteShift, saveAbsence, saveShift } from '@/modules/shifts/write'
 import { actor, say } from '../server'
 
 async function change(run: () => Promise<ShiftResult>): Promise<ShiftResult> {
@@ -40,5 +40,20 @@ export async function acceptCoverageAction(day: string, period: ShiftPeriod, sin
   return change(async () => {
     await acceptPlan(await actor('shifts', 'staff'), day, period, since, proposals)
     return { ok: true, id: 0 }
+  })
+}
+
+export async function createTeamShiftsAction(ids: number[], segments: ShiftInput['segments']) {
+  try {
+    const saved = await createTeamShifts(await actor('shifts','staff'), ids, segments)
+    revalidatePath('/counter/shifts')
+    return { ok: true as const, saved }
+  } catch (err) { return { ok: false as const, error: say(err) } }
+}
+
+export async function undoTeamShiftsAction(rows: CreatedShift[]) {
+  return change(async () => {
+    await undoTeamShifts(await actor('shifts','staff'), rows)
+    return { ok:true, id:rows[0].id }
   })
 }

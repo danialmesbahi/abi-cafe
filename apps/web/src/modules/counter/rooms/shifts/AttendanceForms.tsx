@@ -1,0 +1,284 @@
+'use client'
+
+import { useRef, useState, type FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
+import type { AttendanceResult, Entry } from '@/modules/shifts/attendance/contract'
+import { instant, validMinute } from '@/modules/shifts/time'
+import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
+import { at, dayLabel, local, weekdays, type Clock, type Plans } from './attendanceView'
+import { duration } from './timelineLogic'
+import { Sheet } from '../kit'
+import s from './attendance.module.css'
+
+export type Editor =
+  | { kind: 'review'; row: Entry; name: string }
+  | { kind: 'plan'; id: number; name: string; plans: Plans }
+  | { kind: 'fence'; site: Clock['site'] }
+
+export function AttendanceForms({
+  editor,
+  today,
+  close,
+  saved,
+}: {
+  editor: Editor
+  today: string
+  close: () => void
+  saved: (msg: string) => void
+}) {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const lock = useRef(false)
+  const [effective, setEffective] = useState(today)
+  const [decision, setDecision] = useState('approve')
+  const [enabled, setEnabled] = useState(editor.kind === 'fence' && !!editor.site?.fence)
+  const plans = editor.kind === 'plan' ? editor.plans : []
+  const plan = plans.find((p) => p.effective <= effective)
+  const row = editor.kind === 'review' ? editor.row : null
+  const fence = editor.kind === 'fence' ? editor.site?.fence : null
+  async function save(ev: FormEvent<HTMLFormElement>) {
+    ev.preventDefault()
+    if (lock.current) return
+    const fields = new FormData(ev.currentTarget)
+    const str = (k: string) => String(fields.get(k) ?? '')
+    lock.current = true
+    setBusy(true)
+    setError('')
+    try {
+      let result: AttendanceResult<unknown>
+      let message: string
+      if (editor.kind === 'review') {
+        const original = editor.row
+        const input = {
+          id: original.id,
+          revision: original.revision,
+          personId: original.personId,
+          reason: str('reason'),
+        }
+        if (decision === 'void') result = await reviewAttendanceAction({ ...input, decision: 'void' })
+        else {
+          const start = str('start'),
+            end = str('end')
+          if (!validMinute(start) || !validMinute(end)) {
+            setError('تاریخ و ساعت ورود و خروج را به وقت تهران بنویس.')
+            return
+          }
+          result = await reviewAttendanceAction({
+            ...input,
+            decision: 'approve',
+            ...(start !== local(original.start) ? { start: new Date(instant(start)).toISOString() } : {}),
+            ...(!original.end || end !== local(original.end) ? { end: new Date(instant(end)).toISOString() } : {}),
+          })
+        }
+        message = 'تصمیم ثبت شد و کارکرد دوباره محاسبه شد.'
+      } else if (editor.kind === 'plan') {
+        const existing = plans.find((p) => p.effective === effective)
+        const dailyMinutes = Number(str('hours')) * 60 + Number(str('minutes'))
+        const days = fields.getAll('weekday').map(Number)
+        if (dailyMinutes > 0 && !days.length) {
+          setError('دست‌کم یک روز کاری انتخاب کن.')
+          return
+        }
+        result = await saveDutyPlanAction({
+          personId: editor.id,
+          effective,
+          expected: existing ? { id: existing.id, revision: existing.revision } : null,
+          dailyMinutes,
+          weekdays: days,
+        })
+        message = 'موظفی از ' + dayLabel(effective) + ' ثبت شد.'
+      } else {
+        const site = editor.site
+        result = await saveAttendanceFenceAction({
+          expected: site ? { id: site.id, revision: site.revision } : null,
+          fence: enabled
+            ? { latitude: Number(str('latitude')), longitude: Number(str('longitude')), radius: Number(str('radius')) }
+            : null,
+        })
+        message = 'تنظیم محدوده برای ثبت‌های بعدی ذخیره شد.'
+      }
+      if (!result.ok) {
+        setError(result.error + ' برای دریافت آخرین وضعیت، فرم را ببند و دوباره باز کن.')
+        router.refresh()
+        return
+      }
+      saved(message)
+    } catch {
+      setError('پاسخ ثبت نرسید. فرم را ببند و آخرین وضعیت را بررسی کن.')
+      router.refresh()
+    } finally {
+      lock.current = false
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet
+      open
+      tone="night"
+      onClose={() => {
+        if (!lock.current) close()
+      }}
+      title={
+        editor.kind === 'fence' ? 'محدوده محل کافه' : (editor.kind === 'plan' ? 'موظفی ' : 'بررسی نوبت ') + editor.name
+      }
+    >
+      <form className={s.form} onSubmit={save}>
+        <fieldset disabled={busy}>
+          {editor.kind === 'review' && row && (
+            <>
+              <p>ورود ثبت‌شده • {at(row.start)}</p>
+              <label>
+                تصمیم
+                <select value={decision} onChange={(e) => setDecision(e.target.value)}>
+                  <option value="approve">تأیید یا اصلاح ساعت</option>
+                  <option value="void">ابطال نوبت</option>
+                </select>
+              </label>
+              {decision === 'approve' && (
+                <>
+                  <label>
+                    ورود به وقت تهران
+                    <input type="datetime-local" dir="ltr" name="start" defaultValue={local(row.start)} required />
+                  </label>
+                  <label>
+                    خروج به وقت تهران
+                    <input
+                      type="datetime-local"
+                      dir="ltr"
+                      name="end"
+                      defaultValue={row.end ? local(row.end) : ''}
+                      required
+                    />
+                  </label>
+                </>
+              )}
+              <label>
+                دلیل تصمیم
+                <textarea name="reason" required maxLength={500} />
+              </label>
+            </>
+          )}
+          {editor.kind === 'plan' && (
+            <>
+              <label>
+                تاریخ اثر
+                <input
+                  name="effective"
+                  type="date"
+                  min={today}
+                  required
+                  value={effective}
+                  onChange={(e) => setEffective(e.target.value)}
+                />
+              </label>
+              {effective && <small>{dayLabel(effective)}</small>}
+              <div key={effective} className={s.form}>
+                <div className={s.pair}>
+                  <label>
+                    ساعت روزانه
+                    <input
+                      name="hours"
+                      type="number"
+                      min="0"
+                      max="24"
+                      step="1"
+                      required
+                      defaultValue={plan ? Math.floor(plan.dailyMinutes / 60) : ''}
+                    />
+                  </label>
+                  <label>
+                    دقیقه اضافه بر ساعت
+                    <input
+                      name="minutes"
+                      type="number"
+                      min="0"
+                      max="59"
+                      step="1"
+                      required
+                      defaultValue={plan ? plan.dailyMinutes % 60 : 0}
+                    />
+                  </label>
+                </div>
+                <fieldset className={s.days}>
+                  <legend>روزهای کاری</legend>
+                  {weekdays.map((n, i) => (
+                    <label key={n}>
+                      <input type="checkbox" name="weekday" value={i} defaultChecked={plan?.weekdays.includes(i)} />
+                      {n}
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+              <p>موظفی از ابتدای روز انتخابی تا نسخه بعدی حساب می‌شود. برای پایان موظفی، مدت روزانه را صفر بگذار.</p>
+              {plans.length > 0 && (
+                <details>
+                  <summary>سابقه موظفی</summary>
+                  {plans.map((p) => (
+                    <p key={p.id}>
+                      {dayLabel(p.effective)} • {duration(p.dailyMinutes)} •{' '}
+                      {p.weekdays.map((i) => weekdays[i]).join('، ')}
+                    </p>
+                  ))}
+                </details>
+              )}
+            </>
+          )}
+          {editor.kind === 'fence' && (
+            <>
+              <label className={s.check}>
+                <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+                بررسی محدوده محل کافه
+              </label>
+              {enabled ? (
+                <>
+                  <div className={s.pair}>
+                    {(['latitude', 'longitude'] as const).map((key, i) => (
+                      <label key={key}>
+                        {i ? 'طول جغرافیایی مرکز' : 'عرض جغرافیایی مرکز'}
+                        <input
+                          type="number"
+                          step="any"
+                          dir="ltr"
+                          required
+                          min={i ? -180 : -90}
+                          max={i ? 180 : 90}
+                          name={key}
+                          defaultValue={fence?.[key]}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <label>
+                    شعاع به متر
+                    <input
+                      type="number"
+                      step="1"
+                      required
+                      min="1"
+                      max="1000"
+                      name="radius"
+                      defaultValue={fence?.radius}
+                    />
+                  </label>
+                </>
+              ) : (
+                <p>برای ثبت ورود و خروج، ابتدا محدوده محل کافه را فعال کن.</p>
+              )}
+            </>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button className={s.primary}>
+            {busy
+              ? 'در حال ثبت…'
+              : editor.kind === 'plan'
+                ? 'ذخیره موظفی'
+                : editor.kind === 'review'
+                  ? 'ثبت تصمیم'
+                  : 'ذخیره محدوده'}
+          </button>
+        </fieldset>
+      </form>
+    </Sheet>
+  )
+}

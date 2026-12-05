@@ -1,3 +1,4 @@
+import { counterModeNow } from '@/modules/engine/state'
 import { KEYS, keysOf, type KeyHolder, type KeyName } from '@/modules/identity/keys'
 
 /**
@@ -31,6 +32,8 @@ const ROOM: Record<KeyName, { title: string; short?: string; href: string; soon?
   games: { title: 'بلیت بازی', short: 'بلیت بازی', href: '/counter/games' },
   reports: { title: 'آمار', href: '/counter/reports' },
   settings: { title: 'تنظیمات کافه', short: 'تنظیمات', href: '/counter/settings' },
+  'clock-code': { title: 'کد حضور صندوق', href: '/counter/shifts/cashier' },
+  shifts: { title: 'برنامه شیفت‌ها', short: 'شیفت‌ها', href: '/counter/shifts' },
   tasks: { title: 'کارها و یادداشت‌ها', short: 'کارها', href: '/counter/tasks' },
   staff: { title: 'کارکنان و دسترسی‌ها', short: 'کارکنان', href: '/counter/keys' },
 }
@@ -53,5 +56,7 @@ export const ROOMS: Room[] = KEYS.map((k) => {
 /** The sections this person may open, in group order. */
 export const roomsOf = (user: KeyHolder | null | undefined): Room[] => {
   const own = keysOf(user)
-  return ROOMS.filter((r) => own.has(r.key))
+  return ROOMS.filter((r) => r.key === 'shifts'
+    ? Boolean(user && user.active !== false && counterModeNow('shifts') !== 'off')
+    : own.has(r.key))
 }

@@ -91,7 +91,7 @@ export default async function MePage() {
                           <KeyChip name={r.key} className={styles.meDoorMark} />
                           <span className={styles.meDoorText}>
                             <strong>{r.title}</strong>
-                            <small>{KEY_BY_NAME[r.key].hint}</small>
+                            <small>{r.key === 'shifts' ? 'برنامه کاری و عدم حضور' : KEY_BY_NAME[r.key].hint}</small>
                           </span>
                         </>
                       )

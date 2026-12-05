@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { revalidateSite } from '@/lib/revalidate'
-import { COUNTER_MODES, guestModesFor, SECTIONS, type Modes, type Section, type SectionId } from './sections'
+import { counterModesFor, guestModesFor, SECTIONS, type Modes, type Section, type SectionId } from './sections'
 import { engineSession, ENGINE_PATH, lockEngine, unlockEngine, writeMode, type Unlock } from './server'
 
 /** «موتورخانه»'s actions: each one checks the owner and the panel's own session again on the server. */
@@ -26,7 +26,7 @@ export async function setModeAction(id: string, side: string, mode: string): Pro
   if (!owner) return { ok: false, error: 'نشست موتورخانه تمام شد. دوباره کد بزن.', expired: true }
   const section = (SECTIONS as readonly Section[]).find((s) => s.id === id)
   if (!section || (side !== 'guest' && side !== 'counter')) return { ok: false, error: 'این کلید پیدا نشد.' }
-  const allowed: readonly string[] = side === 'guest' ? (section.guest ? guestModesFor(section) : []) : section.counter ? COUNTER_MODES : []
+  const allowed: readonly string[] = side === 'guest' ? (section.guest ? guestModesFor(section) : []) : section.counter ? counterModesFor(section) : []
   if (!allowed.includes(mode)) return { ok: false, error: 'این حالت برای این بخش نیست.' }
   try {
     const modes = await writeMode(owner, id as SectionId, side, mode)

@@ -1,0 +1,101 @@
+import { monthBalance, dayLabel } from '@/modules/counter/rooms/shifts/attendanceView'
+import { describe, expect, it } from 'vitest'
+import { checkedFence, locate } from '@/modules/shifts/attendance/location'
+import { monthWindow, summarize } from '@/modules/shifts/attendance/report'
+import type { DutyPlan, Entry } from '@/modules/shifts/attendance/contract'
+
+const site = { latitude: 0, longitude: 0, radius: 50 }
+describe('one-shot attendance location', () => {
+  it('validates site and precision; only the full accuracy circle inside passes', () => {
+    expect(checkedFence(null)).toBeNull()
+    expect(() => checkedFence({ ...site, latitude: NaN })).toThrow()
+    expect(() => checkedFence({ ...site, radius: 0 })).toThrow()
+    expect(locate(null, null)).toBe('unconfigured')
+    expect(locate(site, null)).toBe('unavailable')
+    expect(locate(site, { ...site, accuracy: 0 })).toBe('unavailable')
+    expect(locate(site, { ...site, accuracy: 76 })).toBe('uncertain')
+    expect(locate(site, { ...site, accuracy: 50 })).toBe('inside')
+    expect(locate(site, { ...site, longitude: 0.0004, accuracy: 10 })).toBe('uncertain')
+    expect(locate(site, { ...site, longitude: 0.001, accuracy: 10 })).toBe('outside')
+  })
+})
+const row = (id: number, start: string, end: string | null, status: Entry['status'] = 'approved'): Entry => ({
+  id, start, end, status, arrival: 'inside', departure: end ? 'inside' : null, history: [], personId: 1, revision: 1,
+})
+const plan: DutyPlan = { personId: 1, effective: '2025-03-21', weekdays: [0], dailyMinutes: 60 }
+it('splits at Tehran midnight, leap Esfand, Nowruz; counts off-day work and caps a current month', () => {
+  const nowruz = '2025-03-21' // Friday, Farvardin 1
+  const entries = [
+    row(1, '2025-03-20T20:00:00Z', '2025-03-20T21:00:00Z'), // 30 min on either side
+    row(2, '2025-03-21T20:00:00Z', '2025-03-21T21:30:00Z'), // 30 on Friday, 60 on Saturday
+    row(3, '2025-03-21T18:00:00Z', '2025-03-21T19:00:00Z', 'pending'),
+    row(4, '2025-03-22T00:00:00Z', null, 'open'),
+    row(5, '2025-03-22T03:00:00Z', '2025-03-22T04:00:00Z', 'void'),
+  ]
+  const prev = monthWindow({ jy: 1403, jm: 12 }, '2025-03-22')
+  expect(prev.days.length).toBe(30)
+  expect(summarize(prev.days, entries, [plan])).toMatchObject({ workedMs: 30 * 60000, balanceMs: null })
+  const cur = monthWindow({ jy: 1404, jm: 1 }, '2025-03-22')
+  const report = summarize(cur.days, entries, [plan])
+  expect(report).toMatchObject({ workedMs: 120 * 60000, targetMinutes: 60, balanceMs: 60 * 60000,
+    incompleteCount: 1, pendingCount: 1, missingPlanDays: 0 })
+  expect(report.daily).toEqual([
+    { day: nowruz, workedMs: 60 * 60000, targetMinutes: 0 },
+    { day: '2025-03-22', workedMs: 60 * 60000, targetMinutes: 60 },
+  ])
+  const cutoff = monthWindow({ jy: 1404, jm: 1, through: nowruz }, '2025-03-22')
+  expect(summarize(cutoff.days, entries, [plan])).toMatchObject({ workedMs: 60 * 60000, incompleteCount: 0 })
+})
+it('applies changes only on their effective day and distinguishes an unknown target from a day off', () => {
+  const days = monthWindow({ jy: 1404, jm: 1 }, '2025-03-23').days
+  const all = [0,1,2,3,4,5,6]
+  const total = summarize(days, [], [{...plan, effective: '2025-03-22', weekdays: all},
+    {...plan, effective: '2025-03-23', weekdays: all, dailyMinutes: 90}])
+  expect(total.daily.map(d => d.targetMinutes)).toEqual([null, 60, 90])
+  expect(total).toMatchObject({ missingPlanDays: 1, balanceMs: -150 * 60000 })
+  expect(() => monthWindow({jy: 1404, jm: 1, through: '2025-04-30'}, '2025-03-22')).toThrow()
+})
+
+describe('month balance title', () => {
+  const end = '2026-12-21'
+  const closed = '2026-12-22'
+  const complete = { missingPlanDays: 0, pendingCount: 0, incompleteCount: 0 }
+  it.each([
+    [15, '۱۵ دقیقه اضافه‌کاری'], [-15, '۱۵ دقیقه کم‌کاری'], [0, 'تراز'],
+  ] as const)('names a settled complete month (%i minutes)', (minutes, amount) => {
+    expect(monthBalance({ ...complete, balanceMs:minutes * 60000 }, { end, through:end }, closed))
+      .toEqual({period:'مانده ماه تا ۳۰ آذر ۱۴۰۵', amount})
+  })
+  it.each([
+    [15, '۱۵ دقیقه بیشتر از موظفی معلوم'], [-15, '۱۵ دقیقه کمتر از موظفی معلوم'], [0, 'برابر با موظفی معلوم'],
+    [null, 'موظفی تعیین نشده • مانده قابل محاسبه نیست'],
+  ] as const)('limits a partial contract comparison (%s minutes)', (minutes, amount) => {
+    expect(monthBalance({ ...complete, missingPlanDays:13, balanceMs:minutes === null ? null : minutes * 60000 },
+      { end, through:'2026-12-05' }, closed)).toEqual({period:'مانده موقت تا ۱۴ آذر ۱۴۰۵', amount})
+  })
+  it.each([
+    ['end date still in progress',end,end,0,0], ['explicit cutoff','2026-12-05',closed,0,0],
+    ['pending approval',end,closed,1,0], ['missing checkout',end,closed,0,1],
+  ] as const)('keeps the heading provisional for %s', (_,through,today,pendingCount,incompleteCount) => {
+    expect(monthBalance({ ...complete, pendingCount, incompleteCount, balanceMs:0 }, { end,through }, today))
+      .toEqual({period:'مانده موقت تا '+dayLabel(through),amount:'برابر با موظفی'})
+  })
+  it('counts approved work against a known zero target on a free day', () => {
+    const days = monthWindow({jy:1404,jm:1,through:'2025-03-21'}, '2025-03-21').days
+    const free = summarize(days,[row(1,'2025-03-21T08:00:00Z','2025-03-21T09:00:00Z')],[plan])
+    expect(free).toMatchObject({targetMinutes:0, missingPlanDays:0, balanceMs:3600000})
+    expect(monthBalance(free,{end:'2025-04-20',through:days[0].day},days[0].day).amount).toBe('۱ ساعت بیشتر از موظفی')
+  })
+})
+
+it('compares confirmed punches with split and overnight shifts without duplicating arrivals', async () => {
+  const { compareShifts, punctualityTotals } = await import('@/modules/shifts/attendance/punctuality')
+  const segments = [
+    {start:'2025-03-21T08:00',end:'2025-03-21T12:00'},
+    {start:'2025-03-21T13:00',end:'2025-03-21T16:00'},
+    {start:'2025-03-21T22:00',end:'2025-03-22T02:00'},
+  ]
+  const records = [row(1,'2025-03-21T04:45:00Z','2025-03-21T12:20:00Z'),row(2,'2025-03-21T18:20:00Z','2025-03-21T22:45:00Z')]
+  const results = compareShifts(segments, records, Date.parse('2025-03-23T00:00Z'))
+  expect(punctualityTotals(results)).toEqual({ lateIn:900000, earlyIn:600000, lateOut:900000, earlyOut:600000, withoutRecord:0 })
+})

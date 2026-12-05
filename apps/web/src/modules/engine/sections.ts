@@ -11,7 +11,7 @@ import type { KeyName } from '@/modules/identity/keys'
  */
 export const GUEST_MODES = ['on', 'readonly', 'maintenance', 'off'] as const
 export type GuestMode = (typeof GUEST_MODES)[number]
-export const COUNTER_MODES = ['on', 'maintenance', 'off'] as const
+export const COUNTER_MODES = ['on', 'readonly', 'maintenance', 'off'] as const
 export type CounterMode = (typeof COUNTER_MODES)[number]
 
 export const MODE_LABEL: Record<GuestMode, { label: string; hint: string }> = {
@@ -33,6 +33,7 @@ export interface Section {
     /** does the guest side send anything (so «فقط خواندنی» means something)? */
     writes?: boolean
   }
+  counterReadOnly?: boolean
   counter?: KeyName[]
 }
 
@@ -52,6 +53,7 @@ export const SECTIONS = [
   { id: 'tables', label: 'میزها و QR', hint: 'اتاق میزها و QRهای روی میز', counter: ['tables'] },
   { id: 'reports', label: 'آمار', hint: 'اتاق آمار مدیر', counter: ['reports'] },
   { id: 'settings', label: 'تنظیمات کافه', hint: 'ساعت، آدرس و تعطیلی‌ها', counter: ['settings'] },
+  { id: 'shifts', label: 'شیفت‌ها', hint: 'برنامه کاری و عدم حضور اعضا', counterReadOnly: true, counter: ['shifts', 'clock-code'] },
   { id: 'tasks', label: 'کارها و یادداشت‌ها', hint: 'کار و یادداشت برای هر نفر', counter: ['tasks'] },
 ] as const satisfies readonly Section[]
 
@@ -66,6 +68,7 @@ export interface Modes {
 /** Where the site starts before the panel was ever touched: the journal is not ready yet. */
 export const DEFAULT_MODES: Modes = { guest: { journal: 'off' }, counter: { journal: 'off' } }
 
+export const counterModesFor = (s: Section) => COUNTER_MODES.filter(m => m !== 'readonly' || s.counterReadOnly)
 export const guestModesFor = (s: Section): readonly GuestMode[] => GUEST_MODES.filter((m) => m !== 'readonly' || s.guest?.writes)
 
 /** Keep only known sections and allowed modes (anything else stored is ignored). */
@@ -77,7 +80,7 @@ export function cleanModes(raw: unknown): Modes {
     const g = r.guest?.[id]
     if (s.guest && typeof g === 'string' && guestModesFor(s).includes(g as GuestMode)) out.guest[id] = g as GuestMode
     const c = r.counter?.[id]
-    if (s.counter && typeof c === 'string' && (COUNTER_MODES as readonly string[]).includes(c)) out.counter[id] = c as CounterMode
+    if (s.counter && typeof c === 'string' && (counterModesFor(s) as readonly string[]).includes(c)) out.counter[id] = c as CounterMode
   }
   return out
 }

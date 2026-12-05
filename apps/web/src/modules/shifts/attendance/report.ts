@@ -1,0 +1,53 @@
+import { monthsRange } from '@/lib/jalali'
+import { instant, moveDay, validDay } from '../time'
+import type { DutyPlan, Entry, MonthInput } from './contract'
+
+export function monthWindow(input: MonthInput, today: string) {
+  if (!Number.isInteger(input.jy) || input.jy < 1200 || input.jy > 1600 ||
+      !Number.isInteger(input.jm) || input.jm < 1 || input.jm > 12) throw Error('ماه شمسی درست نیست.')
+  const month = monthsRange(input.jy, input.jm)
+  const through = input.through ?? month.end
+  if (!validDay(through) || through < month.start || through > month.end || today < month.start)
+    throw Error('روز گزارش باید در ماه انتخاب‌شده و ماه شروع شده باشد.')
+  const until = through > today ? today : through
+  const days: { day: string; weekday: number; start: number; end: number }[] = []
+  for (let day = month.start; day <= until; day = moveDay(day, 1)) {
+    days.push({ day, weekday: (new Date(day + 'T12:00Z').getUTCDay() + 1) % 7,
+      start: instant(day + 'T00:00'), end: instant(moveDay(day, 1) + 'T00:00') })
+  }
+  return { ...month, through: until, days }
+}
+
+export function summarize(days: ReturnType<typeof monthWindow>['days'], entries: Entry[], plans: DutyPlan[]) {
+  // A plan takes effect at midnight and is carried forward until superseded.
+  const ordered = [...plans].sort((a, b) => a.effective.localeCompare(b.effective))
+  let index = -1
+  const pendingIds = new Set<number>()
+  const incompleteIds = new Set<number>()
+  const daily = days.map(({ day, weekday, start, end }) => {
+    while (index + 1 < ordered.length && ordered[index + 1].effective <= day) index++
+    const plan = ordered[index]
+    const targetMinutes = !plan ? null : plan.weekdays.includes(weekday) ? plan.dailyMinutes : 0
+    let workedMs = 0
+    for (const row of entries) {
+      const arrival = Date.parse(row.start)
+      if (row.status === 'void' || arrival >= end) continue
+      if (!row.end) {
+        // A missed checkout is one unresolved arrival; never assume continuous work through later days.
+        if (arrival >= start) incompleteIds.add(row.id)
+        continue
+      }
+      const overlap = Math.min(end, Date.parse(row.end)) - Math.max(arrival, start)
+      if (overlap <= 0) continue
+      if (row.status === 'approved') workedMs += overlap
+      else pendingIds.add(row.id)
+    }
+    return { day, workedMs, targetMinutes }
+  })
+  const workedMs = daily.reduce((n, d) => n + d.workedMs, 0)
+  const targetMinutes = daily.reduce((n, d) => n + (d.targetMinutes ?? 0), 0)
+  const missingPlanDays = daily.filter(d => d.targetMinutes === null).length
+  return { daily, workedMs, targetMinutes, missingPlanDays,
+    balanceMs: missingPlanDays === daily.length ? null : workedMs - targetMinutes * 60_000,
+    pendingCount: pendingIds.size, incompleteCount: incompleteIds.size }
+}

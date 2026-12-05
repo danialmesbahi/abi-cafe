@@ -29,6 +29,7 @@ const ROOMS: [string, string][] = [
   ['/counter/reports', 'آمار'],
   ['/counter/settings', 'تنظیمات کافه'],
   ['/counter/tasks', 'کارها و یادداشت‌ها'],
+  ['/counter/shifts', 'برنامه شیفت‌ها'],
 ]
 
 test('every door opens its own room, none opens the raw panel', async ({ page }) => {

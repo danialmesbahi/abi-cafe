@@ -1,0 +1,269 @@
+import { readFileSync } from 'node:fs'
+import { Pool } from 'pg'
+import { drizzle } from '@payloadcms/db-postgres/drizzle/node-postgres'
+import { randomUUID } from 'node:crypto'
+import { sql } from '@payloadcms/db-postgres'
+import { createLocalReq } from 'payload'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+import { getPayloadClient } from '@/lib/payload'
+import type { Staff } from '@/modules/counter/session'
+import { DEFAULT_MODES } from '@/modules/engine/sections'
+import { setSnapshot } from '@/modules/engine/state'
+import { actor } from '@/modules/counter/rooms/server'
+import { deleteShiftAction, saveAbsenceAction, saveShiftAction, deleteAbsenceAction } from '@/modules/counter/rooms/shifts/actions'
+import type { ShiftResult, Span } from '@/modules/shifts/contract'
+import { shiftBoard } from '@/modules/shifts/store'
+import { saveShift, saveAbsence } from '@/modules/shifts/write'
+import { requireShiftTestDatabase } from './environment'
+import { down, up } from '@/migrations/20261203_141509_v40_staff_shifts'
+
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+vi.mock('@/modules/counter/rooms/server', async (original) => ({
+  ...await original<typeof import('@/modules/counter/rooms/server')>(), actor: vi.fn(),
+}))
+
+let db: Awaited<ReturnType<typeof getPayloadClient>>
+let keeper: Staff, planner: Staff, alice: Staff, bob: Staff
+const day = '2090-03-18', next = '2090-03-19'
+const span = (a: string, b: string, d = day): Span => ({ start: d + 'T' + a, end: d + 'T' + b })
+const as = (s: Staff) => vi.mocked(actor).mockResolvedValue(s)
+function saved(r: ShiftResult) {
+  if (!r.ok) throw Error(r.error)
+  return { id: r.id, revision: 1 }
+}
+async function member(name: string, keys: Staff['keysHeld'] = []): Promise<Staff> {
+  const doc = await db.create({ collection: 'users', data: { name, keys, email: randomUUID() + '@example.invalid', password: randomUUID() } })
+  return { ...doc, keysHeld: keys }
+}
+beforeAll(async () => {
+  requireShiftTestDatabase()
+  db = await getPayloadClient()
+  keeper = await member('مدیر', ['staff']); planner = await member('برنامه‌ریز', ['shifts'])
+  alice = await member('عضو اول'); bob = await member('عضو دوم')
+})
+afterAll(async () => { await db?.destroy() })
+
+it('rolls down and up on an existing staff database without changing existing keys or staff', async () => {
+  const before = await db.db.drizzle.execute(sql`SELECT unnest(enum_range(NULL::enum_users_keys))::text AS k`)
+  const args = { db: db.db.drizzle, payload: db, req: await createLocalReq({}, db) }
+  await down(args)
+  const middle = await db.db.drizzle.execute(sql`SELECT to_regclass('public.staff_shifts') AS shifts, to_regclass('public.staff_absences') AS absences`)
+  expect(middle.rows[0]).toEqual({ shifts: null, absences: null })
+  const after = await db.db.drizzle.execute(sql`SELECT unnest(enum_range(NULL::enum_users_keys))::text AS k`)
+  expect(after.rows).toEqual(before.rows.filter(k => k.k !== 'shifts'))
+  await up(args)
+  expect((await db.findByID({ collection: 'users', id: keeper.id })).keys).toEqual(['staff'])
+  await db.update({ collection: 'users', id: planner.id, data: { keys: ['shifts'] } })
+})
+
+it('supports split and overnight work, exact boundaries, daily totals and a week starting Saturday', async () => {
+  as(planner)
+  const morning = span('08:17','10:02'), night = { start: day+'T23:51', end: next+'T01:08' }
+  const ref = saved(await saveShiftAction({ personId: alice.id, segments: [night, morning] }))
+  expect(await saveShiftAction({ personId: alice.id, segments: [span('01:07','02:14',next)] })).toMatchObject({ok:false})
+  const adjacent = saved(await saveShiftAction({ personId: alice.id, segments: [span('01:08','01:17',next)] }))
+  const separate = saved(await saveShiftAction({ personId: bob.id, segments: [morning] }))
+  const board = await shiftBoard(alice, day, 'day')
+  expect(board.minutes).toEqual([{ personId: alice.id, day, minutes: 114 }])
+  expect(board.shifts).toHaveLength(1)
+  expect(board.people.map(p => p.id)).toEqual([alice.id])
+  const tomorrow = await shiftBoard(alice, next, 'day')
+  expect(tomorrow.minutes[0].minutes).toBe(77)
+  const week = await shiftBoard(keeper, day, 'week')
+  expect(week.days).toHaveLength(7)
+  expect(new Date(week.days[0]+'T00:00Z').getUTCDay()).toBe(6)
+  expect(week.shifts.map(s=>s.id)).toContain(separate.id)
+  saved(await deleteShiftAction(separate))
+  saved(await deleteShiftAction(adjacent))
+  saved(await saveShiftAction({ personId: bob.id, existing: ref, segments: [morning] }))
+  expect((await shiftBoard(alice, day, 'day')).shifts).toHaveLength(0)
+  expect((await shiftBoard(bob, day, 'day')).shifts[0].revision).toBe(2)
+  expect(await deleteShiftAction(ref)).toMatchObject({ok:false})
+  saved(await deleteShiftAction({...ref, revision: 2}))
+})
+
+it('requires a fresh explicit decision and keeps its reason and shift snapshot after deletion', async () => {
+  const interval = span('09:05','12:28')
+  as(alice)
+  const a = saved(await saveAbsenceAction({...interval, reason: 'کار شخصی'}))
+  as(planner)
+  const input = { personId: alice.id, segments: [span('12:00','13:00')] }
+  const first = await saveShiftAction(input)
+  expect(first).toMatchObject({ok:false, conflicts:[{id:a.id, reason:'کار شخصی'}]})
+  as(alice)
+  saved(await saveAbsenceAction({...interval, reason:'قرار شخصی', existing:a}))
+  as(keeper)
+  expect(await saveShiftAction({...input, reject:{absences:[a], reason:'تصمیم'}})).toMatchObject({ok:false,conflicts:[{revision:2}]})
+  const reject = { absences:[{...a, revision:2}], reason:'پوشش ساعت شلوغ' }
+  expect(await saveShiftAction({...input, reject:{...reject,reason:' '}})).toMatchObject({ok:false})
+  const s = saved(await saveShiftAction({...input, reject}))
+  saved(await deleteShiftAction(s))
+  const mine = await shiftBoard(alice, day, 'day')
+  expect(mine.absences[0]).toMatchObject({ revision:3, reason:'قرار شخصی', rejection:{reason:reject.reason, byName:keeper.name, shiftId:s.id, segments:input.segments} })
+  expect((await shiftBoard(bob, day, 'day')).absences).toEqual([])
+  as(alice)
+  expect(await deleteAbsenceAction({...a,revision:3})).toMatchObject({ok:false})
+})
+
+it('enforces own writes, future dates, engine modes, key revocation and private reads', async () => {
+  as(bob)
+  const a = saved(await saveAbsenceAction({...span('14:11','15:42'), reason:'شخصی'}))
+  expect(await saveAbsenceAction({...span('14:40','14:50'), reason:'تداخل'})).toMatchObject({ok:false})
+  as(alice)
+  expect(await deleteAbsenceAction(a)).toMatchObject({ok:false})
+  expect(await saveAbsenceAction({...span('16:00','17:00'),reason:'تغییر',existing:a})).toMatchObject({ok:false})
+  expect(await saveShiftAction({personId:alice.id, segments:[span('10:00','11:00')]})).toMatchObject({ok:false})
+  expect(await saveAbsenceAction({...span('10:00','11:00','2020-01-01'), reason:'گذشته'})).toMatchObject({ok:false})
+  // Ordinary collection access never includes private messages, even for a signed-in planner.
+  for (const user of [null, bob, planner]) {
+    await expect(db.find({ collection:'staff-absences', user, overrideAccess:false })).rejects.toThrow()
+    await expect(db.update({collection:'staff-absences',id:a.id,user,overrideAccess:false,data:{reason:'تغییر'}})).rejects.toThrow()
+  }
+  as(keeper)
+  expect(await deleteAbsenceAction(a)).toMatchObject({ok:false})
+  for (const mode of ['off','maintenance'] as const) {
+    setSnapshot({guest:{}, counter:{shifts:mode}})
+    try {
+      await expect(shiftBoard(bob,day,'day')).rejects.toThrow()
+      expect(await saveShiftAction({personId:bob.id,segments:[span('17:00','18:00')]})).toMatchObject({ok:false})
+      as(bob); expect(await deleteAbsenceAction(a)).toMatchObject({ok:false})
+    } finally { setSnapshot(DEFAULT_MODES) }
+  }
+  await db.update({collection:'users',id:planner.id,data:{keys:[]}})
+  as(planner)
+  expect(await saveShiftAction({personId:bob.id,segments:[span('17:00','18:00')]})).toMatchObject({ok:false})
+  await db.update({collection:'users',id:planner.id,data:{keys:['shifts']}})
+  as(bob); saved(await deleteAbsenceAction(a))
+})
+
+it('serializes competing plans and employee reports and rolls back a partial rejection', async () => {
+  const segments = [span('15:01','15:38')]
+  const plans = await Promise.allSettled([keeper,planner].map(user=>saveShift(user,{personId:bob.id, segments})))
+  expect(plans.filter(p=>p.status==='fulfilled')).toHaveLength(1)
+  const s = (await shiftBoard(bob, day, 'day')).shifts[0]
+  // A report on an already scheduled interval needs attention; filing it never moves work.
+  const a = saved(await saveAbsence(bob,{...span('15:07','15:11'),reason:'اول'}))
+  const b = saved(await saveAbsence(bob,{...span('15:23','15:27'),reason:'دوم'}))
+  expect((await shiftBoard(bob,day,'day')).shifts[0]).toEqual(s)
+  as(planner)
+  // Fault injection inside the disposable database, after the shift and one rejection write.
+  await db.db.drizzle.execute(sql`CREATE FUNCTION fail_second_decision() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN IF NEW.reason = 'دوم' AND NEW.rejected THEN RAISE EXCEPTION 'test fault'; END IF; RETURN NEW; END; $$;
+    CREATE TRIGGER test_fault BEFORE UPDATE ON staff_absences FOR EACH ROW EXECUTE FUNCTION fail_second_decision();`)
+  try {
+    expect(await saveShiftAction({personId:bob.id,existing:s, segments, reject:{absences:[a,b],reason:'پوشش کار'}})).toMatchObject({ok:false})
+    const after = await shiftBoard(bob,day,'day')
+    expect(after.shifts[0].revision).toBe(s.revision)
+    expect(after.absences.map(a=>a.rejection)).toEqual([null,null])
+  } finally { await db.db.drizzle.execute(sql`DROP TRIGGER test_fault ON staff_absences; DROP FUNCTION fail_second_decision();`) }
+})
+
+it('supports separate parts on both sides of midnight and an absence in a break', async () => {
+  const eve = '2090-04-01', following = '2090-04-02'
+  const parts = [span('23:32','23:59',eve), span('00:17','01:03',following)]
+  saved(await saveAbsence(alice,{start: eve+'T23:59',end: following+'T00:17',reason:'استراحت'}))
+  saved(await saveShift(planner,{personId:alice.id,segments:parts}))
+  expect((await shiftBoard(alice, eve, 'day')).minutes[0].minutes).toBe(27)
+  expect((await shiftBoard(alice, following, 'day')).minutes[0].minutes).toBe(46)
+})
+
+it('serializes a new absence racing a plan without dropping either person’s edits', async () => {
+  const interval = span('07:09','08:11','2090-05-05')
+  const [plan, absence] = await Promise.all([
+    saveShift(keeper,{personId:alice.id,segments:[interval]}),
+    saveAbsence(alice,{...interval,reason:'قرار آینده'}),
+  ])
+  expect(absence.ok).toBe(true)
+  const board = await shiftBoard(alice,'2090-05-05','day')
+  expect(board.absences).toHaveLength(1)
+  expect(board.absences[0].rejection).toBeNull()
+  if (plan.ok) expect(board.shifts.map(s=>s.id)).toEqual([plan.id])
+  else {
+    expect(plan.conflicts?.map(a=>a.id)).toEqual([board.absences[0].id])
+    expect(board.shifts).toHaveLength(0)
+  }
+})
+
+it('accepts only the first of two concurrent edits to the same revision', async () => {
+  const date = '2090-05-07'
+  const existing = saved(await saveShift(keeper,{personId:alice.id,segments:[span('11:00','12:00',date)]}))
+  const changes = await Promise.allSettled([keeper,planner].map((user,i) =>
+    saveShift(user, {personId:alice.id,existing,segments:[span('11:00',i?'12:01':'12:02',date)]})))
+  expect(changes.filter(r=>r.status==='fulfilled')).toHaveLength(1)
+  expect((await shiftBoard(alice,date,'day')).shifts[0].revision).toBe(2)
+})
+
+it('upgrades the full tracked demo snapshot and keeps its unrelated tables and key values on rollback', async () => {
+  // The checked-in snapshot includes older domains which this particular checkout does not serve.
+  const prior = JSON.parse(readFileSync('src/migrations/20261110_105248_v38_tax_percent.json', 'utf8'))
+  await db.db.pool.query('CREATE DATABASE shift_snapshot_test')
+  const url = new URL(process.env.DATABASE_URL!)
+  url.pathname = '/shift_snapshot_test'
+  const pool = new Pool({ connectionString: url.href })
+  try {
+    const kit = db.db.requireDrizzleKit()
+    const empty = db.db.defaultDrizzleSnapshot
+    const schema = await kit.generateMigration(empty, prior)
+    await pool.query(schema.join('\n'))
+    const args = { db: drizzle(pool), payload: db, req: await createLocalReq({}, db) }
+    const tables = async () => (await pool.query("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")).rows.map(r=>r.tablename)
+    const before = await tables()
+    expect(before).toContain('member_points')
+    await up(args)
+    expect(await tables()).toEqual([...before,'staff_absences','staff_shifts','staff_shifts_segments'].sort())
+    await down(args)
+    expect(await tables()).toEqual(before)
+    const actual = await pool.query('SELECT unnest(enum_range(NULL::enum_users_keys))::text AS k')
+    expect(actual.rows.map(r=>r.k)).toEqual(prior.enums['public.enum_users_keys'].values)
+  } finally { await pool.end() }
+})
+
+it('keeps schedules readable for the right person while all changes are switched off', async () => {
+  setSnapshot({guest:{}, counter:{shifts:'readonly'}})
+  try {
+    expect((await shiftBoard(bob, day, 'day')).people.map(p => p.id)).toEqual([bob.id])
+    expect((await shiftBoard(planner, day, 'week')).canManage).toBe(true)
+    as(bob)
+    expect(await saveAbsenceAction({...span('06:00','07:00'), reason:'شخصی'})).toMatchObject({ok:false})
+    as(planner)
+    expect(await saveShiftAction({personId:bob.id, segments:[span('06:00','07:00')]})).toMatchObject({ok:false})
+  } finally { setSnapshot(DEFAULT_MODES) }
+})
+
+it('copies a split shift only from its current revision and checks the new day', async () => {
+  const day = '2089-04-11', dest = '2089-04-12'
+  const parts = [span('08:19','09:57',day), span('14:23','16:18',day)]
+  as(planner)
+  const original = saved(await saveShiftAction({personId:bob.id, segments:parts}))
+  saved(await saveShiftAction({personId:bob.id, existing:original, segments:parts}))
+  const segments = [span('08:19','09:57',dest), span('14:23','16:18',dest)]
+  expect(await saveShiftAction({personId:bob.id, copyFrom:original, segments})).toMatchObject({ok:false})
+  as(bob)
+  const absence = saved(await saveAbsenceAction({...span('08:00','09:00',dest), reason:'قرار شخصی'}))
+  as(planner)
+  const copy = {personId:bob.id, copyFrom:{...original,revision:2}, segments}
+  expect(await saveShiftAction(copy)).toMatchObject({ok:false, conflicts:[{id:absence.id}]})
+  saved(await saveShiftAction({...copy, reject:{absences:[absence], reason:'پوشش شیفت'}}))
+  expect(await saveShiftAction(copy)).toMatchObject({ok:false})
+  expect((await shiftBoard(bob,day,'day')).shifts[0].segments).toEqual(parts)
+  expect((await shiftBoard(bob,dest,'day')).shifts[0].segments).toEqual(segments)
+})
+
+it('uses job titles and absences to propose a week, and applies only the reviewed version', async () => {
+  const { changeNeed, acceptPlan } = await import('@/modules/shifts/planWrites')
+  const { coveragePlan } = await import('@/modules/shifts/coverage')
+  const day = '2090-08-10'
+  for (const p of [alice,bob]) await db.update({ collection:'users', id:p.id, data:{ title:'باریستا' } })
+  await changeNeed(keeper, {role:'باریستا', count:2, weekdays:127, from:'09:00', until:'12:00'})
+  const board = await shiftBoard(planner,day,'day')
+  const plan = coveragePlan(board, day + 'T00:00')
+  expect(plan.proposals).toHaveLength(2)
+  await saveAbsence(alice, { start:day+'T10:00',end:day+'T11:00',reason:'دانشگاه' })
+  const since = '2026-01-01T00:00'
+  await expect(acceptPlan(planner,day,'day',since,plan.proposals)).rejects.toThrow(/تغییر/)
+  expect((await shiftBoard(planner,day,'day')).shifts).toHaveLength(0)
+  const revised = coveragePlan(await shiftBoard(planner,day,'day'),since)
+  expect(revised.gaps).toEqual([{role:'باریستا',start:day+'T10:00',end:day+'T11:00',count:1}])
+  await acceptPlan(planner,day,'day',since,revised.proposals)
+  expect(coveragePlan(await shiftBoard(planner,day,'day'),since).proposals).toHaveLength(0)
+})

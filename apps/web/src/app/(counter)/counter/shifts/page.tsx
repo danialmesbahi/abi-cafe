@@ -25,6 +25,8 @@ export default async function ShiftPage({
     month?: string
     through?: string
     queue?: string
+    section?: string
+    setup?: string
   }>
 }) {
   const params = await searchParams

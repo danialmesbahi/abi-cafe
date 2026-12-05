@@ -1,0 +1,252 @@
+.room {
+  display: grid;
+  min-inline-size: 0;
+  gap: .85rem;
+  margin-block: 1rem 5rem;
+  color: var(--cream);
+}
+
+.sections {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: .25rem;
+  padding: 0;
+  border-block-end: 1px solid var(--c-line);
+}
+.sections a {
+  display: grid;
+  align-content: center;
+  min-block-size: 44px;
+  padding: .4rem .3rem;
+  border-radius: 10px 10px 0 0;
+  color: var(--c-label);
+  text-align: center;
+  text-decoration: none;
+  font-size: .87rem;
+  font-weight: 800;
+}
+.sections a:hover { color: var(--cream); }
+.sections a[aria-current] {
+  background: var(--c-panel);
+  box-shadow: inset 0 -2px var(--lit-sky);
+  color: var(--cream);
+}
+
+.filters, .panelHead, .actions, .selectors, .monthStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+.filters, .panelHead { justify-content: space-between; }
+.filters {
+  padding: .65rem;
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  background: var(--night);
+}
+.monthStep { flex-wrap: nowrap; }
+.monthStep strong {
+  min-inline-size: 7ch;
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 850;
+}
+.monthStep :is(a, button) {
+  inline-size: 44px;
+  padding-inline: 0;
+  text-decoration: none;
+}
+.selectors > * { min-inline-size: 0; max-inline-size: 100%; }
+.selectors { min-inline-size: 0; }
+
+.overview {
+  display: grid;
+  align-items: stretch;
+  gap: .85rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.summary, .punctuality, .breakdown {
+  min-inline-size: 0;
+  padding: clamp(.85rem, 2vw, 1.35rem);
+  border: 1px solid var(--c-item-edge);
+  border-radius: 18px;
+  background: var(--c-item);
+}
+.summary, .punctuality { display: grid; align-content: start; gap: .85rem; }
+.summary .panelHead h2 { font: 400 1.65rem/1.2 var(--font-display); }
+.panelHead h2, .dayBody h3 { margin: 0; font-size: 1rem; }
+.muted { color: var(--c-label); font-size: .82rem; line-height: 1.75; }
+.panelHead .muted { margin-block-start: .2rem; }
+
+.totals, .dailyTotals { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .65rem; }
+.totals > div { display: grid; align-content: start; gap: .25rem; padding: .6rem 0; }
+.totals > div + div { border-inline-start: 1px solid var(--c-line); padding-inline-start: .7rem; }
+.totals span, .dailyTotals dt { color: var(--c-label); font-size: .82rem; }
+.totals strong {
+  font: 400 clamp(1.25rem, 2.15vw, 1.85rem)/1.35 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.totals > div:first-child strong { color: var(--lit-sky); }
+
+.net {
+  display: grid;
+  gap: .2rem;
+  margin: 0;
+  padding: .6rem .8rem;
+  border-inline-start: 3px solid var(--lit-sky);
+  border-radius: 8px;
+  background: var(--night);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+.net span { color: var(--c-label); font-size: .8rem; }
+.dailyTotals { margin: 0; padding: 0; }
+.dailyTotals dd { margin: .2rem 0 0; font-weight: 800; font-size: .9rem; }
+.actions { margin-block-start: auto; }
+.actions a { text-decoration: none; }
+
+.deviations { display: grid; gap: .45rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.deviations button, .exceptionLink {
+  min-block-size: 44px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--night);
+  color: var(--cream);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.deviations button {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: .2rem .3rem;
+  padding: .55rem .65rem;
+}
+.deviations button span { grid-column: 1/-1; font-size: .78rem; color: var(--c-label); }
+.deviations button b { font-size: .9rem; overflow-wrap: anywhere; }
+.deviations button svg, .exceptionLink svg, .teamRow svg { flex: none; color: var(--lit-sky); }
+.deviations button:hover, .exceptionLink:hover, .teamRow:hover { background: var(--c-panel); }
+.exceptionLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  padding: .45rem .65rem;
+  font-size: .82rem;
+  text-decoration: none;
+  color: var(--lit-saffron);
+}
+
+.breakdown > .panelHead { margin-block-end: .7rem; }
+.breakdown > .panelHead h2 { scroll-margin-block-start: 5.5rem; }
+.breakdown h2[tabindex]:focus { outline: none; }
+.empty {
+  padding: .85rem;
+  border: 1px dashed var(--c-line);
+  border-radius: 10px;
+  color: var(--c-label);
+  font-size: .88rem;
+}
+.dayRow {
+  border-block-start: 1px solid var(--c-line);
+}
+.dayHead {
+  display: grid;
+  grid-template-columns: minmax(0,1.35fr) repeat(2,minmax(0,1fr)) auto;
+  gap: .45rem .75rem;
+  align-items: center;
+  min-block-size: 56px;
+  padding: .55rem .35rem;
+  list-style: none;
+  cursor: pointer;
+}
+.dayHead::-webkit-details-marker { display: none; }
+.dayHead::after {
+  content: '';
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline: .15rem;
+  border: solid var(--lit-sky);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.dayRow[open] .dayHead::after { rotate: 225deg; }
+.dayIdentity, .dayTime {
+  min-inline-size: 0;
+  display: grid;
+  gap: .1rem;
+  overflow-wrap: anywhere;
+}
+.dayIdentity small { font-size: .72rem; color: var(--lit-saffron); }
+.dayTime small, .teamBalance { font-size: .74rem; color: var(--c-label); }
+.dayTime b { font-size: .85rem; }
+.dayBody {
+  display: grid;
+  gap: .6rem;
+  margin-block: .05rem .7rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--night);
+  font-size: .87rem;
+}
+.dayShifts, .dayShifts > div { display: grid; gap: .3rem; }
+.dayShifts > div { padding-block: .5rem; border-block-end: 1px solid var(--c-hair); }
+.dayShifts span { color: var(--c-label); }
+.dayShifts small { color: var(--lit-saffron); }
+
+.teamList, .queueList { display: grid; gap: .5rem; }
+.teamRow {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr)) minmax(0,1.4fr) auto;
+  align-items: center;
+  gap: .4rem .75rem;
+  min-block-size: 52px;
+  padding: .55rem .65rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--night);
+  color: var(--cream);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.queueList > article {
+  margin: 0;
+  padding: .7rem .85rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--night);
+}
+.queueList > article p, .dayBody > article p { margin-block: .35rem; }
+.queueList > article button, .dayBody > article button {
+  min-block-size: 44px;
+  padding: .45rem .8rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  color: var(--cream);
+  background: var(--c-raise);
+  font: inherit;
+  cursor: pointer;
+}
+.queueList + .actions { margin-block-start: .7rem; }
+.notice { margin: 0; color: var(--lit-sky); }
+
+@media (max-width: 850px) {
+  .overview { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 520px) {
+  .filters { display: grid; justify-content: stretch; }
+  .monthStep { grid-template-columns: auto minmax(0,1fr) auto; display: grid; }
+  .selectors { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .selectors button { inline-size: 100%; text-align: start; }
+  .selectors button > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .selectors button svg { flex: none; }
+  .selectors > :only-child { grid-column: 1/-1; }
+  .dayHead, .teamRow { grid-template-columns: repeat(2,minmax(0,1fr)) auto; }
+  .dayIdentity, .teamRow > strong { grid-column: 1/3; }
+  .dayHead::after, .teamRow svg { grid-column: 3; grid-row: 1; }
+  .teamBalance { grid-column: 1/-1; }
+}

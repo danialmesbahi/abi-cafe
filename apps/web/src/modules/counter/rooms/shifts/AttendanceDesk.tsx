@@ -3,9 +3,9 @@ import { clockState, monthlyReport, outstanding, planHistory } from '@/modules/s
 import { validDay } from '@/modules/shifts/time'
 import { requireShiftRoom } from './data'
 import { AttendanceClock } from './AttendanceClock'
-import { AttendanceMonth } from './AttendanceMonth'
+import { AttendanceMonth, type MonthSection } from './AttendanceMonth'
 
-type Params = { setup?: string; month?: string; person?: string; through?: string; queue?: string }
+type Params = { setup?: string; month?: string; person?: string; through?: string; queue?: string; section?: string }
 
 export async function AttendanceDesk({
   view,
@@ -38,7 +38,9 @@ export async function AttendanceDesk({
     validDay(params.through) && params.through >= range.start && params.through <= range.end
       ? params.through
       : undefined
-  const page = Number(params.queue) || 1
+  const section: MonthSection = params.section === 'queue' || (params.section === 'team' && clock.canManage)
+    ? params.section : 'report'
+  const page = section === 'queue' ? Number(params.queue) || 1 : 1
   const queuePage = Number.isSafeInteger(page) && page > 0 && page <= 100000 ? page : 1
   const [report, queue] = await Promise.all([monthlyReport(staff, { jy, jm, through }), outstanding(staff, queuePage)])
   const person =
@@ -46,12 +48,16 @@ export async function AttendanceDesk({
   const plans = await planHistory(staff, person.id)
   return (
     <AttendanceMonth
+      key={[jy, jm, person.id].join('/')}
+      section={section}
       today={today}
       clock={clock}
       person={person}
-      people={report.people.map(({ id, name, balanceMs, missingPlanDays, pendingCount, incompleteCount }) => ({
+      people={report.people.map(({ id, name, workedMs, targetMinutes, balanceMs, missingPlanDays, pendingCount, incompleteCount }) => ({
         id,
         name,
+        workedMs,
+        targetMinutes,
         balanceMs,
         missingPlanDays,
         pendingCount,

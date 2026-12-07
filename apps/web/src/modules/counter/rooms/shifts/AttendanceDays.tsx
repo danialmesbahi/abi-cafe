@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { instant, moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { Dropdown } from '../menu/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
-import { balance, dayLabel, elapsed, type Person } from './attendanceView'
+import { dayLabel, elapsed, type Person } from './attendanceView'
 import { dateLabel, duration, spanLabel } from './timelineLogic'
 import s from './attendanceMonth.module.css'
 
@@ -41,11 +42,12 @@ function deviation(value: number | null, onTime: string, early: string, late: st
   return elapsed(Math.abs(value)) + ' ' + (value < 0 ? early : late)
 }
 
-export function AttendanceDays({ person, filter, setFilter, review }: {
+export function AttendanceDays({ person, filter, setFilter, review, insights }: {
   person: Person
   filter: DayFilter
   setFilter: (filter: DayFilter) => void
   review?: (row: Entry) => void
+  insights: ReactNode
 }) {
   const visibleDays = [...person.daily].reverse().flatMap(day => {
     const start = instant(day.day + 'T00:00')
@@ -57,33 +59,38 @@ export function AttendanceDays({ person, filter, setFilter, review }: {
   return <section className={s.breakdown} aria-labelledby="work-days">
     <header className={s.panelHead}>
       <div>
-        <h2 id="work-days" tabIndex={-1}>ریز کارکرد روزانه</h2>
-        <p className={s.muted} aria-live="polite">{toFaDigits(visibleDays.length)} از {toFaDigits(person.daily.length)} روز</p>
+        <h2 id="work-days" tabIndex={-1}>کارکرد روزها</h2>
+        <p className={s.muted} aria-live="polite">{toFaDigits(visibleDays.length)} روز در این فهرست</p>
       </div>
       <Dropdown label="نمایش روزها" look="key" prefix="نمایش روزها" value={filter}
         options={dayFilters.map(option => ({ ...option }))} onChange={value => setFilter(value as DayFilter)} />
     </header>
+    {insights}
     {!visibleDays.length && <p className={s.empty}>
-      {filter === 'activity' ? 'در این بازه شیفت، موظفی روزانه یا ثبت حضور وجود ندارد.' : 'روزی با این وضعیت در بازه انتخابی نیست.'}
+      {filter === 'activity' ? 'در این بازه هنوز شیفت، ساعت کاری یا ثبت حضوری برای نمایش نیست.' : 'روزی با این وضعیت در بازه انتخابی نیست.'}
     </p>}
     {visibleDays.map(({ day, rows }) => {
       const pending = rows.some(row => row.status === 'pending' && row.end)
       const missingExit = rows.some(row => row.status !== 'void' && !row.end)
       const withoutRecord = day.shifts.some(part => part.ended && !part.attended)
       const difference = day.targetMinutes === null ? null : day.workedMs - day.targetMinutes * 60_000
+      const comparison = difference === null ? null : difference === 0 ? 'برابر با ساعت کاری روز'
+        : elapsed(Math.abs(difference)) + (difference < 0 ? ' کمتر از ساعت کاری روز' : ' بیشتر از ساعت کاری روز')
+      const dayStatus = [pending && 'منتظر بررسی مدیر', missingExit && 'خروج ثبت نشده',
+        !pending && !missingExit && withoutRecord && 'حضور برای شیفت تأیید نشده'].filter(Boolean).join('، ')
       return <details className={s.dayRow} key={day.day}>
         <summary className={s.dayHead}>
           <span className={s.dayIdentity}>
             <strong>{dateLabel(day.day)}</strong>
-            {(pending || missingExit || withoutRecord) && <small>
-              {[pending && 'در انتظار بررسی', missingExit && 'خروج ثبت نشده', withoutRecord && 'شیفت بدون حضور تأییدشده'].filter(Boolean).join('، ')}
-            </small>}
+            {dayStatus && <small>{dayStatus}</small>}
           </span>
-          <span className={s.dayTime}><small>کارکرد تأییدشده</small><b>{elapsed(day.workedMs)}</b></span>
-          <span className={s.dayTime}><small>موظفی روز</small><b>{day.targetMinutes === null ? 'تعیین نشده' : duration(day.targetMinutes)}</b></span>
+          <span className={s.dayTime}><b>{elapsed(day.workedMs)}</b><small>کار تأییدشده</small></span>
         </summary>
         <div className={s.dayBody}>
-          {difference !== null && <p>اختلاف با موظفی • {balance(difference)}</p>}
+          <div className={s.dayExpected}>
+            <span>ساعت کاری مورد انتظار <b>{day.targetMinutes === null ? 'تعیین نشده' : duration(day.targetMinutes)}</b></span>
+            {comparison && <span>{comparison}</span>}
+          </div>
           {day.shifts.length > 0 && <div className={s.dayShifts}>
             <h3>شیفت‌های برنامه‌ریزی‌شده</h3>
             {day.shifts.map(part => {

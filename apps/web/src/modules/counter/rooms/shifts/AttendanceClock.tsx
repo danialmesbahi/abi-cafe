@@ -1,57 +1,46 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { toFaDigits } from '@/lib/persian'
+import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
-import type { ClockInput } from '@/modules/shifts/attendance/contract'
-import { at, dayLabel, elapsed, local, status, verdict, type Clock, type Person } from './attendanceView'
+import { at, dayLabel, local, type Clock, type Person } from './attendanceView'
 import { onePosition } from './position'
-import { duration } from './timelineLogic'
+import { spanLabel } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
 import s from './attendance.module.css'
 
 export function AttendanceClock({
-  clock: initialClock,
-  person,
-  today,
-  serverTime,
-}: {
-  clock: Clock
-  person: Person
-  today: string
-  serverTime: string
-}) {
+  clock: initialClock, person, today, serverTime,
+}: { clock: Clock; person: Person; today: string; serverTime: string }) {
   const router = useRouter()
   const [observed, setObserved] = useState<Clock | null>(null)
-  // The refresh can arrive after the sheet closes, especially for two consecutive open shifts.
-  // A newer action response is authoritative until the server-rendered clock catches up.
+  // An action result can be ahead of the server-rendered page.
   const later = observed?.expected
   const prior = initialClock.expected
   const clock =
     observed && later && (!prior || later.id > prior.id || (later.id === prior.id && later.revision > prior.revision))
       ? observed
       : initialClock
-  const [intent, setIntent] = useState<Pick<ClockInput, 'kind' | 'expected'> | null>(null)
+  const [restart, setRestart] = useState(false)
   const [stage, setStage] = useState<'location' | 'saving' | null>(null)
-  const busy = stage !== null
   const lock = useRef(false)
   const [feedback, setFeedback] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
-  const [face, setFace] = useState(local(serverTime))
+  const hintId = useId()
+  const errorId = useId()
+  const busy = stage !== null
+
   useEffect(() => {
     const baseline = performance.now()
-    function tick() {
+    const timer = window.setInterval(() => {
       const time = local(new Date(Date.parse(serverTime) + performance.now() - baseline).toISOString())
-      setFace(time)
       if (!time.startsWith(today)) router.refresh()
-    }
-    tick()
-    const timer = window.setInterval(tick, 15000)
+    }, 15000)
     const refresh = () => {
       if (document.visibilityState === 'visible') router.refresh()
     }
@@ -61,58 +50,66 @@ export function AttendanceClock({
       document.removeEventListener('visibilitychange', refresh)
     }
   }, [serverTime, today, router])
-  const daily = person.daily.at(-1)!
+
+  const shifts = person.daily.at(-1)?.shifts ?? []
   const receipts = person.entries
-    .filter((e) => local(e.start).startsWith(today) || (e.end && local(e.end).startsWith(today)))
+    .filter(entry => local(entry.start).startsWith(today) || (entry.end && local(entry.end).startsWith(today)))
     .reverse()
-  function choose(kind: ClockInput['kind']) {
-    setError('')
-    setFeedback('')
+  const kind = restart ? 'restart' : clock.open ? 'out' : 'in'
+  const command = kind === 'restart' ? 'ثبت ورود تازه' : clock.open ? 'ثبت خروج' : 'ثبت ورود'
+
+  function changeMode(next: boolean) {
+    if (lock.current) return
+    setRestart(next)
     setCode('')
-    setIntent({ kind, expected: clock.expected })
+    setError('')
   }
+
   async function submit() {
-    if (!intent || lock.current) return
+    if (lock.current || !clock.configured || clock.readOnly || code.length !== 6) return
+    const expected = clock.expected
     lock.current = true
     setStage('location')
     setError('')
+    setFeedback('')
     let saved = false
     try {
       const position = await onePosition()
       setStage('saving')
-      const result = await stampAttendanceAction({ ...intent, position, code })
+      const result = await stampAttendanceAction({ kind, expected, position, code })
       if (!result.ok) {
         setError(result.error)
         return
       }
       saved = true
       const row = result.data
-      const out = intent.kind === 'out'
-      setFeedback(
-        (out ? 'خروج' : 'ورود') +
-          ' ثبت شد • ' +
-          at(out ? row.end! : row.start) +
-          ' • ' +
-          verdict[(out ? row.departure : row.arrival)!] +
-          ' • ' +
-          status[row.status],
-      )
+      const out = kind === 'out'
+      setObserved({
+        ...clock, expected: { id: row.id, revision: row.revision },
+        open: out ? null : row, canRestart: !out, overdue: false,
+      })
+      setFeedback((out ? 'خروج' : 'ورود') + ' ثبت شد، ' + at(out ? row.end! : row.start) +
+        (row.status === 'pending' ? ' • منتظر بررسی مدیر' : ''))
     } catch {
-      setError('پاسخ ثبت نرسید. رسیدها را بررسی کن.')
+      setError('پاسخ ثبت نرسید. پیش از تلاش دوباره آخرین رسیدت را ببین.')
     } finally {
       try {
         const fresh = await readClockAction()
         if (fresh.ok) {
           setObserved(fresh.data)
-          if (!saved && (fresh.data.expected?.id !== intent.expected?.id || fresh.data.expected?.revision !== intent.expected?.revision)) {
-            setIntent(null); setCode('')
-            setError('وضعیت کارت عوض شده است. آخرین رسید را بررسی کن.')
+          if (!saved && (fresh.data.expected?.id !== expected?.id || fresh.data.expected?.revision !== expected?.revision)) {
+            setRestart(false)
+            setCode('')
+            setError('وضعیت حضورت تغییر کرده. آخرین رسیدت را ببین.')
           }
         }
       } catch {
-        if (!saved) setError('ارتباط برقرار نشد. قبل از تلاش دوباره، آخرین رسید را بررسی کن.')
+        if (!saved) setError('ارتباط برقرار نشد. پیش از تلاش دوباره آخرین رسیدت را ببین.')
       } finally {
-        if (saved) { setIntent(null); setCode('') }
+        if (saved) {
+          setRestart(false)
+          setCode('')
+        }
         lock.current = false
         setStage(null)
         router.refresh()
@@ -120,79 +117,70 @@ export function AttendanceClock({
     }
   }
 
-  const command = clock.open ? 'ثبت خروج' : 'ثبت ورود'
-  const codeForm = <form className={s.form} aria-label="ثبت با کد صندوق" onSubmit={e => { e.preventDefault(); void submit() }}>
-    <label>کد شش‌رقمی روی نمایشگر صندوق
-      <input dir="ltr" inputMode="numeric" autoComplete="off" maxLength={6} required pattern="[0-9۰-۹٠-٩]{6}"
-        value={code} disabled={busy} onChange={e => {
-          if (!intent) setIntent({ kind: clock.open ? 'out' : 'in', expected: clock.expected })
-          setCode(e.target.value); setError(''); setFeedback('')
+  const helper = stage === 'location' ? 'اگر گوشی اجازه دسترسی به مکان خواست، تأیید کن.'
+    : stage === 'saving' ? 'چند لحظه صبر کن تا ساعت ثبت شود.'
+      : 'هنگام ثبت، گوشی موقعیتت را در کافه بررسی می‌کند.'
+  const codeForm = <form className={s.punchForm} aria-label="ثبت با کد صندوق" onSubmit={event => {
+    event.preventDefault()
+    void submit()
+  }}>
+    <label>
+      کد شش‌رقمی روی نمایشگر صندوق
+      <input dir="ltr" inputMode="numeric" autoComplete="off" spellCheck={false}
+        aria-describedby={error ? hintId + ' ' + errorId : hintId}
+        value={code} readOnly={busy} onChange={event => {
+          setCode(toFaDigits(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 6)))
+          setError('')
         }} />
     </label>
-    <small>با ثبت، گوشی یک بار موقعیتت را در کافه بررسی می‌کند.</small>
-    {error && intent && <p role="alert">{error}</p>}
-    <button type="submit" className={c.cBtn} data-solid data-tone="cream"
-      disabled={busy || !intent || !/^[0-9۰-۹٠-٩]{6}$/.test(code)}>
-      {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : intent?.kind === 'restart' ? 'ثبت ورود تازه' : intent?.kind === 'out' ? 'ثبت خروج' : intent?.kind === 'in' ? 'ثبت ورود' : command}
+    <small id={hintId} role="status">{helper}</small>
+    {error && <p className={s.punchError} id={errorId} role="alert">{error}</p>}
+    <button type="submit" className={c.cBtn} data-solid data-tone="cream" disabled={busy || code.length !== 6}>
+      {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : command}
     </button>
   </form>
-  return (
-    <div className={s.desk}>
-      <p className={s.message} role="status">{feedback}</p>
-      <div className={s.grid}>
-        <section className={s.ticket}>
-          <header>
-            <b>
-              <i className={s.mark} aria-hidden="true">
-                {person.name.slice(0, 1)}
-              </i>
-              کارت حضور {person.name}
-            </b>
-            <span>{dayLabel(today)}</span>
-          </header>
-          <div className={s.body}>
-            <div className={s.clockHead}>
-              <div><span className={s.clockLabel}>وضعیت حضور</span>
-                <h2 className={s.clockState}>{clock.open ? 'در حال کار' : clock.readOnly ? 'ثبت حضور بسته است' : !clock.configured ? 'محل کافه تنظیم نشده' : 'آماده ثبت ورود'}</h2></div>
-              <div className={s.dial}><b dir="ltr">{toFaDigits(face.slice(11))}</b><span>ساعت تهران</span></div>
-            </div>
-            {daily.shifts.length > 0 && <div className={s.shiftToday}><b>شروع شیفت‌های امروز</b>
-              {daily.shifts.map(part=><span key={part.start}>{toFaDigits(part.start.slice(11))} تا {toFaDigits(part.end.slice(11))}{part.end.slice(0,10)!==today && ' روز بعد'}</span>)}
-            </div>}
-            {clock.open && <p>آخرین ورود • {at(clock.open.start)}</p>}
-            <div className={s.pair}>
-              <div>کارکرد تأییدشده امروز<b>{elapsed(daily.workedMs)}</b></div>
-              <div>موظفی امروز<b>{daily.targetMinutes === null ? 'تعیین نشده' : duration(daily.targetMinutes)}</b></div>
-            </div>
-          </div>
-          <footer>
-            {clock.readOnly ? <p>دفتر فقط خواندنی است.</p> : !clock.configured ? <>
-              <p>{clock.canManage ? 'برای شروع ثبت ورود و خروج، محدوده کافه را مشخص کن.' : 'مدیر باید محدوده کافه را مشخص کند تا ثبت حضور باز شود.'}</p>
-              {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href="/counter/shifts?view=month&setup=location">تنظیم محدوده کافه</Link>}
-            </> : <>
-              {intent?.kind !== 'restart' && codeForm}
-              {clock.canRestart && <button disabled={busy} onClick={() => choose('restart')}>خروج یادم رفت</button>}
-            </>}
-          </footer>
-        </section>
-        <section className={s.panel}>
-          <h2>رسیدهای امروز</h2>
-          {clock.overdue && <p className={s.warn}>از ورودت بیش از ۱۶ ساعت گذشته است. نوبت به بررسی مدیر نیاز دارد.</p>}
 
-          {error && !intent && <p role="alert">{error}</p>}
-          {!receipts.length && <p>اولین ثبت امروزت اینجا می‌آید.</p>}
-          {receipts.map((row) => (
-            <AttendanceEntry key={row.id} row={row} />
-          ))}
-        </section>
+  return <div className={s.clockRoom}>
+    <section className={s.punchCard} aria-labelledby="clock-task">
+      <header className={s.punchHeader}>
+        <div className={s.clockMeta}><span>{person.name}</span><span>{dayLabel(today)}</span></div>
+        {(clock.open || (clock.configured && !clock.readOnly)) && <div className={s.presence} data-working={!!clock.open}>
+          {clock.open ? 'ورود ثبت شده' : 'هنوز ورود ثبت نشده'}
+        </div>}
+        <h2 id="clock-task">{clock.readOnly ? 'ثبت حضور فعلاً بسته است' : !clock.configured
+          ? 'ثبت حضور هنوز فعال نیست' : clock.open ? 'پایان کار؟ خروجت را ثبت کن' : 'شروع کار؟ ورودت را ثبت کن'}</h2>
+        {clock.open && <p>از {at(clock.open.start)} در حال کاری.</p>}
+      </header>
+
+      <div className={s.punchBody}>
+        <p className={s.punchSuccess} role="status">{feedback}</p>
+        {clock.readOnly ? <p>رسیدهای قبلی را همچنان می‌توانی ببینی.</p> : !clock.configured ? <>
+          <p>{clock.canManage ? 'برای فعال شدن ثبت، محدوده محل کافه را مشخص کن.' : 'از مدیر بخواه محدوده کافه را تنظیم کند.'}</p>
+          {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href="/counter/shifts?view=month&setup=location">
+            تنظیم محدوده کافه
+          </Link>}
+        </> : <>
+          {clock.overdue && <p className={s.warn}>از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.</p>}
+          {!restart && codeForm}
+          {clock.canRestart && <button type="button" className={s.clockLink} disabled={busy}
+            onClick={() => changeMode(true)}>خروج قبلی را فراموش کردی؟</button>}
+        </>}
       </div>
+    </section>
 
-      <ShiftSheet
-        open={intent?.kind === 'restart'} tone="night" title="شروع بعد از خروج جامانده"
-        onClose={() => { if (!lock.current) { setIntent(null); setCode(''); setError('') } }}>
-        <p>ساعت خروج نوبت قبلی برای بررسی مدیر می‌ماند. ورود تازه با ساعت فعلی ثبت می‌شود.</p>
-        {intent?.kind === 'restart' && codeForm}
-      </ShiftSheet>
-    </div>
-  )
+    <section className={s.clockLog} aria-labelledby="clock-receipts">
+      <header><h2 id="clock-receipts">رسیدهای امروز</h2><Link className={s.clockLink} href="/counter/shifts?view=month">کارکرد این ماه</Link></header>
+      {!receipts.length ? <p>هنوز ورود یا خروجی برای امروز ثبت نشده.</p> : receipts.map(row =>
+        <AttendanceEntry key={row.id} row={row} />)}
+      {shifts.length > 0 && <div className={s.clockShifts}>
+        <h3>شیفت برنامه‌ریزی‌شده امروز</h3>
+        <ul>{shifts.map(part => <li key={part.start}>{spanLabel(part)}</li>)}</ul>
+      </div>}
+    </section>
+
+    <ShiftSheet open={restart} tone="night" title="ورود تازه بعد از خروج فراموش‌شده" onClose={() => changeMode(false)}>
+      <p>مدیر ساعت خروج نوبت قبلی را تکمیل می‌کند. ورود تازه با ساعت همین لحظه ثبت می‌شود.</p>
+      {restart && codeForm}
+    </ShiftSheet>
+  </div>
 }

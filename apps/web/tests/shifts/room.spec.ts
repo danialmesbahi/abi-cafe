@@ -488,15 +488,18 @@ test('select time on the calendar and confirm a moved shift', async ({page},info
   const calendar = page.getByRole('region',{name:'جدول ساعت‌های کاری'})
   const target = page.locator('[data-agenda-day="'+date+'"]')
   await calendar.scrollIntoViewIfNeeded()
-  await calendar.evaluate(el => { el.scrollTop = (el.querySelector('[data-agenda-day]') as HTMLElement).clientHeight * 8 / 24 })
+  await calendar.evaluate(el => {
+    const track = el.querySelector<HTMLElement>('[data-agenda-day]')!
+    el.scrollLeft = -track.clientWidth * 8 / 24
+  })
   const box = (await target.boundingBox())!
-  const x = box.x + box.width/2
-  const y = (hour: number) => box.y + box.height * (hour+0.02)/24
+  const x = (hour: number) => box.x + box.width * (1 - (hour+0.02)/24)
+  const y = box.y + box.height/2
   const mobile = !!info.project.use.hasTouch
-  if (mobile) await page.touchscreen.tap(x,y(10))
+  if (mobile) await page.touchscreen.tap(x(10),y)
   else {
-    await page.mouse.move(x,y(10)); await page.mouse.down()
-    await page.mouse.move(x,y(12),{steps:8}); await page.mouse.up()
+    await page.mouse.move(x(10),y); await page.mouse.down()
+    await page.mouse.move(x(12),y,{steps:8}); await page.mouse.up()
   }
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('ساعت آغاز',{exact:true})).toHaveValue('۱۰:۰۰')
@@ -512,9 +515,9 @@ test('select time on the calendar and confirm a moved shift', async ({page},info
   await event.scrollIntoViewIfNeeded()
   const sourceBox = (await event.boundingBox())!
   const destBox = (await target.boundingBox())!
-  const xx = destBox.x + destBox.width/2
-  const yy = destBox.y + destBox.height * 11.02/24
-  await page.mouse.move(sourceBox.x+sourceBox.width/2,sourceBox.y+3)
+  const xx = destBox.x + destBox.width * (1 - 11.02/24)
+  const yy = destBox.y + destBox.height/2
+  await page.mouse.move(sourceBox.x+sourceBox.width-3,sourceBox.y+sourceBox.height/2)
   await page.mouse.down()
   await page.mouse.move(xx,yy,{steps:12})
   await page.mouse.move(xx,yy+1); await page.mouse.up()
@@ -535,7 +538,7 @@ test('select time on the calendar and confirm a moved shift', async ({page},info
   await expect(page.locator('[data-agenda-day="'+tomorrow+'"]').getByRole('button',{name:/۱۱:۰۰ تا ۱۳:۰۰.*ویرایش/})).toBeVisible()
 })
 
-test('schedule a shared time, undo the group and inspect individual day columns', async ({page}, info) => {
+test('schedule a shared time, undo the group and inspect individual day rows', async ({page}, info) => {
   const day = caseDay(info.project.name, 11)
   const names = ['همکار آزمایشی','برنامه‌ریز آزمایشی','صندوق آزمایشی']
   await login(page,'shift-planner')
@@ -549,6 +552,16 @@ test('schedule a shared time, undo the group and inspect individual day columns'
     await dialog.getByRole('button',{name:'ثبت شیفت برای ۳ نفر'}).click()
     await expect(dialog).toBeHidden()
   }
+  const calendar = page.getByRole('region',{name:'جدول ساعت‌های کاری'})
+  const table = page.getByRole('group',{name:'کارهای تقویم'})
+  await expect(table.getByRole('button',{name:/درخواست‌های تیم/})).toBeVisible()
+  await expect(table.getByRole('button',{name:'پیشنهاد چیدمان'})).toBeVisible()
+  const midnight = await calendar.locator('[data-hour="0"]').boundingBox()
+  const end = await calendar.locator('[data-hour="24"]').boundingBox()
+  expect(midnight!.x).toBeGreaterThan(end!.x)
+  await calendar.getByRole('button',{name:'افزودن شیفت برای صندوق آزمایشی',exact:true}).click()
+  await expect(dialog.getByRole('checkbox',{name:'صندوق آزمایشی',exact:true})).toBeChecked()
+  await dialog.getByRole('button',{name:'لغو',exact:true}).click()
   const row = (name: string) => page.locator('[data-calendar-member="'+name+'"]').getByRole('button',{name:/ویرایش/})
   await assign()
   for (const name of names) await expect(row(name)).toContainText('۱۰:۰۰ تا ۱۴:۰۰')
@@ -563,6 +576,6 @@ test('schedule a shared time, undo the group and inspect individual day columns'
   await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
   await expect(row(names[1])).toContainText('۱۱:۰۰ تا ۱۵:۰۰')
   await expect(row(names[0])).toContainText('۱۰:۰۰ تا ۱۴:۰۰')
-  const start = (name: string) => row(name).evaluate(el => parseFloat(el.style.insetBlockStart))
+  const start = (name: string) => row(name).evaluate(el => parseFloat(el.style.insetInlineStart))
   expect(await start(names[1])).toBeGreaterThan(await start(names[0]))
 })

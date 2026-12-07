@@ -295,17 +295,18 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     </div>
     {day !== today && <Link className={counter.cBtn} href={href(today)} scroll={false}>امروز</Link>}
   </nav>
+  const destination = destinationDay && <Link className={counter.cBtn} href={href(destinationDay)}>دیدن روز مقصد</Link>
   return <div className={styles.room} data-shift-room aria-busy={!ready || busy} inert={!ready}>
     {board.period === 'day' && picker}
     <section className={styles.book} aria-label="دفتر برنامه">
 
       {readOnly && board.period === 'week' && <p role="status">برنامه فقط خواندنی است.</p>}
       {board.period === 'week' ? <DayBook key={day} board={board} day={day} filter={filter} setFilter={filterBy}
-        toolbar={toolbar} coverage={coverage} create={readOnly ? null : (kind,date,from,to,member) => create(kind,true,date,from,to,member)}
+        toolbar={toolbar} coverage={coverage} destination={destination} create={readOnly ? null : (kind,date,from,to,member) => create(kind,true,date,from,to,member)}
         open={open} repeatForOthers={repeatForOthers} requests={() => setRequests(true)} /> : <>{toolbar}{detail}{coverage && <div>{coverage}</div>}</>}
 
     </section>
-    {destinationDay && <Link className={counter.cBtn} href={href(destinationDay)}>دیدن روز مقصد</Link>}
+    {board.period === 'day' && destination}
     {toast.view}
     <ShiftSheet open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
       {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
@@ -315,6 +316,10 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
       }} />}
     </ShiftSheet>
     <ShiftSheet open={requests} onClose={() => setRequests(false)} title={board.canManage ? 'درخواست‌های تیم' : 'درخواست‌های من'} tone="night">
+      {manage && <button type="button" className={counter.cBtn} onClick={() => {
+        setRequests(false)
+        create('absence', true, day)
+      }}>اعلام عدم حضور من</button>}
       {!board.absences.length && <p>درخواستی برای روزهای نزدیک ثبت نشده است.</p>}
       {board.absences.map(a => <article className={styles.note} key={a.id}>
         <b>{board.people.find(p => p.id === a.personId)?.name} • {dateLabel(a.start.slice(0,10))}</b>

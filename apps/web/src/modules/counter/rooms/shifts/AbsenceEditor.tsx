@@ -1,0 +1,143 @@
+'use client'
+
+import { useId, useState } from 'react'
+import type { Absence, Span } from '@/modules/shifts/contract'
+import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
+import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
+import c from '../../components/counter.module.css'
+import { ClockField } from './ClockField'
+import { ShiftChevron } from './ShiftChevron'
+import { ShiftSheet } from './ShiftSheet'
+import { absencePeriod, dateLabel, isAllDaySpan, offset } from './timelineLogic'
+import { WeekDatePicker } from './WeekDatePicker'
+import s from './scheduleForms.module.css'
+
+type Props = {
+  today: string
+  name: string
+  span: Span
+  source?: Absence
+  reason: string
+  editable: boolean
+  busy: boolean
+  error: string
+  outdated: boolean
+  reload?: () => void
+  close: () => void
+  change: (span: Span, reason: string) => void
+  save: () => void
+  remove: () => void
+}
+
+export function AbsenceEditor({ today, name, span, source, reason, editable, busy, error, outdated, reload, close, change, save, remove }: Props) {
+  const form = useId()
+  const [whole, setWhole] = useState(isAllDaySpan(span))
+  const [picker, setPicker] = useState<'start' | 'end' | null>(null)
+  const [confirmDelete, askDelete] = useState(false)
+  const first = span.start.slice(0, 10)
+  const endDay = span.end.slice(0, 10)
+  const last = whole ? moveDay(endDay, -1) : endDay
+  const now = tehranMinute(new Date())
+  const valid = validMinute(span.start) && validMinute(span.end)
+  const timingIssue = valid && span.start <= now ? 'برای اعلام عدم حضور، زمانی بعد از ساعت فعلی انتخاب کن.'
+    : valid && span.end <= span.start ? 'پایان باید بعد از آغاز باشد.' : ''
+  const canSave = !busy && !outdated && valid && !timingIssue && !!reason.trim() && !confirmDelete
+
+  function mode(allDay: boolean) {
+    if (whole === allDay) return
+    setWhole(allDay)
+    if (allDay) {
+      const start = first <= today ? moveDay(today, 1) : first
+      const end = endDay > start ? endDay : start
+      change({ start: start + 'T00:00', end: moveDay(end, 1) + 'T00:00' }, reason)
+    } else {
+      change({ start: first + 'T08:00', end: last + 'T09:00' }, reason)
+    }
+  }
+
+  function pick(day: string) {
+    if (picker === 'start') {
+      const spanDays = offset(first, endDay + 'T00:00') / 1440
+      change({ start: day + span.start.slice(10), end: moveDay(day, spanDays) + span.end.slice(10) }, reason)
+    } else {
+      change({ ...span, end: whole ? moveDay(day, 1) + 'T00:00' : day + span.end.slice(10) }, reason)
+    }
+    setPicker(null)
+  }
+
+  return <>
+    <ShiftSheet open title={editable ? source ? 'ویرایش عدم حضور' : 'اعلام عدم حضور' : 'جزئیات عدم حضور'} tone="night" onClose={close}
+      footer={editable && <div className={s.footer}>
+        <button className={c.cBtn} form={form} type="submit" data-solid data-tone="cream" disabled={!canSave}>ثبت عدم حضور</button>
+        <button className={c.cBtn} type="button" disabled={busy} onClick={close}>لغو</button>
+      </div>}>
+      {editable ? <form id={form} className={s.stack} onSubmit={e => { e.preventDefault(); if (canSave) save() }}>
+        <section className={s.summary} aria-label="خلاصه عدم حضور">
+          <strong>{name}</strong>
+          <span>{valid && !timingIssue ? absencePeriod(span) : 'زمان آغاز و پایان را مشخص کن.'}</span>
+        </section>
+        <div className={s.segmented} role="group" aria-label="نوع بازه">
+          <button type="button" aria-pressed={!whole} disabled={busy} onClick={() => mode(false)}>بازه ساعتی</button>
+          <button type="button" aria-pressed={whole} disabled={busy} onClick={() => mode(true)}>تمام روز</button>
+        </div>
+        <fieldset className={s.absenceFields} disabled={busy}>
+          <legend>زمان عدم حضور</legend>
+          <div className={s.columns}>
+            {(['start', 'end'] as const).map(key => {
+              const value = key === 'start' ? first : last
+              const label = key === 'start' ? 'آغاز' : 'پایان'
+              return <div className={s.field} key={key}>
+                <span>{label}</span>
+                <button type="button" className={c.cBtn} aria-label={'انتخاب روز ' + label}
+                  data-selected-date={value} aria-haspopup="dialog" onClick={() => setPicker(key)}>
+                  {dateLabel(value)} <ShiftChevron direction="down" />
+                </button>
+                {!whole && <ClockField label={'ساعت ' + label} value={span[key].slice(11)}
+                  placeholder={key === 'start' ? '۰۸:۰۰' : '۱۴:۰۰'}
+                  onChange={time => change({ ...span, [key]: span[key].slice(0, 10) + 'T' + time }, reason)} />}
+              </div>
+            })}
+          </div>
+          {whole && <p className={s.muted}>روز پایان هم کامل در این عدم حضور حساب می‌شود.</p>}
+          {timingIssue && <p role="status" className={s.error}>{timingIssue}</p>}
+        </fieldset>
+        <fieldset className={s.absenceFields} disabled={busy}>
+          <legend>دلیل عدم حضور</legend>
+          <div className={s.choices} role="group" aria-label="دلیل‌های رایج">
+            {['دانشگاه', 'مرخصی', 'کار شخصی'].map(label => <button key={label} type="button" className={c.cBtn}
+              aria-pressed={reason === label} onClick={() => change(span, label)}>{label}</button>)}
+          </div>
+          <label className={s.field}>دلیل عدم حضور
+            <textarea rows={2} required maxLength={SHIFT_REASON_MAX} value={reason} onChange={e => change(span, e.target.value)}
+              placeholder="یک دلیل بالا را انتخاب کن یا کوتاه بنویس." />
+          </label>
+        </fieldset>
+        <p className={s.muted}>مدیر این بازه را هنگام برنامه‌ریزی می‌بیند. اگر شیفتی هم‌زمان باشد، تداخل برای بررسی مشخص می‌شود.</p>
+        {error && <p role="alert" className={s.error}>{error}</p>}
+        {outdated && (reload
+          ? <button type="button" className={c.cBtn} onClick={() => { askDelete(false); reload() }}>جایگزینی پیش‌نویس با نسخه تازه</button>
+          : <p role="status" className={s.muted}>این درخواست دیگر در برنامه وجود ندارد.</p>)}
+        {source && !outdated && (confirmDelete
+          ? <div className={s.summary}>
+            <p>این بازه از برنامه برداشته می‌شود.</p>
+            <div className={s.choices}>
+              <button type="button" className={c.cBtn} disabled={busy} onClick={remove}>تأیید حذف عدم حضور</button>
+              <button type="button" className={c.cBtn} disabled={busy} onClick={() => askDelete(false)}>نگه داشتن</button>
+            </div>
+          </div>
+          : <button type="button" className={c.cBtn} disabled={busy} onClick={() => askDelete(true)}>حذف بازه</button>)}
+      </form> : <div className={s.stack}>
+        <section className={s.summary}>
+          <strong>{name} • {source?.rejection ? 'رد شده' : 'عدم حضور ثبت شده'}</strong>
+          <span>{absencePeriod(span)}</span>
+        </section>
+        <section className={s.absenceFields}><h3>دلیل عدم حضور</h3><p>{reason}</p></section>
+        {source?.rejection && <section className={s.absenceFields}><h3>دلیل رد از طرف {source.rejection.byName}</h3><p>{source.rejection.reason}</p></section>}
+      </div>}
+    </ShiftSheet>
+    <ShiftSheet compact open={!!picker} tone="night" title={picker === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}
+      onClose={() => setPicker(null)}>
+      {picker && <WeekDatePicker day={picker === 'start' ? first : last} today={today} onPick={pick} />}
+    </ShiftSheet>
+  </>
+}

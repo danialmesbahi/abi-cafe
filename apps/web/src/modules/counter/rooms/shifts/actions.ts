@@ -8,7 +8,9 @@ import type { AbsenceInput, Revision, ShiftInput, ShiftResult } from '@/modules/
 import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, deleteShift, saveAbsence, saveShift } from '@/modules/shifts/write'
 import { shiftBoard } from '@/modules/shifts/store'
 import { tehranMinute } from '@/modules/shifts/time'
-import { absenceRequests } from '@/modules/shifts/requests'
+import { previewSeries, saveSeries } from '@/modules/shifts/series'
+import type { RepeatInput } from '@/modules/shifts/recurrence'
+import { absenceRequests, type AbsenceQueue } from '@/modules/shifts/requests'
 import { actor, say } from '../server'
 
 async function change(run: () => Promise<ShiftResult>): Promise<ShiftResult> {
@@ -61,9 +63,9 @@ export async function undoTeamShiftsAction(rows: CreatedShift[]) {
   })
 }
 
-export async function readAbsenceRequestsAction(history: boolean, page: number) {
+export async function readAbsenceRequestsAction(queue: AbsenceQueue, page: number, mine: boolean) {
   try {
-    return { ok: true as const, data: await absenceRequests(await actor(), history, page) }
+    return { ok: true as const, data: await absenceRequests(await actor(), queue, page, mine) }
   } catch (error) {
     return { ok: false as const, error: say(error) }
   }
@@ -73,6 +75,24 @@ export async function readCoverageAction(day: string) {
   try {
     const board = await shiftBoard(await actor('shifts', 'staff'), day, 'day')
     return { ok: true as const, data: { board, since: tehranMinute(new Date()) } }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function previewSeriesAction(input: RepeatInput) {
+  try {
+    return { ok: true as const, preview: await previewSeries(await actor('shifts', 'staff'), input) }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function saveSeriesAction(input: RepeatInput, days: string[]) {
+  try {
+    const result = await saveSeries(await actor('shifts', 'staff'), input, days)
+    if (result.kind === 'saved') revalidatePath('/counter/shifts')
+    return { ok: true as const, result }
   } catch (error) {
     return { ok: false as const, error: say(error) }
   }

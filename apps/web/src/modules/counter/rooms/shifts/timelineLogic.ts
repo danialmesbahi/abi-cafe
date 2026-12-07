@@ -30,6 +30,17 @@ export const duration = (n: number) => {
 }
 export const spanLabel = (s: Span) => clock(s.start) + ' تا ' + clock(s.end) +
   (s.start.slice(0, 10) !== s.end.slice(0, 10) ? ' • ' + dateLabel(s.end.slice(0, 10)) : '')
+export function isAllDaySpan(span: Span) {
+  return span.start.endsWith('T00:00') && span.end.endsWith('T00:00') && span.end > span.start
+}
+
+export function absencePeriod(span: Span) {
+  const first = span.start.slice(0, 10)
+  if (!isAllDaySpan(span)) return dateLabel(first) + ' • ' + spanLabel(span)
+  const last = moveDay(span.end.slice(0, 10), -1)
+  return first === last ? 'تمام روزِ ' + dateLabel(first) : dateLabel(first) + ' تا ' + dateLabel(last) + ' • تمام روز'
+}
+
 export const spanDuration = (s: Span) => minutesIn(s, s)
 export function replacePart(draft: Draft, index: number, span: Span): Draft {
   return { ...draft, segments: draft.segments.map((s, i) => i === index ? span : s) }

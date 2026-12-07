@@ -12,6 +12,9 @@ import { setSnapshot } from '@/modules/engine/state'
 import { actor } from '@/modules/counter/rooms/server'
 import { deleteShiftAction, saveAbsenceAction, saveShiftAction, deleteAbsenceAction } from '@/modules/counter/rooms/shifts/actions'
 import type { ShiftResult, Span } from '@/modules/shifts/contract'
+import { previewSeries, saveSeries } from '@/modules/shifts/series'
+import { absenceRequests } from '@/modules/shifts/requests'
+import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { shiftBoard } from '@/modules/shifts/store'
 import { createTeamShifts, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
 import { requireShiftTestDatabase } from './environment'
@@ -281,4 +284,35 @@ it('rolls back all team assignments on a busy calendar and preserves group edits
   await expect(undoTeamShifts(planner,refs)).rejects.toThrow()
   expect((await shiftBoard(alice,day,'day')).shifts.map(s=>s.id)).toEqual([refs[0].id])
   expect((await shiftBoard(bob,day,'day')).shifts).toHaveLength(2)
+})
+
+
+it('previews repeat conflicts privately, rechecks at save, and registers only selected days atomically', async () => {
+  const days = ['2090-08-20', '2090-08-22', '2090-08-24']
+  const input: RepeatInput = { people: [alice.id, bob.id], segments: [span('09:00', '12:00', days[0])],
+    recurrence: { unit: 'day', interval: 2, until: days[2], weekdays: [] } }
+  await expect(previewSeries(alice, input)).rejects.toThrow()
+  expect(await previewSeries(planner, input)).toEqual(days.map(day => ({ day, issues: [] })))
+  const conflict = saved(await saveAbsence(bob, { ...span('08:00', '10:00', days[1]), reason: 'زمان غیرآزاد' }))
+  expect(await saveSeries(planner, input, days)).toEqual({ kind: 'conflict',
+    preview: [{ day: days[0], issues: [] }, { day: days[1], issues: [{ personId: bob.id, kind: 'absence' }] }, { day: days[2], issues: [] }] })
+  expect((await shiftBoard(alice, days[0], 'day')).shifts).toHaveLength(0)
+  const result = await saveSeries(planner, input, [days[0], days[2]])
+  expect(result.kind).toBe('saved')
+  if (result.kind !== 'saved') throw Error('Shift batch did not save')
+  expect(result.saved).toHaveLength(4)
+  expect((await shiftBoard(bob, days[2], 'day')).shifts[0].segments).toEqual([span('09:00', '12:00', days[2])])
+  expect((await shiftBoard(bob, days[1], 'day')).shifts).toHaveLength(0)
+  await undoTeamShifts(planner, result.saved)
+  expect((await shiftBoard(bob, days[2], 'day')).shifts).toHaveLength(0)
+
+  const split = saved(await saveShift(planner, { personId: bob.id, segments: [
+    span('06:00', '07:00', days[1]), span('11:00', '12:00', days[1]),
+  ] }))
+  expect((await absenceRequests(planner, 'conflicts', 1, false)).rows.some(row => row.item.id === conflict.id)).toBe(false)
+  saved(await saveAbsence(bob, { ...span('06:30', '08:00', days[1]), existing: conflict, reason: 'بازه تازه' }))
+  expect((await absenceRequests(planner, 'conflicts', 1, true)).rows.some(row => row.item.id === conflict.id)).toBe(false)
+  expect((await absenceRequests(alice, 'conflicts', 1, false)).rows.every(row => row.item.personId === alice.id)).toBe(true)
+  expect((await absenceRequests(planner, 'conflicts', 1, false)).rows.find(row => row.item.id === conflict.id)?.shifts)
+    .toMatchObject([{ id: split.id }])
 })

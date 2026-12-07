@@ -121,3 +121,20 @@
 }
 .message { color: var(--ok-lit); }
 .message[role='alert'], .empty [role='alert'] { color: var(--red-lit); }
+
+.tabs[data-three] { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.mine { display: inline-flex; min-block-size: 44px; align-items: center; gap: .45rem; color: var(--c-label); font-size: .85rem; cursor: pointer; }
+.mine input { margin: 0; accent-color: var(--lit-sky); }
+.request {
+  display: grid;
+  min-inline-size: 0;
+  gap: .45rem;
+  padding: .8rem .85rem;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-item);
+}
+.request h3 { font-size: 1rem; overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .tabs[data-three] button { font-size: .8rem; padding-inline: .1rem; }
+}

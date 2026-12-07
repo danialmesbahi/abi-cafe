@@ -28,7 +28,12 @@
 .toolbar a,.controls a { text-decoration:none; }
 .toolbar a { min-inline-size:44px; }
 .toolbar .dateSteps { flex-wrap:nowrap; }
+.dateSteps > :is(button,a) { flex:none; }
+.dateSteps > a { inline-size:44px; padding-inline:0; }
+.dateSteps > button { inline-size:10rem; }
+.toolbar .todayLink { padding-inline:.52rem; }
 .dateSteps :is(a,button) svg { flex:none; }
+.dateSteps button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .controls {
   border-block-start:1px solid var(--c-hair);
   padding:.6rem 1rem;
@@ -270,7 +275,8 @@
   .toolbar { gap:.25rem; }
   .toolbar .dateSteps { gap:.25rem; }
   .toolbar .dateSteps a { inline-size:44px; padding-inline:0; }
-  .toolbar .dateSteps button,.toolbar > a { padding-inline:.48rem; }
+  .toolbar .dateSteps > button { inline-size:7.7rem; padding-inline:.25rem; font-size:.78rem; }
+  .toolbar .todayLink { padding-inline:.25rem; font-size:.8rem; }
   .controls {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));

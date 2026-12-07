@@ -12,6 +12,7 @@ import { duration } from './timelineLogic'
 import counter from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
+import { ClockField } from './ClockField'
 import s from './attendance.module.css'
 
 export type Editor =
@@ -40,6 +41,8 @@ export function AttendanceForms({
   const plans = editor.kind === 'plan' ? editor.plans : []
   const plan = plans.find((p) => p.effective <= effective)
   const row = editor.kind === 'review' ? editor.row : null
+  const [startTime, setStartTime] = useState(() => row ? local(row.start).slice(11) : '')
+  const [endTime, setEndTime] = useState(() => row?.end ? local(row.end).slice(11) : '')
   const fence = editor.kind === 'fence' ? editor.site?.fence : null
   const [center, setCenter] = useState({ latitude: String(fence?.latitude ?? ''), longitude: String(fence?.longitude ?? '') })
   const [locating, setLocating] = useState(false)
@@ -75,8 +78,8 @@ export function AttendanceForms({
         }
         if (decision === 'void') result = await reviewAttendanceAction({ ...input, decision: 'void' })
         else {
-          const start = str('start'),
-            end = str('end')
+          const start = str('startDay') + 'T' + startTime
+          const end = str('endDay') + 'T' + endTime
           if (!validMinute(start) || !validMinute(end)) {
             setError('تاریخ و ساعت ورود و خروج را به وقت تهران بنویس.')
             return
@@ -149,20 +152,19 @@ export function AttendanceForms({
                 options={[{k:'approve',label:'تأیید یا اصلاح ساعت'},{k:'void',label:'ابطال نوبت'}]}/>
               {decision === 'approve' && (
                 <>
-                  <label>
-                    ورود به وقت تهران
-                    <input type="datetime-local" dir="ltr" name="start" defaultValue={local(row.start)} required />
-                  </label>
-                  <label>
-                    خروج به وقت تهران
-                    <input
-                      type="datetime-local"
-                      dir="ltr"
-                      name="end"
-                      defaultValue={row.end ? local(row.end) : ''}
-                      required
-                    />
-                  </label>
+                  <div className={s.pair}>
+                    <label>روز ورود
+                      <input type="date" dir="ltr" name="startDay" defaultValue={local(row.start).slice(0,10)} required />
+                    </label>
+                    <ClockField label="ساعت ورود" value={startTime} onChange={setStartTime} />
+                  </div>
+                  <div className={s.pair}>
+                    <label>روز خروج
+                      <input type="date" dir="ltr" name="endDay" defaultValue={row.end ? local(row.end).slice(0,10) : local(row.start).slice(0,10)} required />
+                    </label>
+                    <ClockField label="ساعت خروج" value={endTime} onChange={setEndTime} />
+                  </div>
+                  <small>ساعت‌ها به وقت تهران‌اند. مثلاً ۸ یا ۸۳۰ وارد کن.</small>
                 </>
               )}
               <label>
@@ -283,7 +285,8 @@ export function AttendanceForms({
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          <button className={counter.cBtn} data-solid data-tone="brass">
+          <button className={counter.cBtn} data-solid data-tone="brass"
+            disabled={editor.kind === 'review' && decision === 'approve' && (!startTime || !endTime)}>
             {busy
               ? 'در حال ثبت…'
               : editor.kind === 'plan'

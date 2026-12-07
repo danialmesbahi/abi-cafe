@@ -1,27 +1,37 @@
 'use client'
 
-import { useState } from 'react'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { useId, useState } from 'react'
+import { toFaDigits } from '@/lib/persian'
+import { parseClock } from './clockInput'
+import s from './shifts.module.css'
 
-/** Staff can enter ۸۳۰ on a phone keypad or 08:30 with a keyboard. Store Tehran civil time. */
-export function ClockField({ value, onChange, className }: { value: string; onChange: (time: string) => void; className?: string }) {
+export function ClockField({ label, value, onChange }: {
+  label: string
+  value: string
+  onChange: (time: string) => void
+}) {
+  const id = useId()
+  const errorId = id + '-error'
   const [typing, setTyping] = useState<string | null>(null)
   const [invalid, setInvalid] = useState(false)
-  return <input className={className} type="text" dir="ltr" inputMode="numeric" maxLength={5}
-    required placeholder="۰۸:۳۰" autoComplete="off" aria-invalid={invalid || undefined}
-    value={typing ?? toFaDigits(value)}
-    onChange={event => {
-      const text = toLatinDigits(event.target.value)
-      const match = /^(\d{1,2}):?(\d{2})$/.exec(text)
-      const valid = match && Number(match[1]) < 24 && Number(match[2]) < 60
-      event.target.setCustomValidity(text && !valid ? 'ساعت را از ۰۰:۰۰ تا ۲۳:۵۹ وارد کن.' : '')
-      setTyping(toFaDigits(text))
-      setInvalid(false)
-      onChange(valid ? match[1].padStart(2,'0') + ':' + match[2] : '')
-    }}
-    onInvalid={()=>setInvalid(true)}
-    onBlur={event=>{
-      if (event.target.validity.customError) setInvalid(true)
-      else setTyping(null)
-    }} />
+  return <div className={s.clockControl}>
+    <label htmlFor={id}>{label}</label>
+    <input id={id} type="text" dir="ltr" inputMode="numeric" maxLength={12}
+      required placeholder="۰۸:۳۰" autoComplete="off" spellCheck={false}
+      aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
+      value={typing ?? toFaDigits(value)}
+      onChange={event => {
+        const text = event.target.value
+        setTyping(toFaDigits(text))
+        setInvalid(false)
+        onChange(parseClock(text) ?? '')
+      }}
+      onInvalid={() => setInvalid(true)}
+      onBlur={() => {
+        if (typing === null) return
+        if (!typing.trim() || parseClock(typing)) setTyping(null)
+        else setInvalid(true)
+      }} />
+    {invalid && <small id={errorId}>ساعتی بین ۰۰:۰۰ و ۲۳:۵۹ وارد کن.</small>}
+  </div>
 }

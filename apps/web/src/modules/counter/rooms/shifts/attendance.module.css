@@ -37,8 +37,8 @@
 .form label { display:grid; gap:.3rem; font-size:.88rem; color:var(--c-text-2); }
 .form input:not([type=checkbox]),.form textarea { display:block; min-block-size:44px; inline-size:100%; box-sizing:border-box; min-inline-size:0; border:1px solid var(--c-line); border-radius:12px; background:var(--c-raise); color:var(--cream); font:inherit; padding:.5rem .75rem; color-scheme:dark; }
 .form label:has(input[maxlength="6"]) input { font-size:1.5rem; text-align:center; }
-.form .days,.coverageForm fieldset { display:flex; flex-wrap:wrap; gap:.45rem; }
-.form .check,.days label,.coverageForm fieldset label { display:flex; align-items:center; gap:.3rem; min-block-size:44px; }
+.form .days { display:flex; flex-wrap:wrap; gap:.45rem; }
+.form .check,.days label { display:flex; align-items:center; gap:.3rem; min-block-size:44px; }
 .form [role=alert] { color:var(--red-lit); }
 .warn { color:var(--lit-saffron); }
 .record { border-block-start:1px solid var(--c-hair); margin-block-start:.65rem; padding-block:.5rem; }
@@ -55,8 +55,6 @@
 .cashierDigits { display:flex; justify-content:center; gap:.18em; direction:ltr; font:400 clamp(3rem,10vw,6rem)/1.5 var(--font-display); color:var(--cream); font-variant-numeric:tabular-nums; }
 .cashierDigits span { border-radius:14px; padding-inline:.18em; background:var(--night); box-shadow:inset 0 0 0 1px var(--c-hair); }
 .codeTimer { inline-size:100%; accent-color:var(--lit-sky); }
-.coverageForm { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); gap:.7rem; }
-.coverageForm fieldset { grid-column:1/-1; }
 @media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.tabs a{font-size:.79rem;gap:4px}.tabs svg{inline-size:16px}}
 

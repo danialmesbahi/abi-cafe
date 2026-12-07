@@ -1,12 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import type { ShiftBoard } from '@/modules/shifts/contract'
+import type { Absence, ShiftBoard } from '@/modules/shifts/contract'
 import { tehranMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { Dropdown } from '../menu/Dropdown'
 import { CalendarRow, hourText } from './CalendarRow'
-import { calendarDay, calendarGroups, type CalendarEntry } from './calendarLayout'
+import { CalendarBarActions } from './CalendarBarActions'
+import { calendarDay, type CalendarEntry } from './calendarLayout'
 import { dateLabel, offset, stamp, type Draft, spanLabel } from './timelineLogic'
 import s from './planner.module.css'
 
@@ -20,11 +21,13 @@ type Props = {
   destination: ReactNode
   create: ((kind: 'shift' | 'absence', day: string, start?: number, end?: number, member?: number) => void) | null
   open: (draft: Draft, index: number) => void
+  copy: (draft: Draft, index: number) => void
+  mayEditAbsence: (absence: Absence) => boolean
   repeatForOthers: (draft: Draft) => void
   requests: () => void
 }
 
-export function DayBook({ board, day, filter, setFilter, toolbar, coverage, destination, create, open, repeatForOthers, requests }: Props) {
+export function DayBook({ board, day, filter, setFilter, toolbar, coverage, destination, create, open, copy, mayEditAbsence, repeatForOthers, requests }: Props) {
   const moving = useRef<{ entry: CalendarEntry; minute: number } | null>(null)
   const [target, setTarget] = useState<{ member?:number; start:number; end:number } | null>(null)
   function endMove() {
@@ -51,11 +54,10 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
   }
   const viewport = useRef<HTMLDivElement>(null)
   const entries = useMemo(() => calendarDay(board,day,filter), [board,day,filter])
-  const [inspected, setInspected] = useState<{ key:string; member?:number } | null>(null)
+  const actionsId = useId()
+  const [bar, setBar] = useState<{ key: string; anchor: HTMLButtonElement } | null>(null)
+  const closeBar = useCallback(() => setBar(null), [])
   const [listOpen, setListOpen] = useState(false)
-  const group = inspected && calendarGroups(entries.filter(entry =>
-    !inspected.member || entry.draft.personId === inspected.member))
-    .find(run => run.entries.some(entry => entry.key === inspected.key))
   const people = board.people.filter(person => filter === null || person.id === filter)
   const [now, setNow] = useState('')
   useEffect(() => {
@@ -132,9 +134,12 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
               entries={entries.filter(entry => entry.draft.personId === member.id)}
               now={now.startsWith(day) ? offset(day,now) : null} manage={board.canManage}
               pick={create ? (from,to) => create(kind,day,from,to,member.id) : null}
-              edit={entry => open(entry.draft,entry.part)}
-              inspectGroup={entry => setInspected({key:entry.key,member:member.id})}
-              beginMove={(entry,minute) => { moving.current = {entry,minute} }}
+              actionsId={actionsId} activeBar={bar?.key ?? null}
+              selectBar={(key, anchor) => setBar(current => current?.anchor === anchor ? null : { key, anchor })}
+              barActions={items => bar && <CalendarBarActions id={actionsId} anchor={bar.anchor} entries={items}
+                manage={board.canManage && !!create} mayEditAbsence={mayEditAbsence}
+                edit={open} copy={copy} repeat={repeatForOthers} close={closeBar} />}
+              beginMove={(entry,minute) => { closeBar(); moving.current = {entry,minute} }}
               moving={() => !!moving.current} onMove={(minute,confirm) => move(minute,confirm,member.id)}
               onLeave={() => setTarget(previous => previous?.member === member.id ? null : previous)}
               endMove={endMove} target={target?.member === member.id ? target : null} />
@@ -155,20 +160,6 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
           <span>{spanLabel(entry.draft.segments[entry.part])}</span>
         </button>)}
       </div>
-    </ShiftSheet>
-    <ShiftSheet open={!!group} tone="night" title={'برنامه ' + dateLabel(day)} onClose={() => setInspected(null)}>
-      {group && <div className={s.roster}>
-        {group.entries.map(entry => <article key={entry.key}>
-          <header><strong>{entry.name}</strong><small>{entry.title}</small></header>
-          <p>{entry.draft.kind === 'absence' ? 'عدم حضور' : 'شیفت'} • {spanLabel(entry.draft.segments[entry.part])}</p>
-          {entry.draft.kind === 'absence' && <p>{entry.draft.reason}</p>}
-          {entry.conflict && <p>تداخل شیفت و عدم حضور</p>}
-          <div><button className={counter.cBtn} onClick={() => { setInspected(null); open(entry.draft,entry.part) }}>
-            {entry.draft.kind === 'shift' && create && board.canManage ? 'ویرایش شیفت' : 'جزئیات'}</button>
-          {entry.draft.kind === 'shift' && create && board.canManage && <button className={counter.cBtn}
-            onClick={() => { setInspected(null); repeatForOthers(entry.draft) }}>همین شیفت برای همکار دیگر</button>}</div>
-        </article>)}
-      </div>}
     </ShiftSheet>
   </section>
 }

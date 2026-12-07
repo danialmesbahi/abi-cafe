@@ -167,6 +167,11 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
     open({kind:'shift',reason:'',segments:source.segments.map(part=>({...part})),memberIds:[]})
   }
 
+  function startCopy(mode: 'copy' | 'copyPart') {
+    setTarget(moveDay(day, 1))
+    setTool(mode)
+  }
+
   let copyIssue = ''
   if (draft?.copy) {
     try {
@@ -379,7 +384,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
       {readOnly && board.period === 'week' && <p role="status">برنامه فقط خواندنی است.</p>}
       {board.period === 'week' ? <DayBook key={day} board={board} day={day} filter={filter} setFilter={filterBy}
         toolbar={toolbar} coverage={coverage} destination={destination} create={readOnly ? null : (kind,date,from,to,member) => create(kind,true,date,from,to,member)}
-        open={open} repeatForOthers={repeatForOthers} requests={() => setRequests(true)} /> : <>{toolbar}{detail}<div className={styles.tools}>
+        open={open} mayEditAbsence={eligible} copy={(source, part) => { open(source, part); startCopy('copy') }}
+        repeatForOthers={repeatForOthers} requests={() => setRequests(true)} /> : <>{toolbar}{detail}<div className={styles.tools}>
           <button type="button" className={counter.cBtn} onClick={() => setRequests(true)}>درخواست‌های {board.canManage ? 'تیم' : 'من'}</button>
           {coverage}
         </div></>}
@@ -466,12 +472,9 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
                   setTool('split')
                 }}>تقسیم پاره</button>
             </>}
-            {draft.source && <button className={counter.cBtn} type="button" onClick={() => {
-              setTarget(moveDay(day, 1)); setTool('copy')
-            }}>کپی شیفت به روز دیگر</button>}
-            {draft.source && draft.segments.length > 1 && <button className={counter.cBtn} type="button" onClick={() => {
-              setTarget(moveDay(day, 1)); setTool('copyPart')
-            }}>کپی همین پاره به روز دیگر</button>}
+            {draft.source && <button className={counter.cBtn} type="button" onClick={() => startCopy('copy')}>کپی شیفت به روز دیگر</button>}
+            {draft.source && draft.segments.length > 1 && <button className={counter.cBtn} type="button"
+              onClick={() => startCopy('copyPart')}>کپی همین پاره به روز دیگر</button>}
           </div></details>}
           {tool && tool !== 'reselect' && <div className={styles.segment}>
             {tool === 'split' ? <div className={styles.dates}>

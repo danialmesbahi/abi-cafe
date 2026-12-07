@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { dateLabel } from './timelineLogic'
 import { calendarGroups, type CalendarEntry } from './calendarLayout'
@@ -13,8 +13,10 @@ type Props = {
   manage: boolean
   now: number | null
   pick: ((start: number, end: number) => void) | null
-  edit: (entry: CalendarEntry) => void
-  inspectGroup: (entry: CalendarEntry) => void
+  actionsId: string
+  activeBar: string | null
+  selectBar: (key: string, anchor: HTMLButtonElement) => void
+  barActions: (entries: CalendarEntry[]) => ReactNode
   beginMove: (entry: CalendarEntry, minute: number) => void
   moving: () => boolean
   onMove: (minute: number, confirm: boolean) => void
@@ -23,7 +25,7 @@ type Props = {
   target: { start:number; end:number } | null
 }
 
-export function CalendarRow({ member, date, entries, manage, now, pick, edit, inspectGroup, beginMove, moving, onMove, endMove, onLeave, target }: Props) {
+export function CalendarRow({ member, date, entries, manage, now, pick, actionsId, activeBar, selectBar, barActions, beginMove, moving, onMove, endMove, onLeave, target }: Props) {
   const track = useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [selection, setSelection] = useState<[number,number] | null>(null)
@@ -101,37 +103,47 @@ export function CalendarRow({ member, date, entries, manage, now, pick, edit, in
     {cursor !== null && !preview && <span className={s.cursor} style={{insetInlineStart:cursor/14.4+'%'}}>＋ {hourText(cursor)}</span>}
     {calendarGroups(entries).map(group => {
       const entry = group.entries[0]
+      const expanded = activeBar === entry.key
+      const disclosure = {
+        'aria-expanded': expanded,
+        'aria-controls': expanded ? actionsId : undefined,
+        onClick: (event: React.MouseEvent<HTMLButtonElement>) => selectBar(entry.key, event.currentTarget),
+      }
+      const actions = expanded && barActions(group.entries)
       if (group.entries.length > 1) {
         const conflict = group.entries.some(item => item.conflict)
         const label = conflict ? 'تداخل شیفت و عدم حضور' : toFaDigits(group.entries.length) + ' بازه هم‌زمان'
-        return <button type="button" key={'group-'+entry.key} className={s.groupEvent} data-conflict={conflict || undefined}
-          style={{insetInlineStart:group.start/14.4+'%',inlineSize:(group.end-group.start)/14.4+'%'}}
-          aria-label={entry.name + '، ' + label + '، دیدن جزئیات'}
-          onClick={() => inspectGroup(entry)}>
-          <b>{label}</b>
-        </button>
+        return <Fragment key={'group-'+entry.key}>
+          <button type="button" className={s.groupEvent} data-conflict={conflict || undefined}
+            style={{insetInlineStart:group.start/14.4+'%',inlineSize:(group.end-group.start)/14.4+'%'}}
+            aria-label={entry.name + '، ' + label + '، دیدن جزئیات'} {...disclosure}>
+            <b>{label}</b>
+          </button>
+          {actions}
+        </Fragment>
       }
       const away = entry.draft.kind === 'absence'
-      const action = away ? 'عدم حضور' : manage && pick ? 'ویرایش' : 'جزئیات'
+      const kind = away ? 'عدم حضور' : 'شیفت'
       const when = hourText(entry.start) + ' تا ' + hourText(entry.end)
       const length = entry.end - entry.start
-      return <button type="button" key={entry.key} className={s.event} data-away={away || undefined}
-        style={{ insetInlineStart: entry.start/14.4+'%', inlineSize:length/14.4+'%' }}
-        aria-label={[entry.name,when,action,entry.conflict && 'تداخل'].filter(Boolean).join('، ')}
-        draggable={!away && manage && !!pick}
-        onDragStart={e => {
-          if (away || !manage || !pick) return
-          e.dataTransfer.setData('text/plain',entry.name)
-          e.dataTransfer.effectAllowed = 'move'
-          beginMove(entry,slot(e.clientX))
-        }}
-        onDragEnd={endMove}
-        title={[entry.name,when,away ? entry.draft.reason : entry.title].filter(Boolean).join(' • ')}
-        onClick={() => edit(entry)}>
-        <span className={s.timeFull}>{when}</span>
-        <span className={s.timeShort} aria-hidden="true">{hourText(entry.start)}</span>
-        {away && <small>عدم حضور</small>}
-      </button>
+      return <Fragment key={entry.key}>
+        <button type="button" className={s.event} data-away={away || undefined}
+          style={{ insetInlineStart: entry.start/14.4+'%', inlineSize:length/14.4+'%' }}
+          aria-label={[entry.name,when,kind,entry.conflict && 'تداخل'].filter(Boolean).join('، ')}
+          draggable={!away && manage && !!pick}
+          onDragStart={e => {
+            if (away || !manage || !pick) return
+            e.dataTransfer.setData('text/plain',entry.name)
+            e.dataTransfer.effectAllowed = 'move'
+            beginMove(entry,slot(e.clientX))
+          }}
+          onDragEnd={endMove} {...disclosure}>
+          <span className={s.timeFull}>{when}</span>
+          <span className={s.timeShort} aria-hidden="true">{hourText(entry.start)}</span>
+          {away && <small>عدم حضور</small>}
+        </button>
+        {actions}
+      </Fragment>
     })}
     {now !== null && <i className={s.now} aria-hidden="true" style={{insetInlineStart:now/14.4+'%'}} />}
     {preview && <span className={s.selection} style={{insetInlineStart:preview[0]/14.4+'%',inlineSize:(preview[1]-preview[0])/14.4+'%'}}>

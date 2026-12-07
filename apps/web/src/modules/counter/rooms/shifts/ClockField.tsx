@@ -5,9 +5,10 @@ import { toFaDigits } from '@/lib/persian'
 import { parseClock } from './clockInput'
 import s from './shifts.module.css'
 
-export function ClockField({ label, value, onChange }: {
+export function ClockField({ label, value, onChange, placeholder = '۰۸:۳۰' }: {
   label: string
   value: string
+  placeholder?: string
   onChange: (time: string) => void
 }) {
   const id = useId()
@@ -17,7 +18,7 @@ export function ClockField({ label, value, onChange }: {
   return <div className={s.clockControl}>
     <label htmlFor={id}>{label}</label>
     <input id={id} type="text" dir="ltr" inputMode="numeric" maxLength={12}
-      required placeholder="۰۸:۳۰" autoComplete="off" spellCheck={false}
+      required placeholder={placeholder} autoComplete="off" spellCheck={false}
       aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
       value={typing ?? toFaDigits(value)}
       onChange={event => {

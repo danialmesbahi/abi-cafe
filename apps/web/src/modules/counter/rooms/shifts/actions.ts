@@ -6,6 +6,9 @@ import type { ShiftPeriod } from '@/modules/shifts/contract'
 import { revalidatePath } from 'next/cache'
 import type { AbsenceInput, Revision, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
 import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, deleteShift, saveAbsence, saveShift } from '@/modules/shifts/write'
+import { shiftBoard } from '@/modules/shifts/store'
+import { tehranMinute } from '@/modules/shifts/time'
+import { absenceRequests } from '@/modules/shifts/requests'
 import { actor, say } from '../server'
 
 async function change(run: () => Promise<ShiftResult>): Promise<ShiftResult> {
@@ -56,4 +59,21 @@ export async function undoTeamShiftsAction(rows: CreatedShift[]) {
     await undoTeamShifts(await actor('shifts','staff'), rows)
     return { ok:true, id:rows[0].id }
   })
+}
+
+export async function readAbsenceRequestsAction(history: boolean, page: number) {
+  try {
+    return { ok: true as const, data: await absenceRequests(await actor(), history, page) }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function readCoverageAction(day: string) {
+  try {
+    const board = await shiftBoard(await actor('shifts', 'staff'), day, 'day')
+    return { ok: true as const, data: { board, since: tehranMinute(new Date()) } }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
 }

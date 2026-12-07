@@ -139,6 +139,8 @@
 .resource strong { font-size:.85rem; line-height:1.35; }
 .resource small { margin-block-start:.2rem; color:var(--c-label); font-size:.68rem; line-height:1.3; }
 .resource button {
+  display:grid;
+  place-items:center;
   flex:none;
   inline-size:44px;
   min-block-size:44px;
@@ -310,23 +312,32 @@
 .dayList button strong { overflow-wrap:anywhere; }
 .dayList button span { grid-column:1/-1; font-size:.85rem; font-variant-numeric:tabular-nums; }
 .dayList button small { color:var(--c-label); }
-.picker { display:grid; gap:.8rem; }
-.monthNav { justify-content:space-between; }
+.picker { display:grid; gap:.65rem; }
+.monthNav { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; text-align:center; }
+.monthNav strong { font-size:1.04rem; }
 .picker button {
   min-block-size:44px;
-  border:1px solid var(--c-line);
-  border-radius:10px;
-  padding:.35rem .65rem;
-  background:var(--night-up);
+  border:1px solid transparent;
+  border-radius:9px;
+  padding:0;
+  background:transparent;
   color:var(--cream);
   font:inherit;
   cursor:pointer;
 }
-.monthGrid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; text-align:center; }
-.monthGrid span { color:var(--c-label); font-size:.85rem; }
-.monthGrid button { padding:.1rem; }
+.monthNav button, .picker .pickToday {
+  display:grid;
+  place-items:center;
+  background:var(--c-raise);
+  border-color:var(--c-line);
+}
+.monthGrid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:0; text-align:center; }
+.monthGrid span { padding-block:.2rem; color:var(--c-label); font-size:.81rem; }
+.monthGrid button { font-variant-numeric:tabular-nums; }
+.picker button:hover { background:var(--c-panel); }
 .monthGrid button[aria-current] { border-color:var(--lit-sky); }
-.monthGrid button[data-chosen] { background:var(--lit-sky); color:var(--abi-950); }
+.monthGrid button[data-chosen], .monthGrid button[data-chosen]:hover { background:var(--lit-sky); color:var(--abi-950); }
+.picker .pickToday { justify-self:center; padding-inline:1rem; color:var(--lit-sky); }
 
 .roster { display:grid; gap:.65rem; }.roster article { background:var(--c-item); border:1px solid var(--c-line); padding:.8rem; border-radius:12px; }
 .roster header,.roster article > div { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }

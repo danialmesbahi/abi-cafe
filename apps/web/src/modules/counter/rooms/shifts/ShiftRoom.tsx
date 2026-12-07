@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { SHIFT_REASON_MAX, SHIFT_SEGMENTS_MAX, type Absence, type Shift, type ShiftBoard, type ShiftResult } from '@/modules/shifts/contract'
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
@@ -20,15 +20,22 @@ import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, remove
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
 import { WeekDatePicker } from './WeekDatePicker'
+import { RequestsDesk } from './RequestsDesk'
+import { CoverageDesk } from './CoverageDesk'
 import styles from './shifts.module.css'
 
-type Props = { coverage: ReactNode; board: ShiftBoard; day: string; today: string; person: ShiftBoard['people'][number]; initialFilter: number | null; readOnly: boolean }
+type Props = { initialEdit?: { kind: 'shift' | 'absence'; id: number }; board: ShiftBoard; day: string; today: string; person: ShiftBoard['people'][number]; initialFilter: number | null; readOnly: boolean }
 type Change = { draft: Draft; remove?: boolean }
 const newPart = (kind: Kind, start: string): Draft => ({
   kind, segments: [{ start, end: stamp(start.slice(0, 10), offset(start.slice(0, 10), start) + 60) }], reason: '',
 })
 
-export function ShiftRoom({ coverage, board, day: anchor, today, person: initialPerson, initialFilter, readOnly }: Props) {
+function shiftConflicts(board: ShiftBoard, shift: Draft) {
+  return board.absences.filter(item => item.personId === shift.personId && !item.rejection &&
+    shift.segments.some(part => overlaps(part, item)))
+}
+
+export function ShiftRoom({ initialEdit, board, day: anchor, today, person: initialPerson, initialFilter, readOnly }: Props) {
   const router = useRouter()
   const toast = useToast()
   const [personId, setPersonId] = useState(initialPerson.id)
@@ -57,6 +64,27 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
+  useEffect(() => {
+    if (!initialEdit) return
+    const url = new URL(window.location.href)
+    const parameter = initialEdit.kind === 'shift' ? 'reviewShift' : 'editAbsence'
+    if (url.searchParams.get(parameter) !== String(initialEdit.id)) return
+    const row = (initialEdit.kind === 'shift' ? board.shifts : board.absences).find(item => item.id === initialEdit.id)
+    if (row) {
+      const value = 'segments' in row ? shiftDraft(row) : absenceDraft(row)
+      setPersonId(row.personId)
+      setSelected(0)
+      setDraft(value)
+      setTool(null)
+      setChangeDay(null)
+      setError('')
+      setDecision('')
+      setConflicts(value.kind === 'shift' && board.canManage && !readOnly ? shiftConflicts(board, value) : [])
+    }
+    url.searchParams.delete(parameter)
+    window.history.replaceState(null, '', url)
+  }, [initialEdit, board, readOnly])
+
   const own = person.id === board.meId
   const manage = !readOnly && board.canManage
   const days = dayWindow(day)
@@ -84,11 +112,11 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
   }
   function create(kind: Kind, quick = false, targetDay = day, from?: number, to?: number, member?: number) {
     const now = tehranMinute(new Date())
-    const start = from !== undefined ? stamp(targetDay,from) : kind === 'absence' && stamp(targetDay,480) <= now
+    const defaultStart = stamp(targetDay, 480)
+    const start = from !== undefined ? stamp(targetDay,from) : kind === 'absence' && defaultStart <= now
       ? stamp(now.slice(0,10), (Math.floor(offset(now.slice(0,10),now) / 30) + 1) * 30)
-      : stamp(targetDay,480)
+      : defaultStart
     quickEntry.current = quick
-    if (quick) selectDay(targetDay)
     const value = newPart(kind,start)
     if (to !== undefined) value.segments[0].end = stamp(targetDay,to)
     open({ ...value, personId: kind === 'absence' ? board.meId : (board.period === 'week' ? member ?? filter ?? undefined : person.id) })
@@ -104,7 +132,7 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
     if (d.kind === 'shift' && !d.source && !d.copy && !quickEntry.current && !d.personId) d = { ...d, personId: person.id }
     setSelected(index); setTool(null); setTarget(''); edit(d)
   }
-  function eligible(a: Absence) { return own && !readOnly && !a.rejection && a.start > tehranMinute(new Date()) }
+  function eligible(a: Absence) { return a.personId === board.meId && !readOnly && !a.rejection && a.start > tehranMinute(new Date()) }
   const held = draft?.source ?? draft?.copy?.from
   const latest = held && (draft?.kind === 'shift' ? board.shifts : board.absences).find(row => row.id === held.id)
   const outdated = held && latest?.revision !== held.revision
@@ -279,6 +307,31 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
         </article>)}
       </section>
   </>
+  function viewRequest(item: Absence, action?: 'absence' | Shift) {
+    const shift = typeof action === 'object' ? action : null
+    const overlap = shift?.segments.find(part => overlaps(part, item))
+    const target = overlap && overlap.start > item.start ? overlap.start : item.start
+    const date = target.slice(0, 10)
+    const member = board.canManage ? item.personId : null
+    const canShowHere = board.period === 'week' && board.days.includes(date)
+    const currentShift = canShowHere && shift && board.shifts.find(row => row.id === shift.id)
+    const currentAbsence = canShowHere && action === 'absence' && board.absences.find(row => row.id === item.id)
+    setRequests(false)
+    if (currentShift || currentAbsence || (canShowHere && !action)) {
+      if (member) filterBy(member)
+      selectDay(date)
+      if (currentShift) {
+        const value = shiftDraft(currentShift)
+        open(value, Math.max(0, currentShift.segments.findIndex(part => overlaps(part, item))))
+        setConflicts(shiftConflicts(board, value))
+      }
+      if (currentAbsence) open(absenceDraft(currentAbsence))
+      return
+    }
+    const editQuery = shift ? '&reviewShift=' + shift.id : action === 'absence' ? '&editAbsence=' + item.id : ''
+    router.push(href(date, 'week', member) + editQuery, { scroll: false })
+  }
+  const coverage = board.canManage ? <CoverageDesk key={day} day={day} readOnly={readOnly} /> : null
   const previousDay = <Link className={counter.cBtn} href={href(moveDay(day, -1))} scroll={false}
     aria-label="روز قبل" title="روز قبل"><ShiftChevron direction="previous" /></Link>
   const nextDay = <Link className={counter.cBtn} href={href(moveDay(day, 1))} scroll={false}
@@ -308,36 +361,26 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
       {readOnly && board.period === 'week' && <p role="status">برنامه فقط خواندنی است.</p>}
       {board.period === 'week' ? <DayBook key={day} board={board} day={day} filter={filter} setFilter={filterBy}
         toolbar={toolbar} coverage={coverage} destination={destination} create={readOnly ? null : (kind,date,from,to,member) => create(kind,true,date,from,to,member)}
-        open={open} repeatForOthers={repeatForOthers} requests={() => setRequests(true)} /> : <>{toolbar}{detail}{coverage && <div>{coverage}</div>}</>}
+        open={open} repeatForOthers={repeatForOthers} requests={() => setRequests(true)} /> : <>{toolbar}{detail}<div className={styles.tools}>
+          <button type="button" className={counter.cBtn} onClick={() => setRequests(true)}>درخواست‌های {board.canManage ? 'تیم' : 'من'}</button>
+          {coverage}
+        </div></>}
 
     </section>
     {board.period === 'day' && destination}
     {toast.view}
-    <ShiftSheet open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
+    <ShiftSheet compact open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
       {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
         setCalendar(false)
         if (board.days.includes(d)) selectDay(d)
         else router.push(href(d, 'week'))
       }} />}
     </ShiftSheet>
-    <ShiftSheet open={requests} onClose={() => setRequests(false)} title={board.canManage ? 'درخواست‌های تیم' : 'درخواست‌های من'} tone="night">
-      {manage && <button type="button" className={counter.cBtn} onClick={() => {
+    {requests && <RequestsDesk close={() => setRequests(false)} me={board.meId} team={board.canManage} readOnly={readOnly}
+      create={() => {
         setRequests(false)
         create('absence', true, day)
-      }}>اعلام عدم حضور من</button>}
-      {!board.absences.length && <p>درخواستی برای روزهای نزدیک ثبت نشده است.</p>}
-      {board.absences.map(a => <article className={styles.note} key={a.id}>
-        <b>{board.people.find(p => p.id === a.personId)?.name} • {dateLabel(a.start.slice(0,10))}</b>
-        <p>{spanLabel(a)} • {a.reason}</p>
-        <p>{a.rejection ? 'رد شده • ' + a.rejection.reason + ' • ' + a.rejection.byName : 'در انتظار بررسی'}</p>
-        {!a.rejection && <button className={counter.cBtn} onClick={() => {
-          setRequests(false)
-          if (board.canManage) filterBy(a.personId)
-          const affected = overlaps(a, days) ? day : board.days.find(d => overlaps(a, dayWindow(d)))
-          if (affected) selectDay(affected)
-        }}>دیدن در برنامه</button>}
-      </article>)}
-    </ShiftSheet>
+      }} view={viewRequest} />}
     <ShiftSheet open={!!draft} wide={!!creating} title={draft?.kind === 'absence' ? 'عدم حضور' : draft?.copy ? 'کپی شیفت' : inspecting ? 'ساعت شیفت' : draft?.source ? 'ویرایش شیفت' : 'افزودن شیفت'} tone="night" onClose={() => edit(null)}>
       {draft && inspecting && currentPart && <div className={styles.note}>
         <b>{spanLabel(currentPart)}</b><p>{duration(spanDuration(currentPart))}</p><p>{draft.reason}</p>
@@ -356,8 +399,8 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
               {completeTime && !timingIssue && <span>{duration(spanDuration(currentPart))}</span>}
             </div>
             <button className={counter.cBtn} type="button" aria-label="انتخاب روز آغاز"
-              data-selected-date={currentPart.start.slice(0,10)} aria-expanded={changeDay === 'start'}
-              onClick={() => setChangeDay(changeDay === 'start' ? null : 'start')}>
+              data-selected-date={currentPart.start.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'start'}
+              onClick={() => setChangeDay('start')}>
               روز {draft.kind === 'absence' ? 'عدم حضور' : 'شیفت'} • {dateLabel(currentPart.start.slice(0,10))} <ShiftChevron direction="down" />
             </button>
             <div className={styles.dates}>
@@ -371,21 +414,11 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
             </div>
             <p className={styles.fieldHint}>مثلاً ۸ برای ۰۸:۰۰ یا ۸۳۰ برای ۰۸:۳۰</p>
             <button type="button" className={plan.textButton} aria-label="انتخاب روز پایان"
-              data-selected-date={currentPart.end.slice(0,10)} aria-expanded={changeDay === 'end'}
-              onClick={() => setChangeDay(changeDay === 'end' ? null : 'end')}>
+              data-selected-date={currentPart.end.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'end'}
+              onClick={() => setChangeDay('end')}>
               {currentPart.end.slice(0,10) === currentPart.start.slice(0,10)
                 ? 'پایان در روز دیگر؟' : 'روز پایان • ' + dateLabel(currentPart.end.slice(0,10))}
             </button>
-            {changeDay && <WeekDatePicker day={currentPart[changeDay].slice(0,10)} today={today}
-              todayLabel="انتخاب امروز" onPick={picked=>{
-                const updated = {...currentPart, [changeDay]:picked + currentPart[changeDay].slice(10)}
-                if (changeDay === 'start') {
-                  const daysApart = offset(currentPart.start.slice(0,10), currentPart.end.slice(0,10)+'T00:00') / 1440
-                  updated.end = moveDay(picked,daysApart) + currentPart.end.slice(10)
-                }
-                edit(replacePart(draft,selected,updated))
-                setChangeDay(null)
-              }} />}
             {timingIssue && <p className={styles.timingIssue} role="status">{timingIssue}</p>}
             {draft.segments.length > 1 && <button className={counter.cBtn} type="button" onClick={() => {
               setSelected(0); setTool(null); edit(removeDraftPart(draft, selected))
@@ -469,6 +502,19 @@ export function ShiftRoom({ coverage, board, day: anchor, today, person: initial
           </div>
         </fieldset>
       </form>}
+    </ShiftSheet>
+    <ShiftSheet compact open={!!changeDay && !!draft} onClose={() => setChangeDay(null)} tone="night"
+      title={changeDay === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}>
+      {changeDay && currentPart && draft && <WeekDatePicker key={changeDay} day={currentPart[changeDay].slice(0,10)} today={today}
+        todayLabel="انتخاب امروز" onPick={picked => {
+          const updated = { ...currentPart, [changeDay]: picked + currentPart[changeDay].slice(10) }
+          if (changeDay === 'start') {
+            const daysApart = offset(currentPart.start.slice(0,10), currentPart.end.slice(0,10) + 'T00:00') / 1440
+            updated.end = moveDay(picked, daysApart) + currentPart.end.slice(10)
+          }
+          edit(replacePart(draft, selected, updated))
+          setChangeDay(null)
+        }} />}
     </ShiftSheet>
   </div>
 }

@@ -67,6 +67,7 @@ export function Sheet({
   bar,
   className,
   focusTitle,
+  footer,
   children,
 }: {
   open: boolean
@@ -78,6 +79,7 @@ export function Sheet({
   bar?: React.ReactNode
   className?: string
   focusTitle?: boolean
+  footer?: React.ReactNode
   children: React.ReactNode
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
@@ -100,9 +102,10 @@ export function Sheet({
             </div>
             {bar && <div className={styles.sheetBar}>{bar}</div>}
           </div>
-          <div className={styles.sheetBody}>
+          <div className={styles.sheetBody} data-footer={footer ? true : undefined}>
             <div className={styles.sheetIn}>{children}</div>
           </div>
+          {footer && <div className={styles.sheetFooter}>{footer}</div>}
         </>
       )}
     </dialog>

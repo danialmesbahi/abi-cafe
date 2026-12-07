@@ -94,7 +94,7 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
           فهرست بازه‌ها ({toFaDigits(entries.length)})
         </button>
         <button type="button" className={counter.cBtn} onClick={requests}>
-          درخواست‌های {board.canManage ? 'تیم' : 'من'}{board.absences.length > 0 && ' (' + toFaDigits(board.absences.length) + ')'}
+          درخواست‌های {board.canManage ? 'تیم' : 'من'}
         </button>
         {coverage}
         {destination}
@@ -122,7 +122,11 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
                 {member.title && <small>{member.title}</small>}
               </div>
               {create && board.canManage && <button type="button" onClick={() => create('shift',day,undefined,undefined,member.id)}
-                aria-label={'افزودن شیفت برای ' + member.name} title={'افزودن شیفت برای ' + member.name}>＋</button>}
+                aria-label={'افزودن شیفت برای ' + member.name} title={'افزودن شیفت برای ' + member.name}>
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M10 4v12M4 10h12" />
+                </svg>
+              </button>}
             </div>
             <CalendarRow member={member.name} date={day}
               entries={entries.filter(entry => entry.draft.personId === member.id)}

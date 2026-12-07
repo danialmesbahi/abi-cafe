@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { addMonths, fromJalali, jalaliMonthLength, JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
+import { ShiftChevron } from './ShiftChevron'
 import { dateLabel } from './timelineLogic'
 import s from './planner.module.css'
 
@@ -24,14 +25,14 @@ export function WeekDatePicker({
   return (
     <div className={s.picker}>
       <div className={s.monthNav}>
-        <button type="button" onClick={() => move(-1)}>
-          ماه قبل
+        <button type="button" aria-label="ماه قبل" onClick={() => move(-1)}>
+          <ShiftChevron direction="previous" />
         </button>
         <strong aria-live="polite">
           {JALALI_MONTHS[month.jm - 1]} {toFaDigits(month.jy)}
         </strong>
-        <button type="button" onClick={() => move(1)}>
-          ماه بعد
+        <button type="button" aria-label="ماه بعد" onClick={() => move(1)}>
+          <ShiftChevron direction="next" />
         </button>
       </div>
       <div className={s.monthGrid}>
@@ -59,7 +60,7 @@ export function WeekDatePicker({
           )
         })}
       </div>
-      <button type="button" onClick={() => onPick(today)}>
+      <button type="button" className={s.pickToday} onClick={() => onPick(today)}>
         {todayLabel}
       </button>
     </div>

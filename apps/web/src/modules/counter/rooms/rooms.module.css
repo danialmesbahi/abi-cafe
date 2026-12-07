@@ -411,6 +411,13 @@
   gap: 16px;
   padding: 8px var(--pad-x) calc(env(safe-area-inset-bottom) + var(--pad-b));
 }
+.sheetBody[data-footer] .sheetIn { padding-block-end: 12px; }
+.sheetFooter {
+  flex: none;
+  padding: 10px var(--pad-x) calc(env(safe-area-inset-bottom) + 10px);
+  background: var(--sheet-bg);
+  border-block-start: 1px solid var(--c-hair);
+}
 .sheetActions {
   position: sticky;
   bottom: calc(0px - var(--pad-b) - env(safe-area-inset-bottom));

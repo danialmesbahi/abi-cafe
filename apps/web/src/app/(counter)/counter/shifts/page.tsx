@@ -8,8 +8,7 @@ import { RoomHead } from '@/modules/counter/rooms/RoomHead'
 import { getShiftBoard } from '@/modules/counter/rooms/shifts/data'
 import { ShiftRoom } from '@/modules/counter/rooms/shifts/ShiftRoom'
 import { counterModeNow } from '@/modules/engine/state'
-import { CoverageDesk } from '@/modules/counter/rooms/shifts/CoverageDesk'
-import { tehranMinute, validDay } from '@/modules/shifts/time'
+import { validDay } from '@/modules/shifts/time'
 
 export const metadata: Metadata = { title: 'برنامه شیفت‌ها' }
 export const dynamic = 'force-dynamic'
@@ -27,6 +26,8 @@ export default async function ShiftPage({
     queue?: string
     section?: string
     setup?: string
+    reviewShift?: string
+    editAbsence?: string
   }>
 }) {
   const params = await searchParams
@@ -64,13 +65,16 @@ export default async function ShiftPage({
   const board = await getShiftBoard(day, params.period === 'day' ? 'day' : 'week')
   const person =
     board.people.find((p) => p.id === Number(params.person)) ?? board.people.find((p) => p.id === board.meId)!
+  const initialEdit = params.reviewShift && board.canManage
+    ? { kind: 'shift' as const, id: Number(params.reviewShift) }
+    : params.editAbsence ? { kind: 'absence' as const, id: Number(params.editAbsence) } : undefined
   return (
     <>
       {header}
       {navigation}
       <ShiftRoom
         key={[day, board.period].join('/')}
-        coverage={board.canManage ? <CoverageDesk board={board} since={tehranMinute(new Date())} readOnly={counterModeNow('shifts') === 'readonly'} /> : null}
+        initialEdit={initialEdit}
         board={board}
         day={day}
         today={today}

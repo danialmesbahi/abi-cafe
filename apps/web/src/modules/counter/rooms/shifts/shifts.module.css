@@ -88,7 +88,7 @@ nav.tools { justify-content: space-between; }
 .moreTools[open] { padding-block-end:.5rem; border-block-end:1px solid var(--c-hair); }
 
 .editor .editorLayout { gap:.85rem; align-items:start; }
-.timeSection,.members,.coverageCard {
+.timeSection,.members {
   display:grid;
   align-content:start;
   gap:.65rem;
@@ -108,8 +108,8 @@ nav.tools { justify-content: space-between; }
   line-height:1.65;
 }
 .clockControl { display:grid; align-content:start; gap:.3rem; min-inline-size:0; }
-.clockControl label,.coverageRole label { color:var(--c-text-2); font-size:.84rem; }
-.shiftSheet .clockControl input,.coverageRole input {
+.clockControl label { color:var(--c-text-2); font-size:.84rem; }
+.shiftSheet .clockControl input {
   inline-size:100%;
   min-inline-size:0;
   min-block-size:46px;
@@ -181,56 +181,15 @@ nav.tools { justify-content: space-between; }
   .editorLayout[data-roster] > .members { grid-column:2; }
 }
 
-.coverageTabs,.weekdayKeys,.coverageDesk,.coverageCard fieldset,.coverageList {
-  display:grid;
-  gap:.55rem;
-  min-inline-size:0;
+.compactSheet[data-tone='night'] {
+  inline-size:min(calc(100% - 16px), 23rem);
+  max-block-size:min(94dvh, 34rem);
 }
-.coverageTabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.coverageTabs button,.weekdayKeys label {
-  min-block-size:44px;
-  border:1px solid var(--c-line);
-  border-radius:9px;
-  background:var(--c-item);
-  color:var(--c-label);
-  font:inherit;
-  font-size:.83rem;
-  font-weight:750;
-  cursor:pointer;
+.compactSheet[data-tone='night'] h2 { font-size:1.14rem; }
+
+@media (max-width: 380px) {
+  .shiftSheet.compactSheet[data-tone='night'] {
+    --pad-x:6px;
+    inline-size:100%;
+  }
 }
-.coverageTabs button[aria-pressed='true'],.weekdayKeys label:has(input:checked) {
-  border-color:var(--lit-sky);
-  background:var(--c-panel);
-  color:var(--cream);
-}
-.coverageCard fieldset { margin:0; padding:0; border:0; }
-.coverageCard legend { margin-block-end:.5rem; font-weight:800; color:var(--cream); }
-.coverageRole { display:grid; grid-template-columns:minmax(0,1fr) minmax(5rem,.43fr); gap:.6rem; }
-.coverageRole label { display:grid; gap:.3rem; }
-.weekdayKeys { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.weekdayKeys label {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:.24rem;
-  padding-inline:.14rem;
-  font-size:.72rem;
-}
-.weekdayKeys input { flex:none; margin:0; accent-color:var(--lit-sky); }
-.coverageCard button[type="submit"],.coverageCard fieldset > button,.coverageList > button { justify-self:start; }
-.coverageList h3 { margin:0; }
-.coverageList article {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:.4rem .7rem;
-  flex-wrap:wrap;
-  padding:.65rem .75rem;
-  border:1px solid var(--c-line);
-  border-radius:11px;
-  background:var(--c-item);
-}
-.coverageList article[data-gap] { border-inline-start:3px solid var(--lit-saffron); }
-.coverageList article div { display:grid; gap:.2rem; min-inline-size:0; overflow-wrap:anywhere; }
-.coverageList small,.coverageMessage { color:var(--c-label); font-size:.83rem; }
-.coverageMessage:empty { display:none; }

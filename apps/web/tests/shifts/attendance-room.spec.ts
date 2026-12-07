@@ -99,12 +99,12 @@ test('cashier display and staff clock verify both ends of an attendance record',
 test('manager previews role coverage and accepts the proposed shifts in the calendar', async ({page}, info) => {
   await login(page,'shift-keeper')
   const day = '2095-06-' + (info.project.name === '320' ? '12' : info.project.name === '390' ? '13' : '14')
-  await page.goto('/counter/shifts?period=day&day=' + day)
+  await page.goto('/counter/shifts?day=' + day)
   await page.getByRole('button',{name:'پیشنهاد چیدمان'}).click()
-  const planner = page.getByRole('dialog',{name:'پوشش نقش‌ها و پیشنهاد چیدمان'})
+  const planner = page.getByRole('dialog',{name:'پیشنهاد چیدمان'})
   await planner.getByRole('button',{name:'نیروی لازم',exact:true}).click()
   await planner.getByLabel('عنوان کاری').fill('باریستا')
-  await planner.getByLabel('تعداد لازم').fill('2')
+  await planner.getByLabel('تعداد نفرات').fill('2')
   await planner.getByLabel('از ساعت').fill('۹')
   await planner.getByLabel('تا ساعت').fill('۱۳')
   await planner.getByLabel('تا ساعت').blur()
@@ -116,6 +116,10 @@ test('manager previews role coverage and accepts the proposed shifts in the cale
   await planner.getByRole('button',{name:/بازه پیشنهادی در تقویم/}).click()
   await expect(planner.getByRole('status')).toContainText('وارد تقویم شدند')
   await expect(planner.getByRole('button',{name:/بازه پیشنهادی در تقویم/})).toHaveCount(0)
+  await planner.getByRole('button', { name: 'بستن' }).click()
+  await expect(page.getByRole('region', { name: 'تقویم روزانه' })).toContainText('۰۹:۰۰ تا ۱۳:۰۰')
+  await page.getByRole('link', { name: 'روز بعد' }).click()
+  await expect(page.getByRole('region', { name: 'تقویم روزانه' })).not.toContainText('۰۹:۰۰ تا ۱۳:۰۰')
 })
 
 test('the monthly team report opens the selected colleague and keeps the queue separate', async ({ page }) => {

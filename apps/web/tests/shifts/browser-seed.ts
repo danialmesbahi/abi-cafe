@@ -13,12 +13,14 @@ try {
   for (const [username, name, keys] of [
     ['shift-planner', 'برنامه‌ریز آزمایشی', ['shifts']], ['shift-member', 'همکار آزمایشی', []],
     ['shift-keeper', 'مدیر آزمایشی', KEY_NAMES], ['shift-register', 'صندوق آزمایشی', ['clock-code']],
+    ['shift-handoff', 'همکار گردش شیفت', []],
   ] as const) {
     const existing = await payload.find({ collection: 'users', limit: 1, where: {username: {equals: username}} })
     const user = existing.docs[0] ?? await payload.create({ collection: 'users', data: {
-      username, name, title: username === 'shift-member' ? 'باریستا' : 'مدیر', email: username + '@example.invalid', password, keys: [...keys],
+      username, name, title: username === 'shift-member' ? 'باریستا' : username === 'shift-handoff' ? 'گردش شیفت' : 'مدیر',
+      email: username + '@example.invalid', password, keys: [...keys],
     } })
-    if (username === 'shift-keeper' || username === 'shift-register') continue
+    if (username !== 'shift-planner' && username !== 'shift-member') continue
     // Only the disposable preview has fixtures. Dates follow the current Tehran week.
     const days = periodDays(tehranDate(), 'week')
     const schedule = username === 'shift-planner' ? [0, 2, 5] : [1, 3, 4]

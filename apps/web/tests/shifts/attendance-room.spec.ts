@@ -3,8 +3,9 @@ import { Pool } from 'pg'
 import { addMonths, jalaliDayMonth, monthsRange, toJalali } from '../../src/lib/jalali'
 import { toFaDigits } from '../../src/lib/persian'
 import { tehranDate } from '../../src/lib/tehran'
-import { dateLabel } from '../../src/modules/counter/rooms/shifts/timelineLogic'
-import { instant, moveDay } from '../../src/modules/shifts/time'
+import { elapsed } from '../../src/modules/counter/rooms/shifts/attendanceView'
+import { dateLabel, spanLabel } from '../../src/modules/counter/rooms/shifts/timelineLogic'
+import { instant, moveDay, tehranMinute } from '../../src/modules/shifts/time'
 import { requireShiftTestDatabase } from './environment'
 
 async function login(page: Page, user: string) {
@@ -191,6 +192,166 @@ test('cashier display and staff clock verify both ends of an attendance record',
     await day.click()
     await expect(days.getByText('داخل محدوده', { exact: true }).first()).toBeVisible()
   } finally { await counter.close() }
+})
+
+test('a calendar shift reaches the staff clock and the manager sees its approved receipt and deviations', async ({ page, browser, baseURL }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const memberName = 'همکار گردش شیفت'
+  const viewport = page.viewportSize() ?? undefined
+  const mobile = (viewport?.width ?? 1280) < 700
+  const browserOptions = { baseURL, viewport, isMobile: mobile, hasTouch: mobile, locale: 'fa-IR', timezoneId: 'Asia/Tehran' }
+  const counter = await browser.newContext(browserOptions)
+  const employee = await browser.newContext(browserOptions)
+  let cleanup: { person: number; start: string; end: string; since: Date } | undefined
+  try {
+    const { rows: [{ id: person, now }] } = await db.query<{ id: number; now: Date }>(
+      'SELECT id, now() AS now FROM users WHERE username = $1', ['shift-handoff'],
+    )
+    const day = tehranDate(now)
+    const midnight = instant(day + 'T00:00')
+    // Both live punches must share the report day. The scheduled end may be tomorrow.
+    test.skip(instant(moveDay(day, 1) + 'T00:00') - now.getTime() < 180_000,
+      'This scenario compares both live punches in one Tehran report day.')
+    const start = tehranMinute(new Date(Math.max(midnight, now.getTime() - 35 * 60_000)))
+    const end = tehranMinute(new Date(now.getTime() + 60 * 60_000))
+    const shift = { start, end }
+    cleanup = { person, start, end, since: now }
+    const timeRange = spanLabel(shift)
+    const exact = (name: string) => ({ name, exact: true })
+
+    await login(page, 'shift-keeper')
+    let { rows: [{ fence } = { fence: null }] } = await db.query<{
+      fence: { latitude: number; longitude: number; radius: number } | null
+    }>(`SELECT fence FROM attendance_sites WHERE code = 'cafe'`)
+    if (!fence) {
+      await page.goto('/counter/shifts?view=month')
+      await page.getByText('بازه گزارش و تنظیمات حضور', { exact: true }).click()
+      await page.getByRole('button', exact('تنظیم محدوده کافه')).click()
+      const venue = page.getByRole('dialog', exact('محدوده محل کافه'))
+      await page.context().grantPermissions(['geolocation'], { origin: baseURL })
+      await page.context().setGeolocation({ latitude: 0, longitude: 0, accuracy: 5 })
+      await venue.getByRole('checkbox').check()
+      await venue.getByRole('button', exact('استفاده از مکان فعلی من در کافه')).click()
+      await expect(venue.getByLabel('عرض جغرافیایی مرکز')).toHaveValue('0')
+      await expect(venue.getByLabel('طول جغرافیایی مرکز')).toHaveValue('0')
+      await venue.getByLabel('شعاع به متر').fill('90')
+      await venue.getByRole('button', exact('ذخیره محدوده')).click()
+      await expect(venue).toBeHidden()
+      fence = { latitude: 0, longitude: 0, radius: 90 }
+    }
+
+    await page.goto('/counter/shifts?day=' + day)
+    await page.getByRole('button', exact('افزودن شیفت برای ' + memberName)).click()
+    const editor = page.getByRole('dialog', exact('افزودن شیفت'))
+    await editor.getByLabel('ساعت آغاز', { exact: true }).fill(start.slice(11))
+    const endDay = end.slice(0, 10)
+    if (endDay !== day) {
+      await editor.getByRole('button', exact('انتخاب روز پایان')).click()
+      const picker = page.getByRole('dialog', exact('انتخاب روز پایان'))
+      const target = picker.locator(`[data-date="${endDay}"]`)
+      if (!await target.count()) await picker.getByRole('button', exact('ماه بعد')).click()
+      await target.click()
+    }
+    await editor.getByLabel('ساعت پایان', { exact: true }).fill(end.slice(11))
+    await editor.getByRole('button', exact('ثبت شیفت')).click()
+    await expect(editor).toBeHidden()
+
+    await employee.grantPermissions(['geolocation'], { origin: baseURL })
+    const inside = { latitude: fence.latitude, longitude: fence.longitude, accuracy: 5 }
+    await employee.setGeolocation({ ...inside, latitude: inside.latitude + (inside.latitude < 0 ? 1 : -1) })
+    const cashier = await counter.newPage()
+    const staff = await employee.newPage()
+    await login(cashier, 'shift-register')
+    await cashier.goto('/counter/shifts/cashier')
+    const terminal = cashier.getByRole('region', exact('نمایشگر صندوق'))
+    const code = terminal.locator('strong')
+    await login(staff, 'shift-handoff')
+    await staff.goto('/counter/shifts?view=clock')
+    await expect(staff.getByText(toFaDigits(start.slice(11)) + ' تا ' + toFaDigits(end.slice(11)), { exact: true })).toBeVisible()
+    const receipts = staff.getByRole('region', exact('رسیدهای امروز'))
+    async function enterCashierCode() {
+      await expect(terminal.getByRole('progressbar')).toHaveAttribute('value', /^(?:[2-5]\d|60)$/, { timeout: 35_000 })
+      await expect(code).toHaveText(/^[۰-۹]{6}$/)
+      await staff.getByRole('form', exact('ثبت با کد صندوق')).getByLabel(/کد شش‌رقمی/).fill((await code.textContent())!.trim())
+    }
+    const attempt = staff.getByRole('form', exact('ثبت با کد صندوق'))
+    await enterCashierCode()
+    await attempt.getByRole('button', exact('ثبت ورود')).click()
+    await expect(attempt.getByRole('alert')).toContainText('بیرون محدوده کافه هستی. ساعت ثبت نشد.')
+    await expect(receipts.getByRole('article')).toHaveCount(0)
+    await employee.setGeolocation(inside)
+    let receiptId = ''
+    for (const action of ['ورود', 'خروج']) {
+      const punch = staff.getByRole('form', exact('ثبت با کد صندوق'))
+      await expect(punch).toBeVisible()
+      await enterCashierCode()
+      await punch.getByRole('button', exact('ثبت ' + action)).click()
+      await expect(staff.getByRole('status').filter({ hasText: action + ' ثبت شد' })).toBeVisible()
+      if (action === 'ورود') {
+        const open = receipts.getByRole('article').filter({ hasText: 'نوبت باز است' })
+        await expect(open).toBeVisible()
+        receiptId = (await open.getAttribute('data-receipt-id'))!
+        expect(receiptId).toMatch(/^\d+$/)
+      }
+    }
+    const ownedReceipt = `article[data-receipt-id="${receiptId}"]`
+    await expect(receipts.locator(ownedReceipt)).toContainText('تأییدشده')
+
+    const { rows: [persisted] } = await db.query<{
+      start: Date; end: Date; status: string; arrival: string; departure: string
+    }>(`SELECT start, "end", status, arrival, departure FROM attendance_entries WHERE id = $1 AND person_id = $2`,
+      [receiptId, person])
+    expect(persisted).toMatchObject({ status: 'approved', arrival: 'inside', departure: 'inside' })
+    const late = persisted.start.getTime() - instant(start)
+    const early = instant(end) - persisted.end.getTime()
+    const worked = persisted.end.getTime() - persisted.start.getTime()
+    expect(late).toBeGreaterThan(0)
+    expect(early).toBeGreaterThan(0)
+    expect(worked).toBeGreaterThan(0)
+
+    await page.getByRole('link', exact('کارکرد ماه')).click()
+    await page.getByRole('button', { name: /^همکار:/ }).click()
+    await page.getByRole('option', exact(memberName)).click()
+    const total = page.getByRole('region', exact('جمع کارکرد'))
+    await expect(total.getByRole('heading', exact(memberName))).toBeVisible()
+    await expect(total.getByText('ساعت کارِ تأییدشده', { exact: true }).locator('..').locator('dd')).toHaveText(elapsed(worked))
+
+    await page.getByText('بازه گزارش و تنظیمات حضور', { exact: true }).click()
+    await page.getByRole('button', exact('تنظیم ساعت کاری')).click()
+    const duty = page.getByRole('dialog', exact('موظفی ' + memberName))
+    await duty.getByLabel('تاریخ اثر').fill(day)
+    await duty.getByLabel('ساعت روزانه').fill('۸')
+    await duty.getByLabel('دقیقه اضافه بر ساعت').fill('۰')
+    for (const weekday of await duty.getByRole('checkbox').all()) await weekday.check()
+    await duty.getByRole('button', exact('ذخیره موظفی')).click()
+    await expect(duty).toBeHidden()
+    await expect(total.getByText(/^ساعت کاری مورد انتظار/).locator('..').locator('dd')).toHaveText('۸ ساعت')
+
+    const dayReport = page.getByRole('region', exact('کارکرد روزها')).locator('details')
+      .filter({ has: page.getByText(dateLabel(day), { exact: true }) })
+    await dayReport.locator(':scope > summary').click()
+    const part = dayReport.getByText(timeRange, { exact: true }).locator('..')
+    await expect(part).toContainText(elapsed(late) + ' تأخیر ورود')
+    await expect(part).toContainText(elapsed(early) + ' خروج زودتر')
+    const receipt = dayReport.locator(ownedReceipt)
+    await expect(receipt).toContainText('تأییدشده')
+    await expect(receipt.getByText('داخل محدوده', { exact: true })).toHaveCount(2)
+    await expect(receipt.locator('time').nth(0)).toHaveAttribute('datetime', persisted.start.toISOString())
+    await expect(receipt.locator('time').nth(1)).toHaveAttribute('datetime', persisted.end.toISOString())
+  } finally {
+    await employee.close()
+    await counter.close()
+    if (cleanup) {
+      const { person, start, end, since } = cleanup
+      await db.query('DELETE FROM attendance_plans WHERE person_id = $1 AND effective = $2 AND created_at >= $3',
+        [person, start.slice(0, 10), since])
+      await db.query('DELETE FROM attendance_entries WHERE person_id = $1 AND start >= $2', [person, since])
+      await db.query('DELETE FROM staff_shifts WHERE person_id = $1 AND start = $2 AND "end" = $3 AND created_at >= $4',
+        [person, start, end, since])
+    }
+    await db.end()
+  }
 })
 
 test('a fresh arrival sends the prior month’s missed checkout to review and keeps its receipt reachable', async ({ page, browser, baseURL }) => {

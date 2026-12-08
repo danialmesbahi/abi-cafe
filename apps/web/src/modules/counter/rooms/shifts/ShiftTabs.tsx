@@ -18,9 +18,11 @@ export function ShiftTabs({ view }: { view: ShiftView }) {
     {tabs.map(([key, label, mark]) => {
       const query = key === view ? new URLSearchParams(current) : carryCalendarContext(new URLSearchParams(), current, view, key)
       if (key !== 'calendar') query.set('view', key)
-      return <Link key={key} href={shiftWorkspaceHref(query)} aria-current={view === key ? 'page' : undefined}>
-        <KeyGlyph name={mark} size={18} />{label}
-      </Link>
+      const href = shiftWorkspaceHref(query)
+      const content = <><KeyGlyph name={mark} size={18} />{label}</>
+      // Enter with a fresh report document so an in-flight scheduling refresh cannot replace its open controls.
+      if (key === 'month' && view !== 'month') return <a key={key} href={href}>{content}</a>
+      return <Link key={key} href={href} aria-current={view === key ? 'page' : undefined}>{content}</Link>
     })}
   </nav>
 }

@@ -14,12 +14,13 @@ import { deleteShiftAction, saveAbsenceAction, saveShiftAction, deleteAbsenceAct
 import type { SeriesCommand, ShiftResult, Span } from '@/modules/shifts/contract'
 import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
 import { absenceRequests } from '@/modules/shifts/requests'
+import { readRequestReview } from '@/modules/shifts/requestReview'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { shiftBoard } from '@/modules/shifts/store'
 import { createTeamShifts, deleteShift, restoreShift, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
 import { coveragePlan } from '@/modules/shifts/coverage'
 import { changeNeed } from '@/modules/shifts/planWrites'
-import { moveDay, tehranMinute } from '@/modules/shifts/time'
+import { instant, moveDay, tehranMinute } from '@/modules/shifts/time'
 import { requireShiftTestDatabase } from './environment'
 import { down, up } from '@/migrations/20261203_141509_v40_staff_shifts'
 import { down as downSeries, up as upSeries } from '@/migrations/20261208_001826_v44_shift_series'
@@ -111,6 +112,84 @@ it('requires a fresh explicit decision and keeps its reason and shift snapshot a
   expect((await shiftBoard(bob, day, 'day')).absences).toEqual([])
   as(alice)
   expect(await deleteAbsenceAction({...a,revision:3})).toMatchObject({ok:false})
+})
+
+it('separates rejected requests by decision time across dates and keeps personal outcomes private', async () => {
+  vi.useFakeTimers({ toFake:['Date'] })
+  const at = (local: string) => vi.setSystemTime(new Date(instant(local)))
+  const past = '2092-04-02'
+  const next = '2092-04-05'
+  try {
+    at('2092-04-01T07:00')
+    const pastRejected = saved(await saveAbsence(alice, { ...span('08:00','09:00',past), reason:'درخواست گذشته' }))
+    const futureRejected = saved(await saveAbsence(alice, { ...span('08:00','09:00',next), reason:'درخواست آینده' }))
+    const otherRejected = saved(await saveAbsence(bob, { ...span('08:00','09:00',next), reason:'درخواست همکار دیگر' }))
+    const pastOpen = saved(await saveAbsence(alice, { ...span('11:00','12:00',past), reason:'بازه گذشته' }))
+    const futureOpen = saved(await saveAbsence(alice, { ...span('11:00','12:00',next), reason:'بازه آینده' }))
+
+    saved(await saveShift(planner, { personId:alice.id, segments:[span('08:00','09:00',next)],
+      reject:{ absences:[futureRejected], reason:'نتیجه قدیمی‌تر' } }))
+    at('2092-04-01T08:00')
+    saved(await saveShift(planner, { personId:bob.id, segments:[span('08:00','09:00',next)],
+      reject:{ absences:[otherRejected], reason:'نتیجه همکار دیگر' } }))
+    at('2092-04-02T09:30')
+    saved(await saveShift(planner, { personId:alice.id, segments:[span('08:00','09:00',past)],
+      reject:{ absences:[pastRejected], reason:'نتیجه تازه‌تر' } }))
+
+    at('2092-04-03T10:00')
+    const outcomes = (await absenceRequests(alice,'outcomes',1,false)).rows
+    expect(outcomes.slice(0,2).map(row => row.item.id)).toEqual([pastRejected.id,futureRejected.id])
+    expect(outcomes.every(row => !!row.item.rejection && row.item.personId === alice.id && row.shifts.length === 0)).toBe(true)
+    const team = (await absenceRequests(planner,'outcomes',1,false)).rows
+    expect(team.slice(0,3).map(row => row.item.id)).toEqual([pastRejected.id,otherRejected.id,futureRejected.id])
+    expect((await absenceRequests(planner,'outcomes',1,true)).rows.every(row => row.item.personId === planner.id)).toBe(true)
+    const upcoming = (await absenceRequests(alice,'upcoming',1,false)).rows
+    expect(upcoming.map(row => row.item.id)).toContain(futureOpen.id)
+    expect(upcoming.every(row => !row.item.rejection)).toBe(true)
+    const previous = (await absenceRequests(alice,'past',1,false)).rows
+    expect(previous.map(row => row.item.id)).toContain(pastOpen.id)
+    expect(previous.every(row => !row.item.rejection)).toBe(true)
+  } finally { vi.useRealTimers() }
+})
+
+it('shows only requests with remaining segment intersections in the conflicts queue', async () => {
+  vi.useFakeTimers({ toFake:['Date'] })
+  const at = (local: string) => vi.setSystemTime(new Date(instant(local)))
+  const date = '2092-03-02'
+  const tomorrow = moveDay(date,1)
+  try {
+    at('2092-03-01T08:00')
+    const split = saved(await saveShift(planner,{ personId:alice.id, segments:[
+      span('08:15','09:00',date),span('13:00','14:00',date),
+    ] }))
+    const earlier = saved(await saveShift(planner,{ personId:alice.id, segments:[span('09:00','10:00',date)] }))
+    const otherShift = saved(await saveShift(planner,{ personId:bob.id, segments:[span('13:00','14:00',date)] }))
+    saved(await saveShift(planner,{ personId:alice.id, segments:[span('02:00','03:00',tomorrow)] }))
+    const request = saved(await saveAbsence(alice,{ start:date+'T08:00',end:tomorrow+'T02:00',reason:'عدم حضور چندروزه' }))
+    const find = async (queue: 'conflicts' | 'upcoming' | 'past') =>
+      (await absenceRequests(alice,queue,1,false)).rows.find(row => row.item.id === request.id)
+
+    await expect(readRequestReview(alice,request.id,null)).resolves.toMatchObject({ kind:'absence', item:{ id:request.id } })
+    await expect(readRequestReview(planner,request.id,null)).resolves.toBeNull()
+    await expect(readRequestReview(alice,request.id,split.id)).rejects.toThrow()
+    await expect(readRequestReview(planner,request.id,otherShift.id)).resolves.toBeNull()
+    expect((await find('conflicts'))?.shifts.map(row => row.id)).toEqual([split.id,earlier.id])
+    at(date+'T10:00')
+    expect((await find('conflicts'))?.shifts.map(row => row.id)).toEqual([split.id])
+    expect((await find('upcoming'))?.shifts.map(row => row.id)).toEqual([split.id])
+    await expect(readRequestReview(planner,request.id,split.id)).resolves.toMatchObject({
+      kind:'shift', index:1, shift:{ id:split.id }, conflicts:[{ id:request.id }],
+    })
+    await expect(readRequestReview(alice,request.id,null)).resolves.toBeNull()
+
+    at(date+'T14:00')
+    expect(await find('conflicts')).toBeUndefined()
+    expect((await find('upcoming'))?.shifts).toEqual([])
+    await expect(readRequestReview(planner,request.id,split.id)).resolves.toBeNull()
+    at(tomorrow+'T02:00')
+    expect(await find('upcoming')).toBeUndefined()
+    expect((await find('past'))?.shifts).toEqual([])
+  } finally { vi.useRealTimers() }
 })
 
 it('enforces own writes, future dates, engine modes, key revocation and private reads', async () => {

@@ -1,119 +1,163 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import type { Absence, Shift } from '@/modules/shifts/contract'
+import { useEffect, useId, useState } from 'react'
+import type { Absence, Shift, Span } from '@/modules/shifts/contract'
 import type { AbsenceQueue } from '@/modules/shifts/requests'
-import { overlaps } from '@/modules/shifts/time'
 import { toFaDigits } from '@/lib/persian'
 import c from '../../components/counter.module.css'
+import { at } from './attendanceView'
 import { ShiftSheet } from './ShiftSheet'
 import { ShiftChevron } from './ShiftChevron'
 import { readAbsenceRequestsAction } from './actions'
-import { absencePeriod, spanLabel } from './timelineLogic'
+import { absencePeriod, dateLabel, spanLabel } from './timelineLogic'
 import s from './planningDesk.module.css'
 
 type Response = Awaited<ReturnType<typeof readAbsenceRequestsAction>>
+export type RequestSelection = { queue: AbsenceQueue; mine: boolean; page: number }
 type Props = {
   close: () => void
   team: boolean
   readOnly: boolean
   me: number
+  selection: RequestSelection
+  onSelection: (selection: RequestSelection) => void
+  opening?: boolean
+  notice?: string
   create: () => void
   view: (item: Absence, edit?: 'absence' | Shift) => void
 }
 
 const queues = [
-  { key: 'upcoming', label: 'جاری و آینده', subtitle: 'بازه‌هایی که برای برنامه‌ریزی پیش رو ثبت شده‌اند.', empty: 'برای روزهای پیش رو عدم حضوری ثبت نشده است.' },
-  { key: 'conflicts', label: 'تداخل‌ها', subtitle: 'بازه‌هایی که با شیفت یکی از همکاران هم‌زمان‌اند.', empty: 'عدم حضور هم‌زمان با شیفت پیدا نشد.' },
-  { key: 'past', label: 'روزهای گذشته', subtitle: 'بازه‌هایی که زمانشان تمام شده است.', empty: 'برای روزهای گذشته عدم حضوری ثبت نشده است.' },
+  { key: 'upcoming', label: 'جاری و آینده', empty: 'برای روزهای پیش رو عدم حضوری ثبت نشده است.', personal: 'برای روزهای پیش رو عدم حضوری ثبت نکرده‌ای.' },
+  { key: 'conflicts', label: 'تداخل‌ها', empty: 'عدم حضور هم‌زمان با شیفت پیدا نشد.', personal: 'عدم حضور هم‌زمان با شیفت‌هایت پیدا نشد.' },
+  { key: 'outcomes', label: 'ردشده‌ها', empty: 'درخواست ردشده‌ای برای تیم ثبت نشده است.', personal: 'درخواست ردشده‌ای نداری.' },
+  { key: 'past', label: 'روزهای گذشته', empty: 'برای روزهای گذشته عدم حضوری ثبت نشده است.', personal: 'برای روزهای گذشته عدم حضوری ثبت نکرده‌ای.' },
 ] as const
 
-export function RequestsDesk({ close, team, readOnly, me, create, view }: Props) {
-  const [queue, setQueue] = useState<AbsenceQueue>('upcoming')
-  const [mine, setMine] = useState(!team)
-  const [page, setPage] = useState(1)
+function conflictSpans(shift: Shift, request: Span, now: string) {
+  return shift.segments.flatMap(part => {
+    const start = part.start > request.start ? part.start : request.start
+    const end = part.end < request.end ? part.end : request.end
+    return start < end && end > now ? [{ start, end }] : []
+  })
+}
+
+function conflictLabel(span: Span, request: Span) {
+  const day = span.start.slice(0, 10)
+  return (day !== request.start.slice(0, 10) ? dateLabel(day) + ' • ' : '') + spanLabel(span)
+}
+
+export function RequestsDesk({ close, team, readOnly, me, selection, onSelection, opening, notice, create, view }: Props) {
+  const { queue, page } = selection
+  const mine = !team || selection.mine
+  const prefix = useId()
   const [retry, setRetry] = useState(0)
-  const [response, setResponse] = useState<Response | null>(null)
+  const [loaded, setLoaded] = useState<{ key: string; response: Response } | null>(null)
+  const loadKey = [queue, page, mine, retry].join('/')
+  const response = loaded?.key === loadKey ? loaded.response : null
   const period = queues.find(item => item.key === queue)!
   const history = queue === 'past'
 
   useEffect(() => {
     let current = true
     async function load() {
+      let result: Response
       try {
-        const result = await readAbsenceRequestsAction(queue, page, mine)
-        if (current) setResponse(result)
+        result = await readAbsenceRequestsAction(queue, page, mine)
       } catch {
-        if (current) setResponse({ ok: false, error: 'دریافت درخواست‌ها ممکن نشد.' })
+        result = { ok: false, error: 'دریافت درخواست‌ها ممکن نشد.' }
       }
+      if (current) setLoaded({ key: loadKey, response: result })
     }
     void load()
     return () => { current = false }
-  }, [queue, page, mine, retry])
+  }, [queue, page, mine, loadKey])
 
   function select(next: AbsenceQueue, own: boolean, index: number) {
     if (next === queue && own === mine && index === page) return
-    setResponse(null)
-    setQueue(next)
-    setMine(own)
-    setPage(index)
+    // Don't display the previous result when moving back to a previously opened page.
+    setLoaded(null)
+    onSelection({ queue: next, mine: own, page: index })
   }
 
-  return <ShiftSheet open onClose={close} tone="night" title={team ? 'درخواست‌های تیم' : 'درخواست‌های من'}
-    footer={!readOnly && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream"
+  return <ShiftSheet open onClose={close} tone="night" title={mine ? 'درخواست‌های من' : 'درخواست‌های تیم'}
+    footer={mine && queue === 'upcoming' && !readOnly && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream"
+      disabled={opening}
       onClick={create}>اعلام عدم حضور من</button>}
-    bar={<div className={s.tabs} data-three role="group" aria-label="وضعیت درخواست‌ها">
-      {queues.map(({ key, label }) => <button key={key} type="button" aria-pressed={queue === key}
-        onClick={() => select(key, mine, 1)}>{label}</button>)}
-    </div>}>
-    <div className={s.desk} aria-busy={!response}>
-      <div className={s.head}>
-        <p className={s.muted}>{period.subtitle}</p>
-        {team && <label className={s.mine}><input type="checkbox" checked={mine}
-          onChange={e => select(queue, e.target.checked, 1)} /> فقط درخواست‌های من</label>}
+    bar={<div className={s.requestFilters}>
+      <div className={s.tabs + ' ' + s.requestTabs} role="group" aria-label="وضعیت درخواست‌ها">
+        {queues.map(({ key, label }) => <button key={key} type="button" aria-pressed={queue === key}
+          disabled={opening} onClick={() => select(key, mine, 1)}>{label}</button>)}
       </div>
+      {team && <div className={s.requestScope} role="group" aria-label="محدوده درخواست‌ها">
+        <button type="button" className={c.cBtn} aria-pressed={!mine} disabled={opening}
+          onClick={() => select(queue, false, 1)}>همه همکاران</button>
+        <button type="button" className={c.cBtn} aria-pressed={mine} disabled={opening}
+          onClick={() => select(queue, true, 1)}>درخواست‌های من</button>
+      </div>}
+    </div>}>
+    <div className={s.desk} aria-busy={!response || opening}>
+      {notice && <p className={s.requestNotice} role="status">{notice}</p>}
       {!response ? <p role="status" className={s.empty}>در حال دریافت درخواست‌ها…</p> : !response.ok ? <div className={s.empty}>
         <p role="alert">{response.error}</p>
         <button type="button" className={c.cBtn} onClick={() => {
-          setResponse(null)
           setRetry(attempt => attempt + 1)
         }}>دریافت دوباره</button>
       </div> : <>
-        {response.data.rows.length === 0 && <p className={s.empty}>{period.empty}</p>}
+        {response.data.rows.length === 0 && <p className={s.empty} role="status">
+          {page > 1 ? 'این صفحه در حال حاضر خالی است.' : mine ? period.personal : period.empty}
+        </p>}
         {response.data.rows.map(({ item, name, shifts }) => {
-          const crossed = shifts.length > 0
-          const editable = item.personId === me && !item.rejection && item.start > response.data.now && !readOnly
+          const { now } = response.data
+          const conflicts = shifts.flatMap(shift => {
+            const spans = conflictSpans(shift, item, now)
+            return spans.length ? [{ shift, spans }] : []
+          })
+          const crossed = conflicts.length > 0
+          const editable = item.personId === me && !item.rejection && item.start > now && !readOnly
           const state = item.rejection ? 'رد شده' : crossed ? 'تداخل با شیفت' : history ? 'گذشته' : 'عدم حضور ثبت شده'
+          const when = absencePeriod(item)
           return <article key={item.id} className={s.request}>
             <div className={s.head}>
-              <h3>{mine ? item.reason : name}</h3>
+              <h3>{mine ? when : <bdi>{name}</bdi>}</h3>
               <span className={s.badge} data-warning={crossed || !!item.rejection}>{state}</span>
             </div>
-            <p className={s.when}>{absencePeriod(item)}</p>
-            {!mine && <p>{item.reason}</p>}
-            {item.rejection && <div className={s.decision}>
-              <b>دلیل رد از طرف {item.rejection.byName}</b>
+            {!mine && <p className={s.when}>{when}</p>}
+            {crossed && <div className={s.clashes}>
+              {conflicts.map(({ shift, spans }) => {
+                const overlapId = prefix + '-' + item.id + '-' + shift.id
+                return <div className={s.clash} key={shift.id}>
+                  <p id={overlapId}><b>بازه تداخل</b> • {spans.map(span => conflictLabel(span, item)).join('، ')}</p>
+                  {team && !readOnly && <button type="button" className={c.cBtn} data-tone="cream" data-solid
+                    aria-describedby={overlapId} disabled={opening} onClick={() => view(item, shift)}>بررسی شیفت</button>}
+                </div>
+              })}
+            </div>}
+            <p>{item.reason}</p>
+            {item.rejection && <div className={s.decision + ' ' + s.requestDecision}>
+              <div className={s.head}>
+                <b>دلیل رد از طرف <bdi>{item.rejection.byName}</bdi></b>
+                {Number.isFinite(Date.parse(item.rejection.at)) && <time className={s.muted} dateTime={item.rejection.at}>
+                  {at(item.rejection.at)}
+                </time>}
+              </div>
               <p>{item.rejection.reason}</p>
             </div>}
-            {crossed && <div className={s.clashes}>
-              {shifts.map(shift => <div className={s.clash} key={shift.id}>
-                <span>شیفت هم‌زمان، {shift.segments.filter(part => overlaps(part, item)).map(spanLabel).join('، ')}</span>
-                {team && !readOnly && <button type="button" className={c.cBtn} data-tone="cream"
-                  onClick={() => view(item, shift)}>بررسی شیفت</button>}
-              </div>)}
-            </div>}
             {(editable || !item.rejection) && <div className={s.actions}>
-              {editable && <button type="button" className={c.cBtn} onClick={() => view(item, 'absence')}>ویرایش عدم حضور</button>}
-              {!item.rejection && <button type="button" className={c.cBtn} onClick={() => view(item)}>
+              {editable && <button type="button" className={c.cBtn} disabled={opening}
+                onClick={() => view(item, 'absence')}>ویرایش عدم حضور</button>}
+              {!item.rejection && <button type="button" className={c.cBtn} disabled={opening} onClick={() => view(item)}>
                 دیدن در برنامه <ShiftChevron direction="next" />
               </button>}
             </div>}
           </article>
         })}
         {(page > 1 || response.data.hasNextPage) && <div className={s.actions}>
-          {page > 1 && <button type="button" className={c.cBtn} onClick={() => select(queue, mine, page - 1)}>صفحه قبل</button>}
+          {page > 1 && <button type="button" className={c.cBtn} disabled={opening}
+            onClick={() => select(queue, mine, page - 1)}>صفحه قبل</button>}
           <span className={s.muted}>صفحه {toFaDigits(page)}</span>
-          {response.data.hasNextPage && <button type="button" className={c.cBtn} onClick={() => select(queue, mine, page + 1)}>صفحه بعد</button>}
+          {response.data.hasNextPage && <button type="button" className={c.cBtn} disabled={opening}
+            onClick={() => select(queue, mine, page + 1)}>صفحه بعد</button>}
         </div>}
       </>}
     </div>

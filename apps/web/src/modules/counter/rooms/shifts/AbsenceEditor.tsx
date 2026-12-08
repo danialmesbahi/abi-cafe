@@ -24,12 +24,13 @@ type Props = {
   outdated: boolean
   reload?: () => void
   close: () => void
+  closeLabel?: string
   change: (span: Span, reason: string) => void
   save: () => void
   remove: () => void
 }
 
-export function AbsenceEditor({ today, name, span, source, reason, editable, busy, error, outdated, reload, close, change, save, remove }: Props) {
+export function AbsenceEditor({ today, name, span, source, reason, editable, busy, error, outdated, reload, close, closeLabel = 'لغو', change, save, remove }: Props) {
   const form = useId()
   const [whole, setWhole] = useState(isAllDaySpan(span))
   const [hourlyTimes, setHourlyTimes] = useState<{ start: string; end: string; endsAtMidnight: boolean } | null>(null)
@@ -81,7 +82,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     <ShiftSheet open title={editable ? source ? 'ویرایش عدم حضور' : 'اعلام عدم حضور' : 'جزئیات عدم حضور'} tone="night" onClose={close}
       footer={editable && <div className={s.footer}>
         <button className={c.cBtn} form={form} type="submit" data-solid data-tone="cream" disabled={!canSave}>ثبت عدم حضور</button>
-        <button className={c.cBtn} type="button" disabled={busy} onClick={close}>لغو</button>
+        <button className={c.cBtn} type="button" disabled={busy} onClick={close}>{closeLabel}</button>
       </div>}>
       {editable ? <form id={form} className={s.stack} onSubmit={e => { e.preventDefault(); if (canSave) save() }}>
         <section className={s.summary} aria-label="خلاصه عدم حضور">

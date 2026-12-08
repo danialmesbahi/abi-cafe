@@ -10,6 +10,7 @@ import { tehranMinute } from '@/modules/shifts/time'
 import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { absenceRequests, type AbsenceQueue } from '@/modules/shifts/requests'
+import { readRequestReview } from '@/modules/shifts/requestReview'
 import { actor, say } from '../server'
 
 function refreshSchedule() {
@@ -73,6 +74,17 @@ export async function undoTeamShiftsAction(rows: CreatedShift[]) {
 export async function readAbsenceRequestsAction(queue: AbsenceQueue, page: number, mine: boolean) {
   try {
     return { ok: true as const, data: await absenceRequests(await actor(), queue, page, mine) }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function readRequestReviewAction(requestId: number, shiftId: number | null) {
+  try {
+    const data = await readRequestReview(await actor(), requestId, shiftId)
+    return data ? { ok: true as const, data } : {
+      ok: false as const, error: 'این مورد تغییر کرده است. فهرست درخواست‌ها به‌روز شد.',
+    }
   } catch (error) {
     return { ok: false as const, error: say(error) }
   }

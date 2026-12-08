@@ -369,6 +369,9 @@ export interface StaffShift {
   revision: number;
   start: string;
   end: string;
+  series?: string | null;
+  seriesBaseline?: string | null;
+  cancelled: boolean;
   segments: {
     start: string;
     end: string;
@@ -1692,6 +1695,9 @@ export interface StaffShiftsSelect<T extends boolean = true> {
   revision?: T;
   start?: T;
   end?: T;
+  series?: T;
+  seriesBaseline?: T;
+  cancelled?: T;
   segments?:
     | T
     | {

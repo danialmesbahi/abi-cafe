@@ -30,7 +30,7 @@ try {
         {person:{equals:user.id}}, {start:{equals:segments[0].start}},
       ]}})
       if (!present.totalDocs) await payload.create({collection:'staff-shifts', data:{
-        person:user.id, revision:1, start:segments[0].start, end:segments.at(-1)!.end, segments,
+        person:user.id, revision:1, start:segments[0].start, end:segments.at(-1)!.end, segments, cancelled:false,
       }})
     }
   }

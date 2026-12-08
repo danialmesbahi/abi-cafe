@@ -8,7 +8,7 @@ import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
 import { at, dayLabel, local, type Clock, type Person } from './attendanceView'
-import { onePosition } from './position'
+import { onePosition, positionMessage } from './position'
 import { spanLabel } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
@@ -79,10 +79,16 @@ export function AttendanceClock({
     setError('')
     setFeedback('')
     let saved = false
+    let sent = false
     try {
       const position = await onePosition()
+      if (!position.ok) {
+        setError(positionMessage[position.error])
+        return
+      }
       setStage('saving')
-      const result = await stampAttendanceAction({ kind, expected, position, code })
+      sent = true
+      const result = await stampAttendanceAction({ kind, expected, position: position.sample, code })
       if (!result.ok) {
         setError(result.error)
         return
@@ -100,13 +106,15 @@ export function AttendanceClock({
       setError('پاسخ ثبت نرسید. پیش از تلاش دوباره آخرین رسیدت را ببین.')
     } finally {
       try {
-        const fresh = await readClockAction()
-        if (fresh.ok) {
-          setObserved(fresh.data)
-          if (!saved && (fresh.data.expected?.id !== expected?.id || fresh.data.expected?.revision !== expected?.revision)) {
-            setRestart(false)
-            setCode('')
-            setError('وضعیت حضورت تغییر کرده. آخرین رسیدت را ببین.')
+        if (sent) {
+          const fresh = await readClockAction()
+          if (fresh.ok) {
+            setObserved(fresh.data)
+            if (!saved && (fresh.data.expected?.id !== expected?.id || fresh.data.expected?.revision !== expected?.revision)) {
+              setRestart(false)
+              setCode('')
+              setError('وضعیت حضورت تغییر کرده. آخرین رسیدت را ببین.')
+            }
           }
         }
       } catch {
@@ -118,14 +126,14 @@ export function AttendanceClock({
         }
         lock.current = false
         setStage(null)
-        router.refresh()
+        if (sent) router.refresh()
       }
     }
   }
 
   const helper = stage === 'location' ? 'اگر گوشی اجازه دسترسی به مکان خواست، تأیید کن.'
     : stage === 'saving' ? 'چند لحظه صبر کن تا ساعت ثبت شود.'
-      : 'هنگام ثبت، گوشی موقعیتت را در کافه بررسی می‌کند.'
+      : 'اگر اعتبار کد رو به پایان است، منتظر کد تازه بمان. هنگام ثبت، گوشی موقعیتت را در کافه بررسی می‌کند.'
   const codeForm = <form className={s.punchForm} aria-label="ثبت با کد صندوق" onSubmit={event => {
     event.preventDefault()
     void submit()

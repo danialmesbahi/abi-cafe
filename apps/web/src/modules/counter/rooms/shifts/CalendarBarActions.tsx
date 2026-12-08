@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import type { Absence } from '@/modules/shifts/contract'
+import type { Absence, Shift } from '@/modules/shifts/contract'
 import type { CalendarEntry } from './calendarLayout'
 import { spanLabel, type Draft } from './timelineLogic'
 import s from './planner.module.css'
@@ -13,6 +13,7 @@ type Props = {
   edit: (draft: Draft, part: number) => void
   copy: (draft: Draft, part: number) => void
   repeat: (draft: Draft) => void
+  manageSeries: (shift: Shift) => void
   close: () => void
 }
 
@@ -20,6 +21,7 @@ const icons = {
   edit: 'm4 16 1-4L14 3l3 3-9 9-4 1Zm8-11 3 3',
   people: 'M2.5 16v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1m3-10v6m-3-3h6M7.5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
   copy: 'M14 7V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3m2-7h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a2 2 0 0 1 2-2Z',
+  repeat: 'M4 8a3 3 0 0 1 3-3h9m-2.5-2.5L16 5l-2.5 2.5M16 12a3 3 0 0 1-3 3H4m2.5 2.5L4 15l2.5-2.5',
   close: 'm5 5 10 10M15 5 5 15',
 }
 
@@ -28,7 +30,7 @@ function Icon({ name }: { name: keyof typeof icons }) {
     stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
 }
 
-export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, close }: Props) {
+export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, manageSeries, close }: Props) {
   const popover = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   function dismiss() {
@@ -131,15 +133,19 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
       </header>
       {entries.map(({ key, draft, part, conflict }) => {
         const away = draft.kind === 'absence'
+        const source = draft.source
+        const recurring = source && 'segments' in source && source.series ? source : null
         return <div key={key} className={s.barEntry} data-away={away || undefined}>
-          <div className={s.barTime}><span>{away ? 'عدم حضور' : 'شیفت'}</span><strong>{spanLabel(draft.segments[part])}</strong></div>
+          <div className={s.barTime}><span>{away ? 'عدم حضور' : recurring ? 'شیفت تکرارشونده' : 'شیفت'}</span><strong>{spanLabel(draft.segments[part])}</strong></div>
           {away && draft.reason && <p>{draft.reason}</p>}
+          {recurring?.series?.override && <p>این نوبت جداگانه ویرایش شده است.</p>}
           {conflict && <p className={s.barConflict}>تداخل شیفت و عدم حضور</p>}
           {away ? mayEditAbsence(draft.source as Absence) && <div className={s.barCommands}>
             {action('edit', 'ویرایش عدم حضور', () => edit(draft, part))}
           </div> : manage && <div className={s.barCommands}>
-            {action('edit', 'ویرایش شیفت', () => edit(draft, part))}
-            {action('people', 'همین شیفت برای همکار دیگر', () => repeat(draft))}
+            {action('edit', recurring ? 'ویرایش همین شیفت' : 'ویرایش شیفت', () => edit(draft, part))}
+            {recurring ? action('repeat', 'مدیریت تکرار', () => manageSeries(recurring))
+              : action('people', 'همین شیفت برای همکار دیگر', () => repeat(draft))}
             {action('copy', 'کپی شیفت به روز دیگر', () => copy(draft, part))}
           </div>}
         </div>

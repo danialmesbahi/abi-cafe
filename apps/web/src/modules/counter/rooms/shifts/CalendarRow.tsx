@@ -127,7 +127,8 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
         </Fragment>
       }
       const away = entry.draft.kind === 'absence'
-      const kind = away ? 'عدم حضور' : 'شیفت'
+      const source = entry.draft.source
+      const kind = away ? 'عدم حضور' : source && 'segments' in source && source.series ? 'شیفت تکرارشونده' : 'شیفت'
       const when = hourText(entry.start) + ' تا ' + hourText(entry.end)
       const length = entry.end - entry.start
       return <Fragment key={entry.key}>

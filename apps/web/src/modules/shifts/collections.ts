@@ -14,13 +14,19 @@ export const StaffShifts: CollectionConfig = {
   admin: { hidden: true }, lockDocuments: false,
   access: { read: scheduleRead, create: manageSchedule, update: manageSchedule, delete: manageSchedule },
   indexes: [{ fields: ['person', 'start'] }],
-  fields: [...common(), {
-    name: 'segments', type: 'array', required: true, minRows: 1, maxRows: SHIFT_SEGMENTS_MAX, label: 'بازه‌های کار',
-    fields: [
-      { name: 'start', type: 'text', required: true, label: 'آغاز' },
-      { name: 'end', type: 'text', required: true, label: 'پایان' },
-    ],
-  }],
+  fields: [
+    ...common(),
+    { name: 'series', type: 'text', index: true, maxLength: 36, label: 'گروه تکرار' },
+    { name: 'seriesBaseline', type: 'textarea', maxLength: 10_000, label: 'بازه پیش‌فرض تکرار' },
+    { name: 'cancelled', type: 'checkbox', defaultValue: false, required: true, label: 'لغو شده' },
+    {
+      name: 'segments', type: 'array', required: true, minRows: 1, maxRows: SHIFT_SEGMENTS_MAX, label: 'بازه‌های کار',
+      fields: [
+        { name: 'start', type: 'text', required: true, label: 'آغاز' },
+        { name: 'end', type: 'text', required: true, label: 'پایان' },
+      ],
+    },
+  ],
 }
 export const StaffAbsences: CollectionConfig = {
   slug: 'staff-absences', labels: { singular: 'عدم حضور', plural: 'بازه‌های عدم حضور' },

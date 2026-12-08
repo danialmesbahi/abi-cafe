@@ -32,12 +32,38 @@ test('cashier display and staff clock verify both ends of an attendance record',
     await expect(form).not.toBeVisible()
     await counter.clearCookies()
     await login(cashier, 'shift-register')
+    // A fast local wall clock must not hide the still-valid code from the server.
+    await cashier.addInitScript(() => {
+      const actualNow = Date.now
+      Date.now = () => actualNow() + 75_000
+    })
     await cashier.goto('/counter/shifts/cashier')
     const display = cashier.getByRole('region',{name:'نمایشگر صندوق'}).locator('strong')
     await expect(display).toHaveText(/^[۰-۹]{6}$/)
     await login(page,'shift-member')
     await page.goto('/counter/shifts/cashier')
     await expect(page).not.toHaveURL(/\/cashier$/)
+    const denied = await page.context().newPage()
+    try {
+      await denied.addInitScript(() => {
+        Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
+          value: (_success: PositionCallback, fail: PositionErrorCallback) =>
+            fail({ code: 1, message: 'Denied', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }),
+        })
+      })
+      await denied.goto('/counter/shifts?view=clock')
+      const form = denied.getByRole('form', { name:'ثبت با کد صندوق' })
+      const input = form.getByLabel(/کد شش‌رقمی/)
+      await input.fill('123456')
+      const punch = form.getByRole('button', { name:'ثبت ورود', exact:true })
+      const writes: string[] = []
+      denied.on('request', request => { if (request.method() === 'POST') writes.push(request.url()) })
+      await punch.click()
+      await expect(form.getByRole('alert')).toContainText('در تنظیمات مرورگر یا گوشی اجازه بده')
+      await expect(input).toHaveValue('۱۲۳۴۵۶')
+      await expect(punch).toBeEnabled()
+      expect(writes).toHaveLength(0)
+    } finally { await denied.close() }
     await page.context().grantPermissions(['geolocation'],{origin:baseURL})
     await page.context().setGeolocation({latitude:0,longitude:0,accuracy:5})
     await page.goto('/counter/shifts?view=clock')

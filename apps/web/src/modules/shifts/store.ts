@@ -27,7 +27,7 @@ export function current(doc: Revision | undefined, ref: Revision) {
 type Tx = PostgresAdapter['sessions'][string]['db']
 type Options = { req: PayloadRequest; user: User; overrideAccess: false; depth: 0 }
 export type ScheduleStore = { payload: Payload; tx: Tx; options: Options }
-type Locks = { personId: number; additionalPeople?: number[]; shiftId?: number; allowInactive?: boolean }
+type Locks = { personId: number; additionalPeople?: number[]; shiftId?: number; allowInactive?: boolean; roster?: boolean }
 
 export async function inSchedule<T>(staff: Staff, manage: boolean, lock: Locks | null,
   work: (store: ScheduleStore) => Promise<T>): Promise<T> {
@@ -49,10 +49,12 @@ export async function inSchedule<T>(staff: Staff, manage: boolean, lock: Locks |
         if (!old.rows[0]?.person_id) throw Error(stale)
         ids.add(old.rows[0].person_id)
       }
-      const people = await tx.execute(sql`SELECT id FROM users WHERE id IN (${sql.join([...ids].map(id => sql`${id}`), sql`, `)})
+      const people = await tx.execute<{ id: number }>(sql`SELECT id FROM users
+        WHERE (${lock.roster === true} OR id IN (${sql.join([...ids].map(id => sql`${id}`), sql`, `)}))
         AND (active IS NOT FALSE OR (${lock.allowInactive === true} AND id = ${lock.personId} AND id <> ${staff.id}))
         ORDER BY id FOR UPDATE`)
-      if (people.rows.length !== ids.size) throw Error('عضو انتخاب‌شده در دسترس نیست.')
+      const locked = new Set(people.rows.map(row => row.id))
+      if ([...ids].some(id => !locked.has(id))) throw Error('عضو انتخاب‌شده در دسترس نیست.')
     } else {
       await tx.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`)
     }
@@ -73,12 +75,21 @@ export async function inSchedule<T>(staff: Staff, manage: boolean, lock: Locks |
 export const inWindow = (span: Span): Where => ({ and: [
   { start: { less_than: span.end } }, { end: { greater_than: span.start } },
 ] })
+export const liveShifts: Where = { cancelled: { equals: false } }
 
 function owner(person: StaffShift['person']) {
   return typeof person === 'number' ? person : person?.id
 }
+export function seriesBaseline(personId: number, segments: Span[]) {
+  return JSON.stringify([personId, segments.map(({ start, end }) => [start, end])])
+}
 export function shiftView(s: StaffShift): Shift {
-  return { id: s.id, revision: s.revision, personId: owner(s.person)!, segments: s.segments.map(({start, end}) => ({start, end})) }
+  const personId = owner(s.person)!
+  const segments = s.segments.map(({ start, end }) => ({ start, end }))
+  return {
+    id: s.id, revision: s.revision, personId, segments,
+    ...(s.series && { series: { override: s.seriesBaseline !== seriesBaseline(personId, segments) } }),
+  }
 }
 export function absenceView(a: StaffAbsence): Absence {
   return { id: a.id, revision: a.revision, personId: owner(a.person)!, start: a.start, end: a.end,
@@ -100,7 +111,7 @@ export async function boardFromStore({ payload, tx, options }: ScheduleStore, da
       : [{ id: me.id, name: me.name }]
     const where = { and: [inWindow(window), { person: { in: people.map(p => p.id) } }] }
     const opts = { ...options, sort: 'start', where, pagination: false } as const
-    const shifts = (await payload.find({ ...opts, collection: 'staff-shifts' })).docs.map(shiftView)
+    const shifts = (await payload.find({ ...opts, collection: 'staff-shifts', where: { and: [where, liveShifts] } })).docs.map(shiftView)
       .filter(s => s.segments.some(p => overlaps(p, window)))
     const absences = (await payload.find({ ...opts, collection: 'staff-absences' })).docs.map(absenceView)
     const totals = new Map<string, number>()

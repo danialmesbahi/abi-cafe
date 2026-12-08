@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import type { Absence, ShiftBoard } from '@/modules/shifts/contract'
+import type { Absence, Shift, ShiftBoard } from '@/modules/shifts/contract'
 import { overlaps, tehranMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
@@ -26,10 +26,11 @@ type Props = {
   copy: (draft: Draft, index: number) => void
   mayEditAbsence: (absence: Absence) => boolean
   repeatForOthers: (draft: Draft) => void
+  manageSeries: (shift: Shift) => void
   requests: () => void
 }
 
-export function DayBook({ board, day, today, filter, setFilter, toolbar, coverage, destination, create, open, review, copy, mayEditAbsence, repeatForOthers, requests }: Props) {
+export function DayBook({ board, day, today, filter, setFilter, toolbar, coverage, destination, create, open, review, copy, mayEditAbsence, repeatForOthers, manageSeries, requests }: Props) {
   const moving = useRef<{ entry: CalendarEntry; minute: number } | null>(null)
   const [target, setTarget] = useState<{ member?:number; start:number; end:number } | null>(null)
   function endMove() {
@@ -165,7 +166,7 @@ export function DayBook({ board, day, today, filter, setFilter, toolbar, coverag
               selectBar={(key, anchor) => setBar(current => current?.anchor === anchor ? null : { key, anchor })}
               barActions={items => bar && <CalendarBarActions id={actionsId} anchor={bar.anchor} entries={items}
                 manage={board.canManage && !!create} mayEditAbsence={mayEditAbsence}
-                edit={open} copy={copy} repeat={repeatForOthers} close={closeBar} />}
+                edit={open} copy={copy} repeat={repeatForOthers} manageSeries={manageSeries} close={closeBar} />}
               beginMove={(entry,minute) => { closeBar(); moving.current = {entry,minute} }}
               moving={() => !!moving.current} onMove={(minute,confirm) => move(minute,confirm,member.id)}
               onLeave={() => setTarget(previous => previous?.member === member.id ? null : previous)}

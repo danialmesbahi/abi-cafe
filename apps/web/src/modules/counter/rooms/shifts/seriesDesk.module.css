@@ -1,0 +1,24 @@
+.time {
+  display:grid;
+  gap:.45rem;
+  max-inline-size:22rem;
+}
+.rows {
+  display:grid;
+  gap:.4rem;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.row {
+  display:grid;
+  gap:.2rem;
+  min-inline-size:0;
+  padding:.55rem .7rem;
+  border:1px solid var(--c-line);
+  border-radius:10px;
+  background:var(--c-item);
+  overflow-wrap:anywhere;
+}
+.row[data-issue='true'] { border-inline-start:2px solid var(--lit-saffron); }
+.issue { color:var(--lit-saffron); }

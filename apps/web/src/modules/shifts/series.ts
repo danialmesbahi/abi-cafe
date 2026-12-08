@@ -1,9 +1,12 @@
 import 'server-only'
+import { createHash, randomUUID } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
+import { issueFormToken, verifyFormToken } from '@/lib/security'
 import type { Staff } from '@/modules/counter/session'
-import type { Span } from './contract'
-import { inSchedule, inWindow, checkedId, shiftView, absenceView, type ScheduleStore } from './store'
-import { overlaps } from './time'
+import type { StaffShift } from '@/payload-types'
+import type { SeriesCommand, SeriesPreview, SeriesUndo, SeriesVersion, Span } from './contract'
+import { inSchedule, inWindow, checkedId, checkRevision, current, liveShifts, shiftView, seriesBaseline, absenceView, type ScheduleStore } from './store'
+import { overlaps, shiftSegments, tehranMinute } from './time'
 import { REPEAT_LIMIT, shiftOccurrences, type Occurrence, type RepeatInput, type RepeatPreview } from './recurrence'
 import type { CreatedShift } from './write'
 
@@ -29,7 +32,7 @@ async function inspect(store: ScheduleStore, people: number[], occurrences: Occu
   const window = { start: occurrences[0].segments[0].start, end: envelope(occurrences[occurrences.length - 1].segments).end }
   const where = [{ person: { in: people } }, inWindow(window)]
   const [shifts, absences] = await Promise.all([
-    payload.find({ ...options, collection: 'staff-shifts', where: { and: where }, pagination: false }),
+    payload.find({ ...options, collection: 'staff-shifts', where: { and: [...where, liveShifts] }, pagination: false }),
     payload.find({ ...options, collection: 'staff-absences', where: { and: [...where, { rejected: { equals: false } }] }, pagination: false }),
   ])
   const scheduled = shifts.docs.map(shiftView)
@@ -62,13 +65,200 @@ export async function saveSeries(staff: Staff, input: RepeatInput, days: string[
     const preview = await inspect(store, ids, selected)
     if (preview.some(row => row.issues.length)) return { kind: 'conflict' as const, preview }
     const saved: CreatedShift[] = []
+    const series = randomUUID()
     for (const { segments } of selected) {
       for (const person of ids) {
         const row = await store.payload.create({ ...store.options, collection: 'staff-shifts',
-          data: { ...envelope(segments), person, revision: 1, segments } })
+          data: { ...envelope(segments), person, revision: 1, segments, cancelled: false,
+            series, seriesBaseline: seriesBaseline(person, segments) } })
         saved.push({ id: row.id, revision: 1, personId: person })
       }
     }
     return { kind: 'saved' as const, saved, first: selected[0].day }
+  })
+}
+
+type ChangeRow = SeriesPreview['rows'][number]
+type UndoData = { series: string; operation: 'move' | 'stop'; rows: { ref: SeriesVersion; start: string }[] }
+const changed = 'برنامه تکراری تغییر کرده است. پیش‌نمایش تازه را بررسی کن.'
+const badUndo = 'زمان بازگردانی گذشته یا برنامه دوباره تغییر کرده است.'
+
+function validateCommand(command: SeriesCommand) {
+  checkRevision(command?.source)
+  if (command.scope !== 'person' && command.scope !== 'team') throw Error('محدوده تغییر معتبر نیست.')
+  const change = command.change
+  if (change?.operation !== 'stop' && (change?.operation !== 'move' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(change.start)))
+    throw Error('ساعت شروع تازه را بررسی کن.')
+}
+
+function validateRows(rows: SeriesVersion[]) {
+  if (!Array.isArray(rows) || !rows.length || rows.length > REPEAT_LIMIT) throw Error(changed)
+  const ids = new Set<number>()
+  for (const row of rows) {
+    checkRevision(row)
+    checkedId(row.personId)
+    ids.add(row.id)
+  }
+  if (ids.size !== rows.length) throw Error(changed)
+}
+
+function owner(row: StaffShift) {
+  return typeof row.person === 'number' ? row.person : row.person?.id
+}
+
+function moveParts(segments: Span[], start: string) {
+  // Move in Tehran civil minutes, preserving each interval and the breaks between them.
+  const first = segments[0].start
+  const wall = (time: string) => Date.parse(time + ':00Z')
+  const delta = wall(first.slice(0, 11) + start) - wall(first)
+  const move = (time: string) => new Date(wall(time) + delta).toISOString().slice(0, 16)
+  return shiftSegments(segments.map(part => ({ start: move(part.start), end: move(part.end) })))
+}
+
+function matches(left: Span[], right: Span[]) {
+  return overlaps(envelope(left), envelope(right)) && left.some(part => right.some(other => overlaps(part, other)))
+}
+
+async function markConflicts({ payload, options }: ScheduleStore, rows: ChangeRow[], now: string) {
+  const planned = rows.flatMap(row => row.next ? [{ ...row, next: row.next }] : [])
+  if (!planned.length) return rows
+  const ids = new Set(planned.map(row => row.ref.id))
+  const people = [...new Set(planned.map(row => row.ref.personId))]
+  const starts = planned.map(row => row.next[0].start).sort()
+  const ends = planned.map(row => envelope(row.next).end).sort()
+  const where = [{ person: { in: people } }, inWindow({ start: starts[0], end: ends[ends.length - 1] })]
+  const [shifts, absences] = await Promise.all([
+    payload.find({ ...options, collection: 'staff-shifts', where: { and: [...where, liveShifts] }, pagination: false }),
+    payload.find({ ...options, collection: 'staff-absences', where: { and: [...where, { rejected: { equals: false } }] }, pagination: false }),
+  ])
+  const neighbors = shifts.docs.filter(shift => !ids.has(shift.id)).map(shiftView)
+  const away = absences.docs.map(absenceView)
+  for (const row of rows) {
+    if (!row.next) continue
+    const { personId } = row.ref
+    const next = row.next
+    if (next[0].start <= now) row.issue = 'started'
+    else if (neighbors.some(shift => shift.personId === personId && matches(shift.segments, next)) ||
+        planned.some(other => other.ref.personId === personId && other.ref.id !== row.ref.id && matches(other.next, next)))
+      row.issue = 'shift'
+    else if (away.some(absence => absence.personId === personId && matches([absence], next))) row.issue = 'absence'
+  }
+  return rows
+}
+
+async function seriesPlan(store: ScheduleStore, command: SeriesCommand) {
+  const { source, scope, change } = command
+  const { payload, options, tx } = store
+  const anchor = await payload.findByID({ ...options, collection: 'staff-shifts', id: source.id, disableErrors: true })
+  current(anchor && !anchor.cancelled ? anchor : undefined, source)
+  if (!anchor?.series || !owner(anchor)) throw Error('این شیفت به برنامه تکرارشونده متصل نیست.')
+  const batch = await payload.find({ ...options, collection: 'staff-shifts', sort: ['start', 'id'], pagination: false, where: { and: [
+    liveShifts,
+    { series: { equals: anchor.series } },
+    { start: { greater_than_equal: anchor.start.slice(0, 10) + 'T00:00' } },
+    ...(scope === 'person' ? [{ person: { equals: owner(anchor) } }] : []),
+  ] } })
+  const people = [...new Set(batch.docs.flatMap(shift => {
+    const person = owner(shift)
+    return person ? [person] : []
+  }))]
+  const active = new Set(people.length ? (await tx.execute<{ id: number }>(sql`SELECT id FROM users
+    WHERE active IS NOT FALSE AND id IN (${sql.join(people.map(id => sql`${id}`), sql`, `)})`)).rows.map(row => row.id) : [])
+  const now = tehranMinute(new Date())
+  const preview: SeriesPreview = { rows: [], overrides: 0, started: 0 }
+  for (const row of batch.docs) {
+    const view = shiftView(row)
+    if (!active.has(view.personId)) continue
+    if (row.start <= now) {
+      preview.started++
+      continue
+    }
+    if (view.series?.override) {
+      preview.overrides++
+      continue
+    }
+    if (change.operation === 'move' && change.start === row.start.slice(11)) continue
+    const ref = { id: view.id, revision: view.revision, personId: view.personId }
+    const next = change.operation === 'move' ? moveParts(view.segments, change.start) : null
+    preview.rows.push({ ref, current: view.segments, next })
+  }
+  await markConflicts(store, preview.rows, now)
+  return { series: anchor.series, preview }
+}
+
+export async function previewSeriesChange(staff: Staff, command: SeriesCommand) {
+  validateCommand(command)
+  return inSchedule(staff, true, null, async store => (await seriesPlan(store, command)).preview)
+}
+
+async function updateOccurrences({ payload, options }: ScheduleStore, rows: ChangeRow[], cancelled: boolean) {
+  for (const { ref, next } of rows) {
+    await payload.update({ ...options, collection: 'staff-shifts', id: ref.id, data: {
+      ...(next ? { ...envelope(next), segments: next, seriesBaseline: seriesBaseline(ref.personId, next) } : {}),
+      cancelled, revision: ref.revision + 1,
+    } })
+  }
+}
+
+function undoPurpose(actor: number, payload: string) {
+  return 'shift-series-undo/' + actor + '/' + createHash('sha256').update(payload).digest('base64url')
+}
+
+function issueUndo(actor: number, data: UndoData): SeriesUndo {
+  const payload = Buffer.from(JSON.stringify(data)).toString('base64url')
+  return payload + '.' + issueFormToken(undoPurpose(actor, payload))
+}
+
+function readUndo(actor: number, undo: SeriesUndo): UndoData {
+  if (typeof undo !== 'string' || undo.length > 50_000) throw Error(badUndo)
+  const at = undo.indexOf('.')
+  if (at <= 0) throw Error(badUndo)
+  const payload = undo.slice(0, at)
+  if (!verifyFormToken(undo.slice(at + 1), undoPurpose(actor, payload), { minAgeMs: 0, maxAgeMs: 30 * 60_000 }).ok)
+    throw Error(badUndo)
+  // The contents were issued by this action and are covered by the signature.
+  return JSON.parse(Buffer.from(payload, 'base64url').toString())
+}
+
+export async function applySeriesChange(staff: Staff, command: SeriesCommand, expected: SeriesVersion[]) {
+  validateCommand(command)
+  validateRows(expected)
+  const versions = new Map(expected.map(row => [row.id, row]))
+  return inSchedule(staff, true, { personId: expected[0].personId, additionalPeople: expected.map(row => row.personId), shiftId: command.source.id }, async store => {
+    const { series, preview } = await seriesPlan(store, command)
+    if (preview.rows.length !== expected.length || preview.rows.some(({ ref, issue }) => {
+      const seen = versions.get(ref.id)
+      return issue || seen?.personId !== ref.personId || seen.revision !== ref.revision
+    })) return { kind: 'changed' as const, preview }
+
+    const operation = command.change.operation
+    await updateOccurrences(store, preview.rows, operation === 'stop')
+    const undo = issueUndo(store.options.user.id, { series, operation, rows: preview.rows.map(({ ref, current }) => ({
+      ref: { ...ref, revision: ref.revision + 1 }, start: current[0].start.slice(11),
+    })) })
+    return { kind: 'saved' as const, count: preview.rows.length, undo }
+  })
+}
+
+export async function undoSeriesChange(staff: Staff, undo: SeriesUndo) {
+  const data = readUndo(staff.id, undo)
+  const refs = data.rows.map(row => row.ref)
+  validateRows(refs)
+  return inSchedule(staff, true, { personId: refs[0].personId, additionalPeople: refs.map(row => row.personId) }, async store => {
+    const found = await store.payload.find({ ...store.options, collection: 'staff-shifts', pagination: false,
+      where: { and: [{ series: { equals: data.series } }, { id: { in: refs.map(row => row.id) } }] } })
+    const docs = new Map(found.docs.map(row => [row.id, row]))
+    const now = tehranMinute(new Date())
+    const rows = data.rows.map(({ ref, start }) => {
+      const doc = docs.get(ref.id)
+      if (!doc || doc.revision !== ref.revision || owner(doc) !== ref.personId || doc.start <= now ||
+          doc.cancelled !== (data.operation === 'stop')) throw Error(badUndo)
+      const current = shiftView(doc).segments
+      return { ref, current, next: data.operation === 'move' ? moveParts(current, start) : current }
+    })
+    if ((await markConflicts(store, rows, now)).some(row => row.issue))
+      throw Error('بازگردانی با شیفت، عدم حضور یا نوبتی که شروع شده تداخل دارد.')
+    await updateOccurrences(store, rows, false)
+    return rows.length
   })
 }

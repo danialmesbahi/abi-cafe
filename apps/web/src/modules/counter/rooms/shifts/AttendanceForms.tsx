@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import type { AttendanceResult, Entry } from '@/modules/shifts/attendance/contract'
 import { toFaDigits } from '@/lib/persian'
-import { onePosition } from './position'
+import { onePosition, positionMessage } from './position'
 import { instant, validMinute } from '@/modules/shifts/time'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, local, weekdays, type Clock, type Plans } from './attendanceView'
@@ -51,8 +51,12 @@ export function AttendanceForms({
     setLocating(true)
     setPositionHint('')
     try {
-      const sample = await onePosition()
-      if (!sample) { setPositionHint('مکان دریافت نشد. دسترسی مکان را بررسی کن یا مختصات را وارد کن.'); return }
+      const position = await onePosition()
+      if (!position.ok) {
+        setPositionHint(positionMessage[position.error] + ' مختصات را هم می‌توانی دستی وارد کنی.')
+        return
+      }
+      const { sample } = position
       setCenter({latitude:String(sample.latitude), longitude:String(sample.longitude)})
       setPositionHint('دقت مکان حدود ' + toFaDigits(Math.ceil(sample.accuracy)) + ' متر است. مرکز و شعاع را پیش از ذخیره بررسی کن.')
     } finally { setLocating(false) }

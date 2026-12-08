@@ -7,7 +7,17 @@ export const SHIFT_SEGMENTS_MAX = 96
 export type ShiftPeriod = 'day' | 'week'
 export type Span = { start: string; end: string }
 export type Revision = { id: number; revision: number }
-export type Shift = Revision & { personId: number; segments: Span[] }
+export type Shift = Revision & { personId: number; segments: Span[]; series?: { override: boolean } }
+export type SeriesScope = 'person' | 'team'
+export type SeriesChange = { operation: 'move'; start: string } | { operation: 'stop' }
+export type SeriesCommand = { source: Revision; scope: SeriesScope; change: SeriesChange }
+export type SeriesVersion = Revision & { personId: number }
+export type SeriesPreview = {
+  rows: { ref: SeriesVersion; current: Span[]; next: Span[] | null; issue?: 'shift' | 'absence' | 'started' }[]
+  overrides: number
+  started: number
+}
+export type SeriesUndo = string
 export type Rejection = {
   reason: string; byName: string; at: string // at is an ISO UTC instant
   shiftId: number; segments: Span[] // snapshot at decision time, survives later edits/deletion
@@ -32,5 +42,5 @@ export type ShiftInput = {
 }
 export type AbsenceInput = Span & { reason: string; existing?: Revision }
 export type ShiftResult =
-  | { ok: true; id: number }
+  | { ok: true; id: number; restore?: Revision }
   | { ok: false; error: string; conflicts?: Absence[] }

@@ -5,7 +5,7 @@ import type { Where } from 'payload'
 import { tehranDate } from '@/lib/tehran'
 import type { Staff } from '@/modules/counter/session'
 import { counterModeNow } from '@/modules/engine/state'
-import { checkedId, inSchedule, inWindow, shiftView } from '../store'
+import { checkedId, inSchedule, inWindow, liveShifts, shiftView } from '../store'
 import type { MonthInput } from './contract'
 import { entryView, getSite, lastEntry, managesAttendance, planView } from './records'
 import { OVERDUE_MS, overdue, type AttendanceQueue } from './recordState'
@@ -42,7 +42,7 @@ export async function monthlyReport(staff: Staff, input: MonthInput) {
         { end: { greater_than: first } }, { and: [{ end: { exists: false } }, { start: { greater_than_equal: first } }] },
       ] }] } })).docs.map(entryView)
     const schedules = (await payload.find({ ...options, collection: 'staff-shifts', pagination: false,
-      where: { and: [audience, inWindow({ start: moveDay(window.start, -1) + 'T00:00',
+      where: { and: [liveShifts, audience, inWindow({ start: moveDay(window.start, -1) + 'T00:00',
         end: moveDay(window.through, 2) + 'T00:00' })] } })).docs.map(shiftView)
     const plans = (await payload.find({ ...options, collection: 'attendance-plans', pagination: false,
       where: { and: [audience, { effective: { less_than_equal: window.through } }] }, sort: 'effective' })).docs.map(planView)

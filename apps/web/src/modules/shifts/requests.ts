@@ -3,7 +3,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 import type { Staff } from '@/modules/counter/session'
 import { canManageShifts } from './access'
-import { absenceView, inSchedule, inWindow, shiftView } from './store'
+import { absenceView, inSchedule, inWindow, liveShifts, shiftView } from './store'
 import { overlaps, tehranMinute } from './time'
 
 export type AbsenceQueue = 'upcoming' | 'conflicts' | 'past'
@@ -34,7 +34,7 @@ export async function absenceRequests(staff: Staff, queue: AbsenceQueue, page: n
         AND EXISTS (
           SELECT 1 FROM staff_shifts s
           JOIN staff_shifts_segments p ON p._parent_id = s.id
-          WHERE s.person_id = a.person_id AND s.start < a.end AND s.end > a.start
+          WHERE s.cancelled IS FALSE AND s.person_id = a.person_id AND s.start < a.end AND s.end > a.start
             AND p.start < a.end AND p.end > a.start
         )
       ORDER BY a.start, a.id
@@ -51,7 +51,9 @@ export async function absenceRequests(staff: Staff, queue: AbsenceQueue, page: n
     const conflicts = history ? [] : items.filter(item => !item.rejection)
     const shifts = conflicts.length === 0 ? [] : (await payload.find({
       ...options, collection: 'staff-shifts', pagination: false, sort: 'start',
-      where: { or: conflicts.map(item => ({ and: [{ person: { equals: item.personId } }, inWindow(item)] })) },
+      where: { and: [liveShifts, { or: conflicts.map(item => ({
+        and: [{ person: { equals: item.personId } }, inWindow(item)],
+      })) }] },
     })).docs.map(shiftView)
     return {
       now, hasNextPage: matching ? matching.length > pageSize : result.hasNextPage,

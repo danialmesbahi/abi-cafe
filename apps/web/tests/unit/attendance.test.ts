@@ -1,4 +1,5 @@
 import { monthBalance, dayLabel } from '@/modules/counter/rooms/shifts/attendanceView'
+import { cashierDisplayDeadline } from '@/modules/counter/rooms/shifts/cashierTiming'
 import { describe, expect, it } from 'vitest'
 import { checkedFence, locate } from '@/modules/shifts/attendance/location'
 import { monthWindow, summarize } from '@/modules/shifts/attendance/report'
@@ -6,6 +7,15 @@ import { attendanceRecordState, OVERDUE_MS } from '@/modules/shifts/attendance/r
 import type { DutyPlan, Entry } from '@/modules/shifts/attendance/contract'
 
 const site = { latitude: 0, longitude: 0, radius: 50 }
+it('subtracts the cashier round trip from server validity even when browser clocks have a different origin', () => {
+  const expiry = Date.parse('2026-12-09T12:00:00Z')
+  const requestedAt = 50
+  const receivedAt = 1000
+  expect(cashierDisplayDeadline(requestedAt, { issuedAt: expiry - 15_000, expires: expiry }) - receivedAt)
+    .toBe(14_050)
+  expect(cashierDisplayDeadline(requestedAt, { issuedAt: expiry - 800, expires: expiry }))
+    .toBeLessThan(receivedAt)
+})
 describe('one-shot attendance location', () => {
   it('validates site and precision; only the full accuracy circle inside passes', () => {
     expect(checkedFence(null)).toBeNull()

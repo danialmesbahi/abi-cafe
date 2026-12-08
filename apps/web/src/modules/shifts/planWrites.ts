@@ -28,9 +28,8 @@ export function changeNeed(staff: Staff, need: Omit<Need, 'id'> | number) {
 export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since: string, expected: Assignment[]) {
   periodDays(day, period)
   if (!Array.isArray(expected) || !expected.length || expected.length > 2000) throw Error('پیشنهاد را تازه کن.')
-  return inSchedule(staff, true, { personId: staff.id }, async store => {
-    // Calendar writers lock the relevant user rows; lock the whole roster for a team-wide change.
-    await store.tx.execute(sql`SELECT id FROM users WHERE active IS NOT FALSE ORDER BY id FOR UPDATE`)
+  // Acquire the full roster in the same order as per-person calendar writes.
+  return inSchedule(staff, true, { personId: staff.id, roster: true }, async store => {
     await store.tx.execute(sql`LOCK TABLE shift_coverage IN SHARE MODE`)
     const board = await boardFromStore(store, day, period)
     const now = tehranMinute(new Date())
@@ -42,7 +41,7 @@ export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since
     for (const p of proposals) {
       const segments = shiftSegments([{ start: p.start, end: p.end }])
       await store.payload.create({ ...store.options, collection: 'staff-shifts',
-        data: { person: p.personId, revision: 1, start: p.start, end: p.end, segments } })
+        data: { person: p.personId, revision: 1, start: p.start, end: p.end, segments, cancelled: false } })
     }
   })
 }

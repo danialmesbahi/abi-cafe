@@ -4,7 +4,7 @@ import type { Where } from 'payload'
 import type { Staff } from '@/modules/counter/session'
 import { SHIFT_REASON_MAX, type AbsenceInput, type Revision, type ShiftInput, type ShiftResult } from './contract'
 import { checkedSpan, overlaps, shiftSegments, tehranMinute } from './time'
-import { absenceView, checkedId, checkRevision, current, inSchedule, inWindow, type ScheduleStore } from './store'
+import { absenceView, checkedId, checkRevision, current, inSchedule, inWindow, liveShifts, type ScheduleStore } from './store'
 
 function reason(value: string) {
   const text = typeof value === 'string' && value.trim()
@@ -25,18 +25,21 @@ export async function saveShift(staff: Staff, input: ShiftInput): Promise<ShiftR
     writeShift(store, input, segments))
 }
 
-async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput, segments: ShiftInput['segments']): Promise<ShiftResult> {
+async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput, segments: ShiftInput['segments'], restoring = false): Promise<ShiftResult> {
     const { personId, existing: ref } = input
     const envelope = { start: segments[0].start, end: segments[segments.length-1].end }
-    if (ref) current(await payload.findByID({ ...options, collection: 'staff-shifts', id: ref.id }), ref)
+    if (ref) {
+      const old = await payload.findByID({ ...options, collection: 'staff-shifts', id: ref.id })
+      current(old.cancelled === restoring ? old : undefined, ref)
+    }
     if (input.copyFrom) {
       const source = await payload.findByID({ ...options, collection: 'staff-shifts', id: input.copyFrom.id, disableErrors: true })
-      current(source ?? undefined, input.copyFrom)
+      current(source && !source.cancelled ? source : undefined, input.copyFrom)
       if (source?.person !== personId) throw Error('عضو شیفت اصلی تغییر کرده است.')
     }
     const clauses: Where[] = [{ person: { equals: personId } }, inWindow(envelope)]
     const neighbors = await payload.find({ ...options, collection: 'staff-shifts', pagination: false,
-      where: { and: ref ? [...clauses, { id: { not_equals: ref.id } }] : clauses } })
+      where: { and: [liveShifts, ...clauses, ...(ref ? [{ id: { not_equals: ref.id } }] : [])] } })
     if (neighbors.docs.some(s => s.segments.some(a => segments.some(b => overlaps(a, b)))))
       throw Error('این عضو در بخشی از این بازه شیفت دیگری دارد.')
     const absences = await payload.find({ ...options, collection: 'staff-absences', pagination: false, sort: 'start',
@@ -51,7 +54,7 @@ async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput
         return { ok: false, error: 'بازه‌های عدم حضور را بررسی کن و درباره رد آن‌ها تصمیم بگیر.', conflicts }
     }
     const decisionReason = reject ? reason(reject.reason) : ''
-    const data = { ...envelope, person: personId, segments, revision: (ref?.revision ?? 0) + 1 }
+    const data = { ...envelope, person: personId, segments, cancelled: false, revision: (ref?.revision ?? 0) + 1 }
     const saved = ref
       ? await payload.update({ ...options, collection: 'staff-shifts', id: ref.id, data })
       : await payload.create({ ...options, collection: 'staff-shifts', data })
@@ -98,7 +101,7 @@ export async function undoTeamShifts(staff: Staff, rows: CreatedShift[]) {
   await inSchedule(staff, true, { personId: ids[0], additionalPeople: ids.slice(1) }, async ({payload,options}) => {
     for (const row of rows) {
       const saved = await payload.findByID({ ...options, collection:'staff-shifts', id:row.id })
-      current(saved,row)
+      current(saved.cancelled ? undefined : saved, row)
       if (saved.person !== row.personId) throw Error('همکار این شیفت تغییر کرده است.')
       await payload.delete({ ...options, collection:'staff-shifts', id:row.id })
     }
@@ -108,9 +111,28 @@ export async function undoTeamShifts(staff: Staff, rows: CreatedShift[]) {
 export async function deleteShift(staff: Staff, ref: Revision): Promise<ShiftResult> {
   checkRevision(ref)
   return inSchedule(staff, true, { personId: staff.id, shiftId: ref.id }, async ({ payload, options }) => {
-    current(await payload.findByID({ ...options, collection: 'staff-shifts', id: ref.id }), ref)
+    const shift = await payload.findByID({ ...options, collection: 'staff-shifts', id: ref.id })
+    current(shift.cancelled ? undefined : shift, ref)
+    if (shift.series) {
+      const restore = { id: ref.id, revision: ref.revision + 1 }
+      await payload.update({ ...options, collection: 'staff-shifts', id: ref.id,
+        data: { cancelled: true, revision: restore.revision } })
+      return { ok: true, id: ref.id, restore }
+    }
     await payload.delete({ ...options, collection: 'staff-shifts', id: ref.id })
     return { ok: true, id: ref.id }
+  })
+}
+
+export async function restoreShift(staff: Staff, ref: Revision): Promise<ShiftResult> {
+  checkRevision(ref)
+  return inSchedule(staff, true, { personId: staff.id, shiftId: ref.id }, async store => {
+    const shift = await store.payload.findByID({ ...store.options, collection: 'staff-shifts', id: ref.id })
+    current(shift.cancelled && shift.series ? shift : undefined, ref)
+    const person = typeof shift.person === 'number' ? shift.person : shift.person?.id
+    if (!person) throw Error('همکار این شیفت در دسترس نیست.')
+    const segments = shiftSegments(shift.segments)
+    return writeShift(store, { personId: person, existing: ref, segments }, segments, true)
   })
 }
 

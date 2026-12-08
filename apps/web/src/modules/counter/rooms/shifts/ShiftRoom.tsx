@@ -4,13 +4,15 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { SHIFT_REASON_MAX, SHIFT_SEGMENTS_MAX, type Absence, type Shift, type ShiftBoard, type ShiftResult } from '@/modules/shifts/contract'
+import { SHIFT_REASON_MAX, SHIFT_SEGMENTS_MAX, type Absence, type Revision, type SeriesChange, type SeriesUndo,
+  type Shift, type ShiftBoard, type ShiftResult } from '@/modules/shifts/contract'
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { useToast } from '../kit'
 import { ShiftSheet } from './ShiftSheet'
-import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, deleteShiftAction, saveAbsenceAction, saveShiftAction } from './actions'
+import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, deleteShiftAction, restoreShiftAction,
+  saveAbsenceAction, saveShiftAction, undoSeriesChangeAction } from './actions'
 import { ShiftMembers, memberAvailability } from './ShiftMembers'
 import { ClockField } from './ClockField'
 import { Timeline } from './Timeline'
@@ -21,6 +23,7 @@ import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, remove
 import plan from './planner.module.css'
 import { WeekDatePicker } from './WeekDatePicker'
 import { RepeatShift } from './RepeatShift'
+import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { AbsenceEditor } from './AbsenceEditor'
 import { RequestsDesk } from './RequestsDesk'
@@ -48,6 +51,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
   const [changeDay, setChangeDay] = useState<'start' | 'end' | null>(null)
   const quickEntry = useRef(false)
   const [repeat, setRepeat] = useState(false)
+  const [seriesSource, setSeriesSource] = useState<Shift | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [requests, setRequests] = useState(false)
   const [calendar, setCalendar] = useState(false)
@@ -152,6 +156,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
   const outdated = held && latest?.revision !== held.revision
   const inspecting = readOnly || (draft?.kind === 'shift' ? !manage : !!draft?.source && !eligible(draft.source as Absence))
   const currentPart = draft?.segments[selected] ?? draft?.segments[0]
+  const recurring = draft?.source && 'segments' in draft.source && draft.source.series ? draft.source : null
   const completeTime = !!currentPart && validMinute(currentPart.start) && validMinute(currentPart.end)
   let timingIssue = ''
   if (draft && currentPart && completeTime) {
@@ -249,6 +254,30 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
     toast.say(toFaDigits(rows.length) + ' شیفت تکرارشونده ثبت شد.', () => void undoGroup(rows))
   }
 
+  function seriesChanged(operation: SeriesChange['operation'], count: number, undo: SeriesUndo) {
+    setSeriesSource(null)
+    edit(null)
+    router.refresh()
+    toast.say(toFaDigits(count) + (operation === 'stop' ? ' نوبت لغو شد.' : ' نوبت جابه‌جا شد.'),
+      () => void undoSeriesChange(undo))
+  }
+
+  async function undoSeriesChange(undo: SeriesUndo) {
+    try {
+      const result = await undoSeriesChangeAction(undo)
+      router.refresh()
+      toast.say(result.ok ? toFaDigits(result.count) + ' نوبت به برنامه قبلی برگشت.' : result.error)
+    } catch { toast.say('پاسخ نرسید. برنامه را بررسی کن.') }
+  }
+
+  async function restoreOccurrence(ref: Revision) {
+    try {
+      const result = await restoreShiftAction(ref)
+      router.refresh()
+      toast.say(result.ok ? 'این نوبت به برنامه برگشت.' : result.error)
+    } catch { toast.say('پاسخ نرسید. برنامه را بررسی کن.') }
+  }
+
   async function apply(change: Change, confirm = false) {
     if (lock.current || readOnly) return
     const { draft: d, remove } = change
@@ -304,7 +333,9 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
       if (d.copy && !remove) setDestinationDay(d.copy.day)
       else if (changedDay) setDestinationDay((d.segments[selected] ?? d.segments[0]).start.slice(0,10))
       setDraft(null); setTool(null); setConflicts([]); setDecision('')
-      toast.say(confirm ? 'شیفت ثبت شد. دلیل رد در سابقه عدم حضور ثبت شد.' : remove ? 'بازه حذف شد.' : d.kind === 'shift' ? 'شیفت ثبت شد.' : 'عدم حضور ثبت شد.', () => void apply(undo))
+      const restore = result.restore
+      toast.say(confirm ? 'شیفت ثبت شد. دلیل رد در سابقه عدم حضور ثبت شد.' : remove ? 'بازه حذف شد.' : d.kind === 'shift' ? 'شیفت ثبت شد.' : 'عدم حضور ثبت شد.',
+        restore ? () => void restoreOccurrence(restore) : () => void apply(undo))
     } catch {
       setPersonId(owner); setDraft({ ...d, personId: owner }); setError('پاسخ ثبت نرسید. برنامه را تازه کن و وضعیت را بررسی کن.'); router.refresh()
     } finally { lock.current = false; setBusy(false) }
@@ -404,14 +435,14 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
       {board.period === 'week' ? <DayBook key={day} board={board} day={day} today={today} filter={filter} setFilter={filterBy}
         toolbar={toolbar} coverage={coverage} destination={destination} create={readOnly ? null : (kind,date,from,to,member) => create(kind,true,date,from,to,member)}
         open={open} review={review} mayEditAbsence={eligible} copy={(source, part) => { open(source, part); startCopy('copy') }}
-        repeatForOthers={repeatForOthers} requests={() => setRequests(true)} /> : <>{toolbar}{detail}<div className={styles.tools}>
+        repeatForOthers={repeatForOthers} manageSeries={setSeriesSource} requests={() => setRequests(true)} /> : <>{toolbar}{detail}<div className={styles.tools}>
           <button type="button" className={counter.cBtn} onClick={() => setRequests(true)}>درخواست‌های {board.canManage ? 'تیم' : 'من'}</button>
           {coverage}
         </div></>}
 
     </section>
     {board.period === 'day' && destination}
-    {toast.view}
+    <div className={styles.notices}>{toast.view}</div>
     <ShiftSheet compact open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
       {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
         setCalendar(false)
@@ -452,6 +483,11 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
         if (canSaveShift) void apply({ draft }, conflicts.length > 0)
       }}>
         {(draft.source || draft.copy) && <p>{board.people.find(p => p.id === (draft.personId ?? person.id))?.name} • {currentPart && validMinute(currentPart.start) ? dateLabel(currentPart.start.slice(0,10)) : dayName} • وقت تهران</p>}
+        {recurring && !tool && !outdated && <div className={styles.seriesEditor}>
+          <p>{recurring.series?.override ? 'این نوبت جداگانه ویرایش شده است.' : 'تغییرهای این فرم فقط برای همین شیفت ثبت می‌شوند.'}</p>
+          <button className={counter.cBtn} type="button" disabled={busy} aria-haspopup="dialog"
+            onClick={() => setSeriesSource(recurring)}>مدیریت تکرار</button>
+        </div>}
         {draft.source && draft.personId !== draft.source.personId && <p>انتقال شیفت از {board.people.find(p=>p.id === draft.source?.personId)?.name} به {board.people.find(p=>p.id === draft.personId)?.name}</p>}
         <fieldset className={styles.editorLayout} data-roster={creating || undefined} disabled={busy}>
           {tool !== 'reselect' && draft.segments.length > 1 && <div className={styles.tools} aria-label="انتخاب پاره">
@@ -552,12 +588,14 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
           {draft.source && !outdated && !tool && <div className={styles.tools}>
             <button className={counter.cBtn} type="button"
               onClick={() => repeatForOthers(shiftDraft(draft.source as Shift))}>همین شیفت برای همکار دیگر</button>
-            <button className={counter.cBtn} type="button" aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>حذف کل شیفت</button>
+            <button className={counter.cBtn} type="button" aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>
+              {recurring ? 'حذف همین شیفت' : 'حذف کل شیفت'}
+            </button>
           </div>}
         </fieldset>
       </form>}
     </ShiftSheet>
-    <ShiftSheet open={confirmDelete && draft?.kind === 'shift' && !!draft.source} compact title="حذف کل شیفت"
+    <ShiftSheet open={confirmDelete && draft?.kind === 'shift' && !!draft.source} compact title={recurring ? 'حذف همین شیفت' : 'حذف کل شیفت'}
       tone="night" onClose={() => setConfirmDelete(false)}
       footer={<div className={styles.shiftFooterButtons}>
         <button className={counter.cBtn} type="button" onClick={() => setConfirmDelete(false)}>نگه داشتن شیفت</button>
@@ -566,8 +604,10 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, person: init
           if (draft?.kind === 'shift' && draft.source) void apply({ draft, remove: true })
         }}>تأیید حذف شیفت</button>
       </div>}>
-      <p>همه ساعت‌های این شیفت از تقویم برداشته می‌شوند.</p>
+      <p>{recurring ? 'همین نوبت از تقویم برداشته می‌شود.' : 'همه ساعت‌های این شیفت از تقویم برداشته می‌شوند.'}</p>
     </ShiftSheet>
+    {seriesSource && manage && <SeriesDesk source={seriesSource} people={board.people}
+      close={() => setSeriesSource(null)} saved={seriesChanged} />}
     {repeat && creating && draft && <RepeatShift
       people={board.people.filter(item => members.includes(item.id))}
       segments={draft.segments} today={today} close={() => setRepeat(false)} saved={seriesSaved} />}

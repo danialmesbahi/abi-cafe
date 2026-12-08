@@ -1,4 +1,7 @@
 .room { display: flex; align-items: flex-start; gap: 1rem; color: var(--cream); margin-block: 1rem 5rem; }
+.notices { display:contents; }
+.notices > [role='status'] { pointer-events:none; }
+.notices > [role='status'] button { pointer-events:auto; }
 .book { display: grid; gap: .85rem; flex: 1; min-inline-size: 0; }
 .people, .card { background: var(--c-item); border: 1px solid var(--c-item-edge); border-radius: 16px; padding: clamp(.75rem, 2vw, 1.4rem); }
 .people { max-inline-size: 15rem; background: var(--night); position: sticky; inset-block-start: 1rem; }
@@ -173,6 +176,18 @@ nav.tools { justify-content: space-between; }
   flex-wrap:wrap;
   gap:.45rem .8rem;
 }
+.seriesEditor {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.35rem .7rem;
+  padding:.45rem .6rem;
+  border:1px solid var(--c-line);
+  border-radius:10px;
+  background:var(--c-item);
+}
+.seriesEditor p { margin:0; color:var(--c-label); font-size:.85rem; }
 .shiftFooter p {
   margin:0;
   color:var(--c-label);

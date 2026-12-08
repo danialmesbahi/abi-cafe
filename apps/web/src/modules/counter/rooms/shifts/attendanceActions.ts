@@ -53,7 +53,8 @@ export async function readCashierCodeAction() {
     if (counterModeNow('shifts') !== 'on') throw Error('ثبت حضور فعلاً بسته است.')
     return inSchedule(cashier, false, null, async ({ options }) => {
       if (!holds(options.user, 'clock-code')) throw Error('نمایش کد در دسترسی تو نیست.')
-      return cashierCode()
+      const issuedAt = Date.now()
+      return { ...cashierCode(issuedAt), issuedAt }
     })
   })
 }

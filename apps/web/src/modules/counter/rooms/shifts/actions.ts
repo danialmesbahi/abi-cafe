@@ -4,11 +4,11 @@ import { acceptPlan, changeNeed } from '@/modules/shifts/planWrites'
 import type { Assignment, Need } from '@/modules/shifts/coverage'
 import type { ShiftPeriod } from '@/modules/shifts/contract'
 import { revalidatePath } from 'next/cache'
-import type { AbsenceInput, Revision, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
-import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, deleteShift, saveAbsence, saveShift } from '@/modules/shifts/write'
+import type { AbsenceInput, Revision, SeriesCommand, SeriesUndo, SeriesVersion, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
+import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, deleteShift, restoreShift, saveAbsence, saveShift } from '@/modules/shifts/write'
 import { shiftBoard } from '@/modules/shifts/store'
 import { tehranMinute } from '@/modules/shifts/time'
-import { previewSeries, saveSeries } from '@/modules/shifts/series'
+import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { absenceRequests, type AbsenceQueue } from '@/modules/shifts/requests'
 import { actor, say } from '../server'
@@ -27,6 +27,9 @@ export async function saveShiftAction(input: ShiftInput) {
 }
 export async function deleteShiftAction(ref: Revision) {
   return change(async () => deleteShift(await actor('shifts', 'staff'), ref))
+}
+export async function restoreShiftAction(ref: Revision) {
+  return change(async () => restoreShift(await actor('shifts', 'staff'), ref))
 }
 export async function saveAbsenceAction(input: AbsenceInput) {
   return change(async () => saveAbsence(await actor(), input))
@@ -93,6 +96,34 @@ export async function saveSeriesAction(input: RepeatInput, days: string[]) {
     const result = await saveSeries(await actor('shifts', 'staff'), input, days)
     if (result.kind === 'saved') revalidatePath('/counter/shifts')
     return { ok: true as const, result }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function previewSeriesChangeAction(command: SeriesCommand) {
+  try {
+    return { ok: true as const, preview: await previewSeriesChange(await actor('shifts', 'staff'), command) }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function applySeriesChangeAction(command: SeriesCommand, expected: SeriesVersion[]) {
+  try {
+    const result = await applySeriesChange(await actor('shifts', 'staff'), command, expected)
+    if (result.kind === 'saved') revalidatePath('/counter/shifts')
+    return { ok: true as const, result }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function undoSeriesChangeAction(undo: SeriesUndo) {
+  try {
+    const count = await undoSeriesChange(await actor('shifts', 'staff'), undo)
+    revalidatePath('/counter/shifts')
+    return { ok: true as const, count }
   } catch (error) {
     return { ok: false as const, error: say(error) }
   }

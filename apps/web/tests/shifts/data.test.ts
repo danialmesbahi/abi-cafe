@@ -11,14 +11,18 @@ import { DEFAULT_MODES } from '@/modules/engine/sections'
 import { setSnapshot } from '@/modules/engine/state'
 import { actor } from '@/modules/counter/rooms/server'
 import { deleteShiftAction, saveAbsenceAction, saveShiftAction, deleteAbsenceAction } from '@/modules/counter/rooms/shifts/actions'
-import type { ShiftResult, Span } from '@/modules/shifts/contract'
-import { previewSeries, saveSeries } from '@/modules/shifts/series'
+import type { SeriesCommand, ShiftResult, Span } from '@/modules/shifts/contract'
+import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
 import { absenceRequests } from '@/modules/shifts/requests'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { shiftBoard } from '@/modules/shifts/store'
-import { createTeamShifts, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
+import { createTeamShifts, deleteShift, restoreShift, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
+import { coveragePlan } from '@/modules/shifts/coverage'
+import { changeNeed } from '@/modules/shifts/planWrites'
+import { moveDay, tehranMinute } from '@/modules/shifts/time'
 import { requireShiftTestDatabase } from './environment'
 import { down, up } from '@/migrations/20261203_141509_v40_staff_shifts'
+import { down as downSeries, up as upSeries } from '@/migrations/20261208_001826_v44_shift_series'
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/modules/counter/rooms/server', async (original) => ({
@@ -55,6 +59,7 @@ it('rolls down and up on an existing staff database without changing existing ke
   const after = await db.db.drizzle.execute(sql`SELECT unnest(enum_range(NULL::enum_users_keys))::text AS k`)
   expect(after.rows).toEqual(before.rows.filter(k => k.k !== 'shifts'))
   await up(args)
+  await upSeries(args)
   expect((await db.findByID({ collection: 'users', id: keeper.id })).keys).toEqual(['staff'])
   await db.update({ collection: 'users', id: planner.id, data: { keys: ['shifts'] } })
 })
@@ -315,4 +320,122 @@ it('previews repeat conflicts privately, rechecks at save, and registers only se
   expect((await absenceRequests(alice, 'conflicts', 1, false)).rows.every(row => row.item.personId === alice.id)).toBe(true)
   expect((await absenceRequests(planner, 'conflicts', 1, false)).rows.find(row => row.item.id === conflict.id)?.shifts)
     .toMatchObject([{ id: split.id }])
+})
+
+it('reschedules repeat occurrences atomically, preserving overnight parts and personal exceptions', async () => {
+  const dates = ['2091-02-08', '2091-02-10', '2091-02-12']
+  const parts = (day: string) => [span('18:00', '20:00', day),
+    { start: day + 'T22:00', end: moveDay(day, 1) + 'T02:00' }]
+  const result = await saveSeries(planner, { people: [alice.id, bob.id], segments: parts(dates[0]),
+    recurrence: { unit: 'day', interval: 2, until: dates[2], weekdays: [] } }, dates)
+  if (result.kind !== 'saved') throw Error('Shift batch did not save')
+  const anchor = (await shiftBoard(alice, dates[0], 'day')).shifts[0]
+  const exception = (await shiftBoard(alice, dates[1], 'day')).shifts[0]
+  const exceptionDay = moveDay(dates[1], 1)
+  expect(anchor.series).toEqual({ override: false })
+  expect(await saveShift(planner, { personId: alice.id, existing: exception,
+    segments: [span('15:00', '16:00', exceptionDay)] })).toMatchObject({ ok: true })
+  const cmd: SeriesCommand = { source: anchor, scope: 'team', change: { operation: 'move', start: '19:30' } }
+  const movedException = (await shiftBoard(alice, exceptionDay, 'day')).shifts.find(row => row.id === exception.id)!
+  const afterException = await previewSeriesChange(planner, { ...cmd, source: movedException })
+  expect(afterException.rows.map(row => row.current[0].start.slice(0, 10))).toEqual([dates[2], dates[2]])
+  await expect(previewSeriesChange(alice, cmd)).rejects.toThrow()
+  const unchanged = await previewSeriesChange(planner, { ...cmd, change: { operation: 'move', start: '18:00' } })
+  expect(unchanged).toMatchObject({ rows: [], overrides: 1 })
+  const own = await previewSeriesChange(planner, { ...cmd, scope: 'person' })
+  expect(own.rows).toHaveLength(2)
+  expect(own.rows.every(row => row.ref.personId === alice.id)).toBe(true)
+  const review = await previewSeriesChange(planner, cmd)
+  expect(review).toMatchObject({ overrides: 1, started: 0 })
+  expect(review.rows).toHaveLength(5)
+  expect(review.rows[0].next).toEqual([
+    span('19:30', '21:30', dates[0]), { start: dates[0] + 'T23:30', end: moveDay(dates[0], 1) + 'T03:30' },
+  ])
+
+  const expected = review.rows.map(row => row.ref)
+  const conflict = saved(await saveAbsence(bob, { ...span('21:05', '21:15', dates[2]), reason: 'قرار تازه' }))
+  const changed = await applySeriesChange(planner, cmd, expected)
+  expect(changed).toMatchObject({ kind: 'changed', preview: { rows: expect.arrayContaining([
+    expect.objectContaining({ ref: expect.objectContaining({ personId: bob.id }), issue: 'absence' }),
+  ]) } })
+  expect((await shiftBoard(alice, dates[0], 'day')).shifts[0].segments).toEqual(parts(dates[0]))
+  as(bob)
+  expect(await deleteAbsenceAction(conflict)).toMatchObject({ ok: true })
+
+  const claims = await Promise.allSettled([applySeriesChange(planner, cmd, expected), applySeriesChange(keeper, cmd, expected)])
+  const winners = claims.flatMap((claim, index) => claim.status === 'fulfilled' && claim.value.kind === 'saved'
+    ? [{ result: claim.value, staff: index === 0 ? planner : keeper }] : [])
+  expect(winners).toHaveLength(1)
+  const winner = winners[0]
+  expect(winner.result.count).toBe(5)
+  expect((await shiftBoard(alice, exceptionDay, 'day')).shifts.find(row => row.id === exception.id)).toMatchObject({ series: { override: true },
+    segments: [span('15:00', '16:00', exceptionDay)] })
+  await expect(undoSeriesChange(winner.staff.id === keeper.id ? planner : keeper, winner.result.undo)).rejects.toThrow()
+  await expect(undoSeriesChange(winner.staff, winner.result.undo)).resolves.toBe(5)
+  await expect(undoSeriesChange(winner.staff, winner.result.undo)).rejects.toThrow()
+  expect((await shiftBoard(bob, dates[2], 'day')).shifts[0].segments).toEqual(parts(dates[2]))
+}, 20_000)
+
+it('cancels future repeats without altering past work and restores them only when they are still clear', async () => {
+  const today = tehranMinute(new Date()).slice(0, 10)
+  const yesterday = moveDay(today, -1)
+  const tomorrow = moveDay(today, 1)
+  const role = 'آزمون لغو شیفت تکراری'
+  await db.update({ collection: 'users', id: alice.id, data: { title: role } })
+  await changeNeed(keeper, { role, from: '00:00', until: '02:00', weekdays: 127, count: 1 })
+  const result = await saveSeries(planner, { people: [alice.id], segments: [span('00:00', '02:00', yesterday)],
+    recurrence: { unit: 'day', interval: 1, until: tomorrow, weekdays: [] } }, [yesterday, today, tomorrow])
+  if (result.kind !== 'saved') throw Error('Shift batch did not save')
+  const [past, current, next] = result.saved
+  const cmd: SeriesCommand = { source: past, scope: 'team', change: { operation: 'stop' } }
+  const review = await previewSeriesChange(planner, cmd)
+  expect(review).toMatchObject({ rows: [{ ref: next, next: null }], started: 2, overrides: 0 })
+  const initialPlan = coveragePlan(await shiftBoard(planner, tomorrow, 'day'), today + 'T00:00')
+  expect(initialPlan.proposals.filter(row => row.role === role)).toEqual([])
+
+  const cancelled = await applySeriesChange(planner, cmd, review.rows.map(row => row.ref))
+  if (cancelled.kind !== 'saved') throw Error('Shift batch did not cancel')
+  expect(cancelled.count).toBe(1)
+  expect((await shiftBoard(alice, yesterday, 'day')).shifts.map(row => row.id)).toContain(past.id)
+  expect((await shiftBoard(alice, today, 'day')).shifts.map(row => row.id)).toContain(current.id)
+  const board = await shiftBoard(planner, tomorrow, 'day')
+  expect(board.shifts.map(row => row.id)).not.toContain(next.id)
+  expect(board.minutes.find(row => row.personId === alice.id)?.minutes).toBe(0)
+  expect(coveragePlan(board, today + 'T00:00').proposals).toContainEqual({ ...span('00:00', '02:00', tomorrow), personId: alice.id, role })
+
+  const conflict = saved(await saveAbsence(alice, { ...span('01:00', '01:15', tomorrow), reason: 'برنامه تازه' }))
+  expect((await absenceRequests(planner, 'conflicts', 1, false)).rows.some(row => row.item.id === conflict.id)).toBe(false)
+  await expect(undoSeriesChange(planner, cancelled.undo)).rejects.toThrow('بازگردانی با شیفت، عدم حضور')
+  expect((await shiftBoard(alice, tomorrow, 'day')).shifts).toHaveLength(0)
+  as(alice)
+  expect(await deleteAbsenceAction(conflict)).toMatchObject({ ok: true })
+  await expect(undoSeriesChange(planner, cancelled.undo)).resolves.toBe(1)
+  await expect(undoSeriesChange(planner, cancelled.undo)).rejects.toThrow()
+
+  const restored = (await shiftBoard(alice, tomorrow, 'day')).shifts[0]
+  expect(restored).toMatchObject({ id: next.id, series: { override: false } })
+  const deleted = await deleteShift(planner, restored)
+  if (!deleted.ok || !deleted.restore) throw Error('Expected to be able to restore an individual occurrence')
+  expect((await shiftBoard(alice, tomorrow, 'day')).shifts).toHaveLength(0)
+  expect(await restoreShift(planner, deleted.restore)).toMatchObject({ ok: true, id: next.id })
+  expect((await shiftBoard(alice, tomorrow, 'day')).shifts[0].series).toEqual({ override: false })
+}, 20_000)
+
+it('rolls the series migration back without resurrecting cancellations or removing active shifts', async () => {
+  const day = '2092-07-03'
+  const dates = [day, moveDay(day, 1)]
+  const result = await saveSeries(planner, { people: [alice.id], segments: [span('08:00', '09:00', day)],
+    recurrence: { unit: 'day', interval: 1, until: dates[1], weekdays: [] } }, dates)
+  if (result.kind !== 'saved') throw Error('Shift batch did not save')
+  const [cancelled, active] = result.saved
+  expect(await deleteShift(planner, cancelled)).toMatchObject({ ok: true })
+  const args = { db: db.db.drizzle, payload: db, req: await createLocalReq({}, db) }
+  await downSeries(args)
+  try {
+    const saved = await db.db.drizzle.execute(sql`SELECT id FROM staff_shifts WHERE id IN (${cancelled.id}, ${active.id})`)
+    expect(saved.rows).toEqual([{ id: active.id }])
+  } finally {
+    await upSeries(args)
+  }
+  expect((await shiftBoard(alice, dates[1], 'day')).shifts[0]).toMatchObject({ id: active.id, revision: 1 })
 })

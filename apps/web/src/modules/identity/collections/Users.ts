@@ -57,7 +57,7 @@ const guardDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
 /** A person may edit their own name; everything about access belongs to the key keeper. */
 const selfOrKeeper: FieldAccess = ({ req, doc }) => holds(req.user, 'staff') || (Boolean(req.user) && String(req.user?.id) === String((doc as { id?: unknown })?.id))
 
-const audit = auditHooks('users', { fields: ['name', 'title', 'taskShifts', 'keys', 'active'], label: (doc) => String(doc.name ?? doc.username ?? doc.id) })
+const audit = auditHooks('users', { fields: ['name', 'title', 'keys', 'active'], label: (doc) => String(doc.name ?? doc.username ?? doc.id) })
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -115,12 +115,14 @@ export const Users: CollectionConfig = {
       access: { create: allowField('staff'), update: allowField('staff') },
     },
     {
+      // Keep old values in storage for existing installations. Work assignments use the shift calendar.
       name: 'taskShifts',
       type: 'select',
       hasMany: true,
-      label: { fa: 'شیفت‌های کاری', en: 'Task shifts' },
+      label: { fa: 'برچسب‌های قبلی شیفت', en: 'Legacy task shifts' },
+      admin: { hidden: true },
       options: TASK_SHIFTS.map((value) => ({ value, label: { fa: { morning: 'صبح', evening: 'عصر', night: 'شب' }[value], en: value } })),
-      access: { create: allowField('staff'), update: allowField('staff') },
+      access: { create: () => false, update: () => false },
     },
     {
       name: 'keys',

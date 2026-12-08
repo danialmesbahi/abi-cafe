@@ -9,7 +9,6 @@ import { getPayloadClient } from '@/lib/payload'
 import { cleanFa } from '@/lib/persian'
 import { clientIp, forgetRate, rateLimit } from '@/lib/security'
 import { grantedKeys, KEY_NAMES, TAG_INKS, type KeyName, type TagInk } from '@/modules/identity/keys'
-import { isTaskShift, type TaskShift } from '@/modules/team/limits'
 import { offKeys } from '@/modules/engine/state'
 import { waitingVoices } from './doors'
 import { cookieName, currentSessionId, getStaff, onThisSite, setSessionCookie } from './session'
@@ -235,17 +234,12 @@ export async function createPersonAction(input: {
   title?: string
   keys: string[]
   tagInk?: string
-  taskShifts?: TaskShift[]
 }): Promise<ActionResult<{ id: number; username: string; tempPassword: string }>> {
   const me = await keeper()
   const name = input.name.trim()
   const username = normUsername(input.username)
   if (name.length < 2) return { ok: false, error: 'نام را بنویسید.' }
   if (!USERNAME.test(username)) return { ok: false, error: 'نام کاربری: ۳ تا ۲۴ حرف انگلیسی کوچک، عدد، نقطه یا خط تیره.' }
-  const taskShifts = input.taskShifts ?? []
-  if (!Array.isArray(taskShifts) || !taskShifts.every(isTaskShift)) {
-    return { ok: false, error: 'برچسب شیفت درست نیست.' }
-  }
   const keys = input.keys.filter((k): k is KeyName => KEY_NAMES.includes(k as KeyName))
   const tagInk = (TAG_INKS as readonly string[]).includes(input.tagInk ?? '') ? (input.tagInk as TagInk) : 'sky'
   const password = tempPassword()
@@ -255,7 +249,7 @@ export async function createPersonAction(input: {
       collection: 'users',
       data: {
         name, username, title: input.title?.trim() || undefined, keys, tagInk,
-        taskShifts: [...new Set(taskShifts)], active: true, mustChangePassword: true, password,
+        active: true, mustChangePassword: true, password,
       },
       user: me,
       overrideAccess: false,

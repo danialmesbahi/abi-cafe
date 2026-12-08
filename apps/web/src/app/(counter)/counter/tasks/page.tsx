@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { tehranDate } from '@/lib/tehran'
 import { Shell } from '@/modules/counter/components/Shell'
-import { StaffTaskShifts } from '@/modules/counter/components/StaffTaskShifts'
+import { getTaskScheduleAction } from '@/modules/counter/rooms/tasks/actions'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
 import { TasksRoom } from '@/modules/counter/rooms/tasks/TasksRoom'
 import { requireStaff } from '@/modules/counter/session'
@@ -11,11 +11,15 @@ import { validDay } from '@/modules/shifts/time'
 export const metadata: Metadata = { title: 'کارها و یادداشت‌ها' }
 export const dynamic = 'force-dynamic'
 
-export default async function TasksPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ day?: string; shiftDay?: string }> }) {
   const staff = await requireStaff('tasks')
-  const { day } = await searchParams
+  const { day, shiftDay } = await searchParams
   const today = tehranDate()
-  const board = await getTasksBoard(staff, validDay(day) && day <= today ? day : today)
+  const composeFromShift = validDay(shiftDay) && shiftDay >= today
+  const [board, selectedSchedule] = await Promise.all([
+    getTasksBoard(staff, validDay(day) && day <= today ? day : today),
+    composeFromShift && shiftDay !== today ? getTaskScheduleAction(shiftDay) : null,
+  ])
   return (
     <Shell staff={staff} here="tasks">
       <RoomHead
@@ -26,7 +30,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       <TasksRoom
         board={board}
         meId={staff.id}
-        shiftManager={board.canManageShifts === true ? <StaffTaskShifts people={board.people} /> : undefined}
+        composeFromShift={composeFromShift}
+        composerSchedule={selectedSchedule?.ok ? selectedSchedule.schedule : board.todaySchedule}
       />
     </Shell>
   )

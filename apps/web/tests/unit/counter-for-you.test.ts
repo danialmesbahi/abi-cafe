@@ -11,11 +11,6 @@ import {
   withConfirmedMarks,
 } from '@/modules/counter/components/forYouLogic'
 import { formatCurrentMonthLabel } from '@/modules/counter/components/MeTaskScore'
-import {
-  formatStaffShiftsSummary,
-  normalizeStaffShifts,
-  toggleStaffShift,
-} from '@/modules/counter/components/StaffTaskShifts'
 import type { ForMeItem } from '@/modules/team/notes'
 
 function makeItem(overrides: Partial<ForMeItem> = {}): ForMeItem {
@@ -158,16 +153,7 @@ describe('«برای تو» competitive & scored task logic', () => {
   })
 })
 
-describe('staff task shifts & profile month helpers', () => {
-  it('normalizes explicit shifts in morning → evening → night order and ignores unknown values', () => {
-    expect(normalizeStaffShifts(['night', 'morning', 'noon', 'morning'])).toEqual(['morning', 'night'])
-    expect(normalizeStaffShifts(null)).toEqual([])
-    expect(toggleStaffShift(['morning'], 'evening')).toEqual(['morning', 'evening'])
-    expect(toggleStaffShift(['morning', 'evening'], 'morning')).toEqual(['evening'])
-    expect(formatStaffShiftsSummary(['evening', 'morning'])).toBe('شیفت صبح، عصر')
-    expect(formatStaffShiftsSummary([])).toBe('')
-  })
-
+describe('staff task profile month helpers', () => {
   it('formats current Tehran Jalali month with Persian digits', () => {
     // 2026-12-02 is 11 Azar 1405 in Tehran
     const label = formatCurrentMonthLabel(new Date('2026-12-02T12:00:00+03:30'))

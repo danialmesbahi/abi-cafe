@@ -10,6 +10,8 @@ import { holds } from '@/modules/identity/keys'
 import { instant, moveDay, validDay } from '@/modules/shifts/time'
 import type { StaffNote, StaffNoteMark } from '@/payload-types'
 import { taskDeadlineCutoff } from './deadline'
+import { readTaskSchedule } from './readTaskSchedule'
+import type { TaskShiftRoster } from './taskSchedule'
 
 export type NoteKind = 'task' | 'note'
 export interface NoteVM {
@@ -39,7 +41,6 @@ export interface PersonVM {
   name: string
   username?: string | null
   title: string
-  shifts?: string[]
   ink: string
   photo: string | null
   active?: boolean
@@ -61,7 +62,8 @@ export interface TasksBoard {
   serverNow?: number
   formerPeople?: PersonVM[]
   monthlyRanking?: { personId: number; points: number; completed: number }[]
-  canManageShifts?: boolean
+  schedule?: TaskShiftRoster
+  todaySchedule?: TaskShiftRoster
 }
 export interface ForMeItem extends NoteVM {
   seenAt: string | null
@@ -164,7 +166,7 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
     payload.find({
       collection: 'users', where: { active: { not_equals: false } }, sort: 'name', depth: 1,
       limit: 0, pagination: false, overrideAccess: true,
-      select: { name: true, username: true, title: true, taskShifts: true, tagInk: true, photo: true },
+      select: { name: true, username: true, title: true, tagInk: true, photo: true },
     }),
     payload.db.drizzle.execute(sql`SELECT person_id, sum(awarded_points) AS points, count(*) AS completed
       FROM staff_note_marks WHERE ${completedThisMonth(today)} AND awarded_points IS NOT NULL GROUP BY person_id`),
@@ -179,21 +181,26 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
   const formerIds = [...new Set(notes.docs.flatMap((n) => (n.people ?? []).map(idOf)).filter(present).filter((id) => !names.has(id)))]
   const former = formerIds.length ? (await payload.find({
     collection: 'users', where: { id: { in: formerIds } }, sort: 'name', depth: 0,
-    limit: 0, pagination: false, overrideAccess: true, select: { name: true, title: true, taskShifts: true, tagInk: true },
+    limit: 0, pagination: false, overrideAccess: true, select: { name: true, title: true, tagInk: true },
   })).docs : []
   for (const u of former) names.set(u.id, u.name)
   const authorsAndWinners = [...notes.docs.map((n) => idOf(n.author)), ...[...winners.values()].map((m) => idOf(m.person))]
   for (const [id, name] of await namesOf(authorsAndWinners.filter((id) => id !== null && !names.has(id)))) names.set(id, name)
   const people = await Promise.all(users.docs.map(async (u) => ({
-    id: u.id, name: u.name, username: u.username ?? null, title: u.title ?? '', shifts: u.taskShifts ?? [],
+    id: u.id, name: u.name, username: u.username ?? null, title: u.title ?? '',
     ink: TAG_FACE[u.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo: await photoOf(u),
   })))
   const byPerson = new Map(scores.rows.map((r) => [Number(r.person_id), r]))
+  const activeIds = people.map(({ id }) => id)
+  const [schedule, todaySchedule] = await Promise.all([
+    readTaskSchedule(payload, staff, day, day === today ? activeIds : [...activeIds, ...formerIds]),
+    day === today ? undefined : readTaskSchedule(payload, staff, today, activeIds),
+  ])
   return {
     notes: notes.docs.map((n) => toVM(n, names, day, winners.get(n.id))),
     day, today, asOf: until?.getTime() ?? now.getTime(), serverNow: now.getTime(), people,
     formerPeople: former.map((u) => ({
-      id: u.id, name: u.name, title: u.title ?? '', shifts: u.taskShifts ?? [],
+      id: u.id, name: u.name, title: u.title ?? '',
       ink: TAG_FACE[u.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo: null, active: false,
     })),
     marks: marks.filter((m) => present(idOf(m.person))).map((m) => ({
@@ -204,7 +211,7 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
       const row = byPerson.get(id)
       return { personId: id, points: Number(row?.points ?? 0), completed: Number(row?.completed ?? 0) }
     }).sort((a, b) => b.points - a.points),
-    canManageShifts: holds(staff, 'staff') && !pausedKeys().has('staff'),
+    schedule, todaySchedule: todaySchedule ?? schedule,
   }
 }
 

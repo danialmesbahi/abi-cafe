@@ -2,9 +2,10 @@ import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { taskDeadlineState } from '@/modules/team/deadline'
-import { isTaskShift, TASK_POINTS_MAX, TASK_SHIFTS, validTaskPoints, type TaskShift } from '@/modules/team/limits'
+import { TASK_POINTS_MAX, validTaskPoints } from '@/modules/team/limits'
 import type { MarkVM, NoteKind, NoteVM, PersonVM, TasksBoard } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
+import { scheduledPeople, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import type { NoteInput } from './actions'
 
 export type TaskMode = 'individual' | 'race'
@@ -23,9 +24,7 @@ export type TaskNoteVM = NoteVM & {
   points?: number
 }
 
-export type TaskPersonVM = PersonVM & {
-  shifts?: string[]
-}
+export type TaskPersonVM = PersonVM
 
 export type TaskBoardVM = Omit<TasksBoard, 'notes' | 'people'> & {
   notes: TaskNoteVM[]
@@ -38,26 +37,8 @@ export type TaskNoteInput = NoteInput & {
   points?: number
 }
 
-export const SHIFT_LABELS: Record<TaskShift, string> = {
-  morning: 'صبح',
-  evening: 'عصر',
-  night: 'شب',
-}
-
 export const DEFAULT_TASK_POINTS = 1
 export const POINT_PRESETS = [0, 1, 2, 5, 10] as const
-
-export const ALL_SHIFTS: readonly TaskShift[] = TASK_SHIFTS
-
-/** Keep only valid shift IDs from the contract; never guess shift from job title. */
-export function normalizeShifts(shifts?: readonly string[] | null): TaskShift[] {
-  if (!Array.isArray(shifts)) return []
-  const seen = new Set<TaskShift>()
-  for (const s of shifts) {
-    if (isTaskShift(s)) seen.add(s)
-  }
-  return TASK_SHIFTS.filter((s) => seen.has(s))
-}
 
 /** Unique non-empty real job titles across staff, sorted in Persian order. */
 export function uniqueRoles(people: readonly TaskPersonVM[]): string[] {
@@ -124,35 +105,30 @@ export function clampPoints(value: number): number {
 export interface AudienceSelection {
   everyone: boolean
   roles: readonly string[]
-  shifts: readonly TaskShift[]
+  shifts: readonly string[]
   manualIds: readonly number[]
   excludedIds: readonly number[]
-}
-
-export interface ResolvedAudience {
-  hasGroupFilter: boolean
-  matchedByFilter: TaskPersonVM[]
-  recipients: TaskPersonVM[]
-  recipientIds: number[]
 }
 
 /**
  * Resolve actual recipients before sending.
  * - `everyone` (with no group filter): start with all active teammates (`others`).
- * - Role and/or shift filters: intersection of selected roles (real `title`) and shifts (`shifts`),
+ * - Role and/or shift filters: intersection of selected roles and calendar assignments,
  *   adjusted by any manual exclusions/additions, always converted to explicit IDs on submit.
  * - Pure manual mode: only `manualIds` present in `others`.
  */
-export function resolveAudience(others: readonly TaskPersonVM[], selection: AudienceSelection): ResolvedAudience {
+export function resolveAudience<T extends Pick<TaskPersonVM, 'id' | 'title'>>(
+  others: readonly T[], selection: AudienceSelection, roster?: TaskShiftRoster,
+) {
   const roleSet = new Set(selection.roles.map((r) => r.trim()).filter(Boolean))
-  const shiftSet = new Set(selection.shifts.filter(isTaskShift))
-  const hasGroupFilter = roleSet.size > 0 || shiftSet.size > 0
+  const hasShifts = selection.shifts.length > 0
+  const shiftPeople = scheduledPeople(roster, selection.shifts)
+  const hasGroupFilter = roleSet.size > 0 || hasShifts
 
   const matchedByFilter = selection.everyone && !hasGroupFilter ? [...others] : hasGroupFilter
     ? others.filter((p) => {
         const matchesRole = roleSet.size === 0 || roleSet.has(p.title.trim())
-        const personShifts = normalizeShifts(p.shifts)
-        const matchesShift = shiftSet.size === 0 || personShifts.some((s) => shiftSet.has(s))
+        const matchesShift = !hasShifts || shiftPeople.has(p.id)
         return matchesRole && matchesShift
       })
     : []
@@ -246,7 +222,7 @@ export interface BoardFilters {
   type: BoardTypeFilter
   status: BoardStatusFilter
   role: string
-  shift: 'all' | TaskShift
+  shiftPeople?: ReadonlySet<number>
   person: 'all' | number
   asOf?: number
   sort?: BoardSort
@@ -272,11 +248,11 @@ export function filterBoardNotes(
     if ((filters.status === 'open' || filters.status === 'done') && boardStatusOf(note, to, markOf, byId) !== filters.status) return false
     if (filters.status === 'overdue' && (boardStatusOf(note, to, markOf, byId) !== 'open' ||
         taskDeadlineState(note.deadlineAt ?? null, filters.asOf ?? NaN) !== 'overdue')) return false
-    const hasAudienceFilter = filters.person !== 'all' || filters.role !== 'all' || filters.shift !== 'all'
+    const hasAudienceFilter = filters.person !== 'all' || filters.role !== 'all' || filters.shiftPeople !== undefined
     if (hasAudienceFilter && !to.some((person) =>
       (filters.person === 'all' || person.id === filters.person) &&
       (filters.role === 'all' || person.title.trim() === filters.role) &&
-      (filters.shift === 'all' || normalizeShifts(person.shifts).some((shift) => shift === filters.shift)),
+      (!filters.shiftPeople || filters.shiftPeople.has(person.id)),
     )) return false
 
     if (query) {

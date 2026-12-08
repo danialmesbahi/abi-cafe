@@ -2,22 +2,23 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { tehranDate } from '@/lib/tehran'
+import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { parseTaskDeadline, taskDeadlineCutoff, taskDeadlineLabel } from '@/modules/team/deadline'
-import { NOTE_TEXT_MAX, TASK_POINTS_MAX, type TaskShift } from '@/modules/team/limits'
+import { NOTE_TEXT_MAX, TASK_POINTS_MAX } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
+import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { Avatar } from '../../components/Rail'
 import { faNum, Sheet } from '../kit'
 import { parseClock } from '../shifts/clockInput'
 import kit from '../rooms.module.css'
-import { createNoteAction } from './actions'
+import { createNoteAction, getTaskScheduleAction } from './actions'
 import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import { TaskDatePicker } from './TaskDatePicker'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import {
-  ALL_SHIFTS, clampPoints, DEFAULT_TASK_POINTS, duplicateNameLabels, normalizeSearch, normalizeShifts, noteModeOf,
-  notePointsOf, parsePointsInput, POINT_PRESETS, resolveAudience, SHIFT_LABELS, toggleAudienceRecipient,
+  clampPoints, DEFAULT_TASK_POINTS, duplicateNameLabels, normalizeSearch, noteModeOf,
+  notePointsOf, parsePointsInput, POINT_PRESETS, resolveAudience, toggleAudienceRecipient,
   uniqueRoles, type AudienceSelection, type TaskMode, type TaskNoteVM, type TaskPersonVM,
 } from './taskBoardLogic'
 import styles from './tasks.module.css'
@@ -40,12 +41,13 @@ function moveRadio(event: KeyboardEvent<HTMLDivElement>) {
   next.click()
 }
 
-export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManageShifts, others, template, asOf }: {
+export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule, startWithSchedule, others, template, asOf }: {
   open: boolean
   onClose: () => void
   onCreated: (note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>) => void
   onDirtyChange: (dirty: boolean) => void
-  onManageShifts?: () => void
+  schedule: TaskShiftRoster
+  startWithSchedule?: boolean
   others: TaskPersonVM[]
   template: TaskNoteVM | null
   asOf: number
@@ -64,10 +66,19 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
   const [selection, setSelection] = useState<AudienceSelection>(emptyAudience)
   const [personSearch, setPersonSearch] = useState('')
   const [error, setError] = useState('')
+  const [chosenSchedule, setChosenSchedule] = useState<TaskShiftRoster>()
+  const [groupOpen, setGroupOpen] = useState(Boolean(startWithSchedule))
+  const [scheduleDateOpen, setScheduleDateOpen] = useState(false)
+  const [schedulePending, reloadSchedule] = useTransition()
+  const roster = chosenSchedule ?? schedule
   const [busy, start] = useTransition()
   const inFlight = useRef(false)
   const deadlineDayButton = useRef<HTMLButtonElement>(null)
   const { everyone, roles: targetRoles, shifts: targetShifts, manualIds } = selection
+  const otherIds = useMemo(() => new Set(others.map(({ id }) => id)), [others])
+  const options = useMemo(() => roster.shifts.filter(({ people }) => people.some((id) => otherIds.has(id))), [otherIds, roster])
+  const shiftKeys = options.length ? [ALL_SCHEDULED, ...options.map(({ key }) => key)] : []
+  const missingShifts = targetShifts.filter((key) => !shiftKeys.includes(key))
 
   const dirty = Boolean(text.trim() || detail.trim() || everyone || targetRoles.length || targetShifts.length || manualIds.length)
     || kind !== 'task' || mode !== 'individual' || daily || pointsRaw !== toFaDigits(String(DEFAULT_TASK_POINTS))
@@ -78,27 +89,20 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
   const qualifiers = useMemo(() => duplicateNameLabels(others), [others])
   const roleCounts = useMemo(() => {
     const counts = new Map<string, number>()
+    const scheduled = scheduledPeople(roster, targetShifts)
     for (const person of others) {
       const title = person.title.trim()
-      if (title && (!targetShifts.length || normalizeShifts(person.shifts).some((shift) => targetShifts.includes(shift)))) {
+      if (title && (!targetShifts.length || scheduled.has(person.id))) {
         counts.set(title, (counts.get(title) ?? 0) + 1)
       }
     }
     return counts
-  }, [others, targetShifts])
-  const shiftCounts = useMemo(() => {
-    const counts: Record<TaskShift, number> = { morning: 0, evening: 0, night: 0 }
-    for (const person of others) {
-      if (targetRoles.length && !targetRoles.includes(person.title.trim())) continue
-      for (const shift of normalizeShifts(person.shifts)) counts[shift] += 1
-    }
-    return counts
-  }, [others, targetRoles])
-  const anyShiftAssigned = others.some((person) => normalizeShifts(person.shifts).length > 0)
+  }, [others, roster, targetShifts])
+  const shiftEligible = others.filter((person) => !targetRoles.length || targetRoles.includes(person.title.trim()))
   const query = normalizeSearch(personSearch)
   const visiblePeople = query ? others.filter((person) => normalizeSearch(`${person.name} ${person.title} ${person.username ?? ''}`).includes(query)) : others
 
-  const audience = useMemo(() => resolveAudience(others, selection), [others, selection])
+  const audience = useMemo(() => resolveAudience(others, selection, roster), [others, selection, roster])
   const allSelected = everyone && !audience.hasGroupFilter && audience.recipients.length === others.length
   const selectedIdSet = useMemo(() => new Set(audience.recipientIds), [audience.recipientIds])
   const matchedByFilterSet = useMemo(() => new Set(audience.matchedByFilter.map((person) => person.id)), [audience.matchedByFilter])
@@ -123,7 +127,8 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
         !deadlineFields ? 'روز و ساعت مهلت را بررسی کن.' :
           !daily && previewCutoff !== null && previewCutoff <= asOf ? 'مهلت باید پس از زمان کنونی باشد.' : null
   const deadlineLabel = usesDeadline && !deadlineError && deadlineFields ? taskDeadlineLabel(repeat, deadlineFields, previewCutoff) : null
-  const ready = Boolean(text.trim()) && audience.recipients.length >= minRecipients && !pointsInvalid && !deadlineError
+  const ready = Boolean(text.trim()) && audience.recipients.length >= minRecipients && !pointsInvalid && !deadlineError &&
+    !schedulePending && !missingShifts.length && (!targetShifts.length || roster.day >= today)
 
   function clearAudience() {
     setSelection(emptyAudience)
@@ -138,8 +143,24 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
     setSelection((prev) => ({ ...prev, everyone: false, roles: prev.roles.includes(role) ? prev.roles.filter((item) => item !== role) : [...prev.roles, role] }))
   }
 
-  function toggleTargetShift(shift: TaskShift) {
-    setSelection((prev) => ({ ...prev, everyone: false, shifts: prev.shifts.includes(shift) ? prev.shifts.filter((item) => item !== shift) : [...prev.shifts, shift] }))
+  function toggleTargetShift(shift: string) {
+    setSelection((prev) => ({ ...prev, everyone: false, shifts: prev.shifts.includes(shift)
+      ? prev.shifts.filter((key) => key !== shift)
+      : shift === ALL_SCHEDULED ? [shift] : [...prev.shifts.filter((key) => key !== ALL_SCHEDULED), shift] }))
+  }
+
+  function pickScheduleDay(day: string) {
+    setScheduleDateOpen(false)
+    setError('')
+    reloadSchedule(async () => {
+      try {
+        const result = await getTaskScheduleAction(day)
+        if (!result.ok) return setError(result.error)
+        setChosenSchedule(result.schedule)
+      } catch {
+        setError('برنامه شیفت‌ها خوانده نشد. دوباره امتحان کن.')
+      }
+    })
   }
 
   function togglePerson(id: number) {
@@ -152,7 +173,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
 
   function audienceSummaryLabel(): string {
     if (allSelected) return 'همه همکاران فعال'
-    const names = [...targetRoles, ...targetShifts.map((shift) => SHIFT_LABELS[shift])]
+    const names = [...targetRoles, ...targetShifts.map(shiftLabel)]
     return names.join('، ')
   }
 
@@ -179,6 +200,8 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
     setDailyDeadline(noDeadline)
     setDateOpen(false)
     setSettingsOpen(false)
+    setChosenSchedule(undefined)
+    setScheduleDateOpen(false)
     setPointsRaw(toFaDigits(String(DEFAULT_TASK_POINTS)))
     setError('')
     clearAudience()
@@ -194,11 +217,15 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
       text: text.trim().replace(/\s+/g, ' '), detail: detail.trim(),
       people: audience.recipientIds, everyone: false, daily: kind === 'task' && daily,
       dueDay: deadlineFields?.dueDay ?? null, dueTime: deadlineFields?.dueTime ?? null,
+      schedule: targetShifts.length ? { ...selection, day: roster.day } : undefined,
     }
     start(async () => {
       try {
         const result = await createNoteAction(input)
-        if (!result.ok) return setError(result.error)
+        if (!result.ok) {
+          if ('schedule' in result) setChosenSchedule(result.schedule)
+          return setError(result.error)
+        }
         reset()
         onCreated({ ...input, id: result.id, createdAt: result.createdAt, deadlineAt: result.deadlineAt })
       } catch {
@@ -459,8 +486,6 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
                 همه
               </button>
               {visiblePeople.map((p) => {
-                const pShifts = normalizeShifts(p.shifts)
-                const tooltip = [p.title.trim(), pShifts.map((s) => `شیفت ${SHIFT_LABELS[s]}`).join('، ')].filter(Boolean).join(' • ')
                 return (
                   <button
                     key={p.id}
@@ -468,7 +493,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
                     className={styles.person}
                     aria-pressed={selectedIdSet.has(p.id)}
                     onClick={() => togglePerson(p.id)}
-                    title={tooltip || undefined}
+                    title={p.title.trim() || undefined}
                   >
                     <Avatar me={p} size={28} />
                     <span className={styles.personName}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
@@ -479,7 +504,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
             {personSearch && !visiblePeople.length && <p className={styles.quietHint}>همکاری با این نام یا نقش پیدا نشد.</p>}
           </div>
 
-          <details className={styles.disclosure}>
+          <details className={styles.disclosure} open={groupOpen} onToggle={(event) => setGroupOpen(event.currentTarget.open)}>
             <summary>انتخاب گروهی بر اساس نقش و شیفت</summary>
             <div className={styles.advancedFields}>
               {/* Smart group targeting by real role and shift */}
@@ -504,34 +529,41 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
               )}
 
               <div className={styles.targetGroup}>
-                <span className={styles.subLabel}>بر اساس شیفت</span>
-                <div className={styles.targetPills} role="group" aria-label="فیلتر گیرنده بر اساس شیفت">
-                  {ALL_SHIFTS.map((shift) => (
-                    <button
-                      key={shift}
-                      type="button"
-                      className={styles.targetPill}
-                      aria-pressed={targetShifts.includes(shift)}
-                      onClick={() => toggleTargetShift(shift)}
-                    >
-                      <span>{SHIFT_LABELS[shift]}</span>
-                      <span className={styles.pillCount}>{faNum(shiftCounts[shift])}</span>
-                    </button>
-                  ))}
+                <div className={styles.forWhoHead}>
+                  <span className={styles.subLabel}>از برنامه شیفت‌ها</span>
+                  <button type="button" className={styles.shiftBtn} onClick={() => setScheduleDateOpen(!scheduleDateOpen)}
+                    aria-label="روز برنامه شیفت‌ها" aria-expanded={scheduleDateOpen} aria-controls="task-shift-date" disabled={schedulePending || busy}>
+                    {roster.day === today ? 'امروز' : tehranDayLine(new Date(roster.day + 'T12:00Z'))} <span aria-hidden="true">⌄</span>
+                  </button>
                 </div>
-                {!anyShiftAssigned && (
-                  <p className={styles.quietHint}>
-                    هنوز برچسب شیفتی برای همکاران ثبت نشده است.
-                    {onManageShifts && (
-                      <>
-                        {' '}
-                        <button type="button" className={styles.inlineAction} onClick={onManageShifts}>
-                          تنظیم برچسب شیفت
-                        </button>
-                      </>
-                    )}
-                  </p>
-                )}
+                <div id="task-shift-date" hidden={!scheduleDateOpen}>
+                  {scheduleDateOpen && <TaskDatePicker day={roster.day} today={today} earliest={today} onPick={pickScheduleDay} />}
+                </div>
+                {schedulePending && <p className={styles.quietHint} role="status">در حال خواندن برنامه…</p>}
+                <div className={styles.targetPills} role="group" aria-label="فیلتر گیرنده بر اساس شیفت">
+                  {[...shiftKeys, ...missingShifts].map((shift) => {
+                    const scheduled = scheduledPeople(roster, [shift])
+                    const count = shiftEligible.filter(({ id }) => scheduled.has(id)).length
+                    return (
+                      <button
+                        key={shift}
+                        type="button"
+                        className={styles.targetPill}
+                        aria-pressed={targetShifts.includes(shift)}
+                        disabled={schedulePending || busy}
+                        onClick={() => toggleTargetShift(shift)}
+                      >
+                        <span>{shiftLabel(shift)}</span>
+                        <span className={styles.pillCount}>{faNum(count)}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                {!schedulePending && !shiftKeys.length && <p className={styles.quietHint}>
+                  {roster.available ? 'برای همکارها در این روز شیفتی در برنامه نیست.' : 'برنامه شیفت‌ها فعلا در دسترس نیست.'}
+                </p>}
+                {roster.day > today && targetShifts.length > 0 && <p className={styles.quietHint}>کار همین حالا به گیرندگان انتخاب‌شده می‌رسد.</p>}
+                {missingShifts.length > 0 && <p className={styles.fieldError}>بازه‌ای که در برنامه این روز نیست را از انتخاب خارج کن.</p>}
               </div>
 
             </div>

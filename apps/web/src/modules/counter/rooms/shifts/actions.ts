@@ -13,10 +13,15 @@ import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { absenceRequests, type AbsenceQueue } from '@/modules/shifts/requests'
 import { actor, say } from '../server'
 
+function refreshSchedule() {
+  revalidatePath('/counter/shifts')
+  revalidatePath('/counter/tasks')
+}
+
 async function change(run: () => Promise<ShiftResult>): Promise<ShiftResult> {
   try {
     const result = await run()
-    if (result.ok) revalidatePath('/counter/shifts')
+    if (result.ok) refreshSchedule()
     return result
   } catch (error) {
     return { ok: false, error: say(error) }
@@ -54,7 +59,7 @@ export async function acceptCoverageAction(day: string, period: ShiftPeriod, sin
 export async function createTeamShiftsAction(ids: number[], segments: ShiftInput['segments']) {
   try {
     const saved = await createTeamShifts(await actor('shifts','staff'), ids, segments)
-    revalidatePath('/counter/shifts')
+    refreshSchedule()
     return { ok: true as const, saved }
   } catch (err) { return { ok: false as const, error: say(err) } }
 }
@@ -94,7 +99,7 @@ export async function previewSeriesAction(input: RepeatInput) {
 export async function saveSeriesAction(input: RepeatInput, days: string[]) {
   try {
     const result = await saveSeries(await actor('shifts', 'staff'), input, days)
-    if (result.kind === 'saved') revalidatePath('/counter/shifts')
+    if (result.kind === 'saved') refreshSchedule()
     return { ok: true as const, result }
   } catch (error) {
     return { ok: false as const, error: say(error) }
@@ -112,7 +117,7 @@ export async function previewSeriesChangeAction(command: SeriesCommand) {
 export async function applySeriesChangeAction(command: SeriesCommand, expected: SeriesVersion[]) {
   try {
     const result = await applySeriesChange(await actor('shifts', 'staff'), command, expected)
-    if (result.kind === 'saved') revalidatePath('/counter/shifts')
+    if (result.kind === 'saved') refreshSchedule()
     return { ok: true as const, result }
   } catch (error) {
     return { ok: false as const, error: say(error) }
@@ -122,7 +127,7 @@ export async function applySeriesChangeAction(command: SeriesCommand, expected: 
 export async function undoSeriesChangeAction(undo: SeriesUndo) {
   try {
     const count = await undoSeriesChange(await actor('shifts', 'staff'), undo)
-    revalidatePath('/counter/shifts')
+    refreshSchedule()
     return { ok: true as const, count }
   } catch (error) {
     return { ok: false as const, error: say(error) }

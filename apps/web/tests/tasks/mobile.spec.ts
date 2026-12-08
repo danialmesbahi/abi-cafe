@@ -185,7 +185,7 @@ test('a manager assigns by role and shift and sees the explicit roster after rel
   await race.click()
   await expect(race).toBeChecked()
   await expect(taskText).toHaveValue(title)
-  await form.getByRole('group', { name: /بر اساس شیفت/ }).getByRole('button', { name: /صبح/ }).click()
+  await form.getByRole('group', { name: /بر اساس شیفت/ }).getByRole('button', { name: /۰۸:۰۰ تا ۱۳:۰۰/ }).click()
   await recordScreen(page, '02-compose.png')
   await page.getByRole('dialog', { name: 'کار یا یادداشت تازه' }).getByRole('button', { name: /بفرست.*۲ نفر/ }).click()
   await expect(page.getByText(title, { exact: true })).toBeVisible()
@@ -200,22 +200,44 @@ test('a manager assigns by role and shift and sees the explicit roster after rel
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-test('the manager can tap a shift on mobile and clear the last assignment', async ({ page }) => {
+test('the shift calendar feeds the task form and a schedule edit requires reviewing the new roster', async ({ page }) => {
   await managerBoard(page)
-  await page.getByText('ابزارها', { exact: true }).click()
-  const trigger = page.getByRole('button', { name: 'برچسب شیفت‌ها', exact: true })
-  const shifts = page.getByRole('group', { name: 'شیفت‌های شبنم آزمون', exact: true })
-  const evening = shifts.getByRole('button', { name: 'عصر', exact: true })
+  await page.getByRole('link', { name: 'برنامه شیفت‌ها', exact: true }).click()
+  await expect(page).toHaveURL(/\/counter\/shifts\?day=/)
+  await page.getByRole('link', { name: 'فرستادن کار برای شیفت‌ها', exact: true }).click()
+  const form = page.getByRole('form', { name: 'نوشتن کار یا یادداشت' })
+  const shifts = form.getByRole('group', { name: 'فیلتر گیرنده بر اساس شیفت' })
+  const title = 'رسیدگی به برنامه تغییرکرده'
+  await form.getByRole('textbox', { name: 'کار', exact: true }).fill(title)
+  await shifts.getByRole('button', { name: /۱۴:۰۰ تا ۱۹:۰۰/ }).click()
+  const composer = page.getByRole('dialog', { name: 'کار یا یادداشت تازه' })
+  const before = composer.getByRole('button', { name: 'بفرست برای شبنم آزمون', exact: true })
+  await expect(before).toBeEnabled()
 
-  await trigger.click()
-  await expect(evening).toHaveAttribute('aria-pressed', 'true')
-  await evening.click()
-  await expect(page.getByRole('status').filter({ hasText: 'برداشته شد' })).toBeVisible()
-  await page.reload()
-  await page.getByText('ابزارها', { exact: true }).click()
-  await trigger.click()
-  await expect(shifts).toBeVisible()
-  await expect(shifts.locator('[aria-pressed="true"]')).toHaveCount(0)
+  const calendar = await page.context().newPage()
+  try {
+    const tomorrow = moveDay(tehranDate(), 1)
+    await calendar.goto(`/counter/shifts?day=${tomorrow}`)
+    await calendar.getByRole('link', { name: 'فرستادن کار برای شیفت‌ها', exact: true }).click()
+    await expect(calendar.getByRole('group', { name: 'فیلتر گیرنده بر اساس شیفت' }).getByRole('button', { name: /۰۰:۰۰ تا ۰۲:۰۰/ })).toBeVisible()
+
+    await calendar.goto('/counter/shifts')
+    await calendar.getByRole('button', { name: 'افزودن شیفت برای پریا آزمون', exact: true }).click()
+    const editor = calendar.getByRole('dialog', { name: 'افزودن شیفت', exact: true })
+    await editor.getByLabel('ساعت آغاز', { exact: true }).fill('۱۴:۰۰')
+    await editor.getByLabel('ساعت پایان', { exact: true }).fill('۱۹:۰۰')
+    await editor.getByRole('button', { name: 'ثبت شیفت', exact: true }).click()
+    await expect(editor).toBeHidden()
+  } finally { await calendar.close() }
+
+  await before.click()
+  await expect(composer.getByRole('alert')).toContainText('برنامه شیفت‌ها تغییر کرده است')
+  await composer.getByRole('button', { name: 'بفرست برای ۲ نفر', exact: true }).click()
+  const card = page.getByRole('listitem').filter({ hasText: title })
+  await expect(card).toHaveCount(1)
+  await card.getByText(/وضعیت گیرندگان/).click()
+  await expect(card).toContainText('شبنم آزمون')
+  await expect(card).toContainText('پریا آزمون')
 })
 
 test('manager can exclude one person from the team and keep the verified recipient list', async ({ page }) => {

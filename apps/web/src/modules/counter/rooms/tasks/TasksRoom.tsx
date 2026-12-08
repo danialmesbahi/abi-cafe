@@ -1,12 +1,13 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
 import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { taskDeadlineCutoff, taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
-import type { TaskShift } from '@/modules/team/limits'
 import type { MarkVM } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
+import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { whenFa } from '@/modules/team/when'
 import { moveDay, validDay } from '@/modules/shifts/time'
 import { Avatar } from '../../components/Rail'
@@ -19,8 +20,8 @@ import { TaskDatePicker } from './TaskDatePicker'
 import { TaskTextEditor } from './TaskTextEditor'
 import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import {
-  ALL_SHIFTS, boardStatusOf, buildMonthlyRanking, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
-  noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, SHIFT_LABELS, uniqueRoles,
+  boardStatusOf, buildMonthlyRanking, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
+  noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, uniqueRoles,
   type BoardSort, type BoardStatusFilter, type BoardTypeFilter, type TaskBoardVM, type TaskNoteVM, type TaskPersonVM,
 } from './taskBoardLogic'
 import styles from './tasks.module.css'
@@ -47,25 +48,24 @@ function closeMenu(button: HTMLButtonElement) {
   }
 }
 
-export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; meId: number; shiftManager?: ReactNode }) {
+export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
+  board: TaskBoardVM; meId: number; composeFromShift?: boolean; composerSchedule?: TaskShiftRoster
+}) {
   const router = useRouter()
   const [notes, setNotes] = useState(board.notes)
-  const [shiftsOpen, setShiftsOpen] = useState(false)
-  const [composeOpen, setComposeOpen] = useState(false)
-  const [returnToCompose, setReturnToCompose] = useState(false)
+  const [composeOpen, setComposeOpen] = useState(Boolean(composeFromShift))
   const [dirtyDraft, setDirtyDraft] = useState(false)
   const [template, setTemplate] = useState<TaskNoteVM | null>(null)
   const [draftVersion, setDraftVersion] = useState(0)
   const [candidate, setCandidate] = useState<TaskNoteVM | null>(null)
   const [dateOpen, setDateOpen] = useState(false)
   const [editing, setEditing] = useState<TaskNoteVM | null>(null)
-  const [utilityOpen, setUtilityOpen] = useState(false)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<BoardTypeFilter>('all')
   const [statusFilter, setStatusFilter] = useState<BoardStatusFilter>('all')
   const [roleFilter, setRoleFilter] = useState('all')
-  const [shiftFilter, setShiftFilter] = useState<'all' | TaskShift>('all')
+  const [shiftKey, setShiftFilter] = useState('all')
   const [personFilter, setPersonFilter] = useState<'all' | number>('all')
   const [sort, setSort] = useState<BoardSort>('recent')
   const [liveNow, setLiveNow] = useState(() => board.serverNow ?? Date.now())
@@ -126,6 +126,9 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
   const availableRoles = useMemo(() => uniqueRoles(boardPeople), [boardPeople])
   const qualifiers = useMemo(() => duplicateNameLabels(boardPeople), [boardPeople])
   const rankingRows = useMemo(() => buildMonthlyRanking(board.people, board.monthlyRanking), [board.people, board.monthlyRanking])
+  const shiftOptions = board.schedule?.shifts ?? []
+  const shiftFilter = (shiftKey === ALL_SCHEDULED && shiftOptions.length > 0) || shiftOptions.some(({ key }) => key === shiftKey) ? shiftKey : 'all'
+  const shiftPeople = useMemo(() => shiftFilter === 'all' ? undefined : scheduledPeople(board.schedule, [shiftFilter]), [board.schedule, shiftFilter])
 
   const typeCounts = useMemo(() => {
     const counts = { all: 0, individual: 0, race: 0, note: 0 }
@@ -139,8 +142,8 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
   const baselineCount = typeCounts.all
 
   const shown = useMemo(() => filterBoardNotes(notes, board.people, byId, markOf, {
-    search, type: typeFilter, status: statusFilter, role: roleFilter, shift: shiftFilter, person: personFilter, sort, asOf,
-  }), [notes, board.people, byId, markOf, search, typeFilter, statusFilter, roleFilter, shiftFilter, personFilter, sort, asOf])
+    search, type: typeFilter, status: statusFilter, role: roleFilter, shiftPeople, person: personFilter, sort, asOf,
+  }), [notes, board.people, byId, markOf, search, typeFilter, statusFilter, roleFilter, shiftPeople, personFilter, sort, asOf])
 
   const hasExtraFilters = roleFilter !== 'all' || shiftFilter !== 'all' || personFilter !== 'all'
   const filterCount = [typeFilter, statusFilter, roleFilter, shiftFilter, personFilter].filter((filter) => filter !== 'all').length
@@ -157,6 +160,7 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
 
   function pickDay(next: string) {
     if (!validDay(next) || next > today || next === day) return
+    setShiftFilter('all')
     start(() => router.push(next === today ? '/counter/tasks' : `/counter/tasks?day=${next}`, { scroll: false }))
   }
 
@@ -203,16 +207,6 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
     })
   }
 
-  const canShowShifts = Boolean(shiftManager) && board.canManageShifts === true
-
-  function closeShifts() {
-    setShiftsOpen(false)
-    if (returnToCompose) {
-      setReturnToCompose(false)
-      setComposeOpen(true)
-    }
-  }
-
   return (
     <div className={styles.wrap}>
       <div className={styles.utilityBar}>
@@ -220,17 +214,9 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
           <span aria-hidden="true">+</span> کار یا یادداشت تازه
         </button>
         <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</button>
-        {canShowShifts && (
-          <div className={styles.utilityActions}>
-            <button type="button" className={`${styles.shiftBtn} ${styles.utilityTrigger}`} aria-expanded={utilityOpen}
-              aria-controls="task-room-tools" onClick={() => setUtilityOpen(!utilityOpen)}>ابزارها</button>
-            <div id="task-room-tools" className={styles.utilityOptions} data-open={utilityOpen}>
-              <button type="button" className={styles.shiftBtn} onClick={() => { setUtilityOpen(false); setShiftsOpen(true) }}>
-                <ShiftIcon /> برچسب شیفت‌ها
-              </button>
-            </div>
-          </div>
-        )}
+        {board.schedule?.available && <Link className={styles.shiftBtn} href={`/counter/shifts?day=${day}`}>
+          <ShiftIcon /> برنامه شیفت‌ها
+        </Link>}
       </div>
 
       <div className={styles.dateBar}>
@@ -372,13 +358,13 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
                   </div>
                 )}
 
-                <div className={styles.filterRow}>
+                {shiftOptions.length > 0 && <div className={styles.filterRow}>
                   <span className={styles.filterTag}>شیفت</span>
                   <div className={kit.chips} role="group" aria-label="فیلتر شیفت">
                     <button type="button" className={kit.chip} aria-pressed={shiftFilter === 'all'} onClick={() => setShiftFilter('all')}>
-                      همه شیفت‌ها
+                      همه
                     </button>
-                    {ALL_SHIFTS.map((shift) => (
+                    {[ALL_SCHEDULED, ...shiftOptions.map(({ key }) => key)].map((shift) => (
                       <button
                         key={shift}
                         type="button"
@@ -386,11 +372,11 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
                         aria-pressed={shiftFilter === shift}
                         onClick={() => setShiftFilter(shift)}
                       >
-                        {SHIFT_LABELS[shift]}
+                        {shiftLabel(shift)}
                       </button>
                     ))}
                   </div>
-                </div>
+                </div>}
 
                 {boardPeople.length > 0 && (
                   <div className={styles.filterRow}>
@@ -578,13 +564,9 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
       />
       <TaskComposer key={draftVersion} open={composeOpen} onClose={() => setComposeOpen(false)} onCreated={onCreated}
         onDirtyChange={setDirtyDraft} others={others} template={template} asOf={currentTime}
-        onManageShifts={canShowShifts ? () => {
-          setComposeOpen(false)
-          setReturnToCompose(true)
-          setShiftsOpen(true)
-        } : undefined}
+        schedule={composerSchedule ?? board.todaySchedule ?? { day: today, available: false, shifts: [] }}
+        startWithSchedule={composeFromShift}
       />
-      {canShowShifts && <Sheet open={shiftsOpen} onClose={closeShifts} title="برچسب شیفت‌های تیم" className={styles.shiftSheet} tone="night">{shiftManager}</Sheet>}
       <Sheet open={dateOpen} onClose={() => setDateOpen(false)} title="روز گزارش کارها" className={styles.calendarSheet} tone="night" focusTitle>
         <TaskDatePicker day={day} today={today} latest={today} onPick={(next) => {
           setDateOpen(false)

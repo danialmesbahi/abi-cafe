@@ -5,7 +5,6 @@ import {
   duplicateNameLabels,
   filterBoardNotes,
   findRaceWinner,
-  normalizeShifts,
   notePointsOf,
   parsePointsInput,
   resolveAudience,
@@ -15,33 +14,42 @@ import {
   type TaskPersonVM,
 } from '../../src/modules/counter/rooms/tasks/taskBoardLogic'
 import type { MarkVM } from '../../src/modules/team/notes'
+import { ALL_SCHEDULED, scheduledPeople, type TaskShiftRoster } from '../../src/modules/team/taskSchedule'
 
 const PEOPLE: TaskPersonVM[] = [
-  { id: 1, name: 'سارا', title: 'باریستا', shifts: ['morning'], ink: '#98bfe2', photo: null },
-  { id: 2, name: 'امیر', title: 'باریستا', shifts: ['evening', 'night'], ink: '#e6b43f', photo: null },
-  { id: 3, name: 'نیلوفر', title: 'صندوق‌دار', shifts: ['morning', 'evening'], ink: '#6fa5d4', photo: null },
-  // Job title mentions «صبح» on purpose: shifts is empty so morning filter MUST NOT guess from title!
-  { id: 4, name: 'کاوه', title: 'باریستای شیفت صبح', shifts: [], ink: '#c3d9ef', photo: null },
+  { id: 1, name: 'سارا', title: 'باریستا', ink: '#98bfe2', photo: null },
+  { id: 2, name: 'امیر', title: 'باریستا', ink: '#e6b43f', photo: null },
+  { id: 3, name: 'نیلوفر', title: 'صندوق‌دار', ink: '#6fa5d4', photo: null },
+  // Job title alone does not put this colleague on the calendar.
+  { id: 4, name: 'کاوه', title: 'باریستای شیفت صبح', ink: '#c3d9ef', photo: null },
 ]
 
+const roster: TaskShiftRoster = {
+  day: '2026-12-02', available: true,
+  shifts: [
+    { key: '08:00-13:00', people: [1, 3] },
+    { key: '14:00-19:00', people: [2, 3] },
+    { key: '22:00-24:00', people: [2] },
+  ],
+}
+
 describe('tasks room audience & shift rules', () => {
-  it('never guesses shift from job title and normalizes valid shift IDs only', () => {
-    expect(normalizeShifts(PEOPLE[3]!.shifts)).toEqual([])
-    expect(normalizeShifts(['night', 'invalid', 'morning', 'night'])).toEqual(['morning', 'night'])
+  it('includes everyone on the calendar once, independent of their job title', () => {
+    expect([...scheduledPeople(roster, [ALL_SCHEDULED])]).toEqual([1, 3, 2])
     expect(uniqueRoles(PEOPLE)).toEqual(['باریستا', 'باریستای شیفت صبح', 'صندوق‌دار'])
   })
 
   it('resolves role and shift filters to explicit recipient IDs with intersection and manual overrides', () => {
-    const byShift = resolveAudience(PEOPLE, { everyone: false, roles: [], shifts: ['morning'], manualIds: [], excludedIds: [] })
-    expect(byShift.recipientIds).toEqual([1, 3]) // کاوه excluded because shifts is empty!
+    const byShift = resolveAudience(PEOPLE, { everyone: false, roles: [], shifts: ['08:00-13:00'], manualIds: [], excludedIds: [] }, roster)
+    expect(byShift.recipientIds).toEqual([1, 3])
 
     const byRoleAndShift = resolveAudience(PEOPLE, {
       everyone: false,
       roles: ['باریستا'],
-      shifts: ['morning'],
+      shifts: ['08:00-13:00'],
       manualIds: [],
       excludedIds: [],
-    })
+    }, roster)
     expect(byRoleAndShift.recipientIds).toEqual([1])
 
     const withOverride = resolveAudience(PEOPLE, {
@@ -56,10 +64,10 @@ describe('tasks room audience & shift rules', () => {
     const noMatch = resolveAudience(PEOPLE, {
       everyone: false,
       roles: ['صندوق‌دار'],
-      shifts: ['night'],
+      shifts: ['22:00-24:00'],
       manualIds: [],
       excludedIds: [],
-    })
+    }, roster)
     expect(noMatch.recipientIds).toEqual([])
     expect(noMatch.hasGroupFilter).toBe(true)
   })
@@ -74,7 +82,7 @@ describe('tasks room audience & shift rules', () => {
   it('keeps an individual exclusion while the role and shift selection changes', () => {
     const baristas = { everyone: false, roles: ['باریستا'], shifts: [], manualIds: [], excludedIds: [] }
     const withoutAmir = toggleAudienceRecipient(baristas, 2, true, true)
-    expect(resolveAudience(PEOPLE, { ...withoutAmir, shifts: ['evening'] }).recipientIds).toEqual([])
+    expect(resolveAudience(PEOPLE, { ...withoutAmir, shifts: ['14:00-19:00'] }, roster).recipientIds).toEqual([])
     expect(resolveAudience(PEOPLE, { ...withoutAmir, roles: ['باریستا', 'صندوق‌دار'] }).recipientIds).toEqual([1, 3])
     const addNiloofar = toggleAudienceRecipient(withoutAmir, 3, false, false)
     expect(resolveAudience(PEOPLE, addNiloofar).recipientIds).toEqual([1, 3])
@@ -182,19 +190,19 @@ describe('tasks room board filters, race winners and monthly ranking', () => {
   })
 
   it('filters board by search, type, status, role, shift and person', () => {
-    const base = { search: '', type: 'all' as const, status: 'all' as const, role: 'all', shift: 'all' as const, person: 'all' as const }
+    const base = { search: '', type: 'all' as const, status: 'all' as const, role: 'all', person: 'all' as const }
     expect(filterBoardNotes(notes, PEOPLE, byId, markOf, { ...base, type: 'race' }).map((n) => n.id)).toEqual([10])
     expect(filterBoardNotes(notes, PEOPLE, byId, markOf, { ...base, status: 'done' }).map((n) => n.id)).toEqual([10])
     expect(filterBoardNotes(notes, PEOPLE, byId, markOf, { ...base, role: 'صندوق‌دار' }).map((n) => n.id)).toEqual([11, 12])
-    expect(filterBoardNotes(notes, PEOPLE, byId, markOf, { ...base, shift: 'night' }).map((n) => n.id)).toEqual([10, 12])
+    expect(filterBoardNotes(notes, PEOPLE, byId, markOf, { ...base, shiftPeople: scheduledPeople(roster, ['22:00-24:00']) }).map((n) => n.id)).toEqual([10, 12])
     expect(filterBoardNotes(notes, PEOPLE, byId, markOf, { ...base, search: 'اسياب' }).map((n) => n.id)).toEqual([11])
   })
 
   it('applies every recipient filter to the same person and keeps archived work recoverable', () => {
-    const base = { search: '', type: 'all' as const, status: 'all' as const, role: 'all', shift: 'all' as const, person: 'all' as const }
+    const base = { search: '', type: 'all' as const, status: 'all' as const, role: 'all', person: 'all' as const }
     const mixed = { ...notes[0]!, people: [2, 3] }
     const archived = { ...notes[1]!, active: false }
-    expect(filterBoardNotes([mixed], PEOPLE, byId, markOf, { ...base, role: 'باریستا', shift: 'morning' })).toEqual([])
+    expect(filterBoardNotes([mixed], PEOPLE, byId, markOf, { ...base, role: 'باریستا', shiftPeople: scheduledPeople(roster, ['08:00-13:00']) })).toEqual([])
     expect(filterBoardNotes([mixed], PEOPLE, byId, markOf, { ...base, role: 'باریستا', person: 3 })).toEqual([])
     expect(filterBoardNotes([mixed, archived], PEOPLE, byId, markOf, base)).toEqual([mixed])
     expect(filterBoardNotes([mixed, archived], PEOPLE, byId, markOf, { ...base, status: 'archived' })).toEqual([archived])

@@ -23,13 +23,6 @@
   flex: none;
 }
 
-/* Let WebKit size the shift list before constraining it to the drawer's available height. */
-.shiftSheet[open] > :last-child {
-  flex: 0 1 auto;
-}
-
-/* ─────────── optional utility bar (shift management integration slot) */
-
 .utilityBar {
   display: flex;
   flex-wrap: wrap;
@@ -63,10 +56,6 @@
 .shiftBtn:hover {
   background: var(--c-raise-2);
 }
-.utilityActions {
-  position: relative;
-}
-.utilityTrigger,
 .filterTrigger {
   display: none;
 }
@@ -505,19 +494,6 @@
   color: var(--c-text-3);
   line-height: 1.7;
 }
-.inlineAction {
-  min-height: 44px;
-  padding-inline: 6px;
-  border: 0;
-  background: transparent;
-  color: var(--gold);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
 .people {
   display: flex;
   flex-wrap: wrap;
@@ -1371,7 +1347,7 @@
     padding: 6px;
   }
   .utilityBar > button,
-  .utilityTrigger,
+  .utilityBar > a,
   .filterTrigger {
     padding-inline: 9px;
     font-size: 0.84rem;
@@ -1379,7 +1355,6 @@
   .composeTrigger {
     min-inline-size: 0;
   }
-  .utilityTrigger,
   .filterTrigger {
     display: inline-flex;
   }
@@ -1387,19 +1362,7 @@
     color: var(--abi-200);
     box-shadow: inset 0 0 0 1px var(--abi-300);
   }
-  .utilityOptions {
-    position: absolute;
-    z-index: 4;
-    inset-inline-end: 0;
-    inset-block-start: calc(100% + 4px);
-    padding: 4px;
-    border: 1px solid var(--c-edge);
-    border-radius: 12px;
-    background: var(--c-panel);
-    white-space: nowrap;
-  }
-  .filterOptions:not([data-open='true']),
-  .utilityOptions:not([data-open='true']) {
+  .filterOptions:not([data-open='true']) {
     display: none;
   }
   .filterPanel {

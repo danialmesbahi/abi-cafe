@@ -646,7 +646,10 @@ Four materials, each with one job and one share of a screen:
   the end. No big titles: the room's own world starts right under it.
 - **«کارها و یادداشت‌ها» and «برای تو»**: the room opens on the task board. The composer is a
   night sheet with a persistent send key and keyboard-accessible choice groups. Before sending,
-  the recipient preview shows the exact people in the assignment. Recipient progress, advanced
+  the recipient preview shows the exact people in the assignment. Shift targeting and the board
+  filter read the real work segments for the selected Tehran day. Both rooms link to that day in
+  the other room. The composer asks for review when the schedule changes before sending.
+  Recipient progress, advanced
   filters and ranking open when needed. The board wraps long titles and keeps controls at least
   44px wide. Employees can read or select a card's text and use a separate button to respond.
   «کار داوطلبانه» uses a team icon and describes who completed the work after the server confirms
@@ -747,4 +750,6 @@ Four materials, each with one job and one share of a screen:
 
 صف نوبت‌ها وضعیت را بالای انتخابگر محدوده نشان می‌دهد. انتخابگر در یک خط، دامنه صف یا نام همکار و بازه گزارش را مشخص می‌کند. پیوند داخل گزارش فردی صف همان بازه را باز می‌کند و گزینه بازگشت در همان ردیف بخش‌ها قرار دارد. پس از ثبت تصمیم، پیام کوتاه و پیوند رسید همان روز دیده می‌شوند. در کارکرد روز، رسید شبانه ساعت‌های کل نوبت و سهم تأییدشده آن روز را کنار هم نشان می‌دهد.
 
-نمایشگر صندوق کد شش‌رقمی و زمان باقی‌مانده بر اساس زمان سرور را نشان می‌دهد. نزدیک پایان اعتبار، کارمند پیام صبر برای کد بعدی را می‌بیند. کارمند کد را در فرم ورود یا خروج حساب خودش وارد می‌کند. پیشنهاد چیدمان تاریخ روز باز را در سربرگ گزارش نشان می‌دهد و شیفت‌های پیشنهادی و بازه‌های کمبود نیرو را در دو فهرست متمایز قرار می‌دهد. درخواست‌های جاری و آینده و روزهای گذشته از کنار تقویم در دسترس‌اند. «تداخل‌های این روز» بازه‌های هم‌زمان همان روز را در یک فهرست باز می‌کند. همکار نتیجه رد عدم حضور را در تقویم خودش می‌بیند.
+نمایشگر صندوق کد شش‌رقمی و زمان باقی‌مانده بر اساس زمان سرور را نشان می‌دهد. نزدیک پایان اعتبار، کارمند پیام صبر برای کد بعدی را می‌بیند. کارمند کد را در فرم ورود یا خروج حساب خودش وارد می‌کند. درخواست‌های جاری و آینده و روزهای گذشته از کنار تقویم در دسترس‌اند. «تداخل‌های این روز» بازه‌های هم‌زمان همان روز را در یک فهرست باز می‌کند. همکار نتیجه رد عدم حضور را در تقویم خودش می‌بیند.
+
+در پیشنهاد چیدمان، سربرگ تاریخ و وضعیت همان روز را نشان می‌دهد. پوشش به ترتیب ساعت و زیر عنوان هر نقش می‌آید. هر بازه تعداد لازم، در برنامه و پیشنهادی را کنار وضعیت باقی‌مانده نشان می‌دهد. کمبود نیرو با متن و زعفرانی مشخص می‌شود. نام همکارهای دارای عدم حضور زیر بازه مرتبط و نام همکارهای پیشنهادی در فهرست شیفت‌های پیشنهادی دیده می‌شود. در بخش «نیروی لازم»، نیازهای ثبت‌شده پیش از فرم می‌آیند و همان‌جا قابل ویرایش‌اند.

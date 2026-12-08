@@ -19,7 +19,6 @@ type Params = {
   queueScope?: string
   section?: string
   day?: string
-  period?: string
   calendarPerson?: string
 }
 

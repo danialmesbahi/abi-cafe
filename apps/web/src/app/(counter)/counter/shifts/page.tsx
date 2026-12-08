@@ -1,4 +1,6 @@
+import { redirect } from 'next/navigation'
 import { AttendanceDesk } from '@/modules/counter/rooms/shifts/AttendanceDesk'
+import { shiftWorkspaceHref } from '@/modules/counter/rooms/shifts/calendarContext'
 import { ShiftTabs } from '@/modules/counter/rooms/shifts/ShiftTabs'
 import type { Metadata } from 'next'
 import { tehranDate } from '@/lib/tehran'
@@ -33,6 +35,13 @@ export default async function ShiftPage({
   }>
 }) {
   const params = await searchParams
+  if (params.period !== undefined) {
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (key !== 'period' && typeof value === 'string') query.set(key, value)
+    }
+    redirect(shiftWorkspaceHref(query))
+  }
   const today = tehranDate()
   const day = validDay(params.day) ? params.day : today
   const view = params.view === 'clock' || params.view === 'month' ? params.view : 'calendar'
@@ -46,9 +55,8 @@ export default async function ShiftPage({
         <AttendanceDesk view={view} params={params} today={today} />
       </>
     )
-  const board = await getShiftBoard(day, params.period === 'day' ? 'day' : 'week')
-  const person =
-    board.people.find((p) => p.id === Number(params.person)) ?? board.people.find((p) => p.id === board.meId)!
+  const board = await getShiftBoard(day)
+  const filter = board.canManage ? board.people.find(person => String(person.id) === params.person)?.id ?? null : null
   const initialEdit = params.reviewShift && board.canManage
     ? { kind: 'shift' as const, id: Number(params.reviewShift) }
     : params.editAbsence ? { kind: 'absence' as const, id: Number(params.editAbsence) } : undefined
@@ -57,13 +65,12 @@ export default async function ShiftPage({
       {header}
       {navigation}
       <ShiftRoom
-        key={[day, board.period].join('/')}
+        key={day}
         initialEdit={initialEdit}
         board={board}
         day={day}
         today={today}
-        initialFilter={board.canManage && String(person.id) === params.person ? person.id : null}
-        person={person}
+        initialFilter={filter}
         readOnly={counterModeNow('shifts') === 'readonly'}
       />
     </>

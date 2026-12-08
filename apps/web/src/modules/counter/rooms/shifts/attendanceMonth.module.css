@@ -264,6 +264,8 @@
 @media (max-width: 520px) {
   .sections { gap: .2rem .35rem; }
   .sections a { font-size: .8rem; padding-inline: .35rem; }
+  .reportSections { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .reportSections a { overflow-wrap: anywhere; }
   .filters { display: grid; justify-content: stretch; }
   .monthStep { display: grid; grid-template-columns: auto minmax(0,1fr) auto; }
   .filters > div { min-inline-size: 0; }

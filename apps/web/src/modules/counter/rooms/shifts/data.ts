@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation'
 import { requireStaff } from '@/modules/counter/session'
 import { counterModeNow } from '@/modules/engine/state'
 import { shiftBoard } from '@/modules/shifts/store'
-import type { ShiftPeriod } from '@/modules/shifts/contract'
 
 export async function requireShiftRoom() {
   const staff = await requireStaff()
@@ -13,6 +12,7 @@ export async function requireShiftRoom() {
   return staff
 }
 
-export async function getShiftBoard(day?: string, period: ShiftPeriod = 'week') {
-  return shiftBoard(await requireShiftRoom(), day, period)
+export async function getShiftBoard(day: string) {
+  // Keep adjacent days available to the calendar while it displays the selected day.
+  return shiftBoard(await requireShiftRoom(), day, 'week')
 }

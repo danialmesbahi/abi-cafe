@@ -14,7 +14,6 @@ export type Draft = {
   /** A copy always creates a record. Null selection means the complete source shift. */
   copy?: { from: Shift; day: string; selection: Span[] | null }
 }
-export type Part = { draft: Draft; index: number; locked?: boolean }
 export const shiftDraft = (s: Shift): Draft => ({ kind: 'shift', personId: s.personId, source: s, segments: s.segments, reason: '' })
 export const absenceDraft = (a: Absence): Draft => ({ kind: 'absence', personId: a.personId, source: a, segments: [{ start: a.start, end: a.end }], reason: a.reason })
 export const dateLabel = (day: string) => tehranDayLine(new Date(day + 'T12:00Z'))
@@ -46,16 +45,12 @@ export function replacePart(draft: Draft, index: number, span: Span): Draft {
   return { ...draft, segments: draft.segments.map((s, i) => i === index ? span : s) }
 }
 
-export type DragMode = 'new' | 'move' | 'start' | 'end'
-/** Pointer positions are snapped, deltas preserve an existing part's exact minutes. */
-export function draggedSpan(day: string, mode: DragMode, anchor: number, cursor: number, original: Span): Span {
+/** Move a segment or one endpoint without snapping its original time. */
+export function adjustSpanMinutes(day: string, mode: 'move' | 'start' | 'end', delta: number, original: Span): Span {
   const start = offset(day, original.start), end = offset(day, original.end)
-  const delta = cursor - anchor
   if (mode === 'move') return { start: stamp(day, start + delta), end: stamp(day, end + delta) }
   if (mode === 'start') return { start: stamp(day, Math.min(end - 1, start + delta)), end: original.end }
-  if (mode === 'end') return { start: original.start, end: stamp(day, Math.max(start + 1, end + delta)) }
-  const a = Math.min(anchor, cursor, 1439)
-  return { start: stamp(day, a), end: stamp(day, Math.max(a + 1, anchor, cursor)) }
+  return { start: original.start, end: stamp(day, Math.max(start + 1, end + delta)) }
 }
 
 

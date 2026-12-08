@@ -64,6 +64,17 @@
   padding-inline:1rem;
 }
 .help,.notice { margin:0; padding-block:.2rem .45rem; font-size:.8rem; color:var(--c-text-2); }
+.keyboardPreview {
+  align-content:center;
+  min-block-size:2rem;
+  max-inline-size:100%;
+  padding:.25rem .55rem;
+  border-radius:8px;
+  background:var(--c-panel);
+  color:var(--lit-sky);
+  font-size:.8rem;
+}
+.keyboardPreview b { color:var(--cream); }
 @media (pointer:coarse) {
   .dragHint { display:none; }
 }
@@ -161,6 +172,12 @@
 }
 .resource strong { font-size:.85rem; line-height:1.35; }
 .resource small { margin-block-start:.2rem; color:var(--c-label); font-size:.68rem; line-height:1.3; }
+.resource [data-day-total] b {
+  display:inline-block;
+  color:var(--cream);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
 .resource button {
   display:grid;
   place-items:center;
@@ -296,6 +313,17 @@
   white-space:nowrap;
   font-size:.74rem;
 }
+.keyboardSelection {
+  position:absolute;
+  z-index:3;
+  inset-block:.4rem;
+  min-inline-size:4px;
+  box-sizing:border-box;
+  border:1px dashed var(--lit-sky);
+  border-radius:7px;
+  background:color-mix(in srgb,var(--abi-700) 35%,transparent);
+  pointer-events:none;
+}
 .legend { font-size:.77rem; color:var(--c-label); padding:.55rem .9rem; }
 .legend span { display:inline-flex; align-items:center; gap:.3rem; }
 .legend span::before { content:""; inline-size:.65rem; block-size:.65rem; border-radius:3px; background:var(--lit-sky); }
@@ -305,11 +333,21 @@
   .top { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:.6rem .65rem; }
   .top h2 { font-size:1.45rem; }
   .add { grid-column:2; grid-row:1; }
-  .toolbar { grid-column:1/-1; grid-row:2; justify-content:space-between; }
-  .toolbar { gap:.25rem; }
-  .toolbar .dateSteps { gap:.25rem; }
-  .toolbar .dateSteps a { inline-size:44px; padding-inline:0; }
-  .toolbar .dateSteps > button { inline-size:7.7rem; padding-inline:.25rem; font-size:.78rem; }
+  .toolbar {
+    display:grid;
+    grid-column:1/-1;
+    grid-row:2;
+    grid-template-columns:44px minmax(0,1fr);
+    gap:.25rem;
+    max-inline-size:23rem;
+  }
+  .toolbar .dateSteps {
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    gap:.25rem;
+    min-inline-size:0;
+  }
+  .toolbar .dateSteps > button { inline-size:100%; min-inline-size:0; padding-inline:.25rem; font-size:.78rem; }
   .toolbar .todayLink { padding-inline:.25rem; font-size:.8rem; }
   .controls {
     display:grid;
@@ -333,9 +371,11 @@
   .controls > div > button svg { flex:none; }
   .guide { padding-inline:.65rem; }
   .guide .help { display:none; }
+  .guide:has(.keyboardPreview) { min-block-size:3.1rem; }
+  .guide:has(.keyboardPreview) .hourJumps { display:none; }
   .viewport { --person-col:7.5rem; }
   .resource { padding-inline:.35rem .1rem; }
-  .resource small { display:none; }
+  .resource small:not([data-day-total]) { display:none; }
 }
 
 .dayList { display:grid; gap:.45rem; }

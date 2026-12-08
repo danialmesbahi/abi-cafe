@@ -1,10 +1,13 @@
-import { Fragment, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { dateLabel } from './timelineLogic'
+import type { Span } from '@/modules/shifts/contract'
+import { adjustSpanMinutes, clamp, dateLabel, offset, replacePart, type Draft } from './timelineLogic'
 import { calendarGroups, type CalendarEntry } from './calendarLayout'
 import s from './planner.module.css'
 
 export const hourText = (minute: number) => toFaDigits(String(Math.floor(minute / 60)).padStart(2,'0') + ':' + String(minute % 60).padStart(2,'0'))
+
+export type CalendarAdjustment = { entry: CalendarEntry; span: Span }
 
 type Props = {
   member?: string
@@ -18,6 +21,11 @@ type Props = {
   activeBar: string | null
   selectBar: (key: string, anchor: HTMLButtonElement) => void
   barActions: (entries: CalendarEntry[]) => ReactNode
+  keyboardHintId: string
+  adjustment: CalendarAdjustment | null
+  changeAdjustment: (adjustment: CalendarAdjustment | null) => void
+  canAdjust: (entry: CalendarEntry) => boolean
+  confirmAdjustment: (draft: Draft, part: number) => void
   beginMove: (entry: CalendarEntry, minute: number) => void
   moving: () => boolean
   onMove: (minute: number, confirm: boolean) => void
@@ -26,12 +34,33 @@ type Props = {
   target: { start:number; end:number } | null
 }
 
-export function CalendarRow({ member, date, entries, manage, now, minStart, pick, actionsId, activeBar, selectBar, barActions, beginMove, moving, onMove, endMove, onLeave, target }: Props) {
+export function CalendarRow({ member, date, entries, manage, now, minStart, pick, actionsId, activeBar, selectBar, barActions, keyboardHintId, adjustment, changeAdjustment, canAdjust, confirmAdjustment, beginMove, moving, onMove, endMove, onLeave, target }: Props) {
   const track = useRef<HTMLDivElement>(null)
+  const surface = useRef<HTMLButtonElement>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [selection, setSelection] = useState<[number,number] | null>(null)
   const pendingRange = useRef<[number,number] | null>(null)
   const anchor = useRef<{ minute: number; pointer: number } | null>(null)
+  const cancelRange = useCallback(() => {
+    const pointer = anchor.current?.pointer
+    anchor.current = null
+    pendingRange.current = null
+    setSelection(null)
+    setCursor(null)
+    const button = surface.current
+    if (pointer !== undefined && button?.hasPointerCapture(pointer)) button.releasePointerCapture(pointer)
+  }, [])
+  const draggingRange = selection !== null
+  useEffect(() => {
+    if (!draggingRange) return
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || !anchor.current) return
+      event.preventDefault()
+      cancelRange()
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [cancelRange, draggingRange])
   function slot(x: number, limit = 1425) {
     const rect = track.current!.getBoundingClientRect()
     const minute = Math.floor((rect.right - x) / rect.width * 96) * 15
@@ -52,14 +81,46 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
     return from === to ? [from, Math.min(1440,from+60)] : [Math.min(from,to), Math.max(from,to)]
   }
   function clear() { anchor.current = null; setSelection(null) }
+
+  function adjust(event: ReactKeyboardEvent<HTMLButtonElement>, entry: CalendarEntry) {
+    const staged = adjustment?.entry.key === entry.key ? adjustment : null
+    if (staged && event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      changeAdjustment(null)
+      return
+    }
+    if (!canAdjust(entry)) return
+    if (staged && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault()
+      changeAdjustment(null)
+      const { draft, part } = staged.entry
+      confirmAdjustment(replacePart(draft, part, staged.span), part)
+      return
+    }
+    if (event.ctrlKey || event.metaKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+    event.preventDefault()
+    if (activeBar === entry.key) selectBar(entry.key, event.currentTarget)
+    const source = staged?.entry ?? entry
+    const original = source.draft.segments[source.part]
+    const mode = event.shiftKey ? 'end' : event.altKey ? 'start' : 'move'
+    const span = adjustSpanMinutes(date, mode, event.key === 'ArrowLeft' ? 1 : -1, staged?.span ?? original)
+    changeAdjustment(span.start === original.start && span.end === original.end ? null : { entry: source, span })
+    const start = clamp(offset(date, span.start), 0, 1440)
+    const end = clamp(offset(date, span.end), 0, 1440)
+    reveal(mode === 'move' ? (start + end) / 2 : mode === 'start' ? start : end)
+  }
+
   const command = manage ? 'افزودن شیفت' : 'اعلام عدم حضور من'
   const preview = target ? [target.start,target.end] : selection
+  const changedStart = adjustment ? clamp(offset(date, adjustment.span.start), 0, 1440) : 0
+  const changedEnd = adjustment ? clamp(offset(date, adjustment.span.end), 0, 1440) : 0
   const keyboardStart = Math.max(480, minStart)
   return <div ref={track} className={s.track}
     onDragLeave={e => { if (moving() && !(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) onLeave() }}
     onDragOver={e => { if (moving()) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; onMove(slot(e.clientX),false) } }}
     onDrop={e => { if (moving()) { e.preventDefault(); onMove(slot(e.clientX),true) } }} data-agenda-day={date} data-calendar-member={member}>
-    {pick && <button type="button" className={s.surface} aria-label={command + (member ? ' برای '+member : '') + ' در ' + dateLabel(date)}
+    {pick && <button ref={surface} type="button" className={s.surface} aria-label={command + (member ? ' برای '+member : '') + ' در ' + dateLabel(date)}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return
         pendingRange.current = null
@@ -83,10 +144,10 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
         pendingRange.current = range(from, e.pointerType === 'touch' ? from : Math.max(minStart,slot(e.clientX, 1440)))
         clear(); setCursor(null)
       }}
-      onPointerCancel={clear} onLostPointerCapture={clear} onPointerLeave={() => setCursor(null)}
+      onPointerCancel={cancelRange} onLostPointerCapture={clear} onPointerLeave={() => setCursor(null)}
       onBlur={() => setCursor(null)}
       onKeyDown={e => {
-        if (e.key === 'Escape') { clear(); setCursor(null); return }
+        if (e.key === 'Escape') { e.preventDefault(); cancelRange(); return }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault()
           const next = Math.min(1425, Math.max(minStart, (cursor ?? keyboardStart) + (e.key === 'ArrowLeft' ? 15 : -15)))
@@ -111,7 +172,10 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
       const disclosure = {
         'aria-expanded': expanded,
         'aria-controls': expanded ? actionsId : undefined,
-        onClick: (event: React.MouseEvent<HTMLButtonElement>) => selectBar(entry.key, event.currentTarget),
+        onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+          if (adjustment) changeAdjustment(null)
+          selectBar(entry.key, event.currentTarget)
+        },
       }
       const actions = expanded && barActions(group.entries)
       if (group.entries.length > 1) {
@@ -133,11 +197,16 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
       const length = entry.end - entry.start
       return <Fragment key={entry.key}>
         <button type="button" className={s.event} data-away={away || undefined}
+          data-calendar-entry={entry.draft.kind}
           style={{ insetInlineStart: entry.start/14.4+'%', inlineSize:length/14.4+'%' }}
           aria-label={[entry.name,when,kind,entry.conflict && 'تداخل'].filter(Boolean).join('، ')}
+          aria-describedby={canAdjust(entry) ? keyboardHintId : undefined}
+          onKeyDown={event => adjust(event, entry)}
+          onBlur={() => { if (adjustment?.entry.key === entry.key) changeAdjustment(null) }}
           draggable={!away && manage && !!pick}
           onDragStart={e => {
             if (away || !manage || !pick) return
+            if (adjustment) changeAdjustment(null)
             e.dataTransfer.setData('text/plain',entry.name)
             e.dataTransfer.effectAllowed = 'move'
             beginMove(entry,slot(e.clientX))
@@ -154,5 +223,7 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
     {preview && <span className={s.selection} style={{insetInlineStart:preview[0]/14.4+'%',inlineSize:(preview[1]-preview[0])/14.4+'%'}}>
       {hourText(preview[0])} تا {hourText(preview[1])}
     </span>}
+    {changedEnd > changedStart && <span className={s.keyboardSelection} aria-hidden="true"
+      style={{insetInlineStart:changedStart/14.4+'%',inlineSize:(changedEnd-changedStart)/14.4+'%'}} />}
   </div>
 }

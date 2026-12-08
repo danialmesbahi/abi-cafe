@@ -5,6 +5,7 @@ import { coveragePlan, type Assignment, type CoverageBand, type Need } from './c
 import { boardFromStore, checkedId, inSchedule } from './store'
 import { periodDays, tehranMinute, shiftSegments, validMinute } from './time'
 import type { ShiftPeriod } from './contract'
+import type { CreatedShift } from './write'
 
 type CoverageNeedFields = Omit<Need, 'id'>
 export type CoverageNeedChange = CoverageNeedFields | { original: Need; fields: CoverageNeedFields } | { original: Need; remove: true }
@@ -85,10 +86,13 @@ export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since
         return { ...proposal, start: now }
       throw Error('زمان یکی از پیشنهادها گذشته است.')
     })
+    const saved: CreatedShift[] = []
     for (const p of accepted) {
       const segments = shiftSegments([p])
-      await store.payload.create({ ...store.options, collection: 'staff-shifts',
+      const shift = await store.payload.create({ ...store.options, collection: 'staff-shifts',
         data: { person: p.personId, revision: 1, start: p.start, end: p.end, segments, cancelled: false } })
+      saved.push({ id: shift.id, personId: p.personId, revision: shift.revision })
     }
+    return saved
   })
 }

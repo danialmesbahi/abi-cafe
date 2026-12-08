@@ -95,10 +95,11 @@ export async function coverageNeedAction(need: CoverageNeedChange) {
   })
 }
 export async function acceptCoverageAction(day: string, period: ShiftPeriod, since: string, expected: CoverageReview) {
-  return change(async () => {
-    await acceptPlan(await actor('shifts', 'staff'), day, period, since, expected)
-    return { ok: true, id: 0 }
-  })
+  try {
+    const saved = await acceptPlan(await actor('shifts', 'staff'), day, period, since, expected)
+    refreshSchedule()
+    return { ok: true as const, saved }
+  } catch (error) { return { ok: false as const, error: say(error) } }
 }
 
 export async function createTeamShiftsAction(ids: number[], segments: ShiftInput['segments']) {

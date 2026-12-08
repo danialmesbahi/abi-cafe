@@ -556,6 +556,8 @@ it('uses job titles and absences to propose a day, and applies only the reviewed
   const day = '2090-08-10'
   const since = '2026-01-01T00:00'
   for (const p of [alice,bob]) await db.update({ collection:'users', id:p.id, data:{ title:'باریستا' } })
+  const existing = saved(await saveShift(planner, { personId: bob.id, segments: [span('07:00','08:00',day)] }))
+  const schedule = () => shiftBoard(planner, day, 'day')
   const need = { role:'باریستا', count:2, weekdays:127, from:'09:00', until:'12:00' }
   await changeNeed(keeper, need)
   const board = await shiftBoard(planner,day,'day')
@@ -568,16 +570,36 @@ it('uses job titles and absences to propose a day, and applies only the reviewed
   expect(higherNeed.proposals).toEqual(plan.proposals)
   expect(higherNeed.bands).toMatchObject([{ required:3, suggested:2, missing:1 }])
   await expect(acceptPlan(planner,day,'day',since,plan)).rejects.toThrow(/تغییر/)
-  expect((await shiftBoard(planner,day,'day')).shifts).toHaveLength(0)
+  expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
 
   await changeNeed(keeper, need)
   await saveAbsence(alice, { start:day+'T10:00',end:day+'T11:00',reason:'دانشگاه' })
   await expect(acceptPlan(planner,day,'day',since,plan)).rejects.toThrow(/تغییر/)
-  expect((await shiftBoard(planner,day,'day')).shifts).toHaveLength(0)
+  expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
   const revised = coveragePlan(await shiftBoard(planner,day,'day'),since)
   expect(revised.gaps).toEqual([{role:'باریستا',start:day+'T10:00',end:day+'T11:00',count:1}])
-  await acceptPlan(planner,day,'day',since,revised)
-  expect(coveragePlan(await shiftBoard(planner,day,'day'),since).proposals).toHaveLength(0)
+  const accepted = await acceptPlan(planner,day,'day',since,revised)
+  const after = await schedule()
+  expect(accepted).toEqual(revised.proposals.map(proposal => {
+    const shift = after.shifts.find(s => s.personId === proposal.personId && s.segments[0].start === proposal.start)!
+    return { id: shift.id, personId: shift.personId, revision: shift.revision }
+  }))
+  expect(coveragePlan(after,since).proposals).toHaveLength(0)
+  await undoTeamShifts(planner, accepted)
+  const undone = await schedule()
+  expect(undone.shifts.map(s => s.id)).toEqual([existing.id])
+  expect(undone.absences).toEqual(after.absences)
+  const retry = coveragePlan(undone, since)
+  expect(retry).toEqual(revised)
+
+  const refs = await acceptPlan(planner, day, 'day', since, retry)
+  const changed = refs.at(-1)!
+  const shift = (await schedule()).shifts.find(s => s.id === changed.id)!
+  saved(await saveShift(keeper, { existing: changed, personId: shift.personId, segments: shift.segments }))
+  const beforeFailedUndo = await schedule()
+  expect(beforeFailedUndo.shifts.find(s => s.id === changed.id)?.revision).toBe(changed.revision + 1)
+  await expect(undoTeamShifts(planner, refs)).rejects.toThrow(/تغییر کرده/)
+  expect(await schedule()).toEqual(beforeFailedUndo)
 })
 
 it('starts a live proposal at confirmation and keeps fixed starts and the full review guard', async () => {

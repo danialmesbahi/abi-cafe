@@ -5,11 +5,12 @@ import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { coveragePlan, type Need } from '@/modules/shifts/coverage'
+import type { CreatedShift } from '@/modules/shifts/write'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
-import { acceptCoverageAction, coverageNeedAction, readCoverageAction } from './actions'
+import { acceptCoverageAction, coverageNeedAction, readCoverageAction, undoTeamShiftsAction } from './actions'
 import { weekdays } from './attendanceView'
 import { CoverageResults } from './CoverageResults'
 import needStyles from './coverageNeeds.module.css'
@@ -24,9 +25,13 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const roleHintId = formId + '-role'
   const countHintId = formId + '-count'
   const readErrorId = formId + '-read-error'
+  const receiptId = formId + '-receipt'
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<'needs' | 'plan'>('plan')
   const [message, setMessage] = useState<Message | null>(null)
+  const [saved, setSaved] = useState<CreatedShift[] | null>(null)
+  const undoButton = useRef<HTMLButtonElement>(null)
+  const focusUndo = useRef(false)
   const readId = useRef(0)
   const [reading, setReading] = useState(false)
   const [response, setResponse] = useState<Response | null>(null)
@@ -80,13 +85,19 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   }, [tab, formOpen, needEditor, response])
 
   useLayoutEffect(() => {
-    if (!open || tab !== 'plan' || reading || !focusAfterPlanRead.current) return
+    if (!open || tab !== 'plan' || reading || busy || !focusAfterPlanRead.current) return
     const focusTarget = response?.ok ? planTitle.current : retryRead.current
     if (focusTarget) {
       focusAfterPlanRead.current = false
       focusTarget.focus()
     }
-  }, [open, tab, reading, response])
+  }, [open, tab, reading, busy, response])
+
+  useLayoutEffect(() => {
+    if (!open || disabled || !focusUndo.current || !undoButton.current) return
+    focusUndo.current = false
+    undoButton.current.focus()
+  }, [open, disabled, saved])
 
   function fillNeed(need?: Need) {
     setRoleChoice(need ? 'title:' + need.role : '')
@@ -142,7 +153,11 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     } else if (result.ok) setMessage({ text: 'پیشنهادها به‌روز شدند.', error: false })
   }
 
-  function change(action: () => ReturnType<typeof coverageNeedAction>, notice: string, onSaved?: () => void) {
+  function change<T>(
+    action: () => Promise<({ ok: true } & T) | { ok: false; error: string }>,
+    notice: string | null,
+    onSaved?: (result: T) => void,
+  ) {
     if (disabled) return
     setMessage(null)
     transition(async () => {
@@ -152,12 +167,15 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
           await refreshPlan(result.error)
           return
         }
-        setMessage({ text: result.ok ? notice : result.error, error: !result.ok })
         if (result.ok) router.refresh()
+        else setMessage({ text: result.error, error: true })
         await load()
-        if (result.ok) onSaved?.()
+        if (result.ok) {
+          if (notice) setMessage({ text: notice, error: false })
+          onSaved?.(result)
+        }
       } catch {
-        const failure = 'پاسخ ثبت نرسید.'
+        const failure = 'پاسخ نرسید. برنامه را بررسی کن.'
         if (tab === 'plan') await refreshPlan(failure)
         else {
           setMessage({ text: failure, error: true })
@@ -181,7 +199,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     })
   }
 
-  const footer = snapshot && !readOnly && (tab === 'needs'
+  const mainAction = snapshot && !readOnly && (tab === 'needs'
     ? formOpen && <div className={needStyles.footer}>
       <button className={c.cBtn + ' ' + s.primary} form={formId} type="submit" data-tone="cream" data-solid disabled={invalid || disabled || stale}>
         {original ? 'ذخیره تغییرات نیاز' : 'ذخیره نیاز این بازه'}
@@ -191,10 +209,25 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     : plan && plan.proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled}
       onClick={() => change(() => acceptCoverageAction(day, 'day', snapshot.since, {
         proposals: plan.proposals, bands: plan.bands, ...(startsAtConfirmation ? { startAtConfirmation: true } : {}),
-      }),
-        'شیفت‌های پیشنهادی وارد تقویم شدند.')}>
+      }), null, result => {
+        setSaved(result.saved)
+        focusUndo.current = true
+      })}>
       ثبت {toFaDigits(plan.proposals.length)} بازه پیشنهادی در تقویم
     </button>)
+
+  const receipt = tab === 'plan' && !readOnly && saved
+  const footer = receipt ? <div className={s.coverageFooter}>
+    {mainAction}
+    <div className={s.coverageReceipt}>
+      <p id={receiptId} role="status">{toFaDigits(receipt.length)} شیفت پیشنهادی در تقویم ثبت شد.</p>
+      <button ref={undoButton} type="button" className={c.cBtn} disabled={disabled} aria-describedby={receiptId}
+        onClick={() => change(() => undoTeamShiftsAction(receipt), 'شیفت‌های این ثبت از تقویم برداشته شدند.', () => {
+          setSaved(null)
+          focusAfterPlanRead.current = true
+        })}>برگرداندن این ثبت</button>
+    </div>
+  </div> : mainAction
 
   return <>
     <button type="button" className={c.cBtn} onClick={start}>پیشنهاد چیدمان</button>

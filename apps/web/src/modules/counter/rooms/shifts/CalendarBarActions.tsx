@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import type { Absence, Shift } from '@/modules/shifts/contract'
 import type { CalendarEntry } from './calendarLayout'
 import { spanLabel, type Draft } from './timelineLogic'
@@ -33,16 +34,19 @@ function Icon({ name }: { name: keyof typeof icons }) {
 export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, manageSeries, close }: Props) {
   const popover = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
+  const frame = anchor.closest<HTMLElement>('[data-timeline-scroll]')
+  // A top-layer popover can paint outside the timeline, but focus and scroll
+  // into view still follow its DOM ancestors. Keep its actions out of that scroller.
+  const host = frame?.parentElement
   function dismiss() {
     anchor.focus({ preventScroll: true })
     close()
   }
 
   useLayoutEffect(() => {
-    const panel = popover.current!
-    const body = card.current!
-    const frame = anchor.closest<HTMLElement>('[data-timeline-scroll]')
-    if (!frame) {
+    const panel = popover.current
+    const body = card.current
+    if (!frame || !panel || !body) {
       close()
       return
     }
@@ -51,21 +55,23 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
     const screen = window.visualViewport
     const edge = 8
     const gap = 9
+    let frameId = 0
+    let closing = false
     const position = () => {
+      if (!anchor.isConnected) return false
       const bar = anchor.getBoundingClientRect()
       const bounds = frame.getBoundingClientRect()
+      const leftEdge = bounds.left + frame.clientLeft
+      const topEdge = bounds.top + frame.clientTop
       const x = screen?.offsetLeft ?? 0
       const y = screen?.offsetTop ?? 0
       const width = screen?.width ?? document.documentElement.clientWidth
       const height = screen?.height ?? document.documentElement.clientHeight
-      const visibleLeft = Math.max(x, bounds.left, bar.left)
-      const visibleRight = Math.min(x + width, bounds.right, member?.getBoundingClientRect().left ?? bounds.right, bar.right)
-      const visibleTop = Math.max(y, bounds.top, header?.getBoundingClientRect().bottom ?? bounds.top, bar.top)
-      const visibleBottom = Math.min(y + height, bounds.bottom, bar.bottom)
-      if (visibleLeft >= visibleRight || visibleTop >= visibleBottom) {
-        close()
-        return false
-      }
+      const visibleLeft = Math.max(x, leftEdge, bar.left)
+      const visibleRight = Math.min(x + width, leftEdge + frame.clientWidth, member?.getBoundingClientRect().left ?? bounds.right, bar.right)
+      const visibleTop = Math.max(y, topEdge, header?.getBoundingClientRect().bottom ?? topEdge, bar.top)
+      const visibleBottom = Math.min(y + height, topEdge + frame.clientHeight, bar.bottom)
+      if (visibleLeft >= visibleRight || visibleTop >= visibleBottom) return false
       const aim = (visibleLeft + visibleRight) / 2
       panel.style.maxInlineSize = Math.max(0, width - edge * 2) + 'px'
       const left = Math.max(x + edge, Math.min(aim - panel.offsetWidth / 2, x + width - edge - panel.offsetWidth))
@@ -79,53 +85,70 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
       panel.style.setProperty('--tail', aim - left + 'px')
       return true
     }
-    function outside(event: Event) {
-      const target = event.target
-      if (target instanceof Node && !panel.contains(target) && !anchor.contains(target)) close()
+    const leaveViewport = () => {
+      closing = true
+      if (panel.contains(document.activeElement)) frame.focus({ preventScroll: true })
+      panel.style.visibility = 'hidden'
+      close()
     }
-    function escape(event: KeyboardEvent) {
+    const schedulePosition = () => {
+      if (frameId || closing) return
+      frameId = window.requestAnimationFrame(() => {
+        frameId = 0
+        if (!position()) leaveViewport()
+      })
+    }
+    const outside = (event: Event) => {
+      const target = event.target
+      if (!closing && target instanceof Node && !panel.contains(target) && !anchor.contains(target)) close()
+    }
+    const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
       anchor.focus({ preventScroll: true })
       close()
     }
-    function follow(event: Event) {
+    const follow = (event: Event) => {
       if (event.target instanceof Node && panel.contains(event.target)) return
-      position()
+      schedulePosition()
     }
     panel.showPopover()
-    if (position()) {
-      const firstControl = body.querySelector<HTMLElement>('[data-bar-action]') ?? body.querySelector<HTMLElement>('[data-bar-close]')
-      firstControl?.focus({ preventScroll: true })
+    if (!position()) {
+      leaveViewport()
+      panel.hidePopover()
+      return
     }
+    const firstControl = body.querySelector<HTMLElement>('[data-bar-action]') ?? body.querySelector<HTMLElement>('[data-bar-close]')
+    firstControl?.focus({ preventScroll: true })
     document.addEventListener('pointerdown', outside, true)
     document.addEventListener('focusin', outside)
     document.addEventListener('keydown', escape)
-    window.addEventListener('resize', position)
+    window.addEventListener('resize', schedulePosition)
     window.addEventListener('scroll', follow, true)
-    screen?.addEventListener('resize', position)
-    screen?.addEventListener('scroll', position)
-    const observer = new ResizeObserver(position)
+    screen?.addEventListener('resize', schedulePosition)
+    screen?.addEventListener('scroll', schedulePosition)
+    const observer = new ResizeObserver(schedulePosition)
     observer.observe(frame)
     observer.observe(anchor)
     return () => {
+      window.cancelAnimationFrame(frameId)
       document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('focusin', outside)
       document.removeEventListener('keydown', escape)
-      window.removeEventListener('resize', position)
+      window.removeEventListener('resize', schedulePosition)
       window.removeEventListener('scroll', follow, true)
-      screen?.removeEventListener('resize', position)
-      screen?.removeEventListener('scroll', position)
+      screen?.removeEventListener('resize', schedulePosition)
+      screen?.removeEventListener('scroll', schedulePosition)
       observer.disconnect()
       if (panel.matches(':popover-open')) panel.hidePopover()
     }
-  }, [anchor, close])
+  }, [anchor, close, frame])
 
   function action(icon: keyof typeof icons, label: string, run: () => void) {
     return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Icon name={icon} />{label}</button>
   }
   const first = entries[0]
-  return <div id={id} ref={popover} popover="manual" className={s.barPopover} role="region" aria-label="جزئیات بازه">
+  return host && createPortal(<div id={id} ref={popover} popover="manual" className={s.barPopover} role="region" aria-label="جزئیات بازه">
     <div ref={card} className={s.barCard}>
       <header className={s.barHeader}>
         <div><strong><bdi>{first.name}</bdi></strong>{first.title && <small><bdi>{first.title}</bdi></small>}</div>
@@ -151,5 +174,5 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
         </div>
       })}
     </div>
-  </div>
+  </div>, host)
 }

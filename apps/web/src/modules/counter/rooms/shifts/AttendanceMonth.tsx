@@ -167,6 +167,10 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
                 <span>{label}</span><b>{time ?? 'بدون مقایسه'}</b><ShiftChevron direction="next" />
               </button>)}
             </div>
+            {person.deviations.ambiguousSegments > 0 && <button type="button" className={s.exceptionLink}
+              onClick={() => openDays('ambiguous')}>
+              {toFaDigits(person.deviations.ambiguousSegments)} بازه نیازمند تطبیق ساعت شیفت <ShiftChevron direction="next" />
+            </button>}
             {person.deviations.withoutRecord > 0 && <button type="button" className={s.exceptionLink}
               onClick={() => setDayFilter('unconfirmed')}>
               {toFaDigits(person.deviations.withoutRecord)} بازه شیفت بدون حضور تأییدشده <ShiftChevron direction="next" />

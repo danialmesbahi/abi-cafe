@@ -59,21 +59,23 @@ export async function monthlyReport(staff: Staff, input: MonthInput) {
     const start = window.days[0].start
     const end = window.days[window.days.length - 1].end
     const first = new Date(start).toISOString()
-    const last = new Date(end + 86_400_000).toISOString()
+    const last = new Date(instant(moveDay(window.through, 2) + 'T00:00')).toISOString()
     const carryFrom = new Date(start - MAX_APPROVED_ATTENDANCE_MS).toISOString()
     const audience: Where = { person: { in: people.map(p => p.id) } }
     const entries = (await payload.find({ ...options, collection: 'attendance-entries', pagination: false, sort: 'start',
       where: { and: [audience, attendanceWindowWhere(first, last, carryFrom)] } })).docs.map(entryView)
+    // An overnight part attributed to the last day can meet a receipt starting the next day.
+    // Include the other shifts that receipt might touch, with room for historical DST boundaries.
     const schedules = (await payload.find({ ...options, collection: 'staff-shifts', pagination: false,
-      where: { and: [liveShifts, audience, inWindow({ start: moveDay(window.start, -1) + 'T00:00',
-        end: moveDay(window.through, 2) + 'T00:00' })] } })).docs.map(shiftView)
+      where: { and: [liveShifts, audience, inWindow({ start: moveDay(window.start, -2) + 'T00:00',
+        end: moveDay(window.through, 4) + 'T00:00' })] } })).docs.map(shiftView)
     const plans = (await payload.find({ ...options, collection: 'attendance-plans', pagination: false,
       where: { and: [audience, { effective: { less_than_equal: window.through } }] }, sort: 'effective' })).docs.map(planView)
     return { jy: input.jy, jm: input.jm, start: window.start, end: window.end, through: window.through, asOf,
       people: people.map(({ id, name, active }) => {
         const records = entries.filter(e => e.personId === id)
         const month = summarize(window.days, records, plans.filter(p => p.personId === id), asOf)
-        const comparisons = compareShifts(schedules.filter(s => s.personId === id).flatMap(s => s.segments), records, asOf)
+        const comparisons = compareShifts(schedules.filter(s => s.personId === id), records, asOf)
           .filter(s => s.start.slice(0, 10) >= window.start && s.start.slice(0, 10) <= window.through)
         const daily = month.daily.map(day => ({ ...day, shifts: comparisons.filter(s => s.start.startsWith(day.day)) }))
         const balances = daily.flatMap(d => d.targetMinutes === null ? [] : [d.workedMs - d.targetMinutes * 60_000])

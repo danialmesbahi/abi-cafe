@@ -17,6 +17,7 @@ const dayFilters = [
   { k: 'early', label: 'با خروج زودتر' },
   { k: 'earlyIn', label: 'با ورود زودتر' },
   { k: 'lateOut', label: 'با ماندن بعد از شیفت' },
+  { k: 'ambiguous', label: 'نیازمند تطبیق ساعت شیفت' },
   { k: 'unconfirmed', label: 'بدون حضور تأییدشده' },
 ] as const
 
@@ -33,6 +34,7 @@ function matches(filter: DayFilter, day: Day, rows: Entry[]) {
     case 'early': return day.shifts.some(part => (part.departureMs ?? 0) < 0)
     case 'earlyIn': return day.shifts.some(part => (part.arrivalMs ?? 0) < 0)
     case 'lateOut': return day.shifts.some(part => (part.departureMs ?? 0) > 0)
+    case 'ambiguous': return day.shifts.some(part => part.arrivalAmbiguous || part.departureAmbiguous)
     case 'unconfirmed': return day.shifts.some(part => part.ended && !part.attended)
   }
 }
@@ -82,10 +84,12 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
       const missingExit = states.includes('missing-exit')
       const active = states.includes('active')
       const withoutRecord = day.shifts.some(part => part.ended && !part.attended)
+      const needsMatching = matches('ambiguous', day, rows)
       const difference = day.targetMinutes === null ? null : day.workedMs - day.targetMinutes * 60_000
       const comparison = difference === null ? null : difference === 0 ? 'برابر با ساعت کاری روز'
         : elapsed(Math.abs(difference)) + (difference < 0 ? ' کمتر از ساعت کاری روز' : ' بیشتر از ساعت کاری روز')
       const dayStatus = [active && 'در حال کار', pending && 'منتظر بررسی مدیر', missingExit && 'خروج ثبت نشده',
+        needsMatching && 'نیازمند تطبیق ساعت شیفت',
         !active && !pending && !missingExit && withoutRecord && 'حضور برای شیفت تأیید نشده'].filter(Boolean).join('، ')
       const selected = day.day === receiptDay
       return <details className={s.dayRow} key={day.day} open={selected || undefined}>
@@ -106,9 +110,15 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
             {day.shifts.map(part => {
               const arrival = deviation(part.arrivalMs, 'ورود سر ساعت', 'ورود زودتر', 'تأخیر ورود')
               const departure = deviation(part.departureMs, 'خروج سر ساعت', 'خروج زودتر', 'ماندن بعد از شیفت')
+              const ambiguous = part.arrivalAmbiguous && part.departureAmbiguous ? 'ورود و خروج'
+                : part.arrivalAmbiguous ? 'ورود' : part.departureAmbiguous ? 'خروج' : null
               return <div key={part.start}>
                 <b>{spanLabel(part)}</b>
                 {(arrival || departure) && <span>{[arrival, departure].filter(Boolean).join(' • ')}</span>}
+                {part.coveredMs > 0 && part.coveredMs < part.plannedMs && <span>
+                  حضور تأییدشده در این بازه • {elapsed(part.coveredMs)} از {elapsed(part.plannedMs)}
+                </span>}
+                {ambiguous && <small>تطبیق ساعت {ambiguous} با این شیفت نیاز به بررسی دارد.</small>}
                 {part.ended && !part.attended && <small>بدون حضور تأییدشده</small>}
               </div>
             })}

@@ -2,6 +2,7 @@ import { monthBalance, dayLabel } from '@/modules/counter/rooms/shifts/attendanc
 import { cashierDisplayDeadline } from '@/modules/counter/rooms/shifts/cashierTiming'
 import { describe, expect, it } from 'vitest'
 import { checkedFence, locate } from '@/modules/shifts/attendance/location'
+import { compareShifts, punctualityTotals } from '@/modules/shifts/attendance/punctuality'
 import { monthWindow, summarize } from '@/modules/shifts/attendance/report'
 import { attendanceRecordState, OVERDUE_MS } from '@/modules/shifts/attendance/recordState'
 import type { DutyPlan, Entry } from '@/modules/shifts/attendance/contract'
@@ -161,14 +162,85 @@ describe('month balance title', () => {
   })
 })
 
-it('compares confirmed punches with split and overnight shifts without duplicating arrivals', async () => {
-  const { compareShifts, punctualityTotals } = await import('@/modules/shifts/attendance/punctuality')
-  const segments = [
-    {start:'2025-03-21T08:00',end:'2025-03-21T12:00'},
-    {start:'2025-03-21T13:00',end:'2025-03-21T16:00'},
-    {start:'2025-03-21T22:00',end:'2025-03-22T02:00'},
+const afterShifts = instant('2025-03-23T00:00')
+const localReceipt = (id: number, start: string, end: string) =>
+  row(id, new Date(instant(start)).toISOString(), new Date(instant(end)).toISOString())
+
+it('compares confirmed punches with one split shift and one overnight shift without duplicating arrivals', () => {
+  const shifts = [
+    { id:1, segments:[{start:'2025-03-21T08:00',end:'2025-03-21T12:00'}, {start:'2025-03-21T13:00',end:'2025-03-21T16:00'}] },
+    { id:2, segments:[{start:'2025-03-21T22:00',end:'2025-03-22T02:00'}] },
   ]
   const records = [row(1,'2025-03-21T04:45:00Z','2025-03-21T12:20:00Z'),row(2,'2025-03-21T18:20:00Z','2025-03-21T22:45:00Z')]
-  const results = compareShifts(segments, records, Date.parse('2025-03-23T00:00Z'))
-  expect(punctualityTotals(results)).toEqual({ lateIn:900000, earlyIn:600000, lateOut:900000, earlyOut:600000, withoutRecord:0 })
+  const results = compareShifts(shifts, records, afterShifts)
+  expect(results).toMatchObject([
+    { arrivalMs:15 * 60_000, departureMs:null, coveredMs:225 * 60_000, plannedMs:240 * 60_000 },
+    { arrivalMs:null, departureMs:-10 * 60_000, coveredMs:170 * 60_000, plannedMs:180 * 60_000 },
+    { coveredMs:240 * 60_000, plannedMs:240 * 60_000 },
+  ])
+  expect(punctualityTotals(results)).toEqual({ lateIn:900000, earlyIn:600000, lateOut:900000, earlyOut:600000,
+    withoutRecord:0, ambiguousSegments:0 })
+})
+
+it('retains exact coverage without treating a brief touch of another overnight shift as a definite departure', () => {
+  const shifts = [
+    { id:1, segments:[{start:'2025-03-21T22:00',end:'2025-03-22T02:00'}] },
+    { id:2, segments:[{start:'2025-03-22T02:15',end:'2025-03-22T06:00'}] },
+  ]
+  const unclear = localReceipt(1,'2025-03-21T22:00','2025-03-22T02:20')
+  const results = compareShifts(shifts, [unclear], afterShifts)
+  expect(results).toMatchObject([
+    { arrivalMs:0, departureMs:null, arrivalAmbiguous:false, departureAmbiguous:false, coveredMs:240 * 60_000 },
+    { arrivalMs:null, departureMs:null, arrivalAmbiguous:false, departureAmbiguous:true,
+      attended:true, plannedMs:225 * 60_000, coveredMs:5 * 60_000 },
+  ])
+  expect(punctualityTotals(results)).toMatchObject({ lateOut:0, earlyOut:0, withoutRecord:0, ambiguousSegments:1 })
+
+  const clear = localReceipt(2,'2025-03-22T03:00','2025-03-22T06:05')
+  const confirmed = compareShifts(shifts, [unclear,clear], afterShifts)
+  expect(confirmed[1]).toMatchObject({ arrivalMs:45 * 60_000, departureMs:5 * 60_000,
+    departureAmbiguous:false, coveredMs:185 * 60_000 })
+  expect(punctualityTotals(confirmed).ambiguousSegments).toBe(0)
+})
+
+it('avoids a false late arrival to a briefly touched earlier shift and keeps any independent punch', () => {
+  const shifts = [
+    { id:1, segments:[{start:'2025-03-21T08:00',end:'2025-03-21T12:00'}] },
+    { id:2, segments:[{start:'2025-03-21T12:15',end:'2025-03-21T16:00'}] },
+  ]
+  const unclear = localReceipt(2,'2025-03-21T11:55','2025-03-21T16:00')
+  const result = compareShifts(shifts, [unclear], afterShifts)
+  expect(result).toMatchObject([
+    { arrivalMs:null, arrivalAmbiguous:true, departureAmbiguous:false, coveredMs:5 * 60_000 },
+    { departureMs:0, departureAmbiguous:false, coveredMs:225 * 60_000 },
+  ])
+  expect(punctualityTotals(result)).toMatchObject({ lateIn:0, withoutRecord:0, ambiguousSegments:1 })
+
+  const clear = localReceipt(1,'2025-03-21T08:00','2025-03-21T09:00')
+  const confirmed = compareShifts(shifts, [unclear,clear], afterShifts)
+  expect(confirmed[0]).toMatchObject({ arrivalMs:0, arrivalAmbiguous:false, coveredMs:65 * 60_000 })
+  expect(punctualityTotals(confirmed).ambiguousSegments).toBe(0)
+
+  const continuous = localReceipt(3,'2025-03-21T07:57','2025-03-21T16:08')
+  expect(punctualityTotals(compareShifts(shifts, [continuous], afterShifts)))
+    .toMatchObject({ earlyIn:3 * 60_000, lateOut:8 * 60_000, ambiguousSegments:0 })
+})
+
+it('measures a short single-shift receipt and unions overlapping approved minutes within the planned part', () => {
+  const shifts = [{ id:1, segments:[{start:'2025-03-21T08:00',end:'2025-03-21T12:00'}] }]
+  const short = localReceipt(1,'2025-03-21T09:17','2025-03-21T09:18')
+  expect(compareShifts(shifts, [short], afterShifts)[0]).toMatchObject({
+    arrivalMs:77 * 60_000, departureMs:-162 * 60_000, arrivalAmbiguous:false, departureAmbiguous:false,
+    attended:true, coveredMs:60_000,
+  })
+  const records = [
+    localReceipt(2,'2025-03-21T10:00','2025-03-21T11:00'),
+    localReceipt(3,'2025-03-21T07:00','2025-03-21T09:00'),
+    localReceipt(4,'2025-03-21T08:30','2025-03-21T09:30'),
+    { ...localReceipt(5,'2025-03-21T09:30','2025-03-21T10:00'), status:'pending' as const },
+    localReceipt(6,'2025-03-21T12:00','2025-03-21T13:00'),
+  ]
+  expect(compareShifts(shifts, records, afterShifts)[0]).toMatchObject({
+    arrivalMs:-60 * 60_000, departureMs:-60 * 60_000, coveredMs:150 * 60_000, plannedMs:240 * 60_000,
+  })
 })

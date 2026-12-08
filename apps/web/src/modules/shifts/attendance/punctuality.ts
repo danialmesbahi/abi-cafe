@@ -1,25 +1,53 @@
-import type { Span } from '../contract'
+import type { Shift } from '../contract'
 import { instant } from '../time'
 import type { Entry } from './contract'
 
-/** A completed attendance interval can cross a break. Associate its actual arrival only
- * with the first overlapping scheduled segment, and its departure only with the last. */
-export function compareShifts(segments: Span[], records: Entry[], asOf: number) {
+type Interval = { start: number; end: number }
+
+function fullyCovers(receipt: Interval, part: Interval) {
+  return receipt.start <= part.start && receipt.end >= part.end
+}
+
+export function compareShifts(shifts: Pick<Shift, 'id' | 'segments'>[], records: Entry[], asOf: number) {
   const sessions = records.filter(r => r.status === 'approved' && r.end)
     .map(r => ({ start: Date.parse(r.start), end: Date.parse(r.end!) }))
-  const planned = segments.map(span => ({ span, start: instant(span.start), end: instant(span.end) }))
+    .filter(s => s.start < s.end).sort((a, b) => a.start - b.start)
+  const planned = shifts.flatMap(({ id, segments }) => segments.map(span => ({
+    id, span, start: instant(span.start), end: instant(span.end),
+  })))
     .sort((a, b) => a.start - b.start)
-  const result = planned.map(({ span }) => ({ ...span, arrivalMs: null as number | null,
-    departureMs: null as number | null, attended: false, ended: instant(span.end) <= asOf }))
+  const result = planned.map(({ span, start, end }) => ({
+    ...span, arrivalMs: null as number | null, departureMs: null as number | null,
+    arrivalAmbiguous: false, departureAmbiguous: false, attended: false, ended: end <= asOf,
+    plannedMs: end - start, coveredMs: 0,
+  }))
+  const coveredUntil = planned.map(({ start }) => start)
   for (const session of sessions) {
     const matching = planned.flatMap((s, i) => s.start < session.end && session.start < s.end ? [i] : [])
     if (!matching.length) continue
-    for (const i of matching) result[i].attended = true
+    for (const i of matching) {
+      const start = Math.max(planned[i].start, session.start, coveredUntil[i])
+      const end = Math.min(planned[i].end, session.end)
+      // Sessions are ordered by start, so only their previously uncovered tail adds time.
+      result[i].coveredMs += Math.max(0, end - start)
+      result[i].attended = true
+      coveredUntil[i] = Math.max(coveredUntil[i], end)
+    }
+
     const first = matching[0], last = matching[matching.length - 1]
-    const arrival = session.start - planned[first].start
-    const departure = session.end - planned[last].end
-    result[first].arrivalMs = Math.min(result[first].arrivalMs ?? arrival, arrival)
-    result[last].departureMs = Math.max(result[last].departureMs ?? departure, departure)
+    const oneShift = matching.every(i => planned[i].id === planned[first].id)
+    const arrival = result[first], departure = result[last]
+    // For separate shifts, a partial touch alone cannot associate a punch with that shift.
+    if (oneShift || fullyCovers(session, planned[first])) {
+      const offset = session.start - planned[first].start
+      arrival.arrivalMs = Math.min(arrival.arrivalMs ?? offset, offset)
+      arrival.arrivalAmbiguous = false
+    } else if (arrival.arrivalMs === null) arrival.arrivalAmbiguous = true
+    if (oneShift || fullyCovers(session, planned[last])) {
+      const offset = session.end - planned[last].end
+      departure.departureMs = Math.max(departure.departureMs ?? offset, offset)
+      departure.departureAmbiguous = false
+    } else if (departure.departureMs === null) departure.departureAmbiguous = true
   }
   return result
 }
@@ -31,5 +59,6 @@ export function punctualityTotals(rows: ReturnType<typeof compareShifts>) {
     earlyOut: sum.earlyOut + Math.max(0, -(row.departureMs ?? 0)),
     lateOut: sum.lateOut + Math.max(0, row.departureMs ?? 0),
     withoutRecord: sum.withoutRecord + Number(row.ended && !row.attended),
-  }), { earlyIn: 0, lateIn: 0, earlyOut: 0, lateOut: 0, withoutRecord: 0 })
+    ambiguousSegments: sum.ambiguousSegments + Number(row.arrivalAmbiguous || row.departureAmbiguous),
+  }), { earlyIn: 0, lateIn: 0, earlyOut: 0, lateOut: 0, withoutRecord: 0, ambiguousSegments: 0 })
 }

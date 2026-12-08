@@ -374,6 +374,43 @@ test('split a part, copy across midnight, check the destination and scroll on th
   await expect(page.locator('[data-day-total]')).toContainText('۲ ساعت و ۱۹ دقیقه')
 })
 
+test('bar actions follow visible time and close when the bar scrolls out of view', async ({ page }) => {
+  await login(page, 'shift-planner')
+  const first = periodDays(tehranDate(new Date(process.env.ABI_SHIFT_EPOCH!)), 'week')[0]
+  await page.goto('/counter/shifts?day=' + first)
+  await selectMember(page, 'برنامه‌ریز آزمایشی')
+  const row = calendarRow(page, 'برنامه‌ریز آزمایشی')
+  const bar = calendarBars(row).first()
+  const timeline = page.getByRole('region', { name: 'جدول ساعت‌های کاری' })
+  const panel = barDetails(page)
+  const edit = panel.getByRole('button', { name: 'ویرایش شیفت', exact: true })
+  await page.setViewportSize({ width: 390, height: 850 })
+  await timeOnRow(row, 600)
+  await bar.press('Enter')
+  await expect(edit).toBeFocused()
+  // The action can scroll within its own card without revealing it through the timetable.
+  expect(await panel.evaluate(element => element.closest('[data-timeline-scroll]') === null)).toBe(true)
+  const scrollBefore = await timeline.evaluate(element => element.scrollLeft)
+  await edit.evaluate(element => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+  expect(await timeline.evaluate(element => element.scrollLeft)).toBe(scrollBefore)
+
+  await timeline.evaluate(element => { element.scrollLeft -= 24 })
+  await page.setViewportSize({ width: 365, height: 770 })
+  await expect(panel).toBeVisible()
+  await expect.poll(async () => {
+    const anchor = await bar.boundingBox()
+    const card = await panel.boundingBox()
+    if (!anchor || !card) return false
+    const gap = anchor.y >= card.y ? anchor.y - card.y - card.height : card.y - anchor.y - anchor.height
+    return gap >= 8 && gap <= 10 && card.x >= 7 && card.x + card.width <= 358
+  }).toBe(true)
+
+  await timeline.evaluate(element => { element.scrollLeft = 0 })
+  await expect(panel).toBeHidden()
+  await expect(bar).toHaveAttribute('aria-expanded', 'false')
+  await expect(timeline).toBeFocused()
+})
+
 test('pick a day, add a split shift, edit a listed time and read the same day as a member', async ({ page, browser, baseURL }, info) => {
   const member = await browser.newPage({ baseURL, viewport:page.viewportSize()!, locale:'fa-IR' })
   try {

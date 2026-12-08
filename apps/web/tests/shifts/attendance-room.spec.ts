@@ -498,3 +498,62 @@ test('a manager completes a missed overnight checkout without claiming a locatio
     await db.end()
   }
 })
+
+test('the report shows real overlap without inventing early departure for a separate shift', async ({ page }, info) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const current = toJalali(tehranDate())
+  const { jy, jm } = addMonths(current.jy, current.jm, -11 - ['320', '390', '1280'].indexOf(info.project.name))
+  const { start } = monthsRange(jy, jm)
+  const arrivalDay = moveDay(start, 2)
+  const departureDay = moveDay(arrivalDay, 1)
+  const iso = (time: string) => new Date(instant(time)).toISOString()
+  const shiftIds: number[] = []
+  let receiptId: number | undefined
+  try {
+    const { rows: [person] } = await db.query<{ id: number }>(
+      'SELECT id FROM users WHERE username = $1', ['shift-member'],
+    )
+    for (const [from, until] of [
+      [arrivalDay + 'T22:00', departureDay + 'T02:00'],
+      [departureDay + 'T02:15', departureDay + 'T06:00'],
+    ]) {
+      const { rows: [shift] } = await db.query<{ id: number }>(`
+        INSERT INTO staff_shifts (person_id, start, "end")
+        VALUES ($1, $2, $3) RETURNING id
+      `, [person.id, from, until])
+      shiftIds.push(shift.id)
+      await db.query(`
+        INSERT INTO staff_shifts_segments (_order, _parent_id, id, start, "end")
+        VALUES (1, $1, $2, $3, $4)
+      `, [shift.id, 'report-overlap-' + shift.id, from, until])
+    }
+    const { rows: [receipt] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_entries (person_id, revision, status, arrival, departure, start, "end")
+      VALUES ($1, 1, 'approved', 'inside', 'inside', $2, $3) RETURNING id
+    `, [person.id, iso(arrivalDay + 'T22:00'), iso(departureDay + 'T02:20')])
+    receiptId = receipt.id
+
+    await login(page, 'shift-keeper')
+    const query = new URLSearchParams({
+      view: 'month', person: String(person.id), month: jy + '-' + jm, through: departureDay,
+    })
+    await page.goto('/counter/shifts?' + query)
+    await expect(page.getByRole('region', { name: 'جمع کارکرد' })).toContainText('۴ ساعت و ۲۰ دقیقه')
+    const days = page.getByRole('region', { name: 'کارکرد روزها' })
+    await days.getByText('تأخیر، اضافه‌کاری و اختلاف ساعت‌ها', { exact: true }).click()
+    await expect(days.getByRole('button', { name: 'دیدن روزهای خروج زودتر', exact: true })).toContainText('بدون مقایسه')
+    await days.getByRole('button', { name: '۱ بازه نیازمند تطبیق ساعت شیفت', exact: true }).click()
+    await expect(days.getByRole('button', { name: /نمایش روزها: نیازمند تطبیق ساعت شیفت/ })).toBeVisible()
+    const affected = days.locator('details').filter({ has: page.getByText(dateLabel(departureDay), { exact: true }) })
+    await affected.locator(':scope > summary').click()
+    await expect(affected).toContainText('۰۲:۱۵ تا ۰۶:۰۰')
+    await expect(affected).toContainText('۵ دقیقه از ۳ ساعت و ۴۵ دقیقه')
+    await expect(affected).toContainText('تطبیق ساعت خروج با این شیفت نیاز به بررسی دارد.')
+    await expect(affected.getByRole('article')).toContainText('۰۲:۲۰')
+  } finally {
+    if (receiptId) await db.query('DELETE FROM attendance_entries WHERE id = $1', [receiptId])
+    if (shiftIds.length) await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds])
+    await db.end()
+  }
+})

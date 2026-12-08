@@ -257,6 +257,29 @@ it('marks a carry-in missing checkout as provisional without adding it to the ne
   expect(await outstanding(manager, 1, 'review', scope)).toMatchObject({ entries: [], total: 0 })
 })
 
+it('uses shifts after the report cutoff to disambiguate a receipt without changing reported work', async () => {
+  at('2025-03-24T08:00:00Z')
+  const owner = await member()
+  const first = { start: '2025-03-21T23:00', end: '2025-03-22T23:00' }
+  const following = { start: '2025-03-23T00:30', end: '2025-03-23T04:00' }
+  for (const span of [first, following]) {
+    await db.create({ collection: 'staff-shifts',
+      data: { person: owner.id, revision: 1, cancelled: false, ...span, segments: [span] } })
+  }
+  // 22:55 through 03:00 Tehran. Just five minutes overlap the visible shift.
+  await entry(owner, 'approved', '2025-03-22T19:25:00.000Z', '2025-03-22T23:30:00.000Z')
+  const { people: [report] } = await monthlyReport(manager, {
+    jy: 1404, jm: 1, personId: owner.id, through: '2025-03-21',
+  })
+  expect(report).toMatchObject({
+    workedMs: 0,
+    entries: [],
+    deviations: { earlyIn: 0, lateIn: 0, earlyOut: 0, lateOut: 0, withoutRecord: 0, ambiguousSegments: 1 },
+    daily: [{ day: '2025-03-21', shifts: [{ ...first, coveredMs: 5 * 60_000, arrivalAmbiguous: true,
+      arrivalMs: null, departureMs: null, attended: true }] }],
+  })
+})
+
 it('pages the filtered queue and keeps former coworkers available for historical review', async () => {
   const owner = await member()
   const other = await member()

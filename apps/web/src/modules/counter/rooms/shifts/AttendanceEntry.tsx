@@ -1,15 +1,17 @@
+import type { Ref } from 'react'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import c from '../../components/counter.module.css'
 import { at, elapsed, status, verdict } from './attendanceView'
 import s from './attendance.module.css'
 
-export function AttendanceEntry({ row, asOf, name, review, dayPortion }: {
+export function AttendanceEntry({ row, asOf, name, review, dayPortion, target }: {
   row: Entry
   asOf: number
   name?: string
   review?: (row: Entry) => void
   dayPortion?: number
+  target?: Ref<HTMLElement>
 }) {
   const state = attendanceRecordState(row, asOf)
   // Review history preserves the original punch. The stored verdict belongs to
@@ -20,7 +22,8 @@ export function AttendanceEntry({ row, asOf, name, review, dayPortion }: {
   const departureSource = departureChanged
     ? original.end ? 'ساعت اصلاح‌شده توسط مدیر' : 'خروج ثبت‌شده توسط مدیر'
     : row.departure ? verdict[row.departure] : 'وضعیت مکان نامشخص'
-  return <article className={s.record}>
+  return <article className={s.record} data-receipt-id={row.id} data-receipt-target={target ? '' : undefined}
+    ref={target} tabIndex={target ? -1 : undefined} aria-label={target ? 'رسید حضور • ' + at(row.start) : undefined}>
     <div className={s.line}>
       {name && <strong>{name}</strong>}
       <span className={s.badge} data-state={state === 'active' ? state : row.status}>

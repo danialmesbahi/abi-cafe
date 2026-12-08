@@ -17,20 +17,24 @@ export type AttendanceLinkOptions = {
   state?: AttendanceQueue
   scope?: QueueScope
   receiptDay?: string
+  receiptId?: number
 }
 
 export function attendanceMonthHref(
   current: Pick<URLSearchParams, 'get'>,
   month: AttendanceWindow,
   manager: boolean,
-  { tab = 'report', member, delta = 0, through = month.through, page = 1, state = 'review', scope = 'all', receiptDay }: AttendanceLinkOptions,
+  { tab = 'report', member, delta = 0, through = month.through, page = 1, state = 'review', scope = 'all', receiptDay, receiptId }: AttendanceLinkOptions,
 ) {
   const { jy, jm } = addMonths(month.jy, month.jm, delta)
   const query = new URLSearchParams({ view: 'month', month: jy + '-' + jm })
   if (manager && member !== undefined) query.set('person', String(member))
   if (!delta) query.set('through', through)
   if (tab !== 'report') query.set('section', tab)
-  if (tab === 'report' && receiptDay) query.set('receiptDay', receiptDay)
+  if (tab === 'report' && receiptDay) {
+    query.set('receiptDay', receiptDay)
+    if (receiptId !== undefined) query.set('receiptId', String(receiptId))
+  }
   if (tab === 'queue') {
     if (scope === 'report') query.set('queueScope', scope)
     if (state === 'active') query.set('queueState', state)
@@ -39,20 +43,30 @@ export function attendanceMonthHref(
   return shiftWorkspaceHref(carryCalendarContext(query, current, 'month', 'month'))
 }
 
+function attendanceReceiptDays(row: Pick<Entry, 'start' | 'end'>) {
+  const firstDay = tehranMinute(new Date(row.start)).slice(0, 10)
+  const lastDay = row.end ? tehranMinute(new Date(Date.parse(row.end) - 1)).slice(0, 10) : firstDay
+  return { firstDay, lastDay }
+}
+
+export function receiptFallsOnDay(row: Pick<Entry, 'start' | 'end'>, day: string) {
+  const { firstDay, lastDay } = attendanceReceiptDays(row)
+  return firstDay <= day && day <= lastDay
+}
+
 export function reviewedDayHref(
   current: Pick<URLSearchParams, 'get'>,
   row: Entry,
   today: string,
   report?: AttendanceWindow,
 ) {
-  const firstDay = tehranMinute(new Date(row.start)).slice(0, 10)
-  const lastDay = row.end ? tehranMinute(new Date(Date.parse(row.end) - 1)).slice(0, 10) : firstDay
+  const { firstDay, lastDay } = attendanceReceiptDays(row)
   if (report && firstDay <= report.through && lastDay >= report.start) {
     const receiptDay = firstDay < report.start ? report.start : firstDay
-    return attendanceMonthHref(current, report, true, { member: row.personId, receiptDay })
+    return attendanceMonthHref(current, report, true, { member: row.personId, receiptDay, receiptId: row.id })
   }
   const { jy, jm } = toJalali(firstDay)
   const { start, end } = monthsRange(jy, jm)
   const window = { jy, jm, start, end, through: end < today ? end : today }
-  return attendanceMonthHref(current, window, true, { member: row.personId, receiptDay: firstDay })
+  return attendanceMonthHref(current, window, true, { member: row.personId, receiptDay: firstDay, receiptId: row.id })
 }

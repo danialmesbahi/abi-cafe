@@ -28,6 +28,7 @@ export default async function ShiftPage({
     month?: string
     through?: string
     receiptDay?: string
+    receiptId?: string
     queue?: string
     queueState?: string
     queueScope?: string

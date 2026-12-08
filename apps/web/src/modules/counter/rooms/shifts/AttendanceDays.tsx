@@ -45,19 +45,22 @@ function deviation(value: number | null, onTime: string, early: string, late: st
   return elapsed(Math.abs(value)) + ' ' + (value < 0 ? early : late)
 }
 
-export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, review, insights }: {
+export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, receiptId, receiptFocus, review, insights }: {
   person: Person
   asOf: number
   filter: DayFilter
   setFilter: (filter: DayFilter) => void
   receiptDay?: string
+  receiptId?: number
+  receiptFocus: number
   review?: (row: Entry) => void
   insights: ReactNode
 }) {
   const receiptSummary = useRef<HTMLElement>(null)
-  useEffect(() => {
-    if (receiptDay) receiptSummary.current?.focus()
-  }, [receiptDay])
+  const receiptTarget = useRef<HTMLElement>(null)
+  const handledReceipt = useRef<{ key: string; day: string; exact: boolean } | null>(null)
+  const receiptDayKey = receiptDay ? [person.id, receiptDay].join('/') : ''
+  const receiptKey = receiptDayKey ? [receiptDayKey, receiptId, receiptFocus].join('/') : ''
   const visibleDays = [...person.daily].reverse().flatMap(day => {
     const start = instant(day.day + 'T00:00')
     const end = instant(moveDay(day.day, 1) + 'T00:00')
@@ -65,6 +68,22 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
       Date.parse(entry.start) < end && (entry.end ? Date.parse(entry.end) > start : Date.parse(entry.start) >= start))
     return matches(filter, day, rows) ? [{ day, rows, start, end }] : []
   })
+  const targetDayVisible = visibleDays.some(({ day }) => day.day === receiptDay)
+  useEffect(() => {
+    if (!receiptKey) { handledReceipt.current = null; return }
+    const summary = receiptSummary.current
+    const handled = handledReceipt.current
+    if (!targetDayVisible || !summary || handled?.key === receiptKey) return
+    // A save can move the receipt out of this report. The new success link owns focus.
+    if (!receiptId && handled?.day === receiptDayKey && handled.exact) return
+    const day = summary.closest<HTMLDetailsElement>('details')
+    if (day) day.open = true
+    const exact = receiptTarget.current
+    const target = exact ?? summary
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' })
+    handledReceipt.current = { key: receiptKey, day: receiptDayKey, exact: !!exact }
+  }, [receiptDayKey, receiptId, receiptKey, targetDayVisible])
   return <section className={s.breakdown} aria-labelledby="work-days">
     <header className={s.panelHead}>
       <div>
@@ -129,7 +148,8 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
             const dayPortion = row.status === 'approved' && (arrival < start || departure > end)
               ? Math.min(departure, end) - Math.max(arrival, start)
               : undefined
-            return <AttendanceEntry key={row.id} row={row} asOf={asOf} review={review} dayPortion={dayPortion} />
+            return <AttendanceEntry key={row.id} row={row} asOf={asOf} review={review} dayPortion={dayPortion}
+              target={selected && row.id === receiptId ? receiptTarget : undefined} />
           })
             : <p className={s.muted}>برای {dayLabel(day.day)} رسید حضور ثبت نشده است.</p>}
         </div>

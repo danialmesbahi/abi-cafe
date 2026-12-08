@@ -1,12 +1,14 @@
 import { monthBalance, dayLabel } from '@/modules/counter/rooms/shifts/attendanceView'
 import { cashierDisplayDeadline } from '@/modules/counter/rooms/shifts/cashierTiming'
+import { receiptFallsOnDay, reviewedDayHref } from '@/modules/counter/rooms/shifts/attendanceRoute'
+import { monthsRange } from '@/lib/jalali'
 import { describe, expect, it } from 'vitest'
 import { checkedFence, locate } from '@/modules/shifts/attendance/location'
 import { compareShifts, punctualityTotals } from '@/modules/shifts/attendance/punctuality'
 import { monthWindow, summarize } from '@/modules/shifts/attendance/report'
 import { attendanceRecordState, OVERDUE_MS } from '@/modules/shifts/attendance/recordState'
 import type { DutyPlan, Entry } from '@/modules/shifts/attendance/contract'
-import { instant } from '@/modules/shifts/time'
+import { instant, moveDay } from '@/modules/shifts/time'
 
 const site = { latitude: 0, longitude: 0, radius: 50 }
 it('subtracts the cashier round trip from server validity even when browser clocks have a different origin', () => {
@@ -35,6 +37,35 @@ describe('one-shot attendance location', () => {
 const row = (id: number, start: string, end: string | null, status: Entry['status'] = 'approved'): Entry => ({
   id, start, end, status, arrival: 'inside', departure: end ? 'inside' : null, history: [], personId: 1, revision: 1,
 })
+
+it('targets the exact corrected receipt inside the current report when it overlaps the first day', () => {
+  const window = { jy: 1404, jm: 1, ...monthsRange(1404, 1), through: '2025-03-22' }
+  const overnight = row(61, '2025-03-20T20:00:00Z', '2025-03-20T21:00:00Z')
+  const context = new URLSearchParams({ day: '2025-03-25', calendarPerson: '8', section: 'queue' })
+  const href = new URL(reviewedDayHref(context, overnight, '2025-03-25', window), 'http://test.local')
+  expect(href.pathname).toBe('/counter/shifts')
+  expect(Object.fromEntries(href.searchParams)).toEqual({
+    view: 'month', month: '1404-1', person: '1', through: '2025-03-22', receiptDay: '2025-03-21', receiptId: '61',
+    day: '2025-03-25', calendarPerson: '8',
+  })
+  expect(receiptFallsOnDay(overnight, '2025-03-21')).toBe(true)
+  expect(receiptFallsOnDay({ ...overnight, end: '2025-03-20T20:30:00Z' }, '2025-03-21')).toBe(false)
+  expect(receiptFallsOnDay(row(62, overnight.start, null, 'open'), '2025-03-20')).toBe(true)
+})
+
+it('links to the new receipt month when a correction leaves the open report', () => {
+  const { start, end } = monthsRange(1404, 2)
+  const correction = row(72, new Date(instant(start + 'T09:20')).toISOString(), new Date(instant(start + 'T11:40')).toISOString())
+  const prior = monthsRange(1404, 1)
+  const today = moveDay(start, 5)
+  expect(today < end).toBe(true)
+  const href = new URL(reviewedDayHref(new URLSearchParams(), correction, today,
+    { jy: 1404, jm: 1, ...prior, through: prior.end }), 'http://test.local')
+  expect(Object.fromEntries(href.searchParams)).toEqual({
+    view: 'month', month: '1404-2', person: '1', through: today, receiptDay: start, receiptId: '72',
+  })
+})
+
 const plan: DutyPlan = { personId: 1, effective: '2025-03-21', weekdays: [0], dailyMinutes: 60 }
 it('splits at Tehran midnight, leap Esfand, Nowruz; counts off-day work and caps a current month', () => {
   const nowruz = '2025-03-21' // Friday, Farvardin 1

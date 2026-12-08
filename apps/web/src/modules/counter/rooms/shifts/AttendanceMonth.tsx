@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { jalaliDayMonth, JALALI_MONTHS } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { moveDay } from '@/modules/shifts/time'
@@ -12,7 +12,7 @@ import c from '../../components/counter.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
-import { attendanceMonthHref, type AttendanceLinkOptions, type AttendanceSection, type AttendanceWindow } from './attendanceRoute'
+import { attendanceMonthHref, reviewedDayHref, type AttendanceLinkOptions, type AttendanceSection, type AttendanceWindow } from './attendanceRoute'
 import { ShiftChevron } from './ShiftChevron'
 import { elapsed, monthBalance, type BalanceSummary, type Clock, type Person, type Plans } from './attendanceView'
 import { duration } from './timelineLogic'
@@ -28,16 +28,22 @@ type Props = {
   setupLocation: boolean
   asOf: number
   receiptDay?: string
+  receiptId?: number
   section: Exclude<AttendanceSection, 'queue'>
 }
 
-export function AttendanceMonth({ today, clock, person, people, plans, month, asOf, receiptDay, section, setupLocation }: Props) {
+export function AttendanceMonth({ today, clock, person, people, plans, month, asOf, receiptDay, receiptId, section, setupLocation }: Props) {
   const router = useRouter()
   const currentQuery = useSearchParams()
   const [editor, setEditor] = useState<Editor | null>(() => setupLocation ? { kind: 'fence', site: clock.site } : null)
   const [dayFilter, setDayFilter] = useState<DayFilter>('activity')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<{ message: string; href?: string }>()
+  const noticeHref = notice?.href
+  const [receiptFocus, setReceiptFocus] = useState(0)
   const [refreshing, startRefresh] = useTransition()
+  const noticeLink = useRef<HTMLAnchorElement>(null)
+  const focusNotice = useRef(false)
+  const requestedReceiptId = currentQuery.get('receiptId')
   const manage = clock.canManage && !clock.readOnly && !refreshing
   const shortDate = (day: string) => toFaDigits(jalaliDayMonth(day))
   const monthName = JALALI_MONTHS[month.jm - 1] + ' ' + toFaDigits(month.jy)
@@ -47,6 +53,19 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
   const dateOptions = Array.from({ length: 31 }, (_, index) => moveDay(month.start, index))
     .filter(day => day <= month.end && day <= today)
     .map(day => ({ k: day, label: shortDate(day) }))
+
+  useEffect(() => {
+    if (receiptDay) setDayFilter('activity')
+  }, [person.id, receiptDay, requestedReceiptId])
+
+  useEffect(() => {
+    const link = noticeLink.current
+    if (editor || refreshing || !focusNotice.current || !link) return
+    focusNotice.current = false
+    link.focus({ preventScroll: true })
+    link.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [editor, notice, refreshing])
+
   function href(options: AttendanceLinkOptions = {}) {
     return attendanceMonthHref(currentQuery, month, clock.canManage, { tab: section, member: person.id, ...options })
   }
@@ -98,7 +117,16 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
   return <div className={s.room}>
     <AttendanceSections section={section} manager={clock.canManage} href={tab => href({ tab })} />
 
-    {notice && <p className={s.notice} role="status">{notice}</p>}
+    {notice && (noticeHref ? <div className={s.queueNotice + ' ' + s.receiptCue}>
+      <p className={s.notice} role="status">{notice.message}</p>
+      <Link ref={noticeLink} className={c.cBtn} href={noticeHref} scroll={false} onNavigate={event => {
+        setDayFilter('activity')
+        const destination = new URL(noticeHref, window.location.href)
+        if (destination.searchParams.get('receiptId') === String(receiptId) && destination.searchParams.get('receiptDay') === receiptDay)
+          setReceiptFocus(value => value + 1)
+        if (destination.href === window.location.href) event.preventDefault()
+      }}>دیدن رسید در کارکرد روز</Link>
+    </div> : <p className={s.notice} role="status">{notice.message}</p>)}
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
 
     {section === 'report' && <>
@@ -150,7 +178,8 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
         </details>
       </section>
 
-      <AttendanceDays person={person} asOf={asOf} filter={dayFilter} setFilter={setDayFilter} receiptDay={receiptDay} review={manage ? review : undefined} insights={
+      <AttendanceDays person={person} asOf={asOf} filter={dayFilter} setFilter={setDayFilter} receiptDay={receiptDay} receiptId={receiptId}
+        receiptFocus={receiptFocus} review={manage ? review : undefined} insights={
         <details className={s.disclosure}>
           <summary>تأخیر، اضافه‌کاری و اختلاف ساعت‌ها</summary>
           <div className={s.insights}>
@@ -207,8 +236,9 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
     </section>}
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)}
-      saved={message => {
-        setNotice(message)
+      saved={(message, receipt) => {
+        setNotice({ message, href: receipt ? reviewedDayHref(currentQuery, receipt, today, month) : undefined })
+        focusNotice.current = !!receipt
         setEditor(null)
         startRefresh(() => router.refresh())
       }} />}

@@ -6,7 +6,7 @@ import { requireShiftRoom } from './data'
 import { AttendanceClock } from './AttendanceClock'
 import { AttendanceMonth } from './AttendanceMonth'
 import { AttendanceQueue } from './AttendanceQueue'
-import { attendanceMonthHref, type QueueScope } from './attendanceRoute'
+import { attendanceMonthHref, receiptFallsOnDay, type QueueScope } from './attendanceRoute'
 
 type Params = {
   setup?: string
@@ -14,6 +14,7 @@ type Params = {
   person?: string
   through?: string
   receiptDay?: string
+  receiptId?: string
   queue?: string
   queueState?: string
   queueScope?: string
@@ -78,11 +79,16 @@ export async function AttendanceDesk({
   const section = params.section === 'team' && clock.canManage ? 'team' : 'report'
   const report = await monthlyReport(staff, { jy, jm, through })
   const person = selectedPerson(report.people, requestedPerson, staff.id)
-  const receiptDay = validDay(params.receiptDay) && params.receiptDay >= start && params.receiptDay <= through ? params.receiptDay : undefined
+  const receiptDay = section === 'report' && validDay(params.receiptDay) && params.receiptDay >= start && params.receiptDay <= report.through
+    ? params.receiptDay : undefined
+  const idParam = typeof params.receiptId === 'string' && /^[1-9]\d*$/.test(params.receiptId) ? Number(params.receiptId) : undefined
+  const requestedReceipt = receiptDay && Number.isSafeInteger(idParam) ? idParam : undefined
+  const receiptId = receiptDay && requestedReceipt !== undefined && person.entries.some(entry =>
+    entry.id === requestedReceipt && receiptFallsOnDay(entry, receiptDay)) ? requestedReceipt : undefined
   const plans = section === 'report' ? await planHistory(staff, person.id) : []
   return (
     <AttendanceMonth
-      key={[jy, jm, person.id, receiptDay].join('/')}
+      key={[jy, jm, person.id, receiptDay, requestedReceipt].join('/')}
       section={section}
       today={today}
       clock={clock}
@@ -104,6 +110,7 @@ export async function AttendanceDesk({
       plans={plans}
       asOf={report.asOf}
       receiptDay={receiptDay}
+      receiptId={receiptId}
       setupLocation={params.setup === 'location' && clock.canManage && !clock.readOnly}
     />
   )

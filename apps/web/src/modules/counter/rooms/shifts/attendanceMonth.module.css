@@ -260,6 +260,16 @@
   background: var(--c-panel);
 }
 .queueNotice a { text-decoration: none; }
+.receiptCue a { scroll-margin-block-start: .5rem; }
+.dayBody > [data-receipt-target] {
+  margin-block: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--lit-sky);
+  border-radius: 10px;
+  background: var(--c-item);
+  scroll-margin-block-start: .5rem;
+}
+.dayBody > [data-receipt-target]:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 2px; }
 
 @media (max-width: 520px) {
   .sections { gap: .2rem .35rem; }

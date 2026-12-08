@@ -401,7 +401,7 @@ test('a review from a colleague report keeps the person and cutoff until the man
     const days = page.getByRole('region', { name:'کارکرد روزها' })
     const receiptDay = days.locator('details[open]').filter({ hasText:'۲۳:۴۰' })
     const receipt = receiptDay.getByRole('article')
-    await expect(receiptDay.locator(':scope > summary')).toBeFocused()
+    await expect(receipt).toBeFocused()
     await expect(receipt).toContainText('سهم این روز از نوبت شبانه ۴۰ دقیقه')
     const confirmed = receipt.locator('dl[aria-label="ساعت‌های نوبت"]')
     const departure = confirmed.locator('div').filter({ has: page.getByText('خروج', { exact: true }) })
@@ -429,6 +429,104 @@ test('a review from a colleague report keeps the person and cutoff until the man
     await expect(exactMidnightDay.getByRole('article')).not.toContainText('سهم این روز از نوبت شبانه')
   } finally {
     await member.close()
+    if (ids.length) await db.query('DELETE FROM attendance_entries WHERE id = ANY($1::int[])', [ids])
+    await db.end()
+  }
+})
+
+test('a correction from the monthly report opens the exact receipt in its new month', async ({ page }, info) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const ids: number[] = []
+  const current = toJalali(tehranDate())
+  const viewport = ['320', '390', '1280'].indexOf(info.project.name)
+  const { jy, jm } = addMonths(current.jy, current.jm, -16 - viewport * 2)
+  const { end: cutoff } = monthsRange(jy, jm)
+  const target = moveDay(cutoff, 1)
+  const next = toJalali(target)
+  const iso = (time: string) => new Date(instant(time)).toISOString()
+  const reason = 'تاریخ و ساعت نوبت با دفتر صندوق تطبیق داده شد'
+  const exact = (name: string) => ({ name, exact: true })
+
+  try {
+    const { rows: people } = await db.query<{ id: number; name: string; username: string }>(
+      'SELECT id, name, username FROM users WHERE username IN ($1, $2)', ['shift-member', 'shift-keeper'],
+    )
+    const person = people.find(user => user.username === 'shift-member')!
+    const manager = people.find(user => user.username === 'shift-keeper')!
+    const original = { start: iso(cutoff + 'T09:10'), end: iso(cutoff + 'T10:35') }
+    const history = [{ byId: manager.id, byName: manager.name, at: iso(target + 'T12:00'),
+      reason: 'بررسی اولیه رسید', before: { ...original, status: 'pending' }, after: { ...original, status: 'approved' } }]
+    for (const [start, end, audit] of [
+      [original.start, original.end, JSON.stringify(history)],
+      [iso(target + 'T06:10'), iso(target + 'T07:05'), null],
+    ] as const) {
+      const { rows: [row] } = await db.query<{ id: number }>(`
+        INSERT INTO attendance_entries (person_id, revision, status, arrival, departure, start, "end", history)
+        VALUES ($1, $2, 'approved', 'inside', 'inside', $3, $4, $5::jsonb) RETURNING id
+      `, [person.id, audit ? 2 : 1, start, end, audit])
+      ids.push(row.id)
+    }
+
+    await login(page, 'shift-keeper')
+    const month = jy + '-' + jm
+    const query = new URLSearchParams({ view: 'month', month, through: cutoff, person: String(person.id),
+      receiptDay: cutoff, receiptId: String(ids[0]) })
+    await page.goto('/counter/shifts?' + query)
+    const report = page.getByRole('region', exact('جمع کارکرد'))
+    await expect(report.getByRole('heading', exact(person.name))).toBeVisible()
+    const days = page.getByRole('region', exact('کارکرد روزها'))
+    const sourceDay = days.locator('details[open]').filter({ has: page.getByText(dateLabel(cutoff), { exact: true }) })
+    const sourceReceipt = sourceDay.locator('article[data-receipt-id="' + ids[0] + '"]')
+    await expect(sourceReceipt).toBeFocused()
+    await expect(sourceReceipt).toContainText('۰۹:۱۰')
+    await sourceReceipt.getByRole('button', exact('اصلاح تصمیم')).click()
+    const review = page.getByRole('dialog', exact('بررسی نوبت ' + person.name))
+    for (const label of ['ورود', 'خروج']) {
+      const pickDay = 'انتخاب روز ' + label
+      const trigger = review.getByRole('button', exact(pickDay))
+      await trigger.click()
+      const picker = page.getByRole('dialog', exact(pickDay))
+      await picker.getByRole('button', exact('ماه بعد')).click()
+      await picker.locator('[data-date="' + target + '"]').click()
+      await expect(trigger).toHaveAttribute('data-selected-date', target)
+    }
+    await review.getByLabel('ساعت ورود', { exact: true }).fill('۰۹:۲۰')
+    await review.getByLabel('ساعت خروج', { exact: true }).fill('۱۱:۴۰')
+    await review.getByLabel('دلیل تصمیم').fill(reason)
+    await review.getByRole('button', exact('ثبت تصمیم')).click()
+    await expect(review).toBeHidden()
+    await expect(sourceReceipt).toHaveCount(0)
+
+    const link = page.getByRole('link', exact('دیدن رسید در کارکرد روز'))
+    await expect(link).toBeVisible()
+    await expect(link).toBeFocused()
+    await expect(page).toHaveURL(url => url.searchParams.get('person') === String(person.id) &&
+      url.searchParams.get('month') === month && url.searchParams.get('through') === cutoff &&
+      url.searchParams.get('receiptDay') === cutoff && url.searchParams.get('receiptId') === String(ids[0]) &&
+      !url.searchParams.has('section'))
+    await link.click()
+
+    await expect(page).toHaveURL(url => url.searchParams.get('person') === String(person.id) &&
+      url.searchParams.get('month') === next.jy + '-' + next.jm && url.searchParams.get('receiptDay') === target &&
+      url.searchParams.get('receiptId') === String(ids[0]) && !url.searchParams.has('section'))
+    await expect(report.getByRole('heading', exact(person.name))).toBeVisible()
+    const targetDay = days.locator('details[open]').filter({ has: page.getByText(dateLabel(target), { exact: true }) })
+    const receipts = targetDay.getByRole('article')
+    await expect(receipts).toHaveCount(2)
+    const neighbor = receipts.first()
+    const corrected = targetDay.locator('article[data-receipt-id="' + ids[0] + '"]')
+    await expect(neighbor).toHaveAttribute('data-receipt-id', String(ids[1]))
+    await expect(neighbor).toContainText('۰۶:۱۰')
+    await expect(neighbor).not.toBeFocused()
+    await expect(targetDay.locator('article[data-receipt-target]')).toHaveAttribute('data-receipt-id', String(ids[0]))
+    await expect(corrected).toBeFocused()
+    const correctedTimes = corrected.locator('dl[aria-label="ساعت‌های نوبت"]')
+    await expect(correctedTimes).toContainText('۰۹:۲۰')
+    await expect(correctedTimes).toContainText('۱۱:۴۰')
+    await corrected.getByText('سابقه بررسی مدیر', { exact: true }).click()
+    await expect(corrected.getByText(reason, { exact: true })).toBeVisible()
+  } finally {
     if (ids.length) await db.query('DELETE FROM attendance_entries WHERE id = ANY($1::int[])', [ids])
     await db.end()
   }

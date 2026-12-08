@@ -16,6 +16,30 @@
 .form .check, .days label { display: flex; align-items: center; gap: .3rem; min-block-size: 44px; }
 .form [role=alert] { color: var(--red-lit); }
 .form small { color: var(--c-text-2); }
+.reviewTimes, .reviewEndpoint { display: grid; align-content: start; gap: .45rem; min-inline-size: 0; }
+.reviewTimes { gap: .65rem; }
+.reviewEndpoints { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .55rem; }
+.reviewEndpoint {
+  padding: .65rem;
+  border: 1px solid var(--c-item-edge);
+  border-radius: 12px;
+  background: var(--c-item);
+}
+.reviewEndpoint button { min-block-size: 44px; min-inline-size: 0; white-space: normal; }
+.reviewDayChoice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+.reviewDayChoice button[aria-pressed='true'] { border-color: var(--lit-sky); background: var(--night-up); color: var(--lit-sky); }
+.reviewSummary {
+  min-inline-size: 0;
+  padding: .45rem .65rem;
+  border-inline-start: 2px solid var(--lit-sky);
+  border-radius: 8px;
+  background: var(--c-item);
+  font-size: .88rem;
+  line-height: 1.65;
+}
+.reviewSummary:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 2px; }
+.reviewSummary p { margin: 0; }
+.reviewTimeError { color: var(--red-lit); }
 .warn { color: var(--lit-saffron); }
 .record { border-block-start: 1px solid var(--c-hair); margin-block-start: .35rem; padding-block-start: .65rem; }
 .record p { color: var(--c-text-2); font-size: .86rem; }

@@ -291,6 +291,11 @@ test('the monthly team report opens the selected colleague and keeps the queue s
   await expect(page.getByRole('region',{name:'جمع کارکرد'})).toContainText('۸ ساعت و ۳۰ دقیقه')
   await page.getByText('تأخیر، اضافه‌کاری و اختلاف ساعت‌ها', { exact: true }).click()
   await expect(page.getByText('جمع کسری کار روزها')).toBeVisible()
+  await expect(page.getByText('جمع اختلاف روزها موقت است و با پایان روز یا تکمیل نوبت‌ها می‌تواند تغییر کند.')).toBeVisible()
+  const currentDay = page.getByRole('region', { name: 'کارکرد روزها' }).locator('details')
+    .filter({ has: page.getByText(dateLabel(tehranDate()), { exact: true }) })
+  await currentDay.locator(':scope > summary').click()
+  await expect(currentDay.getByText(/اختلاف موقت/)).toBeVisible()
   await menu.getByRole('link',{name:'بررسی نوبت‌های حضور'}).click()
   await expect(page.getByRole('heading',{name:'بررسی نوبت‌های حضور'})).toBeVisible()
   await expect(page.getByRole('group', {name:'محدوده نوبت‌ها'})).toContainText('همه ماه‌ها')
@@ -382,7 +387,8 @@ test('a review from a colleague report keeps the person and cutoff until the man
 
     await rows.first().getByRole('button', { name:'بررسی نوبت', exact:true }).click()
     const review = page.getByRole('dialog')
-    await review.getByLabel('دلیل تصمیم').fill('ساعت‌ها با رسید صندوق تطبیق داده شد')
+    await review.getByLabel('ساعت خروج', { exact: true }).fill('۰۰۴۰')
+    await review.getByLabel('دلیل تصمیم').fill('ساعت خروج با رسید صندوق تطبیق داده شد')
     await review.getByRole('button', { name:'ثبت تصمیم' }).click()
     await expect(review).toBeHidden()
     await expect(queue.getByText('در این بازه نوبتی برای بررسی نیست.')).toBeVisible()
@@ -396,10 +402,19 @@ test('a review from a colleague report keeps the person and cutoff until the man
     const receiptDay = days.locator('details[open]').filter({ hasText:'۲۳:۴۰' })
     const receipt = receiptDay.getByRole('article')
     await expect(receiptDay.locator(':scope > summary')).toBeFocused()
-    await expect(receipt).toContainText('سهم این روز از نوبت شبانه ۳۰ دقیقه')
+    await expect(receipt).toContainText('سهم این روز از نوبت شبانه ۴۰ دقیقه')
+    const confirmed = receipt.locator('dl[aria-label="ساعت‌های نوبت"]')
+    const departure = confirmed.locator('div').filter({ has: page.getByText('خروج', { exact: true }) })
+    await expect(departure).toContainText('۰۰:۴۰')
+    await expect(departure).toContainText('ساعت اصلاح‌شده توسط مدیر')
+    await expect(departure.getByText('بیرون محدوده', { exact: true })).toHaveCount(0)
+    await expect(confirmed).toContainText('داخل محدوده')
     await receipt.getByText('سابقه بررسی مدیر').click()
-    await expect(receipt).toContainText('ساعت‌ها با رسید صندوق تطبیق داده شد')
-    await expect(report).toContainText('۳۰ دقیقه')
+    const original = receipt.getByRole('group', { name: 'ثبت اولیه', exact: true })
+    await expect(original).toContainText('۰۰:۳۰')
+    await expect(original).toContainText('بیرون محدوده')
+    await expect(receipt).toContainText('ساعت خروج با رسید صندوق تطبیق داده شد')
+    await expect(report).toContainText('۴۰ دقیقه')
 
     await report.getByRole('link', { name:'ماه قبل' }).click()
     const previousLabel = dateLabel(previous)
@@ -415,6 +430,71 @@ test('a review from a colleague report keeps the person and cutoff until the man
   } finally {
     await member.close()
     if (ids.length) await db.query('DELETE FROM attendance_entries WHERE id = ANY($1::int[])', [ids])
+    await db.end()
+  }
+})
+
+test('a manager completes a missed overnight checkout without claiming a location check', async ({ page }, info) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const current = toJalali(tehranDate())
+  const { jy, jm } = addMonths(current.jy, current.jm, -7 - ['320', '390', '1280'].indexOf(info.project.name))
+  const { start } = monthsRange(jy, jm)
+  const arrivalDay = moveDay(start, 2)
+  const departureDay = moveDay(arrivalDay, 1)
+  const punched = new Date(instant(arrivalDay + 'T22:00') + 12_000).toISOString()
+  const end = new Date(instant(departureDay + 'T06:00')).toISOString()
+  let id: number | undefined
+  try {
+    const { rows: [person] } = await db.query<{ id: number }>(
+      'SELECT id FROM users WHERE username = $1', ['shift-member'],
+    )
+    const { rows: [row] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_entries (person_id, revision, status, arrival, start)
+      VALUES ($1, 1, 'pending', 'inside', $2) RETURNING id
+    `, [person.id, punched])
+    id = row.id
+    await login(page, 'shift-keeper')
+    const query = new URLSearchParams({
+      view: 'month', section: 'queue', queueScope: 'report', person: String(person.id),
+      month: jy + '-' + jm, through: departureDay,
+    })
+    await page.goto('/counter/shifts?' + query)
+    const queue = page.getByRole('region', { name: 'بررسی نوبت‌های حضور' })
+    const pending = queue.getByRole('article').filter({ hasText: '۲۲:۰۰' })
+    await pending.getByRole('button', { name: 'بررسی نوبت', exact: true }).click()
+    const review = page.getByRole('dialog', { name: /بررسی نوبت/ })
+    const exitDay = review.getByRole('group', { name: 'روز خروج', exact: true })
+    const checkout = review.getByLabel('ساعت خروج', { exact: true })
+    const tomorrow = exitDay.getByRole('button', { name: 'روز بعد', exact: true })
+    await checkout.fill('۶')
+    await expect(tomorrow).toHaveAttribute('aria-pressed', 'true')
+    await expect(review).toContainText('مدت نوبت')
+    await expect(review).toContainText('۸ ساعت')
+    await exitDay.getByRole('button', { name: 'همان روز', exact: true }).click()
+    await review.getByLabel('دلیل تصمیم').fill('خروج شبانه با دفتر صندوق بررسی شد')
+    const save = review.getByRole('button', { name: 'ثبت تصمیم', exact: true })
+    await expect(save).toBeDisabled()
+    await tomorrow.click()
+    await save.click()
+    await expect(review).toBeHidden()
+    await queue.getByRole('link', { name: 'دیدن رسید در کارکرد روز' }).click()
+    const receipt = page.getByRole('region', { name: 'کارکرد روزها' }).locator('details[open]').getByRole('article')
+    await expect(receipt).toContainText('۰۶:۰۰')
+    await expect(receipt).toContainText('خروج ثبت‌شده توسط مدیر')
+    await expect(receipt).toContainText('سهم این روز از نوبت شبانه ۲ ساعت')
+    await receipt.getByText('سابقه بررسی مدیر').click()
+    const original = receipt.getByRole('group', { name: 'ثبت اولیه', exact: true })
+    await expect(original).toContainText('ثبت نشده')
+    await expect(original).toContainText('داخل محدوده')
+    const { rows: [saved] } = await db.query<{ start: Date; end: Date; departure: string | null }>(
+      'SELECT start, "end", departure FROM attendance_entries WHERE id = $1', [id],
+    )
+    expect(saved.start.toISOString()).toBe(punched)
+    expect(saved.end.toISOString()).toBe(end)
+    expect(saved.departure).toBeNull()
+  } finally {
+    if (id) await db.query('DELETE FROM attendance_entries WHERE id = $1', [id])
     await db.end()
   }
 })

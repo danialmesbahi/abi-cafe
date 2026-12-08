@@ -42,6 +42,7 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
   const shortDate = (day: string) => toFaDigits(jalaliDayMonth(day))
   const monthName = JALALI_MONTHS[month.jm - 1] + ' ' + toFaDigits(month.jy)
   const hasDuty = person.balanceMs !== null
+  const provisionalDuty = person.daily.some(day => day.targetMinutes !== null && day.provisional)
   const headline = monthBalance(person, month, today)
   const dateOptions = Array.from({ length: 31 }, (_, index) => moveDay(month.start, index))
     .filter(day => day <= month.end && day <= today)
@@ -153,10 +154,13 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
         <details className={s.disclosure}>
           <summary>تأخیر، اضافه‌کاری و اختلاف ساعت‌ها</summary>
           <div className={s.insights}>
-            {hasDuty && <dl className={s.dailyTotals}>
-              <div><dt>جمع اضافه‌کاری روزها</dt><dd>{elapsed(person.overtimeMs)}</dd></div>
-              <div><dt>جمع کسری کار روزها</dt><dd>{elapsed(person.shortageMs)}</dd></div>
-            </dl>}
+            {hasDuty && <>
+              {provisionalDuty && <p className={s.muted}>جمع اختلاف روزها موقت است و با پایان روز یا تکمیل نوبت‌ها می‌تواند تغییر کند.</p>}
+              <dl className={s.dailyTotals}>
+                <div><dt>جمع اضافه‌کاری روزها</dt><dd>{elapsed(person.overtimeMs)}</dd></div>
+                <div><dt>جمع کسری کار روزها</dt><dd>{elapsed(person.shortageMs)}</dd></div>
+              </dl>
+            </>}
             <div className={s.deviations}>
               {deviations.map(({ filter, label, time }) => <button key={filter} type="button"
                 aria-label={'دیدن روزهای ' + label} onClick={() => setDayFilter(filter)}>
@@ -189,7 +193,8 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
               <strong>{member.name}</strong>
               <span className={s.dayTime}><small>ساعت کارِ تأییدشده</small><b>{elapsed(member.workedMs)}</b></span>
               <span className={s.dayTime}><small>ساعت کاری مورد انتظار</small><b>{member.balanceMs === null ? 'تعیین نشده' : duration(member.targetMinutes)}</b></span>
-              <small className={s.teamBalance}>{member.balanceMs === null ? 'اختلاف ساعت‌ها هنوز مشخص نیست' : memberBalance.amount}</small>
+              <small className={s.teamBalance}>{member.balanceMs === null ? 'اختلاف ساعت‌ها هنوز مشخص نیست'
+                : (member.hasProvisionalDays ? 'موقت • ' : '') + memberBalance.amount}</small>
               <ShiftChevron direction="next" />
             </Link>
           })}

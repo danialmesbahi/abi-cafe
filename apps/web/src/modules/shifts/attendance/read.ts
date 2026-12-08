@@ -8,7 +8,7 @@ import { counterModeNow } from '@/modules/engine/state'
 import { checkedId, inSchedule, inWindow, liveShifts, shiftView, type ScheduleStore } from '../store'
 import type { AttendanceQueueScope, MonthInput } from './contract'
 import { entryView, getSite, lastEntry, managesAttendance, planView } from './records'
-import { OVERDUE_MS, overdue, type AttendanceQueue } from './recordState'
+import { MAX_APPROVED_ATTENDANCE_MS, OVERDUE_MS, overdue, type AttendanceQueue } from './recordState'
 import { monthWindow, summarize } from './report'
 
 async function attendanceRoster({ payload, options }: ScheduleStore, personId?: number) {
@@ -24,10 +24,13 @@ export function attendancePeople(staff: Staff) {
   return inSchedule(staff, false, null, store => attendanceRoster(store))
 }
 
-function attendanceWindowWhere(first: string, last: string): Where {
+function attendanceWindowWhere(first: string, last: string, carryFrom?: string): Where {
   // Closed work is attributed to each day it overlaps; an unresolved arrival has only its arrival day.
   return { and: [{ start: { less_than: last } }, { or: [
     { end: { greater_than: first } }, { and: [{ end: { exists: false } }, { start: { greater_than_equal: first } }] },
+    // Reports can flag days a carry-in correction might affect without counting it as a new receipt.
+    ...(carryFrom ? [{ and: [{ end: { exists: false } }, { status: { in: ['open', 'pending'] } },
+      { start: { greater_than: carryFrom } }, { start: { less_than: first } }] }] : []),
   ] }] }
 }
 
@@ -45,19 +48,22 @@ export async function clockState(staff: Staff) {
 }
 
 export async function monthlyReport(staff: Staff, input: MonthInput) {
-  const window = monthWindow(input, tehranDate())
   const asOf = Date.now()
+  const window = monthWindow(input, tehranDate(new Date(asOf)))
   return inSchedule(staff, false, null, async store => {
     const { payload, options } = store
     const canManage = managesAttendance(options.user)
     const personId = input.personId === undefined ? undefined : checkedId(input.personId)
     if (!canManage && personId !== undefined && personId !== staff.id) throw Error('گزارش این عضو در دسترسی تو نیست.')
     const people = await attendanceRoster(store, personId)
-    const first = new Date(window.days[0].start).toISOString()
-    const last = new Date(window.days[window.days.length - 1].end + 86_400_000).toISOString()
+    const start = window.days[0].start
+    const end = window.days[window.days.length - 1].end
+    const first = new Date(start).toISOString()
+    const last = new Date(end + 86_400_000).toISOString()
+    const carryFrom = new Date(start - MAX_APPROVED_ATTENDANCE_MS).toISOString()
     const audience: Where = { person: { in: people.map(p => p.id) } }
     const entries = (await payload.find({ ...options, collection: 'attendance-entries', pagination: false, sort: 'start',
-      where: { and: [audience, attendanceWindowWhere(first, last)] } })).docs.map(entryView)
+      where: { and: [audience, attendanceWindowWhere(first, last, carryFrom)] } })).docs.map(entryView)
     const schedules = (await payload.find({ ...options, collection: 'staff-shifts', pagination: false,
       where: { and: [liveShifts, audience, inWindow({ start: moveDay(window.start, -1) + 'T00:00',
         end: moveDay(window.through, 2) + 'T00:00' })] } })).docs.map(shiftView)
@@ -73,7 +79,8 @@ export async function monthlyReport(staff: Staff, input: MonthInput) {
         const balances = daily.flatMap(d => d.targetMinutes === null ? [] : [d.workedMs - d.targetMinutes * 60_000])
         return { id, name, active, ...month, daily, deviations: punctualityTotals(comparisons),
           overtimeMs: balances.reduce((sum, v) => sum + Math.max(v, 0), 0),
-          shortageMs: balances.reduce((sum, v) => sum + Math.max(-v, 0), 0), entries: records.filter(e => Date.parse(e.start) < window.days[window.days.length - 1].end) }
+          shortageMs: balances.reduce((sum, v) => sum + Math.max(-v, 0), 0),
+          entries: records.filter(e => Date.parse(e.start) < end && (e.end || Date.parse(e.start) >= start)) }
       }) }
   })
 }

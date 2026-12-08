@@ -99,7 +99,7 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
         <div className={s.dayBody}>
           <div className={s.dayExpected}>
             <span>ساعت کاری مورد انتظار <b>{day.targetMinutes === null ? 'تعیین نشده' : duration(day.targetMinutes)}</b></span>
-            {comparison && <span>{active || pending || missingExit ? 'اختلاف موقت • ' + comparison : comparison}</span>}
+            {comparison && <span>{day.provisional ? 'اختلاف موقت • ' + comparison : comparison}</span>}
           </div>
           {day.shifts.length > 0 && <div className={s.dayShifts}>
             <h3>شیفت‌های برنامه‌ریزی‌شده</h3>

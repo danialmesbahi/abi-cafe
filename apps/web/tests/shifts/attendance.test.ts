@@ -239,6 +239,24 @@ it('drills into the same Tehran dates, selected member and record states as a re
   await expect(outstanding(manager, 1, 'archived' as never, scope)).rejects.toThrow('نوع صف')
 })
 
+it('marks a carry-in missing checkout as provisional without adding it to the new monthly queue', async () => {
+  const owner = await member()
+  const boundary = await member()
+  at('2025-03-24T08:00:00Z')
+  await entry(owner, 'pending', '2025-03-20T18:30:00.000Z')
+  // Exactly 24 hours before the new month. This interval stops at midnight.
+  await entry(boundary, 'open', '2025-03-19T20:30:00.000Z')
+  const month = { jy: 1404, jm: 1, through: '2025-03-22' }
+  const { people: [report] } = await monthlyReport(manager, { ...month, personId: owner.id })
+  expect(report).toMatchObject({ entries: [], workedMs: 0, incompleteCount: 0, pendingCount: 0, activeCount: 0,
+    hasProvisionalDays: true,
+    daily: [{ day: '2025-03-21', provisional: true }, { day: '2025-03-22', provisional: false }],
+  })
+  expect((await monthlyReport(manager, { ...month, personId: boundary.id })).people[0].hasProvisionalDays).toBe(false)
+  const scope = { personId: owner.id, from: '2025-03-21', through: month.through }
+  expect(await outstanding(manager, 1, 'review', scope)).toMatchObject({ entries: [], total: 0 })
+})
+
 it('pages the filtered queue and keeps former coworkers available for historical review', async () => {
   const owner = await member()
   const other = await member()

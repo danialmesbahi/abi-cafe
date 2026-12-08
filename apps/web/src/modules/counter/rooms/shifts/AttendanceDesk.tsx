@@ -87,7 +87,8 @@ export async function AttendanceDesk({
       today={today}
       clock={clock}
       person={person}
-      people={report.people.map(({ id, name, workedMs, targetMinutes, balanceMs, missingPlanDays, pendingCount, incompleteCount, activeCount }) => ({
+      people={report.people.map(({ id, name, workedMs, targetMinutes, balanceMs, missingPlanDays, pendingCount, incompleteCount,
+        activeCount, hasProvisionalDays }) => ({
         id,
         name,
         workedMs,
@@ -97,6 +98,7 @@ export async function AttendanceDesk({
         pendingCount,
         incompleteCount,
         activeCount,
+        hasProvisionalDays,
       }))}
       month={{ ...window, through: report.through }}
       plans={plans}

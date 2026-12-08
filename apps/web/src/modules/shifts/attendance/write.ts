@@ -9,7 +9,7 @@ import type { ClockInput, EntryStatus, FenceInput, PlanInput, ReviewInput, Times
 import { verifyCashierCode } from './cashierCode'
 import { checkedFence, locate } from './location'
 import { entryView, getSite, lastEntry, managerChange, matchExpected, planView } from './records'
-import { overdue } from './recordState'
+import { MAX_APPROVED_ATTENDANCE_MS, overdue } from './recordState'
 
 export async function stamp(staff: Staff, input: ClockInput) {
   return inSchedule(staff, false, { personId: staff.id }, async store => {
@@ -72,7 +72,7 @@ export async function review(staff: Staff, input: ReviewInput) {
       const end = input.end === undefined ? row.end : input.end
       if (!validInstant(start) || !validInstant(end) || start >= end || end > at)
         throw Error('ورود و خروج معتبر و سپری‌شده را وارد کن.')
-      if (Date.parse(end) - Date.parse(start) > 24 * 3_600_000)
+      if (Date.parse(end) - Date.parse(start) > MAX_APPROVED_ATTENDANCE_MS)
         throw Error('یک نوبت تأییدشده حداکثر ۲۴ ساعت است. ساعت خروج را بررسی کن.')
       const conflict: Where = { and: [
         { person: { equals: row.personId } }, { id: { not_equals: row.id } },

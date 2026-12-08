@@ -30,12 +30,13 @@ export const elapsed = (ms: number) => (ms > 0 && ms < 60000 ? 'کمتر از ی
 export const balance = (ms: number | null) =>
   ms === null ? 'موظفی تعیین نشده' : ms === 0 ? 'تراز' : elapsed(Math.abs(ms)) + (ms < 0 ? ' کم‌کاری' : ' اضافه‌کاری')
 
-export type BalanceSummary = Pick<Person, 'balanceMs' | 'missingPlanDays' | 'pendingCount' | 'incompleteCount' | 'activeCount'>
+export type BalanceSummary = Pick<Person, 'balanceMs' | 'missingPlanDays' | 'pendingCount' | 'incompleteCount' | 'activeCount' | 'hasProvisionalDays'>
 
 export function monthBalance(summary: BalanceSummary, month: { through: string; end: string }, today: string) {
   const temporary =
     month.through < month.end ||
     month.end >= today ||
+    summary.hasProvisionalDays ||
     summary.missingPlanDays > 0 ||
     summary.pendingCount > 0 ||
     summary.incompleteCount > 0 ||

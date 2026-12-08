@@ -5,6 +5,7 @@ import { checkedFence, locate } from '@/modules/shifts/attendance/location'
 import { monthWindow, summarize } from '@/modules/shifts/attendance/report'
 import { attendanceRecordState, OVERDUE_MS } from '@/modules/shifts/attendance/recordState'
 import type { DutyPlan, Entry } from '@/modules/shifts/attendance/contract'
+import { instant } from '@/modules/shifts/time'
 
 const site = { latitude: 0, longitude: 0, radius: 50 }
 it('subtracts the cashier round trip from server validity even when browser clocks have a different origin', () => {
@@ -52,8 +53,8 @@ it('splits at Tehran midnight, leap Esfand, Nowruz; counts off-day work and caps
   expect(report).toMatchObject({ workedMs: 120 * 60000, targetMinutes: 60, balanceMs: 60 * 60000,
     incompleteCount: 1, pendingCount: 1, missingPlanDays: 0 })
   expect(report.daily).toEqual([
-    { day: nowruz, workedMs: 60 * 60000, targetMinutes: 0 },
-    { day: '2025-03-22', workedMs: 60 * 60000, targetMinutes: 60 },
+    { day: nowruz, workedMs: 60 * 60000, targetMinutes: 0, provisional: true },
+    { day: '2025-03-22', workedMs: 60 * 60000, targetMinutes: 60, provisional: true },
   ])
   const cutoff = monthWindow({ jy: 1404, jm: 1, through: nowruz }, '2025-03-22')
   expect(summarize(cutoff.days, entries, [plan], asOf)).toMatchObject({ workedMs: 60 * 60000, incompleteCount: 0 })
@@ -84,10 +85,46 @@ it('applies changes only on their effective day and distinguishes an unknown tar
   expect(() => monthWindow({jy: 1404, jm: 1, through: '2025-04-30'}, '2025-03-22')).toThrow()
 })
 
+it('marks today provisional without a receipt and settles its empty total at midnight', () => {
+  const days = monthWindow({jy:1404, jm:1, through:'2025-03-22'}, '2025-03-22').days
+  const open = summarize(days, [], [plan], instant('2025-03-22T08:00'))
+  const closed = summarize(days, [], [plan], instant('2025-03-23T00:00'))
+  expect(open.daily.map(({provisional}) => provisional)).toEqual([false,true])
+  expect(closed.daily.map(({provisional}) => provisional)).toEqual([false,false])
+  expect(open).toMatchObject({ workedMs:0, balanceMs:-60 * 60_000, hasProvisionalDays:true, incompleteCount:0 })
+  expect(closed).toMatchObject({ workedMs:0, balanceMs:-60 * 60_000, hasProvisionalDays:false })
+})
+
+it('marks a pending night only on covered days and never credits until approved', () => {
+  const days = monthWindow({jy:1404, jm:1, through:'2025-03-22'}, '2025-03-23').days
+  const asOf = instant('2025-03-23T00:00')
+  const session = row(1, '2025-03-21T18:30:00Z', '2025-03-21T20:30:00Z', 'pending') // 22:00 to 00:00
+  const untilMidnight = summarize(days, [session], [plan], asOf)
+  expect(untilMidnight.daily.map(({provisional}) => provisional)).toEqual([true,false])
+  const overnight = { ...session, end:'2025-03-21T21:30:00Z' }
+  const pending = summarize(days, [overnight], [plan], asOf)
+  expect(pending.daily.map(({provisional}) => provisional)).toEqual([true,true])
+  expect(pending).toMatchObject({ workedMs:0, pendingCount:1, hasProvisionalDays:true })
+  const approved = summarize(days, [{ ...overnight, status:'approved' }], [plan], asOf)
+  expect(approved.daily.map(({provisional,workedMs}) => [provisional,workedMs / 60_000])).toEqual([[false,120],[false,60]])
+  expect(approved).toMatchObject({ workedMs:180 * 60_000, pendingCount:0, hasProvisionalDays:false })
+})
+
+it('flags a possible missing-exit carry-in without expanding receipt counts or crediting any time', () => {
+  const days = monthWindow({jy:1404, jm:1, through:'2025-03-22'}, '2025-03-23').days
+  const asOf = instant('2025-03-23T00:00')
+  const carryIn = row(1, '2025-03-20T18:30:00Z', null, 'open') // 22:00 on the previous month’s last day
+  const report = summarize(days, [carryIn], [plan], asOf)
+  expect(report.daily.map(({provisional}) => provisional)).toEqual([true,false])
+  expect(report).toMatchObject({ workedMs:0, pendingCount:0, incompleteCount:0, activeCount:0, hasProvisionalDays:true })
+  expect(summarize(days, [{ ...carryIn, start:'2025-03-19T20:30:00Z' }], [plan], asOf).hasProvisionalDays).toBe(false)
+  expect(summarize(days, [{ ...carryIn, status:'void' }], [plan], asOf).hasProvisionalDays).toBe(false)
+})
+
 describe('month balance title', () => {
   const end = '2026-12-21'
   const closed = '2026-12-22'
-  const complete = { missingPlanDays: 0, pendingCount: 0, incompleteCount: 0, activeCount: 0 }
+  const complete = { missingPlanDays: 0, pendingCount: 0, incompleteCount: 0, activeCount: 0, hasProvisionalDays: false }
   it.each([
     [15, '۱۵ دقیقه اضافه‌کاری'], [-15, '۱۵ دقیقه کم‌کاری'], [0, 'تراز'],
   ] as const)('names a settled complete month (%i minutes)', (minutes, amount) => {
@@ -116,6 +153,10 @@ describe('month balance title', () => {
   })
   it('shows a provisional balance if the last day starts an overnight shift that is still active', () => {
     expect(monthBalance({ ...complete, balanceMs:0, activeCount:1 }, { end, through:end }, closed))
+      .toEqual({period:'مانده موقت تا '+dayLabel(end), amount:'برابر با موظفی'})
+  })
+  it('shows a provisional balance for potential carry-in from a previous month', () => {
+    expect(monthBalance({ ...complete, balanceMs:0, hasProvisionalDays:true }, { end, through:end }, closed))
       .toEqual({period:'مانده موقت تا '+dayLabel(end), amount:'برابر با موظفی'})
   })
 })

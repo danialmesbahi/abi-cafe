@@ -772,6 +772,57 @@ it('reschedules repeat occurrences atomically, preserving overnight parts and pe
   expect((await shiftBoard(bob, dates[2], 'day')).shifts[0].segments).toEqual(parts(dates[2]))
 }, 20_000)
 
+it('checks selected overnight moves against occurrences left in place and restores only selected rows', async () => {
+  const employee = await member('همکار نوبت تکراری شب')
+  const first = '2091-03-08', second = moveDay(first, 1)
+  const overnight = (date: string) => [{ start: date + 'T23:00', end: moveDay(date, 1) + 'T03:00' }]
+  const series = await saveSeries(planner, { people: [employee.id], segments: overnight(first),
+    recurrence: { unit: 'day', interval: 1, until: second, weekdays: [] } },
+    [first, second].map(day => ({ day, personId: employee.id })))
+  if (series.kind !== 'saved') throw Error('Expected overnight series')
+  const [earlier, later] = series.saved
+  const command: SeriesCommand = { source: earlier, scope: 'person', change: { operation: 'move', start: '01:00' } }
+  const full = await previewSeriesChange(planner, command)
+  expect(full.rows.map(row => row.next)).toEqual([[span('01:00', '05:00', first)], [span('01:00', '05:00', second)]])
+  expect(full.rows.every(row => !row.issue)).toBe(true)
+  const selected = await previewSeriesChange(planner, command, [later.id])
+  expect(selected.rows[0].issue).toBeUndefined()
+  expect(selected.rows[1]).toMatchObject({ ref: later, issue: 'shift', blockedBy: overnight(first) })
+  expect(await applySeriesChange(planner, command, [later], 'selected')).toMatchObject({ kind: 'changed', preview: selected })
+  expect((await shiftBoard(employee, first, 'day')).shifts).toMatchObject([{ ...earlier, segments: overnight(first) }])
+
+  const initiallyClear = await previewSeriesChange(planner, command, [earlier.id])
+  expect(initiallyClear.rows[0].issue).toBeUndefined()
+  const appointment = saved(await saveShift(planner, { personId: employee.id, segments: [span('04:00', '04:30', first)] }))
+  expect(await applySeriesChange(planner, command, [earlier], 'selected')).toMatchObject({
+    kind: 'changed', preview: { rows: [{ issue: 'shift', blockedBy: [span('04:00', '04:30', first)] }, { current: overnight(second) }] },
+  })
+  expect((await shiftBoard(employee, second, 'day')).shifts.find(row => row.id === later.id)).toMatchObject({ ...later, segments: overnight(second) })
+  saved(await deleteShift(planner, appointment))
+
+  const atBoundary: SeriesCommand = { ...command, change: { operation: 'move', start: '03:00' } }
+  const boundary = await previewSeriesChange(planner, atBoundary, [later.id])
+  expect(boundary.rows[1].issue).toBeUndefined()
+  expect(await applySeriesChange(planner, atBoundary, [{ ...later, personId: alice.id }], 'selected')).toMatchObject({ kind: 'changed' })
+  const moved = await applySeriesChange(planner, atBoundary, [later], 'selected')
+  if (moved.kind !== 'saved') throw Error('Expected the selected move')
+  expect(moved.count).toBe(1)
+  expect((await shiftBoard(employee, second, 'day')).shifts).toMatchObject([
+    { ...earlier, segments: overnight(first) }, { id: later.id, revision: 2, segments: [span('03:00', '07:00', second)] },
+  ])
+  expect(await undoSeriesChange(planner, moved.undo)).toBe(1)
+  const restored = (await shiftBoard(employee, second, 'day')).shifts.find(row => row.id === later.id)!
+  expect(restored).toMatchObject({ revision: 3, segments: overnight(second) })
+
+  const stop: SeriesCommand = { ...command, change: { operation: 'stop' } }
+  const cancelled = await applySeriesChange(planner, stop, [{ ...restored, personId: employee.id }], 'selected')
+  if (cancelled.kind !== 'saved') throw Error('Expected the selected cancellation')
+  expect(cancelled.count).toBe(1)
+  expect((await shiftBoard(employee, second, 'day')).shifts).toMatchObject([{ ...earlier, segments: overnight(first) }])
+  expect(await undoSeriesChange(planner, cancelled.undo)).toBe(1)
+  expect((await shiftBoard(employee, second, 'day')).shifts).toMatchObject([{ id: earlier.id }, { id: later.id }])
+}, 20_000)
+
 it('cancels future repeats without altering past work and restores them only when they are still clear', async () => {
   const today = tehranMinute(new Date()).slice(0, 10)
   const yesterday = moveDay(today, -1)

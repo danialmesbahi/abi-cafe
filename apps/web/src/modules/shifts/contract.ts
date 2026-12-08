@@ -12,8 +12,9 @@ export type SeriesScope = 'person' | 'team'
 export type SeriesChange = { operation: 'move'; start: string } | { operation: 'stop' }
 export type SeriesCommand = { source: Revision; scope: SeriesScope; change: SeriesChange }
 export type SeriesVersion = Revision & { personId: number }
+export type SeriesSelectionMode = 'all' | 'selected'
 export type SeriesPreview = {
-  rows: { ref: SeriesVersion; current: Span[]; next: Span[] | null; issue?: 'shift' | 'absence' | 'started' }[]
+  rows: { ref: SeriesVersion; current: Span[]; next: Span[] | null; issue?: 'shift' | 'absence' | 'started'; blockedBy?: Span[] }[]
   overrides: number
   started: number
 }

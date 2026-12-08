@@ -3,7 +3,7 @@
 import { acceptPlan, changeNeed, type CoverageNeedChange, type CoverageReview } from '@/modules/shifts/planWrites'
 import type { ShiftPeriod } from '@/modules/shifts/contract'
 import { revalidatePath } from 'next/cache'
-import type { AbsenceInput, Revision, SeriesCommand, SeriesUndo, SeriesVersion, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
+import type { AbsenceInput, Revision, SeriesCommand, SeriesSelectionMode, SeriesUndo, SeriesVersion, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
 import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, deleteShift, restoreShift, saveAbsence, saveShift } from '@/modules/shifts/write'
 import { shiftBoard } from '@/modules/shifts/store'
 import { tehranMinute } from '@/modules/shifts/time'
@@ -162,17 +162,17 @@ export async function saveSeriesAction(input: RepeatInput, assignments: RepeatAs
   }
 }
 
-export async function previewSeriesChangeAction(command: SeriesCommand) {
+export async function previewSeriesChangeAction(command: SeriesCommand, selectedIds?: number[]) {
   try {
-    return { ok: true as const, preview: await previewSeriesChange(await actor('shifts', 'staff'), command) }
+    return { ok: true as const, preview: await previewSeriesChange(await actor('shifts', 'staff'), command, selectedIds) }
   } catch (error) {
     return { ok: false as const, error: say(error) }
   }
 }
 
-export async function applySeriesChangeAction(command: SeriesCommand, expected: SeriesVersion[]) {
+export async function applySeriesChangeAction(command: SeriesCommand, expected: SeriesVersion[], mode?: SeriesSelectionMode) {
   try {
-    const result = await applySeriesChange(await actor('shifts', 'staff'), command, expected)
+    const result = await applySeriesChange(await actor('shifts', 'staff'), command, expected, mode)
     if (result.kind === 'saved') refreshSchedule()
     return { ok: true as const, result }
   } catch (error) {

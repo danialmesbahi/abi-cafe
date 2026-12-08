@@ -4,7 +4,7 @@ import { sql } from '@payloadcms/db-postgres'
 import { issueFormToken, verifyFormToken } from '@/lib/security'
 import type { Staff } from '@/modules/counter/session'
 import type { StaffShift } from '@/payload-types'
-import type { SeriesCommand, SeriesPreview, SeriesUndo, SeriesVersion, Span } from './contract'
+import type { SeriesCommand, SeriesPreview, SeriesSelectionMode, SeriesUndo, SeriesVersion, Span } from './contract'
 import { inSchedule, inWindow, checkedId, checkRevision, current, liveShifts, shiftView, seriesBaseline, absenceView, type ScheduleStore } from './store'
 import { overlaps, shiftSegments, tehranMinute } from './time'
 import { REPEAT_LIMIT, shiftOccurrences, type Occurrence, type RepeatAssignment, type RepeatInput, type RepeatPreview } from './recurrence'
@@ -150,16 +150,29 @@ async function markConflicts({ payload, options }: ScheduleStore, rows: ChangeRo
     if (!row.next) continue
     const { personId } = row.ref
     const next = row.next
-    if (next[0].start <= now) row.issue = 'started'
-    else if (neighbors.some(shift => shift.personId === personId && matches(shift.segments, next)) ||
-        planned.some(other => other.ref.personId === personId && other.ref.id !== row.ref.id && matches(other.next, next)))
+    if (next[0].start <= now) {
+      row.issue = 'started'
+      continue
+    }
+    const existing = neighbors.find(shift => shift.personId === personId && matches(shift.segments, next))
+    const proposed = existing ? undefined : planned.find(other =>
+      other.ref.personId === personId && other.ref.id !== row.ref.id && matches(other.next, next))
+    const blockingShift = existing?.segments ?? proposed?.next
+    if (blockingShift) {
       row.issue = 'shift'
-    else if (away.some(absence => absence.personId === personId && matches([absence], next))) row.issue = 'absence'
+      row.blockedBy = blockingShift.filter(part => next.some(newPart => overlaps(newPart, part)))
+      continue
+    }
+    const absence = away.find(candidate => candidate.personId === personId && matches([candidate], next))
+    if (absence) {
+      row.issue = 'absence'
+      row.blockedBy = [{ start: absence.start, end: absence.end }]
+    }
   }
   return rows
 }
 
-async function seriesPlan(store: ScheduleStore, command: SeriesCommand) {
+async function seriesPlan(store: ScheduleStore, command: SeriesCommand, selected?: ReadonlySet<number>) {
   const { source, scope, change } = command
   const { payload, options, tx } = store
   const anchor = await payload.findByID({ ...options, collection: 'staff-shifts', id: source.id, disableErrors: true })
@@ -195,13 +208,22 @@ async function seriesPlan(store: ScheduleStore, command: SeriesCommand) {
     const next = change.operation === 'move' ? moveParts(view.segments, change.start) : null
     preview.rows.push({ ref, current: view.segments, next })
   }
-  await markConflicts(store, preview.rows, now)
-  return { series: anchor.series, preview }
+  // Unselected occurrences remain in the calendar. Only the rows being moved
+  // displace their original times while conflicts are checked.
+  const changes = selected ? preview.rows.filter(row => selected.has(row.ref.id)) : preview.rows
+  await markConflicts(store, changes, now)
+  return { series: anchor.series, preview, changes }
 }
 
-export async function previewSeriesChange(staff: Staff, command: SeriesCommand) {
+export async function previewSeriesChange(staff: Staff, command: SeriesCommand, selectedIds?: number[]) {
   validateCommand(command)
-  return inSchedule(staff, true, null, async store => (await seriesPlan(store, command)).preview)
+  let selected: Set<number> | undefined
+  if (selectedIds !== undefined) {
+    if (!Array.isArray(selectedIds) || selectedIds.length > REPEAT_LIMIT) throw Error(changed)
+    selected = new Set(selectedIds.map(checkedId))
+    if (selected.size !== selectedIds.length) throw Error(changed)
+  }
+  return inSchedule(staff, true, null, async store => (await seriesPlan(store, command, selected)).preview)
 }
 
 async function updateOccurrences({ payload, options }: ScheduleStore, rows: ChangeRow[], cancelled: boolean) {
@@ -233,23 +255,25 @@ function readUndo(actor: number, undo: SeriesUndo): UndoData {
   return JSON.parse(Buffer.from(payload, 'base64url').toString())
 }
 
-export async function applySeriesChange(staff: Staff, command: SeriesCommand, expected: SeriesVersion[]) {
+export async function applySeriesChange(staff: Staff, command: SeriesCommand, expected: SeriesVersion[], mode: SeriesSelectionMode = 'all') {
   validateCommand(command)
   validateRows(expected)
+  if (mode !== 'all' && mode !== 'selected') throw Error(changed)
   const versions = new Map(expected.map(row => [row.id, row]))
+  const selected = mode === 'selected' ? new Set(versions.keys()) : undefined
   return inSchedule(staff, true, { personId: expected[0].personId, additionalPeople: expected.map(row => row.personId), shiftId: command.source.id }, async store => {
-    const { series, preview } = await seriesPlan(store, command)
-    if (preview.rows.length !== expected.length || preview.rows.some(({ ref, issue }) => {
+    const { series, preview, changes } = await seriesPlan(store, command, selected)
+    if (changes.length !== expected.length || changes.some(({ ref, issue }) => {
       const seen = versions.get(ref.id)
       return issue || seen?.personId !== ref.personId || seen.revision !== ref.revision
     })) return { kind: 'changed' as const, preview }
 
     const operation = command.change.operation
-    await updateOccurrences(store, preview.rows, operation === 'stop')
-    const undo = issueUndo(store.options.user.id, { series, operation, rows: preview.rows.map(({ ref, current }) => ({
+    await updateOccurrences(store, changes, operation === 'stop')
+    const undo = issueUndo(store.options.user.id, { series, operation, rows: changes.map(({ ref, current }) => ({
       ref: { ...ref, revision: ref.revision + 1 }, start: current[0].start.slice(11),
     })) })
-    return { kind: 'saved' as const, count: preview.rows.length, undo }
+    return { kind: 'saved' as const, count: changes.length, undo }
   })
 }
 

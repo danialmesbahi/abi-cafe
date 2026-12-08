@@ -9,6 +9,7 @@ import { pausedKeys } from '@/modules/engine/state'
 import { holds } from '@/modules/identity/keys'
 import { instant, moveDay, validDay } from '@/modules/shifts/time'
 import type { StaffNote, StaffNoteMark } from '@/payload-types'
+import { taskDeadlineCutoff } from './deadline'
 
 export type NoteKind = 'task' | 'note'
 export interface NoteVM {
@@ -26,8 +27,12 @@ export interface NoteVM {
   points?: number
   winnerId?: number | null
   winnerName?: string | null
+  winnerDoneAt?: string | null
   occurrence?: string
   active?: boolean
+  dueDay?: string | null
+  dueTime?: string | null
+  deadlineAt?: number | null
 }
 export interface PersonVM {
   id: number
@@ -52,6 +57,8 @@ export interface TasksBoard {
   marks: MarkVM[]
   day?: string
   today?: string
+  asOf?: number
+  serverNow?: number
   formerPeople?: PersonVM[]
   monthlyRanking?: { personId: number; points: number; completed: number }[]
   canManageShifts?: boolean
@@ -65,7 +72,7 @@ const idOf = (value: number | { id: number } | null | undefined) => typeof value
 export const dayFor = (daily: boolean, today = tehranDate()) => daily ? today : 'once'
 const present = (id: number | null): id is number => id !== null
 
-function toVM(n: StaffNote, names: Map<number, string>, day: string, winner?: Pick<StaffNoteMark, 'person'>): NoteVM {
+function toVM(n: StaffNote, names: Map<number, string>, day: string, winner?: Pick<StaffNoteMark, 'person' | 'doneAt'>): NoteVM {
   const authorId = idOf(n.author)
   const winnerId = idOf(winner?.person)
   return {
@@ -75,6 +82,10 @@ function toVM(n: StaffNote, names: Map<number, string>, day: string, winner?: Pi
     author: authorId ? names.get(authorId) ?? '' : '', authorId, createdAt: n.createdAt,
     mode: n.mode ?? 'individual', points: n.kind === 'task' ? n.points ?? 0 : 0,
     winnerId, winnerName: winner ? names.get(winnerId!) ?? 'همکار پیشین' : null,
+    winnerDoneAt: winner?.doneAt ?? null,
+    dueDay: n.kind === 'task' ? n.dueDay ?? null : null,
+    dueTime: n.kind === 'task' ? n.dueTime ?? null : null,
+    deadlineAt: n.kind === 'task' ? taskDeadlineCutoff(n.repeat, n, { day, createdAt: n.createdAt }) : null,
   }
 }
 
@@ -140,7 +151,8 @@ export async function getStaffTaskScore(staff: Staff) {
 export async function getTasksBoard(staff: Staff, requestedDay?: string): Promise<TasksBoard> {
   if (!holds(staff, 'tasks') || pausedKeys().has('tasks')) throw new Error('این کار در دسترسی تو نیست.')
   const payload = await getPayloadClient()
-  const today = tehranDate()
+  const now = new Date()
+  const today = tehranDate(now)
   const day = validDay(requestedDay) && requestedDay <= today ? requestedDay : today
   const until = day === today ? undefined : new Date(instant(`${moveDay(day, 1)}T00:00`))
   const inDayHistory = (at: string | null | undefined) => at && (!until || Date.parse(at) < until.valueOf()) ? at : null
@@ -179,7 +191,7 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
   const byPerson = new Map(scores.rows.map((r) => [Number(r.person_id), r]))
   return {
     notes: notes.docs.map((n) => toVM(n, names, day, winners.get(n.id))),
-    day, today, people,
+    day, today, asOf: until?.getTime() ?? now.getTime(), serverNow: now.getTime(), people,
     formerPeople: former.map((u) => ({
       id: u.id, name: u.name, title: u.title ?? '', shifts: u.taskShifts ?? [],
       ink: TAG_FACE[u.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo: null, active: false,

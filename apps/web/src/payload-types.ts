@@ -331,6 +331,14 @@ export interface StaffNote {
   everyone?: boolean | null;
   people?: (number | User)[] | null;
   repeat: 'once' | 'daily';
+  /**
+   * Gregorian YYYY-MM-DD, Tehran local date
+   */
+  dueDay?: string | null;
+  /**
+   * Tehran wall-clock time in HH:mm
+   */
+  dueTime?: string | null;
   active?: boolean | null;
   author?: (number | null) | User;
   updatedAt: string;
@@ -1654,6 +1662,8 @@ export interface StaffNotesSelect<T extends boolean = true> {
   everyone?: T;
   people?: T;
   repeat?: T;
+  dueDay?: T;
+  dueTime?: T;
   active?: T;
   author?: T;
   updatedAt?: T;

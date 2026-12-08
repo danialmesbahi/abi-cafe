@@ -2,13 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { tehranDate } from '@/lib/tehran'
+import { parseTaskDeadline, taskDeadlineCutoff, taskDeadlineLabel } from '@/modules/team/deadline'
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, type TaskShift } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
 import { Avatar } from '../../components/Rail'
 import { faNum, Sheet } from '../kit'
+import { parseClock } from '../shifts/clockInput'
 import kit from '../rooms.module.css'
 import { createNoteAction } from './actions'
 import { NoteIcon, RaceIcon, TaskIcon } from './TaskIcons'
+import { TaskDatePicker } from './TaskDatePicker'
 import {
   ALL_SHIFTS, clampPoints, DEFAULT_TASK_POINTS, duplicateNameLabels, normalizeSearch, normalizeShifts, noteModeOf,
   notePointsOf, parsePointsInput, POINT_PRESETS, resolveAudience, SHIFT_LABELS, toggleAudienceRecipient,
@@ -17,6 +21,8 @@ import {
 import styles from './tasks.module.css'
 
 const emptyAudience: AudienceSelection = { everyone: false, roles: [], shifts: [], manualIds: [], excludedIds: [] }
+const noDeadline = { enabled: false, day: '', clock: '' }
+const deadlineDayLabel = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeZone: 'Asia/Tehran' })
 
 // The composer is RTL: left and down advance in reading order, right and up go back.
 function moveRadio(event: KeyboardEvent<HTMLDivElement>) {
@@ -32,14 +38,15 @@ function moveRadio(event: KeyboardEvent<HTMLDivElement>) {
   next.click()
 }
 
-export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManageShifts, others, template }: {
+export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManageShifts, others, template, asOf }: {
   open: boolean
   onClose: () => void
-  onCreated: (note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt'>) => void
+  onCreated: (note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>) => void
   onDirtyChange: (dirty: boolean) => void
   onManageShifts?: () => void
   others: TaskPersonVM[]
   template: TaskNoteVM | null
+  asOf: number
 }) {
   const [kind, setKind] = useState<NoteKind>(template?.kind ?? 'task')
   const [mode, setMode] = useState<TaskMode>(template ? noteModeOf(template) : 'individual')
@@ -49,15 +56,20 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
   const [moreOpen, setMoreOpen] = useState(Boolean(template?.detail))
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [daily, setDaily] = useState(false)
+  const [onceDeadline, setOnceDeadline] = useState(noDeadline)
+  const [dailyDeadline, setDailyDeadline] = useState(noDeadline)
+  const [dateOpen, setDateOpen] = useState(false)
   const [selection, setSelection] = useState<AudienceSelection>(emptyAudience)
   const [personSearch, setPersonSearch] = useState('')
   const [error, setError] = useState('')
   const [busy, start] = useTransition()
   const inFlight = useRef(false)
+  const deadlineDayButton = useRef<HTMLButtonElement>(null)
   const { everyone, roles: targetRoles, shifts: targetShifts, manualIds } = selection
 
   const dirty = Boolean(text.trim() || detail.trim() || everyone || targetRoles.length || targetShifts.length || manualIds.length)
     || kind !== 'task' || mode !== 'individual' || daily || pointsRaw !== toFaDigits(String(DEFAULT_TASK_POINTS))
+    || onceDeadline.enabled || dailyDeadline.enabled
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
 
   const availableRoles = useMemo(() => uniqueRoles(others), [others])
@@ -94,7 +106,22 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
   const minRecipients = effectiveMode === 'race' ? 2 : 1
   const raceTooFew = effectiveMode === 'race' && audience.recipients.length < 2
   const filterMatchedNone = audience.hasGroupFilter && audience.matchedByFilter.length === 0 && audience.recipients.length === 0
-  const ready = Boolean(text.trim()) && audience.recipients.length >= minRecipients && !pointsInvalid
+  const today = tehranDate(new Date(asOf))
+  const deadline = daily ? dailyDeadline : onceDeadline
+  const setDeadline = daily ? setDailyDeadline : setOnceDeadline
+  const usesDeadline = kind === 'task' && deadline.enabled
+  const repeat = daily ? 'daily' : 'once'
+  const dueClock = parseClock(deadline.clock)
+  const deadlineFields = parseTaskDeadline(repeat, usesDeadline ? { dueDay: daily ? null : deadline.day, dueTime: dueClock } : null)
+  const previewCutoff = taskDeadlineCutoff(repeat, deadlineFields, { day: today, createdAt: new Date(asOf).toISOString() })
+  const invalidClock = Boolean(deadline.clock.trim() && !dueClock)
+  const deadlineError = !usesDeadline ? null :
+    invalidClock ? 'ساعتی بین ۰۰:۰۰ و ۲۳:۵۹ وارد کن.' :
+      daily && !dueClock ? 'ساعت مهلت روزانه را بنویس.' :
+        !deadlineFields ? 'روز و ساعت مهلت را بررسی کن.' :
+          !daily && previewCutoff !== null && previewCutoff <= asOf ? 'مهلت باید پس از زمان کنونی باشد.' : null
+  const deadlineLabel = usesDeadline && !deadlineError && deadlineFields ? taskDeadlineLabel(repeat, deadlineFields, previewCutoff) : null
+  const ready = Boolean(text.trim()) && audience.recipients.length >= minRecipients && !pointsInvalid && !deadlineError
 
   function clearAudience() {
     setSelection(emptyAudience)
@@ -146,6 +173,9 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
     setDetail('')
     setMoreOpen(false)
     setDaily(false)
+    setOnceDeadline(noDeadline)
+    setDailyDeadline(noDeadline)
+    setDateOpen(false)
     setSettingsOpen(false)
     setPointsRaw(toFaDigits(String(DEFAULT_TASK_POINTS)))
     setError('')
@@ -161,13 +191,14 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
       kind, mode: effectiveMode, points: parsedPoints ?? 0,
       text: text.trim().replace(/\s+/g, ' '), detail: detail.trim(),
       people: audience.recipientIds, everyone: false, daily: kind === 'task' && daily,
+      dueDay: deadlineFields?.dueDay ?? null, dueTime: deadlineFields?.dueTime ?? null,
     }
     start(async () => {
       try {
         const result = await createNoteAction(input)
         if (!result.ok) return setError(result.error)
         reset()
-        onCreated({ ...input, id: result.id, createdAt: result.createdAt })
+        onCreated({ ...input, id: result.id, createdAt: result.createdAt, deadlineAt: result.deadlineAt })
       } catch {
         setError('ارتباط برقرار نشد. پیش‌نویس را نگه داشتیم.')
       } finally {
@@ -176,14 +207,15 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
     })
   }
 
-  const validation = !text.trim() ? 'اول عنوان را بنویس.' : pointsInvalid ? 'امتیاز را بررسی کن.' :
-    audience.recipients.length < minRecipients ? (raceTooFew ? 'دست‌کم دو گیرنده انتخاب کن.' : 'گیرنده را انتخاب کن.') : null
+  const validation = !text.trim() ? 'اول عنوان را بنویس.' : deadlineError ?? (pointsInvalid ? 'امتیاز را بررسی کن.' :
+    audience.recipients.length < minRecipients ? (raceTooFew ? 'دست‌کم دو گیرنده انتخاب کن.' : 'گیرنده را انتخاب کن.') : null)
 
   return (
     <Sheet open={open} onClose={() => { if (!busy) onClose() }} title="کار یا یادداشت تازه" tone="night" wide focusTitle
       footer={
         <div className={styles.composeFooter}>
           {error ? <p className={styles.fieldError} role="alert">{error}</p> : validation && <p className={styles.quietHint}>{validation}</p>}
+          {deadlineLabel && <p className={styles.deadlinePreview}>{deadlineLabel}</p>}
           <button type="submit" form="task-composer" className={`${kit.btnCream} ${styles.send}`} disabled={!ready || busy}>{sendButtonLabel()}</button>
           {dirty && <button type="button" className={styles.clearLink} onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</button>}
         </div>
@@ -235,6 +267,54 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
           <button type="button" className={styles.more} onClick={() => setMoreOpen(true)}>
             + توضیح بیشتر
           </button>
+        )}
+
+        {kind === 'task' && (
+          <div className={styles.deadlineField}>
+            {!usesDeadline ? (
+              <button type="button" className={styles.shiftBtn} onClick={() => setDeadline({ enabled: true, day: daily ? '' : today, clock: '' })}>
+                افزودن مهلت
+              </button>
+            ) : (
+              <>
+                <div className={styles.deadlineHead}>
+                  <span className={styles.label}>مهلت انجام</span>
+                  <button type="button" className={styles.clearLink} onClick={() => { setDeadline(noDeadline); setDateOpen(false) }}>برداشتن مهلت</button>
+                </div>
+                <div className={styles.deadlineInputs}>
+                  {!daily && (
+                    <div className={styles.field}>
+                      <span className={styles.label}>روز مهلت</span>
+                      <button ref={deadlineDayButton} type="button" aria-label="روز مهلت" aria-describedby="task-deadline-day" aria-expanded={dateOpen}
+                        className={styles.shiftBtn} onClick={() => setDateOpen(!dateOpen)}>
+                        <span id="task-deadline-day">{deadline.day === today ? 'امروز' : deadlineDayLabel.format(new Date(deadline.day + 'T12:00Z'))}</span>
+                        <span aria-hidden="true">⌄</span>
+                      </button>
+                    </div>
+                  )}
+                  <label className={styles.field}>
+                    <span className={styles.label}>{daily ? 'هر روز تا ساعت' : 'ساعت مهلت'}</span>
+                    <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12}
+                      placeholder={daily ? '۱۵:۳۰' : 'پایان روز'}
+                      aria-invalid={invalidClock || undefined} aria-describedby={deadlineError ? 'task-deadline-error' : 'task-deadline-hint'}
+                      value={deadline.clock} onChange={(event) => setDeadline({ ...deadline, clock: toFaDigits(event.target.value) })}
+                      onBlur={() => { if (dueClock) setDeadline({ ...deadline, clock: toFaDigits(dueClock) }) }} />
+                  </label>
+                </div>
+                {!daily && dateOpen && (
+                  <TaskDatePicker day={deadline.day} today={today} earliest={today} onPick={(next) => {
+                    setDeadline({ ...deadline, day: next })
+                    setDateOpen(false)
+                    deadlineDayButton.current?.focus()
+                  }} />
+                )}
+                {deadlineError ? <p id="task-deadline-error" className={styles.fieldError}>{deadlineError}</p> :
+                  <p id="task-deadline-hint" className={styles.quietHint}>
+                    {daily ? 'کار از لحظه ارسال در صفحه همکارها دیده می‌شود.' : 'فرستادن فوری است. اگر ساعت را خالی بگذاری، مهلت تا پایان روز است.'}
+                  </p>}
+              </>
+            )}
+          </div>
         )}
 
         {kind === 'task' && (

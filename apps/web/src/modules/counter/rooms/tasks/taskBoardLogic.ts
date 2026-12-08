@@ -1,13 +1,15 @@
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
+import { taskDeadlineState } from '@/modules/team/deadline'
 import { isTaskShift, TASK_POINTS_MAX, TASK_SHIFTS, validTaskPoints, type TaskShift } from '@/modules/team/limits'
 import type { MarkVM, NoteKind, NoteVM, PersonVM, TasksBoard } from '@/modules/team/notes'
 import type { NoteInput } from './actions'
 
 export type TaskMode = 'individual' | 'race'
 export type BoardTypeFilter = 'all' | 'individual' | 'race' | 'note'
-export type BoardStatusFilter = 'all' | 'open' | 'done' | 'archived'
+export type BoardStatusFilter = 'all' | 'open' | 'done' | 'overdue' | 'archived'
+export type BoardSort = 'recent' | 'deadline'
 
 export interface MonthlyRankEntry {
   personId: number
@@ -245,6 +247,8 @@ export interface BoardFilters {
   role: string
   shift: 'all' | TaskShift
   person: 'all' | number
+  asOf?: number
+  sort?: BoardSort
 }
 
 export function filterBoardNotes(
@@ -255,7 +259,7 @@ export function filterBoardNotes(
   filters: BoardFilters,
 ): TaskNoteVM[] {
   const query = normalizeSearch(filters.search)
-  return notes.filter((note) => {
+  const shown = notes.filter((note) => {
     const archived = note.active === false
     if (archived !== (filters.status === 'archived')) return false
     const mode = noteModeOf(note)
@@ -265,6 +269,8 @@ export function filterBoardNotes(
 
     const to = recipientsOfNote(note, allPeople, byId)
     if ((filters.status === 'open' || filters.status === 'done') && boardStatusOf(note, to, markOf, byId) !== filters.status) return false
+    if (filters.status === 'overdue' && (boardStatusOf(note, to, markOf, byId) !== 'open' ||
+        taskDeadlineState(note.deadlineAt ?? null, filters.asOf ?? NaN) !== 'overdue')) return false
     const hasAudienceFilter = filters.person !== 'all' || filters.role !== 'all' || filters.shift !== 'all'
     if (hasAudienceFilter && !to.some((person) =>
       (filters.person === 'all' || person.id === filters.person) &&
@@ -282,6 +288,14 @@ export function filterBoardNotes(
 
     return true
   })
+  if (filters.sort !== 'deadline') return shown
+  const deadlines = new Map<number, number>()
+  for (const note of shown) {
+    if (note.deadlineAt == null || note.active === false) continue
+    const to = recipientsOfNote(note, allPeople, byId)
+    if (boardStatusOf(note, to, markOf, byId) === 'open') deadlines.set(note.id, note.deadlineAt)
+  }
+  return shown.sort((a, b) => (deadlines.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (deadlines.get(b.id) ?? Number.MAX_SAFE_INTEGER))
 }
 
 export interface RankedPerson {

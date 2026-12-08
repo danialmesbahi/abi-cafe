@@ -3,12 +3,14 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { tehranDate } from '@/lib/tehran'
+import { taskDeadlineCutoff } from '@/modules/team/deadline'
 import type { ForMeItem } from '@/modules/team/notes'
 import { whenFa } from '@/modules/team/when'
 import { faNum, useToast } from '../rooms/kit'
 import { markNoteAction } from '../rooms/tasks/actions'
 import {
-  isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
+  employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
   raceStateOf, retireConfirmedMarks, withConfirmedMarks, type ConfirmedMark, type RaceState,
 } from './forYouLogic'
 import { useSeenStaffNotes } from './useSeenStaffNotes'
@@ -16,6 +18,40 @@ import styles from './forYou.module.css'
 
 const FAST_POLL_MS = 4_000
 const IDLE_POLL_MS = 10_000
+
+/** Start with the server clock for hydration and advance with elapsed browser time. */
+function useDeadlineClock(serverNow: number, items: readonly ForMeItem[]) {
+  const [clock, setClock] = useState(serverNow)
+
+  useEffect(() => {
+    const boundaries = items.flatMap((item) =>
+      isActionableForMe(item) && item.deadlineAt != null && item.deadlineAt > serverNow ? [item.deadlineAt] : [])
+    if (items.some((item) => item.daily)) {
+      const midnight = taskDeadlineCutoff('once', { dueDay: tehranDate(new Date(serverNow)) })
+      if (midnight !== null) boundaries.push(midnight)
+    }
+    if (!boundaries.length) return
+    boundaries.sort((a, b) => a - b)
+    const started = performance.now()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    function tick() {
+      clearTimeout(timer)
+      if (document.visibilityState !== 'visible') return
+      const now = serverNow + (performance.now() - started)
+      setClock((previous) => Math.max(previous, now))
+      const next = boundaries.find((boundary) => boundary > now)
+      if (next !== undefined) timer = setTimeout(tick, Math.min(Math.ceil(next - now), 2_147_483_647))
+    }
+    tick()
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [items, serverNow])
+
+  return Math.max(clock, serverNow)
+}
 
 function Mark({ kind, raceState, done }: { kind: ForMeItem['kind']; raceState?: RaceState; done: boolean }) {
   if (raceState) {
@@ -55,10 +91,11 @@ type FocusRequest = {
 }
 
 /** Staff work, notes, and today's outcomes on the staff homepage. */
-export function ForYou({ items: first, meId, meName }: {
+export function ForYou({ items: first, meId, meName, serverNow }: {
   items: ForMeItem[]
   meId: number
   meName: string
+  serverNow: number
 }) {
   const router = useRouter()
   const [marks, setMarks] = useState<ReadonlyMap<string, ConfirmedMark>>(new Map())
@@ -70,13 +107,32 @@ export function ForYou({ items: first, meId, meName }: {
   const toast = useToast()
   const reconciled = useMemo(() => retireConfirmedMarks(first, marks), [first, marks])
   const items = useMemo(() => withConfirmedMarks(first, reconciled), [first, reconciled])
-  const { tasks, unread, outcomes, activity, hasOpenRace } = partitionForMe(items, meId)
+  const now = useDeadlineClock(serverNow, first)
+  const currentInstant = new Date(now)
+  const today = tehranDate(currentInstant)
+  const { tasks, unread, outcomes, activity, hasOpenRace } = partitionForMe(items, meId, today)
+  const savedByKey = new Map(first.map((item) => [itemKey(item), item]))
+  const deadlines = new Map(items.map((item) => {
+    const key = itemKey(item)
+    const saved = savedByKey.get(key)
+    const settled = !isActionableForMe(item, meId)
+    const savedAt = settled ? saved?.doneAt ?? saved?.winnerDoneAt ?? null : null
+    return [key, employeeDeadline(item, now, today, savedAt, settled)]
+  }))
+  const overdueCount = tasks.filter((item) => deadlines.get(itemKey(item))?.state === 'overdue').length
 
   useEffect(() => {
     if (reconciled !== marks) setMarks(reconciled)
   }, [marks, reconciled])
 
   useSeenStaffNotes(section, items, activityOpen)
+
+  useEffect(() => {
+    if (document.visibilityState === 'visible' && !busyRef.current.size &&
+      first.some((item) => item.daily && itemOccurrence(item) !== today)) {
+      startTransition(() => router.refresh())
+    }
+  }, [router, first, today])
 
   useEffect(() => {
     const refresh = () => {
@@ -119,7 +175,8 @@ export function ForYou({ items: first, meId, meName }: {
 
   function change(item: ForMeItem, done: boolean) {
     const key = itemKey(item)
-    if (busyRef.current.has(key) || isActionableForMe(item, meId) !== done) return
+    if (busyRef.current.has(key) || isActionableForMe(item, meId) !== done ||
+      (item.daily && itemOccurrence(item) !== today)) return
     const race = itemModeOf(item) === 'race'
     if (race && !done) return
     const active = document.activeElement
@@ -178,8 +235,10 @@ export function ForYou({ items: first, meId, meName }: {
 
   const row = (item: ForMeItem, done = false) => (
     <TaskRow
-      key={itemKey(item)} item={item} done={done || Boolean(item.doneAt)}
+      key={itemKey(item)} item={item} done={done || Boolean(item.doneAt)} now={currentInstant}
       raceState={itemModeOf(item) === 'race' ? raceStateOf(item, meId) : undefined}
+      deadline={deadlines.get(itemKey(item))}
+      unavailable={item.daily && itemOccurrence(item) !== today}
       busy={pending.has(itemKey(item))} onAction={() => change(item, !done)}
     />
   )
@@ -191,7 +250,10 @@ export function ForYou({ items: first, meId, meName }: {
         <Link href="/counter/me#me-score" className={styles.scoreLink}>امتیازها و سابقه</Link>
       </div>
       {tasks.length > 0 && (
-        <TaskGroup id="for-you-open" title="کارهای باز" count={tasks.length}>
+        <TaskGroup
+          id="for-you-open" title="کارهای باز" count={tasks.length}
+          indicator={overdueCount > 0 ? `${faNum(overdueCount)} کار عقب‌افتاده` : undefined}
+        >
           {tasks.map((item) => row(item))}
         </TaskGroup>
       )}
@@ -228,24 +290,31 @@ export function ForYou({ items: first, meId, meName }: {
   )
 }
 
-function TaskGroup({ id, title, count, children }: {
+function TaskGroup({ id, title, count, indicator, children }: {
   id: string
   title: string
   count: number
+  indicator?: string
   children: ReactNode
 }) {
   return (
     <section className={styles.group} aria-labelledby={id}>
-      <h3 id={id} className={styles.groupTitle}>{title} <span className={styles.count}>{faNum(count)}</span></h3>
+      <h3 id={id} className={styles.groupTitle}>
+        {title} <span className={styles.count}>{faNum(count)}</span>
+        {indicator && <span className={styles.lateCount}>{indicator}</span>}
+      </h3>
       <ul className={styles.list}>{children}</ul>
     </section>
   )
 }
 
-function TaskRow({ item, done, raceState, busy, onAction }: {
+function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAction }: {
   item: ForMeItem
   done: boolean
+  now: Date
   raceState?: RaceState
+  deadline?: ReturnType<typeof employeeDeadline>
+  unavailable: boolean
   busy: boolean
   onAction: () => void
 }) {
@@ -259,11 +328,16 @@ function TaskRow({ item, done, raceState, busy, onAction }: {
   const outcome = raceState === 'won' ? 'برنده شدی'
     : raceState === 'closed' ? `برنده: ${item.winnerName || 'همکار دیگر'}`
     : done ? (item.kind === 'task' ? 'انجام شد' : 'خوانده شد') : null
+  const deadlineState = deadline?.state
+  const timing = deadlineState === 'overdue' ? 'مهلت گذشته'
+    : deadlineState === 'late' ? 'با تأخیر'
+    : deadlineState === 'on-time' ? 'به‌موقع' : null
+  const action = unavailable ? 'دریافت نوبت تازه…' : busy ? 'در حال ثبت…' : verb
 
   return (
     <li
       className={styles.item} data-mode={raceState ? 'race' : undefined} data-race-state={raceState}
-      data-done={done || undefined} data-kind={item.kind}
+      data-done={done || undefined} data-kind={item.kind} data-deadline={deadlineState}
     >
       <article
         className={styles.row} aria-labelledby={titleId} aria-describedby={settledRace ? `${titleId}-result` : undefined}
@@ -272,6 +346,12 @@ function TaskRow({ item, done, raceState, busy, onAction }: {
         <Mark kind={item.kind} raceState={raceState} done={done} />
         <div className={styles.body}>
           <h4 className={styles.text} id={titleId} data-task-seen={key}>{item.text}</h4>
+          {deadline && (
+            <p className={styles.deadline} data-state={deadlineState}>
+              {timing && <strong>{timing}</strong>}
+              <span>{deadline.label}</span>
+            </p>
+          )}
           {item.detail && <p className={styles.detail}>{item.detail}</p>}
           <div className={styles.meta}>
             {outcome && <span className={styles.outcome} id={`${titleId}-result`}>{outcome}</span>}
@@ -283,7 +363,7 @@ function TaskRow({ item, done, raceState, busy, onAction }: {
             )}
             {item.daily && <span>هر روز</span>}
             {item.author && <span>از {item.author}</span>}
-            <span>{whenFa(item.createdAt)}</span>
+            <span>{whenFa(item.createdAt, now)}</span>
           </div>
           {raceState === 'open' && <p className={styles.raceHint}>به نام اولین نفری که انجامش را ثبت کند.</p>}
         </div>
@@ -291,10 +371,10 @@ function TaskRow({ item, done, raceState, busy, onAction }: {
           <button
             type="button" className={styles.action} data-tone={done ? 'quiet' : raceState ? 'race' : undefined}
             data-task-action={done ? undefined : key} onClick={onAction}
-            aria-disabled={busy || undefined} aria-busy={busy || undefined}
-            aria-label={`${busy ? 'در حال ثبت…' : verb} «${item.text}»`}
+            aria-disabled={busy || unavailable || undefined} aria-busy={busy || unavailable || undefined}
+            aria-label={`${action} «${item.text}»`}
           >
-            {busy ? 'در حال ثبت…' : verb}
+            {action}
           </button>
         )}
       </article>

@@ -1,6 +1,7 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
 import { allow, isStaff, nobody } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
+import { validateNewTaskDeadline } from '../deadline'
 import { isMarkWrite, writeOwnMark } from '../markAccess'
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, validTaskPoints } from '../limits'
 
@@ -35,14 +36,22 @@ export const StaffNotes: CollectionConfig = {
   timestamps: true,
   hooks: {
     beforeChange: [
-      async ({ data, req, operation }) => {
-        if (operation !== 'create') return data
+      async ({ data, req, operation, originalDoc }) => {
+        if (operation !== 'create') {
+          if (['dueDay', 'dueTime'].some((key) => data[key] !== undefined && (data[key] ?? null) !== (originalDoc?.[key] ?? null))) {
+            throw new APIError('مهلت کار پس از ارسال عوض نمی‌شود.', 400, undefined, true)
+          }
+          return data
+        }
         if (req.user) data.author = req.user.id
         if (data.kind === 'note') {
           data.mode = 'individual'
           data.points = 0
           data.repeat = 'once'
         }
+        const deadline = validateNewTaskDeadline(data.kind ?? 'task', data.repeat ?? 'once', data, Date.now())
+        if (!deadline.ok) throw new APIError(deadline.error, 400, undefined, true)
+        Object.assign(data, deadline.fields)
         // Every new send keeps its original recipients. Older dynamic «همه» rows stay readable.
         const ids = [...new Set((data.people ?? []) as number[])]
         if (!data.everyone && (!ids.length || ids.some((id) => !Number.isSafeInteger(id) || id < 1))) {
@@ -105,6 +114,22 @@ export const StaffNotes: CollectionConfig = {
         { value: 'once', label: { fa: 'یک بار', en: 'Once' } },
         { value: 'daily', label: { fa: 'هر روز (هر صبح دوباره باز می‌شود)', en: 'Every day' } },
       ],
+    },
+    {
+      name: 'dueDay', type: 'text', maxLength: 10, access: { update: () => false },
+      label: { fa: 'روز مهلت', en: 'Due day' },
+      admin: {
+        condition: (_, fields) => fields.kind === 'task' && fields.repeat !== 'daily',
+        description: { fa: 'تاریخ میلادی به شکل YYYY-MM-DD، به وقت تهران', en: 'Gregorian YYYY-MM-DD, Tehran local date' },
+      },
+    },
+    {
+      name: 'dueTime', type: 'text', maxLength: 5, access: { update: () => false },
+      label: { fa: 'ساعت مهلت', en: 'Due time' },
+      admin: {
+        condition: (_, fields) => fields.kind === 'task',
+        description: { fa: 'ساعت تهران به شکل HH:mm', en: 'Tehran wall-clock time in HH:mm' },
+      },
     },
     { name: 'active', type: 'checkbox', defaultValue: true, index: true, label: { fa: 'روی صفحه‌ی افراد', en: 'Active' } },
     { name: 'author', access: { update: () => false }, type: 'relationship', relationTo: 'users', label: { fa: 'نوشته‌ی', en: 'Author' }, admin: { readOnly: true } },

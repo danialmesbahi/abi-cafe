@@ -1,6 +1,9 @@
 import { devices, expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { join } from 'node:path'
+import { tehranDate, tehranDayLine } from '../../src/lib/tehran'
+import { toJalali } from '../../src/lib/jalali'
+import { moveDay } from '../../src/modules/shifts/time'
 
 async function login(page: Page, username: string) {
   await page.goto('/counter/login', { waitUntil: 'networkidle' })
@@ -22,6 +25,11 @@ async function openComposer(page: Page) {
 
 function cardOptions(card: ReturnType<Page['getByRole']>) {
   return card.locator('summary[aria-label^="گزینه‌های"]')
+}
+
+async function openMobileFilters(page: Page) {
+  const toggle = page.getByRole('button', { name: /^فیلترها/ })
+  if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
 }
 
 async function recordScreen(page: Page, name: string) {
@@ -122,7 +130,7 @@ test('a nonrecipient sees no race on their home page', async ({ page }) => {
   await login(page, 'task-evening')
   await expect(page.getByRole('link', { name: /من، شبنم آزمون/ })).toBeVisible()
   await expect(page.getByText('بازبینی آسیاب آزمون', { exact: true })).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'برای تو', exact: true })).toContainText('فعلا کار باز یا یادداشت تازه‌ای نداری.')
+  await expect(page.getByRole('region', { name: 'برای تو', exact: true })).toContainText('تطبیق رسید پیش از تحویل')
 })
 
 test('the manager receives a view only after the employee can see the task title', async ({ page }) => {
@@ -157,6 +165,10 @@ test('the manager receives a view only after the employee can see the task title
 
 test('a manager assigns by role and shift and sees the explicit roster after reload', async ({ page }) => {
   await managerBoard(page)
+  const firstTask = page.getByText('کنترل رسید آزمون', { exact: true })
+  const firstTaskBox = await firstTask.boundingBox()
+  const viewport = page.viewportSize()!
+  expect(firstTaskBox && firstTaskBox.y + firstTaskBox.height).toBeLessThan(viewport.height)
   await recordScreen(page, '01-board.png')
   const form = await openComposer(page)
   const title = 'کنترل فیلتر شیفت صبح'
@@ -187,6 +199,7 @@ test('a manager assigns by role and shift and sees the explicit roster after rel
 
 test('the manager can tap a shift on mobile and clear the last assignment', async ({ page }) => {
   await managerBoard(page)
+  await page.getByText('ابزارها', { exact: true }).click()
   const trigger = page.getByRole('button', { name: 'برچسب شیفت‌ها', exact: true })
   const shifts = page.getByRole('group', { name: 'شیفت‌های شبنم آزمون', exact: true })
   const evening = shifts.getByRole('button', { name: 'عصر', exact: true })
@@ -196,6 +209,7 @@ test('the manager can tap a shift on mobile and clear the last assignment', asyn
   await evening.click()
   await expect(page.getByRole('status').filter({ hasText: 'برداشته شد' })).toBeVisible()
   await page.reload()
+  await page.getByText('ابزارها', { exact: true }).click()
   await trigger.click()
   await expect(shifts).toBeVisible()
   await expect(shifts.locator('[aria-pressed="true"]')).toHaveCount(0)
@@ -252,6 +266,7 @@ test('manager cards wrap identifiers and all board filters remain reachable at 3
   await expect(sections).toBeVisible()
 
   const filters = page.getByRole('region', { name: 'جستجو و فیلتر کارها' })
+  await openMobileFilters(page)
   await filters.getByText('فیلتر بیشتر', { exact: true }).click()
   for (const chip of await filters.getByRole('group').getByRole('button').all()) {
     const box = (await chip.boundingBox())!
@@ -280,6 +295,7 @@ test('manager fixes wording and restores an archived assignment after reload', a
   await expect(card(edited)).toHaveCount(0)
 
   await page.reload({ waitUntil: 'networkidle' })
+  await openMobileFilters(page)
   await page.getByRole('button', { name: /^بایگانی/ }).click()
   await expect(card(edited)).toBeVisible()
   await recordScreen(page, '03-archive.png')
@@ -313,7 +329,89 @@ test('manager can inspect a previous day and copy an assignment without sending 
   await expect(card).toHaveCount(1)
 })
 
+test('an overdue handoff remains actionable and a future deadline is visible before and after sending', async ({ page, browser, baseURL }) => {
+  await managerBoard(page)
+  await openMobileFilters(page)
+  await page.getByRole('combobox', { name: 'مرتب‌سازی' }).selectOption('deadline')
+  await page.getByRole('button', { name: 'مهلت گذشته', exact: true }).click()
+  const handoff = page.getByRole('listitem').filter({ hasText: 'تطبیق رسید پیش از تحویل' }).first()
+  await expect(handoff).toBeVisible()
+  await recordScreen(page, '06-deadline-manager.png')
+
+  const employee = await browser.newPage({ ...devices['iPhone 14'], baseURL })
+  try {
+    await login(employee, 'task-evening')
+    const queue = employee.getByRole('region', { name: 'برای تو' })
+    const action = queue.getByRole('button', { name: 'ثبت انجام کار «تطبیق رسید پیش از تحویل»' })
+    await expect(action).toBeEnabled()
+    await expect(queue.getByText('مهلت گذشته', { exact: true })).toBeVisible()
+    await recordScreen(employee, '07-deadline-staff.png')
+    await action.click()
+    await expect(queue.getByRole('status')).toContainText('۲ امتیاز')
+    await queue.getByRole('button', { name: /فعالیت امروز/ }).click()
+    const entry = queue.getByRole('listitem').filter({ hasText: 'تطبیق رسید پیش از تحویل' }).first()
+    await expect(entry).toContainText('با تأخیر')
+    await page.getByRole('button', { name: 'تازه کردن' }).click()
+    await expect(handoff).toHaveCount(0)
+  } finally { await employee.close() }
+
+  const form = await openComposer(page)
+  const title = 'چک نهایی صندوق فردا'
+  await form.getByRole('textbox', { name: 'کار', exact: true }).fill(title)
+  await form.getByRole('button', { name: 'افزودن مهلت' }).click()
+  await form.getByRole('button', { name: 'روز مهلت' }).click()
+  const today = tehranDate()
+  const tomorrow = moveDay(today, 1)
+  const tomorrowLabel = tehranDayLine(new Date(tomorrow + 'T12:00Z'))
+  if (toJalali(today).jm !== toJalali(tomorrow).jm) await page.getByRole('button', { name: 'ماه بعد' }).click()
+  await page.getByRole('button', { name: tomorrowLabel, exact: true }).click()
+  const clock = form.getByRole('textbox', { name: 'ساعت مهلت', exact: true })
+  await clock.fill('۱۵۳۰')
+  await clock.press('Tab')
+  await expect(clock).toHaveValue(/(?:۱۵|15):(?:۳۰|30)/)
+  await form.getByRole('group', { name: 'برای چه کسی' }).getByRole('button', { name: 'شبنم آزمون', exact: true }).click()
+  const composer = page.getByRole('dialog', { name: 'کار یا یادداشت تازه' })
+  await expect(composer).toContainText('۱۵:۳۰')
+  await composer.getByRole('button', { name: 'بفرست برای شبنم آزمون' }).click()
+  await expect(page.getByText(title, { exact: true })).toBeVisible()
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(page.getByRole('listitem').filter({ hasText: title }).first()).toContainText('۱۵:۳۰')
+})
+
+test('a note can be acknowledged without a deadline or score', async ({ page, browser, baseURL }) => {
+  await managerBoard(page)
+  const form = await openComposer(page)
+  await form.getByRole('radio', { name: /یادداشت/ }).click()
+  await expect(form.getByRole('button', { name: 'افزودن مهلت' })).toHaveCount(0)
+  const text = 'راهنمای نمونه برای تحویل'
+  await form.getByRole('textbox', { name: 'یادداشت', exact: true }).fill(text)
+  await form.getByRole('group', { name: 'برای چه کسی' }).getByRole('button', { name: 'امید آزمون', exact: true }).click()
+  await page.getByRole('dialog', { name: 'کار یا یادداشت تازه' }).getByRole('button', { name: 'بفرست برای امید آزمون' }).click()
+  await expect(page.getByText(text, { exact: true })).toBeVisible()
+
+  const employee = await browser.newPage({ ...devices['iPhone 14'], baseURL })
+  try {
+    await login(employee, 'task-register')
+    const queue = employee.getByRole('region', { name: 'برای تو' })
+    const note = queue.getByText(text, { exact: true })
+    await expect(note).toBeVisible()
+    await queue.getByRole('button', { name: `خواندم «${text}»`, exact: true }).click()
+    await expect(queue.getByRole('status')).toContainText('خوانده شد')
+    await employee.goto('/counter/me')
+    await expectScore(employee, '۰', '۰')
+    await page.getByRole('button', { name: 'تازه کردن' }).click()
+    const card = page.getByRole('listitem').filter({ has: page.getByText(text, { exact: true }) })
+    await card.getByText(/وضعیت گیرندگان/).click()
+    await expect(card).toContainText('خواند')
+  } finally { await employee.close() }
+})
+
 test('manager can undo removal of a 120-character identifier from the receipt', async ({ page }) => {
+  const updateLoops: string[] = []
+  page.on('console', (entry) => {
+    const message = entry.text()
+    if (message.includes('Maximum update depth exceeded')) updateLoops.push(message)
+  })
   await managerBoard(page)
   const title = 'W'.repeat(120)
   const card = page.getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) })
@@ -353,6 +451,7 @@ test('manager can undo removal of a 120-character identifier from the receipt', 
       await expect(card).toBeVisible()
     })
   }
+  expect(updateLoops).toEqual([])
 })
 
 test('each RTL choice group takes one tab stop and arrow keys update the checked option', async ({ page }) => {
@@ -408,7 +507,7 @@ test('undo from the done list and points receipt confirms reopening and restores
     await expect(status).toBeVisible()
     await expect(status).toContainText('کار به فهرست کارهای باز برگشت.')
     await expect(action).toBeFocused()
-    await expect(activity).toHaveCount(0)
+    await expect(section.getByRole('button', { name: `برگرداندن «${title}»`, exact: true })).toHaveCount(0)
   }
   await page.reload()
   await expect(action).toBeEnabled()

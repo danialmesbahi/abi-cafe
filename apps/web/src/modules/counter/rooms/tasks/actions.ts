@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
 import { cleanFa } from '@/lib/persian'
+import { tehranDate } from '@/lib/tehran'
 import { validDay } from '@/modules/shifts/time'
+import { taskDeadlineCutoff, validateNewTaskDeadline } from '@/modules/team/deadline'
 import { isTaskShift, NOTE_DETAIL_MAX, NOTE_TEXT_MAX, STAFF_SEEN_BATCH, validTaskPoints } from '@/modules/team/limits'
 import { markStaffNote } from '@/modules/team/mark'
 import { actor, logRoom, say, type Done } from '../server'
@@ -17,6 +19,8 @@ export interface NoteInput {
   daily: boolean
   mode?: 'individual' | 'race'
   points?: number
+  dueDay?: string | null
+  dueTime?: string | null
 }
 
 const fresh = () => {
@@ -33,7 +37,7 @@ function noteText(input: Pick<NoteInput, 'text' | 'detail'>) {
 }
 
 /** A task or a note for everyone, or for the people chosen. */
-export async function createNoteAction(input: NoteInput): Promise<Done<{ id: number; createdAt: string }>> {
+export async function createNoteAction(input: NoteInput): Promise<Done<{ id: number; createdAt: string; deadlineAt: number | null }>> {
   try {
     const me = await actor('tasks')
     if (!input || !['task', 'note'].includes(input.kind) || typeof input.text !== 'string' || typeof input.detail !== 'string' ||
@@ -45,6 +49,9 @@ export async function createNoteAction(input: NoteInput): Promise<Done<{ id: num
     const people = [...new Set(input.people)]
     if (!text) return { ok: false, error: 'یک جمله بنویس.' }
     if (!input.everyone && !people.length) return { ok: false, error: 'بگو برای چه کسی است.' }
+    const repeat = input.kind === 'task' && input.daily ? 'daily' : 'once'
+    const deadline = validateNewTaskDeadline(input.kind, repeat, input, Date.now())
+    if (!deadline.ok) return deadline
     const payload = await getPayloadClient()
     const doc = await payload.create({
       collection: 'staff-notes',
@@ -56,7 +63,8 @@ export async function createNoteAction(input: NoteInput): Promise<Done<{ id: num
         detail,
         everyone: input.everyone,
         people: input.everyone ? [] : people,
-        repeat: input.kind === 'task' && input.daily ? 'daily' : 'once',
+        repeat,
+        ...deadline.fields,
         active: true,
       },
       user: me,
@@ -64,7 +72,10 @@ export async function createNoteAction(input: NoteInput): Promise<Done<{ id: num
     })
     await logRoom('tasks', `${input.kind === 'note' ? 'یادداشت' : 'کار'}: «${text}»`, me)
     fresh()
-    return { ok: true, id: doc.id, createdAt: doc.createdAt }
+    return {
+      ok: true, id: doc.id, createdAt: doc.createdAt,
+      deadlineAt: taskDeadlineCutoff(doc.repeat, doc, { day: tehranDate(new Date(doc.createdAt)), createdAt: doc.createdAt }),
+    }
   } catch (e) {
     return { ok: false, error: say(e) }
   }

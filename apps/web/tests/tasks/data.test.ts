@@ -3,12 +3,14 @@ import { sql } from '@payloadcms/db-postgres'
 import { createLocalReq } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { getPayloadClient } from '@/lib/payload'
+import { taskDeadlineState } from '@/modules/team/deadline'
 import { markStaffNote } from '@/modules/team/mark'
 import { getStaffTaskScore, getTasksBoard, notesForMe } from '@/modules/team/notes'
 import { createNoteAction, editNoteTextAction, seenNotesAction, setNoteActiveAction, type NoteInput } from '@/modules/counter/rooms/tasks/actions'
 import { actor } from '@/modules/counter/rooms/server'
 import type { Staff } from '@/modules/counter/session'
 import { up, down } from '@/migrations/20261202_123000_v39_competitive_tasks'
+import { up as upDeadline, down as downDeadline } from '@/migrations/20261208_001000_v43_task_deadlines'
 import { requireTestCluster } from './environment'
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
@@ -238,6 +240,76 @@ it('caps recent awards without discarding the older points', async () => {
   expect(score.recent).toHaveLength(12)
   expect(score.recent[0]?.doneAt).toBe('2026-12-13T08:00:00.000Z')
   expect(score.recent.at(-1)?.doneAt).toBe('2026-12-02T08:00:00.000Z')
+})
+
+it('validates deadline creation and keeps the original cutoff through edits, archive and restore', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-08T05:00:00.000Z'))
+  const base: NoteInput = {
+    kind: 'task', text: 'تحویل پیشخوان', detail: '', everyone: false,
+    people: [first.id, second.id], daily: false,
+  }
+  const dueDay = '2026-12-08'
+  expect(await createNoteAction({ ...base, dueDay, dueTime: '08:30' })).toMatchObject({ ok: false, error: 'مهلت باید در آینده باشد.' })
+  expect(await createNoteAction({ ...base, dueTime: '08:31' })).toMatchObject({ ok: false })
+  expect(await createNoteAction({ ...base, daily: true, dueDay, dueTime: '08:31' })).toMatchObject({ ok: false })
+  expect(await createNoteAction({ ...base, kind: 'note', dueDay })).toMatchObject({ ok: false, error: 'یادداشت مهلت ندارد.' })
+  await expect(db.create({
+    collection: 'staff-notes', user: manager, overrideAccess: false,
+    data: { kind: 'note', mode: 'individual', points: 0, text: 'یادداشت آزمون', repeat: 'once', people: [first.id], dueDay },
+  })).rejects.toThrow('یادداشت مهلت ندارد.')
+
+  const result = await createNoteAction({ ...base, dueDay, dueTime: '15:30', mode: 'race', points: 7 })
+  expect(result).toMatchObject({ ok: true, deadlineAt: Date.parse('2026-12-08T12:00:00.000Z') })
+  if (!result.ok) throw Error(result.error)
+  const id = result.id
+  await expect(db.update({ collection: 'staff-notes', id, data: { dueTime: '16:30' } })).rejects.toThrow('مهلت کار پس از ارسال عوض نمی‌شود.')
+  expect(await editNoteTextAction(id, { text: 'تحویل دفتر پیشخوان', detail: '' })).toMatchObject({ ok: true })
+  expect((await notesForMe(first)).find((item) => item.id === id)).toMatchObject({ dueDay, dueTime: '15:30', deadlineAt: result.deadlineAt })
+  expect((await notesForMe(outside)).some((item) => item.id === id)).toBe(false)
+  expect(await setNoteActiveAction(id, false)).toMatchObject({ ok: true })
+  expect(await setNoteActiveAction(id, true)).toMatchObject({ ok: true })
+
+  vi.setSystemTime(new Date('2026-12-08T12:00:00.000Z'))
+  const open = await getTasksBoard(manager)
+  expect(taskDeadlineState(result.deadlineAt, open.asOf!)).toBe('overdue')
+  await markStaffNote(first, id, true, 'once')
+  await expect(markStaffNote(second, id, true, 'once')).rejects.toThrow()
+  const race = (await notesForMe(second)).find((item) => item.id === id)
+  expect(race).toMatchObject({ winnerId: first.id, winnerDoneAt: '2026-12-08T12:00:00.000Z', deadlineAt: result.deadlineAt })
+  expect(taskDeadlineState(result.deadlineAt, open.asOf!, race?.winnerDoneAt)).toBe('late')
+  expect(await getStaffTaskScore(first)).toMatchObject({ totalPoints: 7, recent: [{ points: 7, mode: 'race' }] })
+})
+
+it('skips the elapsed first daily deadline and projects old rounds at their Tehran day cutoff', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-08T05:15:00.000Z'))
+  const daily = await create({ daily: true, dueTime: '08:30' })
+  const closing = await create({ dueDay: '2026-12-08' })
+  expect((await notesForMe(first)).find((item) => item.id === daily)).toMatchObject({ dueTime: '08:30', deadlineAt: null })
+
+  vi.setSystemTime(new Date('2026-12-08T20:30:00.000Z'))
+  const now = await getTasksBoard(manager)
+  expect(now).toMatchObject({ day: '2026-12-09', asOf: Date.parse('2026-12-08T20:30:00.000Z') })
+  expect(now.notes.find((item) => item.id === daily)).toMatchObject({ deadlineAt: Date.parse('2026-12-09T05:00:00.000Z') })
+  const historic = await getTasksBoard(manager, '2026-12-08')
+  expect(historic.notes.find((item) => item.id === daily)).toMatchObject({ deadlineAt: null })
+  const cutoff = historic.notes.find((item) => item.id === closing)?.deadlineAt ?? null
+  expect(cutoff).toBe(historic.asOf)
+  expect(taskDeadlineState(cutoff, historic.asOf!)).toBe('overdue')
+})
+
+it('migrates deadlines without rewriting pre-existing jobs or awards', async () => {
+  const schema = db.db.drizzle
+  const args = { db: schema, payload: db, req: await createLocalReq({}, db) }
+  const id = await create({ text: 'کار قدیمی', points: 3, people: [first.id] })
+  await markStaffNote(first, id, true, 'once')
+  await downDeadline(args)
+  await upDeadline(args)
+  expect((await getTasksBoard(manager)).notes.find((note) => note.id === id)).toMatchObject({
+    text: 'کار قدیمی', mode: 'individual', points: 3, dueDay: null, dueTime: null, deadlineAt: null,
+  })
+  expect(await getStaffTaskScore(first)).toMatchObject({ totalPoints: 3 })
 })
 
 it('migrates an old task and duplicate marks without awarding retroactive points', async () => {

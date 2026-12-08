@@ -63,6 +63,13 @@
 .shiftBtn:hover {
   background: var(--c-raise-2);
 }
+.utilityActions {
+  position: relative;
+}
+.utilityTrigger,
+.filterTrigger {
+  display: none;
+}
 
 .dateBar,
 .dayNav {
@@ -1240,6 +1247,133 @@
 .composeFooter .clearLink {
   min-block-size: 44px;
   margin-block: 0;
+}
+.deadlineField {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-block: 4px;
+}
+.deadlineHead,
+.deadlineInputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px 12px;
+  inline-size: 100%;
+}
+.deadlineHead {
+  justify-content: space-between;
+  align-items: center;
+}
+.deadlineHead .clearLink {
+  margin-block: 0;
+}
+.deadlineInputs > label {
+  flex: 1 1 110px;
+  min-inline-size: 0;
+}
+.deadlineField > .dateCalendar {
+  inline-size: 100%;
+}
+.deadlinePreview,
+.cardDeadline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  color: var(--abi-200);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.cardDeadline strong,
+.lateTag {
+  color: var(--warn);
+}
+.lateTag {
+  display: block;
+  font-size: 0.75em;
+}
+.searchRow {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 6px;
+}
+.searchRow .searchWrap {
+  min-inline-size: 0;
+  flex: 1;
+}
+.filterOptions {
+  display: grid;
+  min-inline-size: 0;
+  gap: 10px;
+}
+.sortControl {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-label);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.sortControl select {
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  color-scheme: dark;
+}
+@media (max-width: 767px) {
+  .wrap {
+    gap: 10px;
+  }
+  .utilityBar {
+    gap: 6px;
+    padding: 6px;
+  }
+  .utilityBar > button,
+  .utilityTrigger,
+  .filterTrigger {
+    padding-inline: 9px;
+    font-size: 0.84rem;
+  }
+  .composeTrigger {
+    min-inline-size: 0;
+  }
+  .utilityTrigger,
+  .filterTrigger {
+    display: inline-flex;
+  }
+  .filterTrigger[data-active='true'] {
+    color: var(--abi-200);
+    box-shadow: inset 0 0 0 1px var(--abi-300);
+  }
+  .utilityOptions {
+    position: absolute;
+    z-index: 4;
+    inset-inline-end: 0;
+    inset-block-start: calc(100% + 4px);
+    padding: 4px;
+    border: 1px solid var(--c-edge);
+    border-radius: 12px;
+    background: var(--c-panel);
+    white-space: nowrap;
+  }
+  .filterOptions:not([data-open='true']),
+  .utilityOptions:not([data-open='true']) {
+    display: none;
+  }
+  .filterPanel {
+    padding: 6px;
+  }
+  .searchField input {
+    font-size: 0.84rem;
+  }
 }
 .personName {
   display: grid;

@@ -1,3 +1,4 @@
+import { taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
 import { validTaskPoints } from '@/modules/team/limits'
 import type { ForMeItem } from '@/modules/team/notes'
 
@@ -34,7 +35,23 @@ export function isActionableForMe(item: ForMeItem, meId?: number): boolean {
   return itemModeOf(item) === 'race' ? raceStateOf(item, meId) === 'open' : !item.doneAt
 }
 
-export function partitionForMe(items: readonly ForMeItem[], meId?: number) {
+function currentDeadline(item: ForMeItem, today?: string) {
+  if (item.kind !== 'task' || (today && item.daily && itemOccurrence(item) !== today)) return null
+  const cutoff = item.deadlineAt
+  return typeof cutoff === 'number' && Number.isFinite(cutoff) ? cutoff : null
+}
+
+/** The local completion receipt never decides whether a saved completion was late. */
+export function employeeDeadline(item: ForMeItem, now: number, today: string, savedAt: string | null, settled: boolean) {
+  if (item.kind !== 'task') return null
+  const cutoff = currentDeadline(item, settled ? undefined : today)
+  const label = taskDeadlineLabel(item.daily ? 'daily' : 'once', item, cutoff)
+  if (!label) return null
+  const state = taskDeadlineState(cutoff, settled ? NaN : now, settled ? savedAt : null)
+  return { label, state }
+}
+
+export function partitionForMe(items: readonly ForMeItem[], meId?: number, today?: string) {
   const tasks: ForMeItem[] = []
   const unread: ForMeItem[] = []
   const outcomes: ForMeItem[] = []
@@ -52,6 +69,8 @@ export function partitionForMe(items: readonly ForMeItem[], meId?: number) {
       if (itemModeOf(item) === 'race') hasOpenRace = true
     }
   }
+  // Stable date ordering puts missed deadlines and then the nearest upcoming ones above undated work.
+  tasks.sort((a, b) => (currentDeadline(a, today) ?? Infinity) - (currentDeadline(b, today) ?? Infinity))
   activity.sort((a, b) => b.doneAt!.localeCompare(a.doneAt!))
   return { tasks, unread, outcomes, activity, hasOpenRace }
 }

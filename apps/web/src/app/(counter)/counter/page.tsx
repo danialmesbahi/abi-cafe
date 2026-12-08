@@ -95,7 +95,7 @@ export default async function TodayPage() {
       </section>
 
       {/* what the manager left for this person: ticked or read right here */}
-      <ForYou items={forMe} meId={staff.id} meName={staff.name} />
+      <ForYou items={forMe} meId={staff.id} meName={staff.name} serverNow={Date.now()} />
 
       <h2 className={styles.sectionTitle}>
         بخش‌ها

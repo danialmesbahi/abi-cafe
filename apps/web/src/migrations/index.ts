@@ -1,3 +1,4 @@
+import * as migration_20261208_001000_v43_task_deadlines from './20261208_001000_v43_task_deadlines';
 import * as migration_20261205_010000_v42_cashier_coverage from './20261205_010000_v42_cashier_coverage';
 import * as migration_20261205_000000_v41_staff_attendance from './20261205_000000_v41_staff_attendance';
 import * as migration_20261203_141509_v40_staff_shifts from './20261203_141509_v40_staff_shifts';
@@ -224,4 +225,5 @@ export const migrations = [
   { up: migration_20261203_141509_v40_staff_shifts.up, down: migration_20261203_141509_v40_staff_shifts.down, name: '20261203_141509_v40_staff_shifts' },
   { up: migration_20261205_000000_v41_staff_attendance.up, down: migration_20261205_000000_v41_staff_attendance.down, name: '20261205_000000_v41_staff_attendance' },
   { up: migration_20261205_010000_v42_cashier_coverage.up, down: migration_20261205_010000_v42_cashier_coverage.down, name: '20261205_010000_v42_cashier_coverage' },
+  { up: migration_20261208_001000_v43_task_deadlines.up, down: migration_20261208_001000_v43_task_deadlines.down, name: '20261208_001000_v43_task_deadlines' },
 ];

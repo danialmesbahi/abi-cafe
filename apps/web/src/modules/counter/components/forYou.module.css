@@ -70,6 +70,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lateCount {
+  color: var(--red-lit);
+  font-weight: 800;
+}
+
 .list {
   margin: 0;
   padding: 0;
@@ -89,6 +94,10 @@
 
 .item[data-race-state='won'] {
   border-color: color-mix(in oklab, var(--ok-lit) 42%, var(--c-hair));
+}
+
+.item[data-deadline='overdue'] {
+  border-color: color-mix(in oklab, var(--red-lit) 55%, var(--c-hair));
 }
 
 .row {
@@ -126,6 +135,31 @@
   font-size: 0.88rem;
   line-height: 1.8;
   white-space: pre-line;
+}
+
+.deadline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.deadline[data-state='upcoming'] {
+  color: var(--gold-soft);
+  font-weight: 720;
+}
+
+.deadline[data-state='overdue'] strong,
+.deadline[data-state='late'] strong {
+  color: var(--red-lit);
+}
+
+.deadline[data-state='on-time'] strong {
+  color: var(--ok-lit);
 }
 
 .meta {

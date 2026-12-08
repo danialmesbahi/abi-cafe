@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  employeeDeadline,
   isActionableForMe,
   itemKey,
   itemModeOf,
@@ -94,6 +95,50 @@ describe('«برای تو» competitive & scored task logic', () => {
     expect(partitioned.unread.map((i) => i.id)).toEqual([6])
     expect(partitioned.outcomes.map((i) => i.id)).toEqual([1])
     expect(partitioned.activity.map((i) => i.id)).toEqual([5, 4])
+  })
+
+  it('puts dated open tasks in deadline order while retaining late and undated work', () => {
+    const today = '2026-12-02'
+    const work = [
+      makeItem({ id: 1 }),
+      makeItem({ id: 2, dueDay: today, dueTime: '19:00', deadlineAt: Date.parse('2026-12-02T15:30Z') }),
+      makeItem({ id: 3, dueDay: today, dueTime: '07:00', deadlineAt: Date.parse('2026-12-02T03:30Z') }),
+      makeItem({ id: 4, daily: true, occurrence: '2026-12-01', dueTime: '10:00', deadlineAt: Date.parse('2026-12-01T06:30Z') }),
+      makeItem({ id: 5, dueDay: today, dueTime: '11:30', deadlineAt: Date.parse('2026-12-02T08:00Z') }),
+    ]
+    expect(partitionForMe(work, 10, today).tasks.map((item) => item.id)).toEqual([3, 5, 2, 1, 4])
+    expect(isActionableForMe(work[2], 10)).toBe(true)
+  })
+
+  it('classifies settled work only from a saved timestamp, with an exclusive cutoff', () => {
+    const today = '2026-12-02'
+    const cutoff = Date.parse('2026-12-02T08:00Z')
+    const item = makeItem({ dueDay: today, dueTime: '11:30', deadlineAt: cutoff })
+    expect(employeeDeadline(item, cutoff - 1, today, null, false)).toMatchObject({
+      label: expect.stringContaining('۱۱:۳۰'), state: 'upcoming',
+    })
+    expect(employeeDeadline(item, cutoff, today, null, false)?.state).toBe('overdue')
+    expect(employeeDeadline(item, cutoff, today, null, true)?.state).toBe('none')
+    expect(employeeDeadline(item, cutoff, today, 'unknown', true)?.state).toBe('none')
+    expect(employeeDeadline(item, cutoff + 60_000, today, '2026-12-02T07:59:59Z', true)?.state).toBe('on-time')
+    expect(employeeDeadline(item, cutoff - 1, today, '2026-12-02T08:00:00Z', true)?.state).toBe('late')
+    expect(employeeDeadline({ ...item, kind: 'note' }, cutoff, today, null, false)).toBeNull()
+  })
+
+  it('distinguishes a stale daily label from the next eligible Tehran occurrence', () => {
+    const today = '2026-12-02'
+    const stale = makeItem({
+      daily: true, occurrence: '2026-12-01', dueTime: '07:00',
+      deadlineAt: Date.parse('2026-12-01T03:30Z'),
+    })
+    const hourAfterMidnight = Date.parse('2026-12-01T21:30Z')
+    expect(employeeDeadline(stale, hourAfterMidnight, today, null, false)).toEqual({
+      label: 'از نوبت بعد، تا ساعت ۰۷:۰۰', state: 'none',
+    })
+    const fresh = { ...stale, occurrence: today, deadlineAt: Date.parse('2026-12-02T03:30Z') }
+    expect(employeeDeadline(fresh, hourAfterMidnight, today, null, false)).toEqual({
+      label: 'هر روز تا ساعت ۰۷:۰۰', state: 'upcoming',
+    })
   })
 
   it('keeps a confirmed win until the server catches up, scoped to a single occurrence', () => {

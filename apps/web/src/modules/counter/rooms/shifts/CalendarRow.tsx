@@ -12,6 +12,7 @@ type Props = {
   entries: CalendarEntry[]
   manage: boolean
   now: number | null
+  minStart: number
   pick: ((start: number, end: number) => void) | null
   actionsId: string
   activeBar: string | null
@@ -25,7 +26,7 @@ type Props = {
   target: { start:number; end:number } | null
 }
 
-export function CalendarRow({ member, date, entries, manage, now, pick, actionsId, activeBar, selectBar, barActions, beginMove, moving, onMove, endMove, onLeave, target }: Props) {
+export function CalendarRow({ member, date, entries, manage, now, minStart, pick, actionsId, activeBar, selectBar, barActions, beginMove, moving, onMove, endMove, onLeave, target }: Props) {
   const track = useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = useState<number | null>(null)
   const [selection, setSelection] = useState<[number,number] | null>(null)
@@ -53,6 +54,7 @@ export function CalendarRow({ member, date, entries, manage, now, pick, actionsI
   function clear() { anchor.current = null; setSelection(null) }
   const command = manage ? 'افزودن شیفت' : 'اعلام عدم حضور من'
   const preview = target ? [target.start,target.end] : selection
+  const keyboardStart = Math.max(480, minStart)
   return <div ref={track} className={s.track}
     onDragLeave={e => { if (moving() && !(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) onLeave() }}
     onDragOver={e => { if (moving()) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; onMove(slot(e.clientX),false) } }}
@@ -62,6 +64,7 @@ export function CalendarRow({ member, date, entries, manage, now, pick, actionsI
         if (!e.isPrimary || e.button !== 0) return
         pendingRange.current = null
         const minute = slot(e.clientX)
+        if (minute < minStart) return
         anchor.current = { minute, pointer:e.pointerId }
         if (e.pointerType !== 'touch') {
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -71,13 +74,13 @@ export function CalendarRow({ member, date, entries, manage, now, pick, actionsI
       onPointerMove={e => {
         if (e.pointerType === 'touch') return
         const minute = slot(e.clientX)
-        if (anchor.current?.pointer === e.pointerId) setSelection(range(anchor.current.minute,slot(e.clientX, 1440)))
-        else setCursor(minute)
+        if (anchor.current?.pointer === e.pointerId) setSelection(range(anchor.current.minute,Math.max(minStart,slot(e.clientX, 1440))))
+        else setCursor(minute >= minStart ? minute : null)
       }}
       onPointerUp={e => {
         if (anchor.current?.pointer !== e.pointerId) return
         const from = anchor.current.minute
-        pendingRange.current = range(from, e.pointerType === 'touch' ? from : slot(e.clientX, 1440))
+        pendingRange.current = range(from, e.pointerType === 'touch' ? from : Math.max(minStart,slot(e.clientX, 1440)))
         clear(); setCursor(null)
       }}
       onPointerCancel={clear} onLostPointerCapture={clear} onPointerLeave={() => setCursor(null)}
@@ -86,7 +89,7 @@ export function CalendarRow({ member, date, entries, manage, now, pick, actionsI
         if (e.key === 'Escape') { clear(); setCursor(null); return }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault()
-          const next = Math.min(1425, Math.max(0, (cursor ?? 480) + (e.key === 'ArrowLeft' ? 15 : -15)))
+          const next = Math.min(1425, Math.max(minStart, (cursor ?? keyboardStart) + (e.key === 'ArrowLeft' ? 15 : -15)))
           setCursor(next)
           reveal(next)
         } else if ((e.key === 'Enter' || e.key === ' ') && cursor !== null) {
@@ -96,10 +99,11 @@ export function CalendarRow({ member, date, entries, manage, now, pick, actionsI
       }}
       onClick={e => {
         // Opening on pointerup lets a touch's following native click land inside the new dialog.
-        const limits = e.detail === 0 ? range(480,480) : pendingRange.current
+        const limits = e.detail === 0 ? range(keyboardStart,keyboardStart) : pendingRange.current
         pendingRange.current = null
         if (limits) pick(...limits)
       }} />}
+    {pick && minStart > 0 && <span aria-hidden="true" className={s.elapsed} style={{inlineSize:minStart/14.4+'%'}} />}
     {cursor !== null && !preview && <span className={s.cursor} style={{insetInlineStart:cursor/14.4+'%'}}>＋ {hourText(cursor)}</span>}
     {calendarGroups(entries).map(group => {
       const entry = group.entries[0]

@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { Absence, Span } from '@/modules/shifts/contract'
 import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
@@ -32,14 +32,19 @@ type Props = {
 export function AbsenceEditor({ today, name, span, source, reason, editable, busy, error, outdated, reload, close, change, save, remove }: Props) {
   const form = useId()
   const [whole, setWhole] = useState(isAllDaySpan(span))
+  const [hourlyTimes, setHourlyTimes] = useState<{ start: string; end: string; endsAtMidnight: boolean } | null>(null)
   const [picker, setPicker] = useState<'start' | 'end' | null>(null)
+  const startPicker = useRef<HTMLButtonElement>(null)
   const [confirmDelete, askDelete] = useState(false)
   const first = span.start.slice(0, 10)
   const endDay = span.end.slice(0, 10)
   const last = whole ? moveDay(endDay, -1) : endDay
   const now = tehranMinute(new Date())
+  const tomorrow = moveDay(now.slice(0, 10), 1)
   const valid = validMinute(span.start) && validMinute(span.end)
-  const timingIssue = valid && span.start <= now ? 'برای اعلام عدم حضور، زمانی بعد از ساعت فعلی انتخاب کن.'
+  const wholeDayStarted = whole && first < tomorrow
+  const timingIssue = wholeDayStarted ? 'عدم حضور تمام روز از فردا قابل ثبت است.'
+    : valid && span.start <= now ? 'برای اعلام عدم حضور، زمانی بعد از ساعت فعلی انتخاب کن.'
     : valid && span.end <= span.start ? 'پایان باید بعد از آغاز باشد.' : ''
   const canSave = !busy && !outdated && valid && !timingIssue && !!reason.trim() && !confirmDelete
 
@@ -47,18 +52,25 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     if (whole === allDay) return
     setWhole(allDay)
     if (allDay) {
-      const start = first <= today ? moveDay(today, 1) : first
-      const end = endDay > start ? endDay : start
-      change({ start: start + 'T00:00', end: moveDay(end, 1) + 'T00:00' }, reason)
+      const endsAtMidnight = span.end.endsWith('T00:00') && endDay > first
+      const inclusiveEnd = endsAtMidnight ? moveDay(endDay, -1) : endDay
+      const lastDay = inclusiveEnd < first ? first : inclusiveEnd
+      setHourlyTimes({ start: span.start.slice(11), end: span.end.slice(11), endsAtMidnight })
+      change({ start: first + 'T00:00', end: moveDay(lastDay, 1) + 'T00:00' }, reason)
     } else {
-      change({ start: first + 'T08:00', end: last + 'T09:00' }, reason)
+      const hourlyEnd = hourlyTimes?.endsAtMidnight ? endDay : last
+      change({ start: first + 'T' + (hourlyTimes?.start ?? '08:00'), end: hourlyEnd + 'T' + (hourlyTimes?.end ?? '09:00') }, reason)
     }
+  }
+
+  function changeStartDay(day: string) {
+    const spanDays = offset(first, endDay + 'T00:00') / 1440
+    change({ start: day + span.start.slice(10), end: moveDay(day, spanDays) + span.end.slice(10) }, reason)
   }
 
   function pick(day: string) {
     if (picker === 'start') {
-      const spanDays = offset(first, endDay + 'T00:00') / 1440
-      change({ start: day + span.start.slice(10), end: moveDay(day, spanDays) + span.end.slice(10) }, reason)
+      changeStartDay(day)
     } else {
       change({ ...span, end: whole ? moveDay(day, 1) + 'T00:00' : day + span.end.slice(10) }, reason)
     }
@@ -74,7 +86,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
       {editable ? <form id={form} className={s.stack} onSubmit={e => { e.preventDefault(); if (canSave) save() }}>
         <section className={s.summary} aria-label="خلاصه عدم حضور">
           <strong>{name}</strong>
-          <span>{valid && !timingIssue ? absencePeriod(span) : 'زمان آغاز و پایان را مشخص کن.'}</span>
+          <span>{valid && span.start < span.end ? absencePeriod(span) : 'زمان آغاز و پایان را مشخص کن.'}</span>
         </section>
         <div className={s.segmented} role="group" aria-label="نوع بازه">
           <button type="button" aria-pressed={!whole} disabled={busy} onClick={() => mode(false)}>بازه ساعتی</button>
@@ -89,7 +101,8 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
               return <div className={s.field} key={key}>
                 <span>{label}</span>
                 <button type="button" className={c.cBtn} aria-label={'انتخاب روز ' + label}
-                  data-selected-date={value} aria-haspopup="dialog" onClick={() => setPicker(key)}>
+                  ref={key === 'start' ? startPicker : undefined}
+                  data-selected-date={value} aria-haspopup="dialog" aria-expanded={picker === key} onClick={() => setPicker(key)}>
                   {dateLabel(value)} <ShiftChevron direction="down" />
                 </button>
                 {!whole && <ClockField label={'ساعت ' + label} value={span[key].slice(11)}
@@ -100,6 +113,12 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
           </div>
           {whole && <p className={s.muted}>روز پایان هم کامل در این عدم حضور حساب می‌شود.</p>}
           {timingIssue && <p role="status" className={s.error}>{timingIssue}</p>}
+          {wholeDayStarted && <div className={s.choices}>
+            <button type="button" className={c.cBtn} onClick={() => {
+              changeStartDay(tomorrow)
+              startPicker.current?.focus({ preventScroll: true })
+            }}>شروع از فردا</button>
+          </div>}
         </fieldset>
         <fieldset className={s.absenceFields} disabled={busy}>
           <legend>دلیل عدم حضور</legend>

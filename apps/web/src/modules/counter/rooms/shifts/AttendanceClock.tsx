@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
@@ -11,12 +11,18 @@ import { at, dayLabel, local, type Clock, type Person } from './attendanceView'
 import { onePosition } from './position'
 import { spanLabel } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
+import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
 import s from './attendance.module.css'
 
 export function AttendanceClock({
   clock: initialClock, person, today, serverTime,
 }: { clock: Clock; person: Person; today: string; serverTime: string }) {
   const router = useRouter()
+  const currentQuery = useSearchParams()
+  const report = carryCalendarContext(new URLSearchParams({ view: 'month' }), currentQuery, 'clock', 'month')
+  const reportHref = shiftWorkspaceHref(report)
+  report.set('setup', 'location')
+  const locationHref = shiftWorkspaceHref(report)
   const [observed, setObserved] = useState<Clock | null>(null)
   // An action result can be ahead of the server-rendered page.
   const later = observed?.expected
@@ -144,19 +150,20 @@ export function AttendanceClock({
     <section className={s.punchCard} aria-labelledby="clock-task">
       <header className={s.punchHeader}>
         <div className={s.clockMeta}><span>{person.name}</span><span>{dayLabel(today)}</span></div>
-        {(clock.open || (clock.configured && !clock.readOnly)) && <div className={s.presence} data-working={!!clock.open}>
-          {clock.open ? 'ورود ثبت شده' : 'هنوز ورود ثبت نشده'}
+        {(clock.open || (clock.configured && !clock.readOnly)) && <div className={s.presence} data-working={!!clock.open && !clock.overdue}>
+          {clock.overdue ? 'خروج ثبت نشده' : clock.open ? 'در حال کار' : 'نوبت فعالی نداری'}
         </div>}
         <h2 id="clock-task">{clock.readOnly ? 'ثبت حضور فعلاً بسته است' : !clock.configured
-          ? 'ثبت حضور هنوز فعال نیست' : clock.open ? 'پایان کار؟ خروجت را ثبت کن' : 'شروع کار؟ ورودت را ثبت کن'}</h2>
-        {clock.open && <p>از {at(clock.open.start)} در حال کاری.</p>}
+          ? 'ثبت حضور هنوز فعال نیست' : clock.overdue ? 'خروج نوبت قبلی را مشخص کن' :
+            clock.open ? 'پایان کار؟ خروجت را ثبت کن' : 'شروع کار؟ ورودت را ثبت کن'}</h2>
+        {clock.open && <p>ساعت ورود • {at(clock.open.start)}</p>}
       </header>
 
       <div className={s.punchBody}>
         <p className={s.punchSuccess} role="status">{feedback}</p>
         {clock.readOnly ? <p>رسیدهای قبلی را همچنان می‌توانی ببینی.</p> : !clock.configured ? <>
           <p>{clock.canManage ? 'برای فعال شدن ثبت، محدوده محل کافه را مشخص کن.' : 'از مدیر بخواه محدوده کافه را تنظیم کند.'}</p>
-          {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href="/counter/shifts?view=month&setup=location">
+          {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href={locationHref}>
             تنظیم محدوده کافه
           </Link>}
         </> : <>
@@ -169,9 +176,9 @@ export function AttendanceClock({
     </section>
 
     <section className={s.clockLog} aria-labelledby="clock-receipts">
-      <header><h2 id="clock-receipts">رسیدهای امروز</h2><Link className={s.clockLink} href="/counter/shifts?view=month">کارکرد این ماه</Link></header>
+      <header><h2 id="clock-receipts">رسیدهای امروز</h2><Link className={s.clockLink} href={reportHref}>کارکرد این ماه</Link></header>
       {!receipts.length ? <p>هنوز ورود یا خروجی برای امروز ثبت نشده.</p> : receipts.map(row =>
-        <AttendanceEntry key={row.id} row={row} />)}
+        <AttendanceEntry key={row.id} row={row} asOf={Date.parse(serverTime)} />)}
       {shifts.length > 0 && <div className={s.clockShifts}>
         <h3>شیفت برنامه‌ریزی‌شده امروز</h3>
         <ul>{shifts.map(part => <li key={part.start}>{spanLabel(part)}</li>)}</ul>

@@ -21,7 +21,7 @@
 .record p { color: var(--c-text-2); font-size: .86rem; }
 .record summary, .form summary { align-content: center; min-block-size: 44px; cursor: pointer; }
 .badge { color: var(--lit-saffron); font-size: .82rem; }
-.badge[data-state=approved] { color: var(--ok-lit); }
+.badge:is([data-state=approved], [data-state=active]) { color: var(--ok-lit); }
 .terminal { max-inline-size: 40rem; margin: 1rem auto; }
 .terminal .body { text-align: center; }
 .cashierDigits { display: flex; justify-content: center; gap: .18em; direction: ltr; font: 400 clamp(3rem, 10vw, 6rem)/1.5 var(--font-display); color: var(--cream); font-variant-numeric: tabular-nums; }

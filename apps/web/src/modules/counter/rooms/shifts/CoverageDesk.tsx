@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { coveragePlan } from '@/modules/shifts/coverage'
 import c from '../../components/counter.module.css'
+import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
 import { acceptCoverageAction, coverageNeedAction, readCoverageAction } from './actions'
@@ -18,8 +19,8 @@ type Message = { text: string; error: boolean }
 
 export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean }) {
   const router = useRouter()
-  const rolesId = useId()
   const formId = useId()
+  const roleHintId = formId + '-role'
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<'needs' | 'plan'>('plan')
   const [message, setMessage] = useState<Message | null>(null)
@@ -27,7 +28,8 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const [reading, setReading] = useState(false)
   const [response, setResponse] = useState<Response | null>(null)
   const [busy, transition] = useTransition()
-  const [role, setRole] = useState('')
+  const [roleChoice, setRoleChoice] = useState('')
+  const [otherRole, setOtherRole] = useState('')
   const [count, setCount] = useState('1')
   const [from, setFrom] = useState('')
   const [until, setUntil] = useState('')
@@ -36,7 +38,15 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const snapshot = response?.ok ? response.data : null
   const board = snapshot?.board
   const needs = board?.needs ?? []
-  const roles = [...new Set(board?.people.flatMap(person => person.title?.trim() ? [person.title.trim()] : []))]
+  const roleCounts = new Map<string, number>()
+  for (const person of board?.people ?? []) {
+    const title = person.title?.trim()
+    if (title) roleCounts.set(title, (roleCounts.get(title) ?? 0) + 1)
+  }
+  const roles = [...new Set([...roleCounts.keys(), ...needs.map(need => need.role)])]
+  const customRole = !roles.length || roleChoice === 'other'
+  const role = customRole ? otherRole.trim() : roleChoice.slice('title:'.length)
+  const roleCount = roleCounts.get(role) ?? 0
   const { proposals, gaps } = snapshot ? coveragePlan(snapshot.board, snapshot.since) : { proposals: [], gaps: [] }
   const disabled = readOnly || busy || reading
   const sameHour = !!from && from === until
@@ -58,15 +68,17 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     }
   }
 
-  function change(action: () => ReturnType<typeof coverageNeedAction>, notice: string, next?: typeof tab) {
+  function change(action: () => ReturnType<typeof coverageNeedAction>, notice: string, onSaved?: () => void) {
     if (disabled) return
     setMessage(null)
     transition(async () => {
       try {
         const result = await action()
         setMessage({ text: result.ok ? notice : result.error, error: !result.ok })
-        if (result.ok && next) setTab(next)
-        if (result.ok) router.refresh()
+        if (result.ok) {
+          onSaved?.()
+          router.refresh()
+        }
         await load()
       } catch {
         setMessage({ text: 'پاسخ ثبت نرسید. پیشنهاد روز را دوباره بررسی کن.', error: true })
@@ -118,16 +130,35 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
             event.preventDefault()
             if (invalid || disabled) return
             change(() => coverageNeedAction({ role, count: Number(count), from, until, weekdays: mask }),
-              'نیروی لازم ثبت شد.', 'plan')
+              'نیروی لازم ثبت شد.', () => {
+                setRoleChoice('')
+                setOtherRole('')
+                setTab('plan')
+              })
           }}>
             <fieldset disabled={disabled}>
               <legend>نیروی لازم در هر بازه</legend>
               <div className={s.needFields}>
-                <label>عنوان کاری<input name="role" list={rolesId} maxLength={60} placeholder="مثلاً باریستا" value={role}
-                  onChange={event => setRole(event.target.value)} required /></label>
-                <datalist id={rolesId}>{roles.map(title => <option key={title} value={title} />)}</datalist>
+                <div className={s.roleFields}>
+                  {roles.length > 0 && <div className={s.roleSelect}>
+                    <span className={s.roleCaption}>عنوان کاری</span>
+                    <Dropdown label="عنوان کاری" value={roleChoice} onChange={setRoleChoice}
+                      all="انتخاب کن" describedBy={roleHintId}
+                      options={[...roles.map(title => ({ k: 'title:' + title, label: title })),
+                        { k: 'other', label: 'عنوان دیگری وارد کن' }]} />
+                  </div>}
+                  {customRole && <label>{roles.length ? 'نام عنوان دیگر' : 'عنوان کاری'}
+                    <input value={otherRole} onChange={event => setOtherRole(event.target.value)}
+                      maxLength={60} placeholder="مثلاً باریستا" aria-describedby={roleHintId} required />
+                  </label>}
+                </div>
                 <label>تعداد نفرات<input name="count" inputMode="numeric" value={toFaDigits(count)}
                   onChange={event => setCount(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 2))} required /></label>
+                <p id={roleHintId} className={role && !roleCount ? s.needWarning : s.muted}>
+                  {!role ? 'پیشنهادها بر اساس عنوان کاری همکارها در اتاق کارکنان ساخته می‌شوند.' : roleCount
+                    ? 'همکارهای دارای این عنوان در فهرست کارکنان • ' + toFaDigits(roleCount) + ' نفر'
+                    : 'همکاری با این عنوان ثبت نشده است. این نیاز در چیدمان به‌صورت کمبود نیرو دیده می‌شود.'}
+                </p>
               </div>
               <div className={s.timeFields}>
                 <ClockField label="از ساعت" placeholder="۰۸:۰۰" value={from} onChange={setFrom} />
@@ -142,6 +173,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
                   <input type="checkbox" checked={Boolean(mask & (1 << index))} onChange={() => setMask(mask ^ (1 << index))} />
                   <span>{name}</span>
                 </label>)}</div>
+                {!mask && <p className={s.needWarning}>حداقل یک روز را انتخاب کن.</p>}
               </fieldset>
             </fieldset>
           </form>}
@@ -149,12 +181,13 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
             <h3>نیازهای ثبت‌شده</h3>
             {needs.map(need => <article key={need.id} className={s.card}>
               <div className={s.head}>
-                <b>{need.role} • {toFaDigits(need.count)} نفر</b>
+                <b><bdi>{need.role}</bdi> • {toFaDigits(need.count)} نفر</b>
                 {!readOnly && remove !== need.id && <button type="button" className={c.cBtn} disabled={disabled}
                   onClick={() => setRemove(need.id)}>برداشتن</button>}
               </div>
               <p className={s.when}>{toFaDigits(need.from)} تا {toFaDigits(need.until)}{need.until < need.from && ' روز بعد'}</p>
               <p className={s.muted}>{need.weekdays === 127 ? 'هر روز' : weekdays.filter((_, index) => need.weekdays & (1 << index)).join('، ')}</p>
+              {!roleCounts.has(need.role) && <p className={s.needWarning}>همکاری با این عنوان ثبت نشده است.</p>}
               {remove === need.id && <div className={s.decision}>
                 <p>این نیاز از روزهای تکرار برداشته می‌شود.</p>
                 <div className={s.actions}>

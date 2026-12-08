@@ -86,13 +86,13 @@
 .result[data-gap='true'] strong { color: var(--lit-saffron); }
 .needForm fieldset { margin: 0; padding: 0; border: 0; }
 .needForm legend { margin-block-end: .7rem; font-weight: 800; }
-.needFields, .timeFields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .48fr); gap: .6rem; }
+.needFields, .timeFields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .48fr); gap: .6rem; align-items: start; }
 .timeFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.needFields label { display: grid; gap: .25rem; min-inline-size: 0; color: var(--c-label); font-size: .87rem; }
+.needFields label, .roleCaption { display: grid; gap: .25rem; min-inline-size: 0; color: var(--c-label); font-size: .87rem; }
 .needFields input {
   box-sizing: border-box;
   inline-size: 100%;
-  min-block-size: 44px;
+  min-block-size: 52px;
   padding: .35rem .65rem;
   background: var(--c-raise);
   color: var(--cream);
@@ -100,6 +100,10 @@
   border-radius: 10px;
   font: inherit;
 }
+.roleFields { display: grid; gap: .55rem; min-inline-size: 0; }
+.roleSelect { display: grid; gap: .25rem; min-inline-size: 0; }
+.needFields > p { grid-column: 1 / -1; }
+.needWarning { color: var(--lit-saffron); font-size: .85rem; }
 .weekdays > div { display: flex; flex-wrap: wrap; gap: .3rem; }
 .weekdays legend { font-size: .88rem; margin-block-end: .45rem; }
 .weekdays label {

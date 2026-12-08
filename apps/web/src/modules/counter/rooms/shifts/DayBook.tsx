@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { Absence, ShiftBoard } from '@/modules/shifts/contract'
-import { tehranMinute } from '@/modules/shifts/time'
+import { overlaps, tehranMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { Dropdown } from '../menu/Dropdown'
 import { CalendarRow, hourText } from './CalendarRow'
 import { CalendarBarActions } from './CalendarBarActions'
 import { calendarDay, type CalendarEntry } from './calendarLayout'
-import { dateLabel, offset, stamp, type Draft, spanLabel } from './timelineLogic'
+import { absenceDraft, absencePeriod, dateLabel, dayWindow, offset, stamp, type Draft, spanLabel } from './timelineLogic'
 import s from './planner.module.css'
 
 type Props = {
   board: ShiftBoard
   day: string
+  today: string
   filter: number | null
   setFilter: (id: number | null) => void
   toolbar: ReactNode
@@ -21,13 +22,14 @@ type Props = {
   destination: ReactNode
   create: ((kind: 'shift' | 'absence', day: string, start?: number, end?: number, member?: number) => void) | null
   open: (draft: Draft, index: number) => void
+  review: (draft: Draft, index: number) => void
   copy: (draft: Draft, index: number) => void
   mayEditAbsence: (absence: Absence) => boolean
   repeatForOthers: (draft: Draft) => void
   requests: () => void
 }
 
-export function DayBook({ board, day, filter, setFilter, toolbar, coverage, destination, create, open, copy, mayEditAbsence, repeatForOthers, requests }: Props) {
+export function DayBook({ board, day, today, filter, setFilter, toolbar, coverage, destination, create, open, review, copy, mayEditAbsence, repeatForOthers, requests }: Props) {
   const moving = useRef<{ entry: CalendarEntry; minute: number } | null>(null)
   const [target, setTarget] = useState<{ member?:number; start:number; end:number } | null>(null)
   function endMove() {
@@ -57,7 +59,7 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
   const actionsId = useId()
   const [bar, setBar] = useState<{ key: string; anchor: HTMLButtonElement } | null>(null)
   const closeBar = useCallback(() => setBar(null), [])
-  const [listOpen, setListOpen] = useState(false)
+  const [list, setList] = useState<'all' | 'conflicts' | null>(null)
   const people = board.people.filter(person => filter === null || person.id === filter)
   const [now, setNow] = useState('')
   useEffect(() => {
@@ -66,7 +68,9 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
     const timer = window.setInterval(tick,60000)
     return () => window.clearInterval(timer)
   }, [])
-  const firstMinute = entries[0]?.start ?? 480
+  const firstShift = entries.find(entry => entry.draft.kind === 'shift')
+  const firstTimedAbsence = entries.find(entry => entry.start > 0 || entry.end < 1440)
+  const firstMinute = (firstShift ?? firstTimedAbsence)?.start ?? 480
   function showTime(minute: number) {
     const frame = viewport.current
     const track = frame?.querySelector<HTMLElement>('[data-agenda-day]')
@@ -80,29 +84,52 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
     showTime(Math.max(0, firstMinute - 45))
   }, [day, firstMinute, filter])
   const kind = board.canManage ? 'shift' : 'absence'
+  const pastPersonalDay = !board.canManage && day < today
+  const canAdd = !pastPersonalDay && create
+  const nowInDay = now.startsWith(day) ? offset(day, now) : null
+  const firstAbsenceMinute = kind === 'absence' && nowInDay !== null ? (Math.floor(nowInDay / 15) + 1) * 15 : 0
+  const conflicts = entries.filter(entry => entry.conflict)
+  const conflictCount = conflicts.filter(entry => entry.draft.kind === 'absence').length
+  const visibleList = list === 'conflicts' ? conflicts : entries
+  const dayRange = dayWindow(day)
+  const decisions = board.canManage ? [] : board.absences.filter(
+    absence => absence.personId === board.meId && absence.rejection && overlaps(absence, dayRange),
+  )
   return <section className={s.dayBook} aria-label="تقویم روزانه">
     <div className={s.calendar}>
       <header className={s.top}>
         <h2>{board.canManage ? 'تقویم تیم' : 'تقویم من'}</h2>
         {toolbar}
-        {create && <button type="button" className={counter.cBtn+' '+s.add} data-solid data-tone="cream"
-          onClick={() => create(kind,day)}><span aria-hidden="true">＋</span>{board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}</button>}
+        {canAdd && <button type="button" className={counter.cBtn+' '+s.add} data-solid data-tone="cream"
+          onClick={() => canAdd(kind,day)}><span aria-hidden="true">＋</span>{board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}</button>}
       </header>
       <div className={s.controls} role="group" aria-label="کارهای تقویم">
         {board.canManage && <Dropdown label="نمایش برنامه" small look="key" prefix="همکار" all="همه همکاران"
           value={filter === null ? '' : String(filter)} options={board.people.map(p=>({k:String(p.id),label:p.name}))}
           onChange={v => setFilter(v ? Number(v) : null)} />}
-        <button type="button" className={counter.cBtn} onClick={() => setListOpen(true)}>
+        <button type="button" className={counter.cBtn} onClick={() => setList('all')}>
           فهرست بازه‌ها ({toFaDigits(entries.length)})
         </button>
         <button type="button" className={counter.cBtn} onClick={requests}>
           درخواست‌های {board.canManage ? 'تیم' : 'من'}
         </button>
         {coverage}
+        {board.canManage && conflictCount > 0 && <button type="button" className={counter.cBtn} data-tone="cream" onClick={() => setList('conflicts')}>
+          تداخل‌های این روز ({toFaDigits(conflictCount)})
+        </button>}
         {destination}
       </div>
+      {decisions.length > 0 && <ul className={s.decisions} aria-label="تصمیم درباره عدم حضور">
+        {decisions.map(absence => <li key={absence.id}>
+          <div><strong>درخواست عدم حضور رد شد</strong><span>{absencePeriod(absence)}</span></div>
+          <button type="button" className={counter.cBtn} onClick={() => open(absenceDraft(absence), 0)}>دیدن دلیل رد</button>
+        </li>)}
+      </ul>}
       <div className={s.guide}>
-        {create && <p className={s.help}>برای تعیین ساعت روی ردیف {board.canManage ? 'همکار' : 'خودت'} بزن یا بین دو ساعت بکش.</p>}
+        {pastPersonalDay && create && <p className={s.notice}>برای اعلام عدم حضور، امروز یا یک روز آینده را انتخاب کن.</p>}
+        {canAdd && firstAbsenceMinute < 1440 && <p className={firstAbsenceMinute ? s.notice : s.help}>{firstAbsenceMinute
+          ? <>برای اعلام عدم حضور روی ساعت {hourText(firstAbsenceMinute)} به بعد بزن.</>
+          : <>برای تعیین ساعت روی ردیف {board.canManage ? 'همکار' : 'خودت'} بزن<span className={s.dragHint}> یا بین دو ساعت بکش</span>.</>}</p>}
         <div className={s.hourJumps} role="group" aria-label="رفتن به ساعت">
           <span>رفتن به</span>
           {[0, 6, 12, 18].map(hour => <button key={hour} type="button" aria-label={'رفتن به ' + hourText(hour*60)}
@@ -132,8 +159,8 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
             </div>
             <CalendarRow member={member.name} date={day}
               entries={entries.filter(entry => entry.draft.personId === member.id)}
-              now={now.startsWith(day) ? offset(day,now) : null} manage={board.canManage}
-              pick={create ? (from,to) => create(kind,day,from,to,member.id) : null}
+              now={nowInDay} manage={board.canManage} minStart={firstAbsenceMinute}
+              pick={canAdd && firstAbsenceMinute < 1440 ? (from,to) => canAdd(kind,day,from,to,member.id) : null}
               actionsId={actionsId} activeBar={bar?.key ?? null}
               selectBar={(key, anchor) => setBar(current => current?.anchor === anchor ? null : { key, anchor })}
               barActions={items => bar && <CalendarBarActions id={actionsId} anchor={bar.anchor} entries={items}
@@ -148,12 +175,13 @@ export function DayBook({ board, day, filter, setFilter, toolbar, coverage, dest
       </div>
       <footer className={s.legend}><span>شیفت</span><span>عدم حضور</span></footer>
     </div>
-    <ShiftSheet open={listOpen} tone="night" title={'فهرست بازه‌ها • ' + dateLabel(day)} onClose={() => setListOpen(false)}>
-      {!entries.length && <p>برای این روز بازه‌ای ثبت نشده است.</p>}
+    <ShiftSheet open={!!list} tone="night" title={(list === 'conflicts' ? 'تداخل‌های این روز' : 'فهرست بازه‌ها') + ' • ' + dateLabel(day)} onClose={() => setList(null)}>
+      {!visibleList.length && <p>برای این روز بازه‌ای ثبت نشده است.</p>}
       <div className={s.dayList}>
-        {entries.map(entry => <button type="button" key={entry.key} onClick={() => {
-          setListOpen(false)
-          open(entry.draft,entry.part)
+        {visibleList.map(entry => <button type="button" key={entry.key} onClick={() => {
+          setList(null)
+          if (list === 'conflicts' && entry.draft.kind === 'shift') review(entry.draft, entry.part)
+          else open(entry.draft, entry.part)
         }}>
           <strong><bdi>{entry.name}</bdi></strong>
           <small>{entry.draft.kind === 'absence' ? 'عدم حضور' : 'شیفت'}</small>

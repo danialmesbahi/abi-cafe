@@ -1,6 +1,7 @@
 import { monthsRange } from '@/lib/jalali'
 import { instant, moveDay, validDay } from '../time'
 import type { DutyPlan, Entry, MonthInput } from './contract'
+import { attendanceRecordState } from './recordState'
 
 export function monthWindow(input: MonthInput, today: string) {
   if (!Number.isInteger(input.jy) || input.jy < 1200 || input.jy > 1600 ||
@@ -18,12 +19,13 @@ export function monthWindow(input: MonthInput, today: string) {
   return { ...month, through: until, days }
 }
 
-export function summarize(days: ReturnType<typeof monthWindow>['days'], entries: Entry[], plans: DutyPlan[]) {
+export function summarize(days: ReturnType<typeof monthWindow>['days'], entries: Entry[], plans: DutyPlan[], asOf: number) {
   // A plan takes effect at midnight and is carried forward until superseded.
   const ordered = [...plans].sort((a, b) => a.effective.localeCompare(b.effective))
   let index = -1
   const pendingIds = new Set<number>()
   const incompleteIds = new Set<number>()
+  const activeIds = new Set<number>()
   const daily = days.map(({ day, weekday, start, end }) => {
     while (index + 1 < ordered.length && ordered[index + 1].effective <= day) index++
     const plan = ordered[index]
@@ -34,7 +36,11 @@ export function summarize(days: ReturnType<typeof monthWindow>['days'], entries:
       if (row.status === 'void' || arrival >= end) continue
       if (!row.end) {
         // A missed checkout is one unresolved arrival; never assume continuous work through later days.
-        if (arrival >= start) incompleteIds.add(row.id)
+        if (arrival >= start) {
+          const state = attendanceRecordState(row, asOf)
+          if (state === 'missing-exit') incompleteIds.add(row.id)
+          else if (state === 'active') activeIds.add(row.id)
+        }
         continue
       }
       const overlap = Math.min(end, Date.parse(row.end)) - Math.max(arrival, start)
@@ -49,5 +55,5 @@ export function summarize(days: ReturnType<typeof monthWindow>['days'], entries:
   const missingPlanDays = daily.filter(d => d.targetMinutes === null).length
   return { daily, workedMs, targetMinutes, missingPlanDays,
     balanceMs: missingPlanDays === daily.length ? null : workedMs - targetMinutes * 60_000,
-    pendingCount: pendingIds.size, incompleteCount: incompleteIds.size }
+    pendingCount: pendingIds.size, incompleteCount: incompleteIds.size, activeCount: activeIds.size }
 }

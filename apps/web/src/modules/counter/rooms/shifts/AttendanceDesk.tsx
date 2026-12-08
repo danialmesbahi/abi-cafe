@@ -5,7 +5,7 @@ import { requireShiftRoom } from './data'
 import { AttendanceClock } from './AttendanceClock'
 import { AttendanceMonth, type MonthSection } from './AttendanceMonth'
 
-type Params = { setup?: string; month?: string; person?: string; through?: string; queue?: string; section?: string }
+type Params = { setup?: string; month?: string; person?: string; through?: string; queue?: string; queueState?: string; section?: string }
 
 export async function AttendanceDesk({
   view,
@@ -42,7 +42,11 @@ export async function AttendanceDesk({
     ? params.section : 'report'
   const page = section === 'queue' ? Number(params.queue) || 1 : 1
   const queuePage = Number.isSafeInteger(page) && page > 0 && page <= 100000 ? page : 1
-  const [report, queue] = await Promise.all([monthlyReport(staff, { jy, jm, through }), outstanding(staff, queuePage)])
+  const queueState = params.queueState === 'active' ? 'active' : 'review'
+  const [report, queue] = await Promise.all([
+    monthlyReport(staff, { jy, jm, through }),
+    section === 'queue' ? outstanding(staff, queuePage, queueState) : null,
+  ])
   const person =
     report.people.find((p) => p.id === Number(params.person)) ?? report.people.find((p) => p.id === staff.id)!
   const plans = await planHistory(staff, person.id)
@@ -53,7 +57,7 @@ export async function AttendanceDesk({
       today={today}
       clock={clock}
       person={person}
-      people={report.people.map(({ id, name, workedMs, targetMinutes, balanceMs, missingPlanDays, pendingCount, incompleteCount }) => ({
+      people={report.people.map(({ id, name, workedMs, targetMinutes, balanceMs, missingPlanDays, pendingCount, incompleteCount, activeCount }) => ({
         id,
         name,
         workedMs,
@@ -62,10 +66,13 @@ export async function AttendanceDesk({
         missingPlanDays,
         pendingCount,
         incompleteCount,
+        activeCount,
       }))}
       month={{ jy, jm, ...range, through: report.through }}
       plans={plans}
       queue={queue}
+      queueState={queueState}
+      asOf={report.asOf}
       setupLocation={params.setup === 'location' && clock.canManage && !clock.readOnly}
       queuePage={queuePage}
     />

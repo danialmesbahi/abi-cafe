@@ -2,6 +2,7 @@ import { monthBalance, dayLabel } from '@/modules/counter/rooms/shifts/attendanc
 import { describe, expect, it } from 'vitest'
 import { checkedFence, locate } from '@/modules/shifts/attendance/location'
 import { monthWindow, summarize } from '@/modules/shifts/attendance/report'
+import { attendanceRecordState, OVERDUE_MS } from '@/modules/shifts/attendance/recordState'
 import type { DutyPlan, Entry } from '@/modules/shifts/attendance/contract'
 
 const site = { latitude: 0, longitude: 0, radius: 50 }
@@ -33,10 +34,11 @@ it('splits at Tehran midnight, leap Esfand, Nowruz; counts off-day work and caps
     row(5, '2025-03-22T03:00:00Z', '2025-03-22T04:00:00Z', 'void'),
   ]
   const prev = monthWindow({ jy: 1403, jm: 12 }, '2025-03-22')
+  const asOf = Date.parse('2025-03-22T18:00:00Z')
   expect(prev.days.length).toBe(30)
-  expect(summarize(prev.days, entries, [plan])).toMatchObject({ workedMs: 30 * 60000, balanceMs: null })
+  expect(summarize(prev.days, entries, [plan], asOf)).toMatchObject({ workedMs: 30 * 60000, balanceMs: null })
   const cur = monthWindow({ jy: 1404, jm: 1 }, '2025-03-22')
-  const report = summarize(cur.days, entries, [plan])
+  const report = summarize(cur.days, entries, [plan], asOf)
   expect(report).toMatchObject({ workedMs: 120 * 60000, targetMinutes: 60, balanceMs: 60 * 60000,
     incompleteCount: 1, pendingCount: 1, missingPlanDays: 0 })
   expect(report.daily).toEqual([
@@ -44,13 +46,29 @@ it('splits at Tehran midnight, leap Esfand, Nowruz; counts off-day work and caps
     { day: '2025-03-22', workedMs: 60 * 60000, targetMinutes: 60 },
   ])
   const cutoff = monthWindow({ jy: 1404, jm: 1, through: nowruz }, '2025-03-22')
-  expect(summarize(cutoff.days, entries, [plan])).toMatchObject({ workedMs: 60 * 60000, incompleteCount: 0 })
+  expect(summarize(cutoff.days, entries, [plan], asOf)).toMatchObject({ workedMs: 60 * 60000, incompleteCount: 0 })
+})
+it('keeps active attendance separate from missed exits, including at the 16-hour boundary', () => {
+  const nowruz = '2025-03-21'
+  const days = monthWindow({ jy:1404, jm:1 }, nowruz).days
+  const open = row(1, '2025-03-20T22:30:00Z', null, 'open')
+  const restarted = row(2, '2025-03-21T10:00:00Z', null, 'pending')
+  const waiting = row(3, '2025-03-21T12:00:00Z', '2025-03-21T13:00:00Z', 'pending')
+  const asOf = Date.parse(open.start) + OVERDUE_MS
+  expect(attendanceRecordState(open, asOf)).toBe('active')
+  expect(summarize(days, [open, restarted, waiting], [], asOf)).toMatchObject({
+    activeCount:1, incompleteCount:1, pendingCount:1, workedMs:0,
+  })
+  expect(attendanceRecordState(open, asOf + 1)).toBe('missing-exit')
+  expect(summarize(days, [open, restarted, waiting], [], asOf + 1)).toMatchObject({
+    activeCount:0, incompleteCount:2, pendingCount:1, workedMs:0,
+  })
 })
 it('applies changes only on their effective day and distinguishes an unknown target from a day off', () => {
   const days = monthWindow({ jy: 1404, jm: 1 }, '2025-03-23').days
   const all = [0,1,2,3,4,5,6]
   const total = summarize(days, [], [{...plan, effective: '2025-03-22', weekdays: all},
-    {...plan, effective: '2025-03-23', weekdays: all, dailyMinutes: 90}])
+    {...plan, effective: '2025-03-23', weekdays: all, dailyMinutes: 90}], Date.parse('2025-03-23T12:00:00Z'))
   expect(total.daily.map(d => d.targetMinutes)).toEqual([null, 60, 90])
   expect(total).toMatchObject({ missingPlanDays: 1, balanceMs: -150 * 60000 })
   expect(() => monthWindow({jy: 1404, jm: 1, through: '2025-04-30'}, '2025-03-22')).toThrow()
@@ -59,7 +77,7 @@ it('applies changes only on their effective day and distinguishes an unknown tar
 describe('month balance title', () => {
   const end = '2026-12-21'
   const closed = '2026-12-22'
-  const complete = { missingPlanDays: 0, pendingCount: 0, incompleteCount: 0 }
+  const complete = { missingPlanDays: 0, pendingCount: 0, incompleteCount: 0, activeCount: 0 }
   it.each([
     [15, '۱۵ دقیقه اضافه‌کاری'], [-15, '۱۵ دقیقه کم‌کاری'], [0, 'تراز'],
   ] as const)('names a settled complete month (%i minutes)', (minutes, amount) => {
@@ -82,9 +100,13 @@ describe('month balance title', () => {
   })
   it('counts approved work against a known zero target on a free day', () => {
     const days = monthWindow({jy:1404,jm:1,through:'2025-03-21'}, '2025-03-21').days
-    const free = summarize(days,[row(1,'2025-03-21T08:00:00Z','2025-03-21T09:00:00Z')],[plan])
+    const free = summarize(days,[row(1,'2025-03-21T08:00:00Z','2025-03-21T09:00:00Z')],[plan],Date.parse('2025-03-21T12:00:00Z'))
     expect(free).toMatchObject({targetMinutes:0, missingPlanDays:0, balanceMs:3600000})
     expect(monthBalance(free,{end:'2025-04-20',through:days[0].day},days[0].day).amount).toBe('۱ ساعت بیشتر از موظفی')
+  })
+  it('shows a provisional balance if the last day starts an overnight shift that is still active', () => {
+    expect(monthBalance({ ...complete, balanceMs:0, activeCount:1 }, { end, through:end }, closed))
+      .toEqual({period:'مانده موقت تا '+dayLabel(end), amount:'برابر با موظفی'})
   })
 })
 

@@ -8,7 +8,8 @@ import { validDay } from '../time'
 import type { ClockInput, EntryStatus, FenceInput, PlanInput, ReviewInput, Times } from './contract'
 import { verifyCashierCode } from './cashierCode'
 import { checkedFence, locate } from './location'
-import { entryView, getSite, lastEntry, managerChange, matchExpected, overdue, planView } from './records'
+import { entryView, getSite, lastEntry, managerChange, matchExpected, planView } from './records'
+import { overdue } from './recordState'
 
 export async function stamp(staff: Staff, input: ClockInput) {
   return inSchedule(staff, false, { personId: staff.id }, async store => {

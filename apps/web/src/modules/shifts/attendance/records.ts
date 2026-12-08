@@ -39,5 +39,3 @@ export async function lastEntry({ payload, options }: ScheduleStore) {
     where: { person: { equals: options.user.id } } })).docs[0]
   return row && entryView(row)
 }
-export const OVERDUE_MS = 16 * 3_600_000
-export const overdue = (entry: Entry, now: number) => !entry.end && now - Date.parse(entry.start) > OVERDUE_MS

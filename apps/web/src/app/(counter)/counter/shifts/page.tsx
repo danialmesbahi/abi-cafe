@@ -1,7 +1,5 @@
-import { KeyGlyph } from '@/modules/counter/components/KeyArt'
-import Link from 'next/link'
 import { AttendanceDesk } from '@/modules/counter/rooms/shifts/AttendanceDesk'
-import s from '@/modules/counter/rooms/shifts/attendance.module.css'
+import { ShiftTabs } from '@/modules/counter/rooms/shifts/ShiftTabs'
 import type { Metadata } from 'next'
 import { tehranDate } from '@/lib/tehran'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
@@ -24,6 +22,7 @@ export default async function ShiftPage({
     month?: string
     through?: string
     queue?: string
+    queueState?: string
     section?: string
     setup?: string
     reviewShift?: string
@@ -34,25 +33,7 @@ export default async function ShiftPage({
   const today = tehranDate()
   const day = validDay(params.day) ? params.day : today
   const view = params.view === 'clock' || params.view === 'month' ? params.view : 'calendar'
-  const navigation = (
-    <nav className={s.tabs} aria-label="دفتر شیفت‌ها">
-      {(
-        [
-          ['calendar', 'تقویم شیفت‌ها','shifts'],
-          ['clock', 'ورود و خروج','clock-code'],
-          ['month', 'کارکرد ماه','reports'],
-        ] as const
-      ).map(([key, label, mark]) => (
-        <Link
-          key={key}
-          href={key === 'calendar' ? '/counter/shifts' : '/counter/shifts?view=' + key}
-          aria-current={view === key ? 'page' : undefined}
-        >
-          <KeyGlyph name={mark} size={18}/>{label}
-        </Link>
-      ))}
-    </nav>
-  )
+  const navigation = <ShiftTabs view={view} />
   const header = <RoomHead keyName="shifts" title="برنامه شیفت‌ها" line="به وقت تهران" />
   if (view !== 'calendar')
     return (

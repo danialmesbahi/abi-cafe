@@ -1,19 +1,21 @@
 import type { Entry } from '@/modules/shifts/attendance/contract'
+import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import c from '../../components/counter.module.css'
 import { at, status, verdict } from './attendanceView'
 import s from './attendance.module.css'
 
-export function AttendanceEntry({ row, name, review }: { row: Entry; name?: string; review?: (row: Entry) => void }) {
+export function AttendanceEntry({ row, asOf, name, review }: { row: Entry; asOf: number; name?: string; review?: (row: Entry) => void }) {
+  const state = attendanceRecordState(row, asOf)
   return <article className={s.record}>
     <div className={s.line}>
       {name && <strong>{name}</strong>}
-      <span className={s.badge} data-state={row.status}>
-        {row.status === 'open' ? 'در حال کار • خروج ثبت نشده' : status[row.status]}
+      <span className={s.badge} data-state={state === 'active' ? state : row.status}>
+        {state === 'missing-exit' ? 'خروج ثبت نشده • نیازمند بررسی' : status[row.status]}
       </span>
     </div>
     <dl className={s.recordTimes}>
       <div><dt>ورود</dt><dd>{at(row.start)}<small>{verdict[row.arrival]}</small></dd></div>
-      <div><dt>خروج</dt><dd>{row.end ? at(row.end) : 'ثبت نشده'}
+      <div><dt>خروج</dt><dd>{row.end ? at(row.end) : state === 'active' ? 'نوبت باز است' : 'ثبت نشده'}
         {row.departure && <small>{verdict[row.departure]}</small>}</dd></div>
     </dl>
     {row.status === 'open' && row.arrival !== 'inside' && <p>این ورود به بررسی مدیر نیاز دارد.</p>}

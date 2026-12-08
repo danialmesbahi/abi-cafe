@@ -7,7 +7,8 @@ import type { Staff } from '@/modules/counter/session'
 import { counterModeNow } from '@/modules/engine/state'
 import { checkedId, inSchedule, inWindow, shiftView } from '../store'
 import type { MonthInput } from './contract'
-import { entryView, getSite, lastEntry, managesAttendance, overdue, planView } from './records'
+import { entryView, getSite, lastEntry, managesAttendance, planView } from './records'
+import { OVERDUE_MS, overdue, type AttendanceQueue } from './recordState'
 import { monthWindow, summarize } from './report'
 
 export async function clockState(staff: Staff) {
@@ -25,6 +26,7 @@ export async function clockState(staff: Staff) {
 
 export async function monthlyReport(staff: Staff, input: MonthInput) {
   const window = monthWindow(input, tehranDate())
+  const asOf = Date.now()
   return inSchedule(staff, false, null, async ({ payload, options }) => {
     const canManage = managesAttendance(options.user)
     const personId = input.personId === undefined ? undefined : checkedId(input.personId)
@@ -44,11 +46,11 @@ export async function monthlyReport(staff: Staff, input: MonthInput) {
         end: moveDay(window.through, 2) + 'T00:00' })] } })).docs.map(shiftView)
     const plans = (await payload.find({ ...options, collection: 'attendance-plans', pagination: false,
       where: { and: [audience, { effective: { less_than_equal: window.through } }] }, sort: 'effective' })).docs.map(planView)
-    return { jy: input.jy, jm: input.jm, start: window.start, end: window.end, through: window.through,
+    return { jy: input.jy, jm: input.jm, start: window.start, end: window.end, through: window.through, asOf,
       people: people.map(({ id, name, active }) => {
         const records = entries.filter(e => e.personId === id)
-        const month = summarize(window.days, records, plans.filter(p => p.personId === id))
-        const comparisons = compareShifts(schedules.filter(s => s.personId === id).flatMap(s => s.segments), records, Date.now())
+        const month = summarize(window.days, records, plans.filter(p => p.personId === id), asOf)
+        const comparisons = compareShifts(schedules.filter(s => s.personId === id).flatMap(s => s.segments), records, asOf)
           .filter(s => s.start.slice(0, 10) >= window.start && s.start.slice(0, 10) <= window.through)
         const daily = month.daily.map(day => ({ ...day, shifts: comparisons.filter(s => s.start.startsWith(day.day)) }))
         const balances = daily.flatMap(d => d.targetMinutes === null ? [] : [d.workedMs - d.targetMinutes * 60_000])
@@ -60,14 +62,20 @@ export async function monthlyReport(staff: Staff, input: MonthInput) {
 }
 
 /** Outstanding records survive month navigation and a restarted open shift. */
-export async function outstanding(staff: Staff, page = 1) {
+export async function outstanding(staff: Staff, page = 1, queue: AttendanceQueue = 'review') {
   checkedId(page)
+  const asOf = Date.now()
+  const cutoff = new Date(asOf - OVERDUE_MS).toISOString()
   return inSchedule(staff, false, null, async ({ payload, options }) => {
-    const clauses: Where[] = [{ status: { in: ['open', 'pending'] } }]
+    const open: Where = { and: [
+      { status: { equals: 'open' } },
+      { start: queue === 'active' ? { greater_than_equal: cutoff } : { less_than: cutoff } },
+    ] }
+    const clauses: Where[] = [queue === 'active' ? open : { or: [{ status: { equals: 'pending' } }, open] }]
     if (!managesAttendance(options.user)) clauses.push({ person: { equals: staff.id } })
     const result = await payload.find({ ...options, collection: 'attendance-entries', where: { and: clauses },
       sort: ['start', 'id'], page, limit: 50 })
-    return { entries: result.docs.map(entryView), nextPage: result.nextPage ?? null }
+    return { entries: result.docs.map(entryView), nextPage: result.nextPage ?? null, asOf }
   })
 }
 export async function planHistory(staff: Staff, personId: number) {

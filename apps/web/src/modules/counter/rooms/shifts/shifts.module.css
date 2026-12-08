@@ -166,13 +166,26 @@ nav.tools { justify-content: space-between; }
 .memberConflicts ul { display:grid; gap:.45rem; padding:0; list-style:none; }
 .memberConflicts li { display:grid; gap:.1rem; padding-block-start:.35rem; border-block-start:1px solid var(--c-hair); font-size:.8rem; }
 .memberConflicts li span { color:var(--c-text-2); overflow-wrap:anywhere; }
-.editor .createActions {
-  position:sticky;
-  inset-block-end:0;
-  z-index:1;
-  padding-block:.55rem;
-  background:var(--night);
-  border-block-start:1px solid var(--c-line);
+.shiftFooter {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.45rem .8rem;
+}
+.shiftFooter p {
+  margin:0;
+  color:var(--c-label);
+  font-size:.78rem;
+}
+.shiftFooterButtons {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem;
+}
+@media (max-width:480px) {
+  .shiftFooterButtons { inline-size:100%; }
+  .shiftFooterButtons > button[type='submit'] { flex:1 1 auto; }
 }
 @media (min-width:760px) {
   .editorLayout[data-roster] { grid-template-columns:minmax(0,.85fr) minmax(0,1fr); }

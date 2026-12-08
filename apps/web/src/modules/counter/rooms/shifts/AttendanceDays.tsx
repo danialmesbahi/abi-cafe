@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { instant, moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
+import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import { Dropdown } from '../menu/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
 import { dayLabel, elapsed, type Person } from './attendanceView'
@@ -42,8 +43,9 @@ function deviation(value: number | null, onTime: string, early: string, late: st
   return elapsed(Math.abs(value)) + ' ' + (value < 0 ? early : late)
 }
 
-export function AttendanceDays({ person, filter, setFilter, review, insights }: {
+export function AttendanceDays({ person, asOf, filter, setFilter, review, insights }: {
   person: Person
+  asOf: number
   filter: DayFilter
   setFilter: (filter: DayFilter) => void
   review?: (row: Entry) => void
@@ -70,14 +72,16 @@ export function AttendanceDays({ person, filter, setFilter, review, insights }: 
       {filter === 'activity' ? 'در این بازه هنوز شیفت، ساعت کاری یا ثبت حضوری برای نمایش نیست.' : 'روزی با این وضعیت در بازه انتخابی نیست.'}
     </p>}
     {visibleDays.map(({ day, rows }) => {
-      const pending = rows.some(row => row.status === 'pending' && row.end)
-      const missingExit = rows.some(row => row.status !== 'void' && !row.end)
+      const states = rows.map(row => attendanceRecordState(row, asOf))
+      const pending = states.includes('pending')
+      const missingExit = states.includes('missing-exit')
+      const active = states.includes('active')
       const withoutRecord = day.shifts.some(part => part.ended && !part.attended)
       const difference = day.targetMinutes === null ? null : day.workedMs - day.targetMinutes * 60_000
       const comparison = difference === null ? null : difference === 0 ? 'برابر با ساعت کاری روز'
         : elapsed(Math.abs(difference)) + (difference < 0 ? ' کمتر از ساعت کاری روز' : ' بیشتر از ساعت کاری روز')
-      const dayStatus = [pending && 'منتظر بررسی مدیر', missingExit && 'خروج ثبت نشده',
-        !pending && !missingExit && withoutRecord && 'حضور برای شیفت تأیید نشده'].filter(Boolean).join('، ')
+      const dayStatus = [active && 'در حال کار', pending && 'منتظر بررسی مدیر', missingExit && 'خروج ثبت نشده',
+        !active && !pending && !missingExit && withoutRecord && 'حضور برای شیفت تأیید نشده'].filter(Boolean).join('، ')
       return <details className={s.dayRow} key={day.day}>
         <summary className={s.dayHead}>
           <span className={s.dayIdentity}>
@@ -89,7 +93,7 @@ export function AttendanceDays({ person, filter, setFilter, review, insights }: 
         <div className={s.dayBody}>
           <div className={s.dayExpected}>
             <span>ساعت کاری مورد انتظار <b>{day.targetMinutes === null ? 'تعیین نشده' : duration(day.targetMinutes)}</b></span>
-            {comparison && <span>{comparison}</span>}
+            {comparison && <span>{active || pending || missingExit ? 'اختلاف موقت • ' + comparison : comparison}</span>}
           </div>
           {day.shifts.length > 0 && <div className={s.dayShifts}>
             <h3>شیفت‌های برنامه‌ریزی‌شده</h3>
@@ -103,7 +107,7 @@ export function AttendanceDays({ person, filter, setFilter, review, insights }: 
               </div>
             })}
           </div>}
-          {rows.length > 0 ? rows.map(row => <AttendanceEntry key={row.id} row={row} review={review} />)
+          {rows.length > 0 ? rows.map(row => <AttendanceEntry key={row.id} row={row} asOf={asOf} review={review} />)
             : <p className={s.muted}>برای {dayLabel(day.day)} رسید حضور ثبت نشده است.</p>}
         </div>
       </details>

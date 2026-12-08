@@ -21,7 +21,9 @@ export type SeriesUndo = string
 export type Rejection = {
   reason: string; byName: string; at: string // at is an ISO UTC instant
   shiftId: number; segments: Span[] // snapshot at decision time, survives later edits/deletion
+  partial?: { overridden: Span[]; kept: Span[] }
 }
+export type AbsenceDecisionScope = 'overlap' | 'whole'
 export type Absence = Revision & Span & {
   personId: number; reason: string; rejection: Rejection | null
 }
@@ -38,7 +40,7 @@ export type ShiftInput = {
   personId: number; segments: Span[]; existing?: Revision
   /** A copy verifies its source revision inside the same transaction as the new shift. */
   copyFrom?: Revision
-  reject?: { absences: Revision[]; reason: string }
+  reject?: { absences: Revision[]; reason: string; scope?: AbsenceDecisionScope }
 }
 export type AbsenceInput = Span & { reason: string; existing?: Revision }
 export type ShiftResult =

@@ -7,6 +7,7 @@ import { toFaDigits } from '@/lib/persian'
 import c from '../../components/counter.module.css'
 import { at } from './attendanceView'
 import { ShiftSheet } from './ShiftSheet'
+import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
 import { ShiftChevron } from './ShiftChevron'
 import { readAbsenceRequestsAction } from './actions'
 import { absencePeriod, dateLabel, spanLabel } from './timelineLogic'
@@ -115,7 +116,8 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
           })
           const crossed = conflicts.length > 0
           const editable = item.personId === me && !item.rejection && item.start > now && !readOnly
-          const state = item.rejection ? 'رد شده' : crossed ? 'تداخل با شیفت' : history ? 'گذشته' : 'عدم حضور ثبت شده'
+          const state = item.rejection?.partial ? 'بخشی رد شده' : item.rejection ? 'رد شده'
+            : crossed ? 'تداخل با شیفت' : history ? 'گذشته' : 'عدم حضور ثبت شده'
           const when = absencePeriod(item)
           return <article key={item.id} className={s.request}>
             <div className={s.head}>
@@ -142,6 +144,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
                 </time>}
               </div>
               <p>{item.rejection.reason}</p>
+              {item.rejection.partial && <AbsenceDecisionTimes partial={item.rejection.partial} />}
             </div>}
             {(editable || !item.rejection) && <div className={s.actions}>
               {editable && <button type="button" className={c.cBtn} disabled={opening}

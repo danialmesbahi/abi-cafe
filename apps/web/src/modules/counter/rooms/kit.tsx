@@ -29,7 +29,7 @@ export function useDialog(open: boolean, onClose: () => void, initialFocus?: Ref
   }
 }
 
-export type Toast = { text: string; tone?: 'error'; undo?: () => void }
+export type Toast = { text: string; tone?: 'error'; undo?: () => void; undoLabel?: string }
 
 export function useToast() {
   const [toast, setToast] = useState<Toast | null>(null)
@@ -38,14 +38,14 @@ export function useToast() {
     const t = setTimeout(() => setToast(null), toast.undo ? 6500 : 4000)
     return () => clearTimeout(t)
   }, [toast])
-  const say = useCallback((text: string, undo?: () => void) => setToast({ text, undo }), [])
+  const say = useCallback((text: string, undo?: () => void, undoLabel?: string) => setToast({ text, undo, undoLabel }), [])
   const fail = useCallback((text: string) => setToast({ text, tone: 'error' }), [])
   const view = toast ? (
     <div className={styles.toast} role="status" data-tone={toast.tone}>
       <span>{toast.text}</span>
       {toast.undo && (
         <button type="button" className={styles.undo} onClick={() => (toast.undo!(), setToast(null))}>
-          برگردون
+          {toast.undoLabel ?? 'برگردون'}
         </button>
       )}
     </div>

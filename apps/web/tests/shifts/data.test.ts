@@ -11,12 +11,12 @@ import { DEFAULT_MODES } from '@/modules/engine/sections'
 import { setSnapshot } from '@/modules/engine/state'
 import { actor } from '@/modules/counter/rooms/server'
 import { deleteShiftAction, saveAbsenceAction, saveShiftAction, deleteAbsenceAction } from '@/modules/counter/rooms/shifts/actions'
-import type { SeriesCommand, ShiftResult, Span } from '@/modules/shifts/contract'
+import type { SeriesCommand, ShiftInput, ShiftResult, Span } from '@/modules/shifts/contract'
 import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
 import { absenceRequests } from '@/modules/shifts/requests'
 import { readRequestReview } from '@/modules/shifts/requestReview'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
-import { shiftBoard } from '@/modules/shifts/store'
+import { inSchedule, shiftBoard } from '@/modules/shifts/store'
 import { createTeamShifts, deleteShift, restoreShift, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
 import { coveragePlan } from '@/modules/shifts/coverage'
 import { changeNeed } from '@/modules/shifts/planWrites'
@@ -109,9 +109,125 @@ it('requires a fresh explicit decision and keeps its reason and shift snapshot a
   saved(await deleteShiftAction(s))
   const mine = await shiftBoard(alice, day, 'day')
   expect(mine.absences[0]).toMatchObject({ revision:3, reason:'قرار شخصی', rejection:{reason:reject.reason, byName:keeper.name, shiftId:s.id, segments:input.segments} })
+  expect(mine.absences).toHaveLength(1)
+  expect(mine.absences[0].rejection?.partial).toBeUndefined()
   expect((await shiftBoard(bob, day, 'day')).absences).toEqual([])
   as(alice)
   expect(await deleteAbsenceAction({...a,revision:3})).toMatchObject({ok:false})
+})
+
+it('rejects only the overnight shift parts and keeps the original outcome and available request fragments', async () => {
+  const eve = '2093-03-01', following = moveDay(eve,1)
+  const employee = await member('همکار شیفت شب')
+  const reason = 'عدم حضور شب تا صبح'
+  const request = { start:eve+'T22:00', end:following+'T04:00' }
+  const ref = saved(await saveAbsence(employee, {...request,reason}))
+  const lastPart = span('01:30','02:00',following)
+  const segments = [
+    { start:eve+'T23:00', end:following+'T00:15' },
+    span('00:15','01:00',following), lastPart,
+  ]
+  const kept = [span('22:00','23:00',eve),span('01:00','01:30',following),span('02:00','04:00',following)]
+  const overridden = [{ start:eve+'T23:00',end:following+'T01:00' },lastPart]
+  const choice = 'پوشش شیفت شب'
+  const shift = saved(await saveShift(planner, { personId:employee.id, segments,
+    reject:{ absences:[ref], reason:choice, scope:'overlap' },
+  }))
+
+  const upcoming = (await absenceRequests(employee,'upcoming',1,false)).rows
+  expect(upcoming.map(({ item }) => item)).toMatchObject(kept.map(period => ({
+    ...period, personId:employee.id, reason, revision:1, rejection:null,
+  })))
+  expect(upcoming.every(({ item, shifts }) => item.id !== ref.id && shifts.length === 0)).toBe(true)
+  expect((await absenceRequests(employee,'conflicts',1,false)).rows).toEqual([])
+  const outcomes = (await absenceRequests(employee,'outcomes',1,false)).rows
+  expect(outcomes).toMatchObject([{ item:{ ...request, id:ref.id, revision:2, personId:employee.id, reason,
+    rejection:{ reason:choice, byName:planner.name, shiftId:shift.id, segments, partial:{ overridden,kept } },
+  }, shifts:[] }])
+  expect((await shiftBoard(employee,eve,'day')).shifts[0].segments).toEqual(segments)
+  expect((await shiftBoard(bob,following,'day')).absences.some(item => item.personId === employee.id)).toBe(false)
+
+  as(planner)
+  const keptPart = upcoming[0].item
+  expect(await deleteAbsenceAction({ id:keptPart.id,revision:keptPart.revision })).toMatchObject({ok:false})
+  as(employee)
+  expect(await deleteAbsenceAction({ id:ref.id,revision:2 })).toMatchObject({ok:false})
+  saved(await saveAbsenceAction({...kept[0], reason:'یادداشت تازه', existing:{ id:keptPart.id,revision:keptPart.revision }}))
+  expect((await absenceRequests(employee,'outcomes',1,false)).rows[0].item.rejection?.partial).toEqual({ overridden,kept })
+})
+
+it('requires the latest exact references and a supported scope from an authorized planner', async () => {
+  const date = '2093-03-04'
+  const interval = span('10:00','13:00',date)
+  const a = saved(await saveAbsence(alice, {...interval,reason:'نسخه اول'}))
+  saved(await saveAbsence(alice, {...interval,reason:'نسخه دوم',existing:a}))
+  const current = { ...a, revision:2 }
+  const input: ShiftInput = { personId:alice.id, segments:[span('11:00','12:00',date)],
+    reject:{ absences:[current], reason:'پوشش بخشی', scope:'overlap' },
+  }
+  const choice = input.reject!
+  await expect(saveShift(alice,input)).rejects.toThrow()
+  await expect(inSchedule(planner,true,{ personId:alice.id },({ payload,options }) => payload.create({
+    ...options, collection:'staff-absences', data:{ ...interval,person:alice.id,reason:'درخواست شخص دیگر',revision:1,rejected:false },
+  }))).rejects.toThrow()
+
+  as(planner)
+  for (const reject of [
+    { ...choice, absences:[a] },
+    { ...choice, absences:[current,current] },
+    { ...choice, scope:'invalid' as typeof choice.scope },
+  ]) {
+    expect(await saveShiftAction({...input,reject})).toMatchObject({ ok:false,conflicts:[current] })
+  }
+  expect(await shiftBoard(alice,date,'day')).toMatchObject({ shifts:[], absences:[{
+    ...current, ...interval, reason:'نسخه دوم', rejection:null,
+  }] })
+  saved(await saveShiftAction(input))
+  expect(await saveShiftAction(input)).toMatchObject({ok:false})
+})
+
+it('rolls back the shift, decision and earlier fragments when the final kept request insert fails', async () => {
+  const date = '2093-03-06'
+  const initial = [span('08:00','09:00',date)]
+  const previous = saved(await saveShift(planner,{ personId:bob.id,segments:initial }))
+  const request = {...span('09:00','14:00',date),reason:'بازه آزمایش بازگشت'}
+  const absence = saved(await saveAbsence(bob,request))
+  const input: ShiftInput = { personId:bob.id,existing:previous,
+    segments:[span('10:00','11:00',date),span('12:00','13:00',date)],
+    reject:{ absences:[absence],reason:'تصمیم آزمایشی',scope:'overlap' },
+  }
+  await db.db.drizzle.execute(sql`CREATE SEQUENCE absence_remainder_fault_hits;
+    CREATE FUNCTION fail_last_absence_remainder() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.reason = 'بازه آزمایش بازگشت' AND NEW.start = '2093-03-06T13:00' THEN
+        IF EXISTS (SELECT 1 FROM staff_shifts WHERE person_id = NEW.person_id
+          AND start = '2093-03-06T10:00' AND revision = 2)
+          AND EXISTS (SELECT 1 FROM staff_absences WHERE person_id = NEW.person_id AND reason = NEW.reason
+            AND start = '2093-03-06T09:00' AND rejected AND revision = 2)
+          AND (SELECT count(*) FROM staff_absences WHERE person_id = NEW.person_id AND reason = NEW.reason
+            AND NOT rejected AND start IN ('2093-03-06T09:00','2093-03-06T11:00')) = 2 THEN
+          PERFORM nextval('absence_remainder_fault_hits');
+        END IF;
+        RAISE EXCEPTION 'test final absence remainder insert fault';
+      END IF;
+      RETURN NEW;
+    END; $$;
+    CREATE TRIGGER absence_remainder_fault BEFORE INSERT ON staff_absences
+      FOR EACH ROW EXECUTE FUNCTION fail_last_absence_remainder();`)
+  try {
+    await expect(saveShift(planner,input)).rejects.toThrow()
+    // The sequence survives rollback and proves the earlier writes reached the database before the fault.
+    const injected = await db.db.drizzle.execute(sql`SELECT is_called FROM absence_remainder_fault_hits`)
+    expect(injected.rows).toEqual([{is_called:true}])
+    expect(await shiftBoard(bob,date,'day')).toMatchObject({
+      shifts:[{ ...previous,segments:initial }], absences:[{ ...absence,...request,rejection:null }],
+    })
+  } finally {
+    await db.db.drizzle.execute(sql`DROP TRIGGER absence_remainder_fault ON staff_absences;
+      DROP FUNCTION fail_last_absence_remainder(); DROP SEQUENCE absence_remainder_fault_hits;`)
+  }
+  saved(await saveShift(planner,input))
+  expect((await shiftBoard(bob,date,'day')).absences.filter(item => !item.rejection)).toHaveLength(3)
 })
 
 it('separates rejected requests by decision time across dates and keeps personal outcomes private', async () => {

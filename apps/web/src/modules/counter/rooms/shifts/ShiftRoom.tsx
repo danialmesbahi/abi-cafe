@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { SHIFT_REASON_MAX, SHIFT_SEGMENTS_MAX, type Absence, type Revision, type SeriesChange, type SeriesUndo,
+import { SHIFT_SEGMENTS_MAX, type Absence, type AbsenceDecisionScope, type Revision, type SeriesChange, type SeriesUndo,
   type Shift, type ShiftBoard, type ShiftResult } from '@/modules/shifts/contract'
+import { absenceImpact } from '@/modules/shifts/absenceImpact'
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
@@ -18,7 +19,7 @@ import { ClockField } from './ClockField'
 import { DayBook } from './DayBook'
 import { shiftWorkspaceHref } from './calendarContext'
 import { ShiftChevron } from './ShiftChevron'
-import { absenceDraft, absencePeriod, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
+import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
 import { WeekDatePicker } from './WeekDatePicker'
@@ -27,6 +28,7 @@ import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { AbsenceEditor } from './AbsenceEditor'
 import { RequestsDesk, type RequestSelection } from './RequestsDesk'
+import { AbsenceConflictDecision } from './AbsenceConflictDecision'
 import { CoverageDesk } from './CoverageDesk'
 import styles from './shifts.module.css'
 
@@ -72,6 +74,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const [draft, setDraft] = useState<Draft | null>(null)
   const [conflicts, setConflicts] = useState<Absence[]>([])
   const [decision, setDecision] = useState('')
+  const [decisionScope, setDecisionScope] = useState<AbsenceDecisionScope>('overlap')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
@@ -89,6 +92,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       setChangeDay(null)
       setError('')
       setDecision('')
+      setDecisionScope('overlap')
       setConflicts(value.kind === 'shift' && board.canManage && !readOnly ? shiftConflicts(board, value) : [])
     }
     url.searchParams.delete(parameter)
@@ -135,6 +139,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       setConfirmDelete(false)
     }
     setDraft(d); setError(''); setConflicts([]); setDecision('')
+    setDecisionScope('overlap')
   }
   function open(d: Draft, index = 0) {
     setChangeDay(null)
@@ -209,7 +214,10 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   }
   const canSaveShift = !busy && !openingRequest && completeTime && !timingIssue && !invalidMembers && !needsPerson &&
     !outdated && !readOnly && !tool && !copyIssue
-  const saveShiftLabel = conflicts.length ? 'رد عدم حضور و ثبت شیفت' : draft?.copy ? 'ثبت کپی شیفت'
+  const conflictReview = draft ? conflicts.map(request => ({ request, ...absenceImpact(request, draft.segments) })) : []
+  const savesPartialDecision = decisionScope === 'overlap' && conflictReview.some(item => item.remaining.length > 0)
+  const saveShiftLabel = conflicts.length ? savesPartialDecision ? 'رد زمان تداخل و ثبت شیفت' : 'رد عدم حضور و ثبت شیفت'
+    : draft?.copy ? 'ثبت کپی شیفت'
     : creating && members.length > 1 ? 'ثبت شیفت برای ' + toFaDigits(members.length) + ' نفر' : 'ثبت شیفت'
   function openRepeat() {
     if (!draft) return
@@ -333,10 +341,11 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         result = d.kind === 'shift' ? await deleteShiftAction(old) : await deleteAbsenceAction(old)
       } else if (d.kind === 'shift') {
         result = await saveShiftAction({ personId: owner, segments: d.segments, existing: old, copyFrom: d.copy && { id: d.copy.from.id, revision: d.copy.from.revision },
-          ...(confirm ? { reject: { absences: conflicts.map(({ id, revision }) => ({ id, revision })), reason: decision } } : {}) })
+          ...(confirm ? { reject: { absences: conflicts.map(({ id, revision }) => ({ id, revision })), reason: decision, scope: decisionScope } } : {}) })
       } else result = await saveAbsenceAction({ ...d.segments[0], reason: d.reason, existing: old })
       if (!result.ok) {
         setTool(null); setSelected(i => Math.min(i, d.segments.length - 1)); setDraft({ ...d, personId: owner }); setError(result.error); setConflicts(result.conflicts ?? []); setDecision('')
+        setDecisionScope('overlap')
         router.refresh()
         return
       }
@@ -365,11 +374,15 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       else if (changedDay) setDestinationDay((d.segments[selected] ?? d.segments[0]).start.slice(0,10))
       setDraft(null); setTool(null); setConflicts([]); setDecision('')
       const restore = result.restore
-      const message = confirm ? 'شیفت ثبت شد. دلیل رد در بخش ردشده‌ها ثبت شد.' : remove ? 'بازه حذف شد.'
+      const decisionMessage = savesPartialDecision
+        ? 'شیفت ثبت شد. فقط زمان تداخل رد شد و بقیه عدم حضور در برنامه ماند.'
+        : 'شیفت ثبت شد. دلیل رد در بخش ردشده‌ها ثبت شد.'
+      const message = confirm ? decisionMessage : remove ? 'بازه حذف شد.'
         : d.kind === 'shift' ? 'شیفت ثبت شد.' : 'عدم حضور ثبت شد.'
       if (resumeRequests) returnToRequests(message)
       toast.say(message,
-        restore ? () => void restoreOccurrence(restore) : () => void apply(undo, false, false))
+        restore ? () => void restoreOccurrence(restore) : () => void apply(undo, false, false),
+        confirm ? 'برگرداندن شیفت' : undefined)
     } catch {
       setDraft({ ...d, personId: owner }); setError('پاسخ ثبت نرسید. برنامه را تازه کن و وضعیت را بررسی کن.'); router.refresh()
     } finally { lock.current = false; setBusy(false) }
@@ -589,11 +602,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
               else { edit(shiftDraft(latest)); setSelected(i); setTool('copyPart') }
             }}>انتخاب پاره {toFaDigits(i + 1)} • {spanLabel(part)}</button>)}
           </div>}
-          {conflicts.length > 0 && <section className={styles.note}><h3>عدم حضورهای هم‌زمان</h3>
-            {conflicts.map(a => <p key={a.id}>{absencePeriod(a)} • {a.reason}</p>)}
-            <p>با رد عدم حضور، کل بازه‌های بالا از برنامه کنار گذاشته می‌شوند. برای حفظ درخواست، ساعت شیفت را تغییر بده.</p>
-            <label>دلیل رد عدم حضور<textarea className={kit.textarea} required maxLength={SHIFT_REASON_MAX} value={decision} onChange={e => setDecision(e.target.value)} /></label>
-          </section>}
+          <AbsenceConflictDecision conflicts={conflictReview} scope={decisionScope} onScope={setDecisionScope}
+            reason={decision} onReason={setDecision} />
           {draft.source && !outdated && !tool && <div className={styles.tools}>
             <button className={counter.cBtn} type="button"
               onClick={() => repeatForOthers(shiftDraft(draft.source as Shift))}>همین شیفت برای همکار دیگر</button>

@@ -6,6 +6,7 @@ import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
 import c from '../../components/counter.module.css'
 import { ClockField } from './ClockField'
+import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
 import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan, offset } from './timelineLogic'
@@ -148,11 +149,15 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
           : <button type="button" className={c.cBtn} disabled={busy} onClick={() => askDelete(true)}>حذف بازه</button>)}
       </form> : <div className={s.stack}>
         <section className={s.summary}>
-          <strong>{name} • {source?.rejection ? 'رد شده' : 'عدم حضور ثبت شده'}</strong>
+          <strong>{name} • {source?.rejection?.partial ? 'بخشی رد شده' : source?.rejection ? 'رد شده' : 'عدم حضور ثبت شده'}</strong>
           <span>{absencePeriod(span)}</span>
         </section>
         <section className={s.absenceFields}><h3>دلیل عدم حضور</h3><p>{reason}</p></section>
-        {source?.rejection && <section className={s.absenceFields}><h3>دلیل رد از طرف {source.rejection.byName}</h3><p>{source.rejection.reason}</p></section>}
+        {source?.rejection && <section className={s.absenceFields}>
+          <h3>دلیل رد از طرف {source.rejection.byName}</h3>
+          <p>{source.rejection.reason}</p>
+          {source.rejection.partial && <AbsenceDecisionTimes partial={source.rejection.partial} />}
+        </section>}
       </div>}
     </ShiftSheet>
     <ShiftSheet compact open={!!picker} tone="night" title={picker === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}

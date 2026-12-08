@@ -3,6 +3,8 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 import type { Staff } from '@/modules/counter/session'
 import { SHIFT_REASON_MAX, type AbsenceInput, type Revision, type ShiftInput, type ShiftResult } from './contract'
+import { absenceImpact } from './absenceImpact'
+import { absenceRemainder } from './access'
 import { checkedSpan, overlaps, shiftSegments, tehranMinute } from './time'
 import { absenceView, checkedId, checkRevision, current, inSchedule, inWindow, liveShifts, type ScheduleStore } from './store'
 
@@ -49,7 +51,8 @@ async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput
     if (conflicts.length || reject !== undefined) {
       // Confirm exactly the versions the planner actually saw. A newer/missing conflict
       // makes the confirmation stale even when the number of conflicts did not change.
-      if (!reject || !Array.isArray(reject.absences) || reject.absences.length !== conflicts.length ||
+      if (!reject || (reject.scope !== undefined && reject.scope !== 'whole' && reject.scope !== 'overlap') ||
+          !Array.isArray(reject.absences) || reject.absences.length !== conflicts.length ||
           !conflicts.length || !conflicts.every(c => reject.absences.some(a => a?.id === c.id && a.revision === c.revision)))
         return { ok: false, error: 'بازه‌های عدم حضور را بررسی کن و درباره رد آن‌ها تصمیم بگیر.', conflicts }
     }
@@ -58,13 +61,31 @@ async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput
     const saved = ref
       ? await payload.update({ ...options, collection: 'staff-shifts', id: ref.id, data })
       : await payload.create({ ...options, collection: 'staff-shifts', data })
+    const at = new Date().toISOString()
     for (const a of conflicts) {
+      const { intersecting, remaining } = absenceImpact(a, segments)
+      const partial = reject?.scope === 'overlap' && remaining.length > 0
+        ? { overridden: intersecting, kept: remaining } : undefined
       await payload.update({ ...options, collection: 'staff-absences', id: a.id, data: {
         rejected: true, revision: a.revision + 1, decision: {
-          byName: options.user.name, byId: options.user.id, at: new Date().toISOString(),
-          reason: decisionReason, shiftId: saved.id, segments,
+          byName: options.user.name, byId: options.user.id, at, reason: decisionReason, shiftId: saved.id, segments,
+          ...(partial && { partial }),
         },
       } })
+      if (!partial) continue
+      // The original is the durable receipt. Each preserved range remains a
+      // normal request, with the same owner and reason, in the same transaction.
+      const context = options.req.context
+      try {
+        for (const span of partial.kept) {
+          const remainder = { ...span, person: a.personId, reason: a.reason }
+          const permit = Object.freeze({ ...remainder, marker: absenceRemainder })
+          await payload.create({
+            ...options, collection: 'staff-absences', context: { ...context, absenceRemainder: permit },
+            data: { ...remainder, revision: 1, rejected: false },
+          })
+        }
+      } finally { options.req.context = context }
     }
     return { ok: true, id: saved.id }
 }

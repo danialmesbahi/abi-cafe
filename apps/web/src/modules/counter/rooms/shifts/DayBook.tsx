@@ -110,9 +110,11 @@ export function DayBook({ board, day, today, filter, setFilter, toolbar, coverag
     else open(draft, part)
   }
   const dayRange = dayWindow(day)
-  const decisions = board.canManage ? [] : board.absences.filter(
-    absence => absence.personId === board.meId && absence.rejection && overlaps(absence, dayRange),
-  )
+  const decisions = board.canManage ? [] : board.absences.flatMap(absence => {
+    if (absence.personId !== board.meId || !absence.rejection) return []
+    const affected = (absence.rejection.partial?.overridden ?? [absence]).filter(span => overlaps(span, dayRange))
+    return affected.length ? [{ absence, affected }] : []
+  })
   return <section className={s.dayBook} aria-label="تقویم روزانه">
     <div className={s.calendar}>
       <header className={s.top}>
@@ -138,8 +140,11 @@ export function DayBook({ board, day, today, filter, setFilter, toolbar, coverag
         {destination}
       </div>
       {decisions.length > 0 && <ul className={s.decisions} aria-label="تصمیم درباره عدم حضور">
-        {decisions.map(absence => <li key={absence.id}>
-          <div><strong>درخواست عدم حضور رد شد</strong><span>{absencePeriod(absence)}</span></div>
+        {decisions.map(({ absence, affected }) => <li key={absence.id}>
+          <div>
+            <strong>{absence.rejection?.partial ? 'بخشی از عدم حضور رد شد' : 'درخواست عدم حضور رد شد'}</strong>
+            <span>{affected.map(absencePeriod).join('، ')}</span>
+          </div>
           <button type="button" className={counter.cBtn} onClick={() => open(absenceDraft(absence), 0)}>دیدن دلیل رد</button>
         </li>)}
       </ul>}

@@ -1,8 +1,11 @@
 import type { Access, PayloadRequest } from 'payload'
 import { holds, type KeyHolder } from '@/modules/identity/keys'
 import { counterModeNow } from '@/modules/engine/state'
+import type { Span } from './contract'
 
 export const shiftContext = { schedule: Symbol.for('abi.staff-schedule') }
+export const absenceRemainder = Symbol('abi.absence-remainder')
+type RemainderPermit = Span & { person: number; reason: string; marker: typeof absenceRemainder }
 export const canManageShifts = (user: KeyHolder) => holds(user, 'staff', 'shifts')
 
 export function scheduleRequest(req: PayloadRequest, read = false) {
@@ -16,8 +19,14 @@ export const scheduleRead: Access = ({ req }) => {
   return canManageShifts(req.user!) ? true : { person: { equals: req.user!.id } }
 }
 export const manageSchedule: Access = ({ req }) => scheduleRequest(req) && canManageShifts(req.user!)
-export const createAbsence: Access = ({ req, data }) =>
-  scheduleRequest(req) && data?.person === req.user!.id && data?.rejected === false && !data?.decision
+export const createAbsence: Access = ({ req, data }) => {
+  if (!scheduleRequest(req) || data?.rejected !== false || data?.decision) return false
+  if (data.person === req.user!.id) return true
+  const permit = req.context.absenceRemainder as RemainderPermit | undefined
+  return permit?.marker === absenceRemainder && canManageShifts(req.user!) &&
+    data.person === permit.person && data.start === permit.start && data.end === permit.end &&
+    data.reason === permit.reason && data.revision === 1
+}
 export const editOwnAbsence: Access = ({ req }) => scheduleRequest(req) && {
   person: { equals: req.user!.id }, rejected: { equals: false },
 }

@@ -11,9 +11,15 @@ export const positionMessage = {
 type PositionResult = { ok: true; sample: NonNullable<PositionSample> }
   | { ok: false; error: keyof typeof positionMessage }
 
+export function positionPrerequisite() {
+  if (!window.isSecureContext) return 'insecure' as const
+  if (!navigator.geolocation) return 'unsupported' as const
+  return null
+}
+
 export async function onePosition(): Promise<PositionResult> {
-  if (!window.isSecureContext) return { ok: false, error: 'insecure' }
-  if (!navigator.geolocation) return { ok: false, error: 'unsupported' }
+  const missing = positionPrerequisite()
+  if (missing) return { ok: false, error: missing }
   return new Promise((resolve) => {
     // A browser can leave the permission prompt open before its own timeout starts.
     const timer = window.setTimeout(() => resolve({ ok: false, error: 'timeout' }), 8500)

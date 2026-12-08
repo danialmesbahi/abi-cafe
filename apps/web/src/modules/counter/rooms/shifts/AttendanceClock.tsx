@@ -9,7 +9,7 @@ import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
 import { at, dayLabel, local, type Clock, type ClockDay } from './attendanceView'
-import { onePosition, positionMessage } from './position'
+import { onePosition, positionMessage, positionPrerequisite } from './position'
 import { clock as timeLabel } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
 import { attendanceReceiptHref } from './attendanceRoute'
@@ -44,9 +44,12 @@ export function AttendanceClock({
   const [code, setCode] = useState('')
   const codeInput = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<PunchError | null>(null)
+  const [missingLocation, setMissingLocation] = useState<ReturnType<typeof positionPrerequisite>>()
   const hintId = useId()
   const errorId = useId()
   const busy = stage !== null
+
+  useEffect(() => setMissingLocation(positionPrerequisite()), [])
 
   useEffect(() => {
     const baseline = performance.now()
@@ -85,7 +88,7 @@ export function AttendanceClock({
   }
 
   async function submit() {
-    if (lock.current || !clock.configured || clock.readOnly || code.length !== 6) return
+    if (lock.current || !clock.configured || clock.readOnly || missingLocation !== null || code.length !== 6) return
     const expected = clock.expected
     const previous = kind === 'restart' ? clock.open : null
     lock.current = true
@@ -186,8 +189,8 @@ export function AttendanceClock({
           {clock.overdue ? 'خروج ثبت نشده' : clock.open ? 'در حال کار' : 'نوبت فعالی نداری'}
         </div>}
         <h2 id="clock-task">{clock.readOnly ? 'ثبت حضور فعلاً بسته است' : !clock.configured
-          ? 'ثبت حضور هنوز فعال نیست' : clock.overdue ? 'خروج نوبت قبلی را مشخص کن' :
-            clock.open ? 'پایان کار؟ خروجت را ثبت کن' : 'شروع کار؟ ورودت را ثبت کن'}</h2>
+          ? 'ثبت حضور هنوز فعال نیست' : missingLocation ? 'برای ثبت حضور، مکان‌یابی لازم است'
+            : clock.overdue ? 'خروج نوبت قبلی را مشخص کن' : clock.open ? 'پایان کار؟ خروجت را ثبت کن' : 'شروع کار؟ ورودت را ثبت کن'}</h2>
         {clock.open && <p>ساعت ورود • {at(clock.open.start)}</p>}
       </header>
 
@@ -203,7 +206,11 @@ export function AttendanceClock({
           {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href={locationHref}>
             تنظیم محدوده کافه
           </Link>}
-        </> : <>
+        </> : missingLocation === undefined ? <p role="status">در حال آماده‌سازی ثبت حضور…</p>
+        : missingLocation ? <div className={s.locationBlock} role="status">
+          <p>{positionMessage[missingLocation]}</p>
+          <small>بعد از باز کردن صفحه در مرورگر، کد همان لحظه را از صندوق بگیر.</small>
+        </div> : <>
           {clock.overdue && <p className={s.warn}>از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.</p>}
           {!restart && codeForm}
           {clock.canRestart && <button type="button" className={s.clockLink} disabled={busy}

@@ -108,6 +108,18 @@
 .punchHeader p, .clockLog p { font-size: .88rem; color: var(--c-text-2); }
 .punchBody { display: grid; gap: .8rem; justify-items: start; }
 .punchBody > a { text-decoration: none; }
+.locationBlock {
+  display: grid;
+  gap: .35rem;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: .7rem .85rem;
+  border: 1px solid var(--c-line);
+  border-inline-start: 3px solid var(--lit-saffron);
+  border-radius: 10px;
+  background: var(--c-item);
+}
+.locationBlock small { color: var(--c-label); }
 .punchForm { display: grid; gap: .55rem; inline-size: min(100%, 25rem); }
 .punchForm label { display: grid; gap: .4rem; font-weight: 750; font-size: .95rem; }
 .punchForm input {

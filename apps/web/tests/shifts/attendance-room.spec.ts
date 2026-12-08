@@ -57,31 +57,61 @@ test('cashier display and staff clock verify both ends of an attendance record',
     await login(page,'shift-member')
     await page.goto('/counter/shifts/cashier')
     await expect(page).not.toHaveURL(/\/cashier$/)
-    const denied = await page.context().newPage()
+    const clockPath = '/counter/shifts?view=clock'
+    await page.goto(clockPath)
+    await expect(page.getByRole('form', { name:'ثبت با کد صندوق' })).toBeVisible()
+    const receiptIds = (view: Page) => view.getByRole('region', { name:'رسیدهای امروز' }).getByRole('article')
+      .evaluateAll(rows => rows.map(row => row.getAttribute('data-receipt-id')))
+    // Other viewport projects may have already completed attendance today.
+    const existingReceipts = await receiptIds(page)
+    const staffSession = await page.context().storageState()
+    const browserOptions = { baseURL, storageState: staffSession, viewport: page.viewportSize() ?? undefined }
+    const insecureContext = await browser.newContext(browserOptions)
     try {
-      await denied.addInitScript(() => {
+      await insecureContext.addInitScript(() => {
+        Object.defineProperty(window, 'isSecureContext', { value: false })
+      })
+      const insecure = await insecureContext.newPage()
+      await insecure.goto(clockPath)
+      await expect(insecure.getByText('این صفحه را با نشانی امن (HTTPS) باز کن تا مرورگر بتواند مکانت را دریافت کند.',
+        { exact: true })).toBeVisible()
+      await expect(insecure.getByText('بعد از باز کردن صفحه در مرورگر، کد همان لحظه را از صندوق بگیر.',
+        { exact: true })).toBeVisible()
+      await expect(insecure.getByRole('form', { name:'ثبت با کد صندوق' })).toHaveCount(0)
+      await expect(insecure.getByLabel(/کد شش‌رقمی/)).toHaveCount(0)
+      expect(await receiptIds(insecure)).toEqual(existingReceipts)
+    } finally { await insecureContext.close() }
+
+    const deniedContext = await browser.newContext(browserOptions)
+    try {
+      await deniedContext.addInitScript(() => {
         Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
           value: (_success: PositionCallback, fail: PositionErrorCallback) =>
             fail({ code: 1, message: 'Denied', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }),
         })
       })
-      await denied.goto('/counter/shifts?view=clock')
+      const denied = await deniedContext.newPage()
+      await denied.goto(clockPath)
       const form = denied.getByRole('form', { name:'ثبت با کد صندوق' })
+      await expect(form).toBeVisible()
       const input = form.getByLabel(/کد شش‌رقمی/)
       await input.fill('123456')
       const punch = form.getByRole('button', { name:'ثبت ورود', exact:true })
       const writes: string[] = []
       denied.on('request', request => { if (request.method() === 'POST') writes.push(request.url()) })
       await punch.click()
-      await expect(form.getByRole('alert')).toContainText('در تنظیمات مرورگر یا گوشی اجازه بده')
+      await expect(form.getByRole('alert')).toHaveText(
+        'دسترسی مکان برای سایت بسته است. در تنظیمات مرورگر یا گوشی اجازه بده و دوباره ثبت کن.',
+      )
       await expect(input).toHaveValue('۱۲۳۴۵۶')
       await expect(punch).toBeEnabled()
       expect(writes).toHaveLength(0)
-    } finally { await denied.close() }
+      expect(await receiptIds(denied)).toEqual(existingReceipts)
+    } finally { await deniedContext.close() }
     await page.context().grantPermissions(['geolocation'],{origin:baseURL})
     const accurateFix = { latitude: 0, longitude: 0, accuracy: 5 }
     await page.context().setGeolocation(accurateFix)
-    await page.goto('/counter/shifts?view=clock')
+    await page.goto(clockPath)
     const activeReceipt = page.getByRole('region', { name: 'رسیدهای امروز' }).getByRole('article')
       .filter({ hasText: 'نوبت باز است' })
     for (const label of ['ثبت ورود','ثبت خروج']) {

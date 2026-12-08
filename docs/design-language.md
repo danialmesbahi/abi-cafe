@@ -648,8 +648,9 @@ Four materials, each with one job and one share of a screen:
   night sheet with a persistent send key and keyboard-accessible choice groups. Before sending,
   the recipient preview shows the exact people in the assignment. Recipient progress, advanced
   filters and ranking open when needed. The board wraps long titles and keeps controls at least
-  44px wide. Employees can read or select a card's text and use a separate button to respond. Race
-  results appear after the server confirms them. An individual completion leaves an undo action
+  44px wide. Employees can read or select a card's text and use a separate button to respond.
+  «کار داوطلبانه» uses a team icon and describes who completed the work after the server confirms
+  the first completion for the group. An individual completion leaves an undo action
   and returns focus to the completion key when reopened. Optional task deadlines use the Jalali
   calendar and a Tehran clock. Both sort choices stay visible in the filter panel with a clear
   selected state. The optional description keeps its label and hint above the writing area in

@@ -6,12 +6,13 @@ import { tehranDate } from '@/lib/tehran'
 import { parseTaskDeadline, taskDeadlineCutoff, taskDeadlineLabel } from '@/modules/team/deadline'
 import { NOTE_TEXT_MAX, TASK_POINTS_MAX, type TaskShift } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
+import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { Avatar } from '../../components/Rail'
 import { faNum, Sheet } from '../kit'
 import { parseClock } from '../shifts/clockInput'
 import kit from '../rooms.module.css'
 import { createNoteAction } from './actions'
-import { NoteIcon, RaceIcon, TaskIcon } from './TaskIcons'
+import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import { TaskDatePicker } from './TaskDatePicker'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import {
@@ -335,13 +336,14 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
                   data-mode="race"
                   onClick={() => setMode('race')}
                 >
-                  <RaceIcon />
+                  <VolunteerTaskIcon />
                   <span>
-                    <b>رقابتی</b>
-                    <small>نفر اول برنده می‌شود</small>
+                    <b>{VOLUNTEER_TASK_LABEL}</b>
+                    <small>یک نفر از گروه انجام می‌دهد</small>
                   </span>
                 </button>
               </div>
+              {mode === 'race' && <p className={styles.quietHint}>با اولین ثبت تاییدشده، کار برای گروه بسته می‌شود.</p>}
             </div>
 
             <details className={styles.disclosure} open={settingsOpen} onToggle={(event) => setSettingsOpen(event.currentTarget.open)}>
@@ -565,7 +567,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
 
             {raceTooFew && (
               <p className={styles.previewWarn} role="alert">
-                برای کار رقابتی دست‌کم ۲ نفر را انتخاب کن.
+                برای {VOLUNTEER_TASK_LABEL} دست‌کم ۲ نفر را انتخاب کن.
               </p>
             )}
           </div>

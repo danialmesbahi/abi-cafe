@@ -1,6 +1,8 @@
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
+import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
+import { TaskIcon } from '../rooms/tasks/TaskIcons'
 import counterStyles from './counter.module.css'
 import styles from './meTaskScore.module.css'
 
@@ -58,15 +60,11 @@ export function MeTaskScore({
 
       <div className={styles.totalRow}>
         <span className={styles.totalMark} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M8 21h8M12 17v4" />
-            <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
-            <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
-          </svg>
+          <TaskIcon />
         </span>
         <div className={styles.totalText}>
           <span className={styles.totalLabel}>امتیاز کل</span>
-          <small className={styles.totalHint}>مجموع کارهای فردی و رقابتی</small>
+          <small className={styles.totalHint}>برای کارهای فردی و داوطلبانه</small>
         </div>
         <strong className={styles.totalValue}>
           {total}
@@ -99,7 +97,7 @@ export function MeTaskScore({
                 <div className={styles.historyText}>
                   <b>{award.title}</b>
                   <small>
-                    {award.mode === 'race' ? 'رقابتی' : 'فردی'} •{' '}
+                    {award.mode === 'race' ? VOLUNTEER_TASK_LABEL : 'کار فردی'} •{' '}
                     <time dateTime={award.doneAt}>{awardDate.format(new Date(award.doneAt))}</time>
                   </small>
                 </div>

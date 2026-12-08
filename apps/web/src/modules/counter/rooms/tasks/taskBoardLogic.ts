@@ -4,6 +4,7 @@ import { tehranDate } from '@/lib/tehran'
 import { taskDeadlineState } from '@/modules/team/deadline'
 import { isTaskShift, TASK_POINTS_MAX, TASK_SHIFTS, validTaskPoints, type TaskShift } from '@/modules/team/limits'
 import type { MarkVM, NoteKind, NoteVM, PersonVM, TasksBoard } from '@/modules/team/notes'
+import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import type { NoteInput } from './actions'
 
 export type TaskMode = 'individual' | 'race'
@@ -364,5 +365,5 @@ export function currentJalaliMonthLabel(now: Date = new Date()): string {
 
 export function noteKindLabel(kind: NoteKind, mode: TaskMode): string {
   if (kind === 'note') return 'یادداشت'
-  return mode === 'race' ? 'کار رقابتی' : 'کار فردی'
+  return mode === 'race' ? VOLUNTEER_TASK_LABEL : 'کار فردی'
 }

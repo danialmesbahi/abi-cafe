@@ -34,7 +34,7 @@ export async function markStaffNote(staff: Staff, id: number, done?: boolean, ex
     const day = task.repeat === 'daily' ? tehranDate(now) : 'once'
     if (expectedDay !== undefined && expectedDay !== day) throw new Error('نوبت این کار عوض شده است. صفحه را تازه کن.')
     const race = task.kind === 'task' && task.mode === 'race'
-    if (race && done === false) throw new Error('نتیجه رقابت ثبت شده و قابل بازگشت نیست.')
+    if (race && done === false) throw new Error('ثبت انجام این کار قابل برگشت نیست.')
 
     const options = { req, user: staff, overrideAccess: false, depth: 0 } as const
     const mine = await payload.find({
@@ -46,7 +46,7 @@ export async function markStaffNote(staff: Staff, id: number, done?: boolean, ex
     if (raceSlot && !mark?.doneAt) {
       // Read only existence here. The unique index also enforces one winner across processes.
       const winner = await tx.execute(sql`SELECT id FROM staff_note_marks WHERE race_slot = ${raceSlot}`)
-      if (winner.rows.length) throw new Error('این رقابت را همکار دیگری انجام داده است.')
+      if (winner.rows.length) throw new Error('یکی از همکارها انجام این کار را ثبت کرده است.')
     }
     if (!mark?.seenAt || (done !== undefined && Boolean(mark.doneAt) !== done)) {
       const timestamp = now.toISOString()

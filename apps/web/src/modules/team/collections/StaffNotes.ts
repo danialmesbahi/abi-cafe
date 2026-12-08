@@ -4,6 +4,7 @@ import { holds } from '@/modules/identity/keys'
 import { validateNewTaskDeadline } from '../deadline'
 import { isMarkWrite, writeOwnMark } from '../markAccess'
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, validTaskPoints } from '../limits'
+import { VOLUNTEER_TASK_LABEL } from '../taskLabels'
 
 /**
  * «کارها و یادداشت‌ها»: what the manager leaves for the people behind the counter. A task is
@@ -68,7 +69,7 @@ export const StaffNotes: CollectionConfig = {
         })
         if (!data.everyone && users.docs.length !== ids.length) throw new APIError('یکی از افراد انتخابی در دسترس نیست.', 400)
         if (users.docs.length < (data.mode === 'race' ? 2 : 1)) {
-          throw new APIError(data.mode === 'race' ? 'برای رقابت دست‌کم دو نفر را انتخاب کن.' : 'بگو برای چه کسی است.', 400)
+          throw new APIError(data.mode === 'race' ? `برای ${VOLUNTEER_TASK_LABEL} دست‌کم دو نفر را انتخاب کن.` : 'بگو برای چه کسی است.', 400)
         }
         data.people = data.everyone ? users.docs.map((person) => person.id) : ids
         data.everyone = false
@@ -92,7 +93,7 @@ export const StaffNotes: CollectionConfig = {
     {
       name: 'mode', type: 'select', required: true, defaultValue: 'individual', access: { update: () => false },
       label: { fa: 'شیوه انجام', en: 'Completion mode' },
-      options: [{ value: 'individual', label: { fa: 'فردی', en: 'Individual' } }, { value: 'race', label: { fa: 'رقابتی', en: 'Race' } }],
+      options: [{ value: 'individual', label: { fa: 'فردی', en: 'Individual' } }, { value: 'race', label: { fa: VOLUNTEER_TASK_LABEL, en: 'Volunteer task' } }],
     },
     {
       name: 'points', type: 'number', required: true, defaultValue: 1, min: 0, max: TASK_POINTS_MAX,
@@ -177,6 +178,6 @@ export const StaffNoteMarks: CollectionConfig = {
     { name: 'doneAt', type: 'date', index: true },
     // Null means no completed task (an unread/undone mark or a note). Zero is a real completed task.
     { name: 'awardedPoints', type: 'number', min: 0, max: TASK_POINTS_MAX, label: { fa: 'امتیاز ثبت‌شده', en: 'Awarded points' } },
-    { name: 'raceSlot', type: 'text', unique: true, label: { fa: 'نوبت رقابت', en: 'Race occurrence' } },
+    { name: 'raceSlot', type: 'text', unique: true, label: { fa: 'نوبت کار داوطلبانه', en: 'Volunteer task occurrence' } },
   ],
 }

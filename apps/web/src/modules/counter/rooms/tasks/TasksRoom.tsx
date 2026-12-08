@@ -6,6 +6,7 @@ import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { taskDeadlineCutoff, taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
 import type { TaskShift } from '@/modules/team/limits'
 import type { MarkVM } from '@/modules/team/notes'
+import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { whenFa } from '@/modules/team/when'
 import { moveDay, validDay } from '@/modules/shifts/time'
 import { Avatar } from '../../components/Rail'
@@ -16,7 +17,7 @@ import { MonthlyRanking } from './MonthlyRanking'
 import { TaskComposer } from './TaskComposer'
 import { TaskDatePicker } from './TaskDatePicker'
 import { TaskTextEditor } from './TaskTextEditor'
-import { NoteIcon, RaceIcon, TaskIcon } from './TaskIcons'
+import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import {
   ALL_SHIFTS, boardStatusOf, buildMonthlyRanking, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
   noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, SHIFT_LABELS, uniqueRoles,
@@ -304,7 +305,7 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
                   [
                     ['all', 'همه', typeCounts.all],
                     ['individual', 'کار فردی', typeCounts.individual],
-                    ['race', 'کار رقابتی', typeCounts.race],
+                    ['race', VOLUNTEER_TASK_LABEL, typeCounts.race],
                     ['note', 'یادداشت', typeCounts.note],
                   ] as const
                 ).map(([value, label, count]) => (
@@ -433,6 +434,10 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
               const doneWord = n.kind === 'task' ? 'انجام داد' : 'خواند'
               const fillPercent = isRace ? (winner ? 100 : 0) : to.length ? (done / to.length) * 100 : 0
               const todayLabel = n.daily && !isPast ? ' امروز' : ''
+              const completionLabel = todayLabel ? 'امروز انجام شد' : 'انجام شد'
+              const progressLabel = isRace
+                ? winner ? completionLabel : 'هنوز انجام نشده'
+                : `${faNum(done)} از ${faNum(to.length)} ${doneWord}${todayLabel}`
               const cutoff = n.deadlineAt ?? null
               const deadline = n.kind === 'task' ? taskDeadlineLabel(n.daily ? 'daily' : 'once', n, cutoff) : null
               const overdue = status === 'open' && taskDeadlineState(cutoff, asOf) === 'overdue'
@@ -442,7 +447,7 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
                 <li key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}>
                   <div className={styles.cardTop}>
                     <span className={styles.cardIcon} aria-hidden="true">
-                      {n.kind === 'note' ? <NoteIcon /> : isRace ? <RaceIcon /> : <TaskIcon />}
+                      {n.kind === 'note' ? <NoteIcon /> : isRace ? <VolunteerTaskIcon /> : <TaskIcon />}
                     </span>
                     <div className={styles.cardText}>
                       <p className={styles.cardLine}>{n.text}</p>
@@ -491,54 +496,31 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
                     )}
                   </div>
 
-                  {isRace && (
-                    <div className={styles.winnerBox} data-won={Boolean(winner) || undefined}>
-                      {winner ? (
-                        <>
-                          {winner.person && <Avatar me={winner.person} size={28} />}
-                          <div className={styles.winnerText}>
-                            <b>برنده: {winner.name}</b>
-                            <small>
-                              {[
-                                winner.doneAt && whenFa(winner.doneAt),
-                                winnerLate && 'با تأخیر',
-                                nPoints > 0 && `+${faNum(nPoints)} امتیاز`,
-                                'برای بقیه بسته شد',
-                              ]
-                                .filter(Boolean)
-                                .join(' • ')}
-                            </small>
-                          </div>
-                        </>
-                      ) : (
-                        <p className={styles.winnerPending}>
-                          در انتظار نفر اول{nPoints > 0 ? ` • ${faNum(nPoints)} امتیاز برای برنده` : ' • بدون امتیاز'}
-                        </p>
-                      )}
+                  {winner && (
+                    <div className={styles.completionBox}>
+                      {winner.person && <Avatar me={winner.person} size={28} />}
+                      <div className={styles.completionText}>
+                        <b>{winner.name} انجام داد</b>
+                        <small>
+                          {[
+                            winner.doneAt && whenFa(winner.doneAt),
+                            winnerLate && 'با تأخیر',
+                            nPoints > 0 && `+${faNum(nPoints)} امتیاز`,
+                          ].filter(Boolean).join(' • ')}
+                        </small>
+                      </div>
                     </div>
                   )}
 
                   <div
                     className={styles.progress}
                     role="group"
-                    aria-label={
-                      isRace
-                        ? winner
-                          ? `برنده مشخص شد: ${winner.name}`
-                          : `در انتظار نفر اول از ${faNum(to.length)} نفر، ${faNum(seen)} دید`
-                        : `${faNum(done)} از ${faNum(to.length)} ${doneWord}، ${faNum(seen)} دید`
-                    }
+                    aria-label={`${progressLabel}، ${faNum(seen)} نفر دیدند`}
                   >
                     <span className={styles.bar} aria-hidden="true">
                       <i style={{ inlineSize: `${fillPercent}%` }} />
                     </span>
-                    <span>
-                      {isRace
-                        ? winner
-                          ? `۱ برنده از ${faNum(to.length)} نفر${todayLabel}`
-                          : `در انتظار نفر اول از ${faNum(to.length)} نفر`
-                        : `${faNum(done)} از ${faNum(to.length)} ${doneWord}${todayLabel}`}
-                    </span>
+                    <span>{progressLabel}</span>
                   </div>
 
                   {states.length > 0 && <details className={styles.disclosure}>
@@ -550,11 +532,9 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
                       const state = isWinnerRow ? 'winner' : isClosedRaceRow ? 'closed' : m?.doneAt ? 'done' : m?.seenAt ? 'seen' : 'new'
                       const late = !isRace && Boolean(m?.doneAt && taskDeadlineState(cutoff, asOf, m.doneAt) === 'late')
                       const stateLabel = isWinnerRow
-                        ? winner?.doneAt
-                          ? `برنده ${whenFa(winner.doneAt)}`
-                          : 'برنده'
+                        ? winner?.doneAt ? `انجام داد ${whenFa(winner.doneAt)}` : 'انجام داد'
                         : isClosedRaceRow
-                          ? 'بسته شد'
+                          ? 'همکار انجام داد'
                           : m?.doneAt
                             ? `${doneWord} ${whenFa(m.doneAt)}`
                             : m?.seenAt

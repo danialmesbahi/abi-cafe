@@ -88,10 +88,6 @@
   background: var(--c-tint);
 }
 
-.item[data-race-state='open'] {
-  border-color: color-mix(in oklab, var(--gold) 40%, var(--c-hair));
-}
-
 .item[data-race-state='won'] {
   border-color: color-mix(in oklab, var(--ok-lit) 42%, var(--c-hair));
 }
@@ -197,8 +193,8 @@
 }
 
 .raceMark {
-  background: color-mix(in oklab, var(--gold) 18%, transparent);
-  color: var(--gold);
+  background: color-mix(in oklab, var(--abi-300) 17%, transparent);
+  color: var(--abi-300);
 }
 
 .raceMark[data-state='won'],
@@ -239,7 +235,7 @@
 }
 
 .raceChip {
-  color: var(--gold-soft);
+  color: var(--c-label);
 }
 
 .pointsChip {
@@ -275,10 +271,6 @@
   border-radius: 11px;
   background: var(--cream);
   color: var(--abi-950);
-}
-
-.action[data-tone='race'] {
-  background: var(--gold-soft);
 }
 
 .action[data-tone='quiet'] {

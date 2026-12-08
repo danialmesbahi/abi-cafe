@@ -52,7 +52,7 @@ async function expectEmployeeA11y(page: Page, selector: string) {
   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
 }
 
-test('two mobile employees see a pending claim, one confirmed winner, and the corresponding score history', async ({ page, browser, baseURL }) => {
+test('two mobile employees can see one confirmed volunteer completion and the corresponding score history', async ({ page, browser, baseURL }) => {
   const text = 'بازبینی آسیاب آزمون'
   const other = await browser.newPage({ ...devices['iPhone 14'], baseURL, locale: 'fa-IR' })
   let releaseClaim!: () => void
@@ -61,7 +61,7 @@ test('two mobile employees see a pending claim, one confirmed winner, and the co
   const claimIsHeld = new Promise<void>((resolve) => { claimHeld = resolve })
   try {
     await Promise.all([login(page, 'task-first'), login(other, 'task-second')])
-    const open = { name: `ثبت انجام رقابت «${text}»`, exact: true }
+    const open = { name: `ثبت انجام کار «${text}»`, exact: true }
     await expect(other.getByRole('button', open)).toBeEnabled()
 
     // Reading or tapping the title does not start the race.
@@ -84,18 +84,18 @@ test('two mobile employees see a pending claim, one confirmed winner, and the co
     const pending = other.getByRole('button', { name: `در حال ثبت… «${text}»`, exact: true })
     await expect(pending).toBeDisabled()
     await expect(pending).toHaveText('در حال ثبت…')
-    await expect(other.getByText('برنده شدی', { exact: true })).toHaveCount(0)
+    await expect(other.getByText('انجام کار را ثبت کردی', { exact: true })).toHaveCount(0)
     await recordScreen(other, 'employee-race-pending.png')
 
     await page.getByRole('button', open).click()
     await expect(page.getByRole('status').filter({ hasText: '۱۷ امتیاز' })).toBeVisible()
-    const ownResult = page.getByRole('region', { name: /نتیجه رقابت‌ها/ })
-    await expect(ownResult.getByText('برنده شدی', { exact: true })).toBeVisible()
+    const ownResult = page.getByRole('region', { name: /کارهای داوطلبانه انجام‌شده/ })
+    await expect(ownResult.getByText('انجام کار را ثبت کردی', { exact: true })).toBeVisible()
     await expect(ownResult.getByRole('button', open)).toHaveCount(0)
     releaseClaim()
     // The other employee sees the confirmed result without reloading the page themselves.
-    const otherResult = other.getByRole('region', { name: /نتیجه رقابت‌ها/ })
-    await expect(otherResult.getByText('برنده: باران آزمون', { exact: true })).toBeVisible({ timeout: 20_000 })
+    const otherResult = other.getByRole('region', { name: /کارهای داوطلبانه انجام‌شده/ })
+    await expect(otherResult.getByText('باران آزمون انجام داد', { exact: true })).toBeVisible({ timeout: 20_000 })
     await expect(otherResult.getByRole('button', open)).toHaveCount(0)
     await recordScreen(other, 'employee-race-result.png')
     await Promise.all([
@@ -107,7 +107,7 @@ test('two mobile employees see a pending claim, one confirmed winner, and the co
     await page.getByText('آخرین کارهای انجام‌شده', { exact: true }).click()
     const award = page.getByRole('listitem').filter({ hasText: text })
     await expect(award).toContainText('۱۷ امتیاز')
-    await expect(award).toContainText('رقابتی')
+    await expect(award).toContainText('کار داوطلبانه')
     await expect(other.getByText('آخرین کارهای انجام‌شده', { exact: true })).toHaveCount(0)
     await expectEmployeeA11y(page, '[aria-labelledby="me-score"]')
     await recordScreen(page, '05-employee-score.png')
@@ -115,6 +115,9 @@ test('two mobile employees see a pending claim, one confirmed winner, and the co
     try {
       await login(manager, 'task-manager')
       await manager.goto('/counter/tasks')
+      const task = manager.getByRole('listitem').filter({ hasText: text })
+      await expect(task.getByText('کار داوطلبانه', { exact: true })).toBeVisible()
+      await expect(task.getByText('باران آزمون انجام داد', { exact: true })).toBeVisible()
       const ranking = manager.getByRole('region', { name: /رتبه‌بندی ماه/ })
       await ranking.getByRole('button', { name: 'نمایش جدول', exact: true }).click()
       await expect(ranking.getByRole('button', { name: /رتبه ۱، باران آزمون، ۱۷ امتیاز، ۱ کار/ })).toBeVisible()
@@ -178,7 +181,7 @@ test('a manager assigns by role and shift and sees the explicit roster after rel
   await expect(role).toHaveAttribute('aria-pressed', 'true')
   const taskText = form.getByRole('textbox', { name: 'کار', exact: true })
   await taskText.fill(title)
-  const race = form.getByRole('radio', { name: /رقابتی/ })
+  const race = form.getByRole('radio', { name: /کار داوطلبانه/ })
   await race.click()
   await expect(race).toBeChecked()
   await expect(taskText).toHaveValue(title)

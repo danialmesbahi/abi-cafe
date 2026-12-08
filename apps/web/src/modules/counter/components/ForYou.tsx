@@ -6,9 +6,11 @@ import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { tehranDate } from '@/lib/tehran'
 import { taskDeadlineCutoff } from '@/modules/team/deadline'
 import type { ForMeItem } from '@/modules/team/notes'
+import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { whenFa } from '@/modules/team/when'
 import { faNum, useToast } from '../rooms/kit'
 import { markNoteAction } from '../rooms/tasks/actions'
+import { TaskIcon, VolunteerTaskIcon } from '../rooms/tasks/TaskIcons'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
   raceStateOf, retireConfirmedMarks, withConfirmedMarks, type ConfirmedMark, type RaceState,
@@ -57,19 +59,7 @@ function Mark({ kind, raceState, done }: { kind: ForMeItem['kind']; raceState?: 
   if (raceState) {
     return (
       <span className={styles.raceMark} data-state={raceState} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          {raceState === 'closed' ? (
-            <>
-              <rect x="5" y="11" width="14" height="9" rx="2.5" />
-              <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
-            </>
-          ) : (
-            <>
-              <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
-              <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
-            </>
-          )}
-        </svg>
+        {raceState === 'open' ? <VolunteerTaskIcon /> : <TaskIcon />}
       </span>
     )
   }
@@ -218,7 +208,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
         if (typeof navigator.vibrate === 'function') navigator.vibrate(12)
         const points = itemPointsOf(item)
         if (race) {
-          toast.say(points > 0 ? `برنده شدی. ${faNum(points)} امتیاز گرفتی.` : 'رقابت به نام تو ثبت شد.')
+          toast.say(points > 0 ? `انجام کار ثبت شد. ${faNum(points)} امتیاز گرفتی.` : 'انجام کار ثبت شد.')
         } else {
           const message = item.kind === 'note' ? 'خوانده شد.' : points > 0 ? `انجام شد. ${faNum(points)} امتیاز گرفتی.` : 'انجام شد.'
           toast.say(message, () => change({ ...item, ...confirmed }, false))
@@ -266,7 +256,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
         <p className={styles.empty}>فعلا کار باز یا یادداشت تازه‌ای نداری.</p>
       )}
       {outcomes.length > 0 && (
-        <TaskGroup id="for-you-race-results" title="نتیجه رقابت‌ها" count={outcomes.length}>
+        <TaskGroup id="for-you-race-results" title="کارهای داوطلبانه انجام‌شده" count={outcomes.length}>
           {outcomes.map((item) => row(item))}
         </TaskGroup>
       )}
@@ -323,10 +313,9 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
   const points = itemPointsOf(item)
   const settledRace = raceState === 'won' || raceState === 'closed'
   const verb = done ? 'برگرداندن'
-    : raceState ? 'ثبت انجام رقابت'
     : item.kind === 'note' ? 'خواندم' : 'ثبت انجام کار'
-  const outcome = raceState === 'won' ? 'برنده شدی'
-    : raceState === 'closed' ? `برنده: ${item.winnerName || 'همکار دیگر'}`
+  const outcome = raceState === 'won' ? 'انجام کار را ثبت کردی'
+    : raceState === 'closed' ? `${item.winnerName || 'یکی از همکارها'} انجام داد`
     : done ? (item.kind === 'task' ? 'انجام شد' : 'خوانده شد') : null
   const deadlineState = deadline?.state
   const timing = deadlineState === 'overdue' ? 'مهلت گذشته'
@@ -355,7 +344,7 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
           {item.detail && <p className={styles.detail}>{item.detail}</p>}
           <div className={styles.meta}>
             {outcome && <span className={styles.outcome} id={`${titleId}-result`}>{outcome}</span>}
-            {raceState === 'open' && <span className={styles.raceChip}>رقابتی</span>}
+            {raceState === 'open' && <span className={styles.raceChip}>{VOLUNTEER_TASK_LABEL}</span>}
             {points > 0 && raceState !== 'closed' && (
               <span className={styles.pointsChip} data-earned={done || undefined}>
                 {done ? '+' : ''}{faNum(points)} امتیاز
@@ -365,11 +354,11 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
             {item.author && <span>از {item.author}</span>}
             <span>{whenFa(item.createdAt, now)}</span>
           </div>
-          {raceState === 'open' && <p className={styles.raceHint}>به نام اولین نفری که انجامش را ثبت کند.</p>}
+          {raceState === 'open' && <p className={styles.raceHint}>اگر انجامش دادی، ثبت کن تا همکارها باخبر شوند.</p>}
         </div>
         {!settledRace && (
           <button
-            type="button" className={styles.action} data-tone={done ? 'quiet' : raceState ? 'race' : undefined}
+            type="button" className={styles.action} data-tone={done ? 'quiet' : undefined}
             data-task-action={done ? undefined : key} onClick={onAction}
             aria-disabled={busy || unavailable || undefined} aria-busy={busy || unavailable || undefined}
             aria-label={`${action} «${item.text}»`}

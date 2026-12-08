@@ -226,7 +226,7 @@
   --m: var(--note);
 }
 .modeBtn[data-mode='race'] {
-  --m: var(--task);
+  --m: var(--abi-300);
 }
 .modeBtn[aria-checked='true'] {
   color: var(--cream);
@@ -1083,8 +1083,8 @@
   line-height: 22px;
 }
 .kindTag[data-race] {
-  background: color-mix(in oklab, var(--gold) 20%, transparent);
-  color: var(--gold);
+  background: color-mix(in oklab, var(--abi-300) 17%, transparent);
+  color: var(--c-label);
 }
 .pointsTag {
   padding-inline: 8px;
@@ -1106,43 +1106,31 @@
   color: var(--k);
   line-height: 22px;
 }
-/* race winner banner */
-
-.winnerBox {
+.completionBox {
   display: flex;
   align-items: center;
   gap: 10px;
   padding-block: 8px;
   padding-inline: 10px;
   border-radius: 14px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-}
-.winnerBox[data-won] {
   background: color-mix(in oklab, var(--done) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--done) 45%, transparent);
 }
-.winnerText {
+.completionText {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
-.winnerText b {
+.completionText b {
   font-size: 0.88rem;
   font-weight: 900;
   color: var(--cream);
 }
-.winnerText small {
+.completionText small {
   font-size: 0.74rem;
   font-weight: 700;
   color: var(--done);
 }
-.winnerPending {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--gold);
-}
-
 .progress {
   display: flex;
   align-items: center;

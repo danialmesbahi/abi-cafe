@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Absence, Shift } from '@/modules/shifts/contract'
 import type { CalendarEntry } from './calendarLayout'
@@ -25,6 +25,8 @@ const icons = {
   copy: 'M14 7V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3m2-7h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a2 2 0 0 1 2-2Z',
   repeat: 'M4 8a3 3 0 0 1 3-3h9m-2.5-2.5L16 5l-2.5 2.5M16 12a3 3 0 0 1-3 3H4m2.5 2.5L4 15l2.5-2.5',
   close: 'm5 5 10 10M15 5 5 15',
+  next: 'm12 5-5 5 5 5',
+  back: 'm8 5 5 5-5 5',
 }
 
 function Icon({ name }: { name: keyof typeof icons }) {
@@ -32,9 +34,62 @@ function Icon({ name }: { name: keyof typeof icons }) {
     stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
 }
 
+function barViewport(anchor: HTMLButtonElement, frame: HTMLElement) {
+  const header = frame.querySelector('.' + s.headers)
+  const member = anchor.parentElement?.previousElementSibling
+  const bounds = frame.getBoundingClientRect()
+  const viewport = window.visualViewport
+  const x = viewport?.offsetLeft ?? 0
+  const y = viewport?.offsetTop ?? 0
+  const width = viewport?.width ?? document.documentElement.clientWidth
+  const height = viewport?.height ?? document.documentElement.clientHeight
+  const frameLeft = bounds.left + frame.clientLeft
+  const frameTop = bounds.top + frame.clientTop
+  return {
+    x, y, width, height,
+    left: Math.max(x, frameLeft),
+    right: Math.min(x + width, frameLeft + frame.clientWidth, member?.getBoundingClientRect().left ?? bounds.right),
+    top: Math.max(y, frameTop, header?.getBoundingClientRect().bottom ?? frameTop),
+    bottom: Math.min(y + height, frameTop + frame.clientHeight),
+  }
+}
+
+export function revealCalendarBar(anchor: HTMLButtonElement) {
+  const frame = anchor.closest<HTMLElement>('[data-timeline-scroll]')
+  if (!frame) return
+  let view = barViewport(anchor, frame)
+  let bar = anchor.getBoundingClientRect()
+  if (Math.min(view.bottom, bar.bottom) <= Math.max(view.top, bar.top)) {
+    anchor.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+    view = barViewport(anchor, frame)
+    bar = anchor.getBoundingClientRect()
+  }
+  const breathingRoom = 12
+  const visibleTarget = Math.min(breathingRoom, bar.width / 2)
+  if (bar.right - view.left < visibleTarget) frame.scrollLeft += bar.right - view.left - breathingRoom
+  else if (view.right - bar.left < visibleTarget) frame.scrollLeft += bar.left - view.right + breathingRoom
+}
+
+function entryDescription({ draft, part }: CalendarEntry) {
+  const source = draft.source
+  const shift = source && 'segments' in source ? source : null
+  const absence = source && !('segments' in source) ? source : null
+  const type = draft.kind === 'absence'
+    ? absence?.series ? 'عدم حضور تکرارشونده' : 'عدم حضور'
+    : shift?.series ? 'شیفت تکرارشونده' : 'شیفت'
+  return { type, time: spanLabel(draft.segments[part]), shift, absence }
+}
+
 export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, manageSeries, manageAbsenceSeries, close }: Props) {
   const popover = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
+  const reposition = useRef<(() => boolean) | null>(null)
+  const returnTo = useRef<string | null>(null)
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  const grouped = entries.length > 1
+  const first = entries[0]
+  const selected = grouped ? entries.find(entry => entry.key === selectedKey) : first
+  const displayedKey = selected?.key
   const frame = anchor.closest<HTMLElement>('[data-timeline-scroll]')
   // A top-layer popover can paint outside the timeline, but focus and scroll
   // into view still follow its DOM ancestors. Keep its actions out of that scroller.
@@ -51,8 +106,6 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
       close()
       return
     }
-    const header = frame.querySelector('.' + s.headers)
-    const member = anchor.parentElement?.previousElementSibling
     const screen = window.visualViewport
     const edge = 8
     const gap = 9
@@ -61,17 +114,12 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
     const position = () => {
       if (!anchor.isConnected) return false
       const bar = anchor.getBoundingClientRect()
-      const bounds = frame.getBoundingClientRect()
-      const leftEdge = bounds.left + frame.clientLeft
-      const topEdge = bounds.top + frame.clientTop
-      const x = screen?.offsetLeft ?? 0
-      const y = screen?.offsetTop ?? 0
-      const width = screen?.width ?? document.documentElement.clientWidth
-      const height = screen?.height ?? document.documentElement.clientHeight
-      const visibleLeft = Math.max(x, leftEdge, bar.left)
-      const visibleRight = Math.min(x + width, leftEdge + frame.clientWidth, member?.getBoundingClientRect().left ?? bounds.right, bar.right)
-      const visibleTop = Math.max(y, topEdge, header?.getBoundingClientRect().bottom ?? topEdge, bar.top)
-      const visibleBottom = Math.min(y + height, topEdge + frame.clientHeight, bar.bottom)
+      const view = barViewport(anchor, frame)
+      const { x, y, width, height } = view
+      const visibleLeft = Math.max(view.left, bar.left)
+      const visibleRight = Math.min(view.right, bar.right)
+      const visibleTop = Math.max(view.top, bar.top)
+      const visibleBottom = Math.min(view.bottom, bar.bottom)
       if (visibleLeft >= visibleRight || visibleTop >= visibleBottom) return false
       const aim = (visibleLeft + visibleRight) / 2
       panel.style.maxInlineSize = Math.max(0, width - edge * 2) + 'px'
@@ -119,7 +167,9 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
       panel.hidePopover()
       return
     }
-    const firstControl = body.querySelector<HTMLElement>('[data-bar-action]') ?? body.querySelector<HTMLElement>('[data-bar-close]')
+    reposition.current = position
+    const firstControl = body.querySelector<HTMLElement>('[data-bar-action], [data-bar-choice]') ??
+      body.querySelector<HTMLElement>('[data-bar-close]')
     firstControl?.focus({ preventScroll: true })
     document.addEventListener('pointerdown', outside, true)
     document.addEventListener('focusin', outside)
@@ -132,6 +182,7 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
     observer.observe(frame)
     observer.observe(anchor)
     return () => {
+      reposition.current = null
       window.cancelAnimationFrame(frameId)
       document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('focusin', outside)
@@ -145,37 +196,62 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
     }
   }, [anchor, close, frame])
 
+  useLayoutEffect(() => {
+    const body = card.current
+    if (!grouped || !body || returnTo.current === null || !reposition.current?.()) return
+    const target = displayedKey
+      ? body.querySelector<HTMLElement>('[data-bar-action]') ?? body.querySelector<HTMLElement>('[data-bar-back]')
+      : Array.from(body.querySelectorAll<HTMLElement>('[data-bar-choice]'))
+        .find(choice => choice.dataset.barChoice === returnTo.current) ?? body.querySelector<HTMLElement>('[data-bar-choice]')
+    if (!displayedKey) returnTo.current = null
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [grouped, displayedKey])
+
   function action(icon: keyof typeof icons, label: string, run: () => void) {
     return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Icon name={icon} />{label}</button>
   }
-  const first = entries[0]
+  const detail = selected && entryDescription(selected)
+  const absence = detail?.absence
+  const shift = detail?.shift
   return host && createPortal(<div id={id} ref={popover} popover="manual" className={s.barPopover} role="region" aria-label="جزئیات بازه">
     <div ref={card} className={s.barCard}>
       <header className={s.barHeader}>
         <div><strong><bdi>{first.name}</bdi></strong>{first.title && <small><bdi>{first.title}</bdi></small>}</div>
         <button type="button" className={s.barClose} data-bar-close aria-label="بستن جزئیات بازه" onClick={dismiss}><Icon name="close" /></button>
       </header>
-      {entries.map(({ key, draft, part, conflict }) => {
-        const away = draft.kind === 'absence'
-        const source = draft.source
-        const recurring = source && 'segments' in source && source.series ? source : null
-        const absence = source && !('segments' in source) ? source : null
-        return <div key={key} className={s.barEntry} data-away={away || undefined}>
-          <div className={s.barTime}><span>{away ? absence?.series ? 'عدم حضور تکرارشونده' : 'عدم حضور' : recurring ? 'شیفت تکرارشونده' : 'شیفت'}</span><strong>{spanLabel(draft.segments[part])}</strong></div>
-          {away && draft.reason && <p>{draft.reason}</p>}
-          {recurring?.series?.override && <p>این نوبت جداگانه ویرایش شده است.</p>}
-          {conflict && <p className={s.barConflict}>تداخل شیفت و عدم حضور</p>}
-          {away ? absence && mayEditAbsence(absence) && <div className={s.barCommands}>
-            {action('edit', absence.series ? 'ویرایش همین نوبت' : 'ویرایش عدم حضور', () => edit(draft, part))}
+      {selected && detail ? <>
+        {grouped && <button type="button" className={s.barBack} data-bar-back onClick={() => setSelectedKey(null)}>
+          <Icon name="back" />همه بازه‌ها
+        </button>}
+        <div className={s.barEntry} data-away={!!absence || undefined}>
+          <div className={s.barTime}><span>{detail.type}</span><strong>{detail.time}</strong></div>
+          {absence && selected.draft.reason && <p>{selected.draft.reason}</p>}
+          {shift?.series?.override && <p>این نوبت جداگانه ویرایش شده است.</p>}
+          {selected.conflict && <p className={s.barConflict}>تداخل شیفت و عدم حضور</p>}
+          {absence ? mayEditAbsence(absence) && <div className={s.barCommands}>
+            {action('edit', absence.series ? 'ویرایش همین نوبت' : 'ویرایش عدم حضور', () => edit(selected.draft, selected.part))}
             {absence.series && action('repeat', 'مدیریت تکرار عدم حضور', () => manageAbsenceSeries(absence))}
           </div> : manage && <div className={s.barCommands}>
-            {action('edit', recurring ? 'ویرایش همین شیفت' : 'ویرایش شیفت', () => edit(draft, part))}
-            {recurring ? action('repeat', 'مدیریت تکرار', () => manageSeries(recurring))
-              : action('people', 'همین شیفت برای همکار دیگر', () => repeat(draft))}
-            {action('copy', 'کپی شیفت به روز دیگر', () => copy(draft, part))}
+            {action('edit', shift?.series ? 'ویرایش همین شیفت' : 'ویرایش شیفت', () => edit(selected.draft, selected.part))}
+            {shift?.series ? action('repeat', 'مدیریت تکرار', () => manageSeries(shift))
+              : action('people', 'همین شیفت برای همکار دیگر', () => repeat(selected.draft))}
+            {action('copy', 'کپی شیفت به روز دیگر', () => copy(selected.draft, selected.part))}
           </div>}
         </div>
-      })}
+      </> : <ul className={s.barChoices} aria-label="بازه‌های هم‌پوشان" role="list">
+        {entries.map(entry => {
+          const description = entryDescription(entry)
+          return <li key={entry.key}><button type="button" data-bar-choice={entry.key} onClick={() => {
+            returnTo.current = entry.key
+            setSelectedKey(entry.key)
+          }}>
+            <span data-away={!!description.absence || undefined}>{description.type}</span>
+            <strong>{description.time}</strong>
+            <Icon name="next" />
+          </button></li>
+        })}
+      </ul>}
     </div>
   </div>, host)
 }

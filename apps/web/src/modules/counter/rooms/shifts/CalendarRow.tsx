@@ -3,6 +3,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { Span } from '@/modules/shifts/contract'
 import { adjustSpanMinutes, clamp, dateLabel, offset, replacePart, type Draft } from './timelineLogic'
 import { calendarGroups, type CalendarEntry } from './calendarLayout'
+import { revealCalendarBar } from './CalendarBarActions'
 import s from './planner.module.css'
 
 export const hourText = (minute: number) => toFaDigits(String(Math.floor(minute / 60)).padStart(2,'0') + ':' + String(minute % 60).padStart(2,'0'))
@@ -174,6 +175,7 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
         'aria-controls': expanded ? actionsId : undefined,
         onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
           if (adjustment) changeAdjustment(null)
+          if (event.detail === 0 && !expanded) revealCalendarBar(event.currentTarget)
           selectBar(entry.key, event.currentTarget)
         },
       }

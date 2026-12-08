@@ -387,8 +387,11 @@ test('bar actions follow visible time and close when the bar scrolls out of view
   const edit = panel.getByRole('button', { name: 'ویرایش شیفت', exact: true })
   await page.setViewportSize({ width: 390, height: 850 })
   await timeOnRow(row, 600)
-  await bar.press('Enter')
+  const initialScroll = await timeline.evaluate(element => element.scrollLeft)
+  await bar.evaluate(element => element.focus({ preventScroll: true }))
+  await page.keyboard.press('Enter')
   await expect(edit).toBeFocused()
+  expect(await timeline.evaluate(element => element.scrollLeft)).toBe(initialScroll)
   // The action can scroll within its own card without revealing it through the timetable.
   expect(await panel.evaluate(element => element.closest('[data-timeline-scroll]') === null)).toBe(true)
   const scrollBefore = await timeline.evaluate(element => element.scrollLeft)
@@ -405,6 +408,43 @@ test('bar actions follow visible time and close when the bar scrolls out of view
     const gap = anchor.y >= card.y ? anchor.y - card.y - card.height : card.y - anchor.y - anchor.height
     return gap >= 8 && gap <= 10 && card.x >= 7 && card.x + card.width <= 358
   }).toBe(true)
+
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(bar).toBeFocused()
+  const horizontalBounds = () => bar.evaluate(element => {
+    const frame = element.closest<HTMLElement>('[data-timeline-scroll]')!
+    const nameColumn = element.parentElement!.previousElementSibling!.getBoundingClientRect()
+    const anchor = element.getBoundingClientRect()
+    const viewport = frame.getBoundingClientRect()
+    return { left: anchor.left, right: anchor.right, frozenLeft: nameColumn.left, viewportLeft: viewport.left, viewportRight: viewport.right }
+  })
+  for (const key of ['Enter', 'Space']) {
+    await bar.evaluate(element => {
+      const frame = element.closest<HTMLElement>('[data-timeline-scroll]')!
+      const nameColumn = element.parentElement!.previousElementSibling!.getBoundingClientRect()
+      frame.scrollLeft += element.getBoundingClientRect().left - nameColumn.left - 8
+      element.focus({ preventScroll: true })
+    })
+    await expect(bar).toBeFocused()
+    const clipped = await horizontalBounds()
+    expect(clipped.left).toBeGreaterThan(clipped.frozenLeft)
+    expect(clipped.left).toBeLessThan(clipped.viewportRight)
+
+    // Keyboard input targets the focused bar without Playwright revealing it first.
+    await page.keyboard.press(key)
+    await expect(edit).toBeFocused()
+    await expect.poll(async () => {
+      const visible = await horizontalBounds()
+      return Math.min(visible.right, visible.frozenLeft) > Math.max(visible.left, visible.viewportLeft)
+    }).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(bar).toBeFocused()
+  }
+
+  await page.keyboard.press('Enter')
+  await expect(edit).toBeFocused()
 
   await timeline.evaluate(element => { element.scrollLeft = 0 })
   await expect(panel).toBeHidden()
@@ -1216,6 +1256,83 @@ test('the own and team request lists open the earliest remaining clash at its ca
   await followRequest(true)
   await page.locator('[data-timeline-scroll]').evaluate(frame => { frame.scrollLeft = 0 })
   await followRequest(true)
+})
+
+test('the grouped conflict card shows one selected interval and its commands at a time', async ({ page }, info) => {
+  const day = caseDay(info.project.name, 5040)
+  const member = 'همکار آزمایشی'
+  const reason = 'قرار طولانی میان دو شیفت'
+  const exact = (name: string) => ({ name, exact: true })
+  const route = '/counter/shifts?day=' + day
+  const row = calendarRow(page, member)
+
+  await login(page, 'shift-planner')
+  await page.goto(route)
+  const add = page.getByRole('button', exact('افزودن شیفت برای ' + member))
+  const shift = page.getByRole('dialog', exact('افزودن شیفت'))
+  for (const [index, [start, end]] of [['08:00', '10:00'], ['16:00', '18:00']].entries()) {
+    await add.click()
+    await setTime(shift, 'آغاز', day + 'T' + start)
+    await setTime(shift, 'پایان', day + 'T' + end)
+    await shift.getByRole('button', exact('ثبت شیفت')).click()
+    await expect(shift).toBeHidden()
+    await expect(calendarBars(row)).toHaveCount(index + 1)
+  }
+
+  await page.context().clearCookies()
+  await login(page, 'shift-member')
+  await page.goto(route)
+  await page.getByRole('button', exact('اعلام عدم حضور من')).click()
+  const absence = page.getByRole('dialog', exact('اعلام عدم حضور'))
+  await setTime(absence, 'آغاز', day + 'T09:00')
+  await setTime(absence, 'پایان', day + 'T17:00')
+  await absence.getByLabel('دلیل عدم حضور').fill(reason)
+  await absence.getByRole('button', exact('ثبت عدم حضور')).click()
+  await expect(absence).toBeHidden()
+
+  await page.context().clearCookies()
+  await login(page, 'shift-planner')
+  await page.goto(route)
+  const stripe = row.getByRole('button', { name: /تداخل شیفت و عدم حضور.*دیدن جزئیات/ })
+  await stripe.click()
+  const card = barDetails(page)
+  await expect(card).toBeVisible()
+  const cardId = (await card.getAttribute('id'))!
+  await expect(stripe).toHaveAttribute('aria-controls', cardId)
+  await expect(stripe).toHaveAttribute('aria-expanded', 'true')
+  const morning = card.getByRole('button', { name: /شیفت.*۰۸:۰۰ تا ۱۰:۰۰/ })
+  const evening = card.getByRole('button', { name: /شیفت.*۱۶:۰۰ تا ۱۸:۰۰/ })
+  const away = card.getByRole('button', { name: /عدم حضور.*۰۹:۰۰ تا ۱۷:۰۰/ })
+  const commands = card.locator('[data-bar-action]')
+  for (const entry of [morning, evening, away]) await expect(entry).toBeVisible()
+  await expect(card.locator('[data-bar-choice]')).toHaveCount(3)
+  await expect(morning).toBeFocused()
+  expect((await card.boundingBox())!.height).toBeLessThan(240)
+  const edit = card.getByRole('button', exact('ویرایش شیفت'))
+  await expect(commands).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await evening.click()
+  await expect(card).toHaveAttribute('id', cardId)
+  await expect(stripe).toHaveAttribute('aria-expanded', 'true')
+  await expect(card).toContainText('۱۶:۰۰ تا ۱۸:۰۰')
+  await expect(morning).toHaveCount(0)
+  await expect(away).toHaveCount(0)
+  await expect(edit).toBeFocused()
+  await expect(commands).toHaveCount(3)
+  await expect(card.getByRole('button', exact('همین شیفت برای همکار دیگر'))).toBeVisible()
+  await expect(card.getByRole('button', exact('کپی شیفت به روز دیگر'))).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await card.getByRole('button', exact('همه بازه‌ها')).click()
+  await expect(evening).toBeFocused()
+  await away.click()
+  await expect(card).toHaveAttribute('id', cardId)
+  await expect(card).toContainText('۰۹:۰۰ تا ۱۷:۰۰')
+  await expect(card.getByText(reason, { exact: true })).toBeVisible()
+  await expect(card.getByRole('button', exact('ویرایش عدم حضور'))).toHaveCount(0)
+  await expect(commands).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('the planner can move future recurring shifts, keep an exception, and undo a cancellation', async ({ page }, info) => {

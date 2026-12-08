@@ -366,8 +366,26 @@
   line-height: 1.8;
   resize: none;
 }
-.field textarea {
+.description {
+  gap: 8px;
+  min-inline-size: 0;
+}
+.descriptionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.descriptionHead small {
   font-weight: 600;
+}
+.description textarea {
+  display: block;
+  box-sizing: border-box;
+  min-block-size: 88px;
+  padding: 12px 16px;
+  font-weight: 600;
+  resize: vertical;
 }
 .field input:focus,
 .field textarea:focus {
@@ -1310,23 +1328,51 @@
   gap: 10px;
 }
 .sortControl {
-  justify-self: start;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 12px;
   color: var(--c-label);
   font-size: 0.82rem;
   font-weight: 800;
 }
-.sortControl select {
+.sortChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.sortChoice {
+  position: relative;
+  display: grid;
+}
+.sortChoice input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sortChoice span {
+  display: grid;
+  place-items: center;
   min-block-size: 44px;
-  padding-inline: 10px;
-  border: 1px solid var(--c-line);
+  padding-inline: 12px;
   border-radius: 10px;
-  background: var(--c-raise);
   color: var(--cream);
-  font: inherit;
-  color-scheme: dark;
+}
+.sortChoice input:checked + span {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.sortChoice input:focus-visible + span {
+  outline: 2px solid var(--abi-300);
+  outline-offset: -2px;
 }
 @media (max-width: 767px) {
   .wrap {

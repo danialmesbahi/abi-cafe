@@ -286,13 +286,17 @@ export function TasksRoom({ board, meId, shiftManager }: { board: TaskBoardVM; m
           </div>
 
           <div id="task-board-filter-options" className={styles.filterOptions} data-open={filtersOpen}>
-            <label className={styles.sortControl}>
-              <span>مرتب‌سازی</span>
-              <select value={sort} onChange={(event) => setSort(event.target.value === 'deadline' ? 'deadline' : 'recent')}>
-                <option value="recent">تازه‌ترین</option>
-                <option value="deadline">نزدیک‌ترین مهلت</option>
-              </select>
-            </label>
+            <div className={styles.sortControl} role="radiogroup" aria-label="مرتب‌سازی">
+              <span aria-hidden="true">مرتب‌سازی</span>
+              <div className={styles.sortChoices}>
+                {([['recent', 'تازه‌ترین'], ['deadline', 'نزدیک‌ترین مهلت']] as const).map(([value, label]) => (
+                  <label key={value} className={styles.sortChoice}>
+                    <input type="radio" name="task-board-sort" checked={sort === value} onChange={() => setSort(value)} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
             <div className={styles.filterRow}>
               <span className={styles.filterTag}>نوع</span>
               <div className={kit.chips} role="group" aria-label="فیلتر نوع">

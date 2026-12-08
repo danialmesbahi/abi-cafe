@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, ty
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { parseTaskDeadline, taskDeadlineCutoff, taskDeadlineLabel } from '@/modules/team/deadline'
-import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, type TaskShift } from '@/modules/team/limits'
+import { NOTE_TEXT_MAX, TASK_POINTS_MAX, type TaskShift } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
 import { Avatar } from '../../components/Rail'
 import { faNum, Sheet } from '../kit'
@@ -13,6 +13,7 @@ import kit from '../rooms.module.css'
 import { createNoteAction } from './actions'
 import { NoteIcon, RaceIcon, TaskIcon } from './TaskIcons'
 import { TaskDatePicker } from './TaskDatePicker'
+import { TaskDescriptionField } from './TaskDescriptionField'
 import {
   ALL_SHIFTS, clampPoints, DEFAULT_TASK_POINTS, duplicateNameLabels, normalizeSearch, normalizeShifts, noteModeOf,
   notePointsOf, parsePointsInput, POINT_PRESETS, resolveAudience, SHIFT_LABELS, toggleAudienceRecipient,
@@ -252,17 +253,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, onManage
         </label>
 
         {moreOpen ? (
-          <label className={styles.field}>
-            <span className="sr-only">توضیح</span>
-            <textarea
-              value={detail}
-              maxLength={NOTE_DETAIL_MAX}
-              rows={3}
-              onChange={(e) => setDetail(e.target.value)}
-              placeholder="توضیح بیشتر (اختیاری)"
-              autoFocus
-            />
-          </label>
+          <TaskDescriptionField value={detail} onChange={setDetail} autoFocus />
         ) : (
           <button type="button" className={styles.more} onClick={() => setMoreOpen(true)}>
             + توضیح بیشتر

@@ -1,10 +1,11 @@
 'use client'
 
 import { useId, useState, useTransition, type FormEvent } from 'react'
-import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX } from '@/modules/team/limits'
+import { NOTE_TEXT_MAX } from '@/modules/team/limits'
 import { Sheet } from '../kit'
 import kit from '../rooms.module.css'
 import { editNoteTextAction } from './actions'
+import { TaskDescriptionField } from './TaskDescriptionField'
 
 type Wording = { text: string; detail: string }
 type EditorProps = {
@@ -56,10 +57,7 @@ function OpenEditor({ note, onClose, onSaved }: EditorProps) {
           <span className={kit.label}>عنوان</span>
           <input className={kit.input} value={text} onChange={(event) => setText(event.target.value)} maxLength={NOTE_TEXT_MAX} required />
         </label>
-        <label className={kit.field}>
-          <span className={kit.label}>توضیح</span>
-          <textarea className={kit.textarea} value={detail} onChange={(event) => setDetail(event.target.value)} maxLength={NOTE_DETAIL_MAX} />
-        </label>
+        <TaskDescriptionField value={detail} onChange={setDetail} />
         {error && <p role="alert">{error}</p>}
       </form>
     </Sheet>

@@ -651,7 +651,9 @@ Four materials, each with one job and one share of a screen:
   44px wide. Employees can read or select a card's text and use a separate button to respond. Race
   results appear after the server confirms them. An individual completion leaves an undo action
   and returns focus to the completion key when reopened. Optional task deadlines use the Jalali
-  calendar and a Tehran clock. The manager can filter or sort by deadline. Open staff tasks put
+  calendar and a Tehran clock. Both sort choices stay visible in the filter panel with a clear
+  selected state. The optional description keeps its label and hint above the writing area in
+  both the composer and the text editor. Open staff tasks put
   overdue and approaching deadlines first. Red is reserved for the text that signals lateness.
 - **«نظرسنجی‌ها»** (`rooms/surveys/SurveyDesk.tsx`): laid out like «امروز», with nothing of its own
   but the counter's: a side that stays put (the search field, four status keys with counts, the list

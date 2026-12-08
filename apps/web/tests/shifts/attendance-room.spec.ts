@@ -640,10 +640,11 @@ test('a correction from the monthly report opens the exact receipt in its new mo
 
   try {
     const { rows: people } = await db.query<{ id: number; name: string; username: string }>(
-      'SELECT id, name, username FROM users WHERE username IN ($1, $2)', ['shift-member', 'shift-keeper'],
+      'SELECT id, name, username FROM users WHERE username IN ($1, $2, $3)', ['shift-member', 'shift-keeper', 'shift-planner'],
     )
     const person = people.find(user => user.username === 'shift-member')!
     const manager = people.find(user => user.username === 'shift-keeper')!
+    const colleague = people.find(user => user.username === 'shift-planner')!
     const original = { start: iso(cutoff + 'T09:10'), end: iso(cutoff + 'T10:35') }
     const history = [{ byId: manager.id, byName: manager.name, at: iso(target + 'T12:00'),
       reason: 'بررسی اولیه رسید', before: { ...original, status: 'pending' }, after: { ...original, status: 'approved' } }]
@@ -662,7 +663,8 @@ test('a correction from the monthly report opens the exact receipt in its new mo
     const month = jy + '-' + jm
     const query = new URLSearchParams({ view: 'month', month, through: cutoff, person: String(person.id),
       receiptDay: cutoff, receiptId: String(ids[0]) })
-    await page.goto('/counter/shifts?' + query)
+    const managerBookmark = '/counter/shifts?' + query
+    await page.goto(managerBookmark)
     const report = page.getByRole('region', exact('جمع کارکرد'))
     await expect(report.getByRole('heading', exact(person.name))).toBeVisible()
     const days = page.getByRole('region', exact('کارکرد روزها'))
@@ -716,6 +718,33 @@ test('a correction from the monthly report opens the exact receipt in its new mo
     await expect(correctedTimes).toContainText('۱۱:۴۰')
     await corrected.getByText('سابقه بررسی مدیر', { exact: true }).click()
     await expect(corrected.getByText(reason, { exact: true })).toBeVisible()
+
+    await page.goto(managerBookmark)
+    const isMovedReceipt = (url: URL) => url.pathname === '/counter/shifts' && url.searchParams.get('view') === 'month' &&
+      url.searchParams.get('month') === next.jy + '-' + next.jm && url.searchParams.get('receiptDay') === target &&
+      url.searchParams.get('receiptId') === String(ids[0])
+    await expect(page).toHaveURL(url => isMovedReceipt(url) && url.searchParams.get('person') === String(person.id))
+    await expect(corrected).toBeFocused()
+    await expect(neighbor).not.toBeFocused()
+
+    await page.context().clearCookies()
+    await login(page, 'shift-member')
+    const ownerBookmark = new URLSearchParams(query)
+    ownerBookmark.delete('person')
+    await page.goto('/counter/shifts?' + ownerBookmark)
+    await expect(page).toHaveURL(url => isMovedReceipt(url) && !url.searchParams.has('person'))
+    await expect(page.getByRole('link', { name: new RegExp('^من، ' + person.name) })).toBeVisible()
+    await expect(report.getByRole('heading', exact('کارکرد من'))).toBeVisible()
+    await expect(corrected).toBeFocused()
+    await expect(correctedTimes).toContainText('۰۹:۲۰')
+
+    await page.context().clearCookies()
+    await login(page, 'shift-planner')
+    await page.goto(managerBookmark)
+    await expect(page.getByRole('link', { name: new RegExp('^من، ' + colleague.name) })).toBeVisible()
+    await expect(report.getByRole('heading', exact('کارکرد من'))).toBeVisible()
+    await expect(page).toHaveURL(url => url.searchParams.get('month') === month && url.searchParams.get('through') === cutoff)
+    await expect(days.locator('article[data-receipt-target]')).toHaveCount(0)
   } finally {
     if (ids.length) await db.query('DELETE FROM attendance_entries WHERE id = ANY($1::int[])', [ids])
     await db.end()

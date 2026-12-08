@@ -1,12 +1,13 @@
 import { redirect } from 'next/navigation'
 import { monthsRange, toJalali } from '@/lib/jalali'
-import { attendancePeople, clockDay, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import { attendancePeople, clockDay, clockState, findAttendanceReceipt, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
 import { validDay } from '@/modules/shifts/time'
 import { requireShiftRoom } from './data'
 import { AttendanceClock } from './AttendanceClock'
 import { AttendanceMonth } from './AttendanceMonth'
 import { AttendanceQueue } from './AttendanceQueue'
-import { attendanceMonthHref, receiptFallsOnDay, type QueueScope } from './attendanceRoute'
+import { attendanceMonthHref, attendanceReceiptHref, receiptFallsOnDay, type QueueScope } from './attendanceRoute'
+import { shiftWorkspaceHref } from './calendarContext'
 
 type Params = {
   setup?: string
@@ -58,6 +59,7 @@ export async function AttendanceDesk({
   const through = last <= today ? last : today
   const window = { jy, jm, start, end, through }
   const requestedPerson = Number(params.person)
+  const currentQuery = new URLSearchParams(Object.entries(params).filter((pair): pair is [string, string] => typeof pair[1] === 'string'))
   if (params.section === 'queue') {
     const requestedPage = Number(params.queue)
     const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage <= 100000 ? requestedPage : 1
@@ -67,8 +69,7 @@ export async function AttendanceDesk({
     const person = selectedPerson(people, requestedPerson, staff.id)
     const queue = await outstanding(staff, page, state, scope === 'report' ? { personId: person.id, from: start, through } : undefined)
     if (page > queue.lastPage) {
-      const current = new URLSearchParams(Object.entries(params).filter((pair): pair is [string, string] => typeof pair[1] === 'string'))
-      redirect(attendanceMonthHref(current, window, clock.canManage, {
+      redirect(attendanceMonthHref(currentQuery, window, clock.canManage, {
         tab: 'queue', member: person.id, scope, state, page: queue.lastPage,
       }))
     }
@@ -82,9 +83,17 @@ export async function AttendanceDesk({
   const receiptDay = section === 'report' && validDay(params.receiptDay) && params.receiptDay >= start && params.receiptDay <= report.through
     ? params.receiptDay : undefined
   const idParam = typeof params.receiptId === 'string' && /^[1-9]\d*$/.test(params.receiptId) ? Number(params.receiptId) : undefined
-  const requestedReceipt = receiptDay && Number.isSafeInteger(idParam) ? idParam : undefined
-  const receiptId = receiptDay && requestedReceipt !== undefined && person.entries.some(entry =>
-    entry.id === requestedReceipt && receiptFallsOnDay(entry, receiptDay)) ? requestedReceipt : undefined
+  const requestedReceipt = section === 'report' && validDay(params.receiptDay) && Number.isSafeInteger(idParam) ? idParam : undefined
+  const listedReceipt = requestedReceipt === undefined ? undefined : person.entries.find(entry => entry.id === requestedReceipt)
+  const receiptId = listedReceipt && receiptDay && receiptFallsOnDay(listedReceipt, receiptDay) ? listedReceipt.id : undefined
+  let relocatedReceiptHref: string | undefined
+  if (requestedReceipt !== undefined && receiptId === undefined) {
+    const actual = listedReceipt ?? await findAttendanceReceipt(staff, person.id, requestedReceipt)
+    if (actual && (!receiptDay || !receiptFallsOnDay(actual, receiptDay))) {
+      const href = attendanceReceiptHref(currentQuery, actual, today, { manager: clock.canManage, report: window })
+      if (href !== shiftWorkspaceHref(currentQuery)) relocatedReceiptHref = href
+    }
+  }
   const plans = section === 'report' ? await planHistory(staff, person.id) : []
   return (
     <AttendanceMonth
@@ -111,6 +120,7 @@ export async function AttendanceDesk({
       asOf={report.asOf}
       receiptDay={receiptDay}
       receiptId={receiptId}
+      relocatedReceiptHref={relocatedReceiptHref}
       setupLocation={params.setup === 'location' && clock.canManage && !clock.readOnly}
     />
   )

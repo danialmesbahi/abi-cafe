@@ -78,6 +78,18 @@ export async function clockDay(staff: Staff, day: string) {
   })
 }
 
+export function findAttendanceReceipt(staff: Staff, personId: number, id: number): Promise<ReceiptPointer | null> {
+  checkedId(personId)
+  checkedId(id)
+  return inSchedule(staff, false, null, async ({ payload, options }) => {
+    if (personId !== options.user.id && !managesAttendance(options.user)) return null
+    const { docs: [receipt] } = await payload.find({ ...options, collection: 'attendance-entries', limit: 1,
+      select: { start: true, end: true },
+      where: { and: [{ person: { equals: personId } }, { id: { equals: id } }] } })
+    return receipt ? { id: receipt.id, personId, start: receipt.start, end: receipt.end ?? null } : null
+  })
+}
+
 export async function monthlyReport(staff: Staff, input: MonthInput) {
   const asOf = Date.now()
   const window = monthWindow(input, tehranDate(new Date(asOf)))

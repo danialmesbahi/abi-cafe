@@ -29,10 +29,13 @@ type Props = {
   asOf: number
   receiptDay?: string
   receiptId?: number
+  relocatedReceiptHref?: string
   section: Exclude<AttendanceSection, 'queue'>
 }
 
-export function AttendanceMonth({ today, clock, person, people, plans, month, asOf, receiptDay, receiptId, section, setupLocation }: Props) {
+export function AttendanceMonth({
+  today, clock, person, people, plans, month, asOf, receiptDay, receiptId, relocatedReceiptHref, section, setupLocation,
+}: Props) {
   const router = useRouter()
   const currentQuery = useSearchParams()
   const [editor, setEditor] = useState<Editor | null>(() => setupLocation ? { kind: 'fence', site: clock.site } : null)
@@ -57,6 +60,13 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
   useEffect(() => {
     if (receiptDay) setDayFilter('activity')
   }, [person.id, receiptDay, requestedReceiptId])
+
+  useEffect(() => {
+    // The action can refresh this report before the manager has seen its confirmation.
+    if (relocatedReceiptHref && !editor && !refreshing && !noticeHref) {
+      router.replace(relocatedReceiptHref, { scroll: false })
+    }
+  }, [editor, noticeHref, refreshing, relocatedReceiptHref, router])
 
   useEffect(() => {
     const link = noticeLink.current
@@ -127,6 +137,10 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
         if (destination.href === window.location.href) event.preventDefault()
       }}>دیدن رسید در کارکرد روز</Link>
     </div> : <p className={s.notice} role="status">{notice.message}</p>)}
+    {relocatedReceiptHref && !noticeHref && !editor && !refreshing && <div className={s.queueNotice + ' ' + s.receiptCue}>
+      <p className={s.notice} role="status">در حال باز کردن روز رسید…</p>
+      <Link className={c.cBtn} href={relocatedReceiptHref} replace scroll={false}>باز کردن روز رسید</Link>
+    </div>}
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
 
     {section === 'report' && <>

@@ -10,7 +10,7 @@ import { DEFAULT_MODES } from '@/modules/engine/sections'
 import type { Staff } from '@/modules/counter/session'
 import { actor } from '@/modules/counter/rooms/server'
 import * as actions from '@/modules/counter/rooms/shifts/attendanceActions'
-import { attendancePeople, clockDay, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import { attendancePeople, clockDay, clockState, findAttendanceReceipt, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
 import type { EntryStatus } from '@/modules/shifts/attendance/contract'
 import { review, setFence, setPlan, stamp } from '@/modules/shifts/attendance/write'
 import { cashierCode } from '@/modules/shifts/attendance/cashierCode'
@@ -316,6 +316,33 @@ it('points to the newest own pending receipt from before today and follows manag
   const afterReview = await clockDay(owner, day)
   expect(afterReview.priorPending).toMatchObject({ id: olderNewestId.id })
   expect(afterReview.receipts.map(({ id }) => id)).toEqual([today.id, midnight.id])
+})
+
+it('looks up the exact receipt only for its owner and returns dates corrected by a manager', async () => {
+  const owner = await member()
+  const other = await member()
+  const stored = (time: string) => new Date(instant(time)).toISOString()
+  at(stored('2025-03-24T12:00'))
+
+  const start = stored('2025-03-20T18:00'), end = stored('2025-03-20T20:00')
+  const original = await entry(owner, 'pending', start, end)
+  await entry(owner, 'approved', end, stored('2025-03-20T21:00'))
+  const otherReceipt = await entry(other, 'approved', start, end)
+  const pointer = { id: original.id, personId: owner.id, start, end }
+  expect(await findAttendanceReceipt(owner, owner.id, original.id)).toEqual(pointer)
+  expect(await findAttendanceReceipt(manager, owner.id, original.id)).toEqual(pointer)
+  expect(await findAttendanceReceipt(owner, other.id, otherReceipt.id)).toBeNull()
+  expect(await findAttendanceReceipt(owner, owner.id, otherReceipt.id)).toBeNull()
+  expect(await findAttendanceReceipt(manager, other.id, original.id)).toBeNull()
+  expect(await findAttendanceReceipt(manager, owner.id, 2_147_483_647)).toBeNull()
+
+  const corrected = { start: stored('2025-03-21T22:00'), end: stored('2025-03-22T01:00') }
+  await review(manager, {
+    id: original.id, revision: original.revision, personId: owner.id, decision: 'approve',
+    ...corrected, reason: 'اصلاح روز و ساعت ثبت',
+  })
+  expect(await findAttendanceReceipt(owner, owner.id, original.id)).toEqual({ ...pointer, ...corrected })
+  expect(await findAttendanceReceipt(manager, owner.id, original.id)).toEqual({ ...pointer, ...corrected })
 })
 
 it('uses shifts after the report cutoff to disambiguate a receipt without changing reported work', async () => {

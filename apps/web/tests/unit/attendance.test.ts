@@ -220,7 +220,42 @@ it('compares confirmed punches with one split shift and one overnight shift with
     { coveredMs:240 * 60_000, plannedMs:240 * 60_000 },
   ])
   expect(punctualityTotals(results)).toEqual({ lateIn:900000, earlyIn:600000, lateOut:900000, earlyOut:600000,
-    withoutRecord:0, ambiguousSegments:0 })
+    withoutRecord:0, withoutReceipt:0, ambiguousSegments:0 })
+})
+
+it('distinguishes ended parts with no receipt, a pending overlap and a void receipt', () => {
+  const shifts = [
+    { id: 1, segments: [{ start: '2025-03-21T08:00', end: '2025-03-21T12:00' }] },
+    { id: 2, segments: [{ start: '2025-03-21T15:00', end: '2025-03-21T18:00' }] },
+    { id: 3, segments: [{ start: '2025-03-21T22:00', end: '2025-03-22T02:00' }] },
+  ]
+  const pending = { ...localReceipt(1, '2025-03-21T12:00', '2025-03-21T17:00'), status: 'pending' as const }
+  const voided = { ...localReceipt(2, '2025-03-22T00:05', '2025-03-22T01:55'), status: 'void' as const }
+  const result = compareShifts(shifts, [pending, voided], afterShifts)
+  expect(result.map(part => part.gap)).toMatchObject([
+    { reason: 'no-receipt' }, { reason: 'pending', receipt: { id: 1 } },
+    { reason: 'void', receipt: { id: 2, start: voided.start } },
+  ])
+  expect(result.every(part => part.coveredMs === 0 && part.arrivalMs === null && part.departureMs === null)).toBe(true)
+  expect(punctualityTotals(result)).toMatchObject({ withoutRecord: 3, withoutReceipt: 1 })
+})
+
+it('reports an open or overdue arrival without projecting it onto a later overnight part', () => {
+  const shifts = [
+    { id: 1, segments: [{ start: '2025-03-21T22:00', end: '2025-03-22T02:00' }] },
+    { id: 2, segments: [{ start: '2025-03-22T02:15', end: '2025-03-22T05:00' }] },
+    { id: 3, segments: [{ start: '2025-03-23T02:15', end: '2025-03-23T05:00' }] },
+  ]
+  const opening = { ...localReceipt(1, '2025-03-21T22:55', '2025-03-22T02:00'), status: 'open' as const, end: null }
+  const upcoming = compareShifts(shifts, [opening], instant('2025-03-22T02:10'))
+  expect(upcoming.map(part => part.gap)).toMatchObject([{ reason: 'active', receipt: { id: 1 } }, null, null])
+  const completed = compareShifts(shifts, [opening], instant('2025-03-23T10:00'))
+  expect(completed.map(part => part.gap)).toMatchObject([
+    { reason: 'missing-exit', receipt: { id: 1 } },
+    { reason: 'needs-match', receipt: { id: 1 } },
+    { reason: 'no-receipt' },
+  ])
+  expect(completed.every(part => part.coveredMs === 0 && !part.attended)).toBe(true)
 })
 
 it('retains exact coverage without treating a brief touch of another overnight shift as a definite departure', () => {

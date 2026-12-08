@@ -22,7 +22,7 @@ type Props = {
   today: string
   clock: Clock
   person: Person
-  people: (Pick<Person, 'id' | 'name' | 'workedMs' | 'targetMinutes'> & BalanceSummary)[]
+  people: (Pick<Person, 'id' | 'name' | 'workedMs' | 'targetMinutes'> & BalanceSummary & { withoutReceipt: number })[]
   plans: Plans
   month: AttendanceWindow
   setupLocation: boolean
@@ -175,6 +175,10 @@ export function AttendanceMonth({
             <span className={s.followUpLabel}><strong>{manage ? 'بررسی نوبت‌های این بازه' : 'دیدن نوبت‌های این بازه'}</strong><small>{followUp}</small></span>
             <ShiftChevron direction="next" />
           </Link>}
+          {person.deviations.withoutReceipt > 0 && <button type="button" className={s.exceptionLink}
+            onClick={() => openDays('withoutReceipt')}>
+            {toFaDigits(person.deviations.withoutReceipt)} بازه بدون رسید هم‌زمان <ShiftChevron direction="next" />
+          </button>}
         </div>
         <details className={s.disclosure}>
           <summary>{manage ? 'بازه گزارش و تنظیمات حضور' : 'تغییر روز پایان گزارش'}</summary>
@@ -193,6 +197,7 @@ export function AttendanceMonth({
       </section>
 
       <AttendanceDays person={person} asOf={asOf} filter={dayFilter} setFilter={setDayFilter} receiptDay={receiptDay} receiptId={receiptId}
+        receiptHref={receipt => attendanceReceiptHref(currentQuery, receipt, today, { manager: clock.canManage, report: month })}
         receiptFocus={receiptFocus} review={manage ? review : undefined} insights={
         <details className={s.disclosure}>
           <summary>تأخیر، اضافه‌کاری و اختلاف ساعت‌ها</summary>
@@ -237,7 +242,10 @@ export function AttendanceMonth({
           {people.map(member => {
             const memberBalance = monthBalance(member, month, today)
             return <Link className={s.teamRow} href={href({ member: member.id, tab: 'report' })} key={member.id} scroll={false}>
-              <strong>{member.name}</strong>
+              <span className={s.teamPerson}>
+                <strong>{member.name}</strong>
+                {member.withoutReceipt > 0 && <small>{toFaDigits(member.withoutReceipt)} بازه بدون رسید هم‌زمان</small>}
+              </span>
               <span className={s.dayTime}><small>ساعت کارِ تأییدشده</small><b>{elapsed(member.workedMs)}</b></span>
               <span className={s.dayTime}><small>ساعت کاری مورد انتظار</small><b>{member.balanceMs === null ? 'تعیین نشده' : duration(member.targetMinutes)}</b></span>
               <small className={s.teamBalance}>{member.balanceMs === null ? 'اختلاف ساعت‌ها هنوز مشخص نیست'

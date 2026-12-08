@@ -203,6 +203,8 @@
 .dayShifts > div { padding-block: .5rem; border-block-end: 1px solid var(--c-hair); }
 .dayShifts span { color: var(--c-label); }
 .dayShifts small { color: var(--lit-saffron); }
+.gapDetails { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .6rem; }
+.gapReceipt { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--lit-sky); text-underline-offset: .2em; }
 
 .teamList, .queueList { display: grid; gap: .5rem; }
 .teamRow {
@@ -219,6 +221,8 @@
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+.teamPerson { display: grid; gap: .12rem; }
+.teamPerson small { font-size: .75rem; color: var(--lit-saffron); }
 .queueList > article {
   margin: 0;
   padding: .7rem .85rem;
@@ -281,7 +285,7 @@
   .filters > div { min-inline-size: 0; }
   .filters > div:not(.monthStep) button { inline-size: 100%; }
   .teamRow { grid-template-columns: repeat(2,minmax(0,1fr)) auto; }
-  .teamRow > strong { grid-column: 1/3; }
+  .teamPerson { grid-column: 1/3; }
   .teamRow svg { grid-column: 3; grid-row: 1; }
   .teamBalance { grid-column: 1/-1; }
 }

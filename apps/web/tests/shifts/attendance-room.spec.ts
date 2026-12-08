@@ -1009,3 +1009,88 @@ test('the report shows real overlap without inventing early departure for a sepa
     await db.end()
   }
 })
+
+test('a day with a pending receipt still identifies its separate shift without a receipt', async ({ page }, info) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const shiftIds: number[] = []
+  const receiptIds: number[] = []
+  const current = toJalali(tehranDate())
+  const viewport = ['320', '390', '1280'].indexOf(info.project.name)
+  const { jy, jm } = addMonths(current.jy, current.jm, -23 - viewport)
+  const { start } = monthsRange(jy, jm)
+  const day = moveDay(start, 2)
+  const previous = moveDay(day, -1)
+  const next = moveDay(day, 1)
+  const iso = (time: string) => new Date(instant(time)).toISOString()
+
+  try {
+    const { rows: [person] } = await db.query<{ id: number }>(
+      'SELECT id FROM users WHERE username = $1', ['shift-member'],
+    )
+    for (const times of [
+      [day + 'T08:00', day + 'T12:00'], [day + 'T15:00', day + 'T18:00'], [day + 'T22:00', next + 'T02:00'],
+    ]) {
+      const { rows: [shift] } = await db.query<{ id: number }>(`
+        INSERT INTO staff_shifts (person_id, start, "end")
+        VALUES ($1, $2, $3) RETURNING id
+      `, [person.id, ...times])
+      shiftIds.push(shift.id)
+      await db.query(`
+        INSERT INTO staff_shifts_segments (_order, _parent_id, id, start, "end")
+        VALUES (1, $1, $2, $3, $4)
+      `, [shift.id, 'report-receipt-state-' + shift.id, ...times])
+    }
+    for (const [status, from, until, departure] of [
+      ['approved', previous + 'T13:00', previous + 'T14:00', 'inside'],
+      ['pending', day + 'T15:00', day + 'T18:00', 'outside'],
+      ['pending', next + 'T00:05', next + 'T01:55', 'outside'],
+    ]) {
+      const { rows: [receipt] } = await db.query<{ id: number }>(`
+        INSERT INTO attendance_entries (person_id, revision, status, arrival, departure, start, "end")
+        VALUES ($1, 1, $2, 'inside', $3, $4, $5) RETURNING id
+      `, [person.id, status, departure, iso(from), iso(until)])
+      receiptIds.push(receipt.id)
+    }
+
+    await login(page, 'shift-keeper')
+    const query = new URLSearchParams({ view: 'month', month: jy + '-' + jm, through: day, person: String(person.id) })
+    await page.goto('/counter/shifts?' + query)
+    const report = page.getByRole('region', { name: 'جمع کارکرد' })
+    const worked = report.getByText('ساعت کارِ تأییدشده', { exact: true }).locator('..').locator('dd')
+    await expect(worked).toHaveText('۱ ساعت')
+    const days = page.getByRole('region', { name: 'کارکرد روزها' })
+    const priorDay = days.getByText(dateLabel(previous), { exact: true })
+    await expect(priorDay).toBeVisible()
+    await report.getByRole('button', { name: '۱ بازه بدون رسید هم‌زمان', exact: true }).click()
+    await expect(days.getByRole('button', { name: /نمایش روزها: بدون رسید هم‌زمان/ })).toBeVisible()
+    await expect(priorDay).toHaveCount(0)
+
+    const affected = days.locator('details').filter({ has: page.getByText(dateLabel(day), { exact: true }) })
+    const summary = affected.locator(':scope > summary')
+    await expect(summary).toContainText('رسید هم‌زمان پیدا نشد')
+    await expect(summary).toContainText('منتظر بررسی مدیر')
+    await summary.click()
+    const missing = affected.getByText('۰۸:۰۰ تا ۱۲:۰۰', { exact: true }).locator('..')
+    const pending = affected.getByText('۱۵:۰۰ تا ۱۸:۰۰', { exact: true }).locator('..')
+    await expect(missing).toContainText('رسید هم‌زمان پیدا نشد')
+    await expect(missing).not.toContainText('رسید هم‌زمان منتظر بررسی مدیر است.')
+    await expect(pending).toContainText('رسید هم‌زمان منتظر بررسی مدیر است.')
+    await expect(pending).not.toContainText('رسید هم‌زمان پیدا نشد')
+    await expect(worked).toHaveText('۱ ساعت')
+    await pending.getByRole('link', { name: 'دیدن رسید', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp('receiptId=' + receiptIds[1] + '(?:&|$)'))
+    await expect(page.locator('[data-receipt-target]')).toBeFocused()
+    const overnight = affected.getByText(/^۲۲:۰۰ تا ۰۲:۰۰/).locator('..')
+    await overnight.getByRole('link', { name: 'دیدن رسید', exact: true }).click()
+    await expect(page).toHaveURL(url => url.searchParams.get('receiptDay') === next &&
+      url.searchParams.get('receiptId') === String(receiptIds[2]))
+    await expect(page.locator('[data-receipt-target]')).toBeFocused()
+    await page.getByRole('link', { name: 'کارکرد تیم', exact: true }).click()
+    await expect(page.getByRole('link', { name: /همکار آزمایشی.*۱ بازه بدون رسید هم‌زمان/ })).toBeVisible()
+  } finally {
+    if (receiptIds.length) await db.query('DELETE FROM attendance_entries WHERE id = ANY($1::int[])', [receiptIds])
+    if (shiftIds.length) await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds])
+    await db.end()
+  }
+})

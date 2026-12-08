@@ -1,7 +1,9 @@
+import Link from 'next/link'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { instant, moveDay } from '@/modules/shifts/time'
-import type { Entry } from '@/modules/shifts/attendance/contract'
+import type { Entry, ReceiptPointer } from '@/modules/shifts/attendance/contract'
+import type { AttendanceGap } from '@/modules/shifts/attendance/punctuality'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import { Dropdown } from '../menu/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
@@ -18,8 +20,18 @@ const dayFilters = [
   { k: 'earlyIn', label: 'با ورود زودتر' },
   { k: 'lateOut', label: 'با ماندن بعد از شیفت' },
   { k: 'ambiguous', label: 'نیازمند تطبیق ساعت شیفت' },
+  { k: 'withoutReceipt', label: 'بدون رسید هم‌زمان' },
   { k: 'unconfirmed', label: 'بدون حضور تأییدشده' },
 ] as const
+
+const gapLabels: Record<AttendanceGap['reason'], string> = {
+  'no-receipt': 'رسید هم‌زمان پیدا نشد',
+  'pending': 'رسید هم‌زمان منتظر بررسی مدیر است.',
+  'active': 'ورود در این بازه ثبت شده و نوبت هنوز باز است.',
+  'missing-exit': 'ورود در این بازه ثبت شده و خروج ثبت نشده است.',
+  'needs-match': 'تطبیق با ورود قبلی لازم است.',
+  'void': 'رسید هم‌زمان باطل شده است.',
+}
 
 export type DayFilter = typeof dayFilters[number]['k']
 
@@ -35,6 +47,7 @@ function matches(filter: DayFilter, day: Day, rows: Entry[]) {
     case 'earlyIn': return day.shifts.some(part => (part.arrivalMs ?? 0) < 0)
     case 'lateOut': return day.shifts.some(part => (part.departureMs ?? 0) > 0)
     case 'ambiguous': return day.shifts.some(part => part.arrivalAmbiguous || part.departureAmbiguous)
+    case 'withoutReceipt': return day.shifts.some(part => part.gap?.reason === 'no-receipt')
     case 'unconfirmed': return day.shifts.some(part => part.ended && !part.attended)
   }
 }
@@ -45,7 +58,7 @@ function deviation(value: number | null, onTime: string, early: string, late: st
   return elapsed(Math.abs(value)) + ' ' + (value < 0 ? early : late)
 }
 
-export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, receiptId, receiptFocus, review, insights }: {
+export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, receiptId, receiptFocus, receiptHref, review, insights }: {
   person: Person
   asOf: number
   filter: DayFilter
@@ -53,6 +66,7 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
   receiptDay?: string
   receiptId?: number
   receiptFocus: number
+  receiptHref: (row: ReceiptPointer) => string
   review?: (row: Entry) => void
   insights: ReactNode
 }) {
@@ -94,6 +108,9 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
         options={dayFilters.map(option => ({ ...option }))} onChange={value => setFilter(value as DayFilter)} />
     </header>
     {insights}
+    {filter === 'withoutReceipt' && visibleDays.length > 0 && <p className={s.muted}>
+      این فهرست روزهایی را نشان می‌دهد که برای دست‌کم یک بازه پایان‌یافته، رسید هم‌زمان پیدا نشده است.
+    </p>}
     {!visibleDays.length && <p className={s.empty}>
       {filter === 'activity' ? 'در این بازه هنوز شیفت، ساعت کاری یا ثبت حضوری برای نمایش نیست.' : 'روزی با این وضعیت در بازه انتخابی نیست.'}
     </p>}
@@ -103,13 +120,15 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
       const missingExit = states.includes('missing-exit')
       const active = states.includes('active')
       const withoutRecord = day.shifts.some(part => part.ended && !part.attended)
+      const withoutReceipt = matches('withoutReceipt', day, rows)
       const needsMatching = matches('ambiguous', day, rows)
       const difference = day.targetMinutes === null ? null : day.workedMs - day.targetMinutes * 60_000
       const comparison = difference === null ? null : difference === 0 ? 'برابر با ساعت کاری روز'
         : elapsed(Math.abs(difference)) + (difference < 0 ? ' کمتر از ساعت کاری روز' : ' بیشتر از ساعت کاری روز')
       const dayStatus = [active && 'در حال کار', pending && 'منتظر بررسی مدیر', missingExit && 'خروج ثبت نشده',
         needsMatching && 'نیازمند تطبیق ساعت شیفت',
-        !active && !pending && !missingExit && withoutRecord && 'حضور برای شیفت تأیید نشده'].filter(Boolean).join('، ')
+        withoutReceipt ? gapLabels['no-receipt']
+          : !active && !pending && !missingExit && withoutRecord && 'حضور برای شیفت تأیید نشده'].filter(Boolean).join('، ')
       const selected = day.day === receiptDay
       return <details className={s.dayRow} key={day.day} open={selected || undefined}>
         <summary className={s.dayHead} ref={selected ? receiptSummary : undefined}>
@@ -127,6 +146,7 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
           {day.shifts.length > 0 && <div className={s.dayShifts}>
             <h3>شیفت‌های برنامه‌ریزی‌شده</h3>
             {day.shifts.map(part => {
+              const gap = part.gap
               const arrival = deviation(part.arrivalMs, 'ورود سر ساعت', 'ورود زودتر', 'تأخیر ورود')
               const departure = deviation(part.departureMs, 'خروج سر ساعت', 'خروج زودتر', 'ماندن بعد از شیفت')
               const ambiguous = part.arrivalAmbiguous && part.departureAmbiguous ? 'ورود و خروج'
@@ -138,7 +158,18 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
                   حضور تأییدشده در این بازه • {elapsed(part.coveredMs)} از {elapsed(part.plannedMs)}
                 </span>}
                 {ambiguous && <small>تطبیق ساعت {ambiguous} با این شیفت نیاز به بررسی دارد.</small>}
-                {part.ended && !part.attended && <small>بدون حضور تأییدشده</small>}
+                {gap && <div className={s.gapDetails}>
+                  <small>{gapLabels[gap.reason]}</small>
+                  {'receipt' in gap && <Link className={s.gapReceipt} href={receiptHref(gap.receipt)} scroll={false}
+                    aria-description={spanLabel(part)} onNavigate={event => {
+                      const target = receiptTarget.current
+                      if (gap.receipt.id === receiptId && target) {
+                        event.preventDefault()
+                        target.focus({ preventScroll: true })
+                        target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' })
+                      }
+                    }}>دیدن رسید</Link>}
+                </div>}
               </div>
             })}
           </div>}

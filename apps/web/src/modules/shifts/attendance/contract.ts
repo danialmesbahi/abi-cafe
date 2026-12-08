@@ -36,4 +36,6 @@ export type MonthInput = {
   jy: number; jm: number; through?: string // inclusive Gregorian Tehran day, defaults to earlier of today / month's end
   personId?: number // manager may select one person; ordinary staff always see themselves
 }
+/** Inclusive Gregorian Tehran dates for opening the queue from a personal report. */
+export type AttendanceQueueScope = { personId: number; from: string; through: string }
 export type AttendanceResult<T> = { ok: true; data: T } | { ok: false; error: string }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { instant, moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
@@ -43,20 +43,25 @@ function deviation(value: number | null, onTime: string, early: string, late: st
   return elapsed(Math.abs(value)) + ' ' + (value < 0 ? early : late)
 }
 
-export function AttendanceDays({ person, asOf, filter, setFilter, review, insights }: {
+export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, review, insights }: {
   person: Person
   asOf: number
   filter: DayFilter
   setFilter: (filter: DayFilter) => void
+  receiptDay?: string
   review?: (row: Entry) => void
   insights: ReactNode
 }) {
+  const receiptSummary = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (receiptDay) receiptSummary.current?.focus()
+  }, [receiptDay])
   const visibleDays = [...person.daily].reverse().flatMap(day => {
     const start = instant(day.day + 'T00:00')
     const end = instant(moveDay(day.day, 1) + 'T00:00')
     const rows = person.entries.filter(entry =>
       Date.parse(entry.start) < end && (entry.end ? Date.parse(entry.end) > start : Date.parse(entry.start) >= start))
-    return matches(filter, day, rows) ? [{ day, rows }] : []
+    return matches(filter, day, rows) ? [{ day, rows, start, end }] : []
   })
   return <section className={s.breakdown} aria-labelledby="work-days">
     <header className={s.panelHead}>
@@ -71,7 +76,7 @@ export function AttendanceDays({ person, asOf, filter, setFilter, review, insigh
     {!visibleDays.length && <p className={s.empty}>
       {filter === 'activity' ? 'در این بازه هنوز شیفت، ساعت کاری یا ثبت حضوری برای نمایش نیست.' : 'روزی با این وضعیت در بازه انتخابی نیست.'}
     </p>}
-    {visibleDays.map(({ day, rows }) => {
+    {visibleDays.map(({ day, rows, start, end }) => {
       const states = rows.map(row => attendanceRecordState(row, asOf))
       const pending = states.includes('pending')
       const missingExit = states.includes('missing-exit')
@@ -82,8 +87,9 @@ export function AttendanceDays({ person, asOf, filter, setFilter, review, insigh
         : elapsed(Math.abs(difference)) + (difference < 0 ? ' کمتر از ساعت کاری روز' : ' بیشتر از ساعت کاری روز')
       const dayStatus = [active && 'در حال کار', pending && 'منتظر بررسی مدیر', missingExit && 'خروج ثبت نشده',
         !active && !pending && !missingExit && withoutRecord && 'حضور برای شیفت تأیید نشده'].filter(Boolean).join('، ')
-      return <details className={s.dayRow} key={day.day}>
-        <summary className={s.dayHead}>
+      const selected = day.day === receiptDay
+      return <details className={s.dayRow} key={day.day} open={selected || undefined}>
+        <summary className={s.dayHead} ref={selected ? receiptSummary : undefined}>
           <span className={s.dayIdentity}>
             <strong>{dateLabel(day.day)}</strong>
             {dayStatus && <small>{dayStatus}</small>}
@@ -107,7 +113,14 @@ export function AttendanceDays({ person, asOf, filter, setFilter, review, insigh
               </div>
             })}
           </div>}
-          {rows.length > 0 ? rows.map(row => <AttendanceEntry key={row.id} row={row} asOf={asOf} review={review} />)
+          {rows.length > 0 ? rows.map(row => {
+            const arrival = Date.parse(row.start)
+            const departure = row.end ? Date.parse(row.end) : arrival
+            const dayPortion = row.status === 'approved' && (arrival < start || departure > end)
+              ? Math.min(departure, end) - Math.max(arrival, start)
+              : undefined
+            return <AttendanceEntry key={row.id} row={row} asOf={asOf} review={review} dayPortion={dayPortion} />
+          })
             : <p className={s.muted}>برای {dayLabel(day.day)} رسید حضور ثبت نشده است.</p>}
         </div>
       </details>

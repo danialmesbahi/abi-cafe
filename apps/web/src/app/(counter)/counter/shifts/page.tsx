@@ -21,8 +21,11 @@ export default async function ShiftPage({
     view?: string
     month?: string
     through?: string
+    receiptDay?: string
     queue?: string
     queueState?: string
+    queueScope?: string
+    calendarPerson?: string
     section?: string
     setup?: string
     reviewShift?: string

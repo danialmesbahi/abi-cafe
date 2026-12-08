@@ -1,10 +1,16 @@
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import c from '../../components/counter.module.css'
-import { at, status, verdict } from './attendanceView'
+import { at, elapsed, status, verdict } from './attendanceView'
 import s from './attendance.module.css'
 
-export function AttendanceEntry({ row, asOf, name, review }: { row: Entry; asOf: number; name?: string; review?: (row: Entry) => void }) {
+export function AttendanceEntry({ row, asOf, name, review, dayPortion }: {
+  row: Entry
+  asOf: number
+  name?: string
+  review?: (row: Entry) => void
+  dayPortion?: number
+}) {
   const state = attendanceRecordState(row, asOf)
   return <article className={s.record}>
     <div className={s.line}>
@@ -18,6 +24,7 @@ export function AttendanceEntry({ row, asOf, name, review }: { row: Entry; asOf:
       <div><dt>خروج</dt><dd>{row.end ? at(row.end) : state === 'active' ? 'نوبت باز است' : 'ثبت نشده'}
         {row.departure && <small>{verdict[row.departure]}</small>}</dd></div>
     </dl>
+    {dayPortion !== undefined && <p className={s.recordPortion}>سهم این روز از نوبت شبانه <b>{elapsed(dayPortion)}</b></p>}
     {row.status === 'open' && row.arrival !== 'inside' && <p>این ورود به بررسی مدیر نیاز دارد.</p>}
     {row.history.length > 0 && <details className={s.recordHistory}>
       <summary>سابقه بررسی مدیر</summary>
@@ -32,6 +39,6 @@ export function AttendanceEntry({ row, asOf, name, review }: { row: Entry; asOf:
         </p>)}
       </div>)}
     </details>}
-    {review && <button type="button" className={c.cBtn} onClick={() => review(row)}>بررسی نوبت</button>}
+    {review && <button type="button" className={c.cBtn} onClick={() => review(row)}>{state === 'resolved' ? 'اصلاح تصمیم' : 'بررسی نوبت'}</button>}
   </article>
 }

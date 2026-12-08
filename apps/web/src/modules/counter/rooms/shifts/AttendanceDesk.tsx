@@ -1,11 +1,31 @@
-import { toJalali, monthsRange } from '@/lib/jalali'
-import { clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import { redirect } from 'next/navigation'
+import { monthsRange, toJalali } from '@/lib/jalali'
+import { attendancePeople, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
 import { validDay } from '@/modules/shifts/time'
 import { requireShiftRoom } from './data'
 import { AttendanceClock } from './AttendanceClock'
-import { AttendanceMonth, type MonthSection } from './AttendanceMonth'
+import { AttendanceMonth } from './AttendanceMonth'
+import { AttendanceQueue } from './AttendanceQueue'
+import { attendanceMonthHref, type QueueScope } from './attendanceRoute'
 
-type Params = { setup?: string; month?: string; person?: string; through?: string; queue?: string; queueState?: string; section?: string }
+type Params = {
+  setup?: string
+  month?: string
+  person?: string
+  through?: string
+  receiptDay?: string
+  queue?: string
+  queueState?: string
+  queueScope?: string
+  section?: string
+  day?: string
+  period?: string
+  calendarPerson?: string
+}
+
+function selectedPerson<T extends { id: number }>(people: T[], selected: number, self: number) {
+  return people.find(p => p.id === selected) ?? people.find(p => p.id === self)!
+}
 
 export async function AttendanceDesk({
   view,
@@ -23,7 +43,7 @@ export async function AttendanceDesk({
     const self = await monthlyReport(staff, { ...current, personId: staff.id })
     return <AttendanceClock clock={clock} today={today} serverTime={new Date().toISOString()} person={self.people[0]} />
   }
-  const [year, month] = (params.month ?? '').split('-').map(Number)
+  const [year, month] = (typeof params.month === 'string' ? params.month : '').split('-').map(Number)
   const valid =
     Number.isInteger(year) &&
     year >= 1200 &&
@@ -33,26 +53,37 @@ export async function AttendanceDesk({
     month <= 12 &&
     (year !== current.jy || month <= current.jm)
   const { jy, jm } = valid ? { jy: year, jm: month } : current
-  const range = monthsRange(jy, jm)
-  const through =
-    validDay(params.through) && params.through >= range.start && params.through <= range.end
-      ? params.through
-      : undefined
-  const section: MonthSection = params.section === 'queue' || (params.section === 'team' && clock.canManage)
-    ? params.section : 'report'
-  const page = section === 'queue' ? Number(params.queue) || 1 : 1
-  const queuePage = Number.isSafeInteger(page) && page > 0 && page <= 100000 ? page : 1
-  const queueState = params.queueState === 'active' ? 'active' : 'review'
-  const [report, queue] = await Promise.all([
-    monthlyReport(staff, { jy, jm, through }),
-    section === 'queue' ? outstanding(staff, queuePage, queueState) : null,
-  ])
-  const person =
-    report.people.find((p) => p.id === Number(params.person)) ?? report.people.find((p) => p.id === staff.id)!
-  const plans = await planHistory(staff, person.id)
+  const { start, end } = monthsRange(jy, jm)
+  const last = validDay(params.through) && params.through >= start && params.through <= end ? params.through : end
+  const through = last <= today ? last : today
+  const window = { jy, jm, start, end, through }
+  const requestedPerson = Number(params.person)
+  if (params.section === 'queue') {
+    const requestedPage = Number(params.queue)
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage <= 100000 ? requestedPage : 1
+    const state = params.queueState === 'active' ? 'active' : 'review'
+    const scope: QueueScope = params.queueScope === 'report' ? 'report' : 'all'
+    const people = await attendancePeople(staff)
+    const person = selectedPerson(people, requestedPerson, staff.id)
+    const queue = await outstanding(staff, page, state, scope === 'report' ? { personId: person.id, from: start, through } : undefined)
+    if (page > queue.lastPage) {
+      const current = new URLSearchParams(Object.entries(params).filter((pair): pair is [string, string] => typeof pair[1] === 'string'))
+      redirect(attendanceMonthHref(current, window, clock.canManage, {
+        tab: 'queue', member: person.id, scope, state, page: queue.lastPage,
+      }))
+    }
+    return <AttendanceQueue key={[jy, jm, person.id].join('/')} today={today} clock={clock} person={person}
+      people={people} month={window} queue={queue} page={page} state={state} scope={scope} />
+  }
+
+  const section = params.section === 'team' && clock.canManage ? 'team' : 'report'
+  const report = await monthlyReport(staff, { jy, jm, through })
+  const person = selectedPerson(report.people, requestedPerson, staff.id)
+  const receiptDay = validDay(params.receiptDay) && params.receiptDay >= start && params.receiptDay <= through ? params.receiptDay : undefined
+  const plans = section === 'report' ? await planHistory(staff, person.id) : []
   return (
     <AttendanceMonth
-      key={[jy, jm, person.id].join('/')}
+      key={[jy, jm, person.id, receiptDay].join('/')}
       section={section}
       today={today}
       clock={clock}
@@ -68,13 +99,11 @@ export async function AttendanceDesk({
         incompleteCount,
         activeCount,
       }))}
-      month={{ jy, jm, ...range, through: report.through }}
+      month={{ ...window, through: report.through }}
       plans={plans}
-      queue={queue}
-      queueState={queueState}
       asOf={report.asOf}
+      receiptDay={receiptDay}
       setupLocation={params.setup === 'location' && clock.canManage && !clock.readOnly}
-      queuePage={queuePage}
     />
   )
 }

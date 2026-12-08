@@ -3,23 +3,20 @@
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { addMonths, jalaliDayMonth, JALALI_MONTHS } from '@/lib/jalali'
+import { jalaliDayMonth, JALALI_MONTHS } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
-import type { AttendanceQueue } from '@/modules/shifts/attendance/recordState'
 import { Dropdown } from '../menu/Dropdown'
 import c from '../../components/counter.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
-import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
-import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
+import { AttendanceSections } from './AttendanceSections'
+import { attendanceMonthHref, type AttendanceLinkOptions, type AttendanceSection, type AttendanceWindow } from './attendanceRoute'
 import { ShiftChevron } from './ShiftChevron'
-import { dayLabel, elapsed, monthBalance, type BalanceSummary, type Clock, type Person, type Plans, type Queue } from './attendanceView'
+import { elapsed, monthBalance, type BalanceSummary, type Clock, type Person, type Plans } from './attendanceView'
 import { duration } from './timelineLogic'
 import s from './attendanceMonth.module.css'
-
-export type MonthSection = 'report' | 'queue' | 'team'
 
 type Props = {
   today: string
@@ -27,16 +24,14 @@ type Props = {
   person: Person
   people: (Pick<Person, 'id' | 'name' | 'workedMs' | 'targetMinutes'> & BalanceSummary)[]
   plans: Plans
-  month: { jy: number; jm: number; start: string; end: string; through: string }
-  queue: Queue | null
+  month: AttendanceWindow
   setupLocation: boolean
-  queuePage: number
-  queueState: AttendanceQueue
   asOf: number
-  section: MonthSection
+  receiptDay?: string
+  section: Exclude<AttendanceSection, 'queue'>
 }
 
-export function AttendanceMonth({ today, clock, person, people, plans, month, queue, queuePage, queueState, asOf, section, setupLocation }: Props) {
+export function AttendanceMonth({ today, clock, person, people, plans, month, asOf, receiptDay, section, setupLocation }: Props) {
   const router = useRouter()
   const currentQuery = useSearchParams()
   const [editor, setEditor] = useState<Editor | null>(() => setupLocation ? { kind: 'fence', site: clock.site } : null)
@@ -51,26 +46,8 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
   const dateOptions = Array.from({ length: 31 }, (_, index) => moveDay(month.start, index))
     .filter(day => day <= month.end && day <= today)
     .map(day => ({ k: day, label: shortDate(day) }))
-  const queueName = clock.canManage ? 'بررسی نوبت‌های حضور' : 'پیگیری نوبت‌های من'
-  const sections: { key: MonthSection; name: string }[] = [
-    { key: 'report', name: 'گزارش فردی' },
-    { key: 'queue', name: queueName },
-  ]
-  if (clock.canManage) sections.splice(1, 0, { key: 'team', name: 'کارکرد تیم' })
-
-  function href({ delta = 0, member = person.id, through = month.through, page = 1, tab = section, state = queueState }: {
-    delta?: number; member?: number; through?: string; page?: number; tab?: MonthSection; state?: AttendanceQueue
-  } = {}) {
-    const { jy, jm } = addMonths(month.jy, month.jm, delta)
-    const query = new URLSearchParams({ view: 'month', month: jy + '-' + jm })
-    if (clock.canManage) query.set('person', String(member))
-    if (!delta) query.set('through', through)
-    if (tab !== 'report') query.set('section', tab)
-    if (tab === 'queue') {
-      if (page > 1) query.set('queue', String(page))
-      if (state === 'active') query.set('queueState', state)
-    }
-    return shiftWorkspaceHref(carryCalendarContext(query, currentQuery, 'month', 'month'))
+  function href(options: AttendanceLinkOptions = {}) {
+    return attendanceMonthHref(currentQuery, month, clock.canManage, { tab: section, member: person.id, ...options })
   }
 
   function openDays(filter: DayFilter) {
@@ -118,10 +95,7 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
     options={dateOptions} onChange={value => router.push(href({ through: value }), { scroll: false })} />
 
   return <div className={s.room}>
-    <nav className={s.sections} aria-label="بخش‌های کارکرد ماه">
-      {sections.map(({ key, name }) => <Link key={key} href={href({ tab: key })} scroll={false}
-        aria-current={key === section ? 'page' : undefined}>{name}</Link>)}
-    </nav>
+    <AttendanceSections section={section} manager={clock.canManage} href={tab => href({ tab })} />
 
     {notice && <p className={s.notice} role="status">{notice}</p>}
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
@@ -151,11 +125,12 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
           {hasDuty && person.missingPlanDays > 0 && <p className={s.muted}>
             برای {toFaDigits(person.missingPlanDays)} روز ساعت کاری تعیین نشده.
           </p>}
-          {person.activeCount > 0 && <p className={s.muted}>
-            {toFaDigits(person.activeCount)} نوبت در حال کار است. ساعت آن پس از ثبت خروج و تأیید حساب می‌شود.
-          </p>}
-          {followUp && <Link className={s.exceptionLink} href={href({ tab: 'queue', state: 'review' })} scroll={false}>
-            {followUp}<ShiftChevron direction="next" />
+          {person.activeCount > 0 && <Link className={s.exceptionLink} href={href({ tab: 'queue', scope: 'report', state: 'active' })}>
+            {toFaDigits(person.activeCount)} نوبت در حال کار <ShiftChevron direction="next" />
+          </Link>}
+          {followUp && <Link className={s.exceptionLink} href={href({ tab: 'queue', scope: 'report' })}>
+            <span className={s.followUpLabel}><strong>{manage ? 'بررسی نوبت‌های این بازه' : 'دیدن نوبت‌های این بازه'}</strong><small>{followUp}</small></span>
+            <ShiftChevron direction="next" />
           </Link>}
         </div>
         <details className={s.disclosure}>
@@ -174,7 +149,7 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
         </details>
       </section>
 
-      <AttendanceDays person={person} asOf={asOf} filter={dayFilter} setFilter={setDayFilter} review={manage ? review : undefined} insights={
+      <AttendanceDays person={person} asOf={asOf} filter={dayFilter} setFilter={setDayFilter} receiptDay={receiptDay} review={manage ? review : undefined} insights={
         <details className={s.disclosure}>
           <summary>تأخیر، اضافه‌کاری و اختلاف ساعت‌ها</summary>
           <div className={s.insights}>
@@ -220,33 +195,6 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, qu
           })}
         </div>
       </div>
-    </section>}
-
-    {section === 'queue' && queue && <section className={s.breakdown} aria-labelledby="work-queue">
-      <div className={s.panelHead}>
-        <div>
-          <h2 id="work-queue">{queueName}</h2>
-          <p className={s.muted}>{queueState === 'active'
-            ? 'نوبت‌هایی که ورودشان ثبت شده و هنوز در جریان‌اند.'
-            : 'نوبت‌های منتظر تأیید و خروج‌های فراموش‌شده از همه ماه‌ها.'}</p>
-        </div>
-      </div>
-      <nav className={s.sections} aria-label="وضعیت نوبت حضور">
-        <Link href={href({ state: 'review' })} scroll={false} aria-current={queueState === 'review' ? 'page' : undefined}>نیازمند بررسی</Link>
-        <Link href={href({ state: 'active' })} scroll={false} aria-current={queueState === 'active' ? 'page' : undefined}>در حال کار</Link>
-      </nav>
-      {!queue.entries.length && <p className={s.empty}>{queueState === 'active'
-        ? (clock.canManage ? 'در حال حاضر هیچ همکاری در حال کار نیست.' : 'نوبت در حال کار نداری.')
-        : 'نوبتی برای بررسی وجود ندارد.'}</p>}
-      <div className={s.queueList}>
-        {queue.entries.map(row => <AttendanceEntry key={row.id} row={row} asOf={queue.asOf}
-          name={clock.canManage ? people.find(member => member.id === row.personId)?.name : undefined}
-          review={manage && queueState === 'review' ? review : undefined} />)}
-      </div>
-      {(queuePage > 1 || queue.nextPage) && <div className={s.actions}>
-        {queuePage > 1 && <Link className={c.cBtn} href={href({ page: queuePage - 1 })}>صفحه قبل</Link>}
-        {queue.nextPage && <Link className={c.cBtn} href={href({ page: queue.nextPage })}>صفحه بعد</Link>}
-      </div>}
     </section>}
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)}

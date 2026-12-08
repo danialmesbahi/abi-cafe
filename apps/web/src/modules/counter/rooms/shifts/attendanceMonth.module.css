@@ -226,6 +226,15 @@
   border-radius: 10px;
   background: var(--night);
 }
+.queueScope {
+  min-inline-size: 0;
+  max-inline-size: 25rem;
+}
+.queueScope button { inline-size: 100%; }
+.queueCount { margin:0; color:var(--c-label); font-size:.82rem; }
+.panelHead a { text-decoration:none; }
+.followUpLabel { display:grid; gap:.2rem; }
+.followUpLabel small { color:var(--c-label); font-weight:500; }
 .queueList > article p, .dayBody > article p { margin-block: .35rem; }
 .queueList > article button, .dayBody > article button {
   min-block-size: 44px;
@@ -239,6 +248,18 @@
 }
 .queueList + .actions { margin-block-start: .7rem; }
 .notice { margin: 0; color: var(--lit-sky); }
+.queueNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem .8rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-panel);
+}
+.queueNotice a { text-decoration: none; }
 
 @media (max-width: 520px) {
   .sections { gap: .2rem .35rem; }

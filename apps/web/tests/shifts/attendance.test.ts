@@ -10,7 +10,8 @@ import { DEFAULT_MODES } from '@/modules/engine/sections'
 import type { Staff } from '@/modules/counter/session'
 import { actor } from '@/modules/counter/rooms/server'
 import * as actions from '@/modules/counter/rooms/shifts/attendanceActions'
-import { clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import { attendancePeople, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import type { EntryStatus } from '@/modules/shifts/attendance/contract'
 import { review, setFence, setPlan, stamp } from '@/modules/shifts/attendance/write'
 import { cashierCode } from '@/modules/shifts/attendance/cashierCode'
 import { up, down } from '@/migrations/20261205_000000_v41_staff_attendance'
@@ -27,6 +28,11 @@ function at(utc: string) { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemT
 async function member(keys: Staff['keysHeld'] = []): Promise<Staff> {
   const row = await db.create({ collection: 'users', data: { name: 'عضو آزمایشی', email: randomUUID()+'@example.invalid', password: randomUUID(), keys } })
   return { ...row, keysHeld: keys }
+}
+function entry(person: Staff, status: EntryStatus, start: string, end: string | null = null) {
+  return db.create({ collection: 'attendance-entries', data: {
+    person: person.id, revision: 1, status, start, end, arrival: 'inside',
+  } })
 }
 beforeAll(async () => {
   requireShiftTestDatabase()
@@ -191,3 +197,75 @@ it('enforces engine modes, revoked manager keys, rotation and collection gates',
   await db.update({collection:'users',id:former.id,data:{mustChangePassword:true}})
   await expect(clockState(former)).rejects.toThrow()
 })
+
+it('drills into the same Tehran dates, selected member and record states as a report', async () => {
+  const owner = await member()
+  const other = await member()
+  const scope = { personId: owner.id, from: '2025-03-21', through: '2025-03-23' }
+  at('2025-03-24T00:30:00Z')
+  // March 21 starts at 20:30 UTC on March 20; March 23 ends exactly three days later.
+  await entry(owner, 'pending', '2025-03-20T18:00:00Z', '2025-03-20T20:30:00Z')
+  await entry(owner, 'pending', '2025-03-20T18:00:00Z')
+  const carryIn = await entry(owner, 'pending', '2025-03-20T20:00:00Z', '2025-03-20T20:45:00Z')
+  const missed = await entry(owner, 'pending', '2025-03-20T20:30:00Z')
+  const overdue = await entry(owner, 'open', '2025-03-23T08:29:59.999Z')
+  const exactlySixteenHours = await entry(owner, 'open', '2025-03-23T08:30:00Z')
+  const carryOut = await entry(owner, 'pending', '2025-03-23T20:25:00Z', '2025-03-23T21:00:00Z')
+  const edgeArrival = await entry(owner, 'open', '2025-03-23T20:29:59.999Z')
+  await entry(owner, 'open', '2025-03-23T20:30:00Z')
+  await entry(owner, 'pending', '2025-03-23T20:30:00Z', '2025-03-23T21:00:00Z')
+  await entry(owner, 'void', '2025-03-22T06:00:00Z', '2025-03-22T07:00:00Z')
+  await entry(owner, 'approved', '2025-03-22T09:00:00Z', '2025-03-22T10:00:00Z')
+  const unrelated = await entry(other, 'pending', '2025-03-22T08:00:00Z', '2025-03-22T09:00:00Z')
+  const opened = (await monthlyReport(manager, { jy: 1404, jm: 1, through: scope.through, personId: owner.id })).people[0]
+  expect(opened).toMatchObject({ pendingCount: 2, incompleteCount: 2, activeCount: 2 })
+
+  const review = await outstanding(manager, 1, 'review', scope)
+  expect(review.entries.map(row => row.id)).toEqual([carryIn.id, missed.id, overdue.id, carryOut.id])
+  expect(review.total).toBe(opened.pendingCount + opened.incompleteCount)
+  const active = await outstanding(manager, 1, 'active', scope)
+  expect(active.entries.map(row => row.id)).toEqual([exactlySixteenHours.id, edgeArrival.id])
+  expect(active.total).toBe(opened.activeCount)
+
+  expect((await outstanding(owner, 1, 'review', scope)).entries).toEqual(review.entries)
+  expect((await outstanding(owner, 1, 'active', scope)).entries).toEqual(active.entries)
+  expect((await outstanding(manager)).entries.map(row => row.id)).toContain(unrelated.id)
+  expect((await outstanding(owner)).entries.map(row => row.id)).not.toContain(unrelated.id)
+  await expect(outstanding(owner, 1, 'review', { ...scope, personId: other.id })).rejects.toThrow('در دسترسی تو نیست')
+  await expect(outstanding(planner, 1, 'review', scope)).rejects.toThrow('در دسترسی تو نیست')
+  await expect(outstanding(manager, 1, 'review', { ...scope, from: '2025-02-29' })).rejects.toThrow('بازه رسیدگی')
+  await expect(outstanding(manager, 1, 'review', { ...scope, through: '2025-03-20' })).rejects.toThrow('بازه رسیدگی')
+  await expect(outstanding(manager, 1, 'review', { ...scope, personId: 0 })).rejects.toThrow('شناسه')
+  await expect(outstanding(manager, 1, 'archived' as never, scope)).rejects.toThrow('نوع صف')
+})
+
+it('pages the filtered queue and keeps former coworkers available for historical review', async () => {
+  const owner = await member()
+  const other = await member()
+  const date = '2025-03-27'
+  const scope = { personId: owner.id, from: date, through: date }
+  at('2025-03-29T00:00:00Z')
+  const first = Date.parse(date + 'T08:00:00Z')
+  const minute = (offset: number) => new Date(first + offset * 60_000).toISOString()
+  const records = await Promise.all(Array.from({ length: 52 }, (_, index) =>
+    entry(owner, 'pending', minute(index), minute(index + 1))))
+  await entry(other, 'pending', minute(0), minute(1))
+  await entry(owner, 'pending', '2025-03-26T08:00:00Z', '2025-03-26T08:30:00Z')
+  const before = await outstanding(manager, 1, 'review', scope)
+  expect(before).toMatchObject({ total: 52, nextPage: 2, lastPage: 2 })
+  expect(before.entries.map(row => row.id)).toEqual(records.slice(0, 50).map(row => row.id))
+  const second = await outstanding(manager, 2, 'review', scope)
+  expect(second).toMatchObject({ total: 52, nextPage: null, lastPage: 2 })
+  expect(second.entries.map(row => row.id)).toEqual(records.slice(50).map(row => row.id))
+  for (const row of second.entries)
+    await review(manager, { ...ref(row), decision: 'void', reason: 'رسید تکراری' })
+  expect(await outstanding(manager, 2, 'review', scope)).toMatchObject({
+    entries: [], total: 50, nextPage: null, lastPage: 1,
+  })
+
+  await db.update({ collection: 'users', id: owner.id, data: { active: false } })
+  expect(await attendancePeople(manager)).toContainEqual({ id: owner.id, name: owner.name, active: false })
+  expect(await attendancePeople(other)).toEqual([{ id: other.id, name: other.name, active: true }])
+  expect((await outstanding(manager, 1, 'review', scope)).total).toBe(50)
+  expect((await outstanding(manager, 1, 'active', scope)).lastPage).toBe(1)
+}, 20_000)

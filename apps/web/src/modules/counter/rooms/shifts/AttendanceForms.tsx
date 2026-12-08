@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import type { AttendanceResult, Entry } from '@/modules/shifts/attendance/contract'
-import { toFaDigits } from '@/lib/persian'
+import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { onePosition, positionMessage } from './position'
 import { instant, validMinute } from '@/modules/shifts/time'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
@@ -20,6 +20,12 @@ export type Editor =
   | { kind: 'plan'; id: number; name: string; plans: Plans }
   | { kind: 'fence'; site: Clock['site'] }
 
+const durationErrors = {
+  hours: 'ساعت روزانه را به صورت عددی از ۰ تا ۲۴ وارد کن.',
+  minutes: 'دقیقه را به صورت عددی از ۰ تا ۵۹ وارد کن. اگر دقیقه اضافه ندارد، ۰ بگذار.',
+  total: 'ساعت کاری روزانه حداکثر ۲۴ ساعت است. برای ۲۴ ساعت، دقیقه باید صفر باشد.',
+}
+
 export function AttendanceForms({
   editor,
   today,
@@ -29,11 +35,13 @@ export function AttendanceForms({
   editor: Editor
   today: string
   close: () => void
-  saved: (msg: string) => void
+  saved: (msg: string, receipt?: Entry) => void
 }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [durationError, setDurationError] = useState<keyof typeof durationErrors>()
+  const durationHelp = useId()
   const lock = useRef(false)
   const [effective, setEffective] = useState(today)
   const [decision, setDecision] = useState('approve')
@@ -72,6 +80,7 @@ export function AttendanceForms({
     try {
       let result: AttendanceResult<unknown>
       let message: string
+      let receipt: Entry | undefined
       if (editor.kind === 'review') {
         const original = editor.row
         const input = {
@@ -80,7 +89,8 @@ export function AttendanceForms({
           personId: original.personId,
           reason: str('reason'),
         }
-        if (decision === 'void') result = await reviewAttendanceAction({ ...input, decision: 'void' })
+        let reviewed: AttendanceResult<Entry>
+        if (decision === 'void') reviewed = await reviewAttendanceAction({ ...input, decision: 'void' })
         else {
           const start = str('startDay') + 'T' + startTime
           const end = str('endDay') + 'T' + endTime
@@ -88,17 +98,33 @@ export function AttendanceForms({
             setError('تاریخ و ساعت ورود و خروج را به وقت تهران بنویس.')
             return
           }
-          result = await reviewAttendanceAction({
+          reviewed = await reviewAttendanceAction({
             ...input,
             decision: 'approve',
             ...(start !== local(original.start) ? { start: new Date(instant(start)).toISOString() } : {}),
             ...(!original.end || end !== local(original.end) ? { end: new Date(instant(end)).toISOString() } : {}),
           })
         }
+        result = reviewed
+        if (reviewed.ok) receipt = reviewed.data
         message = 'تصمیم ثبت شد و کارکرد دوباره محاسبه شد.'
       } else if (editor.kind === 'plan') {
         const existing = plans.find((p) => p.effective === effective)
-        const dailyMinutes = Number(str('hours')) * 60 + Number(str('minutes'))
+        const hours = toLatinDigits(str('hours').trim())
+        const minutes = toLatinDigits(str('minutes').trim())
+        if (!/^\d{1,2}$/.test(hours) || Number(hours) > 24) {
+          setDurationError('hours')
+          return
+        }
+        if (!/^\d{1,2}$/.test(minutes) || Number(minutes) > 59) {
+          setDurationError('minutes')
+          return
+        }
+        const dailyMinutes = Number(hours) * 60 + Number(minutes)
+        if (dailyMinutes > 1440) {
+          setDurationError('total')
+          return
+        }
         const days = fields.getAll('weekday').map(Number)
         if (dailyMinutes > 0 && !days.length) {
           setError('دست‌کم یک روز کاری انتخاب کن.')
@@ -127,7 +153,7 @@ export function AttendanceForms({
         router.refresh()
         return
       }
-      saved(message)
+      saved(message, receipt)
     } catch {
       setError('پاسخ ثبت نرسید. فرم را ببند و آخرین وضعیت را بررسی کن.')
       router.refresh()
@@ -187,7 +213,10 @@ export function AttendanceForms({
                   min={today}
                   required
                   value={effective}
-                  onChange={(e) => setEffective(e.target.value)}
+                  onChange={(e) => {
+                    setEffective(e.target.value)
+                    setDurationError(undefined)
+                  }}
                 />
               </label>
               {effective && <small>{dayLabel(effective)}</small>}
@@ -197,27 +226,30 @@ export function AttendanceForms({
                     ساعت روزانه
                     <input
                       name="hours"
-                      type="number"
-                      min="0"
-                      max="24"
-                      step="1"
-                      required
-                      defaultValue={plan ? Math.floor(plan.dailyMinutes / 60) : ''}
+                      type="text"
+                      inputMode="numeric"
+                      dir="ltr"
+                      defaultValue={plan ? toFaDigits(Math.floor(plan.dailyMinutes / 60)) : ''}
+                      aria-invalid={durationError === 'hours' || durationError === 'total'}
+                      aria-describedby={durationError ? durationHelp : undefined}
+                      onChange={() => setDurationError(undefined)}
                     />
                   </label>
                   <label>
                     دقیقه اضافه بر ساعت
                     <input
                       name="minutes"
-                      type="number"
-                      min="0"
-                      max="59"
-                      step="1"
-                      required
-                      defaultValue={plan ? plan.dailyMinutes % 60 : 0}
+                      type="text"
+                      inputMode="numeric"
+                      dir="ltr"
+                      defaultValue={toFaDigits(plan ? plan.dailyMinutes % 60 : 0)}
+                      aria-invalid={durationError === 'minutes' || durationError === 'total'}
+                      aria-describedby={durationError ? durationHelp : undefined}
+                      onChange={() => setDurationError(undefined)}
                     />
                   </label>
                 </div>
+                {durationError && <p id={durationHelp} role="alert">{durationErrors[durationError]}</p>}
                 <fieldset className={s.days}>
                   <legend>روزهای کاری</legend>
                   {weekdays.map((n, i) => (

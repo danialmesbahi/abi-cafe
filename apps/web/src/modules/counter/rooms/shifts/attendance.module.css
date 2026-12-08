@@ -159,4 +159,6 @@
 .recordTimes dt, .recordTimes small { color: var(--c-label); font-size: .78rem; }
 .recordTimes dd { margin: 0; font-weight: 700; }
 .recordTimes small { display: block; font-weight: 500; }
+.recordPortion { display: flex; flex-wrap: wrap; gap: .3rem .65rem; color: var(--c-label); font-size: .84rem; }
+.recordPortion b { color: var(--cream); }
 .recordHistory > div { padding-block: .5rem; border-block-start: 1px solid var(--c-line); }

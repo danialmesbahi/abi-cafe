@@ -17,6 +17,7 @@ import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
 import s from './attendance.module.css'
 
 type PunchFeedback = { message: string; followUp?: { receipt: ReceiptPointer; label: string } }
+type PunchError = { message: string; issue?: 'cashier-code' }
 
 export function AttendanceClock({
   clock: initialClock, schedule, name, today, serverTime,
@@ -41,7 +42,8 @@ export function AttendanceClock({
   const [feedback, setFeedback] = useState<PunchFeedback | null>(null)
   const feedbackLink = useRef<HTMLAnchorElement>(null)
   const [code, setCode] = useState('')
-  const [error, setError] = useState('')
+  const codeInput = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState<PunchError | null>(null)
   const hintId = useId()
   const errorId = useId()
   const busy = stage !== null
@@ -66,6 +68,10 @@ export function AttendanceClock({
     if (!busy && !restart && feedback?.followUp) feedbackLink.current?.focus({ preventScroll: true })
   }, [busy, feedback, restart])
 
+  useEffect(() => {
+    if (!busy && error?.issue === 'cashier-code') codeInput.current?.focus({ preventScroll: true })
+  }, [busy, error])
+
   const { shifts, receipts, priorPending } = schedule
   const receiptHref = (row: ReceiptPointer) => attendanceReceiptHref(currentQuery, row, today, { manager: clock.canManage })
   const kind = restart ? 'restart' : clock.open ? 'out' : 'in'
@@ -75,7 +81,7 @@ export function AttendanceClock({
     if (lock.current) return
     setRestart(next)
     setCode('')
-    setError('')
+    setError(null)
   }
 
   async function submit() {
@@ -84,21 +90,22 @@ export function AttendanceClock({
     const previous = kind === 'restart' ? clock.open : null
     lock.current = true
     setStage('location')
-    setError('')
+    setError(null)
     setFeedback(null)
     let saved = false
     let sent = false
     try {
       const position = await onePosition()
       if (!position.ok) {
-        setError(positionMessage[position.error])
+        setError({ message: positionMessage[position.error] })
         return
       }
       setStage('saving')
       sent = true
       const result = await stampAttendanceAction({ kind, expected, position: position.sample, code })
       if (!result.ok) {
-        setError(result.error)
+        setError({ message: result.error, issue: result.issue })
+        if (result.issue === 'cashier-code') setCode('')
         return
       }
       saved = true
@@ -119,7 +126,7 @@ export function AttendanceClock({
         } : { message })
       }
     } catch {
-      setError('پاسخ ثبت نرسید. پیش از تلاش دوباره آخرین رسیدت را ببین.')
+      setError({ message: 'پاسخ ثبت نرسید. پیش از تلاش دوباره آخرین رسیدت را ببین.' })
     } finally {
       try {
         if (sent) {
@@ -129,12 +136,12 @@ export function AttendanceClock({
             if (!saved && (fresh.data.expected?.id !== expected?.id || fresh.data.expected?.revision !== expected?.revision)) {
               setRestart(false)
               setCode('')
-              setError('وضعیت حضورت تغییر کرده. آخرین رسیدت را ببین.')
+              setError({ message: 'وضعیت حضورت تغییر کرده. آخرین رسیدت را ببین.' })
             }
           }
         }
       } catch {
-        if (!saved) setError('ارتباط برقرار نشد. پیش از تلاش دوباره آخرین رسیدت را ببین.')
+        if (!saved) setError(current => current ?? { message: 'ارتباط برقرار نشد. پیش از تلاش دوباره آخرین رسیدت را ببین.' })
       } finally {
         if (saved) {
           setRestart(false)
@@ -156,15 +163,16 @@ export function AttendanceClock({
   }}>
     <label>
       کد شش‌رقمی روی نمایشگر صندوق
-      <input dir="ltr" inputMode="numeric" autoComplete="off" spellCheck={false}
+      <input ref={codeInput} dir="ltr" inputMode="numeric" autoComplete="off" spellCheck={false}
+        aria-invalid={error?.issue === 'cashier-code' || undefined}
         aria-describedby={error ? hintId + ' ' + errorId : hintId}
         value={code} readOnly={busy} onChange={event => {
           setCode(toFaDigits(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 6)))
-          setError('')
+          setError(null)
         }} />
     </label>
     <small id={hintId} role="status">{helper}</small>
-    {error && <p className={s.punchError} id={errorId} role="alert">{error}</p>}
+    {error && <p className={s.punchError} id={errorId} role="alert">{error.message}</p>}
     <button type="submit" className={c.cBtn} data-solid data-tone="cream" disabled={busy || code.length !== 6}>
       {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : command}
     </button>

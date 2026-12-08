@@ -46,8 +46,14 @@ test('cashier display and staff clock verify both ends of an attendance record',
       Date.now = () => actualNow() + 75_000
     })
     await cashier.goto('/counter/shifts/cashier')
-    const display = cashier.getByRole('region',{name:'نمایشگر صندوق'}).locator('strong')
+    const terminal = cashier.getByRole('region', { name: 'نمایشگر صندوق' })
+    const display = terminal.locator('strong')
     await expect(display).toHaveText(/^[۰-۹]{6}$/)
+    async function freshCashierCode() {
+      await expect(terminal.getByRole('progressbar')).toHaveAttribute('value', /^(?:[2-5]\d|60)$/, { timeout: 35_000 })
+      await expect(display).toHaveText(/^[۰-۹]{6}$/)
+      return (await display.textContent())!.trim()
+    }
     await login(page,'shift-member')
     await page.goto('/counter/shifts/cashier')
     await expect(page).not.toHaveURL(/\/cashier$/)
@@ -73,8 +79,11 @@ test('cashier display and staff clock verify both ends of an attendance record',
       expect(writes).toHaveLength(0)
     } finally { await denied.close() }
     await page.context().grantPermissions(['geolocation'],{origin:baseURL})
-    await page.context().setGeolocation({latitude:0,longitude:0,accuracy:5})
+    const accurateFix = { latitude: 0, longitude: 0, accuracy: 5 }
+    await page.context().setGeolocation(accurateFix)
     await page.goto('/counter/shifts?view=clock')
+    const activeReceipt = page.getByRole('region', { name: 'رسیدهای امروز' }).getByRole('article')
+      .filter({ hasText: 'نوبت باز است' })
     for (const label of ['ثبت ورود','ثبت خروج']) {
       const sheet = page.getByRole('form',{name:'ثبت با کد صندوق'})
       const submit = sheet.getByRole('button',{name:label,exact:true})
@@ -97,23 +106,39 @@ test('cashier display and staff clock verify both ends of an attendance record',
         await expect(restart).toBeHidden()
         await expect(submit).toBeVisible()
       }
-      await expect(cashier.getByText(/اعتبار/)).not.toHaveText(/ • [۰-۹] ثانیه$/)
       const input = sheet.getByLabel(/کد شش‌رقمی/)
+      const fillCode = (value: string) => input.fill(value.slice(0, 3) + ' ' + value.slice(3))
+      let retainedCode: string | undefined
       // The three viewports share one staff account and its cashier attempt limit.
       if (label === 'ثبت ورود' && info.project.name === '320') {
-        const current = (await display.textContent())!.trim()
+        const current = await freshCashierCode()
         const incorrect = current.slice(0,5) + (current.endsWith('۰') ? '۱' : '۰')
         await input.fill(incorrect)
         await submit.click()
-        await expect(sheet.getByRole('alert')).toBeVisible()
-        await expect(input).toHaveValue(incorrect)
+        await expect(sheet.getByRole('alert')).toContainText('کد تازه صندوق را وارد کن')
+        await expect(input).toHaveValue('')
+        await expect(input).toBeFocused()
+        await expect(submit).toBeDisabled()
+        await expect(activeReceipt).toHaveCount(0)
+
+        await page.context().setGeolocation({ ...accurateFix, accuracy: 76 })
+        retainedCode = await freshCashierCode()
+        await fillCode(retainedCode)
+        await expect(submit).toBeEnabled()
+        await submit.click()
+        await expect(sheet.getByRole('alert')).toContainText('دقت مکان کافی نیست')
+        await expect(input).toHaveValue(retainedCode)
+        await expect(submit).toBeEnabled()
+        await expect(activeReceipt).toHaveCount(0)
+        await page.context().setGeolocation(accurateFix)
       }
-      const cashierCode = (await display.textContent())!.trim()
-      await input.fill(cashierCode.slice(0, 3) + ' ' + cashierCode.slice(3))
+      const cashierCode = await freshCashierCode()
+      if (cashierCode !== retainedCode) await fillCode(cashierCode)
       await expect(input).toHaveValue(cashierCode)
       await submit.click()
       await expect(input).toHaveValue('')
       await expect(page.getByRole('status').filter({ hasText: label.replace('ثبت ', '') + ' ثبت شد' })).toBeVisible()
+      if (label === 'ثبت ورود') await expect(activeReceipt).toHaveCount(1)
     }
     await page.getByRole('link', { name: 'کارکرد این ماه' }).click()
     await page.getByRole('button', { name: 'دیدن کارکرد روزها' }).click()

@@ -161,6 +161,30 @@ it('requires the cashier code and an accurate inside reading for each punch', as
   expect((await clockState(user)).open?.id).toBe(open.id)
 })
 
+it('identifies an invalid cashier code without tagging a location error or recording a punch', async () => {
+  const user = await member()
+  const previous = (await clockState(manager)).site
+  await setFence(manager, { expected: previous, fence: { latitude: 0, longitude: 0, radius: 50 } })
+  at('2025-03-23T07:00:00Z')
+  vi.mocked(actor).mockResolvedValue(user)
+  const code = cashierCode().code
+  const wrongCode = code === '000000' ? '000001' : '000000'
+  const input = { kind: 'in' as const, expected: null, code, position: inside }
+
+  expect(await actions.stampAttendanceAction({ ...input, code: wrongCode }))
+    .toMatchObject({ ok: false, issue: 'cashier-code' })
+  expect((await clockState(user)).expected).toBeNull()
+
+  const poorLocation = await actions.stampAttendanceAction({ ...input, position: { ...inside, accuracy: 200 } })
+  expect(poorLocation).toMatchObject({ ok: false, error: expect.stringContaining('دقت مکان') })
+  expect(poorLocation).not.toHaveProperty('issue')
+  expect((await clockState(user)).expected).toBeNull()
+
+  const accepted = await actions.stampAttendanceAction(input)
+  if (accepted.ok) await db.delete({ collection: 'attendance-entries', id: accepted.data.id })
+  expect(accepted).toMatchObject({ ok: true, data: { status: 'open', personId: user.id, arrival: 'inside' } })
+})
+
 it('versions targets, rejects backdating, and retains historical and inactive members', async () => {
   const owner = await member()
   at('2025-03-21T05:00:00Z')

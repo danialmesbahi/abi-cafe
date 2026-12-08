@@ -39,4 +39,4 @@ export type MonthInput = {
 }
 /** Inclusive Gregorian Tehran dates for opening the queue from a personal report. */
 export type AttendanceQueueScope = { personId: number; from: string; through: string }
-export type AttendanceResult<T> = { ok: true; data: T } | { ok: false; error: string }
+export type AttendanceResult<T> = { ok: true; data: T } | { ok: false; error: string; issue?: 'cashier-code' }

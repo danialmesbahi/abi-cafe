@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { inSchedule } from '@/modules/shifts/store'
 import { holds } from '@/modules/identity/keys'
-import { cashierCode } from '@/modules/shifts/attendance/cashierCode'
+import { cashierCode, InvalidCashierCode } from '@/modules/shifts/attendance/cashierCode'
 import { counterModeNow } from '@/modules/engine/state'
 import type { AttendanceResult, ClockInput, FenceInput, MonthInput, PlanInput, ReviewInput } from '@/modules/shifts/attendance/contract'
 import { clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
@@ -19,6 +19,7 @@ async function respond<T>(run: () => Promise<T>, changed = false): Promise<Atten
     }
     return { ok: true, data }
   } catch (error) {
+    if (error instanceof InvalidCashierCode) return { ok: false, error: say(error), issue: 'cashier-code' }
     return { ok: false, error: say(error) }
   }
 }

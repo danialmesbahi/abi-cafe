@@ -2,8 +2,32 @@ import type { Ref } from 'react'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
 import c from '../../components/counter.module.css'
-import { at, elapsed, status, verdict } from './attendanceView'
+import { at, dayLabel, elapsed, local, status, verdict } from './attendanceView'
+import { clock } from './timelineLogic'
 import s from './attendance.module.css'
+
+function ReceiptMoment({ instant }: { instant: string }) {
+  const stamp = local(instant)
+  return <time className={s.recordMoment} dateTime={instant}>
+    <bdi dir="ltr">{clock(stamp)}</bdi>{' '}
+    <span>{dayLabel(stamp.slice(0, 10))}</span>
+  </time>
+}
+
+function ReceiptTime({ label, instant, source, empty = 'ثبت نشده' }: {
+  label: string
+  instant: string | null
+  source?: string
+  empty?: string
+}) {
+  return <div>
+    <dt>{label}</dt>
+    <dd>
+      {instant ? <ReceiptMoment instant={instant} /> : <span className={s.recordTimeEmpty}>{empty}</span>}
+      {instant && source && <small>{source}</small>}
+    </dd>
+  </div>
+}
 
 export function AttendanceEntry({ row, asOf, name, review, dayPortion, target }: {
   row: Entry
@@ -31,10 +55,9 @@ export function AttendanceEntry({ row, asOf, name, review, dayPortion, target }:
       </span>
     </div>
     <dl className={s.recordTimes} aria-label="ساعت‌های نوبت">
-      <div><dt>ورود</dt><dd>{at(row.start)}
-        <small>{arrivalChanged ? 'ساعت اصلاح‌شده توسط مدیر' : verdict[row.arrival]}</small></dd></div>
-      <div><dt>خروج</dt><dd>{row.end ? at(row.end) : state === 'active' ? 'نوبت باز است' : 'ثبت نشده'}
-        {row.end && <small>{departureSource}</small>}</dd></div>
+      <ReceiptTime label="ورود" instant={row.start} source={arrivalChanged ? 'ساعت اصلاح‌شده توسط مدیر' : verdict[row.arrival]} />
+      <ReceiptTime label="خروج" instant={row.end} source={departureSource}
+        empty={state === 'active' ? 'نوبت باز است' : 'ثبت نشده'} />
     </dl>
     {dayPortion !== undefined && <p className={s.recordPortion}>سهم این روز از نوبت شبانه <b>{elapsed(dayPortion)}</b></p>}
     {row.status === 'open' && row.arrival !== 'inside' && <p>این ورود به بررسی مدیر نیاز دارد.</p>}
@@ -43,9 +66,8 @@ export function AttendanceEntry({ row, asOf, name, review, dayPortion, target }:
       {(arrivalChanged || departureChanged) && <div role="group" aria-label="ثبت اولیه">
         <strong>ثبت اولیه</strong>
         <dl className={s.recordTimes}>
-          <div><dt>ورود</dt><dd>{at(original.start)}<small>{verdict[row.arrival]}</small></dd></div>
-          <div><dt>خروج</dt><dd>{original.end ? at(original.end) : 'ثبت نشده'}
-            {original.end && <small>{row.departure ? verdict[row.departure] : 'وضعیت مکان نامشخص'}</small>}</dd></div>
+          <ReceiptTime label="ورود" instant={original.start} source={verdict[row.arrival]} />
+          <ReceiptTime label="خروج" instant={original.end} source={row.departure ? verdict[row.departure] : 'وضعیت مکان نامشخص'} />
         </dl>
       </div>}
       {row.history.map((decision, index) => <div key={index}>

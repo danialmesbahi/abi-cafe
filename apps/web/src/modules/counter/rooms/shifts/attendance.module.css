@@ -195,8 +195,18 @@
   overflow-wrap: anywhere;
 }
 .recordTimes dt, .recordTimes small { color: var(--c-label); font-size: .78rem; }
-.recordTimes dd { margin: 0; font-weight: 700; }
-.recordTimes small { display: block; font-weight: 500; }
+.recordTimes dd { display: grid; gap: .28rem; margin: 0; }
+.recordMoment { display: grid; justify-items: start; gap: .1rem; }
+.recordMoment bdi {
+  font-size: clamp(1.18rem, 4vw, 1.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.recordMoment span { color: var(--c-text-2); font-size: .8rem; font-weight: 600; line-height: 1.5; }
+.recordTimeEmpty { font-size: .88rem; font-weight: 650; }
+.recordTimes small { font-weight: 500; line-height: 1.5; }
 .recordPortion { display: flex; flex-wrap: wrap; gap: .3rem .65rem; color: var(--c-label); font-size: .84rem; }
 .recordPortion b { color: var(--cream); }
 .recordHistory > div { padding-block: .5rem; border-block-start: 1px solid var(--c-line); }

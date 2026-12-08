@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { Pool } from 'pg'
-import { addMonths, monthsRange, toJalali } from '../../src/lib/jalali'
+import { addMonths, jalaliDayMonth, monthsRange, toJalali } from '../../src/lib/jalali'
+import { toFaDigits } from '../../src/lib/persian'
 import { tehranDate } from '../../src/lib/tehran'
 import { dateLabel } from '../../src/modules/counter/rooms/shifts/timelineLogic'
 import { instant, moveDay } from '../../src/modules/shifts/time'
@@ -796,14 +797,37 @@ test('a manager completes a missed overnight checkout without claiming a locatio
     await save.click()
     await expect(review).toBeHidden()
     await queue.getByRole('link', { name: 'دیدن رسید در کارکرد روز' }).click()
-    const receipt = page.getByRole('region', { name: 'کارکرد روزها' }).locator('details[open]').getByRole('article')
-    await expect(receipt).toContainText('۰۶:۰۰')
+    const receipt = page.getByRole('region', { name: 'کارکرد روزها' }).locator(`details[open] article[data-receipt-id="${id}"]`)
+    const times = receipt.locator('dl[aria-label="ساعت‌های نوبت"] time')
+    await expect(times).toHaveCount(2)
+    const endpoints = [
+      { iso: punched, day: arrivalDay, clock: '۲۲:۰۰' },
+      { iso: end, day: departureDay, clock: '۰۶:۰۰' },
+    ]
+    for (const [index, endpoint] of endpoints.entries()) {
+      const time = times.nth(index)
+      await expect(time).toHaveAttribute('datetime', endpoint.iso)
+      await expect(time.locator(':scope > bdi:first-child')).toHaveText(endpoint.clock)
+      await expect(time.locator(':scope > span')).toHaveText(toFaDigits(jalaliDayMonth(endpoint.day, true)))
+      expect(await time.evaluate(element => {
+        const [clock, day] = element.children
+        const content = document.createRange()
+        content.selectNodeContents(clock)
+        return {
+          lines: new Set(Array.from(content.getClientRects(), rect => rect.top)).size,
+          dateBelowClock: day.getBoundingClientRect().top >= clock.getBoundingClientRect().bottom,
+        }
+      })).toEqual({ lines: 1, dateBelowClock: true })
+    }
     await expect(receipt).toContainText('خروج ثبت‌شده توسط مدیر')
     await expect(receipt).toContainText('سهم این روز از نوبت شبانه ۲ ساعت')
     await receipt.getByText('سابقه بررسی مدیر').click()
     const original = receipt.getByRole('group', { name: 'ثبت اولیه', exact: true })
-    await expect(original).toContainText('ثبت نشده')
-    await expect(original).toContainText('داخل محدوده')
+    await expect(original.locator('time')).toHaveCount(1)
+    await expect(original.locator('time')).toHaveAttribute('datetime', punched)
+    await expect(original.locator('time > bdi')).toHaveText('۲۲:۰۰')
+    await expect(original.locator('dd').first()).toContainText('داخل محدوده')
+    await expect(original.locator('dd').last()).toHaveText('ثبت نشده')
     const { rows: [saved] } = await db.query<{ start: Date; end: Date; departure: string | null }>(
       'SELECT start, "end", departure FROM attendance_entries WHERE id = $1', [id],
     )

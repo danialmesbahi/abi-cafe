@@ -23,6 +23,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const formId = useId()
   const roleHintId = formId + '-role'
   const countHintId = formId + '-count'
+  const readErrorId = formId + '-read-error'
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<'needs' | 'plan'>('plan')
   const [message, setMessage] = useState<Message | null>(null)
@@ -41,6 +42,9 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const needFormTitle = useRef<HTMLLegendElement>(null)
   const needListTitle = useRef<HTMLHeadingElement>(null)
   const focusAfterChange = useRef<'form' | 'list' | null>(null)
+  const planTitle = useRef<HTMLHeadingElement>(null)
+  const retryRead = useRef<HTMLButtonElement>(null)
+  const focusAfterPlanRead = useRef(false)
   const snapshot = response?.ok ? response.data : null
   const board = snapshot?.board
   const needs = board?.needs ?? []
@@ -59,6 +63,8 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const role = customRole ? otherRole.trim() : roleChoice.slice('title:'.length)
   const roleCount = roleCounts.get(role) ?? 0
   const plan = useMemo(() => snapshot ? coveragePlan(snapshot.board, snapshot.since) : null, [snapshot])
+  const startsAtConfirmation = !!snapshot && day === snapshot.since.slice(0, 10) &&
+    !!plan?.proposals.some(proposal => proposal.start === snapshot.since)
   const disabled = readOnly || busy || reading
   const sameHour = !!from && from === until
   const invalidCount = !/^\d{1,2}$/.test(count) || Number(count) < 1
@@ -72,6 +78,15 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
       heading.focus()
     }
   }, [tab, formOpen, needEditor, response])
+
+  useLayoutEffect(() => {
+    if (!open || tab !== 'plan' || reading || !focusAfterPlanRead.current) return
+    const focusTarget = response?.ok ? planTitle.current : retryRead.current
+    if (focusTarget) {
+      focusAfterPlanRead.current = false
+      focusTarget.focus()
+    }
+  }, [open, tab, reading, response])
 
   function fillNeed(need?: Need) {
     setRoleChoice(need ? 'title:' + need.role : '')
@@ -111,10 +126,20 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     } catch {
       const error = { ok: false as const, error: 'دریافت چیدمان ممکن نشد. دوباره تلاش کن.' }
       if (id === readId.current) setResponse(error)
-      return error
+      return id === readId.current ? error : null
     } finally {
       if (id === readId.current) setReading(false)
     }
+  }
+
+  async function refreshPlan(failure?: string) {
+    setMessage(null)
+    focusAfterPlanRead.current = true
+    const result = await load()
+    if (!result) return
+    if (failure) {
+      setMessage({ text: failure + (result.ok ? ' پیشنهادها به‌روز شدند. دوباره بررسی کن.' : ''), error: true })
+    } else if (result.ok) setMessage({ text: 'پیشنهادها به‌روز شدند.', error: false })
   }
 
   function change(action: () => ReturnType<typeof coverageNeedAction>, notice: string, onSaved?: () => void) {
@@ -123,13 +148,21 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     transition(async () => {
       try {
         const result = await action()
+        if (!result.ok && tab === 'plan') {
+          await refreshPlan(result.error)
+          return
+        }
         setMessage({ text: result.ok ? notice : result.error, error: !result.ok })
         if (result.ok) router.refresh()
         await load()
         if (result.ok) onSaved?.()
       } catch {
-        setMessage({ text: 'پاسخ ثبت نرسید. پیشنهاد روز را دوباره بررسی کن.', error: true })
-        await load()
+        const failure = 'پاسخ ثبت نرسید.'
+        if (tab === 'plan') await refreshPlan(failure)
+        else {
+          setMessage({ text: failure, error: true })
+          await load()
+        }
       }
     })
   }
@@ -140,6 +173,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     setMessage(null)
     setRemove(null)
     focusAfterChange.current = null
+    focusAfterPlanRead.current = false
     clearNeed()
     setOpen(true)
     void load().then(result => {
@@ -155,7 +189,9 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
       {(needs.length > 0 || original) && <button className={c.cBtn} type="button" disabled={disabled} onClick={cancelNeed}>لغو</button>}
     </div>
     : plan && plan.proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled}
-      onClick={() => change(() => acceptCoverageAction(day, 'day', snapshot.since, { proposals: plan.proposals, bands: plan.bands }),
+      onClick={() => change(() => acceptCoverageAction(day, 'day', snapshot.since, {
+        proposals: plan.proposals, bands: plan.bands, ...(startsAtConfirmation ? { startAtConfirmation: true } : {}),
+      }),
         'شیفت‌های پیشنهادی وارد تقویم شدند.')}>
       ثبت {toFaDigits(plan.proposals.length)} بازه پیشنهادی در تقویم
     </button>)
@@ -175,8 +211,9 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
         {message && <p className={s.message} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
         {!snapshot && reading && <p role="status" className={s.empty}>در حال دریافت برنامه…</p>}
         {response && !response.ok && <div className={s.empty}>
-          <p role="alert">{response.error}</p>
-          <button type="button" className={c.cBtn} disabled={reading} onClick={() => void load()}>دریافت دوباره</button>
+          <p role="alert" id={readErrorId}>{response.error}</p>
+          <button ref={retryRead} type="button" className={c.cBtn} disabled={reading} aria-describedby={readErrorId}
+            onClick={() => void (tab === 'plan' ? refreshPlan() : load())}>دریافت دوباره</button>
         </div>}
         {snapshot && tab === 'needs' && (formOpen
           ? <form key={original ? JSON.stringify(original) : 'add'} id={formId}
@@ -272,7 +309,9 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
           </section>
         )}
         {snapshot && plan && tab === 'plan' && <CoverageResults day={day} since={snapshot.since}
-          board={snapshot.board} plan={plan} readOnly={readOnly} editNeeds={() => setTab('needs')} />}
+          board={snapshot.board} plan={plan} readOnly={readOnly} startsAtConfirmation={startsAtConfirmation}
+          summaryRef={planTitle} updating={reading} working={reading || busy}
+          editNeeds={() => setTab('needs')} refresh={() => void refreshPlan()} />}
       </div>
     </ShiftSheet>, document.body)}
   </>

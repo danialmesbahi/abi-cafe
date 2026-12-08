@@ -482,6 +482,53 @@ it('uses job titles and absences to propose a day, and applies only the reviewed
   expect(coveragePlan(await shiftBoard(planner,day,'day'),since).proposals).toHaveLength(0)
 })
 
+it('starts a live proposal at confirmation and keeps fixed starts and the full review guard', async () => {
+  const { acceptPlan } = await import('@/modules/shifts/planWrites')
+  const day = '2090-08-17'
+  const since = day + 'T13:30'
+  const liveRole = 'پوشش از زمان ثبت'
+  const fixedRole = 'پوشش ساعت ثابت'
+  const live = await member('همکار بازه جاری')
+  const fixed = await member('همکار بازه ثابت')
+  await db.update({ collection: 'users', id: live.id, data: { title: liveRole } })
+  await db.update({ collection: 'users', id: fixed.id, data: { title: fixedRole } })
+  const ongoing = { role: liveRole, count: 1, weekdays: 127, from: '13:00', until: '18:00' }
+  await changeNeed(keeper, ongoing)
+  await changeNeed(keeper, { role: fixedRole, count: 1, weekdays: 127, from: '16:00', until: '17:00' })
+
+  vi.useFakeTimers({ toFake: ['Date'] })
+  const at = (hour: string) => vi.setSystemTime(new Date(instant(day + 'T' + hour)))
+  async function board() { return shiftBoard(planner, day, 'day') }
+  try {
+    at('13:30')
+    const plan = coveragePlan(await board(), since)
+    expect(plan.proposals).toEqual([
+      { personId: live.id, role: liveRole, ...span('13:30', '18:00', day) },
+      { personId: fixed.id, role: fixedRole, ...span('16:00', '17:00', day) },
+    ])
+    const confirmed = { ...plan, startAtConfirmation: true as const }
+
+    at('13:38')
+    await expect(acceptPlan(planner, day, 'day', since, plan)).rejects.toThrow(/زمان/)
+    await changeNeed(keeper, { ...ongoing, count: 2 })
+    await expect(acceptPlan(planner, day, 'day', since, confirmed)).rejects.toThrow(/تغییر/)
+    await changeNeed(keeper, ongoing)
+
+    at('16:01')
+    await expect(acceptPlan(planner, day, 'day', since, confirmed)).rejects.toThrow(/زمان/)
+    at('18:00')
+    await expect(acceptPlan(planner, day, 'day', since, confirmed)).rejects.toThrow(/زمان/)
+    expect((await board()).shifts).toHaveLength(0)
+
+    at('13:39')
+    await acceptPlan(planner, day, 'day', since, confirmed)
+    expect((await board()).shifts.map(({ personId, segments }) => ({ personId, segments }))).toEqual([
+      { personId: live.id, segments: [span('13:39', '18:00', day)] },
+      { personId: fixed.id, segments: [span('16:00', '17:00', day)] },
+    ])
+  } finally { vi.useRealTimers() }
+})
+
 it('edits a staffing need at its original ID and guards stale edits and removals', async () => {
   const day = '2090-08-24'
   const role = 'ویرایش نیاز آزمایشی'

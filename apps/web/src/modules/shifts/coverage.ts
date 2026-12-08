@@ -13,6 +13,18 @@ export type CoverageBand = Span & {
   unavailable: number[]
 }
 
+type StaffingSlot = {
+  span: Span
+  required: number
+  scheduled: number
+  absent: number[]
+  availableUntil: Map<number, string>
+}
+
+function continues(prior: Assignment | undefined, span: Span): prior is Assignment {
+  return prior?.end === span.start && prior.start.slice(0, 10) === span.start.slice(0, 10)
+}
+
 export function coveragePlan(board: ShiftBoard, since: string) {
   const proposals: Assignment[] = [], gaps: Shortage[] = [], bands: CoverageBand[] = []
   const staffed = board.shifts.flatMap(s => s.segments.map(span => ({ ...span, id: s.personId })))
@@ -20,6 +32,7 @@ export function coveragePlan(board: ShiftBoard, since: string) {
   const loads = new Map<number, number>()
   for (const m of board.minutes) loads.set(m.personId, (loads.get(m.personId) ?? 0) + m.minutes)
   const first = board.days[0], last = moveDay(board.days[board.days.length - 1], 1) + 'T00:00'
+  const midnights = board.days.slice(1).map(day => day + 'T00:00')
   const windows = []
   let hasDayNeeds = false
   for (const day of [moveDay(first, -1), ...board.days]) {
@@ -41,39 +54,50 @@ export function coveragePlan(board: ShiftBoard, since: string) {
     const ids = new Set(people.map(p => p.id))
     const shifts = staffed.filter(s => ids.has(s.id))
     const absences = unavailable.filter(a => ids.has(a.personId))
-    const boundaries = [...new Set([...rules, ...shifts, ...absences].flatMap(w => [w.start, w.end]))].sort()
-    const previous = new Map<number, Assignment>()
-    for (let i = 1; i < boundaries.length; i++) {
+    const boundaries = [...new Set([...midnights, ...[...rules, ...shifts, ...absences].flatMap(w => [w.start, w.end])])].sort()
+    // Read backward to find how long each person can cover an uninterrupted staffing need.
+    const slots: StaffingSlot[] = []
+    for (let i = boundaries.length - 1; i > 0; i--) {
       const span = { start: boundaries[i - 1], end: boundaries[i] }
       const required = Math.max(0, ...rules.filter(r => overlaps(r, span)).map(r => r.count))
       if (!required) continue
       const busy = new Set(absences.filter(a => overlaps(a, span)).map(a => a.personId))
       const scheduled = new Set(shifts.filter(s => overlaps(s, span) && !busy.has(s.id)).map(s => s.id))
-      const needed = Math.max(0, required - scheduled.size)
-      const available = people.filter(p => !scheduled.has(p.id) && !busy.has(p.id)).sort((a, b) =>
-        Number(previous.get(b.id)?.end === span.start) - Number(previous.get(a.id)?.end === span.start) ||
-        (loads.get(a.id) ?? 0) - (loads.get(b.id) ?? 0) || a.id - b.id)
-      const suggested = available.slice(0, needed)
-      for (const person of suggested) {
-        const prior = previous.get(person.id)
-        if (prior && prior.end === span.start && prior.start.slice(0, 10) === span.start.slice(0, 10) &&
-            span.end <= moveDay(prior.start.slice(0, 10), 1) + prior.start.slice(10)) prior.end = span.end
+      const next = slots.at(-1)
+      const nextAvailable = next?.span.start === span.end && next.span.start.slice(0, 10) === span.start.slice(0, 10)
+        ? next.availableUntil : undefined
+      const availableUntil = new Map<number, string>()
+      if (required > scheduled.size) for (const { id } of people) {
+        if (!scheduled.has(id) && !busy.has(id)) availableUntil.set(id, nextAvailable?.get(id) ?? span.end)
+      }
+      slots.push({ span, required, scheduled: scheduled.size, absent: [...busy].sort((a, b) => a - b), availableUntil })
+    }
+
+    const previous = new Map<number, Assignment>()
+    for (const { span, required, scheduled, absent, availableUntil } of slots.reverse()) {
+      const needed = Math.max(0, required - scheduled)
+      const suggested = [...availableUntil].sort(([a, aUntil], [b, bUntil]) =>
+        Number(continues(previous.get(b), span)) - Number(continues(previous.get(a), span)) ||
+        bUntil.localeCompare(aUntil) ||
+        (loads.get(a) ?? 0) - (loads.get(b) ?? 0) || a - b).slice(0, needed)
+      for (const [personId] of suggested) {
+        const prior = previous.get(personId)
+        if (continues(prior, span)) prior.end = span.end
         else {
-          const assignment = { personId: person.id, role, ...span }
-          proposals.push(assignment); previous.set(person.id, assignment)
+          const assignment = { personId, role, ...span }
+          proposals.push(assignment); previous.set(personId, assignment)
         }
-        loads.set(person.id, (loads.get(person.id) ?? 0) + (Date.parse(span.end + 'Z') - Date.parse(span.start + 'Z')) / 60000)
+        loads.set(personId, (loads.get(personId) ?? 0) + (Date.parse(span.end + 'Z') - Date.parse(span.start + 'Z')) / 60000)
       }
       const missing = needed - suggested.length
       if (missing) gaps.push({ ...span, role, count: missing })
-      const absent = [...busy].sort((a, b) => a - b)
       const prior = bands.at(-1)
       if (prior && prior.role === role && prior.end === span.start && prior.required === required &&
-          prior.scheduled === scheduled.size && prior.suggested === suggested.length && prior.missing === missing &&
+          prior.scheduled === scheduled && prior.suggested === suggested.length && prior.missing === missing &&
           prior.unavailable.length === absent.length && prior.unavailable.every((id, index) => id === absent[index])) {
         prior.end = span.end
       } else {
-        bands.push({ ...span, role, required, scheduled: scheduled.size, suggested: suggested.length, missing, unavailable: absent })
+        bands.push({ ...span, role, required, scheduled, suggested: suggested.length, missing, unavailable: absent })
       }
     }
   }

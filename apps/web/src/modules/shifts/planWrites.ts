@@ -8,7 +8,7 @@ import type { ShiftPeriod } from './contract'
 
 type CoverageNeedFields = Omit<Need, 'id'>
 export type CoverageNeedChange = CoverageNeedFields | { original: Need; fields: CoverageNeedFields } | { original: Need; remove: true }
-export type CoverageReview = { proposals: Assignment[]; bands: CoverageBand[] }
+export type CoverageReview = { proposals: Assignment[]; bands: CoverageBand[]; startAtConfirmation?: true }
 
 export function changeNeed(staff: Staff, need: CoverageNeedChange) {
   return inSchedule(staff, true, { personId: staff.id }, async ({ payload, tx, options }) => {
@@ -59,7 +59,7 @@ export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since
     await store.tx.execute(sql`LOCK TABLE shift_coverage IN SHARE MODE`)
     const board = await boardFromStore(store, day, period)
     const now = tehranMinute(new Date())
-    if (since > now || expected.proposals.some(p => p?.start < now)) throw Error('زمان بخشی از پیشنهاد گذشته است. دفتر را تازه کن.')
+    if (since > now) throw Error('زمان پیشنهاد معتبر نیست.')
     const { proposals, bands } = coveragePlan(board, since)
     const sameProposals = proposals.length === expected.proposals.length && proposals.every((proposal, index) => {
       const reviewed = expected.proposals[index]
@@ -75,9 +75,18 @@ export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since
         band.unavailable.every((personId, i) => personId === reviewed.unavailable[i])
     })
     if (!sameProposals || !sameBands)
-      throw Error('نیروی لازم، برنامه یا دسترسی همکاران تغییر کرده است. پیشنهاد تازه را بررسی کن.')
-    for (const p of proposals) {
-      const segments = shiftSegments([{ start: p.start, end: p.end }])
+      throw Error('نیروی لازم، برنامه یا دسترسی همکاران تغییر کرده است.')
+
+    // Only the proposals explicitly reviewed as starting at confirmation can
+    // move their start forward. Do not drop expired work or change who does it.
+    const accepted = proposals.map(proposal => {
+      if (proposal.start >= now) return proposal
+      if (expected.startAtConfirmation === true && proposal.start === since && proposal.end > now)
+        return { ...proposal, start: now }
+      throw Error('زمان یکی از پیشنهادها گذشته است.')
+    })
+    for (const p of accepted) {
+      const segments = shiftSegments([p])
       await store.payload.create({ ...store.options, collection: 'staff-shifts',
         data: { person: p.personId, revision: 1, start: p.start, end: p.end, segments, cancelled: false } })
     }

@@ -56,7 +56,9 @@
 }
 .card, .planHead, .empty { display: grid; gap: .45rem; }
 .planHead h3 { font: 400 1.4rem/1.3 var(--font-display); }
-.planHead button { justify-self: start; }
+.planHead h3:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 3px; }
+.planActions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.planActions button { min-block-size: 44px; white-space: normal; }
 .muted, .when, .planHead p, .result span {
   color: var(--c-label);
   font-size: .85rem;
@@ -83,6 +85,7 @@
   font-size: .9rem;
 }
 .result b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.result .confirmationTime { color: var(--lit-sky); }
 .roleGroup {
   display: grid;
   min-inline-size: 0;

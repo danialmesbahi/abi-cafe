@@ -63,6 +63,65 @@ test('coverage accounts for each role independently and identifies who is unavai
   expect(plan.gaps).toEqual([{ ...span('09:00', '11:00'), role: barista, count: 1 }])
 })
 
+test('suggests one colleague across a full window when a shorter assignment would cause a handoff', () => {
+  const board = boardWith([{ id: 1, role: barista, from: '08:00', until: '12:00', weekdays: 1, count: 1 }])
+  board.absences = [{ id: 1, personId: 1, revision: 1, ...span('10:00', '12:00'), reason: 'دانشگاه', rejection: null }]
+  board.minutes = [{ personId: 2, day: saturday, minutes: 60 }]
+
+  const plan = coveragePlan(board, at('00:00'))
+  expect(plan.proposals).toEqual([{ ...span('08:00', '12:00'), personId: 2, role: barista }])
+  expect(plan.gaps).toEqual([])
+})
+
+test('keeps the longest available continuing colleague when staffing demand falls', () => {
+  const board = boardWith([
+    { id: 1, role: barista, from: '08:00', until: '10:00', weekdays: 1, count: 2 },
+    { id: 2, role: barista, from: '10:00', until: '12:00', weekdays: 1, count: 1 },
+  ])
+  board.absences = [{ id: 1, personId: 1, revision: 1, ...span('11:00', '12:00'), reason: 'دانشگاه', rejection: null }]
+
+  const plan = coveragePlan(board, at('00:00'))
+  expect(plan.proposals).toEqual([
+    { ...span('08:00', '12:00'), personId: 2, role: barista },
+    { ...span('08:00', '10:00'), personId: 1, role: barista },
+  ])
+  expect(plan.gaps).toEqual([])
+})
+
+test('keeps an eligible proposal underway when another colleague later becomes available', () => {
+  const board = boardWith([{ id: 1, role: barista, from: '08:00', until: '12:00', weekdays: 1, count: 1 }])
+  board.absences = [
+    { id: 1, personId: 1, revision: 1, ...span('10:00', '12:00'), reason: 'دانشگاه', rejection: null },
+    { id: 2, personId: 2, revision: 1, ...span('08:00', '09:00'), reason: 'قول قبلی', rejection: null },
+  ]
+
+  const plan = coveragePlan(board, at('00:00'))
+  expect(plan.proposals).toEqual([
+    { ...span('08:00', '10:00'), personId: 1, role: barista },
+    { ...span('10:00', '12:00'), personId: 2, role: barista },
+  ])
+  expect(plan.gaps).toEqual([])
+})
+
+test('compares separately staffed windows using load when continuous availability ties', () => {
+  const board = boardWith([
+    { id: 1, role: barista, from: '08:00', until: '11:00', weekdays: 1, count: 1 },
+    { id: 2, role: barista, from: '12:00', until: '13:00', weekdays: 1, count: 1 },
+  ])
+  board.people.push({ id: 5, name: 'آرش', title: barista })
+  board.shifts = [{ id: 1, personId: 5, revision: 1, segments: [span('09:00', '10:00')] }]
+  board.absences = [{ id: 1, personId: 1, revision: 1, ...span('09:00', '09:30'), reason: 'دانشگاه', rejection: null }]
+  board.minutes = [{ personId: 5, day: saturday, minutes: 60 }]
+
+  const plan = coveragePlan(board, at('00:00'))
+  expect(plan.proposals).toEqual([
+    { ...span('08:00', '09:00'), personId: 1, role: barista },
+    { ...span('10:00', '11:00'), personId: 2, role: barista },
+    { ...span('12:00', '13:00'), personId: 1, role: barista },
+  ])
+  expect(plan.gaps).toEqual([])
+})
+
 test('yesterday’s overnight rule carries into today, but a fully elapsed window still counts as a rule for today', () => {
   const overnight: Need = { id: 1, role: floor, from: '22:00', until: '02:00', weekdays: 1 << 6, count: 1 }
   const board = boardWith([overnight])
@@ -81,4 +140,19 @@ test('yesterday’s overnight rule carries into today, but a fully elapsed windo
   const noRule = coveragePlan(boardWith([overnight], sunday), sunday + 'T00:00')
   expect(noRule.hasDayNeeds).toBe(false)
   expect(noRule.bands).toEqual([])
+})
+
+test('ends an overnight suggestion at midnight and evaluates the next day separately', () => {
+  const board = boardWith([{ id: 1, role: barista, from: '22:00', until: '02:00', weekdays: 1, count: 1 }])
+  board.period = 'week'
+  board.days.push(sunday)
+  board.absences = [{ id: 1, personId: 1, revision: 1, start: sunday + 'T00:00', end: sunday + 'T02:00',
+    reason: 'قول قبلی', rejection: null }]
+
+  const plan = coveragePlan(board, at('00:00'))
+  expect(plan.proposals).toEqual([
+    { start: at('22:00'), end: sunday + 'T00:00', personId: 1, role: barista },
+    { start: sunday + 'T00:00', end: sunday + 'T02:00', personId: 2, role: barista },
+  ])
+  expect(coveragePlan({ ...board, absences: [] }, at('00:00')).proposals).toEqual(plan.proposals)
 })

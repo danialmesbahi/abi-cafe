@@ -9,7 +9,7 @@ export type AbsenceRepeatRow = {
   hasShift: boolean
 }
 export type AbsenceRepeatResult =
-  | { kind: 'saved'; refs: Revision[] }
+  | { kind: 'saved'; refs: Revision[]; firstDay: string }
   | { kind: 'changed'; rows: AbsenceRepeatRow[] }
 
 export type AbsenceSeriesChange = { operation: 'stop' } | { operation: 'move'; span: Span; reason: string }

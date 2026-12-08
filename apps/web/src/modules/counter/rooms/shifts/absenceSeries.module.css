@@ -20,6 +20,22 @@
 .row span { color: var(--c-label); }
 .row[data-warning='true'] { border-inline-start: 2px solid var(--lit-saffron); }
 .row[data-warning='true'] span { color: var(--lit-saffron); }
+.pickRow label {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: .6rem;
+  cursor: pointer;
+}
+.pickRow:has(:disabled) label { cursor: default; }
+.pickRow input {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin: 0;
+  accent-color: var(--lit-sky);
+}
+.pickRow > span { margin-inline-start: 1.7rem; font-size: .82rem; }
 .note {
   padding: .55rem .7rem;
   border-inline-start: 2px solid var(--lit-saffron);

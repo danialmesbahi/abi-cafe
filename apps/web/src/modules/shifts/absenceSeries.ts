@@ -60,32 +60,33 @@ export async function previewAbsenceRepeat(staff: Staff, input: AbsenceRepeatInp
   return inSchedule(staff, false, null, store => repeatRows(store, occurrences))
 }
 
-function sameRepeat(rows: AbsenceRepeatRow[], expected: AbsenceRepeatRow[]) {
-  return Array.isArray(expected) && expected.length === rows.length && rows.every((row, index) => {
-    const seen = expected[index]
-    return seen?.day === row.day && sameSpan(row.span, seen.span) && seen.issue === row.issue && seen.hasShift === row.hasShift
-  })
-}
-
-export async function saveAbsenceRepeat(staff: Staff, input: AbsenceRepeatInput, expected: AbsenceRepeatRow[]): Promise<AbsenceRepeatResult> {
+export async function saveAbsenceRepeat(staff: Staff, input: AbsenceRepeatInput, selection: AbsenceRepeatRow[]): Promise<AbsenceRepeatResult> {
   const { reason, occurrences } = prepareRepeat(input)
+  const possible = new Set(occurrences.map(({ day }) => day))
+  if (!Array.isArray(selection) || !selection.length || selection.length > possible.size ||
+      selection.some(row => !row || row.issue || !possible.has(row.day)))
+    throw Error('دست‌کم یک نوبت قابل ثبت از همین الگو انتخاب کن.')
+  const reviewed = new Map(selection.map(row => [row.day, row]))
+  if (reviewed.size !== selection.length) throw Error('هر نوبت را یک بار انتخاب کن.')
   return inSchedule(staff, false, { personId: staff.id }, async store => {
     const rows = await repeatRows(store, occurrences)
-    if (!sameRepeat(rows, expected)) return { kind: 'changed', rows }
-    const eligible = rows.filter(row => !row.issue)
-    if (!eligible.length) throw Error('در این الگو نوبتی برای ثبت باقی نمانده است.')
+    const chosen = rows.filter(row => reviewed.has(row.day))
+    if (chosen.some(row => {
+      const previous = reviewed.get(row.day)!
+      return row.issue || !sameSpan(row.span, previous.span) || row.hasShift !== previous.hasShift
+    })) return { kind: 'changed', rows }
     const { payload, options } = store
     const series = randomUUID()
     const refs: Revision[] = []
     await inAbsenceSeriesMutation(options, async () => {
-      for (const { span } of eligible) {
+      for (const { span } of chosen) {
         const doc = await payload.create({ ...options, collection: 'staff-absences', data: {
           ...span, person: staff.id, series, reason, revision: 1, rejected: false, cancelled: false, seriesException: false,
         } })
         refs.push(refOf(doc))
       }
     })
-    return { kind: 'saved', refs }
+    return { kind: 'saved', refs, firstDay: chosen[0].day }
   })
 }
 

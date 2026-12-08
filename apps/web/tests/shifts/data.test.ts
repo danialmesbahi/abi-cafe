@@ -109,7 +109,8 @@ it('previews alternate-week overnight absences with exact Tehran dates and reche
   expect(changed).toMatchObject({ kind: 'changed', rows: [preview[0], preview[1], { ...preview[2], issue: 'absence' }] })
   expect((await shiftBoard(employee, first, 'day')).absences).toEqual([])
   if (changed.kind !== 'changed') throw Error('Expected changed preview')
-  const result = await saveAbsenceRepeat(employee, input, changed.rows)
+  await expect(saveAbsenceRepeat(employee, input, [changed.rows[2]])).rejects.toThrow()
+  const result = await saveAbsenceRepeat(employee, input, changed.rows.filter(row => !row.issue))
   if (result.kind !== 'saved') throw Error('Expected saved occurrences')
   expect(result.refs).toHaveLength(2)
   expect((await shiftBoard(employee, moveDay(first, 1), 'day')).absences).toMatchObject([
@@ -123,6 +124,44 @@ it('previews alternate-week overnight absences with exact Tehran dates and reche
   expect((await shiftBoard(employee, first, 'day')).absences).toEqual([])
   expect((await absenceRequests(planner, 'conflicts', 1, false)).rows.some(row => row.item.id === result.refs[1].id)).toBe(false)
   expect((await shiftBoard(employee, last, 'day')).absences).toMatchObject([{ reason: 'از قبل ثبت شده' }])
+})
+
+it('saves only reviewed recurring absence dates and undoes exactly that selection atomically', async () => {
+  const employee = await member('همکار با کلاس یک روز در میان')
+  const first = '2097-10-12', nextChosen = moveDay(first, 2), skipped = moveDay(first, 4), last = moveDay(first, 6)
+  const input: AbsenceRepeatInput = { span: span('09:00', '12:00', first), reason: 'کلاس یک روز در میان',
+    recurrence: { unit: 'day', interval: 2, until: last, weekdays: [] } }
+  const readDay = async (day: string) => (await shiftBoard(employee, day, 'day')).absences
+  const preview = await previewAbsenceRepeat(employee, input)
+  expect(preview.map(({ day }) => day)).toEqual([first, nextChosen, skipped, last])
+  const outsidePattern = moveDay(first, 1)
+  await expect(saveAbsenceRepeat(employee, input, [])).rejects.toThrow()
+  await expect(saveAbsenceRepeat(employee, input, [preview[1], preview[1]])).rejects.toThrow()
+  await expect(saveAbsenceRepeat(employee, input, [preview[1], { day: outsidePattern, span: span('09:00', '12:00', outsidePattern), hasShift: false }])).rejects.toThrow()
+
+  saved(await saveShift(planner, { personId: employee.id, segments: [span('10:00', '11:00', nextChosen)] }))
+  const changed = await saveAbsenceRepeat(employee, input, [preview[3], preview[1]])
+  expect(changed).toEqual({ kind: 'changed', rows: [preview[0], { ...preview[1], hasShift: true }, preview[2], preview[3]] })
+  expect(await Promise.all([first, nextChosen, skipped, last, outsidePattern].map(readDay))).toEqual([[], [], [], [], []])
+  if (changed.kind !== 'changed') throw Error('Expected changed preview')
+
+  const personal = saved(await saveAbsence(employee, { ...span('10:00', '11:00', skipped), reason: 'قرار ثبت‌شده در دستگاه دیگر' }))
+  const result = await saveAbsenceRepeat(employee, input, [changed.rows[3], changed.rows[1]])
+  if (result.kind !== 'saved') throw Error('Expected saved occurrences')
+  expect(result.firstDay).toBe(nextChosen)
+  expect(result.refs).toHaveLength(2)
+  const [firstRef, lastRef] = result.refs
+  expect(await Promise.all([first, nextChosen, skipped, last].map(readDay))).toMatchObject([
+    [],
+    [{ ...firstRef, ...span('09:00', '12:00', nextChosen), reason: input.reason }],
+    [personal],
+    [{ ...lastRef, ...span('09:00', '12:00', last), reason: input.reason }],
+  ])
+
+  await expect(undoAbsenceRepeat(employee, [firstRef, { ...lastRef, revision: lastRef.revision + 1 }])).rejects.toThrow()
+  expect(await Promise.all([nextChosen, last].map(readDay))).toMatchObject([[firstRef], [lastRef]])
+  expect(await undoAbsenceRepeat(employee, result.refs)).toBe(2)
+  expect(await Promise.all([first, nextChosen, skipped, last].map(readDay))).toMatchObject([[], [], [personal], []])
 })
 
 it('stops only selected future absence occurrences and retains reviewed fragments and single changes', async () => {

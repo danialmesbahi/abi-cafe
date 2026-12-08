@@ -18,7 +18,7 @@ import s from './absenceSeries.module.css'
 
 export type AbsenceRepeatCallbacks = {
   preview: (input: AbsenceRepeatInput) => Promise<{ ok: true; rows: AbsenceRepeatRow[] } | { ok: false; error: string }>
-  save: (input: AbsenceRepeatInput, expected: AbsenceRepeatRow[]) => Promise<{ ok: true; result: AbsenceRepeatResult } | { ok: false; error: string }>
+  save: (input: AbsenceRepeatInput, selection: AbsenceRepeatRow[]) => Promise<{ ok: true; result: AbsenceRepeatResult } | { ok: false; error: string }>
   onSaved: (refs: Revision[], firstDay: string) => void
 }
 
@@ -31,10 +31,11 @@ const patterns = [
 const patternOptions = [...patterns, { k: 'custom', label: 'فاصله دلخواه' }]
 const units = [{ k: 'day', label: 'روز' }, { k: 'week', label: 'هفته' }]
 
-function rowStatus(row: AbsenceRepeatRow) {
+function rowStatus(row: AbsenceRepeatRow, selected: boolean) {
   if (row.issue === 'absence') return 'تداخل با عدم حضور • ثبت نمی‌شود'
   if (row.issue === 'started') return 'زمان گذشته است • ثبت نمی‌شود'
-  return row.hasShift ? 'هم‌زمان با شیفت • قابل ثبت' : 'قابل ثبت'
+  if (row.hasShift) return selected ? 'هم‌زمان با شیفت • برای بررسی مدیر' : 'هم‌زمان با شیفت • کنار گذاشته شده'
+  return selected ? null : 'کنار گذاشته شده'
 }
 
 export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
@@ -48,6 +49,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
   const [until, setUntil] = useState(() => moveDay(first, 28))
   const [picker, setPicker] = useState(false)
   const [rows, setRows] = useState<AbsenceRepeatRow[] | null>(null)
+  const [picks, setPicks] = useState<Record<string, boolean>>({})
   const [onlyFlagged, setOnlyFlagged] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -70,11 +72,13 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
     }
   }, [days, end, first, interval, start, unit, until])
   const eligible = rows?.filter(row => !row.issue) ?? []
-  const shiftCount = eligible.filter(row => row.hasShift).length
+  const chosen = eligible.filter(row => picks[row.day] !== false)
+  const shiftCount = chosen.filter(row => row.hasShift).length
   const flagged = rows?.filter(row => row.issue || row.hasShift) ?? []
-  const canSubmit = !busy && (rows ? eligible.length > 0 : !ruleCheck.error)
-  const submitLabel = rows ? eligible.length ? 'ثبت ' + toFaDigits(eligible.length) + ' نوبت عدم حضور' : 'نوبتی برای ثبت نیست'
-    : 'پیش‌نمایش تکرار'
+  const canSubmit = !busy && (rows ? chosen.length > 0 : !ruleCheck.error)
+  const submitLabel = !rows ? 'پیش‌نمایش تکرار' : chosen.length
+    ? 'ثبت ' + toFaDigits(chosen.length) + ' نوبت عدم حضور'
+    : eligible.length ? 'نوبتی انتخاب نشده' : 'نوبتی برای ثبت نیست'
 
   useEffect(() => {
     if (rows || focusSettings.current) heading.current?.focus()
@@ -93,15 +97,20 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
         setOnlyFlagged(false)
         setRows(result.rows)
       } else {
-        const response = await callbacks.save(input, rows)
+        const response = await callbacks.save(input, chosen)
         if (!response.ok) return setError(response.error)
-        if (response.result.kind === 'saved') {
-          callbacks.onSaved(response.result.refs, eligible[0]?.day ?? first)
+        const result = response.result
+        if (result.kind === 'saved') {
+          callbacks.onSaved(result.refs, result.firstDay)
           return
         }
+        const reviewed = new Set(chosen.map(row => row.day))
+        setPicks(previous => ({ ...previous, ...Object.fromEntries(result.rows.map(row => [
+          row.day, !row.issue && reviewed.has(row.day),
+        ])) }))
         setOnlyFlagged(false)
-        setRows(response.result.rows)
-        setError('برنامه تغییر کرده است. پیش‌نمایش تازه را بررسی کن.')
+        setRows(result.rows)
+        setError('برنامه تغییر کرده است. ساعت‌ها و انتخاب‌ها را دوباره بررسی کن.')
       }
     } catch {
       setError('پاسخ نرسید. پیش از تلاش دوباره، برنامه را بررسی کن.')
@@ -163,7 +172,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
         </fieldset> : <section className={f.stack} aria-label="پیش‌نمایش نوبت‌ها">
           <div className={f.previewHead}>
             <h3 ref={heading} tabIndex={-1}>پیش‌نمایش نوبت‌ها</h3>
-            <p role="status">{eligible.length ? toFaDigits(eligible.length) + ' از ' + toFaDigits(rows.length) + ' نوبت قابل ثبت است.'
+            <p role="status">{eligible.length ? toFaDigits(chosen.length) + ' از ' + toFaDigits(eligible.length) + ' نوبت قابل ثبت انتخاب شده.'
               : 'نوبت قابل ثبت پیدا نشد. الگو یا بازه را تغییر بده.'}</p>
             {shiftCount > 0 && <p>{toFaDigits(shiftCount)} نوبت با شیفت هم‌زمان است و برای بررسی به مدیر نشان داده می‌شود.</p>}
           </div>
@@ -171,10 +180,22 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
             <button type="button" aria-pressed={!onlyFlagged} onClick={() => setOnlyFlagged(false)}>همه نوبت‌ها</button>
             <button type="button" aria-pressed={onlyFlagged} onClick={() => setOnlyFlagged(true)}>تداخل‌ها ({toFaDigits(flagged.length)})</button>
           </div>}
-          <ul className={s.rows} role="list">{(onlyFlagged ? flagged : rows).map(row => <li key={row.day} className={s.row}
-            data-warning={!!row.issue || row.hasShift}>
-            <strong>{absencePeriod(row.span)}</strong><span>{rowStatus(row)}</span>
-          </li>)}</ul>
+          <ul className={s.rows} role="list">{(onlyFlagged ? flagged : rows).map(row => {
+            const checked = !row.issue && picks[row.day] !== false
+            const status = rowStatus(row, checked)
+            return <li key={row.day} className={s.row + ' ' + s.pickRow} data-warning={!!row.issue || row.hasShift}>
+              <label>
+                <input type="checkbox" checked={checked} disabled={busy || !!row.issue}
+                  aria-describedby={status ? untilLabel + '-' + row.day : undefined}
+                  onChange={event => {
+                    const next = event.target.checked
+                    setPicks(previous => ({ ...previous, [row.day]: next }))
+                  }} />
+                <strong>{absencePeriod(row.span)}</strong>
+              </label>
+              {status && <span id={untilLabel + '-' + row.day}>{status}</span>}
+            </li>
+          })}</ul>
         </section>}
       </div>
     </ShiftSheet>

@@ -51,9 +51,9 @@ export async function previewAbsenceRepeatAction(input: AbsenceRepeatInput) {
   } catch (error) { return { ok: false as const, error: say(error) } }
 }
 
-export async function saveAbsenceRepeatAction(input: AbsenceRepeatInput, expected: AbsenceRepeatRow[]) {
+export async function saveAbsenceRepeatAction(input: AbsenceRepeatInput, selection: AbsenceRepeatRow[]) {
   try {
-    const result = await saveAbsenceRepeat(await actor(), input, expected)
+    const result = await saveAbsenceRepeat(await actor(), input, selection)
     if (result.kind === 'saved') refreshSchedule()
     return { ok: true as const, result }
   } catch (error) { return { ok: false as const, error: say(error) } }

@@ -7,6 +7,7 @@ import { toFaDigits } from '@/lib/persian'
 import { SHIFT_SEGMENTS_MAX, type Absence, type AbsenceDecisionScope, type Revision, type SeriesChange, type SeriesUndo,
   type Shift, type ShiftBoard, type ShiftResult } from '@/modules/shifts/contract'
 import type { AbsenceSeriesChange } from '@/modules/shifts/absenceSeriesContract'
+import type { CoverageBand } from '@/modules/shifts/coverage'
 import { absenceImpact } from '@/modules/shifts/absenceImpact'
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
@@ -39,6 +40,7 @@ import styles from './shifts.module.css'
 type Props = { initialEdit?: { kind: 'shift' | 'absence'; id: number }; board: ShiftBoard; day: string; today: string; initialFilter: number | null; initialRequestMinute?: number; readOnly: boolean }
 type Change = { draft: Draft; remove?: boolean }
 type RequestEditor = 'create' | { requestId: number; source: Absence | Shift }
+type CoverageReview = { band: CoverageBand; returnToPlan: () => void }
 const newPart = (kind: Kind, start: string): Draft => ({
   kind, segments: [{ start, end: stamp(start.slice(0, 10), offset(start.slice(0, 10), start) + 60) }], reason: '',
 })
@@ -72,6 +74,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const [day, setDay] = useState(anchor)
+  const [coverageReview, setCoverageReview] = useState<CoverageReview | null>(null)
   const [requestFocus, setRequestFocus] = useState(initialRequestMinute === undefined ? null
     : { day: anchor, minute: initialRequestMinute })
   const [selected, setSelected] = useState(0)
@@ -114,6 +117,10 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   }, [initialEdit, board, readOnly])
 
   const manage = !readOnly && board.canManage
+  const coverageBand = manage ? coverageReview?.band : undefined
+  const editorBoard = coverageBand
+    ? { ...board, people: board.people.filter(person => person.title?.trim() === coverageBand.role) }
+    : board
   const days = dayWindow(day)
   function href(date: string, id = filter, focusMinute?: number) {
     const query = new URLSearchParams({ day: date })
@@ -123,6 +130,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   }
   function selectDay(date: string) {
     setDay(date)
+    setCoverageReview(null)
     setRequestFocus(null)
     const url = new URL(window.location.href)
     if (url.searchParams.get('day') === date) return
@@ -146,7 +154,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     quickEntry.current = true
     const value = newPart(kind,start)
     if (to !== undefined) value.segments[0].end = stamp(targetDay,to)
-    open({ ...value, personId: kind === 'absence' ? board.meId : member ?? filter ?? undefined })
+    open({ ...value, personId: kind === 'absence' ? board.meId : member ?? (coverageBand ? undefined : filter ?? undefined) })
   }
   function edit(d: Draft | null) {
     if (lock.current) return
@@ -296,6 +304,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     if (requestEditor) {
       returnToRequests(toFaDigits(rows.length) + ' شیفت تکرارشونده ثبت شد.')
       router.refresh()
+    } else if (coverageBand && firstDay === day) {
+      router.refresh()
     } else if (board.days.includes(firstDay)) {
       if (selected !== filter) filterBy(selected)
       selectDay(firstDay)
@@ -382,6 +392,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         if (resumeRequests) {
           returnToRequests(message)
           router.refresh()
+        } else if (coverageBand && target === day) {
+          router.refresh()
         } else {
           if (filter !== null) filterBy(null)
           if (!board.days.includes(target)) router.push(href(target, null), { scroll: false })
@@ -414,7 +426,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         undo = { draft: { ...(prior ?? d), personId: prior?.personId ?? owner, copy: undefined, source: saved }, remove: !old }
       }
       const targetDay = d.segments[0].start.slice(0,10)
-      const navigateAfterSave = quickEntry.current && !resumeRequests && !old && !remove
+      const navigateAfterSave = quickEntry.current && !resumeRequests && !old && !remove && (!coverageBand || targetDay !== day)
       const jumpToDate = navigateAfterSave && !board.days.includes(targetDay)
       if (navigateAfterSave) {
         if (board.days.includes(targetDay)) {
@@ -480,6 +492,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   function viewRequestCalendar(personId: number, { day: date, minute }: RequestCalendarTarget) {
     const member = board.canManage ? personId : null
     closeRequests()
+    setCoverageReview(null)
     if (board.days.includes(date)) {
       setFilter(member)
       setDay(date)
@@ -487,7 +500,10 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       window.history.replaceState(null, '', href(date, member))
     } else router.push(href(date, member, minute), { scroll: false })
   }
-  const coverage = board.canManage ? <CoverageDesk key={day} day={day} readOnly={readOnly} /> : null
+  const coverage = board.canManage ? <CoverageDesk key={day} day={day} readOnly={readOnly} reviewing={!!coverageBand}
+    inspect={(band, returnToPlan) => {
+      if (manage) setCoverageReview({ band, returnToPlan })
+    }} /> : null
   const previousDay = <Link className={counter.cBtn} href={href(moveDay(day, -1))} scroll={false}
     aria-label="روز قبل" title="روز قبل"><ShiftChevron direction="previous" /></Link>
   const nextDay = <Link className={counter.cBtn} href={href(moveDay(day, 1))} scroll={false}
@@ -510,6 +526,10 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       {readOnly && <p role="status">برنامه فقط خواندنی است.</p>}
       <DayBook key={day} board={board} day={day} today={today} filter={filter} setFilter={filterBy}
         toolbar={toolbar} coverage={coverage} destination={destination} focus={requestFocus?.day === day ? requestFocus : undefined}
+        coverageBand={coverageBand} returnToCoverage={() => {
+          setCoverageReview(null)
+          coverageReview?.returnToPlan()
+        }}
         create={readOnly ? null : create}
         open={open} review={review} mayEditAbsence={eligible} copy={(source, part) => { open(source, part); startCopy('copy') }}
         repeatForOthers={repeatForOthers} manageSeries={setSeriesSource} manageAbsenceSeries={setAbsenceSeriesSource}
@@ -605,7 +625,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
               setSelected(0); setTool(null); edit(removeDraftPart(draft, selected))
             }}>حذف این پاره</button>}
           </section>}
-          {creating && <ShiftMembers board={board} ids={members} segments={draft.segments}
+          {creating && <ShiftMembers board={editorBoard} ids={members} segments={draft.segments}
             change={ids=>edit({...draft,memberIds:ids,personId:ids[0]})}/>}
           {invalidMembers && <p role="status" className={styles.hint}>
             {blocked && blocked.join('، ')} در این بازه در دسترس نیست. ساعت یا همکارها را تغییر بده، یا «تکرار شیفت» را برای بررسی تاریخ‌های دیگر بزن.

@@ -7,7 +7,7 @@ import { clock, dateLabel, spanLabel } from './timelineLogic'
 import s from './planningDesk.module.css'
 
 export function CoverageResults({ day, since, board, plan, bands, selected, readOnly, startsAtConfirmation, summaryRef,
-  updating, working, toggleProposal, toggleAll, editNeeds, refresh }: {
+  updating, working, toggleProposal, toggleAll, editNeeds, refresh, inspect }: {
   day: string
   since: string
   board: ShiftBoard
@@ -23,11 +23,13 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
   toggleAll: () => void
   editNeeds: () => void
   refresh: () => void
+  inspect: (band: CoverageBand) => void
 }) {
   const summaryId = useId()
   const { proposals, hasDayNeeds } = plan
   const ProposalRow = readOnly ? 'div' : 'label'
   const people = new Map(board.people.map(person => [person.id, person.name]))
+  const staffedRoles = new Set(board.people.map(person => person.title?.trim()))
   const roles = [...new Set(bands.map(band => band.role))]
   const shortages = bands.filter(band => band.missing)
   const needs = board.needs ?? []
@@ -105,6 +107,10 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
           {band.unavailable.length > 0 && <p className={s.muted}>عدم حضور ثبت‌شده •{' '}
             {band.unavailable.map((id, index) => <span key={id}>{index > 0 && '، '}<bdi>{people.get(id)}</bdi></span>)}
           </p>}
+          {band.missing > 0 && (staffedRoles.has(role)
+            ? !readOnly && <button type="button" className={c.cBtn + ' ' + s.inspectBand} disabled={working}
+              aria-description={role + '، ' + spanLabel(band)} onClick={() => inspect(band)}>دیدن بازه در تقویم</button>
+            : <p className={s.muted}>برای این نقش همکار ثبت نشده است.</p>)}
         </article>)}
       </section>)}
     </section>}

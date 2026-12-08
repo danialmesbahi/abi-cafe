@@ -128,6 +128,7 @@ label.proposal { cursor: pointer; }
 .coverageBand[data-coverage='missing'] strong { color: var(--lit-saffron); }
 .coverageBand[data-coverage='suggested'] strong { color: var(--lit-sky); }
 .coverageBand[data-coverage='covered'] strong { color: var(--ok-lit); }
+.inspectBand { justify-self: start; min-block-size: 44px; }
 .bandCounts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

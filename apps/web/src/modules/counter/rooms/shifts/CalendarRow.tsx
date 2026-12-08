@@ -33,9 +33,10 @@ type Props = {
   endMove: () => void
   onLeave: () => void
   target: { start:number; end:number } | null
+  coverageRange?: { start:number; end:number } | null
 }
 
-export function CalendarRow({ member, date, entries, manage, now, minStart, pick, actionsId, activeBar, selectBar, barActions, keyboardHintId, adjustment, changeAdjustment, canAdjust, confirmAdjustment, beginMove, moving, onMove, endMove, onLeave, target }: Props) {
+export function CalendarRow({ member, date, entries, manage, now, minStart, pick, actionsId, activeBar, selectBar, barActions, keyboardHintId, adjustment, changeAdjustment, canAdjust, confirmAdjustment, beginMove, moving, onMove, endMove, onLeave, target, coverageRange }: Props) {
   const track = useRef<HTMLDivElement>(null)
   const surface = useRef<HTMLButtonElement>(null)
   const [cursor, setCursor] = useState<number | null>(null)
@@ -116,11 +117,13 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
   const preview = target ? [target.start,target.end] : selection
   const changedStart = adjustment ? clamp(offset(date, adjustment.span.start), 0, 1440) : 0
   const changedEnd = adjustment ? clamp(offset(date, adjustment.span.end), 0, 1440) : 0
-  const keyboardStart = Math.max(480, minStart)
+  const keyboardStart = Math.max(coverageRange?.start ?? 480, minStart)
   return <div ref={track} className={s.track}
     onDragLeave={e => { if (moving() && !(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) onLeave() }}
     onDragOver={e => { if (moving()) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; onMove(slot(e.clientX),false) } }}
     onDrop={e => { if (moving()) { e.preventDefault(); onMove(slot(e.clientX),true) } }} data-agenda-day={date} data-calendar-member={member}>
+    {coverageRange && <span aria-hidden="true" className={s.coverageRange}
+      style={{insetInlineStart:coverageRange.start/14.4+'%',inlineSize:(coverageRange.end-coverageRange.start)/14.4+'%'}} />}
     {pick && <button ref={surface} type="button" className={s.surface} aria-label={command + (member ? ' برای '+member : '') + ' در ' + dateLabel(date)}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return
@@ -161,7 +164,10 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
       }}
       onClick={e => {
         // Opening on pointerup lets a touch's following native click land inside the new dialog.
-        const limits = e.detail === 0 ? range(keyboardStart,keyboardStart) : pendingRange.current
+        const keyboardRange: [number, number] = coverageRange
+          ? [coverageRange.start, coverageRange.end]
+          : range(keyboardStart, keyboardStart)
+        const limits = e.detail === 0 ? keyboardRange : pendingRange.current
         pendingRange.current = null
         if (limits) pick(...limits)
       }} />}

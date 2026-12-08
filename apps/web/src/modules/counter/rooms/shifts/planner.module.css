@@ -39,6 +39,25 @@
   padding:.6rem 1rem;
 }
 .controls > * { max-inline-size:100%; }
+.coverageReview {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.5rem .85rem;
+  margin:.15rem 1rem .55rem;
+  padding:.55rem .65rem;
+  border:1px solid var(--c-line);
+  border-inline-start:3px solid var(--lit-saffron);
+  border-radius:12px;
+  background:var(--c-item);
+  overflow-wrap:anywhere;
+}
+.coverageReview h3 { margin:0; font-size:.95rem; }
+.coverageReview h3:focus-visible { outline:2px solid var(--lit-sky); outline-offset:3px; }
+.coverageReview p { margin:.15rem 0 0; color:var(--c-label); font-size:.83rem; }
+.coverageActions { display:flex; flex-wrap:wrap; gap:.35rem; }
+.coverageActions button { min-block-size:44px; white-space:normal; }
 .decisions {
   margin:.15rem 1rem .5rem;
   padding:0;
@@ -202,6 +221,14 @@
   background-size:calc(100% / 24) 100%;
 }
 .resourceRow:nth-child(odd) .track { background-color:var(--night); }
+.coverageRange {
+  position:absolute;
+  inset-block:0;
+  box-sizing:border-box;
+  border-inline:1px dashed var(--lit-saffron);
+  background:color-mix(in srgb,var(--lit-saffron) 15%,transparent);
+  pointer-events:none;
+}
 .surface,.event,.textButton { border:0; font:inherit; cursor:pointer; }
 .surface {
   position:absolute;

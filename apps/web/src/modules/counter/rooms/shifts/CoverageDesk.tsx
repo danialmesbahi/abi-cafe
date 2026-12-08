@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
-import { coveragePlan, selectedCoverage, type Assignment, type Need } from '@/modules/shifts/coverage'
+import { coveragePlan, selectedCoverage, type Assignment, type CoverageBand, type Need } from '@/modules/shifts/coverage'
 import type { CreatedShift } from '@/modules/shifts/write'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
@@ -23,7 +23,12 @@ function proposalKey({ personId, role, start, end }: Assignment) {
   return JSON.stringify([personId, role, start, end])
 }
 
-export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean }) {
+export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
+  day: string
+  readOnly: boolean
+  reviewing: boolean
+  inspect: (band: CoverageBand, returnToPlan: () => void) => void
+}) {
   const router = useRouter()
   const formId = useId()
   const roleHintId = formId + '-role'
@@ -255,7 +260,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   </div> : mainAction
 
   return <>
-    <button type="button" className={c.cBtn} onClick={start}>پیشنهاد چیدمان</button>
+    {!reviewing && <button type="button" className={c.cBtn} onClick={start}>پیشنهاد چیدمان</button>}
     {open && createPortal(<ShiftSheet open onClose={() => {
       if (busy) return
       readId.current++
@@ -370,7 +375,14 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
           board={snapshot.board} plan={plan} bands={bands} selected={selected} readOnly={readOnly} startsAtConfirmation={startsAtConfirmation}
           summaryRef={planTitle} updating={reading} working={reading || busy}
           toggleProposal={toggleProposal} toggleAll={() => setSelectedKeys(new Set(selectionComplete ? [] : keys))}
-          editNeeds={() => setTab('needs')} refresh={() => void refreshPlan()} />}
+          editNeeds={() => setTab('needs')} refresh={() => void refreshPlan()}
+          inspect={band => {
+            setOpen(false)
+            inspect(band, () => {
+              setOpen(true)
+              void refreshPlan()
+            })
+          }} />}
       </div>
     </ShiftSheet>, document.body)}
   </>

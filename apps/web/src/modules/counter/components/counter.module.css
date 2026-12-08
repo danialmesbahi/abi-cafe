@@ -271,6 +271,9 @@
   border-radius: 12px;
   box-shadow: inset 0 0 0 1px var(--c-line);
 }
+.shell:has([data-task-title]:focus) .quick {
+  visibility: hidden;
+}
 .quick:active {
   transform: scale(0.94);
 }
@@ -1220,6 +1223,15 @@
 @media (min-width: 560px) {
   .banner {
     aspect-ratio: 16 / 8;
+  }
+}
+@media (max-width: 559px) {
+  .banner[data-work] {
+    aspect-ratio: 16 / 9.9;
+    max-block-size: min(240px, 36dvh);
+  }
+  .banner[data-work] .bannerText {
+    padding-block: 48px 12px;
   }
 }
 /* the drawing in its own 16:9 box, covering the banner; details are placed in % of the drawing */

@@ -1,6 +1,7 @@
 import * as migration_20261205_010000_v42_cashier_coverage from './20261205_010000_v42_cashier_coverage';
 import * as migration_20261205_000000_v41_staff_attendance from './20261205_000000_v41_staff_attendance';
 import * as migration_20261203_141509_v40_staff_shifts from './20261203_141509_v40_staff_shifts';
+import * as migration_20261202_123000_v39_competitive_tasks from './20261202_123000_v39_competitive_tasks';
 import * as migration_20260929_223055_initial from './20260929_223055_initial';
 import * as migration_20260930_015645_v2_music from './20260930_015645_v2_music';
 import * as migration_20260930_022547_v2_menu_taste from './20260930_022547_v2_menu_taste';
@@ -219,6 +220,7 @@ export const migrations = [
     down: migration_20261110_105248_v38_tax_percent.down,
     name: '20261110_105248_v38_tax_percent',
   },
+  { up: migration_20261202_123000_v39_competitive_tasks.up, down: migration_20261202_123000_v39_competitive_tasks.down, name: '20261202_123000_v39_competitive_tasks' },
   { up: migration_20261203_141509_v40_staff_shifts.up, down: migration_20261203_141509_v40_staff_shifts.down, name: '20261203_141509_v40_staff_shifts' },
   { up: migration_20261205_000000_v41_staff_attendance.up, down: migration_20261205_000000_v41_staff_attendance.down, name: '20261205_000000_v41_staff_attendance' },
   { up: migration_20261205_010000_v42_cashier_coverage.up, down: migration_20261205_010000_v42_cashier_coverage.down, name: '20261205_010000_v42_cashier_coverage' },

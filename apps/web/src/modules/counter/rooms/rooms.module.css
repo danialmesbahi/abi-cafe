@@ -579,6 +579,8 @@
   flex: 1;
 }
 .undo {
+  min-block-size: 44px;
+  min-inline-size: 44px;
   border: 0;
   background: none;
   color: var(--abi-700);

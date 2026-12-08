@@ -644,6 +644,13 @@ Four materials, each with one job and one share of a screen:
   then the section's mark on a 40px tile of its ink, its name in Vazirmatn (about 1.2rem, 800,
   no display face) and one quiet line under it, at most two lines; the room's own keys sit at
   the end. No big titles: the room's own world starts right under it.
+- **«کارها و یادداشت‌ها» and «برای تو»**: the room opens on the task board. The composer is a
+  night sheet with a persistent send key and keyboard-accessible choice groups. Before sending,
+  the recipient preview shows the exact people in the assignment. Recipient progress, advanced
+  filters and ranking open when needed. The board wraps long titles and keeps controls at least
+  44px wide. Employees can read or select a card's text and use a separate button to respond. Race
+  results appear after the server confirms them. An individual completion leaves an undo action
+  and returns focus to the completion key when reopened.
 - **«نظرسنجی‌ها»** (`rooms/surveys/SurveyDesk.tsx`): laid out like «امروز», with nothing of its own
   but the counter's: a side that stays put (the search field, four status keys with counts, the list
   as the side panel's rows with a status dot in the runner's teal, the count of answers and this

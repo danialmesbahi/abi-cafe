@@ -1,0 +1,415 @@
+import { devices, expect, test, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { join } from 'node:path'
+
+async function login(page: Page, username: string) {
+  await page.goto('/counter/login', { waitUntil: 'networkidle' })
+  await page.getByLabel('نام کاربری').fill(username)
+  await page.getByLabel('رمز', { exact: true }).fill(process.env.ABI_TASK_QA_PASSWORD!)
+  await page.getByRole('button', { name: 'ورود', exact: true }).click()
+  await expect(page).toHaveURL(/\/counter\/?$/)
+}
+
+async function managerBoard(page: Page) {
+  await login(page, 'task-manager')
+  await page.goto('/counter/tasks', { waitUntil: 'networkidle' })
+}
+
+async function openComposer(page: Page) {
+  await page.getByRole('button', { name: 'کار یا یادداشت تازه', exact: true }).click()
+  return page.getByRole('form', { name: 'نوشتن کار یا یادداشت' })
+}
+
+function cardOptions(card: ReturnType<Page['getByRole']>) {
+  return card.locator('summary[aria-label^="گزینه‌های"]')
+}
+
+async function recordScreen(page: Page, name: string) {
+  if (process.env.E2E_SHOTS) {
+    await page.screenshot({
+      path: join(process.env.E2E_SHOTS, name),
+      style: 'nextjs-portal { display: none !important; }',
+    })
+  }
+}
+
+async function expectScore(page: Page, points: string, completed: string) {
+  const card = page.getByRole('region', { name: 'امتیاز کارهای من' })
+  await expect(card.locator('strong')).toHaveText([points + 'امتیاز', points, completed])
+}
+
+async function expectEmployeeA11y(page: Page, selector: string) {
+  const { violations } = await new AxeBuilder({ page: page as never }).include(selector)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+}
+
+test('two mobile employees see a pending claim, one confirmed winner, and the corresponding score history', async ({ page, browser, baseURL }) => {
+  const text = 'بازبینی آسیاب آزمون'
+  const other = await browser.newPage({ ...devices['iPhone 14'], baseURL, locale: 'fa-IR' })
+  let releaseClaim!: () => void
+  const claimMayContinue = new Promise<void>((resolve) => { releaseClaim = resolve })
+  let claimHeld!: () => void
+  const claimIsHeld = new Promise<void>((resolve) => { claimHeld = resolve })
+  try {
+    await Promise.all([login(page, 'task-first'), login(other, 'task-second')])
+    const open = { name: `ثبت انجام رقابت «${text}»`, exact: true }
+    await expect(other.getByRole('button', open)).toBeEnabled()
+
+    // Reading or tapping the title does not start the race.
+    await other.getByRole('heading', { name: text, exact: true }).tap()
+    await expect(other.getByRole('button', open)).toBeEnabled()
+    await recordScreen(other, '04-employee-open.png')
+    await expectEmployeeA11y(page, '[aria-labelledby="for-you"]')
+
+    await other.route('**/counter', async (route) => {
+      const request = route.request()
+      if (request.method() === 'POST' && request.headers()['next-action'] &&
+          /^\[\d+,true,"once"\]$/.test(request.postData() ?? '')) {
+        claimHeld()
+        await claimMayContinue
+      }
+      await route.continue()
+    })
+    await other.getByRole('button', open).click()
+    await claimIsHeld
+    const pending = other.getByRole('button', { name: `در حال ثبت… «${text}»`, exact: true })
+    await expect(pending).toBeDisabled()
+    await expect(pending).toHaveText('در حال ثبت…')
+    await expect(other.getByText('برنده شدی', { exact: true })).toHaveCount(0)
+    await recordScreen(other, 'employee-race-pending.png')
+
+    await page.getByRole('button', open).click()
+    await expect(page.getByRole('status').filter({ hasText: '۱۷ امتیاز' })).toBeVisible()
+    const ownResult = page.getByRole('region', { name: /نتیجه رقابت‌ها/ })
+    await expect(ownResult.getByText('برنده شدی', { exact: true })).toBeVisible()
+    await expect(ownResult.getByRole('button', open)).toHaveCount(0)
+    releaseClaim()
+    // The other employee sees the confirmed result without reloading the page themselves.
+    const otherResult = other.getByRole('region', { name: /نتیجه رقابت‌ها/ })
+    await expect(otherResult.getByText('برنده: باران آزمون', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await expect(otherResult.getByRole('button', open)).toHaveCount(0)
+    await recordScreen(other, 'employee-race-result.png')
+    await Promise.all([
+      page.getByRole('link', { name: 'امتیازها و سابقه', exact: true }).click(),
+      other.goto('/counter/me'),
+    ])
+    await expectScore(page, '۱۷', '۱')
+    await expectScore(other, '۰', '۰')
+    await page.getByText('آخرین کارهای انجام‌شده', { exact: true }).click()
+    const award = page.getByRole('listitem').filter({ hasText: text })
+    await expect(award).toContainText('۱۷ امتیاز')
+    await expect(award).toContainText('رقابتی')
+    await expect(other.getByText('آخرین کارهای انجام‌شده', { exact: true })).toHaveCount(0)
+    await expectEmployeeA11y(page, '[aria-labelledby="me-score"]')
+    await recordScreen(page, '05-employee-score.png')
+    const manager = await browser.newPage({ ...devices['iPhone 14'], baseURL, locale: 'fa-IR' })
+    try {
+      await login(manager, 'task-manager')
+      await manager.goto('/counter/tasks')
+      const ranking = manager.getByRole('region', { name: /رتبه‌بندی ماه/ })
+      await ranking.getByRole('button', { name: 'نمایش جدول', exact: true }).click()
+      await expect(ranking.getByRole('button', { name: /رتبه ۱، باران آزمون، ۱۷ امتیاز، ۱ کار/ })).toBeVisible()
+      await expect(ranking.getByRole('button', { name: /رتبه ۲ مساوی، پریا آزمون، ۰ امتیاز، ۰ کار/ })).toBeVisible()
+    } finally { await manager.close() }
+  } finally {
+    releaseClaim()
+    await other.close()
+  }
+})
+
+test('a nonrecipient sees no race on their home page', async ({ page }) => {
+  await login(page, 'task-evening')
+  await expect(page.getByRole('link', { name: /من، شبنم آزمون/ })).toBeVisible()
+  await expect(page.getByText('بازبینی آسیاب آزمون', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'برای تو', exact: true })).toContainText('فعلا کار باز یا یادداشت تازه‌ای نداری.')
+})
+
+test('the manager receives a view only after the employee can see the task title', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 580 })
+  const recordedViews = new Set<string>()
+  page.on('request', (request) => {
+    if (!request.headers()['next-action'] || !request.postData()?.startsWith('[[')) return
+    const [entries] = request.postDataJSON() as [{ id: number; occurrence: string }[]]
+    if (Array.isArray(entries)) {
+      for (const entry of entries) {
+        if (typeof entry?.id === 'number' && typeof entry.occurrence === 'string') {
+          recordedViews.add(`${entry.id}:${entry.occurrence}`)
+        }
+      }
+    }
+  })
+  await login(page, 'task-register')
+  const board = page.getByRole('region', { name: 'برای تو', exact: true })
+  const first = board.getByRole('heading', { name: 'کنترل رسید آزمون', exact: true })
+  const below = board.getByRole('heading', { name: 'W'.repeat(72), exact: true })
+  const firstKey = (await first.getAttribute('data-task-seen'))!
+  const belowKey = (await below.getAttribute('data-task-seen'))!
+
+  await first.scrollIntoViewIfNeeded()
+  expect(await below.evaluate((title) => title.getBoundingClientRect().top >= innerHeight)).toBe(true)
+  await expect.poll(() => recordedViews.has(firstKey)).toBe(true)
+  expect(recordedViews.has(belowKey)).toBe(false)
+
+  await below.scrollIntoViewIfNeeded()
+  await expect.poll(() => recordedViews.has(belowKey)).toBe(true)
+})
+
+test('a manager assigns by role and shift and sees the explicit roster after reload', async ({ page }) => {
+  await managerBoard(page)
+  await recordScreen(page, '01-board.png')
+  const form = await openComposer(page)
+  const title = 'کنترل فیلتر شیفت صبح'
+  await form.getByText('انتخاب گروهی بر اساس نقش و شیفت', { exact: true }).click()
+  const role = form.getByRole('group', { name: /بر اساس نقش/ }).getByRole('button', { name: /باریستا/ })
+  await role.click()
+  await expect(role).toHaveAttribute('aria-pressed', 'true')
+  const taskText = form.getByRole('textbox', { name: 'کار', exact: true })
+  await taskText.fill(title)
+  const race = form.getByRole('radio', { name: /رقابتی/ })
+  await race.click()
+  await expect(race).toBeChecked()
+  await expect(taskText).toHaveValue(title)
+  await form.getByRole('group', { name: /بر اساس شیفت/ }).getByRole('button', { name: /صبح/ }).click()
+  await recordScreen(page, '02-compose.png')
+  await page.getByRole('dialog', { name: 'کار یا یادداشت تازه' }).getByRole('button', { name: /بفرست.*۲ نفر/ }).click()
+  await expect(page.getByText(title, { exact: true })).toBeVisible()
+  await page.reload()
+  const card = page.locator('li').filter({ has: page.getByText(title, { exact: true }) }).first()
+  await card.getByText(/وضعیت گیرندگان/).click()
+  await expect(card).toContainText('باران آزمون')
+  await expect(card).toContainText('پریا آزمون')
+  await expect(card).not.toContainText('شبنم آزمون')
+  await expect(card).not.toContainText('امید آزمون')
+  await expect(page.getByRole('heading', { name: /رتبه‌بندی ماه/ })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('the manager can tap a shift on mobile and clear the last assignment', async ({ page }) => {
+  await managerBoard(page)
+  const trigger = page.getByRole('button', { name: 'برچسب شیفت‌ها', exact: true })
+  const shifts = page.getByRole('group', { name: 'شیفت‌های شبنم آزمون', exact: true })
+  const evening = shifts.getByRole('button', { name: 'عصر', exact: true })
+
+  await trigger.click()
+  await expect(evening).toHaveAttribute('aria-pressed', 'true')
+  await evening.click()
+  await expect(page.getByRole('status').filter({ hasText: 'برداشته شد' })).toBeVisible()
+  await page.reload()
+  await trigger.click()
+  await expect(shifts).toBeVisible()
+  await expect(shifts.locator('[aria-pressed="true"]')).toHaveCount(0)
+})
+
+test('manager can exclude one person from the team and keep the verified recipient list', async ({ page }) => {
+  await managerBoard(page)
+  const form = await openComposer(page)
+  const title = 'مرور برنامه تحویل صندوق'
+  await form.getByRole('textbox', { name: 'کار', exact: true }).fill(title)
+  const roster = form.getByRole('group', { name: 'برای چه کسی' })
+  await roster.getByRole('button', { name: 'همه', exact: true }).click()
+  const excluded = roster.getByRole('button', { name: 'امید آزمون', exact: true })
+  await expect(excluded).toHaveAttribute('aria-pressed', 'true')
+  await excluded.click()
+  await expect(excluded).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('dialog', { name: 'کار یا یادداشت تازه' }).getByRole('button', { name: /بفرست برای ۳ نفر/ }).click()
+  const card = page.getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) })
+  await expect(card).toBeVisible()
+  await page.reload({ waitUntil: 'networkidle' })
+  await card.getByText(/وضعیت گیرندگان/).click()
+  for (const name of ['باران آزمون', 'پریا آزمون', 'شبنم آزمون']) await expect(card).toContainText(name)
+  await expect(card).not.toContainText('امید آزمون')
+})
+
+test('manager cards wrap identifiers and all board filters remain reachable at 320px', async ({ page }) => {
+  await managerBoard(page)
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 640 })
+    for (const length of [72, 120]) {
+      const identifier = 'W'.repeat(length)
+      const title = page.getByText(identifier, { exact: true })
+      const card = page.getByRole('listitem').filter({ has: title })
+      const options = cardOptions(card)
+      await expect(options).toBeVisible()
+      const box = (await card.boundingBox())!
+      const button = (await options.boundingBox())!
+      expect(button.x).toBeGreaterThanOrEqual(box.x)
+      expect(button.x + button.width).toBeLessThanOrEqual(box.x + box.width)
+      expect(await title.evaluate(el => el.clientHeight > parseFloat(getComputedStyle(el).lineHeight)
+        && el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+
+  await page.setViewportSize({ width: 320, height: 640 })
+  const form = await openComposer(page)
+  const title = form.getByRole('textbox', { name: 'کار', exact: true })
+  const sections = page.getByRole('button', { name: 'بخش‌ها', exact: true })
+  await title.focus()
+  await expect(title).toBeFocused()
+  await expect(sections).toBeHidden()
+  await page.getByRole('dialog').getByRole('button', { name: 'بستن', exact: true }).click()
+  await expect(sections).toBeVisible()
+
+  const filters = page.getByRole('region', { name: 'جستجو و فیلتر کارها' })
+  await filters.getByText('فیلتر بیشتر', { exact: true }).click()
+  for (const chip of await filters.getByRole('group').getByRole('button').all()) {
+    const box = (await chip.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  }
+  const type = filters.getByRole('group', { name: 'فیلتر نوع' })
+  const last = type.getByRole('button').last()
+  await last.click()
+  await expect(last).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('manager fixes wording and restores an archived assignment after reload', async ({ page }) => {
+  await managerBoard(page)
+  const title = 'کنترل رسید آزمون'
+  const edited = 'بازبینی نسخه تازه رسید'
+  const card = (name: string) => page.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) })
+  await cardOptions(card(title)).click()
+  await card(title).getByRole('button', { name: 'ویرایش متن' }).click()
+  const editor = page.getByRole('dialog', { name: 'ویرایش متن' })
+  await editor.getByRole('textbox', { name: 'عنوان' }).fill(edited)
+  await editor.getByRole('textbox', { name: 'توضیح' }).fill('رسید را با تراکنش صندوق تطبیق بده.')
+  await editor.getByRole('button', { name: 'ذخیره متن' }).click()
+  await expect(card(edited)).toBeVisible()
+  await cardOptions(card(edited)).click()
+  await card(edited).getByRole('button', { name: /^برداشتن|^بایگانی/ }).click()
+  await expect(card(edited)).toHaveCount(0)
+
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: /^بایگانی/ }).click()
+  await expect(card(edited)).toBeVisible()
+  await recordScreen(page, '03-archive.png')
+  await cardOptions(card(edited)).click()
+  await card(edited).getByRole('button', { name: /^بازگرداندن/ }).click()
+  await expect(card(edited)).toHaveCount(0)
+  await page.reload({ waitUntil: 'networkidle' })
+  await expect(card(edited)).toBeVisible()
+  await cardOptions(card(edited)).click()
+  await card(edited).getByRole('button', { name: 'ویرایش متن' }).click()
+  await page.getByRole('dialog', { name: 'ویرایش متن' }).getByRole('textbox', { name: 'عنوان' }).fill(title)
+  await page.getByRole('button', { name: 'ذخیره متن' }).click()
+  await expect(card(title)).toBeVisible()
+})
+
+test('manager can inspect a previous day and copy an assignment without sending it', async ({ page }) => {
+  await managerBoard(page)
+  await page.getByRole('button', { name: 'روز قبل', exact: true }).click()
+  await expect(page).toHaveURL(/\/counter\/tasks\?day=\d{4}-\d{2}-\d{2}$/)
+  await expect(page.getByRole('heading', { name: 'گزارش کارهای روز' })).toBeVisible()
+  await page.getByRole('button', { name: 'بازگشت به امروز' }).click()
+  await expect(page).toHaveURL(/\/counter\/tasks$/)
+
+  const title = 'کنترل رسید آزمون'
+  const card = page.getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) })
+  await cardOptions(card).click()
+  await card.getByRole('button', { name: 'ساخت از روی این' }).click()
+  const dialog = page.getByRole('dialog', { name: 'کار یا یادداشت تازه' })
+  await expect(dialog.getByRole('textbox', { name: 'کار', exact: true })).toHaveValue(title)
+  await dialog.getByRole('button', { name: 'بستن', exact: true }).click()
+  await expect(card).toHaveCount(1)
+})
+
+test('manager can undo removal of a 120-character identifier from the receipt', async ({ page }) => {
+  await managerBoard(page)
+  const title = 'W'.repeat(120)
+  const card = page.getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) })
+  const remove = card.getByRole('button', { name: 'برداشتن «' + title + '»', exact: true })
+  const receipt = page.getByRole('status').filter({ hasText: title })
+  const message = receipt.getByText('«' + title + '» برداشته شد.', { exact: true })
+  const undo = receipt.getByRole('button', { name: 'برگردون' })
+
+  for (const width of [320, 1280]) {
+    await test.step(`tap undo at ${width}px and verify the restored task after reload`, async () => {
+      await page.setViewportSize({ width, height: 640 })
+      await cardOptions(card).tap()
+      await remove.tap()
+      await expect(card).toHaveCount(0)
+      await expect(message).toBeVisible()
+      const bounds = (await receipt.boundingBox())!
+      for (const element of [message, undo]) {
+        const box = (await element.boundingBox())!
+        expect(box.x).toBeGreaterThanOrEqual(Math.max(0, bounds.x))
+        expect(box.x + box.width).toBeLessThanOrEqual(Math.min(width, bounds.x + bounds.width))
+        expect(box.y).toBeGreaterThanOrEqual(Math.max(0, bounds.y))
+        expect(box.y + box.height).toBeLessThanOrEqual(Math.min(640, bounds.y + bounds.height))
+      }
+      expect(await message.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      const target = (await undo.boundingBox())!
+      expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44)
+
+      const saved = page.waitForResponse(response =>
+        response.url().endsWith('/counter/tasks') && Boolean(response.request().headers()['next-action']),
+      )
+      await undo.tap()
+      expect((await saved).ok()).toBe(true)
+      await expect(receipt).toHaveCount(0)
+      await expect(card).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await page.reload()
+      await expect(card).toBeVisible()
+    })
+  }
+})
+
+test('each RTL choice group takes one tab stop and arrow keys update the checked option', async ({ page }) => {
+  await managerBoard(page)
+  const form = await openComposer(page)
+  await form.getByText('تنظیم امتیاز و تکرار', { exact: true }).click()
+  for (const name of ['نوع', 'شیوه انجام', 'تکرار']) {
+    const group = page.getByRole('radiogroup', { name, exact: true })
+    const first = group.getByRole('radio').first()
+    const second = group.getByRole('radio').last()
+    await first.focus()
+    await first.press('ArrowLeft')
+    await expect(second).toBeFocused()
+    await expect(second).toBeChecked()
+    await second.press('ArrowRight')
+    await expect(first).toBeChecked()
+    await first.press('ArrowUp')
+    await expect(second).toBeChecked()
+    await second.press('ArrowDown')
+    await expect(first).toBeFocused()
+    await expect(first).toBeChecked()
+    await first.press('Tab')
+    expect(await group.evaluate(el => el.contains(document.activeElement))).toBe(false)
+    await page.keyboard.press('Shift+Tab')
+    await expect(first).toBeFocused()
+  }
+})
+
+test('undo from the done list and points receipt confirms reopening and restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await login(page, 'task-register')
+  const section = page.getByRole('region', { name: 'برای تو' })
+  const title = 'کنترل رسید آزمون'
+  const action = section.getByRole('button', { name: 'ثبت انجام کار «' + title + '»' })
+  const status = section.getByRole('status')
+  const activity = section.getByRole('button', { name: /^فعالیت امروز/ })
+  for (const source of ['list', 'receipt']) {
+    await action.press('Enter')
+    await expect(status).toContainText('۳ امتیاز گرفتی')
+    await expect(section.getByRole('region', { name: /^کارهای باز/ }).getByRole('button').first()).toBeFocused()
+    const undo = status.getByRole('button', { name: 'برگردون' })
+    const box = (await undo.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+    if (source === 'list') {
+      await activity.click()
+      const completed = section.getByRole('button', { name: 'برگرداندن «' + title + '»' })
+      await expect(completed).toHaveText('برگرداندن')
+      await expect(completed.locator('..')).toContainText('انجام شد')
+      await completed.press('Enter')
+    } else {
+      await undo.press('Enter')
+    }
+    await expect(status).toBeVisible()
+    await expect(status).toContainText('کار به فهرست کارهای باز برگشت.')
+    await expect(action).toBeFocused()
+    await expect(activity).toHaveCount(0)
+  }
+  await page.reload()
+  await expect(action).toBeEnabled()
+})

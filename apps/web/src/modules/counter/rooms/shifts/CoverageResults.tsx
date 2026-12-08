@@ -1,27 +1,32 @@
 import { useId, type Ref } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard } from '@/modules/shifts/contract'
-import type { coveragePlan } from '@/modules/shifts/coverage'
+import type { coveragePlan, CoverageBand } from '@/modules/shifts/coverage'
 import c from '../../components/counter.module.css'
 import { clock, dateLabel, spanLabel } from './timelineLogic'
 import s from './planningDesk.module.css'
 
-export function CoverageResults({ day, since, board, plan, readOnly, startsAtConfirmation, summaryRef,
-  updating, working, editNeeds, refresh }: {
+export function CoverageResults({ day, since, board, plan, bands, selected, readOnly, startsAtConfirmation, summaryRef,
+  updating, working, toggleProposal, toggleAll, editNeeds, refresh }: {
   day: string
   since: string
   board: ShiftBoard
   plan: ReturnType<typeof coveragePlan>
+  bands: CoverageBand[]
+  selected: number[]
   readOnly: boolean
   startsAtConfirmation: boolean
   summaryRef: Ref<HTMLHeadingElement>
   updating: boolean
   working: boolean
+  toggleProposal: (index: number) => void
+  toggleAll: () => void
   editNeeds: () => void
   refresh: () => void
 }) {
   const summaryId = useId()
-  const { bands, proposals, hasDayNeeds } = plan
+  const { proposals, hasDayNeeds } = plan
+  const ProposalRow = readOnly ? 'div' : 'label'
   const people = new Map(board.people.map(person => [person.id, person.name]))
   const roles = [...new Set(bands.map(band => band.role))]
   const shortages = bands.filter(band => band.missing)
@@ -33,16 +38,16 @@ export function CoverageResults({ day, since, board, plan, readOnly, startsAtCon
     : day < since.slice(0, 10) ? 'این روز گذشته است.'
     : !hasDayNeeds ? 'برای این روز نیروی لازم تعریف نشده است.'
     : !bands.length ? 'بازه‌های موردنیاز این روز به پایان رسیده‌اند.'
-    : shortages.length ? toFaDigits(shortages.length) + (proposals.length
-      ? ' بازه پس از ثبت پیشنهادها کمبود نیرو دارد.'
+    : shortages.length ? toFaDigits(shortages.length) + (selected.length
+      ? ' بازه پس از ثبت شیفت‌های انتخاب‌شده کمبود نیرو دارد.'
       : ' بازه کمبود نیرو دارد.')
-    : proposals.length ? 'با ثبت این پیشنهادها، نیروی لازم این بازه‌ها کامل می‌شود.'
+    : selected.length ? 'با ثبت شیفت‌های انتخاب‌شده، نیروی لازم این بازه‌ها کامل می‌شود.'
     : 'شیفت‌های ثبت‌شده نیروی لازم این بازه‌ها را پوشش می‌دهند.'
 
   return <>
     <header className={s.planHead} aria-busy={updating}>
       <h3 ref={summaryRef} tabIndex={-1} aria-describedby={summaryId}>{dateLabel(day)}</h3>
-      <p id={summaryId}>{message}</p>
+      <p id={summaryId} aria-live="polite">{message}</p>
       {bands.length > 0 && day === since.slice(0, 10) && <p>
         پوشش از ساعت <time dateTime={since}>{clock(since)}</time> به بعد
       </p>}
@@ -56,6 +61,31 @@ export function CoverageResults({ day, since, board, plan, readOnly, startsAtCon
       </div>}
     </header>
 
+    {proposals.length > 0 && <section className={s.list} aria-label="شیفت‌های پیشنهادی">
+      <div className={s.proposalHeader}>
+        <h3>شیفت‌های پیشنهادی <small>{readOnly ? toFaDigits(proposals.length) + ' بازه'
+          : toFaDigits(selected.length) + ' از ' + toFaDigits(proposals.length) + ' انتخاب شده'}</small></h3>
+        {!readOnly && proposals.length > 1 && <button type="button" className={c.cBtn} onClick={toggleAll} disabled={working}>
+          {selected.length === proposals.length ? 'برداشتن همه تیک‌ها' : 'انتخاب همه'}
+        </button>}
+      </div>
+      {startsAtConfirmation && <p className={s.muted}>
+        بازه‌های «از زمان ثبت» با تأیید تو از همان لحظه شروع می‌شوند. ساعت آغاز بقیه بازه‌ها ثابت است.
+      </p>}
+      {proposals.map((item, index) => <ProposalRow className={s.proposal} key={item.personId + '/' + item.start}>
+        {!readOnly && <input type="checkbox" checked={selected.includes(index)} disabled={working}
+          onChange={() => toggleProposal(index)} />}
+        <span className={s.result}>
+          <strong><bdi>{people.get(item.personId)}</bdi></strong>
+          <span><bdi>{item.role}</bdi></span>
+          {startsAtConfirmation && item.start === since ? <b className={s.confirmationTime}>
+            از زمان ثبت تا <time dateTime={item.end}>{clock(item.end)}</time>
+            {item.end.slice(0, 10) !== item.start.slice(0, 10) && ' • ' + dateLabel(item.end.slice(0, 10))}
+          </b> : <b>{spanLabel(item)}</b>}
+        </span>
+      </ProposalRow>)}
+    </section>}
+
     {roles.length > 0 && <section className={s.list} aria-label="پوشش نقش‌ها">
       <h3>پوشش نقش‌ها</h3>
       {roles.map(role => <section className={s.roleGroup} key={role} aria-label={role}>
@@ -65,7 +95,7 @@ export function CoverageResults({ day, since, board, plan, readOnly, startsAtCon
           <div className={s.head}>
             <b>{spanLabel(band)}</b>
             <strong>{band.missing ? <>کمبود {toFaDigits(band.missing)} <bdi>{band.role}</bdi></>
-              : band.suggested ? 'کامل پس از ثبت' : 'پوشش کامل'}</strong>
+            : band.suggested ? 'کامل پس از ثبت' : 'پوشش کامل'}</strong>
           </div>
           <dl className={s.bandCounts}>
             <div><dt>نیروی لازم</dt><dd>{toFaDigits(band.required)} نفر</dd></div>
@@ -79,19 +109,5 @@ export function CoverageResults({ day, since, board, plan, readOnly, startsAtCon
       </section>)}
     </section>}
 
-    {proposals.length > 0 && <section className={s.list} aria-label="شیفت‌های پیشنهادی">
-      <h3>شیفت‌های پیشنهادی <small>{toFaDigits(proposals.length)} بازه</small></h3>
-      {startsAtConfirmation && <p className={s.muted}>
-        بازه‌های «از زمان ثبت» با تأیید تو از همان لحظه شروع می‌شوند. ساعت آغاز بقیه بازه‌ها ثابت است.
-      </p>}
-      {proposals.map(item => <article className={s.result} key={item.personId + '/' + item.start}>
-        <strong><bdi>{people.get(item.personId)}</bdi></strong>
-        <span><bdi>{item.role}</bdi></span>
-        {startsAtConfirmation && item.start === since ? <b className={s.confirmationTime}>
-          از زمان ثبت تا <time dateTime={item.end}>{clock(item.end)}</time>
-          {item.end.slice(0, 10) !== item.start.slice(0, 10) && ' • ' + dateLabel(item.end.slice(0, 10))}
-        </b> : <b>{spanLabel(item)}</b>}
-      </article>)}
-    </section>}
   </>
 }

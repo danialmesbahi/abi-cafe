@@ -47,7 +47,7 @@
   color: var(--cream);
 }
 .tabs button:disabled { opacity: .7; cursor: default; }
-.card, .planHead, .empty, .result {
+.card, .planHead, .empty, .proposal {
   min-inline-size: 0;
   padding: .75rem .85rem;
   border: 1px solid var(--c-line);
@@ -77,12 +77,28 @@
 .list { gap: .45rem; }
 .list h3 { font-size: .96rem; }
 .list h3 small { padding-inline-start: .4rem; color: var(--c-label); font-weight: 500; }
+.proposalHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .65rem; }
+.proposalHeader button { min-block-size: 44px; }
+.proposal {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-block-size: 44px;
+  box-sizing: border-box;
+}
+label.proposal { cursor: pointer; }
+.proposal:has(input:checked) { border-color: var(--c-line-strong); background: var(--c-raise); }
+.proposal:has(input:focus-visible) { outline: 2px solid var(--lit-sky); outline-offset: 2px; }
+.proposal input { flex: none; margin: 0; accent-color: var(--lit-sky); }
 .result {
+  flex: 1;
+  min-inline-size: 0;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: .15rem .65rem;
   font-size: .9rem;
+  overflow-wrap: anywhere;
 }
 .result b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 .result .confirmationTime { color: var(--lit-sky); }

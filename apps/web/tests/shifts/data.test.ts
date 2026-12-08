@@ -603,19 +603,41 @@ it('uses job titles and absences to propose a day, and applies only the reviewed
   const plan = coveragePlan(board, since)
   expect(plan.proposals).toHaveLength(2)
   expect(plan.bands).toMatchObject([{ required:2, suggested:2, missing:0 }])
+  const [skipped, selected] = plan.proposals
+  expect(selected.personId).toBe(bob.id)
+  const partial = { ...plan, selected: [1] }
+  for (const indices of [[], [1, 1], [-1], [plan.proposals.length], [0.5]]) {
+    await expect(async () => acceptPlan(planner, day, 'day', since, { ...plan, selected: indices })).rejects.toThrow()
+  }
+  expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
+
+  const partialRefs = await acceptPlan(planner, day, 'day', since, partial)
+  const partialBoard = await schedule()
+  const selectedShift = partialBoard.shifts.find(shift => shift.id !== existing.id)!
+  expect(partialBoard.shifts.map(s => s.id)).toEqual([existing.id, selectedShift.id])
+  expect(selectedShift).toMatchObject({ personId: selected.personId, segments: [{ start: selected.start, end: selected.end }] })
+  expect(partialRefs).toEqual([{ id: selectedShift.id, personId: selected.personId, revision: selectedShift.revision }])
+  const remaining = coveragePlan(partialBoard, since)
+  expect(remaining.proposals).toEqual([skipped])
+  expect(remaining.bands).toMatchObject([{ required: 2, scheduled: 1, suggested: 1, missing: 0 }])
+  await undoTeamShifts(planner, partialRefs)
+  const restored = await schedule()
+  expect(restored.shifts.map(s => s.id)).toEqual([existing.id])
+  expect(coveragePlan(restored, since)).toEqual(plan)
 
   await changeNeed(keeper, { ...need, count:3 })
   const higherNeed = coveragePlan(await shiftBoard(planner,day,'day'), since)
   expect(higherNeed.proposals).toEqual(plan.proposals)
   expect(higherNeed.bands).toMatchObject([{ required:3, suggested:2, missing:1 }])
-  await expect(acceptPlan(planner,day,'day',since,plan)).rejects.toThrow(/تغییر/)
+  await expect(acceptPlan(planner, day, 'day', since, partial)).rejects.toThrow(/تغییر/)
   expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
 
   await changeNeed(keeper, need)
   await saveAbsence(alice, { start:day+'T10:00',end:day+'T11:00',reason:'دانشگاه' })
-  await expect(acceptPlan(planner,day,'day',since,plan)).rejects.toThrow(/تغییر/)
-  expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
   const revised = coveragePlan(await shiftBoard(planner,day,'day'),since)
+  expect(revised.proposals).toContainEqual(selected)
+  await expect(acceptPlan(planner, day, 'day', since, partial)).rejects.toThrow(/تغییر/)
+  expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
   expect(revised.gaps).toEqual([{role:'باریستا',start:day+'T10:00',end:day+'T11:00',count:1}])
   const accepted = await acceptPlan(planner,day,'day',since,revised)
   const after = await schedule()

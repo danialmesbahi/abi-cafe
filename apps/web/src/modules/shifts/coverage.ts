@@ -25,6 +25,34 @@ function continues(prior: Assignment | undefined, span: Span): prior is Assignme
   return prior?.end === span.start && prior.start.slice(0, 10) === span.start.slice(0, 10)
 }
 
+function appendBand(bands: CoverageBand[], band: CoverageBand) {
+  const prior = bands.at(-1)
+  if (prior && prior.role === band.role && prior.end === band.start && prior.required === band.required &&
+      prior.scheduled === band.scheduled && prior.suggested === band.suggested && prior.missing === band.missing &&
+      prior.unavailable.length === band.unavailable.length && prior.unavailable.every((id, index) => id === band.unavailable[index])) {
+    prior.end = band.end
+  } else {
+    bands.push(band)
+  }
+}
+
+export function selectedCoverage(bands: CoverageBand[], assignments: Assignment[]) {
+  const result: CoverageBand[] = []
+  for (const band of bands) {
+    const selected = assignments.filter(item => item.role === band.role && overlaps(item, band))
+    const boundaries = [...new Set([band.start, band.end, ...selected.flatMap(item => [
+      item.start > band.start ? item.start : band.start,
+      item.end < band.end ? item.end : band.end,
+    ])])].sort()
+    for (let index = 1; index < boundaries.length; index++) {
+      const span = { start: boundaries[index - 1], end: boundaries[index] }
+      const suggested = selected.filter(item => overlaps(item, span)).length
+      appendBand(result, { ...band, ...span, suggested, missing: Math.max(0, band.required - band.scheduled - suggested) })
+    }
+  }
+  return result
+}
+
 export function coveragePlan(board: ShiftBoard, since: string) {
   const proposals: Assignment[] = [], gaps: Shortage[] = [], bands: CoverageBand[] = []
   const staffed = board.shifts.flatMap(s => s.segments.map(span => ({ ...span, id: s.personId })))
@@ -91,14 +119,7 @@ export function coveragePlan(board: ShiftBoard, since: string) {
       }
       const missing = needed - suggested.length
       if (missing) gaps.push({ ...span, role, count: missing })
-      const prior = bands.at(-1)
-      if (prior && prior.role === role && prior.end === span.start && prior.required === required &&
-          prior.scheduled === scheduled && prior.suggested === suggested.length && prior.missing === missing &&
-          prior.unavailable.length === absent.length && prior.unavailable.every((id, index) => id === absent[index])) {
-        prior.end = span.end
-      } else {
-        bands.push({ ...span, role, required, scheduled, suggested: suggested.length, missing, unavailable: absent })
-      }
+      appendBand(bands, { ...span, role, required, scheduled, suggested: suggested.length, missing, unavailable: absent })
     }
   }
   return { proposals, gaps, bands, hasDayNeeds }

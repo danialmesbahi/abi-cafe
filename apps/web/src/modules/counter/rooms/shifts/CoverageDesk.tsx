@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
-import { coveragePlan, type Need } from '@/modules/shifts/coverage'
+import { coveragePlan, selectedCoverage, type Assignment, type Need } from '@/modules/shifts/coverage'
 import type { CreatedShift } from '@/modules/shifts/write'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
@@ -18,6 +18,10 @@ import s from './planningDesk.module.css'
 
 type Response = Awaited<ReturnType<typeof readCoverageAction>>
 type Message = { text: string; error: boolean }
+
+function proposalKey({ personId, role, start, end }: Assignment) {
+  return JSON.stringify([personId, role, start, end])
+}
 
 export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean }) {
   const router = useRouter()
@@ -35,6 +39,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const readId = useRef(0)
   const [reading, setReading] = useState(false)
   const [response, setResponse] = useState<Response | null>(null)
+  const [selectedKeys, setSelectedKeys] = useState<Set<string> | null>(null)
   const [busy, transition] = useTransition()
   const [roleChoice, setRoleChoice] = useState('')
   const [otherRole, setOtherRole] = useState('')
@@ -68,6 +73,13 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const role = customRole ? otherRole.trim() : roleChoice.slice('title:'.length)
   const roleCount = roleCounts.get(role) ?? 0
   const plan = useMemo(() => snapshot ? coveragePlan(snapshot.board, snapshot.since) : null, [snapshot])
+  const proposals = plan?.proposals ?? []
+  const keys = proposals.map(proposalKey)
+  const chosen = selectedKeys ?? new Set(keys)
+  const selected = keys.flatMap((key, index) => chosen.has(key) ? [index] : [])
+  const selectionComplete = selected.length === proposals.length
+  const bands = !plan || selectionComplete ? plan?.bands ?? []
+    : selectedCoverage(plan.bands, selected.map(index => proposals[index]))
   const startsAtConfirmation = !!snapshot && day === snapshot.since.slice(0, 10) &&
     !!plan?.proposals.some(proposal => proposal.start === snapshot.since)
   const disabled = readOnly || busy || reading
@@ -144,6 +156,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   }
 
   async function refreshPlan(failure?: string) {
+    if (plan) setSelectedKeys(new Set(selected.map(index => keys[index])))
     setMessage(null)
     focusAfterPlanRead.current = true
     const result = await load()
@@ -188,6 +201,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   function start() {
     setTab('plan')
     setResponse(null)
+    setSelectedKeys(null)
     setMessage(null)
     setRemove(null)
     focusAfterChange.current = null
@@ -199,6 +213,14 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     })
   }
 
+  function toggleProposal(index: number) {
+    const key = keys[index]
+    const updated = new Set(chosen)
+    if (updated.has(key)) updated.delete(key)
+    else updated.add(key)
+    setSelectedKeys(updated)
+  }
+
   const mainAction = snapshot && !readOnly && (tab === 'needs'
     ? formOpen && <div className={needStyles.footer}>
       <button className={c.cBtn + ' ' + s.primary} form={formId} type="submit" data-tone="cream" data-solid disabled={invalid || disabled || stale}>
@@ -206,14 +228,17 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
       </button>
       {(needs.length > 0 || original) && <button className={c.cBtn} type="button" disabled={disabled} onClick={cancelNeed}>لغو</button>}
     </div>
-    : plan && plan.proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled}
-      onClick={() => change(() => acceptCoverageAction(day, 'day', snapshot.since, {
-        proposals: plan.proposals, bands: plan.bands, ...(startsAtConfirmation ? { startAtConfirmation: true } : {}),
-      }), null, result => {
-        setSaved(result.saved)
-        focusUndo.current = true
-      })}>
-      ثبت {toFaDigits(plan.proposals.length)} بازه پیشنهادی در تقویم
+    : plan && plan.proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled || !selected.length}
+      onClick={() => {
+        setSelectedKeys(new Set(selected.map(index => keys[index])))
+        change(() => acceptCoverageAction(day, 'day', snapshot.since, {
+          proposals: plan.proposals, bands: plan.bands, selected, ...(startsAtConfirmation ? { startAtConfirmation: true } : {}),
+        }), null, result => {
+          setSaved(result.saved)
+          focusUndo.current = true
+        })
+      }}>
+      {selected.length ? 'ثبت ' + toFaDigits(selected.length) + ' بازه پیشنهادی در تقویم' : 'شیفتی برای ثبت انتخاب نشده'}
     </button>)
 
   const receipt = tab === 'plan' && !readOnly && saved
@@ -342,8 +367,9 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
           </section>
         )}
         {snapshot && plan && tab === 'plan' && <CoverageResults day={day} since={snapshot.since}
-          board={snapshot.board} plan={plan} readOnly={readOnly} startsAtConfirmation={startsAtConfirmation}
+          board={snapshot.board} plan={plan} bands={bands} selected={selected} readOnly={readOnly} startsAtConfirmation={startsAtConfirmation}
           summaryRef={planTitle} updating={reading} working={reading || busy}
+          toggleProposal={toggleProposal} toggleAll={() => setSelectedKeys(new Set(selectionComplete ? [] : keys))}
           editNeeds={() => setTab('needs')} refresh={() => void refreshPlan()} />}
       </div>
     </ShiftSheet>, document.body)}

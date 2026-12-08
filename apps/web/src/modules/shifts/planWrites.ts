@@ -9,7 +9,7 @@ import type { CreatedShift } from './write'
 
 type CoverageNeedFields = Omit<Need, 'id'>
 export type CoverageNeedChange = CoverageNeedFields | { original: Need; fields: CoverageNeedFields } | { original: Need; remove: true }
-export type CoverageReview = { proposals: Assignment[]; bands: CoverageBand[]; startAtConfirmation?: true }
+export type CoverageReview = { proposals: Assignment[]; bands: CoverageBand[]; selected?: number[]; startAtConfirmation?: true }
 
 export function changeNeed(staff: Staff, need: CoverageNeedChange) {
   return inSchedule(staff, true, { personId: staff.id }, async ({ payload, tx, options }) => {
@@ -55,6 +55,13 @@ export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since
   periodDays(day, period)
   if (!validMinute(since) || !Array.isArray(expected?.proposals) || !expected.proposals.length ||
       expected.proposals.length > 2000 || !Array.isArray(expected.bands)) throw Error('پیشنهاد را تازه کن.')
+  const { selected } = expected
+  if (selected !== undefined && (!Array.isArray(selected) || !selected.length || selected.length > expected.proposals.length ||
+      new Set(selected).size !== selected.length ||
+      selected.some(index => !Number.isInteger(index) || index < 0 || index >= expected.proposals.length))) {
+    throw Error('شیفت‌های انتخاب‌شده را دوباره بررسی کن.')
+  }
+  const selectedIndices = selected && new Set(selected)
   // Acquire the full roster in the same order as per-person calendar writes.
   return inSchedule(staff, true, { personId: staff.id, roster: true }, async store => {
     await store.tx.execute(sql`LOCK TABLE shift_coverage IN SHARE MODE`)
@@ -78,9 +85,10 @@ export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since
     if (!sameProposals || !sameBands)
       throw Error('نیروی لازم، برنامه یا دسترسی همکاران تغییر کرده است.')
 
+    const chosen = selectedIndices ? proposals.filter((_, index) => selectedIndices.has(index)) : proposals
     // Only the proposals explicitly reviewed as starting at confirmation can
     // move their start forward. Do not drop expired work or change who does it.
-    const accepted = proposals.map(proposal => {
+    const accepted = chosen.map(proposal => {
       if (proposal.start >= now) return proposal
       if (expected.startAtConfirmation === true && proposal.start === since && proposal.end > now)
         return { ...proposal, start: now }

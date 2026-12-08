@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { coveragePlan, type Need } from '../../src/modules/shifts/coverage'
+import { coveragePlan, selectedCoverage, type Need } from '../../src/modules/shifts/coverage'
 import type { ShiftBoard } from '../../src/modules/shifts/contract'
 
 const saturday = '2026-12-05'
@@ -71,6 +71,23 @@ test('suggests one colleague across a full window when a shorter assignment woul
   const plan = coveragePlan(board, at('00:00'))
   expect(plan.proposals).toEqual([{ ...span('08:00', '12:00'), personId: 2, role: barista }])
   expect(plan.gaps).toEqual([])
+})
+
+test('keeps scheduled coverage and splits a merged band at the selected proposal boundary', () => {
+  const board = boardWith([{ id: 1, role: barista, from: '08:00', until: '12:00', weekdays: 1, count: 2 }])
+  board.shifts = [
+    { id: 1, personId: 1, revision: 1, segments: [span('08:00', '10:00')] },
+    { id: 2, personId: 2, revision: 1, segments: [span('10:00', '12:00')] },
+  ]
+  const plan = coveragePlan(board, at('00:00'))
+  const covered = { ...span('08:00', '12:00'), role: barista, required: 2, scheduled: 1, suggested: 1, missing: 0, unavailable: [] }
+  expect(plan.bands).toEqual([covered])
+  expect(selectedCoverage(plan.bands, plan.proposals.slice(0, 1))).toEqual([
+    { ...covered, ...span('08:00', '10:00') },
+    { ...covered, ...span('10:00', '12:00'), suggested: 0, missing: 1 },
+  ])
+  expect(selectedCoverage(plan.bands, [])).toEqual([{ ...covered, suggested: 0, missing: 1 }])
+  expect(plan.bands).toEqual([covered])
 })
 
 test('keeps the longest available continuing colleague when staffing demand falls', () => {

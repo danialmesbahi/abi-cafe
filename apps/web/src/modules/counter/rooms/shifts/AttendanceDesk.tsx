@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { monthsRange, toJalali } from '@/lib/jalali'
-import { attendancePeople, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import { attendancePeople, clockDay, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
 import { validDay } from '@/modules/shifts/time'
 import { requireShiftRoom } from './data'
 import { AttendanceClock } from './AttendanceClock'
@@ -37,12 +37,12 @@ export async function AttendanceDesk({
   today: string
 }) {
   const staff = await requireShiftRoom()
+  if (view === 'clock') {
+    const [clock, schedule] = await Promise.all([clockState(staff), clockDay(staff, today)])
+    return <AttendanceClock clock={clock} schedule={schedule} today={today} serverTime={new Date().toISOString()} name={staff.name} />
+  }
   const clock = await clockState(staff)
   const current = toJalali(today)
-  if (view === 'clock') {
-    const self = await monthlyReport(staff, { ...current, personId: staff.id })
-    return <AttendanceClock clock={clock} today={today} serverTime={new Date().toISOString()} person={self.people[0]} />
-  }
   const [year, month] = (typeof params.month === 'string' ? params.month : '').split('-').map(Number)
   const valid =
     Number.isInteger(year) &&

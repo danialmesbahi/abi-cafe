@@ -1,11 +1,12 @@
 import { toFaDigits } from '@/lib/persian'
 import { jalaliDayMonth } from '@/lib/jalali'
 import { tehranMinute } from '@/modules/shifts/time'
-import type { clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import type { clockDay, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
 import type { Entry, LocationVerdict } from '@/modules/shifts/attendance/contract'
 import { duration } from './timelineLogic'
 
 export type Clock = Awaited<ReturnType<typeof clockState>>
+export type ClockDay = Awaited<ReturnType<typeof clockDay>>
 export type Person = Awaited<ReturnType<typeof monthlyReport>>['people'][number]
 export type Plans = Awaited<ReturnType<typeof planHistory>>
 export type Queue = Awaited<ReturnType<typeof outstanding>>

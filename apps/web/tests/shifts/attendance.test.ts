@@ -10,10 +10,11 @@ import { DEFAULT_MODES } from '@/modules/engine/sections'
 import type { Staff } from '@/modules/counter/session'
 import { actor } from '@/modules/counter/rooms/server'
 import * as actions from '@/modules/counter/rooms/shifts/attendanceActions'
-import { attendancePeople, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
+import { attendancePeople, clockDay, clockState, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
 import type { EntryStatus } from '@/modules/shifts/attendance/contract'
 import { review, setFence, setPlan, stamp } from '@/modules/shifts/attendance/write'
 import { cashierCode } from '@/modules/shifts/attendance/cashierCode'
+import { instant } from '@/modules/shifts/time'
 import { up, down } from '@/migrations/20261205_000000_v41_staff_attendance'
 import { requireShiftTestDatabase } from './environment'
 
@@ -255,6 +256,37 @@ it('marks a carry-in missing checkout as provisional without adding it to the ne
   expect((await monthlyReport(manager, { ...month, personId: boundary.id })).people[0].hasProvisionalDays).toBe(false)
   const scope = { personId: owner.id, from: '2025-03-21', through: month.through }
   expect(await outstanding(manager, 1, 'review', scope)).toMatchObject({ entries: [], total: 0 })
+})
+
+it('shows own shift parts and punch times at the Tehran day boundary, independently of month attribution', async () => {
+  const owner = await member(['staff'])
+  const coworker = await member()
+  const day = '2025-03-21'
+  const midnight = day + 'T00:00'
+  const carry = { start: '2025-03-20T22:00', end: day + 'T06:00' }
+  const midday = { start: day + 'T09:00', end: day + 'T12:00' }
+  const night = { start: day + 'T22:00', end: '2025-03-22T03:00' }
+  const shift = (person: Staff, segments: { start: string; end: string }[], cancelled = false) =>
+    db.create({ collection: 'staff-shifts', data: { person: person.id, revision: 1, cancelled, segments,
+      start: segments[0].start, end: segments[segments.length - 1].end } })
+  await shift(owner, [{ start: '2025-03-20T17:00', end: midnight }])
+  const main = await shift(owner, [carry, midday])
+  const evening = await shift(owner, [night])
+  await shift(owner, [{ start: day + 'T13:00', end: day + 'T14:00' }], true)
+  await shift(coworker, [{ start: day + 'T15:00', end: day + 'T16:00' }])
+  const stored = (time: string) => new Date(instant(time)).toISOString()
+  const checkout = await entry(owner, 'approved', stored('2025-03-20T22:00'), stored(midnight))
+  const arrival = await entry(owner, 'open', stored(day + 'T09:01'))
+  await entry(owner, 'open', stored('2025-03-22T00:00'))
+  await entry(coworker, 'open', stored(day + 'T08:00'))
+
+  const clock = await clockDay(owner, day)
+  expect(clock.shifts).toEqual([{ ...carry, shiftId: main.id }, { ...midday, shiftId: main.id }, { ...night, shiftId: evening.id }])
+  expect(clock.receipts.map(({ id }) => id)).toEqual([arrival.id, checkout.id])
+  expect((await clockDay(owner, '2025-03-22')).shifts).toEqual([{ ...night, shiftId: evening.id }])
+  at('2025-03-21T19:00:00Z')
+  const report = await monthlyReport(owner, { jy: 1404, jm: 1, personId: owner.id })
+  expect(report.people[0].daily[0].shifts.map(({ start, end }) => ({ start, end }))).toEqual([midday, night])
 })
 
 it('uses shifts after the report cutoff to disambiguate a receipt without changing reported work', async () => {

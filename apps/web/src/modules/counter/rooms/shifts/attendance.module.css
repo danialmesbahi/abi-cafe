@@ -153,11 +153,25 @@
   cursor: pointer;
 }
 .clockLink:disabled { opacity: .6; cursor: default; }
+.clockSummary { display: grid; gap: .75rem; min-inline-size: 0; }
 .clockLog { display: grid; gap: .6rem; }
 .clockLog header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem .65rem; }
-.clockLog h2, .clockLog h3 { margin: 0; font-size: 1rem; }
-.clockShifts { border-block-start: 1px solid var(--c-line); padding-block-start: .75rem; }
-.clockShifts ul { margin: .45rem 0 0; padding-inline-start: 1.25rem; color: var(--c-label); font-size: .88rem; }
+.clockLog h2 { margin: 0; font-size: 1rem; }
+.clockShifts { display: grid; list-style: none; margin: 0; padding: 0; }
+.clockShifts li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .2rem .85rem;
+  padding-block: .4rem;
+  border-block-start: 1px solid var(--c-line);
+  font-size: .92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.clockShifts li:last-child { padding-block-end: 0; }
+.clockShifts small { color: var(--c-label); font-size: .8rem; font-weight: 500; }
 @media (max-width: 760px) {
   .clockRoom { grid-template-columns: minmax(0, 1fr); }
   .punchForm { inline-size: 100%; }

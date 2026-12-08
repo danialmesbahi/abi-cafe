@@ -137,6 +137,64 @@ test('cashier display and staff clock verify both ends of an attendance record',
   } finally { await counter.close() }
 })
 
+test('the clock shows only the signed-in person’s shifts that overlap today in Tehran', async ({ page }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const shiftIds: number[] = []
+  const today = tehranDate()
+  const yesterday = moveDay(today, -1)
+  const tomorrow = moveDay(today, 1)
+
+  async function seedShift(person: number, from: string, until: string) {
+    const { rows: [shift] } = await db.query<{ id: number }>(`
+      INSERT INTO staff_shifts (person_id, start, "end") VALUES ($1, $2, $3) RETURNING id
+    `, [person, from, until])
+    shiftIds.push(shift.id)
+    await db.query(`
+      INSERT INTO staff_shifts_segments (_order, _parent_id, id, start, "end") VALUES (1, $1, $2, $3, $4)
+    `, [shift.id, 'clock-today-' + shift.id, from, until])
+    return shift.id
+  }
+
+  try {
+    // This non-manager staff account has no weekly test shifts on the actual Tehran dates.
+    const { rows: people } = await db.query<{ id: number; username: string }>(
+      'SELECT id, username FROM users WHERE username IN ($1, $2)', ['shift-register', 'shift-member'],
+    )
+    const self = people.find(person => person.username === 'shift-register')!.id
+    const coworker = people.find(person => person.username === 'shift-member')!.id
+    const midnight = await seedShift(self, yesterday + 'T18:40', today + 'T00:00')
+    await seedShift(self, today + 'T09:00', today + 'T12:00')
+    await seedShift(self, today + 'T22:00', tomorrow + 'T02:00')
+    await seedShift(coworker, today + 'T13:15', today + 'T14:45')
+
+    await login(page, 'shift-register')
+    await page.goto('/counter/shifts?view=clock&person=' + coworker)
+    const program = page.getByRole('region', { name: 'برنامه امروز', exact: true })
+    const receipts = page.getByRole('region', { name: 'رسیدهای امروز', exact: true })
+    const rows = program.getByRole('listitem')
+    await expect(receipts.getByRole('heading', { name: 'رسیدهای امروز', exact: true })).toBeVisible()
+    await expect(program.getByRole('heading', { name: 'برنامه امروز', exact: true })).toBeVisible()
+    await expect(receipts.getByRole('heading', { name: 'برنامه امروز', exact: true })).toHaveCount(0)
+    await expect(rows).toHaveCount(2)
+    await expect(program).not.toContainText('ادامه از دیروز')
+    await expect(program).not.toContainText('۱۳:۱۵')
+
+    // Substitute the midnight boundary fixture so the member never has overlapping work.
+    await db.query('DELETE FROM staff_shifts WHERE id = $1', [midnight])
+    await seedShift(self, yesterday + 'T22:00', today + 'T06:00')
+    await page.reload()
+    await expect(rows).toHaveCount(3)
+    await expect(rows.filter({ hasText: '۰۰:۰۰ تا ۰۶:۰۰' })).toContainText('ادامه از دیروز')
+    await expect(rows.filter({ hasText: '۰۹:۰۰ تا ۱۲:۰۰' })).toBeVisible()
+    await expect(rows.filter({ hasText: '۲۲:۰۰ تا ۰۲:۰۰' })).toContainText('پایان فردا')
+    await expect(program).not.toContainText('۱۳:۱۵')
+  } finally {
+    if (shiftIds.length) await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds])
+    await db.end()
+  }
+})
+
 test('manager reviews overlapping roles, absence and residual shortage before accepting shifts', async ({page, browser, baseURL}, info) => {
   await login(page,'shift-keeper')
   const day = '2095-06-' + (info.project.name === '320' ? '12' : info.project.name === '390' ? '13' : '14')

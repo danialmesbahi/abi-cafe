@@ -7,16 +7,16 @@ import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
-import { at, dayLabel, local, type Clock, type Person } from './attendanceView'
+import { at, dayLabel, local, type Clock, type ClockDay } from './attendanceView'
 import { onePosition, positionMessage } from './position'
-import { spanLabel } from './timelineLogic'
+import { clock as timeLabel } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
 import s from './attendance.module.css'
 
 export function AttendanceClock({
-  clock: initialClock, person, today, serverTime,
-}: { clock: Clock; person: Person; today: string; serverTime: string }) {
+  clock: initialClock, schedule, name, today, serverTime,
+}: { clock: Clock; schedule: ClockDay; name: string; today: string; serverTime: string }) {
   const router = useRouter()
   const currentQuery = useSearchParams()
   const report = carryCalendarContext(new URLSearchParams({ view: 'month' }), currentQuery, 'clock', 'month')
@@ -57,10 +57,7 @@ export function AttendanceClock({
     }
   }, [serverTime, today, router])
 
-  const shifts = person.daily.at(-1)?.shifts ?? []
-  const receipts = person.entries
-    .filter(entry => local(entry.start).startsWith(today) || (entry.end && local(entry.end).startsWith(today)))
-    .reverse()
+  const { shifts, receipts } = schedule
   const kind = restart ? 'restart' : clock.open ? 'out' : 'in'
   const command = kind === 'restart' ? 'ثبت ورود تازه' : clock.open ? 'ثبت خروج' : 'ثبت ورود'
 
@@ -157,7 +154,7 @@ export function AttendanceClock({
   return <div className={s.clockRoom}>
     <section className={s.punchCard} aria-labelledby="clock-task">
       <header className={s.punchHeader}>
-        <div className={s.clockMeta}><span>{person.name}</span><span>{dayLabel(today)}</span></div>
+        <div className={s.clockMeta}><span>{name}</span><span>{dayLabel(today)}</span></div>
         {(clock.open || (clock.configured && !clock.readOnly)) && <div className={s.presence} data-working={!!clock.open && !clock.overdue}>
           {clock.overdue ? 'خروج ثبت نشده' : clock.open ? 'در حال کار' : 'نوبت فعالی نداری'}
         </div>}
@@ -183,15 +180,27 @@ export function AttendanceClock({
       </div>
     </section>
 
-    <section className={s.clockLog} aria-labelledby="clock-receipts">
-      <header><h2 id="clock-receipts">رسیدهای امروز</h2><Link className={s.clockLink} href={reportHref}>کارکرد این ماه</Link></header>
-      {!receipts.length ? <p>هنوز ورود یا خروجی برای امروز ثبت نشده.</p> : receipts.map(row =>
-        <AttendanceEntry key={row.id} row={row} asOf={Date.parse(serverTime)} />)}
-      {shifts.length > 0 && <div className={s.clockShifts}>
-        <h3>شیفت برنامه‌ریزی‌شده امروز</h3>
-        <ul>{shifts.map(part => <li key={part.start}>{spanLabel(part)}</li>)}</ul>
-      </div>}
-    </section>
+    <div className={s.clockSummary}>
+      <section className={s.clockLog} aria-labelledby="clock-schedule">
+        <h2 id="clock-schedule">برنامه امروز</h2>
+        {!shifts.length ? <p>شیفتی برای امروز ثبت نشده.</p> : <ul className={s.clockShifts} role="list">
+          {shifts.map(part => {
+            const carriedIn = part.start.slice(0, 10) < today
+            const endsTomorrow = part.end.slice(0, 10) > today
+            return <li key={part.shiftId + '/' + part.start}>
+              <span>{timeLabel(carriedIn ? today + 'T00:00' : part.start)} تا {timeLabel(part.end)}</span>
+              {carriedIn && <small>ادامه از دیروز</small>}
+              {endsTomorrow && <small>پایان فردا</small>}
+            </li>
+          })}
+        </ul>}
+      </section>
+      <section className={s.clockLog} aria-labelledby="clock-receipts">
+        <header><h2 id="clock-receipts">رسیدهای امروز</h2><Link className={s.clockLink} href={reportHref}>کارکرد این ماه</Link></header>
+        {!receipts.length ? <p>هنوز ورود یا خروجی برای امروز ثبت نشده.</p> : receipts.map(row =>
+          <AttendanceEntry key={row.id} row={row} asOf={Date.parse(serverTime)} />)}
+      </section>
+    </div>
 
     <ShiftSheet open={restart} tone="night" title="ورود تازه بعد از خروج فراموش‌شده" onClose={() => changeMode(false)}>
       <p>مدیر ساعت خروج نوبت قبلی را تکمیل می‌کند. ورود تازه با ساعت همین لحظه ثبت می‌شود.</p>

@@ -1,5 +1,5 @@
 import { compareShifts, punctualityTotals } from './punctuality'
-import { instant, moveDay, validDay } from '../time'
+import { instant, moveDay, overlaps, validDay } from '../time'
 import 'server-only'
 import type { Where } from 'payload'
 import { tehranDate } from '@/lib/tehran'
@@ -44,6 +44,28 @@ export async function clockState(staff: Staff) {
       open: latest?.status === 'open' ? latest : null, canRestart: latest?.status === 'open',
       overdue: latest?.status === 'open' && overdue(latest, Date.now()),
       configured: !!site?.fence, site: canManage ? site ?? null : null }
+  })
+}
+
+export async function clockDay(staff: Staff, day: string) {
+  if (!validDay(day)) throw Error('تاریخ برنامه معتبر نیست.')
+  const window = { start: day + 'T00:00', end: moveDay(day, 1) + 'T00:00' }
+  const first = new Date(instant(window.start)).toISOString()
+  const last = new Date(instant(window.end)).toISOString()
+  return inSchedule(staff, false, null, async ({ payload, options }) => {
+    const self = { person: { equals: options.user.id } }
+    const schedule = await payload.find({ ...options, collection: 'staff-shifts', pagination: false,
+      where: { and: [self, liveShifts, inWindow(window)] } })
+    const shifts = schedule.docs.flatMap(({ id, segments }) => segments
+      .filter(part => overlaps(part, window))
+      .map(({ start, end }) => ({ shiftId: id, start, end })))
+      .sort((a, b) => a.start.localeCompare(b.start) || a.shiftId - b.shiftId)
+    const entries = await payload.find({ ...options, collection: 'attendance-entries', pagination: false, sort: ['-start', '-id'],
+      where: { and: [self, { or: [
+        { start: { greater_than_equal: first, less_than: last } },
+        { end: { greater_than_equal: first, less_than: last } },
+      ] }] } })
+    return { shifts, receipts: entries.docs.map(entryView) }
   })
 }
 

@@ -390,6 +390,9 @@ export interface StaffAbsence {
   revision: number;
   start: string;
   end: string;
+  series?: string | null;
+  seriesException: boolean;
+  cancelled: boolean;
   reason: string;
   rejected: boolean;
   decision?:
@@ -1717,6 +1720,9 @@ export interface StaffAbsencesSelect<T extends boolean = true> {
   revision?: T;
   start?: T;
   end?: T;
+  series?: T;
+  seriesException?: T;
+  cancelled?: T;
   reason?: T;
   rejected?: T;
   decision?: T;

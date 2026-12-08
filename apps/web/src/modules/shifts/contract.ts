@@ -26,6 +26,7 @@ export type Rejection = {
 export type AbsenceDecisionScope = 'overlap' | 'whole'
 export type Absence = Revision & Span & {
   personId: number; reason: string; rejection: Rejection | null
+  series?: { exception: boolean }
 }
 export type ShiftBoard = {
   meId: number; canManage: boolean; period: ShiftPeriod; days: string[]
@@ -44,5 +45,5 @@ export type ShiftInput = {
 }
 export type AbsenceInput = Span & { reason: string; existing?: Revision }
 export type ShiftResult =
-  | { ok: true; id: number; restore?: Revision }
+  | { ok: true; id: number; restore?: Revision; absenceUndo?: string }
   | { ok: false; error: string; conflicts?: Absence[] }

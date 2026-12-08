@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { Pool } from 'pg'
 import { toFaDigits } from '../../src/lib/persian'
-import { tehranDate } from '../../src/lib/tehran'
+import { tehranDate, tehranDayLine } from '../../src/lib/tehran'
 import { moveDay, periodDays } from '../../src/modules/shifts/time'
 
 // Reserve whole weeks per project and suite so repeated runs never inherit older requests.
@@ -1099,4 +1099,100 @@ test('the planner can move future recurring shifts, keep an exception, and undo 
   await expect(finalBar).toBeVisible()
   await changeDay(first)
   await expect(bar(/۱۲:۰۰ تا ۱۳:۰۰.*تکرارشونده/)).toBeVisible()
+})
+
+test('a member records alternate-week unavailability and can stop and restore future occurrences', async ({ page }, info) => {
+  // Each viewport uses three Saturdays, across a six-week fixture window.
+  const viewportIndex = ['320', '390', '1280'].indexOf(info.project.name)
+  const first = moveDay(caseDay(info.project.name, 0), 2520 + Number(process.env.ABI_SHIFT_SUITE) * 42 + viewportIndex * 14)
+  const second = moveDay(first, 14)
+  const last = moveDay(first, 28)
+  const reason = 'کلاس دانشگاه هفته در میان'
+  const hours = /۰۹:۱۰ تا ۱۱:۳۵/
+  const dateText = (day: string) => tehranDayLine(new Date(day + 'T12:00Z'))
+  const button = (name: string) => ({ name, exact: true })
+  const bars = (tab: Page) => calendarBars(calendarRow(tab), 'absence')
+
+  async function openDay(tab: Page, day: string) {
+    await tab.goto('/counter/shifts?day=' + day)
+    await expect(tab.getByRole('button', button('انتخاب تاریخ'))).toHaveAttribute('data-selected-date', day)
+    await expect(calendarRow(tab)).toBeVisible()
+    await expect(tab.locator('[data-shift-room]')).toHaveAttribute('aria-busy', 'false')
+  }
+
+  await login(page, 'shift-member')
+  await openDay(page, first)
+  await page.getByRole('button', button('اعلام عدم حضور من')).click()
+  const absence = page.getByRole('dialog', button('اعلام عدم حضور'))
+  await setTime(absence, 'آغاز', first + 'T09:10')
+  await setTime(absence, 'پایان', first + 'T11:35')
+  await absence.getByLabel('دلیل عدم حضور').fill(reason)
+  await absence.getByRole('button', button('تکرار عدم حضور')).click()
+  const repeat = page.getByRole('dialog', button('تکرار عدم حضور'))
+  await expect(repeat.getByRole('region', { name: 'بازه مبنا' })).toContainText(reason)
+  await repeat.getByRole('button', { name: /^الگوی تکرار:/ }).click()
+  await repeat.getByRole('listbox', button('الگوی تکرار')).getByRole('option', button('یک هفته در میان')).click()
+  await expect(repeat.getByRole('checkbox', button('شنبه'))).toBeChecked()
+  await repeat.getByRole('button', button('انتخاب آخرین روز تکرار')).click()
+  const picker = page.getByRole('dialog', button('انتخاب آخرین روز تکرار'))
+  await picker.locator('[data-date="' + last + '"]').click()
+  await expect(repeat.getByRole('button', button('انتخاب آخرین روز تکرار'))).toHaveAttribute('data-selected-date', last)
+
+  await repeat.getByRole('button', button('پیش‌نمایش تکرار')).click()
+  await expect(repeat.getByRole('heading', button('پیش‌نمایش نوبت‌ها'))).toBeFocused()
+  const recurringRows = repeat.getByRole('listitem')
+  await expect(recurringRows).toHaveCount(3)
+  for (const [index, day] of [first, second, last].entries()) {
+    await expect(recurringRows.nth(index)).toContainText(dateText(day))
+    await expect(recurringRows.nth(index)).toContainText(hours)
+  }
+  await repeat.getByRole('button', button('ثبت ۳ نوبت عدم حضور')).click()
+  await expect(repeat).toBeHidden()
+  await expect(bars(page)).toHaveAccessibleName(hours)
+  await openDay(page, moveDay(first, 7))
+  await expect(bars(page)).toHaveCount(0)
+  await openDay(page, second)
+  await expect(bars(page)).toHaveAccessibleName(hours)
+  await bars(page).press('Enter')
+  const details = barDetails(page)
+  await expect(details).toContainText(reason)
+  await expect(details.getByRole('button', button('ویرایش همین نوبت'))).toBeVisible()
+  await details.getByRole('button', button('مدیریت تکرار عدم حضور')).click()
+  const manage = page.getByRole('dialog', button('مدیریت تکرار عدم حضور'))
+  await manage.getByRole('button', button('توقف تکرار')).click()
+  await manage.getByRole('button', button('بررسی نوبت‌ها')).click()
+  await expect(manage.getByRole('heading', button('پیش‌نمایش نوبت‌ها'))).toBeFocused()
+  await expect(manage.getByRole('status')).toHaveText('۲ نوبت برای برداشتن')
+  const stoppedRows = manage.getByRole('listitem')
+  await expect(stoppedRows).toHaveCount(2)
+  await expect(stoppedRows.nth(0)).toContainText(dateText(second))
+  await expect(stoppedRows.nth(1)).toContainText(dateText(last))
+
+  // Read from other tabs while the original page keeps the undo toast.
+  const earlier = await page.context().newPage()
+  const later = await page.context().newPage()
+  try {
+    await Promise.all([openDay(earlier, first), openDay(later, last)])
+    await expect(bars(later)).toHaveAccessibleName(hours)
+    await manage.getByRole('button', button('تأیید توقف تکرار')).click()
+    await expect(manage).toBeHidden()
+    await Promise.all([openDay(earlier, first), openDay(later, last)])
+    await expect(bars(earlier)).toHaveAccessibleName(hours)
+    await expect(bars(page)).toHaveCount(0)
+    await expect(bars(later)).toHaveCount(0)
+    await page.getByRole('button', button('برگردون')).click()
+    await expect(bars(page)).toHaveAccessibleName(hours)
+    await openDay(later, last)
+    await expect(bars(later)).toHaveAccessibleName(hours)
+  } finally {
+    await Promise.all([earlier.close(), later.close()])
+  }
+
+  await page.context().clearCookies()
+  await login(page, 'shift-planner')
+  await openDay(page, last)
+  await expect(bars(page)).toHaveAccessibleName(hours)
+  await bars(page).press('Enter')
+  await expect(details).toContainText(reason)
+  await expect(details.getByRole('button', button('مدیریت تکرار عدم حضور'))).toHaveCount(0)
 })

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { SHIFT_SEGMENTS_MAX, type Absence, type AbsenceDecisionScope, type Revision, type SeriesChange, type SeriesUndo,
   type Shift, type ShiftBoard, type ShiftResult } from '@/modules/shifts/contract'
+import type { AbsenceSeriesChange } from '@/modules/shifts/absenceSeriesContract'
 import { absenceImpact } from '@/modules/shifts/absenceImpact'
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
@@ -13,7 +14,9 @@ import kit from '../rooms.module.css'
 import { useToast } from '../kit'
 import { ShiftSheet } from './ShiftSheet'
 import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, deleteShiftAction, restoreShiftAction,
-  readRequestReviewAction, saveAbsenceAction, saveShiftAction, undoSeriesChangeAction } from './actions'
+  readRequestReviewAction, saveAbsenceAction, saveShiftAction, undoSeriesChangeAction, previewAbsenceRepeatAction,
+  saveAbsenceRepeatAction, undoAbsenceRepeatAction, previewAbsenceSeriesAction, applyAbsenceSeriesAction,
+  undoAbsenceSeriesAction } from './actions'
 import { ShiftMembers, memberAvailability } from './ShiftMembers'
 import { ClockField } from './ClockField'
 import { DayBook } from './DayBook'
@@ -27,6 +30,7 @@ import { RepeatShift } from './RepeatShift'
 import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { AbsenceEditor } from './AbsenceEditor'
+import { AbsenceSeriesDesk } from './AbsenceSeriesDesk'
 import { RequestsDesk, type RequestSelection } from './RequestsDesk'
 import { AbsenceConflictDecision } from './AbsenceConflictDecision'
 import { CoverageDesk } from './CoverageDesk'
@@ -53,6 +57,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const quickEntry = useRef(false)
   const [repeat, setRepeat] = useState(false)
   const [seriesSource, setSeriesSource] = useState<Shift | null>(null)
+  const [absenceSeriesSource, setAbsenceSeriesSource] = useState<Absence | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [requests, setRequests] = useState(false)
   const [requestSelection, setRequestSelection] = useState<RequestSelection>(
@@ -136,6 +141,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     if (d === null) {
       quickEntry.current = false
       setRepeat(false)
+      setAbsenceSeriesSource(null)
       setConfirmDelete(false)
     }
     setDraft(d); setError(''); setConflicts([]); setDecision('')
@@ -178,6 +184,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const inspecting = readOnly || (draft?.kind === 'shift' ? !manage : !!draft?.source && !eligible(draft.source as Absence))
   const currentPart = draft?.segments[selected] ?? draft?.segments[0]
   const recurring = draft?.source && 'segments' in draft.source && draft.source.series ? draft.source : null
+  const absenceSource = draft?.source && !('segments' in draft.source) ? draft.source : undefined
   const completeTime = !!currentPart && validMinute(currentPart.start) && validMinute(currentPart.end)
   let timingIssue = ''
   if (draft && currentPart && completeTime) {
@@ -311,6 +318,42 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     } catch { toast.say('پاسخ نرسید. برنامه را بررسی کن.') }
   }
 
+  async function undoAbsenceChange(undo: string | Revision[]) {
+    try {
+      const result = typeof undo === 'string' ? await undoAbsenceSeriesAction(undo) : await undoAbsenceRepeatAction(undo)
+      setRequestListVersion(version => version + 1)
+      router.refresh()
+      toast.say(result.ok ? 'تغییر عدم حضور برگردانده شد.' : result.error)
+    } catch { toast.say('پاسخ نرسید. برنامه را بررسی کن.') }
+  }
+
+  function finishAbsenceSeries(message: string, undo: string | Revision[], firstDay?: string) {
+    edit(null)
+    if (requestEditor) {
+      returnToRequests(message)
+      router.refresh()
+    } else {
+      const selectedPerson = filter === null ? null : board.meId
+      if (firstDay && !board.days.includes(firstDay)) router.push(href(firstDay, selectedPerson), { scroll: false })
+      else {
+        if (firstDay) {
+          if (selectedPerson !== filter) filterBy(selectedPerson)
+          selectDay(firstDay)
+        }
+        router.refresh()
+      }
+    }
+    toast.say(message, () => void undoAbsenceChange(undo))
+  }
+
+  function absenceRepeatSaved(refs: Revision[], firstDay: string) {
+    finishAbsenceSeries(toFaDigits(refs.length) + ' نوبت عدم حضور ثبت شد.', refs, firstDay)
+  }
+
+  function absenceSeriesChanged(operation: AbsenceSeriesChange['operation'], count: number, undo: string) {
+    finishAbsenceSeries(toFaDigits(count) + (operation === 'stop' ? ' نوبت عدم حضور لغو شد.' : ' نوبت عدم حضور تغییر کرد.'), undo)
+  }
+
   async function apply(change: Change, confirm = false, resumeRequests = !!requestEditor) {
     if (lock.current || readOnly) return
     const { draft: d, remove } = change
@@ -374,6 +417,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       else if (changedDay) setDestinationDay((d.segments[selected] ?? d.segments[0]).start.slice(0,10))
       setDraft(null); setTool(null); setConflicts([]); setDecision('')
       const restore = result.restore
+      const absenceUndo = result.absenceUndo
       const decisionMessage = savesPartialDecision
         ? 'شیفت ثبت شد. فقط زمان تداخل رد شد و بقیه عدم حضور در برنامه ماند.'
         : 'شیفت ثبت شد. دلیل رد در بخش ردشده‌ها ثبت شد.'
@@ -381,7 +425,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         : d.kind === 'shift' ? 'شیفت ثبت شد.' : 'عدم حضور ثبت شد.'
       if (resumeRequests) returnToRequests(message)
       toast.say(message,
-        restore ? () => void restoreOccurrence(restore) : () => void apply(undo, false, false),
+        absenceUndo ? () => void undoAbsenceChange(absenceUndo)
+          : restore ? () => void restoreOccurrence(restore) : () => void apply(undo, false, false),
         confirm ? 'برگرداندن شیفت' : undefined)
     } catch {
       setDraft({ ...d, personId: owner }); setError('پاسخ ثبت نرسید. برنامه را تازه کن و وضعیت را بررسی کن.'); router.refresh()
@@ -457,7 +502,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       <DayBook key={day} board={board} day={day} today={today} filter={filter} setFilter={filterBy}
         toolbar={toolbar} coverage={coverage} destination={destination} create={readOnly ? null : create}
         open={open} review={review} mayEditAbsence={eligible} copy={(source, part) => { open(source, part); startCopy('copy') }}
-        repeatForOthers={repeatForOthers} manageSeries={setSeriesSource} requests={() => setRequests(true)} />
+        repeatForOthers={repeatForOthers} manageSeries={setSeriesSource} manageAbsenceSeries={setAbsenceSeriesSource}
+        requests={() => setRequests(true)} />
     </section>
     <div className={styles.notices}>{toast.view}</div>
     <ShiftSheet compact open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
@@ -476,14 +522,18 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       }} view={viewRequest} />}
     {draft?.kind === 'absence' && currentPart && <AbsenceEditor key={draft.source?.id + '/' + draft.source?.revision}
       today={today} name={board.people.find(item => item.id === draft.personId)?.name ?? 'همکار'}
-      span={currentPart} reason={draft.reason} source={draft.source as Absence | undefined}
+      span={currentPart} reason={draft.reason} source={absenceSource}
       editable={!inspecting} busy={busy || openingRequest} error={error} outdated={!!outdated}
       reload={latest ? replaceWithLatest : undefined}
       close={closeEditor}
       closeLabel={requestEditor ? 'بازگشت به درخواست‌ها' : undefined}
       change={(span, reason) => edit({ ...draft, segments: [span], reason })}
       save={() => void apply({ draft })}
-      remove={() => void apply({ draft, remove: true })} />}
+      remove={() => void apply({ draft, remove: true })}
+      repeat={!draft.source && !readOnly ? { preview: previewAbsenceRepeatAction, save: saveAbsenceRepeatAction, onSaved: absenceRepeatSaved } : undefined}
+      manageSeries={!inspecting && !outdated && absenceSource?.series ? () => setAbsenceSeriesSource(absenceSource) : undefined} />}
+    {absenceSeriesSource && !readOnly && <AbsenceSeriesDesk source={absenceSeriesSource} today={today}
+      close={() => setAbsenceSeriesSource(null)} preview={previewAbsenceSeriesAction} save={applyAbsenceSeriesAction} onSaved={absenceSeriesChanged} />}
     <ShiftSheet open={draft?.kind === 'shift'} wide={!!creating} title={draft?.copy ? 'کپی شیفت' : inspecting ? 'ساعت شیفت' : draft?.source ? 'ویرایش شیفت' : 'افزودن شیفت'} tone="night" onClose={closeEditor}
       footer={draft?.kind === 'shift' && !inspecting && <div className={styles.shiftFooter}>
         {creating && <p role="status">{needsPerson ? 'یک یا چند همکار را انتخاب کن.'

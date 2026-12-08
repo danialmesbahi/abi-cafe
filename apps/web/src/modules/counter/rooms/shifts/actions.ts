@@ -9,6 +9,8 @@ import { shiftBoard } from '@/modules/shifts/store'
 import { tehranMinute } from '@/modules/shifts/time'
 import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
+import type { AbsenceRepeatInput, AbsenceRepeatRow, AbsenceSeriesCommand, AbsenceSeriesPreview } from '@/modules/shifts/absenceSeriesContract'
+import { applyAbsenceSeries, previewAbsenceRepeat, previewAbsenceSeries, saveAbsenceRepeat, undoAbsenceRepeat, undoAbsenceSeries } from '@/modules/shifts/absenceSeries'
 import { absenceRequests, type AbsenceQueue } from '@/modules/shifts/requests'
 import { readRequestReview } from '@/modules/shifts/requestReview'
 import { actor, say } from '../server'
@@ -41,6 +43,49 @@ export async function saveAbsenceAction(input: AbsenceInput) {
 }
 export async function deleteAbsenceAction(ref: Revision) {
   return change(async () => deleteAbsence(await actor(), ref))
+}
+
+export async function previewAbsenceRepeatAction(input: AbsenceRepeatInput) {
+  try {
+    return { ok: true as const, rows: await previewAbsenceRepeat(await actor(), input) }
+  } catch (error) { return { ok: false as const, error: say(error) } }
+}
+
+export async function saveAbsenceRepeatAction(input: AbsenceRepeatInput, expected: AbsenceRepeatRow[]) {
+  try {
+    const result = await saveAbsenceRepeat(await actor(), input, expected)
+    if (result.kind === 'saved') refreshSchedule()
+    return { ok: true as const, result }
+  } catch (error) { return { ok: false as const, error: say(error) } }
+}
+
+export async function undoAbsenceRepeatAction(refs: Revision[]) {
+  return change(async () => {
+    await undoAbsenceRepeat(await actor(), refs)
+    return { ok: true, id: refs[0].id }
+  })
+}
+
+export async function previewAbsenceSeriesAction(command: AbsenceSeriesCommand) {
+  try {
+    return { ok: true as const, data: await previewAbsenceSeries(await actor(), command) }
+  } catch (error) { return { ok: false as const, error: say(error) } }
+}
+
+export async function applyAbsenceSeriesAction(command: AbsenceSeriesCommand, expected: AbsenceSeriesPreview) {
+  try {
+    const result = await applyAbsenceSeries(await actor(), command, expected)
+    if (result.kind === 'saved') refreshSchedule()
+    return { ok: true as const, result }
+  } catch (error) { return { ok: false as const, error: say(error) } }
+}
+
+export async function undoAbsenceSeriesAction(undo: string) {
+  try {
+    const count = await undoAbsenceSeries(await actor(), undo)
+    refreshSchedule()
+    return { ok: true as const, count }
+  } catch (error) { return { ok: false as const, error: say(error) } }
 }
 
 export async function coverageNeedAction(need: CoverageNeedChange) {

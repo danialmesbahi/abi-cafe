@@ -2,13 +2,15 @@ import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
 import type { Staff } from '@/modules/counter/session'
+import type { StaffAbsence } from '@/payload-types'
 import { SHIFT_REASON_MAX, type AbsenceInput, type Revision, type ShiftInput, type ShiftResult } from './contract'
 import { absenceImpact } from './absenceImpact'
 import { absenceRemainder } from './access'
+import { issueAbsenceUndo } from './absenceSeriesUndo'
 import { checkedSpan, overlaps, shiftSegments, tehranMinute } from './time'
-import { absenceView, checkedId, checkRevision, current, inSchedule, inWindow, liveShifts, type ScheduleStore } from './store'
+import { absenceView, checkedId, checkRevision, current, inAbsenceSeriesMutation, inSchedule, inWindow, liveShifts, type ScheduleStore } from './store'
 
-function reason(value: string) {
+export function checkedScheduleReason(value: string) {
   const text = typeof value === 'string' && value.trim()
   if (!text || text.length > SHIFT_REASON_MAX) throw Error('دلیل را در ۱ تا ۵۰۰ نویسه بنویس.')
   return text
@@ -46,7 +48,8 @@ async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput
       throw Error('این عضو در بخشی از این بازه شیفت دیگری دارد.')
     const absences = await payload.find({ ...options, collection: 'staff-absences', pagination: false, sort: 'start',
       where: { and: [...clauses, { rejected: { equals: false } }] } })
-    const conflicts = absences.docs.filter(a => segments.some(s => overlaps(a, s))).map(absenceView)
+    const conflictDocs = absences.docs.filter(a => segments.some(s => overlaps(a, s)))
+    const conflicts = conflictDocs.map(absenceView)
     const reject = input.reject
     if (conflicts.length || reject !== undefined) {
       // Confirm exactly the versions the planner actually saw. A newer/missing conflict
@@ -56,13 +59,14 @@ async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput
           !conflicts.length || !conflicts.every(c => reject.absences.some(a => a?.id === c.id && a.revision === c.revision)))
         return { ok: false, error: 'بازه‌های عدم حضور را بررسی کن و درباره رد آن‌ها تصمیم بگیر.', conflicts }
     }
-    const decisionReason = reject ? reason(reject.reason) : ''
+    const decisionReason = reject ? checkedScheduleReason(reject.reason) : ''
     const data = { ...envelope, person: personId, segments, cancelled: false, revision: (ref?.revision ?? 0) + 1 }
     const saved = ref
       ? await payload.update({ ...options, collection: 'staff-shifts', id: ref.id, data })
       : await payload.create({ ...options, collection: 'staff-shifts', data })
     const at = new Date().toISOString()
-    for (const a of conflicts) {
+    for (const [index, a] of conflicts.entries()) {
+      const source = conflictDocs[index]
       const { intersecting, remaining } = absenceImpact(a, segments)
       const partial = reject?.scope === 'overlap' && remaining.length > 0
         ? { overridden: intersecting, kept: remaining } : undefined
@@ -78,11 +82,14 @@ async function writeShift({ payload, options }: ScheduleStore, input: ShiftInput
       const context = options.req.context
       try {
         for (const span of partial.kept) {
-          const remainder = { ...span, person: a.personId, reason: a.reason }
+          const remainder = {
+            ...span, person: a.personId, reason: a.reason,
+            ...(source.series && { series: source.series }), seriesException: Boolean(source.series),
+          }
           const permit = Object.freeze({ ...remainder, marker: absenceRemainder })
           await payload.create({
             ...options, collection: 'staff-absences', context: { ...context, absenceRemainder: permit },
-            data: { ...remainder, revision: 1, rejected: false },
+            data: { ...remainder, revision: 1, rejected: false, cancelled: false },
           })
         }
       } finally { options.req.context = context }
@@ -161,30 +168,50 @@ async function ownFutureAbsence(staff: Staff, ref: Revision | undefined, input?:
   if (ref !== undefined) checkRevision(ref)
   return inSchedule(staff, false, { personId: staff.id }, async ({ payload, options }) => {
     const now = tehranMinute(new Date())
+    let old: StaffAbsence | undefined
     if (ref) {
       // Scope the query even for a keeper: a personal edit is always on one's own behalf.
       const found = await payload.find({ ...options, collection: 'staff-absences', limit: 1,
         where: { and: [{ id: { equals: ref.id } }, { person: { equals: staff.id } }] } })
-      const old = found.docs[0]
+      old = found.docs[0]
       current(old, ref)
       if (old.rejected || old.start <= now) throw Error('فقط عدم حضور آینده و بررسی‌نشده را می‌توان تغییر داد.')
     }
+    const undo = (series: string, row: StaffAbsence, stopped: boolean) => issueAbsenceUndo(staff.id, {
+      series, rows: [{ ref: { id: row.id, revision: row.revision + 1 },
+        span: { start: row.start, end: row.end }, reason: row.reason, exception: row.seriesException, stopped }],
+    })
     if (!input && ref) {
+      if (old?.series) {
+        await inAbsenceSeriesMutation(options, () => payload.update({ ...options, collection: 'staff-absences', id: ref.id,
+          data: { person: staff.id, cancelled: true, revision: ref.revision + 1 },
+        }))
+        return { ok: true, id: ref.id, absenceUndo: undo(old.series, old, true) }
+      }
       await payload.delete({ ...options, collection: 'staff-absences', id: ref.id })
       return { ok: true, id: ref.id }
     }
     if (!input) throw Error('بازه را مشخص کن.')
     const span = checkedSpan(input)
     if (span.start <= now) throw Error('آغاز عدم حضور باید در آینده باشد.')
-    const data = { ...span, reason: reason(input.reason), person: staff.id, revision: (ref?.revision ?? 0) + 1 }
+    const data = { ...span, reason: checkedScheduleReason(input.reason), person: staff.id, revision: (ref?.revision ?? 0) + 1 }
     const clauses: Where[] = [{ person: { equals: staff.id } }, { rejected: { equals: false } }, inWindow(span)]
     if (ref) clauses.push({ id: { not_equals: ref.id } })
     const existing = await payload.count({ ...options, collection: 'staff-absences', where: { and: clauses } })
     if (existing.totalDocs) throw Error('این بازه با عدم حضور دیگری که ثبت کرده‌ای تداخل دارد.')
     // Reporting unavailability after a shift was planned keeps both visible for a human decision.
+    if (old?.series) {
+      const edited = old.start !== span.start || old.end !== span.end || old.reason !== data.reason
+      await inAbsenceSeriesMutation(options, () => payload.update({ ...options, collection: 'staff-absences', id: old.id,
+        data: { ...data, seriesException: old.seriesException || edited },
+      }))
+      return { ok: true, id: old.id, absenceUndo: undo(old.series, old, false) }
+    }
     const saved = ref
       ? await payload.update({ ...options, collection: 'staff-absences', id: ref.id, data })
-      : await payload.create({ ...options, collection: 'staff-absences', data: { ...data, rejected: false } })
+      : await payload.create({ ...options, collection: 'staff-absences',
+        data: { ...data, rejected: false, cancelled: false, seriesException: false },
+      })
     return { ok: true, id: saved.id }
   })
 }

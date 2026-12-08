@@ -7,6 +7,7 @@ import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
 import c from '../../components/counter.module.css'
 import { ClockField } from './ClockField'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
+import { AbsenceRepeat, type AbsenceRepeatCallbacks } from './AbsenceRepeat'
 import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan, offset } from './timelineLogic'
@@ -29,15 +30,19 @@ type Props = {
   change: (span: Span, reason: string) => void
   save: () => void
   remove: () => void
+  repeat?: AbsenceRepeatCallbacks
+  manageSeries?: () => void
 }
 
-export function AbsenceEditor({ today, name, span, source, reason, editable, busy, error, outdated, reload, close, closeLabel = 'لغو', change, save, remove }: Props) {
+export function AbsenceEditor({ today, name, span, source, reason, editable, busy, error, outdated, reload, close, closeLabel = 'لغو',
+  change, save, remove, repeat, manageSeries }: Props) {
   const form = useId()
   const [whole, setWhole] = useState(isAllDaySpan(span))
   const [hourlyTimes, setHourlyTimes] = useState<{ start: string; end: string; endsAtMidnight: boolean } | null>(null)
   const [picker, setPicker] = useState<'start' | 'end' | null>(null)
   const startPicker = useRef<HTMLButtonElement>(null)
   const [confirmDelete, askDelete] = useState(false)
+  const [repeating, setRepeating] = useState(false)
   const first = span.start.slice(0, 10)
   const endDay = span.end.slice(0, 10)
   const last = whole ? moveDay(endDay, -1) : endDay
@@ -49,6 +54,8 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     : valid && span.start <= now ? 'برای اعلام عدم حضور، زمانی بعد از ساعت فعلی انتخاب کن.'
     : valid && span.end <= span.start ? 'پایان باید بعد از آغاز باشد.' : ''
   const canSave = !busy && !outdated && valid && !timingIssue && !!reason.trim() && !confirmDelete
+  const seriesButton = manageSeries && !outdated && <button type="button" className={c.cBtn} disabled={busy} aria-haspopup="dialog"
+    onClick={manageSeries}>مدیریت تکرار عدم حضور</button>
 
   function mode(allDay: boolean) {
     if (whole === allDay) return
@@ -83,6 +90,8 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     <ShiftSheet open title={editable ? source ? 'ویرایش عدم حضور' : 'اعلام عدم حضور' : 'جزئیات عدم حضور'} tone="night" onClose={close}
       footer={editable && <div className={s.footer}>
         <button className={c.cBtn} form={form} type="submit" data-solid data-tone="cream" disabled={!canSave}>ثبت عدم حضور</button>
+        {!source && repeat && <button type="button" className={c.cBtn} aria-haspopup="dialog" disabled={!canSave}
+          onClick={() => setRepeating(true)}>تکرار عدم حضور</button>}
         <button className={c.cBtn} type="button" disabled={busy} onClick={close}>{closeLabel}</button>
       </div>}>
       {editable ? <form id={form} className={s.stack} onSubmit={e => { e.preventDefault(); if (canSave) save() }}>
@@ -90,6 +99,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
           <strong>{name}</strong>
           <span>{valid && span.start < span.end ? absencePeriod(span) : 'زمان آغاز و پایان را مشخص کن.'}</span>
         </section>
+        {seriesButton}
         <div className={s.segmented} role="group" aria-label="نوع بازه">
           <button type="button" aria-pressed={!whole} disabled={busy} onClick={() => mode(false)}>بازه ساعتی</button>
           <button type="button" aria-pressed={whole} disabled={busy} onClick={() => mode(true)}>تمام روز</button>
@@ -152,6 +162,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
           <strong>{name} • {source?.rejection?.partial ? 'بخشی رد شده' : source?.rejection ? 'رد شده' : 'عدم حضور ثبت شده'}</strong>
           <span>{absencePeriod(span)}</span>
         </section>
+        {seriesButton}
         <section className={s.absenceFields}><h3>دلیل عدم حضور</h3><p>{reason}</p></section>
         {source?.rejection && <section className={s.absenceFields}>
           <h3>دلیل رد از طرف {source.rejection.byName}</h3>
@@ -160,6 +171,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
         </section>}
       </div>}
     </ShiftSheet>
+    {repeating && repeat && <AbsenceRepeat span={span} reason={reason} today={today} close={() => setRepeating(false)} callbacks={repeat} />}
     <ShiftSheet compact open={!!picker} tone="night" title={picker === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}
       onClose={() => setPicker(null)}>
       {picker && <WeekDatePicker day={picker === 'start' ? first : last} today={today} onPick={pick} />}

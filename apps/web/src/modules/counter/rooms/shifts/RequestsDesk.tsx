@@ -135,7 +135,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
                 </div>
               })}
             </div>}
-            <p>{item.reason}</p>
+            <p>{item.reason}{item.series && <small className={s.muted}> • عدم حضور تکرارشونده</small>}</p>
             {item.rejection && <div className={s.decision + ' ' + s.requestDecision}>
               <div className={s.head}>
                 <b>دلیل رد از طرف <bdi>{item.rejection.byName}</bdi></b>
@@ -148,7 +148,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
             </div>}
             {(editable || !item.rejection) && <div className={s.actions}>
               {editable && <button type="button" className={c.cBtn} disabled={opening}
-                onClick={() => view(item, 'absence')}>ویرایش عدم حضور</button>}
+                onClick={() => view(item, 'absence')}>{item.series ? 'ویرایش همین نوبت' : 'ویرایش عدم حضور'}</button>}
               {!item.rejection && <button type="button" className={c.cBtn} disabled={opening} onClick={() => view(item)}>
                 دیدن در برنامه <ShiftChevron direction="next" />
               </button>}

@@ -31,7 +31,7 @@ export async function absenceRequests(staff: Staff, queue: AbsenceQueue, page: n
       SELECT a.id
       FROM staff_absences a
       WHERE a.person_id IN (${sql.join(people.map(id => sql`${id}`), sql`, `)})
-        AND a.rejected IS FALSE AND a.end > ${now}
+        AND a.cancelled IS FALSE AND a.rejected IS FALSE AND a.end > ${now}
         AND EXISTS (
           SELECT 1 FROM staff_shifts s
           JOIN staff_shifts_segments p ON p._parent_id = s.id
@@ -44,7 +44,7 @@ export async function absenceRequests(staff: Staff, queue: AbsenceQueue, page: n
       SELECT a.id
       FROM staff_absences a
       WHERE a.person_id IN (${sql.join(people.map(id => sql`${id}`), sql`, `)})
-        AND a.rejected IS TRUE
+        AND a.cancelled IS FALSE AND a.rejected IS TRUE
       ORDER BY (a.decision->>'at') DESC NULLS LAST, a.id DESC
       LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}`
     : null

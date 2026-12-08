@@ -1,6 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 import { SHIFT_REASON_MAX, SHIFT_SEGMENTS_MAX } from './contract'
-import { canManageShifts, scheduleRequest, createAbsence, editOwnAbsence, updateAbsence, manageSchedule, scheduleRead } from './access'
+import { absenceRead, canManageShifts, scheduleRequest, createAbsence, editOwnAbsence, updateAbsence, manageSchedule, scheduleRead } from './access'
 
 const common = (): Field[] => [
   // Nullable FK for compatibility with removal of a former staff account.
@@ -32,11 +32,14 @@ export const StaffAbsences: CollectionConfig = {
   slug: 'staff-absences', labels: { singular: 'عدم حضور', plural: 'بازه‌های عدم حضور' },
   admin: { hidden: true }, lockDocuments: false,
   access: {
-    read: scheduleRead, create: createAbsence,
+    read: absenceRead, create: createAbsence,
     update: updateAbsence, delete: editOwnAbsence,
   },
   indexes: [{ fields: ['person', 'start'] }],
   fields: [...common(),
+    { name: 'series', type: 'text', index: true, maxLength: 36, label: 'گروه تکرار' },
+    { name: 'seriesException', type: 'checkbox', defaultValue: false, required: true, label: 'استثنای تکرار' },
+    { name: 'cancelled', type: 'checkbox', defaultValue: false, required: true, label: 'لغو شده' },
     { name: 'reason', type: 'textarea', maxLength: SHIFT_REASON_MAX, required: true, label: 'دلیل عدم حضور' },
     { name: 'rejected', type: 'checkbox', required: true, defaultValue: false, label: 'رد شده' },
     { name: 'decision', type: 'json', label: 'تصمیم ثبت‌شده مدیر' },

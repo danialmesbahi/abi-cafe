@@ -15,6 +15,7 @@ type Props = {
   copy: (draft: Draft, part: number) => void
   repeat: (draft: Draft) => void
   manageSeries: (shift: Shift) => void
+  manageAbsenceSeries: (absence: Absence) => void
   close: () => void
 }
 
@@ -31,7 +32,7 @@ function Icon({ name }: { name: keyof typeof icons }) {
     stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
 }
 
-export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, manageSeries, close }: Props) {
+export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, manageSeries, manageAbsenceSeries, close }: Props) {
   const popover = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const frame = anchor.closest<HTMLElement>('[data-timeline-scroll]')
@@ -158,13 +159,15 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
         const away = draft.kind === 'absence'
         const source = draft.source
         const recurring = source && 'segments' in source && source.series ? source : null
+        const absence = source && !('segments' in source) ? source : null
         return <div key={key} className={s.barEntry} data-away={away || undefined}>
-          <div className={s.barTime}><span>{away ? 'عدم حضور' : recurring ? 'شیفت تکرارشونده' : 'شیفت'}</span><strong>{spanLabel(draft.segments[part])}</strong></div>
+          <div className={s.barTime}><span>{away ? absence?.series ? 'عدم حضور تکرارشونده' : 'عدم حضور' : recurring ? 'شیفت تکرارشونده' : 'شیفت'}</span><strong>{spanLabel(draft.segments[part])}</strong></div>
           {away && draft.reason && <p>{draft.reason}</p>}
           {recurring?.series?.override && <p>این نوبت جداگانه ویرایش شده است.</p>}
           {conflict && <p className={s.barConflict}>تداخل شیفت و عدم حضور</p>}
-          {away ? mayEditAbsence(draft.source as Absence) && <div className={s.barCommands}>
-            {action('edit', 'ویرایش عدم حضور', () => edit(draft, part))}
+          {away ? absence && mayEditAbsence(absence) && <div className={s.barCommands}>
+            {action('edit', absence.series ? 'ویرایش همین نوبت' : 'ویرایش عدم حضور', () => edit(draft, part))}
+            {absence.series && action('repeat', 'مدیریت تکرار عدم حضور', () => manageAbsenceSeries(absence))}
           </div> : manage && <div className={s.barCommands}>
             {action('edit', recurring ? 'ویرایش همین شیفت' : 'ویرایش شیفت', () => edit(draft, part))}
             {recurring ? action('repeat', 'مدیریت تکرار', () => manageSeries(recurring))

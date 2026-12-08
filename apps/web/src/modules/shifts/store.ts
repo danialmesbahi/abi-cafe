@@ -6,7 +6,7 @@ import { tehranDate } from '@/lib/tehran'
 import type { Staff } from '@/modules/counter/session'
 import { counterModeNow } from '@/modules/engine/state'
 import type { StaffAbsence, StaffShift, User } from '@/payload-types'
-import { canManageShifts, shiftContext } from './access'
+import { absenceSeriesMutation, canManageShifts, shiftContext } from './access'
 import type { Absence, Rejection, Revision, Shift, ShiftBoard, ShiftPeriod, Span } from './contract'
 import { minutesIn, moveDay, overlaps, periodDays } from './time'
 
@@ -77,6 +77,13 @@ export const inWindow = (span: Span): Where => ({ and: [
 ] })
 export const liveShifts: Where = { cancelled: { equals: false } }
 
+export async function inAbsenceSeriesMutation<T>(options: Options, run: () => Promise<T>) {
+  const context = options.req.context
+  options.req.context = { ...context, absenceSeriesMutation }
+  try { return await run() }
+  finally { options.req.context = context }
+}
+
 function owner(person: StaffShift['person']) {
   return typeof person === 'number' ? person : person?.id
 }
@@ -93,7 +100,9 @@ export function shiftView(s: StaffShift): Shift {
 }
 export function absenceView(a: StaffAbsence): Absence {
   return { id: a.id, revision: a.revision, personId: owner(a.person)!, start: a.start, end: a.end,
-    reason: a.reason, rejection: a.rejected ? a.decision as Rejection : null }
+    reason: a.reason, rejection: a.rejected ? a.decision as Rejection : null,
+    ...(a.series && { series: { exception: a.seriesException } }),
+  }
 }
 
 export async function shiftBoard(staff: Staff, day = tehranDate(), period: ShiftPeriod = 'week'): Promise<ShiftBoard> {

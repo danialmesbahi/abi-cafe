@@ -13,17 +13,20 @@ import { actor } from '@/modules/counter/rooms/server'
 import { deleteShiftAction, saveAbsenceAction, saveShiftAction, deleteAbsenceAction } from '@/modules/counter/rooms/shifts/actions'
 import type { SeriesCommand, ShiftInput, ShiftResult, Span } from '@/modules/shifts/contract'
 import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
+import { applyAbsenceSeries, previewAbsenceRepeat, previewAbsenceSeries, saveAbsenceRepeat, undoAbsenceRepeat, undoAbsenceSeries } from '@/modules/shifts/absenceSeries'
+import type { AbsenceRepeatInput, AbsenceSeriesCommand } from '@/modules/shifts/absenceSeriesContract'
 import { absenceRequests } from '@/modules/shifts/requests'
 import { readRequestReview } from '@/modules/shifts/requestReview'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { inSchedule, shiftBoard } from '@/modules/shifts/store'
-import { createTeamShifts, deleteShift, restoreShift, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
+import { createTeamShifts, deleteAbsence, deleteShift, restoreShift, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
 import { coveragePlan } from '@/modules/shifts/coverage'
 import { changeNeed } from '@/modules/shifts/planWrites'
 import { instant, moveDay, tehranMinute } from '@/modules/shifts/time'
 import { requireShiftTestDatabase } from './environment'
 import { down, up } from '@/migrations/20261203_141509_v40_staff_shifts'
 import { down as downSeries, up as upSeries } from '@/migrations/20261208_001826_v44_shift_series'
+import { up as upAbsenceSeries } from '@/migrations/20261208_102112_v45_absence_series'
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/modules/counter/rooms/server', async (original) => ({
@@ -61,6 +64,7 @@ it('rolls down and up on an existing staff database without changing existing ke
   expect(after.rows).toEqual(before.rows.filter(k => k.k !== 'shifts'))
   await up(args)
   await upSeries(args)
+  await upAbsenceSeries(args)
   expect((await db.findByID({ collection: 'users', id: keeper.id })).keys).toEqual(['staff'])
   await db.update({ collection: 'users', id: planner.id, data: { keys: ['shifts'] } })
 })
@@ -89,6 +93,99 @@ it('supports split and overnight work, exact boundaries, daily totals and a week
   expect((await shiftBoard(bob, day, 'day')).shifts[0].revision).toBe(2)
   expect(await deleteShiftAction(ref)).toMatchObject({ok:false})
   saved(await deleteShiftAction({...ref, revision: 2}))
+})
+
+it('previews alternate-week overnight absences with exact Tehran dates and rechecks conflicts on save', async () => {
+  const employee = await member('همکار با کلاس شبانه')
+  const first = '2097-08-16', second = moveDay(first, 14), last = moveDay(first, 28)
+  const overnight = (day: string): Span => ({ start: day + 'T22:00', end: moveDay(day, 1) + 'T01:00' })
+  const input: AbsenceRepeatInput = { span: overnight(first), reason: 'کلاس شبانه',
+    recurrence: { unit: 'week', interval: 2, until: last, weekdays: [(new Date(first + 'T00:00Z').getUTCDay() + 1) % 7] } }
+  saved(await saveShift(planner, { personId: employee.id, segments: [span('22:00', '23:00', second)] }))
+  const preview = await previewAbsenceRepeat(employee, input)
+  expect(preview).toEqual([first, second, last].map(day => ({ day, span: overnight(day), hasShift: day === second })))
+  saved(await saveAbsence(employee, { ...span('23:00', '23:45', last), reason: 'از قبل ثبت شده' }))
+  const changed = await saveAbsenceRepeat(employee, input, preview)
+  expect(changed).toMatchObject({ kind: 'changed', rows: [preview[0], preview[1], { ...preview[2], issue: 'absence' }] })
+  expect((await shiftBoard(employee, first, 'day')).absences).toEqual([])
+  if (changed.kind !== 'changed') throw Error('Expected changed preview')
+  const result = await saveAbsenceRepeat(employee, input, changed.rows)
+  if (result.kind !== 'saved') throw Error('Expected saved occurrences')
+  expect(result.refs).toHaveLength(2)
+  expect((await shiftBoard(employee, moveDay(first, 1), 'day')).absences).toMatchObject([
+    { ...overnight(first), series: { exception: false }, reason: input.reason },
+  ])
+  expect((await shiftBoard(employee, moveDay(first, 7), 'day')).absences).toEqual([])
+  expect((await shiftBoard(bob, first, 'day')).absences).toEqual([])
+  expect((await absenceRequests(planner, 'conflicts', 1, false)).rows.some(row => row.item.id === result.refs[1].id)).toBe(true)
+  await expect(undoAbsenceRepeat(keeper, result.refs)).rejects.toThrow()
+  await undoAbsenceRepeat(employee, result.refs)
+  expect((await shiftBoard(employee, first, 'day')).absences).toEqual([])
+  expect((await absenceRequests(planner, 'conflicts', 1, false)).rows.some(row => row.item.id === result.refs[1].id)).toBe(false)
+  expect((await shiftBoard(employee, last, 'day')).absences).toMatchObject([{ reason: 'از قبل ثبت شده' }])
+})
+
+it('stops only selected future absence occurrences and retains reviewed fragments and single changes', async () => {
+  const employee = await member('همکار با کلاس هفتگی')
+  const first = '2098-06-19', reviewed = moveDay(first, 7), exception = moveDay(first, 14), last = moveDay(first, 21)
+  const input: AbsenceRepeatInput = { span: span('09:00', '12:00', first), reason: 'دانشگاه',
+    recurrence: { unit: 'day', interval: 7, until: last, weekdays: [] } }
+  const result = await saveAbsenceRepeat(employee, input, await previewAbsenceRepeat(employee, input))
+  if (result.kind !== 'saved') throw Error('Expected saved occurrences')
+  const [original, decision, single, final] = result.refs
+  const edit = await saveAbsence(employee, { ...span('08:00', '10:00', exception), reason: 'تغییر این کلاس', existing: single })
+  if (!edit.ok || !edit.absenceUndo) throw Error('Expected single-edit undo')
+  const undoCount = await undoAbsenceSeries(employee, edit.absenceUndo)
+  expect(undoCount).toBe(1)
+  const restored = (await shiftBoard(employee, exception, 'day')).absences[0]
+  expect(restored).toMatchObject({ ...span('09:00', '12:00', exception), series: { exception: false } })
+  saved(await saveAbsence(employee, { ...span('08:00', '10:00', exception), reason: 'تغییر این کلاس', existing: restored }))
+  saved(await saveShift(planner, { personId: employee.id, segments: [span('10:00', '11:00', reviewed)],
+    reject: { absences: [decision], reason: 'توافق کسب‌شده', scope: 'overlap' } }))
+  const command: AbsenceSeriesCommand = { source: final, change: { operation: 'stop' } }
+  const beforeExceptions = await previewAbsenceSeries(employee, { ...command, source: original })
+  expect(beforeExceptions.rows.map(row => row.ref)).toEqual([original, final])
+  const preview = await previewAbsenceSeries(employee, command)
+  expect(preview.rows.map(row => row.ref)).toEqual([final])
+  await expect(applyAbsenceSeries(keeper, command, preview)).rejects.toThrow()
+  const stopped = await applyAbsenceSeries(employee, command, preview)
+  if (stopped.kind !== 'saved') throw Error('Expected stop')
+  expect(stopped.count).toBe(1)
+  expect((await shiftBoard(employee, last, 'day')).absences).toEqual([])
+  expect((await shiftBoard(employee, first, 'day')).absences).toMatchObject([{ id: original.id }])
+  expect((await shiftBoard(employee, exception, 'day')).absences).toMatchObject([{ ...span('08:00', '10:00', exception), series: { exception: true } }])
+  const outcomes = (await absenceRequests(employee, 'outcomes', 1, true)).rows
+  expect(outcomes.map(row => row.item)).toContainEqual(expect.objectContaining({ id: decision.id, rejection: expect.objectContaining({ reason: 'توافق کسب‌شده' }) }))
+  expect((await shiftBoard(employee, reviewed, 'day')).absences.filter(item => !item.rejection)).toMatchObject([
+    { ...span('09:00', '10:00', reviewed), series: { exception: true } },
+    { ...span('11:00', '12:00', reviewed), series: { exception: true } },
+  ])
+  await expect(undoAbsenceSeries(keeper, stopped.undo)).rejects.toThrow()
+  expect(await undoAbsenceSeries(employee, stopped.undo)).toBe(1)
+  expect((await shiftBoard(employee, last, 'day')).absences).toMatchObject([{ id: final.id }])
+  await expect(undoAbsenceSeries(employee, stopped.undo)).rejects.toThrow()
+})
+
+it('blocks a future series move with a conflicting personal request and applies a reviewed alternative atomically', async () => {
+  const employee = await member('همکار با برنامه آموزشی')
+  const first = '2099-05-18', last = moveDay(first, 7)
+  const input: AbsenceRepeatInput = { span: span('09:00', '12:00', first), reason: 'کلاس',
+    recurrence: { unit: 'day', interval: 7, until: last, weekdays: [] } }
+  const result = await saveAbsenceRepeat(employee, input, await previewAbsenceRepeat(employee, input))
+  if (result.kind !== 'saved') throw Error('Expected saved occurrences')
+  const [source] = result.refs
+  const command: AbsenceSeriesCommand = { source, change: { operation: 'move', span: span('13:00', '15:00', first), reason: 'کلاس از ظهر' } }
+  const preview = await previewAbsenceSeries(employee, command)
+  saved(await saveAbsence(employee, { ...span('13:30', '14:30', last), reason: 'قرار' }))
+  expect(await applyAbsenceSeries(employee, command, preview)).toMatchObject({ kind: 'changed', data: { rows: [{ hasShift: false }, { issue: 'absence' }] } })
+  expect((await shiftBoard(employee, first, 'day')).absences).toMatchObject([{ ...input.span }])
+  const alternative: AbsenceSeriesCommand = { source, change: { operation: 'move', span: span('15:00', '17:00', first), reason: 'کلاس بعدازظهر' } }
+  const moved = await applyAbsenceSeries(employee, alternative, await previewAbsenceSeries(employee, alternative))
+  if (moved.kind !== 'saved') throw Error('Expected move')
+  expect(moved.count).toBe(2)
+  expect((await shiftBoard(employee, last, 'day')).absences).toContainEqual(expect.objectContaining({ ...span('15:00', '17:00', last), reason: 'کلاس بعدازظهر' }))
+  expect(await undoAbsenceSeries(employee, moved.undo)).toBe(2)
+  expect((await shiftBoard(employee, first, 'day')).absences).toMatchObject([{ ...input.span, reason: input.reason }])
 })
 
 it('requires a fresh explicit decision and keeps its reason and shift snapshot after deletion', async () => {
@@ -168,7 +265,8 @@ it('requires the latest exact references and a supported scope from an authorize
   const choice = input.reject!
   await expect(saveShift(alice,input)).rejects.toThrow()
   await expect(inSchedule(planner,true,{ personId:alice.id },({ payload,options }) => payload.create({
-    ...options, collection:'staff-absences', data:{ ...interval,person:alice.id,reason:'درخواست شخص دیگر',revision:1,rejected:false },
+    ...options, collection:'staff-absences', data:{ ...interval,person:alice.id,reason:'درخواست شخص دیگر',revision:1,
+      rejected:false,cancelled:false,seriesException:false },
   }))).rejects.toThrow()
 
   as(planner)

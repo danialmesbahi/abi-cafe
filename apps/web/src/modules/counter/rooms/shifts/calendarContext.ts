@@ -1,6 +1,23 @@
 import { validDay } from '@/modules/shifts/time'
+import type { Span } from '@/modules/shifts/contract'
+import { offset } from './timelineLogic'
 
 export type ShiftView = 'calendar' | 'clock' | 'month'
+export type RequestCalendarTarget = { day: string; minute?: number }
+
+export function requestCalendarTarget(request: Span, conflicts: readonly Span[], now: string): RequestCalendarTarget {
+  let first: string | undefined
+  for (const span of conflicts) {
+    const effective = span.start < now ? now : span.start
+    if (effective < span.end && (first === undefined || effective < first)) first = effective
+  }
+  if (first !== undefined) {
+    const day = first.slice(0, 10)
+    return { day, minute: offset(day, first) }
+  }
+  const current = request.start <= now && now < request.end
+  return { day: (current ? now : request.start).slice(0, 10) }
+}
 
 export function carryCalendarContext(
   target: URLSearchParams,

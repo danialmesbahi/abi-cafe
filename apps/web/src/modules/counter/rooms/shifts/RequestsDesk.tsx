@@ -10,6 +10,7 @@ import { ShiftSheet } from './ShiftSheet'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
 import { ShiftChevron } from './ShiftChevron'
 import { readAbsenceRequestsAction } from './actions'
+import { requestCalendarTarget, type RequestCalendarTarget } from './calendarContext'
 import { absencePeriod, dateLabel, spanLabel } from './timelineLogic'
 import s from './planningDesk.module.css'
 
@@ -25,7 +26,8 @@ type Props = {
   opening?: boolean
   notice?: string
   create: () => void
-  view: (item: Absence, edit?: 'absence' | Shift) => void
+  openCalendar: (personId: number, target: RequestCalendarTarget) => void
+  review: (requestId: number, shiftId: number | null) => void
 }
 
 const queues = [
@@ -48,7 +50,7 @@ function conflictLabel(span: Span, request: Span) {
   return (day !== request.start.slice(0, 10) ? dateLabel(day) + ' • ' : '') + spanLabel(span)
 }
 
-export function RequestsDesk({ close, team, readOnly, me, selection, onSelection, opening, notice, create, view }: Props) {
+export function RequestsDesk({ close, team, readOnly, me, selection, onSelection, opening, notice, create, openCalendar, review }: Props) {
   const { queue, page } = selection
   const mine = !team || selection.mine
   const prefix = useId()
@@ -115,6 +117,8 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
             return spans.length ? [{ shift, spans }] : []
           })
           const crossed = conflicts.length > 0
+          const destination = requestCalendarTarget(item, conflicts.flatMap(conflict => conflict.spans), now)
+          const destinationLabel = crossed || destination.day !== item.start.slice(0, 10) ? prefix + '-day-' + item.id : undefined
           const editable = item.personId === me && !item.rejection && item.start > now && !readOnly
           const state = item.rejection?.partial ? 'بخشی رد شده' : item.rejection ? 'رد شده'
             : crossed ? 'تداخل با شیفت' : history ? 'گذشته' : 'عدم حضور ثبت شده'
@@ -131,7 +135,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
                 return <div className={s.clash} key={shift.id}>
                   <p id={overlapId}><b>بازه تداخل</b> • {spans.map(span => conflictLabel(span, item)).join('، ')}</p>
                   {team && !readOnly && <button type="button" className={c.cBtn} data-tone="cream" data-solid
-                    aria-describedby={overlapId} disabled={opening} onClick={() => view(item, shift)}>بررسی شیفت</button>}
+                    aria-describedby={overlapId} disabled={opening} onClick={() => review(item.id, shift.id)}>بررسی شیفت</button>}
                 </div>
               })}
             </div>}
@@ -148,10 +152,14 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
             </div>}
             {(editable || !item.rejection) && <div className={s.actions}>
               {editable && <button type="button" className={c.cBtn} disabled={opening}
-                onClick={() => view(item, 'absence')}>{item.series ? 'ویرایش همین نوبت' : 'ویرایش عدم حضور'}</button>}
-              {!item.rejection && <button type="button" className={c.cBtn} disabled={opening} onClick={() => view(item)}>
-                دیدن در برنامه <ShiftChevron direction="next" />
-              </button>}
+                onClick={() => review(item.id, null)}>{item.series ? 'ویرایش همین نوبت' : 'ویرایش عدم حضور'}</button>}
+              {!item.rejection && <>
+                <button type="button" className={c.cBtn} disabled={opening} aria-describedby={destinationLabel}
+                  onClick={() => openCalendar(item.personId, destination)}>
+                  دیدن در برنامه <ShiftChevron direction="next" />
+                </button>
+                {destinationLabel && <span id={destinationLabel} className="sr-only">{dateLabel(destination.day)}</span>}
+              </>}
             </div>}
           </article>
         })}

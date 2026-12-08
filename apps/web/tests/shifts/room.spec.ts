@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { Pool } from 'pg'
 import { toFaDigits } from '../../src/lib/persian'
 import { tehranDate, tehranDayLine } from '../../src/lib/tehran'
+import { dateLabel } from '../../src/modules/counter/rooms/shifts/timelineLogic'
 import { moveDay, periodDays } from '../../src/modules/shifts/time'
 
 // Reserve whole weeks per project and suite so repeated runs never inherit older requests.
@@ -1123,6 +1124,98 @@ test('reject only the overlap and keep another day and the break available as ab
   await page.goto('/counter/shifts?day=' + next)
   await expect(calendarBars(calendarRow(page), 'absence')).toHaveCount(1)
   await expect(outcomes).toHaveCount(0)
+})
+
+test('the own and team request lists open the earliest remaining clash at its calendar time', async ({ page }, info) => {
+  const first = caseDay(info.project.name, 4620)
+  const clashDay = moveDay(first, 1)
+  const member = 'همکار آزمایشی'
+  const reason = 'تداخل دیرتر از روز آغاز ' + first
+  const exact = (name: string) => ({ name, exact: true })
+
+  async function openDay(day: string) {
+    await page.goto('/counter/shifts?day=' + day)
+    await expect(page.getByRole('button', exact('انتخاب تاریخ'))).toHaveAttribute('data-selected-date', day)
+    await expect(page.locator('[data-shift-room]')).toHaveAttribute('aria-busy', 'false')
+  }
+
+  await login(page, 'shift-planner')
+  const add = page.getByRole('button', exact('افزودن شیفت برای ' + member))
+  const shift = page.getByRole('dialog', exact('افزودن شیفت'))
+  await openDay(first)
+  await add.click()
+  await setTime(shift, 'آغاز', first + 'T22:00')
+  await setTime(shift, 'پایان', first + 'T22:15')
+  await moreTools(shift)
+  await shift.getByRole('button', exact('افزودن پاره')).click()
+  await setTime(shift, 'آغاز', clashDay + 'T21:30')
+  await setTime(shift, 'پایان', clashDay + 'T22:00')
+  await shift.getByRole('button', exact('ثبت شیفت')).click()
+  await expect(shift).toBeHidden()
+
+  await openDay(clashDay)
+  await add.click()
+  await setTime(shift, 'آغاز', clashDay + 'T17:00')
+  await setTime(shift, 'پایان', clashDay + 'T18:00')
+  await shift.getByRole('button', exact('ثبت شیفت')).click()
+  await expect(shift).toBeHidden()
+
+  await page.context().clearCookies()
+  await login(page, 'shift-member')
+  await openDay(first)
+  await page.getByRole('button', exact('اعلام عدم حضور من')).click()
+  const absence = page.getByRole('dialog', exact('اعلام عدم حضور'))
+  await setTime(absence, 'آغاز', first + 'T22:30')
+  await setTime(absence, 'پایان', clashDay + 'T22:30')
+  await absence.getByLabel('دلیل عدم حضور').fill(reason)
+  await absence.getByRole('button', exact('ثبت عدم حضور')).click()
+  await expect(absence).toBeHidden()
+
+  async function followRequest(team: boolean) {
+    const title = team ? 'درخواست‌های تیم' : 'درخواست‌های من'
+    await page.getByRole('button', exact(title)).click()
+    const requests = page.getByRole('dialog', exact(title))
+    await requests.getByRole('button', exact('تداخل‌ها')).click()
+    const item = requests.getByRole('article').filter({ hasText: reason })
+    const loading = requests.getByText('در حال دریافت درخواست‌ها…', { exact: true })
+    const next = requests.getByRole('button', exact('صفحه بعد'))
+    await expect(loading).toHaveCount(0)
+    while (!await item.count() && await next.isVisible()) {
+      await next.click()
+      await expect(loading).toHaveCount(0)
+    }
+    await expect(item).toContainText(dateLabel(clashDay))
+    await expect(item).toContainText('۱۷:۰۰ تا ۱۸:۰۰')
+    await expect(item).toContainText('۲۱:۳۰ تا ۲۲:۰۰')
+    const jump = item.getByRole('button', exact('دیدن در برنامه'))
+    await expect(jump).toHaveAccessibleDescription(dateLabel(clashDay))
+    await jump.click()
+    await expect(requests).toBeHidden()
+    await expect(page).toHaveURL(url => url.searchParams.get('day') === clashDay && url.searchParams.has('person') === team)
+    await expect(page.getByRole('button', exact('انتخاب تاریخ'))).toHaveAttribute('data-selected-date', clashDay)
+    if (team) await expect(page.getByRole('button', exact('همکار: ' + member))).toBeVisible()
+    const stripe = calendarRow(page, member).getByRole('button', { name: /تداخل شیفت و عدم حضور/ })
+    await expect(stripe).toHaveAttribute('data-conflict', 'true')
+
+    // The full-day stripe alone is visible even when this particular conflict is offscreen.
+    await expect.poll(() => stripe.evaluate((element, minute) => {
+      const track = element.closest<HTMLElement>('[data-agenda-day]')!
+      const frame = track.closest<HTMLElement>('[data-timeline-scroll]')!.getBoundingClientRect()
+      const sticky = track.previousElementSibling!.getBoundingClientRect()
+      const timeline = track.getBoundingClientRect()
+      const bar = element.getBoundingClientRect()
+      const point = timeline.right - timeline.width * minute / 1440
+      return point >= Math.max(frame.left, bar.left, 0) && point <= Math.min(frame.right, sticky.left, bar.right, innerWidth)
+    }, 17 * 60 + 30)).toBe(true)
+  }
+
+  await followRequest(false)
+  await page.context().clearCookies()
+  await login(page, 'shift-planner')
+  await openDay(first)
+  await followRequest(true)
+  await page.locator('[data-timeline-scroll]').evaluate(frame => { frame.scrollLeft = 0 })
+  await followRequest(true)
 })
 
 test('the planner can move future recurring shifts, keep an exception, and undo a cancellation', async ({ page }, info) => {

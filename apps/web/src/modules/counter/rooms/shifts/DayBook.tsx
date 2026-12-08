@@ -16,6 +16,7 @@ type Props = {
   day: string
   today: string
   filter: number | null
+  focus?: { minute: number }
   setFilter: (id: number | null) => void
   toolbar: ReactNode
   coverage: ReactNode
@@ -31,7 +32,7 @@ type Props = {
   requests: () => void
 }
 
-export function DayBook({ board, day, today, filter, setFilter, toolbar, coverage, destination, create, open, review, copy, mayEditAbsence, repeatForOthers, manageSeries, manageAbsenceSeries, requests }: Props) {
+export function DayBook({ board, day, today, filter, focus, setFilter, toolbar, coverage, destination, create, open, review, copy, mayEditAbsence, repeatForOthers, manageSeries, manageAbsenceSeries, requests }: Props) {
   const moving = useRef<{ entry: CalendarEntry; minute: number } | null>(null)
   const [target, setTarget] = useState<{ member?:number; start:number; end:number } | null>(null)
   function endMove() {
@@ -85,18 +86,31 @@ export function DayBook({ board, day, today, filter, setFilter, toolbar, coverag
   const firstShift = entries.find(entry => entry.draft.kind === 'shift')
   const firstTimedAbsence = entries.find(entry => entry.start > 0 || entry.end < 1440)
   const firstMinute = (firstShift ?? firstTimedAbsence)?.start ?? 480
-  function showTime(minute: number) {
+  const showTime = useCallback((minute: number, lead = 0) => {
     const frame = viewport.current
     const track = frame?.querySelector<HTMLElement>('[data-agenda-day]')
-    if (frame && track) frame.scrollLeft = -(track.clientWidth * minute / 1440)
-  }
+    if (!frame || !track?.clientWidth) return false
+    const pixelsPerMinute = track.clientWidth / 1440
+    const frozenWidth = track.previousElementSibling?.getBoundingClientRect().width ?? 0
+    const visibleWidth = Math.max(0, frame.clientWidth - frozenWidth)
+    const leadWidth = Math.min(lead * pixelsPerMinute, visibleWidth / 4)
+    frame.scrollLeft = Math.min(0, leadWidth - minute * pixelsPerMinute)
+    return true
+  }, [])
   const positionedDay = useRef('')
+  const positionedFocus = useRef<Props['focus']>(undefined)
   useLayoutEffect(() => {
     const key = day + '/' + filter
+    if (focus && focus !== positionedFocus.current && Number.isFinite(focus.minute)) {
+      if (showTime(Math.max(0, Math.min(focus.minute, 1440)), 45)) {
+        positionedFocus.current = focus
+        positionedDay.current = key
+      }
+      return
+    }
     if (positionedDay.current === key) return
-    positionedDay.current = key
-    showTime(Math.max(0, firstMinute - 45))
-  }, [day, firstMinute, filter])
+    if (showTime(Math.max(0, firstMinute - 45))) positionedDay.current = key
+  }, [day, firstMinute, filter, focus, people.length, showTime])
   const kind = board.canManage ? 'shift' : 'absence'
   const pastPersonalDay = !board.canManage && day < today
   const canAdd = !pastPersonalDay && create

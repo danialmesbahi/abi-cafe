@@ -24,6 +24,7 @@ export default async function ShiftPage({
     day?: string
     period?: string
     person?: string
+    focusMinute?: string
     view?: string
     month?: string
     through?: string
@@ -68,6 +69,8 @@ export default async function ShiftPage({
     )
   const board = await getShiftBoard(day)
   const filter = board.canManage ? board.people.find(person => String(person.id) === params.person)?.id ?? null : null
+  const focusMinute = typeof params.focusMinute === 'string' && /^(0|[1-9][0-9]{0,3})$/.test(params.focusMinute)
+    ? Number(params.focusMinute) : undefined
   const initialEdit = params.reviewShift && board.canManage
     ? { kind: 'shift' as const, id: Number(params.reviewShift) }
     : params.editAbsence ? { kind: 'absence' as const, id: Number(params.editAbsence) } : undefined
@@ -82,6 +85,7 @@ export default async function ShiftPage({
         day={day}
         today={today}
         initialFilter={filter}
+        initialRequestMinute={focusMinute !== undefined && focusMinute < 1440 ? focusMinute : undefined}
         readOnly={counterModeNow('shifts') === 'readonly'}
       />
     </>

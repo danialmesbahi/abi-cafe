@@ -20,7 +20,7 @@ import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, dele
 import { ShiftMembers, memberAvailability } from './ShiftMembers'
 import { ClockField } from './ClockField'
 import { DayBook } from './DayBook'
-import { shiftWorkspaceHref } from './calendarContext'
+import { shiftWorkspaceHref, type RequestCalendarTarget } from './calendarContext'
 import { ShiftChevron } from './ShiftChevron'
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
@@ -36,7 +36,7 @@ import { AbsenceConflictDecision } from './AbsenceConflictDecision'
 import { CoverageDesk } from './CoverageDesk'
 import styles from './shifts.module.css'
 
-type Props = { initialEdit?: { kind: 'shift' | 'absence'; id: number }; board: ShiftBoard; day: string; today: string; initialFilter: number | null; readOnly: boolean }
+type Props = { initialEdit?: { kind: 'shift' | 'absence'; id: number }; board: ShiftBoard; day: string; today: string; initialFilter: number | null; initialRequestMinute?: number; readOnly: boolean }
 type Change = { draft: Draft; remove?: boolean }
 type RequestEditor = 'create' | { requestId: number; source: Absence | Shift }
 const newPart = (kind: Kind, start: string): Draft => ({
@@ -48,7 +48,7 @@ function shiftConflicts(board: ShiftBoard, shift: Draft) {
     shift.segments.some(part => overlaps(part, item)))
 }
 
-export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilter, readOnly }: Props) {
+export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilter, initialRequestMinute, readOnly }: Props) {
   const router = useRouter()
   const toast = useToast()
   const shiftForm = useId()
@@ -72,6 +72,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
   const [day, setDay] = useState(anchor)
+  const [requestFocus, setRequestFocus] = useState(initialRequestMinute === undefined ? null
+    : { day: anchor, minute: initialRequestMinute })
   const [selected, setSelected] = useState(0)
   const [tool, setTool] = useState<'split' | 'copy' | 'copyPart' | 'reselect' | null>(null)
   const [target, setTarget] = useState('')
@@ -83,6 +85,13 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
+  useEffect(() => {
+    if (initialRequestMinute === undefined) return
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('focusMinute') !== String(initialRequestMinute)) return
+    url.searchParams.delete('focusMinute')
+    window.history.replaceState(null, '', url)
+  }, [initialRequestMinute])
   useEffect(() => {
     if (!initialEdit) return
     const url = new URL(window.location.href)
@@ -106,13 +115,15 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
 
   const manage = !readOnly && board.canManage
   const days = dayWindow(day)
-  function href(date: string, id = filter) {
+  function href(date: string, id = filter, focusMinute?: number) {
     const query = new URLSearchParams({ day: date })
     if (id !== null) query.set('person', String(id))
+    if (focusMinute !== undefined) query.set('focusMinute', String(focusMinute))
     return shiftWorkspaceHref(query)
   }
   function selectDay(date: string) {
     setDay(date)
+    setRequestFocus(null)
     const url = new URL(window.location.href)
     if (url.searchParams.get('day') === date) return
     url.searchParams.set('day', date)
@@ -120,6 +131,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   }
   function filterBy(id: number | null) {
     setFilter(id)
+    setRequestFocus(null)
     const url = new URL(window.location.href)
     if (id) url.searchParams.set('person', String(id))
     else url.searchParams.delete('person')
@@ -465,18 +477,15 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       if (read === requestRead.current) setOpeningRequest(false)
     }
   }
-  function viewRequest(item: Absence, action?: 'absence' | Shift) {
-    if (action) {
-      void openRequestReview(item.id, action === 'absence' ? null : action.id)
-      return
-    }
-    const date = item.start.slice(0, 10)
-    const member = board.canManage ? item.personId : null
+  function viewRequestCalendar(personId: number, { day: date, minute }: RequestCalendarTarget) {
+    const member = board.canManage ? personId : null
     closeRequests()
     if (board.days.includes(date)) {
-      if (member) filterBy(member)
-      selectDay(date)
-    } else router.push(href(date, member), { scroll: false })
+      setFilter(member)
+      setDay(date)
+      setRequestFocus(minute === undefined ? null : { day: date, minute })
+      window.history.replaceState(null, '', href(date, member))
+    } else router.push(href(date, member, minute), { scroll: false })
   }
   const coverage = board.canManage ? <CoverageDesk key={day} day={day} readOnly={readOnly} /> : null
   const previousDay = <Link className={counter.cBtn} href={href(moveDay(day, -1))} scroll={false}
@@ -500,7 +509,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     <section className={styles.book} aria-label="دفتر برنامه">
       {readOnly && <p role="status">برنامه فقط خواندنی است.</p>}
       <DayBook key={day} board={board} day={day} today={today} filter={filter} setFilter={filterBy}
-        toolbar={toolbar} coverage={coverage} destination={destination} create={readOnly ? null : create}
+        toolbar={toolbar} coverage={coverage} destination={destination} focus={requestFocus?.day === day ? requestFocus : undefined}
+        create={readOnly ? null : create}
         open={open} review={review} mayEditAbsence={eligible} copy={(source, part) => { open(source, part); startCopy('copy') }}
         repeatForOthers={repeatForOthers} manageSeries={setSeriesSource} manageAbsenceSeries={setAbsenceSeriesSource}
         requests={() => setRequests(true)} />
@@ -519,7 +529,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         setRequestEditor('create')
         setRequests(false)
         create('absence', day < today ? today : day)
-      }} view={viewRequest} />}
+      }} openCalendar={viewRequestCalendar} review={(requestId, shiftId) => void openRequestReview(requestId, shiftId)} />}
     {draft?.kind === 'absence' && currentPart && <AbsenceEditor key={draft.source?.id + '/' + draft.source?.revision}
       today={today} name={board.people.find(item => item.id === draft.personId)?.name ?? 'همکار'}
       span={currentPart} reason={draft.reason} source={absenceSource}

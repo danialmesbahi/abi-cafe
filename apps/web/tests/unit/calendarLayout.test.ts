@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { requestCalendarTarget } from '../../src/modules/counter/rooms/shifts/calendarContext'
 import { calendarDay, calendarGroups } from '../../src/modules/counter/rooms/shifts/calendarLayout'
 import type { ShiftBoard } from '../../src/modules/shifts/contract'
 
@@ -21,4 +22,24 @@ test('the calendar clips overnight work and groups overlapping times and identif
   expect(groups.map(g=>[g.start,g.end,g.entries.length])).toEqual([[0,180,3],[210,240,1]])
   expect(calendarGroups(calendarDay(board,day,1))[0].entries).toEqual([carry,away])
   expect(calendarGroups([carry,{...other,start:carry.end}])).toHaveLength(2)
+})
+
+test('a multi-day request opens its earliest remaining overlap instead of its first date or its first shift row', () => {
+  const request = { start: '2026-12-05T12:00', end: '2026-12-07T22:00' }
+  const conflicts = [
+    { start: '2026-12-07T17:00', end: '2026-12-07T19:00' },
+    { start: '2026-12-06T17:15', end: '2026-12-06T20:00' },
+  ]
+  expect(requestCalendarTarget(request, conflicts, '2026-12-05T08:00')).toEqual({ day: '2026-12-06', minute: 1035 })
+  expect(requestCalendarTarget(request, conflicts, '2026-12-06T20:00')).toEqual({ day: '2026-12-07', minute: 1020 })
+})
+
+test('an overnight overlap targets the portion still happening today and a plain request retains a relevant day', () => {
+  const request = { start: '2026-12-05T21:00', end: '2026-12-06T18:00' }
+  const now = '2026-12-06T00:15'
+  const overnight = { start: '2026-12-05T22:00', end: '2026-12-06T01:00' }
+  expect(requestCalendarTarget(request, [overnight], now)).toEqual({ day: '2026-12-06', minute: 15 })
+  expect(requestCalendarTarget(request, [], now)).toEqual({ day: '2026-12-06' })
+  expect(requestCalendarTarget(request, [], '2026-12-05T00:00')).toEqual({ day: '2026-12-05' })
+  expect(requestCalendarTarget(request, [], request.end)).toEqual({ day: '2026-12-05' })
 })

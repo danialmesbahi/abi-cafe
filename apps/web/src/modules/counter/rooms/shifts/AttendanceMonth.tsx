@@ -12,7 +12,7 @@ import c from '../../components/counter.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
-import { attendanceMonthHref, reviewedDayHref, type AttendanceLinkOptions, type AttendanceSection, type AttendanceWindow } from './attendanceRoute'
+import { attendanceMonthHref, attendanceReceiptHref, type AttendanceLinkOptions, type AttendanceSection, type AttendanceWindow } from './attendanceRoute'
 import { ShiftChevron } from './ShiftChevron'
 import { elapsed, monthBalance, type BalanceSummary, type Clock, type Person, type Plans } from './attendanceView'
 import { duration } from './timelineLogic'
@@ -237,7 +237,9 @@ export function AttendanceMonth({ today, clock, person, people, plans, month, as
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)}
       saved={(message, receipt) => {
-        setNotice({ message, href: receipt ? reviewedDayHref(currentQuery, receipt, today, month) : undefined })
+        setNotice({ message, href: receipt ? attendanceReceiptHref(currentQuery, receipt, today, {
+          manager: clock.canManage, report: month,
+        }) : undefined })
         focusNotice.current = !!receipt
         setEditor(null)
         startRefresh(() => router.refresh())

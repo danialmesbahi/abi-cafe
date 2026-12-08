@@ -1,5 +1,5 @@
 import { addMonths, monthsRange, toJalali } from '@/lib/jalali'
-import type { Entry } from '@/modules/shifts/attendance/contract'
+import type { ReceiptPointer, Times } from '@/modules/shifts/attendance/contract'
 import type { AttendanceQueue } from '@/modules/shifts/attendance/recordState'
 import { tehranMinute } from '@/modules/shifts/time'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
@@ -43,30 +43,30 @@ export function attendanceMonthHref(
   return shiftWorkspaceHref(carryCalendarContext(query, current, 'month', 'month'))
 }
 
-function attendanceReceiptDays(row: Pick<Entry, 'start' | 'end'>) {
+function attendanceReceiptDays(row: Times) {
   const firstDay = tehranMinute(new Date(row.start)).slice(0, 10)
   const lastDay = row.end ? tehranMinute(new Date(Date.parse(row.end) - 1)).slice(0, 10) : firstDay
   return { firstDay, lastDay }
 }
 
-export function receiptFallsOnDay(row: Pick<Entry, 'start' | 'end'>, day: string) {
+export function receiptFallsOnDay(row: Times, day: string) {
   const { firstDay, lastDay } = attendanceReceiptDays(row)
   return firstDay <= day && day <= lastDay
 }
 
-export function reviewedDayHref(
+export function attendanceReceiptHref(
   current: Pick<URLSearchParams, 'get'>,
-  row: Entry,
+  row: ReceiptPointer,
   today: string,
-  report?: AttendanceWindow,
+  { manager, report }: { manager: boolean; report?: AttendanceWindow },
 ) {
   const { firstDay, lastDay } = attendanceReceiptDays(row)
   if (report && firstDay <= report.through && lastDay >= report.start) {
     const receiptDay = firstDay < report.start ? report.start : firstDay
-    return attendanceMonthHref(current, report, true, { member: row.personId, receiptDay, receiptId: row.id })
+    return attendanceMonthHref(current, report, manager, { member: row.personId, receiptDay, receiptId: row.id })
   }
   const { jy, jm } = toJalali(firstDay)
   const { start, end } = monthsRange(jy, jm)
   const window = { jy, jm, start, end, through: end < today ? end : today }
-  return attendanceMonthHref(current, window, true, { member: row.personId, receiptDay: firstDay, receiptId: row.id })
+  return attendanceMonthHref(current, window, manager, { member: row.personId, receiptDay: firstDay, receiptId: row.id })
 }

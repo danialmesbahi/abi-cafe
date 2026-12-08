@@ -1,6 +1,6 @@
 import { monthBalance, dayLabel } from '@/modules/counter/rooms/shifts/attendanceView'
 import { cashierDisplayDeadline } from '@/modules/counter/rooms/shifts/cashierTiming'
-import { receiptFallsOnDay, reviewedDayHref } from '@/modules/counter/rooms/shifts/attendanceRoute'
+import { attendanceReceiptHref, receiptFallsOnDay } from '@/modules/counter/rooms/shifts/attendanceRoute'
 import { monthsRange } from '@/lib/jalali'
 import { describe, expect, it } from 'vitest'
 import { checkedFence, locate } from '@/modules/shifts/attendance/location'
@@ -42,7 +42,7 @@ it('targets the exact corrected receipt inside the current report when it overla
   const window = { jy: 1404, jm: 1, ...monthsRange(1404, 1), through: '2025-03-22' }
   const overnight = row(61, '2025-03-20T20:00:00Z', '2025-03-20T21:00:00Z')
   const context = new URLSearchParams({ day: '2025-03-25', calendarPerson: '8', section: 'queue' })
-  const href = new URL(reviewedDayHref(context, overnight, '2025-03-25', window), 'http://test.local')
+  const href = new URL(attendanceReceiptHref(context, overnight, '2025-03-25', { manager: true, report: window }), 'http://test.local')
   expect(href.pathname).toBe('/counter/shifts')
   expect(Object.fromEntries(href.searchParams)).toEqual({
     view: 'month', month: '1404-1', person: '1', through: '2025-03-22', receiptDay: '2025-03-21', receiptId: '61',
@@ -59,10 +59,20 @@ it('links to the new receipt month when a correction leaves the open report', ()
   const prior = monthsRange(1404, 1)
   const today = moveDay(start, 5)
   expect(today < end).toBe(true)
-  const href = new URL(reviewedDayHref(new URLSearchParams(), correction, today,
-    { jy: 1404, jm: 1, ...prior, through: prior.end }), 'http://test.local')
+  const href = new URL(attendanceReceiptHref(new URLSearchParams(), correction, today,
+    { manager: true, report: { jy: 1404, jm: 1, ...prior, through: prior.end } }), 'http://test.local')
   expect(Object.fromEntries(href.searchParams)).toEqual({
     view: 'month', month: '1404-2', person: '1', through: today, receiptDay: start, receiptId: '72',
+  })
+})
+
+it('links a member to their exact pending receipt in the preceding Persian month', () => {
+  const followUp = row(49, '2025-03-20T18:30:00.000Z', null, 'pending')
+  const context = new URLSearchParams({ day: '2025-03-21', person: '18' })
+  const href = new URL(attendanceReceiptHref(context, followUp, '2025-03-21', { manager: false }), 'http://test.local')
+  expect(Object.fromEntries(href.searchParams)).toEqual({
+    view: 'month', month: '1403-12', through: '2025-03-20', receiptDay: '2025-03-20', receiptId: '49',
+    day: '2025-03-21',
   })
 })
 

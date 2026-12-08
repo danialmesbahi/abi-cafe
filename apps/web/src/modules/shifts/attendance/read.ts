@@ -6,7 +6,7 @@ import { tehranDate } from '@/lib/tehran'
 import type { Staff } from '@/modules/counter/session'
 import { counterModeNow } from '@/modules/engine/state'
 import { checkedId, inSchedule, inWindow, liveShifts, shiftView, type ScheduleStore } from '../store'
-import type { AttendanceQueueScope, MonthInput } from './contract'
+import type { AttendanceQueueScope, MonthInput, ReceiptPointer } from './contract'
 import { entryView, getSite, lastEntry, managesAttendance, planView } from './records'
 import { MAX_APPROVED_ATTENDANCE_MS, OVERDUE_MS, overdue, type AttendanceQueue } from './recordState'
 import { monthWindow, summarize } from './report'
@@ -65,7 +65,16 @@ export async function clockDay(staff: Staff, day: string) {
         { start: { greater_than_equal: first, less_than: last } },
         { end: { greater_than_equal: first, less_than: last } },
       ] }] } })
-    return { shifts, receipts: entries.docs.map(entryView) }
+    const { docs: [pending] } = await payload.find({ ...options, collection: 'attendance-entries', limit: 1,
+      sort: ['-start', '-id'], select: { start: true, end: true },
+      where: { and: [
+        self, { status: { equals: 'pending' } }, { start: { less_than: first } },
+        { or: [{ end: { exists: false } }, { end: { less_than: first } }] },
+      ] } })
+    const priorPending: ReceiptPointer | null = pending
+      ? { id: pending.id, personId: options.user.id, start: pending.start, end: pending.end ?? null }
+      : null
+    return { shifts, receipts: entries.docs.map(entryView), priorPending }
   })
 }
 

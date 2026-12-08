@@ -127,7 +127,7 @@
 .punchForm input:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 2px; }
 .punchForm small { color: var(--c-label); font-size: .84rem; line-height: 1.6; }
 .punchForm button { inline-size: 100%; min-block-size: 48px; margin-block-start: .25rem; }
-.punchSuccess:not(:empty), .punchError {
+.punchSuccess[data-visible='true'], .punchError {
   padding: .65rem .85rem;
   border-radius: 10px;
   border-inline-start: 3px solid currentColor;
@@ -136,7 +136,7 @@
   line-height: 1.6;
 }
 .punchSuccess { color: var(--ok-lit); font-weight: 750; }
-.punchSuccess:empty { position: absolute; }
+.punchSuccess[data-visible='false'] { position: absolute; }
 .punchError { margin: 0; color: var(--red-lit); }
 .clockLink {
   display: inline-flex;

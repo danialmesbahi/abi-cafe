@@ -12,7 +12,7 @@ import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
 import { ShiftChevron } from './ShiftChevron'
-import { attendanceMonthHref, reviewedDayHref, type AttendanceLinkOptions, type AttendanceWindow, type QueueScope } from './attendanceRoute'
+import { attendanceMonthHref, attendanceReceiptHref, type AttendanceLinkOptions, type AttendanceWindow, type QueueScope } from './attendanceRoute'
 import { dayLabel, type Clock, type Queue } from './attendanceView'
 import s from './attendanceMonth.module.css'
 
@@ -107,7 +107,9 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
     </section>
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)} saved={(message, receipt) => {
-      setNotice({ message, href: receipt ? reviewedDayHref(currentQuery, receipt, today, scoped ? month : undefined) : undefined })
+      setNotice({ message, href: receipt ? attendanceReceiptHref(currentQuery, receipt, today, {
+        manager: clock.canManage, report: scoped ? month : undefined,
+      }) : undefined })
       setEditor(null)
       restoreFocus.current = true
       startRefresh(() => router.refresh())

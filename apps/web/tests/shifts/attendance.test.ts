@@ -289,6 +289,35 @@ it('shows own shift parts and punch times at the Tehran day boundary, independen
   expect(report.people[0].daily[0].shifts.map(({ start, end }) => ({ start, end }))).toEqual([midday, night])
 })
 
+it('points to the newest own pending receipt from before today and follows manager review', async () => {
+  const owner = await member(['staff'])
+  const other = await member()
+  const day = '2025-03-21'
+  const stored = (time: string) => new Date(instant(time)).toISOString()
+  at(stored(day + 'T12:00'))
+
+  const missing = await entry(owner, 'pending', stored('2025-03-20T09:00'))
+  const olderStart = stored('2025-03-18T20:00')
+  await entry(owner, 'pending', olderStart, stored('2025-03-18T21:00'))
+  const olderNewestId = await entry(owner, 'pending', olderStart, stored('2025-03-18T22:00'))
+  const midnight = await entry(owner, 'pending', stored('2025-03-20T22:00'), stored(day + 'T00:00'))
+  const today = await entry(owner, 'pending', stored(day + 'T08:00'))
+  await entry(other, 'pending', stored('2025-03-20T23:00'))
+
+  const clock = await clockDay(owner, day)
+  expect(clock.priorPending).toMatchObject({ id: missing.id })
+  expect(clock.receipts.map(({ id }) => id)).toEqual([today.id, midnight.id])
+
+  const approved = await review(manager, {
+    id: missing.id, revision: missing.revision, personId: owner.id, decision: 'approve',
+    end: stored('2025-03-20T11:15'), reason: 'خروج فراموش شده',
+  })
+  expect(approved).toMatchObject({ status: 'approved', history: [{ byId: manager.id }] })
+  const afterReview = await clockDay(owner, day)
+  expect(afterReview.priorPending).toMatchObject({ id: olderNewestId.id })
+  expect(afterReview.receipts.map(({ id }) => id)).toEqual([today.id, midnight.id])
+})
+
 it('uses shifts after the report cutoff to disambiguate a receipt without changing reported work', async () => {
   at('2025-03-24T08:00:00Z')
   const owner = await member()

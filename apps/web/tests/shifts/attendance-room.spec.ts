@@ -137,6 +137,117 @@ test('cashier display and staff clock verify both ends of an attendance record',
   } finally { await counter.close() }
 })
 
+test('a fresh arrival sends the prior month’s missed checkout to review and keeps its receipt reachable', async ({ page, browser, baseURL }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const counter = await browser.newContext({ baseURL })
+  const cashier = await counter.newPage()
+  const current = toJalali(tehranDate())
+  const { jy, jm } = addMonths(current.jy, current.jm, -1)
+  const { end: oldDay } = monthsRange(jy, jm)
+  const oldMonth = jy + '-' + jm
+  const clockURL = '/counter/shifts?view=clock'
+  let memberId: number | undefined
+  let previousId: number | undefined
+  let testSiteId: number | undefined
+  try {
+    const { rows: [person] } = await db.query<{ id: number }>('SELECT id FROM users WHERE username = $1', ['shift-member'])
+    memberId = person.id
+    const { rows: [testSite] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_sites (code, fence) VALUES ('cafe', $1::jsonb)
+      ON CONFLICT (code) DO NOTHING RETURNING id
+    `, [JSON.stringify({ latitude: 0, longitude: 0, radius: 90 })])
+    testSiteId = testSite?.id
+    const { rows: [{ fence }] } = await db.query<{ fence: { latitude: number; longitude: number; radius: number } }>(
+      `SELECT fence FROM attendance_sites WHERE code = 'cafe'`,
+    )
+    const { rows: [previous] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_entries (person_id, revision, status, arrival, start)
+      VALUES ($1, 1, 'open', 'inside', $2) RETURNING id
+    `, [memberId, new Date(instant(oldDay + 'T22:00')).toISOString()])
+    previousId = previous.id
+
+    await login(cashier, 'shift-register')
+    await cashier.goto('/counter/shifts/cashier')
+    const display = cashier.getByRole('region', { name: 'نمایشگر صندوق' })
+    await page.context().grantPermissions(['geolocation'], { origin: baseURL })
+    await page.context().setGeolocation({ latitude: fence.latitude, longitude: fence.longitude, accuracy: Math.min(5, fence.radius) })
+    await login(page, 'shift-member')
+    await page.goto(clockURL)
+    await page.getByRole('button', { name: 'خروج قبلی را فراموش کردی؟', exact: true }).click()
+    const restart = page.getByRole('dialog', { name: 'ورود تازه بعد از خروج فراموش‌شده' })
+    await expect(restart).toBeVisible()
+    const digits = display.locator('strong')
+    await expect(display.getByRole('progressbar')).toHaveAttribute('value', /^(?:[2-5]\d|60)$/, { timeout: 35_000 })
+    await expect(digits).toHaveText(/^[۰-۹]{6}$/)
+    await restart.getByLabel(/کد شش‌رقمی/).fill((await digits.innerText()).replace(/\s/g, ''))
+    await restart.getByRole('button', { name: 'ثبت ورود تازه', exact: true }).click()
+    await expect(restart).toBeHidden()
+    const success = page.getByRole('status').filter({ hasText: 'ورود تازه ثبت شد' })
+    await expect(success).toContainText(/(?:نوبت|رسید) قبلی.*بررسی مدیر/)
+
+    const previousReceipt = `article[data-receipt-id="${previousId}"]`
+    const followup = page.getByRole('region', { name: 'پیگیری نوبت قبلی' })
+    const previousLink = followup.getByRole('link', { name: 'دیدن رسید قبلی', exact: true })
+    const immediateLink = page.getByRole('link', { name: 'دیدن رسید قبلی', exact: true })
+    await expect(immediateLink).toBeVisible()
+    await expect(immediateLink).toBeFocused()
+    const oldHref = (await immediateLink.getAttribute('href'))!
+    const oldURL = new URL(oldHref, page.url())
+    expect(oldURL.pathname).toBe('/counter/shifts')
+    expect(oldURL.searchParams.get('month')).toBe(oldMonth)
+    expect(oldURL.searchParams.get('receiptDay')).toBe(oldDay)
+    expect(oldURL.searchParams.get('receiptId')).toBe(String(previousId))
+    expect(oldURL.searchParams.has('person')).toBe(false)
+
+    const today = page.getByRole('region', { name: 'رسیدهای امروز' })
+    await expect(today.locator(previousReceipt)).toHaveCount(0)
+    await expect(today.getByRole('article').filter({ hasText: 'نوبت باز است' })).toHaveCount(1)
+    await immediateLink.click()
+    const receipt = page.getByRole('region', { name: 'کارکرد روزها' }).locator(previousReceipt)
+    await expect(receipt).toBeFocused()
+    await expect(receipt).toHaveAttribute('data-receipt-target', '')
+    await expect(receipt).toContainText('خروج ثبت نشده • نیازمند بررسی')
+    await expect(receipt).toContainText('۲۲:۰۰')
+
+    await page.goto(clockURL)
+    await page.reload()
+    await expect(previousLink).toHaveAttribute('href', oldHref)
+    await expect(today.getByRole('article').filter({ hasText: 'نوبت باز است' })).toBeVisible()
+
+    await counter.clearCookies()
+    const manager = cashier
+    await login(manager, 'shift-keeper')
+    const reviewQuery = new URLSearchParams({
+      view: 'month', section: 'queue', queueScope: 'report', person: String(memberId), month: oldMonth, through: oldDay,
+    })
+    await manager.goto('/counter/shifts?' + reviewQuery)
+    const pending = manager.getByRole('region', { name: 'بررسی نوبت‌های حضور' }).locator(previousReceipt)
+    await pending.getByRole('button', { name: 'بررسی نوبت', exact: true }).click()
+    const review = manager.getByRole('dialog', { name: /بررسی نوبت/ })
+    const reason = 'خروج در دفتر صندوق تأیید شد'
+    await review.getByLabel('ساعت خروج', { exact: true }).fill('۲۳')
+    await review.getByLabel('دلیل تصمیم').fill(reason)
+    await review.getByRole('button', { name: 'ثبت تصمیم', exact: true }).click()
+    await expect(review).toBeHidden()
+
+    await page.goto(clockURL)
+    await expect(followup.locator('a[href="' + oldHref + '"]')).toHaveCount(0)
+    await page.goto(oldHref)
+    await expect(receipt).toBeFocused()
+    await expect(receipt).toContainText('خروج ثبت‌شده توسط مدیر')
+    await expect(receipt).toContainText('۲۳:۰۰')
+    await receipt.getByText('سابقه بررسی مدیر', { exact: true }).click()
+    await expect(receipt.getByText(reason, { exact: true })).toBeVisible()
+  } finally {
+    await counter.close()
+    // Only this fixture and the new self-punch it may have already created.
+    if (previousId) await db.query('DELETE FROM attendance_entries WHERE person_id = $1 AND id >= $2', [memberId, previousId])
+    if (testSiteId) await db.query('DELETE FROM attendance_sites WHERE id = $1', [testSiteId])
+    await db.end()
+  }
+})
+
 test('the clock shows only the signed-in person’s shifts that overlap today in Tehran', async ({ page }) => {
   requireShiftTestDatabase()
   const db = new Pool({ connectionString: process.env.DATABASE_URL })

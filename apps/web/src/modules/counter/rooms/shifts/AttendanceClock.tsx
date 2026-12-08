@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import type { ReceiptPointer } from '@/modules/shifts/attendance/contract'
 import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
@@ -11,8 +12,11 @@ import { at, dayLabel, local, type Clock, type ClockDay } from './attendanceView
 import { onePosition, positionMessage } from './position'
 import { clock as timeLabel } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
+import { attendanceReceiptHref } from './attendanceRoute'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
 import s from './attendance.module.css'
+
+type PunchFeedback = { message: string; followUp?: { receipt: ReceiptPointer; label: string } }
 
 export function AttendanceClock({
   clock: initialClock, schedule, name, today, serverTime,
@@ -34,7 +38,8 @@ export function AttendanceClock({
   const [restart, setRestart] = useState(false)
   const [stage, setStage] = useState<'location' | 'saving' | null>(null)
   const lock = useRef(false)
-  const [feedback, setFeedback] = useState('')
+  const [feedback, setFeedback] = useState<PunchFeedback | null>(null)
+  const feedbackLink = useRef<HTMLAnchorElement>(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const hintId = useId()
@@ -57,7 +62,12 @@ export function AttendanceClock({
     }
   }, [serverTime, today, router])
 
-  const { shifts, receipts } = schedule
+  useEffect(() => {
+    if (!busy && !restart && feedback?.followUp) feedbackLink.current?.focus({ preventScroll: true })
+  }, [busy, feedback, restart])
+
+  const { shifts, receipts, priorPending } = schedule
+  const receiptHref = (row: ReceiptPointer) => attendanceReceiptHref(currentQuery, row, today, { manager: clock.canManage })
   const kind = restart ? 'restart' : clock.open ? 'out' : 'in'
   const command = kind === 'restart' ? 'ثبت ورود تازه' : clock.open ? 'ثبت خروج' : 'ثبت ورود'
 
@@ -71,10 +81,11 @@ export function AttendanceClock({
   async function submit() {
     if (lock.current || !clock.configured || clock.readOnly || code.length !== 6) return
     const expected = clock.expected
+    const previous = kind === 'restart' ? clock.open : null
     lock.current = true
     setStage('location')
     setError('')
-    setFeedback('')
+    setFeedback(null)
     let saved = false
     let sent = false
     try {
@@ -97,8 +108,16 @@ export function AttendanceClock({
         ...clock, expected: { id: row.id, revision: row.revision },
         open: out ? null : row, canRestart: !out, overdue: false,
       })
-      setFeedback((out ? 'خروج' : 'ورود') + ' ثبت شد، ' + at(out ? row.end! : row.start) +
-        (row.status === 'pending' ? ' • منتظر بررسی مدیر' : ''))
+      const time = at(row.end ?? row.start)
+      if (previous) {
+        setFeedback({ message: 'ورود تازه ثبت شد، ' + time + '. نوبت قبلی برای بررسی مدیر فرستاده شد.',
+          followUp: { receipt: previous, label: 'دیدن رسید قبلی' } })
+      } else {
+        const message = (out ? 'خروج' : 'ورود') + ' ثبت شد، ' + time
+        setFeedback(row.status === 'pending' ? {
+          message: message + ' • منتظر بررسی مدیر', followUp: { receipt: row, label: 'دیدن رسید خروج' },
+        } : { message })
+      }
     } catch {
       setError('پاسخ ثبت نرسید. پیش از تلاش دوباره آخرین رسیدت را ببین.')
     } finally {
@@ -165,7 +184,12 @@ export function AttendanceClock({
       </header>
 
       <div className={s.punchBody}>
-        <p className={s.punchSuccess} role="status">{feedback}</p>
+        <div className={s.punchSuccess} data-visible={!!feedback}>
+          <p role="status">{feedback?.message}</p>
+          {feedback?.followUp && <Link className={s.clockLink} ref={feedbackLink} href={receiptHref(feedback.followUp.receipt)}>
+            {feedback.followUp.label}
+          </Link>}
+        </div>
         {clock.readOnly ? <p>رسیدهای قبلی را همچنان می‌توانی ببینی.</p> : !clock.configured ? <>
           <p>{clock.canManage ? 'برای فعال شدن ثبت، محدوده محل کافه را مشخص کن.' : 'از مدیر بخواه محدوده کافه را تنظیم کند.'}</p>
           {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href={locationHref}>
@@ -181,6 +205,11 @@ export function AttendanceClock({
     </section>
 
     <div className={s.clockSummary}>
+      {priorPending && priorPending.id !== feedback?.followUp?.receipt.id && <section className={s.clockLog} aria-labelledby="clock-follow-up">
+        <h2 id="clock-follow-up">پیگیری نوبت قبلی</h2>
+        <p>منتظر بررسی مدیر • ورود {at(priorPending.start)}</p>
+        <Link className={s.clockLink} href={receiptHref(priorPending)}>دیدن رسید قبلی</Link>
+      </section>}
       <section className={s.clockLog} aria-labelledby="clock-schedule">
         <h2 id="clock-schedule">برنامه امروز</h2>
         {!shifts.length ? <p>شیفتی برای امروز ثبت نشده.</p> : <ul className={s.clockShifts} role="list">

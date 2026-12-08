@@ -14,6 +14,7 @@ export type Entry = Revision & Times & {
   personId: number; status: EntryStatus; arrival: LocationVerdict; departure: LocationVerdict | null
   history: Decision[]
 }
+export type ReceiptPointer = Pick<Entry, 'id' | 'personId' | 'start' | 'end'>
 export type ClockInput = {
   kind: 'in' | 'out' | 'restart'
   /** Last record shown by the clock, or null for the first arrival. Never synthesize this. */

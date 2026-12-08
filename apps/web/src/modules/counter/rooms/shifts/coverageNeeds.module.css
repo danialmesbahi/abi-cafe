@@ -1,0 +1,14 @@
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+@media (max-width: 520px) {
+  .footer > button:first-child {
+    flex: 1;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+}

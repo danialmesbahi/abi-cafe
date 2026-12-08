@@ -1,7 +1,6 @@
 'use server'
 
-import { acceptPlan, changeNeed } from '@/modules/shifts/planWrites'
-import type { Assignment, Need } from '@/modules/shifts/coverage'
+import { acceptPlan, changeNeed, type CoverageNeedChange, type CoverageReview } from '@/modules/shifts/planWrites'
 import type { ShiftPeriod } from '@/modules/shifts/contract'
 import { revalidatePath } from 'next/cache'
 import type { AbsenceInput, Revision, SeriesCommand, SeriesUndo, SeriesVersion, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
@@ -43,15 +42,15 @@ export async function deleteAbsenceAction(ref: Revision) {
   return change(async () => deleteAbsence(await actor(), ref))
 }
 
-export async function coverageNeedAction(need: Omit<Need, 'id'> | number) {
+export async function coverageNeedAction(need: CoverageNeedChange) {
   return change(async () => {
     await changeNeed(await actor('shifts', 'staff'), need)
     return { ok: true, id: 0 }
   })
 }
-export async function acceptCoverageAction(day: string, period: ShiftPeriod, since: string, proposals: Assignment[]) {
+export async function acceptCoverageAction(day: string, period: ShiftPeriod, since: string, expected: CoverageReview) {
   return change(async () => {
-    await acceptPlan(await actor('shifts', 'staff'), day, period, since, proposals)
+    await acceptPlan(await actor('shifts', 'staff'), day, period, since, expected)
     return { ok: true, id: 0 }
   })
 }

@@ -257,23 +257,67 @@ it('copies a split shift only from its current revision and checks the new day',
   expect((await shiftBoard(bob,dest,'day')).shifts[0].segments).toEqual(segments)
 })
 
-it('uses job titles and absences to propose a week, and applies only the reviewed version', async () => {
+it('uses job titles and absences to propose a day, and applies only the reviewed assignments and coverage', async () => {
   const { changeNeed, acceptPlan } = await import('@/modules/shifts/planWrites')
   const { coveragePlan } = await import('@/modules/shifts/coverage')
   const day = '2090-08-10'
-  for (const p of [alice,bob]) await db.update({ collection:'users', id:p.id, data:{ title:'باریستا' } })
-  await changeNeed(keeper, {role:'باریستا', count:2, weekdays:127, from:'09:00', until:'12:00'})
-  const board = await shiftBoard(planner,day,'day')
-  const plan = coveragePlan(board, day + 'T00:00')
-  expect(plan.proposals).toHaveLength(2)
-  await saveAbsence(alice, { start:day+'T10:00',end:day+'T11:00',reason:'دانشگاه' })
   const since = '2026-01-01T00:00'
-  await expect(acceptPlan(planner,day,'day',since,plan.proposals)).rejects.toThrow(/تغییر/)
+  for (const p of [alice,bob]) await db.update({ collection:'users', id:p.id, data:{ title:'باریستا' } })
+  const need = { role:'باریستا', count:2, weekdays:127, from:'09:00', until:'12:00' }
+  await changeNeed(keeper, need)
+  const board = await shiftBoard(planner,day,'day')
+  const plan = coveragePlan(board, since)
+  expect(plan.proposals).toHaveLength(2)
+  expect(plan.bands).toMatchObject([{ required:2, suggested:2, missing:0 }])
+
+  await changeNeed(keeper, { ...need, count:3 })
+  const higherNeed = coveragePlan(await shiftBoard(planner,day,'day'), since)
+  expect(higherNeed.proposals).toEqual(plan.proposals)
+  expect(higherNeed.bands).toMatchObject([{ required:3, suggested:2, missing:1 }])
+  await expect(acceptPlan(planner,day,'day',since,plan)).rejects.toThrow(/تغییر/)
+  expect((await shiftBoard(planner,day,'day')).shifts).toHaveLength(0)
+
+  await changeNeed(keeper, need)
+  await saveAbsence(alice, { start:day+'T10:00',end:day+'T11:00',reason:'دانشگاه' })
+  await expect(acceptPlan(planner,day,'day',since,plan)).rejects.toThrow(/تغییر/)
   expect((await shiftBoard(planner,day,'day')).shifts).toHaveLength(0)
   const revised = coveragePlan(await shiftBoard(planner,day,'day'),since)
   expect(revised.gaps).toEqual([{role:'باریستا',start:day+'T10:00',end:day+'T11:00',count:1}])
-  await acceptPlan(planner,day,'day',since,revised.proposals)
+  await acceptPlan(planner,day,'day',since,revised)
   expect(coveragePlan(await shiftBoard(planner,day,'day'),since).proposals).toHaveLength(0)
+})
+
+it('edits a staffing need at its original ID and guards stale edits and removals', async () => {
+  const day = '2090-08-24'
+  const role = 'ویرایش نیاز آزمایشی'
+  const fields = { role, from:'08:00', until:'12:00', count:1, weekdays:127 }
+  async function needs() {
+    return (await shiftBoard(planner, day, 'day')).needs!.filter(need => need.role === role)
+  }
+  await changeNeed(keeper, fields)
+  const [original] = await needs()
+  expect(original).toMatchObject(fields)
+
+  const edited = { ...fields, from:'09:00', until:'13:00' }
+  const attempts = await Promise.allSettled([
+    changeNeed(planner, { original, fields:edited }),
+    changeNeed(keeper, { original, fields:edited }),
+  ])
+  expect(attempts.filter(result => result.status === 'fulfilled')).toHaveLength(1)
+  expect(attempts.find(result => result.status === 'rejected')).toMatchObject({
+    reason: expect.objectContaining({ message: expect.stringMatching(/تغییر کرده/) }),
+  })
+  const [updated] = await needs()
+  expect(await needs()).toEqual([{ ...edited, id:original.id }])
+
+  const duplicate = { ...fields, from:'10:00', until:'14:00' }
+  await changeNeed(keeper, duplicate)
+  const before = await needs()
+  await expect(changeNeed(planner, { original:updated, fields:duplicate })).rejects.toThrow(/نیاز دیگری/)
+  await expect(changeNeed(planner, { original, remove:true })).rejects.toThrow(/تغییر کرده/)
+  expect(await needs()).toEqual(before)
+  await changeNeed(planner, { original:updated, remove:true })
+  expect(await needs()).toEqual(before.filter(need => need.id !== updated.id))
 })
 
 it('rolls back all team assignments on a busy calendar and preserves group edits on stale undo', async () => {

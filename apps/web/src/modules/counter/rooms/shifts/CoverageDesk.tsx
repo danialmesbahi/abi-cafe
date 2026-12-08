@@ -1,17 +1,18 @@
 'use client'
 
-import { useId, useRef, useState, useTransition } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
-import { coveragePlan } from '@/modules/shifts/coverage'
+import { coveragePlan, type Need } from '@/modules/shifts/coverage'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
 import { acceptCoverageAction, coverageNeedAction, readCoverageAction } from './actions'
 import { weekdays } from './attendanceView'
-import { dateLabel, spanLabel } from './timelineLogic'
+import { CoverageResults } from './CoverageResults'
+import needStyles from './coverageNeeds.module.css'
 import s from './planningDesk.module.css'
 
 type Response = Awaited<ReturnType<typeof readCoverageAction>>
@@ -21,6 +22,7 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const router = useRouter()
   const formId = useId()
   const roleHintId = formId + '-role'
+  const countHintId = formId + '-count'
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<'needs' | 'plan'>('plan')
   const [message, setMessage] = useState<Message | null>(null)
@@ -35,22 +37,69 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   const [until, setUntil] = useState('')
   const [mask, setMask] = useState(127)
   const [remove, setRemove] = useState<number | null>(null)
+  const [needEditor, setNeedEditor] = useState<Need | 'add' | 'list' | null>(null)
+  const needFormTitle = useRef<HTMLLegendElement>(null)
+  const needListTitle = useRef<HTMLHeadingElement>(null)
+  const focusAfterChange = useRef<'form' | 'list' | null>(null)
   const snapshot = response?.ok ? response.data : null
   const board = snapshot?.board
   const needs = board?.needs ?? []
+  const original = typeof needEditor === 'object' ? needEditor : null
+  const latest = original ? needs.find(need => need.id === original.id) : undefined
+  const stale = !!original && (!latest || original.role !== latest.role || original.count !== latest.count ||
+    original.from !== latest.from || original.until !== latest.until || original.weekdays !== latest.weekdays)
+  const formOpen = !readOnly && (!!original || needEditor === 'add' || (needEditor === null && needs.length === 0))
   const roleCounts = new Map<string, number>()
   for (const person of board?.people ?? []) {
     const title = person.title?.trim()
     if (title) roleCounts.set(title, (roleCounts.get(title) ?? 0) + 1)
   }
-  const roles = [...new Set([...roleCounts.keys(), ...needs.map(need => need.role)])]
+  const roles = [...new Set([...roleCounts.keys(), ...needs.map(need => need.role), ...(original ? [original.role] : [])])]
   const customRole = !roles.length || roleChoice === 'other'
   const role = customRole ? otherRole.trim() : roleChoice.slice('title:'.length)
   const roleCount = roleCounts.get(role) ?? 0
-  const { proposals, gaps } = snapshot ? coveragePlan(snapshot.board, snapshot.since) : { proposals: [], gaps: [] }
+  const plan = useMemo(() => snapshot ? coveragePlan(snapshot.board, snapshot.since) : null, [snapshot])
   const disabled = readOnly || busy || reading
   const sameHour = !!from && from === until
-  const invalid = !mask || !role.trim() || !from || !until || sameHour || !Number.isInteger(Number(count)) || Number(count) < 1 || Number(count) > 99
+  const invalidCount = !/^\d{1,2}$/.test(count) || Number(count) < 1
+  const invalid = !mask || !role || !from || !until || sameHour || invalidCount
+
+  useLayoutEffect(() => {
+    if (tab !== 'needs' || !focusAfterChange.current) return
+    const heading = focusAfterChange.current === 'form' ? needFormTitle.current : needListTitle.current
+    if (heading) {
+      focusAfterChange.current = null
+      heading.focus()
+    }
+  }, [tab, formOpen, needEditor, response])
+
+  function fillNeed(need?: Need) {
+    setRoleChoice(need ? 'title:' + need.role : '')
+    setOtherRole('')
+    setCount(need ? String(need.count) : '1')
+    setFrom(need?.from ?? '')
+    setUntil(need?.until ?? '')
+    setMask(need?.weekdays ?? 127)
+  }
+
+  function showNeed(need?: Need) {
+    focusAfterChange.current = 'form'
+    fillNeed(need)
+    setNeedEditor(need ?? 'add')
+    setRemove(null)
+    setMessage(null)
+  }
+
+  function clearNeed(mode: 'list' | null = null) {
+    setNeedEditor(mode)
+    fillNeed()
+  }
+
+  function cancelNeed() {
+    focusAfterChange.current = 'list'
+    clearNeed(needs.length ? null : 'list')
+    setMessage(null)
+  }
 
   async function load() {
     const id = ++readId.current
@@ -75,11 +124,9 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
       try {
         const result = await action()
         setMessage({ text: result.ok ? notice : result.error, error: !result.ok })
-        if (result.ok) {
-          onSaved?.()
-          router.refresh()
-        }
+        if (result.ok) router.refresh()
         await load()
+        if (result.ok) onSaved?.()
       } catch {
         setMessage({ text: 'پاسخ ثبت نرسید. پیشنهاد روز را دوباره بررسی کن.', error: true })
         await load()
@@ -92,6 +139,8 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
     setResponse(null)
     setMessage(null)
     setRemove(null)
+    focusAfterChange.current = null
+    clearNeed()
     setOpen(true)
     void load().then(result => {
       if (result?.ok && !result.data.board.needs?.length && !readOnly) setTab('needs')
@@ -99,12 +148,16 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
   }
 
   const footer = snapshot && !readOnly && (tab === 'needs'
-    ? <button className={c.cBtn + ' ' + s.primary} form={formId} type="submit" data-tone="cream" data-solid disabled={invalid || disabled}>
-      ذخیره نیاز این بازه
-    </button>
-    : proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled}
-      onClick={() => change(() => acceptCoverageAction(day, 'day', snapshot.since, proposals), 'شیفت‌های پیشنهادی وارد تقویم شدند.')}>
-      ثبت {toFaDigits(proposals.length)} بازه پیشنهادی در تقویم
+    ? formOpen && <div className={needStyles.footer}>
+      <button className={c.cBtn + ' ' + s.primary} form={formId} type="submit" data-tone="cream" data-solid disabled={invalid || disabled || stale}>
+        {original ? 'ذخیره تغییرات نیاز' : 'ذخیره نیاز این بازه'}
+      </button>
+      {(needs.length > 0 || original) && <button className={c.cBtn} type="button" disabled={disabled} onClick={cancelNeed}>لغو</button>}
+    </div>
+    : plan && plan.proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled}
+      onClick={() => change(() => acceptCoverageAction(day, 'day', snapshot.since, { proposals: plan.proposals, bands: plan.bands }),
+        'شیفت‌های پیشنهادی وارد تقویم شدند.')}>
+      ثبت {toFaDigits(plan.proposals.length)} بازه پیشنهادی در تقویم
     </button>)
 
   return <>
@@ -125,19 +178,24 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
           <p role="alert">{response.error}</p>
           <button type="button" className={c.cBtn} disabled={reading} onClick={() => void load()}>دریافت دوباره</button>
         </div>}
-        {snapshot && tab === 'needs' && <>
-          {!readOnly && <form id={formId} className={s.card + ' ' + s.needForm} onSubmit={event => {
+        {snapshot && tab === 'needs' && (formOpen
+          ? <form key={original ? JSON.stringify(original) : 'add'} id={formId}
+            className={s.card + ' ' + s.needForm} onSubmit={event => {
             event.preventDefault()
-            if (invalid || disabled) return
-            change(() => coverageNeedAction({ role, count: Number(count), from, until, weekdays: mask }),
-              'نیروی لازم ثبت شد.', () => {
-                setRoleChoice('')
-                setOtherRole('')
+            if (invalid || disabled || stale) return
+            const fields = { role, count: Number(count), from, until, weekdays: mask }
+            change(() => coverageNeedAction(original ? { original, fields } : fields),
+              original ? 'تغییرات نیروی لازم ثبت شد.' : 'نیروی لازم ثبت شد.', () => {
+                clearNeed()
                 setTab('plan')
               })
           }}>
             <fieldset disabled={disabled}>
-              <legend>نیروی لازم در هر بازه</legend>
+              <legend ref={needFormTitle} tabIndex={-1}>{original ? 'ویرایش نیاز' : 'نیروی لازم در هر بازه'}</legend>
+              {stale && <div className={s.decision}>
+                <p role="status">{latest ? 'نسخه تازه این نیاز آماده بررسی است.' : 'این نیاز از برنامه برداشته شده است.'}</p>
+                {latest && <button className={c.cBtn} type="button" onClick={() => showNeed(latest)}>بارگذاری نسخه تازه</button>}
+              </div>}
               <div className={s.needFields}>
                 <div className={s.roleFields}>
                   {roles.length > 0 && <div className={s.roleSelect}>
@@ -153,7 +211,10 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
                   </label>}
                 </div>
                 <label>تعداد نفرات<input name="count" inputMode="numeric" value={toFaDigits(count)}
-                  onChange={event => setCount(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 2))} required /></label>
+                  aria-invalid={invalidCount} aria-describedby={invalidCount ? countHintId : undefined}
+                  onChange={event => setCount(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 3))} required />
+                  {invalidCount && <small id={countHintId} className={s.needWarning}>۱ تا ۹۹ نفر وارد کن.</small>}
+                </label>
                 <p id={roleHintId} className={role && !roleCount ? s.needWarning : s.muted}>
                   {!role ? 'پیشنهادها بر اساس عنوان کاری همکارها در اتاق کارکنان ساخته می‌شوند.' : roleCount
                     ? 'همکارهای دارای این عنوان در فهرست کارکنان • ' + toFaDigits(roleCount) + ' نفر'
@@ -176,14 +237,23 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
                 {!mask && <p className={s.needWarning}>حداقل یک روز را انتخاب کن.</p>}
               </fieldset>
             </fieldset>
-          </form>}
-          {needs.length > 0 && <section className={s.list} aria-label="نیازهای ثبت‌شده">
-            <h3>نیازهای ثبت‌شده</h3>
+          </form>
+          : <section className={s.list} aria-label="نیازهای ثبت‌شده">
+            <div className={s.head}>
+              <h3 ref={needListTitle} tabIndex={-1}>نیازهای ثبت‌شده</h3>
+              {!readOnly && <button type="button" className={c.cBtn} data-tone="cream" data-solid
+                disabled={disabled} onClick={() => showNeed()}>افزودن نیاز</button>}
+            </div>
+            {!needs.length && <p className={s.empty}>نیازی ثبت نشده است.</p>}
             {needs.map(need => <article key={need.id} className={s.card}>
               <div className={s.head}>
-                <b><bdi>{need.role}</bdi> • {toFaDigits(need.count)} نفر</b>
-                {!readOnly && remove !== need.id && <button type="button" className={c.cBtn} disabled={disabled}
-                  onClick={() => setRemove(need.id)}>برداشتن</button>}
+                <strong id={formId + '-need-' + need.id}><bdi>{need.role}</bdi> • {toFaDigits(need.count)} نفر</strong>
+                {!readOnly && remove !== need.id && <div className={s.actions}>
+                  <button type="button" className={c.cBtn} disabled={disabled} aria-describedby={formId + '-need-' + need.id}
+                    onClick={() => showNeed(need)}>ویرایش</button>
+                  <button type="button" className={c.cBtn} disabled={disabled} aria-describedby={formId + '-need-' + need.id}
+                    onClick={() => setRemove(need.id)}>برداشتن</button>
+                </div>}
               </div>
               <p className={s.when}>{toFaDigits(need.from)} تا {toFaDigits(need.until)}{need.until < need.from && ' روز بعد'}</p>
               <p className={s.muted}>{need.weekdays === 127 ? 'هر روز' : weekdays.filter((_, index) => need.weekdays & (1 << index)).join('، ')}</p>
@@ -192,40 +262,17 @@ export function CoverageDesk({ day, readOnly }: { day: string; readOnly: boolean
                 <p>این نیاز از روزهای تکرار برداشته می‌شود.</p>
                 <div className={s.actions}>
                   <button type="button" className={c.cBtn} disabled={disabled} onClick={() => {
-                    change(() => coverageNeedAction(need.id), 'نیاز برداشته شد.')
+                    change(() => coverageNeedAction({ original: need, remove: true }), 'نیاز برداشته شد.')
                     setRemove(null)
                   }}>تأیید برداشتن</button>
                   <button type="button" className={c.cBtn} onClick={() => setRemove(null)}>لغو</button>
                 </div>
               </div>}
             </article>)}
-          </section>}
-          {readOnly && needs.length === 0 && <p className={s.empty}>نیازی ثبت نشده است.</p>}
-        </>}
-        {snapshot && tab === 'plan' && <>
-          <header className={s.planHead}>
-            <h3>{dateLabel(day)}</h3>
-            <p>{day < snapshot.since.slice(0, 10) ? 'این روز گذشته است.' : 'پیشنهاد برای همین روز و بر اساس برنامه و عدم حضور همکاران است.'}</p>
-          </header>
-          {!!proposals.length && <section className={s.list} aria-label="شیفت‌های پیشنهادی">
-            <h3>شیفت‌های پیشنهادی <small>{toFaDigits(proposals.length)} بازه</small></h3>
-            {proposals.map(item => <article className={s.result} key={item.personId + item.start}>
-              <strong><bdi>{board?.people.find(person => person.id === item.personId)?.name}</bdi></strong>
-              <span>{item.role}</span>
-              <b>{spanLabel(item)}</b>
-            </article>)}
-          </section>}
-          {!!gaps.length && <section className={s.list} aria-label="بازه‌های بدون نیروی کافی">
-            <h3>بازه‌های بدون نیروی کافی</h3>
-            {gaps.map(gap => <article className={s.result} data-gap key={gap.role + gap.start}>
-              <strong>کمبود {toFaDigits(gap.count)} {gap.role}</strong><b>{spanLabel(gap)}</b>
-            </article>)}
-          </section>}
-          {!proposals.length && !gaps.length && <div className={s.empty}>
-            <p>{needs.length ? 'شیفت تازه‌ای برای این روز پیشنهاد نشده است.' : 'برای دیدن پیشنهاد، نقش، تعداد و ساعت نیروی لازم را مشخص کن.'}</p>
-            {!needs.length && !readOnly && <button type="button" className={c.cBtn} onClick={() => setTab('needs')}>تعریف نیروی لازم</button>}
-          </div>}
-        </>}
+          </section>
+        )}
+        {snapshot && plan && tab === 'plan' && <CoverageResults day={day} since={snapshot.since}
+          board={snapshot.board} plan={plan} readOnly={readOnly} editNeeds={() => setTab('needs')} />}
       </div>
     </ShiftSheet>, document.body)}
   </>

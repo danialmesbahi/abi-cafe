@@ -1,43 +1,81 @@
 import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import type { Staff } from '@/modules/counter/session'
-import { coveragePlan, type Assignment, type Need } from './coverage'
+import { coveragePlan, type Assignment, type CoverageBand, type Need } from './coverage'
 import { boardFromStore, checkedId, inSchedule } from './store'
-import { periodDays, tehranMinute, shiftSegments } from './time'
+import { periodDays, tehranMinute, shiftSegments, validMinute } from './time'
 import type { ShiftPeriod } from './contract'
 
-export function changeNeed(staff: Staff, need: Omit<Need, 'id'> | number) {
-  return inSchedule(staff, true, { personId: staff.id }, async ({ payload, options }) => {
-    if (typeof need === 'number') {
-      await payload.delete({ ...options, collection: 'shift-coverage', id: checkedId(need) })
-      return
+type CoverageNeedFields = Omit<Need, 'id'>
+export type CoverageNeedChange = CoverageNeedFields | { original: Need; fields: CoverageNeedFields } | { original: Need; remove: true }
+export type CoverageReview = { proposals: Assignment[]; bands: CoverageBand[] }
+
+export function changeNeed(staff: Staff, need: CoverageNeedChange) {
+  return inSchedule(staff, true, { personId: staff.id }, async ({ payload, tx, options }) => {
+    // Keep the same person-before-coverage lock order as accepting a plan.
+    await tx.execute(sql`LOCK TABLE shift_coverage IN SHARE ROW EXCLUSIVE MODE`)
+    if (!need || typeof need !== 'object') throw Error('نیاز نیروی این بازه را دوباره بررسی کن.')
+    let id: number | undefined
+    if ('original' in need) {
+      const original = need.original
+      const stale = 'این نیاز از زمان نمایش تغییر کرده است. فهرست تازه را بررسی کن.'
+      if (!original) throw Error(stale)
+      id = checkedId(original.id)
+      const current = (await payload.find({ ...options, collection: 'shift-coverage', where: { id: { equals: id } }, limit: 1 })).docs[0]
+      if (!current || current.role !== original.role || current.from !== original.from ||
+          current.until !== original.until || current.weekdays !== original.weekdays || current.count !== original.count)
+        throw Error(stale)
+      if ('remove' in need) {
+        if (need.remove !== true) throw Error('برداشتن نیاز را دوباره تأیید کن.')
+        await payload.delete({ ...options, collection: 'shift-coverage', id })
+        return
+      }
     }
-    const role = need.role?.trim()
+    const fields = 'fields' in need ? need.fields : need
+    const role = typeof fields?.role === 'string' ? fields.role.trim() : ''
     const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/
-    if (!role || role.length > 60 || !time.test(need.from) || !time.test(need.until) || need.from === need.until ||
-        !Number.isInteger(need.weekdays) || need.weekdays < 1 || need.weekdays > 127 ||
-        !Number.isInteger(need.count) || need.count < 1 || need.count > 99) throw Error('نقش، روزها، تعداد و ساعت بازه را بررسی کن.')
-    const signature = JSON.stringify([role, need.from, need.until, need.weekdays])
+    if (!role || role.length > 60 || !time.test(fields.from) || !time.test(fields.until) || fields.from === fields.until ||
+        !Number.isInteger(fields.weekdays) || fields.weekdays < 1 || fields.weekdays > 127 ||
+        !Number.isInteger(fields.count) || fields.count < 1 || fields.count > 99) throw Error('نقش، روزها، تعداد و ساعت بازه را بررسی کن.')
+    const { from, until, weekdays, count } = fields
+    const signature = JSON.stringify([role, from, until, weekdays])
     const existing = (await payload.find({ ...options, collection: 'shift-coverage', where: { signature: { equals: signature } }, limit: 1 })).docs[0]
-    const data = { role, from: need.from, until: need.until, count: need.count, weekdays: need.weekdays, signature }
-    if (existing) await payload.update({ ...options, collection: 'shift-coverage', id: existing.id, data })
+    const data = { role, from, until, count, weekdays, signature }
+    if (id !== undefined) {
+      if (existing && existing.id !== id)
+        throw Error('نیاز دیگری با همین نقش، روزها و ساعت ثبت شده است.')
+      await payload.update({ ...options, collection: 'shift-coverage', id, data })
+    } else if (existing) await payload.update({ ...options, collection: 'shift-coverage', id: existing.id, data })
     else await payload.create({ ...options, collection: 'shift-coverage', data })
   })
 }
 
-export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since: string, expected: Assignment[]) {
+export function acceptPlan(staff: Staff, day: string, period: ShiftPeriod, since: string, expected: CoverageReview) {
   periodDays(day, period)
-  if (!Array.isArray(expected) || !expected.length || expected.length > 2000) throw Error('پیشنهاد را تازه کن.')
+  if (!validMinute(since) || !Array.isArray(expected?.proposals) || !expected.proposals.length ||
+      expected.proposals.length > 2000 || !Array.isArray(expected.bands)) throw Error('پیشنهاد را تازه کن.')
   // Acquire the full roster in the same order as per-person calendar writes.
   return inSchedule(staff, true, { personId: staff.id, roster: true }, async store => {
     await store.tx.execute(sql`LOCK TABLE shift_coverage IN SHARE MODE`)
     const board = await boardFromStore(store, day, period)
     const now = tehranMinute(new Date())
-    if (since > now || expected.some(p => p.start < now)) throw Error('زمان بخشی از پیشنهاد گذشته است. دفتر را تازه کن.')
-    const { proposals } = coveragePlan(board, since)
-    const same = proposals.length === expected.length && proposals.every((p, i) =>
-      p.personId === expected[i].personId && p.role === expected[i].role && p.start === expected[i].start && p.end === expected[i].end)
-    if (!same) throw Error('برنامه یا دسترسی همکاران تغییر کرده است. پیشنهاد تازه را بررسی کن.')
+    if (since > now || expected.proposals.some(p => p?.start < now)) throw Error('زمان بخشی از پیشنهاد گذشته است. دفتر را تازه کن.')
+    const { proposals, bands } = coveragePlan(board, since)
+    const sameProposals = proposals.length === expected.proposals.length && proposals.every((proposal, index) => {
+      const reviewed = expected.proposals[index]
+      return reviewed && proposal.personId === reviewed.personId && proposal.role === reviewed.role &&
+        proposal.start === reviewed.start && proposal.end === reviewed.end
+    })
+    const sameBands = bands.length === expected.bands.length && bands.every((band, index) => {
+      const reviewed = expected.bands[index]
+      return reviewed && band.role === reviewed.role && band.start === reviewed.start && band.end === reviewed.end &&
+        band.required === reviewed.required && band.scheduled === reviewed.scheduled &&
+        band.suggested === reviewed.suggested && band.missing === reviewed.missing &&
+        Array.isArray(reviewed.unavailable) && band.unavailable.length === reviewed.unavailable.length &&
+        band.unavailable.every((personId, i) => personId === reviewed.unavailable[i])
+    })
+    if (!sameProposals || !sameBands)
+      throw Error('نیروی لازم، برنامه یا دسترسی همکاران تغییر کرده است. پیشنهاد تازه را بررسی کن.')
     for (const p of proposals) {
       const segments = shiftSegments([{ start: p.start, end: p.end }])
       await store.payload.create({ ...store.options, collection: 'staff-shifts',

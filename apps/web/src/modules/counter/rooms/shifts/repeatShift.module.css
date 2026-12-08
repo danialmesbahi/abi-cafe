@@ -1,0 +1,29 @@
+.day, .options, .memberList { display: grid; gap: .4rem; min-inline-size: 0; }
+.day {
+  gap: .6rem;
+  padding: .65rem;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-item);
+}
+.dayHead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .2rem .65rem; }
+.dayHead h4 { margin: 0; font-size: .94rem; }
+.dayHead span, .member small { color: var(--c-label); font-size: .8rem; }
+.memberList { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.selectAll, .member {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: .55rem;
+  overflow-wrap: anywhere;
+  font-size: .88rem;
+}
+.selectAll, .member:has(:enabled) { cursor: pointer; }
+.selectAll input, .member input { flex: none; margin: 0; accent-color: var(--lit-sky); }
+.member { padding-block: .3rem; border: 1px solid var(--c-line); border-radius: 8px; }
+.member:has(input:checked) { background: var(--c-panel); }
+.member[data-blocked] { border-inline-start: 2px solid var(--lit-saffron); }
+.member small { display: block; color: var(--lit-saffron); }
+.details summary { min-block-size: 44px; align-content: center; color: var(--lit-sky); font-size: .86rem; cursor: pointer; }

@@ -7,7 +7,7 @@ import type { StaffShift } from '@/payload-types'
 import type { SeriesCommand, SeriesPreview, SeriesUndo, SeriesVersion, Span } from './contract'
 import { inSchedule, inWindow, checkedId, checkRevision, current, liveShifts, shiftView, seriesBaseline, absenceView, type ScheduleStore } from './store'
 import { overlaps, shiftSegments, tehranMinute } from './time'
-import { REPEAT_LIMIT, shiftOccurrences, type Occurrence, type RepeatInput, type RepeatPreview } from './recurrence'
+import { REPEAT_LIMIT, shiftOccurrences, type Occurrence, type RepeatAssignment, type RepeatInput, type RepeatPreview } from './recurrence'
 import type { CreatedShift } from './write'
 
 function prepare(input: RepeatInput) {
@@ -16,6 +16,7 @@ function prepare(input: RepeatInput) {
   const ids = [...new Set(input.people.map(checkedId))]
   if (ids.length !== input.people.length) throw Error('هر همکار را یک بار انتخاب کن.')
   const occurrences = shiftOccurrences(input.segments, input.recurrence)
+  if (ids.length * occurrences.length > REPEAT_LIMIT) throw Error('بازه یا تعداد همکارها را کمتر کن. سقف ۲۰۰ شیفت است.')
   return { ids, occurrences }
 }
 
@@ -50,24 +51,36 @@ async function inspect(store: ScheduleStore, people: number[], occurrences: Occu
 
 export async function previewSeries(staff: Staff, input: RepeatInput) {
   const { ids, occurrences } = prepare(input)
-  if (ids.length * occurrences.length > REPEAT_LIMIT) throw Error('برای پیش‌نمایش، بازه یا تعداد همکارها را کمتر کن. سقف ۲۰۰ شیفت است.')
   return inSchedule(staff, true, null, store => inspect(store, ids, occurrences))
 }
 
-export async function saveSeries(staff: Staff, input: RepeatInput, days: string[]) {
+export async function saveSeries(staff: Staff, input: RepeatInput, assignments: RepeatAssignment[]) {
   const { ids, occurrences } = prepare(input)
-  if (!Array.isArray(days) || !days.length || days.length * ids.length > REPEAT_LIMIT)
-    throw Error('روزهای ثبت را بررسی کن. سقف ۲۰۰ شیفت است.')
-  const chosen = new Set(days)
-  const selected = occurrences.filter(item => chosen.has(item.day))
-  if (selected.length !== days.length) throw Error('روزهای انتخابی با الگوی تکرار هم‌خوان نیستند.')
-  return inSchedule(staff, true, { personId: ids[0], additionalPeople: ids.slice(1) }, async store => {
-    const preview = await inspect(store, ids, selected)
-    if (preview.some(row => row.issues.length)) return { kind: 'conflict' as const, preview }
+  if (!Array.isArray(assignments) || !assignments.length || assignments.length > REPEAT_LIMIT)
+    throw Error('حداقل یک شیفت برای ثبت انتخاب کن. سقف ۲۰۰ شیفت است.')
+  const people = new Set(ids)
+  const byDay = new Map(occurrences.map(({ day }) => [day, new Set<number>()]))
+  const selectedPeople = new Set<number>()
+  for (const assignment of assignments) {
+    const day = byDay.get(assignment?.day)
+    if (!day || !people.has(assignment.personId) || day.has(assignment.personId))
+      throw Error('همکار و تاریخ هر شیفت را با الگوی تکرار بررسی کن.')
+    day.add(assignment.personId)
+    selectedPeople.add(assignment.personId)
+  }
+  const selected = occurrences.flatMap(occurrence => {
+    const chosen = byDay.get(occurrence.day)!
+    return chosen.size ? [{ ...occurrence, assigned: ids.filter(id => chosen.has(id)) }] : []
+  })
+  const [personId, ...additionalPeople] = selectedPeople
+  return inSchedule(staff, true, { personId, additionalPeople }, async store => {
+    const preview = await inspect(store, ids, occurrences)
+    if (preview.some(({ day, issues }) => issues.some(issue => byDay.get(day)?.has(issue.personId))))
+      return { kind: 'conflict' as const, preview }
     const saved: CreatedShift[] = []
     const series = randomUUID()
-    for (const { segments } of selected) {
-      for (const person of ids) {
+    for (const { segments, assigned } of selected) {
+      for (const person of assigned) {
         const row = await store.payload.create({ ...store.options, collection: 'staff-shifts',
           data: { ...envelope(segments), person, revision: 1, segments, cancelled: false,
             series, seriesBaseline: seriesBaseline(person, segments) } })

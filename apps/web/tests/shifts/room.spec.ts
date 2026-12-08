@@ -905,6 +905,97 @@ test('the manager previews and saves selected dates of an alternating-week shift
   await expect(page.locator('[data-calendar-member="همکار آزمایشی"]').getByRole('button', { name: /۱۵:۱۰ تا ۱۶:۲۰/ })).toHaveCount(0)
 })
 
+test('repeating a team shift keeps the free colleague on a conflict date and saves only selected people', async ({ page }, info) => {
+  const viewportIndex = ['320', '390', '1280'].indexOf(info.project.name)
+  const first = moveDay(caseDay(info.project.name, 0), 3360 + Number(process.env.ABI_SHIFT_SUITE) * 42 + viewportIndex * 14)
+  const clash = moveDay(first, 7)
+  const last = moveDay(first, 14)
+  const member = 'همکار آزمایشی'
+  const planner = 'برنامه‌ریز آزمایشی'
+  const exact = (name: string) => ({ name, exact: true })
+
+  async function openDay(day: string) {
+    await page.goto('/counter/shifts?day=' + day)
+    await expect(page.getByRole('button', exact('انتخاب تاریخ'))).toHaveAttribute('data-selected-date', day)
+    await expect(page.locator('[data-shift-room]')).toHaveAttribute('aria-busy', 'false')
+  }
+
+  await login(page, 'shift-member')
+  await openDay(clash)
+  await page.getByRole('button', exact('اعلام عدم حضور من')).click()
+  const absence = page.getByRole('dialog', exact('اعلام عدم حضور'))
+  await setTime(absence, 'آغاز', clash + 'T10:00')
+  await setTime(absence, 'پایان', clash + 'T11:00')
+  await absence.getByRole('button', exact('دانشگاه')).click()
+  await absence.getByRole('button', exact('ثبت عدم حضور')).click()
+  await expect(absence).toBeHidden()
+  await expect(calendarBars(calendarRow(page, member), 'absence')).toHaveAccessibleName(/۱۰:۰۰ تا ۱۱:۰۰/)
+
+  await page.context().clearCookies()
+  await login(page, 'shift-planner')
+  await openDay(first)
+  const shift = page.getByRole('dialog', exact('افزودن شیفت'))
+  const originalBar = calendarBars(calendarRow(page, member))
+  const originalName = member + '، ۰۹:۰۰ تا ۱۲:۰۰، شیفت'
+  await page.getByRole('button', exact('افزودن شیفت برای ' + member)).click()
+  await setTime(shift, 'آغاز', first + 'T09:00')
+  await setTime(shift, 'پایان', first + 'T12:00')
+  await shift.getByRole('button', exact('ثبت شیفت')).click()
+  await expect(shift).toBeHidden()
+  await openDay(first)
+  await expect(originalBar).toHaveAccessibleName(originalName)
+
+  await page.getByRole('button', exact('افزودن شیفت')).click()
+  await setTime(shift, 'آغاز', first + 'T09:00')
+  await setTime(shift, 'پایان', first + 'T12:00')
+  const busyMember = shift.getByRole('checkbox', exact(member))
+  await expect(busyMember).toHaveAccessibleDescription(/شیفت دارد/)
+  await expect(busyMember).toBeEnabled()
+  await busyMember.check()
+  await shift.getByRole('checkbox', exact(planner)).check()
+  await expect(shift.getByRole('button', exact('ثبت شیفت برای ۲ نفر'))).toBeDisabled()
+  await shift.getByRole('button', exact('تکرار شیفت')).click()
+
+  const repeat = page.getByRole('dialog', exact('تکرار شیفت'))
+  await repeat.getByRole('button', exact('انتخاب آخرین روز تکرار')).click()
+  const picker = page.getByRole('dialog', exact('انتخاب آخرین روز تکرار'))
+  const end = picker.locator('[data-date="' + last + '"]')
+  if (!await end.count()) await picker.getByRole('button', exact('ماه قبل')).click()
+  await end.click()
+  await repeat.getByRole('button', exact('پیش‌نمایش تکرار')).click()
+  await expect(repeat.getByRole('status')).toHaveText('۴ از ۴ شیفت قابل ثبت انتخاب شده است.')
+  await expect(repeat.locator('[data-repeat-day]')).toHaveCount(3)
+
+  const choice = (day: string, name: string) => repeat.locator('[data-repeat-day="' + day + '"]').getByRole('checkbox', exact(name))
+  await expect(choice(first, member)).toBeDisabled()
+  await expect(choice(first, member)).toHaveAccessibleDescription('شیفت دارد')
+  await expect(choice(first, planner)).toBeChecked()
+  await expect(choice(clash, member)).toBeDisabled()
+  await expect(choice(clash, member)).toHaveAccessibleDescription('عدم حضور دارد')
+  await expect(choice(clash, planner)).toBeChecked()
+  await expect(choice(last, member)).toBeChecked()
+  await choice(last, planner).uncheck()
+  await expect(repeat.getByRole('status')).toHaveText('۳ از ۴ شیفت قابل ثبت انتخاب شده است.')
+  await repeat.getByRole('button', exact('ثبت ۳ شیفت')).click()
+  await expect(repeat).toBeHidden()
+
+  const assignments = [{ day:first, people:[planner] }, { day:clash, people:[planner] }, { day:last, people:[member] }]
+  for (const { day, people } of assignments) {
+    await openDay(day)
+    for (const name of [member, planner]) {
+      const row = calendarRow(page, name)
+      await expect(row).toBeVisible()
+      if (day === first && name === member) {
+        await expect(originalBar).toHaveCount(1)
+        await expect(originalBar).toHaveAccessibleName(originalName)
+      } else if (people.includes(name)) {
+        await expect(calendarBars(row)).toHaveAccessibleName(/۰۹:۰۰ تا ۱۲:۰۰.*شیفت تکرارشونده/)
+      } else await expect(calendarBars(row)).toHaveCount(0)
+    }
+    if (day === clash) await expect(calendarBars(calendarRow(page, member), 'absence')).toHaveAccessibleName(/۱۰:۰۰ تا ۱۱:۰۰/)
+  }
+})
+
 test('a member records an all-day absence and sees it in their requests', async ({ page }, info) => {
   await login(page, 'shift-member')
   const day = moveDay(caseDay(info.project.name, 0), -70)

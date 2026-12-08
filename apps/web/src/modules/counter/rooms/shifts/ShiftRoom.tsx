@@ -597,7 +597,9 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
           </section>}
           {creating && <ShiftMembers board={board} ids={members} segments={draft.segments}
             change={ids=>edit({...draft,memberIds:ids,personId:ids[0]})}/>}
-          {invalidMembers && <p role="status" className={styles.hint}>این افراد در بازه انتخابی در دسترس نیستند • {blocked && blocked.join('، ')}. ساعت را تغییر بده یا تیکشان را بردار.</p>}
+          {invalidMembers && <p role="status" className={styles.hint}>
+            {blocked && blocked.join('، ')} در این بازه در دسترس نیست. ساعت یا همکارها را تغییر بده، یا «تکرار شیفت» را برای بررسی تاریخ‌های دیگر بزن.
+          </p>}
           {!tool && currentPart && <details className={styles.moreTools}><summary>شیفت چندبخشی و کپی</summary><div className={styles.tools}>
             {draft.segments.length < SHIFT_SEGMENTS_MAX && <>
               <button className={counter.cBtn} type="button" onClick={() => {

@@ -10,6 +10,7 @@ export type Recurrence = {
 
 export type Occurrence = { day: string; segments: Span[] }
 export type RepeatInput = { people: number[]; segments: Span[]; recurrence: Recurrence }
+export type RepeatAssignment = { day: string; personId: number }
 export type RepeatIssue = { personId: number; kind: 'shift' | 'absence' }
 export type RepeatPreview = { day: string; issues: RepeatIssue[] }[]
 

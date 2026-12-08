@@ -676,23 +676,34 @@ it('rolls back all team assignments on a busy calendar and preserves group edits
 })
 
 
-it('previews repeat conflicts privately, rechecks at save, and registers only selected days atomically', async () => {
+it('rechecks selected recurring assignments and keeps free coworkers on a date with a conflict', async () => {
   const days = ['2090-08-20', '2090-08-22', '2090-08-24']
   const input: RepeatInput = { people: [alice.id, bob.id], segments: [span('09:00', '12:00', days[0])],
     recurrence: { unit: 'day', interval: 2, until: days[2], weekdays: [] } }
   await expect(previewSeries(alice, input)).rejects.toThrow()
   expect(await previewSeries(planner, input)).toEqual(days.map(day => ({ day, issues: [] })))
   const conflict = saved(await saveAbsence(bob, { ...span('08:00', '10:00', days[1]), reason: 'زمان غیرآزاد' }))
-  expect(await saveSeries(planner, input, days)).toEqual({ kind: 'conflict',
+  const first = { day: days[0], personId: alice.id }
+  await expect(saveSeries(alice, input, [first])).rejects.toThrow()
+  await expect(saveSeries(planner, input, [first, first])).rejects.toThrow()
+  await expect(saveSeries(planner, input, [{ ...first, day: '2090-08-21' }])).rejects.toThrow()
+  await expect(saveSeries(planner, input, [{ ...first, personId: keeper.id }])).rejects.toThrow()
+  expect(await saveSeries(planner, input, [first, { day: days[1], personId: bob.id }])).toEqual({ kind: 'conflict',
     preview: [{ day: days[0], issues: [] }, { day: days[1], issues: [{ personId: bob.id, kind: 'absence' }] }, { day: days[2], issues: [] }] })
   expect((await shiftBoard(alice, days[0], 'day')).shifts).toHaveLength(0)
-  const result = await saveSeries(planner, input, [days[0], days[2]])
+  const result = await saveSeries(planner, input, [
+    { day: days[2], personId: bob.id }, { day: days[1], personId: alice.id }, { ...first, personId: bob.id }, first,
+  ])
   expect(result.kind).toBe('saved')
   if (result.kind !== 'saved') throw Error('Shift batch did not save')
   expect(result.saved).toHaveLength(4)
+  expect(result.first).toBe(days[0])
+  expect((await shiftBoard(alice, days[1], 'day')).shifts[0].segments).toEqual([span('09:00', '12:00', days[1])])
+  expect((await shiftBoard(alice, days[2], 'day')).shifts).toHaveLength(0)
   expect((await shiftBoard(bob, days[2], 'day')).shifts[0].segments).toEqual([span('09:00', '12:00', days[2])])
   expect((await shiftBoard(bob, days[1], 'day')).shifts).toHaveLength(0)
   await undoTeamShifts(planner, result.saved)
+  expect((await shiftBoard(alice, days[1], 'day')).shifts).toHaveLength(0)
   expect((await shiftBoard(bob, days[2], 'day')).shifts).toHaveLength(0)
 
   const split = saved(await saveShift(planner, { personId: bob.id, segments: [
@@ -711,7 +722,8 @@ it('reschedules repeat occurrences atomically, preserving overnight parts and pe
   const parts = (day: string) => [span('18:00', '20:00', day),
     { start: day + 'T22:00', end: moveDay(day, 1) + 'T02:00' }]
   const result = await saveSeries(planner, { people: [alice.id, bob.id], segments: parts(dates[0]),
-    recurrence: { unit: 'day', interval: 2, until: dates[2], weekdays: [] } }, dates)
+    recurrence: { unit: 'day', interval: 2, until: dates[2], weekdays: [] } },
+    dates.flatMap(day => [alice.id, bob.id].map(personId => ({ day, personId }))))
   if (result.kind !== 'saved') throw Error('Shift batch did not save')
   const anchor = (await shiftBoard(alice, dates[0], 'day')).shifts[0]
   const exception = (await shiftBoard(alice, dates[1], 'day')).shifts[0]
@@ -768,7 +780,8 @@ it('cancels future repeats without altering past work and restores them only whe
   await db.update({ collection: 'users', id: alice.id, data: { title: role } })
   await changeNeed(keeper, { role, from: '00:00', until: '02:00', weekdays: 127, count: 1 })
   const result = await saveSeries(planner, { people: [alice.id], segments: [span('00:00', '02:00', yesterday)],
-    recurrence: { unit: 'day', interval: 1, until: tomorrow, weekdays: [] } }, [yesterday, today, tomorrow])
+    recurrence: { unit: 'day', interval: 1, until: tomorrow, weekdays: [] } },
+    [yesterday, today, tomorrow].map(day => ({ day, personId: alice.id })))
   if (result.kind !== 'saved') throw Error('Shift batch did not save')
   const [past, current, next] = result.saved
   const cmd: SeriesCommand = { source: past, scope: 'team', change: { operation: 'stop' } }
@@ -809,7 +822,8 @@ it('rolls the series migration back without resurrecting cancellations or removi
   const day = '2092-07-03'
   const dates = [day, moveDay(day, 1)]
   const result = await saveSeries(planner, { people: [alice.id], segments: [span('08:00', '09:00', day)],
-    recurrence: { unit: 'day', interval: 1, until: dates[1], weekdays: [] } }, dates)
+    recurrence: { unit: 'day', interval: 1, until: dates[1], weekdays: [] } },
+    dates.map(day => ({ day, personId: alice.id })))
   if (result.kind !== 'saved') throw Error('Shift batch did not save')
   const [cancelled, active] = result.saved
   expect(await deleteShift(planner, cancelled)).toMatchObject({ ok: true })

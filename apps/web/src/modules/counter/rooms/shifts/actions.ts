@@ -8,7 +8,7 @@ import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, del
 import { shiftBoard } from '@/modules/shifts/store'
 import { tehranMinute } from '@/modules/shifts/time'
 import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undoSeriesChange } from '@/modules/shifts/series'
-import type { RepeatInput } from '@/modules/shifts/recurrence'
+import type { RepeatAssignment, RepeatInput } from '@/modules/shifts/recurrence'
 import type { AbsenceRepeatInput, AbsenceRepeatRow, AbsenceSeriesCommand, AbsenceSeriesPreview } from '@/modules/shifts/absenceSeriesContract'
 import { applyAbsenceSeries, previewAbsenceRepeat, previewAbsenceSeries, saveAbsenceRepeat, undoAbsenceRepeat, undoAbsenceSeries } from '@/modules/shifts/absenceSeries'
 import { absenceRequests, type AbsenceQueue } from '@/modules/shifts/requests'
@@ -152,9 +152,9 @@ export async function previewSeriesAction(input: RepeatInput) {
   }
 }
 
-export async function saveSeriesAction(input: RepeatInput, days: string[]) {
+export async function saveSeriesAction(input: RepeatInput, assignments: RepeatAssignment[]) {
   try {
-    const result = await saveSeries(await actor('shifts', 'staff'), input, days)
+    const result = await saveSeries(await actor('shifts', 'staff'), input, assignments)
     if (result.kind === 'saved') refreshSchedule()
     return { ok: true as const, result }
   } catch (error) {

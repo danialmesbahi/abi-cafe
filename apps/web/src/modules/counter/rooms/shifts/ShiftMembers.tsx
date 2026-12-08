@@ -42,7 +42,7 @@ export function ShiftMembers({ board, segments, ids, change }: {
     <div className={s.memberList}>{shown.map(({person,availability}) => {
       const checked = ids.includes(person.id)
       return <label key={person.id} data-checked={checked} data-state={availability.state}>
-        <input type="checkbox" aria-label={person.name} aria-describedby={heading + '-' + person.id} checked={checked} disabled={!checked && availability.state === 'busy'}
+        <input type="checkbox" aria-label={person.name} aria-describedby={heading + '-' + person.id} checked={checked}
           onChange={() => change(checked ? ids.filter(id=>id!==person.id) : [...ids,person.id])} />
         <span className={s.memberIdentity} title={[person.name, person.title].filter(Boolean).join(' • ')}>
           <b><bdi>{person.name}</bdi></b>

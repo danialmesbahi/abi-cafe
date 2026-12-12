@@ -4,7 +4,7 @@ import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { holds, type KeyName } from '@/modules/identity/keys'
 import { tableStates } from '@/modules/tables/codes'
-import { roomsOf, type Room } from './roomList'
+import { roomsOf, type Room, type RoomKey } from './roomList'
 import type { Staff } from './session'
 
 /**
@@ -45,7 +45,8 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     has('points') ? count('member-points', { and: [{ day: { equals: tehranDate() } }, { reason: { equals: 'order' } }, { reversedBy: { exists: false } }] }) : 0,
   ])
 
-  const live: Record<KeyName, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
+  const live: Record<RoomKey, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
+    attendance: { line: 'ورود و خروجت را با گوشی، در کافه ثبت کن' },
     today: soldOut ? { stat: fa(soldOut), line: 'آیتم «تموم شد» خورده' } : { line: 'همه‌چیز امروز هست' },
     prices: { stat: fa(items), line: 'آیتم روی منو' },
     menu: { stat: fa(items), line: 'آیتم، در دسته‌ها' },
@@ -61,8 +62,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     home: { line: 'ترکیب و متن‌ها' },
     reports: { stat: fa(views), line: 'بازدید از نیمه‌شب' },
     settings: { line: 'ساعت، آدرس، تعطیلی‌ها' },
-    'clock-code': { line: 'کد این دقیقه برای ورود و خروج همکاران' },
-    shifts: { line: has('shifts') || has('staff') ? 'تنظیم برنامه و بررسی عدم حضور اعضا' : 'ساعت کار و عدم حضور من' },
+    shifts: { line: has('shifts') || has('staff') ? 'تنظیم برنامه و بررسی عدم حضور اعضا' : 'برنامه هفته و ماه من، و عدم حضور' },
     tasks: notes ? { stat: fa(notes), line: 'کار و یادداشت روی صفحه‌ی افراد' } : { line: 'برای کسی کاری بگذار' },
     staff: { stat: fa(people), line: 'نفر در کافه' },
   }

@@ -1,17 +1,20 @@
 import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import type { Where } from 'payload'
+import { rateLimit } from '@/lib/security'
 import { tehranDate } from '@/lib/tehran'
 import type { Staff } from '@/modules/counter/session'
 import { checkedId, checkRevision, inSchedule } from '../store'
 import { validDay } from '../time'
 import type { ClockInput, EntryStatus, FenceInput, PlanInput, ReviewInput, Times } from './contract'
-import { verifyCashierCode } from './cashierCode'
 import { checkedFence, locate } from './location'
 import { entryView, getSite, lastEntry, managerChange, matchExpected, planView } from './records'
 import { MAX_APPROVED_ATTENDANCE_MS, overdue } from './recordState'
 
+/** A punch is the person's own tap, proven only by the phone's reading inside the café's fence. */
 export async function stamp(staff: Staff, input: ClockInput) {
+  if (!rateLimit('shift-clock:' + staff.id, 8, 60_000).ok)
+    throw Error('چند بار پشت هم تلاش شده است. یک دقیقه بعد دوباره امتحان کن.')
   return inSchedule(staff, false, { personId: staff.id }, async store => {
     const { payload, options } = store
     const previous = await lastEntry(store)
@@ -28,7 +31,6 @@ export async function stamp(staff: Staff, input: ClockInput) {
       }
       throw Error(messages[verdict])
     }
-    verifyCashierCode(staff.id, input.code, now.valueOf())
     const open = previous?.status === 'open' ? previous : undefined
     if (input.kind === 'out') {
       if (!open) throw Error('ورود بازی برای ثبت خروج وجود ندارد.')

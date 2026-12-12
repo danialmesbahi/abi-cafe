@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
-import { AttendanceDesk } from '@/modules/counter/rooms/shifts/AttendanceDesk'
-import { shiftWorkspaceHref } from '@/modules/counter/rooms/shifts/calendarContext'
+import { attendanceHref, shiftWorkspaceHref } from '@/modules/counter/rooms/shifts/calendarContext'
+import { MySchedule } from '@/modules/counter/rooms/shifts/MySchedule'
+import { readMySchedule } from '@/modules/counter/rooms/shifts/mySchedule'
 import { ShiftTabs } from '@/modules/counter/rooms/shifts/ShiftTabs'
 import type { Metadata } from 'next'
 import { tehranDate } from '@/lib/tehran'
@@ -38,6 +39,8 @@ export default async function ShiftPage({
     setup?: string
     reviewShift?: string
     editAbsence?: string
+    span?: string
+    at?: string
   }>
 }) {
   const params = await searchParams
@@ -48,23 +51,31 @@ export default async function ShiftPage({
     }
     redirect(shiftWorkspaceHref(query))
   }
+  // «ورود و خروج» and «کارکرد ماه» moved to their own room; old links and bookmarks follow them there.
+  if (params.view === 'clock' || params.view === 'month') {
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) if (typeof value === 'string') query.set(key, value)
+    redirect(attendanceHref(query))
+  }
   const today = tehranDate()
   const day = validDay(params.day) ? params.day : today
-  const view = params.view === 'clock' || params.view === 'month' ? params.view : 'calendar'
+  const view = params.view === 'mine' ? 'mine' : 'calendar'
   const staff = await getStaff()
   const navigation = <ShiftTabs view={view} managesAttendance={holds(staff, 'staff')} />
   const showTasks = view === 'calendar' && holds(staff, 'tasks') && counterModeNow('tasks') === 'on'
   const header = <RoomHead keyName="shifts" title="برنامه شیفت‌ها" line="به وقت تهران" compactActions={showTasks}>
     {showTasks && <CalendarTaskLink day={day} today={today} />}
   </RoomHead>
-  if (view !== 'calendar')
+  if (view === 'mine') {
+    const schedule = await readMySchedule(params.span, params.at, params.person, today)
     return (
       <>
         {header}
         {navigation}
-        <AttendanceDesk view={view} params={params} today={today} />
+        <MySchedule schedule={schedule} today={today} />
       </>
     )
+  }
   const board = await getShiftBoard(day)
   const filter = board.canManage ? board.people.find(person => String(person.id) === params.person)?.id ?? null : null
   const focusMinute = typeof params.focusMinute === 'string' && /^(0|[1-9][0-9]{0,3})$/.test(params.focusMinute)

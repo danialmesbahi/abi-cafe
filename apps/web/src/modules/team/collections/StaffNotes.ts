@@ -4,6 +4,7 @@ import { holds } from '@/modules/identity/keys'
 import { validateNewTaskDeadline } from '../deadline'
 import { isMarkWrite, writeOwnMark } from '../markAccess'
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, validTaskPoints } from '../limits'
+import { PRIORITIES, URGENT_LABEL } from '../priority'
 import { VOLUNTEER_TASK_LABEL } from '../taskLabels'
 
 /**
@@ -99,6 +100,11 @@ export const StaffNotes: CollectionConfig = {
       name: 'points', type: 'number', required: true, defaultValue: 1, min: 0, max: TASK_POINTS_MAX,
       label: { fa: 'امتیاز کار', en: 'Task points' }, access: { update: () => false },
       validate: (v: unknown) => validTaskPoints(v) || 'امتیاز باید عدد صحیح بین ۰ تا ۱۰۰۰ باشد.',
+    },
+    {
+      name: 'priority', type: 'select', defaultValue: 'normal', index: true,
+      label: { fa: 'اولویت', en: 'Priority' },
+      options: PRIORITIES.map((value) => ({ value, label: value === 'urgent' ? { fa: URGENT_LABEL, en: 'Urgent' } : { fa: 'عادی', en: 'Normal' } })),
     },
     { name: 'text', type: 'text', required: true, maxLength: NOTE_TEXT_MAX, label: { fa: 'متن', en: 'Text' } },
     { name: 'detail', type: 'textarea', maxLength: NOTE_DETAIL_MAX, label: { fa: 'توضیح', en: 'Detail' } },

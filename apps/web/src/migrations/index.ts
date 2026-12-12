@@ -1,3 +1,5 @@
+import * as migration_20261212_160000_v47_task_priority from './20261212_160000_v47_task_priority';
+import * as migration_20261212_150000_v46_open_clock from './20261212_150000_v46_open_clock';
 import * as migration_20261208_102112_v45_absence_series from './20261208_102112_v45_absence_series';
 import * as migration_20261208_001826_v44_shift_series from './20261208_001826_v44_shift_series';
 import * as migration_20261208_001000_v43_task_deadlines from './20261208_001000_v43_task_deadlines';
@@ -296,4 +298,6 @@ export const migrations = [
   { up: migration_20261208_001000_v43_task_deadlines.up, down: migration_20261208_001000_v43_task_deadlines.down, name: '20261208_001000_v43_task_deadlines' },
   { up: migration_20261208_001826_v44_shift_series.up, down: migration_20261208_001826_v44_shift_series.down, name: '20261208_001826_v44_shift_series' },
   { up: migration_20261208_102112_v45_absence_series.up, down: migration_20261208_102112_v45_absence_series.down, name: '20261208_102112_v45_absence_series' },
+  { up: migration_20261212_150000_v46_open_clock.up, down: migration_20261212_150000_v46_open_clock.down, name: '20261212_150000_v46_open_clock' },
+  { up: migration_20261212_160000_v47_task_priority.up, down: migration_20261212_160000_v47_task_priority.down, name: '20261212_160000_v47_task_priority' },
 ];

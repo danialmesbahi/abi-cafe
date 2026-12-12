@@ -118,8 +118,8 @@ test('two mobile employees can see one confirmed volunteer completion and the co
       const task = manager.getByRole('listitem').filter({ hasText: text })
       await expect(task.getByText('کار داوطلبانه', { exact: true })).toBeVisible()
       await expect(task.getByText('باران آزمون انجام داد', { exact: true })).toBeVisible()
-      const ranking = manager.getByRole('region', { name: /رتبه‌بندی ماه/ })
-      await ranking.getByRole('button', { name: 'نمایش جدول', exact: true }).click()
+      await manager.getByRole('button', { name: /^رتبه‌بندی ماه/ }).click()
+      const ranking = manager.getByRole('dialog', { name: 'رتبه‌بندی ماه جاری' })
       await expect(ranking.getByRole('button', { name: /رتبه ۱، باران آزمون، ۱۷ امتیاز، ۱ کار/ })).toBeVisible()
       await expect(ranking.getByRole('button', { name: /رتبه ۲ مساوی، پریا آزمون، ۰ امتیاز، ۰ کار/ })).toBeVisible()
     } finally { await manager.close() }
@@ -175,7 +175,7 @@ test('a manager assigns by role and shift and sees the explicit roster after rel
   await recordScreen(page, '01-board.png')
   const form = await openComposer(page)
   const title = 'کنترل فیلتر شیفت صبح'
-  await form.getByText('انتخاب گروهی بر اساس نقش و شیفت', { exact: true }).click()
+  await form.getByText('انتخاب گروهی بر اساس نقش و ساعت شیفت', { exact: true }).click()
   const role = form.getByRole('group', { name: /بر اساس نقش/ }).getByRole('button', { name: /باریستا/ })
   await role.click()
   await expect(role).toHaveAttribute('aria-pressed', 'true')
@@ -196,7 +196,7 @@ test('a manager assigns by role and shift and sees the explicit roster after rel
   await expect(card).toContainText('پریا آزمون')
   await expect(card).not.toContainText('شبنم آزمون')
   await expect(card).not.toContainText('امید آزمون')
-  await expect(page.getByRole('heading', { name: /رتبه‌بندی ماه/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^رتبه‌بندی ماه/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 

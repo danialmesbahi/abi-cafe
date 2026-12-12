@@ -54,7 +54,7 @@ export const SECTIONS = [
   { id: 'tables', label: 'میزها و QR', hint: 'اتاق میزها و QRهای روی میز', counter: ['tables'] },
   { id: 'reports', label: 'آمار', hint: 'اتاق آمار مدیر', counter: ['reports'] },
   { id: 'settings', label: 'تنظیمات کافه', hint: 'ساعت، آدرس و تعطیلی‌ها', counter: ['settings'] },
-  { id: 'shifts', label: 'شیفت‌ها', hint: 'برنامه کاری و عدم حضور اعضا', counterReadOnly: true, counter: ['shifts', 'clock-code'] },
+  { id: 'shifts', label: 'شیفت‌ها و حضور', hint: 'برنامه کاری، عدم حضور و ورود و خروج اعضا', counterReadOnly: true, counter: ['shifts'] },
   { id: 'tasks', label: 'کارها و یادداشت‌ها', hint: 'کار و یادداشت برای هر نفر', counter: ['tasks'] },
 ] as const satisfies readonly Section[]
 

@@ -14,6 +14,6 @@ test('the signed-in keeper uses the counter while raw attendance collections sta
   }
   const publicResponse = await page.request.get('/brand/favicon.svg')
   expect(publicResponse.headers()['permissions-policy']).toContain('geolocation=()')
-  const response = await page.goto('/counter/shifts?view=clock')
+  const response = await page.goto('/counter/attendance')
   expect(response?.headers()['permissions-policy']).toContain('geolocation=(self)')
 })

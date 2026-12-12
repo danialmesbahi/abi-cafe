@@ -6,6 +6,7 @@ import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { tehranDate } from '@/lib/tehran'
 import { taskDeadlineCutoff } from '@/modules/team/deadline'
 import type { ForMeItem } from '@/modules/team/notes'
+import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { whenFa } from '@/modules/team/when'
 import { faNum, useToast } from '../rooms/kit'
@@ -20,6 +21,9 @@ import styles from './forYou.module.css'
 
 const FAST_POLL_MS = 4_000
 const IDLE_POLL_MS = 10_000
+/** The front page stays a front page: only the most pressing few show until the person opens the rest. */
+const TASK_PREVIEW = 4
+const NOTE_PREVIEW = 2
 
 /** Start with the server clock for hydration and advance with elapsed browser time. */
 function useDeadlineClock(serverNow: number, items: readonly ForMeItem[]) {
@@ -241,14 +245,14 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
       </div>
       {tasks.length > 0 && (
         <TaskGroup
-          id="for-you-open" title="کارهای باز" count={tasks.length}
+          id="for-you-open" title="کارهای باز" count={tasks.length} limit={TASK_PREVIEW} noun="کار"
           indicator={overdueCount > 0 ? `${faNum(overdueCount)} کار عقب‌افتاده` : undefined}
         >
           {tasks.map((item) => row(item))}
         </TaskGroup>
       )}
       {unread.length > 0 && (
-        <TaskGroup id="for-you-unread" title="یادداشت‌های تازه" count={unread.length}>
+        <TaskGroup id="for-you-unread" title="یادداشت‌های تازه" count={unread.length} limit={NOTE_PREVIEW} noun="یادداشت">
           {unread.map((item) => row(item))}
         </TaskGroup>
       )}
@@ -256,7 +260,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
         <p className={styles.empty}>فعلا کار باز یا یادداشت تازه‌ای نداری.</p>
       )}
       {outcomes.length > 0 && (
-        <TaskGroup id="for-you-race-results" title="کارهای داوطلبانه انجام‌شده" count={outcomes.length}>
+        <TaskGroup id="for-you-race-results" title="کارهای داوطلبانه انجام‌شده" count={outcomes.length} limit={2} noun="کار">
           {outcomes.map((item) => row(item))}
         </TaskGroup>
       )}
@@ -280,20 +284,39 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
   )
 }
 
-function TaskGroup({ id, title, count, indicator, children }: {
+function TaskGroup({ id, title, count, indicator, limit, noun, children }: {
   id: string
   title: string
   count: number
   indicator?: string
-  children: ReactNode
+  /** rows shown before «دیدن بقیه»; the most pressing come first */
+  limit: number
+  noun: string
+  children: ReactNode[]
 }) {
+  const [all, setAll] = useState(false)
+  // One or two more than the preview are cheaper to show than a key that hides them.
+  const folds = children.length > limit + 1
+  const shown = folds && !all ? children.slice(0, limit) : children
+  const hidden = children.length - limit
   return (
     <section className={styles.group} aria-labelledby={id}>
       <h3 id={id} className={styles.groupTitle}>
         {title} <span className={styles.count}>{faNum(count)}</span>
         {indicator && <span className={styles.lateCount}>{indicator}</span>}
       </h3>
-      <ul className={styles.list}>{children}</ul>
+      <ul className={styles.list} id={id + '-list'}>{shown}</ul>
+      {folds && (
+        <button
+          type="button" className={styles.moreToggle} aria-expanded={all} aria-controls={id + '-list'}
+          onClick={() => setAll(!all)}
+        >
+          {all ? 'جمع کردن فهرست' : `دیدن ${faNum(hidden)} ${noun} دیگر`}
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      )}
     </section>
   )
 }
@@ -309,6 +332,7 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
   onAction: () => void
 }) {
   const key = itemKey(item)
+  const [open, setOpen] = useState(false)
   const titleId = `for-you-item-${item.id}`
   const points = itemPointsOf(item)
   const settledRace = raceState === 'won' || raceState === 'closed'
@@ -322,11 +346,13 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
     : deadlineState === 'late' ? 'با تأخیر'
     : deadlineState === 'on-time' ? 'به‌موقع' : null
   const action = unavailable ? 'دریافت نوبت تازه…' : busy ? 'در حال ثبت…' : verb
+  const short = unavailable || busy ? '…' : done ? 'برگرداندن' : item.kind === 'note' ? 'خواندم' : 'انجام شد'
 
   return (
     <li
       className={styles.item} data-mode={raceState ? 'race' : undefined} data-race-state={raceState}
       data-done={done || undefined} data-kind={item.kind} data-deadline={deadlineState}
+      data-urgent={(isUrgent(item) && !done) || undefined}
     >
       <article
         className={styles.row} aria-labelledby={titleId} aria-describedby={settledRace ? `${titleId}-result` : undefined}
@@ -334,14 +360,17 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
       >
         <Mark kind={item.kind} raceState={raceState} done={done} />
         <div className={styles.body}>
-          <h4 className={styles.text} id={titleId} data-task-seen={key}>{item.text}</h4>
+          <h4 className={styles.text} id={titleId} data-task-seen={key}>
+            {isUrgent(item) && !done && <span className={styles.urgentChip}>{URGENT_LABEL}</span>}
+            {item.text}
+          </h4>
           {deadline && (
             <p className={styles.deadline} data-state={deadlineState}>
               {timing && <strong>{timing}</strong>}
               <span>{deadline.label}</span>
             </p>
           )}
-          {item.detail && <p className={styles.detail}>{item.detail}</p>}
+          {item.detail && (open || item.kind === 'note') && <p className={styles.detail} id={`${titleId}-detail`}>{item.detail}</p>}
           <div className={styles.meta}>
             {outcome && <span className={styles.outcome} id={`${titleId}-result`}>{outcome}</span>}
             {raceState === 'open' && <span className={styles.raceChip}>{VOLUNTEER_TASK_LABEL}</span>}
@@ -353,17 +382,23 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
             {item.daily && <span>هر روز</span>}
             {item.author && <span>از {item.author}</span>}
             <span>{whenFa(item.createdAt, now)}</span>
+            {item.detail && item.kind !== 'note' && (
+              <button type="button" className={styles.more} aria-expanded={open} aria-controls={open ? `${titleId}-detail` : undefined}
+                onClick={() => setOpen(!open)}>
+                {open ? 'بستن توضیح' : 'توضیح'}
+              </button>
+            )}
           </div>
-          {raceState === 'open' && <p className={styles.raceHint}>اگر انجامش دادی، ثبت کن تا همکارها باخبر شوند.</p>}
+          {raceState === 'open' && open && <p className={styles.raceHint}>اگر انجامش دادی، ثبت کن تا همکارها باخبر شوند.</p>}
         </div>
         {!settledRace && (
           <button
             type="button" className={styles.action} data-tone={done ? 'quiet' : undefined}
             data-task-action={done ? undefined : key} onClick={onAction}
             aria-disabled={busy || unavailable || undefined} aria-busy={busy || unavailable || undefined}
-            aria-label={`${action} «${item.text}»`}
+            aria-label={`${action} «${item.text}»`} data-short={short}
           >
-            {action}
+            <span className={styles.long}>{action}</span>
           </button>
         )}
       </article>

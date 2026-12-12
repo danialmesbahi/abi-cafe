@@ -92,6 +92,11 @@
   border-color: color-mix(in oklab, var(--ok-lit) 42%, var(--c-hair));
 }
 
+.item[data-urgent] {
+  border-color: color-mix(in oklab, var(--lit-saffron) 60%, var(--c-hair));
+  border-inline-start: 3px solid var(--lit-saffron);
+}
+
 .item[data-deadline='overdue'] {
   border-color: color-mix(in oklab, var(--red-lit) 55%, var(--c-hair));
 }
@@ -100,9 +105,9 @@
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: start;
-  gap: 8px 12px;
+  gap: 6px 12px;
   border-radius: inherit;
-  padding: 12px;
+  padding: 10px 12px;
 }
 
 .body {
@@ -228,6 +233,19 @@
   rotate: -45deg;
 }
 
+.urgentChip {
+  display: inline-block;
+  margin-inline-end: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--lit-saffron);
+  color: var(--abi-950);
+  font-size: 0.72rem;
+  font-weight: 850;
+  line-height: 1.7;
+  vertical-align: 0.12em;
+}
+
 .raceChip,
 .pointsChip,
 .outcome {
@@ -308,14 +326,76 @@
   rotate: 180deg;
 }
 
+/* «دیدن بقیه»: the rest of a long list stays folded on the front page */
+.moreToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 44px;
+  border: 1px dashed var(--c-line);
+  border-radius: 12px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.moreToggle[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.moreToggle:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 2px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block: -10px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--c-label);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* phones: the key stays on the row's own line, so a list of thirty stays a list, not a wall */
 @media (max-width: 620px) {
   .row {
-    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+
+  .long {
+    display: none;
+  }
+
+  /* The phone's narrow key: a pseudo-element, so the button's text and name stay the long one. */
+  .action::after {
+    content: attr(data-short);
   }
 
   .action {
-    grid-column: 2;
-    justify-self: start;
+    min-inline-size: 64px;
+    padding-inline: 10px;
     scroll-margin-block-end: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+/* wide screens: two columns of work, so the list is half as tall */
+@media (min-width: 960px) {
+  .group > .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
 }

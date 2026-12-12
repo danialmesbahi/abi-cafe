@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import type { ReceiptPointer } from '@/modules/shifts/attendance/contract'
 import { overdue } from '@/modules/shifts/attendance/recordState'
 import c from '../../components/counter.module.css'
@@ -13,13 +12,14 @@ import { at, dayLabel, local, type Clock, type ClockDay } from './attendanceView
 import { onePosition, positionMessage, positionPrerequisite } from './position'
 import { clock as timeLabel, offset } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
+import { LocationPermission } from './LocationPermission'
 import { attendanceReceiptHref } from './attendanceRoute'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
 import { ShiftChevron } from './ShiftChevron'
 import s from './attendance.module.css'
 
 type PunchFeedback = { message: string; followUp?: { receipt: ReceiptPointer; label: string } }
-type PunchError = { message: string; issue?: 'cashier-code' }
+type PunchError = { message: string }
 
 function UpcomingShift({ part, today, personId }: { part: ClockDay['shifts'][number]; today: string; personId: number }) {
   const day = part.start.slice(0, 10)
@@ -59,8 +59,6 @@ export function AttendanceClock({
   const lock = useRef(false)
   const [feedback, setFeedback] = useState<PunchFeedback | null>(null)
   const feedbackLink = useRef<HTMLAnchorElement>(null)
-  const [code, setCode] = useState('')
-  const codeInput = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<PunchError | null>(null)
   const [missingLocation, setMissingLocation] = useState<ReturnType<typeof positionPrerequisite>>()
   const [estimatedClock, setEstimatedClock] = useState<{ source: string; time: number }>()
@@ -98,10 +96,6 @@ export function AttendanceClock({
     if (!busy && !restart && feedback?.followUp) feedbackLink.current?.focus({ preventScroll: true })
   }, [busy, feedback, restart])
 
-  useEffect(() => {
-    if (!busy && error?.issue === 'cashier-code') codeInput.current?.focus({ preventScroll: true })
-  }, [busy, error])
-
   const { shifts, afterToday, receipts, priorPending } = schedule
   const asOf = estimatedClock?.source === serverTime ? estimatedClock.time : Date.parse(serverTime)
   const now = local(new Date(asOf).toISOString())
@@ -115,12 +109,11 @@ export function AttendanceClock({
   function changeMode(next: boolean) {
     if (lock.current) return
     setRestart(next)
-    setCode('')
     setError(null)
   }
 
   async function submit() {
-    if (lock.current || !clock.configured || clock.readOnly || missingLocation !== null || code.length !== 6) return
+    if (lock.current || !clock.configured || clock.readOnly || missingLocation !== null) return
     const expected = clock.expected
     const previous = kind === 'restart' ? clock.open : null
     lock.current = true
@@ -138,10 +131,9 @@ export function AttendanceClock({
       }
       setStage('saving')
       sent = true
-      const result = await stampAttendanceAction({ kind, expected, position: position.sample, code })
+      const result = await stampAttendanceAction({ kind, expected, position: position.sample })
       if (!result.ok) {
-        setError({ message: result.error, issue: result.issue })
-        if (result.issue === 'cashier-code') setCode('')
+        setError({ message: result.error })
         return
       }
       saved = true
@@ -171,7 +163,6 @@ export function AttendanceClock({
             setObserved(fresh.data)
             if (fresh.data.expected?.id !== expected?.id || fresh.data.expected?.revision !== expected?.revision) {
               setRestart(false)
-              setCode('')
               setError({ message: 'وضعیت حضورت تغییر کرده. آخرین رسیدت را ببین.' })
             }
           }
@@ -179,10 +170,7 @@ export function AttendanceClock({
       } catch {
         if (!saved) setError(current => current ?? { message: 'ارتباط برقرار نشد. پیش از تلاش دوباره آخرین رسیدت را ببین.' })
       } finally {
-        if (saved) {
-          setRestart(false)
-          setCode('')
-        }
+        if (saved) setRestart(false)
         lock.current = false
         setStage(null)
         if (sent) router.refresh()
@@ -194,24 +182,15 @@ export function AttendanceClock({
   const helper = slowSave ? 'بررسی وضعیت ثبت طول کشید. پیش از تلاش دوباره، آخرین رسیدت را بررسی کن.'
     : stage === 'location' ? 'اگر گوشی اجازه دسترسی به مکان خواست، تأیید کن.'
     : stage === 'saving' ? 'چند لحظه صبر کن تا ساعت ثبت شود.'
-      : 'اگر اعتبار کد رو به پایان است، منتظر کد تازه بمان. هنگام ثبت، گوشی موقعیتت را در کافه بررسی می‌کند.'
-  const codeForm = <form className={s.punchForm} aria-label="ثبت با کد صندوق" onSubmit={event => {
+      : 'فقط کافی است در کافه باشی. هنگام ثبت، گوشی مکانت را بررسی می‌کند.'
+  const punchForm = <form className={s.punchForm} aria-label="ثبت حضور" onSubmit={event => {
     event.preventDefault()
     void submit()
   }}>
-    <label>
-      کد شش‌رقمی روی نمایشگر صندوق
-      <input ref={codeInput} dir="ltr" inputMode="numeric" autoComplete="off" spellCheck={false}
-        aria-invalid={error?.issue === 'cashier-code' || undefined}
-        aria-describedby={error ? hintId + ' ' + errorId : hintId}
-        value={code} readOnly={busy} onChange={event => {
-          setCode(toFaDigits(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 6)))
-          setError(null)
-        }} />
-    </label>
     <small id={hintId} role="status">{helper}</small>
     {error && <p className={s.punchError} id={errorId} role="alert">{error.message}</p>}
-    <button type="submit" className={c.cBtn} data-solid data-tone="cream" disabled={busy || code.length !== 6}>
+    <button type="submit" className={`${c.cBtn} ${s.punchKey}`} data-solid data-tone="cream" disabled={busy}
+      data-kind={kind} aria-describedby={error ? hintId + ' ' + errorId : hintId}>
       {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : command}
     </button>
     {slowSave && <button type="button" className={s.clockLink} onClick={() => window.location.reload()}>
@@ -247,10 +226,11 @@ export function AttendanceClock({
         </> : missingLocation === undefined ? <p role="status">در حال آماده‌سازی ثبت حضور…</p>
         : missingLocation ? <div className={s.locationBlock} role="status">
           <p>{positionMessage[missingLocation]}</p>
-          <small>بعد از باز کردن صفحه در مرورگر، کد همان لحظه را از صندوق بگیر.</small>
+          <small>پیشخوان را از نشانی امن و در مرورگر اصلی گوشی باز کن.</small>
         </div> : <>
+          <LocationPermission variant="room" />
           {needsCheckoutReview && <p className={s.warn}>از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.</p>}
-          {!restart && codeForm}
+          {!restart && punchForm}
           {clock.canRestart && <button type="button" className={s.clockLink} disabled={busy}
             onClick={() => changeMode(true)}>خروج قبلی را فراموش کردی؟</button>}
         </>}
@@ -292,7 +272,7 @@ export function AttendanceClock({
 
     <ShiftSheet open={restart} tone="night" title="ورود تازه بعد از خروج فراموش‌شده" onClose={() => changeMode(false)}>
       <p>مدیر ساعت خروج نوبت قبلی را تکمیل می‌کند. ورود تازه با ساعت همین لحظه ثبت می‌شود.</p>
-      {restart && codeForm}
+      {restart && punchForm}
     </ShiftSheet>
   </div>
 }

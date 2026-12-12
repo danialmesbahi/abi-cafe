@@ -117,7 +117,7 @@
   .dragHint { display:none; }
 }
 .viewport {
-  --person-col:10.25rem;
+  --person-col:clamp(10.25rem, 12vw, 12.5rem);
   --min-hour:2.2rem;
   position:relative;
   isolation:isolate;
@@ -214,8 +214,14 @@
 }
 .resource strong { font-size:.85rem; line-height:1.35; }
 .resource small { margin-block-start:.2rem; color:var(--c-label); font-size:.68rem; line-height:1.3; }
+.resource [data-day-total] {
+  display:grid;
+  -webkit-line-clamp:unset;
+  overflow:visible;
+}
 .resource [data-day-total] b {
-  display:inline-block;
+  display:block;
+  font-size:.8rem;
   color:var(--cream);
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
@@ -370,6 +376,12 @@
   border-inline-start:1px dashed var(--lit-sky);
   font-size:.73rem;
   color:var(--cream);
+  white-space:nowrap;
+}
+.cursor[data-flip] {
+  padding-inline:0 .25rem;
+  border-inline-start:0;
+  border-inline-end:1px dashed var(--lit-sky);
 }
 .now::before {
   content:"";

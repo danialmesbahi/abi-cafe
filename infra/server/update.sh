@@ -48,6 +48,10 @@ deploy() {
     docker compose up -d --force-recreate caddy
   fi
   docker image prune -f >/dev/null
+  # Every build leaves gigabytes of build cache behind and nothing else ever removes it: by
+  # 2026-11-07 it had filled 28 GB of the 47 GB disk (and Arvan's weekly backup bills by size).
+  # Keep at most 3 GB, enough for a quick rebuild of an unchanged dependency layer.
+  docker builder prune -af --max-used-space 3gb >/dev/null 2>&1 || true
   echo "$new" > .deployed
   echo "[$(date -Is)] live: $(git -C "$repo" log -1 --format='%h %s')"
   warm || true

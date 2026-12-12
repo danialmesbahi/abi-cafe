@@ -1,0 +1,8 @@
+Path: design/generated/v2/avatar/bozorgmehr.png
+EDIT the attached approved portrait (portrait-b.png) of Bozorgmehr, the café's owner: keep his face EXACTLY
+(same geometry, long lean face, sharp chin, high cheekbones, long nose with a rounded tip, full lips, heavy-lidded dark eyes,
+even light stubble over the whole jaw, thin moustache, thick black square glasses, flat-crowned tan straw boater with a plain
+tan band, red camp shirt with small blue/yellow/cream elephants, wooden-bead necklace).
+Recompose as a tight head-and-shoulders avatar: his face centred, the hat brim almost touching the top of the central circle,
+shoulders cut at the bottom. Replace the background with a single flat saffron #e6b43f disc behind his head on a flat
+cobalt #2b5690 field. Same traced flat style as the portrait, navy ink line, a friendly half-smile.

@@ -310,8 +310,15 @@
   font-size: var(--step-3);
 }
 .total {
+  display: grid;
+  justify-items: end;
   font-weight: 900;
   white-space: nowrap;
+}
+.total small {
+  color: var(--fg-muted);
+  font-weight: 700;
+  font-size: 0.72rem;
 }
 .list {
   display: grid;
@@ -363,6 +370,38 @@
   color: var(--red-ink);
   font-weight: 800;
   text-decoration: none;
+}
+/* the bill under the list (Tray.tsx): what was picked, the VAT, what to pay; a receipt's foot */
+.bill {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-block-start: 0.6rem;
+  border-block-start: 1.5px dashed var(--rule);
+}
+.bill > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--fg-muted);
+  font-size: 0.86rem;
+}
+.bill dt,
+.bill dd {
+  margin: 0;
+}
+.bill dd {
+  white-space: nowrap;
+  font-weight: 700;
+}
+.bill > [data-total] {
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 900;
+}
+.bill > [data-total] dd {
+  font-weight: 900;
 }
 .qty {
   display: flex;
@@ -453,6 +492,19 @@
 }
 .barista > :global(.btn) {
   justify-self: start;
+}
+/* the barista's card spells out the same bill, large and in its own ink */
+.barista .bill {
+  border-color: currentColor;
+}
+.barista .bill > div {
+  color: inherit;
+  opacity: 0.85;
+  font-size: var(--step-0);
+}
+.barista .bill > [data-total] {
+  opacity: 1;
+  font-size: var(--step-1);
 }
 
 /* ═══ a desktop: a card in the middle of the screen; it settles in softly */

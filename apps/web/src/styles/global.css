@@ -180,7 +180,6 @@ ol {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 /* a ring for the keyboard only: after a touch or a click (focus handed back by a sheet, a key
    pressed by finger) nothing gets a rim (html[data-keys] is set by ui/AppFeel on Tab or an arrow) */

@@ -1,0 +1,132 @@
+.stack, .field, .choiceSet, .summary, .step, .stepActions {
+  display: grid;
+  min-inline-size: 0;
+  gap: .65rem;
+}
+.stack, .step { gap: .85rem; }
+.step { padding: 0; margin: 0; border: 0; }
+.stepActions p { margin: 0; }
+.stack :is(p,h3) { margin: 0; }
+.summary {
+  padding: .8rem .9rem;
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 13px;
+  gap: .25rem;
+  overflow-wrap: anywhere;
+}
+.summary span, .muted { color: var(--c-label); font-size: .86rem; line-height: 1.65; }
+.field { gap: .25rem; font-size: .88rem; font-weight: 750; }
+.field input {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  inline-size: 100%;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  padding-inline: .65rem;
+  color: var(--cream);
+  background: var(--c-raise);
+  font: inherit;
+  color-scheme: dark;
+}
+.step .field > input { min-block-size: 52px; }
+.field button { justify-content: space-between; }
+.columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; }
+.choiceSet { margin: 0; padding: 0; border: 0; }
+.choiceSet legend { margin-block-end: .35rem; color: var(--c-label); font-size: .88rem; }
+.choices, .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+}
+.choices label, .previewRow label, .selectDates { display: flex; gap: .45rem; align-items: center; min-block-size: 44px; cursor: pointer; }
+.choices label {
+  padding-inline: .5rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  font-size: .85rem;
+}
+.choices label:has(input:checked) { background: var(--c-panel); }
+.choices input, .previewRow input, .selectDates input { margin: 0; accent-color: var(--lit-sky); }
+.selectDates { padding-inline: .7rem; color: var(--c-label); }
+.previewHead { display: grid; gap: .25rem; }
+.previewHead p { color: var(--c-label); font-size: .85rem; }
+.previewRow {
+  display: grid;
+  gap: .25rem;
+  padding-inline: .7rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-item);
+  font-size: .89rem;
+}
+.previewRow[data-issue='true'] { padding-block: .5rem; border-inline-start: 2px solid var(--lit-saffron); }
+.previewRow span { color: var(--lit-saffron); }
+.error { color: var(--red-lit); line-height: 1.65; }
+@media (max-width: 460px) {
+  .footer > button { flex: 1 1 auto; min-inline-size: 0; }
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .25rem;
+  padding: .25rem;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-item);
+}
+.segmented button {
+  min-block-size: 44px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--c-label);
+  font: 750 .9rem var(--font-text);
+  cursor: pointer;
+}
+.segmented button[aria-pressed='true'] {
+  border-color: var(--c-line);
+  background: var(--c-panel);
+  color: var(--cream);
+}
+.absenceFields {
+  display: grid;
+  gap: .6rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: .7rem;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-item);
+  overflow-wrap: anywhere;
+}
+.absenceFields legend { padding-inline: .2rem; font-weight: 750; }
+.absenceFields .field > span { color: var(--c-label); }
+.absenceFields .field button { font-size: .82rem; gap: .2rem; }
+.absenceFields .field svg { flex: none; }
+.conflictNotice {
+  display: grid;
+  gap: .4rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--c-line);
+  border-inline-start: 2px solid var(--lit-saffron);
+  border-radius: 12px;
+  background: var(--c-panel);
+  overflow-wrap: anywhere;
+}
+.conflictNotice h3 { font-size: .92rem; }
+.conflictNotice :is(p, ul) { color: var(--c-label); font-size: .85rem; line-height: 1.65; }
+.conflictNotice ul { margin: 0; padding-inline-start: 1.15rem; }
+.conflictNotice summary { align-content: center; min-block-size: 44px; cursor: pointer; }
+.field textarea {
+  min-block-size: 65px;
+  padding: .55rem .65rem;
+  border: 1px solid var(--c-line);
+  border-radius: 11px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  resize: vertical;
+}

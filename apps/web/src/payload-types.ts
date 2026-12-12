@@ -71,6 +71,12 @@ export interface Config {
     'staff-photos': StaffPhoto;
     'audit-log': AuditLog;
     'staff-notes': StaffNote;
+    'shift-coverage': ShiftCoverage;
+    'staff-shifts': StaffShift;
+    'staff-absences': StaffAbsence;
+    'attendance-entries': AttendanceEntry;
+    'attendance-plans': AttendancePlan;
+    'attendance-sites': AttendanceSite;
     'staff-note-marks': StaffNoteMark;
     media: Media;
     'menu-categories': MenuCategory;
@@ -106,6 +112,12 @@ export interface Config {
     'staff-photos': StaffPhotosSelect<false> | StaffPhotosSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'staff-notes': StaffNotesSelect<false> | StaffNotesSelect<true>;
+    'shift-coverage': ShiftCoverageSelect<false> | ShiftCoverageSelect<true>;
+    'staff-shifts': StaffShiftsSelect<false> | StaffShiftsSelect<true>;
+    'staff-absences': StaffAbsencesSelect<false> | StaffAbsencesSelect<true>;
+    'attendance-entries': AttendanceEntriesSelect<false> | AttendanceEntriesSelect<true>;
+    'attendance-plans': AttendancePlansSelect<false> | AttendancePlansSelect<true>;
+    'attendance-sites': AttendanceSitesSelect<false> | AttendanceSitesSelect<true>;
     'staff-note-marks': StaffNoteMarksSelect<false> | StaffNoteMarksSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'menu-categories': MenuCategoriesSelect<false> | MenuCategoriesSelect<true>;
@@ -209,6 +221,7 @@ export interface User {
    * e.g. morning barista
    */
   title?: string | null;
+  taskShifts?: ('morning' | 'evening' | 'night')[] | null;
   keys?:
     | (
         | 'today'
@@ -225,6 +238,8 @@ export interface User {
         | 'games'
         | 'reports'
         | 'settings'
+        | 'clock-code'
+        | 'shifts'
         | 'tasks'
         | 'staff'
       )[]
@@ -265,8 +280,6 @@ export interface User {
 export interface StaffPhoto {
   id: number;
   owner?: (number | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -311,13 +324,145 @@ export interface AuditLog {
 export interface StaffNote {
   id: number;
   kind: 'task' | 'note';
+  mode: 'individual' | 'race';
+  points: number;
   text: string;
   detail?: string | null;
   everyone?: boolean | null;
   people?: (number | User)[] | null;
   repeat: 'once' | 'daily';
+  /**
+   * Gregorian YYYY-MM-DD, Tehran local date
+   */
+  dueDay?: string | null;
+  /**
+   * Tehran wall-clock time in HH:mm
+   */
+  dueTime?: string | null;
   active?: boolean | null;
   author?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shift-coverage".
+ */
+export interface ShiftCoverage {
+  id: number;
+  signature: string;
+  role: string;
+  from: string;
+  until: string;
+  weekdays: number;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-shifts".
+ */
+export interface StaffShift {
+  id: number;
+  person?: (number | null) | User;
+  revision: number;
+  start: string;
+  end: string;
+  series?: string | null;
+  seriesBaseline?: string | null;
+  cancelled: boolean;
+  segments: {
+    start: string;
+    end: string;
+    id?: string | null;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-absences".
+ */
+export interface StaffAbsence {
+  id: number;
+  person?: (number | null) | User;
+  revision: number;
+  start: string;
+  end: string;
+  series?: string | null;
+  seriesException: boolean;
+  cancelled: boolean;
+  reason: string;
+  rejected: boolean;
+  decision?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-entries".
+ */
+export interface AttendanceEntry {
+  id: number;
+  person?: (number | null) | User;
+  revision: number;
+  start: string;
+  end?: string | null;
+  status: 'open' | 'pending' | 'approved' | 'void';
+  arrival: 'inside' | 'outside' | 'uncertain' | 'unavailable' | 'unconfigured';
+  departure?: ('inside' | 'outside' | 'uncertain' | 'unavailable' | 'unconfigured') | null;
+  history?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-plans".
+ */
+export interface AttendancePlan {
+  id: number;
+  person?: (number | null) | User;
+  revision: number;
+  effective: string;
+  dailyMinutes: number;
+  weekMask: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-sites".
+ */
+export interface AttendanceSite {
+  id: number;
+  revision: number;
+  code: string;
+  fence?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -332,6 +477,8 @@ export interface StaffNoteMark {
   day: string;
   seenAt?: string | null;
   doneAt?: string | null;
+  awardedPoints?: number | null;
+  raceSlot?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -345,8 +492,6 @@ export interface Media {
   caption?: string | null;
   credit?: string | null;
   blurDataURL?: string | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -910,8 +1055,6 @@ export interface Voice {
   moderatedBy?: (number | null) | User;
   moderatedAt?: string | null;
   ipHash?: string | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -934,8 +1077,6 @@ export interface VoicePhoto {
    * Follows its voice.
    */
   public?: boolean | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1005,8 +1146,6 @@ export interface Member {
  */
 export interface MemberPhoto {
   id: number;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1076,8 +1215,6 @@ export interface Track {
    */
   duration?: number | null;
   published?: boolean | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1446,6 +1583,7 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   title?: T;
+  taskShifts?: T;
   keys?: T;
   photo?: T;
   tagInk?: T;
@@ -1477,8 +1615,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface StaffPhotosSelect<T extends boolean = true> {
   owner?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1525,13 +1661,111 @@ export interface AuditLogSelect<T extends boolean = true> {
  */
 export interface StaffNotesSelect<T extends boolean = true> {
   kind?: T;
+  mode?: T;
+  points?: T;
   text?: T;
   detail?: T;
   everyone?: T;
   people?: T;
   repeat?: T;
+  dueDay?: T;
+  dueTime?: T;
   active?: T;
   author?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shift-coverage_select".
+ */
+export interface ShiftCoverageSelect<T extends boolean = true> {
+  signature?: T;
+  role?: T;
+  from?: T;
+  until?: T;
+  weekdays?: T;
+  count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-shifts_select".
+ */
+export interface StaffShiftsSelect<T extends boolean = true> {
+  person?: T;
+  revision?: T;
+  start?: T;
+  end?: T;
+  series?: T;
+  seriesBaseline?: T;
+  cancelled?: T;
+  segments?:
+    | T
+    | {
+        start?: T;
+        end?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff-absences_select".
+ */
+export interface StaffAbsencesSelect<T extends boolean = true> {
+  person?: T;
+  revision?: T;
+  start?: T;
+  end?: T;
+  series?: T;
+  seriesException?: T;
+  cancelled?: T;
+  reason?: T;
+  rejected?: T;
+  decision?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-entries_select".
+ */
+export interface AttendanceEntriesSelect<T extends boolean = true> {
+  person?: T;
+  revision?: T;
+  start?: T;
+  end?: T;
+  status?: T;
+  arrival?: T;
+  departure?: T;
+  history?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-plans_select".
+ */
+export interface AttendancePlansSelect<T extends boolean = true> {
+  person?: T;
+  revision?: T;
+  effective?: T;
+  dailyMinutes?: T;
+  weekMask?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-sites_select".
+ */
+export interface AttendanceSitesSelect<T extends boolean = true> {
+  revision?: T;
+  code?: T;
+  fence?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1545,6 +1779,8 @@ export interface StaffNoteMarksSelect<T extends boolean = true> {
   day?: T;
   seenAt?: T;
   doneAt?: T;
+  awardedPoints?: T;
+  raceSlot?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1557,8 +1793,6 @@ export interface MediaSelect<T extends boolean = true> {
   caption?: T;
   credit?: T;
   blurDataURL?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1936,8 +2170,6 @@ export interface VoicesSelect<T extends boolean = true> {
   moderatedBy?: T;
   moderatedAt?: T;
   ipHash?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1956,8 +2188,6 @@ export interface VoicesSelect<T extends boolean = true> {
  */
 export interface VoicePhotosSelect<T extends boolean = true> {
   public?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2054,8 +2284,6 @@ export interface MemberCodesSelect<T extends boolean = true> {
  * via the `definition` "member-photos_select".
  */
 export interface MemberPhotosSelect<T extends boolean = true> {
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2095,8 +2323,6 @@ export interface TracksSelect<T extends boolean = true> {
   order?: T;
   duration?: T;
   published?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2266,6 +2492,10 @@ export interface SiteSetting {
     | null;
   showPrices?: boolean | null;
   priceUnitNote?: string | null;
+  /**
+   * Added to the guest tray total and noted at the top of the menu; 0 = none.
+   */
+  taxPercent?: number | null;
   offMenuNote?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2371,6 +2601,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   showPrices?: T;
   priceUnitNote?: T;
+  taxPercent?: T;
   offMenuNote?: T;
   updatedAt?: T;
   createdAt?: T;

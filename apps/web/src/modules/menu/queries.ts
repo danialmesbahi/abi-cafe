@@ -3,6 +3,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { asMedia, relativeUrl } from '@/lib/media'
 import type { MenuCategory, MenuChoice, MenuItem } from '@/payload-types'
 import { tehranDate } from '@/lib/tehran'
+import { taxRate } from './tax'
 import type { DietTag, Emblem, Ingredient, Ink, Meal } from './constants'
 import { offSeason, toSeasonVM, type SeasonVM } from './season'
 import type { ChoiceGroupVM } from './choices'
@@ -61,6 +62,8 @@ export interface MenuCategoryVM {
 export interface MenuSettingsVM {
   showPrices: boolean
   priceUnitNote?: string
+  /** VAT the counter adds to every order, in percent (0 = none); the tray adds it to its total */
+  taxPercent: number
   offMenuNote?: string
   /** the day's line from «تخته‌ی امروز» */
   announcement?: string
@@ -162,6 +165,7 @@ export async function getMenu(locale = 'fa'): Promise<{ categories: MenuCategory
     settings: {
       showPrices: site.showPrices !== false,
       priceUnitNote: site.priceUnitNote || undefined,
+      taxPercent: taxRate(site.taxPercent),
       offMenuNote: site.offMenuNote || undefined,
       announcement: home.announcement || undefined,
     },

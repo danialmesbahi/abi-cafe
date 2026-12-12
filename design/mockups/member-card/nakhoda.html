@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کارت ناخدا</title>
+<style>
+@font-face { font-family: Lalezar; src: url(../../../apps/web/src/fonts/lalezar-arabic-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Lalezar; src: url(../../../apps/web/src/fonts/lalezar-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+@font-face { font-family: Vazirmatn; src: url(../../../apps/web/src/fonts/vazirmatn-arabic-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: Vazirmatn; src: url(../../../apps/web/src/fonts/vazirmatn-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0000-00FF; }
+
+:root {
+  --night: #0e1238; --navy: #1b2563; --cobalt: #2b5690; --saffron: #e6b43f;
+  --brass: #85600a; --cream: #f4e5bf; --paper: #f6efe4;
+  --w: 600px;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--paper); font-family: Vazirmatn, sans-serif; color: var(--night); }
+
+/* ---------------------------------------------------------------- the card */
+.card { width: var(--w); aspect-ratio: 3 / 2; position: relative; border-radius: calc(var(--w) * .045);
+  overflow: hidden; container-type: inline-size; }
+.lift { box-shadow: 0 1px 0 rgb(14 18 56 / .08), 0 18px 40px -18px rgb(14 18 56 / .55); }
+
+/* front: the night dhow; the words live in the calm right half */
+.front { background: var(--night) url(../../generated/v2/cards/concepts/nakhoda-night-dhow.png) center / cover; color: var(--cream); }
+.front .brand { position: absolute; inset-block-start: 7.5cqw; inset-inline-start: 7.5cqw; display: flex; align-items: center; gap: 2cqw; }
+.front .brand img { width: 6.2cqw; }
+.front .brand span { font-family: Lalezar; font-size: 4.2cqw; line-height: 1; }
+.front .brand small { display: block; font-family: Vazirmatn; font-size: 2.1cqw; opacity: .7; margin-block-start: .8cqw; }
+.front .rank { position: absolute; inset-block-start: 28cqw; inset-inline-start: 7.5cqw; text-align: start; }
+.front .rank .label { font-size: 2.3cqw; opacity: .75; }
+.front .rank .title { font-family: Lalezar; font-size: 13cqw; line-height: 1.05; color: var(--saffron);
+  text-shadow: 0 .25cqw 0 var(--brass); }
+.front .rank .rule { display: flex; align-items: center; gap: 1.4cqw; color: var(--saffron); margin-block-start: .6cqw; }
+.front .rank .rule i { display: block; height: 1px; width: 15cqw; background: currentColor; opacity: .7; }
+.front .rank .rule b { font-size: 2.2cqw; font-weight: 400; }
+.front .who { position: absolute; inset-block-end: 8cqw; inset-inline-start: 7.5cqw; }
+.front .who .name { font-size: 4.6cqw; font-weight: 800; }
+.front .who .since { font-size: 2.2cqw; opacity: .72; margin-block-start: .6cqw; }
+
+/* back: the captain's log; the code sits in a perforated cream stamp */
+.back { background: var(--night); color: var(--cream); }
+.back::before { content: ''; position: absolute; inset: 0; background: url(../../generated/v2/cards/concepts/nakhoda-sea-chart.png) left center / cover; opacity: .22; transform: scaleX(-1); }
+.back::after { content: ''; position: absolute; inset: 2.6cqw; border: 1px solid rgb(244 229 191 / .55); border-radius: 3cqw; pointer-events: none; }
+.back .inner { position: absolute; inset: 0; display: grid; grid-template-columns: auto 1fr; gap: 6cqw; align-items: center; padding: 7cqw 7.5cqw; }
+/* the perforation: night-navy bites along each edge of the cream stamp */
+.stamp { padding: 2.4cqw; position: relative;
+  background:
+    radial-gradient(circle, var(--night) 46%, transparent 50%) top left / 2.4cqw 2.4cqw repeat-x,
+    radial-gradient(circle, var(--night) 46%, transparent 50%) bottom left / 2.4cqw 2.4cqw repeat-x,
+    radial-gradient(circle, var(--night) 46%, transparent 50%) top left / 2.4cqw 2.4cqw repeat-y,
+    radial-gradient(circle, var(--night) 46%, transparent 50%) top right / 2.4cqw 2.4cqw repeat-y,
+    var(--cream);
+  background-position: 0 -1.2cqw, 0 calc(100% + 1.2cqw), -1.2cqw 0, calc(100% + 1.2cqw) 0; }
+.stamp .frame { border: 1px solid var(--navy); padding: 3.4cqw 3.4cqw 2cqw; display: grid; justify-items: center; gap: 1.4cqw; }
+.stamp svg { width: 25cqw; height: 25cqw; display: block; }
+.stamp .num { font-size: 2.6cqw; font-weight: 700; color: var(--navy); direction: ltr; }
+.log { display: grid; gap: 2.6cqw; align-content: center; }
+.log .head { display: flex; align-items: center; gap: 2cqw; }
+.log .head .ava { width: 10cqw; height: 10cqw; border-radius: 50%; background: var(--cream); display: grid; place-items: center;
+  outline: 1px dashed var(--saffron); outline-offset: .8cqw; }
+.log .head .ava img { width: 8cqw; height: 8cqw; object-fit: contain; }
+.log .head .name { font-size: 4cqw; font-weight: 800; }
+.log .head .rk { font-family: Lalezar; font-size: 3.2cqw; color: var(--saffron); line-height: 1.2; }
+.log dl { display: grid; grid-template-columns: auto 1fr; gap: 1.2cqw 3cqw; font-size: 2.35cqw; }
+.log dt { opacity: .65; }
+.log dd { font-weight: 600; }
+.log .hint { font-size: 2.2cqw; line-height: 1.7; padding-block-start: 2.2cqw; border-block-start: 1px solid rgb(244 229 191 / .25); opacity: .85; }
+.log .hint b { color: var(--saffron); font-weight: 700; }
+
+/* ----------------------------------------------------------- phone screen */
+.phone { width: 390px; min-height: 844px; background: var(--paper); padding: 20px 16px 32px; display: grid; gap: 16px; align-content: start; }
+.bar { display: flex; align-items: center; justify-content: space-between; padding-block: 6px 4px; }
+.bar h1 { font-family: Lalezar; font-weight: 400; font-size: 30px; color: var(--navy); line-height: 1; }
+.bar span { font-size: 13px; color: var(--cobalt); }
+.phone .card { --w: 358px; }
+.flip { perspective: 1200px; cursor: pointer; }
+.flip .spin { position: relative; transition: transform .7s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
+.flip .spin > * { backface-visibility: hidden; border-radius: calc(358px * .045); }
+.flip .spin > .back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.flip[data-turned] .spin { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .flip .spin { transition: none; } }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: rgb(27 37 99 / .08); border-radius: 999px; padding: 4px; }
+.seg button { min-height: 44px; border: 0; border-radius: 999px; background: none; font: 600 15px Vazirmatn; color: var(--navy); }
+.seg button[aria-pressed=true] { background: var(--navy); color: var(--cream); }
+.note { font-size: 13px; color: var(--cobalt); text-align: center; }
+.perks { background: #fff8; border: 1px solid rgb(27 37 99 / .12); border-radius: 18px; padding: 16px 18px; display: grid; gap: 8px; }
+.perks h2 { font-family: Lalezar; font-weight: 400; font-size: 20px; color: var(--navy); }
+.perks li { font-size: 14px; line-height: 1.8; color: var(--night); }
+.perks li b { color: var(--cobalt); }
+.btn { min-height: 48px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--navy); color: var(--cream); font: 600 15px Vazirmatn; }
+.btn.ghost { background: none; color: var(--navy); }
+
+/* --------------------------------------------------------------- the board */
+.board { display: grid; gap: 40px; padding: 40px; justify-items: center; }
+.board .sheet { display: flex; gap: 40px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+.cap { font-size: 13px; color: var(--cobalt); margin-block-start: 10px; text-align: center; }
+</style>
+</head>
+<body>
+<template id="front">
+  <div class="card front">
+    <div class="brand"><img src="../../../apps/web/public/brand/logo-mark-paper.svg" alt=""><span>کارت آبی<small>بندر آبی • بوشهر</small></span></div>
+    <div class="rank">
+      <div class="label">رتبه</div>
+      <div class="title">ناخدا</div>
+      <div class="rule"><i></i><b>✦</b></div>
+    </div>
+    <div class="who">
+      <div class="name">سارا احمدی</div>
+      <div class="since">مسافر بندر آبی از مهر ۱۴۰۵</div>
+    </div>
+  </div>
+</template>
+<template id="back">
+  <div class="card back">
+    <div class="inner">
+      <div class="stamp"><div class="frame"><svg role="img" aria-label="کد کارت" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#f4e5bf" d="M0 0h21v21H0z"/><path stroke="#1b2563" d="M0 0.5h7m1 0h2m2 0h1m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h3M0 8.5h1m3 0h1m1 0h3m1 0h2m1 0h5m2 0h1M0 9.5h1m2 0h2m7 0h2m1 0h4m1 0h1M0 10.5h3m1 0h5m1 0h2m1 0h8M0 11.5h2m1 0h2m3 0h1m1 0h2m4 0h3M0 12.5h1m1 0h2m2 0h2m1 0h2m1 0h1m1 0h1M8 13.5h1m3 0h4m1 0h2m1 0h1M0 14.5h7m1 0h2m1 0h1m1 0h1m2 0h3M0 15.5h1m5 0h1m2 0h1m1 0h1m1 0h2m2 0h2m1 0h1M0 16.5h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h1m2 0h2M0 17.5h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h1m2 0h2M0 18.5h1m1 0h3m1 0h1m3 0h4m2 0h1M0 19.5h1m5 0h1m5 0h2m1 0h1m1 0h2m1 0h1M0 20.5h7m1 0h1m1 0h2m1 0h3m3 0h2"/></svg>
+<div class="num">۰۰۰۷ • ۱۴۰۵</div></div></div>
+      <div class="log">
+        <div class="head">
+          <div class="ava"><img src="../../../apps/web/public/brand/items/cappuccino.webp" alt=""></div>
+          <div><div class="name">سارا احمدی</div><div class="rk">ناخدا</div></div>
+        </div>
+        <dl>
+          <dt>شماره کارت</dt><dd><bdi dir="ltr">۰۰۰۷ • ۱۴۰۵</bdi></dd>
+          <dt>مسافر از</dt><dd>مهر ۱۴۰۵</dd>
+          <dt>نوشیدنی</dt><dd>کاپوچینو</dd>
+        </dl>
+        <p class="hint">این کد را به <b>صندوق</b> نشان بده.</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<main id="view"></main>
+
+<script>
+const T = (id) => document.getElementById(id).innerHTML
+const view = document.getElementById('view')
+const mode = new URLSearchParams(location.search).get('v') || 'board'
+if (mode === 'front') view.innerHTML = T('front')
+else if (mode === 'back') view.innerHTML = T('back')
+else if (mode === 'phone' || mode === 'phone-back') {
+  view.innerHTML = `<div class="phone">
+    <div class="bar"><h1>کارت آبی</h1><span>کافه آبی</span></div>
+    <div class="flip" ${mode === 'phone-back' ? 'data-turned' : ''}><div class="spin"><div class="lift card-wrap">${T('front')}</div>${T('back')}</div></div>
+    <div class="seg" role="group" aria-label="رو یا پشت کارت">
+      <button type="button" aria-pressed="${mode !== 'phone-back'}">رو</button>
+      <button type="button" aria-pressed="${mode === 'phone-back'}">پشت و کد</button>
+    </div>
+    <p class="note">${mode === 'phone-back' ? 'روشنایی صفحه را زیاد کن تا کد زودتر خوانده شود.' : 'روی کارت بزن تا برگردد.'}</p>
+    <section class="perks"><h2>کارت به چه کار می‌آید</h2><ul>
+      <li><b>صداها</b>: اسم و چهره‌ات زیر صدایی که می‌گذاری.</li>
+      <li><b>بازی‌های آبی</b>: سر میز با اسم خودت.</li>
+    </ul></section>
+    <button class="btn" type="button">عوض کردن اسم و چهره</button>
+    <button class="btn ghost" type="button">خروج از این گوشی</button>
+  </div>`
+  const flip = view.querySelector('.flip'), seg = view.querySelectorAll('.seg button')
+  const set = (b) => { flip.toggleAttribute('data-turned', b); seg[0].setAttribute('aria-pressed', !b); seg[1].setAttribute('aria-pressed', b) }
+  flip.onclick = () => set(!flip.hasAttribute('data-turned'))
+  seg[0].onclick = () => set(false); seg[1].onclick = () => set(true)
+} else {
+  view.innerHTML = `<div class="board"><div class="sheet">
+    <div><div class="lift" style="border-radius:27px">${T('front')}</div><p class="cap">رو</p></div>
+    <div><div class="lift" style="border-radius:27px">${T('back')}</div><p class="cap">پشت</p></div>
+  </div></div>`
+}
+</script>
+</body>
+</html>

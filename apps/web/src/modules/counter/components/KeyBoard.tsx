@@ -114,7 +114,9 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
                   {p.name}
                   {p.isMe && <span className={styles.memberBadge}>خودت</span>}
                 </span>
-                <span className={styles.memberRole}>{roleOf(p) || 'بدون عنوان'}</span>
+                <span className={styles.memberRole}>
+                  {roleOf(p) || 'بدون عنوان'}
+                </span>
               </span>
               {p.mustChangePassword && <span className={styles.memberWait}>منتظر اولین ورود</span>}
               <span className={styles.memberMarks} aria-label={`${p.keys.length.toLocaleString('fa-IR')} دسترسی`}>
@@ -291,7 +293,7 @@ function PersonSheet({
           </div>
           <div className="field">
             <label htmlFor="person-role">عنوان</label>
-            <input id="person-role" className="input" value={title} placeholder="مثلاً باریستای صبح" onChange={(e) => setTitle(e.target.value)} />
+            <input id="person-role" className="input" value={title} placeholder="مثلاً باریستا" onChange={(e) => setTitle(e.target.value)} />
           </div>
         </div>
         <div className="field">
@@ -457,8 +459,9 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
               start(async () => {
                 const pr = PRESETS.find((x) => x.preset === preset)!
                 const r = await createPersonAction({ name, username, title, keys: [...pr.keys], tagInk: ink })
-                if (r.ok) setDone({ username: r.username, password: r.tempPassword })
-                else setError(r.error)
+                if (r.ok) {
+                  setDone({ username: r.username, password: r.tempPassword })
+                } else setError(r.error)
               })
             }}
             style={{ display: 'grid', gap: 14 }}
@@ -492,7 +495,7 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
             </div>
             <div className="field">
               <label htmlFor="new-role">عنوان (اختیاری)</label>
-              <input id="new-role" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً باریستای شیفت عصر" />
+              <input id="new-role" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً باریستا" />
             </div>
             <div className="field">
               <span className="label">دسترسی‌های شروع</span>

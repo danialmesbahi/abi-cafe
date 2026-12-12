@@ -1,247 +1,586 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
-import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX } from '@/modules/team/limits'
-import type { MarkVM, NoteVM, PersonVM, TasksBoard } from '@/modules/team/notes'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
+import { tehranDate, tehranDayLine } from '@/lib/tehran'
+import { taskDeadlineCutoff, taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
+import type { MarkVM } from '@/modules/team/notes'
+import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
+import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { whenFa } from '@/modules/team/when'
+import { moveDay, validDay } from '@/modules/shifts/time'
 import { Avatar } from '../../components/Rail'
-import { faNum, useToast } from '../kit'
+import { faNum, Sheet, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { createNoteAction, setNoteActiveAction } from './actions'
+import { setNoteActiveAction } from './actions'
+import { MonthlyRanking } from './MonthlyRanking'
+import { TaskComposer } from './TaskComposer'
+import { TaskDatePicker } from './TaskDatePicker'
+import { TaskTextEditor } from './TaskTextEditor'
+import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
+import {
+  boardStatusOf, buildMonthlyRanking, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
+  noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, uniqueRoles,
+  type BoardSort, type BoardStatusFilter, type BoardTypeFilter, type TaskBoardVM, type TaskNoteVM, type TaskPersonVM,
+} from './taskBoardLogic'
 import styles from './tasks.module.css'
 
-type Kind = NoteVM['kind']
-
-const TaskIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="4" y="4" width="16" height="16" rx="4.5" />
-    <path d="m8.5 12 2.4 2.4 4.6-5" />
-  </svg>
-)
-const NoteIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 4h9l3 3v13H6z" />
-    <path d="M9 10h6M9 13.5h6M9 17h3.5" />
+const SearchIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.6-3.6" />
   </svg>
 )
 
-/**
- * «کارها و یادداشت‌ها»: the manager writes one line for everyone or for chosen people, as a
- * task (ticked) or a note (read), once or every day; below, everything that is up, each with
- * its people and what they did: not seen yet, seen at 08:12, done at 09:02.
- */
-export function TasksRoom({ board, meId }: { board: TasksBoard; meId: number }) {
+const ShiftIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 8v4l2.8 1.8" />
+  </svg>
+)
+
+function closeMenu(button: HTMLButtonElement) {
+  const details = button.closest('details')
+  if (details) {
+    details.open = false
+    details.querySelector('summary')?.focus()
+  }
+}
+
+export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
+  board: TaskBoardVM; meId: number; composeFromShift?: boolean; composerSchedule?: TaskShiftRoster
+}) {
+  const router = useRouter()
   const [notes, setNotes] = useState(board.notes)
-  const [marks] = useState(board.marks)
-  const [kind, setKind] = useState<Kind>('task')
-  const [text, setText] = useState('')
-  const [detail, setDetail] = useState('')
-  const [moreOpen, setMoreOpen] = useState(false)
-  const [everyone, setEveryone] = useState(false)
-  const [people, setPeople] = useState<number[]>([])
-  const [daily, setDaily] = useState(false)
-  const [who, setWho] = useState<number | 'all'>('all')
+  const [composeOpen, setComposeOpen] = useState(Boolean(composeFromShift))
+  const [dirtyDraft, setDirtyDraft] = useState(false)
+  const [template, setTemplate] = useState<TaskNoteVM | null>(null)
+  const [draftVersion, setDraftVersion] = useState(0)
+  const [candidate, setCandidate] = useState<TaskNoteVM | null>(null)
+  const [dateOpen, setDateOpen] = useState(false)
+  const [editing, setEditing] = useState<TaskNoteVM | null>(null)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [typeFilter, setTypeFilter] = useState<BoardTypeFilter>('all')
+  const [statusFilter, setStatusFilter] = useState<BoardStatusFilter>('all')
+  const [roleFilter, setRoleFilter] = useState('all')
+  const [shiftKey, setShiftFilter] = useState('all')
+  const [personFilter, setPersonFilter] = useState<'all' | number>('all')
+  const [sort, setSort] = useState<BoardSort>('recent')
+  const [liveNow, setLiveNow] = useState(() => board.serverNow ?? Date.now())
+  const clock = useRef<{ stamp: number | undefined; base: number; started: number } | null>(null)
+  const rolloverRequested = useRef('')
   const [busy, start] = useTransition()
   const toast = useToast()
+  const today = board.today ?? tehranDate()
+  const day = board.day ?? today
+  const isPast = day < today
+  const stamp = board.serverNow ?? (isPast ? undefined : board.asOf)
+  const currentTime = Math.max(stamp ?? 0, liveNow)
+  const asOf = isPast ? board.asOf ?? currentTime : currentTime
+  const nextDeadline = isPast ? Infinity : notes.reduce((nearest, note) =>
+    note.deadlineAt != null && note.deadlineAt > currentTime ? Math.min(nearest, note.deadlineAt) : nearest, Infinity)
+  const dayEnds = isPast ? null : taskDeadlineCutoff('once', { dueDay: day })
 
-  const byId = useMemo(() => new Map(board.people.map((p) => [p.id, p])), [board.people])
-  const markOf = useMemo(() => new Map(marks.map((m) => [`${m.note}:${m.person}`, m])), [marks])
-  const others = board.people.filter((p) => p.id !== meId)
-  const recipients = (n: NoteVM): PersonVM[] => (n.everyone ? board.people.filter((p) => p.id !== n.authorId) : n.people.map((id) => byId.get(id)).filter((p): p is PersonVM => Boolean(p)))
-  const shown = who === 'all' ? notes : notes.filter((n) => recipients(n).some((p) => p.id === who))
-  const ready = text.trim().length > 0 && (everyone || people.length > 0)
+  useEffect(() => setNotes(board.notes), [board.notes])
 
-  const togglePerson = (id: number) => {
-    setEveryone(false)
-    setPeople((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
-  }
-
-  function send(e: React.FormEvent) {
-    e.preventDefault()
-    if (!ready || busy) return
-    const input = { kind, text: text.trim(), detail: detail.trim(), everyone, people, daily: kind === 'task' && daily }
-    start(async () => {
-      const r = await createNoteAction(input)
-      if (!r.ok) return toast.fail(r.error)
-      const me = byId.get(meId)
-      setNotes((s) => [{ id: r.id, kind, text: input.text, detail: input.detail, everyone, people: everyone ? [] : people, daily: input.daily, author: me?.name ?? '', authorId: meId, createdAt: r.createdAt }, ...s])
-      setText('')
-      setDetail('')
-      setMoreOpen(false)
-      setDaily(false) // the people stay chosen for the next line; «هر روز» never carries over by surprise
-      toast.say(kind === 'task' ? 'کار روی صفحه‌شان نشست.' : 'یادداشت روی صفحه‌شان نشست.')
-    })
-  }
-
-  function remove(n: NoteVM) {
-    setNotes((s) => s.filter((x) => x.id !== n.id))
-    start(async () => {
-      const r = await setNoteActiveAction(n.id, false)
-      if (!r.ok) {
-        setNotes((s) => [n, ...s].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
-        return toast.fail(r.error)
+  useEffect(() => {
+    if (!clock.current || clock.current.stamp !== stamp) {
+      clock.current = { stamp, base: stamp ?? Date.now(), started: performance.now() }
+    }
+    const { base, started } = clock.current
+    let timer: ReturnType<typeof setTimeout>
+    const time = () => Math.floor(base + performance.now() - started)
+    function schedule() {
+      const now = time()
+      const next = Math.min(nextDeadline > now ? nextDeadline : Infinity, dayEnds != null && dayEnds > now ? dayEnds : Infinity)
+      timer = setTimeout(tick, Math.min(30_000, next - now + 5))
+    }
+    function tick() {
+      const now = time()
+      setLiveNow((previous) => Math.max(previous, now))
+      if (dayEnds != null && now >= dayEnds && navigator.onLine && rolloverRequested.current !== day) {
+        rolloverRequested.current = day
+        router.refresh()
       }
-      toast.say(`«${n.text}» برداشته شد.`, () => {
-        setNotes((s) => [n, ...s].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
-        start(async () => void (await setNoteActiveAction(n.id, true)))
-      })
+      schedule()
+    }
+    function syncOnReturn() {
+      if (document.visibilityState !== 'visible') return
+      clearTimeout(timer)
+      tick()
+    }
+    schedule()
+    document.addEventListener('visibilitychange', syncOnReturn)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', syncOnReturn)
+    }
+  }, [stamp, nextDeadline, day, dayEnds, router])
+
+  const boardPeople = useMemo(() => [...board.people, ...(board.formerPeople ?? [])], [board.people, board.formerPeople])
+  const byId = useMemo(() => new Map<number, TaskPersonVM>(boardPeople.map((person) => [person.id, person])), [boardPeople])
+  const markOf = useMemo(() => new Map<string, MarkVM>(board.marks.map((mark) => [`${mark.note}:${mark.person}`, mark])), [board.marks])
+  const others = useMemo(() => board.people.filter((person) => person.id !== meId), [board.people, meId])
+  const availableRoles = useMemo(() => uniqueRoles(boardPeople), [boardPeople])
+  const qualifiers = useMemo(() => duplicateNameLabels(boardPeople), [boardPeople])
+  const rankingRows = useMemo(() => buildMonthlyRanking(board.people, board.monthlyRanking), [board.people, board.monthlyRanking])
+  const shiftOptions = board.schedule?.shifts ?? []
+  const shiftFilter = (shiftKey === ALL_SCHEDULED && shiftOptions.length > 0) || shiftOptions.some(({ key }) => key === shiftKey) ? shiftKey : 'all'
+  const shiftPeople = useMemo(() => shiftFilter === 'all' ? undefined : scheduledPeople(board.schedule, [shiftFilter]), [board.schedule, shiftFilter])
+
+  const typeCounts = useMemo(() => {
+    const counts = { all: 0, individual: 0, race: 0, note: 0 }
+    for (const note of notes) {
+      if ((note.active === false) !== (statusFilter === 'archived')) continue
+      counts.all += 1
+      counts[note.kind === 'note' ? 'note' : noteModeOf(note)] += 1
+    }
+    return counts
+  }, [notes, statusFilter])
+  const baselineCount = typeCounts.all
+
+  const shown = useMemo(() => filterBoardNotes(notes, board.people, byId, markOf, {
+    search, type: typeFilter, status: statusFilter, role: roleFilter, shiftPeople, person: personFilter, sort, asOf,
+  }), [notes, board.people, byId, markOf, search, typeFilter, statusFilter, roleFilter, shiftPeople, personFilter, sort, asOf])
+
+  const hasExtraFilters = roleFilter !== 'all' || shiftFilter !== 'all' || personFilter !== 'all'
+  const filterCount = [typeFilter, statusFilter, roleFilter, shiftFilter, personFilter].filter((filter) => filter !== 'all').length
+  const hasBoardFilters = search.trim().length > 0 || filterCount > 0
+
+  function clearBoardFilters() {
+    setSearch('')
+    setTypeFilter('all')
+    setStatusFilter('all')
+    setRoleFilter('all')
+    setShiftFilter('all')
+    setPersonFilter('all')
+  }
+
+  function pickDay(next: string) {
+    if (!validDay(next) || next > today || next === day) return
+    setShiftFilter('all')
+    start(() => router.push(next === today ? '/counter/tasks' : `/counter/tasks?day=${next}`, { scroll: false }))
+  }
+
+  function openDuplicate(note: TaskNoteVM) {
+    setCandidate(null)
+    setTemplate(note)
+    setDraftVersion((version) => version + 1)
+    setComposeOpen(true)
+  }
+
+  function duplicate(note: TaskNoteVM) {
+    if (dirtyDraft) setCandidate(note)
+    else openDuplicate(note)
+  }
+
+  function applyText(id: number, draft: Pick<TaskNoteVM, 'text' | 'detail'>) {
+    setNotes((current) => current.map((note) => note.id === id ? { ...note, ...draft } : note))
+    setEditing(null)
+    router.refresh()
+  }
+
+  function onCreated(note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>) {
+    const entry = { ...note, author: byId.get(meId)?.name ?? '', authorId: meId }
+    setNotes((current) => [entry, ...current.filter((item) => item.id !== entry.id)])
+    setComposeOpen(false)
+    clearBoardFilters()
+    if (isPast) router.push('/counter/tasks', { scroll: false })
+    toast.say(note.kind === 'note' ? 'یادداشت روی صفحه‌شان نشست.' : 'کار روی صفحه‌شان نشست.')
+    router.refresh()
+  }
+
+  function changeActive(note: TaskNoteVM, active: boolean, announceUndo = true) {
+    start(async () => {
+      try {
+        const result = await setNoteActiveAction(note.id, active)
+        if (!result.ok) return toast.fail(result.error)
+        setNotes((current) => current.map((entry) => entry.id === note.id ? { ...entry, active } : entry))
+        toast.say(active ? `«${note.text}» بازگردانده شد.` : `«${note.text}» برداشته شد.`,
+          !active && announceUndo ? () => changeActive(note, true, false) : undefined)
+        router.refresh()
+      } catch {
+        toast.fail('ارتباط برقرار نشد. دوباره امتحان کن.')
+      }
     })
   }
 
   return (
-    <div className={styles.room}>
-      {/* write */}
-      <form className={styles.composer} onSubmit={send} aria-label="نوشتن کار یا یادداشت">
-        <div className={styles.kinds} role="radiogroup" aria-label="نوع">
-          {(['task', 'note'] as const).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} className={styles.kind} data-kind={k} onClick={() => setKind(k)}>
-              {k === 'task' ? <TaskIcon /> : <NoteIcon />}
-              <span>
-                <b>{k === 'task' ? 'کار' : 'یادداشت'}</b>
-                <small>{k === 'task' ? 'تیک می‌خورد' : 'خوانده می‌شود'}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <label className={styles.field}>
-          <span className="sr-only">{kind === 'task' ? 'کار' : 'یادداشت'}</span>
-          <input
-            value={text}
-            maxLength={NOTE_TEXT_MAX}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={kind === 'task' ? 'مثلاً: قبل از ۸ دستگاه را روشن و کالیبره کن' : 'مثلاً: از امروز شیر بادام با ۵ هزار تومان اضافه است'}
-            enterKeyHint="send"
-          />
-          {text.length > NOTE_TEXT_MAX - 30 && <small>{faNum(text.length)} / {faNum(NOTE_TEXT_MAX)}</small>}
-        </label>
-        {moreOpen ? (
-          <label className={styles.field}>
-            <span className="sr-only">توضیح</span>
-            <textarea value={detail} maxLength={NOTE_DETAIL_MAX} rows={3} onChange={(e) => setDetail(e.target.value)} placeholder="توضیح بیشتر (اختیاری)" autoFocus />
-          </label>
-        ) : (
-          <button type="button" className={styles.more} onClick={() => setMoreOpen(true)}>
-            + توضیح بیشتر
-          </button>
-        )}
-
-        <div className={styles.forWho}>
-          <p className={styles.label}>برای</p>
-          <div className={styles.people} role="group" aria-label="برای چه کسی">
-            <button type="button" className={styles.person} aria-pressed={everyone} onClick={() => (setEveryone(!everyone), setPeople([]))}>
-              <span className={styles.all} aria-hidden="true">
-                همه
-              </span>
-              همه
-            </button>
-            {others.map((p) => (
-              <button key={p.id} type="button" className={styles.person} aria-pressed={people.includes(p.id)} onClick={() => togglePerson(p.id)}>
-                <Avatar me={p} size={28} />
-                {p.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {kind === 'task' && (
-          <div className={styles.repeat} role="radiogroup" aria-label="تکرار">
-            <button type="button" role="radio" aria-checked={!daily} onClick={() => setDaily(false)}>
-              یک بار
-            </button>
-            <button type="button" role="radio" aria-checked={daily} onClick={() => setDaily(true)}>
-              هر روز
-              <small>هر صبح دوباره باز می‌شود</small>
-            </button>
-          </div>
-        )}
-
-        <button type="submit" className={`${kit.btnCream} ${styles.send}`} disabled={!ready || busy}>
-          {everyone ? 'بفرست برای همه' : people.length ? `بفرست برای ${people.length === 1 ? byId.get(people[0]!)?.name : `${faNum(people.length)} نفر`}` : 'بفرست'}
+    <div className={styles.wrap}>
+      <div className={styles.utilityBar}>
+        <button type="button" className={`${kit.btnCream} ${styles.composeTrigger}`} onClick={() => setComposeOpen(true)}>
+          <span aria-hidden="true">+</span> کار یا یادداشت تازه
         </button>
-      </form>
+        <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</button>
+        {board.schedule?.available && <Link className={styles.shiftBtn} href={`/counter/shifts?day=${day}`}>
+          <ShiftIcon /> برنامه شیفت‌ها
+        </Link>}
+      </div>
 
-      {/* what is up */}
+      <div className={styles.dateBar}>
+        <div className={styles.dayNav} role="group" aria-label="روز گزارش کارها">
+          <button type="button" className={styles.dateBtn} disabled={busy} onClick={() => pickDay(moveDay(day, -1))} aria-label="روز قبل">‹</button>
+          <button type="button" className={styles.shiftBtn} disabled={busy} aria-label="تاریخ گزارش کارها" onClick={() => setDateOpen(true)}>
+            <span>{isPast ? tehranDayLine(new Date(day + 'T12:00Z')) : 'امروز'}</span>
+            <span aria-hidden="true">⌄</span>
+          </button>
+          <button type="button" className={styles.dateBtn} disabled={busy || !isPast} onClick={() => pickDay(moveDay(day, 1))} aria-label="روز بعد">›</button>
+        </div>
+        {isPast && <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</button>}
+      </div>
+
       <section className={styles.list} aria-labelledby="sent-title">
         <div className={styles.listHead}>
-          <h2 id="sent-title" className={styles.listTitle}>
-            روی صفحه‌ی افراد
+          <h2 id="sent-title" tabIndex={-1} className={styles.listTitle}>
+            {isPast ? 'گزارش کارهای روز' : statusFilter === 'archived' ? 'کارهای بایگانی‌شده' : 'کارهای فرستاده‌شده'}
           </h2>
-          <span className={styles.count}>{faNum(notes.length)}</span>
+          <span className={styles.count}>
+            {hasBoardFilters ? `${faNum(shown.length)} از ${faNum(baselineCount)}` : faNum(baselineCount)}
+          </span>
+          {hasBoardFilters && <button type="button" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</button>}
         </div>
-        {others.length > 0 && notes.length > 0 && (
-          <div className={kit.chips} role="group" aria-label="نشان دادن برای">
-            <button type="button" className={kit.chip} aria-pressed={who === 'all'} onClick={() => setWho('all')}>
-              همه
+
+        {/* Search & board filters */}
+        <div className={styles.filterPanel} role="region" aria-label="جستجو و فیلتر کارها">
+          <div className={styles.searchRow}>
+            <div className={styles.searchWrap}>
+              <span className={styles.searchIcon}>
+                <SearchIcon />
+              </span>
+              <label className={styles.searchField}>
+                <span className="sr-only">جستجو در کارها و یادداشت‌ها</span>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="جستجو در متن، توضیح یا نام همکار..."
+                />
+              </label>
+              {search && (
+                <button type="button" className={styles.searchClear} onClick={() => setSearch('')} aria-label="پاک کردن جستجو">
+                  ×
+                </button>
+              )}
+            </div>
+            <button type="button" className={`${styles.shiftBtn} ${styles.filterTrigger}`} aria-expanded={filtersOpen}
+              aria-controls="task-board-filter-options" data-active={filterCount > 0 || sort !== 'recent'}
+              onClick={() => setFiltersOpen(!filtersOpen)}>
+              فیلترها{filterCount > 0 && ` (${faNum(filterCount)})`}
+              {sort !== 'recent' && <span className="sr-only"> • مرتب‌سازی فعال</span>}
             </button>
-            {others.map((p) => (
-              <button key={p.id} type="button" className={kit.chip} aria-pressed={who === p.id} onClick={() => setWho(p.id)}>
-                {p.name}
-              </button>
-            ))}
           </div>
-        )}
+
+          <div id="task-board-filter-options" className={styles.filterOptions} data-open={filtersOpen}>
+            <div className={styles.sortControl} role="radiogroup" aria-label="مرتب‌سازی">
+              <span aria-hidden="true">مرتب‌سازی</span>
+              <div className={styles.sortChoices}>
+                {([['recent', 'تازه‌ترین'], ['deadline', 'نزدیک‌ترین مهلت']] as const).map(([value, label]) => (
+                  <label key={value} className={styles.sortChoice}>
+                    <input type="radio" name="task-board-sort" checked={sort === value} onChange={() => setSort(value)} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className={styles.filterRow}>
+              <span className={styles.filterTag}>نوع</span>
+              <div className={kit.chips} role="group" aria-label="فیلتر نوع">
+                {(
+                  [
+                    ['all', 'همه', typeCounts.all],
+                    ['individual', 'کار فردی', typeCounts.individual],
+                    ['race', VOLUNTEER_TASK_LABEL, typeCounts.race],
+                    ['note', 'یادداشت', typeCounts.note],
+                  ] as const
+                ).map(([value, label, count]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={kit.chip}
+                    aria-pressed={typeFilter === value}
+                    onClick={() => setTypeFilter(value)}
+                  >
+                    {label} ({faNum(count)})
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.filterRow}>
+              <span className={styles.filterTag}>وضعیت</span>
+              <div className={kit.chips} role="group" aria-label="فیلتر وضعیت">
+                {(
+                  [
+                    ['all', 'همه وضعیت‌ها'],
+                    ['open', 'باز'],
+                    ['overdue', 'مهلت گذشته'],
+                    ['done', 'انجام‌شده'],
+                    ['archived', 'بایگانی'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={kit.chip}
+                    aria-pressed={statusFilter === value}
+                    onClick={() => setStatusFilter(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <details className={styles.disclosure}>
+              <summary>فیلتر بیشتر{hasExtraFilters && ' • فعال'}</summary>
+              <div className={styles.advancedFields}>
+                {availableRoles.length > 0 && (
+                  <div className={styles.filterRow}>
+                    <span className={styles.filterTag}>نقش</span>
+                    <div className={kit.chips} role="group" aria-label="فیلتر نقش">
+                      <button type="button" className={kit.chip} aria-pressed={roleFilter === 'all'} onClick={() => setRoleFilter('all')}>
+                        همه نقش‌ها
+                      </button>
+                      {availableRoles.map((role) => (
+                        <button
+                          key={role}
+                          type="button"
+                          className={kit.chip}
+                          aria-pressed={roleFilter === role}
+                          onClick={() => setRoleFilter(role)}
+                        >
+                          {role}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {shiftOptions.length > 0 && <div className={styles.filterRow}>
+                  <span className={styles.filterTag}>شیفت</span>
+                  <div className={kit.chips} role="group" aria-label="فیلتر شیفت">
+                    <button type="button" className={kit.chip} aria-pressed={shiftFilter === 'all'} onClick={() => setShiftFilter('all')}>
+                      همه
+                    </button>
+                    {[ALL_SCHEDULED, ...shiftOptions.map(({ key }) => key)].map((shift) => (
+                      <button
+                        key={shift}
+                        type="button"
+                        className={kit.chip}
+                        aria-pressed={shiftFilter === shift}
+                        onClick={() => setShiftFilter(shift)}
+                      >
+                        {shiftLabel(shift)}
+                      </button>
+                    ))}
+                  </div>
+                </div>}
+
+                {boardPeople.length > 0 && (
+                  <div className={styles.filterRow}>
+                    <span className={styles.filterTag}>فرد</span>
+                    <div className={kit.chips} role="group" aria-label="نشان دادن برای">
+                      <button type="button" className={kit.chip} aria-pressed={personFilter === 'all'} onClick={() => setPersonFilter('all')}>
+                        همه
+                      </button>
+                      {boardPeople.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={kit.chip}
+                          aria-pressed={personFilter === p.id}
+                          onClick={() => setPersonFilter(p.id)}
+                        >
+                          {p.name}{qualifiers.has(p.id) && <> <bdi>{qualifiers.get(p.id)}</bdi></>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </details>
+          </div>
+        </div>
 
         {shown.length ? (
           <ul className={styles.cards}>
             {shown.map((n) => {
-              const to = recipients(n)
+              const to = recipientsOfNote(n, board.people, byId)
+              const nMode = noteModeOf(n)
+              const nPoints = notePointsOf(n)
+              const isRace = nMode === 'race'
               const states = to.map((p) => ({ p, m: markOf.get(`${n.id}:${p.id}`) as MarkVM | undefined }))
+              const winner = findRaceWinner(n, to, markOf, byId)
               const done = states.filter((s) => s.m?.doneAt).length
               const seen = states.filter((s) => s.m?.seenAt).length
+              const archived = n.active === false
+              const status = archived ? 'archived' : boardStatusOf(n, to, markOf, byId)
               const doneWord = n.kind === 'task' ? 'انجام داد' : 'خواند'
+              const fillPercent = isRace ? (winner ? 100 : 0) : to.length ? (done / to.length) * 100 : 0
+              const todayLabel = n.daily && !isPast ? ' امروز' : ''
+              const completionLabel = todayLabel ? 'امروز انجام شد' : 'انجام شد'
+              const progressLabel = isRace
+                ? winner ? completionLabel : 'هنوز انجام نشده'
+                : `${faNum(done)} از ${faNum(to.length)} ${doneWord}${todayLabel}`
+              const cutoff = n.deadlineAt ?? null
+              const deadline = n.kind === 'task' ? taskDeadlineLabel(n.daily ? 'daily' : 'once', n, cutoff) : null
+              const overdue = status === 'open' && taskDeadlineState(cutoff, asOf) === 'overdue'
+              const winnerLate = Boolean(winner?.doneAt && taskDeadlineState(cutoff, asOf, winner.doneAt) === 'late')
+
               return (
-                <li key={n.id} className={styles.card} data-kind={n.kind}>
+                <li key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}>
                   <div className={styles.cardTop}>
                     <span className={styles.cardIcon} aria-hidden="true">
-                      {n.kind === 'task' ? <TaskIcon /> : <NoteIcon />}
+                      {n.kind === 'note' ? <NoteIcon /> : isRace ? <VolunteerTaskIcon /> : <TaskIcon />}
                     </span>
                     <div className={styles.cardText}>
                       <p className={styles.cardLine}>{n.text}</p>
                       {n.detail && <p className={styles.cardDetail}>{n.detail}</p>}
                       <p className={styles.cardMeta}>
-                        {n.kind === 'task' ? 'کار' : 'یادداشت'}
+                        <span className={styles.kindTag} data-race={isRace || undefined}>
+                          {noteKindLabel(n.kind, nMode)}
+                        </span>
+                        {n.kind === 'task' && (
+                          <span className={styles.pointsTag} data-zero={nPoints === 0 || undefined}>
+                            {nPoints > 0 ? `${faNum(nPoints)} امتیاز` : 'بدون امتیاز'}
+                          </span>
+                        )}
                         {n.daily && <span className={styles.daily}>هر روز</span>}
-                        <span>{n.everyone ? 'برای همه' : `برای ${to.map((p) => p.name).join('، ')}`}</span>
+                        <span>{n.everyone ? 'برای همه' : `${faNum(to.length)} گیرنده`}</span>
                         <span>{whenFa(n.createdAt)}</span>
                         {n.authorId !== meId && n.author && <span>از {n.author}</span>}
                       </p>
+                      {deadline && <p className={styles.cardDeadline}>
+                        <span>{deadline}</span>
+                        {overdue && <strong>مهلت گذشته</strong>}
+                      </p>}
                     </div>
-                    <button type="button" className={styles.remove} onClick={() => remove(n)} aria-label={`برداشتن «${n.text}»`}>
-                      ×
-                    </button>
+                    {!isPast && (
+                      <details className={styles.cardMenu} name="task-actions" onKeyDown={(event) => {
+                        if (event.key !== 'Escape') return
+                        event.stopPropagation()
+                        event.currentTarget.open = false
+                        event.currentTarget.querySelector('summary')?.focus()
+                      }}>
+                        <summary aria-label={`گزینه‌های «${n.text}»`}>•••</summary>
+                        <div>
+                          {!archived && <button type="button" onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }}>ویرایش متن</button>}
+                          <button type="button" onClick={(event) => { closeMenu(event.currentTarget); duplicate(n) }}>ساخت از روی این</button>
+                          {archived ? (
+                            <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, true) }} aria-label={`بازگرداندن «${n.text}»`}>
+                              بازگرداندن
+                            </button>
+                          ) : (
+                            <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
+                              بایگانی
+                            </button>
+                          )}
+                        </div>
+                      </details>
+                    )}
                   </div>
 
-                  <div className={styles.progress} aria-label={`${faNum(done)} از ${faNum(to.length)} ${doneWord}، ${faNum(seen)} دید`}>
-                    <span className={styles.bar}>
-                      <i style={{ inlineSize: `${to.length ? (done / to.length) * 100 : 0}%` }} />
+                  {winner && (
+                    <div className={styles.completionBox}>
+                      {winner.person && <Avatar me={winner.person} size={28} />}
+                      <div className={styles.completionText}>
+                        <b>{winner.name} انجام داد</b>
+                        <small>
+                          {[
+                            winner.doneAt && whenFa(winner.doneAt),
+                            winnerLate && 'با تأخیر',
+                            nPoints > 0 && `+${faNum(nPoints)} امتیاز`,
+                          ].filter(Boolean).join(' • ')}
+                        </small>
+                      </div>
+                    </div>
+                  )}
+
+                  <div
+                    className={styles.progress}
+                    role="group"
+                    aria-label={`${progressLabel}، ${faNum(seen)} نفر دیدند`}
+                  >
+                    <span className={styles.bar} aria-hidden="true">
+                      <i style={{ inlineSize: `${fillPercent}%` }} />
                     </span>
-                    <span>
-                      {faNum(done)} از {faNum(to.length)} {doneWord}
-                      {n.daily && ' امروز'}
-                    </span>
+                    <span>{progressLabel}</span>
                   </div>
 
-                  <ul className={styles.who}>
+                  {states.length > 0 && <details className={styles.disclosure}>
+                    <summary>وضعیت گیرندگان <small>{faNum(seen)} نفر دیدند</small></summary>
+                    <ul className={styles.who}>
                     {states.map(({ p, m }) => {
-                      const state = m?.doneAt ? 'done' : m?.seenAt ? 'seen' : 'new'
+                      const isWinnerRow = Boolean(winner && winner.id === p.id)
+                      const isClosedRaceRow = Boolean(isRace && winner && !isWinnerRow)
+                      const state = isWinnerRow ? 'winner' : isClosedRaceRow ? 'closed' : m?.doneAt ? 'done' : m?.seenAt ? 'seen' : 'new'
+                      const late = !isRace && Boolean(m?.doneAt && taskDeadlineState(cutoff, asOf, m.doneAt) === 'late')
+                      const stateLabel = isWinnerRow
+                        ? winner?.doneAt ? `انجام داد ${whenFa(winner.doneAt)}` : 'انجام داد'
+                        : isClosedRaceRow
+                          ? 'همکار انجام داد'
+                          : m?.doneAt
+                            ? `${doneWord} ${whenFa(m.doneAt)}`
+                            : m?.seenAt
+                              ? `دید ${whenFa(m.seenAt)}`
+                              : 'هنوز ندیده'
                       return (
                         <li key={p.id} className={styles.whoRow} data-state={state}>
                           <Avatar me={p} size={28} />
-                          <span className={styles.whoName}>{p.name}</span>
-                          <span className={styles.state}>{m?.doneAt ? `${doneWord} ${whenFa(m.doneAt)}` : m?.seenAt ? `دید ${whenFa(m.seenAt)}` : 'هنوز ندیده'}</span>
+                          <span className={`${styles.whoName} ${styles.personName}`}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
+                          <span className={styles.state}>{stateLabel}{late && <small className={styles.lateTag}>با تأخیر</small>}</span>
                         </li>
                       )
                     })}
-                  </ul>
+                    </ul>
+                  </details>}
                 </li>
               )
             })}
           </ul>
         ) : (
-          <p className={styles.empty}>{notes.length ? 'برای این نفر چیزی روی صفحه نیست.' : 'هنوز کار یا یادداشتی نگذاشته‌ای. بالا بنویس و بفرست؛ همان لحظه روی صفحه‌ی خانه‌شان می‌آید.'}</p>
+          <div className={styles.empty}>
+            <p>
+              {hasBoardFilters && statusFilter !== 'archived'
+                ? 'با این فیلترها کاری پیدا نشد.'
+                : statusFilter === 'archived' ? 'کاری در بایگانی با این انتخاب پیدا نشد.'
+                  : isPast ? 'برای این روز کاری ثبت نشده است.' : 'هنوز کار یا یادداشتی نفرستاده‌ای.'}
+            </p>
+            {hasBoardFilters && (
+              <p className={styles.quietHint}>می‌توانی فیلترها را از بالای فهرست پاک کنی.</p>
+            )}
+          </div>
         )}
       </section>
+
+      <MonthlyRanking rows={rankingRows} monthLabel={currentJalaliMonthLabel(new Date(today + 'T12:00Z'))}
+        activePersonId={personFilter}
+        onSelectPerson={(id) => {
+          setPersonFilter((current) => current === id ? 'all' : id)
+          document.getElementById('sent-title')?.focus()
+        }}
+      />
+      <TaskComposer key={draftVersion} open={composeOpen} onClose={() => setComposeOpen(false)} onCreated={onCreated}
+        onDirtyChange={setDirtyDraft} others={others} template={template} asOf={currentTime}
+        schedule={composerSchedule ?? board.todaySchedule ?? { day: today, available: false, shifts: [] }}
+        startWithSchedule={composeFromShift}
+      />
+      <Sheet open={dateOpen} onClose={() => setDateOpen(false)} title="روز گزارش کارها" className={styles.calendarSheet} tone="night" focusTitle>
+        <TaskDatePicker day={day} today={today} latest={today} onPick={(next) => {
+          setDateOpen(false)
+          pickDay(next)
+        }} />
+      </Sheet>
+      {editing && <TaskTextEditor open onClose={() => setEditing(null)} onSaved={(draft) => applyText(editing.id, draft)} note={editing} />}
+      <Sheet open={Boolean(candidate)} onClose={() => setCandidate(null)} title="جایگزین کردن پیش‌نویس" tone="night" focusTitle>
+        <p className={styles.quietHint}>با ساخت از روی این کار، پیش‌نویس فعلی پاک می‌شود.</p>
+        <div className={styles.utilityBar}>
+          <button type="button" className={kit.btn} onClick={() => setCandidate(null)}>نگه داشتن پیش‌نویس</button>
+          <button type="button" className={kit.btnCream} onClick={() => { if (candidate) openDuplicate(candidate) }}>ساخت از روی این</button>
+        </div>
+      </Sheet>
       {toast.view}
     </div>
   )

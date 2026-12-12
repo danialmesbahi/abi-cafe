@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { lockAction, setModeAction } from '../actions'
-import { COUNTER_MODES, guestModesFor, MODE_LABEL, SECTIONS, type CounterMode, type GuestMode, type Modes, type Section, type SectionId } from '../sections'
+import { counterModesFor, guestModesFor, MODE_LABEL, SECTIONS, type CounterMode, type GuestMode, type Modes, type Section, type SectionId } from '../sections'
 import type { LogLine } from '../server'
 import styles from './engine.module.css'
 
@@ -12,6 +12,7 @@ type Side = 'guest' | 'counter'
 const SIDE_LABEL: Record<Side, string> = { guest: 'مهمان‌ها', counter: 'پیشخوان' }
 const COUNTER_HINT: Record<CounterMode, string> = {
   on: 'اتاق و کلیدش سر جایشان',
+  readonly: 'برنامه دیده می‌شود و ثبت تغییر بسته است',
   maintenance: 'در هست، اتاق تابلوی «در دست تعمیر» دارد',
   off: 'نه در، نه کلید: برای هیچ‌کس نیست',
 }
@@ -127,7 +128,7 @@ export function EngineRoom({
                   name={`${id}-counter`}
                   legend={SIDE_LABEL.counter}
                   value={modeOf(modes, id, 'counter')}
-                  options={COUNTER_MODES.map((m) => ({ value: m, label: MODE_LABEL[m].label, hint: COUNTER_HINT[m] }))}
+                  options={counterModesFor(s).map((m) => ({ value: m, label: MODE_LABEL[m].label, hint: COUNTER_HINT[m] }))}
                   onPick={(m) => pull(s, 'counter', m)}
                 />
               )}

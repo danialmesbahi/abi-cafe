@@ -59,6 +59,8 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     home: { line: 'ترکیب و متن‌ها' },
     reports: { stat: fa(views), line: 'بازدید از نیمه‌شب' },
     settings: { line: 'ساعت، آدرس، تعطیلی‌ها' },
+    'clock-code': { line: 'کد این دقیقه برای ورود و خروج همکاران' },
+    shifts: { line: has('shifts') || has('staff') ? 'تنظیم برنامه و بررسی عدم حضور اعضا' : 'ساعت کار و عدم حضور من' },
     tasks: notes ? { stat: fa(notes), line: 'کار و یادداشت روی صفحه‌ی افراد' } : { line: 'برای کسی کاری بگذار' },
     staff: { stat: fa(people), line: 'نفر در کافه' },
   }

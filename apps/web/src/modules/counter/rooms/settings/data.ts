@@ -2,6 +2,7 @@ import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import type { Staff } from '../../session'
 import { WEEK, type Day, type Shift } from './week'
+import { taxRate } from '@/modules/menu/tax'
 
 export interface Signboard {
   name: string
@@ -18,6 +19,8 @@ export interface Signboard {
   week: Record<Day, Shift[]>
   showPrices: boolean
   priceUnitNote: string
+  /** VAT added to every order, in percent; the guest's tray adds it to its total */
+  taxPercent: number
   offMenuNote: string
   /** «درباره آبی»: the café's story, the questions guests ask, its pages elsewhere */
   aboutStory: string
@@ -45,6 +48,7 @@ export async function getSignboard(staff: Staff): Promise<Signboard> {
     week,
     showPrices: s.showPrices !== false,
     priceUnitNote: s.priceUnitNote ?? '',
+    taxPercent: taxRate(s.taxPercent),
     offMenuNote: s.offMenuNote ?? '',
     aboutStory: s.aboutStory ?? '',
     faq: (s.faq ?? []).map((q) => ({ question: q.question, answer: q.answer })),

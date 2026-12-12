@@ -34,8 +34,9 @@ const DOORS_ICON = (
 
 /** Your face behind the counter: your photo, or your initial on your tag's colour. */
 export function Avatar({ me, size = 36 }: { me: Me; size?: number }) {
-  return me.photo ? (
-    <img className={styles.dot} src={me.photo} alt="" width={size} height={size} style={{ width: size, height: size }} />
+  const [failed, setFailed] = useState<string | null>(null)
+  return me.photo && me.photo !== failed ? (
+    <img className={styles.dot} src={me.photo} ref={img => { if (img?.complete && !img.naturalWidth) setFailed(me.photo ?? null) }} onError={() => setFailed(me.photo ?? null)} alt="" width={size} height={size} style={{ width: size, height: size }} />
   ) : (
     <span className={styles.dot} style={{ background: me.ink, width: size, height: size }} aria-hidden="true">
       {me.name.trim().charAt(0)}
@@ -276,6 +277,25 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
   }
 
   const tiles: { key: string; short: string; href: string; ring: string }[] = [{ key: 'doors', short: 'خانه', href: '/counter', ring: '' }, ...rooms]
+  const inlineSections = path === '/counter/shifts'
+  const sectionsKey = (
+    <button type="button" className={styles.quick} data-inline={inlineSections || undefined}
+      data-away={(!inlineSections && away && !open) || undefined}
+      aria-haspopup="dialog" aria-expanded={open} aria-label="بخش‌ها" onClick={toggle}>
+      <svg className={styles.quickIcon} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="4" y="4" width="7" height="7" rx="2" />
+        <rect x="13" y="4" width="7" height="7" rx="2" />
+        <rect x="4" y="13" width="7" height="7" rx="2" />
+        <rect x="13" y="13" width="7" height="7" rx="2" />
+      </svg>
+      {waiting > 0 && (
+        <span className={styles.ringDot}>
+          {toFaDigits(waiting)}
+          <span className="sr-only"> منتظر</span>
+        </span>
+      )}
+    </button>
+  )
   return (
     <>
       <header className={styles.top} data-away={(away && !open) || undefined}>
@@ -286,23 +306,11 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
             <span className="sr-only">من، {me.name}</span>
             <Pending />
           </Link>
+          {inlineSections && sectionsKey}
         </nav>
       </header>
 
-      <button type="button" className={styles.quick} data-away={(away && !open) || undefined} aria-haspopup="dialog" aria-expanded={open} aria-label="بخش‌ها" onClick={toggle}>
-        <svg className={styles.quickIcon} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="4" y="4" width="7" height="7" rx="2" />
-          <rect x="13" y="4" width="7" height="7" rx="2" />
-          <rect x="4" y="13" width="7" height="7" rx="2" />
-          <rect x="13" y="13" width="7" height="7" rx="2" />
-        </svg>
-        {waiting > 0 && (
-          <span className={styles.ringDot}>
-            {toFaDigits(waiting)}
-            <span className="sr-only"> منتظر</span>
-          </span>
-        )}
-      </button>
+      {!inlineSections && sectionsKey}
 
       <dialog
         ref={sheet}

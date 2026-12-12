@@ -1,6 +1,7 @@
 # The Germany bridge (abi-bridge). abicafe.com comes in here for everyone (Arvan CDN → this
 # server), in Iran and abroad, Google included. The Iran server keeps a tunnel open to this machine
-# (chisel, port 8088) that lands on 127.0.0.1:18080; requests go through it, Host unchanged.
+# (chisel, over TLS on 443 since 2026-11-07, see @tunnel below) that lands on 127.0.0.1:18080;
+# requests go through it, Host unchanged.
 # When Iran's international link is cut, abicafe.com is pointed straight at the Iran server
 # instead (docs/demo-server-fa.md → «پل آلمان»), and this bridge simply gets no traffic.
 # Only the CDN's ranges may pass on the visitor's address; anyone else's X-Forwarded-For is replaced.
@@ -15,6 +16,13 @@
 }
 
 (bridge) {
+	# The Iran server's tunnel itself, wrapped in TLS on 443 so it looks like any HTTPS visit (since
+	# 2026-11-07 the plain ws:// on 8088 is tampered with on the way and no request gets through).
+	# chisel names its WebSocket protocol, so nothing else can land here.
+	@tunnel header Sec-WebSocket-Protocol chisel-v3
+	handle @tunnel {
+		reverse_proxy 127.0.0.1:8088
+	}
 	header X-Bridge abi-bridge
 	# the old addresses (abicafe.ir, www) only send guests to the main one; answered right here,
 	# so they work from abroad too (Arvan's foreign edges can't reach the Iran server)

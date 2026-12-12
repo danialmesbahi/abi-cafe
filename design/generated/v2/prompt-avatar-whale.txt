@@ -1,0 +1,7 @@
+Path: design/generated/v2/avatar/whale.png
+Subject: a humpback whale (attached: the café's whale illustration and the whale that hangs from its ceiling) swimming in a
+circle, its body curving all the way round so that head and tail almost meet at the top, forming a ring that hugs the edge of
+the central circle (ring outer diameter about 78% of the canvas, the whale body fairly thick). The long pectoral fins sweep
+outward. Whale: cobalt #2b5690 back, cream #f4e5bf throat grooves, navy ink line.
+The space INSIDE the ring is a plain flat paper colour #f6f1e6, completely empty (a logo will be placed there later).
+Outside the ring: flat sky blue #6fa5d4 with two or three tiny cream bubbles. Calm, elegant, symmetrical.

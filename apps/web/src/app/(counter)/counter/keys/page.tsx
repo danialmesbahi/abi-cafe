@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/payload'
 import { keysOf } from '@/modules/identity/keys'
-import { offKeys } from '@/modules/engine/state'
+import { counterModeNow, offKeys } from '@/modules/engine/state'
 import { KeyBoard, type PersonVM } from '@/modules/counter/components/KeyBoard'
 import { Shell } from '@/modules/counter/components/Shell'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
+import kit from '@/modules/counter/rooms/rooms.module.css'
 import { onThisSite, requireStaff } from '@/modules/counter/session'
 
 export const metadata: Metadata = { title: 'کارکنان و دسترسی‌ها' }
@@ -36,10 +38,13 @@ export default async function KeysPage() {
   const h = await headers()
   const origin = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}`
   const onBoard = people.filter((p) => p.active).length
+  const shiftMode = counterModeNow('shifts')
 
   return (
     <Shell staff={staff}>
-      <RoomHead keyName="staff" title="کارکنان و دسترسی‌ها" line={`${onBoard.toLocaleString('fa-IR')} نفر در کافه. روی هر کس بزن تا دسترسی‌هایش را ببینی و عوض کنی.`} />
+      <RoomHead keyName="staff" title="کارکنان و دسترسی‌ها" line={`${onBoard.toLocaleString('fa-IR')} نفر در کافه. روی هر کس بزن تا دسترسی‌هایش را ببینی و عوض کنی.`}>
+        {(shiftMode === 'on' || shiftMode === 'readonly') && <Link className={kit.btn} href="/counter/shifts">برنامه شیفت‌ها</Link>}
+      </RoomHead>
       <KeyBoard people={people} loginUrl={`${origin}/counter/login`} hidden={[...offKeys()]} />
     </Shell>
   )

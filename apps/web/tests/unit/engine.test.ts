@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanModes, DEFAULT_MODES, sectionOfPath } from '@/modules/engine/sections'
 import { setSnapshot, snapshot } from '@/modules/engine/state'
 import { base32, totpAt } from '@/modules/engine/totp'
+import { roomsOf } from '@/modules/counter/roomList'
 import { holds, keysOf } from '@/modules/identity/keys'
 
 describe('«موتورخانه»: the second code', () => {
@@ -47,6 +48,16 @@ describe('«موتورخانه»: keys of switched-off rooms', () => {
     expect(keysOf(manager).has('journal')).toBe(false)
     expect(holds(manager, 'journal')).toBe(false)
     expect(holds(manager, 'menu')).toBe(true)
+  })
+  it('opens the shift timetable for an active member without granting the planning key', () => {
+    const member = { active: true, keys: [] }
+    for (const mode of ['on', 'readonly', 'maintenance', 'off'] as const) {
+      setSnapshot(cleanModes({counter:{shifts:mode}}))
+      expect(roomsOf(member).some(r => r.key === 'shifts')).toBe(mode !== 'off')
+      expect(holds(member, 'shifts')).toBe(false)
+    }
+    expect(roomsOf(null)).toEqual([])
+    expect(roomsOf({active:false})).toEqual([])
   })
   it('the key comes back when the room is on again', () => {
     setSnapshot({ guest: {}, counter: {} })

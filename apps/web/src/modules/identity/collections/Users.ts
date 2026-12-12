@@ -1,7 +1,9 @@
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteHook, type CollectionConfig, type FieldAccess } from 'payload'
 import { allow, allowField, isStaff } from '../access'
 import { holds, KEYS, LEGACY_ROLE_KEYS, TAG_INKS, type KeyHolder } from '../keys'
 import { auditHooks } from './AuditLog'
+import { TASK_SHIFTS } from '@/modules/team/limits'
 import { SECURE_COOKIES } from '@/lib/site'
 
 type Person = KeyHolder & { id: number | string; name?: string | null }
@@ -42,6 +44,13 @@ const guardKeepers: CollectionBeforeChangeHook = async ({ data, originalDoc, ope
 
 const guardDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
   if (req.user && String(req.user.id) === String(id)) throw new APIError('نمی‌شود حساب خودتان را حذف کنید.', 400, undefined, true)
+  // Punches and targets share this lock. Do not orphan a payroll record during account removal.
+  const tx = req.transactionID && (req.payload.db as Pick<PostgresAdapter, 'sessions'>).sessions[await req.transactionID]?.db
+  if (!tx) throw new APIError('حذف حساب در دسترس نیست.', 409, undefined, true)
+  await tx.execute(sql`SELECT id FROM users WHERE id = ${id} FOR UPDATE`)
+  const history = await tx.execute(sql`SELECT 1 WHERE EXISTS (SELECT 1 FROM attendance_entries WHERE person_id = ${id})
+    OR EXISTS (SELECT 1 FROM attendance_plans WHERE person_id = ${id})`)
+  if (history.rows.length) throw new APIError('این عضو سابقه حضور یا موظفی دارد. حساب را غیرفعال کن.', 409, undefined, true)
   if ((await keepersAfter(req, id, null)) === 0) throw new APIError('دست‌کم یک نفر باید کلید «کارکنان» را داشته باشد.', 400, undefined, true)
 }
 
@@ -104,6 +113,16 @@ export const Users: CollectionConfig = {
       label: { fa: 'عنوان روی برچسب', en: 'Title' },
       admin: { description: { fa: 'مثلاً «باریستای شیفت صبح»', en: 'e.g. morning barista' } },
       access: { create: allowField('staff'), update: allowField('staff') },
+    },
+    {
+      // Keep old values in storage for existing installations. Work assignments use the shift calendar.
+      name: 'taskShifts',
+      type: 'select',
+      hasMany: true,
+      label: { fa: 'برچسب‌های قبلی شیفت', en: 'Legacy task shifts' },
+      admin: { hidden: true },
+      options: TASK_SHIFTS.map((value) => ({ value, label: { fa: { morning: 'صبح', evening: 'عصر', night: 'شب' }[value], en: value } })),
+      access: { create: () => false, update: () => false },
     },
     {
       name: 'keys',

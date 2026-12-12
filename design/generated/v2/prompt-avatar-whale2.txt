@@ -1,0 +1,21 @@
+You are polishing the profile picture of Cafe Abi («کافه آبی»), an art café in Bushehr, Iran. The owner LOVES the idea of the
+first attached image (a humpback whale curled into a ring around an empty paper disc) and wants it much more beautiful and crafted.
+Keep the idea, composition and colours; redraw it at a much higher level of craft. Use your image generation tool (edit the first
+image, with the second image as the reference for drawing quality). Output ONE square PNG, 1024x1024, at the exact path below.
+Do not write any other files.
+
+Fix these things:
+1. Head and tail: in the draft they collide at the top. The snout must curve in at the upper left and the tail fluke rise at the
+   upper right with a clean, deliberate gap between them (about 5% of the width), like a ring that is almost closed.
+2. Everything must sit inside a centred circle of 86% of the canvas (Instagram crops to a circle): the long pectoral fins sweep
+   gracefully along the outside of the ring, NOT out to the corners.
+3. Anatomy of a real humpback (the whale that hangs from the café's ceiling): tubercle knobs on the head, cream throat grooves running
+   along the belly, the long scalloped pectoral fins with cream undersides, a small dorsal hump, a broad fluke with a scalloped
+   trailing edge, a calm closed eye.
+4. Drawing quality like the second image: a confident navy ink outline of even weight, fine engraved hatching lines for shading,
+   clean flat fills, a very subtle print grain. No messy blotches, no random spots, no smudges. Symmetric, calm, premium.
+5. The hole: a perfect circle of flat paper colour #f6f1e6, exactly centred on the canvas, diameter 46% of the canvas, totally
+   empty and flat (a logo goes there later). A thin navy ink line may trace its edge.
+6. Background: one flat sky blue #6fa5d4, with at most three tiny cream bubbles.
+Colours ONLY: navy ink #1b2563, cobalt #2b5690, sky #6fa5d4, pale sky #98bfe2, cream #f4e5bf, paper #f6f1e6.
+No text, no letters, no logos, no frame, no border.

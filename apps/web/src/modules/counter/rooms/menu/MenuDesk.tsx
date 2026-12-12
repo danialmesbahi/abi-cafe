@@ -9,7 +9,7 @@ import { Emblem } from '@/ui/Emblem'
 import { DIET_TAGS, EMBLEMS, INGREDIENTS, INKS, MEALS, type Emblem as EmblemKey, type Ingredient } from '@/modules/menu/constants'
 import type { MenuItemVM } from '@/modules/menu/queries'
 import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
-import { MOODS, fits } from '@/modules/menu/mood'
+import { MOODS, fits, hasCaffeine } from '@/modules/menu/mood'
 import { tehranDate } from '@/lib/tehran'
 import { toFaDigits } from '@/lib/persian'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
@@ -1155,7 +1155,8 @@ function ItemPanel({
           {vm.latinName && <p className={styles.miniLatin}>{vm.latinName}</p>}
           {vm.specialNote && (vm.isSpecial || vm.isRecommended) && <p className={styles.miniNote}>«{vm.specialNote}»</p>}
           {vm.description && <p className={styles.miniDesc}>{vm.description}</p>}
-          <TasteMeter strength={vm.strength} sweetness={vm.sweetness} />
+          {/* the guest's card shows coffee beans only for a caffeinated drink; so does this preview */}
+          <TasteMeter strength={hasCaffeine(vm) ? vm.strength : null} sweetness={vm.sweetness} />
           {vm.layers.length > 0 && <CupDiagram layers={vm.layers} />}
         </div>
       </div>

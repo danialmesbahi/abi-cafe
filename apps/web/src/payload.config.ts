@@ -43,6 +43,8 @@ import { Voices } from './modules/voices/collections/Voices'
 import { migrations } from './migrations'
 import { ALT_URLS, SECURE_COOKIES } from './lib/site'
 import { StaffNoteMarks, StaffNotes } from './modules/team/collections/StaffNotes'
+import { AttendanceEntries, DutyPlans, AttendanceSites } from './modules/shifts/attendance/collections'
+import { ShiftCoverage, StaffShifts, StaffAbsences } from './modules/shifts/collections'
 import { persianText } from './lib/persianText'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -102,6 +104,12 @@ export default buildConfig({
     StaffPhotos,
     AuditLog,
     StaffNotes,
+    ShiftCoverage,
+    StaffShifts,
+    StaffAbsences,
+    AttendanceEntries,
+    DutyPlans,
+    AttendanceSites,
     StaffNoteMarks,
     // media
     Media,

@@ -29,6 +29,7 @@ const ROOMS: [string, string][] = [
   ['/counter/reports', 'آمار'],
   ['/counter/settings', 'تنظیمات کافه'],
   ['/counter/tasks', 'کارها و یادداشت‌ها'],
+  ['/counter/shifts', 'برنامه شیفت‌ها'],
 ]
 
 test('every door opens its own room, none opens the raw panel', async ({ page }) => {
@@ -194,26 +195,31 @@ test('tasks: a note for one person reaches their home page, and the manager sees
   try {
     await signIn(page)
     await page.goto('/counter/tasks', { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'کار یا یادداشت تازه', exact: true }).click()
     await page.getByRole('radio', { name: /یادداشت/ }).click()
-    await page.getByPlaceholder(/مثلاً: از امروز/).fill(line)
+    await page.getByPlaceholder(/مثلاً از امروز/).fill(line)
     await page.getByRole('form', { name: 'نوشتن کار یا یادداشت' }).getByRole('button', { name, exact: true }).click()
     await page.getByRole('button', { name: `بفرست برای ${name}` }).click()
     await expect(page.getByRole('status')).toContainText('روی صفحه‌شان نشست')
     await page.reload({ waitUntil: 'networkidle' })
-    await expect(page.getByRole('listitem').filter({ hasText: line }).first()).toContainText('هنوز ندیده')
+    const pending = page.getByRole('listitem').filter({ hasText: line }).first()
+    await pending.getByText(/وضعیت گیرندگان/).click()
+    await expect(pending).toContainText('هنوز ندیده')
 
     await page.context().clearCookies()
     await signIn(page, username, password)
     const box = page.getByRole('region', { name: 'برای تو' })
     await expect(box).toContainText(line)
-    await box.getByRole('button', { name: 'خواندم' }).click()
+    await box.getByRole('button', { name: `خواندم «${line}»`, exact: true }).click()
     await expect(page.getByRole('status')).toContainText('خوانده شد')
 
     await page.context().clearCookies()
     await signIn(page)
     await page.goto('/counter/tasks', { waitUntil: 'networkidle' })
     const card = page.getByRole('listitem').filter({ hasText: line }).first()
+    await card.getByText(/وضعیت گیرندگان/).click()
     await expect(card).toContainText(`${name}خواند`)
+    await card.locator('summary[aria-label^="گزینه‌های"]').click()
     await card.getByRole('button', { name: /^برداشتن/ }).click()
     await expect(page.getByRole('status')).toContainText('برداشته شد')
   } finally {

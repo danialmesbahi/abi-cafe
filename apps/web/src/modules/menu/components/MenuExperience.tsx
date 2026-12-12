@@ -671,7 +671,13 @@ export function MenuExperience({
   return (
     <div className={styles.menu}>
       {/* ─────────── «میز آبی»: the café table from above, the drink of this hour on it */}
-      <MenuHero part={part} hello={part ? DAYPART[part].hello : 'خوش آمدید'} announcement={settings.announcement} />
+      <MenuHero
+        part={part}
+        hello={part ? DAYPART[part].hello : 'خوش آمدید'}
+        announcement={settings.announcement}
+        taxPercent={settings.showPrices ? settings.taxPercent : 0}
+        unitNote={settings.showPrices ? settings.priceUnitNote : undefined}
+      />
 
       {/* ─────────── the menu's bar: a question, the moods, the categories */}
       <span ref={stickRef} className={styles.stickMark} aria-hidden="true" />
@@ -1047,7 +1053,8 @@ export function MenuExperience({
               )
             })}
 
-            {(settings.offMenuNote || (settings.showPrices && settings.priceUnitNote)) && (
+            {/* the price unit and the VAT are on the slip under the menu card at the top (MenuHero) */}
+            {settings.offMenuNote && (
               <footer className={styles.menuFoot}>
                 {settings.offMenuNote && (
                   <aside className={styles.note}>
@@ -1055,7 +1062,6 @@ export function MenuExperience({
                     <p className={styles.noteBody}>{settings.offMenuNote}</p>
                   </aside>
                 )}
-                {settings.showPrices && settings.priceUnitNote && <p className={styles.priceNote}>{settings.priceUnitNote}</p>}
               </footer>
             )}
           </div>
@@ -1104,7 +1110,7 @@ export function MenuExperience({
               <span className="sr-only">{meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'} از بزرگمهر بپرس</span>
             </button>
           )}
-          <Tray showPrices={settings.showPrices} stock={stock} />
+          <Tray showPrices={settings.showPrices} stock={stock} taxPercent={settings.taxPercent} />
           {hasAnyItems && (
             <button
               type="button"

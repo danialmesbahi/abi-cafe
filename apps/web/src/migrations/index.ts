@@ -1,3 +1,10 @@
+import * as migration_20261208_102112_v45_absence_series from './20261208_102112_v45_absence_series';
+import * as migration_20261208_001826_v44_shift_series from './20261208_001826_v44_shift_series';
+import * as migration_20261208_001000_v43_task_deadlines from './20261208_001000_v43_task_deadlines';
+import * as migration_20261205_010000_v42_cashier_coverage from './20261205_010000_v42_cashier_coverage';
+import * as migration_20261205_000000_v41_staff_attendance from './20261205_000000_v41_staff_attendance';
+import * as migration_20261203_141509_v40_staff_shifts from './20261203_141509_v40_staff_shifts';
+import * as migration_20261202_123000_v39_competitive_tasks from './20261202_123000_v39_competitive_tasks';
 import * as migration_20260929_223055_initial from './20260929_223055_initial';
 import * as migration_20260930_015645_v2_music from './20260930_015645_v2_music';
 import * as migration_20260930_022547_v2_menu_taste from './20260930_022547_v2_menu_taste';
@@ -33,6 +40,7 @@ import * as migration_20261101_002201_v27a_tables_key from './20261101_002201_v2
 import * as migration_20261102_233138_v28a_drink_ingredients from './20261102_233138_v28a_drink_ingredients';
 import * as migration_20261102_233200_v28_new_drinks from './20261102_233200_v28_new_drinks';
 import * as migration_20261103_004500_v29_new_drinks_art from './20261103_004500_v29_new_drinks_art';
+import * as migration_20261110_105248_v38_tax_percent from './20261110_105248_v38_tax_percent';
 
 export const migrations = [
   {
@@ -210,4 +218,16 @@ export const migrations = [
     down: migration_20261103_004500_v29_new_drinks_art.down,
     name: '20261103_004500_v29_new_drinks_art',
   },
+  {
+    up: migration_20261110_105248_v38_tax_percent.up,
+    down: migration_20261110_105248_v38_tax_percent.down,
+    name: '20261110_105248_v38_tax_percent',
+  },
+  { up: migration_20261202_123000_v39_competitive_tasks.up, down: migration_20261202_123000_v39_competitive_tasks.down, name: '20261202_123000_v39_competitive_tasks' },
+  { up: migration_20261203_141509_v40_staff_shifts.up, down: migration_20261203_141509_v40_staff_shifts.down, name: '20261203_141509_v40_staff_shifts' },
+  { up: migration_20261205_000000_v41_staff_attendance.up, down: migration_20261205_000000_v41_staff_attendance.down, name: '20261205_000000_v41_staff_attendance' },
+  { up: migration_20261205_010000_v42_cashier_coverage.up, down: migration_20261205_010000_v42_cashier_coverage.down, name: '20261205_010000_v42_cashier_coverage' },
+  { up: migration_20261208_001000_v43_task_deadlines.up, down: migration_20261208_001000_v43_task_deadlines.down, name: '20261208_001000_v43_task_deadlines' },
+  { up: migration_20261208_001826_v44_shift_series.up, down: migration_20261208_001826_v44_shift_series.down, name: '20261208_001826_v44_shift_series' },
+  { up: migration_20261208_102112_v45_absence_series.up, down: migration_20261208_102112_v45_absence_series.down, name: '20261208_102112_v45_absence_series' },
 ];

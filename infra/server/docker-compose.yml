@@ -102,12 +102,16 @@ services:
 
   # The Iran end of the Germany bridge's tunnel (docs/demo-server-fa.md → «پل آلمان»).
   # Runs when .env has COMPOSE_PROFILES=bridge, BRIDGE_URL and BRIDGE_AUTH.
+  # Since 2026-11-07 the tunnel goes over TLS on the bridge's 443 (BRIDGE_URL=https://<bridge IP>),
+  # under the site's own name, checked against the bridge Caddy's own root certificate
+  # (/etc/abi-bridge-ca.crt): the plain ws:// on 8088 was tampered with on the way.
   bridge-client:
     image: jpillora/chisel:1.10.1
     container_name: abi-bridge-client
     profiles: [bridge]
     restart: unless-stopped
-    command: client --keepalive 25s ${BRIDGE_URL:-http://bridge.invalid:8088} R:127.0.0.1:18080:caddy:80
+    command: client --keepalive 25s --tls-ca /bridge-ca.crt --sni ${DEMO_DOMAIN} --hostname ${DEMO_DOMAIN} ${BRIDGE_URL:-https://bridge.invalid} R:127.0.0.1:18080:caddy:80
+    volumes: [/etc/abi-bridge-ca.crt:/bridge-ca.crt:ro]
     environment:
       AUTH: ${BRIDGE_AUTH:-}
     depends_on: [caddy]
@@ -120,7 +124,8 @@ services:
     container_name: abi-bridge-exit
     profiles: [bridge]
     restart: unless-stopped
-    command: client --keepalive 25s ${BRIDGE_URL:-http://bridge.invalid:8088} 0.0.0.0:1080:socks
+    command: client --keepalive 25s --tls-ca /bridge-ca.crt --sni ${DEMO_DOMAIN} --hostname ${DEMO_DOMAIN} ${BRIDGE_URL:-https://bridge.invalid} 0.0.0.0:1080:socks
+    volumes: [/etc/abi-bridge-ca.crt:/bridge-ca.crt:ro]
     environment:
       AUTH: ${BRIDGE_AUTH:-}
 

@@ -1,0 +1,26 @@
+.filters,.agenda,.day,.entries { display:grid; gap:.5rem; }
+.filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.filters [aria-pressed="true"] { border-color:var(--lit-sky); background:var(--c-raise-2); }
+.agenda { gap:.7rem; }
+.agenda p,.day h3 { margin:0; }
+.muted,.entry small { color:var(--c-label); }
+.muted { font-size:.85em; }
+.day h3 { font-size:.95em; }
+.day+.day { padding-block-start:.6rem; border-block-start:1px solid var(--c-line); }
+.entries { list-style:none; margin:0; padding:0; }
+.entry {
+  display:grid;
+  gap:.15rem;
+  min-block-size:44px;
+  padding:.5rem .7rem;
+  border:1px solid var(--c-line);
+  border-radius:10px;
+  background:var(--c-item);
+  color:var(--cream);
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+.entry:hover,.entry:focus-visible { background:var(--c-panel); }
+.entry strong { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .5rem; }
+.entry strong span { font-weight:500; font-variant-numeric:tabular-nums; }
+.calendarLink { color:var(--lit-sky); font-size:.8em; }

@@ -69,7 +69,8 @@
 .num { font-weight: 800; font-size: .86rem; color: var(--c-label); }
 .cell[data-work] .num, .cell[data-today] .num { color: var(--cream); }
 .chip { display: block; border-radius: 6px; padding: 1px 3px; background: color-mix(in srgb, var(--lit-sky) 22%, transparent); color: var(--cream); font-size: .72rem; font-weight: 800; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.chip[data-kind=absence] { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--lit-saffron) 30%, transparent) 0 3px, transparent 3px 6px); color: var(--lit-saffron); }
+/* an absence reads on a plain saffron tint with a dashed rim (stripes behind digits made them hard to read) */
+.chip[data-kind=absence] { background: color-mix(in srgb, var(--lit-saffron) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lit-saffron) 55%, transparent); color: var(--lit-saffron); }
 .more { font-size: .7rem; color: var(--c-label); text-align: center; }
 
 .legend {
@@ -92,6 +93,9 @@
   .dayTotal { grid-column: 2; justify-self: start; margin-block-start: -.1rem; }
   .go { grid-column: 3; grid-row: 1; }
   .cell a { min-block-size: 3.9rem; padding: 4px 2px; }
-  .chip { font-size: .66rem; padding-inline: 1px; white-space: normal; line-height: 1.35; }
+  /* a phone cell is too narrow for «۱۴:۱۵–۲۲»: start over end, without the dash */
+  .chip { font-size: .66rem; padding-inline: 1px; line-height: 1.35; text-overflow: clip; }
+  .chipTime { display: grid; }
+  .dash { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { .dayLink, .cell a { transition: background-color .15s ease; } }

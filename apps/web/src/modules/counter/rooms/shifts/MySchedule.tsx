@@ -168,7 +168,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
                         {/* a night shift's tail after midnight stays with the day it started on */}
                         {chips(pieces).slice(0, 2).map((p) => (
                           <span key={p.key} className={s.chip} data-kind={p.kind}>
-                            <span dir="rtl">{p.allDay ? 'تمام روز' : hourOf(p.whole.start) + '–' + hourOf(p.whole.end)}</span>
+                            <span dir="rtl" className={s.chipTime}>{p.allDay ? 'تمام روز' : <><span>{hourOf(p.whole.start)}</span><span className={s.dash}>–</span><span>{hourOf(p.whole.end)}</span></>}</span>
                           </span>
                         ))}
                         {chips(pieces).length > 2 && <span className={s.more}>+{toFaDigits(chips(pieces).length - 2)}</span>}

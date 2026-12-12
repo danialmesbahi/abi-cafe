@@ -144,7 +144,10 @@ describe('the code that stays with a card', () => {
   })
   it('refuses a damaged seal and a value from before codes were permanent', () => {
     const sealed = sealCardCode('12345678')
-    expect(openCardCode(`${sealed.slice(0, -2)}xx`)).toBeNull()
+    // change one whole character of the body (the last one carries padding bits, and a fixed
+    // replacement could happen to equal the original), so the seal is always really damaged
+    const swap = sealed.at(-2) === 'A' ? 'B' : 'A'
+    expect(openCardCode(`${sealed.slice(0, -2)}${swap}${sealed.at(-1)}`)).toBeNull()
     expect(openCardCode('Qk9hcmQtc2VjcmV0LWZyb20tYmVmb3Jl')).toBeNull()
     expect(openCardCode(null)).toBeNull()
   })

@@ -422,6 +422,14 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
           <button type="button" className={styles.dateBtn} disabled={busy || !isPast} onClick={() => pickDay(moveDay(day, 1))} aria-label="روز بعد">›</button>
         </div>
         {isPast && <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</button>}
+        <MonthlyRanking rows={rankingRows} monthLabel={currentJalaliMonthLabel(new Date(today + 'T12:00Z'))}
+          activePersonId={personFilter}
+          onSelectPerson={(id) => {
+            setPersonFilter((current) => current === id ? 'all' : id)
+            // after the sheet hands focus back, move it to the filtered list
+            requestAnimationFrame(() => document.getElementById('sent-title')?.focus())
+          }}
+        />
       </div>
 
       {/* the day at a glance; each number opens its own filter */}
@@ -662,13 +670,6 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
         )}
       </section>
 
-      <MonthlyRanking rows={rankingRows} monthLabel={currentJalaliMonthLabel(new Date(today + 'T12:00Z'))}
-        activePersonId={personFilter}
-        onSelectPerson={(id) => {
-          setPersonFilter((current) => current === id ? 'all' : id)
-          document.getElementById('sent-title')?.focus()
-        }}
-      />
       <TaskComposer key={draftVersion} open={composeOpen} onClose={() => setComposeOpen(false)} onCreated={onCreated}
         onDirtyChange={setDirtyDraft} others={others} template={template} asOf={currentTime}
         schedule={composerSchedule ?? board.todaySchedule ?? { day: today, available: false, shifts: [] }}

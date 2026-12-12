@@ -85,7 +85,11 @@ export function Dropdown({
         style: {
           position: host === document.body ? 'fixed' : 'absolute',
           ...(up ? { bottom: (host === document.body ? innerHeight : (host as HTMLElement).clientHeight + o.top) - r.top + 6 } : { top: r.bottom - o.top + 6 }),
-          right: (host === document.body ? innerWidth : o.left + (host as HTMLElement).clientWidth) - r.right,
+          // a key on the screen's left half opens its list rightward from its left edge, so a list wider
+          // than its key never runs past the window (or the dialog) on that side
+          ...(r.left + r.width / 2 < (host === document.body ? innerWidth / 2 : o.left + (host as HTMLElement).clientWidth / 2)
+            ? { left: r.left - o.left }
+            : { right: (host === document.body ? innerWidth : o.left + (host as HTMLElement).clientWidth) - r.right }),
           minWidth: Math.max(r.width, small ? 110 : 230),
           maxHeight: room,
         },

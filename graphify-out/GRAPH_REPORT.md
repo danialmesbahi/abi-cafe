@@ -1,17 +1,17 @@
 # Graph Report - abi-cafe  (2026-12-12)
 
 ## Corpus Check
-- 772 files · ~571,736 words
+- 772 files · ~571,925 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 8, .example 2, .cdn 1)
 
 ## Summary
-- 5515 nodes · 15587 edges · 238 communities (180 shown, 58 thin omitted)
+- 5515 nodes · 15592 edges · 238 communities (180 shown, 58 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 316 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b21335fc`
+- Built from commit: `88161c67`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -982,7 +982,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `requireStaff` to `Stats.tsx`, `Gramophone.tsx`, `shifts/actions.ts`, `toFaDigits`, `views.tsx`, `getPayloadClient`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `route.tsx`, `contracts/src/index.ts`, `VoiceRecorder.tsx`, `payload.config.ts`, `counter/page.tsx`, `TicketBooth.tsx`, `payload.config.ts`, `TableRoom.tsx`, `WritingDesk.tsx`, `RecordFlow.tsx`, `[locale]/page.tsx`, `FlavorMap.tsx`, `tehranDate`, `attendanceView.ts`, `apps_web_src_payload_types`, `SailNav.tsx`, `state.ts`, `ItemSheet.tsx`, `ItemRow.tsx`, `AttendanceClock.tsx`, `MenuExperience.tsx`, `ShiftRoom`, `shifts/attendance.test.ts`, `CoverageDesk.tsx`, `counter/layout.tsx`, `EngineRoom.tsx`, `AttendanceMonth.tsx`, `instagramFeed.ts`, `react`, `surveys/queries.ts`, `track`, `MenuDesk.tsx`, `faNum`, `SeasonFeature.tsx`, `keys.ts`, `proxy.ts`, `ForYou.tsx`, `MenuHero.tsx`, `ShiftRoom.tsx`, `web/package.json`, `DieCard.tsx`, `Tapes.tsx`, `SurveyDesk.tsx`, `members/server.ts`, `MySchedule.tsx`, `SurveyRunner.tsx`, `holds`, `next.config.ts`, `Sheet`, `PhoneCorner.tsx`, `(payload)/layout.tsx`, `engine/server.ts`, `SiteFooter.tsx`, `SectionGate`, `[locale]/menu/page.tsx`, `passes.ts`, `read.ts`, `TasksRoom.tsx`, `WaysTable.tsx`, `watch.ts`, `MusicRoom.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+  _High betweenness centrality (0.151) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `برگردون برای همان نوبت‌های جابه‌جا یا لغوشده` to the rest of the system?**
@@ -990,7 +990,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06400409626216078 - nodes in this community are weakly interconnected._
 - **Why does `toFaDigits()` connect `toFaDigits` to `Stats.tsx`, `MenuDesk`, `Gramophone.tsx`, `views.tsx`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `route.tsx`, `VoiceRecorder.tsx`, `TicketBooth.tsx`, `counter/page.tsx`, `RecordFlow.tsx`, `Booth.tsx`, `FlavorMap.tsx`, `tehranDate`, `attendanceView.ts`, `apps_web_src_payload_types`, `TasksRoom.tsx`, `ItemSheet.tsx`, `MenuExperience.tsx`, `ItemRow.tsx`, `ShiftRoom`, `instagramFeed.ts`, `CoverageDesk.tsx`, `AttendanceMonth.tsx`, `trayStore.ts`, `deadline.ts`, `surveys/queries.ts`, `SeasonFeature.tsx`, `MenuDesk.tsx`, `keys.ts`, `MenuHero.tsx`, `ShiftRoom.tsx`, `Tapes.tsx`, `toJalali`, `MySchedule.tsx`, `SurveyRunner.tsx`, `PhoneCorner.tsx`, `SiteFooter.tsx`, `shifts/contract.ts`, `passes.ts`, `room.spec.ts`, `TasksRoom.tsx`, `SignboardRoom.tsx`, `WaysTable.tsx`, `watch.ts`, `jalali.ts`?**
-  _High betweenness centrality (0.111) - this node is a cross-community bridge._
+  _High betweenness centrality (0.129) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07932692307692307 - nodes in this community are weakly interconnected._
 

@@ -4,7 +4,10 @@ import { formatWeekday, toFaDigits } from '@/lib/persian'
 import { shiftWorkspaceHref } from './calendarContext'
 import { MyPersonPicker } from './MyPersonPicker'
 import type { DayPiece, MyScheduleVM } from './mySchedule'
+import { ShiftChevron } from './ShiftChevron'
 import { duration } from './timelineLogic'
+import c from '../../components/counter.module.css'
+import m from './attendanceMonth.module.css'
 import s from './mySchedule.module.css'
 
 const WEEKDAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'] as const
@@ -30,9 +33,10 @@ const jDay = (day: string) => toFaDigits(toJalali(day).jd)
 const dayName = (day: string) => formatWeekday(day + 'T12:00:00Z')
 
 /**
- * «هفته و ماه من»: a pocket roster. The week is seven lines of one page, each with the day's hours drawn
- * on a thin tide line from midnight to midnight; the month is the Jalali month on one card. Every day
- * opens the shift calendar on that day.
+ * «هفته و ماه من»: laid out like «کارکرد ماه», with nothing of its own but the days. The same workbook
+ * card (a stepper strip, a display title, the tally panel), then the week as seven rows of the team
+ * report, each with the day's hours on a tide line under one shared midnight-to-midnight ruler, or the
+ * Jalali month as a seven-column grid. Every day opens the shift calendar on that day.
  */
 export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; today: string }) {
   const href = (patch: Partial<{ span: string; at: string; person: number }>) => {
@@ -54,104 +58,135 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
   const own = v.canManage && v.people.length > 1
   const pickerHrefs = Object.fromEntries(v.people.map((p) => [p.id, href({ person: p.id })]))
 
+  const range = `از ${jDay(first)} ${JALALI_MONTHS[toJalali(first).jm - 1]} تا ${jDay(last)} ${JALALI_MONTHS[toJalali(last).jm - 1]}`
+  const mine = v.person.id === v.meId
+  const stats = [
+    { label: 'ساعت کار', value: hours(v.totals.minutes) },
+    { label: 'شیفت', value: toFaDigits(v.totals.shifts) },
+    { label: 'روز کاری', value: toFaDigits(v.totals.days) },
+    ...(v.totals.absences > 0 ? [{ label: 'عدم حضور', value: toFaDigits(v.totals.absences), tone: 'absence' }] : []),
+  ]
+
   return (
-    <section className={s.room} aria-labelledby="my-schedule-title">
-      <header className={s.bar}>
-        <nav className={s.span} aria-label="بازه">
-          <Link href={href({ span: 'week' })} aria-current={v.span === 'week' ? 'page' : undefined} scroll={false}>هفته</Link>
-          <Link href={href({ span: 'month' })} aria-current={v.span === 'month' ? 'page' : undefined} scroll={false}>ماه</Link>
-        </nav>
-        <div className={s.walk}>
-          <Link className={s.step} href={href({ at: v.prev })} aria-label={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'} scroll={false}>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-          </Link>
-          <h2 id="my-schedule-title">{title}</h2>
-          <Link className={s.step} href={href({ at: v.next })} aria-label={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'} scroll={false}>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
-          </Link>
-          {!holdsToday && <Link className={s.today} href={href({ at: today })} scroll={false}>امروز</Link>}
+    <div className={s.room}>
+      <nav className={m.sections} aria-label="بازه برنامه">
+        <Link href={href({ span: 'week' })} aria-current={v.span === 'week' ? 'page' : undefined} scroll={false}>هفته</Link>
+        <Link href={href({ span: 'month' })} aria-current={v.span === 'month' ? 'page' : undefined} scroll={false}>ماه</Link>
+      </nav>
+
+      <section className={m.workbook} aria-labelledby="my-schedule-title">
+        <div className={m.filters} role="group" aria-label={v.span === 'week' ? 'هفته برنامه' : 'ماه برنامه'}>
+          <div className={m.monthStep}>
+            <Link href={href({ at: v.prev })} className={c.cBtn} scroll={false}
+              aria-label={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'} title={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'}>
+              <ShiftChevron direction="previous" />
+            </Link>
+            <strong>{title}</strong>
+            <Link href={href({ at: v.next })} className={c.cBtn} scroll={false}
+              aria-label={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'} title={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'}>
+              <ShiftChevron direction="next" />
+            </Link>
+            {!holdsToday && <Link className={c.cBtn + ' ' + s.today} href={href({ at: today })} scroll={false}>امروز</Link>}
+          </div>
+          {own && <MyPersonPicker people={v.people} current={v.person.id} hrefFor={pickerHrefs} />}
         </div>
-        {own && <MyPersonPicker people={v.people} current={v.person.id} hrefFor={pickerHrefs} />}
-      </header>
 
-      <dl className={s.totals}>
-        <div><dt>ساعت کار</dt><dd>{hours(v.totals.minutes)}</dd></div>
-        <div><dt>شیفت</dt><dd>{toFaDigits(v.totals.shifts)}</dd></div>
-        <div><dt>روز کاری</dt><dd>{toFaDigits(v.totals.days)}</dd></div>
-        {v.totals.absences > 0 && <div data-tone="absence"><dt>عدم حضور</dt><dd>{toFaDigits(v.totals.absences)}</dd></div>}
-      </dl>
+        <div className={m.summary}>
+          <div className={m.panelHead}>
+            <div>
+              <h2 id="my-schedule-title">{mine ? 'برنامه من' : 'برنامه ' + v.person.name}</h2>
+              <p className={m.muted}>{range} • به وقت تهران</p>
+            </div>
+          </div>
+          <dl className={m.totals + ' ' + s.totals} data-count={stats.length}>
+            {stats.map((t) => <div key={t.label} data-tone={t.tone}><dt>{t.label}</dt><dd>{t.value}</dd></div>)}
+          </dl>
 
-      {v.span === 'week' ? (
-        <ol className={s.week}>
-          {v.days.map((day, i) => {
-            const pieces = v.byDay[day] ?? []
-            const shiftMinutes = pieces.filter((p) => p.kind === 'shift').reduce((n, p) => n + p.minutes, 0)
-            return (
-              <li key={day} className={s.dayRow} data-today={day === today || undefined} data-rest={!pieces.length || undefined}>
-                <Link href={dayHref(day)} className={s.dayLink} aria-label={`${WEEKDAYS[i]} ${jDay(day)} ${JALALI_MONTHS[toJalali(day).jm - 1]}: ${pieces.length ? pieces.map((p) => (p.kind === 'shift' ? 'شیفت ' : 'عدم حضور ') + say(p)).join('، ') : 'بدون شیفت'}`}>
-                  <span className={s.dayName}>
-                    <b>{WEEKDAYS[i]}</b>
-                    <small>{jDay(day)} {JALALI_MONTHS[toJalali(day).jm - 1]}{day === today ? ' • امروز' : ''}</small>
-                  </span>
-                  <span className={s.dayBody}>
-                    <span className={s.tide} aria-hidden="true">
-                      {[6, 12, 18].map((h) => <i key={h} className={s.tick} style={{ insetInlineStart: `${(h / 24) * 100}%` }} />)}
-                      {pieces.map((p) => (
-                        <i key={p.key} className={s.block} data-kind={p.kind} style={{
-                          insetInlineStart: `${(minuteOf(p.start) / 1440) * 100}%`,
-                          inlineSize: `${Math.max(1.5, (p.minutes / 1440) * 100)}%`,
-                        }} />
-                      ))}
-                    </span>
-                    <span className={s.pieces}>
-                      {pieces.length ? pieces.map((p) => (
-                        <span key={p.key} className={s.piece} data-kind={p.kind}>
-                          {p.kind === 'absence' && <em>عدم حضور</em>}
-                          {p.fromYesterday && !p.allDay && <small>ادامه شیفت دیروز</small>}
-                          <bdi>{say(p)}</bdi>
-                          {p.intoTomorrow && !p.allDay && <small>پایان فردا</small>}
+          {v.span === 'week' ? (
+            <div className={s.week}>
+              {/* the hours the tide lines share: midnight at the start, as in the shift calendar */}
+              <div className={s.scale} aria-hidden="true">
+                <span />
+                <span className={s.ruler}>
+                  {[0, 6, 12, 18, 24].map((h) => <i key={h} style={{ insetInlineStart: `${(h / 24) * 100}%` }}>{toFaDigits(h)}</i>)}
+                </span>
+              </div>
+              <ol className={s.days}>
+                {v.days.map((day, i) => {
+                  const pieces = v.byDay[day] ?? []
+                  const shiftMinutes = pieces.filter((p) => p.kind === 'shift').reduce((n, p) => n + p.minutes, 0)
+                  return (
+                    <li key={day} data-today={day === today || undefined} data-rest={!pieces.length || undefined}>
+                      <Link href={dayHref(day)} className={s.dayLink} aria-label={`${WEEKDAYS[i]} ${jDay(day)} ${JALALI_MONTHS[toJalali(day).jm - 1]}: ${pieces.length ? pieces.map((p) => (p.kind === 'shift' ? 'شیفت ' : 'عدم حضور ') + say(p)).join('، ') : 'بدون شیفت'}`}>
+                        <span className={s.dayName}>
+                          <b>{WEEKDAYS[i]}</b>
+                          <small>{jDay(day)} {JALALI_MONTHS[toJalali(day).jm - 1]}</small>
+                          {day === today && <em>امروز</em>}
                         </span>
-                      )) : <span className={s.rest}>بدون شیفت</span>}
-                    </span>
-                  </span>
-                  {shiftMinutes > 0 && <span className={s.dayTotal}>{duration(shiftMinutes)}</span>}
-                </Link>
-              </li>
-            )
-          })}
-        </ol>
-      ) : (
-        <div className={s.month}>
-          <div className={s.monthHead} aria-hidden="true">{SHORT.map((d) => <span key={d}>{d}</span>)}</div>
-          <ol className={s.monthGrid}>
-            {Array.from({ length: v.lead }, (_, i) => <li key={'lead' + i} className={s.pad} aria-hidden="true" />)}
-            {v.days.map((day) => {
-              const pieces = v.byDay[day] ?? []
-              const label = `${dayName(day)} ${jDay(day)}: ${pieces.length ? pieces.map((p) => (p.kind === 'shift' ? 'شیفت ' : 'عدم حضور ') + say(p)).join('، ') : 'بدون شیفت'}`
-              return (
-                <li key={day} className={s.cell} data-today={day === today || undefined} data-work={pieces.some((p) => p.kind === 'shift') || undefined}
-                  data-away={pieces.some((p) => p.kind === 'absence') || undefined}>
-                  <Link href={dayHref(day)} aria-label={label}>
-                    <span className={s.num}>{jDay(day)}</span>
-                    {/* a night shift's tail after midnight stays with the day it started on */}
-                    {chips(pieces).slice(0, 2).map((p) => (
-                      <span key={p.key} className={s.chip} data-kind={p.kind}>
-                        <span dir="rtl">{p.allDay ? 'تمام روز' : hourOf(p.whole.start) + '–' + hourOf(p.whole.end)}</span>
-                      </span>
-                    ))}
-                    {chips(pieces).length > 2 && <span className={s.more}>+{toFaDigits(chips(pieces).length - 2)}</span>}
-                  </Link>
-                </li>
-              )
-            })}
-          </ol>
-          <p className={s.legend}>
-            <span data-kind="shift">شیفت</span>
-            <span data-kind="absence">عدم حضور</span>
-            <span>روی هر روز بزن تا در تقویم باز شود.</span>
-          </p>
+                        <span className={s.dayBody}>
+                          <span className={s.pieces}>
+                            {pieces.length ? pieces.map((p) => (
+                              <span key={p.key} className={s.piece} data-kind={p.kind}>
+                                {p.kind === 'absence' && <em>عدم حضور</em>}
+                                {p.fromYesterday && !p.allDay && <small>ادامه شیفت دیروز</small>}
+                                <bdi>{say(p)}</bdi>
+                                {p.intoTomorrow && !p.allDay && <small>پایان فردا</small>}
+                              </span>
+                            )) : <span className={s.rest}>بدون شیفت</span>}
+                          </span>
+                          <span className={s.tide} aria-hidden="true">
+                            {[6, 12, 18].map((h) => <i key={h} className={s.tick} style={{ insetInlineStart: `${(h / 24) * 100}%` }} />)}
+                            {pieces.map((p) => (
+                              <i key={p.key} className={s.block} data-kind={p.kind} style={{
+                                insetInlineStart: `${(minuteOf(p.start) / 1440) * 100}%`,
+                                inlineSize: `${Math.max(1.5, (p.minutes / 1440) * 100)}%`,
+                              }} />
+                            ))}
+                          </span>
+                        </span>
+                        {shiftMinutes > 0 && <span className={s.dayTotal}>{duration(shiftMinutes)}</span>}
+                        <span className={s.go}><ShiftChevron direction="next" /></span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          ) : (
+            <div className={s.month}>
+              <div className={s.monthHead} aria-hidden="true">{SHORT.map((d) => <span key={d}>{d}</span>)}</div>
+              <ol className={s.monthGrid}>
+                {Array.from({ length: v.lead }, (_, i) => <li key={'lead' + i} className={s.pad} aria-hidden="true" />)}
+                {v.days.map((day) => {
+                  const pieces = v.byDay[day] ?? []
+                  const label = `${dayName(day)} ${jDay(day)}: ${pieces.length ? pieces.map((p) => (p.kind === 'shift' ? 'شیفت ' : 'عدم حضور ') + say(p)).join('، ') : 'بدون شیفت'}`
+                  return (
+                    <li key={day} className={s.cell} data-today={day === today || undefined} data-work={pieces.some((p) => p.kind === 'shift') || undefined}
+                      data-away={pieces.some((p) => p.kind === 'absence') || undefined}>
+                      <Link href={dayHref(day)} aria-label={label}>
+                        <span className={s.num}>{jDay(day)}</span>
+                        {/* a night shift's tail after midnight stays with the day it started on */}
+                        {chips(pieces).slice(0, 2).map((p) => (
+                          <span key={p.key} className={s.chip} data-kind={p.kind}>
+                            <span dir="rtl">{p.allDay ? 'تمام روز' : hourOf(p.whole.start) + '–' + hourOf(p.whole.end)}</span>
+                          </span>
+                        ))}
+                        {chips(pieces).length > 2 && <span className={s.more}>+{toFaDigits(chips(pieces).length - 2)}</span>}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          )}
         </div>
-      )}
-    </section>
+
+        <p className={s.legend}>
+          <span data-kind="shift">شیفت</span>
+          <span data-kind="absence">عدم حضور</span>
+          <span>روی هر روز بزن تا در تقویم شیفت‌ها باز شود.</span>
+        </p>
+      </section>
+    </div>
   )
 }

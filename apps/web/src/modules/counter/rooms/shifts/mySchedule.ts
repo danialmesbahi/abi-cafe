@@ -34,6 +34,8 @@ export type MyScheduleVM = {
   prev: string
   next: string
   person: { id: number; name: string }
+  /** the signed-in account, so the page can say «برنامه من» or the colleague's name */
+  meId: number
   people: { id: number; name: string }[]
   canManage: boolean
   byDay: Record<string, DayPiece[]>
@@ -115,7 +117,7 @@ export async function readMySchedule(spanParam: unknown, atParam: unknown, perso
 
     const shiftPieces = days.flatMap((day) => byDay[day]!.filter((p) => p.kind === 'shift'))
     return {
-      span, at, days, lead, jy, jm, prev, next, person, people: canManage ? people : [], canManage, byDay,
+      span, at, days, lead, jy, jm, prev, next, person, meId: me.id, people: canManage ? people : [], canManage, byDay,
       totals: {
         minutes: shiftPieces.reduce((sum, p) => sum + p.minutes, 0),
         shifts: shiftCount,

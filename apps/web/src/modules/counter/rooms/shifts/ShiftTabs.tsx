@@ -31,8 +31,6 @@ export function ShiftTabs({ room = 'shifts', view, managesAttendance }: {
       if (key === 'month' && view !== 'month' && managesAttendance) query.set('section', 'team')
       const href = shiftWorkspaceHref(query)
       const content = <><KeyGlyph name={mark} size={18} />{label}</>
-      // Enter with a fresh report document so an in-flight scheduling refresh cannot replace its open controls.
-      if (key === 'month' && view !== 'month') return <a key={key} href={href}>{content}</a>
       return <Link key={key} href={href} aria-current={view === key ? 'page' : undefined}>{content}</Link>
     })}
   </nav>

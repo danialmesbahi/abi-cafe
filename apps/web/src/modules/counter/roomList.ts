@@ -5,8 +5,11 @@ import { KEYS, keysOf, type KeyHolder, type KeyName } from '@/modules/identity/k
  * Every section of «پشت پیشخوان», one per access, in the order of their groups. Client-safe:
  * the cards on the home page, the side panel and the «بخش‌ها» sheet all read this one list.
  */
+/** A room is opened by a key, or (like «ورود و خروج») by every active member without one. */
+export type RoomKey = KeyName | 'attendance'
+
 export interface Room {
-  key: KeyName
+  key: RoomKey
   /** the card's name on the home page (and the page's h1) */
   title: string
   /** the short name in the side panel and the «بخش‌ها» sheet */
@@ -32,7 +35,6 @@ const ROOM: Record<KeyName, { title: string; short?: string; href: string; soon?
   games: { title: 'بلیت بازی', short: 'بلیت بازی', href: '/counter/games' },
   reports: { title: 'آمار', href: '/counter/reports' },
   settings: { title: 'تنظیمات کافه', short: 'تنظیمات', href: '/counter/settings' },
-  'clock-code': { title: 'کد حضور صندوق', href: '/counter/shifts/cashier' },
   shifts: { title: 'برنامه شیفت‌ها', short: 'شیفت‌ها', href: '/counter/shifts' },
   tasks: { title: 'کارها و یادداشت‌ها', short: 'کارها', href: '/counter/tasks' },
   staff: { title: 'کارکنان و دسترسی‌ها', short: 'کارکنان', href: '/counter/keys' },
@@ -48,15 +50,25 @@ export const RING_ORDER = [
 
 const rank = (ring: string) => RING_ORDER.findIndex((r) => r.ring === ring)
 
-export const ROOMS: Room[] = KEYS.map((k) => {
-  const r = ROOM[k.key]
-  return { key: k.key, title: r.title, short: r.short ?? r.title, href: r.href, soon: r.soon, ink: k.ink, ring: k.ring }
-}).sort((a, b) => rank(a.ring) - rank(b.ring))
+/** Rooms every active member opens, with no key on the board: their own punches, their own shifts. */
+const OPEN_ROOMS: Room[] = [
+  { key: 'attendance', title: 'ورود و خروج', short: 'ورود و خروج', href: '/counter/attendance', ink: 'palm', ring: 'counter' },
+]
+const openToAll = (key: RoomKey) => key === 'attendance' || key === 'shifts'
+
+export const ROOMS: Room[] = [
+  ...OPEN_ROOMS,
+  ...KEYS.map((k): Room => {
+    const r = ROOM[k.key]
+    return { key: k.key, title: r.title, short: r.short ?? r.title, href: r.href, soon: r.soon, ink: k.ink, ring: k.ring }
+  }),
+].sort((a, b) => rank(a.ring) - rank(b.ring))
 
 /** The sections this person may open, in group order. */
 export const roomsOf = (user: KeyHolder | null | undefined): Room[] => {
   const own = keysOf(user)
-  return ROOMS.filter((r) => r.key === 'shifts'
+  // «ورود و خروج» and «شیفت‌ها» ride on the shifts section of «موتورخانه».
+  return ROOMS.filter((r) => openToAll(r.key)
     ? Boolean(user && user.active !== false && counterModeNow('shifts') !== 'off')
-    : own.has(r.key))
+    : own.has(r.key as KeyName))
 }

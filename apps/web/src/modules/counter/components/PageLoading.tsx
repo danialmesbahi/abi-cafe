@@ -1,6 +1,5 @@
-import type { KeyName } from '@/modules/identity/keys'
 import { Skel } from '@/ui/Skeleton'
-import { ROOMS } from '../roomList'
+import { ROOMS, type RoomKey } from '../roomList'
 import { RoomHead } from '../rooms/RoomHead'
 import styles from './counter.module.css'
 
@@ -9,7 +8,7 @@ import styles from './counter.module.css'
  * its name) is drawn at once, exactly where the page will draw it; the body's outline (the site's
  * own skeleton) only fades in if the page takes a moment, so a quick page never flashes an empty box.
  */
-export function PageLoading({ section, body = 'cards' }: { section: KeyName; body?: 'cards' | 'rows' }) {
+export function PageLoading({ section, body = 'cards' }: { section: RoomKey; body?: 'cards' | 'rows' }) {
   const room = ROOMS.find((r) => r.key === section)
   return (
     <div role="status">

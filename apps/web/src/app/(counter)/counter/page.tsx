@@ -13,6 +13,7 @@ import { requireStaff } from '@/modules/counter/session'
 import { InstallApp } from '@/ui/InstallApp'
 import { Pending } from '@/ui/Pending'
 import { onHover } from '@/modules/counter/components/now'
+import { LocationPermission } from '@/modules/counter/rooms/shifts/LocationPermission'
 
 export const metadata: Metadata = { title: 'خانه' }
 export const dynamic = 'force-dynamic'
@@ -93,6 +94,9 @@ export default async function TodayPage() {
           )}
         </div>
       </section>
+
+      {/* an installed counter that never asked for location asks here, so «ورود و خروج» works when it is needed */}
+      {doors.some((d) => d.key === 'attendance') && <LocationPermission variant="home" />}
 
       {/* what the manager left for this person: ticked or read right here */}
       <ForYou items={forMe} meId={staff.id} meName={staff.name} serverNow={Date.now()} />

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 const room = '/counter/shifts'
+const clock = '/counter/attendance'
 const modal = (page: Page) => page.getByRole('dialog')
 
 async function login(page: Page, user: string) {
@@ -48,7 +49,7 @@ test('audit: keyboard, overflow and accessibility throughout the manager workspa
   await page.keyboard.press('Escape')
   await expect(modal(page)).toHaveCount(0)
   for (const [section, label] of [['report', 'Monthly individual report'], ['team', 'Team report'], ['queue', 'Attendance queue']]) {
-    await page.goto(room + '?view=month&section=' + section)
+    await page.goto(clock + '?view=month&section=' + section)
     await expect(page.getByRole('navigation', { name: 'بخش‌های کارکرد ماه' })).toBeVisible()
     await check(page, label)
   }
@@ -58,14 +59,10 @@ test('audit: keyboard, overflow and accessibility throughout the manager workspa
   await check(page, 'Work expectation editor')
 })
 
-test('audit: cashier and colleague permissions, mobile flow and accessibility', async ({ page }) => {
-  await login(page, 'shift-register')
-  await page.goto(room + '/cashier')
-  await expect(page.getByRole('region', { name: 'نمایشگر صندوق' })).toBeVisible()
-  await check(page, 'Cashier code')
+test('audit: colleague permissions, mobile flow and accessibility', async ({ page, context, baseURL }) => {
   await login(page, 'shift-member')
   await page.goto(room + '/cashier')
-  await expect(page).not.toHaveURL(/\/cashier$/)
+  await expect(page).toHaveURL(/\/counter\/attendance$/)
   await page.goto(room)
   await expect(page.getByRole('heading', { name: 'تقویم من' })).toBeVisible()
   await check(page, 'Colleague calendar')
@@ -78,10 +75,16 @@ test('audit: cashier and colleague permissions, mobile flow and accessibility', 
   await expect(modal(page)).toBeVisible()
   await page.getByRole('button', { name: 'پیش رو', exact: true }).press('Enter')
   await check(page, 'Upcoming shifts and unavailability')
-  await page.goto(room + '?view=clock')
+  await page.goto(room + '?view=mine')
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
+  await check(page, 'Own week')
+  await page.goto(room + '?view=mine&span=month')
+  await check(page, 'Own month')
+  await context.grantPermissions(['geolocation'], { origin: baseURL })
+  await page.goto(clock)
   await expect(page.locator('#clock-task')).toBeVisible()
   await check(page, 'Colleague clock')
-  await page.goto(room + '?view=month&section=team')
+  await page.goto(clock + '?view=month&section=team')
   await expect(page.getByRole('link', { name: 'کارکرد تیم', exact: true })).toHaveCount(0)
   await check(page, 'Colleague month report')
 })

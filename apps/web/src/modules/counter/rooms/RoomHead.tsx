@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { Pending } from '@/ui/Pending'
-import type { KeyName } from '@/modules/identity/keys'
-import { KeyChip } from '../components/KeyArt'
+import { KeyChip, type MarkName } from '../components/KeyArt'
 import { onHover } from '../components/now'
 import styles from './rooms.module.css'
 
@@ -18,7 +17,7 @@ export function RoomHead({
   children,
   compactActions = false,
 }: {
-  keyName: KeyName
+  keyName: MarkName
   title: string
   line?: React.ReactNode
   children?: React.ReactNode

@@ -13,7 +13,6 @@ import * as actions from '@/modules/counter/rooms/shifts/attendanceActions'
 import { attendancePeople, clockDay, clockState, findAttendanceReceipt, monthlyReport, outstanding, planHistory } from '@/modules/shifts/attendance/read'
 import type { EntryStatus } from '@/modules/shifts/attendance/contract'
 import { review, setFence, setPlan, stamp } from '@/modules/shifts/attendance/write'
-import { cashierCode } from '@/modules/shifts/attendance/cashierCode'
 import { instant } from '@/modules/shifts/time'
 import { up, down } from '@/migrations/20261205_000000_v41_staff_attendance'
 import { requireShiftTestDatabase } from './environment'
@@ -75,7 +74,7 @@ it('serializes each punch, ignores forged time/person, keeps only verdicts, retu
   const site = await setFence(manager, { expected: null, fence: { latitude: 0, longitude: 0, radius: 80 } })
   expect(site.revision).toBe(1)
   at('2025-03-20T20:00:00Z')
-  const input = { kind: 'in' as const, expected: null, code: cashierCode().code, position: inside, personId: planner.id, start: '2000-01-01' }
+  const input = { kind: 'in' as const, expected: null, position: inside, personId: planner.id, start: '2000-01-01' }
   const attempts = await Promise.allSettled([stamp(alice, input), stamp(alice, input)])
   expect(attempts.filter(r => r.status === 'fulfilled')).toHaveLength(1)
   const state = await clockState(alice)
@@ -83,15 +82,15 @@ it('serializes each punch, ignores forged time/person, keeps only verdicts, retu
   expect(state.site).toBeNull()
   at('2025-03-20T21:00:00Z')
   vi.mocked(actor).mockResolvedValue(alice)
-  const punch = { kind: 'out' as const, expected: state.expected, code: cashierCode().code, position: inside }
+  const punch = { kind: 'out' as const, expected: state.expected, position: inside }
   const closed = await actions.stampAttendanceAction(punch)
   expect(closed).toMatchObject({ok: true, data: {status: 'approved', revision: 2}})
   await expect(stamp(alice, punch)).rejects.toThrow()
   await expect(stamp(alice, input)).rejects.toThrow()
   await expect(stamp(alice, {kind:'in', expected:(await clockState(alice)).expected, position:null})).rejects.toThrow()
-  const next = await stamp(alice, {kind:'in', expected:(await clockState(alice)).expected, code:cashierCode().code, position:inside})
+  const next = await stamp(alice, {kind:'in', expected:(await clockState(alice)).expected, position:inside})
   at('2025-03-20T22:00:00Z')
-  await stamp(alice, {kind:'out', expected: next, code:cashierCode().code, position:inside})
+  await stamp(alice, {kind:'out', expected: next, position:inside})
   const report = await monthlyReport(alice, {jy:1404, jm:1})
   expect(report.people).toHaveLength(1)
   expect(report.people[0]).toMatchObject({id:alice.id, workedMs:5400000, pendingCount:0})
@@ -112,7 +111,7 @@ it('supports multiple shifts, missed departures, approval, stale decisions, over
   const site = (await clockState(manager)).site
   await setFence(manager,{expected:site,fence:{latitude:0,longitude:0,radius:80}})
   at('2025-03-22T01:00:00Z')
-  const first = await stamp(user,{kind:'in', expected:null, code:cashierCode().code, position:inside})
+  const first = await stamp(user,{kind:'in', expected:null, position:inside})
   expect(await clockState(user)).toMatchObject({canRestart:true,overdue:false})
   expect((await outstanding(user)).entries).toHaveLength(0)
   expect((await outstanding(user,1,'active')).entries.map(r=>r.id)).toEqual([first.id])
@@ -121,7 +120,7 @@ it('supports multiple shifts, missed departures, approval, stale decisions, over
   at('2025-03-23T01:00:00Z')
   expect((await clockState(user)).overdue).toBe(true)
   expect((await outstanding(user)).entries.map(r=>r.id)).toEqual([first.id])
-  const second = await stamp(user,{kind:'restart',expected:first,code:cashierCode().code, position:inside})
+  const second = await stamp(user,{kind:'restart',expected:first, position:inside})
   expect((await outstanding(user)).entries.map(r=>r.status)).toEqual(['pending'])
   expect((await outstanding(user,1,'active')).entries.map(r=>r.id)).toEqual([second.id])
   const missed = (await outstanding(user)).entries[0]
@@ -132,9 +131,9 @@ it('supports multiple shifts, missed departures, approval, stale decisions, over
   expect(approved.history[0]).toMatchObject({byId:manager.id, before:{status:'pending',end:null},after:{status:'approved'}})
   await expect(review(manager,{...ref(missed), decision:'void', reason:'نسخه قدیمی'})).rejects.toThrow()
   at('2025-03-23T02:00:00Z')
-  await expect(stamp(user,{kind:'out',expected:second,code:cashierCode().code,position:{...inside,accuracy:120}})).rejects.toThrow()
+  await expect(stamp(user,{kind:'out',expected:second,position:{...inside,accuracy:120}})).rejects.toThrow()
   at('2025-03-23T18:00:00Z')
-  const late = await stamp(user,{kind:'out',expected:second,code:cashierCode().code,position:inside})
+  const late = await stamp(user,{kind:'out',expected:second,position:inside})
   expect(late).toMatchObject({status:'pending',departure:'inside'})
   await expect(review(manager,{...ref(late), decision:'approve', start:'2025-03-22T05:00:00.000Z', reason:'تداخل'})).rejects.toThrow()
   const changed = await review(manager,{...ref(approved), end:'2025-03-22T04:00:00.000Z', decision:'approve', reason:'اصلاح ساعت'})
@@ -145,35 +144,29 @@ it('supports multiple shifts, missed departures, approval, stale decisions, over
   expect((await monthlyReport(user,{jy:1404,jm:1})).people[0].workedMs).toBe(0)
 })
 
-it('requires the cashier code and an accurate inside reading for each punch', async () => {
+it('needs only an accurate inside reading for each punch: no code from the counter', async () => {
   const user = await member()
   const previous = (await clockState(manager)).site
   const empty = await setFence(manager,{expected:previous, fence:null})
-  const input = { kind:'in' as const, expected:null, position:inside, code:cashierCode().code }
+  const input = { kind:'in' as const, expected:null, position:inside }
   await expect(stamp(user,input)).rejects.toThrow(/محدوده/)
   await setFence(manager,{expected:empty,fence:{latitude:0,longitude:0,radius:50}})
   for (const position of [null, {...inside,longitude:1}, {...inside,accuracy:200}])
     await expect(stamp(user,{...input, position})).rejects.toThrow()
-  await expect(stamp(user,{...input,code:''})).rejects.toThrow(/کد/)
   expect((await clockState(user)).open).toBeNull()
   const open = await stamp(user, input)
-  await expect(stamp(user,{...input,kind:'out',expected:open,code:'invalid'})).rejects.toThrow(/کد/)
   expect((await clockState(user)).open?.id).toBe(open.id)
+  const out = await stamp(user, { ...input, kind: 'out', expected: open })
+  expect(out).toMatchObject({ id: open.id, status: 'approved', departure: 'inside' })
 })
 
-it('identifies an invalid cashier code without tagging a location error or recording a punch', async () => {
+it('reports a poor location without recording a punch, and records a good one through the action', async () => {
   const user = await member()
   const previous = (await clockState(manager)).site
   await setFence(manager, { expected: previous, fence: { latitude: 0, longitude: 0, radius: 50 } })
   at('2025-03-23T07:00:00Z')
   vi.mocked(actor).mockResolvedValue(user)
-  const code = cashierCode().code
-  const wrongCode = code === '000000' ? '000001' : '000000'
-  const input = { kind: 'in' as const, expected: null, code, position: inside }
-
-  expect(await actions.stampAttendanceAction({ ...input, code: wrongCode }))
-    .toMatchObject({ ok: false, issue: 'cashier-code' })
-  expect((await clockState(user)).expected).toBeNull()
+  const input = { kind: 'in' as const, expected: null, position: inside }
 
   const poorLocation = await actions.stampAttendanceAction({ ...input, position: { ...inside, accuracy: 200 } })
   expect(poorLocation).toMatchObject({ ok: false, error: expect.stringContaining('دقت مکان') })

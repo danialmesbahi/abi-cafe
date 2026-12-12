@@ -1,5 +1,4 @@
 import { monthBalance, dayLabel } from '@/modules/counter/rooms/shifts/attendanceView'
-import { cashierDisplayDeadline } from '@/modules/counter/rooms/shifts/cashierTiming'
 import { attendanceReceiptHref, receiptFallsOnDay } from '@/modules/counter/rooms/shifts/attendanceRoute'
 import { monthsRange } from '@/lib/jalali'
 import { describe, expect, it } from 'vitest'
@@ -11,15 +10,6 @@ import type { DutyPlan, Entry } from '@/modules/shifts/attendance/contract'
 import { instant, moveDay } from '@/modules/shifts/time'
 
 const site = { latitude: 0, longitude: 0, radius: 50 }
-it('subtracts the cashier round trip from server validity even when browser clocks have a different origin', () => {
-  const expiry = Date.parse('2026-12-09T12:00:00Z')
-  const requestedAt = 50
-  const receivedAt = 1000
-  expect(cashierDisplayDeadline(requestedAt, { issuedAt: expiry - 15_000, expires: expiry }) - receivedAt)
-    .toBe(14_050)
-  expect(cashierDisplayDeadline(requestedAt, { issuedAt: expiry - 800, expires: expiry }))
-    .toBeLessThan(receivedAt)
-})
 describe('one-shot attendance location', () => {
   it('validates site and precision; only the full accuracy circle inside passes', () => {
     expect(checkedFence(null)).toBeNull()
@@ -43,7 +33,7 @@ it('targets the exact corrected receipt inside the current report when it overla
   const overnight = row(61, '2025-03-20T20:00:00Z', '2025-03-20T21:00:00Z')
   const context = new URLSearchParams({ day: '2025-03-25', calendarPerson: '8', section: 'queue' })
   const href = new URL(attendanceReceiptHref(context, overnight, '2025-03-25', { manager: true, report: window }), 'http://test.local')
-  expect(href.pathname).toBe('/counter/shifts')
+  expect(href.pathname).toBe('/counter/attendance')
   expect(Object.fromEntries(href.searchParams)).toEqual({
     view: 'month', month: '1404-1', person: '1', through: '2025-03-22', receiptDay: '2025-03-21', receiptId: '61',
     day: '2025-03-25', calendarPerson: '8',
@@ -339,5 +329,16 @@ it('measures a short single-shift receipt and unions overlapping approved minute
   ]
   expect(compareShifts(shifts, records, afterShifts)[0]).toMatchObject({
     arrivalMs:-60 * 60_000, departureMs:-60 * 60_000, coveredMs:150 * 60_000, plannedMs:240 * 60_000,
+  })
+})
+
+describe('«ورود و خروج» as its own room', () => {
+  it('sends the clock and the month to /counter/attendance and keeps the calendar in /counter/shifts', async () => {
+    const { attendanceHref, shiftWorkspaceHref } = await import('@/modules/counter/rooms/shifts/calendarContext')
+    expect(shiftWorkspaceHref(new URLSearchParams({ view: 'clock', day: '2025-03-21' }))).toBe('/counter/attendance?day=2025-03-21')
+    expect(shiftWorkspaceHref(new URLSearchParams({ view: 'month', month: '1404-1' }))).toBe('/counter/attendance?view=month&month=1404-1')
+    expect(shiftWorkspaceHref(new URLSearchParams({ view: 'mine', span: 'month' }))).toBe('/counter/shifts?view=mine&span=month')
+    expect(shiftWorkspaceHref(new URLSearchParams({ day: '2025-03-21' }))).toBe('/counter/shifts?day=2025-03-21')
+    expect(attendanceHref(new URLSearchParams())).toBe('/counter/attendance')
   })
 })

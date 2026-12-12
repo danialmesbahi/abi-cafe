@@ -1,0 +1,73 @@
+/* «برنامه من»: a pocket roster on the night wall. One page for the week, one card for the month. */
+.room { display: grid; gap: .9rem; max-inline-size: 60rem; margin: .25rem auto 5rem; color: var(--cream); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; }
+.span { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--night); border: 1px solid var(--c-edge); }
+.span a { display: inline-grid; place-items: center; min-block-size: 44px; min-inline-size: 4.2rem; border-radius: 9px; color: var(--c-label); font-weight: 800; font-size: .9rem; text-decoration: none; }
+.span a[aria-current] { background: var(--c-panel); color: var(--cream); box-shadow: inset 0 0 0 1px var(--c-line); }
+.walk { display: flex; align-items: center; gap: .35rem; flex: 1 1 16rem; min-inline-size: 0; }
+.walk h2 { margin: 0; flex: 0 1 auto; min-inline-size: 0; font: 400 clamp(1.25rem, 3.2vw, 1.6rem)/1.4 var(--font-display); text-align: center; }
+.step { display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; color: var(--cream); border: 1px solid var(--c-line); background: var(--night); }
+.step svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.step:focus-visible, .span a:focus-visible, .today:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 2px; }
+.today { display: inline-grid; place-items: center; min-block-size: 44px; padding-inline: .8rem; border-radius: 22px; color: var(--lit-sky); font-weight: 800; font-size: .86rem; text-decoration: none; border: 1px solid color-mix(in srgb, var(--lit-sky) 45%, transparent); }
+.picker { display: inline-flex; align-items: center; gap: .45rem; font-size: .86rem; color: var(--c-label); }
+.picker select { min-block-size: 44px; max-inline-size: 13rem; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-raise); color: var(--cream); font: inherit; font-weight: 750; padding-inline: .7rem; color-scheme: dark; }
+.picker[data-busy] { opacity: .7; }
+
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: .5rem; margin: 0; }
+.totals div { display: grid; gap: .1rem; padding: .6rem .75rem; border-radius: 14px; background: var(--c-item); border: 1px solid var(--c-item-edge); }
+.totals dt { color: var(--c-label); font-size: .8rem; font-weight: 750; }
+.totals dd { margin: 0; font: 400 1.6rem/1.3 var(--font-display); color: var(--lit-sky); }
+.totals [data-tone=absence] dd { color: var(--lit-saffron); }
+
+/* the week: seven lines of one page */
+.week { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 18px; overflow: hidden; border: 1px solid var(--c-item-edge); background: var(--c-item); }
+.dayRow + .dayRow { border-block-start: 1px solid var(--c-hair); }
+.dayLink { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; min-block-size: 64px; padding: .7rem .95rem; color: inherit; text-decoration: none; }
+.dayLink:hover { background: var(--night-up, rgb(255 255 255 / .03)); }
+.dayLink:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: -2px; }
+.dayRow[data-today] .dayLink { background: color-mix(in srgb, var(--lit-sky) 9%, transparent); border-inline-start: 3px solid var(--lit-sky); padding-inline-start: calc(.95rem - 3px); }
+.dayName { display: grid; gap: .05rem; }
+.dayName b { font-weight: 800; font-size: .95rem; }
+.dayName small { color: var(--c-label); font-size: .8rem; }
+.dayBody { display: grid; gap: .4rem; min-inline-size: 0; }
+.tide { position: relative; display: block; block-size: 8px; border-radius: 4px; background: var(--night); box-shadow: inset 0 0 0 1px var(--c-hair); overflow: hidden; }
+.tick { position: absolute; inset-block: 0; inline-size: 1px; background: var(--c-hair); }
+.block { position: absolute; inset-block: 0; border-radius: 4px; background: var(--lit-sky); }
+.block[data-kind=absence] { background: repeating-linear-gradient(-45deg, var(--lit-saffron) 0 3px, transparent 3px 6px); }
+.pieces { display: flex; flex-wrap: wrap; gap: .3rem .5rem; }
+.piece { display: inline-flex; align-items: baseline; gap: .35rem; font-weight: 800; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.piece em { font-style: normal; color: var(--lit-saffron); font-size: .8rem; }
+.piece small { color: var(--c-label); font-weight: 650; font-size: .76rem; }
+.piece[data-kind=absence] bdi { color: var(--c-text-2); }
+.rest { color: var(--c-label); font-size: .86rem; }
+.dayRow[data-rest] .dayName b { color: var(--c-text-2); }
+.dayTotal { color: var(--c-label); font-size: .8rem; font-weight: 750; white-space: nowrap; }
+
+/* the month: one card */
+.month { display: grid; gap: .5rem; padding: .75rem; border-radius: 18px; background: var(--c-item); border: 1px solid var(--c-item-edge); }
+.monthHead, .monthGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.monthHead span { text-align: center; color: var(--c-label); font-size: .8rem; font-weight: 800; }
+.monthGrid { list-style: none; margin: 0; padding: 0; }
+.cell a { display: grid; align-content: start; gap: 3px; min-block-size: 4.4rem; padding: 5px 4px; border-radius: 10px; background: var(--night); box-shadow: inset 0 0 0 1px var(--c-hair); color: inherit; text-decoration: none; }
+.cell a:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 1px; }
+.cell[data-work] a { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lit-sky) 40%, transparent); }
+.cell[data-today] a { box-shadow: inset 0 0 0 2px var(--lit-sky); }
+.num { font-weight: 800; font-size: .86rem; color: var(--c-text-2); }
+.cell[data-work] .num, .cell[data-today] .num { color: var(--cream); }
+.chip { display: block; border-radius: 6px; padding: 1px 3px; background: color-mix(in srgb, var(--lit-sky) 22%, transparent); color: var(--cream); font-size: .72rem; font-weight: 800; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.chip[data-kind=absence] { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--lit-saffron) 30%, transparent) 0 3px, transparent 3px 6px); color: var(--lit-saffron); }
+.more { font-size: .7rem; color: var(--c-label); text-align: center; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .2rem 0 0; color: var(--c-label); font-size: .8rem; }
+.legend [data-kind]::before { content: ''; display: inline-block; inline-size: .8rem; block-size: .55rem; margin-inline-end: .3rem; border-radius: 3px; background: var(--lit-sky); vertical-align: middle; }
+.legend [data-kind=absence]::before { background: repeating-linear-gradient(-45deg, var(--lit-saffron) 0 2px, transparent 2px 4px); }
+
+@media (max-width: 560px) {
+  .dayLink { grid-template-columns: 5.2rem minmax(0, 1fr); }
+  .dayTotal { grid-column: 2; }
+  .walk { order: 3; flex-basis: 100%; justify-content: space-between; }
+  .cell a { min-block-size: 3.9rem; padding: 4px 2px; }
+  .chip { font-size: .66rem; padding-inline: 1px; }
+}
+@media (prefers-reduced-motion: no-preference) { .dayLink, .cell a { transition: background-color .15s ease; } }

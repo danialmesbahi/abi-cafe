@@ -238,7 +238,6 @@ export interface User {
         | 'games'
         | 'reports'
         | 'settings'
-        | 'clock-code'
         | 'shifts'
         | 'tasks'
         | 'staff'

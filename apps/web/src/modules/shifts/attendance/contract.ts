@@ -19,7 +19,6 @@ export type ClockInput = {
   kind: 'in' | 'out' | 'restart'
   /** Last record shown by the clock, or null for the first arrival. Never synthesize this. */
   expected: Revision | null
-  code?: string
   position: PositionSample
 }
 export type ReviewInput = Revision & {
@@ -39,4 +38,4 @@ export type MonthInput = {
 }
 /** Inclusive Gregorian Tehran dates for opening the queue from a personal report. */
 export type AttendanceQueueScope = { personId: number; from: string; through: string }
-export type AttendanceResult<T> = { ok: true; data: T } | { ok: false; error: string; issue?: 'cashier-code' }
+export type AttendanceResult<T> = { ok: true; data: T } | { ok: false; error: string }

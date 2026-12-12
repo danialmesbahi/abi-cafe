@@ -12,7 +12,7 @@ const payload = await getPayload({ config })
 try {
   for (const [username, name, keys] of [
     ['shift-planner', 'برنامه‌ریز آزمایشی', ['shifts']], ['shift-member', 'همکار آزمایشی', []],
-    ['shift-keeper', 'مدیر آزمایشی', KEY_NAMES], ['shift-register', 'صندوق آزمایشی', ['clock-code']],
+    ['shift-keeper', 'مدیر آزمایشی', KEY_NAMES], ['shift-register', 'صندوق آزمایشی', []],
     ['shift-handoff', 'همکار گردش شیفت', []],
   ] as const) {
     const existing = await payload.find({ collection: 'users', limit: 1, where: {username: {equals: username}} })

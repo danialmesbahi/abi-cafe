@@ -176,12 +176,12 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
                     <Link key={r.key} href={r.href} className={styles.railItem} aria-current={here(path, r.href) ? 'page' : undefined} {...tipProps(r.short)} {...onHover}>
                       <span className={styles.railMark}>
                         <KeyChip name={r.key} className={styles.railBow} />
-                        {badges[r.key] ? <i className={styles.railDot} aria-hidden="true" /> : null}
+                        {(badges as Partial<Record<string, number>>)[r.key] ? <i className={styles.railDot} aria-hidden="true" /> : null}
                       </span>
                       <span className={styles.railName}>{r.short}</span>
-                      {badges[r.key] ? (
+                      {(badges as Partial<Record<string, number>>)[r.key] ? (
                         <span className={styles.badge}>
-                          {toFaDigits(badges[r.key]!)}
+                          {toFaDigits((badges as Partial<Record<string, number>>)[r.key]!)}
                           <span className="sr-only"> منتظر</span>
                         </span>
                       ) : null}
@@ -277,7 +277,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
   }
 
   const tiles: { key: string; short: string; href: string; ring: string }[] = [{ key: 'doors', short: 'خانه', href: '/counter', ring: '' }, ...rooms]
-  const inlineSections = path === '/counter/shifts'
+  const inlineSections = path === '/counter/shifts' || path === '/counter/attendance'
   const sectionsKey = (
     <button type="button" className={styles.quick} data-inline={inlineSections || undefined}
       data-away={(!inlineSections && away && !open) || undefined}

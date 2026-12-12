@@ -46,3 +46,41 @@ export async function onePosition(): Promise<PositionResult> {
     }
   })
 }
+
+/**
+ * The phone's answer about location for this site. «unknown» is a browser without the Permissions
+ * API (older iPhones): the only way to learn is to ask.
+ */
+export type GeoPermission = 'granted' | 'prompt' | 'denied' | 'unknown'
+
+export async function readGeoPermission(): Promise<{ state: GeoPermission; status?: PermissionStatus }> {
+  try {
+    if (!navigator.permissions?.query) return { state: 'unknown' }
+    const status = await navigator.permissions.query({ name: 'geolocation' as PermissionName })
+    return { state: status.state as GeoPermission, status }
+  } catch {
+    return { state: 'unknown' }
+  }
+}
+
+/** Where to turn location back on once the phone has said no (a browser cannot ask again by itself). */
+export function deniedSteps(): string[] {
+  const ua = navigator.userAgent
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const installed = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+  if (ios) return [
+    'تنظیمات گوشی را باز کن و به «حریم خصوصی و امنیت» برو.',
+    '«خدمات مکان» را روشن کن و «وب‌سایت‌های Safari» را روی «هنگام استفاده» بگذار.',
+    installed ? 'پیشخوان را کامل ببند و دوباره باز کن.' : 'در Safari روی «aA» بزن، «تنظیمات وب‌سایت» و بعد «مکان» را «اجازه» بده.',
+  ]
+  if (installed) return [
+    'انگشتت را روی آیکن پیشخوان در صفحه گوشی نگه دار و «اطلاعات برنامه» را بزن.',
+    'در «مجوزها»، «مکان» را روی «فقط هنگام استفاده» بگذار.',
+    'پیشخوان را ببند و دوباره باز کن.',
+  ]
+  return [
+    'روی نماد کنار نشانی صفحه (قفل یا تنظیمات) بزن.',
+    '«مکان» یا «اجازه‌ها» را باز کن و «اجازه» بده.',
+    'صفحه را دوباره بارگذاری کن.',
+  ]
+}

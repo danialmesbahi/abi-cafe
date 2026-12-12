@@ -1,5 +1,6 @@
 import * as migration_20261212_160000_v47_task_priority from './20261212_160000_v47_task_priority';
 import * as migration_20261212_230000_v48_hold_points_key from './20261212_230000_v48_hold_points_key';
+import * as migration_20261212_231000_v49_points_key_again from './20261212_231000_v49_points_key_again';
 import * as migration_20261212_150000_v46_open_clock from './20261212_150000_v46_open_clock';
 import * as migration_20261208_102112_v45_absence_series from './20261208_102112_v45_absence_series';
 import * as migration_20261208_001826_v44_shift_series from './20261208_001826_v44_shift_series';
@@ -302,4 +303,5 @@ export const migrations = [
   { up: migration_20261212_150000_v46_open_clock.up, down: migration_20261212_150000_v46_open_clock.down, name: '20261212_150000_v46_open_clock' },
   { up: migration_20261212_160000_v47_task_priority.up, down: migration_20261212_160000_v47_task_priority.down, name: '20261212_160000_v47_task_priority' },
   { up: migration_20261212_230000_v48_hold_points_key.up, down: migration_20261212_230000_v48_hold_points_key.down, name: '20261212_230000_v48_hold_points_key' },
+  { up: migration_20261212_231000_v49_points_key_again.up, down: migration_20261212_231000_v49_points_key_again.down, name: '20261212_231000_v49_points_key_again' },
 ];

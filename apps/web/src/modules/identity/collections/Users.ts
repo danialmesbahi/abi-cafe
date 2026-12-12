@@ -2,6 +2,7 @@ import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeDeleteH
 import { allow, allowField, isStaff } from '../access'
 import { holds, KEYS, LEGACY_ROLE_KEYS, TAG_INKS, type KeyHolder } from '../keys'
 import { auditHooks } from './AuditLog'
+import { TASK_SHIFTS } from '@/modules/team/limits'
 import { SECURE_COOKIES } from '@/lib/site'
 
 type Person = KeyHolder & { id: number | string; name?: string | null }
@@ -48,7 +49,7 @@ const guardDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
 /** A person may edit their own name; everything about access belongs to the key keeper. */
 const selfOrKeeper: FieldAccess = ({ req, doc }) => holds(req.user, 'staff') || (Boolean(req.user) && String(req.user?.id) === String((doc as { id?: unknown })?.id))
 
-const audit = auditHooks('users', { fields: ['name', 'title', 'keys', 'active'], label: (doc) => String(doc.name ?? doc.username ?? doc.id) })
+const audit = auditHooks('users', { fields: ['name', 'title', 'taskShifts', 'keys', 'active'], label: (doc) => String(doc.name ?? doc.username ?? doc.id) })
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -103,6 +104,14 @@ export const Users: CollectionConfig = {
       maxLength: 60,
       label: { fa: 'عنوان روی برچسب', en: 'Title' },
       admin: { description: { fa: 'مثلاً «باریستای شیفت صبح»', en: 'e.g. morning barista' } },
+      access: { create: allowField('staff'), update: allowField('staff') },
+    },
+    {
+      name: 'taskShifts',
+      type: 'select',
+      hasMany: true,
+      label: { fa: 'شیفت‌های کاری', en: 'Task shifts' },
+      options: TASK_SHIFTS.map((value) => ({ value, label: { fa: { morning: 'صبح', evening: 'عصر', night: 'شب' }[value], en: value } })),
       access: { create: allowField('staff'), update: allowField('staff') },
     },
     {

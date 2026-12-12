@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 # Cafe Abi web platform: production image (Next.js standalone + Payload).
 #
 # The build statically renders the menu, homepage and journal, so it needs to reach

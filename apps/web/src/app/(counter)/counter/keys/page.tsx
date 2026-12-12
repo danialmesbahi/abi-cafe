@@ -5,8 +5,10 @@ import { keysOf } from '@/modules/identity/keys'
 import { offKeys } from '@/modules/engine/state'
 import { KeyBoard, type PersonVM } from '@/modules/counter/components/KeyBoard'
 import { Shell } from '@/modules/counter/components/Shell'
+import { StaffTaskShiftsTrigger } from '@/modules/counter/components/StaffTaskShifts'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
 import { onThisSite, requireStaff } from '@/modules/counter/session'
+import { isTaskShift } from '@/modules/team/limits'
 
 export const metadata: Metadata = { title: 'کارکنان و دسترسی‌ها' }
 export const dynamic = 'force-dynamic'
@@ -26,6 +28,7 @@ export default async function KeysPage() {
     name: u.name,
     username: u.username ?? null,
     title: u.title ?? null,
+    shifts: Array.isArray(u.taskShifts) ? u.taskShifts.filter(isTaskShift) : [],
     tagInk: u.tagInk ?? 'sky',
     keys: [...keysOf({ ...u, active: true })],
     active: u.active !== false,
@@ -35,11 +38,14 @@ export default async function KeysPage() {
   }))
   const h = await headers()
   const origin = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}`
-  const onBoard = people.filter((p) => p.active).length
+  const workingPeople = people.filter((p) => p.active)
+  const onBoard = workingPeople.length
 
   return (
     <Shell staff={staff}>
-      <RoomHead keyName="staff" title="کارکنان و دسترسی‌ها" line={`${onBoard.toLocaleString('fa-IR')} نفر در کافه. روی هر کس بزن تا دسترسی‌هایش را ببینی و عوض کنی.`} />
+      <RoomHead keyName="staff" title="کارکنان و دسترسی‌ها" line={`${onBoard.toLocaleString('fa-IR')} نفر در کافه. روی هر کس بزن تا دسترسی‌ها و شیفتش را ببینی و عوض کنی.`}>
+        <StaffTaskShiftsTrigger people={workingPeople} />
+      </RoomHead>
       <KeyBoard people={people} loginUrl={`${origin}/counter/login`} hidden={[...offKeys()]} />
     </Shell>
   )

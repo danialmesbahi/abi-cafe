@@ -219,6 +219,7 @@ export interface User {
    * e.g. morning barista
    */
   title?: string | null;
+  taskShifts?: ('morning' | 'evening' | 'night')[] | null;
   keys?:
     | (
         | 'today'
@@ -322,6 +323,8 @@ export interface AuditLog {
 export interface StaffNote {
   id: number;
   kind: 'task' | 'note';
+  mode: 'individual' | 'race';
+  points: number;
   text: string;
   detail?: string | null;
   everyone?: boolean | null;
@@ -343,6 +346,8 @@ export interface StaffNoteMark {
   day: string;
   seenAt?: string | null;
   doneAt?: string | null;
+  awardedPoints?: number | null;
+  raceSlot?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1539,6 +1544,7 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   title?: T;
+  taskShifts?: T;
   keys?: T;
   photo?: T;
   tagInk?: T;
@@ -1618,6 +1624,8 @@ export interface AuditLogSelect<T extends boolean = true> {
  */
 export interface StaffNotesSelect<T extends boolean = true> {
   kind?: T;
+  mode?: T;
+  points?: T;
   text?: T;
   detail?: T;
   everyone?: T;
@@ -1638,6 +1646,8 @@ export interface StaffNoteMarksSelect<T extends boolean = true> {
   day?: T;
   seenAt?: T;
   doneAt?: T;
+  awardedPoints?: T;
+  raceSlot?: T;
   updatedAt?: T;
   createdAt?: T;
 }

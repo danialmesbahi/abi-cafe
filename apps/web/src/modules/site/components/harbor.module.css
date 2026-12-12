@@ -93,7 +93,7 @@
     0 0 0 16px rgb(247 178 103 / 0.3),
     0 0 80px 30px rgb(247 178 103 / 0.45);
 }
-/* at night the orb is a real crescent: the lit sliver with worn seas and
+/* at night the orb is a real crescent, as over «آبی روی گوشی»: the lit sliver with worn seas and
    craters, a soft terminator, the dark of the disc only just there in earthshine, a cream glow */
 .hero[data-daypart='night'] .orb {
   --crater: color-mix(in oklab, var(--cream) 84%, var(--abi-950));
@@ -362,7 +362,7 @@
 /* the hero keys (src/ui/HeroLinks) in the night's colours: cream on the dark sky */
 .hero[data-daypart='night'] .primary {
   --face: var(--cream);
-  --base: var(--cream-edge);
+  --base: #b9a678;
   --fg: var(--abi-900);
 }
 /* a lit navy key with a cream rim: solid, so the sky never shows through it */
@@ -458,7 +458,7 @@
   background: radial-gradient(ellipse 30% 22% at 12% 6%, rgb(247 178 103 / 0.55), transparent 70%);
 }
 .hero[data-daypart='night'] .glint {
-  background: radial-gradient(ellipse 18% 30% at 14% 8%, rgb(234 241 249 / 0.3), transparent 70%);
+  background: radial-gradient(ellipse 18% 30% at 14% 8%, rgb(244 229 191 / 0.3), transparent 70%);
 }
 
 .front {
@@ -685,7 +685,7 @@
   box-shadow:
     0 0 0 2px var(--abi-900),
     inset 0 0 0 1.5px var(--abi-900);
-  color: var(--cream-soft);
+  color: #f4f1e8;
   font-size: clamp(0.62rem, calc(var(--img-h) * 0.024), 1rem);
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
@@ -773,12 +773,4 @@
     0 0 0 2px var(--abi-900),
     inset 0 0 0 1.5px var(--abi-900),
     0 0 28px -2px rgb(255 214 120 / 0.4);
-}
-/* «شب»: the harbour is a painting and keeps its own hour in the dark theme too, so its keys
-   stay as they are drawn by day (the night has its own, above) */
-:global(:root[data-mode='dark']) .hero:not([data-daypart='night']) .secondary {
-  --face: var(--cream-soft);
-  --base: var(--abi-900);
-  --fg: var(--abi-900);
-  --ring: var(--abi-900);
 }

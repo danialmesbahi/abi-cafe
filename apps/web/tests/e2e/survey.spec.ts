@@ -83,32 +83,33 @@ test('closed survey shows a calm closed state', async ({ page }) => {
   await admin.patch(`/api/surveys/${surveyId}`, { data: { status: 'open' } })
 })
 
-test('the home page asks the first question and the survey carries on from the second', async ({ page }) => {
+test('the survey tile on the home page answers the first question and the survey carries on from the second', async ({ page }) => {
   await page.goto('/')
   // the survey «صفحه اول» chose, else the newest open one
   const keys = page.locator('[data-slot=visit]').getByRole('radio')
   test.skip(!(await keys.count()), 'no survey with a one-tap first question on the home page')
   const first = keys.first()
-  const label = (await first.innerText()).trim().split('\n')[0]
+  const label = (await first.innerText()).trim()
   await first.click()
-  // the guest's answer is now the chosen one; the rest is one key away
-  await expect(first).toHaveAttribute('aria-checked', 'true')
-  await page.locator('[data-slot=visit]').getByRole('link', { name: /پرسش دیگر|فرستادن/ }).click()
   await expect(page).toHaveURL(/\/surveys\/[^/]+$/)
   // straight on the second question, no intro
-  await expect(page.getByRole('list', { name: /^پرسش ۲ از/ })).toBeVisible()
+  await expect(page.getByText(/^۲ \//)).toBeVisible()
   await page.getByRole('button', { name: 'قبلی' }).click()
   await expect(page.getByRole('radio', { name: label })).toHaveAttribute('aria-checked', 'true')
 })
 
-test('«به آبی بگو» lists the other ways, each leading somewhere real', async ({ page }) => {
+test('«به آبی بگو» has a tile for each way, each leading somewhere real', async ({ page }) => {
   await page.goto('/')
-  const ways = page.locator('[data-slot=visit]').getByRole('navigation', { name: /راه‌های/ })
-  test.skip(!(await ways.count()), 'no other way to tell the café anything is on')
-  const links = ways.getByRole('link')
-  expect(await links.count()).toBeGreaterThan(0)
-  const record = ways.getByRole('link', { name: /با صدای خودت بگو/ })
+  const table = page.locator('[data-slot=visit]')
+  const tiles = table.locator('li[data-way]')
+  test.skip(!(await tiles.count()), 'no way to tell the café anything is on')
+  // every tile has a heading and something to press
+  for (const tile of await tiles.all()) {
+    await expect(tile.getByRole('heading')).toBeVisible()
+    expect(await tile.locator('a, button').count()).toBeGreaterThan(0)
+  }
+  const record = table.getByRole('link', { name: 'گوشی را بردار' })
   if (await record.count()) await expect(record).toHaveAttribute('href', '/voices/record')
   // reviews go to Google Maps
-  await expect(ways.getByRole('link', { name: /گوگل مپ/ })).toHaveAttribute('href', /google\.|goo\.gl|g\.page/)
+  await expect(table.getByRole('link', { name: 'نوشتن نظر در گوگل مپ' })).toHaveAttribute('href', /google\.|goo\.gl|g\.page/)
 })

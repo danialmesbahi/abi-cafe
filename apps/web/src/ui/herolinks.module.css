@@ -25,12 +25,6 @@
   --fg: var(--abi-900);
   --ring: var(--abi-900);
 }
-:global(:root[data-mode='dark']) .line {
-  --face: var(--abi-950);
-  --base: var(--abi-800);
-  --fg: var(--cream);
-  --ring: var(--ink-line);
-}
 .base {
   position: absolute;
   inset: var(--depth) 0 0;
@@ -132,7 +126,7 @@
   stroke-linejoin: round;
 }
 .dial {
-  fill: var(--cream);
+  fill: #f4e5bf;
   stroke: var(--fg);
   stroke-width: 1;
 }

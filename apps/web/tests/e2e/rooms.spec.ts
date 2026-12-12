@@ -26,7 +26,6 @@ const ROOMS: [string, string][] = [
   ['/counter/music', 'گرامافون'],
   ['/counter/home', 'صفحه اول'],
   ['/counter/tables', 'میزها و QR'],
-  ['/counter/points', 'امتیاز'],
   ['/counter/reports', 'آمار'],
   ['/counter/settings', 'تنظیمات کافه'],
   ['/counter/tasks', 'کارها و یادداشت‌ها'],

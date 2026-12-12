@@ -100,14 +100,14 @@
   align-items: center;
   gap: 3.5cqi;
   padding-inline: 2cqi 7cqi;
-  color: var(--fg);
+  color: var(--ink);
 }
 .photo {
   flex: none;
   width: 23cqi;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 0.8cqi solid var(--ink-line);
+  border: 0.8cqi solid var(--ink);
   border-radius: 1.4cqi;
   background: #1b2563;
   position: relative;
@@ -163,9 +163,4 @@
   flex: 1;
   height: 70%;
   background: repeating-linear-gradient(180deg, transparent 0 calc(33% - 1px), rgb(27 37 99 / 0.28) calc(33% - 1px) 33%);
-}
-
-/* the phone's red as words on the night: the same warm note the seasonal cards use */
-:global(:root[data-mode='dark']) .name {
-  color: #ffb0a2;
 }

@@ -7,7 +7,6 @@ import { TABLE_NAME_MAX, type TableState } from '@/modules/tables/limits'
 import keys from '../../components/counter.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { CallDutySheet } from './CallDutySheet'
 import { blockTableAction, createTableAction, pauseTableAction, renameTableAction } from './actions'
 import type { Table, TablesBoard } from './data'
 import styles from './tables.module.css'
@@ -46,7 +45,6 @@ export function TableRoom({ board }: { board: TablesBoard }) {
   const [name, setName] = useState('')
   const [making, setMaking] = useState(false)
   const [printing, setPrinting] = useState<number[] | null>(null)
-  const [duties, setDuties] = useState(false)
   const [, start] = useTransition()
   const nameRef = useRef<HTMLInputElement>(null)
   const toast = useToast()
@@ -105,7 +103,6 @@ export function TableRoom({ board }: { board: TablesBoard }) {
 
   return (
     <>
-      <CallDutySheet open={duties} onClose={() => setDuties(false)} duties={board.duties} people={board.people} />
       <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
         <aside className={styles.side} aria-label="فهرست میزها">
           <form className={styles.maker} onSubmit={create}>
@@ -133,10 +130,6 @@ export function TableRoom({ board }: { board: TablesBoard }) {
               </button>
             ))}
           </div>
-
-          <button type="button" className={styles.dutyKey} onClick={() => setDuties(true)}>
-            زنگ میزها: کی جواب می‌دهد؟
-          </button>
 
           <div className={styles.listPanel}>
             {shown.length ? (

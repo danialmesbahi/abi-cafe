@@ -15,7 +15,7 @@
   color: var(--fg-soft);
 }
 .crumbs a {
-  color: var(--fg-cobalt);
+  color: var(--abi-700);
   text-decoration: none;
 }
 .crumbs a:hover {
@@ -24,7 +24,7 @@
 .title {
   margin-block: var(--s2) var(--s1);
   font-size: var(--step-5);
-  color: var(--fg);
+  color: var(--abi-900);
 }
 .lede {
   max-width: 36rem;
@@ -36,7 +36,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  background: color-mix(in oklab, var(--paper) 92%, transparent);
   backdrop-filter: blur(8px);
   border-block-end: 1px solid var(--rule);
 }
@@ -58,7 +58,7 @@
   padding: 0.2rem 1.1rem;
   border-radius: var(--r-pill);
   border: 1.5px solid var(--rule-strong);
-  background: var(--bg-raised);
+  background: #fff;
   font-weight: 800;
   font-size: var(--step--1);
   text-decoration: none;
@@ -71,7 +71,7 @@
 }
 .chip[aria-current='page'] {
   background: var(--abi-900);
-  border-color: var(--ink-line);
+  border-color: var(--abi-900);
   color: #fff;
 }
 
@@ -116,6 +116,6 @@
 }
 .pageNum[aria-current='page'] {
   background: var(--abi-900);
-  border-color: var(--ink-line);
+  border-color: var(--abi-900);
   color: #fff;
 }

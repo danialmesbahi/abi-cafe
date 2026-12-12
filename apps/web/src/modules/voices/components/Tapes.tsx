@@ -158,6 +158,7 @@ export function Tapes({ voices }: { voices: PublicVoice[] }) {
           <p className={styles.lede}>صدای مهمان‌های آبی: خاطره، نامه، قصه، یک حس.</p>
         </div>
         <Link href="/voices/record" className={`btn btn--clay ${styles.recKey}`}>
+          <span className={styles.recDot} aria-hidden="true" />
           نوار خودت را پر کن
         </Link>
       </header>

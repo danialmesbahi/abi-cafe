@@ -4,8 +4,7 @@ import QRCode from 'qrcode'
 import { getPayloadClient } from '@/lib/payload'
 import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
-import { callDuties } from '@/modules/tables/calls'
-import type { CallReason, TableState } from '@/modules/tables/limits'
+import type { TableState } from '@/modules/tables/limits'
 import type { Staff } from '../../session'
 
 type Row = Record<string, unknown>
@@ -33,9 +32,6 @@ export interface TablesBoard {
   /** the address printed cards lead to; a local run's cards would not work outside this network */
   site: string
   local: boolean
-  /** who answers each reason guests can call for, and everyone who could */
-  duties: Record<CallReason, number[]>
-  people: { id: number; name: string }[]
 }
 
 export const tableUrl = (code: string) => `${SITE_URL}/m/${code}`
@@ -91,9 +87,5 @@ export async function getTables(staff: Staff): Promise<TablesBoard> {
       } satisfies Table
     }),
   )
-  const [duties, people] = await Promise.all([
-    callDuties(),
-    payload.find({ collection: 'users', where: { active: { not_equals: false } }, sort: 'name', limit: 200, pagination: false, depth: 0, overrideAccess: true, select: { name: true } }),
-  ])
-  return { duties, people: people.docs.map((u) => ({ id: u.id as number, name: String(u.name ?? '') })), tables, site: SITE_URL.replace(/^https?:\/\//, ''), local: /localhost|127\.0\.0\.1|^http:\/\/(10|192\.168)\./.test(SITE_URL) }
+  return { tables, site: SITE_URL.replace(/^https?:\/\//, ''), local: /localhost|127\.0\.0\.1|^http:\/\/(10|192\.168)\./.test(SITE_URL) }
 }

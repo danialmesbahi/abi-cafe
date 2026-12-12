@@ -40,9 +40,9 @@ const WAVE = (() => {
 const TONE: Record<RecordVM['tone'], { label: string; ink: string }> = {
   sky: { label: '#6fa5d4', ink: '#1b2563' },
   cream: { label: '#f4e5bf', ink: '#1b2563' },
-  navy: { label: '#1b2563', ink: '#eaf1f9' },
+  navy: { label: '#1b2563', ink: '#f4e5bf' },
   red: { label: '#d8412f', ink: '#fbf9f4' },
-  palm: { label: '#4c6b58', ink: '#eaf1f9' },
+  palm: { label: '#4c6b58', ink: '#f4e5bf' },
   sand: { label: '#efe7d6', ink: '#1b2563' },
 }
 

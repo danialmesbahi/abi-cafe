@@ -15,7 +15,7 @@
   border: 0;
   border-radius: 14px;
   background: none;
-  color: rgb(234 241 249 / 0.78);
+  color: rgb(251 243 220 / 0.78);
   font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -105,8 +105,8 @@
 }
 /* «follow»: what it gives now, with a dotted rim to say it is not a dress of its own */
 .opt[data-follow] .card {
-  box-shadow: inset 0 0 0 1px var(--c-line-strong), 0 0 0 1.5px rgb(234 241 249 / 0.35);
-  outline: 1.5px dashed rgb(234 241 249 / 0.45);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong), 0 0 0 1.5px rgb(251 243 220 / 0.35);
+  outline: 1.5px dashed rgb(251 243 220 / 0.45);
   outline-offset: 3px;
 }
 .opt[data-follow][aria-checked='true'] .card {

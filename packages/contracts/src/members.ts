@@ -14,32 +14,6 @@ export const OTP_PER_DAY = 5
 /** A card stays signed in on a phone this long after its last visit. */
 export const MEMBER_SESSION_DAYS = 180
 
-/**
- * The faces a guest can choose for their card: the café's own cast (`/brand/avatars/<slug>.svg`),
- * besides a photo of their own. Each has three drawings: at rest, breathing and blinking (`-idle`),
- * and with its own move every few seconds (`-full`).
- */
-export const CHARACTERS = [
-  { slug: 'humpback', label: 'نهنگ' },
-  { slug: 'whale-shark', label: 'کوسه نهنگی' },
-  { slug: 'fish', label: 'ماهی' },
-  { slug: 'gull', label: 'مرغ دریایی' },
-  { slug: 'crab', label: 'خرچنگ' },
-  { slug: 'turtle', label: 'لاک‌پشت' },
-  { slug: 'diver', label: 'غواص' },
-  { slug: 'sailor', label: 'ملوان' },
-  { slug: 'hermit', label: 'فنجان‌نشین' },
-  { slug: 'cat', label: 'گربه' },
-  { slug: 'phone', label: 'تلفن قرمز' },
-  { slug: 'palm', label: 'نخل' },
-] as const
-export type CharacterSlug = (typeof CHARACTERS)[number]['slug']
-export const DEFAULT_CHARACTER: CharacterSlug = 'humpback'
-export const isCharacter = (a: unknown): a is CharacterSlug => CHARACTERS.some((c) => c.slug === a)
-/** Anything else, such as a drink chosen before the cast existed, shows the default character. */
-export const faceOf = (slug: unknown): CharacterSlug => (isCharacter(slug) ? slug : DEFAULT_CHARACTER)
-export const characterSrc = (slug: unknown, motion: 'rest' | 'idle' | 'full' = 'rest') => `/brand/avatars/${faceOf(slug)}${motion === 'rest' ? '' : `-${motion}`}.svg`
-
 /** The face on a card: the browser crops it square and shrinks it before upload. */
 export const MEMBER_PHOTO = { maxBytes: 4 * 1024 * 1024, side: 640 } as const
 
@@ -65,31 +39,6 @@ export const localMobile = (m: string) => `0${m}`
 /** `912…` → `۰۹۱۲ ••• ۴۵۶۷`-shaped (Latin digits here; the UI turns them Persian). */
 export const maskMobile = (m: string) => `0${m.slice(0, 3)} ••• ${m.slice(-4)}`
 
-/** The code the cashier reads off a card: eight digits that stay with it, so it can be printed on the card's back. */
-export const CARD_CODE_LENGTH = 8
-
-/**
- * What the QR holds: the site's sign-in page, with the code after `#` (a fragment never reaches a
- * server or a log), so a phone that scans a card opens the café, not a string of digits. No phone, no name.
- */
-export const cardQrPayload = (site: string, code: string) => `${site}/me#c=${code}`
-
-/** Typed digits (Persian or Latin, spaced or not) or a scanned QR in, the card's Latin digits out (or null). */
-export function normalizeCardCode(raw: string): string | null {
-  const text = latinDigits(raw)
-  const scanned = new RegExp(`#c=(\\d{${CARD_CODE_LENGTH}})$`).exec(text.trim())
-  if (scanned) return scanned[1]!
-  const d = text.replace(/[\s\-]/g, '')
-  return new RegExp(`^\\d{${CARD_CODE_LENGTH}}$`).test(d) ? d : null
-}
-
-/** An order's amount as typed (۳۲۰٬۰۰۰، 320,000، ۳۲۰ ۰۰۰) → tomans, or null when it is not a whole number. */
-export function parseToman(raw: string): number | null {
-  const d = latinDigits(raw).replace(/[\s,٬،._]/g, '')
-  if (!/^\d{1,12}$/.test(d)) return null
-  return Number(d)
-}
-
 /** Persian or Latin digits in, the code's Latin digits out (or null). */
 export function normalizeOtp(raw: string): string | null {
   const d = latinDigits(raw).replace(/\s/g, '')
@@ -102,7 +51,5 @@ export interface MemberView {
   avatar: string
   photo: string | null
   since: string
-  /** «شب»: this guest's choice for the site's look (lib/theme.ts); 'system' follows the device */
-  theme: 'system' | 'light' | 'dark'
 }
 export const MEMBER_HINT_COOKIE = 'abi_card'

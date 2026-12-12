@@ -29,7 +29,7 @@ describe('«تابلوی کلیدها»: who holds which keys', () => {
 
   it('presets are starting points that can be recognised again', () => {
     expect(presetOf(['today'])).toBe('barista')
-    expect(presetOf(['prices', 'today', 'games', 'points'])).toBe('cashier')
+    expect(presetOf(['prices', 'today', 'games'])).toBe('cashier')
     expect(presetOf(['today', 'music'])).toBeNull()
     expect(PRESETS.find((p) => p.preset === 'owner')!.keys).toEqual(KEY_NAMES)
   })

@@ -10,7 +10,7 @@ import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, STAFF_SEEN_BATCH, validTaskPoints } fro
 import { markStaffNote } from '@/modules/team/mark'
 import { PRIORITIES, type Priority } from '@/modules/team/priority'
 import { readTaskSchedule } from '@/modules/team/readTaskSchedule'
-import { ALL_SCHEDULED, type TaskShiftRoster } from '@/modules/team/taskSchedule'
+import { ALL_SCHEDULED, parseRange, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { actor, logRoom, say, type Done } from '../server'
 import { resolveAudience, type AudienceSelection } from './taskBoardLogic'
 
@@ -98,7 +98,7 @@ export async function createNoteAction(input: NoteInput): Promise<CreatedNote> {
       const schedule = await readTaskSchedule(payload, me, selection.day, active.map(({ id }) => id))
       const keys = new Set(schedule.shifts.map(({ key }) => key))
       const expected = resolveAudience(active, { ...selection, everyone: false }, schedule).recipientIds
-      if (!schedule.available || !keys.size || selection.shifts.some((key) => key !== ALL_SCHEDULED && !keys.has(key)) ||
+      if (!schedule.available || !keys.size || selection.shifts.some((key) => key !== ALL_SCHEDULED && !keys.has(key) && !parseRange(key)) ||
           expected.length !== people.length || expected.some((id) => !people.includes(id))) {
         return { ok: false, error: 'برنامه شیفت‌ها تغییر کرده است. گیرنده‌ها را دوباره بررسی کن.', schedule }
       }

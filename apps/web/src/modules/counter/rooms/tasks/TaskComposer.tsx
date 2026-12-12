@@ -7,7 +7,7 @@ import { parseTaskDeadline, taskDeadlineCutoff, taskDeadlineLabel } from '@/modu
 import { NOTE_TEXT_MAX, TASK_POINTS_MAX } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
-import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
+import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { Avatar } from '../../components/Rail'
 import { faNum, Sheet } from '../kit'
 import { parseClock } from '../shifts/clockInput'
@@ -79,7 +79,14 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
   const otherIds = useMemo(() => new Set(others.map(({ id }) => id)), [others])
   const options = useMemo(() => roster.shifts.filter(({ people }) => people.some((id) => otherIds.has(id))), [otherIds, roster])
   const shiftKeys = options.length ? [ALL_SCHEDULED, ...options.map(({ key }) => key)] : []
-  const missingShifts = targetShifts.filter((key) => !shiftKeys.includes(key))
+  const rangeKeys = targetShifts.filter((key) => parseRange(key))
+  const missingShifts = targetShifts.filter((key) => !shiftKeys.includes(key) && !parseRange(key))
+  // a window the manager types: everyone on shift at any time in it («باریستاها، ۷ تا ۱۴»)
+  const [rangeFrom, setRangeFrom] = useState('')
+  const [rangeTo, setRangeTo] = useState('')
+  const fromClock = parseClock(rangeFrom), toClock = parseClock(rangeTo)
+  const rangeError = (rangeFrom.trim() && !fromClock) || (rangeTo.trim() && !toClock) ? 'ساعتی بین ۰۰:۰۰ و ۲۳:۵۹ وارد کن.'
+    : fromClock && toClock && toClock <= fromClock ? 'ساعت پایان باید بعد از ساعت آغاز باشد؛ برای شب، دو بازه بساز.' : ''
 
   const dirty = Boolean(text.trim() || detail.trim() || everyone || targetRoles.length || targetShifts.length || manualIds.length)
     || kind !== 'task' || mode !== 'individual' || urgent || daily || pointsRaw !== toFaDigits(String(DEFAULT_TASK_POINTS))
@@ -148,6 +155,15 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
     setSelection((prev) => ({ ...prev, everyone: false, shifts: prev.shifts.includes(shift)
       ? prev.shifts.filter((key) => key !== shift)
       : shift === ALL_SCHEDULED ? [shift] : [...prev.shifts.filter((key) => key !== ALL_SCHEDULED), shift] }))
+  }
+
+  function addRange() {
+    if (!fromClock || !toClock || rangeError) return
+    const key = rangeKey(fromClock, toClock)
+    setSelection((prev) => ({ ...prev, everyone: false,
+      shifts: prev.shifts.includes(key) ? prev.shifts : [...prev.shifts.filter((k) => k !== ALL_SCHEDULED), key] }))
+    setRangeFrom('')
+    setRangeTo('')
   }
 
   function pickScheduleDay(day: string) {
@@ -517,7 +533,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
           </div>
 
           <details className={styles.disclosure} open={groupOpen} onToggle={(event) => setGroupOpen(event.currentTarget.open)}>
-            <summary>انتخاب گروهی بر اساس نقش و شیفت</summary>
+            <summary>انتخاب گروهی بر اساس نقش و ساعت شیفت</summary>
             <div className={styles.advancedFields}>
               {/* Smart group targeting by real role and shift */}
               {availableRoles.length > 0 && (
@@ -553,7 +569,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
                 </div>
                 {schedulePending && <p className={styles.quietHint} role="status">در حال خواندن برنامه…</p>}
                 <div className={styles.targetPills} role="group" aria-label="فیلتر گیرنده بر اساس شیفت">
-                  {[...shiftKeys, ...missingShifts].map((shift) => {
+                  {[...shiftKeys, ...missingShifts, ...rangeKeys].map((shift) => {
                     const scheduled = scheduledPeople(roster, [shift])
                     const count = shiftEligible.filter(({ id }) => scheduled.has(id)).length
                     return (
@@ -571,6 +587,31 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
                     )
                   })}
                 </div>
+                {shiftKeys.length > 0 && <>
+                  <div className={styles.rangeRow} role="group" aria-label="بازه ساعت دلخواه">
+                    <label className={styles.field}>
+                      <span className={styles.label}>سر کار از ساعت</span>
+                      <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۰۷:۰۰"
+                        aria-invalid={Boolean(rangeFrom.trim() && !fromClock) || undefined}
+                        value={rangeFrom} onChange={(event) => setRangeFrom(toFaDigits(event.target.value))}
+                        onBlur={() => { if (fromClock) setRangeFrom(toFaDigits(fromClock)) }}
+                        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addRange() } }} />
+                    </label>
+                    <label className={styles.field}>
+                      <span className={styles.label}>تا ساعت</span>
+                      <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۱۴:۰۰"
+                        aria-invalid={Boolean(rangeTo.trim() && !toClock) || undefined}
+                        value={rangeTo} onChange={(event) => setRangeTo(toFaDigits(event.target.value))}
+                        onBlur={() => { if (toClock) setRangeTo(toFaDigits(toClock)) }}
+                        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addRange() } }} />
+                    </label>
+                    <button type="button" className={styles.shiftBtn} onClick={addRange}
+                      disabled={!fromClock || !toClock || Boolean(rangeError) || schedulePending || busy}>افزودن بازه</button>
+                  </div>
+                  {rangeError
+                    ? <p className={styles.fieldError} role="alert">{rangeError}</p>
+                    : <p className={styles.quietHint}>هر کس که شیفتش در این روز با این بازه هم‌پوشانی دارد. با نقش ترکیب می‌شود: مثلا «باریستا» و ۰۷:۰۰ تا ۱۴:۰۰.</p>}
+                </>}
                 {!schedulePending && !shiftKeys.length && <p className={styles.quietHint}>
                   {roster.available ? 'برای همکارها در این روز شیفتی در برنامه نیست.' : 'برنامه شیفت‌ها فعلا در دسترس نیست.'}
                 </p>}

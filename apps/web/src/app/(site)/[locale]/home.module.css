@@ -4,7 +4,7 @@
   font-size: var(--step-3);
   font-weight: 900;
   line-height: 1.25;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .h2:global(.display) {
   font-weight: 400;
@@ -41,7 +41,7 @@
 /* ─── 2 · today */
 .today {
   padding-block: var(--s6) var(--s6);
-  background: var(--paper);
+  background: var(--bg);
 }
 .headText {
   display: grid;

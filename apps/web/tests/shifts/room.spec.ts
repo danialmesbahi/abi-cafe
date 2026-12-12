@@ -541,12 +541,13 @@ test('pick a day, add a split shift, edit a listed time and read the same day as
     await expect(selected).toHaveAttribute('data-selected-date',date)
     await expect(page.getByRole('group',{name:'نمای تقویم'})).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'همکار: همکار آزمایشی' })).toBeVisible()
-    const tabs = page.getByRole('navigation', { name: 'دفتر شیفت‌ها' })
-    await tabs.getByRole('link', { name: 'ورود و خروج', exact: true }).click()
+    // «ورود و خروج» is its own room now; a visit there leaves the calendar's place untouched.
+    const calendarPlace = page.url()
+    await page.goto('/counter/attendance')
     await page.getByRole('link', { name: 'کارکرد این ماه' }).click()
     await page.getByRole('link', { name: 'ماه قبل', exact: true }).click()
     await page.reload()
-    await tabs.getByRole('link', { name: 'تقویم شیفت‌ها', exact: true }).click()
+    await page.goto(calendarPlace)
     await expect(page).toHaveURL(url => !url.searchParams.has('period') &&
       url.searchParams.get('day') === date && url.searchParams.get('person') === bookmark.searchParams.get('person'))
     await expect(selected).toHaveAttribute('data-selected-date', date)

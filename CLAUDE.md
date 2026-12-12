@@ -36,6 +36,8 @@ apps/web/src/
   app/api/public/…          the ONLY public write endpoints (validated, rate limited)
   modules/<domain>/         collections + queries (view models) + components, per domain:
     identity  menu  content  surveys  voices  music  analytics  media  site  counter  games
+    engine (switchboard)  members (guest card)  tables (QR, table calls)
+    shifts (shifts, absences, coverage, attendance)  team (task board, staff notes)
   modules/counter/rooms/<room>/   data.ts (server reads) · actions.ts ('use server') ·
                                   <Room>.tsx (client) · <room>.module.css
   lib/        persian text, security, tehran date, SEO/JSON-LD, revalidate, payload client
@@ -176,6 +178,7 @@ This project has a graphify knowledge graph in `graphify-out/` (committed: `grap
 - Read `graphify-out/GRAPH_REPORT.md` only for a broad architecture review, or when query/path/explain don't surface enough.
 - The graph must always match `dev` (the user's standing rule). The pre-commit hook runs `graphify update .` (AST-only, no LLM cost) and stages `graph.json` and `GRAPH_REPORT.md` into every commit that touches code or docs. If it prints `[graph] ... WITHOUT a graph update`, run `graphify update .` yourself and commit the graph files before you push.
 - After changing docs (`*.md`), run `/graphify . --update` in Claude to re-extract them.
+- Merge commits skip the pre-commit hook. After a merge into `dev` (e.g. `demo` or a release branch merged back), run `graphify update .` and commit the graph files.
 
 **Once per clone:** run `sh scripts/install-git-hooks.sh`. It registers the graph.json merge driver and the post-checkout rebuild, and installs the pre-commit hook above (replacing graphify's post-commit rebuild, which left the graph uncommitted).
 

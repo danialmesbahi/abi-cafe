@@ -85,7 +85,11 @@ export function Dropdown({
         style: {
           position: host === document.body ? 'fixed' : 'absolute',
           ...(up ? { bottom: (host === document.body ? innerHeight : (host as HTMLElement).clientHeight + o.top) - r.top + 6 } : { top: r.bottom - o.top + 6 }),
-          right: (host === document.body ? innerWidth : o.left + (host as HTMLElement).clientWidth) - r.right,
+          // a key on the screen's left half opens its list rightward from its left edge, so a list wider
+          // than its key never runs past the window (or the dialog) on that side
+          ...(r.left + r.width / 2 < (host === document.body ? innerWidth / 2 : o.left + (host as HTMLElement).clientWidth / 2)
+            ? { left: r.left - o.left }
+            : { right: (host === document.body ? innerWidth : o.left + (host as HTMLElement).clientWidth) - r.right }),
           minWidth: Math.max(r.width, small ? 110 : 230),
           maxHeight: room,
         },
@@ -105,9 +109,10 @@ export function Dropdown({
       e.stopPropagation()
       close()
     }
-    // the page moving under an open list closes it (the list stays where its key was)
+    // the page moving under an open list closes it (the list stays where its key was); a resize's
+    // target is the window, which is not a Node
     const since = performance.now()
-    const moved = (e: Event) => performance.now() - since > 300 && !list.current?.contains(e.target as Node) && setOpen(false)
+    const moved = (e: Event) => performance.now() - since > 300 && !(e.target instanceof Node && list.current?.contains(e.target)) && setOpen(false)
     document.addEventListener('pointerdown', away)
     document.addEventListener('keydown', esc, true)
     addEventListener('scroll', moved, true)

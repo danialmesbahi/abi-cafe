@@ -1,6 +1,7 @@
 import { taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
 import { validTaskPoints } from '@/modules/team/limits'
 import type { ForMeItem } from '@/modules/team/notes'
+import { urgentFirst } from '@/modules/team/priority'
 
 export type ItemMode = 'individual' | 'race'
 export type RaceState = 'open' | 'won' | 'closed'
@@ -69,8 +70,9 @@ export function partitionForMe(items: readonly ForMeItem[], meId?: number, today
       if (itemModeOf(item) === 'race') hasOpenRace = true
     }
   }
-  // Stable date ordering puts missed deadlines and then the nearest upcoming ones above undated work.
-  tasks.sort((a, b) => (currentDeadline(a, today) ?? Infinity) - (currentDeadline(b, today) ?? Infinity))
+  // «فوری» first; then stable date ordering puts missed deadlines and the nearest upcoming ones above undated work.
+  tasks.sort((a, b) => urgentFirst(a, b) || (currentDeadline(a, today) ?? Infinity) - (currentDeadline(b, today) ?? Infinity))
+  unread.sort(urgentFirst)
   activity.sort((a, b) => b.doneAt!.localeCompare(a.doneAt!))
   return { tasks, unread, outcomes, activity, hasOpenRace }
 }

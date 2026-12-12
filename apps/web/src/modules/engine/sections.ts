@@ -45,7 +45,8 @@ export const SECTIONS = [
   { id: 'games', label: 'بازی‌ها', hint: 'بازی‌های آبی و بلیت‌هایشان', guest: { paths: ['/games'], api: 'games', writes: true }, counter: ['games'] },
   { id: 'music', label: 'گرامافون', hint: 'آهنگ‌های صفحه اول و پخش‌کننده', guest: { paths: [] }, counter: ['music'] },
   { id: 'instagram', label: 'اینستاگرام', hint: 'تازه‌های اینستاگرام در صفحه اول', guest: { paths: [] } },
-  { id: 'members', label: 'کارت آبی', hint: 'پروفایل مهمان‌ها', guest: { paths: ['/me'], api: 'members', writes: true } },
+  { id: 'members', label: 'کارت آبی', hint: 'پروفایل مهمان‌ها', guest: { paths: ['/me'], api: 'members', writes: true }, counter: ['points'] },
+  { id: 'calls', label: 'صدا زدن از میز', hint: 'دکمه صدا زدن مهمان پشت میز و هشدار پیشخوان', guest: { paths: [], api: 'table', writes: true } },
   { id: 'about', label: 'درباره آبی', hint: 'صفحه‌ی درباره', guest: { paths: ['/about'] } },
   { id: 'today', label: 'امروز', hint: 'اتاق «امروز» پیشخوان', counter: ['today'] },
   { id: 'prices', label: 'قیمت‌ها', hint: 'اتاق قیمت‌ها', counter: ['prices'] },
@@ -53,7 +54,7 @@ export const SECTIONS = [
   { id: 'tables', label: 'میزها و QR', hint: 'اتاق میزها و QRهای روی میز', counter: ['tables'] },
   { id: 'reports', label: 'آمار', hint: 'اتاق آمار مدیر', counter: ['reports'] },
   { id: 'settings', label: 'تنظیمات کافه', hint: 'ساعت، آدرس و تعطیلی‌ها', counter: ['settings'] },
-  { id: 'shifts', label: 'شیفت‌ها', hint: 'برنامه کاری و عدم حضور اعضا', counterReadOnly: true, counter: ['shifts', 'clock-code'] },
+  { id: 'shifts', label: 'شیفت‌ها و حضور', hint: 'برنامه کاری، عدم حضور و ورود و خروج اعضا', counterReadOnly: true, counter: ['shifts'] },
   { id: 'tasks', label: 'کارها و یادداشت‌ها', hint: 'کار و یادداشت برای هر نفر', counter: ['tasks'] },
 ] as const satisfies readonly Section[]
 

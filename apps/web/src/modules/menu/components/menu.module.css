@@ -62,8 +62,8 @@
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: var(--abi-100);
-  color: var(--abi-900);
+  background: var(--tint-2);
+  color: var(--fg);
   cursor: pointer;
 }
 /* a desktop's side menu: the flavour map and the die, a row of their own under the moods */
@@ -75,7 +75,7 @@
   gap: 0.6rem;
   margin-block-start: 0.9rem;
   padding-block-start: 0.9rem;
-  border-top: 1.5px dashed rgb(27 37 99 / 0.22);
+  border-top: 1.5px dashed rgb(var(--ink-rgb) / 0.22);
 }
 .tools :global(.btn) {
   min-height: 46px;
@@ -174,7 +174,7 @@
   min-width: 24px;
   height: 24px;
   padding-inline: 5px;
-  border: 2px solid var(--cream-soft);
+  border: 2px solid var(--bg-soft);
   border-radius: 12px;
   background: var(--abi-900);
   color: var(--cream);
@@ -210,7 +210,7 @@
   margin: 0.75rem 0.2rem 0.4rem;
   font-size: 0.76rem;
   font-weight: 900;
-  color: rgb(27 37 99 / 0.72);
+  color: rgb(var(--ink-rgb) / 0.72);
 }
 /* the moods: .toggle keys that stay down while they are on */
 .moods {
@@ -260,7 +260,7 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  color: rgb(251 243 220 / 0.85);
+  color: rgb(234 241 249 / 0.85);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -279,7 +279,7 @@
 .mealTab[aria-pressed='true'] {
   background: var(--cream-soft);
   color: var(--abi-900);
-  box-shadow: 0 3px 0 #b9a678;
+  box-shadow: 0 3px 0 var(--cream-edge);
   transform: translateY(-1px);
 }
 .mealTab svg {
@@ -320,7 +320,7 @@
   grid-area: cats;
   margin-block-start: 0.65rem;
   padding-block-start: 0.55rem;
-  border-top: 1.5px dashed rgb(27 37 99 / 0.22);
+  border-top: 1.5px dashed rgb(var(--ink-rgb) / 0.22);
 }
 .catScroll {
   display: flex;
@@ -344,7 +344,7 @@
   padding-block: 3px;
   padding-inline: 3px 0.6rem;
   border-radius: var(--r-pill);
-  color: var(--abi-900);
+  color: var(--fg);
   text-decoration: none;
   font-weight: 900;
   font-size: var(--step--1);
@@ -356,7 +356,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .catChip:hover {
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .catDisc {
   display: grid;
@@ -365,7 +365,7 @@
   height: 36px;
   flex: none;
   border-radius: 9px;
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
 }
 .catDisc img {
   width: 100%;
@@ -376,7 +376,7 @@
 .catCount {
   font-size: 0.72rem;
   font-weight: 800;
-  color: rgb(27 37 99 / 0.55);
+  color: rgb(var(--ink-rgb) / 0.55);
 }
 .catChip[data-meal] .catDisc {
   color: #85600a;
@@ -385,7 +385,7 @@
   color: #f6d48a;
 }
 .catChip[aria-current='true'] {
-  color: var(--abi-900);
+  color: var(--fg);
 }
 /* the one being read: a navy tab with cream words, its drawing on a small cream disc inside the
    tab (never larger, never past the tab's edge) */
@@ -397,7 +397,7 @@
   color: var(--cream);
 }
 .catChip[aria-current='true'] .catCount {
-  color: rgb(251 243 220 / 0.7);
+  color: rgb(234 241 249 / 0.7);
 }
 .catDisc {
   overflow: hidden;
@@ -433,7 +433,7 @@
   min-width: 22px;
   height: 22px;
   padding-inline: 5px;
-  border: 2px solid var(--cream-soft);
+  border: 2px solid var(--bg-soft);
   border-radius: 11px;
   background: var(--red);
   color: #fff;
@@ -450,6 +450,9 @@
 }
 .dock,
 .dockBoard {
+  display: contents;
+}
+.bellSlot {
   display: contents;
 }
 .dockKey {
@@ -560,10 +563,10 @@
     padding: 6px;
     border: 0;
     border-radius: 18px;
-    background: var(--board, var(--cream-soft));
+    background: var(--board, var(--bg-soft));
     box-shadow:
       0 0 0 2px var(--abi-900),
-      inset 0 0 0 4px var(--board, var(--cream-soft)),
+      inset 0 0 0 4px var(--board, var(--bg-soft)),
       inset 0 0 0 5px #1b25634d,
       0 14px 26px -14px rgb(14 18 56 / 0.6);
   }
@@ -581,7 +584,7 @@
     gap: 6px;
     padding-inline: 4px 8px;
     border-radius: 0;
-    color: rgb(27 37 99 / 0.7);
+    color: rgb(var(--ink-rgb) / 0.7);
     font-size: 0.8rem;
     font-weight: 800;
     transition: color 160ms ease;
@@ -610,8 +613,8 @@
     min-height: 44px;
     margin-inline: 14px 2px;
     padding-inline: 12px 4px;
-    border-inline-start: 1.5px dashed rgb(27 37 99 / 0.3);
-    color: var(--abi-900);
+    border-inline-start: 1.5px dashed rgb(var(--ink-rgb) / 0.3);
+    color: var(--fg);
     font-family: var(--font-display);
     font-size: 1.15rem;
     line-height: 1;
@@ -624,7 +627,7 @@
     border: 0;
   }
   .railMeal[data-closed] {
-    color: rgb(27 37 99 / 0.6);
+    color: rgb(var(--ink-rgb) / 0.6);
   }
   .railMeal svg {
     width: 22px;
@@ -642,7 +645,7 @@
     padding: 0.9rem;
     box-shadow:
       0 0 0 2px var(--abi-900),
-      inset 0 0 0 4px var(--board, var(--cream-soft)),
+      inset 0 0 0 4px var(--board, var(--bg-soft)),
       inset 0 0 0 5px #1b25634d,
       0 22px 40px -18px rgb(14 18 56 / 0.6);
   }
@@ -660,7 +663,7 @@
     font-family: var(--font-display);
     font-size: 1.25rem;
     line-height: 1.4;
-    color: var(--abi-900);
+    color: var(--fg);
   }
   .moodPanel .moods {
     flex-wrap: wrap;
@@ -775,8 +778,8 @@
   }
   .dockBoard .trayBtn:disabled {
     border-color: transparent;
-    background: var(--cream-soft);
-    color: rgb(27 37 99 / 0.55);
+    background: var(--bg-soft);
+    color: rgb(var(--ink-rgb) / 0.55);
     box-shadow:
       0 0 0 2px rgb(27 37 99 / 0.35),
       0 4px 0 2px rgb(27 37 99 / 0.2);
@@ -787,6 +790,37 @@
   }
   .dockBoard .trayTotal {
     display: none;
+  }
+  /* at a table: the waiter's round key joins the dock beside the tray, and the tray turns round
+     too (its drawing, its count on its shoulder as the die's), so four keys sit at the thumb */
+  /* (four keys share the dock: on the narrowest phones each gives up a little size, never shape) */
+  .dockBoard:has([data-table-key]) {
+    --dock-key: min(var(--float-key), calc((100cqi - 18px) / 4));
+    gap: 6px;
+  }
+  .dockBoard:has([data-table-key]) .dockKey.dockKey {
+    --btn-size: var(--dock-key);
+  }
+  .dockBoard:has([data-table-key]) .trayBtn {
+    position: relative;
+    flex: none;
+    justify-content: center;
+    width: var(--dock-key);
+    min-height: var(--dock-key);
+    padding: 0;
+  }
+  .dockBoard:has([data-table-key]) .trayLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dockBoard:has([data-table-key]) .trayCount {
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline-start: -6px;
+    border: 2px solid var(--bg-soft);
   }
   /* short of room (every phone but the widest, a full tray's count included): the tray keeps its
      drawing and count, its words go to the reader */
@@ -984,8 +1018,14 @@
   }
   .barShell {
     top: calc(var(--rail-top) + 1rem);
-    /* short: the controls and a window onto the categories (the list scrolls), never past the screen */
-    max-height: min(38rem, calc(100dvh - var(--rail-top) - 2rem));
+    /* as tall as the screen under the header, short of the floating keys' line at the foot (the
+       tray's bar, the table's key, back to top): the controls, then the categories in all the room
+       that is left (the list scrolls inside it), and nothing ever lies over them */
+    max-height: calc(100dvh - var(--rail-top) - 1rem - var(--float-bottom) - var(--float-key) - 18px);
+    /* when the header slides away or back, the panel grows and shrinks with it, never in a jump */
+    transition:
+      top 420ms var(--ease-slide),
+      max-height 420ms var(--ease-slide);
     margin: 0;
     border-radius: 22px;
     /* the controls stay put; only the list of categories under them scrolls (with no scrollbar:
@@ -1040,7 +1080,7 @@
     gap: 6px;
     margin-block: 0.9rem 0.25rem;
     padding-inline: 4px;
-    color: var(--abi-900);
+    color: var(--fg);
     font-family: var(--font-display);
     font-size: 1.45rem;
     line-height: 1.3;
@@ -1050,7 +1090,7 @@
     margin-block-start: 0;
   }
   .railMeal[data-closed] {
-    color: rgb(27 37 99 / 0.6);
+    color: rgb(var(--ink-rgb) / 0.6);
   }
   .railMeal svg {
     width: 22px;
@@ -1060,7 +1100,7 @@
     margin-inline-start: 0.6rem;
     padding-inline: 4px 0.6rem;
     border-radius: 12px;
-    color: rgb(27 37 99 / 0.75);
+    color: rgb(var(--ink-rgb) / 0.75);
     font-weight: 800;
     transition:
       background-color var(--t-fast),
@@ -1068,7 +1108,7 @@
       box-shadow var(--t-fast);
   }
   .catChip:hover {
-    background: rgb(27 37 99 / 0.05);
+    background: rgb(var(--ink-rgb) / 0.05);
   }
   .catChip[aria-current='true'],
   .catChip[aria-current='true']:hover {
@@ -1116,7 +1156,7 @@
   padding: 0.6rem 0.9rem;
   border: 1.5px solid var(--abi-200);
   border-radius: 16px;
-  background: var(--abi-50);
+  background: var(--tint-1);
   font-weight: 900;
   font-size: 0.9rem;
 }
@@ -1126,9 +1166,9 @@
 .noMatch {
   margin-block-start: var(--s3);
   padding: var(--s3);
-  border: 1.5px solid rgb(27 37 99 / 0.1);
+  border: 1.5px solid rgb(var(--ink-rgb) / 0.1);
   border-radius: 22px;
-  background: #fff;
+  background: var(--bg-raised);
   text-align: center;
 }
 .noMatch p {
@@ -1237,7 +1277,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
 }
 .sectionArt img {
   width: 44px;
@@ -1249,11 +1289,11 @@
 .sectionTitle {
   font-size: clamp(1.45rem, 5.4vw, 1.8rem);
   line-height: 1.25;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .sectionRule {
   block-size: 1px;
-  background: rgb(27 37 99 / 0.16);
+  background: rgb(var(--ink-rgb) / 0.16);
   translate: 0 2px;
 }
 .sectionCount {
@@ -1334,8 +1374,8 @@
   height: 100%;
   min-width: 0;
   border-radius: 20px;
-  background: #fff;
-  border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
+  background: var(--bg-raised);
+  border: 1.5px solid color-mix(in oklab, var(--ink-line) 10%, transparent);
   /* no shadow: under the mouse it rises and its edge darkens to navy (.lift-card); never a
      category's red, which would read as an error */
   --lift-edge: color-mix(in oklab, var(--abi-900) 30%, transparent);
@@ -1350,7 +1390,7 @@
   border: 0;
   border-radius: inherit;
   background: none;
-  color: var(--abi-900);
+  color: var(--fg);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -1391,9 +1431,9 @@
   aspect-ratio: 1;
   border-radius: 50%;
   /* a drawing not made yet: the «آ» cream and the café's ink, the same on every card */
-  background: var(--cream-soft);
-  color: var(--abi-800);
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
+  background: var(--bg-soft);
+  color: var(--fg-deep);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--ink-rgb) / 0.14);
 }
 @media (hover: hover) {
   .card:hover .cardImg {
@@ -1471,7 +1511,7 @@
 }
 /* the word in ink, the warmth in its dot: hot is the lamp's saffron, cold the sky (red is time) */
 .cardTaste [data-temp] {
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .cardTaste [data-temp='hot'] {
   --temp: var(--saffron);
@@ -1526,7 +1566,7 @@
   font-weight: 900;
   font-size: var(--step-0);
   line-height: 1.25;
-  color: var(--abi-900);
+  color: var(--fg);
   white-space: nowrap;
 }
 .cardPrice small {
@@ -1621,8 +1661,8 @@
 .cardWhy span {
   padding: 0 0.45rem;
   border-radius: 8px;
-  background: var(--abi-100);
-  color: var(--abi-700);
+  background: var(--tint-2);
+  color: var(--fg-cobalt);
   font-size: 0.66rem;
   font-weight: 900;
   line-height: 1.6;
@@ -1725,7 +1765,7 @@
   font-weight: 400;
   font-size: var(--step-1);
   line-height: 1.5;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .noteTitle::before {
   content: '';
@@ -1766,7 +1806,7 @@
 }
 .resultsCount {
   font-weight: 800;
-  color: var(--abi-600);
+  color: var(--fg-tile);
 }
 .noResults {
   padding: var(--s3) 0;
@@ -1813,7 +1853,7 @@
 .miniHead {
   font-size: 0.8rem;
   font-weight: 800;
-  color: var(--abi-600);
+  color: var(--fg-tile);
   margin-block-end: 0.45rem;
 }
 .fine {
@@ -1837,7 +1877,7 @@
 .taste dt {
   font-size: 0.8rem;
   font-weight: 800;
-  color: var(--abi-600);
+  color: var(--fg-tile);
 }
 .taste dd {
   display: flex;
@@ -1899,11 +1939,11 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1.5px solid var(--abi-900);
+  border: 1.5px solid var(--ink-line);
 }
 .share {
   margin-inline-start: auto;
-  color: var(--abi-600);
+  color: var(--fg-tile);
 }
 
 .variants {
@@ -1914,10 +1954,10 @@
 .variants button {
   min-height: 40px;
   padding: 0 0.9rem;
-  border: 1.5px solid var(--abi-900);
+  border: 1.5px solid var(--ink-line);
   border-radius: var(--r-pill);
-  background: var(--paper);
-  color: var(--abi-900);
+  background: var(--bg);
+  color: var(--fg);
   font: inherit;
   font-size: var(--step--1);
   font-weight: 800;
@@ -1952,6 +1992,17 @@
     transform 460ms var(--ease-stamp),
     visibility 0s 460ms;
 }
+/* a desktop at a table: the table's key («صدا زدن گارسون», modules/tables) stands in this bar, so
+   the bar stays up for it, the empty tray stepping aside until something is on it */
+.trayBar:has([data-table-key]) {
+  align-items: flex-end;
+  gap: 12px;
+  transform: none;
+  visibility: visible;
+}
+.trayBar:has([data-table-key]):not([data-full]) > .trayBtn {
+  display: none;
+}
 .trayBtn {
   pointer-events: auto;
   display: flex;
@@ -1959,7 +2010,7 @@
   gap: 8px;
   min-height: 52px;
   padding-inline: 12px 16px;
-  border: 2px solid var(--abi-900);
+  border: 2px solid var(--ink-line);
   border-radius: var(--r-pill);
   background: var(--abi-900);
   color: var(--cream);
@@ -2004,7 +2055,7 @@
 /* the total: plain words after a thin rule, no pill of its own */
 .trayTotal {
   padding-inline-start: 10px;
-  border-inline-start: 1px solid rgb(244 229 191 / 0.3);
+  border-inline-start: 1px solid rgb(234 241 249 / 0.3);
   font-weight: 600;
   opacity: 0.8;
 }
@@ -2096,4 +2147,29 @@
     0 0 0 var(--base),
     0 4px 10px -8px rgb(14 18 56 / 0.55);
   transition-duration: 70ms;
+}
+
+/* a desktop's side menu follows the header in one step for those who ask for less motion */
+@media (min-width: 1000px) and (prefers-reduced-motion: reduce) {
+  .barShell {
+    transition: none;
+  }
+}
+
+/* the tray over Bozorgmehr: while «از بزرگمهر بپرس» is open (FlavorMap, a page over the menu) the
+   tray stays at the foot over it, so what is added from there lands on a tray in sight. On a
+   phone it is the dock that rises, showing only the tray (and the table's key), not the map's key
+   or the die. The menu's own layer (isolation, above) opens for that while, so the tray's z-index
+   meets the map's (45) on the page's layer. */
+:global(body:has([data-flavor-map])) .menu {
+  isolation: auto;
+}
+:global(body:has([data-flavor-map])) .trayBar,
+:global(body:has([data-flavor-map])) .dock {
+  z-index: 46;
+}
+@media (max-width: 999px) {
+  :global(body:has([data-flavor-map])) .dockKey.dockKey {
+    visibility: hidden;
+  }
 }

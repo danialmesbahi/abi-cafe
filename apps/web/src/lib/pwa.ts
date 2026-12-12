@@ -45,12 +45,12 @@ const offlinePage = (title: string, line: string) => `<!doctype html>
 <html lang="fa-IR" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1033"><title>${title}</title>
 <style>
 html,body{height:100%;margin:0}
-body{display:grid;place-items:center;background:radial-gradient(ellipse 70% 50% at 50% 30%,rgb(111 165 212/.22),transparent 70%),#0b1033;color:#f4e5bf;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
+body{display:grid;place-items:center;background:radial-gradient(ellipse 70% 50% at 50% 30%,rgb(111 165 212/.22),transparent 70%),#0b1033;color:#eaf1f9;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;text-align:center;-webkit-user-select:none;user-select:none}
 main{display:grid;gap:14px;justify-items:center;padding:24px}
 img{width:88px;height:88px}
 h1{margin:6px 0 0;font-size:1.5rem}
 p{margin:0;max-width:22rem;line-height:1.9;color:rgb(244 229 191/.8)}
-button{margin-top:10px;min-height:48px;padding:0 1.4rem;border:0;border-radius:999px;background:#f4e5bf;color:#0b1033;font:inherit;font-weight:800;box-shadow:0 4px 0 #b9a678;cursor:pointer}
+button{margin-top:10px;min-height:48px;padding:0 1.4rem;border:0;border-radius:999px;background:#eaf1f9;color:#0b1033;font:inherit;font-weight:800;box-shadow:0 4px 0 #b9a678;cursor:pointer}
 button:active{transform:translateY(4px);box-shadow:none}
 </style></head>
 <body><main><img src="/brand/favicon.svg" alt=""><h1>${title}</h1><p>${line}</p><button onclick="location.reload()">دوباره امتحان کن</button></main></body></html>`

@@ -2,7 +2,9 @@ import { validDay } from '@/modules/shifts/time'
 import type { Span } from '@/modules/shifts/contract'
 import { offset } from './timelineLogic'
 
-export type ShiftView = 'calendar' | 'clock' | 'month'
+export type ShiftView = 'calendar' | 'mine' | 'clock' | 'month'
+/** «ورود و خروج» and «کارکرد ماه» live in their own room; the calendar and «هفته و ماه من» stay in «شیفت‌ها». */
+export const ATTENDANCE_VIEWS = ['clock', 'month'] as const
 export type RequestCalendarTarget = { day: string; minute?: number }
 
 export function requestCalendarTarget(request: Span, conflicts: readonly Span[], now: string): RequestCalendarTarget {
@@ -33,6 +35,16 @@ export function carryCalendarContext(
 }
 
 export function shiftWorkspaceHref(query: URLSearchParams) {
+  const view = query.get('view')
+  if (view === 'clock' || view === 'month') return attendanceHref(query)
   const search = query.toString()
   return search ? '/counter/shifts?' + search : '/counter/shifts'
+}
+
+/** «ورود و خروج»: its own room. The clock is its front page, so `view=clock` is left out of the address. */
+export function attendanceHref(query: URLSearchParams) {
+  const rest = new URLSearchParams(query)
+  if (rest.get('view') !== 'month') rest.delete('view')
+  const search = rest.toString()
+  return search ? '/counter/attendance?' + search : '/counter/attendance'
 }

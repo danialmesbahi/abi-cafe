@@ -21,7 +21,8 @@ import { AnalyticsEvents } from './modules/analytics/collections/AnalyticsEvents
 import { Posts } from './modules/content/collections/Posts'
 import { GamePasses } from './modules/games/collections/GamePasses'
 import { CafeTables } from './modules/tables/collections/CafeTables'
-import { memberCollections } from './modules/members/collections'
+import { CallDuties, TableCalls } from './modules/tables/collections/TableCalls'
+import { CardRulesGlobal, memberCollections } from './modules/members/collections'
 import { Authors, JournalCategories, Tags } from './modules/content/collections/Taxonomy'
 import { AuditLog } from './modules/identity/collections/AuditLog'
 import { Users } from './modules/identity/collections/Users'
@@ -137,10 +138,12 @@ export default buildConfig({
     // analytics
     AnalyticsEvents,
     CafeTables,
+    TableCalls,
+    CallDuties,
     // «موتورخانه» (the developer's switches; closed to everyone through Payload)
     EngineLog,
   ],
-  globals: [SiteSettings, HomePage, EngineRoom],
+  globals: [SiteSettings, HomePage, EngineRoom, CardRulesGlobal],
   // «موتورخانه»: the switches are in force from the first request on (proxy, access rules, pages)
   onInit: async (payload) => {
     await bootEngine(payload)

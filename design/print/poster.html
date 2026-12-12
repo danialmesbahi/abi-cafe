@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پوستر آبی</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  @page { size: 297mm 420mm; margin: 0; }
+  .face { width: 297mm; height: 420mm; font-size: 9mm; background: var(--saffron); color: var(--navy); }
+  .face::after { content: ''; position: absolute; inset: 0; background: url('../patterns/codex/cafe-doodles.svg') center / 40% repeat; opacity: 0.1; pointer-events: none; }
+
+  /* the sea: navy top, a wave for its edge */
+  .sea-top { position: absolute; inset: 0 0 auto 0; height: 236mm; background: var(--navy); color: var(--cream); z-index: 1; }
+  .sea-top.sea::before { background-size: 34%; }
+  .wave { position: absolute; top: 234mm; inset-inline: 0; height: 16mm; width: 100%; z-index: 1; }
+  .whale { position: absolute; width: 330mm; top: -14mm; inset-inline-end: -88mm; transform: rotate(-7deg) scaleX(-1); filter: drop-shadow(0 4mm 0 rgb(14 18 56 / 0.45)); z-index: 2; }
+
+  .top { position: absolute; top: 104mm; color: var(--cream); inset-inline-start: 20mm; z-index: 3; }
+  .top .chip { background: rgb(255 255 255 / 0.14); color: var(--cream); font-size: 0.72em; }
+  .top h1 { margin-top: 4mm; font-size: 29mm; color: #fff; text-shadow: 2.2mm 2.2mm 0 var(--cobalt); }
+  .top h1 em { font-style: normal; color: var(--saffron); }
+  .top p { margin-top: 4mm; width: 140mm; font-weight: 700; line-height: 1.7; font-size: 0.82em; }
+  .top p strong { color: var(--saffron); font-weight: 900; }
+
+  .sticker.q { width: 88mm; padding: 7.5mm; top: 122mm; inset-inline-end: 22mm; transform: rotate(4deg); z-index: 3; box-shadow: 0 0 0 1mm #fff, 0.8mm 1.4mm 0 1mm rgb(14 18 56 / 0.35); }
+  .sticker.q .tab { position: absolute; top: -9mm; inset-inline-start: 50%; transform: translateX(50%) rotate(-3deg); background: var(--saffron); color: var(--navy); font-weight: 900; font-size: 0.7em; padding: 1.4mm 6mm; border-radius: 99px; white-space: nowrap; box-shadow: 0 0 0 1.4mm #fff; }
+  .stars { position: absolute; top: 86mm; inset-inline-start: 22mm; font-size: 15mm; transform: rotate(-5deg); z-index: 3; }
+  .stars svg:nth-child(2n) { transform: translateY(-3mm) rotate(9deg); }
+
+  /* the story, on saffron */
+  .story { position: absolute; top: 254mm; inset-inline-start: 20mm; width: 150mm; z-index: 3; }
+  .story .chip { background: var(--navy); color: var(--cream); font-size: 0.72em; }
+  .story h2 { margin-top: 3mm; font-size: 22mm; }
+  .story h2 span { color: #fff; -webkit-text-stroke: 1.3mm var(--navy); paint-order: stroke fill; text-shadow: 2mm 2mm 0 var(--navy); }
+  .story .steps { margin-top: 6mm; font-size: 0.8em; gap: 4mm; }
+  .story .handle { display: inline-block; margin-top: 6mm; background: var(--navy); color: #fff; font-weight: 900; font-size: 1em; padding: 2.5mm 8mm; border-radius: 99px; transform: rotate(-3deg); box-shadow: 0 0 0 1.4mm #fff; }
+  .phone { width: 82mm; height: 146mm; top: 252mm; inset-inline-end: 24mm; transform: rotate(-6deg); z-index: 3; border-radius: 9mm; padding: 2.4mm; box-shadow: 1.6mm 2.6mm 0 rgb(14 18 56 / 0.3); }
+  .phone .screen { border-radius: 7mm; }
+  .phone .bars { top: 3mm; inset-inline: 3.5mm; gap: 1.4mm; }
+  .phone .bars i { height: 1mm; }
+  .mention { bottom: 30mm; inset-inline-start: 8mm; transform: rotate(-5deg); font-size: 0.75em; padding: 2mm 4mm; border-radius: 2.5mm; }
+  .badge { width: 52mm; height: 52mm; top: 238mm; inset-inline-end: 88mm; transform: rotate(12deg); z-index: 4; text-align: center; box-shadow: 0 0 0 1.6mm var(--paper), 0 0 0 3mm var(--navy); }
+  .badge b { font-family: Lalezar; font-weight: 400; font-size: 23mm; line-height: 1; display: block; color: var(--saffron); }
+  .badge small { font-weight: 900; font-size: 0.7em; }
+  .foot { position: absolute; bottom: 8mm; inset-inline: 20mm; display: flex; justify-content: space-between; font-size: 0.6em; z-index: 3; }
+</style>
+</head>
+<body>
+<section class="face">
+  <div class="sea-top sea"></div>
+  <svg class="wave" viewBox="0 0 297 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H297V6C280 14 262 14 247.5 8S215 0 198 6 166 14 148.5 8 116 0 99 6 66 14 49.5 8 17 0 0 6Z" fill="#1b2563"/></svg>
+  <img class="whale" src="../../apps/web/public/brand/footer/whale-1000.webp" alt="">
+
+  <div class="top">
+    <span class="chip"><span class="dot"></span>کافه آبی • بوشهر</span>
+    <h1 class="display">نظرت<br><em>چی بود؟</em></h1>
+    <p>کد رو با دوربین گوشی بگیر<br>و تو گوگل برای آبی بنویس.<br><strong>خوب یا بد، راستشو بگو.</strong></p>
+  </div>
+  <div class="stars">
+    <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+  </div>
+  <div class="sticker q">
+    <span class="tab">نظر تو گوگل مپ</span>
+    <div class="qr"><img src="qr-review.svg" alt=""><span class="mark"><img src="../../apps/web/public/brand/logo-mark.svg" alt=""></span></div>
+  </div>
+
+  <div class="story">
+    <span class="chip"><span class="dot"></span>آبی تو استوری تو</span>
+    <h2 class="display">استوری کن،<br><span>تگمون کن</span></h2>
+    <ol class="steps">
+      <li><b>۱</b>تو آبی عکس بگیر</li>
+      <li><b>۲</b>بذارش تو استوری</li>
+      <li><b>۳</b>این آیدی رو تگ کن</li>
+    </ol>
+    <span class="handle"><bdi dir="ltr">@abicafebar</bdi></span>
+  </div>
+  <div class="badge"><div><b>@</b><small>تگ کن</small></div></div>
+  <div class="phone"><div class="screen"><div class="bars"><i></i><i></i><i></i></div><span class="mention">@abicafebar</span></div></div>
+
+  <p class="foot"><span>آبی منتظر استوریته</span><span class="ltr">abicafe.com</span></p>
+</section>
+</body>
+</html>

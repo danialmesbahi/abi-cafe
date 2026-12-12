@@ -19,10 +19,11 @@
      paper 60% (ground and quiet), blue 30% (the café: ink, frames, sky fields),
      saffron 8% (warmth and light: «داغ», stars, the season), the phone's red 2% (time and voice
      only: «الان», «فقط این فصل», last days, the tray's count, leaving a voice). */
-  --cream: #f4e5bf; /* the big «آ» shape of the avatar */
-  --cream-soft: #faf2dc;
-  --paper: #f6f1e6; /* reading paper, a shade warm so white cards stand out on it */
-  --sand: #efe7d6;
+  --cream: #eaf1f9; /* words on the night, the light keys: «صدف آبی» (was the avatar's #f4e5bf; the name stays) */
+  --cream-edge: #a7b9d0; /* the thick lower edge of a --cream key */
+  --cream-soft: #fbfcfe;
+  --paper: #f8fafc; /* «صدف آبی»: the page, a white with a breath of the blue, so white cards still lift off it */
+  --sand: #ecf1f6;
   --red: #d8412f; /* barista shirt, rotary phone */
   --red-ink: #b8321f; /* red, AA on paper */
   --saffron: #e6b43f; /* a fill or a dot, never text */
@@ -57,6 +58,25 @@
   --focus: var(--red);
   --danger: #b3261e;
   --ok: #2f6b3f;
+
+  /* roles that change with the theme (the palette above never does; see «شب» below) */
+  --night: #05070c; /* «صدف شب»: the exact opposite of --paper, a black with a breath of the blue */
+  --fg-deep: var(--abi-800);
+  --fg-cobalt: var(--abi-700);
+  --fg-tile: var(--abi-600);
+  --ink-line: var(--abi-900); /* the thick ink outlines */
+  --ink-rgb: 27 37 99; /* the ink as a thin wash: rgb(var(--ink-rgb) / 0.1) */
+  --whale-ink: var(--abi-900); /* the header's whale, on the page itself */
+  --shade-rgb: 27 37 99; /* a thing's own shadow on the table: rgb(var(--shade-rgb) / 0.4) */
+  --bg-soft: var(--cream-soft);
+  --tint-1: var(--abi-50);
+  --tint-2: var(--abi-100);
+  /* a text field: a face cut into its board, the ink's rim, a base under it, the hint inside */
+  --field-face: var(--bg-raised);
+  --field-rim: var(--ink-line);
+  --field-base: var(--abi-900);
+  --field-hint: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  --field-halo: var(--abi-100);
 
   /* type scale: fluid, tuned for Persian glyph height */
   --step--1: clamp(0.84rem, 0.8rem + 0.2vw, 0.94rem);
@@ -100,6 +120,44 @@
   --shadow-lift: 0 2px 4px rgb(14 18 56 / 0.08), 0 24px 48px -20px rgb(14 18 56 / 0.35);
 
   --tap: 44px;
+}
+
+/* «شب»: the site's dark theme (docs/design-language.md → Colour). The page is --night, the opposite
+   of the paper; cards sit on it in the blue hour (--abi-950), navy keys stay navy, light keys stay
+   light, words are the shell's. `data-mode` is set on <html> before the first paint
+   (lib/theme.ts); the staff rooms never get it. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --bg: var(--night);
+  --bg-raised: var(--abi-950);
+  --bg-soft: var(--abi-950);
+  --sand: var(--abi-900);
+  --tint-1: var(--abi-950);
+  --tint-2: var(--abi-900);
+  --fg: var(--cream);
+  --fg-muted: var(--abi-200);
+  --fg-soft: var(--abi-300);
+  --fg-deep: var(--abi-300);
+  --fg-cobalt: var(--abi-300);
+  --fg-tile: var(--abi-300);
+  --accent: var(--abi-300);
+  --ink-line: rgb(234 241 249 / 0.34);
+  --ink-rgb: 234 241 249;
+  --whale-ink: var(--abi-400);
+  --shade-rgb: 0 0 0;
+  --field-face: var(--night);
+  --field-rim: var(--abi-200);
+  --field-base: var(--abi-700);
+  --field-hint: var(--abi-300);
+  --field-halo: var(--abi-800);
+  --rule: rgb(234 241 249 / 0.14);
+  --rule-strong: rgb(234 241 249 / 0.3);
+  --brass: var(--saffron);
+  --red-ink: var(--red);
+  --danger: var(--red);
+  --ok: var(--abi-300);
+  --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 24px 48px -20px rgb(0 0 0 / 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {

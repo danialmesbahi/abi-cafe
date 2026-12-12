@@ -273,7 +273,7 @@
 .sheetName {
   font-size: var(--step--1);
   font-weight: 700;
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
 }
 /* the total ticks over like the register's drum when a choice changes it */
 .total {

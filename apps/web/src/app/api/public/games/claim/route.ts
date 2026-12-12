@@ -3,6 +3,8 @@ import { normalizePassCode } from '@abi/contracts/games'
 import { ipHash, json, overLimit, rateLimit, sameOrigin } from '@/lib/security'
 import { claimPass } from '@/modules/games/passes'
 import { apiGate } from '@/modules/engine/server'
+import { currentMember } from '@/modules/members/server'
+import { membersEnabled } from '@/modules/members/sms'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +29,7 @@ export async function POST(req: Request) {
   const code = body.success ? normalizePassCode(body.data.code) : null
   if (!code) return json({ error: 'unknown' }, 400)
 
-  const claim = await claimPass(code)
+  const claim = await claimPass(code, membersEnabled() ? (await currentMember())?.id : undefined)
   if (!claim.ok && claim.error === 'unknown') rateLimit(`pass-miss:${ip}`, ...MISSES)
   if (!claim.ok) return json({ error: claim.error }, claim.error === 'unknown' ? 404 : 409)
   return json({ pass: claim.pass })

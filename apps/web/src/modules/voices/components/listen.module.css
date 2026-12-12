@@ -24,19 +24,13 @@
   font-weight: 400;
   font-size: clamp(2.3rem, 9vw, 3.4rem);
   line-height: 1.1;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .lede {
   max-width: 32rem;
   font-size: var(--step--1);
   line-height: 1.9;
   color: var(--fg-muted);
-}
-.recDot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff8ec;
 }
 @media (max-width: 599px) {
   .recKey {
@@ -75,7 +69,7 @@
   background:
     radial-gradient(ellipse 90% 55% at 50% 24%, color-mix(in oklab, var(--mood) 30%, transparent), transparent 75%),
     var(--grain),
-    var(--cream-soft);
+    var(--bg-soft);
   overflow: clip;
   transition: --mood 900ms ease;
   scroll-margin-top: var(--header-space);
@@ -186,7 +180,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #f4e5bf;
+  background: var(--cream);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -200,7 +194,7 @@
   font-weight: 400;
   font-size: var(--step-2);
   line-height: 1.3;
-  color: var(--abi-900);
+  color: var(--fg);
   overflow-wrap: anywhere;
 }
 .meta {
@@ -209,12 +203,12 @@
   align-items: center;
   gap: 0 0.6rem;
   font-size: var(--step--1);
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .kind {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--abi-900);
+  color: var(--fg);
   opacity: 0.75;
 }
 .person {
@@ -245,7 +239,7 @@
 .note {
   padding: 0.55rem 0.9rem;
   border-radius: 10px;
-  background: var(--abi-50);
+  background: var(--tint-1);
   font-size: var(--step--1);
   line-height: 1.9;
 }
@@ -261,7 +255,7 @@
 .copied {
   font-size: var(--step--1);
   font-weight: 700;
-  color: var(--abi-700);
+  color: var(--fg-cobalt);
   text-align: center;
 }
 .groove {
@@ -291,7 +285,7 @@
 }
 .track::before {
   inset-inline-end: 0;
-  background: rgb(27 37 99 / 0.14);
+  background: rgb(var(--ink-rgb) / 0.14);
 }
 .track span {
   width: calc(var(--p) * 100%);
@@ -355,8 +349,8 @@ button.duo:focus-visible {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgb(27 37 99 / 0.85);
-  color: #fff8ec;
+  background: rgb(var(--ink-rgb) / 0.85);
+  color: var(--cream-soft);
 }
 .manual {
   display: grid;
@@ -379,7 +373,7 @@ button.duo:focus-visible {
   content: '';
   width: 14px;
   height: 14px;
-  border: 2px solid var(--abi-900);
+  border: 2px solid var(--ink-line);
   border-radius: 4px;
   background: var(--shell);
 }

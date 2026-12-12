@@ -4,7 +4,7 @@ import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
 import { holds, type KeyName } from '@/modules/identity/keys'
 import { tableStates } from '@/modules/tables/codes'
-import { roomsOf, type Room } from './roomList'
+import { roomsOf, type Room, type RoomKey } from './roomList'
 import type { Staff } from './session'
 
 /**
@@ -30,7 +30,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
   const count = (collection: Parameters<typeof payload.count>[0]['collection'], where?: object) =>
     payload.count({ collection, where: where as never, overrideAccess: true }).then((r) => r.totalDocs).catch(() => 0)
 
-  const [soldOut, items, pending, responses, views, people, posts, tracks, playing, notes, tableScans] = await Promise.all([
+  const [soldOut, items, pending, responses, views, people, posts, tracks, playing, notes, tableScans, stamps] = await Promise.all([
     has('today') ? count('menu-items', { or: [{ status: { equals: 'soldOut' } }, { soldOutOn: { equals: tehranDate() } }] }) : 0,
     has('menu') || has('prices') ? count('menu-items', { status: { not_equals: 'hidden' } }) : 0,
     has('voices') ? count('voices', { status: { equals: 'pending' } }) : 0,
@@ -42,15 +42,18 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     has('games') ? count('game-passes', { and: [{ status: { equals: 'active' } }, { expiresAt: { greater_than: new Date().toISOString() } }] }) : 0,
     has('tasks') ? count('staff-notes', { active: { equals: true } }) : 0,
     has('tables') ? tableScansSince(startOfDay) : 0,
+    has('points') ? count('member-points', { and: [{ day: { equals: tehranDate() } }, { reason: { equals: 'order' } }, { reversedBy: { exists: false } }] }) : 0,
   ])
 
-  const live: Record<KeyName, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
+  const live: Record<RoomKey, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
+    attendance: { line: 'ورود و خروجت را با گوشی، در کافه ثبت کن' },
     today: soldOut ? { stat: fa(soldOut), line: 'آیتم «تموم شد» خورده' } : { line: 'همه‌چیز امروز هست' },
     prices: { stat: fa(items), line: 'آیتم روی منو' },
     menu: { stat: fa(items), line: 'آیتم، در دسته‌ها' },
     voices: pending ? { stat: fa(pending), line: 'صدا منتظر شنیدن', urgent: true } : { line: 'صدای تازه‌ای منتظر نیست' },
     surveys: { stat: fa(responses), line: 'پاسخ در هفته گذشته' },
     tables: tableScans ? { stat: fa(tableScans), line: 'اسکن QR میز از نیمه‌شب' } : { line: 'میز بساز، QR چاپ کن' },
+    points: stamps ? { stat: fa(stamps), line: 'کارت امروز مهر خورده' } : { line: 'کد کارت را بزن، امتیاز بده' },
     games: playing ? { stat: fa(playing), line: 'بلیت بازی فعال' } : { line: 'بلیت بده، بازی شروع شود' },
     journal: posts ? { stat: fa(posts), line: 'پیش‌نویس منتظر' } : { line: 'پیش‌نویسی نمانده' },
     music: { stat: fa(tracks), line: 'صفحه روی گرامافون' },
@@ -59,8 +62,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
     home: { line: 'ترکیب و متن‌ها' },
     reports: { stat: fa(views), line: 'بازدید از نیمه‌شب' },
     settings: { line: 'ساعت، آدرس، تعطیلی‌ها' },
-    'clock-code': { line: 'کد این دقیقه برای ورود و خروج همکاران' },
-    shifts: { line: has('shifts') || has('staff') ? 'تنظیم برنامه و بررسی عدم حضور اعضا' : 'ساعت کار و عدم حضور من' },
+    shifts: { line: has('shifts') || has('staff') ? 'تنظیم برنامه و بررسی عدم حضور اعضا' : 'برنامه هفته و ماه من، و عدم حضور' },
     tasks: notes ? { stat: fa(notes), line: 'کار و یادداشت روی صفحه‌ی افراد' } : { line: 'برای کسی کاری بگذار' },
     staff: { stat: fa(people), line: 'نفر در کافه' },
   }

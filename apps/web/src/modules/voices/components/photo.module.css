@@ -59,7 +59,7 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: 3px;
-  background: #f4e5bf;
+  background: var(--cream);
 }
 .frame img {
   display: block;
@@ -79,7 +79,7 @@
   font-family: var(--font-display);
   font-size: var(--step-1);
   line-height: 1.35;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .name {
   font-size: var(--step--1);

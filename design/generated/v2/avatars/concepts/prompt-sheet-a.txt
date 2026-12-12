@@ -1,0 +1,25 @@
+Use your image generation tool. Create ONE finished concept sheet and save it at the exact path given below. ABSOLUTELY NO text, letters, numbers, captions, labels, logos or signatures anywhere in the image.
+
+This is a sheet of 12 profile characters for Cafe Abi ("Blue Cafe"), an art cafe on the seafront of Bushehr, Iran. Guests choose one as their profile picture. They must feel designed by a professional animation studio character designer: one coherent cast, appealing silhouettes, big clear shapes, expressive friendly faces with real personality, readable at 48 pixels. They are drawn for vector animation (clean closed shapes, nothing painterly, no sketchy line, no noise or texture).
+
+Layout: a 4 by 3 grid on a 1536x1024 canvas (4 columns, 3 rows), even spacing. Each character is a head-and-shoulders bust, centred, inside its own filled circle, all circles the same size. Plain flat background of paper #f6f1e6 behind the circles. The circle fills vary between #1b2563, #2b5690, #4d88c0, #98bfe2, #f4e5bf, #1f7074.
+
+STRICT PALETTE, use only these colours (and, in the soft style, their own tints between them): navy #0e1238 and #1b2563, blues #2b5690 #4d88c0 #98bfe2, cream #f4e5bf, paper #f6f1e6, saffron #e6b43f, brass #85600a, teal #1f7074, brick #aa4a3a, walnut #7a4a2a, palm #4c6b58. No purple, pink, lime, pure black or any other hue.
+
+The cast, reading from the top right corner, right to left, row by row. Reference images are attached only so each thing is faithful to the real cafe; do not copy their photographic or engraved look:
+1. the cafe's humpback whale, long pectoral fin raised, kind eye, pleated throat
+2. a whale shark with its spotted back, wide gentle smile
+3. a little round fish, cheeky
+4. a seagull with a saffron beak, slightly smug
+5. a crab, brick red, both claws up
+6. an old wise sea turtle
+7. a pearl diver of the Persian Gulf with a wooden nose clip and a white cloth head wrap, young, joyful; an invented person, no real person
+8. a Bushehri lenj sailor and fisherman with a weathered friendly face, thick moustache, checked cloth headwear; an invented person, no real person
+9. a hermit crab whose shell is a coffee cup with a saucer
+10. a cat napping with one eye half open on a walnut table edge
+11. a red rotary telephone as a living character, its dial as a nose or eye area, handset resting like a hat, in brick red
+12. a palm tree character with a face on its trunk and fronds as wild hair
+
+STYLE: bold flat vector. Solid flat fills only, no gradients and no shading except one hard-edged shadow shape per form. Thick, even, confident navy #0e1238 outlines with rounded ends. Graphic, poster-like, modern TV-animation character design.
+
+Save exactly at: design/generated/v2/avatars/concepts/sheet-a-bold-flat.png

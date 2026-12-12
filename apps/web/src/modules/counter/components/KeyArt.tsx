@@ -28,8 +28,16 @@ export const TAG_FACE: Record<string, string> = {
   palm: 'var(--lit-palm)',
 }
 
+/**
+ * A room's mark: one per key, plus the rooms every member opens without one
+ * («ورود و خروج»: a pin with a tick, the punch that only counts inside the café).
+ */
+export type MarkName = KeyName | 'attendance'
+const MARK_INK: Record<Exclude<MarkName, KeyName>, string> = { attendance: 'palm' }
+const inkOf = (name: MarkName) => (name in MARK_INK ? MARK_INK[name as keyof typeof MARK_INK] : KEY_BY_NAME[name as KeyName].ink)
+
 /** A tiny glyph inside each key's bow (24×24 space, stroke = white). */
-const GLYPH: Record<KeyName, React.ReactNode> = {
+const GLYPH: Record<MarkName, React.ReactNode> = {
   today: (
     <>
       <circle cx="12" cy="12" r="4" />
@@ -76,6 +84,13 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
   ),
   home: <path d="M4.5 11.5 12 5l7.5 6.5V19.5h-5v-5h-5v5h-5z" />,
   voices: <path d="M3 12h2.5l2-5 3 11 3-14 3 10 1.5-3H21" />,
+  points: (
+    <>
+      <path d="M12 3v11" />
+      <path d="M7 21h10l-1-3H8z" />
+      <path d="M8.5 7.5h7v4.5h-7z" />
+    </>
+  ),
   tables: (
     <>
       <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />
@@ -103,8 +118,13 @@ const GLYPH: Record<KeyName, React.ReactNode> = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
-  'clock-code': <path d="M3 4h18v13H3zM7 21h10m-5-4v4M7 10h2m2 0h2m2 0h2" />,
   shifts: <path d="M4 6h16v14H4zM8 4v4m8-4v4M4 10h16M7 14h5m1 3h4" />,
+  attendance: (
+    <>
+      <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
+      <path d="m9.3 10.4 1.9 1.9 3.6-3.7" />
+    </>
+  ),
   tasks: (
     <>
       <path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v13.5l-3-2-3 2-3-2-3 2V6A1.5 1.5 0 0 1 7 4.5z" />
@@ -159,8 +179,8 @@ export function KeyArt({ name, held = true, size = 64, title }: { name: KeyName;
 }
 
 /** Just the key's bow: its ink, its glyph. The small mark of a room in the side panel and the key-ring sheet. */
-export function KeyBow({ name, size = 30 }: { name: KeyName; size?: number }) {
-  const k = KEY_BY_NAME[name]
+export function KeyBow({ name, size = 30 }: { name: MarkName; size?: number }) {
+  const k = { ink: inkOf(name) }
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
       <circle cx="20" cy="20" r="18.5" fill={INK_HEX[k.ink] ?? INK_HEX.sky} />
@@ -173,7 +193,7 @@ export function KeyBow({ name, size = 30 }: { name: KeyName; size?: number }) {
 }
 
 /** A room's glyph on its own, drawn in currentColor (24×24). */
-export function KeyGlyph({ name, size = 24, strokeWidth = 1.9 }: { name: KeyName; size?: number; strokeWidth?: number }) {
+export function KeyGlyph({ name, size = 24, strokeWidth = 1.9 }: { name: MarkName; size?: number; strokeWidth?: number }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {GLYPH[name]}
@@ -195,8 +215,8 @@ export const INK_LIGHT: Record<string, string> = {
 }
 
 /** A room's mark on the night wall: its glyph in its lifted ink, on a soft tile of the same ink. */
-export function KeyChip({ name, className }: { name: KeyName; className?: string }) {
-  const ink = INK_LIGHT[KEY_BY_NAME[name].ink] ?? INK_LIGHT.sky
+export function KeyChip({ name, className }: { name: MarkName; className?: string }) {
+  const ink = INK_LIGHT[inkOf(name)] ?? INK_LIGHT.sky
   return (
     <span className={className} style={{ '--chip': ink } as React.CSSProperties} aria-hidden="true">
       <KeyGlyph name={name} size={22} strokeWidth={1.9} />

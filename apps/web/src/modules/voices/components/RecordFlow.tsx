@@ -270,6 +270,18 @@ export function RecordFlow() {
               </svg>
               {recording ? 'گوشی را بگذار' : deskState === 'calling' ? 'بعد از بوق حرف بزن…' : ejecting || t.phase.k === 'processing' ? 'نوارت بیرون می‌آید…' : 'گوشی را بردار'}
             </button>
+            {/* the other way in, a second key right under the first: a voice already on the phone */}
+            {deskState === 'idle' && t.phase.k !== 'processing' && (
+              <label className={`btn btn--ghost btn--small ${styles.fileKey}`}>
+                <input type="file" accept="audio/*" onChange={(e) => (void t.fromFile(e.target.files?.[0]).then(setFileError), (e.target.value = ''))} />
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path d="M9 18.5V6l10-2.5v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="6.5" cy="18.5" r="2.5" fill="currentColor" />
+                  <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
+                </svg>
+                یا یک فایل صوتی بفرست
+              </label>
+            )}
             <div className={styles.status} aria-live="polite">
               {recording && (
                 <p className={styles.timer}>
@@ -303,12 +315,6 @@ export function RecordFlow() {
               یک جرقه دیگر
             </button>
           </div>
-          {!recording && t.phase.k !== 'processing' && (
-            <label className={styles.fileAlt}>
-              <input type="file" accept="audio/*" onChange={(e) => void t.fromFile(e.target.files?.[0]).then(setFileError)} />
-              <span>یا یک فایل صوتی از گوشی‌ات بفرست</span>
-            </label>
-          )}
         </section>
       )}
 

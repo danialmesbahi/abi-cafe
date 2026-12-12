@@ -13,6 +13,7 @@ import { SiteFooter } from '@/modules/site/components/SiteFooter'
 import { SiteHeader } from '@/modules/site/components/SiteHeader'
 import { ErrorWatch } from '@/modules/analytics/ErrorWatch'
 import { offSections } from '@/modules/engine/server'
+import { membersEnabled } from '@/modules/members/sms'
 import { getPriceRange, getSiteSettings } from '@/modules/site/queries'
 import { AppFeel } from '@/ui/AppFeel'
 import { BackToTop } from '@/ui/BackToTop'
@@ -22,6 +23,8 @@ import { ServiceWorker } from '@/ui/ServiceWorker'
 import { SheetSwipe } from '@/ui/SheetSwipe'
 import { SiteMotion } from '@/ui/SiteMotion'
 import { siteWorker, swUrl } from '@/lib/pwa'
+import { MODE_BAR, MODE_SCRIPT } from '@/lib/theme'
+import { ThemeMode } from '@/ui/ThemeMode'
 import '@/styles/global.css'
 
 // Note: no `dynamicParams = false` here: it would cascade to child segments and 404 any
@@ -29,8 +32,11 @@ import '@/styles/global.css'
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
 export const viewport: Viewport = {
-  // the pages' own paper (--paper), so a phone's bars and the page are one colour, as on a desktop
-  themeColor: '#f6f1e6',
+  // the pages' own ground, so a phone's bars and the page are one colour, as on a desktop
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: MODE_BAR.light },
+    { media: '(prefers-color-scheme: dark)', color: MODE_BAR.dark },
+  ],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -69,10 +75,15 @@ export default async function SiteLayout({ children, params }: { children: React
   const { locale } = await params
   if (!isLocale(locale)) notFound()
   const meta = localeMeta[locale]
-  const [site, priceRange, hidden] = await Promise.all([getSiteSettings(locale), getPriceRange(locale).catch(() => undefined), offSections()])
+  const [site, priceRange, off] = await Promise.all([getSiteSettings(locale), getPriceRange(locale).catch(() => undefined), offSections()])
+  // the cards have a second switch, on the server: while it is off the header has no way in to them
+  const hidden: string[] = membersEnabled() ? off : [...off, 'members']
 
   return (
-    <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables}>
+    <html data-scroll-behavior="smooth" lang={meta.bcp47} dir={meta.dir} className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           پرش به محتوای اصلی
@@ -96,6 +107,7 @@ export default async function SiteLayout({ children, params }: { children: React
         <LiveRefresh rendered={Date.now()} />
         <KeyMagnet />
         <BackToTop />
+        <ThemeMode />
         <JsonLd data={[cafeJsonLd(site, { priceRange }), websiteJsonLd(site)]} />
       </body>
     </html>

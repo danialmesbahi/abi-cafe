@@ -1,3 +1,5 @@
+import * as migration_20261212_160000_v47_task_priority from './20261212_160000_v47_task_priority';
+import * as migration_20261212_150000_v46_open_clock from './20261212_150000_v46_open_clock';
 import * as migration_20261208_102112_v45_absence_series from './20261208_102112_v45_absence_series';
 import * as migration_20261208_001826_v44_shift_series from './20261208_001826_v44_shift_series';
 import * as migration_20261208_001000_v43_task_deadlines from './20261208_001000_v43_task_deadlines';
@@ -40,7 +42,18 @@ import * as migration_20261101_002201_v27a_tables_key from './20261101_002201_v2
 import * as migration_20261102_233138_v28a_drink_ingredients from './20261102_233138_v28a_drink_ingredients';
 import * as migration_20261102_233200_v28_new_drinks from './20261102_233200_v28_new_drinks';
 import * as migration_20261103_004500_v29_new_drinks_art from './20261103_004500_v29_new_drinks_art';
+import * as migration_20261108_142916_v30_member_points from './20261108_142916_v30_member_points';
+import * as migration_20261108_142917_v30a_points_key from './20261108_142917_v30a_points_key';
+import * as migration_20261108_151803_v31_member_links from './20261108_151803_v31_member_links';
+import * as migration_20261108_164101_v32_seen_tier from './20261108_164101_v32_seen_tier';
+import * as migration_20261108_170451_v33_table_calls from './20261108_170451_v33_table_calls';
+import * as migration_20261108_173557_v34_urgent_call from './20261108_173557_v34_urgent_call';
+import * as migration_20261109_151154_v35_permanent_card_code from './20261109_151154_v35_permanent_card_code';
+import * as migration_20261109_172630_v36_card_missions from './20261109_172630_v36_card_missions';
+import * as migration_20261109_174616_v37_unlocked_tier from './20261109_174616_v37_unlocked_tier';
+import * as migration_20261109_175952_member_theme from './20261109_175952_member_theme';
 import * as migration_20261110_105248_v38_tax_percent from './20261110_105248_v38_tax_percent';
+import * as migration_20261110_140000_v39_dinner_items from './20261110_140000_v39_dinner_items';
 
 export const migrations = [
   {
@@ -219,9 +232,64 @@ export const migrations = [
     name: '20261103_004500_v29_new_drinks_art',
   },
   {
+    up: migration_20261108_142916_v30_member_points.up,
+    down: migration_20261108_142916_v30_member_points.down,
+    name: '20261108_142916_v30_member_points',
+  },
+  {
+    up: migration_20261108_142917_v30a_points_key.up,
+    down: migration_20261108_142917_v30a_points_key.down,
+    name: '20261108_142917_v30a_points_key',
+  },
+  {
+    up: migration_20261108_151803_v31_member_links.up,
+    down: migration_20261108_151803_v31_member_links.down,
+    name: '20261108_151803_v31_member_links',
+  },
+  {
+    up: migration_20261108_164101_v32_seen_tier.up,
+    down: migration_20261108_164101_v32_seen_tier.down,
+    name: '20261108_164101_v32_seen_tier',
+  },
+  {
+    up: migration_20261108_170451_v33_table_calls.up,
+    down: migration_20261108_170451_v33_table_calls.down,
+    name: '20261108_170451_v33_table_calls',
+  },
+  {
+    up: migration_20261108_173557_v34_urgent_call.up,
+    down: migration_20261108_173557_v34_urgent_call.down,
+    name: '20261108_173557_v34_urgent_call',
+  },
+  {
+    up: migration_20261109_151154_v35_permanent_card_code.up,
+    down: migration_20261109_151154_v35_permanent_card_code.down,
+    name: '20261109_151154_v35_permanent_card_code',
+  },
+  {
+    up: migration_20261109_172630_v36_card_missions.up,
+    down: migration_20261109_172630_v36_card_missions.down,
+    name: '20261109_172630_v36_card_missions',
+  },
+  {
+    up: migration_20261109_174616_v37_unlocked_tier.up,
+    down: migration_20261109_174616_v37_unlocked_tier.down,
+    name: '20261109_174616_v37_unlocked_tier',
+  },
+  {
+    up: migration_20261109_175952_member_theme.up,
+    down: migration_20261109_175952_member_theme.down,
+    name: '20261109_175952_member_theme',
+  },
+  {
     up: migration_20261110_105248_v38_tax_percent.up,
     down: migration_20261110_105248_v38_tax_percent.down,
-    name: '20261110_105248_v38_tax_percent',
+    name: '20261110_105248_v38_tax_percent'
+  },
+  {
+    up: migration_20261110_140000_v39_dinner_items.up,
+    down: migration_20261110_140000_v39_dinner_items.down,
+    name: '20261110_140000_v39_dinner_items',
   },
   { up: migration_20261202_123000_v39_competitive_tasks.up, down: migration_20261202_123000_v39_competitive_tasks.down, name: '20261202_123000_v39_competitive_tasks' },
   { up: migration_20261203_141509_v40_staff_shifts.up, down: migration_20261203_141509_v40_staff_shifts.down, name: '20261203_141509_v40_staff_shifts' },
@@ -230,4 +298,6 @@ export const migrations = [
   { up: migration_20261208_001000_v43_task_deadlines.up, down: migration_20261208_001000_v43_task_deadlines.down, name: '20261208_001000_v43_task_deadlines' },
   { up: migration_20261208_001826_v44_shift_series.up, down: migration_20261208_001826_v44_shift_series.down, name: '20261208_001826_v44_shift_series' },
   { up: migration_20261208_102112_v45_absence_series.up, down: migration_20261208_102112_v45_absence_series.down, name: '20261208_102112_v45_absence_series' },
+  { up: migration_20261212_150000_v46_open_clock.up, down: migration_20261212_150000_v46_open_clock.down, name: '20261212_150000_v46_open_clock' },
+  { up: migration_20261212_160000_v47_task_priority.up, down: migration_20261212_160000_v47_task_priority.down, name: '20261212_160000_v47_task_priority' },
 ];

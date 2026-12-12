@@ -14,7 +14,7 @@ import {
   type TaskPersonVM,
 } from '../../src/modules/counter/rooms/tasks/taskBoardLogic'
 import type { MarkVM } from '../../src/modules/team/notes'
-import { ALL_SCHEDULED, scheduledPeople, type TaskShiftRoster } from '../../src/modules/team/taskSchedule'
+import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '../../src/modules/team/taskSchedule'
 
 const PEOPLE: TaskPersonVM[] = [
   { id: 1, name: 'سارا', title: 'باریستا', ink: '#98bfe2', photo: null },
@@ -37,6 +37,21 @@ describe('tasks room audience & shift rules', () => {
   it('includes everyone on the calendar once, independent of their job title', () => {
     expect([...scheduledPeople(roster, [ALL_SCHEDULED])]).toEqual([1, 3, 2])
     expect(uniqueRoles(PEOPLE)).toEqual(['باریستا', 'باریستای شیفت صبح', 'صندوق‌دار'])
+  })
+
+  it('a typed window takes everyone whose shift overlaps it, and combines with several roles', () => {
+    expect(parseRange(rangeKey('07:00', '14:00'))).toEqual({ start: '07:00', end: '14:00' })
+    expect(parseRange('range:14:00-07:00')).toBeNull()
+    expect(parseRange('range:25:00-26:00')).toBeNull()
+    expect(shiftLabel(rangeKey('07:00', '14:00'))).toBe('سر کار از ۰۷:۰۰ تا ۱۴:۰۰')
+    // 08–13 and 14–19 touch 07–14 only where they overlap: 14:00 sharp is the end, not inside
+    expect([...scheduledPeople(roster, [rangeKey('07:00', '14:00')])]).toEqual([1, 3])
+    expect([...scheduledPeople(roster, [rangeKey('12:30', '14:30')])].sort()).toEqual([1, 2, 3])
+    expect([...scheduledPeople(roster, [rangeKey('20:00', '21:00')])]).toEqual([])
+    const baristasMorning = resolveAudience(PEOPLE, { everyone: false, roles: ['باریستا', 'صندوق‌دار'], shifts: [rangeKey('07:00', '14:00')], manualIds: [], excludedIds: [] }, roster)
+    expect(baristasMorning.recipientIds).toEqual([1, 3])
+    const baristasOnly = resolveAudience(PEOPLE, { everyone: false, roles: ['باریستا'], shifts: [rangeKey('07:00', '14:00')], manualIds: [], excludedIds: [] }, roster)
+    expect(baristasOnly.recipientIds).toEqual([1])
   })
 
   it('resolves role and shift filters to explicit recipient IDs with intersection and manual overrides', () => {

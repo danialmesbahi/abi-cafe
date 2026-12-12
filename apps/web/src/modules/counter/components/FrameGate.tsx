@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { KeyName } from '@/modules/identity/keys'
 import { badgesAction } from '../actions'
+import { CallAlerts } from './CallAlerts'
 import styles from './counter.module.css'
 
 type Badges = Partial<Record<KeyName, number>>
@@ -53,6 +54,7 @@ export function FrameGate({
     <BadgeContext.Provider value={badges}>
       <div className={styles.shell} data-shell data-slim={slim || undefined}>
         {chrome}
+        <CallAlerts />
         <main id="main" className={styles.page}>
           {children}
         </main>

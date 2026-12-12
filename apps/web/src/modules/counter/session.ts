@@ -6,7 +6,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
 import { holds, keysOf, type KeyName } from '@/modules/identity/keys'
 import { pausedKeys } from '@/modules/engine/state'
-import { ensureEngine } from '@/modules/engine/server'
+import { ensureEngine } from '@/modules/engine/load'
 import type { User } from '@/payload-types'
 
 /**

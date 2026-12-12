@@ -1,0 +1,11 @@
+Use your image generation tool. Match EXACTLY the illustration style of the attached concept artwork jars.png (Cafe Abi, an art café in Bushehr, Iran): loose confident hand-drawn navy ink outlines #1b2563, flat fills, subtle risograph print texture, mature editorial illustration, no photorealism. ABSOLUTELY NO text, letters, numbers or logos. Every image on a FULLY TRANSPARENT background (real alpha, no checkerboard, no paper, no shadow on the ground).
+
+These are separate parts that the website will layer in code, so follow the framing exactly.
+
+1. design/generated/v2/ask/parts/jar.png : 1024x1280 portrait. ONE empty clear glass jar like the ones in jars.png, seen straight on, perfectly upright and symmetric, centred. Straight vertical sides with softly rounded bottom corners, a short neck and a thick rim at the top, a loop of natural twine tied around the neck with a small knot (NO tag). The jar body fills the frame: body from about 4% to 96% of the width, rim at the top edge area (about 4% from the top), bottom at about 97%. The glass is drawn ONLY with the navy outline, a few white highlight strokes on the left side, and a very faint sky-blue tint (#6fa5d4 at about 12% opacity) — the inside of the jar must be almost fully see-through (alpha mostly transparent) so things placed behind it show through clearly. EMPTY: no beans, nothing inside.
+
+2. design/generated/v2/ask/parts/beans.png : 2048x1024 landscape. A thick layer of roasted coffee beans piled flat, drawn like the beans in jars.png (warm browns with a darker centre crease, navy ink outlines), seen from the side as if through glass: the beans fill the whole image from the bottom edge up to about 92% of the height, and the top surface is a nearly flat but slightly irregular edge of individual beans; above it fully transparent. The left and right edges must tile seamlessly when repeated horizontally. No jar, no glass.
+
+3. design/generated/v2/ask/parts/bean.png : 512x512. ONE single roasted coffee bean, like those in jars.png, tilted at about 30 degrees, centred, filling about 70% of the frame.
+
+Save each final PNG exactly at the given path (copy it from wherever the tool writes images). Reply with the list of paths.

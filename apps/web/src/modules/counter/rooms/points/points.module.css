@@ -1,0 +1,573 @@
+/* ═══════════════════ «امتیاز»: the till's stamp and the brass spike of receipts. Laid out like
+   «امروز»: the desk, and beside it what stays put (today's receipts). Night boxes and the panel's
+   navy; brass is the room's one metal. On phones the desk comes first. */
+
+.room {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .room {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+  .side {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .desk {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* ─────────── the desk */
+
+.desk {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.read,
+.bill {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  width: 100%;
+  margin-inline: auto;
+}
+.readLabel {
+  color: var(--c-label);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.slotRow {
+  display: flex;
+  gap: 10px;
+}
+.slot,
+.amount {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, #fff 6%, var(--night-up));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  outline: none;
+}
+.slot {
+  min-height: 76px;
+  font-size: 2.4rem;
+}
+.amount {
+  min-height: 64px;
+  font-size: 1.75rem;
+}
+.slot::placeholder {
+  color: rgb(255 255 255 / 0.22);
+}
+.slot:focus,
+.amount:focus {
+  box-shadow:
+    inset 0 0 0 1px var(--abi-300),
+    0 0 0 4px rgb(152 191 226 / 0.18);
+}
+.scanKey {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, #fff 8%, var(--night-up));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  cursor: pointer;
+}
+.scanKey:active {
+  transform: scale(0.97);
+}
+.error {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--saffron);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.error:empty {
+  min-height: 0;
+}
+.hint {
+  margin: 0;
+  color: var(--c-label);
+  font-size: 0.8125rem;
+}
+
+/* whose card */
+.who {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-block-end: 8px;
+}
+@media (max-width: 479.98px) {
+  .who {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .cardHold {
+    width: min(100%, 260px);
+  }
+  .pips {
+    justify-content: center;
+  }
+}
+.cardHold {
+  position: relative;
+  width: 100%;
+}
+.whoText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 479.98px) {
+  .person {
+    justify-content: center;
+    text-align: start;
+  }
+}
+.face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cream-soft);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.name {
+  margin: 0;
+  color: var(--cream);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.rank {
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.renew {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  color: var(--cream);
+  font-size: 0.875rem;
+}
+.renew p {
+  margin: 0;
+  line-height: 1.8;
+}
+.meta {
+  margin: 0;
+  color: var(--c-label);
+  font-size: 0.875rem;
+}
+.pips {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-block-start: 6px;
+  color: var(--c-label);
+  font-size: 0.75rem;
+}
+.pips i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
+}
+.pips i[data-on] {
+  background: var(--saffron);
+  box-shadow: none;
+}
+.pips span {
+  margin-inline-start: 4px;
+}
+.earned {
+  margin: 0;
+  color: var(--saffron);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+}
+.keys {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+.stampKey,
+.otherKey {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.stampKey {
+  min-height: 60px;
+  background: var(--cream);
+  color: var(--abi-900);
+  font-size: 1.15rem;
+}
+.stampKey:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.stampKey:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.otherKey {
+  background: none;
+  color: var(--c-label);
+}
+
+/* the rubber stamp comes down on the card */
+.imprint {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: 50% -50%;
+  padding: 6px 16px;
+  border: 3px solid var(--saffron);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 0.35);
+  color: var(--saffron);
+  font-size: 1.15rem;
+  font-weight: 900;
+  white-space: nowrap;
+  rotate: -9deg;
+  animation: strike 260ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes strike {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .imprint {
+    animation: none;
+  }
+}
+.rulesKey {
+  justify-self: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  background: none;
+  color: var(--c-label);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ─────────── the spike: one brass rod through every receipt */
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.sideHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 4px;
+}
+.sideHead h2 {
+  margin: 0;
+  color: var(--cream);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.sideHead p {
+  margin: 0;
+  color: var(--c-label);
+  font-size: 0.8125rem;
+}
+.spike {
+  --rod: 26px;
+  position: relative;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 18px 0 14px;
+  list-style: none;
+}
+/* the rod, its point at the top */
+.spike::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--rod) - 1.5px);
+  width: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, var(--saffron), var(--brass));
+  clip-path: polygon(50% 0, 100% 10px, 100% 100%, 0 100%, 0 10px);
+}
+/* its foot */
+.spike::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: calc(var(--rod) - 20px);
+  width: 40px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--brass);
+}
+.slip {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 9px;
+  padding-inline: calc(var(--rod) + 18px) 8px;
+  border-radius: 12px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+/* where the rod goes through */
+.slip::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(var(--rod) - 6px);
+  width: 12px;
+  height: 12px;
+  margin-block-start: -6px;
+  border-radius: 50%;
+  background: var(--abi-900);
+  box-shadow: inset 0 0 0 1.5px var(--saffron);
+}
+.slip[data-undone] {
+  opacity: 0.55;
+}
+.slip[data-undone] .slipWho b {
+  text-decoration: line-through;
+}
+.slipWho,
+.slipSum {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.slipWho b {
+  overflow: hidden;
+  color: var(--cream);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.slipSum {
+  justify-items: end;
+}
+.slipSum b {
+  color: var(--saffron);
+  font-size: 0.9375rem;
+}
+.slipWho span,
+.slipSum span {
+  color: var(--c-label);
+  font-size: 0.75rem;
+}
+.slipUndo {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--c-label);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.slipUndo:hover {
+  background: var(--c-raise);
+  color: var(--cream);
+}
+
+.prints {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.prints h2 {
+  margin: 0;
+  color: var(--cream);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+.prints ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prints li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.prints li span {
+  display: grid;
+  min-width: 0;
+  color: var(--cream);
+  font-size: 0.875rem;
+}
+.prints small {
+  color: var(--c-label);
+  font-size: 0.75rem;
+}
+.prints .printCode {
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: start;
+}
+.printQr {
+  flex: none;
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin-inline-start: auto;
+  padding: 5px;
+  border-radius: 8px;
+  background: #fff;
+}
+.printQr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.rules {
+  display: grid;
+  gap: 14px;
+}
+.viewfinder {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: var(--night);
+}
+.viewfinder video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rulesHead {
+  margin: 8px 0 0;
+  color: var(--cream);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.mission {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+}
+.missionOn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--cream);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.missionOn input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+.missionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 10px;
+}
+.blocked {
+  display: grid;
+  gap: 2px;
+  margin-block-start: 6px;
+  color: var(--cream);
+  font-size: 0.875rem;
+}
+.blocked ul {
+  display: grid;
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--c-label);
+}
+.rankKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rankKeys button[aria-pressed='true'] {
+  background: var(--c-raise);
+  color: var(--gold);
+}

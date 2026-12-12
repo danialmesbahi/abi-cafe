@@ -1,0 +1,9 @@
+Path: design/generated/v2/avatar/fluke.png
+Draw ONLY the tail fluke of the humpback whale in the attached illustration, as the whale dives: the tail rising vertically out of
+the water, the wide fluke spread at the top with its scalloped trailing edge, the slender tail stock below it, cut off cleanly by a
+straight horizontal line at the bottom (the waterline; the water itself is NOT drawn). Seen from behind, symmetrical.
+Copy the exact drawing style of the attached whale: navy ink outline, cobalt and blue engraved hatching on top, cream underside of
+the fluke visible on its edges, fine lines, a few droplets falling from the fluke edges.
+TRANSPARENT background (PNG with alpha), nothing else in the image. Square 1024x1024, fluke about 80% of the width.
+Colours ONLY: navy ink #1b2563, cobalt #2b5690, sky #6fa5d4, pale sky #98bfe2, cream #f4e5bf.
+No text, no letters, no frame. Use your image generation tool; write no other files.

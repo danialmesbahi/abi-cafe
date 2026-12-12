@@ -19,7 +19,7 @@
   z-index: -1;
   height: 4cqi;
   border-radius: 50%;
-  background: radial-gradient(ellipse closest-side at center, rgb(27 37 99 / 0.42), rgb(27 37 99 / 0.18) 55%, transparent);
+  background: radial-gradient(ellipse closest-side at center, rgb(var(--shade-rgb) / 0.42), rgb(var(--shade-rgb) / 0.18) 55%, transparent);
 }
 .desk::before {
   inset-inline-start: 5cqi;
@@ -94,10 +94,10 @@
   white-space: nowrap;
   margin: 0;
   padding: 0.5rem 0.8rem;
-  border: 2px solid var(--abi-900);
+  border: 2px solid var(--ink-line);
   border-radius: 14px;
-  background: var(--cream-soft);
-  color: var(--abi-900);
+  background: var(--bg-soft);
+  color: var(--fg);
   font-size: clamp(0.72rem, 3.2cqi, 0.9rem);
   font-weight: 800;
   line-height: 1.7;
@@ -113,7 +113,7 @@
   inset-block-start: 100%;
   inset-inline-end: 30%;
   border: 8px solid transparent;
-  border-block-start-color: var(--abi-900);
+  border-block-start-color: var(--ink-line);
 }
 @media (prefers-reduced-motion: no-preference) {
   .bubble {
@@ -273,4 +273,10 @@
   .slot {
     transition: none;
   }
+}
+
+/* «شب»: the phone and the machine sit in the pool of a desk lamp on the night (the light of the
+   cobalt frames), so the drawing and its navy cord read as they do on the paper */
+:global(:root[data-mode='dark']) .desk {
+  background: radial-gradient(ellipse 60% 46% at 50% 54%, rgb(43 86 144 / 0.7), rgb(34 63 115 / 0.32) 55%, transparent);
 }

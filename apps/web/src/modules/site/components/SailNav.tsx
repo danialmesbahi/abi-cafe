@@ -14,25 +14,41 @@ import styles from './chrome.module.css'
  * The header's contents: the logo (home) and every section, always visible. The café's little
  * humpback swims along the capsule's lower edge to the section you are in and rests there,
  * drifting and flicking its fluke, and every few seconds doing one thing from its repertoire
- * (MOVES); on the homepage (or any page outside the sections) it rests under the logo. A tap on
- * it makes it blow big.
+ * (MOVES); under the card stamp on /me, and on the homepage (or any page outside the sections) it
+ * rests under the logo. A tap on it makes it blow big.
  */
 // each move's length in ms, matching its animation in chrome.module.css
 const MOVES = { blow: 1600, breach: 1600, wave: 1500, wander: 4400 } as const
 type Move = keyof typeof MOVES | 'play'
+// a press that never arrives (cancelled, or redirected back here) lets the whale go home after this
+const GIVE_UP = 10_000
 
 export function SailNav({ hidden = [] }: { hidden?: string[] }) {
   const NAV = ALL_NAV.filter((n) => !hidden.includes(n.key))
+  const withCard = !hidden.includes('members')
+  // spots: 0 the logo, 1…n the sections, n+1 the card stamp
+  const CARD = NAV.length
   const path = useSitePath()
   const inMenu = path === '/m' || path.startsWith('/m/')
-  const here = inMenu ? NAV.findIndex((n) => n.key === 'menu') : NAV.findIndex((n) => path === n.href || path.startsWith(`${n.href}/`))
+  const onCard = withCard && (path === '/me' || path.startsWith('/me/'))
+  const here = inMenu ? NAV.findIndex((n) => n.key === 'menu') : onCard ? CARD : NAV.findIndex((n) => path === n.href || path.startsWith(`${n.href}/`))
   // The whale sets off the moment a section is pressed, not when its page arrives; it keeps
-  // kicking at its new spot until the page is in.
+  // kicking at its new spot until the page is in. Any change of page (the press arriving, or
+  // back/forward) ends the wait, so an old press never comes back when you return to its page.
   const [pending, setPending] = useState<{ to: number; from: string } | null>(null)
+  useEffect(() => {
+    setPending(null)
+  }, [path])
+  useEffect(() => {
+    if (!pending) return
+    const t = window.setTimeout(() => setPending(null), GIVE_UP)
+    return () => clearTimeout(t)
+  }, [pending])
   const waiting = pending !== null && pending.from === path
   const active = waiting ? pending.to : here
-  const swim = (to: number) => {
-    if (to === here) return
+  const swim = (to: number, e: React.MouseEvent) => {
+    // a press for a new tab or window leaves this page (and its whale) where it is
+    if (to === here || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     setPending({ to, from: path })
   }
 
@@ -102,7 +118,7 @@ export function SailNav({ hidden = [] }: { hidden?: string[] }) {
           if (path === '/') {
             e.preventDefault()
             scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-          } else swim(-1)
+          } else swim(-1, e)
           track('nav_click', { to: 'home' })
         }}
       >
@@ -119,8 +135,8 @@ export function SailNav({ hidden = [] }: { hidden?: string[] }) {
                 href={n.href}
                 className={styles.navLink}
                 aria-current={i === active ? 'page' : undefined}
-                onClick={() => {
-                  swim(i)
+                onClick={(e) => {
+                  swim(i, e)
                   track('nav_click', { to: n.key })
                 }}
               >
@@ -131,7 +147,16 @@ export function SailNav({ hidden = [] }: { hidden?: string[] }) {
         </ul>
       </nav>
 
-      <CardStamp />
+      {withCard && (
+        <CardStamp
+          ref={(el) => void (spots.current[CARD + 1] = el)}
+          current={active === CARD}
+          onClick={(e) => {
+            swim(CARD, e)
+            track('nav_click', { to: 'card' })
+          }}
+        />
+      )}
 
       <span className={styles.whaleLane} aria-hidden="true">
         <span className={styles.whale}>
@@ -143,7 +168,7 @@ export function SailNav({ hidden = [] }: { hidden?: string[] }) {
                 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) perform('play', 1400)
               }}
             >
-              <Whale size={38} ink="var(--abi-900)" belly="#fff" />
+              <Whale size={38} ink="var(--whale-ink)" belly="#fff" />
             </span>
           </span>
         </span>

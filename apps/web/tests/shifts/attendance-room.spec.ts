@@ -16,20 +16,20 @@ async function login(page: Page, user: string) {
   await page.getByRole('button', { name: 'ورود', exact: true }).click()
   await expect(page).toHaveURL(/\/counter\/?$/)
 }
-test('cashier display and staff clock verify both ends of an attendance record', async ({ page, browser, baseURL }, info) => {
+test('the open clock records both ends of an attendance record from the phone location alone', async ({ page, browser, baseURL }, info) => {
   const counter = await browser.newContext({ baseURL })
-  const cashier = await counter.newPage()
+  const keeper = await counter.newPage()
   try {
-    await login(cashier, 'shift-keeper')
-    await cashier.goto('/counter/shifts?view=clock')
-    const setup = cashier.getByRole('link',{name:'تنظیم محدوده کافه'})
+    await login(keeper, 'shift-keeper')
+    await keeper.goto('/counter/attendance')
+    const setup = keeper.getByRole('link',{name:'تنظیم محدوده کافه'})
     if (await setup.isVisible()) await setup.click()
     else {
-      await cashier.goto('/counter/shifts?view=month')
-      await cashier.getByText('بازه گزارش و تنظیمات حضور', { exact: true }).click()
-      await cashier.getByRole('button', { name:'تنظیم محدوده کافه' }).click()
+      await keeper.goto('/counter/attendance?view=month')
+      await keeper.getByText('بازه گزارش و تنظیمات حضور', { exact: true }).click()
+      await keeper.getByRole('button', { name:'تنظیم محدوده کافه' }).click()
     }
-    const form = cashier.getByRole('dialog', {name:'محدوده محل کافه'})
+    const form = keeper.getByRole('dialog', {name:'محدوده محل کافه'})
     await expect(form).toBeVisible()
     await form.getByRole('checkbox').check()
     await counter.grantPermissions(['geolocation'],{origin:baseURL})
@@ -40,28 +40,19 @@ test('cashier display and staff clock verify both ends of an attendance record',
     await form.getByLabel('شعاع به متر').fill('90')
     await form.getByRole('button',{name:'ذخیره محدوده'}).click()
     await expect(form).not.toBeVisible()
-    await counter.clearCookies()
-    await login(cashier, 'shift-register')
-    // A fast local wall clock must not hide the still-valid code from the server.
-    await cashier.addInitScript(() => {
-      const actualNow = Date.now
-      Date.now = () => actualNow() + 75_000
-    })
-    await cashier.goto('/counter/shifts/cashier')
-    const terminal = cashier.getByRole('region', { name: 'نمایشگر صندوق' })
-    const display = terminal.locator('strong')
-    await expect(display).toHaveText(/^[۰-۹]{6}$/)
-    async function freshCashierCode() {
-      await expect(terminal.getByRole('progressbar')).toHaveAttribute('value', /^(?:[2-5]\d|60)$/, { timeout: 35_000 })
-      await expect(display).toHaveText(/^[۰-۹]{6}$/)
-      return (await display.textContent())!.trim()
-    }
+
     await login(page,'shift-member')
+    // The old cashier display is gone; its address leads to the clock.
     await page.goto('/counter/shifts/cashier')
-    await expect(page).not.toHaveURL(/\/cashier$/)
-    const clockPath = '/counter/shifts?view=clock'
+    await expect(page).toHaveURL(/\/counter\/attendance$/)
+    // The clock lived inside the shifts room; old links land in its own room.
+    await page.goto('/counter/shifts?view=clock')
+    await expect(page).toHaveURL(/\/counter\/attendance$/)
+    const clockPath = '/counter/attendance'
     await page.goto(clockPath)
-    await expect(page.getByRole('form', { name:'ثبت با کد صندوق' })).toBeVisible()
+    await expect(page.getByRole('form', { name:'ثبت حضور' })).toBeVisible()
+    await expect(page.getByRole('region', { name:'رسیدهای امروز' })).toBeVisible()
+    await expect(page.getByLabel(/کد شش‌رقمی/)).toHaveCount(0)
     const receiptIds = (view: Page) => view.getByRole('region', { name:'رسیدهای امروز' }).getByRole('article')
       .evaluateAll(rows => rows.map(row => row.getAttribute('data-receipt-id')))
     // Other viewport projects may have already completed attendance today.
@@ -77,10 +68,7 @@ test('cashier display and staff clock verify both ends of an attendance record',
       await insecure.goto(clockPath)
       await expect(insecure.getByText('این صفحه را با نشانی امن (HTTPS) باز کن تا مرورگر بتواند مکانت را دریافت کند.',
         { exact: true })).toBeVisible()
-      await expect(insecure.getByText('بعد از باز کردن صفحه در مرورگر، کد همان لحظه را از صندوق بگیر.',
-        { exact: true })).toBeVisible()
-      await expect(insecure.getByRole('form', { name:'ثبت با کد صندوق' })).toHaveCount(0)
-      await expect(insecure.getByLabel(/کد شش‌رقمی/)).toHaveCount(0)
+      await expect(insecure.getByRole('form', { name:'ثبت حضور' })).toHaveCount(0)
       expect(await receiptIds(insecure)).toEqual(existingReceipts)
     } finally { await insecureContext.close() }
 
@@ -94,18 +82,20 @@ test('cashier display and staff clock verify both ends of an attendance record',
       })
       const denied = await deniedContext.newPage()
       await denied.goto(clockPath)
-      const form = denied.getByRole('form', { name:'ثبت با کد صندوق' })
+      // A page that never asked asks by itself; after a refusal a key asks again.
+      const ask = denied.getByRole('button', { name: 'درخواست دوباره دسترسی', exact: true })
+      await expect(ask).toBeVisible()
+      await ask.click()
+      await expect(denied.getByText('گوشی دوباره نپرسید؛ یک بار از تنظیمات اجازه بده:', { exact: true })).toBeVisible()
+      const form = denied.getByRole('form', { name:'ثبت حضور' })
       await expect(form).toBeVisible()
-      const input = form.getByLabel(/کد شش‌رقمی/)
-      await input.fill('123456')
       const punch = form.getByRole('button', { name:'ثبت ورود', exact:true })
       const writes: string[] = []
-      denied.on('request', request => { if (request.method() === 'POST') writes.push(request.url()) })
+      denied.on('request', request => { if (request.method() === 'POST' && request.headers()['next-action']) writes.push(request.url()) })
       await punch.click()
       await expect(form.getByRole('alert')).toHaveText(
         'دسترسی مکان برای سایت بسته است. در تنظیمات مرورگر یا گوشی اجازه بده و دوباره ثبت کن.',
       )
-      await expect(input).toHaveValue('۱۲۳۴۵۶')
       await expect(punch).toBeEnabled()
       expect(writes).toHaveLength(0)
       expect(await receiptIds(denied)).toEqual(existingReceipts)
@@ -114,40 +104,39 @@ test('cashier display and staff clock verify both ends of an attendance record',
     const accurateFix = { latitude: 0, longitude: 0, accuracy: 5 }
     await page.context().setGeolocation(accurateFix)
     await page.goto(clockPath)
+    await expect(page.getByRole('heading', { name: 'اجازه مکان لازم است' })).toHaveCount(0)
     if (info.project.name === '320') {
       const stalled = await page.context().newPage()
       try {
         await stalled.clock.install()
         await stalled.goto(clockPath)
         const isAction = (request: Request) => request.method() === 'POST' && !!request.headers()['next-action']
-        await stalled.route(url => url.pathname === '/counter/shifts' && url.searchParams.get('view') === 'clock', route => {
+        await stalled.route(url => url.pathname === '/counter/attendance', route => {
           // Hold the write inside the test browser so nothing reaches the database.
           if (!isAction(route.request())) return route.continue()
         })
-        const form = stalled.getByRole('form', { name: 'ثبت با کد صندوق' })
-        await form.getByLabel(/کد شش‌رقمی/).fill(await freshCashierCode())
+        const form = stalled.getByRole('form', { name: 'ثبت حضور' })
         await Promise.all([stalled.waitForRequest(isAction), form.getByRole('button', { name: 'ثبت ورود', exact: true }).click()])
         await expect(form.getByRole('button', { name: 'در حال ثبت ساعت…', exact: true })).toBeDisabled()
         await stalled.clock.runFor(8500)
         await expect(form.getByRole('status')).toContainText('پیش از تلاش دوباره، آخرین رسیدت را بررسی کن')
         const reload = form.getByRole('button', { name: 'بازخوانی و بررسی رسید', exact: true })
         await Promise.all([stalled.waitForEvent('domcontentloaded'), reload.click()])
-        await expect(form.getByLabel(/کد شش‌رقمی/)).toHaveValue('')
         expect(await receiptIds(stalled)).toEqual(existingReceipts)
       } finally { await stalled.close() }
     }
     const activeReceipt = page.getByRole('region', { name: 'رسیدهای امروز' }).getByRole('article')
       .filter({ hasText: 'نوبت باز است' })
     for (const label of ['ثبت ورود','ثبت خروج']) {
-      const sheet = page.getByRole('form',{name:'ثبت با کد صندوق'})
+      const sheet = page.getByRole('form',{name:'ثبت حضور'})
       const submit = sheet.getByRole('button',{name:label,exact:true})
-      await expect(submit).toBeDisabled()
+      await expect(submit).toBeEnabled()
       const otherAction = label === 'ثبت ورود' ? 'ثبت خروج' : 'ثبت ورود'
       await expect(page.getByRole('button', { name: otherAction, exact: true })).toHaveCount(0)
       if (label === 'ثبت خروج') {
         const tracking = await page.context().newPage()
         try {
-          await tracking.goto('/counter/shifts?view=month&section=queue')
+          await tracking.goto('/counter/attendance?view=month&section=queue')
           await expect(tracking.getByText('نوبتی برای بررسی وجود ندارد.')).toBeVisible()
           await tracking.getByRole('navigation', { name:'وضعیت نوبت حضور' }).getByRole('link', { name:'در حال کار' }).click()
           await expect(tracking.getByRole('article')).toContainText('نوبت باز است')
@@ -155,40 +144,19 @@ test('cashier display and staff clock verify both ends of an attendance record',
         } finally { await tracking.close() }
         await page.getByRole('button', { name: 'خروج قبلی را فراموش کردی؟' }).click()
         const restart = page.getByRole('dialog', { name: 'ورود تازه بعد از خروج فراموش‌شده' })
-        await expect(restart.getByRole('button', { name: 'ثبت ورود تازه' })).toBeDisabled()
+        await expect(restart.getByRole('button', { name: 'ثبت ورود تازه' })).toBeEnabled()
         await page.keyboard.press('Escape')
         await expect(restart).toBeHidden()
         await expect(submit).toBeVisible()
       }
-      const input = sheet.getByLabel(/کد شش‌رقمی/)
-      const fillCode = (value: string) => input.fill(value.slice(0, 3) + ' ' + value.slice(3))
-      let retainedCode: string | undefined
-      // The three viewports share one staff account and its cashier attempt limit.
       if (label === 'ثبت ورود' && info.project.name === '320') {
-        const current = await freshCashierCode()
-        const incorrect = current.slice(0,5) + (current.endsWith('۰') ? '۱' : '۰')
-        await input.fill(incorrect)
-        await submit.click()
-        await expect(sheet.getByRole('alert')).toContainText('کد تازه صندوق را وارد کن')
-        await expect(input).toHaveValue('')
-        await expect(input).toBeFocused()
-        await expect(submit).toBeDisabled()
-        await expect(activeReceipt).toHaveCount(0)
-
         await page.context().setGeolocation({ ...accurateFix, accuracy: 76 })
-        retainedCode = await freshCashierCode()
-        await fillCode(retainedCode)
-        await expect(submit).toBeEnabled()
         await submit.click()
         await expect(sheet.getByRole('alert')).toContainText('دقت مکان کافی نیست')
-        await expect(input).toHaveValue(retainedCode)
         await expect(submit).toBeEnabled()
         await expect(activeReceipt).toHaveCount(0)
         await page.context().setGeolocation(accurateFix)
       }
-      const cashierCode = await freshCashierCode()
-      if (cashierCode !== retainedCode) await fillCode(cashierCode)
-      await expect(input).toHaveValue(cashierCode)
       const actions: string[] = []
       const recordAction = (request: Request) => {
         if (request.method() === 'POST' && request.headers()['next-action']) actions.push(request.url())
@@ -196,7 +164,6 @@ test('cashier display and staff clock verify both ends of an attendance record',
       page.on('request', recordAction)
       try {
         await submit.click()
-        await expect(input).toHaveValue('')
         await expect(page.getByRole('status').filter({ hasText: label.replace('ثبت ', '') + ' ثبت شد' })).toBeVisible()
         expect(actions).toHaveLength(1)
       } finally { page.off('request', recordAction) }
@@ -235,7 +202,7 @@ test('an open attendance clock shows a missed checkout when its review threshold
   let siteId: number | undefined
   try {
     await login(page, 'shift-member')
-    await page.goto('/counter/shifts?view=clock')
+    await page.goto('/counter/attendance')
     // The real midnight refresh is exercised separately from a foreground timer update.
     test.skip(tomorrow - Date.now() < ahead + 30_000, 'Foreground cutoff simulation keeps the same Tehran date')
     const { rows: [person] } = await db.query<{ id: number }>('SELECT id FROM users WHERE username = $1', ['shift-member'])
@@ -253,7 +220,7 @@ test('an open attendance clock shows a missed checkout when its review threshold
     await page.clock.install()
     await page.reload()
     await expect(page.getByRole('heading', { name: 'پایان کار؟ خروجت را ثبت کن', exact: true })).toBeVisible()
-    await expect(page.getByRole('form', { name: 'ثبت با کد صندوق' })).toBeVisible()
+    await expect(page.getByRole('form', { name: 'ثبت حضور' })).toBeVisible()
     await page.clock.fastForward(ahead)
     await expect(page.getByRole('heading', { name: 'خروج نوبت قبلی را مشخص کن', exact: true })).toBeVisible()
     await expect(page.getByText('از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.', { exact: true })).toBeVisible()
@@ -296,7 +263,7 @@ test('a calendar shift reaches the staff clock and the manager sees its approved
       fence: { latitude: number; longitude: number; radius: number } | null
     }>(`SELECT fence FROM attendance_sites WHERE code = 'cafe'`)
     if (!fence) {
-      await page.goto('/counter/shifts?view=month')
+      await page.goto('/counter/attendance?view=month')
       await page.getByText('بازه گزارش و تنظیمات حضور', { exact: true }).click()
       await page.getByRole('button', exact('تنظیم محدوده کافه')).click()
       const venue = page.getByRole('dialog', exact('محدوده محل کافه'))
@@ -331,32 +298,20 @@ test('a calendar shift reaches the staff clock and the manager sees its approved
     await employee.grantPermissions(['geolocation'], { origin: baseURL })
     const inside = { latitude: fence.latitude, longitude: fence.longitude, accuracy: 5 }
     await employee.setGeolocation({ ...inside, latitude: inside.latitude + (inside.latitude < 0 ? 1 : -1) })
-    const cashier = await counter.newPage()
     const staff = await employee.newPage()
-    await login(cashier, 'shift-register')
-    await cashier.goto('/counter/shifts/cashier')
-    const terminal = cashier.getByRole('region', exact('نمایشگر صندوق'))
-    const code = terminal.locator('strong')
     await login(staff, 'shift-handoff')
-    await staff.goto('/counter/shifts?view=clock')
+    await staff.goto('/counter/attendance')
     await expect(staff.getByText(toFaDigits(start.slice(11)) + ' تا ' + toFaDigits(end.slice(11)), { exact: true })).toBeVisible()
     const receipts = staff.getByRole('region', exact('رسیدهای امروز'))
-    async function enterCashierCode() {
-      await expect(terminal.getByRole('progressbar')).toHaveAttribute('value', /^(?:[2-5]\d|60)$/, { timeout: 35_000 })
-      await expect(code).toHaveText(/^[۰-۹]{6}$/)
-      await staff.getByRole('form', exact('ثبت با کد صندوق')).getByLabel(/کد شش‌رقمی/).fill((await code.textContent())!.trim())
-    }
-    const attempt = staff.getByRole('form', exact('ثبت با کد صندوق'))
-    await enterCashierCode()
+    const attempt = staff.getByRole('form', exact('ثبت حضور'))
     await attempt.getByRole('button', exact('ثبت ورود')).click()
     await expect(attempt.getByRole('alert')).toContainText('بیرون محدوده کافه هستی. ساعت ثبت نشد.')
     await expect(receipts.getByRole('article')).toHaveCount(0)
     await employee.setGeolocation(inside)
     let receiptId = ''
     for (const action of ['ورود', 'خروج']) {
-      const punch = staff.getByRole('form', exact('ثبت با کد صندوق'))
+      const punch = staff.getByRole('form', exact('ثبت حضور'))
       await expect(punch).toBeVisible()
-      await enterCashierCode()
       await punch.getByRole('button', exact('ثبت ' + action)).click()
       await expect(staff.getByRole('status').filter({ hasText: action + ' ثبت شد' })).toBeVisible()
       if (action === 'ورود') {
@@ -381,6 +336,7 @@ test('a calendar shift reaches the staff clock and the manager sees its approved
     expect(early).toBeGreaterThan(0)
     expect(worked).toBeGreaterThan(0)
 
+    await page.goto('/counter/attendance')
     await page.getByRole('link', exact('کارکرد ماه')).click()
     const team = page.getByRole('region', exact('کارکرد تیم'))
     await team.getByRole('link', { name: new RegExp('^' + memberName) }).click()
@@ -428,12 +384,12 @@ test('a fresh arrival sends the prior month’s missed checkout to review and ke
   requireShiftTestDatabase()
   const db = new Pool({ connectionString: process.env.DATABASE_URL })
   const counter = await browser.newContext({ baseURL })
-  const cashier = await counter.newPage()
+  const manager = await counter.newPage()
   const current = toJalali(tehranDate())
   const { jy, jm } = addMonths(current.jy, current.jm, -1)
   const { end: oldDay } = monthsRange(jy, jm)
   const oldMonth = jy + '-' + jm
-  const clockURL = '/counter/shifts?view=clock'
+  const clockURL = '/counter/attendance'
   let memberId: number | undefined
   let previousId: number | undefined
   let testSiteId: number | undefined
@@ -454,9 +410,6 @@ test('a fresh arrival sends the prior month’s missed checkout to review and ke
     `, [memberId, new Date(instant(oldDay + 'T22:00')).toISOString()])
     previousId = previous.id
 
-    await login(cashier, 'shift-register')
-    await cashier.goto('/counter/shifts/cashier')
-    const display = cashier.getByRole('region', { name: 'نمایشگر صندوق' })
     await page.context().grantPermissions(['geolocation'], { origin: baseURL })
     await page.context().setGeolocation({ latitude: fence.latitude, longitude: fence.longitude, accuracy: Math.min(5, fence.radius) })
     await login(page, 'shift-member')
@@ -464,10 +417,6 @@ test('a fresh arrival sends the prior month’s missed checkout to review and ke
     await page.getByRole('button', { name: 'خروج قبلی را فراموش کردی؟', exact: true }).click()
     const restart = page.getByRole('dialog', { name: 'ورود تازه بعد از خروج فراموش‌شده' })
     await expect(restart).toBeVisible()
-    const digits = display.locator('strong')
-    await expect(display.getByRole('progressbar')).toHaveAttribute('value', /^(?:[2-5]\d|60)$/, { timeout: 35_000 })
-    await expect(digits).toHaveText(/^[۰-۹]{6}$/)
-    await restart.getByLabel(/کد شش‌رقمی/).fill((await digits.innerText()).replace(/\s/g, ''))
     await restart.getByRole('button', { name: 'ثبت ورود تازه', exact: true }).click()
     await expect(restart).toBeHidden()
     const success = page.getByRole('status').filter({ hasText: 'ورود تازه ثبت شد' })
@@ -481,7 +430,7 @@ test('a fresh arrival sends the prior month’s missed checkout to review and ke
     await expect(immediateLink).toBeFocused()
     const oldHref = (await immediateLink.getAttribute('href'))!
     const oldURL = new URL(oldHref, page.url())
-    expect(oldURL.pathname).toBe('/counter/shifts')
+    expect(oldURL.pathname).toBe('/counter/attendance')
     expect(oldURL.searchParams.get('month')).toBe(oldMonth)
     expect(oldURL.searchParams.get('receiptDay')).toBe(oldDay)
     expect(oldURL.searchParams.get('receiptId')).toBe(String(previousId))
@@ -502,8 +451,6 @@ test('a fresh arrival sends the prior month’s missed checkout to review and ke
     await expect(previousLink).toHaveAttribute('href', oldHref)
     await expect(today.getByRole('article').filter({ hasText: 'نوبت باز است' })).toBeVisible()
 
-    await counter.clearCookies()
-    const manager = cashier
     await login(manager, 'shift-keeper')
     const reviewQuery = new URLSearchParams({
       view: 'month', section: 'queue', queueScope: 'report', person: String(memberId), month: oldMonth, through: oldDay,
@@ -570,7 +517,7 @@ test('the clock shows the signed-in person’s Tehran day and opens their next s
 
     await login(page, 'shift-register')
     await page.clock.install()
-    await page.goto('/counter/shifts?view=clock&person=' + coworker)
+    await page.goto('/counter/attendance?person=' + coworker)
     const program = page.getByRole('region', { name: 'برنامه امروز', exact: true })
     const receipts = page.getByRole('region', { name: 'رسیدهای امروز', exact: true })
     const rows = program.getByRole('listitem')
@@ -609,7 +556,7 @@ test('the clock shows the signed-in person’s Tehran day and opens their next s
     await expect(page.getByRole('region', { name: 'تقویم روزانه' })).toContainText('۱۹:۱۵ تا ۲۴:۰۰')
 
     await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds])
-    await page.goto('/counter/shifts?view=clock')
+    await page.goto('/counter/attendance')
     await expect(next).toHaveCount(0)
     await expect(program).toContainText('شیفتی از امروز به بعد ثبت نشده.')
     await expect(program.getByRole('link', { name: 'دیدن تقویم', exact: true })).toBeVisible()
@@ -992,7 +939,7 @@ test('staffing needs reuse the same hours and weekdays when the manager adds ano
 
 test('the monthly team report opens the selected colleague and keeps the queue separate', async ({ page }) => {
   await login(page, 'shift-keeper')
-  await page.goto('/counter/shifts?view=month')
+  await page.goto('/counter/attendance?view=month')
   await expect(page.getByRole('region',{name:'جمع کارکرد'})).toContainText('تعیین نشده')
   await expect(page.getByText('جمع کسری کار روزها')).toHaveCount(0)
 
@@ -1058,7 +1005,7 @@ test('keeps approved hours with unknown targets visible without offsetting known
     planId = plan.id
 
     await login(page, 'shift-keeper')
-    await page.goto('/counter/shifts?view=month&section=team&month=' + jy + '-' + jm + '&through=' + effective)
+    await page.goto('/counter/attendance?view=month&section=team&month=' + jy + '-' + jm + '&through=' + effective)
     const team = page.getByRole('region', { name: 'کارکرد تیم' })
     const colleague = team.getByRole('link').filter({ hasText: member.name })
     await expect(colleague).toContainText('۱ ساعت کمتر از موظفی معلوم')
@@ -1098,7 +1045,7 @@ test('the team report finds colleagues needing follow-up before opening the same
     inserted = receipt.id
 
     await login(page, 'shift-keeper')
-    await page.goto('/counter/shifts?view=month&section=team&month=' + jy + '-' + jm + '&through=' + cutoff)
+    await page.goto('/counter/attendance?view=month&section=team&month=' + jy + '-' + jm + '&through=' + cutoff)
     const team = page.getByRole('region', { name: 'کارکرد تیم' })
     const colleague = team.getByRole('link').filter({ hasText: member.name })
     await expect(colleague).toContainText('۱ نوبت در انتظار بررسی')
@@ -1200,7 +1147,7 @@ test('a review from a colleague report keeps the person and cutoff until the man
     await page.getByRole('option', { name:/همکار آزمایشی/ }).click()
     await expect(rows).toHaveCount(1)
     await page.getByRole('link', { name:'بازگشت به گزارش' }).click()
-    await expect(page).toHaveURL(url => url.pathname === '/counter/shifts' && !url.searchParams.has('section') &&
+    await expect(page).toHaveURL(url => url.pathname === '/counter/attendance' && !url.searchParams.has('section') &&
       url.searchParams.get('person') === String(selected) && url.searchParams.get('through') === cutoff)
     await reviewLink.click()
 
@@ -1217,7 +1164,7 @@ test('a review from a colleague report keeps the person and cutoff until the man
     await expect(ownReceipt).toBeFocused()
     await expect(member).toHaveURL(url => url.searchParams.get('receiptDay') === start &&
       url.searchParams.get('through') === cutoff && !url.searchParams.has('person'))
-    await member.goto('/counter/shifts?view=month&section=queue')
+    await member.goto('/counter/attendance?view=month&section=queue')
     await own.locator('[data-receipt-id="' + ids[0] + '"]').getByRole('link', { name: /^دیدن رسید/ }).click()
     await expect(ownReceipt).toBeFocused()
     await expect(member).toHaveURL(url => url.searchParams.get('receiptDay') === previous &&
@@ -1368,7 +1315,7 @@ test('a correction from the monthly report opens the exact receipt in its new mo
     await expect(corrected.getByText(reason, { exact: true })).toBeVisible()
 
     await page.goto(managerBookmark)
-    const isMovedReceipt = (url: URL) => url.pathname === '/counter/shifts' && url.searchParams.get('view') === 'month' &&
+    const isMovedReceipt = (url: URL) => url.pathname === '/counter/attendance' && url.searchParams.get('view') === 'month' &&
       url.searchParams.get('month') === next.jy + '-' + next.jm && url.searchParams.get('receiptDay') === target &&
       url.searchParams.get('receiptId') === String(ids[0])
     await expect(page).toHaveURL(url => isMovedReceipt(url) && url.searchParams.get('person') === String(person.id))

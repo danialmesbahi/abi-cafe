@@ -20,9 +20,10 @@ describe('«کارت آبی» numbers and codes', () => {
     expect(normalizeOtp('123456')).toBeNull()
   })
   it('keeps links and phone numbers out of a card name', () => {
-    expect(memberProfileSchema.safeParse({ name: 'مریم', avatar: 'karak' }).success).toBe(true)
-    expect(memberProfileSchema.safeParse({ name: 'www.x.ir', avatar: 'karak' }).success).toBe(false)
-    expect(memberProfileSchema.safeParse({ name: 'من ۰۹۱۲۳۴۵', avatar: 'karak' }).success).toBe(false)
+    expect(memberProfileSchema.safeParse({ name: 'مریم', avatar: 'humpback' }).success).toBe(true)
+    expect(memberProfileSchema.safeParse({ name: 'www.x.ir', avatar: 'humpback' }).success).toBe(false)
+    expect(memberProfileSchema.safeParse({ name: 'من ۰۹۱۲۳۴۵', avatar: 'humpback' }).success).toBe(false)
     expect(memberProfileSchema.safeParse({ name: 'مریم', avatar: 'nope' }).success).toBe(false)
+    expect(memberProfileSchema.safeParse({ name: 'مریم', avatar: 'karak' }).success).toBe(false) // the menu's drinks are not faces any more
   })
 })

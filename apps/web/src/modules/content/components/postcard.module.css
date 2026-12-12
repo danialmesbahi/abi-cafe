@@ -7,9 +7,9 @@
   height: 100%;
   border-radius: var(--r-3);
   overflow: hidden;
-  background: #fff;
+  background: var(--bg-raised);
   /* paper with a fine edge, no shadow: the lift and the passing light are .lift-card's */
-  border: 1.5px solid color-mix(in oklab, var(--abi-900) 10%, transparent);
+  border: 1.5px solid color-mix(in oklab, var(--ink-line) 10%, transparent);
   text-decoration: none;
 }
 .link:focus-visible {
@@ -19,7 +19,7 @@
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: var(--abi-100);
+  background: var(--tint-2);
 }
 .img {
   position: absolute;
@@ -49,8 +49,8 @@
   justify-self: start;
   padding: 0.1em 0.75em;
   border-radius: var(--r-pill);
-  background: var(--abi-100);
-  color: var(--abi-700);
+  background: var(--tint-2);
+  color: var(--fg-cobalt);
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -58,7 +58,7 @@
   font-size: var(--step-1);
   font-weight: 900;
   line-height: 1.5;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .excerpt {
   color: var(--fg-muted);

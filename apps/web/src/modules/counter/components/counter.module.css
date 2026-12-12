@@ -1094,7 +1094,7 @@
 .now[data-part='night'] .nowOrb {
   background: transparent;
   box-shadow: inset 3px 1px 0 0 var(--cream);
-  filter: drop-shadow(0 0 3px rgb(244 229 191 / 0.5));
+  filter: drop-shadow(0 0 3px rgb(234 241 249 / 0.5));
 }
 .nowSea {
   position: absolute;

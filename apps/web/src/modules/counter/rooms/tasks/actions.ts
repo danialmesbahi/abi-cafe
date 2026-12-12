@@ -8,8 +8,9 @@ import { validDay } from '@/modules/shifts/time'
 import { taskDeadlineCutoff, validateNewTaskDeadline } from '@/modules/team/deadline'
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, STAFF_SEEN_BATCH, validTaskPoints } from '@/modules/team/limits'
 import { markStaffNote } from '@/modules/team/mark'
+import { PRIORITIES, type Priority } from '@/modules/team/priority'
 import { readTaskSchedule } from '@/modules/team/readTaskSchedule'
-import { ALL_SCHEDULED, type TaskShiftRoster } from '@/modules/team/taskSchedule'
+import { ALL_SCHEDULED, parseRange, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { actor, logRoom, say, type Done } from '../server'
 import { resolveAudience, type AudienceSelection } from './taskBoardLogic'
 
@@ -23,6 +24,7 @@ export interface NoteInput {
   people: number[]
   daily: boolean
   mode?: 'individual' | 'race'
+  priority?: Priority
   points?: number
   dueDay?: string | null
   dueTime?: string | null
@@ -75,6 +77,7 @@ export async function createNoteAction(input: NoteInput): Promise<CreatedNote> {
     if (!input || !['task', 'note'].includes(input.kind) || typeof input.text !== 'string' || typeof input.detail !== 'string' ||
         typeof input.everyone !== 'boolean' || typeof input.daily !== 'boolean' || !validIds(input.people)) return { ok: false, error: 'مشخصات کار درست نیست.' }
     if (input.mode !== undefined && input.mode !== 'race' && input.mode !== 'individual') return { ok: false, error: 'شیوه انجام کار درست نیست.' }
+    if (input.priority !== undefined && !PRIORITIES.includes(input.priority)) return { ok: false, error: 'اولویت کار درست نیست.' }
     if (input.points !== undefined && !validTaskPoints(input.points)) return { ok: false, error: 'امتیاز باید عدد صحیح بین ۰ تا ۱۰۰۰ باشد.' }
     const { text, detail } = noteText(input)
     const people = [...new Set(input.people)]
@@ -95,7 +98,7 @@ export async function createNoteAction(input: NoteInput): Promise<CreatedNote> {
       const schedule = await readTaskSchedule(payload, me, selection.day, active.map(({ id }) => id))
       const keys = new Set(schedule.shifts.map(({ key }) => key))
       const expected = resolveAudience(active, { ...selection, everyone: false }, schedule).recipientIds
-      if (!schedule.available || !keys.size || selection.shifts.some((key) => key !== ALL_SCHEDULED && !keys.has(key)) ||
+      if (!schedule.available || !keys.size || selection.shifts.some((key) => key !== ALL_SCHEDULED && !keys.has(key) && !parseRange(key)) ||
           expected.length !== people.length || expected.some((id) => !people.includes(id))) {
         return { ok: false, error: 'برنامه شیفت‌ها تغییر کرده است. گیرنده‌ها را دوباره بررسی کن.', schedule }
       }
@@ -104,6 +107,7 @@ export async function createNoteAction(input: NoteInput): Promise<CreatedNote> {
       collection: 'staff-notes',
       data: {
         kind: input.kind,
+        priority: input.priority ?? 'normal',
         mode: input.kind === 'task' ? input.mode ?? 'individual' : 'individual',
         points: input.kind === 'task' ? input.points ?? 1 : 0,
         text,
@@ -149,6 +153,25 @@ export async function editNoteTextAction(
     await logRoom('tasks', `متن «${text}» اصلاح شد.`, me)
     fresh()
     return { ok: true, text, detail }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+/** «فوری» or back to «عادی»: the item rises to the top of everyone's list, or settles back. */
+export async function setNotePriorityAction(id: number, priority: Priority): Promise<Done> {
+  try {
+    const me = await actor('tasks')
+    if (!Number.isSafeInteger(id) || id < 1 || !PRIORITIES.includes(priority)) return { ok: false, error: 'این کار پیدا نشد.' }
+    const payload = await getPayloadClient()
+    const result = await payload.update({
+      collection: 'staff-notes', where: { and: [{ id: { equals: id } }, { active: { equals: true } }] },
+      data: { priority }, user: me, overrideAccess: false, depth: 0,
+    })
+    if (result.errors.length || !result.docs.length) return { ok: false, error: 'این کار برای تغییر در دسترس نیست.' }
+    await logRoom('tasks', `«${result.docs[0]!.text}»: ${priority === 'urgent' ? 'فوری شد' : 'عادی شد'}`, me)
+    fresh()
+    return { ok: true }
   } catch (e) {
     return { ok: false, error: say(e) }
   }

@@ -1,0 +1,18 @@
+You are drawing the profile picture of Cafe Abi («کافه آبی»), an art café in Bushehr, Iran: a humpback whale swimming around a
+round paper disc (the café's logo is placed in the disc later). The owner's feedback on the last try: "this doesn't look like a
+whale at all" — the whale was bent into a full ring and lost its shape. THE WHALE MUST INSTANTLY READ AS A HUMPBACK WHALE.
+
+Use the attached whale illustration as the exact model of the whale: copy its proportions, head shape, tubercles, throat grooves,
+long pectoral fins, fluke and its fine engraved line style. Bend its body only gently, a natural swimming arc of at most about
+70 degrees in total, never a ring, never coiled, never a sausage shape. Body length and fin size as in the model.
+Use your image generation tool. Output ONE square PNG, 1024x1024, at the exact path below. Write no other files.
+
+Layout:
+- A perfect circle of flat paper colour #f6f1e6, exactly centred on the canvas, diameter 50% of the canvas, totally empty and flat,
+  with a thin navy ink edge. The whale never overlaps it.
+- The whale swims along the outside of that disc as described below, and the whole whale, fins and fluke included, stays inside
+  a centred circle of 88% of the canvas (Instagram crops to a circle).
+- Background one flat sky blue #6fa5d4, with a few tiny cream bubbles trailing from the whale.
+Colours ONLY: navy ink #1b2563, cobalt #2b5690, sky #6fa5d4, pale sky #98bfe2, cream #f4e5bf, paper #f6f1e6.
+Quality: premium engraved print, confident even navy outline, fine hatching, clean flat fills, very subtle grain, no blotches.
+No text, no letters, no logos, no frame, no border.

@@ -2,7 +2,7 @@
 
 Blue is the protagonist. The café is literally called "blue": the sky of its own
 illustration, the cobalt of its ceiling light frames and the indigo of its logo. Cream,
-a warm reading paper (`--paper` #f6f1e6, the page on every screen, with white cards standing
+a white with a breath of the blue («صدف آبی», `--paper` #f8fafc, the page on every screen, with white cards standing
 out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 
 ## Where it comes from (the café's own DNA)
@@ -16,7 +16,7 @@ out on it) and one red (the barista's shirt, the rotary phone) keep it company.
 | Cobalt ceiling light frames | the navy frame of Bozorgmehr's scene (the flavour map), the barista card, the footer's light frame |
 | Portrait wall (saffron, blue, vermilion grounds) | the spotlight wall and the accent inks |
 | Red rotary telephone | the voice recorder, and the red of time: «الان», the season's signal |
-| «آبی منتظرته» (the café's own line) | the homepage headline, editable. Above it, inside the same `<h1>`, the fixed chip «کافه هنری در بوشهر» (its dot is the hour: dawn, sun, golden, crescent), so search engines read who and where once. Then one short line (the manager's, never repeating café or city) and the two keys: chip, title, line, keys, nothing more |
+| «آبی منتظرته» (the café's own line) | the homepage headline, editable. Above it, inside the same `<h1>`, the fixed chip «کافه آبی، کافه هنری در بوشهر» (its dot is the hour: dawn, sun, golden, crescent), so search engines read the café's name, who and where once (the name must be in the `<h1>`: people search «کافه آبی»). Then one short line (the manager's, never repeating café or city) and the two keys: chip, title, line, keys, nothing more |
 | The walls: expressionist portraits on saffron, cobalt and vermilion grounds in black frames; white-matted frames; track lights (`design/references/11.jpg`) | the accent inks (saffron, cobalt, vermilion) and the spotlight wall |
 | Live-edge walnut slab tables, a cream and a red rotary phone, a brass lamp, a ceramic head with fish, a fiddle-leaf fig, a walnut bookcase with turquoise cubbies, an orange retro TV, a leather suitcase, a palm painting (`design/references/9.jpg`, `10.jpg`, `12.jpg`–`14.jpg`) | warm accents (walnut, brass, cream) and the objects future rooms and scenes can draw from |
 | The humpback whale hanging under the cobalt beams (`design/references/11.jpg`) | the whale motif (necklace, journal covers) and the footer «زیر نهنگ» |
@@ -48,15 +48,16 @@ Four materials, each with one job and one share of a screen:
 
 | Material | Share | Job | Tokens |
 |---|---|---|---|
-| Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (the one warm off-white for faces, bars, ghost keys), `--cream`, `--sand` |
+| Paper | ~60% | ground and quiet | `--paper`, white cards, `--cream-soft` (#fbfcfe, despite the old name the one off-white for faces, bars, ghost keys), `--cream` (#eaf1f9: words on the night and light keys), `--sand` |
 | Blue | ~30% | the café itself | `--abi-900` ink for words and lines, `--abi-700`/`--abi-600` frames and links, sky fields and the menu's cards |
 | Saffron | ~8% | warmth and light | `--saffron` as a fill or a dot (never text: 1.9:1), `--brass` when it has to be words |
 | The phone's red | ~2% | time and voice only | `--red`/`--red-ink`: «الان», «فقط این فصل» and the last days, the «ویژه» stamp, leaving a voice, errors |
 
+- **«شب», the dark theme** (`:root[data-mode='dark']` in `packages/tokens`). It follows the device; a guest with a card can pin it in settings («مثل دستگاهم» / «روشن» / «تاریک», kept on the card, `members.theme`). The script in the `<head>` (`lib/theme.ts`) sets `data-mode` before the first paint; the staff rooms never get it. The page is `--night` (#05070c), the exact opposite of the paper, a black with a breath of the blue. Every colour in it is one the light theme already uses, in the same job. Page furniture goes dark: page, cards and bars in the blue hour (`--abi-950`), words the shell's, navy keys stay navy, light keys stay light (never saffron), a selected key is the light key with navy words. Things on the table are objects and keep every colour they have in the light theme: menu cards and their sheets, the printed card on the cloth, drawings and vectors, their inks absolute (never `--fg`); a drawing standing on the night sits in a desk lamp's pool of cobalt light (the record page's phone), and the shadow a thing casts stays a shadow (`--shade-rgb`, black at night). The harbour is a painting and keeps its hour of the day (sun by day, moon by night) in both themes, with its own inks; the tablecloth and its lace are objects too and stay as drawn. Text fields are the paper's field mirrored (`--field-face` the night, `--field-rim` `--abi-200`, `--field-base` `--abi-700`, `--field-hint` `--abi-300`, a cream rim when focused). Solid navy strips that sit on the page (the menu's «پیشنهاد این ساعت») become the menu's boards: the blue hour with a hairline of the shell.
+- **Colour roles, so both themes work.** The palette is absolute; what a thing *is* decides its token. Words: `--fg` (never `--abi-900` as `color`, unless on a surface that stays light), `--fg-muted`, `--fg-soft`, and `--fg-deep`/`--fg-cobalt`/`--fg-tile` for blue words. Ink outlines: `--ink-line`. Thin ink washes: `rgb(var(--ink-rgb) / 0.1)`. Grounds: `--bg`, `--bg-raised`, `--bg-soft`, `--tint-1`, `--tint-2`. A surface with its own colours that re-maps a palette token must re-map the matching role too (`season.module.css`, `itemSheet.module.css`). Anything else dark-only goes under `:global(:root[data-mode='dark'])` next to the light rule.
 - **Words in ink, meaning in a dot.** Labels stay navy; their meaning sits in a small dot beside
   them: «داغ» a saffron dot, «سرد» a sky dot. Red never decorates and never marks a category.
-- **One warm white.** Off-whites are `--cream-soft`; no new near-white hex. A cool white
-  (`--abi-50`) is only for something that is meant to read as sky.
+- **One off-white.** Off-whites are `--cream-soft`; no new near-white hex.
 - **Category inks** (`INKS` in `modules/menu/constants.ts`, the menu room's swatches): six inks of
   one weight, all AA as text on paper: brick, tile blue, ink, siniz teal, walnut, brass. A drawing
   not made yet shows its emblem in navy on a cream disc, the same on every card.
@@ -67,6 +68,9 @@ Four materials, each with one job and one share of a screen:
   the café (its six inks, saffron, the turquoise cubbies, the orange TV, the fig, the pink cushion,
   the printed menu's paper, the blue hour), words stay navy (cream on «شب بندر», the one dark
   dress) and a unit test keeps every pair AA. No red: it means time. A seasonal card keeps its month.
+  The item's window (`ItemSheet`) wears the same dress as its card: panel as its ground, frame tinting
+  the gingham and lace, the card's ink for words, its key colour for the strong fills and the bar at
+  the thumb.
 - **Feelings** (`MOOD_TAPE`): told apart inside the café's gamut (sea, sky, teals, saffron and
   ochre, walnut, vermilion and coral) by lightness, never by violet, pink or lime.
 - **Exempt:** the seasonal cards' monthly themes (`seasonThemes.module.css`) and the illustrations
@@ -178,7 +182,7 @@ Four materials, each with one job and one share of a screen:
 - **Every button is a key** (the hero's keys, `src/ui/HeroLinks`, are the model): a face on a
   darker base of the same ink, lifting a little on hover, sinking onto its base when pressed,
   a warm light passing over it, and leaning toward the mouse. The global `.btn` is such a key
-  (variants: navy, blue, clay/red, cream, ghost = cream face with an ink rim, ghost-light;
+  (variants: navy, blue, clay/red, cream, ghost = cream face with an ink rim, ghost-light; `.btn--small` for a key inside a row of words;
   `.btn--round` makes any of them a round icon key, sized by `--btn-size`: the gramophone's
   deck, the crate's arrows and «همه», the mini player and its card use these, no styles of their
   own); custom buttons (the menu's +, «به سینی اضافه کن», the die, the tray, the journal's
@@ -257,27 +261,17 @@ Four materials, each with one job and one share of a screen:
   voices the shelf holds (`countPublicVoices`). When a voice ends nothing plays on its own; the card asks for an
   answer. Phones see the drawing square around the table; from 760px it is 3:2, and from 1200px the card
   stands beside it, as tall as it.
-- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`): the ways to tell the
-  café something (`surveys/ways.ts`), kept short: on wide screens the three ways of telling the café stand in one
-  row and a slim navy band closes the section; phones get one compact column. Every tile reads the same way: the wish
-  it answers in brass («یک دقیقه وقت داری؟», «حرفت در نوشتن جا نمی‌شود؟», «جواب می‌خواهی؟»), what you do in Lalezar,
-  short outlined facts (how long, who sees it), one key, and a line on what happens after it; its object sits in the
-  far top corner. Tiles are the site's cards on the four materials. The survey: white with the postcard's airmail
-  edge, its first question answered in place with the site's toggles, then the survey opens on its second
-  (`surveys/handoff.ts`). The voice: cream; the recorder the key opens, drawn at rest (a cassette the size of a word, from
-  the voices page's tapes, the site's `Waveform`, «۰:۰۰ / ۳:۰۰»; on hover its reels turn and the line fills with
-  red), three small promises as words in ink with their meaning in a dot (red «تا ۳ دقیقه», sky «اسم لازم
-  نیست», saffron «پخش فقط با اجازه تو»), the three steps numbered (one row on phones),
-  and the red phone drawn twice, at rest and picked up (`phone-rest`/`phone-up`), crossfaded on hover or focus and on
-  touch as the tile scrolls in. Instagram: sky, its own glyph on its own gradient, and the café's real profile laid out
-  as Instagram's profile, opened and centred: its picture large in the story ring, its display name in Lalezar, the
-  handle and «کافه گالری در بوشهر», its posts, followers and following in three cells (shown only when Instagram answered), and the two keys «پیام» (the DM, with the send arrow) and «دنبال
-  کردن», all read from the
-  public profile page (`modules/site/instagram.ts`, kept 12 hours, served from `/api/public/instagram/avatar` because
-  Instagram's links expire and Instagram is filtered in Iran; when it cannot be reached, the last saved copy stands in).
-  Telling everyone: a review on Google Maps, saffron stars, a folded map, to the café's page from «سر در» (else a
-  search). Single-way tiles are pressable all over; a way that does not exist has no tile. Map reviews are never
-  offered only to happy guests (Google forbids review gating). The address and hours live in the footer and schema.
+- **«به آبی بگو»** (the homepage's «نظرت را بگو», `modules/surveys/components/WaysTable`; chosen 2026-11-13 from
+  four structures, `design/mockups/survey-structures.png`, after the jars were dropped as too loud): no card, no
+  frame, no pictures. The head, then the survey's first question as the section's own heading (800 weight, short
+  facts joined with «•» under it) and its answers as the site's `.toggle`s in an even grid (three across on a phone,
+  one row on wide screens; a radio group, on by `aria-checked`). A tap keeps the answer (`surveys/handoff.ts`) and
+  brings up one `.btn`, «۶ پرسش دیگر», which opens the survey on its second question; the guest can still change
+  the answer first. Below (beside it from 900px) «یا از راه دیگری بگو»: a plain list of rows with hairline rules,
+  each row one link with an icon in a round `--tint-1` well, a title and one fact: a voice (the icon in the phone's
+  red), a direct message on Instagram (the café's picture), a review on Google Maps. A way that does not exist is not
+  listed. Map reviews are never offered only to happy guests (Google forbids review gating). The address and hours
+  live in the footer and schema.
 - **«پیشنهاد امروز»** (right after the hero, written for guests): the title and the navy menu
   key, then seasonal items («فقط تیرماه», `modules/menu/season.ts`) as **compact cards that
   wear their month** inside the content width (`SeasonFeature`). Each card is decorated like a
@@ -389,7 +383,7 @@ Four materials, each with one job and one share of a screen:
   A search started far down the page brings its results up under the bar. On a desktop
   (from 1000px) it is a side menu on the start side (the right) that stays beside the menu while
   the page scrolls (it scrolls on its own if taller than the screen), the categories as a list
-  with their counts. In it: «دلت چی می‌خواد؟» (the search, `.input--slot`; its hint names a drink and the meals' dishes, «لته، املت، پاستا…») with the die beside it
+  with their counts. In it: «دلت چی می‌خواد؟» (the search, `.input--slot`; its hint is just that question, no examples) with the die beside it
   (a round ghost `.btn`, like the dock's keys), «یا بگو چه حالی داری:» and the moods (`.toggle` keys: خنک، داغ، بی‌کافئین،
   شیرین، قوی, and for the kitchen's dishes گیاهی، با گوشت (meat read from the dish's words), each with
   its little drawing, read from the menu's own data; they add up; «گیاهی» and «با گوشت» also
@@ -417,7 +411,7 @@ Four materials, each with one job and one share of a screen:
   its ribbon with the red signal and its last day, the drink at the end; its own design, kept as
   it is when the cards below change),
   and **«پیشنهاد این ساعت»** (hidden while moods are on; `HourPicks`, chosen 2026-10-22): the
-  banners' navy name strip (the hour's sign in a saffron disc, the title in Lalezar, at its end
+  banners' navy name strip (the hour's sign: a small porthole onto the sky over the sea at that hour, the light in saffron, the title in Lalezar, at its end
   until when with the phone's red dot and why), then the hour's drinks as the menu's very cards
   stood up (`ItemRow` `stand`: the same dress, well, taste, price and + key, tray and order slip; no
   «تومان», too narrow beside the key, so the bare price at full size; on the tray the + keeps its size
@@ -502,12 +496,14 @@ Four materials, each with one job and one share of a screen:
   کم‌شیرین، لبنیات, then its season's own card with the days left); **«انتخاب‌هایت»**: every group
   with more than one option in full and numbered in order (the one to answer now has a saffron
   number and «قدم بعدی», answered ones a navy tick and their answer, the rest «لازم»), and each
-  option an outlined 56px key with a ring (chosen: the navy ink, a white ring), its little drawing (the blend's arabica share, the milk's
+  option an outlined 56px key with a ring (chosen: the card's key colour, a ring of its ink), its little drawing (the blend's arabica share, the milk's
   colour as a small square, the syrup's drop) and what it adds. **Nothing is picked for the guest
-  and nothing moves when they pick**; until every group has an answer the key at the thumb says how
-  many are left (or names the last one) with the price so far, and pressing it scrolls to the first
-  missing group, lights it once and says what is missing; then it is the navy «به سینی اضافه کن»
-  with the total and the picks above it. Then «در فنجان» (a roomy navy tile with a tall glass, each layer named level with it on a dashed
+  and nothing moves when they pick**. The bar at the thumb is its own solid band in the card's key
+  colour (a line of the key's ink above it, so nothing scrolling under can swallow the key): on one
+  side the price so far and how many are left (or the picks, once whole), on the other the key, turned
+  inside out, which always reads «به سینی اضافه کن» with the tray's icon. Until every group has an answer
+  it is outlined and pressing it scrolls to the first missing group, lights it once and says what is
+  missing. Then «در فنجان» (a roomy tile in the card's key colour with a tall glass, each layer named level with it on a dashed
   line with its share and the chosen milk named; strength and sweetness side by side with a large
   number; the ingredients under their own small heading) and the day's specials (or the season's
   other things): each a small piece of the same table, gingham with its lace at the card's scale and
@@ -610,7 +606,13 @@ Four materials, each with one job and one share of a screen:
   says its line, a beep, the tape turns; hang up and the tape is ejected. Then one question a
   screen: what about, which feeling (a tap each), the label (title, name, photo), a last look.
 - Art in `public/brand/` is cached for a year: changed art gets a new file name.
-- **Surveys as postcards**.
+- **Surveys**: one question a screen (`SurveyRunner`). Top: a thin bar of one step per question (each step a full
+  tap target that jumps to it) and «۲ از ۷». Middle: the question large, its answers as the site's `.toggle`s (a
+  feeling, a choice, several choices; long labels in two columns), a rating or a scale as one row of numbered
+  toggles with its two ends named under it (eleven keys wrap to two rows on a phone), a written answer in the
+  site's `.input` at 16px. A feeling, a choice, a rating or a scale moves on by itself after the tap. Bottom, pushed
+  to the end of the screen for the thumb: «بعدی» (or «رد شو», «بفرست») and «قبلی». The end is a navy tick, the
+  thanks and two keys. No card and no pictures.
 - **«بازی‌های آبی»** (`/games`): the door is a cream ticket with a stub (the code field is the
   voices search field); the guest picks a name and one of the menu's drinks as their face; the
   hall lists who is here as `lift-card`s («آزاد» / «در بازی») over a shelf of games (the ones not
@@ -670,7 +672,7 @@ Four materials, each with one job and one share of a screen:
   `surveys/Composer.tsx`) is one night room over the page, never a long form: a bar that never
   scrolls (close, the state of the changes, the one cream «ذخیره»), the survey's outline (its opening,
   every question as a side-panel row, «+ پرسش تازه», its ending and rules) beside the one part in
-  hand, and beside its fields the guest's own postcard on the site's paper (`SurveyRunner`'s
+  hand, and beside its fields the guest's own question as they will see it (`SurveyRunner`'s
   `Question`). What is missing is marked on the outline and said under its field; closing with
   changes asks first; a removed question comes back with «برگردون». On phones the outline is the
   screen and a part opens over it.
@@ -683,6 +685,31 @@ Four materials, each with one job and one share of a screen:
   runner's teal and the card's address, night keys (`.cBtn`), three quiet cells. Blocking for good is
   its own night box at the foot, red only in its key, and asks for the table's name typed. Cards print
   one per A6 page, portalled into `<body>`. On phones the list is the page and a table opens over it.
+- **«امتیاز»** (`rooms/points/PointsRoom.tsx`): laid out like «امروز». The side that stays put is
+  the day's receipts on a brass spike (one rod through a punched hole in every night box, its point
+  on top, its foot below; an undone receipt stays, struck through). Beside it the desk: one big
+  night field for the card's eight digits with a camera key; once found, the guest's face and name set large to check against the person, and the member's real card
+  (`members/components/CardFront`), name, number, rank, the day's stamps as dots, the bill and its
+  points live, the one cream key «مهرش کن». A rubber stamp comes down on the card, then the desk
+  clears for the next guest. «قواعد کارت آبی» is a night sheet, only for the «تنظیمات» key.
+- **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; مسیرها در `docs/profiles-plan-fa.md` §۱۰): the site's own light page
+  (`--paper`, white cards with a 1.5px `--rule`, Lalezar for titles, the site's `.btn`, `.searchfield` for every text field, `.check`, `.notice`,
+  `.eyebrow-chip`); only the card itself is dark, because it is an object lying on the page. Everything is one thing at a time and in plain
+  words. The tabs (کارت، امتیاز، فعالیت، تنظیمات; `?tab=`, roving arrows, the last tab remembered) are the menu's signboard with its navy track
+  and never move: on a phone they are held under the header, the card follows them on its own tab; from 1024px the card stays in a held side
+  panel inside `.wrap` beside them. Under the card (`Hero`, the rank's art with the guest's face on it, `CardFront`): one sentence of where
+  they stand («۶۱۲ از ۸۰۰ امتیاز تا عمق») and one action, «نشان دادن کد به صندوق», which opens the menu's sheet with a large QR and the eight
+  digits four and four (Wake Lock while it shows). The stamp's moment: the page asks `/members/pulse` every few seconds; the counter's rubber
+  stamp comes down on the card, «مهر خورد» with the points counting up replaces the sentence and the sheet closes, then calm. A new rank is a
+  sheet where the old card turns into the new one, with a 9:16 story picture; a step down is one kind line. **The road** is a plain numbered
+  list: what can be done now first («قدم بعدی», with its one key), then points, then the rest, what is done last and ticked; each with its
+  reward chip («جایزه» until the manager writes it). The percent beside the title counts the points and the missions together, each step the same, and one line says both are needed (a rank asks for both). The risk of a step down is one calm
+  line with a real date and a word in a chip (کم، متوسط، زیاد: a dot in teal, saffron, brass, never red). «کارت آبی چه کار می‌کند» is six tiles with the profile's line icons (`glyphs.tsx`), each a way into its tab: points at the till, the road, the face, the timeline, the printed card, rewards; only what is built, the rest «به‌زودی»; first on a new card, last otherwise. Signing in (`/me`, three steps) is one small centred sheet like any sign-in page, one thing at a time: the card, «مرحله ۱ از ۳», one line on what to do, the field, one key the sheet's width; what the card does folds away under it («کارت آبی چه کار می‌کند؟», the same six as plain rows in one card). Points: the balance, one short
+  explanation, a list by Jalali month, the five cards. Activity: one timeline. Settings save at once with «برگردون»: the name in place, the
+  face from the café's twelve characters (`/brand/avatars/*.svg`: flat, thick-lined, dark lacquer circles, palette only; generated by
+  `design/generated/v2/avatars/build.cjs`; breath and blink, a special move on the profile and the picker, nothing out of view or with reduced
+  motion), or a photo through a round crop. Signing in is one sheet with three named steps, beside the card on a wide screen. What does not
+  exist yet says «به‌زودی» and shows no sample data.
 - **«صفحه اول»** (`rooms/home/ShopWindow.tsx`, `PageMap.tsx`): laid out like «امروز», with nothing
   of its own but the counter's. The side that stays put is «نقشه صفحه»: the homepage from top to
   bottom as the side panel's navy rows (its place on a small tile, the section's name, who fills it as
@@ -759,7 +786,7 @@ Four materials, each with one job and one share of a screen:
 
 در تغییر روز، پیام بارگذاری روی جدول کم‌رنگ تاریخ مقصد را اعلام می‌کند. ردیف‌ها و کنترل‌های وابسته به تاریخ پس از نمایش برنامه آن روز دوباره در دسترس‌اند. پس از انتخاب تاریخ، تمرکز به تاریخ‌گزین برمی‌گردد و پیوند کارها تاریخ همان برنامه را دنبال می‌کند.
 
-در همان اتاق، «تقویم شیفت‌ها»، «ورود و خروج» و «کارکرد ماه» زیر سربرگ مشترک‌اند. جابه‌جایی بین این سه بخش روز و همکار انتخاب‌شده در تقویم را نگه می‌دارد. کارت حضور نام حساب، وضعیت و یک کار اصلی دارد. با توجه به آخرین ثبت، فقط «ثبت ورود» یا «ثبت خروج» جلوی فرم کد صندوق می‌آید. تأیید ثبت با ساعت ثبت‌شده کنار فرم می‌ماند. در رسید، ورود و خروج روبه‌روی هم‌اند. ساعت درشت و یکپارچه در سطر اول، تاریخ شمسی همان ثبت در سطر دوم و نتیجه مکان یا توضیح اصلاح مدیر زیر آن می‌آید. در نوبت شبانه، تاریخ هر ستون مستقل است. «ثبت اولیه» هم همین چیدمان را دارد و نوبت‌های باز، در انتظار، باطل و تأییدشده با متن مشخص‌اند.
+در «شیفت‌ها»، «تقویم شیفت‌ها» و «هفته و ماه من» زیر سربرگ مشترک‌اند. «ورود و خروج» اتاق خودش را دارد (نشان سنجاق مکان با تیک، رنگ نخل) و «ثبت ورود و خروج» و «کارکرد ماه» زیر سربرگ آن‌اند. «هفته و ماه من» چیدمان «کارکرد ماه» را دارد و جز روزها چیزی از خودش ندارد: زبانه‌های «هفته» و «ماه» بالای کارت، پیکان‌ها، «امروز» و انتخاب همکار در نوار سر کارت، عنوان «برنامه من» (یا نام همکار) و برگ جمع ساعت، شیفت، روز کاری و عدم حضور. هفته هفت ردیف به شکل ردیف‌های «کارکرد تیم» است، زیر یک خط‌کش ساعت از ۰ در راست تا ۲۴ در چپ، و هر روز ساعت‌هایش را روی نوار ۲۴ ساعته «جزر و مد» دارد؛ روز بی‌شیفت کوتاه‌تر و با لبه خط‌چین است. ماه جدول هفت‌ستونه با خانه‌های هم‌قد و تراشه ساعت شیفت‌هاست. کارت حضور نام حساب، وضعیت و یک کار اصلی دارد. با توجه به آخرین ثبت، فقط یک کلید بزرگ «ثبت ورود» یا «ثبت خروج» می‌آید؛ کدی در کار نیست و فقط مکان گوشی تعیین می‌کند. تأیید ثبت با ساعت ثبت‌شده کنار فرم می‌ماند. در رسید، ورود و خروج روبه‌روی هم‌اند. ساعت درشت و یکپارچه در سطر اول، تاریخ شمسی همان ثبت در سطر دوم و نتیجه مکان یا توضیح اصلاح مدیر زیر آن می‌آید. در نوبت شبانه، تاریخ هر ستون مستقل است. «ثبت اولیه» هم همین چیدمان را دارد و نوبت‌های باز، در انتظار، باطل و تأییدشده با متن مشخص‌اند.
 
 بعد از ثبت ورود تازه برای خروج فراموش‌شده، پیام کنار فرم هم ساعت ورود تازه را نشان می‌دهد و هم فرستاده‌شدن نوبت قبلی برای بررسی را اعلام می‌کند. «دیدن رسید قبلی» همان رسید را در روز و ماه مربوط باز می‌کند و تمرکز به آن می‌رسد. هنگام بازگشت به صفحه، آخرین نوبت روزهای گذشته که هنوز بررسی نشده است در کارت «پیگیری نوبت قبلی» دیده می‌شود. کارت «رسیدهای امروز» فقط ورود و خروج‌های همان روز را نشان می‌دهد.
 
@@ -779,11 +806,9 @@ Four materials, each with one job and one share of a screen:
 
 صف نوبت‌ها وضعیت را بالای انتخابگر محدوده نشان می‌دهد. انتخابگر در یک خط، دامنه صف یا نام همکار و بازه گزارش را مشخص می‌کند. پیوند داخل گزارش فردی صف همان بازه را باز می‌کند و گزینه بازگشت در همان ردیف بخش‌ها قرار دارد. هر کارت صف پیوند «دیدن رسید» دارد و پیوند، روز مربوط را با تمرکز روی همان نوبت باز می‌کند. بازگشت از گزارش فردی یا صف به «کارکرد تیم»، فیلتر فهرست تیم را نگه می‌دارد. پس از ثبت تصمیم در کارکرد ماه یا صف نوبت‌ها، همان صفحه و همکار فعال حفظ می‌شوند و «دیدن رسید در کارکرد روز» کنار پیام ثبت می‌آید. پیوند روز مربوط را باز می‌کند و تمرکز صفحه‌کلید را به همان رسیدِ بررسی‌شده می‌برد، حتی وقتی چند رسید در یک روز هستند. اگر بازه اصلاح‌شده با گزارش فعلی هم‌پوشانی نداشته باشد، پیوند گزارش ماهِ شروع رسید را باز می‌کند. ثبت تنظیم ساعت کاری یا محدوده کافه پیام تأیید ساده دارد. در کارکرد روز، رسید شبانه ساعت‌های کل نوبت و سهم تأییدشده آن روز را کنار هم نشان می‌دهد.
 
-نمایشگر صندوق کد شش‌رقمی و زمان باقی‌مانده بر اساس زمان سرور را نشان می‌دهد. نزدیک پایان اعتبار، کارمند پیام صبر برای کد بعدی را می‌بیند. کارمند کد را در فرم ورود یا خروج حساب خودش وارد می‌کند.
+اجازه مکان کارت خودش را دارد: سنجاق مکان با نفس آرام (فقط وقتی حرکت مجاز است)، عنوان «اجازه مکان لازم است» یا «مکان گوشی برای پیشخوان بسته است» و یک کلید «اجازه دسترسی به مکان» یا «درخواست دوباره دسترسی». صفحه‌ای که هنوز نپرسیده، خودش یک بار می‌پرسد. اگر گوشی دوباره نپرسد، قدم‌های تنظیمات به‌صورت فهرست شماره‌دار فارسی زیر کلید باز می‌شود. صفحه اول پیشخوان همین را در یک یادداشت کوچک تک‌خطی نشان می‌دهد که به «ورود و خروج» می‌برد.
 
-اگر نشانی صفحه امن نباشد یا مرورگر از مکان‌یابی پشتیبانی نکند، راهنمای باز کردن صفحه با HTTPS یا مرورگر اصلی گوشی پیش از گرفتن کد صندوق نمایش داده می‌شود. برنامه و رسیدها در همان صفحه در دسترس‌اند. در مرورگر سازگار، درخواست مکان با زدن دکمه ثبت آغاز می‌شود.
-
-اگر اعتبار کد صندوق تمام شده باشد یا کد اشتباه وارد شود، صفحه خطا را کنار کادر کد نشان می‌دهد، کادر را خالی می‌کند و تمرکز را برای ورود کد تازه به همان کادر برمی‌گرداند. در خطای مکان‌یابی، فرم راه رفع مشکل را نشان می‌دهد و کد واردشده را برای تلاش دوباره نگه می‌دارد. رد مجوز مکان پس از درخواست، ثبت رسید را متوقف می‌کند.
+اگر نشانی صفحه امن نباشد یا مرورگر از مکان‌یابی پشتیبانی نکند، راهنمای باز کردن صفحه با HTTPS در مرورگر اصلی گوشی نمایش داده می‌شود. برنامه و رسیدها در همان صفحه در دسترس‌اند. در خطای مکان‌یابی، فرم راه رفع مشکل را زیر کلید نشان می‌دهد. رد مجوز مکان پس از درخواست، ثبت رسید را متوقف می‌کند.
 
 دفتر درخواست‌ها از کنار تقویم باز می‌شود. وضعیت‌های «جاری و آینده»، «تداخل‌ها»، «ردشده‌ها» و «روزهای گذشته» بالای فهرست می‌آیند. مدیر محدوده «همه همکاران» یا «درخواست‌های من» را انتخاب می‌کند. «تداخل‌های این روز» بازه‌های هم‌زمان همان روز را در یک فهرست باز می‌کند. در صف تداخل فقط پاره‌های شیفتی دیده می‌شوند که هنوز با عدم حضور هم‌زمان‌اند. «دیدن در برنامه» نخستین زمانِ باقی‌مانده از هم‌پوشانی واقعی درخواست و پاره شیفت را به وقت تهران پیدا می‌کند. برای بازه شبانه، این زمان می‌تواند در روز بعد باشد. تقویم همان روز را باز می‌کند و محور ساعت راست‌به‌چپ نزدیک آن زمان قرار می‌گیرد. در نمای مدیر، فیلتر همکار روی صاحب درخواست تنظیم می‌شود. وقتی تداخلی باقی نمانده است، مقصد درخواست جاری امروز و مقصد درخواست آینده یا گذشته روز شروع آن است. فرم بررسی آخرین نسخه پاره را در همان صفحه باز می‌کند و برگشت، فهرست و انتخاب‌های تقویم را حفظ می‌کند.
 

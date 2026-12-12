@@ -22,11 +22,11 @@
   --st-sky: #24316f;
   --st-deep: #0e1238;
   --st-bg: linear-gradient(160deg, var(--st-sky), var(--st-deep));
-  --st-ink: #fbf3dc;
-  --st-soft: rgb(251 243 220 / 0.82);
+  --st-ink: var(--cream-soft);
+  --st-soft: rgb(234 241 249 / 0.82);
   --st-accent: var(--saffron);
   --st-mark: var(--st-accent);
-  --st-line: rgb(251 243 220 / 0.2);
+  --st-line: rgb(234 241 249 / 0.2);
   --st-warn: #ffb0a2;
   --st-go: var(--st-mark);
   --st-go-ink: var(--abi-900);
@@ -230,11 +230,52 @@
 /* «شب بندر»: the blue hour over the port, the one dark dress: cream words, the saffron key */
 .theme[data-theme='house'][data-skin='night'] {
   --st-lift: #2c3a7e;
-  --st-ink: #fbf3dc;
-  --st-soft: rgb(251 243 220 / 0.82);
-  --st-line: rgb(251 243 220 / 0.22);
+  --st-ink: var(--cream-soft);
+  --st-soft: rgb(234 241 249 / 0.82);
+  --st-line: rgb(234 241 249 / 0.22);
   --st-warn: #ffb0a2;
   --st-go-base: #9a7416;
   --st-face: #182158;
   --st-halo: color-mix(in srgb, var(--saffron) 30%, transparent);
+}
+
+/* ═══ «شب»: a menu card is an object on the table, so in the dark theme it keeps every colour it
+   has in the light one (its frame, panel, inks and key), lit on the night. Whatever it borrows
+   from the page's roles goes back to the light values here. The dark dresses (a dark month's
+   sky, «شب بندر») have cream words of their own. */
+:global(:root[data-mode='dark']) .theme {
+  color-scheme: light;
+  --bg: var(--paper);
+  --bg-raised: #fff;
+  --bg-soft: var(--cream-soft);
+  --sand: #ecf1f6;
+  --tint-1: var(--abi-50);
+  --tint-2: var(--abi-100);
+  --fg: var(--st-ink);
+  --fg-muted: var(--st-soft);
+  --fg-soft: var(--st-soft);
+  --fg-deep: var(--st-accent);
+  --fg-cobalt: var(--st-accent);
+  --fg-tile: var(--st-accent);
+  --ink-line: var(--st-ink);
+  --ink-rgb: 234 241 249;
+  --rule: var(--st-line);
+  --rule-strong: color-mix(in srgb, var(--st-ink) 30%, transparent);
+  --brass: #85600a;
+  --red-ink: #b8321f;
+}
+:global(:root[data-mode='dark']) .theme:is(
+    [data-theme='farvardin'],
+    [data-theme='ordibehesht'],
+    [data-theme='khordad'],
+    [data-theme='spring'],
+    [data-theme='tir'],
+    [data-theme='mordad'],
+    [data-theme='summer'],
+    [data-theme='mehr'],
+    [data-theme='aban'],
+    [data-theme='autumn'],
+    [data-theme='house']
+  ):not([data-skin='night']) {
+  --ink-rgb: 27 37 99;
 }

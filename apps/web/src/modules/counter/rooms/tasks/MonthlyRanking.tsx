@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Avatar } from '../../components/Rail'
-import { faNum } from '../kit'
+import { faNum, Sheet } from '../kit'
 import type { RankedPerson } from './taskBoardLogic'
 import styles from './tasks.module.css'
 
@@ -14,15 +14,11 @@ const TrophyIcon = () => (
   </svg>
 )
 
-const ChevronIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-)
-
 /**
- * Current Jalali month ranking card: sorted highest to lowest points, always including zero-point
- * team members, showing tied ranks cleanly. Selecting a person filters the task board below.
+ * Current Jalali month ranking: a key at the end of the board's day row (with this month's leader beside it) that
+ * opens the table in the counter's sheet, so it is one tap away instead of under the whole board. Sorted
+ * highest to lowest points, always including zero-point team members, with tied ranks shown cleanly.
+ * Choosing a person filters the task board and closes the sheet.
  */
 export function MonthlyRanking({
   rows,
@@ -38,50 +34,34 @@ export function MonthlyRanking({
   const [open, setOpen] = useState(false)
   const totalPoints = rows.reduce((sum, r) => sum + r.points, 0)
   const hasScores = totalPoints > 0
+  const leaders = hasScores ? rows.filter((r) => r.rank === 1) : []
 
   return (
-    <section className={styles.ranking} aria-labelledby="monthly-ranking-title">
-      <div className={styles.rankingHead}>
-        <div className={styles.rankingTitleWrap}>
-          <span className={styles.rankingMark} aria-hidden="true">
-            <TrophyIcon />
-          </span>
-          <div className={styles.rankingTitles}>
-            <h2 id="monthly-ranking-title" className={styles.listTitle}>
-              رتبه‌بندی ماه جاری
-            </h2>
-            <p className={styles.rankingSub}>
-              {monthLabel}
-              {rows.length > 0 && ` • ${faNum(rows.length)} نفر`}
-              {hasScores && ` • مجموع ${faNum(totalPoints)} امتیاز`}
-            </p>
-          </div>
-        </div>
-        {rows.length > 0 && (
-          <button
-            type="button"
-            className={styles.rankingToggle}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span>{open ? 'جمع کردن' : 'نمایش جدول'}</span>
-            <span className={styles.rankingChevron} data-open={open || undefined}>
-              <ChevronIcon />
-            </span>
-          </button>
-        )}
-      </div>
+    <>
+      <button type="button" className={`${styles.shiftBtn} ${styles.rankingKey}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <span className={styles.rankingMark} aria-hidden="true"><TrophyIcon /></span>
+        رتبه‌بندی ماه
+        {leaders.length > 0 && <small className={styles.rankingLeader}>
+          {leaders.length === 1 ? leaders[0]!.person.name : `${faNum(leaders.length)} نفر اول`}
+        </small>}
+      </button>
 
-      {!rows.length ? (
-        <p className={styles.rankingEmpty}>هنوز همکار فعالی برای رتبه‌بندی این ماه ثبت نشده است.</p>
-      ) : (
-        open && (
+      <Sheet open={open} onClose={() => setOpen(false)} title="رتبه‌بندی ماه جاری" tone="night" focusTitle className={styles.rankingSheet}>
+        <p className={styles.rankingSub}>
+          {monthLabel}
+          {rows.length > 0 && ` • ${faNum(rows.length)} نفر`}
+          {hasScores && ` • مجموع ${faNum(totalPoints)} امتیاز`}
+        </p>
+        {!rows.length ? (
+          <p className={styles.rankingEmpty}>هنوز همکار فعالی برای رتبه‌بندی این ماه ثبت نشده است.</p>
+        ) : (
           <>
             {!hasScores && (
               <p className={styles.rankingHint}>
                 هنوز امتیازی در {monthLabel} ثبت نشده است؛ همه با امتیاز ۰ در جدول هستند تا نخستین کار انجام شود.
               </p>
             )}
+            <p className={styles.rankingHint}>روی هر نفر بزن تا فقط کارهای او در فهرست بماند.</p>
             <ol className={styles.rankList}>
               {rows.map((row) => {
                 const isLeader = hasScores && row.rank === 1
@@ -97,7 +77,7 @@ export function MonthlyRanking({
                       type="button"
                       className={styles.rankRow}
                       aria-pressed={isSelected}
-                      onClick={() => onSelectPerson(row.person.id)}
+                      onClick={() => { setOpen(false); onSelectPerson(row.person.id) }}
                       aria-label={`رتبه ${faNum(row.rank)}${row.tied ? ' مساوی' : ''}، ${row.person.name}، ${faNum(row.points)} امتیاز، ${faNum(row.completed)} کار`}
                     >
                       <span className={styles.rankBadgeWrap}>
@@ -126,8 +106,8 @@ export function MonthlyRanking({
               })}
             </ol>
           </>
-        )
-      )}
-    </section>
+        )}
+      </Sheet>
+    </>
   )
 }

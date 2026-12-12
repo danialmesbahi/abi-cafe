@@ -96,9 +96,13 @@ export interface Config {
     'member-sessions': MemberSession;
     'member-codes': MemberCode;
     'member-photos': MemberPhoto;
+    'member-points': MemberPoint;
+    'member-print-requests': MemberPrintRequest;
     tracks: Track;
     'analytics-events': AnalyticsEvent;
     'cafe-tables': CafeTable;
+    'table-calls': TableCall;
+    'call-duties': CallDuty;
     'engine-log': EngineLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -137,9 +141,13 @@ export interface Config {
     'member-sessions': MemberSessionsSelect<false> | MemberSessionsSelect<true>;
     'member-codes': MemberCodesSelect<false> | MemberCodesSelect<true>;
     'member-photos': MemberPhotosSelect<false> | MemberPhotosSelect<true>;
+    'member-points': MemberPointsSelect<false> | MemberPointsSelect<true>;
+    'member-print-requests': MemberPrintRequestsSelect<false> | MemberPrintRequestsSelect<true>;
     tracks: TracksSelect<false> | TracksSelect<true>;
     'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     'cafe-tables': CafeTablesSelect<false> | CafeTablesSelect<true>;
+    'table-calls': TableCallsSelect<false> | TableCallsSelect<true>;
+    'call-duties': CallDutiesSelect<false> | CallDutiesSelect<true>;
     'engine-log': EngineLogSelect<false> | EngineLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -155,12 +163,14 @@ export interface Config {
     'site-settings': SiteSetting;
     'home-page': HomePage;
     'engine-room': EngineRoom;
+    'card-rules': CardRule;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'engine-room': EngineRoomSelect<false> | EngineRoomSelect<true>;
+    'card-rules': CardRulesSelect<false> | CardRulesSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'fa';
@@ -235,10 +245,10 @@ export interface User {
         | 'voices'
         | 'surveys'
         | 'tables'
+        | 'points'
         | 'games'
         | 'reports'
         | 'settings'
-        | 'clock-code'
         | 'shifts'
         | 'tasks'
         | 'staff'
@@ -326,6 +336,7 @@ export interface StaffNote {
   kind: 'task' | 'note';
   mode: 'individual' | 'race';
   points: number;
+  priority?: ('normal' | 'urgent') | null;
   text: string;
   detail?: string | null;
   everyone?: boolean | null;
@@ -1054,6 +1065,7 @@ export interface Voice {
   moderatorNotes?: string | null;
   moderatedBy?: (number | null) | User;
   moderatedAt?: string | null;
+  member?: (number | null) | Member;
   ipHash?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1101,26 +1113,6 @@ export interface VoicePhoto {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "game-passes".
- */
-export interface GamePass {
-  id: number;
-  codeHash: string;
-  codeSealed?: string | null;
-  batch?: string | null;
-  seat?: number | null;
-  issuedBy?: (number | null) | User;
-  status: 'new' | 'active' | 'revoked';
-  activatedAt?: string | null;
-  expiresAt: string;
-  deviceHash?: string | null;
-  guestName?: string | null;
-  avatar?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "members".
  */
 export interface Member {
@@ -1134,9 +1126,16 @@ export interface Member {
   status: 'active' | 'blocked';
   consentAt?: string | null;
   consentVersion?: string | null;
+  theme?: ('system' | 'light' | 'dark') | null;
   marketingOptIn?: boolean | null;
   lastSeenAt?: string | null;
+  seenTier?: number | null;
   staffNote?: string | null;
+  memberNo?: number | null;
+  codeKey?: string | null;
+  codeSecret?: string | null;
+  unlockedTier?: number | null;
+  printedCode?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1170,6 +1169,27 @@ export interface MemberPhoto {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "game-passes".
+ */
+export interface GamePass {
+  id: number;
+  codeHash: string;
+  codeSealed?: string | null;
+  batch?: string | null;
+  seat?: number | null;
+  issuedBy?: (number | null) | User;
+  status: 'new' | 'active' | 'revoked';
+  activatedAt?: string | null;
+  expiresAt: string;
+  deviceHash?: string | null;
+  member?: (number | null) | Member;
+  guestName?: string | null;
+  avatar?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "member-sessions".
  */
 export interface MemberSession {
@@ -1193,6 +1213,36 @@ export interface MemberCode {
   expiresAt: string;
   tries?: number | null;
   used?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-points".
+ */
+export interface MemberPoint {
+  id: number;
+  member: number | Member;
+  points: number;
+  orderAmount?: number | null;
+  reason: 'order' | 'correction' | 'gift';
+  staff?: (number | null) | User;
+  day: string;
+  daySlot?: string | null;
+  reverses?: (number | null) | MemberPoint;
+  reversedBy?: (number | null) | MemberPoint;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-print-requests".
+ */
+export interface MemberPrintRequest {
+  id: number;
+  member: number | Member;
+  status: 'open' | 'done';
+  doneBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -1282,6 +1332,33 @@ export interface CafeTable {
   code: string;
   status: 'active' | 'paused' | 'blocked';
   blockedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "table-calls".
+ */
+export interface TableCall {
+  id: number;
+  table: number | CafeTable;
+  tableName: string;
+  reason: 'order' | 'bill' | 'water' | 'other' | 'urgent';
+  status: 'open' | 'coming' | 'canceled';
+  ackedBy?: (number | null) | User;
+  ackedName?: string | null;
+  ackedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "call-duties".
+ */
+export interface CallDuty {
+  id: number;
+  reason: 'order' | 'bill' | 'water' | 'other' | 'urgent';
+  staff?: (number | User)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1519,6 +1596,14 @@ export interface PayloadLockedDocument {
         value: number | MemberPhoto;
       } | null)
     | ({
+        relationTo: 'member-points';
+        value: number | MemberPoint;
+      } | null)
+    | ({
+        relationTo: 'member-print-requests';
+        value: number | MemberPrintRequest;
+      } | null)
+    | ({
         relationTo: 'tracks';
         value: number | Track;
       } | null)
@@ -1529,6 +1614,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'cafe-tables';
         value: number | CafeTable;
+      } | null)
+    | ({
+        relationTo: 'table-calls';
+        value: number | TableCall;
+      } | null)
+    | ({
+        relationTo: 'call-duties';
+        value: number | CallDuty;
       } | null)
     | ({
         relationTo: 'engine-log';
@@ -1663,6 +1756,7 @@ export interface StaffNotesSelect<T extends boolean = true> {
   kind?: T;
   mode?: T;
   points?: T;
+  priority?: T;
   text?: T;
   detail?: T;
   everyone?: T;
@@ -2169,6 +2263,7 @@ export interface VoicesSelect<T extends boolean = true> {
   moderatorNotes?: T;
   moderatedBy?: T;
   moderatedAt?: T;
+  member?: T;
   ipHash?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2228,6 +2323,7 @@ export interface GamePassesSelect<T extends boolean = true> {
   activatedAt?: T;
   expiresAt?: T;
   deviceHash?: T;
+  member?: T;
   guestName?: T;
   avatar?: T;
   updatedAt?: T;
@@ -2247,9 +2343,16 @@ export interface MembersSelect<T extends boolean = true> {
   status?: T;
   consentAt?: T;
   consentVersion?: T;
+  theme?: T;
   marketingOptIn?: T;
   lastSeenAt?: T;
+  seenTier?: T;
   staffNote?: T;
+  memberNo?: T;
+  codeKey?: T;
+  codeSecret?: T;
+  unlockedTier?: T;
+  printedCode?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2312,6 +2415,34 @@ export interface MemberPhotosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-points_select".
+ */
+export interface MemberPointsSelect<T extends boolean = true> {
+  member?: T;
+  points?: T;
+  orderAmount?: T;
+  reason?: T;
+  staff?: T;
+  day?: T;
+  daySlot?: T;
+  reverses?: T;
+  reversedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-print-requests_select".
+ */
+export interface MemberPrintRequestsSelect<T extends boolean = true> {
+  member?: T;
+  status?: T;
+  doneBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tracks_select".
  */
 export interface TracksSelect<T extends boolean = true> {
@@ -2359,6 +2490,31 @@ export interface CafeTablesSelect<T extends boolean = true> {
   code?: T;
   status?: T;
   blockedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "table-calls_select".
+ */
+export interface TableCallsSelect<T extends boolean = true> {
+  table?: T;
+  tableName?: T;
+  reason?: T;
+  status?: T;
+  ackedBy?: T;
+  ackedName?: T;
+  ackedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "call-duties_select".
+ */
+export interface CallDutiesSelect<T extends boolean = true> {
+  reason?: T;
+  staff?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2546,6 +2702,32 @@ export interface EngineRoom {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "card-rules".
+ */
+export interface CardRule {
+  id: number;
+  tomansPerPoint: number;
+  dailyStamps: number;
+  windowDays: number;
+  maddAt: number;
+  toofanAt: number;
+  omghAt: number;
+  nahangSeats: number;
+  absenceDays: number;
+  missions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -2639,6 +2821,24 @@ export interface EngineRoomSelect<T extends boolean = true> {
   lastStep?: T;
   fails?: T;
   lockedUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "card-rules_select".
+ */
+export interface CardRulesSelect<T extends boolean = true> {
+  tomansPerPoint?: T;
+  dailyStamps?: T;
+  windowDays?: T;
+  maddAt?: T;
+  toofanAt?: T;
+  omghAt?: T;
+  nahangSeats?: T;
+  absenceDays?: T;
+  missions?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

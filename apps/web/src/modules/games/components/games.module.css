@@ -17,7 +17,7 @@
   font-weight: 400;
   font-size: clamp(2.3rem, 9vw, 3.4rem);
   line-height: 1.1;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .lede {
   max-width: 34rem;
@@ -42,11 +42,11 @@
   gap: 0.5rem;
   min-height: 56px;
   padding-inline: 1rem 0.5rem;
-  border: 2px solid var(--abi-900);
+  border: 2px solid var(--field-rim);
   border-radius: var(--r-pill);
-  background: #fff;
-  color: var(--abi-900);
-  box-shadow: 0 3px 0 var(--abi-900);
+  background: var(--field-face);
+  color: var(--fg);
+  box-shadow: 0 3px 0 var(--field-base);
 }
 .field[data-bad] {
   border-color: var(--red-ink);
@@ -54,7 +54,7 @@
 }
 .field > svg {
   flex: none;
-  color: var(--abi-600);
+  color: var(--fg-tile);
 }
 .field input {
   appearance: none;
@@ -76,7 +76,7 @@
   text-align: left;
 }
 .field input::placeholder {
-  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
+  color: var(--field-hint);
   font-size: var(--step-0);
   font-weight: 600;
   word-spacing: normal;
@@ -100,7 +100,7 @@
   padding: var(--s3) var(--s2) var(--s4);
   border: 1.5px solid var(--rule);
   border-radius: 28px;
-  background: #fffaf0;
+  background: var(--bg-raised);
   text-align: center;
 }
 .doorTicket {
@@ -118,7 +118,7 @@
     radial-gradient(circle 8px at calc(100% - var(--cut)) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat;
 }
 .doorStub {
-  border-inline-end: 2px dashed rgb(27 37 99 / 0.45);
+  border-inline-end: 2px dashed rgb(var(--ink-rgb) / 0.45);
 }
 .doorLines {
   display: grid;
@@ -143,7 +143,7 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--step-2);
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .doorLine {
   max-width: 30rem;
@@ -173,7 +173,7 @@
 }
 .nameLabel {
   font-weight: 800;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .drinks {
   margin-top: var(--s2);
@@ -193,8 +193,8 @@
   padding: 0.6rem 0.3rem 0.5rem;
   border: 1.5px solid var(--rule);
   border-radius: 20px;
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--bg-raised);
+  color: var(--fg);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 800;
@@ -212,7 +212,7 @@
   transition: transform 300ms var(--ease-stamp);
 }
 .drink[aria-pressed='true'] {
-  border: 2px solid var(--abi-900);
+  border: 2px solid var(--ink-line);
   background: var(--abi-50, #eef4fb);
   box-shadow: 0 3px 0 var(--abi-900);
 }
@@ -239,7 +239,7 @@
   padding: 0.8rem 1rem;
   border: 1.5px solid var(--rule);
   border-radius: 26px;
-  background: #fffaf0;
+  background: var(--bg-raised);
 }
 .meAvatar {
   flex: none;
@@ -256,7 +256,7 @@
   font-family: var(--font-display);
   font-size: var(--step-2);
   line-height: 1.3;
-  color: var(--abi-900);
+  color: var(--fg);
   overflow-wrap: anywhere;
 }
 .meLine {
@@ -309,8 +309,8 @@
   margin-block-end: var(--s3);
   padding: 0.8rem 1rem;
   border-radius: 20px;
-  background: var(--abi-100);
-  color: var(--abi-900);
+  background: var(--tint-2);
+  color: var(--fg);
   font-weight: 700;
 }
 
@@ -332,7 +332,7 @@
   font-weight: 400;
   font-size: var(--step-2);
   line-height: 1.3;
-  color: var(--abi-900);
+  color: var(--fg);
 }
 .sectionLine {
   font-size: var(--step--1);
@@ -361,8 +361,8 @@
   padding: 0.4rem 0.5rem 0.75rem;
   border: 1.5px solid var(--rule);
   border-radius: 22px;
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--bg-raised);
+  color: var(--fg);
   font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -390,14 +390,14 @@
 }
 .guest[data-status='playing'] {
   cursor: default;
-  background: #fbf7ee;
+  background: var(--sand);
 }
 .guest[data-status='playing'] img {
   opacity: 0.6;
 }
 .guest[data-status='playing'] .guestStatus {
-  background: var(--abi-100);
-  color: var(--abi-700);
+  background: var(--tint-2);
+  color: var(--fg-cobalt);
 }
 .guest:disabled {
   transform: none;
@@ -423,8 +423,8 @@
 .shelfGame[data-ready] {
   border-style: solid;
   border-color: var(--rule);
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--bg-raised);
+  color: var(--fg);
 }
 .shelfGame span {
   display: grid;
@@ -447,12 +447,12 @@
   padding: 0;
   border: 0;
   border-radius: 28px;
-  background: #fffaf0;
-  color: var(--abi-900);
+  background: var(--bg-raised);
+  color: var(--fg);
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 5px #fffaf0,
-    inset 0 0 0 6px rgb(27 37 99 / 0.3);
+    inset 0 0 0 5px var(--bg-raised),
+    inset 0 0 0 6px rgb(var(--ink-rgb) / 0.3);
 }
 @media (min-width: 700px) {
   .sheet {
@@ -514,8 +514,8 @@
   padding: 0.8rem 0.3rem;
   border: 1.5px solid var(--rule);
   border-radius: 20px;
-  background: #fff;
-  color: var(--abi-900);
+  background: var(--bg-raised);
+  color: var(--fg);
   font: inherit;
   cursor: pointer;
 }
@@ -591,7 +591,7 @@
   display: block;
   height: 4px;
   border-radius: 2px;
-  background: rgb(27 37 99 / 0.12);
+  background: rgb(var(--ink-rgb) / 0.12);
   overflow: hidden;
 }
 .invite .countdown {
@@ -612,4 +612,8 @@
   color: var(--cream);
   font-weight: 700;
   pointer-events: auto;
+}
+:global(:root[data-mode='dark']) .field:focus-within,
+:global(:root[data-mode='dark']) .field:has(input:focus) {
+  border-color: var(--cream);
 }

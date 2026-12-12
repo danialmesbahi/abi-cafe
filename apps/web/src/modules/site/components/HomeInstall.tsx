@@ -9,35 +9,6 @@ import styles from './homeInstall.module.css'
 const clock = (d: Date) =>
   new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tehran' }).format(d)
 
-/** what the app opens straight into, each with its own small line drawing */
-const INSIDE = [
-  {
-    say: 'منوی امروز',
-    sub: 'امروز چه داریم',
-    icon: <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3" />,
-  },
-  {
-    say: 'گرامافون',
-    sub: 'صفحه‌های آبی',
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-      </>
-    ),
-  },
-  {
-    say: 'صداها',
-    sub: 'حرف مهمان‌ها',
-    icon: (
-      <>
-        <path d="M3 9c0-3 4-5 9-5s9 2 9 5l-3 2-2-3H8l-2 3zM6 13h12l2 7H4z" />
-        <circle cx="12" cy="16.5" r="1.6" />
-      </>
-    ),
-  },
-]
-
 const SHARE = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -58,9 +29,9 @@ const MENU = (
 )
 
 /**
- * «آبی روی گوشی»: the homepage's last section, just above the footer. A night band like the
- * gramophone's: a big phone at night, the harbour's waves on its screen and Abi's icon landing
- * among the visitor's own apps, what the app opens straight into, then what this visitor's own phone needs:
+ * «آبی روی گوشی»: the homepage's last section, just above the footer. A quiet night band: a big
+ * phone at night, the harbour's waves on its screen and Abi's icon landing among the visitor's own
+ * apps; beside it the title, one line, then what this visitor's own phone needs:
  * the browser's install key (Android, Chrome, Edge), the share-sheet steps (iPhone, iPad) or the
  * browser menu (anything else). Opened as the installed app, the section is not there at all
  * (CSS hides it at once by display-mode; the hook confirms it for iOS).
@@ -78,14 +49,12 @@ export function HomeInstall() {
 
   return (
     <section data-home-install className={styles.section} aria-labelledby="install-title">
-      <span className={styles.moon} aria-hidden="true" />
       <div className={`wrap ${styles.grid}`} data-reveal>
         <header className={styles.head}>
-          <p className={styles.kicker}>آبی روی گوشی</p>
           <h2 id="install-title" className={`display ${styles.title}`}>
             آبی را با خودت ببر خانه
           </h2>
-          <p className={styles.lede}>یک آیکن روی صفحه گوشی‌ات؛ منوی امروز، گرامافون و صداها با یک لمس باز می‌شوند، بی‌آدرس و بی‌جست‌وجو.</p>
+          <p className={styles.lede}>یک آیکن روی صفحه گوشی‌ات، و آبی با یک لمس باز می‌شود.</p>
         </header>
 
         <div className={styles.phone} aria-hidden="true">
@@ -118,18 +87,6 @@ export function HomeInstall() {
             </span>
           </div>
         </div>
-
-        <ul className={styles.inside} aria-label="در اپ آبی">
-          {INSIDE.map((f) => (
-            <li key={f.say}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {f.icon}
-              </svg>
-              <b>{f.say}</b>
-              <small>{f.sub}</small>
-            </li>
-          ))}
-        </ul>
 
         <div className={styles.text}>
           <div className={styles.act} aria-live="polite">

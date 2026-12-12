@@ -208,8 +208,9 @@ test.describe('the item sheet', () => {
     // nothing is chosen for the guest
     await expect(choices.getByRole('radio', { checked: true })).toHaveCount(0)
 
-    // the key at the thumb says how many are left; pressing it says what is missing and adds nothing
-    await sheet.getByRole('button', { name: /۲ انتخاب مانده/ }).click()
+    // the key at the thumb always says what it does; beside it, how many are left; pressing it says what is missing and adds nothing
+    await expect(sheet.getByRole('status')).toContainText('۲ انتخاب مانده')
+    await sheet.getByRole('button', { name: /به سینی اضافه کن/ }).click()
     await expect(sheet.getByRole('status')).toContainText('اول نسخه را انتخاب کن')
     await expect(page.locator('#abi-tray button')).toBeDisabled()
 
@@ -317,6 +318,7 @@ test.describe('the keys at the thumb', () => {
       await page.evaluate(() => scrollTo(0, innerHeight * 2.5))
       const top = page.getByRole('button', { name: 'برگشت به بالای صفحه' })
       await expect(top).toBeVisible()
+      await expect(top).toHaveCSS('transform', 'none') // risen all the way (it grows in as it shows)
       const keys = page.locator('[role="toolbar"][aria-label="ابزار منو"] > button, #abi-tray > button')
       const rows = await keys.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => [r.left, r.right, r.width, r.height]))
       const t = (await top.boundingBox())!

@@ -9,12 +9,13 @@ import {
   OTP_RESEND_S,
   OTP_TRIES,
   OTP_TTL_S,
+  faceOf,
   maskMobile,
   type MemberView,
 } from '@abi/contracts/members'
-import { isAvatar } from '@abi/contracts/games'
 import { getPayloadClient } from '@/lib/payload'
 import { SECURE_COOKIES } from '@/lib/site'
+import { renewCode, withCardCode, withNumber } from './card'
 import { showsCodeOnScreen, smsDriver } from './sms'
 
 /**
@@ -98,15 +99,16 @@ export async function requestCode(mobile: string): Promise<CodeResult> {
 
 /* ------------------------------------------------------------------- cards */
 
-type PhotoDoc = { url?: string | null; sizes?: { face?: { url?: string | null } } } | number | null | undefined
-type MemberDoc = { id: number; name?: string | null; avatar?: string | null; photo?: PhotoDoc; status?: string | null; createdAt: string }
+export type PhotoDoc = { url?: string | null; sizes?: { face?: { url?: string | null } } } | number | null | undefined
+type MemberDoc = { id: number; name?: string | null; avatar?: string | null; photo?: PhotoDoc; status?: string | null; createdAt: string; theme?: MemberView['theme'] | null }
 
-const photoUrl = (p: PhotoDoc) => (p && typeof p === 'object' ? (p.sizes?.face?.url ?? p.url ?? null) : null)
+export const photoUrl = (p: PhotoDoc) => (p && typeof p === 'object' ? (p.sizes?.face?.url ?? p.url ?? null) : null)
 const viewOf = (m: MemberDoc): MemberView => ({
   name: m.name ?? '',
-  avatar: isAvatar(m.avatar) ? m.avatar : 'cappuccino',
+  avatar: faceOf(m.avatar),
   photo: photoUrl(m.photo),
   since: m.createdAt,
+  theme: m.theme ?? 'system',
 })
 
 export interface Signed {
@@ -164,12 +166,18 @@ export async function verifyCode(mobile: string, code: string, userAgent: string
   let member = existing.docs[0] as MemberDoc | undefined
   if (member?.status === 'blocked') return { ok: false, error: 'blocked' }
   if (!member) {
-    member = (await payload.create({
-      collection: 'members',
-      data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now },
-      overrideAccess: true,
-      depth: 1,
-    })) as MemberDoc
+    member = await withNumber(
+      (memberNo) =>
+        withCardCode(
+          async ({ codeKey, codeSecret }) =>
+            (await payload.create({
+              collection: 'members',
+              data: { phoneKey, phoneSealed: seal(mobile), phoneMasked: maskMobile(mobile), status: 'active', consentAt: now, consentVersion: CONSENT_VERSION, lastSeenAt: now, memberNo, codeKey, codeSecret, unlockedTier: 0 },
+              overrideAccess: true,
+              depth: 1,
+            })) as MemberDoc,
+        ),
+    )
   } else {
     await payload.update({ collection: 'members', id: member.id, data: { lastSeenAt: now }, overrideAccess: true, depth: 0 })
   }
@@ -247,6 +255,38 @@ export async function updateProfile(memberId: number, change: ProfileChange): Pr
   return view
 }
 
+/** The one consent a guest can change after sign-up: news by SMS (off until they say otherwise). */
+export async function setMarketing(memberId: number, on: boolean): Promise<void> {
+  const payload = await getPayloadClient()
+  await payload.update({ collection: 'members', id: memberId, data: { marketingOptIn: on }, overrideAccess: true, depth: 0 })
+}
+
+/** «شب»: how this guest wants the site to look, on every phone they sign in on. */
+export async function setTheme(memberId: number, theme: MemberView['theme']): Promise<void> {
+  const payload = await getPayloadClient()
+  await payload.update({ collection: 'members', id: memberId, data: { theme }, overrideAccess: true, depth: 0 })
+}
+
+/** Ask for a printed card; asking again while one waits changes nothing. */
+/** The guest reports their card lost: a new code at once, and a line in the log (never the code itself). */
+export async function renewOwnCode(memberId: number): Promise<void> {
+  await renewCode(memberId)
+  const payload = await getPayloadClient()
+  await payload.create({ collection: 'audit-log', overrideAccess: true, data: { action: 'points', collectionSlug: 'members', docId: String(memberId), summary: 'مهمان برای کارتش کد تازه ساخت', actorId: `member:${memberId}`, actorName: 'خود مهمان' } }).catch(() => undefined)
+}
+
+/** The guest has seen where their card stands now: its moment is not shown again. */
+export async function markRankSeen(memberId: number, tier: number): Promise<void> {
+  const payload = await getPayloadClient()
+  await payload.update({ collection: 'members', id: memberId, data: { seenTier: tier }, depth: 0, overrideAccess: true })
+}
+
+export async function requestPrint(memberId: number): Promise<void> {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({ collection: 'member-print-requests', where: { and: [{ member: { equals: memberId } }, { status: { equals: 'open' } }] }, overrideAccess: true })
+  if (!totalDocs) await payload.create({ collection: 'member-print-requests', data: { member: memberId, status: 'open' }, overrideAccess: true, depth: 0 })
+}
+
 /** Sign this phone out (the card stays). */
 export async function signOut(): Promise<void> {
   const jar = await cookies()
@@ -264,6 +304,11 @@ export async function deleteMember(memberId: number): Promise<void> {
   const payload = await getPayloadClient()
   const doc = (await payload.findByID({ collection: 'members', id: memberId, overrideAccess: true, depth: 0 })) as MemberDoc & { phoneKey: string }
   await payload.delete({ collection: 'member-sessions', where: { member: { equals: memberId } }, overrideAccess: true })
+  await payload.delete({ collection: 'member-points', where: { member: { equals: memberId } }, overrideAccess: true })
+  await payload.delete({ collection: 'member-print-requests', where: { member: { equals: memberId } }, overrideAccess: true })
+  // what the guest left stays, without a name on it
+  await payload.update({ collection: 'voices', where: { member: { equals: memberId } }, data: { displayName: null, photoShown: false, member: null }, overrideAccess: true, depth: 0 })
+  await payload.update({ collection: 'game-passes', where: { member: { equals: memberId } }, data: { guestName: null, avatar: null, member: null }, overrideAccess: true, depth: 0 })
   await payload.delete({ collection: 'member-codes', where: { phoneKey: { equals: doc.phoneKey } }, overrideAccess: true })
   await payload.delete({ collection: 'members', id: memberId, overrideAccess: true })
   if (typeof doc.photo === 'number') await payload.delete({ collection: 'member-photos', id: doc.photo, overrideAccess: true }).catch(() => undefined)

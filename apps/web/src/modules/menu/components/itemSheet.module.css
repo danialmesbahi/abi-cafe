@@ -13,6 +13,44 @@
    18px gap between all parts and a hairline above each titled section; rows are 56px; nothing moves
    when the guest picks. */
 
+/* ═══ the window wears its card's dress (skins.ts; a seasonal item its month: seasonThemes.module.css):
+   its panel is the ground, its frame tints the cloth, its ink the words, its key colour the strong
+   fills. Set once here, so every part below only says --paper, --rule, --st-ink or --st-go. */
+.sheet {
+  --paper: var(--st-sky);
+  --bg: var(--st-sky);
+  --fg-muted: var(--st-soft);
+  --rule: var(--st-line);
+  --rule-strong: color-mix(in srgb, var(--st-ink) 30%, transparent);
+  color: var(--st-ink);
+}
+/* the blue gingham takes the frame's colour (its checks keep their light and dark); the house dress
+   keeps the cloth as drawn */
+.sheet:not([data-skin], [data-theme='house']) .cloth::before,
+.sheet:not([data-skin], [data-theme='house']) .cloth::after,
+.sheet[data-skin] .cloth::before,
+.sheet[data-skin] .cloth::after,
+.sheet:not([data-skin], [data-theme='house']) .specialArt,
+.sheet:not([data-skin], [data-theme='house']) .specialArt::after,
+.sheet[data-skin] .specialArt,
+.sheet[data-skin] .specialArt::after {
+  background-color: var(--st-deep);
+  background-blend-mode: luminosity;
+}
+.sheet .close,
+.sheet .railKeys :global(.btn) {
+  --btn-bg: var(--st-go);
+  --btn-fg: var(--st-go-ink);
+  --btn-base: var(--st-go-base);
+}
+.sheet .railKeys :global(.btn--ghost) {
+  --btn-bg: var(--st-ink);
+  --btn-face: var(--bg);
+  --btn-base: var(--st-ink);
+  color: var(--st-ink);
+}
+
+
 .sheet {
   /* a phone: a little less cloth, so the name and the price are in the first view; the cloth
      simply scrolls away (no folding) under the top bar */
@@ -50,7 +88,7 @@ dialog.sheet {
     box-shadow var(--t-fast);
 }
 .topbar[data-paper] {
-  background: var(--paper);
+  background: var(--bg);
   box-shadow:
     0 1.5px 0 var(--rule),
     0 12px 22px -18px rgb(14 18 56 / 0.6);
@@ -224,7 +262,7 @@ dialog.sheet {
 .latin {
   justify-self: start;
   margin: -0.2rem 0 0;
-  color: var(--abi-600);
+  color: var(--st-accent);
   letter-spacing: 0.04em;
 }
 .price {
@@ -235,7 +273,7 @@ dialog.sheet {
   margin: 0.35rem 0 0;
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--abi-900);
+  color: var(--st-ink);
 }
 .price b {
   font-family: var(--font-display);
@@ -404,7 +442,7 @@ dialog.sheet {
   place-items: center;
   inline-size: 30px;
   block-size: 30px;
-  border: 2px solid var(--abi-900);
+  border: 2px solid var(--st-go);
   border-radius: 50%;
   font-size: 0.88rem;
   font-weight: 800;
@@ -423,8 +461,8 @@ dialog.sheet {
   color: var(--abi-950);
 }
 .group[data-done] .groupNum {
-  background: var(--abi-900);
-  color: #fff;
+  background: var(--st-go);
+  color: var(--st-go-ink);
 }
 .groupHead h4 {
   margin: 0;
@@ -448,7 +486,7 @@ dialog.sheet {
   color: var(--brass);
 }
 .done {
-  color: var(--abi-900);
+  color: var(--st-ink);
   font-size: 0.8rem;
   font-weight: 800;
   white-space: nowrap;
@@ -461,7 +499,7 @@ dialog.sheet {
   color: var(--fg-muted);
 }
 .group[data-done] .groupSub {
-  color: var(--abi-900);
+  color: var(--st-ink);
   font-weight: 800;
 }
 .rows {
@@ -479,7 +517,7 @@ dialog.sheet {
   border: 2px solid var(--rule-strong);
   border-radius: 14px;
   background: none;
-  color: var(--abi-900);
+  color: var(--st-ink);
   font: inherit;
   text-align: start;
   box-shadow: 0 3px 0 var(--rule-strong);
@@ -495,8 +533,8 @@ dialog.sheet {
 }
 @media (hover: hover) {
   .row:not(:disabled):hover {
-    border-color: var(--abi-900);
-    box-shadow: 0 3px 0 var(--abi-900);
+    border-color: var(--st-ink);
+    box-shadow: 0 3px 0 var(--st-ink);
   }
 }
 .row:active:not(:disabled) {
@@ -508,10 +546,10 @@ dialog.sheet {
   outline-offset: 2px;
 }
 .row[aria-checked='true'] {
-  border-color: var(--abi-900);
-  background: var(--abi-900);
-  color: #fff;
-  box-shadow: 0 3px 0 var(--abi-950);
+  border-color: var(--st-go);
+  background: var(--st-go);
+  color: var(--st-go-ink);
+  box-shadow: 0 3px 0 var(--st-go-base);
 }
 /* the ring: empty; chosen, a white ring with a white dot on the ink */
 .radio {
@@ -524,8 +562,8 @@ dialog.sheet {
     box-shadow var(--t-fast);
 }
 .row[aria-checked='true'] .radio {
-  border-color: #fff;
-  box-shadow: inset 0 0 0 4px var(--abi-900), inset 0 0 0 12px #fff;
+  border-color: var(--st-go-ink);
+  box-shadow: inset 0 0 0 4px var(--st-go), inset 0 0 0 12px var(--st-go-ink);
 }
 .rowName {
   font-size: 1rem;
@@ -538,11 +576,11 @@ dialog.sheet {
 .row small {
   font-size: 0.88rem;
   font-weight: 800;
-  color: var(--abi-700);
+  color: var(--st-accent);
   unicode-bidi: isolate;
 }
 .row[aria-checked='true'] small {
-  color: var(--abi-100);
+  color: var(--st-go-ink);
 }
 .row:disabled {
   opacity: 0.45;
@@ -555,7 +593,7 @@ dialog.sheet {
   block-size: 8px;
   overflow: hidden;
   border-radius: 4px;
-  box-shadow: inset 0 0 0 1px rgb(27 37 99 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.2);
 }
 .blend i:first-child {
   background: var(--walnut);
@@ -568,7 +606,7 @@ dialog.sheet {
   inline-size: 18px;
   block-size: 18px;
   border-radius: 5px;
-  box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.3);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--ink-rgb) / 0.3);
 }
 .drop {
   inline-size: 16px;
@@ -598,8 +636,8 @@ dialog.sheet {
   padding: 1.4rem 1.2rem 1.2rem 1.4rem;
   overflow: hidden;
   border-radius: 22px;
-  background: var(--abi-900);
-  color: #fff;
+  background: var(--st-go);
+  color: var(--st-go-ink);
 }
 /* the cloth's checks, faintly, so the tile belongs to the table */
 .cupTile::after {
@@ -715,7 +753,7 @@ dialog.sheet {
   box-shadow: inset 0 0 0 1.5px var(--rule-strong);
 }
 .segs i[data-on] {
-  background: var(--abi-900);
+  background: var(--st-go);
   box-shadow: none;
 }
 .meter[data-sweet] .segs i[data-on] {
@@ -724,7 +762,7 @@ dialog.sheet {
 .meterWord {
   font-size: 0.86rem;
   font-weight: 800;
-  color: var(--abi-700);
+  color: var(--st-accent);
 }
 .meter[data-sweet] .meterWord {
   color: var(--brass);
@@ -833,7 +871,7 @@ dialog.sheet {
   border: 2px solid var(--rule-strong);
   border-radius: 20px;
   background: transparent;
-  color: var(--abi-900);
+  color: var(--st-ink);
   font: inherit;
   text-align: start;
   box-shadow: 0 4px 0 var(--rule-strong);
@@ -845,8 +883,8 @@ dialog.sheet {
 }
 @media (hover: hover) {
   .special:hover {
-    border-color: var(--abi-900);
-    box-shadow: 0 6px 0 var(--abi-900);
+    border-color: var(--st-ink);
+    box-shadow: 0 6px 0 var(--st-ink);
     transform: translateY(-2px);
   }
   .special:hover .specialArt img {
@@ -893,7 +931,7 @@ dialog.sheet {
   inline-size: 56px;
   block-size: 56px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--bg);
 }
 .specialMeta {
   display: grid;
@@ -921,7 +959,7 @@ dialog.sheet {
 .specialMeta > span {
   font-size: 0.84rem;
   font-weight: 800;
-  color: var(--abi-700);
+  color: var(--st-accent);
 }
 
 /* ─── going to another item: the old words fade while the drawing flies to the cloth, the new ones
@@ -953,28 +991,55 @@ dialog.sheet {
   }
 }
 
-/* ─── the key at the thumb: how many choices are left until the order is whole, then the tray */
-.action {
-  gap: 0.4rem;
+/* ─── the bar at the thumb: the card's key colour across the whole edge, a line of the key's ink above
+   it, so nothing that scrolls under it can swallow the key. The key on it is turned inside out, and
+   always says what it does, with the tray's own icon, also while choices are left (then it is
+   outlined, and a press goes to the first one that is missing). */
+.sheet .action {
+  gap: 0;
+  padding-block-start: 0.7rem;
+  background: var(--st-go);
+  color: var(--st-go-ink);
+  border-start-start-radius: 22px;
+  border-start-end-radius: 22px;
+  box-shadow:
+    0 -2px 0 var(--st-go-ink),
+    0 -14px 26px -14px rgb(14 18 56 / 0.5);
 }
-.summary {
-  justify-self: center;
-  max-inline-size: 100%;
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.sum {
+  display: grid;
+  min-inline-size: 0;
   margin: 0;
-  padding: 0.15rem 0.9rem;
-  border-radius: var(--r-pill);
+  line-height: 1.3;
+}
+.sum small {
+  display: -webkit-box;
   overflow: hidden;
-  font-size: 0.84rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.sum[data-hint] small {
   font-weight: 800;
-  color: var(--abi-900);
-  text-align: center;
-  text-overflow: ellipsis;
+  animation: nudge 420ms var(--ease-stamp);
+}
+.sum b {
+  font-size: 1.12rem;
+  font-weight: 800;
   white-space: nowrap;
 }
-.summary[data-hint] {
-  background: var(--abi-900);
-  color: #fff;
-  animation: nudge 420ms var(--ease-stamp);
+.sum b i {
+  margin-inline-start: 0.2rem;
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 @keyframes nudge {
   from {
@@ -983,37 +1048,34 @@ dialog.sheet {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .summary[data-hint],
+  .sum[data-hint] small,
   .group[data-pulse] {
     animation: none;
   }
 }
-.go {
-  inline-size: 100%;
-  justify-content: space-between;
-  padding-inline: 1.2rem 0.45rem;
-}
-.goNext {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-inline-size: 0;
-}
-.goNext svg {
+.action .go {
+  --btn-bg: var(--st-go-ink);
+  --btn-fg: var(--st-go);
+  --btn-base: var(--st-go-base);
   flex: none;
-  inline-size: 16px;
-  block-size: 16px;
+  white-space: nowrap;
 }
-.amount {
+.action .go svg {
   flex: none;
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.16);
-  font-size: var(--step--1);
 }
-.go:global(.btn--ghost) .amount {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--rule-strong);
+/* the narrowest phones: the words alone, so the price still has its room */
+@media (max-width: 359px) {
+  .action .go {
+    padding-inline: 1em;
+  }
+  .action .go svg {
+    display: none;
+  }
+}
+.action .go[data-waiting] {
+  --btn-fg: var(--st-go-ink);
+  --btn-face: var(--st-go);
+  --btn-base: color-mix(in srgb, var(--st-go-ink) 55%, transparent);
 }
 
 /* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css). The bar is only the
@@ -1029,6 +1091,11 @@ dialog.sheet {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr);
     width: min(62rem, 92vw);
   }
+  .sheet[open]:not([data-skin], [data-theme='house']),
+  .sheet[open][data-skin] {
+    background-color: var(--st-deep);
+    background-blend-mode: luminosity;
+  }
   .deskHead {
     position: sticky;
     z-index: 4;
@@ -1040,7 +1107,7 @@ dialog.sheet {
     margin-block-end: calc(-1 * var(--s1));
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter) 1rem;
-    background: var(--paper);
+    background: var(--bg);
   }
   /* a soft edge under the strip, where the words slide away */
   .deskHead::after {
@@ -1049,7 +1116,7 @@ dialog.sheet {
     inset-inline: 0;
     inset-block-start: 100%;
     block-size: 14px;
-    background: linear-gradient(var(--paper), rgb(246 241 230 / 0));
+    background: linear-gradient(var(--bg), transparent);
     pointer-events: none;
   }
   .deskHead .close {
@@ -1068,3 +1135,4 @@ dialog.sheet {
     padding-block-start: 0;
   }
 }
+

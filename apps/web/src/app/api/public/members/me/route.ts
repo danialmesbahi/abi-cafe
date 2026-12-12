@@ -3,19 +3,21 @@ import { isAllowedPhotoMime } from '@abi/contracts/constants'
 import { MEMBER_PHOTO } from '@abi/contracts/members'
 import { cleanFa } from '@/lib/persian'
 import { ipHash, json, rateLimit, sameOrigin, sniffImage } from '@/lib/security'
-import { currentMember, deleteMember, updateProfile, type ProfileChange } from '@/modules/members/server'
+import { memberCard } from '@/modules/members/card'
+import { currentMember, deleteMember, setMarketing, setTheme, updateProfile, type ProfileChange } from '@/modules/members/server'
+import { MODE_CHOICES, type ModeChoice } from '@/lib/theme'
 import { membersEnabled } from '@/modules/members/sms'
 import { apiGate } from '@/modules/engine/server'
 
 export const dynamic = 'force-dynamic'
 
-/** GET /api/public/members/me: the card this phone holds (401 when none). */
+/** GET /api/public/members/me: the card this phone holds and where it stands (401 when none). */
 export async function GET() {
   const closed = await apiGate('members', 'GET')
   if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   const me = await currentMember()
-  return me ? json({ member: me.view }) : json({ error: 'signed_out' }, 401)
+  return me ? json({ member: me.view, card: await memberCard(me.id) }) : json({ error: 'signed_out' }, 401)
 }
 
 /**
@@ -57,8 +59,31 @@ export async function POST(req: Request) {
   return json({ member: await updateProfile(me.id, change) })
 }
 
+/** PATCH /api/public/members/me  { marketing: boolean } or { theme }: news by SMS, the site's look. */
+export async function PATCH(req: Request) {
+  const closed = await apiGate('members', req.method)
+  if (closed) return closed
+  if (!membersEnabled()) return json({ error: 'off' }, 404)
+  if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
+  const burst = rateLimit(`member-me:${ipHash(req.headers)}`, 30, 10 * 60_000)
+  if (!burst.ok) return json({ error: 'rate_limited' }, 429)
+  const me = await currentMember()
+  if (!me) return json({ error: 'signed_out' }, 401)
+  const body = (await req.json().catch(() => null)) as { marketing?: unknown; theme?: unknown } | null
+  if (typeof body?.theme === 'string') {
+    if (!MODE_CHOICES.includes(body.theme as ModeChoice)) return json({ error: 'invalid' }, 400)
+    await setTheme(me.id, body.theme as ModeChoice)
+    return json({ ok: true, theme: body.theme })
+  }
+  if (typeof body?.marketing !== 'boolean') return json({ error: 'invalid' }, 400)
+  await setMarketing(me.id, body.marketing)
+  return json({ ok: true, marketing: body.marketing })
+}
+
 /** DELETE /api/public/members/me: the guest tears up their card. */
 export async function DELETE(req: Request) {
+  const closed = await apiGate('members', req.method)
+  if (closed) return closed
   if (!membersEnabled()) return json({ error: 'off' }, 404)
   if (!sameOrigin(req.headers)) return json({ error: 'origin' }, 403)
   const me = await currentMember()

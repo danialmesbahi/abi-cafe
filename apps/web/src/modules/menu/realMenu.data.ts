@@ -248,7 +248,9 @@ export const REAL_MENU: RealCategory[] = [
       { slug: 'hummus', title: 'دیپ حمص', latin: 'Hummus', description: 'حمص، نان بیروتی.', price: 390000, tags: ['vegan', 'gluten'] },
       // Restivo: ۳۹٬۰۰۰, likely a missing zero; left empty for the manager
       { slug: 'bean-salsa-dip', title: 'دیپ لوبیا سالسا', latin: 'Bean Salsa Dip', description: 'لوبیا قرمز، ماست، فلفل‌دلمه، جعفری، پیاز، سس سبز، چیلی، نان روستیک.', price: null, tags: ['dairy', 'gluten', 'vegetarian'] },
-      { slug: 'cheesy-fries', title: 'سیب‌زمینی پنیری', latin: 'Cheesy Fries', description: 'سیب‌زمینی، پنیر پیتزا، پنیر گودا.', price: 440000, tags: ['hot', 'dairy', 'vegetarian'] },
+      { slug: 'cheesy-fries', title: 'سیب‌زمینی پنیری', latin: 'Cheesy Fries', description: 'سیب‌زمینی، پنیر پیتزا، پنیر گودا.', price: 480000, tags: ['hot', 'dairy', 'vegetarian'] },
+      // Dani, 2026-11-10 (handwritten note)
+      { slug: 'bacon-cheesy-fries', title: 'سیب‌زمینی پنیری با بیکن', latin: 'Bacon Cheesy Fries', description: 'سیب‌زمینی، پنیر پیتزا، پنیر گودا، بیکن.', price: 590000, tags: ['hot', 'dairy'] },
     ],
   },
   {
@@ -264,6 +266,20 @@ export const REAL_MENU: RealCategory[] = [
     ],
   },
   {
+    // Dani, 2026-11-10 (handwritten note): the kitchen's paninis
+    slug: 'panini',
+    title: 'پنینی',
+    emblem: 'plate',
+    ink: 'saffron',
+    order: 115,
+    ...DINNER,
+    items: [
+      { slug: 'chicken-alfredo-panini', title: 'پنینی مرغ آلفردو', latin: 'Chicken Alfredo Panini', description: 'مرغ گریل، سس آلفردو.', price: 510000, tags: ['hot', 'dairy', 'gluten'] },
+      { slug: 'chicken-cheese-panini', title: 'پنینی مرغ و پنیر', latin: 'Chicken & Cheese Panini', description: 'فیله مرغ، پنیر.', price: 450000, tags: ['hot', 'dairy', 'gluten'] },
+      { slug: 'ham-cheese-panini', title: 'پنینی ژامبون گوشت', latin: 'Ham & Cheese Panini', description: 'ژامبون گوشت، پنیر ورقه‌ای.', price: 360000, tags: ['hot', 'dairy', 'gluten'] },
+    ],
+  },
+  {
     slug: 'pasta',
     title: 'پاستا',
     emblem: 'plate',
@@ -273,6 +289,7 @@ export const REAL_MENU: RealCategory[] = [
     items: [
       { slug: 'alfredo-penne', title: 'پنه آلفردو', latin: 'Penne Alfredo', description: 'فیله مرغ، قارچ، پارمسان، جعفری، سیر، سس آلفردو.', price: 690000, tags: ['hot', 'dairy', 'gluten'] },
       { slug: 'pesto-penne', title: 'پنه پستو', latin: 'Penne Pesto', description: 'فیله مرغ، قارچ، پارمسان، گوجه خشک، سیر، سس پستو.', price: 690000, tags: ['hot', 'dairy', 'gluten', 'nuts'] },
+      { slug: 'pasta-alfredo', title: 'پاستا آلفردو', latin: 'Pasta Alfredo', description: 'پاستا، سس آلفردو، پارمسان.', price: 590000, tags: ['hot', 'dairy', 'gluten'] },
     ],
   },
   {

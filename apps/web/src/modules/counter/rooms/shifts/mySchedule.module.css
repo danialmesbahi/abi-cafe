@@ -1,0 +1,108 @@
+/* «هفته و ماه من»: the workbook card of «کارکرد ماه» (attendanceMonth.module.css) with the days inside. */
+.room { display: grid; min-inline-size: 0; gap: .85rem; max-inline-size: 66rem; margin: 1rem auto 5rem; color: var(--cream); }
+.today { padding-inline: .9rem; text-decoration: none; }
+.picker { display: inline-flex; }
+.picker[data-busy] { opacity: .7; transition: opacity .2s; }
+
+/* the tally panel of «کارکرد ماه», three or four abreast */
+.totals[data-count] { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+.totals[data-count='4'] { --n: 4; }
+.totals [data-tone=absence] dd { color: var(--lit-saffron); }
+
+/* the week: the team report's rows, one per day, under one ruler */
+.week { display: grid; gap: .35rem; min-inline-size: 0; }
+.scale, .dayLink { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 6.5rem 16px; align-items: center; gap: .75rem; }
+.scale { padding-inline: .75rem; }
+.ruler { position: relative; grid-column: 2; block-size: 1.2rem; }
+.ruler i { position: absolute; inset-block-start: 0; translate: 50% 0; color: var(--c-label); font-style: normal; font-size: .72rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ruler i:first-child { translate: 0 0; }
+.ruler i:last-child { translate: 0 0; inset-inline-start: auto !important; inset-inline-end: 0; }
+.days { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.dayLink {
+  min-block-size: 56px;
+  padding: .6rem .75rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--night);
+  color: var(--cream);
+  text-decoration: none;
+}
+.dayLink:hover { background: var(--c-panel); }
+.dayLink:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 2px; }
+.days [data-today] .dayLink { border-color: color-mix(in srgb, var(--lit-sky) 55%, transparent); box-shadow: inset -3px 0 var(--lit-sky); }
+.days [data-today] .dayLink:dir(ltr) { box-shadow: inset 3px 0 var(--lit-sky); }
+.days [data-rest] .dayLink { min-block-size: 48px; padding-block: .45rem; background: transparent; border-style: dashed; border-color: var(--c-hair); }
+.dayName { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45rem; }
+.dayName b { font-weight: 800; font-size: .95rem; }
+.dayName small { color: var(--c-label); font-size: .8rem; }
+.dayName em { flex-basis: 100%; color: var(--lit-sky); font-style: normal; font-size: .76rem; font-weight: 800; }
+.days [data-rest] .dayName b { color: var(--c-text-2); font-weight: 700; }
+.dayBody { display: grid; gap: .45rem; min-inline-size: 0; }
+.days [data-rest] .tide { display: none; }
+.tide { position: relative; display: block; block-size: 8px; border-radius: 4px; background: var(--c-item); box-shadow: inset 0 0 0 1px var(--c-hair); overflow: hidden; }
+.tick { position: absolute; inset-block: 0; inline-size: 1px; background: var(--c-hair); }
+.block { position: absolute; inset-block: 0; border-radius: 4px; background: var(--lit-sky); }
+.block[data-kind=absence] { background: repeating-linear-gradient(-45deg, var(--lit-saffron) 0 3px, transparent 3px 6px); }
+.pieces { display: flex; flex-wrap: wrap; gap: .3rem .5rem; }
+.piece { display: inline-flex; align-items: baseline; gap: .35rem; font-weight: 800; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.piece em { font-style: normal; color: var(--lit-saffron); font-size: .8rem; }
+.piece small { color: var(--c-label); font-weight: 650; font-size: .76rem; }
+.piece[data-kind=absence] bdi { color: var(--c-text-2); }
+/* several ranges on one day read as a list: «۰۲:۳۰ تا ۱۰:۱۵، ۱۴:۱۵ تا ۲۱:۱۵» */
+.piece:not(:last-child)::after { content: '،'; margin-inline-start: calc(-.35rem + 1px); color: var(--c-label); }
+.rest { color: var(--c-label); font-size: .84rem; }
+.dayTotal { grid-column: 3; justify-self: end; color: var(--c-text-2); font-size: .82rem; font-weight: 800; white-space: nowrap; }
+.go { grid-column: 4; display: inline-grid; color: var(--lit-sky); }
+.days [data-rest] .go { color: var(--c-label); }
+
+/* the month: seven columns in the same card */
+.month { display: grid; gap: .45rem; min-inline-size: 0; }
+.monthHead, .monthGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.monthHead span { text-align: center; color: var(--c-label); font-size: .8rem; font-weight: 800; }
+.monthGrid { list-style: none; margin: 0; padding: 0; }
+.cell { display: grid; }
+.cell a { display: grid; align-content: start; gap: 3px; min-block-size: 4.6rem; box-sizing: border-box; padding: 6px 5px; border: 1px solid var(--c-hair); border-radius: 10px; background: var(--night); color: inherit; text-decoration: none; }
+.cell a:hover { background: var(--c-panel); }
+.cell a:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 1px; }
+.cell[data-work] a { border-color: var(--c-line); }
+.cell[data-today] a { border-color: var(--lit-sky); box-shadow: inset 0 0 0 1px var(--lit-sky); }
+.num { font-weight: 800; font-size: .86rem; color: var(--c-label); }
+.cell[data-work] .num, .cell[data-today] .num { color: var(--cream); }
+.chip { display: block; border-radius: 6px; padding: 1px 3px; background: color-mix(in srgb, var(--lit-sky) 22%, transparent); color: var(--cream); font-size: .72rem; font-weight: 800; line-height: 1.5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+/* an absence reads on a plain saffron tint with a dashed rim (stripes behind digits made them hard to read) */
+.chip[data-kind=absence] { background: color-mix(in srgb, var(--lit-saffron) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lit-saffron) 55%, transparent); color: var(--lit-saffron); }
+.more { font-size: .7rem; color: var(--c-label); text-align: center; }
+
+.legend {
+  display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0;
+  padding: .7rem clamp(.85rem, 2vw, 1.35rem);
+  border-block-start: 1px solid var(--c-line);
+  color: var(--c-label); font-size: .8rem;
+}
+.legend [data-kind]::before { content: ''; display: inline-block; inline-size: .8rem; block-size: .55rem; margin-inline-end: .3rem; border-radius: 3px; background: var(--lit-sky); vertical-align: middle; }
+.legend [data-kind=absence]::before { background: repeating-linear-gradient(-45deg, var(--lit-saffron) 0 2px, transparent 2px 4px); }
+
+@media (max-width: 640px) {
+  .totals[data-count] { --n: 3; }
+  .totals[data-count='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .totals[data-count='4'] > div:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
+  .scale, .dayLink { grid-template-columns: 4.6rem minmax(0, 1fr) 16px; gap: .55rem; }
+  .scale { padding-inline: .6rem; }
+  .dayLink { padding-inline: .6rem; }
+  .dayName em { flex-basis: auto; }
+  .dayTotal { grid-column: 2; justify-self: start; margin-block-start: -.1rem; }
+  .go { grid-column: 3; grid-row: 1; }
+  .cell a { min-block-size: 3.9rem; padding: 4px 2px; }
+  /* a phone cell is too narrow for «۱۴:۱۵–۲۲»: start over end, without the dash */
+  .chip { font-size: .66rem; padding-inline: 1px; line-height: 1.35; text-overflow: clip; }
+  .chipTime { display: grid; }
+  .dash { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { .dayLink, .cell a { transition: background-color .15s ease; } }
+/* the narrowest phones: the grid takes the card's padding back and the hours a smaller size, so «۱۴:۱۵» keeps its first digit */
+@media (max-width: 380px) {
+  .month { margin-inline: calc(-.5 * clamp(.85rem, 2vw, 1.35rem)); }
+  .monthHead, .monthGrid { gap: 2px; }
+  .cell a { padding: 3px 1px; border-radius: 8px; }
+  .chip { font-size: .6rem; padding-inline: 0; border-radius: 4px; }
+}

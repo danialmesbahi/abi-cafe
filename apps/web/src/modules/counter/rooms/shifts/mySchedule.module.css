@@ -1,4 +1,4 @@
-/* «برنامه من»: a pocket roster on the night wall. One page for the week, one card for the month. */
+/* «هفته و ماه من»: a pocket roster on the night wall. One page for the week, one card for the month. */
 .room { display: grid; gap: .9rem; max-inline-size: 60rem; margin: .25rem auto 5rem; color: var(--cream); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; }
@@ -11,9 +11,8 @@
 .step svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .step:focus-visible, .span a:focus-visible, .today:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 2px; }
 .today { display: inline-grid; place-items: center; min-block-size: 44px; padding-inline: .8rem; border-radius: 22px; color: var(--lit-sky); font-weight: 800; font-size: .86rem; text-decoration: none; border: 1px solid color-mix(in srgb, var(--lit-sky) 45%, transparent); }
-.picker { display: inline-flex; align-items: center; gap: .45rem; font-size: .86rem; color: var(--c-label); }
-.picker select { min-block-size: 44px; max-inline-size: 13rem; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-raise); color: var(--cream); font: inherit; font-weight: 750; padding-inline: .7rem; color-scheme: dark; }
-.picker[data-busy] { opacity: .7; }
+.picker { display: inline-flex; }
+.picker[data-busy] { opacity: .7; transition: opacity .2s; }
 
 .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: .5rem; margin: 0; }
 .totals div { display: grid; gap: .1rem; padding: .6rem .75rem; border-radius: 14px; background: var(--c-item); border: 1px solid var(--c-item-edge); }
@@ -24,7 +23,8 @@
 /* the week: seven lines of one page */
 .week { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 18px; overflow: hidden; border: 1px solid var(--c-item-edge); background: var(--c-item); }
 .dayRow + .dayRow { border-block-start: 1px solid var(--c-hair); }
-.dayLink { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; min-block-size: 64px; padding: .7rem .95rem; color: inherit; text-decoration: none; }
+/* a fixed total column, so every day's 24-hour tide is the same length and the hours line up */
+.dayLink { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) 8.5rem; align-items: center; gap: .75rem; min-block-size: 64px; padding: .7rem .95rem; color: inherit; text-decoration: none; }
 .dayLink:hover { background: var(--night-up, rgb(255 255 255 / .03)); }
 .dayLink:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: -2px; }
 .dayRow[data-today] .dayLink { background: color-mix(in srgb, var(--lit-sky) 9%, transparent); border-inline-start: 3px solid var(--lit-sky); padding-inline-start: calc(.95rem - 3px); }
@@ -41,9 +41,11 @@
 .piece em { font-style: normal; color: var(--lit-saffron); font-size: .8rem; }
 .piece small { color: var(--c-label); font-weight: 650; font-size: .76rem; }
 .piece[data-kind=absence] bdi { color: var(--c-text-2); }
+/* several ranges on one day read as a list: «۰۲:۳۰ تا ۱۰:۱۵، ۱۴:۱۵ تا ۲۱:۱۵» */
+.piece:not(:last-child)::after { content: '،'; margin-inline-start: calc(-.35rem + 1px); color: var(--c-label); }
 .rest { color: var(--c-label); font-size: .86rem; }
 .dayRow[data-rest] .dayName b { color: var(--c-text-2); }
-.dayTotal { color: var(--c-label); font-size: .8rem; font-weight: 750; white-space: nowrap; }
+.dayTotal { grid-column: 3; justify-self: end; color: var(--c-label); font-size: .8rem; font-weight: 750; white-space: nowrap; }
 
 /* the month: one card */
 .month { display: grid; gap: .5rem; padding: .75rem; border-radius: 18px; background: var(--c-item); border: 1px solid var(--c-item-edge); }
@@ -65,7 +67,7 @@
 
 @media (max-width: 560px) {
   .dayLink { grid-template-columns: 5.2rem minmax(0, 1fr); }
-  .dayTotal { grid-column: 2; }
+  .dayTotal { grid-column: 2; justify-self: start; }
   .walk { order: 3; flex-basis: 100%; justify-content: space-between; }
   .cell a { min-block-size: 3.9rem; padding: 4px 2px; }
   .chip { font-size: .66rem; padding-inline: 1px; }

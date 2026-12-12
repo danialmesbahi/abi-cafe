@@ -169,7 +169,10 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
         if (limits) pick(...limits)
       }} />}
     {pick && minStart > 0 && <span aria-hidden="true" className={s.elapsed} style={{inlineSize:minStart/14.4+'%'}} />}
-    {cursor !== null && !preview && <span className={s.cursor} style={{insetInlineStart:cursor/14.4+'%'}}>＋ {hourText(cursor)}</span>}
+    {/* near the day's end the label turns to the line's other side, so it never spills past 24:00 */}
+    {cursor !== null && !preview && (cursor > 1260
+      ? <span className={s.cursor} data-flip style={{insetInlineEnd:(100 - cursor/14.4)+'%'}}>＋ {hourText(cursor)}</span>
+      : <span className={s.cursor} style={{insetInlineStart:cursor/14.4+'%'}}>＋ {hourText(cursor)}</span>)}
     {calendarGroups(entries).map(group => {
       const entry = group.entries[0]
       const expanded = activeBar === entry.key

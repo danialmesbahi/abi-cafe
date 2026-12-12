@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Ref } from 'react'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
@@ -29,13 +30,14 @@ function ReceiptTime({ label, instant, source, empty = 'ثبت نشده' }: {
   </div>
 }
 
-export function AttendanceEntry({ row, asOf, name, review, dayPortion, target }: {
+export function AttendanceEntry({ row, asOf, name, review, dayPortion, target, receiptHref }: {
   row: Entry
   asOf: number
   name?: string
   review?: (row: Entry) => void
   dayPortion?: number
   target?: Ref<HTMLElement>
+  receiptHref?: string
 }) {
   const state = attendanceRecordState(row, asOf)
   // Review history preserves the original punch. The stored verdict belongs to
@@ -81,6 +83,12 @@ export function AttendanceEntry({ row, asOf, name, review, dayPortion, target }:
         </p>)}
       </div>)}
     </details>}
-    {review && <button type="button" className={c.cBtn} onClick={() => review(row)}>{state === 'resolved' ? 'اصلاح تصمیم' : 'بررسی نوبت'}</button>}
+    {(review || receiptHref) && <div className={s.recordActions}>
+      {review && <button type="button" className={c.cBtn} onClick={() => review(row)}>
+        {state === 'resolved' ? 'اصلاح تصمیم' : 'بررسی نوبت'}
+      </button>}
+      {receiptHref && <Link className={c.cBtn} href={receiptHref} scroll={false}
+        aria-label={['دیدن رسید', name, at(row.start)].filter(Boolean).join(' • ')}>دیدن رسید</Link>}
+    </div>}
   </article>
 }

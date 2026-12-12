@@ -16,14 +16,16 @@ export function RoomHead({
   title,
   line,
   children,
+  compactActions = false,
 }: {
   keyName: KeyName
   title: string
   line?: React.ReactNode
   children?: React.ReactNode
+  compactActions?: boolean
 }) {
   return (
-    <header className={styles.head}>
+    <header className={styles.head} data-compact-actions={compactActions || undefined}>
       <Link href="/counter" className={styles.back} aria-label="خانه" {...onHover}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M9 6l6 6-6 6" />

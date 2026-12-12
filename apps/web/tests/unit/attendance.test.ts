@@ -207,6 +207,27 @@ const afterShifts = instant('2025-03-23T00:00')
 const localReceipt = (id: number, start: string, end: string) =>
   row(id, new Date(instant(start)).toISOString(), new Date(instant(end)).toISOString())
 
+it('balances only days with a known target, including the Tehran portion of an overnight receipt and known zero-duty days', () => {
+  const days = monthWindow({ jy: 1404, jm: 1, through: '2025-03-23' }, '2025-03-24').days
+  const asOf = instant('2025-03-24T00:00')
+  const entries = [
+    localReceipt(1, '2025-03-21T23:00', '2025-03-22T01:00'),
+    localReceipt(2, '2025-03-21T09:00', '2025-03-21T10:00'),
+    localReceipt(3, '2025-03-23T09:00', '2025-03-23T09:30'),
+  ]
+  const target = { ...plan, effective: '2025-03-22', dailyMinutes: 120 }
+  const report = summarize(days, entries, [target], asOf)
+  expect(report.daily.map(day => day.targetMinutes)).toEqual([null, 120, 0])
+  expect(report).toMatchObject({
+    workedMs: 210 * 60_000, workedWithoutTargetMs: 120 * 60_000, targetMinutes: 120,
+    missingPlanDays: 1, overtimeMs: 30 * 60_000, shortageMs: 60 * 60_000, balanceMs: -30 * 60_000,
+  })
+  expect(summarize(days, entries, [], asOf)).toMatchObject({
+    workedMs: 210 * 60_000, workedWithoutTargetMs: 210 * 60_000, targetMinutes: 0,
+    missingPlanDays: 3, overtimeMs: 0, shortageMs: 0, balanceMs: null,
+  })
+})
+
 it('compares confirmed punches with one split shift and one overnight shift without duplicating arrivals', () => {
   const shifts = [
     { id:1, segments:[{start:'2025-03-21T08:00',end:'2025-03-21T12:00'}, {start:'2025-03-21T13:00',end:'2025-03-21T16:00'}] },

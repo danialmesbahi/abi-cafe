@@ -94,6 +94,30 @@
   gap: 8px;
   margin-inline-start: auto;
 }
+.headActionShort {
+  display: none;
+}
+@media (max-width: 720px) {
+  .head[data-compact-actions] {
+    column-gap: 10px;
+  }
+  .head[data-compact-actions] .headText {
+    flex-basis: 7rem;
+  }
+  .head[data-compact-actions] .headActions .btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: .5rem;
+    font-size: .8rem;
+    white-space: nowrap;
+  }
+  .head[data-compact-actions] .headActionLong {
+    display: none;
+  }
+  .head[data-compact-actions] .headActionShort {
+    display: inline;
+  }
+}
 
 /* ─────────── buttons */
 
@@ -590,6 +614,20 @@
   text-underline-offset: 4px;
   cursor: pointer;
 }
+.dismissToast {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--abi-700);
+  cursor: pointer;
+}
+.dismissToast:hover { background: var(--sand); }
+.dismissToast:focus-visible, .undo:focus-visible { outline: 2px solid var(--abi-700); }
 
 /* ─────────── empty states */
 

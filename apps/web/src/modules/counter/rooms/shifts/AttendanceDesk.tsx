@@ -19,6 +19,7 @@ type Params = {
   queue?: string
   queueState?: string
   queueScope?: string
+  teamFilter?: string
   section?: string
   day?: string
   calendarPerson?: string
@@ -102,11 +103,12 @@ export async function AttendanceDesk({
       today={today}
       clock={clock}
       person={person}
-      people={report.people.map(({ id, name, workedMs, targetMinutes, balanceMs, missingPlanDays, pendingCount, incompleteCount,
-        activeCount, hasProvisionalDays, deviations }) => ({
+      people={report.people.map(({ id, name, workedMs, workedWithoutTargetMs, targetMinutes, balanceMs, missingPlanDays,
+        pendingCount, incompleteCount, activeCount, hasProvisionalDays, deviations }) => ({
         id,
         name,
         workedMs,
+        workedWithoutTargetMs,
         targetMinutes,
         balanceMs,
         missingPlanDays,

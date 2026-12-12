@@ -13,7 +13,7 @@ import { weekdays } from './attendanceView'
 import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { dateLabel, spanLabel } from './timelineLogic'
-import { WeekDatePicker } from './WeekDatePicker'
+import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './scheduleForms.module.css'
 import r from './repeatShift.module.css'
 
@@ -223,7 +223,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </fieldset>}
             <div className={s.field}>آخرین روز شروع شیفت
               <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog" aria-expanded={picker}
-                onClick={() => setPicker(true)}>{dateLabel(until)} <ShiftChevron direction="down" /></button>
+                onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <ShiftChevron direction="down" /></button>
             </div>
             {validation && <p className={s.muted}>{validation}</p>}
           </> : <>

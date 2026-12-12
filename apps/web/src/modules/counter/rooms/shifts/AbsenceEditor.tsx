@@ -1,17 +1,19 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { toFaDigits } from '@/lib/persian'
 import type { Absence, Span } from '@/modules/shifts/contract'
 import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
 import c from '../../components/counter.module.css'
+import { readOwnShiftOverlapAction } from './actions'
 import { ClockField } from './ClockField'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
 import { AbsenceRepeat, type AbsenceRepeatCallbacks } from './AbsenceRepeat'
 import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan, offset } from './timelineLogic'
-import { WeekDatePicker } from './WeekDatePicker'
+import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './scheduleForms.module.css'
 
 type Props = {
@@ -43,8 +45,10 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
   const startPicker = useRef<HTMLButtonElement>(null)
   const [confirmDelete, askDelete] = useState(false)
   const [repeating, setRepeating] = useState(false)
-  const first = span.start.slice(0, 10)
-  const endDay = span.end.slice(0, 10)
+  const [preview, setPreview] = useState<{ span: Span; overlaps: Span[] } | null>(null)
+  const { start, end } = span
+  const first = start.slice(0, 10)
+  const endDay = end.slice(0, 10)
   const last = whole ? moveDay(endDay, -1) : endDay
   const now = tehranMinute(new Date())
   const tomorrow = moveDay(now.slice(0, 10), 1)
@@ -54,6 +58,23 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     : valid && span.start <= now ? 'برای اعلام عدم حضور، زمانی بعد از ساعت فعلی انتخاب کن.'
     : valid && span.end <= span.start ? 'پایان باید بعد از آغاز باشد.' : ''
   const canSave = !busy && !outdated && valid && !timingIssue && !!reason.trim() && !confirmDelete
+  const matches = preview?.span.start === start && preview.span.end === end ? preview.overlaps : []
+
+  useEffect(() => {
+    if (!editable || !valid || timingIssue || outdated) return
+    let active = true
+    const span = { start, end }
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await readOwnShiftOverlapAction(span)
+        if (active) setPreview(result.ok ? { span, overlaps: result.overlaps } : null)
+      } catch {
+        if (active) setPreview(null)
+      }
+    }, 250)
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [editable, valid, timingIssue, outdated, start, end])
+
   const seriesButton = manageSeries && !outdated && <button type="button" className={c.cBtn} disabled={busy} aria-haspopup="dialog"
     onClick={manageSeries}>مدیریت تکرار عدم حضور</button>
 
@@ -114,7 +135,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
                 <span>{label}</span>
                 <button type="button" className={c.cBtn} aria-label={'انتخاب روز ' + label}
                   ref={key === 'start' ? startPicker : undefined}
-                  data-selected-date={value} aria-haspopup="dialog" aria-expanded={picker === key} onClick={() => setPicker(key)}>
+                  data-selected-date={value} aria-haspopup="dialog" aria-expanded={picker === key} onClick={openDatePicker(() => setPicker(key))}>
                   {dateLabel(value)} <ShiftChevron direction="down" />
                 </button>
                 {!whole && <ClockField label={'ساعت ' + label} value={span[key].slice(11)}
@@ -132,6 +153,17 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
             }}>شروع از فردا</button>
           </div>}
         </fieldset>
+        <div aria-live="polite">
+          {matches.length ? <section className={s.conflictNotice} aria-label="هم‌زمانی با شیفت">
+            <h3>این بازه با شیفتت هم‌زمان است</h3>
+            <ul>{matches.slice(0, 3).map(part => <li key={part.start}>{absencePeriod(part)}</li>)}</ul>
+            {matches.length > 3 && <details key={start + '/' + end}>
+              <summary>دیدن {toFaDigits(matches.length - 3)} بازه دیگر</summary>
+              <ul>{matches.slice(3).map(part => <li key={part.start}>{absencePeriod(part)}</li>)}</ul>
+            </details>}
+            <p>مدیر تداخل را بررسی می‌کند. شیفت تا تغییر برنامه برقرار است.</p>
+          </section> : <p className={s.muted}>مدیر این بازه را هنگام برنامه‌ریزی می‌بیند.</p>}
+        </div>
         <fieldset className={s.absenceFields} disabled={busy}>
           <legend>دلیل عدم حضور</legend>
           <div className={s.choices} role="group" aria-label="دلیل‌های رایج">
@@ -143,7 +175,6 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
               placeholder="یک دلیل بالا را انتخاب کن یا کوتاه بنویس." />
           </label>
         </fieldset>
-        <p className={s.muted}>مدیر این بازه را هنگام برنامه‌ریزی می‌بیند. اگر شیفتی هم‌زمان باشد، تداخل برای بررسی مشخص می‌شود.</p>
         {error && <p role="alert" className={s.error}>{error}</p>}
         {outdated && (reload
           ? <button type="button" className={c.cBtn} onClick={() => { askDelete(false); reload() }}>جایگزینی پیش‌نویس با نسخه تازه</button>

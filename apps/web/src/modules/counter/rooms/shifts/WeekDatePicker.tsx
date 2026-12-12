@@ -1,9 +1,17 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { addMonths, fromJalali, jalaliMonthLength, JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { ShiftChevron } from './ShiftChevron'
 import { dateLabel } from './timelineLogic'
 import s from './planner.module.css'
+
+export function openDatePicker(open: () => void) {
+  return (event: MouseEvent<HTMLButtonElement>) => {
+    // Safari does not automatically focus buttons tapped to open a dialog.
+    event.currentTarget.focus({ preventScroll: true })
+    open()
+  }
+}
 
 export function WeekDatePicker({
   day,

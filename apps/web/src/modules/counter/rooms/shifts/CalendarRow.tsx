@@ -1,12 +1,9 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { Span } from '@/modules/shifts/contract'
-import { adjustSpanMinutes, clamp, dateLabel, offset, replacePart, type Draft } from './timelineLogic'
+import { adjustSpanMinutes, clamp, dateLabel, hourText, offset, replacePart, type Draft } from './timelineLogic'
 import { calendarGroups, type CalendarEntry } from './calendarLayout'
-import { revealCalendarBar } from './CalendarBarActions'
 import s from './planner.module.css'
-
-export const hourText = (minute: number) => toFaDigits(String(Math.floor(minute / 60)).padStart(2,'0') + ':' + String(minute % 60).padStart(2,'0'))
 
 export type CalendarAdjustment = { entry: CalendarEntry; span: Span }
 
@@ -20,7 +17,7 @@ type Props = {
   pick: ((start: number, end: number) => void) | null
   actionsId: string
   activeBar: string | null
-  selectBar: (key: string, anchor: HTMLButtonElement) => void
+  selectBar: (key: string, anchor: HTMLButtonElement, fromKeyboard?: boolean) => void
   barActions: (entries: CalendarEntry[]) => ReactNode
   keyboardHintId: string
   adjustment: CalendarAdjustment | null
@@ -181,14 +178,13 @@ export function CalendarRow({ member, date, entries, manage, now, minStart, pick
         'aria-controls': expanded ? actionsId : undefined,
         onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
           if (adjustment) changeAdjustment(null)
-          if (event.detail === 0 && !expanded) revealCalendarBar(event.currentTarget)
-          selectBar(entry.key, event.currentTarget)
+          selectBar(entry.key, event.currentTarget, event.detail === 0 && !expanded)
         },
       }
       const actions = expanded && barActions(group.entries)
       if (group.entries.length > 1) {
         const conflict = group.entries.some(item => item.conflict)
-        const label = conflict ? 'تداخل شیفت و عدم حضور' : toFaDigits(group.entries.length) + ' بازه هم‌زمان'
+        const label = conflict ? 'تداخل شیفت و عدم حضور' : toFaDigits(group.entries.length) + ' بازه هم‌پوشان'
         return <Fragment key={'group-'+entry.key}>
           <button type="button" className={s.groupEvent} data-conflict={conflict || undefined}
             style={{insetInlineStart:group.start/14.4+'%',inlineSize:(group.end-group.start)/14.4+'%'}}

@@ -1,15 +1,16 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Request } from '@playwright/test'
 import { Pool } from 'pg'
 import { addMonths, jalaliDayMonth, monthsRange, toJalali } from '../../src/lib/jalali'
 import { toFaDigits } from '../../src/lib/persian'
 import { tehranDate } from '../../src/lib/tehran'
-import { elapsed } from '../../src/modules/counter/rooms/shifts/attendanceView'
+import { elapsed, weekdays } from '../../src/modules/counter/rooms/shifts/attendanceView'
 import { dateLabel, spanLabel } from '../../src/modules/counter/rooms/shifts/timelineLogic'
 import { instant, moveDay, tehranMinute } from '../../src/modules/shifts/time'
 import { requireShiftTestDatabase } from './environment'
 
 async function login(page: Page, user: string) {
   await page.goto('/counter/login')
+  await expect(page.getByRole('form', { name: 'پشت پیشخوان' })).toHaveAttribute('novalidate', '')
   await page.getByLabel('نام کاربری').fill(user)
   await page.getByLabel('رمز', { exact: true }).fill(process.env.ABI_SHIFT_TEST_PASSWORD!)
   await page.getByRole('button', { name: 'ورود', exact: true }).click()
@@ -113,6 +114,28 @@ test('cashier display and staff clock verify both ends of an attendance record',
     const accurateFix = { latitude: 0, longitude: 0, accuracy: 5 }
     await page.context().setGeolocation(accurateFix)
     await page.goto(clockPath)
+    if (info.project.name === '320') {
+      const stalled = await page.context().newPage()
+      try {
+        await stalled.clock.install()
+        await stalled.goto(clockPath)
+        const isAction = (request: Request) => request.method() === 'POST' && !!request.headers()['next-action']
+        await stalled.route(url => url.pathname === '/counter/shifts' && url.searchParams.get('view') === 'clock', route => {
+          // Hold the write inside the test browser so nothing reaches the database.
+          if (!isAction(route.request())) return route.continue()
+        })
+        const form = stalled.getByRole('form', { name: 'ثبت با کد صندوق' })
+        await form.getByLabel(/کد شش‌رقمی/).fill(await freshCashierCode())
+        await Promise.all([stalled.waitForRequest(isAction), form.getByRole('button', { name: 'ثبت ورود', exact: true }).click()])
+        await expect(form.getByRole('button', { name: 'در حال ثبت ساعت…', exact: true })).toBeDisabled()
+        await stalled.clock.runFor(8500)
+        await expect(form.getByRole('status')).toContainText('پیش از تلاش دوباره، آخرین رسیدت را بررسی کن')
+        const reload = form.getByRole('button', { name: 'بازخوانی و بررسی رسید', exact: true })
+        await Promise.all([stalled.waitForEvent('domcontentloaded'), reload.click()])
+        await expect(form.getByLabel(/کد شش‌رقمی/)).toHaveValue('')
+        expect(await receiptIds(stalled)).toEqual(existingReceipts)
+      } finally { await stalled.close() }
+    }
     const activeReceipt = page.getByRole('region', { name: 'رسیدهای امروز' }).getByRole('article')
       .filter({ hasText: 'نوبت باز است' })
     for (const label of ['ثبت ورود','ثبت خروج']) {
@@ -166,9 +189,17 @@ test('cashier display and staff clock verify both ends of an attendance record',
       const cashierCode = await freshCashierCode()
       if (cashierCode !== retainedCode) await fillCode(cashierCode)
       await expect(input).toHaveValue(cashierCode)
-      await submit.click()
-      await expect(input).toHaveValue('')
-      await expect(page.getByRole('status').filter({ hasText: label.replace('ثبت ', '') + ' ثبت شد' })).toBeVisible()
+      const actions: string[] = []
+      const recordAction = (request: Request) => {
+        if (request.method() === 'POST' && request.headers()['next-action']) actions.push(request.url())
+      }
+      page.on('request', recordAction)
+      try {
+        await submit.click()
+        await expect(input).toHaveValue('')
+        await expect(page.getByRole('status').filter({ hasText: label.replace('ثبت ', '') + ' ثبت شد' })).toBeVisible()
+        expect(actions).toHaveLength(1)
+      } finally { page.off('request', recordAction) }
       if (label === 'ثبت ورود') await expect(activeReceipt).toHaveCount(1)
     }
     await page.getByRole('link', { name: 'کارکرد این ماه' }).click()
@@ -192,6 +223,46 @@ test('cashier display and staff clock verify both ends of an attendance record',
     await day.click()
     await expect(days.getByText('داخل محدوده', { exact: true }).first()).toBeVisible()
   } finally { await counter.close() }
+})
+
+test('an open attendance clock shows a missed checkout when its review threshold passes', async ({ page }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const today = tehranDate()
+  const tomorrow = instant(moveDay(today, 1) + 'T00:00')
+  const ahead = 120_000
+  let receiptId: number | undefined
+  let siteId: number | undefined
+  try {
+    await login(page, 'shift-member')
+    await page.goto('/counter/shifts?view=clock')
+    // The real midnight refresh is exercised separately from a foreground timer update.
+    test.skip(tomorrow - Date.now() < ahead + 30_000, 'Foreground cutoff simulation keeps the same Tehran date')
+    const { rows: [person] } = await db.query<{ id: number }>('SELECT id FROM users WHERE username = $1', ['shift-member'])
+    const { rows: [site] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_sites (code, fence) VALUES ('cafe', $1::jsonb)
+      ON CONFLICT (code) DO NOTHING RETURNING id
+    `, [JSON.stringify({ latitude: 0, longitude: 0, radius: 90 })])
+    siteId = site?.id
+    const { rows: [receipt] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_entries (person_id, revision, status, arrival, start)
+      VALUES ($1, 1, 'open', 'inside', $2) RETURNING id
+    `, [person.id, new Date(Date.now() - 16 * 3_600_000 + 90_000).toISOString()])
+    receiptId = receipt.id
+
+    await page.clock.install()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'پایان کار؟ خروجت را ثبت کن', exact: true })).toBeVisible()
+    await expect(page.getByRole('form', { name: 'ثبت با کد صندوق' })).toBeVisible()
+    await page.clock.fastForward(ahead)
+    await expect(page.getByRole('heading', { name: 'خروج نوبت قبلی را مشخص کن', exact: true })).toBeVisible()
+    await expect(page.getByText('از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'ثبت خروج', exact: true })).toBeVisible()
+  } finally {
+    if (receiptId) await db.query('DELETE FROM attendance_entries WHERE id = $1', [receiptId])
+    if (siteId) await db.query('DELETE FROM attendance_sites WHERE id = $1', [siteId])
+    await db.end()
+  }
 })
 
 test('a calendar shift reaches the staff clock and the manager sees its approved receipt and deviations', async ({ page, browser, baseURL }) => {
@@ -311,14 +382,13 @@ test('a calendar shift reaches the staff clock and the manager sees its approved
     expect(worked).toBeGreaterThan(0)
 
     await page.getByRole('link', exact('کارکرد ماه')).click()
-    await page.getByRole('button', { name: /^همکار:/ }).click()
-    await page.getByRole('option', exact(memberName)).click()
+    const team = page.getByRole('region', exact('کارکرد تیم'))
+    await team.getByRole('link', { name: new RegExp('^' + memberName) }).click()
     const total = page.getByRole('region', exact('جمع کارکرد'))
     await expect(total.getByRole('heading', exact(memberName))).toBeVisible()
     await expect(total.getByText('ساعت کارِ تأییدشده', { exact: true }).locator('..').locator('dd')).toHaveText(elapsed(worked))
 
-    await page.getByText('بازه گزارش و تنظیمات حضور', { exact: true }).click()
-    await page.getByRole('button', exact('تنظیم ساعت کاری')).click()
+    await total.getByRole('button', exact('تنظیم ساعت کاری')).click()
     const duty = page.getByRole('dialog', exact('موظفی ' + memberName))
     await duty.getByLabel('تاریخ اثر').fill(day)
     await duty.getByLabel('ساعت روزانه').fill('۸')
@@ -326,7 +396,7 @@ test('a calendar shift reaches the staff clock and the manager sees its approved
     for (const weekday of await duty.getByRole('checkbox').all()) await weekday.check()
     await duty.getByRole('button', exact('ذخیره موظفی')).click()
     await expect(duty).toBeHidden()
-    await expect(total.getByText(/^ساعت کاری مورد انتظار/).locator('..').locator('dd')).toHaveText('۸ ساعت')
+    await expect(total.getByText(/^ساعت کاری مورد انتظار/).locator('..').getByText('۸ ساعت', { exact: true })).toBeVisible()
 
     const dayReport = page.getByRole('region', exact('کارکرد روزها')).locator('details')
       .filter({ has: page.getByText(dateLabel(day), { exact: true }) })
@@ -465,7 +535,7 @@ test('a fresh arrival sends the prior month’s missed checkout to review and ke
   }
 })
 
-test('the clock shows only the signed-in person’s shifts that overlap today in Tehran', async ({ page }) => {
+test('the clock shows the signed-in person’s Tehran day and opens their next shift', async ({ page }) => {
   requireShiftTestDatabase()
   const db = new Pool({ connectionString: process.env.DATABASE_URL })
   const shiftIds: number[] = []
@@ -495,8 +565,11 @@ test('the clock shows only the signed-in person’s shifts that overlap today in
     await seedShift(self, today + 'T09:00', today + 'T12:00')
     await seedShift(self, today + 'T22:00', tomorrow + 'T02:00')
     await seedShift(coworker, today + 'T13:15', today + 'T14:45')
+    await seedShift(self, tomorrow + 'T19:15', moveDay(tomorrow, 1) + 'T02:45')
+    await seedShift(coworker, tomorrow + 'T13:15', tomorrow + 'T14:45')
 
     await login(page, 'shift-register')
+    await page.clock.install()
     await page.goto('/counter/shifts?view=clock&person=' + coworker)
     const program = page.getByRole('region', { name: 'برنامه امروز', exact: true })
     const receipts = page.getByRole('region', { name: 'رسیدهای امروز', exact: true })
@@ -517,13 +590,110 @@ test('the clock shows only the signed-in person’s shifts that overlap today in
     await expect(rows.filter({ hasText: '۰۹:۰۰ تا ۱۲:۰۰' })).toBeVisible()
     await expect(rows.filter({ hasText: '۲۲:۰۰ تا ۰۲:۰۰' })).toContainText('پایان فردا')
     await expect(program).not.toContainText('۱۳:۱۵')
+    const next = program.getByRole('link', { name: /شیفت بعدی/ })
+    const now = tehranMinute(new Date())
+    if (now < today + 'T22:00') {
+      const startsThisDay = now < today + 'T09:00' ? '۰۹:۰۰ تا ۱۲:۰۰' : '۲۲:۰۰ تا ۰۲:۰۰'
+      await expect(next).toContainText(startsThisDay)
+      await page.clock.fastForward(instant(today + 'T22:00') - Date.now() + 2000)
+    }
+    await expect(next).toHaveCount(1)
+    await expect.poll(async () => {
+      // Rendering can finish before the clock's live interval has been installed.
+      await page.clock.fastForward(15_000)
+      return next.textContent()
+    }).toContain('۱۹:۱۵ تا ۰۲:۴۵')
+    await expect(next).toContainText('پایان')
+    await expect(next).toHaveAttribute('href', '/counter/shifts?day=' + tomorrow + '&person=' + self + '&focusMinute=1155')
+    await next.click()
+    await expect(page.getByRole('region', { name: 'تقویم روزانه' })).toContainText('۱۹:۱۵ تا ۲۴:۰۰')
+
+    await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds])
+    await page.goto('/counter/shifts?view=clock')
+    await expect(next).toHaveCount(0)
+    await expect(program).toContainText('شیفتی از امروز به بعد ثبت نشده.')
+    await expect(program.getByRole('link', { name: 'دیدن تقویم', exact: true })).toBeVisible()
   } finally {
     if (shiftIds.length) await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds])
     await db.end()
   }
 })
 
-test('manager reviews overlapping roles, absence and residual shortage before accepting shifts', async ({page, browser, baseURL}, info) => {
+test('coverage uses the same role across legacy spellings in needs, proposals and the calendar', async ({ page }, info) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const day = moveDay('2098-08-01', ['320', '390', '1280'].indexOf(info.project.name))
+  const role = 'سالن دار آزمایشی'
+  const signature = JSON.stringify([role, '09:00', '10:00', 127])
+  let employee: { id: number; title: string | null; name: string } | undefined
+  try {
+    employee = (await db.query<{ id: number; title: string | null; name: string }>(
+      "SELECT id, title, name FROM users WHERE username = 'shift-handoff'",
+    )).rows[0]
+    if (!employee) throw Error('Missing test staff account')
+    await db.query('UPDATE users SET title = $1 WHERE id = $2', ['سالن‌دار آزمایشی', employee.id])
+    await db.query(`INSERT INTO shift_coverage (signature, role, "from", until, weekdays, count)
+      VALUES ($1, $2, '09:00', '10:00', 127, 2)`, [signature, role])
+
+    await login(page, 'shift-keeper')
+    await page.goto('/counter/shifts?day=' + day)
+    await page.getByRole('button', { name: 'پیشنهاد چیدمان', exact: true }).click()
+    const desk = page.getByRole('dialog', { name: 'پیشنهاد چیدمان', exact: true })
+    const roleBand = desk.getByRole('region', { name: role, exact: true })
+    const proposals = desk.getByRole('region', { name: 'شیفت‌های پیشنهادی', exact: true })
+    await expect(proposals.getByRole('checkbox', { name: new RegExp(employee.name) })).toBeChecked()
+    await expect(roleBand).toContainText('کمبود ۱ ' + role)
+    await desk.getByRole('button', { name: 'نیروی لازم', exact: true }).click()
+    const stored = desk.getByRole('article').filter({ hasText: role })
+    await expect(stored).toBeVisible()
+    await expect(stored.getByText('همکاری با این عنوان ثبت نشده است.')).toHaveCount(0)
+    await desk.getByRole('button', { name: 'افزودن نیاز', exact: true }).click()
+    await desk.getByRole('button', { name: /^عنوان کاری:/ }).click()
+    await desk.getByRole('option', { name: 'عنوان دیگری وارد کن', exact: true }).click()
+    await desk.getByLabel('نام عنوان دیگر', { exact: true }).fill('سالن‌دار آزمایشی')
+    await desk.getByLabel('از ساعت', { exact: true }).fill('۹')
+    await desk.getByLabel('تا ساعت', { exact: true }).fill('۱۰')
+    await desk.getByLabel('تا ساعت', { exact: true }).blur()
+    await expect(desk.getByRole('status').filter({ hasText: 'از قبل یک نیاز ثبت شده است' })).toBeVisible()
+    await expect(desk.getByRole('button', { name: 'ذخیره نیاز این بازه', exact: true })).toBeDisabled()
+    await expect(desk.getByRole('button', { name: 'ذخیره و افزودن نقش دیگر', exact: true })).toBeDisabled()
+    if (info.project.name === '390') {
+      const { default: AxeBuilder } = await import('@axe-core/playwright')
+      const audit = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      expect(audit.violations.filter(violation => ['serious', 'critical'].includes(violation.impact ?? ''))
+        .map(violation => [violation.id, violation.nodes.map(node => node.target)])).toEqual([])
+    }
+    await desk.getByRole('button', { name: 'ویرایش نیاز ثبت‌شده', exact: true }).click()
+    await expect(desk.getByLabel('تعداد نفرات')).toHaveValue('۲')
+    await expect(desk.getByRole('button', { name: 'عنوان کاری: ' + role, exact: true })).toBeVisible()
+    await expect(desk.getByText('همکارهای دارای این عنوان در فهرست کارکنان • ۱ نفر')).toBeVisible()
+    await desk.getByRole('button', { name: 'لغو', exact: true }).click()
+    await desk.getByRole('button', { name: 'پیشنهادها', exact: true }).click()
+
+    await roleBand.getByRole('button', { name: 'دیدن بازه در تقویم', exact: true }).click()
+    const calendar = page.getByRole('region', { name: 'تقویم روزانه' })
+    const rows = calendar.locator('[data-calendar-member]')
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toHaveAttribute('data-calendar-member', employee.name)
+    await calendar.getByRole('button', { name: 'افزودن شیفت همین بازه', exact: true }).click()
+    const editor = page.getByRole('dialog', { name: 'افزودن شیفت', exact: true })
+    await expect(editor.getByRole('checkbox', { name: employee.name, exact: true })).toBeVisible()
+    await editor.getByRole('button', { name: 'لغو', exact: true }).click()
+    await calendar.getByRole('button', { name: 'بازگشت به پیشنهادها', exact: true }).click()
+    await desk.getByRole('button', { name: 'ثبت ۱ بازه پیشنهادی در تقویم', exact: true }).click()
+    await expect(desk.getByText('۱ شیفت پیشنهادی در تقویم ثبت شد.')).toBeVisible()
+    await expect(roleBand.getByText('در برنامه').locator('..')).toContainText('۱ نفر')
+  } finally {
+    await db.query('DELETE FROM shift_coverage WHERE signature = $1', [signature])
+    if (employee) {
+      await db.query('DELETE FROM staff_shifts WHERE person_id = $1 AND start = $2', [employee.id, day + 'T09:00'])
+      await db.query('UPDATE users SET title = $1 WHERE id = $2', [employee.title, employee.id])
+    }
+    await db.end()
+  }
+})
+
+test('manager reviews overlapping roles, absence and residual shortage before accepting shifts', async ({page, browser, browserName, baseURL}, info) => {
   await login(page,'shift-keeper')
   const day = '2095-06-' + (info.project.name === '320' ? '12' : info.project.name === '390' ? '13' : '14')
   const staff = await browser.newPage({ baseURL })
@@ -665,6 +835,10 @@ test('manager reviews overlapping roles, absence and residual shortage before ac
   await expect(coverageContext).toContainText('پوشش باریستا')
   await expect(coverageContext).toContainText('۱۰:۰۰ تا ۱۱:۰۰')
   await returnToPlan.click()
+  await expect(classTime).toBeFocused({ timeout: 5_000 })
+  await expect(classTime).toBeInViewport()
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
+  await expect(openClassCoverage).toBeFocused()
   await expect(beforeClassProposal).toBeChecked()
   await expect(afterClassProposal).not.toBeChecked()
   await expect(register).toHaveText(registerOne)
@@ -753,6 +927,69 @@ test('manager reviews overlapping roles, absence and residual shortage before ac
   await expect(page.getByRole('region', { name: 'تقویم روزانه' })).not.toContainText('۰۹:۰۰ تا ۱۰:۰۰')
 })
 
+test('staffing needs reuse the same hours and weekdays when the manager adds another role', async ({ page }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const day = '2095-06-19'
+  const weekday = (new Date(day + 'T12:00Z').getUTCDay() + 1) % 7
+  const firstRole = 'باریستا'
+  const secondRole = 'گردش شیفت'
+  try {
+    await login(page, 'shift-keeper')
+    await page.goto('/counter/shifts?day=' + day)
+    await page.getByRole('button', { name: 'پیشنهاد چیدمان', exact: true }).click()
+    const desk = page.getByRole('dialog', { name: 'پیشنهاد چیدمان' })
+    const role = desk.getByRole('button', { name: /^عنوان کاری:/ })
+    const add = desk.getByRole('button', { name: 'افزودن نیاز', exact: true })
+    await desk.getByRole('button', { name: 'نیروی لازم', exact: true }).click()
+    await expect(role.or(add).first()).toBeVisible()
+    if (await add.isVisible()) await add.click()
+    const from = desk.getByLabel('از ساعت', { exact: true })
+    const until = desk.getByLabel('تا ساعت', { exact: true })
+    const count = desk.getByLabel('تعداد نفرات')
+    const another = desk.getByRole('button', { name: 'ذخیره و افزودن نقش دیگر', exact: true })
+    const legend = desk.locator('legend').filter({ hasText: 'نیروی لازم در هر بازه' })
+    const days = desk.getByRole('group', { name: 'تکرار در روزهای هفته' })
+    async function chooseRole(name: string) {
+      await role.click()
+      await desk.getByRole('listbox', { name: 'عنوان کاری' }).getByRole('option', { name, exact: true }).click()
+    }
+    await chooseRole(firstRole)
+    await from.fill('۶۲۰')
+    await until.fill('۸۴۰')
+    await count.fill('۲')
+    for (const [index, name] of weekdays.entries()) {
+      if (index !== weekday) await days.getByRole('checkbox', { name, exact: true }).uncheck()
+    }
+    await another.click()
+    await expect(desk.getByText('نیاز ثبت شد. ساعت و روزها برای نقش بعدی حفظ شدند.')).toBeVisible()
+    await expect(legend).toBeFocused()
+    await expect(role).toContainText('انتخاب کن')
+    await expect(from).toHaveValue('۰۶:۲۰')
+    await expect(until).toHaveValue('۰۸:۴۰')
+    await expect(count).toHaveValue('۱')
+    await expect(days.getByRole('checkbox', { checked: true })).toHaveCount(1)
+    await expect(days.getByRole('checkbox', { name: weekdays[weekday], exact: true })).toBeChecked()
+    await expect(another).toBeDisabled()
+
+    await chooseRole(secondRole)
+    await desk.getByRole('button', { name: 'ذخیره نیاز این بازه', exact: true }).click()
+    const coverage = desk.getByRole('region', { name: 'پوشش نقش‌ها' })
+    for (const name of [firstRole, secondRole]) {
+      await expect(coverage.getByRole('region', { name, exact: true })).toContainText('۰۶:۲۰ تا ۰۸:۴۰')
+    }
+    const { rows } = await db.query('SELECT count FROM shift_coverage WHERE signature = ANY($1) ORDER BY count', [
+      [firstRole, secondRole].map(name => JSON.stringify([name, '06:20', '08:40', 1 << weekday])),
+    ])
+    expect(rows.map(row => Number(row.count))).toEqual([1, 2])
+  } finally {
+    await db.query('DELETE FROM shift_coverage WHERE signature = ANY($1)', [
+      [firstRole, secondRole].map(name => JSON.stringify([name, '06:20', '08:40', 1 << weekday])),
+    ])
+    await db.end()
+  }
+})
+
 test('the monthly team report opens the selected colleague and keeps the queue separate', async ({ page }) => {
   await login(page, 'shift-keeper')
   await page.goto('/counter/shifts?view=month')
@@ -765,8 +1002,7 @@ test('the monthly team report opens the selected colleague and keeps the queue s
   await expect(page.getByRole('button',{name:/^همکار:/})).toHaveCount(0)
   await page.getByRole('link',{name:/همکار آزمایشی.*ساعت کارِ تأییدشده/}).click()
   await expect(page.getByRole('region',{name:'جمع کارکرد'}).getByRole('heading',{name:'همکار آزمایشی'})).toBeVisible()
-  await page.getByText('بازه گزارش و تنظیمات حضور', { exact: true }).click()
-  await page.getByRole('button',{name:'تنظیم ساعت کاری'}).click()
+  await page.getByRole('region',{name:'جمع کارکرد'}).getByRole('button',{name:'تنظیم ساعت کاری'}).click()
   const duty = page.getByRole('dialog')
   const hours = duty.getByLabel('ساعت روزانه')
   const minutes = duty.getByLabel('دقیقه اضافه بر ساعت')
@@ -795,6 +1031,105 @@ test('the monthly team report opens the selected colleague and keeps the queue s
   await expect(page.getByRole('link',{name:'نیازمند بررسی',exact:true})).toHaveAttribute('aria-current','page')
   await expect(page.getByRole('group',{name:'بازه گزارش'})).toHaveCount(0)
   await expect(page.getByRole('region',{name:'جمع کارکرد'})).toHaveCount(0)
+})
+
+test('keeps approved hours with unknown targets visible without offsetting known duty in the month balance', async ({ page }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const current = toJalali(tehranDate())
+  const { jy, jm } = addMonths(current.jy, current.jm, -10)
+  const { start } = monthsRange(jy, jm)
+  const effective = moveDay(start, 1)
+  let entryId: number | undefined
+  let planId: number | undefined
+  try {
+    const { rows: [member] } = await db.query<{ id: number; name: string }>(
+      'SELECT id, name FROM users WHERE username = $1', ['shift-handoff'],
+    )
+    const { rows: [receipt] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_entries (person_id, revision, status, arrival, departure, start, "end")
+      VALUES ($1, 1, 'approved', 'inside', 'inside', $2, $3) RETURNING id
+    `, [member.id, new Date(instant(start + 'T22:00')), new Date(instant(effective + 'T03:00'))])
+    entryId = receipt.id
+    const { rows: [plan] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_plans (person_id, revision, effective, daily_minutes, week_mask)
+      VALUES ($1, 1, $2, 240, 127) RETURNING id
+    `, [member.id, effective])
+    planId = plan.id
+
+    await login(page, 'shift-keeper')
+    await page.goto('/counter/shifts?view=month&section=team&month=' + jy + '-' + jm + '&through=' + effective)
+    const team = page.getByRole('region', { name: 'کارکرد تیم' })
+    const colleague = team.getByRole('link').filter({ hasText: member.name })
+    await expect(colleague).toContainText('۱ ساعت کمتر از موظفی معلوم')
+    await expect(colleague).toContainText('۲ ساعت کار با موظفی نامشخص')
+    await colleague.click()
+
+    const report = page.getByRole('region', { name: 'جمع کارکرد' })
+    await expect(report.getByText('۵ ساعت', { exact: true })).toBeVisible()
+    await expect(report.getByText('۱ ساعت کمتر از موظفی معلوم', { exact: true })).toBeVisible()
+    await expect(report.getByText('۲ ساعت از کار تأییدشده مربوط به روزهایی با موظفی نامشخص است.', { exact: true })).toBeVisible()
+    const days = page.getByRole('region', { name: 'کارکرد روزها' })
+    await days.getByText('تأخیر، اضافه‌کاری و اختلاف ساعت‌ها', { exact: true }).click()
+    await expect(days.getByText('جمع کسری کار روزها', { exact: true }).locator('..')).toContainText('۱ ساعت')
+  } finally {
+    if (entryId !== undefined) await db.query('DELETE FROM attendance_entries WHERE id = $1', [entryId])
+    if (planId !== undefined) await db.query('DELETE FROM attendance_plans WHERE id = $1', [planId])
+    await db.end()
+  }
+})
+
+test('the team report finds colleagues needing follow-up before opening the same report period', async ({ page }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const { jy: year, jm: month } = toJalali(tehranDate())
+  const { jy, jm } = addMonths(year, month, -9)
+  const { start } = monthsRange(jy, jm)
+  const cutoff = moveDay(start, 4)
+  let inserted: number | undefined
+  try {
+    const { rows: [member] } = await db.query<{ id: number; name: string }>(
+      'SELECT id, name FROM users WHERE username = $1', ['shift-handoff'],
+    )
+    const { rows: [receipt] } = await db.query<{ id: number }>(`
+      INSERT INTO attendance_entries (person_id, revision, status, arrival, departure, start, "end")
+      VALUES ($1, 1, 'pending', 'inside', 'outside', $2, $3) RETURNING id
+    `, [member.id, new Date(instant(start + 'T09:00')), new Date(instant(start + 'T10:00'))])
+    inserted = receipt.id
+
+    await login(page, 'shift-keeper')
+    await page.goto('/counter/shifts?view=month&section=team&month=' + jy + '-' + jm + '&through=' + cutoff)
+    const team = page.getByRole('region', { name: 'کارکرد تیم' })
+    const colleague = team.getByRole('link').filter({ hasText: member.name })
+    await expect(colleague).toContainText('۱ نوبت در انتظار بررسی')
+    await expect(team.getByRole('link').filter({ hasText: 'برنامه‌ریز آزمایشی' })).toBeVisible()
+    await team.getByRole('button', { name: 'همه همکاران', exact: true }).click()
+    await page.getByRole('option', { name: 'نیازمند پیگیری (۱)' }).click()
+    await expect(team.getByRole('status')).toHaveText('۱ همکار در این فهرست')
+    await expect(team.getByRole('link').filter({ hasText:'برنامه‌ریز آزمایشی' })).toHaveCount(0)
+    await colleague.click()
+    await expect(page).toHaveURL(new RegExp('through=' + cutoff))
+    await expect(page.getByRole('region', { name: 'جمع کارکرد' }).getByRole('heading', { name: member.name })).toBeVisible()
+    const followUp = page.getByRole('link', { name: /بررسی نوبت‌های این بازه/ })
+    await expect(followUp).toContainText('۱ نوبت در انتظار بررسی')
+    await followUp.click()
+    await expect(page.getByRole('heading', { name: 'بررسی نوبت‌های حضور' })).toBeVisible()
+    await page.getByRole('navigation', { name: 'بخش‌های کارکرد ماه' }).getByRole('link', { name: 'کارکرد تیم', exact: true }).click()
+    await expect(team.getByRole('button', { name: 'نیازمند پیگیری (۱)', exact: true })).toBeVisible()
+    await expect(team.getByRole('status')).toHaveText('۱ همکار در این فهرست')
+    await expect(page).toHaveURL(url => url.searchParams.get('through') === cutoff &&
+      url.searchParams.get('teamFilter') === 'follow-up')
+    await page.reload()
+    await expect(colleague).toBeVisible()
+    await expect(team.getByRole('link').filter({ hasText: 'برنامه‌ریز آزمایشی' })).toHaveCount(0)
+    await team.getByRole('button', { name: 'نیازمند پیگیری (۱)', exact: true }).click()
+    await page.getByRole('option', { name: 'همه همکاران', exact: true }).click()
+    await expect(team.getByRole('link').filter({ hasText: 'برنامه‌ریز آزمایشی' })).toBeVisible()
+    await expect(page).toHaveURL(url => !url.searchParams.has('teamFilter'))
+  } finally {
+    if (inserted !== undefined) await db.query('DELETE FROM attendance_entries WHERE id = $1', [inserted])
+    await db.end()
+  }
 })
 
 test('a review from a colleague report keeps the person and cutoff until the manager broadens it', async ({ page, browser, baseURL }, info) => {
@@ -877,6 +1212,16 @@ test('a review from a colleague report keeps the person and cutoff until the man
     await expect(own.getByRole('article')).toHaveCount(1)
     await expect(own.getByRole('article')).toContainText('۲۳:۴۰')
     await expect(own.getByRole('button', { name:'بررسی نوبت', exact:true })).toHaveCount(0)
+    await own.getByRole('link', { name: /^دیدن رسید/ }).click()
+    const ownReceipt = member.locator('[data-receipt-target][data-receipt-id="' + ids[0] + '"]')
+    await expect(ownReceipt).toBeFocused()
+    await expect(member).toHaveURL(url => url.searchParams.get('receiptDay') === start &&
+      url.searchParams.get('through') === cutoff && !url.searchParams.has('person'))
+    await member.goto('/counter/shifts?view=month&section=queue')
+    await own.locator('[data-receipt-id="' + ids[0] + '"]').getByRole('link', { name: /^دیدن رسید/ }).click()
+    await expect(ownReceipt).toBeFocused()
+    await expect(member).toHaveURL(url => url.searchParams.get('receiptDay') === previous &&
+      !url.searchParams.has('person'))
 
     await rows.first().getByRole('button', { name:'بررسی نوبت', exact:true }).click()
     const review = page.getByRole('dialog')

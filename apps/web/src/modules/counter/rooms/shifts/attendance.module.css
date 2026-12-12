@@ -184,6 +184,25 @@
 }
 .clockShifts li:last-child { padding-block-end: 0; }
 .clockShifts small { color: var(--c-label); font-size: .8rem; font-weight: 500; }
+.upcomingShift {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .55rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: .45rem .6rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-panel);
+  color: var(--cream);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.upcomingShift small { display: block; color: var(--c-label); font-size: .77rem; font-weight: 500; }
+.upcomingShift:hover { background: var(--c-raise); }
+.upcomingShift:focus-visible { outline: 2px solid var(--c-label); outline-offset: 2px; }
 @media (max-width: 760px) {
   .clockRoom { grid-template-columns: minmax(0, 1fr); }
   .punchForm { inline-size: 100%; }
@@ -222,3 +241,5 @@
 .recordPortion { display: flex; flex-wrap: wrap; gap: .3rem .65rem; color: var(--c-label); font-size: .84rem; }
 .recordPortion b { color: var(--cream); }
 .recordHistory > div { padding-block: .5rem; border-block-start: 1px solid var(--c-line); }
+.recordActions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.recordActions a { text-decoration: none; }

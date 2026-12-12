@@ -1,6 +1,6 @@
 import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps } from '@/modules/shifts/time'
-import { absenceDraft, dayWindow, offset, shiftDraft, type Draft } from './timelineLogic'
+import { absenceDraft, absencePeriod, dateLabel, dayWindow, hourText, isAllDaySpan, offset, shiftDraft, spanLabel, type Draft } from './timelineLogic'
 
 export type CalendarEntry = {
   key: string
@@ -11,6 +11,25 @@ export type CalendarEntry = {
   start: number
   end: number
   conflict: boolean
+}
+
+export function describeCalendarEntry({ draft, part, start, end }: CalendarEntry, day: string) {
+  const source = draft.source
+  const shift = source && 'segments' in source ? source : null
+  const absence = source && !('segments' in source) ? source : null
+  const span = draft.segments[part]
+  const allDay = draft.kind === 'absence' && isAllDaySpan(span)
+  const from = span.start.slice(0, 10)
+  const continuesFrom = from < day && !allDay ? 'ادامه از ' + dateLabel(from) : null
+  const continuesUntil = span.end > dayWindow(day).end && !allDay ? 'ادامه تا ' + dateLabel(span.end.slice(0, 10)) : null
+  const type = draft.kind === 'absence'
+    ? absence?.series ? 'عدم حضور تکرارشونده' : 'عدم حضور'
+    : shift?.series ? 'شیفت تکرارشونده' : 'شیفت'
+  return {
+    type, shift, absence, continuesFrom, continuesUntil,
+    time: allDay ? absencePeriod(span) : spanLabel(span),
+    dayTime: allDay ? 'تمام روز' : hourText(start) + ' تا ' + hourText(end),
+  }
 }
 
 export function calendarDay(board: ShiftBoard, date: string, filter: number | null) {

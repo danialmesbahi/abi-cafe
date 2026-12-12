@@ -3,16 +3,19 @@ import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps, validMinute } from '@/modules/shifts/time'
 import { dayWindow, spanLabel } from './timelineLogic'
+import { Dropdown } from '../menu/Dropdown'
 import kit from '../rooms.module.css'
 import s from './shifts.module.css'
 
 type Availability = { state: 'free' | 'busy' | 'away' | 'unknown'; label: string }
+const labels = { free: 'آزاد', busy: 'شیفت دارد', away: 'عدم حضور', unknown: 'نامشخص' }
 
-export function memberAvailability(board: ShiftBoard, id: number, segments: Span[]): Availability {
+export function memberAvailability(board: ShiftBoard, id: number, segments: Span[], ignoredShift?: number): Availability {
   if (!segments.every(p => validMinute(p.start) && validMinute(p.end) && p.start < p.end))
     return { state:'unknown', label:'ابتدا ساعت را کامل کن' }
   const crosses = (span: Span) => segments.some(part => overlaps(part,span))
-  const occupied = board.shifts.filter(row => row.personId === id).flatMap(row => row.segments).find(crosses)
+  const occupied = board.shifts.filter(row => row.personId === id && row.id !== ignoredShift)
+    .flatMap(row => row.segments).find(crosses)
   if (occupied) return { state:'busy', label:'شیفت دارد • '+spanLabel(occupied) }
   const absence = board.absences.find(row => row.personId === id && !row.rejection && crosses(row))
   if (absence) return { state:'away', label:'عدم حضور • '+spanLabel(absence)+' • '+absence.reason }
@@ -31,7 +34,6 @@ export function ShiftMembers({ board, segments, ids, change }: {
   const searching = query.trim().toLocaleLowerCase()
   const shown = people.filter(({person}) => [person.name,person.title].join(' ').toLocaleLowerCase().includes(searching))
   const conflicts = people.filter(({availability}) => availability.state === 'away' || availability.state === 'busy')
-  const status = { free: 'آزاد', busy: 'شیفت دارد', away: 'عدم حضور', unknown: 'نامشخص' }
   return <section className={s.members} aria-labelledby={heading}>
     <h3 id={heading}>انتخاب همکار</h3>
     <div className={s.memberHead}>
@@ -48,7 +50,7 @@ export function ShiftMembers({ board, segments, ids, change }: {
           <b><bdi>{person.name}</bdi></b>
           {person.title && <small>{person.title}</small>}
         </span>
-        <span className={s.memberStatus} title={availability.label}>{status[availability.state]}</span>
+        <span className={s.memberStatus} title={availability.label}>{labels[availability.state]}</span>
         <span id={heading + '-' + person.id} hidden>{availability.label}</span>
       </label>
     })}</div>
@@ -59,5 +61,34 @@ export function ShiftMembers({ board, segments, ids, change }: {
         <b>{person.name}</b><span>{availability.label}</span>
       </li>)}</ul>
     </details>}
+  </section>
+}
+
+export function ShiftAssignee({ board, segments, shiftId, assigned, original, change }: {
+  board: ShiftBoard; segments: Span[]; shiftId: number; assigned: number; original: number; change: (id: number) => void
+}) {
+  const heading = useId()
+  const options = board.people.map(person => ({ person, availability: memberAvailability(board, person.id, segments, shiftId) }))
+  const selected = options.find(({ person }) => person.id === assigned)
+  const former = board.people.find(person => person.id === original)
+  const assignment = selected?.availability
+  return <section className={s.members} aria-labelledby={heading}>
+    <div className={s.timeHead}>
+      <h3 id={heading}>همکار شیفت</h3>
+      {assignment?.state === 'free' && <span id={heading + '-status'} className={s.assigneeFree}>آزاد</span>}
+    </div>
+    <Dropdown label="انتخاب همکار این شیفت" value={String(assigned)} describedBy={assignment && heading + '-status'}
+      options={options.map(({ person, availability }) => ({
+        k: String(person.id), label: person.id === assigned ? person.name
+          : [person.name, person.title, labels[availability.state]].filter(Boolean).join(' • '),
+      }))} onChange={id => change(Number(id))} />
+    {selected && former && assigned !== original && <p className={s.assigneeChange}>
+      از <bdi>{former.name}</bdi> به <bdi>{selected.person.name}</bdi> منتقل می‌شود.
+    </p>}
+    {assignment && assignment.state !== 'free' && <p id={heading + '-status'} role="status" data-assignee-state={assignment.state}>
+      {assignment.label}
+      {assignment.state === 'busy' && '. ساعت یا همکار را تغییر بده.'}
+      {assignment.state === 'away' && '. پیش از ثبت، تداخل را بررسی کن.'}
+    </p>}
   </section>
 }

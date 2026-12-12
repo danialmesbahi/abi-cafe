@@ -56,11 +56,26 @@ export function summarize(days: ReturnType<typeof monthWindow>['days'], entries:
     }
     return { day, workedMs, targetMinutes, provisional }
   })
-  const workedMs = daily.reduce((n, d) => n + d.workedMs, 0)
-  const targetMinutes = daily.reduce((n, d) => n + (d.targetMinutes ?? 0), 0)
-  const missingPlanDays = daily.filter(d => d.targetMinutes === null).length
-  return { daily, workedMs, targetMinutes, missingPlanDays,
+  let workedMs = 0
+  let workedWithoutTargetMs = 0
+  let targetMinutes = 0
+  let missingPlanDays = 0
+  let overtimeMs = 0
+  let shortageMs = 0
+  for (const day of daily) {
+    workedMs += day.workedMs
+    if (day.targetMinutes === null) {
+      missingPlanDays++
+      workedWithoutTargetMs += day.workedMs
+      continue
+    }
+    targetMinutes += day.targetMinutes
+    const difference = day.workedMs - day.targetMinutes * 60_000
+    overtimeMs += Math.max(0, difference)
+    shortageMs += Math.max(0, -difference)
+  }
+  return { daily, workedMs, workedWithoutTargetMs, targetMinutes, missingPlanDays, overtimeMs, shortageMs,
     hasProvisionalDays: daily.some(day => day.provisional),
-    balanceMs: missingPlanDays === daily.length ? null : workedMs - targetMinutes * 60_000,
+    balanceMs: missingPlanDays === daily.length ? null : overtimeMs - shortageMs,
     pendingCount: pendingIds.size, incompleteCount: incompleteIds.size, activeCount: activeIds.size }
 }

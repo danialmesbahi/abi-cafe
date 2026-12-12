@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, useTransition } from
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
-import { coveragePlan, selectedCoverage, type Assignment, type CoverageBand, type Need } from '@/modules/shifts/coverage'
+import { coveragePlan, coverageRoleKey, sameCoverageRule, selectedCoverage, type Assignment, type CoverageBand, type Need } from '@/modules/shifts/coverage'
 import type { CreatedShift } from '@/modules/shifts/write'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
@@ -20,7 +20,7 @@ type Response = Awaited<ReturnType<typeof readCoverageAction>>
 type Message = { text: string; error: boolean }
 
 function proposalKey({ personId, role, start, end }: Assignment) {
-  return JSON.stringify([personId, role, start, end])
+  return JSON.stringify([personId, coverageRoleKey(role), start, end])
 }
 
 export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
@@ -58,6 +58,8 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
   const needListTitle = useRef<HTMLHeadingElement>(null)
   const focusAfterChange = useRef<'form' | 'list' | null>(null)
   const planTitle = useRef<HTMLHeadingElement>(null)
+  const returnCard = useRef<HTMLElement>(null)
+  const [returnBand, setReturnBand] = useState<CoverageBand | null>(null)
   const retryRead = useRef<HTMLButtonElement>(null)
   const focusAfterPlanRead = useRef(false)
   const snapshot = response?.ok ? response.data : null
@@ -69,14 +71,28 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
     original.from !== latest.from || original.until !== latest.until || original.weekdays !== latest.weekdays)
   const formOpen = !readOnly && (!!original || needEditor === 'add' || (needEditor === null && needs.length === 0))
   const roleCounts = new Map<string, number>()
+  const roleLabels = new Map<string, string>()
+  if (original) roleLabels.set(coverageRoleKey(original.role), original.role)
   for (const person of board?.people ?? []) {
     const title = person.title?.trim()
-    if (title) roleCounts.set(title, (roleCounts.get(title) ?? 0) + 1)
+    const key = coverageRoleKey(title)
+    if (title && key) {
+      roleCounts.set(key, (roleCounts.get(key) ?? 0) + 1)
+      if (!roleLabels.has(key)) roleLabels.set(key, title)
+    }
   }
-  const roles = [...new Set([...roleCounts.keys(), ...needs.map(need => need.role), ...(original ? [original.role] : [])])]
+  for (const need of needs) {
+    const key = coverageRoleKey(need.role)
+    if (!roleLabels.has(key)) roleLabels.set(key, need.role)
+  }
+  const roles = [...roleLabels]
   const customRole = !roles.length || roleChoice === 'other'
-  const role = customRole ? otherRole.trim() : roleChoice.slice('title:'.length)
-  const roleCount = roleCounts.get(role) ?? 0
+  const role = customRole ? otherRole.trim() : roleLabels.get(roleChoice.slice('title:'.length)) ?? ''
+  const roleKey = coverageRoleKey(role)
+  const roleCount = roleCounts.get(roleKey) ?? 0
+  const rule = { role, from, until, weekdays: mask }
+  const matchingNeed = roleKey ? needs.find(need => need.id !== original?.id && sameCoverageRule(need, rule)) : undefined
+  const duplicate = !!matchingNeed && (!original || original.role !== role || !sameCoverageRule(original, rule))
   const plan = useMemo(() => snapshot ? coveragePlan(snapshot.board, snapshot.since) : null, [snapshot])
   const proposals = plan?.proposals ?? []
   const keys = proposals.map(proposalKey)
@@ -90,7 +106,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
   const disabled = readOnly || busy || reading
   const sameHour = !!from && from === until
   const invalidCount = !/^\d{1,2}$/.test(count) || Number(count) < 1
-  const invalid = !mask || !role || !from || !until || sameHour || invalidCount
+  const invalid = !mask || !roleKey || !from || !until || sameHour || invalidCount || duplicate
 
   useLayoutEffect(() => {
     if (tab !== 'needs' || !focusAfterChange.current) return
@@ -103,10 +119,15 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
 
   useLayoutEffect(() => {
     if (!open || tab !== 'plan' || reading || busy || !focusAfterPlanRead.current) return
-    const focusTarget = response?.ok ? planTitle.current : retryRead.current
+    const card = returnCard.current
+    const focusTarget = response?.ok ? card ?? planTitle.current : retryRead.current
     if (focusTarget) {
       focusAfterPlanRead.current = false
-      focusTarget.focus()
+      if (focusTarget === card) {
+        focusTarget.focus({ preventScroll: true })
+        focusTarget.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+      } else focusTarget.focus()
+      if (response?.ok) setReturnBand(null)
     }
   }, [open, tab, reading, busy, response])
 
@@ -117,7 +138,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
   }, [open, disabled, saved])
 
   function fillNeed(need?: Need) {
-    setRoleChoice(need ? 'title:' + need.role : '')
+    setRoleChoice(need ? 'title:' + coverageRoleKey(need.role) : '')
     setOtherRole('')
     setCount(need ? String(need.count) : '1')
     setFrom(need?.from ?? '')
@@ -160,9 +181,10 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
     }
   }
 
-  async function refreshPlan(failure?: string) {
+  async function refreshPlan(failure?: string, anchor: CoverageBand | null = null) {
     if (plan) setSelectedKeys(new Set(selected.map(index => keys[index])))
     setMessage(null)
+    setReturnBand(anchor)
     focusAfterPlanRead.current = true
     const result = await load()
     if (!result) return
@@ -211,6 +233,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
     setRemove(null)
     focusAfterChange.current = null
     focusAfterPlanRead.current = false
+    setReturnBand(null)
     clearNeed()
     setOpen(true)
     void load().then(result => {
@@ -227,10 +250,13 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
   }
 
   const mainAction = snapshot && !readOnly && (tab === 'needs'
-    ? formOpen && <div className={needStyles.footer}>
+    ? formOpen && <div className={needStyles.footer} data-another-role={!original || undefined}>
       <button className={c.cBtn + ' ' + s.primary} form={formId} type="submit" data-tone="cream" data-solid disabled={invalid || disabled || stale}>
         {original ? 'ذخیره تغییرات نیاز' : 'ذخیره نیاز این بازه'}
       </button>
+      {!original && <button className={c.cBtn} form={formId} type="submit" value="another-role" disabled={invalid || disabled}>
+        ذخیره و افزودن نقش دیگر
+      </button>}
       {(needs.length > 0 || original) && <button className={c.cBtn} type="button" disabled={disabled} onClick={cancelNeed}>لغو</button>}
     </div>
     : plan && plan.proposals.length > 0 && <button type="button" className={c.cBtn + ' ' + s.primary} data-solid data-tone="cream" disabled={disabled || !selected.length}
@@ -276,18 +302,28 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
         {response && !response.ok && <div className={s.empty}>
           <p role="alert" id={readErrorId}>{response.error}</p>
           <button ref={retryRead} type="button" className={c.cBtn} disabled={reading} aria-describedby={readErrorId}
-            onClick={() => void (tab === 'plan' ? refreshPlan() : load())}>دریافت دوباره</button>
+            onClick={() => void (tab === 'plan' ? refreshPlan(undefined, returnBand) : load())}>دریافت دوباره</button>
         </div>}
         {snapshot && tab === 'needs' && (formOpen
           ? <form key={original ? JSON.stringify(original) : 'add'} id={formId}
             className={s.card + ' ' + s.needForm} onSubmit={event => {
             event.preventDefault()
             if (invalid || disabled || stale) return
-            const fields = { role, count: Number(count), from, until, weekdays: mask }
+            const fields = { ...rule, count: Number(count) }
+            const anotherRole = !original && (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'another-role'
             change(() => coverageNeedAction(original ? { original, fields } : fields),
-              original ? 'تغییرات نیروی لازم ثبت شد.' : 'نیروی لازم ثبت شد.', () => {
-                clearNeed()
-                setTab('plan')
+              anotherRole ? 'نیاز ثبت شد. ساعت و روزها برای نقش بعدی حفظ شدند.'
+                : original ? 'تغییرات نیروی لازم ثبت شد.' : 'نیروی لازم ثبت شد.', () => {
+                if (anotherRole) {
+                  setNeedEditor('add')
+                  setRoleChoice('')
+                  setOtherRole('')
+                  setCount('1')
+                  focusAfterChange.current = 'form'
+                } else {
+                  clearNeed()
+                  setTab('plan')
+                }
               })
           }}>
             <fieldset disabled={disabled}>
@@ -302,7 +338,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
                     <span className={s.roleCaption}>عنوان کاری</span>
                     <Dropdown label="عنوان کاری" value={roleChoice} onChange={setRoleChoice}
                       all="انتخاب کن" describedBy={roleHintId}
-                      options={[...roles.map(title => ({ k: 'title:' + title, label: title })),
+                      options={[...roles.map(([key, title]) => ({ k: 'title:' + key, label: title })),
                         { k: 'other', label: 'عنوان دیگری وارد کن' }]} />
                   </div>}
                   {customRole && <label>{roles.length ? 'نام عنوان دیگر' : 'عنوان کاری'}
@@ -336,6 +372,13 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
                 </label>)}</div>
                 {!mask && <p className={s.needWarning}>حداقل یک روز را انتخاب کن.</p>}
               </fieldset>
+              {matchingNeed && <div className={s.decision}>
+                <p role="status">{duplicate ? 'برای همین عنوان کاری، روزها و ساعت از قبل یک نیاز ثبت شده است.'
+                  : 'یک نیاز دیگر هم برای این بازه ثبت شده است. چیدمان تعداد بالاتر را حساب می‌کند.'}</p>
+                {duplicate && !original && <button className={c.cBtn} type="button" onClick={() => showNeed(matchingNeed)}>
+                  ویرایش نیاز ثبت‌شده
+                </button>}
+              </div>}
             </fieldset>
           </form>
           : <section className={s.list} aria-label="نیازهای ثبت‌شده">
@@ -357,7 +400,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
               </div>
               <p className={s.when}>{toFaDigits(need.from)} تا {toFaDigits(need.until)}{need.until < need.from && ' روز بعد'}</p>
               <p className={s.muted}>{need.weekdays === 127 ? 'هر روز' : weekdays.filter((_, index) => need.weekdays & (1 << index)).join('، ')}</p>
-              {!roleCounts.has(need.role) && <p className={s.needWarning}>همکاری با این عنوان ثبت نشده است.</p>}
+              {!roleCounts.has(coverageRoleKey(need.role)) && <p className={s.needWarning}>همکاری با این عنوان ثبت نشده است.</p>}
               {remove === need.id && <div className={s.decision}>
                 <p>این نیاز از روزهای تکرار برداشته می‌شود.</p>
                 <div className={s.actions}>
@@ -373,14 +416,14 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
         )}
         {snapshot && plan && tab === 'plan' && <CoverageResults day={day} since={snapshot.since}
           board={snapshot.board} plan={plan} bands={bands} selected={selected} readOnly={readOnly} startsAtConfirmation={startsAtConfirmation}
-          summaryRef={planTitle} updating={reading} working={reading || busy}
+          summaryRef={planTitle} returnBand={returnBand} returnCardRef={returnCard} updating={reading} working={reading || busy}
           toggleProposal={toggleProposal} toggleAll={() => setSelectedKeys(new Set(selectionComplete ? [] : keys))}
           editNeeds={() => setTab('needs')} refresh={() => void refreshPlan()}
           inspect={band => {
             setOpen(false)
             inspect(band, () => {
               setOpen(true)
-              void refreshPlan()
+              void refreshPlan(undefined, band)
             })
           }} />}
       </div>

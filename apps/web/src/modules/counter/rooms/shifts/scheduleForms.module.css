@@ -106,6 +106,20 @@
 .absenceFields .field > span { color: var(--c-label); }
 .absenceFields .field button { font-size: .82rem; gap: .2rem; }
 .absenceFields .field svg { flex: none; }
+.conflictNotice {
+  display: grid;
+  gap: .4rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--c-line);
+  border-inline-start: 2px solid var(--lit-saffron);
+  border-radius: 12px;
+  background: var(--c-panel);
+  overflow-wrap: anywhere;
+}
+.conflictNotice h3 { font-size: .92rem; }
+.conflictNotice :is(p, ul) { color: var(--c-label); font-size: .85rem; line-height: 1.65; }
+.conflictNotice ul { margin: 0; padding-inline-start: 1.15rem; }
+.conflictNotice summary { align-content: center; min-block-size: 44px; cursor: pointer; }
 .field textarea {
   min-block-size: 65px;
   padding: .55rem .65rem;

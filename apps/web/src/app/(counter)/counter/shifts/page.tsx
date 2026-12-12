@@ -1,15 +1,14 @@
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 import { AttendanceDesk } from '@/modules/counter/rooms/shifts/AttendanceDesk'
 import { shiftWorkspaceHref } from '@/modules/counter/rooms/shifts/calendarContext'
 import { ShiftTabs } from '@/modules/counter/rooms/shifts/ShiftTabs'
 import type { Metadata } from 'next'
 import { tehranDate } from '@/lib/tehran'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
-import kit from '@/modules/counter/rooms/rooms.module.css'
 import { getStaff } from '@/modules/counter/session'
 import { getShiftBoard } from '@/modules/counter/rooms/shifts/data'
 import { ShiftRoom } from '@/modules/counter/rooms/shifts/ShiftRoom'
+import { CalendarTaskLink, ShiftDateNavigation } from '@/modules/counter/rooms/shifts/ShiftDateNavigation'
 import { counterModeNow } from '@/modules/engine/state'
 import { holds } from '@/modules/identity/keys'
 import { validDay } from '@/modules/shifts/time'
@@ -33,6 +32,7 @@ export default async function ShiftPage({
     queue?: string
     queueState?: string
     queueScope?: string
+    teamFilter?: string
     calendarPerson?: string
     section?: string
     setup?: string
@@ -51,13 +51,11 @@ export default async function ShiftPage({
   const today = tehranDate()
   const day = validDay(params.day) ? params.day : today
   const view = params.view === 'clock' || params.view === 'month' ? params.view : 'calendar'
-  const navigation = <ShiftTabs view={view} />
-  const staff = view === 'calendar' ? await getStaff() : null
-  const showTasks = staff && holds(staff, 'tasks') && counterModeNow('tasks') === 'on'
-  const header = <RoomHead keyName="shifts" title="برنامه شیفت‌ها" line="به وقت تهران">
-    {showTasks && <Link className={kit.btn} href={day < today ? `/counter/tasks?day=${day}` : `/counter/tasks?shiftDay=${day}`}>
-      {day < today ? 'گزارش کارهای این روز' : 'فرستادن کار برای شیفت‌ها'}
-    </Link>}
+  const staff = await getStaff()
+  const navigation = <ShiftTabs view={view} managesAttendance={holds(staff, 'staff')} />
+  const showTasks = view === 'calendar' && holds(staff, 'tasks') && counterModeNow('tasks') === 'on'
+  const header = <RoomHead keyName="shifts" title="برنامه شیفت‌ها" line="به وقت تهران" compactActions={showTasks}>
+    {showTasks && <CalendarTaskLink day={day} today={today} />}
   </RoomHead>
   if (view !== 'calendar')
     return (
@@ -75,7 +73,7 @@ export default async function ShiftPage({
     ? { kind: 'shift' as const, id: Number(params.reviewShift) }
     : params.editAbsence ? { kind: 'absence' as const, id: Number(params.editAbsence) } : undefined
   return (
-    <>
+    <ShiftDateNavigation>
       {header}
       {navigation}
       <ShiftRoom
@@ -88,6 +86,6 @@ export default async function ShiftPage({
         initialRequestMinute={focusMinute !== undefined && focusMinute < 1440 ? focusMinute : undefined}
         readOnly={counterModeNow('shifts') === 'readonly'}
       />
-    </>
+    </ShiftDateNavigation>
   )
 }

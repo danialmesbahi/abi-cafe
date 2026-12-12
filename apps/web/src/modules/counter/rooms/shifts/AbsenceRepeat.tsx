@@ -12,7 +12,7 @@ import { weekdays } from './attendanceView'
 import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel } from './timelineLogic'
-import { WeekDatePicker } from './WeekDatePicker'
+import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import f from './scheduleForms.module.css'
 import s from './absenceSeries.module.css'
 
@@ -164,7 +164,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
           </fieldset>}
           <div className={f.field}>آخرین روز تکرار
             <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog"
-              aria-describedby={untilLabel} data-selected-date={until} aria-expanded={picker} onClick={() => setPicker(true)}>
+              aria-describedby={untilLabel} data-selected-date={until} aria-expanded={picker} onClick={openDatePicker(() => setPicker(true))}>
               <time id={untilLabel} dateTime={until}>{dateLabel(until)}</time> <ShiftChevron direction="down" />
             </button>
           </div>

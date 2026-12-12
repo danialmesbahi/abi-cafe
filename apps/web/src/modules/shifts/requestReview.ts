@@ -1,8 +1,23 @@
 import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import type { Staff } from '@/modules/counter/session'
-import { absenceView, checkedId, inSchedule, inWindow, liveShifts, shiftView } from './store'
-import { overlaps, tehranMinute } from './time'
+import { absenceImpact } from './absenceImpact'
+import type { Span } from './contract'
+import { absenceView, checkedId, inSchedule, inWindow, liveShifts, shiftView, type ScheduleStore } from './store'
+import { checkedSpan, overlaps, tehranMinute } from './time'
+
+export async function ownShiftOverlap({ payload, options }: ScheduleStore, span: Span) {
+  const { docs } = await payload.find({
+    ...options, collection: 'staff-shifts', pagination: false, select: { segments: true },
+    where: { and: [liveShifts, { person: { equals: options.user.id } }, inWindow(span)] },
+  })
+  return absenceImpact(span, docs.flatMap(shift => shift.segments)).intersecting
+}
+
+export async function readOwnShiftOverlap(staff: Staff, input: Span) {
+  const span = checkedSpan(input)
+  return inSchedule(staff, false, null, store => ownShiftOverlap(store, span))
+}
 
 export async function readRequestReview(staff: Staff, requestId: number, shiftId: number | null) {
   const id = checkedId(requestId)

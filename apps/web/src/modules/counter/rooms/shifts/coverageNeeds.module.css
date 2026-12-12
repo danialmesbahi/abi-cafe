@@ -11,4 +11,8 @@
     inline-size: auto;
     min-inline-size: 0;
   }
+  .footer[data-another-role] > button {
+    padding-inline: .55rem;
+    white-space: normal;
+  }
 }

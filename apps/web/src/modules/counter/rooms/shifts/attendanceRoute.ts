@@ -5,11 +5,13 @@ import { tehranMinute } from '@/modules/shifts/time'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
 
 export type AttendanceSection = 'report' | 'queue' | 'team'
+export type TeamFilter = 'all' | 'follow-up'
 export type QueueScope = 'report' | 'all'
 export type AttendanceWindow = { jy: number; jm: number; start: string; end: string; through: string }
 
 export type AttendanceLinkOptions = {
   tab?: AttendanceSection
+  teamFilter?: TeamFilter
   member?: number
   delta?: number
   through?: string
@@ -24,11 +26,13 @@ export function attendanceMonthHref(
   current: Pick<URLSearchParams, 'get'>,
   month: AttendanceWindow,
   manager: boolean,
-  { tab = 'report', member, delta = 0, through = month.through, page = 1, state = 'review', scope = 'all', receiptDay, receiptId }: AttendanceLinkOptions,
+  { tab = 'report', teamFilter, member, delta = 0, through = month.through, page = 1, state = 'review', scope = 'all',
+    receiptDay, receiptId }: AttendanceLinkOptions,
 ) {
   const { jy, jm } = addMonths(month.jy, month.jm, delta)
   const query = new URLSearchParams({ view: 'month', month: jy + '-' + jm })
   if (manager && member !== undefined) query.set('person', String(member))
+  if (manager && (teamFilter ?? current.get('teamFilter')) === 'follow-up') query.set('teamFilter', 'follow-up')
   if (!delta) query.set('through', through)
   if (tab !== 'report') query.set('section', tab)
   if (tab === 'report' && receiptDay) {

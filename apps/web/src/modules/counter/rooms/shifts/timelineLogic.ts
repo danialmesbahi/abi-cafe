@@ -23,6 +23,7 @@ const epoch = (s: string) => Date.parse(s + 'Z')
 export const offset = (day: string, value: string) => (epoch(value) - epoch(day + 'T00:00')) / 60_000
 export const stamp = (day: string, minute: number) => new Date(epoch(day + 'T00:00') + minute * 60_000).toISOString().slice(0, 16)
 export const clock = (stamp: string) => toFaDigits(stamp.slice(11))
+export const hourText = (minute: number) => toFaDigits(String(Math.floor(minute / 60)).padStart(2,'0') + ':' + String(minute % 60).padStart(2,'0'))
 export const duration = (n: number) => {
   const h = Math.floor(n / 60), m = n % 60
   return [h ? toFaDigits(h) + ' ساعت' : '', m || !h ? toFaDigits(m) + ' دقیقه' : ''].filter(Boolean).join(' و ')

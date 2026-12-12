@@ -204,7 +204,9 @@ test('the shift calendar feeds the task form and a schedule edit requires review
   await managerBoard(page)
   await page.getByRole('link', { name: 'برنامه شیفت‌ها', exact: true }).click()
   await expect(page).toHaveURL(/\/counter\/shifts\?day=/)
-  await page.getByRole('link', { name: 'فرستادن کار برای شیفت‌ها', exact: true }).click()
+  const taskLink = page.getByRole('link', { name: 'فرستادن کار برای شیفت‌ها', exact: true })
+  await expect(taskLink.getByText('فرستادن کار', { exact: true })).toBeVisible()
+  await taskLink.click()
   const form = page.getByRole('form', { name: 'نوشتن کار یا یادداشت' })
   const shifts = form.getByRole('group', { name: 'فیلتر گیرنده بر اساس شیفت' })
   const title = 'رسیدگی به برنامه تغییرکرده'
@@ -220,6 +222,25 @@ test('the shift calendar feeds the task form and a schedule edit requires review
     await calendar.goto(`/counter/shifts?day=${tomorrow}`)
     await calendar.getByRole('link', { name: 'فرستادن کار برای شیفت‌ها', exact: true }).click()
     await expect(calendar.getByRole('group', { name: 'فیلتر گیرنده بر اساس شیفت' }).getByRole('button', { name: /۰۰:۰۰ تا ۰۲:۰۰/ })).toBeVisible()
+
+    const originalViewport = calendar.viewportSize()
+    await calendar.setViewportSize({ width: 320, height: 568 })
+    const yesterday = moveDay(tehranDate(), -1)
+    await calendar.goto(`/counter/shifts?day=${yesterday}`)
+    const reportLink = calendar.getByRole('link', { name: 'گزارش کارهای این روز', exact: true })
+    await expect(reportLink.getByText('کارهای این روز', { exact: true })).toBeVisible()
+    const [titleBox, linkBox] = await Promise.all([
+      calendar.getByRole('heading', { name: 'برنامه شیفت‌ها', exact: true }).boundingBox(),
+      reportLink.boundingBox(),
+    ])
+    expect(titleBox).not.toBeNull()
+    expect(linkBox).not.toBeNull()
+    expect(linkBox!.height).toBeGreaterThanOrEqual(44)
+    expect(linkBox!.y).toBeLessThan(titleBox!.y + titleBox!.height)
+    expect(linkBox!.y + linkBox!.height).toBeGreaterThan(titleBox!.y)
+    await reportLink.click()
+    await expect(calendar).toHaveURL(`/counter/tasks?day=${yesterday}`)
+    if (originalViewport) await calendar.setViewportSize(originalViewport)
 
     await calendar.goto('/counter/shifts')
     await calendar.getByRole('button', { name: 'افزودن شیفت برای پریا آزمون', exact: true }).click()

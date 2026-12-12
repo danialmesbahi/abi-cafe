@@ -22,7 +22,8 @@ type Props = {
   today: string
   clock: Clock
   person: Person
-  people: (Pick<Person, 'id' | 'name' | 'workedMs' | 'targetMinutes'> & BalanceSummary & { withoutReceipt: number })[]
+  people: (Pick<Person, 'id' | 'name' | 'workedMs' | 'workedWithoutTargetMs' | 'targetMinutes'> &
+    BalanceSummary & { withoutReceipt: number })[]
   plans: Plans
   month: AttendanceWindow
   setupLocation: boolean
@@ -31,6 +32,13 @@ type Props = {
   receiptId?: number
   relocatedReceiptHref?: string
   section: Exclude<AttendanceSection, 'queue'>
+}
+
+function followUpLabels(person: Pick<BalanceSummary, 'pendingCount' | 'incompleteCount'>) {
+  return [
+    person.pendingCount > 0 && toFaDigits(person.pendingCount) + ' نوبت در انتظار بررسی',
+    person.incompleteCount > 0 && toFaDigits(person.incompleteCount) + ' نوبت بدون ثبت خروج',
+  ].filter(Boolean).join('، ')
 }
 
 export function AttendanceMonth({
@@ -47,6 +55,7 @@ export function AttendanceMonth({
   const noticeLink = useRef<HTMLAnchorElement>(null)
   const focusNotice = useRef(false)
   const requestedReceiptId = currentQuery.get('receiptId')
+  const teamFilter = currentQuery.get('teamFilter') === 'follow-up' ? 'follow-up' : 'all'
   const manage = clock.canManage && !clock.readOnly && !refreshing
   const shortDate = (day: string) => toFaDigits(jalaliDayMonth(day))
   const monthName = JALALI_MONTHS[month.jm - 1] + ' ' + toFaDigits(month.jy)
@@ -101,10 +110,9 @@ export function AttendanceMonth({
     { filter: 'earlyIn', label: 'ورود زودتر', time: comparedEntry ? elapsed(person.deviations.earlyIn) : null },
     { filter: 'lateOut', label: 'ماندن بعد از شیفت', time: comparedExit ? elapsed(person.deviations.lateOut) : null },
   ] as const
-  const followUp = [
-    person.pendingCount > 0 && toFaDigits(person.pendingCount) + ' نوبت در انتظار بررسی',
-    person.incompleteCount > 0 && toFaDigits(person.incompleteCount) + ' نوبت بدون ثبت خروج',
-  ].filter(Boolean).join('، ')
+  const followUp = followUpLabels(person)
+  const needsFollowUp = people.filter(member => member.pendingCount || member.incompleteCount || member.withoutReceipt)
+  const team = teamFilter === 'follow-up' ? needsFollowUp : people
 
   const controls = <div className={s.filters} aria-label="بازه گزارش" role="group">
     <div className={s.monthStep}>
@@ -160,13 +168,23 @@ export function AttendanceMonth({
           <dl className={s.totals}>
             <div><dt>ساعت کارِ تأییدشده</dt><dd>{elapsed(person.workedMs)}</dd></div>
             <div><dt>ساعت کاری مورد انتظار{hasDuty && person.missingPlanDays > 0 && ' (روزهای تعیین‌شده)'}</dt>
-              <dd>{hasDuty ? duration(person.targetMinutes) : 'تعیین نشده'}</dd></div>
+              <dd className={s.dutyValue}>
+                <span>{hasDuty ? duration(person.targetMinutes) : 'تعیین نشده'}</span>
+                {manage && <button type="button" className={c.cBtn + ' ' + s.dutyAction}
+                  onClick={() => setEditor({ kind: 'plan', id: person.id, name: person.name, plans })}>
+                  تنظیم ساعت کاری
+                </button>}
+              </dd>
+            </div>
           </dl>
 
           {hasDuty ? <div className={s.net}><b>{headline.amount}</b><span>{headline.period}</span></div>
             : <p className={s.net}>بعد از تعیین ساعت کاری، اختلاف ساعت‌ها اینجا نمایش داده می‌شود.</p>}
           {hasDuty && person.missingPlanDays > 0 && <p className={s.muted}>
-            برای {toFaDigits(person.missingPlanDays)} روز ساعت کاری تعیین نشده.
+            برای {toFaDigits(person.missingPlanDays)} روز ساعت کاری تعیین نشده. مانده از روزهایی حساب می‌شود که موظفی‌شان تعیین شده است.
+          </p>}
+          {person.workedWithoutTargetMs > 0 && <p className={s.muted}>
+            {elapsed(person.workedWithoutTargetMs)} از کار تأییدشده مربوط به روزهایی با موظفی نامشخص است.
           </p>}
           {person.activeCount > 0 && <Link className={s.exceptionLink} href={href({ tab: 'queue', scope: 'report', state: 'active' })}>
             {toFaDigits(person.activeCount)} نوبت در حال کار <ShiftChevron direction="next" />
@@ -184,14 +202,9 @@ export function AttendanceMonth({
           <summary>{manage ? 'بازه گزارش و تنظیمات حضور' : 'تغییر روز پایان گزارش'}</summary>
           <div className={s.actions}>
             {cutoff}
-            {manage && <>
-              <button type="button" className={c.cBtn} onClick={() => setEditor({ kind: 'plan', id: person.id, name: person.name, plans })}>
-                تنظیم ساعت کاری
-              </button>
-              <button type="button" className={c.cBtn} onClick={() => setEditor({ kind: 'fence', site: clock.site })}>
-                تنظیم محدوده کافه
-              </button>
-            </>}
+            {manage && <button type="button" className={c.cBtn} onClick={() => setEditor({ kind: 'fence', site: clock.site })}>
+              تنظیم محدوده کافه
+            </button>}
           </div>
         </details>
       </section>
@@ -211,7 +224,7 @@ export function AttendanceMonth({
             </>}
             <div className={s.deviations}>
               {deviations.map(({ filter, label, time }) => <button key={filter} type="button"
-                aria-label={'دیدن روزهای ' + label} onClick={() => setDayFilter(filter)}>
+                aria-label={'دیدن روزهای ' + label} onClick={() => openDays(filter)}>
                 <span>{label}</span><b>{time ?? 'بدون مقایسه'}</b><ShiftChevron direction="next" />
               </button>)}
             </div>
@@ -220,7 +233,7 @@ export function AttendanceMonth({
               {toFaDigits(person.deviations.ambiguousSegments)} بازه نیازمند تطبیق ساعت شیفت <ShiftChevron direction="next" />
             </button>}
             {person.deviations.withoutRecord > 0 && <button type="button" className={s.exceptionLink}
-              onClick={() => setDayFilter('unconfirmed')}>
+              onClick={() => openDays('unconfirmed')}>
               {toFaDigits(person.deviations.withoutRecord)} بازه شیفت بدون حضور تأییدشده <ShiftChevron direction="next" />
             </button>}
           </div>
@@ -232,24 +245,39 @@ export function AttendanceMonth({
       {controls}
       <div className={s.summary}>
         <div className={s.panelHead}>
-          <div>
-            <h2 id="work-team">کارکرد تیم</h2>
-            <p className={s.muted}>روی نام همکار بزن تا گزارش روزهایش را ببینی.</p>
-          </div>
+          <h2 id="work-team">کارکرد تیم</h2>
           {cutoff}
         </div>
+        <div className={s.teamFilters}>
+          <Dropdown label="نمایش همکاران" look="key" small value={teamFilter}
+            options={[
+              { k: 'all', label: 'همه همکاران' },
+              { k: 'follow-up', label: 'نیازمند پیگیری (' + toFaDigits(needsFollowUp.length) + ')' },
+            ]} onChange={value => router.push(href({ teamFilter: value === 'follow-up' ? 'follow-up' : 'all' }), { scroll: false })} />
+          <p className={s.muted} role="status">{toFaDigits(team.length)} همکار در این فهرست</p>
+        </div>
+        {!team.length && <p className={s.empty}>
+          {teamFilter === 'follow-up' ? 'در بازه انتخابی موردی برای پیگیری نیست.' : 'همکاری برای نمایش در این گزارش نیست.'}
+        </p>}
         <div className={s.teamList}>
-          {people.map(member => {
+          {team.map(member => {
             const memberBalance = monthBalance(member, month, today)
+            const followUp = followUpLabels(member)
             return <Link className={s.teamRow} href={href({ member: member.id, tab: 'report' })} key={member.id} scroll={false}>
               <span className={s.teamPerson}>
                 <strong>{member.name}</strong>
+                {followUp && <small>{followUp}</small>}
                 {member.withoutReceipt > 0 && <small>{toFaDigits(member.withoutReceipt)} بازه بدون رسید هم‌زمان</small>}
               </span>
               <span className={s.dayTime}><small>ساعت کارِ تأییدشده</small><b>{elapsed(member.workedMs)}</b></span>
               <span className={s.dayTime}><small>ساعت کاری مورد انتظار</small><b>{member.balanceMs === null ? 'تعیین نشده' : duration(member.targetMinutes)}</b></span>
-              <small className={s.teamBalance}>{member.balanceMs === null ? 'اختلاف ساعت‌ها هنوز مشخص نیست'
-                : (member.hasProvisionalDays ? 'موقت • ' : '') + memberBalance.amount}</small>
+              <span className={s.teamBalance}>
+                <span>{member.balanceMs === null ? 'اختلاف ساعت‌ها هنوز مشخص نیست'
+                  : (member.hasProvisionalDays ? 'موقت • ' : '') + memberBalance.amount}</span>
+                {member.workedWithoutTargetMs > 0 && <span>
+                  {elapsed(member.workedWithoutTargetMs)} کار با موظفی نامشخص
+                </span>}
+              </span>
               <ShiftChevron direction="next" />
             </Link>
           })}

@@ -16,7 +16,7 @@ import { applySeriesChange, previewSeries, previewSeriesChange, saveSeries, undo
 import { applyAbsenceSeries, previewAbsenceRepeat, previewAbsenceSeries, saveAbsenceRepeat, undoAbsenceRepeat, undoAbsenceSeries } from '@/modules/shifts/absenceSeries'
 import type { AbsenceRepeatInput, AbsenceSeriesCommand } from '@/modules/shifts/absenceSeriesContract'
 import { absenceRequests } from '@/modules/shifts/requests'
-import { readRequestReview } from '@/modules/shifts/requestReview'
+import { readOwnShiftOverlap, readRequestReview } from '@/modules/shifts/requestReview'
 import type { RepeatInput } from '@/modules/shifts/recurrence'
 import { inSchedule, shiftBoard } from '@/modules/shifts/store'
 import { createTeamShifts, deleteAbsence, deleteShift, restoreShift, undoTeamShifts, saveShift, saveAbsence } from '@/modules/shifts/write'
@@ -93,6 +93,31 @@ it('supports split and overnight work, exact boundaries, daily totals and a week
   expect((await shiftBoard(bob, day, 'day')).shifts[0].revision).toBe(2)
   expect(await deleteShiftAction(ref)).toMatchObject({ok:false})
   saved(await deleteShiftAction({...ref, revision: 2}))
+})
+
+it('previews only the caller’s overnight shift portions and confirms the overlap when saving an absence', async () => {
+  const employee = await member('دانشجوی شیفت شب')
+  const first = '2097-08-03', following = moveDay(first, 1)
+  const shiftStart = { start: first + 'T22:25', end: following + 'T00:15' }
+  const shiftEnd = span('01:00', '02:15', following)
+  const breakTime = span('00:15', '01:00', following)
+  const request = { start: first + 'T22:40', end: following + 'T01:30' }
+
+  await expect(readOwnShiftOverlap(employee, request)).resolves.toEqual([])
+  saved(await saveShift(planner, { personId: employee.id, segments: [shiftStart, shiftEnd] }))
+  saved(await saveShift(planner, { personId: bob.id, segments: [span('00:30', '00:45', following)] }))
+  await expect(readOwnShiftOverlap(employee, request)).resolves.toEqual([
+    { start: request.start, end: shiftStart.end },
+    { start: shiftEnd.start, end: request.end },
+  ])
+  await expect(readOwnShiftOverlap(employee, breakTime)).resolves.toEqual([])
+  await expect(readOwnShiftOverlap(planner, request)).resolves.toEqual([])
+
+  const result = await saveAbsence(employee, { ...request, reason: 'کلاس شبانه' })
+  expect(result).toMatchObject({ ok: true, absenceHasConflict: true })
+  const existing = saved(result)
+  expect(await saveAbsence(employee, { ...breakTime, reason: 'هماهنگی زمان کلاس', existing }))
+    .toMatchObject({ ok: true, absenceHasConflict: false })
 })
 
 it('previews alternate-week overnight absences with exact Tehran dates and rechecks conflicts on save', async () => {
@@ -600,6 +625,7 @@ it('uses job titles and absences to propose a day, and applies only the reviewed
   const need = { role:'باریستا', count:2, weekdays:127, from:'09:00', until:'12:00' }
   await changeNeed(keeper, need)
   const board = await shiftBoard(planner,day,'day')
+  const originalNeed = board.needs!.find(row => row.role === need.role && row.from === need.from && row.until === need.until)!
   const plan = coveragePlan(board, since)
   expect(plan.proposals).toHaveLength(2)
   expect(plan.bands).toMatchObject([{ required:2, suggested:2, missing:0 }])
@@ -625,21 +651,28 @@ it('uses job titles and absences to propose a day, and applies only the reviewed
   expect(restored.shifts.map(s => s.id)).toEqual([existing.id])
   expect(coveragePlan(restored, since)).toEqual(plan)
 
-  await changeNeed(keeper, { ...need, count:3 })
+  await changeNeed(keeper, { original: originalNeed, fields: { ...need, count:3 } })
   const higherNeed = coveragePlan(await shiftBoard(planner,day,'day'), since)
   expect(higherNeed.proposals).toEqual(plan.proposals)
   expect(higherNeed.bands).toMatchObject([{ required:3, suggested:2, missing:1 }])
   await expect(acceptPlan(planner, day, 'day', since, partial)).rejects.toThrow(/تغییر/)
   expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
 
-  await changeNeed(keeper, need)
+  await changeNeed(keeper, { original: { ...originalNeed, count:3 }, fields: need })
   await saveAbsence(alice, { start:day+'T10:00',end:day+'T11:00',reason:'دانشگاه' })
   const revised = coveragePlan(await shiftBoard(planner,day,'day'),since)
   expect(revised.proposals).toContainEqual(selected)
   await expect(acceptPlan(planner, day, 'day', since, partial)).rejects.toThrow(/تغییر/)
   expect((await schedule()).shifts.map(s => s.id)).toEqual([existing.id])
   expect(revised.gaps).toEqual([{role:'باریستا',start:day+'T10:00',end:day+'T11:00',count:1}])
-  const accepted = await acceptPlan(planner,day,'day',since,revised)
+  const approvals = await Promise.allSettled([
+    acceptPlan(planner, day, 'day', since, revised),
+    acceptPlan(keeper, day, 'day', since, revised),
+  ])
+  const accepted = approvals.flatMap(result => result.status === 'fulfilled' ? result.value : [])
+  expect(approvals.find(result => result.status === 'rejected')).toMatchObject({
+    reason: expect.objectContaining({ message: expect.stringMatching(/تغییر/) }),
+  })
   const after = await schedule()
   expect(accepted).toEqual(revised.proposals.map(proposal => {
     const shift = after.shifts.find(s => s.personId === proposal.personId && s.segments[0].start === proposal.start)!
@@ -691,9 +724,10 @@ it('starts a live proposal at confirmation and keeps fixed starts and the full r
 
     at('13:38')
     await expect(acceptPlan(planner, day, 'day', since, plan)).rejects.toThrow(/زمان/)
-    await changeNeed(keeper, { ...ongoing, count: 2 })
+    const rule = (await board()).needs!.find(need => need.role === liveRole)!
+    await changeNeed(keeper, { original: rule, fields: { ...ongoing, count: 2 } })
     await expect(acceptPlan(planner, day, 'day', since, confirmed)).rejects.toThrow(/تغییر/)
-    await changeNeed(keeper, ongoing)
+    await changeNeed(keeper, { original: { ...rule, count: 2 }, fields: ongoing })
 
     at('16:01')
     await expect(acceptPlan(planner, day, 'day', since, confirmed)).rejects.toThrow(/زمان/)
@@ -741,6 +775,38 @@ it('edits a staffing need at its original ID and guards stale edits and removals
   expect(await needs()).toEqual(before)
   await changeNeed(planner, { original:updated, remove:true })
   expect(await needs()).toEqual(before.filter(need => need.id !== updated.id))
+})
+
+it('rejects competing additions of the same staffing rule and preserves legacy rows during explicit edits', async () => {
+  const day = '2090-08-26'
+  const role = 'سالن‌دار شب آزمایشی'
+  const alternate = 'سالن دار شب آزمایشی'
+  const rule = { role, from: '22:15', until: '02:30', count: 2, weekdays: 127 }
+  const needs = async () => (await shiftBoard(planner, day, 'day')).needs!
+    .filter(need => need.role === role || need.role === alternate)
+  const attempts = await Promise.allSettled([
+    changeNeed(planner, rule),
+    changeNeed(keeper, { ...rule, role: alternate, count: 1 }),
+  ])
+  expect(attempts.filter(attempt => attempt.status === 'fulfilled')).toHaveLength(1)
+  expect(attempts.find(attempt => attempt.status === 'rejected')).toMatchObject({
+    reason: expect.objectContaining({ message: expect.stringMatching(/نیاز دیگری/) }),
+  })
+  const [original] = await needs()
+  expect(await needs()).toHaveLength(1)
+  const otherSpelling = original.role === role ? alternate : role
+  const legacy = { ...rule, role: otherSpelling, count: 3 }
+  const { id: legacyId } = await db.create({ collection: 'shift-coverage', data: {
+    ...legacy, signature: JSON.stringify([legacy.role, legacy.from, legacy.until, legacy.weekdays]),
+  } })
+  await changeNeed(planner, { original, fields: { ...original, count: 4 } })
+  expect(await needs()).toEqual([{ ...original, count: 4 }, { ...legacy, id: legacyId }])
+  const bands = coveragePlan(await shiftBoard(planner, day, 'day'), day + 'T00:00').bands
+  expect(bands.filter(band => band.role === original.role)).toMatchObject([
+    { start: day + 'T00:00', end: day + 'T02:30', required: 4, missing: 4 },
+    { start: day + 'T22:15', end: moveDay(day, 1) + 'T00:00', required: 4, missing: 4 },
+  ])
+  for (const need of await needs()) await changeNeed(keeper, { original: need, remove: true })
 })
 
 it('rolls back all team assignments on a busy calendar and preserves group edits on stale undo', async () => {
@@ -970,4 +1036,15 @@ it('rolls the series migration back without resurrecting cancellations or removi
     await upSeries(args)
   }
   expect((await shiftBoard(alice, dates[1], 'day')).shifts[0]).toMatchObject({ id: active.id, revision: 1 })
+})
+
+it('keeps local absence permissions compatible with an already initialized Payload after a hot reload', async () => {
+  // Payload keeps its original collection callbacks while Next can reload the actions.
+  const before = await import('@/modules/shifts/access')
+  vi.resetModules()
+  const reloaded = await import('@/modules/shifts/access')
+  expect(reloaded.createAbsence).not.toBe(before.createAbsence)
+  expect(reloaded.absenceRemainder).toBe(before.absenceRemainder)
+  expect(reloaded.absenceSeriesMutation).toBe(before.absenceSeriesMutation)
+  expect(reloaded.readStoppedAbsences).toBe(before.readStoppedAbsences)
 })

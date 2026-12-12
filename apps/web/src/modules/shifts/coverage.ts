@@ -1,7 +1,9 @@
+import { normalizeFa } from '@/lib/persian'
 import type { ShiftBoard, Span } from './contract'
 import { moveDay, overlaps } from './time'
 
 export type Need = { id: number; role: string; from: string; until: string; weekdays: number; count: number }
+type CoverageRule = Pick<Need, 'role' | 'from' | 'until' | 'weekdays'>
 export type Assignment = Span & { personId: number; role: string }
 export type Shortage = Span & { role: string; count: number }
 export type CoverageBand = Span & {
@@ -19,6 +21,16 @@ type StaffingSlot = {
   scheduled: number
   absent: number[]
   availableUntil: Map<number, string>
+}
+
+/** Compare job titles without changing their stored or displayed spelling. */
+export function coverageRoleKey(title?: string | null) {
+  return normalizeFa((title ?? '').normalize().replace(/\u200c/g, ' '))
+}
+
+export function sameCoverageRule(a: CoverageRule, b: CoverageRule) {
+  return a.from === b.from && a.until === b.until && a.weekdays === b.weekdays &&
+    coverageRoleKey(a.role) === coverageRoleKey(b.role)
 }
 
 function continues(prior: Assignment | undefined, span: Span): prior is Assignment {
@@ -39,7 +51,8 @@ function appendBand(bands: CoverageBand[], band: CoverageBand) {
 export function selectedCoverage(bands: CoverageBand[], assignments: Assignment[]) {
   const result: CoverageBand[] = []
   for (const band of bands) {
-    const selected = assignments.filter(item => item.role === band.role && overlaps(item, band))
+    const roleKey = coverageRoleKey(band.role)
+    const selected = assignments.filter(item => coverageRoleKey(item.role) === roleKey && overlaps(item, band))
     const boundaries = [...new Set([band.start, band.end, ...selected.flatMap(item => [
       item.start > band.start ? item.start : band.start,
       item.end < band.end ? item.end : band.end,
@@ -61,7 +74,7 @@ export function coveragePlan(board: ShiftBoard, since: string) {
   for (const m of board.minutes) loads.set(m.personId, (loads.get(m.personId) ?? 0) + m.minutes)
   const first = board.days[0], last = moveDay(board.days[board.days.length - 1], 1) + 'T00:00'
   const midnights = board.days.slice(1).map(day => day + 'T00:00')
-  const windows = []
+  const rulesByRole = new Map<string, (Need & Span)[]>()
   let hasDayNeeds = false
   for (const day of [moveDay(first, -1), ...board.days]) {
     const weekday = (new Date(day + 'T12:00Z').getUTCDay() + 1) % 7
@@ -73,12 +86,17 @@ export function coveragePlan(board: ShiftBoard, since: string) {
       if (start >= end) continue
       hasDayNeeds = true
       const remaining = since > start ? since : start
-      if (remaining < end) windows.push({ ...need, start: remaining, end })
+      if (remaining < end) {
+        const roleKey = coverageRoleKey(need.role) || need.role
+        const rules = rulesByRole.get(roleKey) ?? []
+        rules.push({ ...need, start: remaining, end })
+        rulesByRole.set(roleKey, rules)
+      }
     }
   }
-  for (const role of new Set(windows.map(w => w.role))) {
-    const rules = windows.filter(w => w.role === role)
-    const people = board.people.filter(p => p.title?.trim() === role)
+  for (const [roleKey, rules] of rulesByRole) {
+    const role = rules[0].role
+    const people = board.people.filter(p => coverageRoleKey(p.title) === roleKey)
     const ids = new Set(people.map(p => p.id))
     const shifts = staffed.filter(s => ids.has(s.id))
     const absences = unavailable.filter(a => ids.has(a.personId))

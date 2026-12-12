@@ -1,13 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { SHIFT_SEGMENTS_MAX, type Absence, type AbsenceDecisionScope, type Revision, type SeriesChange, type SeriesUndo,
   type Shift, type ShiftBoard, type ShiftResult } from '@/modules/shifts/contract'
 import type { AbsenceSeriesChange } from '@/modules/shifts/absenceSeriesContract'
-import type { CoverageBand } from '@/modules/shifts/coverage'
+import { coverageRoleKey, type CoverageBand } from '@/modules/shifts/coverage'
 import { absenceImpact } from '@/modules/shifts/absenceImpact'
 import { moveDay, overlaps, shiftSegments, tehranMinute, validDay, validMinute } from '@/modules/shifts/time'
 import counter from '../../components/counter.module.css'
@@ -18,21 +18,22 @@ import { createTeamShiftsAction, undoTeamShiftsAction, deleteAbsenceAction, dele
   readRequestReviewAction, saveAbsenceAction, saveShiftAction, undoSeriesChangeAction, previewAbsenceRepeatAction,
   saveAbsenceRepeatAction, undoAbsenceRepeatAction, previewAbsenceSeriesAction, applyAbsenceSeriesAction,
   undoAbsenceSeriesAction } from './actions'
-import { ShiftMembers, memberAvailability } from './ShiftMembers'
+import { ShiftAssignee, ShiftMembers, memberAvailability } from './ShiftMembers'
 import { ClockField } from './ClockField'
 import { DayBook } from './DayBook'
+import { useShiftDateNavigation } from './ShiftDateNavigation'
 import { shiftWorkspaceHref, type RequestCalendarTarget } from './calendarContext'
 import { ShiftChevron } from './ShiftChevron'
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
-import { WeekDatePicker } from './WeekDatePicker'
+import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import { RepeatShift } from './RepeatShift'
 import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { AbsenceEditor } from './AbsenceEditor'
 import { AbsenceSeriesDesk } from './AbsenceSeriesDesk'
-import { RequestsDesk, type RequestSelection } from './RequestsDesk'
+import { RequestsDesk, type RequestReturnPoint, type RequestSelection } from './RequestsDesk'
 import { AbsenceConflictDecision } from './AbsenceConflictDecision'
 import { CoverageDesk } from './CoverageDesk'
 import styles from './shifts.module.css'
@@ -41,6 +42,7 @@ type Props = { initialEdit?: { kind: 'shift' | 'absence'; id: number }; board: S
 type Change = { draft: Draft; remove?: boolean }
 type RequestEditor = 'create' | { requestId: number; source: Absence | Shift }
 type CoverageReview = { band: CoverageBand; returnToPlan: () => void }
+type Destination = { day: string; person?: number; minute?: number }
 const newPart = (kind: Kind, start: string): Draft => ({
   kind, segments: [{ start, end: stamp(start.slice(0, 10), offset(start.slice(0, 10), start) + 60) }], reason: '',
 })
@@ -52,7 +54,8 @@ function shiftConflicts(board: ShiftBoard, shift: Draft) {
 
 export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilter, initialRequestMinute, readOnly }: Props) {
   const router = useRouter()
-  const toast = useToast()
+  const queryDay = useSearchParams().get('day')
+  const toast = useToast({ keepUndo: true })
   const shiftForm = useId()
   const [filter, setFilter] = useState(initialFilter)
   const [changeDay, setChangeDay] = useState<'start' | 'end' | null>(null)
@@ -69,18 +72,21 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const [requestListVersion, setRequestListVersion] = useState(0)
   const [openingRequest, setOpeningRequest] = useState(false)
   const requestRead = useRef(0)
+  const requestReturnPoint = useRef<RequestReturnPoint | null>(null)
   const [calendar, setCalendar] = useState(false)
 
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
-  const [day, setDay] = useState(anchor)
+  const day = queryDay && board.days.includes(queryDay) ? queryDay : anchor
+  const dateButton = useRef<HTMLButtonElement>(null)
+  const { focusDay, pendingDay, pushDay } = useShiftDateNavigation(day, dateButton, ready)
   const [coverageReview, setCoverageReview] = useState<CoverageReview | null>(null)
   const [requestFocus, setRequestFocus] = useState(initialRequestMinute === undefined ? null
     : { day: anchor, minute: initialRequestMinute })
   const [selected, setSelected] = useState(0)
   const [tool, setTool] = useState<'split' | 'copy' | 'copyPart' | 'reselect' | null>(null)
   const [target, setTarget] = useState('')
-  const [destinationDay, setDestinationDay] = useState('')
+  const [destination, setDestination] = useState<Destination | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [conflicts, setConflicts] = useState<Absence[]>([])
   const [decision, setDecision] = useState('')
@@ -119,7 +125,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const manage = !readOnly && board.canManage
   const coverageBand = manage ? coverageReview?.band : undefined
   const editorBoard = coverageBand
-    ? { ...board, people: board.people.filter(person => person.title?.trim() === coverageBand.role) }
+    ? { ...board, people: board.people.filter(person => coverageRoleKey(person.title) === coverageRoleKey(coverageBand.role)) }
     : board
   const days = dayWindow(day)
   function href(date: string, id = filter, focusMinute?: number) {
@@ -129,7 +135,6 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     return shiftWorkspaceHref(query)
   }
   function selectDay(date: string) {
-    setDay(date)
     setCoverageReview(null)
     setRequestFocus(null)
     const url = new URL(window.location.href)
@@ -177,6 +182,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   }
   function closeRequests() {
     requestRead.current++
+    requestReturnPoint.current = null
     setOpeningRequest(false)
     setRequestNotice('')
     setRequests(false)
@@ -220,6 +226,10 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       ? [board.people.find(person=>person.id===id)?.name] : []
   })
   const invalidMembers = !!blocked && blocked.length > 0
+  const changingAssignee = draft?.kind === 'shift' && draft.source && draft.personId !== undefined &&
+    draft.personId !== draft.source.personId
+  const assigneeBusy = changingAssignee &&
+    memberAvailability(board, draft.personId!, draft.segments, draft.source!.id).state === 'busy'
   function repeatForOthers(source: Draft) {
     quickEntry.current = true
     const startDay = source.segments[0].start.slice(0,10)
@@ -240,11 +250,12 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     } catch (err) { copyIssue = err instanceof Error ? err.message : 'ساعت پاره‌ها را بررسی کن.' }
   }
   const canSaveShift = !busy && !openingRequest && completeTime && !timingIssue && !invalidMembers && !needsPerson &&
-    !outdated && !readOnly && !tool && !copyIssue
+    !assigneeBusy && !outdated && !readOnly && !tool && !copyIssue
   const conflictReview = draft ? conflicts.map(request => ({ request, ...absenceImpact(request, draft.segments) })) : []
   const savesPartialDecision = decisionScope === 'overlap' && conflictReview.some(item => item.remaining.length > 0)
   const saveShiftLabel = conflicts.length ? savesPartialDecision ? 'رد زمان تداخل و ثبت شیفت' : 'رد عدم حضور و ثبت شیفت'
     : draft?.copy ? 'ثبت کپی شیفت'
+    : changingAssignee ? 'انتقال و ثبت شیفت'
     : creating && members.length > 1 ? 'ثبت شیفت برای ' + toFaDigits(members.length) + ' نفر' : 'ثبت شیفت'
   function openRepeat() {
     if (!draft) return
@@ -381,7 +392,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     const { draft: d, remove } = change
     const old = d.source
     const owner = d.personId ?? old?.personId ?? board.meId
-    lock.current = true; setBusy(true); setDestinationDay(''); setError('')
+    lock.current = true; setBusy(true); setDestination(null); setError('')
     try {
       if (!old && !remove && d.kind === 'shift' && !d.copy && d.memberIds && d.memberIds.length > 1) {
         const result = await createTeamShiftsAction(d.memberIds,d.segments)
@@ -434,11 +445,16 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
           selectDay(targetDay)
         } else router.push(href(targetDay, filter !== null ? owner : null), { scroll: false })
       }
+      const movedFrom = d.kind === 'shift' && old && !remove && owner !== old.personId ? old.personId : null
       quickEntry.current = false
       if (!jumpToDate) router.refresh()
-      const changedDay = old && !remove && !overlaps(d.segments[selected] ?? d.segments[0], days)
-      if (d.copy && !remove) setDestinationDay(d.copy.day)
-      else if (changedDay) setDestinationDay((d.segments[selected] ?? d.segments[0]).start.slice(0,10))
+      const part = d.segments[selected] ?? d.segments[0]
+      const changedDay = old && !remove && !overlaps(part, days)
+      if (d.copy && !remove) setDestination({ day: d.copy.day })
+      else if (movedFrom !== null && !resumeRequests && (changedDay || (filter !== null && filter !== owner))) {
+        const date = changedDay ? part.start.slice(0, 10) : day
+        setDestination({ day: date, person: owner, minute: Math.max(0, offset(date, part.start)) })
+      } else if (changedDay) setDestination({ day: part.start.slice(0, 10) })
       setDraft(null); setTool(null); setConflicts([]); setDecision('')
       const restore = result.restore
       const absenceUndo = result.absenceUndo
@@ -446,7 +462,9 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         ? 'شیفت ثبت شد. فقط زمان تداخل رد شد و بقیه عدم حضور در برنامه ماند.'
         : 'شیفت ثبت شد. دلیل رد در بخش ردشده‌ها ثبت شد.'
       const message = confirm ? decisionMessage : remove ? 'بازه حذف شد.'
-        : d.kind === 'shift' ? 'شیفت ثبت شد.' : 'عدم حضور ثبت شد.'
+        : movedFrom !== null ? 'شیفت به ' + (board.people.find(person => person.id === owner)?.name ?? 'همکار انتخاب‌شده') + ' منتقل شد.'
+        : d.kind === 'shift' ? 'شیفت ثبت شد.'
+        : result.absenceHasConflict ? 'عدم حضور ثبت شد. مدیر تداخل را بررسی می‌کند و شیفت فعلاً برقرار است.' : 'عدم حضور ثبت شد.'
       if (resumeRequests) returnToRequests(message)
       toast.say(message,
         absenceUndo ? () => void undoAbsenceChange(absenceUndo)
@@ -495,37 +513,53 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     setCoverageReview(null)
     if (board.days.includes(date)) {
       setFilter(member)
-      setDay(date)
       setRequestFocus(minute === undefined ? null : { day: date, minute })
       window.history.replaceState(null, '', href(date, member))
-    } else router.push(href(date, member, minute), { scroll: false })
+    } else pushDay(date, href(date, member, minute))
   }
   const coverage = board.canManage ? <CoverageDesk key={day} day={day} readOnly={readOnly} reviewing={!!coverageBand}
     inspect={(band, returnToPlan) => {
       if (manage) setCoverageReview({ band, returnToPlan })
     }} /> : null
-  const previousDay = <Link className={counter.cBtn} href={href(moveDay(day, -1))} scroll={false}
+  function goToDay(date: string) {
+    if (date !== day || pendingDay) pushDay(date, href(date), true)
+    else dateButton.current?.focus({ preventScroll: true })
+  }
+  const previous = moveDay(day, -1)
+  const next = moveDay(day, 1)
+  const previousDay = <Link className={counter.cBtn} href={href(previous)} scroll={false}
+    onNavigate={event => { event.preventDefault(); goToDay(previous) }}
     aria-label="روز قبل" title="روز قبل"><ShiftChevron direction="previous" /></Link>
-  const nextDay = <Link className={counter.cBtn} href={href(moveDay(day, 1))} scroll={false}
+  const nextDay = <Link className={counter.cBtn} href={href(next)} scroll={false}
+    onNavigate={event => { event.preventDefault(); goToDay(next) }}
     aria-label="روز بعد" title="روز بعد"><ShiftChevron direction="next" /></Link>
   const todayLink = <Link className={counter.cBtn + ' ' + plan.todayLink} href={href(today)} scroll={false}
+    onNavigate={event => { event.preventDefault(); goToDay(today) }}
     aria-current={day === today ? 'date' : undefined}>امروز</Link>
   const toolbar = <nav className={plan.toolbar} aria-label="تاریخ برنامه">
       {todayLink}
       <div className={plan.dateSteps}>
         {previousDay}
-        <button className={counter.cBtn} aria-label="انتخاب تاریخ" aria-description={dayName}
+        <button ref={dateButton} className={counter.cBtn} aria-label="انتخاب تاریخ" aria-description={dayName}
           aria-haspopup="dialog" aria-expanded={calendar} data-selected-date={day}
-          onClick={() => setCalendar(true)}><span>{dayName}</span><ShiftChevron direction="down" /></button>
+          onClick={openDatePicker(() => setCalendar(true))}><span>{dayName}</span><ShiftChevron direction="down" /></button>
         {nextDay}
       </div>
     </nav>
-  const destination = destinationDay && <Link className={counter.cBtn} href={href(destinationDay)}>دیدن روز مقصد</Link>
+  const destinationLink = destination && <Link className={counter.cBtn}
+    href={href(destination.day, destination.person ?? filter, destination.minute)}
+    onNavigate={event => {
+      if (destination.person === undefined) return
+      event.preventDefault()
+      viewRequestCalendar(destination.person, destination)
+    }}>
+    {destination.person === undefined ? 'دیدن روز مقصد' : 'دیدن شیفت منتقل‌شده'}
+  </Link>
   return <div className={styles.room} data-shift-room aria-busy={!ready || busy} inert={!ready}>
     <section className={styles.book} aria-label="دفتر برنامه">
       {readOnly && <p role="status">برنامه فقط خواندنی است.</p>}
-      <DayBook key={day} board={board} day={day} today={today} filter={filter} setFilter={filterBy}
-        toolbar={toolbar} coverage={coverage} destination={destination} focus={requestFocus?.day === day ? requestFocus : undefined}
+      <DayBook key={day} board={board} day={day} today={today} pendingDay={pendingDay} filter={filter} setFilter={filterBy}
+        toolbar={toolbar} coverage={coverage} destination={destinationLink} focus={requestFocus?.day === day ? requestFocus : undefined}
         coverageBand={coverageBand} returnToCoverage={() => {
           setCoverageReview(null)
           coverageReview?.returnToPlan()
@@ -533,18 +567,20 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         create={readOnly ? null : create}
         open={open} review={review} mayEditAbsence={eligible} copy={(source, part) => { open(source, part); startCopy('copy') }}
         repeatForOthers={repeatForOthers} manageSeries={setSeriesSource} manageAbsenceSeries={setAbsenceSeriesSource}
-        requests={() => setRequests(true)} />
+        requests={() => setRequests(true)} openPersonalCalendar={target => viewRequestCalendar(board.meId, target)} />
     </section>
     <div className={styles.notices}>{toast.view}</div>
     <ShiftSheet compact open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
       {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
         setCalendar(false)
-        if (board.days.includes(d)) selectDay(d)
-        else router.push(href(d), { scroll: false })
+        if (board.days.includes(d) && !pendingDay) {
+          if (d !== day) focusDay(d)
+          selectDay(d)
+        } else goToDay(d)
       }} />}
     </ShiftSheet>
     {requests && <RequestsDesk key={requestListVersion} close={closeRequests} me={board.meId} team={board.canManage} readOnly={readOnly}
-      selection={requestSelection} onSelection={setRequestSelection} notice={requestNotice} opening={openingRequest}
+      selection={requestSelection} onSelection={setRequestSelection} returnPoint={requestReturnPoint} notice={requestNotice} opening={openingRequest}
       create={() => {
         setRequestEditor('create')
         setRequests(false)
@@ -583,14 +619,16 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         e.preventDefault()
         if (canSaveShift) void apply({ draft }, conflicts.length > 0)
       }}>
-        {(draft.source || draft.copy) && <p>{board.people.find(p => p.id === draft.personId)?.name} • {currentPart && validMinute(currentPart.start) ? dateLabel(currentPart.start.slice(0,10)) : dayName} • وقت تهران</p>}
+        {draft.copy && <p>{board.people.find(p => p.id === draft.personId)?.name} • {currentPart && validMinute(currentPart.start) ? dateLabel(currentPart.start.slice(0,10)) : dayName} • وقت تهران</p>}
         {recurring && !tool && !outdated && <div className={styles.seriesEditor}>
           <p>{recurring.series?.override ? 'این نوبت جداگانه ویرایش شده است.' : 'تغییرهای این فرم فقط برای همین شیفت ثبت می‌شوند.'}</p>
-          <button className={counter.cBtn} type="button" disabled={busy} aria-haspopup="dialog"
-            onClick={() => setSeriesSource(recurring)}>مدیریت تکرار</button>
+          {!changingAssignee && <button className={counter.cBtn} type="button" disabled={busy} aria-haspopup="dialog"
+            onClick={() => setSeriesSource(recurring)}>مدیریت تکرار</button>}
         </div>}
-        {draft.source && draft.personId !== draft.source.personId && <p>انتقال شیفت از {board.people.find(p=>p.id === draft.source?.personId)?.name} به {board.people.find(p=>p.id === draft.personId)?.name}</p>}
         <fieldset className={styles.editorLayout} data-roster={creating || undefined} disabled={busy}>
+          {draft.source && draft.personId !== undefined && !tool && <ShiftAssignee
+            board={editorBoard} segments={draft.segments} shiftId={draft.source.id} assigned={draft.personId} original={draft.source.personId}
+            change={id => { if (id !== draft.personId) review({ ...draft, personId: id }, selected) }} />}
           {tool !== 'reselect' && draft.segments.length > 1 && <div className={styles.tools} aria-label="انتخاب پاره">
             {draft.segments.map((_, i) => <button className={counter.cBtn} key={i} type="button" aria-pressed={selected === i}
               onClick={() => { setSelected(i); setTool(null) }}>پاره {toFaDigits(i + 1)}</button>)}</div>}
@@ -601,7 +639,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
             </div>
             <button className={counter.cBtn} type="button" aria-label="انتخاب روز آغاز"
               data-selected-date={currentPart.start.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'start'}
-              onClick={() => setChangeDay('start')}>
+              onClick={openDatePicker(() => setChangeDay('start'))}>
               روز شیفت • {dateLabel(currentPart.start.slice(0,10))} <ShiftChevron direction="down" />
             </button>
             <div className={styles.dates}>
@@ -616,7 +654,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
             <p className={styles.fieldHint}>مثلاً ۸ برای ۰۸:۰۰ یا ۸۳۰ برای ۰۸:۳۰</p>
             <button type="button" className={plan.textButton} aria-label="انتخاب روز پایان"
               data-selected-date={currentPart.end.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'end'}
-              onClick={() => setChangeDay('end')}>
+              onClick={openDatePicker(() => setChangeDay('end'))}>
               {currentPart.end.slice(0,10) === currentPart.start.slice(0,10)
                 ? 'پایان در روز دیگر؟' : 'روز پایان • ' + dateLabel(currentPart.end.slice(0,10))}
             </button>
@@ -630,7 +668,9 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
           {invalidMembers && <p role="status" className={styles.hint}>
             {blocked && blocked.join('، ')} در این بازه در دسترس نیست. ساعت یا همکارها را تغییر بده، یا «تکرار شیفت» را برای بررسی تاریخ‌های دیگر بزن.
           </p>}
-          {!tool && currentPart && <details className={styles.moreTools}><summary>شیفت چندبخشی و کپی</summary><div className={styles.tools}>
+          {!tool && currentPart && <details className={styles.moreTools}><summary>
+            {changingAssignee ? 'شیفت چندبخشی' : 'شیفت چندبخشی و کپی'}
+          </summary><div className={styles.tools}>
             {draft.segments.length < SHIFT_SEGMENTS_MAX && <>
               <button className={counter.cBtn} type="button" onClick={() => {
                 const end = draft.segments.at(-1)!.end
@@ -643,8 +683,8 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
                   setTool('split')
                 }}>تقسیم پاره</button>
             </>}
-            {draft.source && <button className={counter.cBtn} type="button" onClick={() => startCopy('copy')}>کپی شیفت به روز دیگر</button>}
-            {draft.source && draft.segments.length > 1 && <button className={counter.cBtn} type="button"
+            {draft.source && !changingAssignee && <button className={counter.cBtn} type="button" onClick={() => startCopy('copy')}>کپی شیفت به روز دیگر</button>}
+            {draft.source && !changingAssignee && draft.segments.length > 1 && <button className={counter.cBtn} type="button"
               onClick={() => startCopy('copyPart')}>کپی همین پاره به روز دیگر</button>}
           </div></details>}
           {tool && tool !== 'reselect' && <div className={styles.segment}>
@@ -686,7 +726,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
           </div>}
           <AbsenceConflictDecision conflicts={conflictReview} scope={decisionScope} onScope={setDecisionScope}
             reason={decision} onReason={setDecision} />
-          {draft.source && !outdated && !tool && <div className={styles.tools}>
+          {draft.source && !changingAssignee && !outdated && !tool && <div className={styles.tools}>
             <button className={counter.cBtn} type="button"
               onClick={() => repeatForOthers(shiftDraft(draft.source as Shift))}>همین شیفت برای همکار دیگر</button>
             <button className={counter.cBtn} type="button" aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>

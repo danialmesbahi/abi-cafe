@@ -1,7 +1,7 @@
 'use server'
 
 import { acceptPlan, changeNeed, type CoverageNeedChange, type CoverageReview } from '@/modules/shifts/planWrites'
-import type { ShiftPeriod } from '@/modules/shifts/contract'
+import type { ShiftPeriod, Span } from '@/modules/shifts/contract'
 import { revalidatePath } from 'next/cache'
 import type { AbsenceInput, Revision, SeriesCommand, SeriesSelectionMode, SeriesUndo, SeriesVersion, ShiftInput, ShiftResult } from '@/modules/shifts/contract'
 import { createTeamShifts, undoTeamShifts, type CreatedShift, deleteAbsence, deleteShift, restoreShift, saveAbsence, saveShift } from '@/modules/shifts/write'
@@ -12,7 +12,8 @@ import type { RepeatAssignment, RepeatInput } from '@/modules/shifts/recurrence'
 import type { AbsenceRepeatInput, AbsenceRepeatRow, AbsenceSeriesCommand, AbsenceSeriesPreview } from '@/modules/shifts/absenceSeriesContract'
 import { applyAbsenceSeries, previewAbsenceRepeat, previewAbsenceSeries, saveAbsenceRepeat, undoAbsenceRepeat, undoAbsenceSeries } from '@/modules/shifts/absenceSeries'
 import { absenceRequests, type AbsenceQueue } from '@/modules/shifts/requests'
-import { readRequestReview } from '@/modules/shifts/requestReview'
+import { readOwnShiftOverlap, readRequestReview } from '@/modules/shifts/requestReview'
+import { readOwnAgenda } from '@/modules/shifts/agenda'
 import { actor, say } from '../server'
 
 function refreshSchedule() {
@@ -120,6 +121,22 @@ export async function undoTeamShiftsAction(rows: CreatedShift[]) {
 export async function readAbsenceRequestsAction(queue: AbsenceQueue, page: number, mine: boolean) {
   try {
     return { ok: true as const, data: await absenceRequests(await actor(), queue, page, mine) }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function readOwnShiftOverlapAction(span: Span) {
+  try {
+    return { ok: true as const, overlaps: await readOwnShiftOverlap(await actor(), span) }
+  } catch (error) {
+    return { ok: false as const, error: say(error) }
+  }
+}
+
+export async function readOwnAgendaAction() {
+  try {
+    return { ok: true as const, data: await readOwnAgenda(await actor()) }
   } catch (error) {
     return { ok: false as const, error: say(error) }
   }

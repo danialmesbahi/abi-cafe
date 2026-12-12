@@ -55,11 +55,19 @@ export async function clockDay(staff: Staff, day: string) {
   return inSchedule(staff, false, null, async ({ payload, options }) => {
     const self = { person: { equals: options.user.id } }
     const schedule = await payload.find({ ...options, collection: 'staff-shifts', pagination: false,
-      where: { and: [self, liveShifts, inWindow(window)] } })
-    const shifts = schedule.docs.flatMap(({ id, segments }) => segments
-      .filter(part => overlaps(part, window))
+      select: { segments: true }, where: { and: [self, liveShifts, inWindow(window)] } })
+    const parts = schedule.docs.flatMap(({ id, segments }) => segments
       .map(({ start, end }) => ({ shiftId: id, start, end })))
       .sort((a, b) => a.start.localeCompare(b.start) || a.shiftId - b.shiftId)
+    const shifts = parts.filter(part => overlaps(part, window))
+    // One shift envelope can end the next day and include a part after midnight.
+    const carryPart = parts.find(part => part.start >= window.end)
+    const { docs: [laterShift] } = await payload.find({ ...options, collection: 'staff-shifts', limit: 1, pagination: false,
+      sort: ['start', 'id'], select: { segments: true },
+      where: { and: [self, liveShifts, { start: { greater_than_equal: window.end } }] } })
+    const firstPart = laterShift?.segments[0]
+    const laterPart = laterShift && firstPart ? { shiftId: laterShift.id, start: firstPart.start, end: firstPart.end } : null
+    const afterToday = carryPart && (!laterPart || carryPart.start <= laterPart.start) ? carryPart : laterPart
     const entries = await payload.find({ ...options, collection: 'attendance-entries', pagination: false, sort: ['-start', '-id'],
       where: { and: [self, { or: [
         { start: { greater_than_equal: first, less_than: last } },
@@ -74,7 +82,7 @@ export async function clockDay(staff: Staff, day: string) {
     const priorPending: ReceiptPointer | null = pending
       ? { id: pending.id, personId: options.user.id, start: pending.start, end: pending.end ?? null }
       : null
-    return { shifts, receipts: entries.docs.map(entryView), priorPending }
+    return { shifts, afterToday, receipts: entries.docs.map(entryView), priorPending }
   })
 }
 
@@ -121,10 +129,7 @@ export async function monthlyReport(staff: Staff, input: MonthInput) {
         const comparisons = compareShifts(schedules.filter(s => s.personId === id), records, asOf)
           .filter(s => s.start.slice(0, 10) >= window.start && s.start.slice(0, 10) <= window.through)
         const daily = month.daily.map(day => ({ ...day, shifts: comparisons.filter(s => s.start.startsWith(day.day)) }))
-        const balances = daily.flatMap(d => d.targetMinutes === null ? [] : [d.workedMs - d.targetMinutes * 60_000])
         return { id, name, active, ...month, daily, deviations: punctualityTotals(comparisons),
-          overtimeMs: balances.reduce((sum, v) => sum + Math.max(v, 0), 0),
-          shortageMs: balances.reduce((sum, v) => sum + Math.max(-v, 0), 0),
           entries: records.filter(e => Date.parse(e.start) < end && (e.end || Date.parse(e.start) >= start)) }
       }) }
   })

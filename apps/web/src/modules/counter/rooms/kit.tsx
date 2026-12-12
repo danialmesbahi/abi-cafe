@@ -31,13 +31,13 @@ export function useDialog(open: boolean, onClose: () => void, initialFocus?: Ref
 
 export type Toast = { text: string; tone?: 'error'; undo?: () => void; undoLabel?: string }
 
-export function useToast() {
+export function useToast({ keepUndo = false }: { keepUndo?: boolean } = {}) {
   const [toast, setToast] = useState<Toast | null>(null)
   useEffect(() => {
-    if (!toast) return
+    if (!toast || (keepUndo && toast.undo)) return
     const t = setTimeout(() => setToast(null), toast.undo ? 6500 : 4000)
     return () => clearTimeout(t)
-  }, [toast])
+  }, [keepUndo, toast])
   const say = useCallback((text: string, undo?: () => void, undoLabel?: string) => setToast({ text, undo, undoLabel }), [])
   const fail = useCallback((text: string) => setToast({ text, tone: 'error' }), [])
   const view = toast ? (
@@ -48,6 +48,12 @@ export function useToast() {
           {toast.undoLabel ?? 'برگردون'}
         </button>
       )}
+      {keepUndo && toast.undo && <button type="button" className={styles.dismissToast} aria-label="بستن پیام ثبت"
+        onClick={() => setToast(null)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="m6 6 12 12M6 18 18 6" strokeLinecap="round" />
+        </svg>
+      </button>}
     </div>
   ) : null
   return { say, fail, view }

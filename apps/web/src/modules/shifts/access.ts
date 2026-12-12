@@ -4,9 +4,10 @@ import { counterModeNow } from '@/modules/engine/state'
 import type { Span } from './contract'
 
 export const shiftContext = { schedule: Symbol.for('abi.staff-schedule') }
-export const absenceRemainder = Symbol('abi.absence-remainder')
-export const absenceSeriesMutation = Symbol('abi.absence-series-mutation')
-export const readStoppedAbsences = Symbol('abi.read-stopped-absences')
+// Payload keeps its collection callbacks when Next reloads an action in the same process.
+export const absenceRemainder = Symbol.for('abi.absence-remainder')
+export const absenceSeriesMutation = Symbol.for('abi.absence-series-mutation')
+export const readStoppedAbsences = Symbol.for('abi.read-stopped-absences')
 type RemainderPermit = Span & { person: number; reason: string; series?: string; seriesException: boolean; marker: typeof absenceRemainder }
 export const canManageShifts = (user: KeyHolder) => holds(user, 'staff', 'shifts')
 

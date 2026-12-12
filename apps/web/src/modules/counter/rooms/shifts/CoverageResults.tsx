@@ -1,13 +1,14 @@
 import { useId, type Ref } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard } from '@/modules/shifts/contract'
-import type { coveragePlan, CoverageBand } from '@/modules/shifts/coverage'
+import { coverageRoleKey, type coveragePlan, type CoverageBand } from '@/modules/shifts/coverage'
+import { overlaps } from '@/modules/shifts/time'
 import c from '../../components/counter.module.css'
 import { clock, dateLabel, spanLabel } from './timelineLogic'
 import s from './planningDesk.module.css'
 
 export function CoverageResults({ day, since, board, plan, bands, selected, readOnly, startsAtConfirmation, summaryRef,
-  updating, working, toggleProposal, toggleAll, editNeeds, refresh, inspect }: {
+  returnBand, returnCardRef, updating, working, toggleProposal, toggleAll, editNeeds, refresh, inspect }: {
   day: string
   since: string
   board: ShiftBoard
@@ -17,6 +18,8 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
   readOnly: boolean
   startsAtConfirmation: boolean
   summaryRef: Ref<HTMLHeadingElement>
+  returnBand: CoverageBand | null
+  returnCardRef: Ref<HTMLElement>
   updating: boolean
   working: boolean
   toggleProposal: (index: number) => void
@@ -29,9 +32,11 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
   const { proposals, hasDayNeeds } = plan
   const ProposalRow = readOnly ? 'div' : 'label'
   const people = new Map(board.people.map(person => [person.id, person.name]))
-  const staffedRoles = new Set(board.people.map(person => person.title?.trim()))
+  const staffedRoles = new Set(board.people.map(person => coverageRoleKey(person.title)).filter(Boolean))
   const roles = [...new Set(bands.map(band => band.role))]
   const shortages = bands.filter(band => band.missing)
+  const returnRole = returnBand && coverageRoleKey(returnBand.role)
+  const returnCard = returnBand && bands.find(band => coverageRoleKey(band.role) === returnRole && overlaps(band, returnBand))
   const needs = board.needs ?? []
   const needsAction = (needs.length > 0 || !readOnly) &&
     ((!bands.length && !hasDayNeeds) || (!proposals.length && shortages.length > 0))
@@ -93,6 +98,7 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
       {roles.map(role => <section className={s.roleGroup} key={role} aria-label={role}>
         <h4><bdi>{role}</bdi></h4>
         {bands.filter(band => band.role === role).map(band => <article key={band.start} className={s.coverageBand}
+          ref={band === returnCard ? returnCardRef : undefined} tabIndex={-1} aria-label={role + '، ' + spanLabel(band)}
           data-coverage={band.missing ? 'missing' : band.suggested ? 'suggested' : 'covered'}>
           <div className={s.head}>
             <b>{spanLabel(band)}</b>
@@ -107,7 +113,7 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
           {band.unavailable.length > 0 && <p className={s.muted}>عدم حضور ثبت‌شده •{' '}
             {band.unavailable.map((id, index) => <span key={id}>{index > 0 && '، '}<bdi>{people.get(id)}</bdi></span>)}
           </p>}
-          {band.missing > 0 && (staffedRoles.has(role)
+          {band.missing > 0 && (staffedRoles.has(coverageRoleKey(role))
             ? !readOnly && <button type="button" className={c.cBtn + ' ' + s.inspectBand} disabled={working}
               aria-description={role + '، ' + spanLabel(band)} onClick={() => inspect(band)}>دیدن بازه در تقویم</button>
             : <p className={s.muted}>برای این نقش همکار ثبت نشده است.</p>)}

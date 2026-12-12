@@ -78,12 +78,24 @@
 .totals > div { display: grid; align-content: start; gap: .35rem; }
 .totals > div + div { border-inline-start: 1px solid var(--c-line); padding-inline-start: .75rem; }
 .totals dt, .dailyTotals dt { color: var(--c-label); font-size: .84rem; line-height: 1.55; }
-.totals dd {
+.totals dd, .dutyValue > span {
   margin: 0;
   font: 400 clamp(1.28rem, 2.5vw, 2rem)/1.35 var(--font-display);
   overflow-wrap: anywhere;
 }
 .totals > div:first-child dd { color: var(--lit-sky); }
+.totals .dutyValue {
+  display: grid;
+  justify-items: start;
+  gap: .35rem;
+  font: inherit;
+}
+.dutyValue .dutyAction {
+  max-inline-size: 100%;
+  padding-inline: .5rem;
+  font-size: .82rem;
+  white-space: normal;
+}
 .net {
   display: flex;
   gap: .2rem .75rem;
@@ -186,6 +198,7 @@
 }
 .dayIdentity small { font-size: .72rem; color: var(--lit-saffron); }
 .dayTime small, .teamBalance { font-size: .74rem; color: var(--c-label); }
+.teamBalance { display: grid; gap: .2rem; }
 .dayTime b { font-size: .85rem; }
 .dayBody {
   display: grid;
@@ -207,6 +220,12 @@
 .gapReceipt { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--lit-sky); text-underline-offset: .2em; }
 
 .teamList, .queueList { display: grid; gap: .5rem; }
+.teamFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .75rem;
+}
 .teamRow {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr)) minmax(0,1.4fr) auto;

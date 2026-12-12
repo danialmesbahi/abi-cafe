@@ -56,6 +56,9 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
   function review(row: Entry) {
     setEditor({ kind: 'review', row, name: personName(row.personId) })
   }
+  function receiptHref(row: Entry) {
+    return attendanceReceiptHref(currentQuery, row, today, { manager: clock.canManage, report: scoped ? month : undefined })
+  }
   useEffect(() => {
     if (!refreshing && restoreFocus.current) {
       heading.current?.focus({ preventScroll: true })
@@ -95,6 +98,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
       <div className={s.queueList}>
         {queue.entries.map(row => <AttendanceEntry key={row.id} row={row} asOf={queue.asOf}
           name={clock.canManage && !scoped ? personName(row.personId) : undefined}
+          receiptHref={receiptHref(row)}
           review={canReview ? review : undefined} />)}
       </div>
       {(page > 1 || queue.nextPage) && <nav className={s.actions} aria-label="صفحه‌های نوبت‌ها">
@@ -107,9 +111,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
     </section>
 
     {editor && <AttendanceForms editor={editor} today={today} close={() => setEditor(null)} saved={(message, receipt) => {
-      setNotice({ message, href: receipt ? attendanceReceiptHref(currentQuery, receipt, today, {
-        manager: clock.canManage, report: scoped ? month : undefined,
-      }) : undefined })
+      setNotice({ message, href: receipt ? receiptHref(receipt) : undefined })
       setEditor(null)
       restoreFocus.current = true
       startRefresh(() => router.refresh())

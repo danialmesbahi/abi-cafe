@@ -15,7 +15,7 @@ import { Dropdown } from '../menu/Dropdown'
 import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
-import { WeekDatePicker } from './WeekDatePicker'
+import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './attendance.module.css'
 
 export type Editor =
@@ -230,7 +230,7 @@ export function AttendanceForms({
                       <small>روز ورود</small>
                       <button type="button" className={counter.cBtn} aria-label="انتخاب روز ورود" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-start'}
-                        aria-expanded={picker === 'start'} data-selected-date={startDay} onClick={() => setPicker('start')}>
+                        aria-expanded={picker === 'start'} data-selected-date={startDay} onClick={openDatePicker(() => setPicker('start'))}>
                         <time id={reviewId + '-start'} dateTime={startDay}>{dateLabel(startDay)}</time> <ShiftChevron direction="down" />
                       </button>
                       <ClockField label="ساعت ورود" value={startTime} onChange={time => {
@@ -249,7 +249,7 @@ export function AttendanceForms({
                             }}>{choice === 'same' ? 'همان روز' : 'روز بعد'}</button>)}
                         </div> : <button type="button" className={counter.cBtn} aria-label="انتخاب روز خروج" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-end'}
-                        aria-expanded={picker === 'end'} data-selected-date={endDay} onClick={() => setPicker('end')}>
+                        aria-expanded={picker === 'end'} data-selected-date={endDay} onClick={openDatePicker(() => setPicker('end'))}>
                         <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time> <ShiftChevron direction="down" />
                       </button>}
                       <ClockField label="ساعت خروج" value={endTime} onChange={time => {

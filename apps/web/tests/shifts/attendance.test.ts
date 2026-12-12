@@ -313,6 +313,30 @@ it('shows own shift parts and punch times at the Tehran day boundary, independen
   expect(report.people[0].daily[0].shifts.map(({ start, end }) => ({ start, end }))).toEqual([midday, night])
 })
 
+it('looks past midnight for the next own part, including the later part of a split shift', async () => {
+  const owner = await member(['staff'])
+  const coworker = await member()
+  const today = '2025-03-21'
+  const tomorrow = '2025-03-22'
+  const overnight = { start: today + 'T22:00', end: tomorrow + 'T02:00' }
+  const laterPart = { start: tomorrow + 'T03:00', end: tomorrow + 'T04:00' }
+  const shift = (person: Staff, segments: { start: string; end: string }[], cancelled = false) =>
+    db.create({ collection: 'staff-shifts', data: { person: person.id, revision: 1, cancelled, segments,
+      start: segments[0].start, end: segments.at(-1)!.end } })
+  const split = await shift(owner, [overnight, laterPart])
+  await shift(owner, [{ start: tomorrow + 'T05:00', end: tomorrow + 'T06:00' }])
+  await shift(owner, [{ start: tomorrow + 'T00:30', end: tomorrow + 'T01:00' }], true)
+  await shift(coworker, [{ start: tomorrow + 'T01:00', end: tomorrow + 'T02:00' }])
+  const clock = await clockDay(owner, today)
+  expect(clock.shifts).toEqual([{ ...overnight, shiftId: split.id }])
+  expect(clock.afterToday).toEqual({ ...laterPart, shiftId: split.id })
+  expect((await clockDay(owner, tomorrow)).afterToday).toBeNull()
+
+  const far = { start: '2025-07-19T11:45', end: '2025-07-19T14:00' }
+  const distantShift = await shift(owner, [far])
+  expect((await clockDay(owner, tomorrow)).afterToday).toEqual({ ...far, shiftId: distantShift.id })
+})
+
 it('points to the newest own pending receipt from before today and follows manager review', async () => {
   const owner = await member(['staff'])
   const other = await member()

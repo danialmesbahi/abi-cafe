@@ -5,19 +5,36 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import type { ReceiptPointer } from '@/modules/shifts/attendance/contract'
+import { overdue } from '@/modules/shifts/attendance/recordState'
 import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
 import { at, dayLabel, local, type Clock, type ClockDay } from './attendanceView'
 import { onePosition, positionMessage, positionPrerequisite } from './position'
-import { clock as timeLabel } from './timelineLogic'
+import { clock as timeLabel, offset } from './timelineLogic'
 import { AttendanceEntry } from './AttendanceEntry'
 import { attendanceReceiptHref } from './attendanceRoute'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
+import { ShiftChevron } from './ShiftChevron'
 import s from './attendance.module.css'
 
 type PunchFeedback = { message: string; followUp?: { receipt: ReceiptPointer; label: string } }
 type PunchError = { message: string; issue?: 'cashier-code' }
+
+function UpcomingShift({ part, today, personId }: { part: ClockDay['shifts'][number]; today: string; personId: number }) {
+  const day = part.start.slice(0, 10)
+  const endDay = part.end.slice(0, 10)
+  const href = shiftWorkspaceHref(new URLSearchParams({
+    day, person: String(personId), focusMinute: String(offset(day, part.start)),
+  }))
+  return <Link className={s.upcomingShift} href={href}>
+    <span><strong>شیفت بعدی</strong>{day !== today && <small>{dayLabel(day)}</small>}</span>
+    <span><b>{timeLabel(part.start)} تا {timeLabel(part.end)}</b>
+      {day !== endDay && <small>{day === today ? 'پایان فردا، ' : 'پایان '}{dayLabel(endDay)}</small>}
+    </span>
+    <ShiftChevron direction="next" />
+  </Link>
+}
 
 export function AttendanceClock({
   clock: initialClock, schedule, name, today, serverTime,
@@ -38,6 +55,7 @@ export function AttendanceClock({
       : initialClock
   const [restart, setRestart] = useState(false)
   const [stage, setStage] = useState<'location' | 'saving' | null>(null)
+  const [saveTakingLong, setSaveTakingLong] = useState(false)
   const lock = useRef(false)
   const [feedback, setFeedback] = useState<PunchFeedback | null>(null)
   const feedbackLink = useRef<HTMLAnchorElement>(null)
@@ -45,6 +63,7 @@ export function AttendanceClock({
   const codeInput = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<PunchError | null>(null)
   const [missingLocation, setMissingLocation] = useState<ReturnType<typeof positionPrerequisite>>()
+  const [estimatedClock, setEstimatedClock] = useState<{ source: string; time: number }>()
   const hintId = useId()
   const errorId = useId()
   const busy = stage !== null
@@ -52,10 +71,18 @@ export function AttendanceClock({
   useEffect(() => setMissingLocation(positionPrerequisite()), [])
 
   useEffect(() => {
+    if (stage !== 'saving') return
+    const timer = window.setTimeout(() => setSaveTakingLong(true), 8000)
+    return () => window.clearTimeout(timer)
+  }, [stage])
+
+  useEffect(() => {
     const baseline = performance.now()
+    const initialTime = Date.parse(serverTime)
     const timer = window.setInterval(() => {
-      const time = local(new Date(Date.parse(serverTime) + performance.now() - baseline).toISOString())
-      if (!time.startsWith(today)) router.refresh()
+      const time = initialTime + performance.now() - baseline
+      if (!local(new Date(time).toISOString()).startsWith(today)) router.refresh()
+      else setEstimatedClock({ source: serverTime, time })
     }, 15000)
     const refresh = () => {
       if (document.visibilityState === 'visible') router.refresh()
@@ -75,7 +102,12 @@ export function AttendanceClock({
     if (!busy && error?.issue === 'cashier-code') codeInput.current?.focus({ preventScroll: true })
   }, [busy, error])
 
-  const { shifts, receipts, priorPending } = schedule
+  const { shifts, afterToday, receipts, priorPending } = schedule
+  const asOf = estimatedClock?.source === serverTime ? estimatedClock.time : Date.parse(serverTime)
+  const now = local(new Date(asOf).toISOString())
+  const needsCheckoutReview = !!clock.open && overdue(clock.open, asOf)
+  const upcomingToday = shifts.find(part => part.start > now)
+  const calendarHref = shiftWorkspaceHref(new URLSearchParams({ day: today, person: String(clock.meId) }))
   const receiptHref = (row: ReceiptPointer) => attendanceReceiptHref(currentQuery, row, today, { manager: clock.canManage })
   const kind = restart ? 'restart' : clock.open ? 'out' : 'in'
   const command = kind === 'restart' ? 'ثبت ورود تازه' : clock.open ? 'ثبت خروج' : 'ثبت ورود'
@@ -93,6 +125,7 @@ export function AttendanceClock({
     const previous = kind === 'restart' ? clock.open : null
     lock.current = true
     setStage('location')
+    setSaveTakingLong(false)
     setError(null)
     setFeedback(null)
     let saved = false
@@ -132,11 +165,11 @@ export function AttendanceClock({
       setError({ message: 'پاسخ ثبت نرسید. پیش از تلاش دوباره آخرین رسیدت را ببین.' })
     } finally {
       try {
-        if (sent) {
+        if (sent && !saved) {
           const fresh = await readClockAction()
           if (fresh.ok) {
             setObserved(fresh.data)
-            if (!saved && (fresh.data.expected?.id !== expected?.id || fresh.data.expected?.revision !== expected?.revision)) {
+            if (fresh.data.expected?.id !== expected?.id || fresh.data.expected?.revision !== expected?.revision) {
               setRestart(false)
               setCode('')
               setError({ message: 'وضعیت حضورت تغییر کرده. آخرین رسیدت را ببین.' })
@@ -157,7 +190,9 @@ export function AttendanceClock({
     }
   }
 
-  const helper = stage === 'location' ? 'اگر گوشی اجازه دسترسی به مکان خواست، تأیید کن.'
+  const slowSave = stage === 'saving' && saveTakingLong
+  const helper = slowSave ? 'بررسی وضعیت ثبت طول کشید. پیش از تلاش دوباره، آخرین رسیدت را بررسی کن.'
+    : stage === 'location' ? 'اگر گوشی اجازه دسترسی به مکان خواست، تأیید کن.'
     : stage === 'saving' ? 'چند لحظه صبر کن تا ساعت ثبت شود.'
       : 'اگر اعتبار کد رو به پایان است، منتظر کد تازه بمان. هنگام ثبت، گوشی موقعیتت را در کافه بررسی می‌کند.'
   const codeForm = <form className={s.punchForm} aria-label="ثبت با کد صندوق" onSubmit={event => {
@@ -179,18 +214,21 @@ export function AttendanceClock({
     <button type="submit" className={c.cBtn} data-solid data-tone="cream" disabled={busy || code.length !== 6}>
       {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : command}
     </button>
+    {slowSave && <button type="button" className={s.clockLink} onClick={() => window.location.reload()}>
+      بازخوانی و بررسی رسید
+    </button>}
   </form>
 
   return <div className={s.clockRoom}>
     <section className={s.punchCard} aria-labelledby="clock-task">
       <header className={s.punchHeader}>
         <div className={s.clockMeta}><span>{name}</span><span>{dayLabel(today)}</span></div>
-        {(clock.open || (clock.configured && !clock.readOnly)) && <div className={s.presence} data-working={!!clock.open && !clock.overdue}>
-          {clock.overdue ? 'خروج ثبت نشده' : clock.open ? 'در حال کار' : 'نوبت فعالی نداری'}
+        {(clock.open || (clock.configured && !clock.readOnly)) && <div className={s.presence} data-working={!!clock.open && !needsCheckoutReview}>
+          {needsCheckoutReview ? 'خروج ثبت نشده' : clock.open ? 'در حال کار' : 'نوبت فعالی نداری'}
         </div>}
         <h2 id="clock-task">{clock.readOnly ? 'ثبت حضور فعلاً بسته است' : !clock.configured
           ? 'ثبت حضور هنوز فعال نیست' : missingLocation ? 'برای ثبت حضور، مکان‌یابی لازم است'
-            : clock.overdue ? 'خروج نوبت قبلی را مشخص کن' : clock.open ? 'پایان کار؟ خروجت را ثبت کن' : 'شروع کار؟ ورودت را ثبت کن'}</h2>
+            : needsCheckoutReview ? 'خروج نوبت قبلی را مشخص کن' : clock.open ? 'پایان کار؟ خروجت را ثبت کن' : 'شروع کار؟ ورودت را ثبت کن'}</h2>
         {clock.open && <p>ساعت ورود • {at(clock.open.start)}</p>}
       </header>
 
@@ -211,7 +249,7 @@ export function AttendanceClock({
           <p>{positionMessage[missingLocation]}</p>
           <small>بعد از باز کردن صفحه در مرورگر، کد همان لحظه را از صندوق بگیر.</small>
         </div> : <>
-          {clock.overdue && <p className={s.warn}>از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.</p>}
+          {needsCheckoutReview && <p className={s.warn}>از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.</p>}
           {!restart && codeForm}
           {clock.canRestart && <button type="button" className={s.clockLink} disabled={busy}
             onClick={() => changeMode(true)}>خروج قبلی را فراموش کردی؟</button>}
@@ -227,10 +265,13 @@ export function AttendanceClock({
       </section>}
       <section className={s.clockLog} aria-labelledby="clock-schedule">
         <h2 id="clock-schedule">برنامه امروز</h2>
-        {!shifts.length ? <p>شیفتی برای امروز ثبت نشده.</p> : <ul className={s.clockShifts} role="list">
+        {!shifts.length ? <p>{afterToday ? 'شیفتی برای امروز ثبت نشده.' : 'شیفتی از امروز به بعد ثبت نشده.'}</p> : <ul className={s.clockShifts} role="list">
           {shifts.map(part => {
             const carriedIn = part.start.slice(0, 10) < today
             const endsTomorrow = part.end.slice(0, 10) > today
+            if (part === upcomingToday) return <li key={part.shiftId + '/' + part.start}>
+              <UpcomingShift part={part} today={today} personId={clock.meId} />
+            </li>
             return <li key={part.shiftId + '/' + part.start}>
               <span>{timeLabel(carriedIn ? today + 'T00:00' : part.start)} تا {timeLabel(part.end)}</span>
               {carriedIn && <small>ادامه از دیروز</small>}
@@ -238,11 +279,14 @@ export function AttendanceClock({
             </li>
           })}
         </ul>}
+        {!upcomingToday && (afterToday
+          ? <UpcomingShift part={afterToday} today={today} personId={clock.meId} />
+          : <p>{shifts.length > 0 && 'شیفت بعدی هنوز در برنامه نیست. '}<Link className={s.clockLink} href={calendarHref}>دیدن تقویم</Link></p>)}
       </section>
       <section className={s.clockLog} aria-labelledby="clock-receipts">
         <header><h2 id="clock-receipts">رسیدهای امروز</h2><Link className={s.clockLink} href={reportHref}>کارکرد این ماه</Link></header>
         {!receipts.length ? <p>هنوز ورود یا خروجی برای امروز ثبت نشده.</p> : receipts.map(row =>
-          <AttendanceEntry key={row.id} row={row} asOf={Date.parse(serverTime)} />)}
+          <AttendanceEntry key={row.id} row={row} asOf={asOf} />)}
       </section>
     </div>
 

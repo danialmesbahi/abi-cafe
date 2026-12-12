@@ -7,6 +7,7 @@ import { SHIFT_REASON_MAX, type AbsenceInput, type Revision, type ShiftInput, ty
 import { absenceImpact } from './absenceImpact'
 import { absenceRemainder } from './access'
 import { issueAbsenceUndo } from './absenceSeriesUndo'
+import { ownShiftOverlap } from './requestReview'
 import { checkedSpan, overlaps, shiftSegments, tehranMinute } from './time'
 import { absenceView, checkedId, checkRevision, current, inAbsenceSeriesMutation, inSchedule, inWindow, liveShifts, type ScheduleStore } from './store'
 
@@ -166,7 +167,8 @@ export async function restoreShift(staff: Staff, ref: Revision): Promise<ShiftRe
 
 async function ownFutureAbsence(staff: Staff, ref: Revision | undefined, input?: AbsenceInput): Promise<ShiftResult> {
   if (ref !== undefined) checkRevision(ref)
-  return inSchedule(staff, false, { personId: staff.id }, async ({ payload, options }) => {
+  return inSchedule(staff, false, { personId: staff.id }, async store => {
+    const { payload, options } = store
     const now = tehranMinute(new Date())
     let old: StaffAbsence | undefined
     if (ref) {
@@ -199,20 +201,21 @@ async function ownFutureAbsence(staff: Staff, ref: Revision | undefined, input?:
     if (ref) clauses.push({ id: { not_equals: ref.id } })
     const existing = await payload.count({ ...options, collection: 'staff-absences', where: { and: clauses } })
     if (existing.totalDocs) throw Error('این بازه با عدم حضور دیگری که ثبت کرده‌ای تداخل دارد.')
+    const absenceHasConflict = (await ownShiftOverlap(store, span)).length > 0
     // Reporting unavailability after a shift was planned keeps both visible for a human decision.
     if (old?.series) {
       const edited = old.start !== span.start || old.end !== span.end || old.reason !== data.reason
       await inAbsenceSeriesMutation(options, () => payload.update({ ...options, collection: 'staff-absences', id: old.id,
         data: { ...data, seriesException: old.seriesException || edited },
       }))
-      return { ok: true, id: old.id, absenceUndo: undo(old.series, old, false) }
+      return { ok: true, id: old.id, absenceUndo: undo(old.series, old, false), absenceHasConflict }
     }
     const saved = ref
       ? await payload.update({ ...options, collection: 'staff-absences', id: ref.id, data })
       : await payload.create({ ...options, collection: 'staff-absences',
         data: { ...data, rejected: false, cancelled: false, seriesException: false },
       })
-    return { ok: true, id: saved.id }
+    return { ok: true, id: saved.id, absenceHasConflict }
   })
 }
 

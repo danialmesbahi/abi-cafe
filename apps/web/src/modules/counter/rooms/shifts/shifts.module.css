@@ -88,6 +88,9 @@
 .shiftSheet .clockControl small { color:var(--red-lit); font-size:.75rem; }
 .clockControl input::placeholder { color:var(--c-label); font-weight:400; }
 .members { grid-template-columns:minmax(0,1fr); }
+.members > .assigneeChange { color:var(--cream); font-weight:700; }
+.timeHead > .assigneeFree { color:var(--ok-lit); }
+.members > p:is([data-assignee-state='busy'],[data-assignee-state='away']) { color:var(--lit-saffron); }
 .memberHead,.memberList { display:grid; gap:.35rem; }
 .editor .memberList label {
   display:grid;

@@ -124,6 +124,7 @@ label.proposal { cursor: pointer; }
   border-inline-start: 2px solid transparent;
   font-size: .86rem;
 }
+.coverageBand:focus { outline: 2px solid var(--lit-sky); outline-offset: -2px; }
 .coverageBand[data-coverage='missing'] { border-inline-start-color: var(--lit-saffron); }
 .coverageBand[data-coverage='missing'] strong { color: var(--lit-saffron); }
 .coverageBand[data-coverage='suggested'] strong { color: var(--lit-sky); }
@@ -201,6 +202,7 @@ label.proposal { cursor: pointer; }
 .coverageReceipt button { min-block-size: 44px; }
 
 .requestFilters { display: grid; gap: .35rem; }
+.requestLoading { margin: 0; line-height: 1.7; }
 .requestTabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .requestScope { display: flex; flex-wrap: wrap; gap: .35rem; }
 .requestScope button { color: var(--c-label); font-size: .83rem; }
@@ -226,6 +228,7 @@ label.proposal { cursor: pointer; }
   background: var(--c-item);
 }
 .request h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.request h3[data-request-start]:focus-visible { outline: 2px solid var(--lit-sky); outline-offset: 3px; border-radius: 4px; }
 .requestDecision { display: grid; gap: .25rem; }
 .requestDecision time { white-space: nowrap; }
 @media (max-width: 460px) {

@@ -11,7 +11,7 @@ import { ClockField } from './ClockField'
 import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan } from './timelineLogic'
-import { WeekDatePicker } from './WeekDatePicker'
+import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import f from './scheduleForms.module.css'
 import s from './absenceSeries.module.css'
 
@@ -123,7 +123,7 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
             </div>}
             <div className={f.field}>روز پایان بازه مبنا
               <button type="button" className={c.cBtn} aria-label="انتخاب روز پایان جدید" aria-haspopup="dialog" aria-expanded={picker}
-                aria-describedby={form + '-end'} data-selected-date={last} onClick={() => setPicker(true)}>
+                aria-describedby={form + '-end'} data-selected-date={last} onClick={openDatePicker(() => setPicker(true))}>
                 <time id={form + '-end'} dateTime={last}>{dateLabel(last)}</time> <ShiftChevron direction="down" />
               </button>
             </div>

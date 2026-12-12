@@ -1,7 +1,7 @@
 import 'server-only'
 import { sql } from '@payloadcms/db-postgres'
 import type { Staff } from '@/modules/counter/session'
-import { coveragePlan, type Assignment, type CoverageBand, type Need } from './coverage'
+import { coveragePlan, coverageRoleKey, sameCoverageRule, type Assignment, type CoverageBand, type Need } from './coverage'
 import { boardFromStore, checkedId, inSchedule } from './store'
 import { periodDays, tehranMinute, shiftSegments, validMinute } from './time'
 import type { ShiftPeriod } from './contract'
@@ -16,12 +16,12 @@ export function changeNeed(staff: Staff, need: CoverageNeedChange) {
     // Keep the same person-before-coverage lock order as accepting a plan.
     await tx.execute(sql`LOCK TABLE shift_coverage IN SHARE ROW EXCLUSIVE MODE`)
     if (!need || typeof need !== 'object') throw Error('نیاز نیروی این بازه را دوباره بررسی کن.')
-    let id: number | undefined
+    let original: Need | undefined
     if ('original' in need) {
-      const original = need.original
+      original = need.original
       const stale = 'این نیاز از زمان نمایش تغییر کرده است. فهرست تازه را بررسی کن.'
       if (!original) throw Error(stale)
-      id = checkedId(original.id)
+      const id = checkedId(original.id)
       const current = (await payload.find({ ...options, collection: 'shift-coverage', where: { id: { equals: id } }, limit: 1 })).docs[0]
       if (!current || current.role !== original.role || current.from !== original.from ||
           current.until !== original.until || current.weekdays !== original.weekdays || current.count !== original.count)
@@ -35,18 +35,22 @@ export function changeNeed(staff: Staff, need: CoverageNeedChange) {
     const fields = 'fields' in need ? need.fields : need
     const role = typeof fields?.role === 'string' ? fields.role.trim() : ''
     const time = /^(?:[01]\d|2[0-3]):[0-5]\d$/
-    if (!role || role.length > 60 || !time.test(fields.from) || !time.test(fields.until) || fields.from === fields.until ||
+    if (!coverageRoleKey(role) || role.length > 60 || typeof fields.from !== 'string' || typeof fields.until !== 'string' ||
+        !time.test(fields.from) || !time.test(fields.until) || fields.from === fields.until ||
         !Number.isInteger(fields.weekdays) || fields.weekdays < 1 || fields.weekdays > 127 ||
         !Number.isInteger(fields.count) || fields.count < 1 || fields.count > 99) throw Error('نقش، روزها، تعداد و ساعت بازه را بررسی کن.')
     const { from, until, weekdays, count } = fields
     const signature = JSON.stringify([role, from, until, weekdays])
-    const existing = (await payload.find({ ...options, collection: 'shift-coverage', where: { signature: { equals: signature } }, limit: 1 })).docs[0]
     const data = { role, from, until, count, weekdays, signature }
-    if (id !== undefined) {
-      if (existing && existing.id !== id)
-        throw Error('نیاز دیگری با همین نقش، روزها و ساعت ثبت شده است.')
-      await payload.update({ ...options, collection: 'shift-coverage', id, data })
-    } else if (existing) await payload.update({ ...options, collection: 'shift-coverage', id: existing.id, data })
+    // A count edit leaves the identity of a legacy duplicate intact. Adding or
+    // moving a rule never overwrites an existing rule with the same meaning.
+    if (!original || original.role !== role || !sameCoverageRule(original, data)) {
+      const { docs } = await payload.find({ ...options, collection: 'shift-coverage', pagination: false,
+        where: { and: [{ from: { equals: from } }, { until: { equals: until } }, { weekdays: { equals: weekdays } }] } })
+      if (docs.some(row => row.id !== original?.id && sameCoverageRule(row, data)))
+        throw Error('نیاز دیگری با همین عنوان کاری، روزها و ساعت ثبت شده است. نیاز ثبت‌شده را ویرایش کن.')
+    }
+    if (original) await payload.update({ ...options, collection: 'shift-coverage', id: original.id, data })
     else await payload.create({ ...options, collection: 'shift-coverage', data })
   })
 }

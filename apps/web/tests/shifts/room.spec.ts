@@ -4,6 +4,7 @@ import { toFaDigits } from '../../src/lib/persian'
 import { tehranDate, tehranDayLine } from '../../src/lib/tehran'
 import { dateLabel } from '../../src/modules/counter/rooms/shifts/timelineLogic'
 import { moveDay, periodDays } from '../../src/modules/shifts/time'
+import { requireShiftTestDatabase } from './environment'
 
 // Reserve whole weeks per project and suite so repeated runs never inherit older requests.
 function caseDay(project: string, days: number) {
@@ -14,6 +15,7 @@ function caseDay(project: string, days: number) {
 
 async function login(page: Page, username: string) {
   await page.goto('/counter/login')
+  await expect(page.getByRole('form', { name: 'پشت پیشخوان' })).toHaveAttribute('novalidate', '')
   await page.getByLabel('نام کاربری').fill(username)
   await page.getByLabel('رمز', { exact: true }).fill(process.env.ABI_SHIFT_TEST_PASSWORD!)
   await page.getByRole('button', { name: 'ورود', exact: true }).click()
@@ -99,7 +101,7 @@ async function chooseRange(row: Locator, start: number, end: number, cancel = fa
   }
 }
 
-test('real timetable, pointer input, precise edits and a fresh absence decision', async ({ page, browser, baseURL }, info) => {
+test('real timetable, pointer input, precise edits and a fresh absence decision', async ({ page, browser, browserName, baseURL }, info) => {
   const width = Number(info.project.name)
   const member = await browser.newPage({ baseURL, viewport: { width, height: 850 }, hasTouch: width < 700,
     isMobile: width < 700, timezoneId: 'Asia/Tehran', locale: 'fa-IR', reducedMotion: 'reduce', serviceWorkers: 'block' })
@@ -123,7 +125,8 @@ test('real timetable, pointer input, precise edits and a fresh absence decision'
     await selectMember(page)
     await expect(row).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    await chooseRange(row, 540, 660, true)
+    // Only Chromium exposes a touch-cancel gesture through Playwright's device session.
+    if (width >= 700 || browserName === 'chromium') await chooseRange(row, 540, 660, true)
     await expect(managerDraft).toHaveCount(0)
     await expect(shift).toHaveCount(0)
     await chooseRange(row, 540, 660)
@@ -256,8 +259,11 @@ test('keyboard cancellation, undo against a new conflict and stale editor retent
     await deletion.getByRole('button', { name: 'نگه داشتن شیفت' }).click()
     await expect(bar).toHaveCount(1)
     await dialog.getByRole('button', { name: 'حذف کل شیفت' }).click()
+    await page.clock.install()
     await deletion.getByRole('button', { name: 'تأیید حذف شیفت' }).click()
     await expect(bar).toHaveCount(0)
+    await page.clock.fastForward(10_000)
+    await expect(page.getByRole('button', { name: 'برگردون' })).toBeVisible()
     await member.goto(route)
     await member.getByRole('button', { name: 'اعلام عدم حضور من', exact: true }).click()
     const mine = member.getByRole('dialog')
@@ -291,8 +297,8 @@ test('keyboard cancellation, undo against a new conflict and stale editor retent
   } finally { await member.close(); await other.close() }
 })
 
-test('split a part, copy across midnight, check the destination and scroll on the full-day chart', async ({ page }, info) => {
-  const day = caseDay(info.project.name, 5)
+test('split a part, copy across midnight, check the destination and scroll on the full-day chart', async ({ page, browserName }, info) => {
+  const day = caseDay(info.project.name, 5 + 210 * info.repeatEachIndex)
   const tomorrow = moveDay(day, 1)
   await login(page, 'shift-planner')
   await page.goto('/counter/shifts?day=' + day)
@@ -318,11 +324,12 @@ test('split a part, copy across midnight, check the destination and scroll on th
   await expect(labels.first()).toHaveAccessibleName(/۲۲:۳۲ تا ۲۳:۱۷/)
   await expect(labels.last()).toHaveAccessibleName(/۲۳:۴۸ تا ۲۴:۰۰/)
   await expect(page.locator('[data-day-total]')).toContainText('۵۷ دقیقه')
-  if (info.project.use.hasTouch) {
+  if (info.project.use.hasTouch && browserName === 'chromium') {
     // Sweep along the hours without opening a draft or moving a shift.
     const calendar = page.getByRole('region', { name: 'جدول ساعت‌های کاری' })
-    const { x, y } = await timeOnRow(row, 720)
-    const start = x(720)
+    const swipeMinute = info.repeatEachIndex % 2 === 0 ? 720 : 210
+    const { x, y } = await timeOnRow(row, swipeMinute)
+    const start = x(swipeMinute)
     const before = await calendar.evaluate(element => element.scrollLeft)
     const touch = await page.context().newCDPSession(page)
     try {
@@ -375,6 +382,40 @@ test('split a part, copy across midnight, check the destination and scroll on th
   await expect(page.locator('[data-day-total]')).toContainText('۲ ساعت و ۱۹ دقیقه')
 })
 
+test('jump to an hour from the pinned timeline header and return keyboard focus', async ({ page }, info) => {
+  await login(page, 'shift-planner')
+  const day = caseDay(info.project.name, 26)
+  await page.goto('/counter/shifts?day=' + day)
+  await expect(page.locator('[data-shift-room]')).toHaveAttribute('aria-busy', 'false')
+  const timeline = page.getByRole('region', { name: 'جدول ساعت‌های کاری' })
+  const jump = timeline.getByRole('button', { name: 'رفتن به ساعت', exact: true })
+  const scrolls = await timeline.evaluate(element => element.scrollWidth > element.clientWidth + 1)
+  if (!scrolls) {
+    await expect(jump).toBeHidden()
+    return
+  }
+
+  await expect(jump).toBeVisible()
+  expect((await jump.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await jump.press('Enter')
+  const picker = page.getByRole('dialog', { name: 'رفتن به ساعت' })
+  await expect(picker).toBeVisible()
+  await picker.getByRole('button', { name: 'رفتن به ۱۸:۰۰', exact: true }).press('Enter')
+  await expect(picker).toBeHidden()
+  await expect(jump).toBeFocused()
+  await expect.poll(() => timeline.evaluate(element => {
+    const axis = element.querySelector('[data-hour="18"]')?.getBoundingClientRect()
+    const corner = element.querySelector('button[aria-haspopup="dialog"]')?.getBoundingClientRect()
+    return !!axis && !!corner && axis.left >= element.getBoundingClientRect().left - 1 && axis.right <= corner.left + 1
+  })).toBe(true)
+
+  await jump.press('Enter')
+  await picker.getByRole('button', { name: 'رفتن به ۰۰:۰۰', exact: true }).press('Enter')
+  await expect(picker).toBeHidden()
+  await expect.poll(() => timeline.evaluate(element => element.scrollLeft)).toBe(0)
+  await expect(jump).toBeFocused()
+})
+
 test('bar actions follow visible time and close when the bar scrolls out of view', async ({ page }) => {
   await login(page, 'shift-planner')
   const first = periodDays(tehranDate(new Date(process.env.ABI_SHIFT_EPOCH!)), 'week')[0]
@@ -392,11 +433,14 @@ test('bar actions follow visible time and close when the bar scrolls out of view
   await page.keyboard.press('Enter')
   await expect(edit).toBeFocused()
   expect(await timeline.evaluate(element => element.scrollLeft)).toBe(initialScroll)
-  // The action can scroll within its own card without revealing it through the timetable.
+  // Revealing a command should not scroll the timetable or its clipped outer card.
   expect(await panel.evaluate(element => element.closest('[data-timeline-scroll]') === null)).toBe(true)
-  const scrollBefore = await timeline.evaluate(element => element.scrollLeft)
+  const calendarScroll = () => timeline.evaluate(element => [
+    element.scrollLeft, element.parentElement?.scrollLeft, element.parentElement?.scrollTop,
+  ])
+  const scrollBefore = await calendarScroll()
   await edit.evaluate(element => element.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
-  expect(await timeline.evaluate(element => element.scrollLeft)).toBe(scrollBefore)
+  expect(await calendarScroll()).toEqual(scrollBefore)
 
   await timeline.evaluate(element => { element.scrollLeft -= 24 })
   await page.setViewportSize({ width: 365, height: 770 })
@@ -412,6 +456,14 @@ test('bar actions follow visible time and close when the bar scrolls out of view
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
   await expect(bar).toBeFocused()
+  if (test.info().project.use.hasTouch) {
+    const { x, y } = await timeOnRow(row, 540)
+    await page.touchscreen.tap(x(540), y)
+    await expect(panel).toBeVisible()
+    await expect(edit).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+  }
   const horizontalBounds = () => bar.evaluate(element => {
     const frame = element.closest<HTMLElement>('[data-timeline-scroll]')!
     const nameColumn = element.parentElement!.previousElementSibling!.getBoundingClientRect()
@@ -539,6 +591,304 @@ test('an ordinary member enters through their profile and sees only their own ca
   await expect(page.getByRole('region',{name:'تقویم روزانه'})).toBeVisible()
   await expect(page.getByRole('region',{name:'تقویم روزانه'})).not.toContainText('برنامه‌ریز آزمایشی')
   await expect(page.getByRole('button',{name:'افزودن شیفت'})).toHaveCount(0)
+})
+
+test('a slow date change prevents opening the previous day and preserves the calendar history', async ({ page }, info) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const shiftIds: number[] = []
+  const friday = caseDay(info.project.name, 6516)
+  const saturday = moveDay(friday, 1)
+  const network = { pending: false, release: () => {} }
+  const response = new Promise<void>(resolve => { network.release = resolve })
+  try {
+    for (const [day, start, end] of [[friday, '08:15', '10:00'], [saturday, '16:30', '17:45']]) {
+      const { rows: [{ id }] } = await db.query<{ id: number }>(
+        `INSERT INTO staff_shifts (person_id, start, "end", cancelled)
+         SELECT id, $1, $2, false FROM users WHERE username = 'shift-member' RETURNING id`,
+        [day + 'T' + start, day + 'T' + end],
+      )
+      shiftIds.push(id)
+      await db.query('INSERT INTO staff_shifts_segments (_order, _parent_id, id, start, "end") VALUES (1, $1, $2, $3, $4)',
+        [id, 'date-change-' + id, day + 'T' + start, day + 'T' + end])
+    }
+    await login(page, 'shift-keeper')
+    await page.route(url => url.pathname === '/counter/shifts' && url.searchParams.get('day') === saturday, async route => {
+      network.pending = true
+      await response
+      await route.continue()
+    })
+    await page.goto('/counter/shifts?day=' + friday)
+    await expect(page.locator('[data-shift-room]')).toHaveAttribute('aria-busy', 'false')
+    const date = page.getByRole('button', { name: 'انتخاب تاریخ', exact: true })
+    const schedule = page.getByRole('button', { name: /بازه‌های همکار آزمایشی/ })
+    const taskLink = page.getByRole('link', { name: 'فرستادن کار برای شیفت‌ها', exact: true })
+    await expect(date).toHaveAttribute('data-selected-date', friday)
+    await expect(taskLink).toHaveAttribute('href', '/counter/tasks?shiftDay=' + friday)
+    await schedule.scrollIntoViewIfNeeded()
+    const rowButton = await schedule.elementHandle()
+
+    await page.getByRole('link', { name: 'روز بعد', exact: true }).press('Enter')
+    await expect.poll(() => network.pending).toBe(true)
+    const loading = page.getByRole('status').filter({ hasText: 'در حال باز کردن برنامه ' + dateLabel(saturday) })
+    await expect(loading).toBeVisible()
+    expect(await loading.evaluate(element => element.closest('[aria-busy="true"], [inert]') === null)).toBe(true)
+    await expect(taskLink).toHaveAttribute('inert', '')
+    expect(await rowButton!.evaluate(button => button.closest('[inert]') !== null)).toBe(true)
+    await expect(page.getByRole('button', { name: 'افزودن شیفت', exact: true })).toBeDisabled()
+    await rowButton!.scrollIntoViewIfNeeded()
+    const box = (await rowButton!.boundingBox())!
+    if (info.project.use.hasTouch) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+    else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    expect(await rowButton!.evaluate(button => {
+      button.focus()
+      return document.activeElement === button
+    })).toBe(false)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    network.release()
+    await expect(loading).toBeHidden()
+    await expect(date).toHaveAttribute('data-selected-date', saturday)
+    await expect(date).toBeFocused()
+    await expect(taskLink).toHaveAttribute('href', '/counter/tasks?shiftDay=' + saturday)
+    await schedule.click()
+    const list = page.getByRole('dialog', { name: new RegExp(dateLabel(saturday)) })
+    await expect(list).toContainText('۱۶:۳۰ تا ۱۷:۴۵')
+    await expect(list).not.toContainText('۰۸:۱۵')
+    await page.keyboard.press('Escape')
+    await page.goBack()
+    await expect(date).toHaveAttribute('data-selected-date', friday)
+    await expect(taskLink).toHaveAttribute('href', '/counter/tasks?shiftDay=' + friday)
+    await page.goForward()
+    await expect(date).toHaveAttribute('data-selected-date', saturday)
+    await expect(taskLink).toHaveAttribute('href', '/counter/tasks?shiftDay=' + saturday)
+  } finally {
+    network.release()
+    try { await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds]) }
+    finally { await db.end() }
+  }
+})
+
+test('a date picked from the loaded week updates the daily task report and returns keyboard focus', async ({ page }) => {
+  const previousWeek = periodDays(moveDay(tehranDate(), -14), 'week')
+  const first = previousWeek[0]
+  const chosen = previousWeek[2]
+  await login(page, 'shift-keeper')
+  await page.goto('/counter/shifts?day=' + first)
+  await expect(page.locator('[data-shift-room]')).toHaveAttribute('aria-busy', 'false')
+  const date = page.getByRole('button', { name: 'انتخاب تاریخ', exact: true })
+  const report = page.getByRole('link', { name: 'گزارش کارهای این روز', exact: true })
+  await expect(report).toHaveAttribute('href', '/counter/tasks?day=' + first)
+  await date.press('Enter')
+  const choices = page.getByRole('dialog', { name: 'انتخاب تاریخ', exact: true })
+  await expect(choices).toBeVisible()
+  const target = choices.locator('[data-date="' + chosen + '"]')
+  if (!await target.count()) await choices.getByRole('button', { name: 'ماه بعد' }).click()
+  await target.press('Enter')
+  await expect(choices).toBeHidden()
+  await expect(date).toHaveAttribute('data-selected-date', chosen)
+  await expect(date).toBeFocused()
+  await expect(report).toHaveAttribute('href', '/counter/tasks?day=' + chosen)
+  await report.press('Enter')
+  await expect(page).toHaveURL('/counter/tasks?day=' + chosen)
+  await page.goBack()
+  await expect(date).toHaveAttribute('data-selected-date', chosen)
+  await expect(report).toHaveAttribute('href', '/counter/tasks?day=' + chosen)
+})
+
+test('personal agenda opens a future overnight shift beyond the current calendar week', async ({ page }) => {
+  requireShiftTestDatabase()
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const shiftIds: number[] = [], absenceIds: number[] = []
+  const today = tehranDate()
+  const target = moveDay(today, 9)
+  const nextDay = moveDay(target, 1)
+
+  async function seedShift(person: number, start: string, end: string, cancelled = false) {
+    const { rows: [{ id }] } = await db.query<{ id: number }>(
+      'INSERT INTO staff_shifts (person_id, start, "end", cancelled) VALUES ($1, $2, $3, $4) RETURNING id',
+      [person, start, end, cancelled],
+    )
+    shiftIds.push(id)
+    await db.query('INSERT INTO staff_shifts_segments (_order, _parent_id, id, start, "end") VALUES (1, $1, $2, $3, $4)',
+      [id, 'personal-agenda-' + id, start, end])
+  }
+
+  async function seedAbsence(person: number, start: string, end: string, reason: string, rejected = false) {
+    const { rows: [{ id }] } = await db.query<{ id: number }>(
+      'INSERT INTO staff_absences (person_id, start, "end", reason, rejected) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      [person, start, end, reason, rejected],
+    )
+    absenceIds.push(id)
+  }
+
+  try {
+    const { rows } = await db.query<{ id: number; username: string }>(
+      'SELECT id, username FROM users WHERE username IN ($1, $2)', ['shift-register', 'shift-member'],
+    )
+    const self = rows.find(person => person.username === 'shift-register')!.id
+    const coworker = rows.find(person => person.username === 'shift-member')!.id
+    await seedShift(self, target + 'T18:45', nextDay + 'T06:15')
+    await seedShift(coworker, target + 'T13:41', target + 'T14:05')
+    await seedShift(self, target + 'T08:07', target + 'T09:05', true)
+    await seedShift(self, moveDay(today, 14) + 'T12:37', moveDay(today, 14) + 'T13:01')
+    await seedAbsence(self, moveDay(today, 5) + 'T00:00', moveDay(today, 7) + 'T00:00', 'مرخصی دو روزه')
+    await seedAbsence(self, target + 'T10:00', target + 'T10:30', 'عدم حضور ردشده', true)
+
+    await login(page, 'shift-register')
+    await page.goto('/counter/shifts?day=' + today + '&person=' + coworker)
+    await page.getByRole('button', { name: 'برنامه من', exact: true }).click()
+    const agenda = page.getByRole('dialog', { name: 'برنامه من', exact: true })
+    await expect(agenda.getByRole('button', { name: 'این روز' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(agenda.getByText(dateLabel(today), { exact: true })).toBeVisible()
+    await agenda.getByRole('button', { name: 'پیش رو' }).click()
+    await expect(agenda.getByText('مرخصی دو روزه', { exact: true })).toHaveCount(1)
+    const overnight = agenda.getByRole('link', { name: /۱۸:۴۵ تا ۰۶:۱۵/ })
+    await expect(overnight).toHaveCount(1)
+    await expect(overnight).toContainText(dateLabel(nextDay))
+    await expect(overnight).toHaveAttribute('href', '/counter/shifts?day=' + target + '&focusMinute=1125')
+    await expect(agenda).not.toContainText('۱۳:۴۱')
+    await expect(agenda).not.toContainText('۰۸:۰۷')
+    await expect(agenda).not.toContainText('۱۲:۳۷')
+    await expect(agenda).not.toContainText('عدم حضور ردشده')
+    await overnight.click()
+    await expect(agenda).toBeHidden()
+    await expect(page.getByRole('button', { name: 'انتخاب تاریخ' })).toHaveAttribute('data-selected-date', target)
+    await expect(page.getByRole('region', { name: 'تقویم روزانه' })).toContainText('۱۸:۴۵ تا ۲۴:۰۰')
+    await page.getByRole('button', { name: 'برنامه من', exact: true }).click()
+    const start = agenda.getByRole('button', { name: /۱۸:۴۵ تا ۲۴:۰۰/ })
+    await expect(start).toContainText('ادامه تا ' + dateLabel(nextDay))
+    await page.keyboard.press('Escape')
+    await page.getByRole('link', { name: 'روز بعد', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'انتخاب تاریخ' })).toHaveAttribute('data-selected-date', nextDay)
+    await page.getByRole('button', { name: /بازه‌های صندوق آزمایشی/ }).click()
+    const continuation = agenda.getByRole('button', { name: /۰۰:۰۰ تا ۰۶:۱۵/ })
+    await expect(continuation).toContainText('ادامه از ' + dateLabel(target))
+    await continuation.click()
+    await expect(page.getByRole('dialog', { name: 'ساعت شیفت', exact: true })).toContainText('۱۸:۴۵ تا ۰۶:۱۵')
+  } finally {
+    if (shiftIds.length) await db.query('DELETE FROM staff_shifts WHERE id = ANY($1::int[])', [shiftIds])
+    if (absenceIds.length) await db.query('DELETE FROM staff_absences WHERE id = ANY($1::int[])', [absenceIds])
+    await db.end()
+  }
+})
+
+test('a day row makes touching short shifts and overlaps independently reachable', async ({ page, browserName }, info) => {
+  requireShiftTestDatabase()
+  const day = caseDay(info.project.name, 6370)
+  const nextDay = moveDay(day, 1)
+  const name = 'همکار آزمایشی'
+  const db = new Pool({ connectionString: process.env.DATABASE_URL })
+  const row = calendarRow(page, name)
+  const bars = calendarBars(row)
+  const exact = (label: string) => ({ name: label, exact: true })
+  const details = barDetails(page)
+  const activate = (control: Locator) => info.project.use.hasTouch ? control.tap() : control.click()
+  const opener = page.getByRole('button', exact('بازه‌های ' + name + '، ۵ بازه'))
+  const list = page.getByRole('dialog', { name: /بازه‌های همکار آزمایشی/ })
+  try {
+    const { rows } = await db.query<{ id: number; username: string }>(
+      'SELECT id, username FROM users WHERE username IN ($1, $2)', ['shift-member', 'shift-planner'],
+    )
+    const employee = rows.find(person => person.username === 'shift-member')!.id
+    const planner = rows.find(person => person.username === 'shift-planner')!.id
+    for (const [person, start, end] of [
+      [employee, day + 'T09:00', day + 'T09:05'], [employee, day + 'T09:05', day + 'T09:10'],
+      [employee, day + 'T10:00', day + 'T10:05'], [employee, day + 'T23:55', nextDay + 'T00:00'],
+      [planner, day + 'T11:27', day + 'T12:11'],
+    ] as const) {
+      const { rows: [shift] } = await db.query<{ id: number }>(
+        'INSERT INTO staff_shifts (person_id, start, "end") VALUES ($1, $2, $3) RETURNING id', [person, start, end],
+      )
+      await db.query('INSERT INTO staff_shifts_segments (_order, _parent_id, id, start, "end") VALUES (1, $1, $2, $3, $4)',
+        [shift.id, 'short-day-' + shift.id, start, end])
+    }
+    await db.query('INSERT INTO staff_absences (person_id, start, "end", reason) VALUES ($1, $2, $3, $4)',
+      [employee, day + 'T10:02', day + 'T10:07', 'قرار کوتاه'])
+
+    await login(page, 'shift-planner')
+    await page.goto('/counter/shifts?day=' + day)
+    await expect(opener).toBeVisible()
+    const target = (await opener.boundingBox())!
+    expect(target.width).toBeGreaterThanOrEqual(44)
+    expect(target.height).toBeGreaterThanOrEqual(44)
+    await activate(opener)
+    const items = list.getByRole('listitem')
+    await expect(items).toHaveCount(5)
+    await expect(list).not.toContainText('۱۱:۲۷')
+    await expect(items.nth(0)).toContainText('۰۹:۰۰ تا ۰۹:۰۵')
+    await expect(items.nth(1)).toContainText('۰۹:۰۵ تا ۰۹:۱۰')
+    await expect(items.nth(2)).toContainText('تداخل شیفت و عدم حضور')
+    await expect(items.nth(3)).toContainText('قرار کوتاه')
+    await expect(items.last()).toContainText('۲۳:۵۵ تا ۲۴:۰۰')
+    await expect(items.last()).not.toContainText('ادامه')
+    for (const item of await list.getByRole('listitem').all())
+      expect((await item.getByRole('button').boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await page.screenshot({ path: info.outputPath('short-shifts-list.png'), animations: 'disabled' })
+    await page.keyboard.press('Escape')
+    await expect(list).toBeHidden()
+    await expect(opener).toBeFocused()
+    await activate(opener)
+    await activate(items.nth(1).getByRole('button'))
+    const edit = page.getByRole('dialog', exact('ویرایش شیفت'))
+    await expect(edit.getByLabel('ساعت آغاز')).toHaveValue('۰۹:۰۵')
+    await expect(edit.getByLabel('ساعت پایان')).toHaveValue('۰۹:۱۰')
+    await edit.getByRole('button', exact('بستن')).click()
+    await expect(edit).toBeHidden()
+
+    await activate(opener)
+    await activate(items.nth(2).getByRole('button'))
+    await expect(edit.getByLabel('ساعت آغاز')).toHaveValue('۱۰:۰۰')
+    await expect(edit.getByText('قرار کوتاه', { exact: true })).toBeVisible()
+    await edit.getByRole('button', exact('بستن')).click()
+    await expect(edit).toBeHidden()
+
+    await timeOnRow(row, 545)
+    const rowWidth = (await row.boundingBox())!.width
+    const first = (await bars.nth(0).boundingBox())!
+    const second = (await bars.nth(1).boundingBox())!
+    expect(Math.abs(first.width - (rowWidth * 5 / 1440))).toBeLessThan(1)
+    expect(Math.abs(first.x - (second.x + second.width))).toBeLessThan(1)
+    for (const [index, exactTime] of ['۰۹:۰۰ تا ۰۹:۰۵', '۰۹:۰۵ تا ۰۹:۱۰'].entries()) {
+      await activate(bars.nth(index))
+      await expect(details).toContainText(exactTime)
+      await details.getByRole('button', exact('بستن جزئیات بازه')).click()
+      await expect(details).toBeHidden()
+    }
+    await chooseRange(row, 555, 555)
+    const add = page.getByRole('dialog', exact('افزودن شیفت'))
+    await expect(add.getByLabel('ساعت آغاز')).toHaveValue('۰۹:۱۵')
+    await add.getByRole('button', exact('بستن')).click()
+    await expect(add).toBeHidden()
+
+    if (info.project.use.hasTouch && browserName === 'chromium') {
+      const { y } = await timeOnRow(row, 545)
+      const bar = (await bars.nth(1).boundingBox())!
+      const x = bar.x + bar.width / 2
+      const grid = page.getByRole('region', exact('جدول ساعت‌های کاری'))
+      const before = await grid.evaluate(element => element.scrollLeft)
+      const touch = await page.context().newCDPSession(page)
+      try {
+        await touch.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ x, y }] })
+        await touch.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{ x:x - 44, y }] })
+        await touch.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] })
+        await expect.poll(() => grid.evaluate(element => element.scrollLeft)).not.toBe(before)
+        await expect(details).toHaveCount(0)
+        await expect(add).toHaveCount(0)
+      } finally { await touch.detach() }
+    }
+
+    await page.context().clearCookies()
+    await login(page, 'shift-member')
+    await page.goto('/counter/shifts?day=' + day + '&person=' + planner)
+    await expect(page.getByRole('button', { name:/بازه‌های برنامه‌ریز آزمایشی/ })).toHaveCount(0)
+    await activate(opener)
+    const own = page.getByRole('dialog', exact('برنامه من'))
+    await activate(own.getByRole('button', { name:/شیفت.*۰۹:۰۰ تا ۰۹:۰۵/ }))
+    const inspection = page.getByRole('dialog', exact('ساعت شیفت'))
+    await expect(inspection).toContainText('۰۹:۰۰ تا ۰۹:۰۵')
+    await expect(inspection.getByRole('button', exact('ثبت شیفت'))).toHaveCount(0)
+  } finally { await db.end() }
 })
 
 for (const [index, scope] of (['whole', 'one part', 'changed part'] as const).entries()) {
@@ -722,7 +1072,7 @@ test('the staff and manager can add time directly from the day header', async ({
   await expect(page).toHaveURL(new RegExp('day=' + day))
   await page.getByRole('button', { name: /تداخل‌های این روز/ }).click()
   const conflicts = page.getByRole('dialog', { name: /تداخل‌های این روز/ })
-  await conflicts.getByRole('button', { name: /همکار آزمایشی.*شیفت/ }).click()
+  await conflicts.getByRole('button', { name: /^همکار آزمایشی شیفت ۱۴:۰۰ تا ۱۸:۰۰/ }).click()
   await expect(shift.getByLabel('دلیل رد عدم حضور')).toBeVisible()
   await expect(shift).toContainText(conflictReason)
 
@@ -798,6 +1148,66 @@ test('select time on the calendar and confirm a moved shift', async ({page},info
   await dialog.getByRole('button',{name:'ثبت شیفت',exact:true}).click()
   await page.getByRole('link',{name:'دیدن روز مقصد'}).click()
   await expect(page.locator('[data-agenda-day="'+tomorrow+'"]').getByRole('button',{name:/۱۱:۰۰ تا ۱۳:۰۰.*شیفت/})).toBeVisible()
+})
+
+test('reassign an existing shift from its editor and undo with its original filter intact', async ({page}, info) => {
+  const day = caseDay(info.project.name, 5880)
+  const names = { original: 'همکار آزمایشی', busy: 'صندوق آزمایشی', replacement: 'همکار گردش شیفت' }
+  await login(page, 'shift-planner')
+  await page.goto('/counter/shifts?day=' + day)
+  const calendar = page.getByRole('region', { name: 'تقویم روزانه' })
+  const add = page.getByRole('dialog', { name: 'افزودن شیفت' })
+  await calendar.getByRole('button', { name: 'افزودن شیفت', exact: true }).click()
+  await add.getByRole('checkbox', { name: names.original, exact: true }).check()
+  await add.getByRole('checkbox', { name: names.busy, exact: true }).check()
+  await add.getByRole('button', { name: 'ثبت شیفت برای ۲ نفر' }).click()
+  await expect(add).toBeHidden()
+
+  await selectMember(page, names.original)
+  const originalRow = calendarRow(page, names.original)
+  const original = calendarBars(originalRow)
+  await expect(original).toHaveAccessibleName(/۰۸:۰۰ تا ۰۹:۰۰/)
+  if (info.project.use.hasTouch) {
+    const { x, y } = await timeOnRow(originalRow, 510)
+    await page.touchscreen.tap(x(510), y)
+    await barDetails(page).getByRole('button', { name: 'ویرایش شیفت', exact: true }).tap()
+  } else await editBar(original)
+  const editor = page.getByRole('dialog', { name: 'ویرایش شیفت' })
+  const assignee = editor.getByRole('button', { name: /^انتخاب همکار این شیفت/ })
+  const transfer = editor.getByRole('button', { name: 'انتقال و ثبت شیفت' })
+  const destination = calendar.getByRole('link', { name: 'دیدن شیفت منتقل‌شده' })
+  await expect(assignee).toHaveAccessibleName(/همکار آزمایشی/)
+  await expect(assignee).toHaveAccessibleDescription('آزاد')
+  await assignee.click()
+  await page.getByRole('option', { name: /صندوق آزمایشی.*شیفت دارد/ }).click()
+  await expect(editor.getByText(/ساعت یا همکار را تغییر بده/)).toBeVisible()
+  await expect(transfer).toBeDisabled()
+
+  await assignee.click()
+  await page.getByRole('option', { name: /همکار گردش شیفت.*آزاد/ }).click()
+  await expect(editor.getByText('از همکار آزمایشی به همکار گردش شیفت منتقل می‌شود.')).toBeVisible()
+  await expect(editor.getByRole('button', { name: 'همین شیفت برای همکار دیگر' })).toHaveCount(0)
+  await expect(transfer).toBeInViewport({ ratio: 1 })
+  await editor.screenshot({ path: info.outputPath('shift-reassign.png'), animations: 'disabled' })
+  await transfer.click()
+
+  await expect(editor).toBeHidden()
+  await expect(calendar.getByRole('button', { name: 'همکار: ' + names.original })).toBeVisible()
+  await expect(original).toHaveCount(0)
+  await expect(destination).toHaveAttribute('href', /focusMinute=480/)
+  await page.getByRole('button', { name: 'برگردون', exact: true }).click()
+  await expect(original).toHaveAccessibleName(/۰۸:۰۰ تا ۰۹:۰۰/)
+  await expect(destination).toHaveCount(0)
+  await page.reload()
+  await expect(original).toHaveAccessibleName(/۰۸:۰۰ تا ۰۹:۰۰/)
+
+  await editBar(original)
+  await assignee.click()
+  await page.getByRole('option', { name: /همکار گردش شیفت.*آزاد/ }).click()
+  await transfer.click()
+  await destination.click()
+  await expect(calendar.getByRole('button', { name: 'همکار: ' + names.replacement })).toBeVisible()
+  await expect(calendarBars(calendarRow(page, names.replacement))).toHaveAccessibleName(/۰۸:۰۰ تا ۰۹:۰۰/)
 })
 
 test('schedule a shared time, undo the group and inspect individual day rows', async ({page}, info) => {
@@ -1211,7 +1621,7 @@ test('the own and team request lists open the earliest remaining clash at its ca
   await absence.getByRole('button', exact('ثبت عدم حضور')).click()
   await expect(absence).toBeHidden()
 
-  async function followRequest(team: boolean) {
+  async function followRequest(team: boolean, dismissWithEscape = false) {
     const title = team ? 'درخواست‌های تیم' : 'درخواست‌های من'
     await page.getByRole('button', exact(title)).click()
     const requests = page.getByRole('dialog', exact(title))
@@ -1227,6 +1637,18 @@ test('the own and team request lists open the earliest remaining clash at its ca
     await expect(item).toContainText(dateLabel(clashDay))
     await expect(item).toContainText('۱۷:۰۰ تا ۱۸:۰۰')
     await expect(item).toContainText('۲۱:۳۰ تا ۲۲:۰۰')
+    const command = item.getByRole('button', exact(team ? 'بررسی شیفت' : 'ویرایش عدم حضور')).first()
+    await command.scrollIntoViewIfNeeded()
+    const offset = () => command.evaluate(button =>
+      button.getBoundingClientRect().top - button.closest('dialog')!.getBoundingClientRect().top)
+    const previousOffset = await offset()
+    await command.press('Enter')
+    const review = page.getByRole('dialog', exact(team ? 'ویرایش شیفت' : 'ویرایش عدم حضور'))
+    await expect(review).toBeVisible()
+    if (dismissWithEscape) await page.keyboard.press('Escape')
+    else await review.getByRole('button', exact('بازگشت به درخواست‌ها')).press('Enter')
+    await expect(command).toBeFocused()
+    await expect.poll(async () => Math.abs(await offset() - previousOffset)).toBeLessThan(2)
     const jump = item.getByRole('button', exact('دیدن در برنامه'))
     await expect(jump).toHaveAccessibleDescription(dateLabel(clashDay))
     await jump.click()
@@ -1255,7 +1677,7 @@ test('the own and team request lists open the earliest remaining clash at its ca
   await openDay(first)
   await followRequest(true)
   await page.locator('[data-timeline-scroll]').evaluate(frame => { frame.scrollLeft = 0 })
-  await followRequest(true)
+  await followRequest(true, true)
 })
 
 test('the grouped conflict card shows one selected interval and its commands at a time', async ({ page }, info) => {
@@ -1285,10 +1707,18 @@ test('the grouped conflict card shows one selected interval and its commands at 
   await page.getByRole('button', exact('اعلام عدم حضور من')).click()
   const absence = page.getByRole('dialog', exact('اعلام عدم حضور'))
   await setTime(absence, 'آغاز', day + 'T09:00')
+  await setTime(absence, 'پایان', day + 'T16:00')
+  const affected = absence.getByRole('region', exact('هم‌زمانی با شیفت'))
+  await expect(affected.getByRole('listitem')).toHaveCount(1)
+  await expect(affected.getByRole('listitem').first()).toContainText('۰۹:۰۰ تا ۱۰:۰۰')
   await setTime(absence, 'پایان', day + 'T17:00')
+  await expect(affected.getByRole('listitem')).toHaveCount(2)
+  await expect(affected.getByRole('listitem').last()).toContainText('۱۶:۰۰ تا ۱۷:۰۰')
+  await expect(affected).toContainText('شیفت تا تغییر برنامه برقرار است.')
   await absence.getByLabel('دلیل عدم حضور').fill(reason)
   await absence.getByRole('button', exact('ثبت عدم حضور')).click()
   await expect(absence).toBeHidden()
+  await expect(page.getByRole('status').filter({ hasText: 'عدم حضور ثبت شد. مدیر تداخل را بررسی می‌کند و شیفت فعلاً برقرار است.' })).toBeVisible()
 
   await page.context().clearCookies()
   await login(page, 'shift-planner')
@@ -1672,4 +2102,80 @@ test('a skipped unavailability date leaves its scheduled shift clear while selec
   await expect(clash).toContainText(dateText(last))
   await expect(clash).toContainText('۱۰:۰۰ تا ۱۱:۰۰')
   await expect(clash).not.toContainText(dateText(middle))
+})
+
+test('paged personal requests keep keyboard reading order after a slow read and retry', async ({ page }) => {
+  requireShiftTestDatabase()
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const ids: number[] = []
+  const network = { hold: false, pending: false, fail: true, release: () => {} }
+  const exact = (name: string) => ({ name, exact: true })
+  const reason = (number: number) => 'درخواست آزمایشی صفحه‌بندی ' + toFaDigits(number)
+  const today = tehranDate()
+  try {
+    const { rows: [{ id: person }] } = await pool.query<{ id: number }>(
+      'SELECT id FROM users WHERE username = $1', ['shift-handoff'],
+    )
+    for (let number = 1; number <= 13; number++) {
+      const date = moveDay(today, number)
+      const { rows: [{ id }] } = await pool.query<{ id: number }>(
+        'INSERT INTO staff_absences (person_id, start, "end", reason) VALUES ($1, $2, $3, $4) RETURNING id',
+        [person, date + 'T08:00', date + 'T09:00', reason(number)],
+      )
+      ids.push(id)
+    }
+    await login(page, 'shift-handoff')
+    await page.route(url => url.pathname === '/counter/shifts', async route => {
+      const request = route.request()
+      if (!network.hold || request.method() !== 'POST' || !request.headers()['next-action']) return route.continue()
+      network.hold = false
+      await new Promise<void>(resolve => { network.release = resolve; network.pending = true })
+      if (network.fail) await route.abort('failed')
+      else await route.continue()
+    })
+    await page.getByRole('button', exact('درخواست‌های من')).click()
+    const requests = page.getByRole('dialog', exact('درخواست‌های من'))
+    const articles = requests.getByRole('article')
+    await expect(articles).toHaveCount(12)
+    await expect(articles.first()).toContainText(reason(1))
+    network.hold = true
+    await requests.getByRole('button', exact('صفحه بعد')).press('Enter')
+    await expect.poll(() => network.pending).toBe(true)
+    const loading = requests.getByText('در حال دریافت درخواست‌ها…', { exact: true })
+    await expect(loading).toBeVisible()
+    expect(await loading.evaluate(element => element.closest('[aria-busy="true"]') === null)).toBe(true)
+    await expect(requests.getByRole('status').filter({ hasText: 'در حال دریافت درخواست‌ها…' })).toBeFocused()
+    await expect(articles).toHaveCount(0)
+    network.release()
+
+    await expect(requests.getByRole('alert')).toContainText('دریافت درخواست‌ها ممکن نشد.')
+    const retry = requests.getByRole('button', exact('دریافت دوباره'))
+    await expect(retry).toBeFocused()
+    await retry.press('Enter')
+    await expect(articles).toHaveCount(1)
+    await expect(articles.first()).toContainText(reason(13))
+    await expect(requests.getByText('صفحه ۲', { exact:true })).toBeVisible()
+    await expect(articles.first().getByRole('heading')).toBeFocused()
+    await expect(articles.first().getByRole('heading')).toHaveAccessibleDescription('صفحه ۲')
+    await requests.getByRole('button', exact('صفحه قبل')).press('Enter')
+    await expect(articles).toHaveCount(12)
+    await expect(articles.first()).toContainText(reason(1))
+    await expect(articles.first().getByRole('heading')).toBeFocused()
+
+    network.pending = false
+    network.fail = false
+    network.hold = true
+    await requests.getByRole('button', exact('صفحه بعد')).press('Enter')
+    await expect.poll(() => network.pending).toBe(true)
+    const past = requests.getByRole('button', exact('روزهای گذشته'))
+    await past.press('Enter')
+    network.release()
+    await expect(requests.getByText('برای روزهای گذشته عدم حضوری ثبت نکرده‌ای.', { exact: true })).toBeVisible()
+    await expect(articles).toHaveCount(0)
+    await expect(past).toBeFocused()
+  } finally {
+    network.release()
+    try { await pool.query('DELETE FROM staff_absences WHERE id = ANY($1::integer[])', [ids]) }
+    finally { await pool.end() }
+  }
 })

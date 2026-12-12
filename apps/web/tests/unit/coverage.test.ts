@@ -73,6 +73,36 @@ test('suggests one colleague across a full window when a shorter assignment woul
   expect(plan.gaps).toEqual([])
 })
 
+test('counts equivalent role spellings together while keeping different job titles separate', () => {
+  const board = boardWith([
+    { id: 1, role: 'سالن دار', from: '08:00', until: '12:00', weekdays: 1, count: 1 },
+    { id: 2, role: 'سالن‌دار', from: '08:00', until: '12:00', weekdays: 1, count: 2 },
+    { id: 3, role: 'barista', from: '09:00', until: '10:00', weekdays: 1, count: 2 },
+    { id: 4, role: 'باریستا', from: '09:00', until: '10:00', weekdays: 1, count: 1 },
+  ])
+  board.people = [
+    { id: 1, name: 'آوا', title: 'سالن‌دار' },
+    { id: 2, name: 'نوید', title: 'سالن   دار' },
+    { id: 3, name: 'باران', title: ' BARISTA ' },
+    { id: 4, name: 'علی', title: 'Barista صبح' },
+    { id: 5, name: 'آرش', title: 'باريستا' },
+  ]
+  board.shifts = [{ id: 1, personId: 1, revision: 1, segments: [span('08:00', '12:00')] }]
+
+  const plan = coveragePlan(board, at('00:00'))
+  expect(plan.proposals).toEqual([
+    { ...span('08:00', '12:00'), role: 'سالن دار', personId: 2 },
+    { ...span('09:00', '10:00'), role: 'barista', personId: 3 },
+    { ...span('09:00', '10:00'), role: 'باریستا', personId: 5 },
+  ])
+  expect(plan.bands).toMatchObject([
+    { role: 'سالن دار', required: 2, scheduled: 1, suggested: 1, missing: 0 },
+    { role: 'barista', required: 2, scheduled: 0, suggested: 1, missing: 1 },
+    { role: 'باریستا', required: 1, scheduled: 0, suggested: 1, missing: 0 },
+  ])
+  expect(plan.gaps).toEqual([{ ...span('09:00', '10:00'), role: 'barista', count: 1 }])
+})
+
 test('keeps scheduled coverage and splits a merged band at the selected proposal boundary', () => {
   const board = boardWith([{ id: 1, role: barista, from: '08:00', until: '12:00', weekdays: 1, count: 2 }])
   board.shifts = [

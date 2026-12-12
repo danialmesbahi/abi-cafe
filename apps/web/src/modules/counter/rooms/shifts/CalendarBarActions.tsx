@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Absence, Shift } from '@/modules/shifts/contract'
-import type { CalendarEntry } from './calendarLayout'
-import { spanLabel, type Draft } from './timelineLogic'
+import { describeCalendarEntry, type CalendarEntry } from './calendarLayout'
+import type { Draft } from './timelineLogic'
 import s from './planner.module.css'
 
 type Props = {
   id: string
+  day: string
   anchor: HTMLButtonElement
   entries: CalendarEntry[]
   manage: boolean
@@ -54,9 +55,7 @@ function barViewport(anchor: HTMLButtonElement, frame: HTMLElement) {
   }
 }
 
-export function revealCalendarBar(anchor: HTMLButtonElement) {
-  const frame = anchor.closest<HTMLElement>('[data-timeline-scroll]')
-  if (!frame) return
+function revealAnchor(anchor: HTMLButtonElement, frame: HTMLElement) {
   let view = barViewport(anchor, frame)
   let bar = anchor.getBoundingClientRect()
   if (Math.min(view.bottom, bar.bottom) <= Math.max(view.top, bar.top)) {
@@ -66,21 +65,62 @@ export function revealCalendarBar(anchor: HTMLButtonElement) {
   }
   const breathingRoom = 12
   const visibleTarget = Math.min(breathingRoom, bar.width / 2)
-  if (bar.right - view.left < visibleTarget) frame.scrollLeft += bar.right - view.left - breathingRoom
-  else if (view.right - bar.left < visibleTarget) frame.scrollLeft += bar.left - view.right + breathingRoom
+  let offset = frame.scrollLeft
+  if (bar.right - view.left < visibleTarget) offset += bar.right - view.left - breathingRoom
+  else if (view.right - bar.left < visibleTarget) offset += bar.left - view.right + breathingRoom
+  frame.scrollTo({ left: offset, behavior: 'instant' })
 }
 
-function entryDescription({ draft, part }: CalendarEntry) {
-  const source = draft.source
-  const shift = source && 'segments' in source ? source : null
-  const absence = source && !('segments' in source) ? source : null
-  const type = draft.kind === 'absence'
-    ? absence?.series ? 'عدم حضور تکرارشونده' : 'عدم حضور'
-    : shift?.series ? 'شیفت تکرارشونده' : 'شیفت'
-  return { type, time: spanLabel(draft.segments[part]), shift, absence }
+export function revealCalendarBar(anchor: HTMLButtonElement, open: () => void) {
+  const scroller = anchor.closest<HTMLElement>('[data-timeline-scroll]')
+  if (!scroller) return
+  const frame = scroller
+  function reveal() {
+    if (!anchor.isConnected) return
+    revealAnchor(anchor, frame)
+    open()
+  }
+  if (!window.matchMedia('(any-pointer: coarse)').matches ||
+      (frame.scrollWidth <= frame.clientWidth && frame.scrollHeight <= frame.clientHeight)) {
+    reveal()
+    return
+  }
+  // Revealing an anchor can give an earlier touch fling room to move again, even
+  // if it had paused at the edge. Let that motion end before opening the menu.
+  let timer: number
+  function waitForStillness() {
+    window.clearTimeout(timer)
+    timer = window.setTimeout(openWhenStill, 100)
+  }
+  function openWhenStill() {
+    if (!anchor.isConnected) {
+      cancel()
+      return
+    }
+    const { scrollLeft, scrollTop } = frame
+    revealAnchor(anchor, frame)
+    if (frame.scrollLeft !== scrollLeft || frame.scrollTop !== scrollTop) {
+      waitForStillness()
+      return
+    }
+    cancel()
+    open()
+  }
+  function cancel() {
+    window.clearTimeout(timer)
+    frame.removeEventListener('scroll', waitForStillness)
+    document.removeEventListener('pointerdown', cancel, true)
+    document.removeEventListener('focusin', cancel, true)
+  }
+  frame.addEventListener('scroll', waitForStillness, { passive: true })
+  document.addEventListener('pointerdown', cancel, true)
+  document.addEventListener('focusin', cancel, true)
+  revealAnchor(anchor, frame)
+  waitForStillness()
+  return cancel
 }
 
-export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, manageSeries, manageAbsenceSeries, close }: Props) {
+export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAbsence, edit, copy, repeat, manageSeries, manageAbsenceSeries, close }: Props) {
   const popover = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const reposition = useRef<(() => boolean) | null>(null)
@@ -91,9 +131,9 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
   const selected = grouped ? entries.find(entry => entry.key === selectedKey) : first
   const displayedKey = selected?.key
   const frame = anchor.closest<HTMLElement>('[data-timeline-scroll]')
-  // A top-layer popover can paint outside the timeline, but focus and scroll
-  // into view still follow its DOM ancestors. Keep its actions out of that scroller.
-  const host = frame?.parentElement
+  // Focus and scrollIntoView still follow DOM ancestors for top-layer controls.
+  // Keep the menu outside both the timeline scroller and its clipped card.
+  const host = frame?.closest('.' + s.dayBook)
   function dismiss() {
     anchor.focus({ preventScroll: true })
     close()
@@ -211,7 +251,7 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
   function action(icon: keyof typeof icons, label: string, run: () => void) {
     return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Icon name={icon} />{label}</button>
   }
-  const detail = selected && entryDescription(selected)
+  const detail = selected && describeCalendarEntry(selected, day)
   const absence = detail?.absence
   const shift = detail?.shift
   return host && createPortal(<div id={id} ref={popover} popover="manual" className={s.barPopover} role="region" aria-label="جزئیات بازه">
@@ -226,6 +266,7 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
         </button>}
         <div className={s.barEntry} data-away={!!absence || undefined}>
           <div className={s.barTime}><span>{detail.type}</span><strong>{detail.time}</strong></div>
+          {detail.continuesFrom && <p>{detail.continuesFrom}</p>}
           {absence && selected.draft.reason && <p>{selected.draft.reason}</p>}
           {shift?.series?.override && <p>این نوبت جداگانه ویرایش شده است.</p>}
           {selected.conflict && <p className={s.barConflict}>تداخل شیفت و عدم حضور</p>}
@@ -241,14 +282,17 @@ export function CalendarBarActions({ id, anchor, entries, manage, mayEditAbsence
         </div>
       </> : <ul className={s.barChoices} aria-label="بازه‌های هم‌پوشان" role="list">
         {entries.map(entry => {
-          const description = entryDescription(entry)
+          const description = describeCalendarEntry(entry, day)
           return <li key={entry.key}><button type="button" data-bar-choice={entry.key} onClick={() => {
             returnTo.current = entry.key
             setSelectedKey(entry.key)
           }}>
             <span data-away={!!description.absence || undefined}>{description.type}</span>
-            <strong>{description.time}</strong>
+            <strong>{description.dayTime}</strong>
             <Icon name="next" />
+            {(description.continuesFrom || description.continuesUntil) && <small>
+              {[description.continuesFrom, description.continuesUntil].filter(Boolean).join('، ')}
+            </small>}
           </button></li>
         })}
       </ul>}

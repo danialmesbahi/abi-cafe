@@ -46,5 +46,5 @@ export type ShiftInput = {
 }
 export type AbsenceInput = Span & { reason: string; existing?: Revision }
 export type ShiftResult =
-  | { ok: true; id: number; restore?: Revision; absenceUndo?: string }
+  | { ok: true; id: number; restore?: Revision; absenceUndo?: string; absenceHasConflict?: boolean }
   | { ok: false; error: string; conflicts?: Absence[] }

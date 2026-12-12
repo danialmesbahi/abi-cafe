@@ -20,6 +20,11 @@ apps/web/src/
     analytics/  first-party events, insights queries, dashboard, tracker
     games/      «بازی‌های آبی»: game passes (the counter's tickets), the guest page, hall and tables UI
     site/       globals (café facts, homepage content and section order: `sections.ts`), chrome (header/nav/dock/footer)
+    engine/     «موتورخانه»: section switches (on, read-only, under repair, off), the gates, the owner's locked panel
+    members/    «کارت آبی», the guest card: members, ranks, points ledger, sign-in by SMS code (`sms.ts`)
+    tables/     café tables and their QR codes, sittings, guest calls and the staff bell
+    shifts/     shift planner, recurring series, absences, coverage, attendance (`attendance/`)
+    team/       the task board (deadlines, marks and points) and staff notes
     jobs.ts     background tasks
   app/
     (site)/[locale]/…   public pages (Persian default, no URL prefix)
@@ -194,7 +199,8 @@ access all close; the key board hides it and keeps it on people's rings for late
 The journal starts off (`DEFAULT_MODES`).
 
 - Stored in the `engine-room` global and `engine-log` collection, both closed to every
-  Payload route (`access: false`); only `engine/server.ts` touches them, with `overrideAccess`.
+  Payload route (`access: false`); only `engine/server.ts` and `engine/load.ts` (through
+  `boot.ts`) touch them, with `overrideAccess`. `load.ts` never imports the counter session.
 - In force per process in `globalThis` (`state.ts`): Payload's `onInit` loads it, every change
   reloads it, and it is re-read at most a minute old, so the proxy, access rules and pages agree.
   Each section's layout (`SectionGate`) and each public route (`apiGate`) check again.

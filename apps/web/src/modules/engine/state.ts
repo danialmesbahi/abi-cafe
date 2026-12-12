@@ -3,7 +3,7 @@ import type { KeyName } from '@/modules/identity/keys'
 
 /**
  * The modes in force, held once per server process (globalThis, so the proxy, Payload's access
- * rules and the pages all see the same switches). Filled from the database by ./server.ts at
+ * rules and the pages all see the same switches). Filled from the database by ./load.ts at
  * start and on every change. Client-safe: in a browser it is simply empty and changes nothing.
  */
 type Snapshot = { modes: Modes; at: number }

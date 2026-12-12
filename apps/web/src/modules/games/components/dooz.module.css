@@ -31,7 +31,7 @@
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: var(--bg-raised);
+  background: #fffaf0;
   box-shadow: inset 0 0 0 1.5px var(--rule);
   transition: box-shadow 200ms ease, transform 300ms var(--ease-stamp);
 }
@@ -49,7 +49,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--bg-raised);
+  background: #fff;
   box-shadow: 0 0 0 1.5px var(--abi-900);
 }
 .tagMark svg {
@@ -71,7 +71,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 800;
-  color: var(--fg);
+  color: var(--abi-900);
 }
 .score {
   display: flex;
@@ -80,7 +80,7 @@
   font-family: var(--font-display);
   font-size: var(--step-3);
   line-height: 1;
-  color: var(--fg);
+  color: var(--abi-900);
 }
 .score span {
   color: var(--fg-muted);
@@ -92,7 +92,7 @@
   border-radius: var(--r-pill);
   font-weight: 800;
   text-align: center;
-  color: var(--fg);
+  color: var(--abi-900);
   transition: background-color 200ms ease, color 200ms ease;
 }
 .status[data-tone='turn'] {
@@ -140,10 +140,10 @@
 /* the painted lines between the cells: dashed like the menu's rule */
 .cell:nth-child(3n + 1),
 .cell:nth-child(3n + 2) {
-  border-inline-end: 3px dashed rgb(var(--ink-rgb) / 0.42);
+  border-inline-end: 3px dashed rgb(27 37 99 / 0.42);
 }
 .cell:nth-child(-n + 6) {
-  border-block-end: 3px dashed rgb(var(--ink-rgb) / 0.42);
+  border-block-end: 3px dashed rgb(27 37 99 / 0.42);
 }
 .cell:disabled {
   cursor: default;

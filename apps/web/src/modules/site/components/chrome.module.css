@@ -29,12 +29,12 @@
   /* a painted signboard, like the café's own sign in the hero: cream board, navy ink
      outline, a thin painted frame inside */
   border-radius: 16px;
-  background: var(--bg-soft);
-  color: var(--fg);
+  background: var(--cream-soft);
+  color: var(--abi-900);
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 4px var(--bg-soft),
-    inset 0 0 0 5px rgb(var(--ink-rgb) / 0.3),
+    inset 0 0 0 4px var(--cream-soft),
+    inset 0 0 0 5px rgb(27 37 99 / 0.3),
     0 14px 30px -18px rgb(14 18 56 / 0.6);
   pointer-events: auto;
   transition: box-shadow var(--t-base);
@@ -42,16 +42,9 @@
 .header[data-scrolled] .bar {
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 4px var(--bg-soft),
-    inset 0 0 0 5px rgb(var(--ink-rgb) / 0.3),
+    inset 0 0 0 4px var(--cream-soft),
+    inset 0 0 0 5px rgb(27 37 99 / 0.3),
     0 18px 40px -18px rgb(14 18 56 / 0.7);
-}
-/* «شب»: the same signboard, one hairline of the shell's colour on the night */
-:global(:root[data-mode='dark']) .bar,
-:global(:root[data-mode='dark']) .header[data-scrolled] .bar {
-  box-shadow:
-    0 0 0 1px var(--ink-line),
-    0 14px 30px -18px rgb(0 0 0 / 0.8);
 }
 .brand {
   flex: none;
@@ -61,7 +54,7 @@
   min-height: var(--tap);
   padding-inline: 4px;
   border-radius: 10px;
-  color: var(--fg);
+  color: var(--abi-900);
   text-decoration: none;
 }
 .brandWord {
@@ -85,7 +78,7 @@
   min-height: var(--tap);
   padding-inline: 0.75rem;
   border-radius: 10px;
-  color: rgb(var(--ink-rgb) / 0.72);
+  color: rgb(27 37 99 / 0.72);
   font-weight: 800;
   font-size: 0.95rem;
   white-space: nowrap;
@@ -95,11 +88,11 @@
     color var(--t-fast);
 }
 .navLink:hover {
-  background: rgb(var(--ink-rgb) / 0.07);
-  color: var(--fg);
+  background: rgb(27 37 99 / 0.07);
+  color: var(--abi-900);
 }
 .navLink[aria-current='page'] {
-  color: var(--fg);
+  color: var(--abi-900);
   font-weight: 900;
 }
 @media (max-width: 479px) {

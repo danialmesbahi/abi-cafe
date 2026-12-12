@@ -1,12 +1,20 @@
-/* «آبی روی گوشی» (HomeInstall.tsx): a quiet night band, a big phone at night with the
-   harbour's waves on its screen and Abi's icon among the apps, beside it the title, one line
-   and the steps this phone needs. Nothing else: no moon, no stars, no list. */
+/* «آبی روی گوشی» (HomeInstall.tsx): a night band like the gramophone's, a big phone at night
+   with the harbour's waves on its screen and Abi's icon among the apps, what the app opens
+   into, then the steps this phone needs. */
 .section {
   position: relative;
   overflow: hidden;
   padding-block: var(--s5);
   background:
+    radial-gradient(1.4px 1.4px at 12% 9%, rgb(255 255 255 / 0.55), transparent),
+    radial-gradient(1.2px 1.2px at 78% 6%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 52% 15%, rgb(255 255 255 / 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 30% 34%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(1px 1px at 92% 40%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1.3px 1.3px at 6% 58%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(1px 1px at 64% 72%, rgb(255 255 255 / 0.35), transparent),
     radial-gradient(ellipse 70% 40% at 60% 40%, rgb(111 165 212 / 0.26), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 20% 90%, rgb(230 180 63 / 0.1), transparent 70%),
     var(--abi-950);
   color: #fff;
 }
@@ -21,12 +29,49 @@
   display: none;
 }
 
-/* on a phone the section stays short: a small phone beside the title, then the steps; on a wide
-   screen the big phone stands beside both */
+/* a crescent over the harbour, as in the hero's night: the lit sliver with a few worn seas and
+   craters, a soft terminator, the rest of the disc faintly there in earthshine, and a cream glow */
+.moon {
+  --d: 26px;
+  --crater: color-mix(in oklab, var(--cream) 84%, var(--abi-950));
+  position: absolute;
+  inset-block-start: var(--s4);
+  inset-inline-end: max(var(--s3), calc(50% - 34rem));
+  width: var(--d);
+  height: var(--d);
+  filter: drop-shadow(0 0 calc(var(--d) * 0.18) color-mix(in oklab, var(--cream) 45%, transparent))
+    drop-shadow(0 0 calc(var(--d) * 0.6) color-mix(in oklab, var(--cream) 18%, transparent));
+}
+.moon::before,
+.moon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+/* the dark of the moon, only just seen against the night */
+.moon::before {
+  background: radial-gradient(circle at 40% 60%, color-mix(in oklab, var(--abi-400) 10%, transparent), color-mix(in oklab, var(--abi-400) 4%, transparent) 70%);
+}
+/* the lit crescent, turned as the hero's: the earth's shadow takes the top corner, cut by a
+   circle the moon's own size */
+.moon::after {
+  background:
+    radial-gradient(circle at 34% 86%, var(--crater) 0 3%, transparent 7%),
+    radial-gradient(circle at 11% 58%, var(--crater) 0 2%, transparent 5%),
+    radial-gradient(ellipse 15% 10% at 20% 74%, color-mix(in oklab, var(--crater) 75%, transparent), transparent),
+    radial-gradient(ellipse 9% 14% at 10% 66%, color-mix(in oklab, var(--crater) 45%, transparent), transparent),
+    radial-gradient(ellipse 12% 8% at 28% 84%, color-mix(in oklab, var(--crater) 40%, transparent), transparent),
+    radial-gradient(circle at 26% 72%, var(--cream-soft) 0 22%, var(--cream) 58%, color-mix(in oklab, var(--cream) 88%, var(--abi-950)) 100%);
+  mask: radial-gradient(circle farthest-side at 67% 33%, transparent 69%, #000 74.6%);
+}
+
+/* on a phone the section stays short: the title, then a small phone beside what the app opens
+   into, then the steps; on a wide screen the big phone stands beside all of it */
 .grid {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: 'phone head' 'text text';
+  grid-template-areas: 'head head' 'phone inside' 'text text';
   gap: var(--s3);
   align-items: center;
   text-align: start;
@@ -35,10 +80,13 @@
   .section {
     padding-block: var(--s6) calc(var(--s6) + var(--s2));
   }
+  .moon {
+    --d: 38px;
+  }
   .grid {
-    grid-template-columns: auto minmax(0, 28rem);
-    grid-template-areas: 'phone head' 'phone text';
-    grid-template-rows: 1fr 1fr;
+    grid-template-columns: auto minmax(0, 30rem);
+    grid-template-areas: 'phone head' 'phone inside' 'phone text';
+    grid-template-rows: auto auto 1fr;
     justify-content: center;
     align-items: start;
     column-gap: var(--s6);
@@ -54,6 +102,12 @@
   display: grid;
   gap: var(--s0);
   justify-items: inherit;
+}
+.kicker {
+  margin: 0;
+  color: var(--abi-300);
+  font-size: var(--step--1);
+  font-weight: 800;
 }
 .title {
   margin: 0;
@@ -246,6 +300,78 @@
   align-content: start;
   width: 100%;
   min-width: 0;
+}
+
+/* what the app opens straight into: on a phone a column of rows between hairlines beside the
+   small phone; on a wide screen three columns between hairlines */
+.inside {
+  grid-area: inside;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  width: 100%;
+}
+.inside li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.7rem;
+  align-items: center;
+  padding-block: 0.6rem;
+}
+.inside li + li {
+  border-block-start: 1px solid rgb(255 255 255 / 0.12);
+}
+.inside svg {
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.inside svg circle[fill] {
+  fill: var(--saffron);
+}
+.inside b {
+  color: var(--cream-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.inside small {
+  color: var(--abi-300);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+@media (min-width: 820px) {
+  .inside {
+    grid-template-columns: repeat(3, 1fr);
+    width: min(100%, 28rem);
+    padding-block: var(--s2);
+    border-block: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .inside li {
+    grid-template-columns: none;
+    align-content: start;
+    justify-items: start;
+    gap: 0.2rem;
+    padding-block: 0;
+    padding-inline: var(--s2);
+  }
+  .inside li:first-child {
+    padding-inline-start: 0;
+  }
+  .inside li + li {
+    border-block-start: 0;
+    border-inline-start: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .inside svg {
+    grid-row: auto;
+    margin-block-end: 0.3rem;
+  }
 }
 
 /* the action: the key, the steps or one line. It keeps its height while the page finds out

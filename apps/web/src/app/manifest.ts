@@ -20,7 +20,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#f8fafc', // --paper, the pages' own background
+    background_color: '#f6f1e6', // --paper, the pages' own background
     theme_color: '#1f2466',
     categories: ['food', 'lifestyle'],
     icons: [

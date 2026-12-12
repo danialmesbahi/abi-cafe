@@ -48,7 +48,7 @@
   height: 5px;
   margin-inline: auto;
   border-radius: 5px;
-  background: var(--bg-soft);
+  background: var(--cream-soft);
   box-shadow: 0 1px 3px rgb(14 18 56 / 0.45);
 }
 .close {
@@ -95,7 +95,7 @@
   aspect-ratio: 1;
   margin-block-end: 8%;
   border-radius: 50%;
-  background: var(--bg-soft);
+  background: var(--cream-soft);
   box-shadow: 0 12px 18px -10px rgb(14 18 56 / 0.6);
 }
 /* while the dice roll the pick is not there yet */
@@ -172,7 +172,7 @@
   height: 4.7rem;
   padding: 0.55rem 0.8rem;
   border-radius: 6px;
-  background: var(--bg-raised);
+  background: var(--bone);
   box-shadow:
     inset 0 0 0 4px var(--bone),
     inset 0 0 0 5px var(--rule),
@@ -198,7 +198,7 @@
   line-height: 1.2;
 }
 .table[data-rolling] .name {
-  color: var(--fg-tile);
+  color: var(--abi-600);
 }
 
 /* ─── the paper under the table: what it was thrown among, a line about the pick, the keys */
@@ -215,8 +215,8 @@
   gap: 0.4rem;
   padding: 0.2rem 0.75rem 0.2rem 0.55rem;
   border-radius: var(--r-pill);
-  background: var(--tint-2);
-  color: var(--fg-cobalt);
+  background: var(--abi-100);
+  color: var(--abi-700);
   font-size: var(--step--1);
   font-weight: 800;
 }
@@ -370,7 +370,7 @@
     color: var(--fg-muted);
   }
   .table[data-rolling] ~ .paper .title {
-    color: var(--fg-tile);
+    color: var(--abi-600);
   }
   .about {
     align-self: start;

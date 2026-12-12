@@ -3,9 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
 import { cleanFa } from '@/lib/persian'
-import { acceptCall, setCallDuty } from '@/modules/tables/calls'
 import { drawCode } from '@/modules/tables/codes'
-import { CALL_REASON, CALL_REASON_KEYS, TABLE_NAME_MAX, type CallReason } from '@/modules/tables/limits'
+import { TABLE_NAME_MAX } from '@/modules/tables/limits'
 import { actor, logRoom, say, type Done } from '../server'
 
 const nameOf = (raw: string) => cleanFa(String(raw ?? '')).replace(/\s+/g, ' ').trim()
@@ -95,31 +94,6 @@ export async function blockTableAction(id: number, typed: string): Promise<Done>
     await payload.update({ collection: 'cafe-tables', id, data: { status: 'blocked' }, user: me, overrideAccess: false })
     await logRoom('tables', `مسدود برای همیشه: ${doc.name}`, me)
     revalidatePath('/counter/tables')
-    return { ok: true }
-  } catch (e) {
-    return { ok: false, error: say(e) }
-  }
-}
-
-/** «دارم میام»: only for someone who answers this call's reason (checked inside acceptCall). */
-export async function acceptCallAction(id: number): Promise<Done> {
-  try {
-    const me = await actor()
-    const done = await acceptCall(id, me)
-    if (done.ok) return { ok: true }
-    return { ok: false, error: done.by ? `${done.by} زودتر قبول کرد.` : 'این زنگ دیگر باز نیست.' }
-  } catch (e) {
-    return { ok: false, error: say(e) }
-  }
-}
-
-/** Who answers a reason: «میزها و QR». */
-export async function setCallDutyAction(reason: CallReason, staff: number[]): Promise<Done> {
-  try {
-    const me = await actor('tables')
-    if (!CALL_REASON_KEYS.includes(reason)) return { ok: false, error: 'این دلیل نیست.' }
-    await setCallDuty(reason, [...new Set(staff.filter((n) => Number.isInteger(n) && n > 0))], me)
-    await logRoom('tables', `مسئول‌های «${CALL_REASON[reason].label}» عوض شد`, me)
     return { ok: true }
   } catch (e) {
     return { ok: false, error: say(e) }

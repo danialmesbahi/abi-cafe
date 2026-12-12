@@ -2,7 +2,6 @@
 
 import { useSitePath } from '@/i18n/useSitePath'
 import { useEffect, useRef } from 'react'
-import { openTableSitting } from '@/modules/tables/guest'
 import { setSource, track } from './client'
 
 /**
@@ -23,7 +22,6 @@ export function AnalyticsTracker() {
       const code = decodeURIComponent((kind === 'm' ? qr[2] : qr[3]) ?? '') || undefined
       setSource(code ? `qr:${code}` : 'qr')
       track('qr_open', { target: kind === 'm' ? 'menu' : 'survey', ...(code ? { code } : {}) })
-      if (kind === 'm' && code) openTableSitting(code)
       const canonical = kind === 'm' ? '/menu' : `/surveys/${qr[2] ?? ''}`
       history.replaceState(history.state, '', canonical + location.search + location.hash)
     }

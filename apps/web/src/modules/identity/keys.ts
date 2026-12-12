@@ -16,7 +16,6 @@ export const KEYS = [
   { key: 'voices', label: 'صداها', hint: 'شنیدن، تأیید و انتشار صداهای مهمان‌ها', ring: 'guests', ink: 'red' },
   { key: 'surveys', label: 'نظرسنجی‌ها', hint: 'ساختن نظرسنجی و دیدن نتایج', ring: 'guests', ink: 'saffron' },
   { key: 'tables', label: 'میزها و QR', hint: 'ساختن میز، چاپ QR روی میز و دیدن بازدید منو از هر میز', ring: 'guests', ink: 'sky' },
-  { key: 'points', label: 'امتیاز', hint: 'ثبت امتیاز خرید مهمان‌های کارت آبی با کد کارتشان', ring: 'guests', ink: 'saffron' },
   { key: 'games', label: 'بلیت بازی', hint: 'دادن بلیت بخش بازی به مهمان‌ها و دیدن بلیت‌های امروز', ring: 'guests', ink: 'palm' },
   { key: 'reports', label: 'آمار', hint: 'بازدیدها، پرطرفدارها و گزارش‌ها', ring: 'house', ink: 'tile' },
   { key: 'settings', label: 'تنظیمات کافه', hint: 'ساعت کاری، آدرس و تعطیلی‌ها', ring: 'house', ink: 'palm' },
@@ -40,7 +39,7 @@ export const RINGS = [
 export const PRESETS = [
   { preset: 'owner', label: 'مدیر', keys: KEY_NAMES },
   { preset: 'barista', label: 'باریستا', keys: ['today'] as KeyName[] },
-  { preset: 'cashier', label: 'صندوق‌دار', keys: ['today', 'prices', 'games', 'points'] as KeyName[] },
+  { preset: 'cashier', label: 'صندوق‌دار', keys: ['today', 'prices', 'games'] as KeyName[] },
   { preset: 'content', label: 'محتوا و هنر', keys: ['journal', 'art', 'events', 'music', 'home', 'voices', 'surveys'] as KeyName[] },
 ] as const
 export type PresetName = (typeof PRESETS)[number]['preset']

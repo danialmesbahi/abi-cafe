@@ -64,10 +64,6 @@ describe('seo helpers', () => {
     expect(new Set(ld.alternateName).size).toBe(ld.alternateName.length)
     expect(ld.disambiguatingDescription).toContain('شیراز')
     expect(websiteJsonLd(site).alternateName).toContain('Cafe Abi Bushehr')
-    // the site name answers every way people type it: no hat, and Latin
-    const web = websiteJsonLd(site).alternateName
-    for (const n of ['کافه ابی', 'Abi Cafe', 'abicafe']) expect(web).toContain(n)
-    expect(new Set(web).size).toBe(web.length)
   })
   it('serves the IndexNow key at /<key>.txt', () => {
     expect(INDEXNOW_KEY).toMatch(/^[a-f0-9]{32}$/)

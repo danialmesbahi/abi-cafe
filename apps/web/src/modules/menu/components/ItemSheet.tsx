@@ -10,7 +10,6 @@ import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
 import { optionLook, strengthWord, sweetnessWord, type OptionLook } from '../optionLook'
 import { choiceRows, pickOf, signedPrice } from '../choices'
-import { skinVars } from '../skins'
 import { Steam } from './CupArt'
 import { SeasonLayer } from './SeasonLayer'
 import { closeIcon } from './popFold'
@@ -220,13 +219,10 @@ export function ItemSheet({
   return (
     <dialog
       ref={ref}
-      className={`${p.pop} ${p.item} ${s.sheet} ${themes.theme}`}
+      className={`${p.pop} ${p.item} ${s.sheet}`}
       tabIndex={-1}
       aria-labelledby="sheet-title"
       data-ink={category?.ink}
-      data-theme={item.season?.theme ?? 'house'}
-      data-skin={item.season ? undefined : item.skin}
-      style={item.season ? undefined : skinVars(item.skin)}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
@@ -464,21 +460,27 @@ export function ItemSheet({
           {item.status === 'soldOut' ? (
             <p className={p.soldOut}>این یکی فعلاً تمام شده. از پیشخوان بپرسید چه چیزی جایش را پر می‌کند.</p>
           ) : (
-            <div className={s.dock}>
-              <p className={s.sum} data-hint={hint ? '' : undefined}>
-                <small role="status">{hint ?? (ready ? groups.map((r) => r.options[picks[r.n]!]!.label).join(' • ') || 'قیمت' : missing.length === 1 ? `${missing[0]!.name} را انتخاب کن` : `${toFaDigits(missing.length)} انتخاب مانده`)}</small>
-                {(ready ? total : running) && (
-                  <b className="num">
-                    {ready ? total : running}
-                    <i>تومان</i>
-                  </b>
-                )}
-              </p>
-              <button type="button" className={`btn ${s.go}`} data-key data-waiting={ready ? undefined : ''} onClick={press}>
-                <TrayIcon />
-                به سینی اضافه کن
-              </button>
-            </div>
+            <>
+              {(hint || (ready && groups.length > 0)) && (
+                <p className={s.summary} role="status" data-hint={hint ? '' : undefined}>
+                  {hint ?? groups.map((r) => r.options[picks[r.n]!]!.label).join(' • ')}
+                </p>
+              )}
+              {ready ? (
+                <button type="button" className={`btn ${s.go}`} data-key onClick={press}>
+                  <span>به سینی اضافه کن</span>
+                  {total && <span className={`num ${s.amount}`}>{total} تومان</span>}
+                </button>
+              ) : (
+                <button type="button" className={`btn btn--ghost ${s.go}`} onClick={press}>
+                  <span className={s.goNext}>
+                    <DownIcon />
+                    {missing.length === 1 ? `${missing[0]!.name} را انتخاب کن` : `${toFaDigits(missing.length)} انتخاب مانده`}
+                  </span>
+                  {running && <span className={`num ${s.amount}`}>{running} تومان</span>}
+                </button>
+              )}
+            </>
           )}
         </div>
       </article>
@@ -623,8 +625,8 @@ function CupTile({ layers, milk }: { layers: MenuItemVM['layers']; milk?: string
             </g>
           ))}
         </g>
-        <path d={glass} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
-        <path d={`M22 ${TOP + 14} L30 ${BOTTOM - 16}`} stroke="currentColor" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" />
+        <path d={glass} fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" />
+        <path d={`M22 ${TOP + 14} L30 ${BOTTOM - 16}`} stroke="#fff" strokeOpacity="0.45" strokeWidth="3" strokeLinecap="round" />
       </svg>
       <figcaption className={s.cupMarks} style={{ blockSize: `${H}px` }}>
         <ul aria-label="نسبت‌ها در فنجان">
@@ -713,10 +715,9 @@ const CheckIcon = () => (
     <path d="M2.6 6.3l2.2 2.2 4.6-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
-const TrayIcon = () => (
-  <svg viewBox="0 0 32 24" width="24" height="18" aria-hidden="true">
-    <ellipse cx="16" cy="17" rx="14" ry="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-    <path d="M9 14c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="currentColor" strokeWidth="2.2" />
+const DownIcon = () => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 const ArrowIcon = ({ back }: { back?: boolean }) => (

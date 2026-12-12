@@ -277,7 +277,7 @@ html:not([data-keys]) :focus-visible {
   display: inline-block;
   font-size: var(--step--1);
   font-weight: 800;
-  color: var(--fg-tile);
+  color: var(--abi-600);
 }
 
 .eyebrow-chip {
@@ -286,8 +286,8 @@ html:not([data-keys]) :focus-visible {
   gap: 0.4em;
   padding: 0.2em 0.8em;
   border-radius: var(--r-pill);
-  background: var(--tint-2);
-  color: var(--fg-cobalt);
+  background: var(--abi-100);
+  color: var(--abi-700);
   font-size: var(--step--1);
   font-weight: 800;
   text-decoration: none;
@@ -323,7 +323,7 @@ html:not([data-keys]) :focus-visible {
 @media (hover: hover) {
   .lift-card:hover {
     transform: translateY(-5px);
-    border-color: var(--lift-edge, color-mix(in oklab, var(--ink-line) 32%, transparent));
+    border-color: var(--lift-edge, color-mix(in oklab, var(--abi-900) 32%, transparent));
   }
   .lift-card--shine:hover::after {
     opacity: 1;
@@ -354,12 +354,12 @@ html:not([data-keys]) :focus-visible {
    bar). */
 .signboard {
   border-radius: 18px;
-  background: var(--board, var(--bg-soft));
-  color: var(--fg);
+  background: var(--board, var(--cream-soft));
+  color: var(--abi-900);
   box-shadow:
     0 0 0 2px var(--abi-900),
-    inset 0 0 0 4px var(--board, var(--bg-soft)),
-    inset 0 0 0 5px rgb(var(--ink-rgb) / 0.3);
+    inset 0 0 0 4px var(--board, var(--cream-soft)),
+    inset 0 0 0 5px rgb(27 37 99 / 0.3);
 }
 
 /* --------------------------------------------------------------- buttons */
@@ -435,11 +435,11 @@ html:not([data-keys]) :focus-visible {
 .btn--cream {
   --btn-bg: var(--cream);
   --btn-fg: var(--abi-900);
-  --btn-base: var(--cream-edge);
+  --btn-base: #b9a678;
 }
 /* an outlined key: a cream face with an ink rim on the same ink base (the hero's second key) */
 .btn--ghost {
-  --btn-face: var(--bg-soft);
+  --btn-face: var(--cream-soft);
   --btn-base: var(--btn-bg);
   color: var(--btn-bg);
 }
@@ -455,13 +455,6 @@ html:not([data-keys]) :focus-visible {
   padding-inline: 1.7em;
   --depth: 5px;
 }
-/* a key inside a row of words: the same key at the small end, still a full tap target */
-.btn--small {
-  --depth: 3px;
-  padding: 0.25em 1em 0.3em;
-  font-size: var(--step--1);
-}
-
 /* a round key with only an icon (the gramophone's and the music player's keys, the crate's
    arrows): any colour above, its size from --btn-size (44px by default) */
 .btn--round {
@@ -490,7 +483,7 @@ html:not([data-keys]) :focus-visible {
   padding: 0.25em 0.85em;
   border: 1.5px solid var(--tg-ink);
   border-radius: 14px;
-  background: var(--bg-soft);
+  background: var(--cream-soft);
   color: var(--tg-ink);
   font: inherit;
   font-size: 0.84rem;
@@ -513,17 +506,14 @@ html:not([data-keys]) :focus-visible {
   }
 }
 .toggle:active,
-.toggle[aria-pressed='true'],
-.toggle[aria-checked='true'] {
+.toggle[aria-pressed='true'] {
   transform: translateY(var(--tg-depth));
   box-shadow:
     0 0 0 var(--tg-ink),
     inset 0 2px 0 rgb(0 0 0 / 0.2);
   transition-duration: 70ms;
 }
-/* a toggle in a radio or checkbox group (a survey's answers) is on by aria-checked */
-.toggle[aria-pressed='true'],
-.toggle[aria-checked='true'] {
+.toggle[aria-pressed='true'] {
   background: var(--tg-ink);
   color: var(--cream);
 }
@@ -559,7 +549,7 @@ button:hover .arrow--fwd {
 }
 
 .link-ink {
-  color: var(--fg-cobalt);
+  color: var(--abi-700);
   font-weight: 700;
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
@@ -578,7 +568,7 @@ button:hover .arrow--fwd {
   position: relative;
   display: inline-grid;
   padding: calc(var(--hole) * 2.2);
-  background: var(--bg-raised);
+  background: #fff;
   -webkit-mask:
     radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--gap) / -2) calc(var(--gap) / -2) / var(--gap) var(--gap) round,
     linear-gradient(#000 0 0) content-box;
@@ -897,7 +887,7 @@ img[data-tide] {
 .empty__title {
   font-size: var(--step-2);
   font-weight: 900;
-  color: var(--fg);
+  color: var(--abi-900);
 }
 
 /* ------------------------------------------------------------------ forms */
@@ -917,7 +907,7 @@ img[data-tide] {
   padding: 0.6rem 0.95rem;
   border: 1.5px solid var(--rule-strong);
   border-radius: var(--r-2);
-  background: var(--bg-raised);
+  background: #fff;
   transition:
     border-color var(--t-fast),
     box-shadow var(--t-fast);
@@ -925,24 +915,24 @@ img[data-tide] {
 .input:focus {
   border-color: var(--abi-600);
   outline: none;
-  box-shadow: 0 0 0 4px var(--field-halo);
+  box-shadow: 0 0 0 4px var(--abi-100);
 }
 /* a field cut into a signboard: a pale cream slot with the board's navy ink rim and a little shade
    along its top edge (the menu's search) */
 .input--slot {
-  border: 2px solid var(--ink-line);
+  border: 2px solid var(--abi-900);
   border-radius: var(--r-pill);
-  background: var(--bg-soft);
-  color: var(--fg);
+  background: var(--cream-soft);
+  color: var(--abi-900);
   font-weight: 700;
   box-shadow: inset 0 3px 0 rgb(27 37 99 / 0.08);
 }
 .input--slot::placeholder {
-  color: rgb(var(--ink-rgb) / 0.6);
+  color: rgb(27 37 99 / 0.6);
   font-weight: 600;
 }
 .input--slot:focus {
-  border-color: var(--ink-line);
+  border-color: var(--abi-900);
   box-shadow:
     inset 0 3px 0 rgb(27 37 99 / 0.08),
     0 0 0 4px var(--abi-200);
@@ -958,15 +948,15 @@ img[data-tide] {
   min-width: 0;
   min-height: 52px;
   padding-inline: 1rem 0.3rem;
-  border: 2px solid var(--field-rim);
+  border: 2px solid var(--abi-900);
   border-radius: var(--r-pill);
-  background: var(--field-face);
-  color: var(--fg);
-  box-shadow: 0 3px 0 var(--field-base);
+  background: #fff;
+  color: var(--abi-900);
+  box-shadow: 0 3px 0 var(--abi-900);
 }
 .searchfield > svg {
   flex: none;
-  color: var(--fg-tile);
+  color: var(--abi-600);
 }
 .searchfield input {
   appearance: none;
@@ -984,7 +974,7 @@ img[data-tide] {
   outline: none;
 }
 .searchfield input::placeholder {
-  color: var(--field-hint);
+  color: color-mix(in oklab, var(--abi-900) 45%, transparent);
   font-weight: 600;
 }
 .searchfield input::-webkit-search-cancel-button {
@@ -1014,59 +1004,11 @@ img[data-tide] {
 .notice {
   padding: var(--s2) var(--s3);
   border-radius: var(--r-2);
-  background: var(--tint-1);
+  background: var(--abi-50);
   border: 1px solid var(--abi-200);
 }
 .notice--error {
   border-color: #f0c2bb;
   background: #fdf1ee;
   color: #7c2114;
-}
-
-/* --------------------------------------------------------------- «شب», the dark theme's keys */
-:root[data-mode='dark'] .btn--ghost {
-  --btn-bg: var(--cream);
-  --btn-base: var(--abi-800);
-  border-color: var(--ink-line);
-}
-:root[data-mode='dark'] .toggle {
-  --tg-ink: var(--cream);
-}
-:root[data-mode='dark'] .toggle[aria-pressed='true'],
-:root[data-mode='dark'] .toggle[aria-checked='true'] {
-  color: var(--abi-950);
-}
-:root[data-mode='dark'] {
-  --skel-light: rgb(255 255 255 / 0.12);
-}
-/* the navy logo, in the shell's colour on the night */
-:root[data-mode='dark'] img[src$='/logo-mark.svg'],
-:root[data-mode='dark'] img[src$='/logo-full.svg'] {
-  filter: brightness(0) invert(0.95);
-}
-:root[data-mode='dark'] .signboard {
-  box-shadow: 0 0 0 1px var(--ink-line);
-}
-:root[data-mode='dark'] ::placeholder {
-  color: var(--field-hint);
-  opacity: 1;
-}
-/* «شب»: every text field is the same field as on the paper, its colours mirrored: a face cut
-   into the night, the shell-blue rim and a cobalt base under it */
-:root[data-mode='dark'] .input,
-:root[data-mode='dark'] .input--slot {
-  border-color: var(--field-rim);
-  background: var(--field-face);
-  color: var(--fg);
-}
-:root[data-mode='dark'] .input:focus,
-:root[data-mode='dark'] .input--slot:focus,
-:root[data-mode='dark'] .searchfield:focus-within {
-  border-color: var(--cream);
-}
-:root[data-mode='dark'] .input--slot:focus {
-  box-shadow: 0 0 0 4px var(--field-halo);
-}
-:root[data-mode='dark'] .check input {
-  color-scheme: light;
 }

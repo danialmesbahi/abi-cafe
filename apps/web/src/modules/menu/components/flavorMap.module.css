@@ -1,5 +1,5 @@
 /* ─────────── «از بزرگمهر بپرس» (FlavorMap.tsx, the flavour map): a page of its own over the menu.
-   On a phone it fills the screen, over the site's bar (the tray alone stays over it); on a wide screen it is a
+   On a phone it fills the screen, over the site's bar and the dock; on a wide screen it is a
    phone-wide panel over the dimmed menu. Top: the name, the step's dots and the ×; then Bozorgmehr behind his counter
    (the art in /brand/flavor: bozorgmehr-v8-ask, -serve, -face, his face traced from his photo), his
    line in a speech bubble under him, and at the thumb his question's three answers; served, three
@@ -8,11 +8,8 @@
 
 .sheet {
   position: fixed;
-  /* over the site's bar (40) and the back-to-top key; the tray stays over it (menu.module.css,
-     «the tray over Bozorgmehr»), so what you add from here lands on a tray you can see, and the
-     panel keeps the room at its foot free for it (--tray-room) */
+  /* over the site's bar (40), the back-to-top key and the dock */
   z-index: 45;
-  --tray-room: calc(var(--float-key) + var(--float-bottom) + 10px);
   inset: 0;
   display: grid;
   justify-items: center;
@@ -31,19 +28,19 @@
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--bg-soft);
-  color: var(--fg);
+  background: var(--cream-soft);
+  color: var(--abi-900);
   animation: rise 360ms var(--ease-stamp) both;
 }
 @media (min-width: 600px) {
   .sheet {
     align-items: center;
-    padding: 24px 24px var(--tray-room);
+    padding: 24px;
   }
   .panel {
     width: min(100%, 520px);
     height: auto;
-    max-height: min(880px, calc(100dvh - 24px - var(--tray-room)));
+    max-height: min(880px, calc(100dvh - 48px));
     border-radius: 28px;
     box-shadow:
       0 0 0 2px var(--abi-900),
@@ -73,7 +70,7 @@
   min-height: 60px;
   padding: 8px 16px 8px 10px;
   padding-top: max(8px, env(safe-area-inset-top));
-  background: var(--bg-soft);
+  background: var(--cream-soft);
 }
 .title {
   margin: 0;
@@ -118,7 +115,7 @@
   overflow: hidden;
   margin-inline: 12px;
   border-radius: 22px;
-  background: var(--tint-2);
+  background: var(--abi-100);
   box-shadow: 0 0 0 2px var(--abi-900);
 }
 .pose {
@@ -189,7 +186,7 @@
   margin: 14px 12px 0;
   padding: 12px 16px;
   border-radius: 20px;
-  background: var(--bg-raised);
+  background: #fff;
   box-shadow:
     0 0 0 2px var(--abi-900),
     0 3px 0 var(--abi-900);
@@ -203,14 +200,14 @@
   height: 16px;
   translate: -50% 0;
   rotate: 45deg;
-  background: var(--bg-raised);
+  background: #fff;
   box-shadow: -2px -2px 0 0 var(--abi-900);
 }
 .line {
   margin: 0;
   font-size: var(--step-1);
   line-height: 1.45;
-  color: var(--fg);
+  color: var(--abi-900);
   animation: say 300ms var(--ease-light) both;
 }
 .line:focus {
@@ -227,7 +224,7 @@
 .results {
   display: grid;
   gap: 12px;
-  padding: 12px 12px calc(20px + var(--tray-room));
+  padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
 }
 .results > :global(*) {
   margin-block: 0;
@@ -265,8 +262,8 @@
   display: grid;
   gap: 8px;
   margin-block-start: auto;
-  padding: 18px 12px calc(10px + var(--tray-room));
-  background: linear-gradient(to bottom, transparent, var(--bg-soft) 18px);
+  padding: 18px 12px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--cream-soft) 18px);
 }
 .answers {
   display: grid;
@@ -317,14 +314,14 @@
   color: var(--saffron);
 }
 .marks[data-mark='snow'] {
-  color: var(--fg-cobalt);
+  color: var(--abi-700);
 }
 .marks[data-mark='half'] {
-  color: var(--fg);
+  color: var(--abi-900);
 }
 .marks[data-mark='always'],
 .marks[data-mark='leaf'] {
-  color: var(--fg-cobalt);
+  color: var(--abi-700);
 }
 .marks[data-mark='breakfast'],
 .marks[data-mark='lunch'],
@@ -332,7 +329,7 @@
   color: var(--saffron);
 }
 .marks[data-mark='dinner'] {
-  color: var(--fg);
+  color: var(--abi-900);
 }
 .link {
   justify-self: center;
@@ -340,7 +337,7 @@
   padding: 0 0.6rem;
   border: 0;
   background: none;
-  color: var(--fg-cobalt);
+  color: var(--abi-700);
   font: inherit;
   font-size: 0.86rem;
   font-weight: 700;
@@ -372,15 +369,5 @@
   .serve,
   .dots i {
     transition: none;
-  }
-}
-
-/* on a wide screen the tray sits under the panel, not over it: its foot needs no room of its own */
-@media (min-width: 600px) {
-  .results {
-    padding-block-end: calc(20px + env(safe-area-inset-bottom));
-  }
-  .foot {
-    padding-block-end: calc(16px + env(safe-area-inset-bottom));
   }
 }

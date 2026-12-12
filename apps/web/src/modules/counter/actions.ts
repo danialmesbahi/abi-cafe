@@ -1,6 +1,7 @@
 'use server'
 
 import { randomInt } from 'node:crypto'
+import { sql } from '@payloadcms/db-postgres'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -11,7 +12,7 @@ import { clientIp, forgetRate, rateLimit } from '@/lib/security'
 import { grantedKeys, KEY_NAMES, TAG_INKS, type KeyName, type TagInk } from '@/modules/identity/keys'
 import { offKeys } from '@/modules/engine/state'
 import { waitingVoices } from './doors'
-import { cookieName, currentSessionId, getStaff, onThisSite, setSessionCookie } from './session'
+import { cookieName, getStaff, onThisSite, setSessionCookie } from './session'
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string }
 
@@ -110,11 +111,14 @@ export async function loginAction(_prev: LoginResult | null, form: FormData): Pr
 
 export async function logoutAction(): Promise<void> {
   const staff = await getStaff()
-  const sid = await currentSessionId()
-  if (staff && sid) {
+  // Payload's JWT strategy sets _sid after verifying the token and the stored session.
+  // Delete only that row: editing the staff document would revalidate legacy keys and
+  // replace sessions belonging to other devices from a potentially stale snapshot.
+  if (staff && '_sid' in staff && typeof staff._sid === 'string') {
     const payload = await getPayloadClient()
-    const sessions = ((staff as { sessions?: { id: string }[] }).sessions ?? []).filter((s) => s.id !== sid)
-    await payload.update({ collection: 'users', id: staff.id, data: { sessions } as never, overrideAccess: true })
+    await payload.db.drizzle.execute(sql`
+      DELETE FROM users_sessions WHERE _parent_id = ${staff.id} AND id = ${staff._sid}
+    `)
   }
   ;(await cookies()).delete(await cookieName())
   redirect('/counter/login')

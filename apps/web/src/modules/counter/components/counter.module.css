@@ -2606,8 +2606,6 @@ a.meDoor:hover .meDoorGo {
   font-weight: 700;
 }
 .mePage .nightEye {
-  width: 38px;
-  height: 38px;
   border-radius: 9px;
   background: var(--c-raise);
   color: var(--abi-200);
@@ -2982,6 +2980,10 @@ a.meDoor:hover .meDoorGo {
 .faceOff:focus-visible {
   outline: 2px solid var(--abi-300);
   outline-offset: 3px;
+}
+/* Let WebKit measure the photo sheet from its content before limiting its scroll area. */
+.face > dialog[open] > :last-child {
+  flex: 0 1 auto;
 }
 .faceAsk {
   color: var(--abi-200);
@@ -3400,8 +3402,8 @@ a.meDoor:hover .meDoorGo {
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  inline-size: 44px;
+  block-size: 44px;
   border: 0;
   border-radius: 50%;
   background: var(--abi-50);

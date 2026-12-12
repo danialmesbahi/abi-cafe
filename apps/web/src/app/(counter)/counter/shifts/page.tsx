@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { attendanceHref, shiftWorkspaceHref } from '@/modules/counter/rooms/shifts/calendarContext'
 import { MySchedule } from '@/modules/counter/rooms/shifts/MySchedule'
-import { readMySchedule } from '@/modules/counter/rooms/shifts/mySchedule'
+import { readMySchedule } from '@/modules/counter/rooms/shifts/myScheduleData'
 import { ShiftTabs } from '@/modules/counter/rooms/shifts/ShiftTabs'
 import type { Metadata } from 'next'
 import { tehranDate } from '@/lib/tehran'

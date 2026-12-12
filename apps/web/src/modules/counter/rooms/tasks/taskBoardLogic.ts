@@ -1,13 +1,17 @@
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
-import { isTaskShift, TASK_POINTS_MAX, TASK_SHIFTS, validTaskPoints, type TaskShift } from '@/modules/team/limits'
+import { taskDeadlineState } from '@/modules/team/deadline'
+import { TASK_POINTS_MAX, validTaskPoints } from '@/modules/team/limits'
 import type { MarkVM, NoteKind, NoteVM, PersonVM, TasksBoard } from '@/modules/team/notes'
+import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
+import { scheduledPeople, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import type { NoteInput } from './actions'
 
 export type TaskMode = 'individual' | 'race'
 export type BoardTypeFilter = 'all' | 'individual' | 'race' | 'note'
-export type BoardStatusFilter = 'all' | 'open' | 'done'
+export type BoardStatusFilter = 'all' | 'open' | 'done' | 'overdue' | 'archived'
+export type BoardSort = 'recent' | 'deadline'
 
 export interface MonthlyRankEntry {
   personId: number
@@ -20,9 +24,7 @@ export type TaskNoteVM = NoteVM & {
   points?: number
 }
 
-export type TaskPersonVM = PersonVM & {
-  shifts?: string[]
-}
+export type TaskPersonVM = PersonVM
 
 export type TaskBoardVM = Omit<TasksBoard, 'notes' | 'people'> & {
   notes: TaskNoteVM[]
@@ -35,26 +37,8 @@ export type TaskNoteInput = NoteInput & {
   points?: number
 }
 
-export const SHIFT_LABELS: Record<TaskShift, string> = {
-  morning: 'صبح',
-  evening: 'عصر',
-  night: 'شب',
-}
-
 export const DEFAULT_TASK_POINTS = 1
 export const POINT_PRESETS = [0, 1, 2, 5, 10] as const
-
-export const ALL_SHIFTS: readonly TaskShift[] = TASK_SHIFTS
-
-/** Keep only valid shift IDs from the contract; never guess shift from job title. */
-export function normalizeShifts(shifts?: readonly string[] | null): TaskShift[] {
-  if (!Array.isArray(shifts)) return []
-  const seen = new Set<TaskShift>()
-  for (const s of shifts) {
-    if (isTaskShift(s)) seen.add(s)
-  }
-  return TASK_SHIFTS.filter((s) => seen.has(s))
-}
 
 /** Unique non-empty real job titles across staff, sorted in Persian order. */
 export function uniqueRoles(people: readonly TaskPersonVM[]): string[] {
@@ -64,6 +48,18 @@ export function uniqueRoles(people: readonly TaskPersonVM[]): string[] {
     if (title) roles.add(title)
   }
   return [...roles].sort((a, b) => a.localeCompare(b, 'fa'))
+}
+
+export function duplicateNameLabels(people: readonly TaskPersonVM[]) {
+  const counts = new Map<string, number>()
+  for (const person of people) {
+    const name = normalizeSearch(person.name)
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  return new Map(people.flatMap((person) => {
+    if ((counts.get(normalizeSearch(person.name)) ?? 0) < 2) return []
+    return [[person.id, person.username ? `@${person.username}` : `حساب ${toFaDigits(person.id)}`] as const]
+  }))
 }
 
 /** Normalize Arabic/Persian characters, alef variants, ZWNJ and digits for tolerant search & matching. */
@@ -109,45 +105,30 @@ export function clampPoints(value: number): number {
 export interface AudienceSelection {
   everyone: boolean
   roles: readonly string[]
-  shifts: readonly TaskShift[]
+  shifts: readonly string[]
   manualIds: readonly number[]
   excludedIds: readonly number[]
 }
 
-export interface ResolvedAudience {
-  hasGroupFilter: boolean
-  matchedByFilter: TaskPersonVM[]
-  recipients: TaskPersonVM[]
-  recipientIds: number[]
-}
-
 /**
  * Resolve actual recipients before sending.
- * - `everyone` (with no group filter): all active teammates (`others`).
- * - Role and/or shift filters: intersection of selected roles (real `title`) and shifts (`shifts`),
+ * - `everyone` (with no group filter): start with all active teammates (`others`).
+ * - Role and/or shift filters: intersection of selected roles and calendar assignments,
  *   adjusted by any manual exclusions/additions, always converted to explicit IDs on submit.
  * - Pure manual mode: only `manualIds` present in `others`.
  */
-export function resolveAudience(others: readonly TaskPersonVM[], selection: AudienceSelection): ResolvedAudience {
+export function resolveAudience<T extends Pick<TaskPersonVM, 'id' | 'title'>>(
+  others: readonly T[], selection: AudienceSelection, roster?: TaskShiftRoster,
+) {
   const roleSet = new Set(selection.roles.map((r) => r.trim()).filter(Boolean))
-  const shiftSet = new Set(selection.shifts.filter(isTaskShift))
-  const hasGroupFilter = roleSet.size > 0 || shiftSet.size > 0
+  const hasShifts = selection.shifts.length > 0
+  const shiftPeople = scheduledPeople(roster, selection.shifts)
+  const hasGroupFilter = roleSet.size > 0 || hasShifts
 
-  if (selection.everyone && !hasGroupFilter) {
-    const recipients = [...others]
-    return {
-      hasGroupFilter: false,
-      matchedByFilter: [],
-      recipients,
-      recipientIds: recipients.map((p) => p.id),
-    }
-  }
-
-  const matchedByFilter = hasGroupFilter
+  const matchedByFilter = selection.everyone && !hasGroupFilter ? [...others] : hasGroupFilter
     ? others.filter((p) => {
         const matchesRole = roleSet.size === 0 || roleSet.has(p.title.trim())
-        const personShifts = normalizeShifts(p.shifts)
-        const matchesShift = shiftSet.size === 0 || personShifts.some((s) => shiftSet.has(s))
+        const matchesShift = !hasShifts || shiftPeople.has(p.id)
         return matchesRole && matchesShift
       })
     : []
@@ -163,6 +144,17 @@ export function resolveAudience(others: readonly TaskPersonVM[], selection: Audi
     recipients,
     recipientIds: recipients.map((p) => p.id),
   }
+}
+
+/** Keep individual choices when a role or shift changes. */
+export function toggleAudienceRecipient(
+  selection: AudienceSelection, id: number, selected: boolean, matched: boolean,
+): AudienceSelection {
+  const manualIds = selection.manualIds.filter((person) => person !== id)
+  const excludedIds = selection.excludedIds.filter((person) => person !== id)
+  if (selected) excludedIds.push(id)
+  else if (!matched) manualIds.push(id)
+  return { ...selection, manualIds, excludedIds }
 }
 
 export function recipientsOfNote(note: TaskNoteVM, allPeople: readonly TaskPersonVM[], byId: Map<number, TaskPersonVM>): TaskPersonVM[] {
@@ -230,8 +222,10 @@ export interface BoardFilters {
   type: BoardTypeFilter
   status: BoardStatusFilter
   role: string
-  shift: 'all' | TaskShift
+  shiftPeople?: ReadonlySet<number>
   person: 'all' | number
+  asOf?: number
+  sort?: BoardSort
 }
 
 export function filterBoardNotes(
@@ -242,17 +236,24 @@ export function filterBoardNotes(
   filters: BoardFilters,
 ): TaskNoteVM[] {
   const query = normalizeSearch(filters.search)
-  return notes.filter((note) => {
+  const shown = notes.filter((note) => {
+    const archived = note.active === false
+    if (archived !== (filters.status === 'archived')) return false
     const mode = noteModeOf(note)
     if (filters.type === 'note' && note.kind !== 'note') return false
     if (filters.type === 'individual' && !(note.kind === 'task' && mode === 'individual')) return false
     if (filters.type === 'race' && !(note.kind === 'task' && mode === 'race')) return false
 
     const to = recipientsOfNote(note, allPeople, byId)
-    if (filters.status !== 'all' && boardStatusOf(note, to, markOf, byId) !== filters.status) return false
-    if (filters.person !== 'all' && !to.some((p) => p.id === filters.person)) return false
-    if (filters.role !== 'all' && !to.some((p) => p.title.trim() === filters.role)) return false
-    if (filters.shift !== 'all' && !to.some((p) => normalizeShifts(p.shifts).includes(filters.shift as TaskShift))) return false
+    if ((filters.status === 'open' || filters.status === 'done') && boardStatusOf(note, to, markOf, byId) !== filters.status) return false
+    if (filters.status === 'overdue' && (boardStatusOf(note, to, markOf, byId) !== 'open' ||
+        taskDeadlineState(note.deadlineAt ?? null, filters.asOf ?? NaN) !== 'overdue')) return false
+    const hasAudienceFilter = filters.person !== 'all' || filters.role !== 'all' || filters.shiftPeople !== undefined
+    if (hasAudienceFilter && !to.some((person) =>
+      (filters.person === 'all' || person.id === filters.person) &&
+      (filters.role === 'all' || person.title.trim() === filters.role) &&
+      (!filters.shiftPeople || filters.shiftPeople.has(person.id)),
+    )) return false
 
     if (query) {
       const winner = findRaceWinner(note, to, markOf, byId)
@@ -264,6 +265,14 @@ export function filterBoardNotes(
 
     return true
   })
+  if (filters.sort !== 'deadline') return shown
+  const deadlines = new Map<number, number>()
+  for (const note of shown) {
+    if (note.deadlineAt == null || note.active === false) continue
+    const to = recipientsOfNote(note, allPeople, byId)
+    if (boardStatusOf(note, to, markOf, byId) === 'open') deadlines.set(note.id, note.deadlineAt)
+  }
+  return shown.sort((a, b) => (deadlines.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (deadlines.get(b.id) ?? Number.MAX_SAFE_INTEGER))
 }
 
 export interface RankedPerson {
@@ -332,5 +341,5 @@ export function currentJalaliMonthLabel(now: Date = new Date()): string {
 
 export function noteKindLabel(kind: NoteKind, mode: TaskMode): string {
   if (kind === 'note') return 'یادداشت'
-  return mode === 'race' ? 'کار رقابتی' : 'کار فردی'
+  return mode === 'race' ? VOLUNTEER_TASK_LABEL : 'کار فردی'
 }

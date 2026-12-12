@@ -36,6 +36,7 @@ export function Dropdown({
   prefix,
   all,
   small,
+  describedBy,
 }: {
   label: string
   value: string
@@ -47,6 +48,7 @@ export function Dropdown({
   /** a first choice that clears the value («همه») */
   all?: string
   small?: boolean
+  describedBy?: string
 }) {
   const [open, setOpen] = useState(false)
   // where the list sits: laid over everything (a card or a sheet never clips it), under its key,
@@ -99,6 +101,7 @@ export function Dropdown({
     const away = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && !list.current?.contains(e.target as Node) && setOpen(false)
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      e.preventDefault()
       e.stopPropagation()
       close()
     }
@@ -176,6 +179,7 @@ export function Dropdown({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         aria-label={look === 'field' ? `${label}: ${chosen?.label ?? ''}` : undefined}
+        aria-describedby={describedBy}
         onClick={() => (open ? setOpen(false) : openList())}
       >
         <span>

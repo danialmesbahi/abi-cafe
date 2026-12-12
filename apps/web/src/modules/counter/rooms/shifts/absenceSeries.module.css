@@ -1,0 +1,47 @@
+.rows {
+  display: grid;
+  gap: .4rem;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  gap: .25rem;
+  min-inline-size: 0;
+  padding: .55rem .7rem;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-item);
+  overflow-wrap: anywhere;
+  font-size: .88rem;
+}
+.row span { color: var(--c-label); }
+.row[data-warning='true'] { border-inline-start: 2px solid var(--lit-saffron); }
+.row[data-warning='true'] span { color: var(--lit-saffron); }
+.pickRow label {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: .6rem;
+  cursor: pointer;
+}
+.pickRow:has(:disabled) label { cursor: default; }
+.pickRow input {
+  flex: none;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin: 0;
+  accent-color: var(--lit-sky);
+}
+.pickRow > span { margin-inline-start: 1.7rem; font-size: .82rem; }
+.note {
+  padding: .55rem .7rem;
+  border-inline-start: 2px solid var(--lit-saffron);
+  border-radius: 8px;
+  background: var(--c-item);
+  color: var(--c-label);
+  font-size: .86rem;
+  line-height: 1.7;
+}

@@ -143,3 +143,61 @@
   font-weight: 700;
   color: var(--c-text-3);
 }
+
+.history {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--c-hair);
+}
+
+.historyToggle {
+  min-block-size: 44px;
+  margin-block-start: 3px;
+  padding: 11px 4px;
+  color: var(--c-label);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.historyToggle:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 2px;
+}
+
+.historyList {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.historyRow {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--c-tint);
+}
+
+.historyText {
+  display: grid;
+  min-inline-size: 0;
+  gap: 3px;
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+}
+
+.historyText small {
+  color: var(--c-text-3);
+  font-size: 0.75rem;
+}
+
+.historyPoints {
+  flex: none;
+  color: var(--gold-soft);
+  font-size: 0.76rem;
+  font-weight: 750;
+}

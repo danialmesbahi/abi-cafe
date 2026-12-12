@@ -49,7 +49,7 @@ export default async function TodayPage() {
 
   return (
     <Shell staff={staff}>
-      <section className={styles.banner} data-night={night || undefined} aria-label="سلام">
+      <section className={styles.banner} data-night={night || undefined} data-work={forMe.length > 0 || undefined} aria-label="سلام">
         {/* the counter, alive: the lamp breathes, a cup steams, the sea glints, stars come out at night */}
         <div className={styles.scene} aria-hidden="true">
           {banner && <img src={banner} srcSet={`${banner.replace('.webp', '-900.webp')} 900w, ${banner} 1600w`} sizes="(min-width: 1024px) 1240px, 100vw" alt="" className={styles.bannerArt} />}
@@ -95,7 +95,7 @@ export default async function TodayPage() {
       </section>
 
       {/* what the manager left for this person: ticked or read right here */}
-      <ForYou items={forMe} meId={staff.id} meName={staff.name} />
+      <ForYou items={forMe} meId={staff.id} meName={staff.name} serverNow={Date.now()} />
 
       <h2 className={styles.sectionTitle}>
         بخش‌ها

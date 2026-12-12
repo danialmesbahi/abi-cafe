@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Avatar } from '../../components/Rail'
 import { faNum } from '../kit'
-import { normalizeShifts, SHIFT_LABELS, type RankedPerson } from './taskBoardLogic'
+import type { RankedPerson } from './taskBoardLogic'
 import styles from './tasks.module.css'
 
 const TrophyIcon = () => (
@@ -35,7 +35,7 @@ export function MonthlyRanking({
   activePersonId: 'all' | number
   onSelectPerson: (personId: number) => void
 }) {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   const totalPoints = rows.reduce((sum, r) => sum + r.points, 0)
   const hasScores = totalPoints > 0
 
@@ -84,7 +84,6 @@ export function MonthlyRanking({
             )}
             <ol className={styles.rankList}>
               {rows.map((row) => {
-                const shifts = normalizeShifts(row.person.shifts)
                 const isLeader = hasScores && row.rank === 1
                 const isSelected = activePersonId === row.person.id
                 return (
@@ -112,13 +111,7 @@ export function MonthlyRanking({
 
                       <span className={styles.rankInfo}>
                         <span className={styles.rankName}>{row.person.name}</span>
-                        {(row.person.title.trim() || shifts.length > 0) && (
-                          <span className={styles.rankMeta}>
-                            {row.person.title.trim()}
-                            {row.person.title.trim() && shifts.length > 0 ? ' • ' : ''}
-                            {shifts.map((s) => SHIFT_LABELS[s]).join('، ')}
-                          </span>
-                        )}
+                        {row.person.title.trim() && <span className={styles.rankMeta}>{row.person.title.trim()}</span>}
                       </span>
 
                       <span className={styles.rankScore}>

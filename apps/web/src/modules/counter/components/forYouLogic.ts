@@ -1,100 +1,106 @@
+import { taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
 import { validTaskPoints } from '@/modules/team/limits'
 import type { ForMeItem } from '@/modules/team/notes'
 
 export type ItemMode = 'individual' | 'race'
 export type RaceState = 'open' | 'won' | 'closed'
+type Occurrence = Pick<ForMeItem, 'id' | 'occurrence'>
+
+export function itemOccurrence(item: Occurrence) {
+  return item.occurrence ?? 'once'
+}
+
+export function itemKey(item: Occurrence) {
+  return `${item.id}:${itemOccurrence(item)}`
+}
 
 export function itemModeOf(item: Pick<ForMeItem, 'kind' | 'mode'>): ItemMode {
   return item.kind === 'task' && item.mode === 'race' ? 'race' : 'individual'
 }
 
-/** Legacy tasks without points and all notes resolve to 0 points. */
 export function itemPointsOf(item: Pick<ForMeItem, 'kind' | 'points'>): number {
-  if (item.kind !== 'task') return 0
-  return validTaskPoints(item.points) ? item.points : 0
+  return item.kind === 'task' && validTaskPoints(item.points) ? item.points : 0
 }
 
-/**
- * Determine a competitive task's state for the signed-in employee:
- * - `won`: completed by this employee in the current occurrence
- * - `closed`: won by another teammate in the current occurrence (disabled for everyone else)
- * - `open`: still unclaimed and actionable
- */
 export function raceStateOf(
-  item: Pick<ForMeItem, 'kind' | 'mode' | 'doneAt' | 'winnerId' | 'winnerName'>,
+  item: Pick<ForMeItem, 'doneAt' | 'winnerId' | 'winnerName'>,
   meId?: number,
 ): RaceState {
-  if (Boolean(item.doneAt)) return 'won'
-  if (meId !== undefined && item.winnerId !== null && item.winnerId !== undefined && item.winnerId === meId) {
-    return 'won'
-  }
-  if ((item.winnerId !== null && item.winnerId !== undefined) || Boolean(item.winnerName)) {
-    return 'closed'
-  }
+  if (item.doneAt || (meId !== undefined && item.winnerId === meId)) return 'won'
+  if (item.winnerId != null || item.winnerName) return 'closed'
   return 'open'
 }
 
 export function isActionableForMe(item: ForMeItem, meId?: number): boolean {
-  if (itemModeOf(item) === 'race') {
-    return raceStateOf(item, meId) === 'open'
-  }
-  return !item.doneAt
+  return itemModeOf(item) === 'race' ? raceStateOf(item, meId) === 'open' : !item.doneAt
 }
 
-export interface PartitionedForMe {
-  /** Shown directly on the board: actionable items first, then settled race tasks of today. */
-  visible: ForMeItem[]
-  /** Completed individual tasks and read notes that can be unfolded and undone. */
-  doneIndividual: ForMeItem[]
-  /** Count of items still waiting for this employee's action. */
-  openCount: number
-  /** Whether at least one open race task is active (drives faster live refresh). */
-  hasOpenRace: boolean
+function currentDeadline(item: ForMeItem, today?: string) {
+  if (item.kind !== 'task' || (today && item.daily && itemOccurrence(item) !== today)) return null
+  const cutoff = item.deadlineAt
+  return typeof cutoff === 'number' && Number.isFinite(cutoff) ? cutoff : null
 }
 
-export function partitionForMe(items: readonly ForMeItem[], meId?: number): PartitionedForMe {
-  const actionable: ForMeItem[] = []
-  const settledRaces: ForMeItem[] = []
-  const doneIndividual: ForMeItem[] = []
+/** The local completion receipt never decides whether a saved completion was late. */
+export function employeeDeadline(item: ForMeItem, now: number, today: string, savedAt: string | null, settled: boolean) {
+  if (item.kind !== 'task') return null
+  const cutoff = currentDeadline(item, settled ? undefined : today)
+  const label = taskDeadlineLabel(item.daily ? 'daily' : 'once', item, cutoff)
+  if (!label) return null
+  const state = taskDeadlineState(cutoff, settled ? NaN : now, settled ? savedAt : null)
+  return { label, state }
+}
+
+export function partitionForMe(items: readonly ForMeItem[], meId?: number, today?: string) {
+  const tasks: ForMeItem[] = []
+  const unread: ForMeItem[] = []
+  const outcomes: ForMeItem[] = []
+  const activity: ForMeItem[] = []
   let hasOpenRace = false
 
   for (const item of items) {
-    if (itemModeOf(item) === 'race') {
-      const state = raceStateOf(item, meId)
-      if (state === 'open') {
-        hasOpenRace = true
-        actionable.push(item)
-      } else {
-        settledRaces.push(item)
-      }
-      continue
-    }
-
-    if (!item.doneAt) {
-      actionable.push(item)
+    if (!isActionableForMe(item, meId)) {
+      if (itemModeOf(item) === 'race') outcomes.push(item)
+      else activity.push(item)
+    } else if (item.kind === 'note') {
+      unread.push(item)
     } else {
-      doneIndividual.push(item)
+      tasks.push(item)
+      if (itemModeOf(item) === 'race') hasOpenRace = true
     }
   }
-
-  return {
-    visible: [...actionable, ...settledRaces],
-    doneIndividual,
-    openCount: actionable.length,
-    hasOpenRace,
-  }
+  // Stable date ordering puts missed deadlines and then the nearest upcoming ones above undated work.
+  tasks.sort((a, b) => (currentDeadline(a, today) ?? Infinity) - (currentDeadline(b, today) ?? Infinity))
+  activity.sort((a, b) => b.doneAt!.localeCompare(a.doneAt!))
+  return { tasks, unread, outcomes, activity, hasOpenRace }
 }
 
-/** Merge fresh server items while keeping optimistic state for items currently in flight. */
-export function mergeServerForMe(
-  serverItems: readonly ForMeItem[],
-  localItems: readonly ForMeItem[],
-  busyIds: ReadonlySet<number>,
-): ForMeItem[] {
-  if (busyIds.size === 0) return [...serverItems]
-  const localById = new Map(localItems.map((i) => [i.id, i]))
-  return serverItems.map((serverItem) => {
-    if (!busyIds.has(serverItem.id)) return serverItem
-    return localById.get(serverItem.id) ?? serverItem
+export type ConfirmedMark = Pick<ForMeItem, 'seenAt' | 'doneAt' | 'winnerId' | 'winnerName'>
+
+/** Keep confirmed changes visible until refresh supplies the same state for that occurrence. */
+export function withConfirmedMarks(
+  items: readonly ForMeItem[],
+  marks: ReadonlyMap<string, ConfirmedMark>,
+) {
+  return items.map((item) => {
+    const mark = marks.get(itemKey(item))
+    return mark ? { ...item, ...mark } : item
   })
+}
+
+export function retireConfirmedMarks(
+  items: readonly ForMeItem[],
+  marks: ReadonlyMap<string, ConfirmedMark>,
+): ReadonlyMap<string, ConfirmedMark> {
+  if (!marks.size) return marks
+  const remaining = new Map<string, ConfirmedMark>()
+  for (const item of items) {
+    const key = itemKey(item)
+    const mark = marks.get(key)
+    if (!mark) continue
+    const waiting = Boolean(item.doneAt) !== Boolean(mark.doneAt) ||
+      (mark.winnerId != null && item.winnerId !== mark.winnerId)
+    if (waiting) remaining.set(key, mark)
+  }
+  return remaining.size === marks.size ? marks : remaining
 }

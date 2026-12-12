@@ -1,8 +1,10 @@
 import { APIError, type Access, type CollectionConfig, type Where } from 'payload'
 import { allow, isStaff, nobody } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
+import { validateNewTaskDeadline } from '../deadline'
 import { isMarkWrite, writeOwnMark } from '../markAccess'
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, TASK_POINTS_MAX, validTaskPoints } from '../limits'
+import { VOLUNTEER_TASK_LABEL } from '../taskLabels'
 
 /**
  * «کارها و یادداشت‌ها»: what the manager leaves for the people behind the counter. A task is
@@ -35,24 +37,30 @@ export const StaffNotes: CollectionConfig = {
   timestamps: true,
   hooks: {
     beforeChange: [
-      async ({ data, req, operation }) => {
-        if (operation !== 'create') return data
+      async ({ data, req, operation, originalDoc }) => {
+        if (operation !== 'create') {
+          if (['dueDay', 'dueTime'].some((key) => data[key] !== undefined && (data[key] ?? null) !== (originalDoc?.[key] ?? null))) {
+            throw new APIError('مهلت کار پس از ارسال عوض نمی‌شود.', 400, undefined, true)
+          }
+          return data
+        }
         if (req.user) data.author = req.user.id
         if (data.kind === 'note') {
           data.mode = 'individual'
           data.points = 0
           data.repeat = 'once'
         }
-        if (data.everyone && data.mode !== 'race') {
-          data.people = []
-          return data
-        }
-
-        // Keep a race's roster fixed, including a race sent to «همه».
+        const deadline = validateNewTaskDeadline(data.kind ?? 'task', data.repeat ?? 'once', data, Date.now())
+        if (!deadline.ok) throw new APIError(deadline.error, 400, undefined, true)
+        Object.assign(data, deadline.fields)
+        // Every new send keeps its original recipients. Older dynamic «همه» rows stay readable.
         const ids = [...new Set((data.people ?? []) as number[])]
+        if (!data.everyone && (!ids.length || ids.some((id) => !Number.isSafeInteger(id) || id < 1))) {
+          throw new APIError('بگو برای چه کسی است.', 400)
+        }
         const users = await req.payload.find({
           collection: 'users', req, depth: 0, limit: 0, pagination: false, overrideAccess: true,
-          select: { name: true },
+          sort: ['name', 'id'], select: { name: true },
           where: { and: [
             { active: { not_equals: false } },
             ...(data.author ? [{ id: { not_equals: data.author } }] : []),
@@ -61,10 +69,10 @@ export const StaffNotes: CollectionConfig = {
         })
         if (!data.everyone && users.docs.length !== ids.length) throw new APIError('یکی از افراد انتخابی در دسترس نیست.', 400)
         if (users.docs.length < (data.mode === 'race' ? 2 : 1)) {
-          throw new APIError(data.mode === 'race' ? 'برای رقابت دست‌کم دو نفر را انتخاب کن.' : 'بگو برای چه کسی است.', 400)
+          throw new APIError(data.mode === 'race' ? `برای ${VOLUNTEER_TASK_LABEL} دست‌کم دو نفر را انتخاب کن.` : 'بگو برای چه کسی است.', 400)
         }
+        data.people = data.everyone ? users.docs.map((person) => person.id) : ids
         data.everyone = false
-        data.people = users.docs.map((person) => person.id)
         return data
       },
     ],
@@ -85,7 +93,7 @@ export const StaffNotes: CollectionConfig = {
     {
       name: 'mode', type: 'select', required: true, defaultValue: 'individual', access: { update: () => false },
       label: { fa: 'شیوه انجام', en: 'Completion mode' },
-      options: [{ value: 'individual', label: { fa: 'فردی', en: 'Individual' } }, { value: 'race', label: { fa: 'رقابتی', en: 'Race' } }],
+      options: [{ value: 'individual', label: { fa: 'فردی', en: 'Individual' } }, { value: 'race', label: { fa: VOLUNTEER_TASK_LABEL, en: 'Volunteer task' } }],
     },
     {
       name: 'points', type: 'number', required: true, defaultValue: 1, min: 0, max: TASK_POINTS_MAX,
@@ -107,6 +115,22 @@ export const StaffNotes: CollectionConfig = {
         { value: 'once', label: { fa: 'یک بار', en: 'Once' } },
         { value: 'daily', label: { fa: 'هر روز (هر صبح دوباره باز می‌شود)', en: 'Every day' } },
       ],
+    },
+    {
+      name: 'dueDay', type: 'text', maxLength: 10, access: { update: () => false },
+      label: { fa: 'روز مهلت', en: 'Due day' },
+      admin: {
+        condition: (_, fields) => fields.kind === 'task' && fields.repeat !== 'daily',
+        description: { fa: 'تاریخ میلادی به شکل YYYY-MM-DD، به وقت تهران', en: 'Gregorian YYYY-MM-DD, Tehran local date' },
+      },
+    },
+    {
+      name: 'dueTime', type: 'text', maxLength: 5, access: { update: () => false },
+      label: { fa: 'ساعت مهلت', en: 'Due time' },
+      admin: {
+        condition: (_, fields) => fields.kind === 'task',
+        description: { fa: 'ساعت تهران به شکل HH:mm', en: 'Tehran wall-clock time in HH:mm' },
+      },
     },
     { name: 'active', type: 'checkbox', defaultValue: true, index: true, label: { fa: 'روی صفحه‌ی افراد', en: 'Active' } },
     { name: 'author', access: { update: () => false }, type: 'relationship', relationTo: 'users', label: { fa: 'نوشته‌ی', en: 'Author' }, admin: { readOnly: true } },
@@ -154,6 +178,6 @@ export const StaffNoteMarks: CollectionConfig = {
     { name: 'doneAt', type: 'date', index: true },
     // Null means no completed task (an unread/undone mark or a note). Zero is a real completed task.
     { name: 'awardedPoints', type: 'number', min: 0, max: TASK_POINTS_MAX, label: { fa: 'امتیاز ثبت‌شده', en: 'Awarded points' } },
-    { name: 'raceSlot', type: 'text', unique: true, label: { fa: 'نوبت رقابت', en: 'Race occurrence' } },
+    { name: 'raceSlot', type: 'text', unique: true, label: { fa: 'نوبت کار داوطلبانه', en: 'Volunteer task occurrence' } },
   ],
 }

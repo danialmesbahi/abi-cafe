@@ -1,309 +1,321 @@
-/* ═══════════════════ «برای تو»: the manager's tasks and notes on the home page.
-   A night panel like the rooms'; individual tasks have a round tick, competitive («رقابتی»)
-   tasks wear a warm brass trophy/lock badge with clear open/won/closed states, notes have «خواندم». */
-
 .box {
-  --task: var(--gold);
-  --note: var(--abi-300);
-  --done: var(--ok-lit);
   display: grid;
-  gap: 10px;
+  gap: 14px;
   margin-block: 18px 6px;
-  padding: 14px;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--c-item-edge);
   border-radius: 22px;
   background: var(--c-item);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--task) 30%, transparent),
-    0 20px 40px -28px rgb(0 0 0 / 0.9);
 }
-.head {
+
+.head,
+.groupTitle,
+.meta,
+.doneToggle {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
 }
+
+.head {
+  justify-content: space-between;
+  gap: 4px 12px;
+  border-block-end: 1px solid var(--c-hair);
+}
+
 .title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.35rem;
-  line-height: 1.3;
+  margin: 0;
   color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
 }
-.count {
-  min-width: 30px;
-  padding: 0 9px;
-  border-radius: 999px;
-  background: var(--task);
-  color: var(--abi-950);
-  font-weight: 900;
-  font-size: 0.86rem;
-  line-height: 26px;
-  text-align: center;
+
+.scoreLink {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  padding-inline: 6px;
+  color: var(--c-label);
+  font-size: 0.84rem;
+  font-weight: 750;
+  text-underline-offset: 4px;
+  text-decoration: underline;
 }
-.clear {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--done);
-}
+
+.group,
+.activity,
 .list {
   display: grid;
   gap: 8px;
-  list-style: none;
-}
-.item {
-  border-radius: 16px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-}
-.item[data-mode='race'][data-race-state='open'] {
-  background:
-    linear-gradient(135deg, color-mix(in oklab, var(--task) 10%, transparent), transparent 65%),
-    var(--c-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--task) 38%, transparent);
-}
-.item[data-mode='race'][data-race-state='won'] {
-  background:
-    linear-gradient(135deg, color-mix(in oklab, var(--done) 11%, transparent), transparent 65%),
-    var(--c-tint);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--done) 38%, transparent);
-}
-.item[data-mode='race'][data-race-state='closed'] {
-  background: rgb(255 255 255 / 0.025);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-}
-.task,
-.note {
-  display: flex;
-  align-items: start;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 12px;
-  border: 0;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  text-align: start;
-}
-.task {
-  cursor: pointer;
-  border-radius: 16px;
-  transition: background-color var(--t-fast);
-}
-.task:hover:not(:disabled) {
-  background: var(--c-tint);
-}
-.task:disabled {
-  cursor: default;
-}
-.task[aria-busy='true'] {
-  opacity: 0.72;
-}
-.tick {
-  flex: none;
-  position: relative;
-  width: 28px;
-  height: 28px;
-  margin-block-start: 1px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--task) 75%, transparent);
-  transition:
-    background-color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.tick[data-on] {
-  background: var(--done);
-  box-shadow: none;
-}
-.tick[data-on]::after {
-  content: '';
-  position: absolute;
-  inset: 7px 8px 9px;
-  border: solid var(--abi-950);
-  border-width: 0 0 2.5px 2.5px;
-  rotate: -45deg;
-}
-.task:active:not(:disabled) .tick {
-  background: color-mix(in oklab, var(--task) 30%, transparent);
 }
 
-.raceMark {
-  flex: none;
-  display: grid;
+.groupTitle {
+  gap: 8px;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 0.84rem;
+  font-weight: 780;
+}
+
+.count {
+  display: inline-grid;
+  min-inline-size: 22px;
+  min-block-size: 22px;
+  padding-inline: 6px;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-block-start: 1px;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--task) 18%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--task) 55%, transparent);
-  color: var(--task);
-  transition:
-    transform var(--t-fast) var(--ease-stamp),
-    background-color var(--t-fast);
+  border-radius: 999px;
+  background: var(--c-raise-2);
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
 }
-.raceTask:active:not(:disabled) .raceMark {
-  transform: scale(0.93);
-  background: color-mix(in oklab, var(--task) 28%, transparent);
+
+.lateCount {
+  color: var(--red-lit);
+  font-weight: 800;
 }
-.raceMark[data-state='won'] {
-  background: var(--done);
-  box-shadow: none;
-  color: var(--abi-950);
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.raceMark[data-state='closed'] {
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--c-label);
+
+.item {
+  min-inline-size: 0;
+  border: 1px solid var(--c-hair);
+  border-radius: 14px;
+  background: var(--c-tint);
+}
+
+.item[data-race-state='won'] {
+  border-color: color-mix(in oklab, var(--ok-lit) 42%, var(--c-hair));
+}
+
+.item[data-deadline='overdue'] {
+  border-color: color-mix(in oklab, var(--red-lit) 55%, var(--c-hair));
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  border-radius: inherit;
+  padding: 12px;
+}
+
+.body {
+  display: grid;
+  min-inline-size: 0;
+  gap: 4px;
+}
+
+.text,
+.detail,
+.raceHint,
+.empty {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  color: var(--cream);
+  font-size: 0.98rem;
+  font-weight: 820;
+  line-height: 1.65;
+}
+
+.detail {
+  color: var(--c-text-2);
+  font-size: 0.88rem;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.deadline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.deadline[data-state='upcoming'] {
+  color: var(--gold-soft);
+  font-weight: 720;
+}
+
+.deadline[data-state='overdue'] strong,
+.deadline[data-state='late'] strong {
+  color: var(--red-lit);
+}
+
+.deadline[data-state='on-time'] strong {
+  color: var(--ok-lit);
+}
+
+.meta {
+  gap: 4px 9px;
+  color: var(--c-text-3);
+  font-size: 0.76rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.raceHint,
+.empty {
+  color: var(--c-text-2);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.raceMark,
+.noteMark,
+.tick {
+  display: inline-grid;
+  inline-size: 30px;
+  block-size: 30px;
+  place-items: center;
+}
+
+.noteMark,
+.raceMark {
+  border-radius: 9px;
 }
 
 .noteMark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: color-mix(in oklab, var(--note) 16%, transparent);
-  color: var(--note);
+  background: color-mix(in oklab, var(--abi-300) 17%, transparent);
+  color: var(--abi-300);
 }
-.body {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 4px;
+
+.raceMark {
+  background: color-mix(in oklab, var(--abi-300) 17%, transparent);
+  color: var(--abi-300);
 }
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+
+.raceMark[data-state='won'],
+.noteMark[data-on] {
+  background: color-mix(in oklab, var(--ok-lit) 16%, transparent);
+  color: var(--ok-lit);
 }
-.raceChip,
-.pointsChip,
-.pointsMuted {
-  display: inline-flex;
-  align-items: center;
-  min-height: 22px;
-  padding-inline: 8px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1.4;
-}
-.raceChip {
-  background: var(--task);
-  color: var(--abi-950);
-}
-.raceChip[data-state='won'] {
-  background: var(--done);
-  color: var(--abi-950);
-}
-.raceChip[data-state='closed'] {
-  background: var(--c-raise-2);
-  color: var(--cream);
-}
-.pointsChip {
-  background: color-mix(in oklab, var(--task) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--task) 42%, transparent);
-  color: var(--gold-soft);
-}
-.pointsChip[data-earned] {
-  background: color-mix(in oklab, var(--done) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--done) 42%, transparent);
-  color: var(--done);
-}
-.pointsMuted {
+
+.raceMark[data-state='closed'] {
   background: var(--c-raise);
-  color: var(--c-text-3);
-}
-.raceHint {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--c-text-3);
-}
-.text {
-  font-size: 0.98rem;
-  font-weight: 800;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-.detail {
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.8;
-  white-space: pre-line;
-  color: var(--c-text-3);
-  overflow-wrap: anywhere;
-}
-.raceOutcome {
-  font-size: 0.8rem;
-  font-weight: 800;
-  line-height: 1.6;
-}
-.raceOutcome[data-state='won'] {
-  color: var(--done);
-}
-.raceOutcome[data-state='closed'] {
-  color: var(--c-text-2);
-}
-.meta {
-  font-size: 0.74rem;
-  font-weight: 700;
   color: var(--c-label);
 }
-.read {
-  flex: none;
-  align-self: center;
-  min-height: 44px;
-  padding-inline: 16px;
-  border: 0;
+
+.tick {
+  position: relative;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklab, var(--gold) 75%, transparent);
+}
+
+.tick[data-on] {
+  background: var(--ok-lit);
+  border-color: var(--ok-lit);
+}
+
+.tick[data-on]::after {
+  content: '';
+  inline-size: 12px;
+  block-size: 6px;
+  border-inline-start: 2px solid var(--abi-950);
+  border-block-end: 2px solid var(--abi-950);
+  rotate: -45deg;
+}
+
+.raceChip,
+.pointsChip,
+.outcome {
+  font-weight: 780;
+}
+
+.raceChip {
+  color: var(--c-label);
+}
+
+.pointsChip {
+  padding-inline: 7px;
   border-radius: 999px;
-  background: var(--cream);
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 900;
-  cursor: pointer;
-  transition: transform var(--t-fast) var(--ease-stamp);
+  background: var(--c-raise);
+  color: var(--gold-soft);
 }
-.read:active:not(:disabled) {
-  transform: scale(0.95);
+
+.pointsChip[data-earned],
+.outcome {
+  color: var(--ok-lit);
 }
-.read:disabled {
-  cursor: default;
-  opacity: 0.65;
+
+.item[data-race-state='closed'] .outcome {
+  color: var(--c-text-2);
 }
-.item[data-done]:not([data-mode='race']) .text {
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in oklab, var(--done) 70%, transparent);
-  color: var(--c-text-3);
-}
-.item[data-mode='race'][data-race-state='closed'] .text {
-  color: var(--c-text-3);
-}
+
+.action,
 .doneToggle {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding-inline: 4px;
-  border: 0;
-  background: none;
-  color: var(--done);
+  min-block-size: 44px;
+  border: 1px solid transparent;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
 }
+
+.action {
+  align-self: center;
+  min-inline-size: 74px;
+  padding-inline: 12px;
+  border-radius: 11px;
+  background: var(--cream);
+  color: var(--abi-950);
+}
+
+.action[data-tone='quiet'] {
+  border-color: var(--c-line);
+  background: var(--c-raise);
+  color: var(--cream);
+}
+
+.action[aria-disabled='true'] {
+  cursor: wait;
+}
+
+.action:focus-visible,
+.scoreLink:focus-visible,
+.doneToggle:focus-visible,
+.row:focus,
+.title:focus {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 2px;
+}
+
+.activity {
+  border-block-start: 1px solid var(--c-hair);
+}
+
+.doneToggle {
+  justify-self: start;
+  gap: 8px;
+  padding-inline: 4px;
+  background: none;
+  color: var(--c-label);
+}
+
 .doneToggle[aria-expanded='true'] svg {
   rotate: 180deg;
 }
-@media (prefers-reduced-motion: reduce) {
-  .task,
-  .tick,
-  .raceMark,
-  .read {
-    transition: none;
+
+@media (max-width: 620px) {
+  .row {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .action {
+    grid-column: 2;
+    justify-self: start;
+    scroll-margin-block-end: calc(86px + env(safe-area-inset-bottom));
   }
 }

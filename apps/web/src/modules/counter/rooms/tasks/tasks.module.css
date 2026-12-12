@@ -14,31 +14,24 @@
   gap: 14px;
 }
 
-/* Let WebKit size the shift list before constraining it to the drawer's available height. */
-.wrap > dialog[open] > :last-child {
-  flex: 0 1 auto;
+/* A removed task can have a 120-character identifier without a single space. */
+.wrap > [role='status'] > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
-
-/* ─────────── optional utility bar (shift management integration slot) */
+.wrap > [role='status'] > button {
+  flex: none;
+}
 
 .utilityBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
+  gap: 8px;
   padding: 10px 14px;
   border-radius: 18px;
   background: var(--c-panel);
   box-shadow: inset 0 0 0 1px var(--c-edge);
-}
-.utilityHint {
-  flex: 1 1 220px;
-  min-width: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.7;
-  color: var(--c-text-3);
 }
 .shiftBtn {
   flex: none;
@@ -55,6 +48,7 @@
   font: inherit;
   font-size: 0.88rem;
   font-weight: 800;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--t-fast),
@@ -63,42 +57,85 @@
 .shiftBtn:hover {
   background: var(--c-raise-2);
 }
+.filterTrigger {
+  display: none;
+}
 
-/* ─────────── main two-column layout */
-
-.room {
+.dateBar,
+.dayNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dayNav {
+  flex-wrap: nowrap;
+}
+.dateBtn {
   display: grid;
-  gap: 18px;
-  min-width: 0;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
 }
-.boardCol {
+.dateBtn:disabled,
+.shiftBtn:disabled,
+.calendarSheet button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dateCalendar {
   display: grid;
-  gap: 16px;
-  min-width: 0;
-  align-content: start;
+  gap: 12px;
+  text-align: center;
 }
-@media (min-width: 1024px) {
-  .room {
-    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
-    align-items: start;
-    gap: 22px;
-  }
-  .composer {
-    position: sticky;
-    top: 16px;
+.dateCalendarHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.dateCalendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 4px;
+}
+.dateCalendarGrid > span {
+  color: var(--c-text-3);
+  font-weight: 700;
+}
+.dateCalendarGrid .dateBtn {
+  min-inline-size: 0;
+  font-size: 0.9rem;
+}
+.dateCalendarGrid .dateBtn[aria-current] {
+  box-shadow: inset 0 0 0 1px var(--abi-300);
+}
+.dateCalendarGrid .dateBtn[aria-pressed='true'] {
+  background: var(--abi-300);
+  color: var(--abi-950);
+}
+@media (max-width: 380px) {
+  .dateCalendarGrid {
+    margin-inline: calc(6px - var(--pad-x));
   }
 }
-
 /* ─────────── composer */
 
 .composer {
   display: grid;
   gap: 12px;
   min-width: 0;
-  padding: 14px;
-  border-radius: 22px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
 }
 .kinds,
 .modes {
@@ -179,7 +216,7 @@
   --m: var(--note);
 }
 .modeBtn[data-mode='race'] {
-  --m: var(--task);
+  --m: var(--abi-300);
 }
 .modeBtn[aria-checked='true'] {
   color: var(--cream);
@@ -319,8 +356,26 @@
   line-height: 1.8;
   resize: none;
 }
-.field textarea {
+.description {
+  gap: 8px;
+  min-inline-size: 0;
+}
+.descriptionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.descriptionHead small {
   font-weight: 600;
+}
+.description textarea {
+  display: block;
+  box-sizing: border-box;
+  min-block-size: 88px;
+  padding: 12px 16px;
+  font-weight: 600;
+  resize: vertical;
 }
 .field input:focus,
 .field textarea:focus {
@@ -440,19 +495,6 @@
   color: var(--c-text-3);
   line-height: 1.7;
 }
-.inlineAction {
-  min-height: 44px;
-  padding-inline: 6px;
-  border: 0;
-  background: transparent;
-  color: var(--gold);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
 .people {
   display: flex;
   flex-wrap: wrap;
@@ -914,6 +956,10 @@
   gap: 8px;
   min-width: 0;
 }
+.filterRow button {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
 .filterTag {
   font-size: 0.74rem;
   font-weight: 800;
@@ -978,6 +1024,7 @@
   color: var(--k);
 }
 .cardText {
+  overflow-wrap: anywhere;
   flex: 1;
   min-width: 0;
   display: grid;
@@ -1013,8 +1060,8 @@
   line-height: 22px;
 }
 .kindTag[data-race] {
-  background: color-mix(in oklab, var(--gold) 20%, transparent);
-  color: var(--gold);
+  background: color-mix(in oklab, var(--abi-300) 17%, transparent);
+  color: var(--c-label);
 }
 .pointsTag {
   padding-inline: 8px;
@@ -1036,61 +1083,31 @@
   color: var(--k);
   line-height: 22px;
 }
-.remove {
-  flex: none;
-  inline-size: 44px;
-  block-size: 44px;
-  margin: -6px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--c-text-3);
-  font: inherit;
-  font-size: 1.4rem;
-  cursor: pointer;
-}
-.remove:hover {
-  color: var(--cream);
-  background: var(--c-raise);
-}
-
-/* race winner banner */
-
-.winnerBox {
+.completionBox {
   display: flex;
   align-items: center;
   gap: 10px;
   padding-block: 8px;
   padding-inline: 10px;
   border-radius: 14px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-}
-.winnerBox[data-won] {
   background: color-mix(in oklab, var(--done) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--done) 45%, transparent);
 }
-.winnerText {
+.completionText {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
-.winnerText b {
+.completionText b {
   font-size: 0.88rem;
   font-weight: 900;
   color: var(--cream);
 }
-.winnerText small {
+.completionText small {
   font-size: 0.74rem;
   font-weight: 700;
   color: var(--done);
 }
-.winnerPending {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--gold);
-}
-
 .progress {
   display: flex;
   align-items: center;
@@ -1200,6 +1217,268 @@
   cursor: pointer;
 }
 
+
+
+.composeFooter {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.composeFooter .send {
+  inline-size: 100%;
+}
+.composeFooter .clearLink {
+  min-block-size: 44px;
+  margin-block: 0;
+}
+.deadlineField {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-block: 4px;
+}
+.deadlineHead,
+.deadlineInputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px 12px;
+  inline-size: 100%;
+}
+.deadlineHead {
+  justify-content: space-between;
+  align-items: center;
+}
+.deadlineHead .clearLink {
+  margin-block: 0;
+}
+.deadlineInputs > label {
+  flex: 1 1 110px;
+  min-inline-size: 0;
+}
+.deadlineField > .dateCalendar {
+  inline-size: 100%;
+}
+.deadlinePreview,
+.cardDeadline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  color: var(--abi-200);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.cardDeadline strong,
+.lateTag {
+  color: var(--warn);
+}
+.lateTag {
+  display: block;
+  font-size: 0.75em;
+}
+.searchRow {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 6px;
+}
+.searchRow .searchWrap {
+  min-inline-size: 0;
+  flex: 1;
+}
+.filterOptions {
+  display: grid;
+  min-inline-size: 0;
+  gap: 10px;
+}
+.sortControl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--c-label);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.sortChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.sortChoice {
+  position: relative;
+  display: grid;
+}
+.sortChoice input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sortChoice span {
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  color: var(--cream);
+}
+.sortChoice input:checked + span {
+  background: var(--cream);
+  color: var(--abi-900);
+}
+.sortChoice input:focus-visible + span {
+  outline: 2px solid var(--abi-300);
+  outline-offset: -2px;
+}
+@media (max-width: 767px) {
+  .wrap {
+    gap: 10px;
+  }
+  .utilityBar {
+    gap: 6px;
+    padding: 6px;
+  }
+  .utilityBar > button,
+  .utilityBar > a,
+  .filterTrigger {
+    padding-inline: 9px;
+    font-size: 0.84rem;
+  }
+  .composeTrigger {
+    min-inline-size: 0;
+  }
+  .filterTrigger {
+    display: inline-flex;
+  }
+  .filterTrigger[data-active='true'] {
+    color: var(--abi-200);
+    box-shadow: inset 0 0 0 1px var(--abi-300);
+  }
+  .filterOptions:not([data-open='true']) {
+    display: none;
+  }
+  .filterPanel {
+    padding: 6px;
+  }
+  .searchField input {
+    font-size: 0.84rem;
+  }
+}
+.personName {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.personName small {
+  color: var(--c-text-3);
+  font-size: 0.73rem;
+}
+.person[aria-pressed='true'] .personName small {
+  color: var(--abi-700);
+}
+.disclosure {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--c-hair);
+}
+.disclosure > summary {
+  display: flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 8px;
+  color: var(--abi-200);
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.disclosure > summary::-webkit-details-marker,
+.cardMenu > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary::before {
+  content: '‹';
+  display: inline-block;
+  font-size: 1.12em;
+}
+.disclosure[open] > summary::before {
+  transform: rotate(-90deg);
+}
+.disclosure summary small {
+  margin-inline-start: auto;
+  color: var(--c-text-3);
+}
+.advancedFields {
+  display: grid;
+  gap: 12px;
+  padding: 6px;
+}
+.cardMenu {
+  position: relative;
+  flex: none;
+}
+.cardMenu > summary {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  background: var(--c-raise);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+.cardMenu > div {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 4px);
+  display: grid;
+  min-inline-size: 156px;
+  padding: 4px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 12px;
+  background: var(--c-panel);
+}
+.cardMenu button {
+  min-block-size: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding-inline: 8px;
+  background: transparent;
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 750;
+  text-align: start;
+  cursor: pointer;
+}
+.cardMenu button:hover,
+.cardMenu button:focus-visible {
+  background: var(--c-raise-2);
+}
+.cardMenu button:disabled {
+  opacity: 0.55;
+}
+.dateBtn:focus-visible,
+.shiftBtn:focus-visible,
+.cardMenu > summary:focus-visible,
+.disclosure > summary:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   .kind,
   .modeBtn,

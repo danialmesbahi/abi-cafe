@@ -69,12 +69,15 @@ const csp = [
   .filter(Boolean)
   .join('; ')
 
+const permissions = (geolocation: '()' | '(self)') =>
+  `microphone=(self), camera=(self), geolocation=${geolocation}, payment=(), usb=()`
+
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'microphone=(self), camera=(self), geolocation=(), payment=(), usb=()' },
+  { key: 'Permissions-Policy', value: permissions('()') },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   ...(isProd && httpsSite ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
 ]
@@ -85,6 +88,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.ABI_DIST_DIR || '.next',
   outputFileTracingRoot: path.resolve(dirname, '../..'),
   poweredByHeader: false,
+  // Next dev otherwise prints Server Action arguments, including one-shot attendance coordinates.
+  logging: { serverFunctions: false },
   // Let phones on the same Wi-Fi open the dev server (http://<this-PC's-IP>:3000). Without this,
   // Next.js blocks its dev resources for that origin and the page never becomes interactive.
   // Tailscale too: its 100.x addresses, and the https://<pc>.<tailnet>.ts.net name that
@@ -114,6 +119,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // Within the counter, client navigation retains the first document's permission policy.
+      { source: '/counter/:path*', headers: [{ key: 'Permissions-Policy', value: permissions('(self)') }] },
       {
         source: '/brand/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

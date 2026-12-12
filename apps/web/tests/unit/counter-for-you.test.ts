@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  employeeDeadline,
   isActionableForMe,
+  itemKey,
   itemModeOf,
   itemPointsOf,
-  mergeServerForMe,
   partitionForMe,
   raceStateOf,
+  retireConfirmedMarks,
+  withConfirmedMarks,
 } from '@/modules/counter/components/forYouLogic'
 import { formatCurrentMonthLabel } from '@/modules/counter/components/MeTaskScore'
-import {
-  formatStaffShiftsSummary,
-  normalizeStaffShifts,
-  toggleStaffShift,
-} from '@/modules/counter/components/StaffTaskShifts'
 import type { ForMeItem } from '@/modules/team/notes'
 
 function makeItem(overrides: Partial<ForMeItem> = {}): ForMeItem {
@@ -78,48 +76,84 @@ describe('«برای تو» competitive & scored task logic', () => {
     expect(isActionableForMe(closedByTeammate, 10)).toBe(false)
   })
 
-  it('partitions actionable items ahead of settled races while folding completed individual items', () => {
+  it('separates open work, unread notes, results, and recorded activity', () => {
     const raceWonOther = makeItem({ id: 1, mode: 'race', winnerId: 11, winnerName: 'باران', doneAt: null })
     const openIndividual = makeItem({ id: 2, mode: 'individual', points: 2, doneAt: null })
     const openRace = makeItem({ id: 3, mode: 'race', points: 4, winnerId: null, doneAt: null })
     const doneIndividual = makeItem({ id: 4, mode: 'individual', points: 1, doneAt: '2026-12-02T07:30:00.000Z' })
     const readNote = makeItem({ id: 5, kind: 'note', doneAt: '2026-12-02T07:45:00.000Z' })
+    const unread = makeItem({ id: 6, kind: 'note' })
 
-    const partitioned = partitionForMe([raceWonOther, openIndividual, openRace, doneIndividual, readNote], 10)
-    expect(partitioned.openCount).toBe(2)
+    const partitioned = partitionForMe([raceWonOther, openIndividual, openRace, doneIndividual, readNote, unread], 10)
     expect(partitioned.hasOpenRace).toBe(true)
-    expect(partitioned.visible.map((i) => i.id)).toEqual([2, 3, 1])
-    expect(partitioned.doneIndividual.map((i) => i.id)).toEqual([4, 5])
+    expect(partitioned.tasks.map((i) => i.id)).toEqual([2, 3])
+    expect(partitioned.unread.map((i) => i.id)).toEqual([6])
+    expect(partitioned.outcomes.map((i) => i.id)).toEqual([1])
+    expect(partitioned.activity.map((i) => i.id)).toEqual([5, 4])
   })
 
-  it('preserves in-flight optimistic items during background server refreshes', () => {
-    const server = [
-      makeItem({ id: 10, mode: 'race', winnerId: null, doneAt: null }),
-      makeItem({ id: 20, mode: 'race', winnerId: 11, winnerName: 'باران', doneAt: null }),
+  it('puts dated open tasks in deadline order while retaining late and undated work', () => {
+    const today = '2026-12-02'
+    const work = [
+      makeItem({ id: 1 }),
+      makeItem({ id: 2, dueDay: today, dueTime: '19:00', deadlineAt: Date.parse('2026-12-02T15:30Z') }),
+      makeItem({ id: 3, dueDay: today, dueTime: '07:00', deadlineAt: Date.parse('2026-12-02T03:30Z') }),
+      makeItem({ id: 4, daily: true, occurrence: '2026-12-01', dueTime: '10:00', deadlineAt: Date.parse('2026-12-01T06:30Z') }),
+      makeItem({ id: 5, dueDay: today, dueTime: '11:30', deadlineAt: Date.parse('2026-12-02T08:00Z') }),
     ]
-    const local = [
-      makeItem({ id: 10, mode: 'race', winnerId: 10, winnerName: 'سارا', doneAt: '2026-12-02T09:00:00.000Z' }),
-      makeItem({ id: 20, mode: 'race', winnerId: null, doneAt: null }),
-    ]
+    expect(partitionForMe(work, 10, today).tasks.map((item) => item.id)).toEqual([3, 5, 2, 1, 4])
+    expect(isActionableForMe(work[2], 10)).toBe(true)
+  })
 
-    const merged = mergeServerForMe(server, local, new Set([10]))
-    expect(merged[0]?.winnerId).toBe(10)
-    expect(merged[0]?.doneAt).toBe('2026-12-02T09:00:00.000Z')
-    expect(merged[1]?.winnerId).toBe(11)
-    expect(merged[1]?.winnerName).toBe('باران')
+  it('classifies settled work only from a saved timestamp, with an exclusive cutoff', () => {
+    const today = '2026-12-02'
+    const cutoff = Date.parse('2026-12-02T08:00Z')
+    const item = makeItem({ dueDay: today, dueTime: '11:30', deadlineAt: cutoff })
+    expect(employeeDeadline(item, cutoff - 1, today, null, false)).toMatchObject({
+      label: expect.stringContaining('۱۱:۳۰'), state: 'upcoming',
+    })
+    expect(employeeDeadline(item, cutoff, today, null, false)?.state).toBe('overdue')
+    expect(employeeDeadline(item, cutoff, today, null, true)?.state).toBe('none')
+    expect(employeeDeadline(item, cutoff, today, 'unknown', true)?.state).toBe('none')
+    expect(employeeDeadline(item, cutoff + 60_000, today, '2026-12-02T07:59:59Z', true)?.state).toBe('on-time')
+    expect(employeeDeadline(item, cutoff - 1, today, '2026-12-02T08:00:00Z', true)?.state).toBe('late')
+    expect(employeeDeadline({ ...item, kind: 'note' }, cutoff, today, null, false)).toBeNull()
+  })
+
+  it('distinguishes a stale daily label from the next eligible Tehran occurrence', () => {
+    const today = '2026-12-02'
+    const stale = makeItem({
+      daily: true, occurrence: '2026-12-01', dueTime: '07:00',
+      deadlineAt: Date.parse('2026-12-01T03:30Z'),
+    })
+    const hourAfterMidnight = Date.parse('2026-12-01T21:30Z')
+    expect(employeeDeadline(stale, hourAfterMidnight, today, null, false)).toEqual({
+      label: 'از نوبت بعد، تا ساعت ۰۷:۰۰', state: 'none',
+    })
+    const fresh = { ...stale, occurrence: today, deadlineAt: Date.parse('2026-12-02T03:30Z') }
+    expect(employeeDeadline(fresh, hourAfterMidnight, today, null, false)).toEqual({
+      label: 'هر روز تا ساعت ۰۷:۰۰', state: 'upcoming',
+    })
+  })
+
+  it('keeps a confirmed win until the server catches up, scoped to a single occurrence', () => {
+    const first = makeItem({ id: 10, mode: 'race', occurrence: '2026-12-02', winnerId: null, doneAt: null })
+    const doneAt = '2026-12-02T09:00:00.000Z'
+    const won = { winnerId: 10, winnerName: 'سارا', doneAt, seenAt: doneAt }
+    const marks = new Map([[itemKey(first), won]])
+    const next = { ...first, occurrence: '2026-12-03' }
+    const latest = { ...first, ...won }
+
+    expect(withConfirmedMarks([first], new Map())).toEqual([first])
+    expect(withConfirmedMarks([first], marks)).toEqual([latest])
+    expect(retireConfirmedMarks([first], marks)).toBe(marks)
+    expect(retireConfirmedMarks([latest], marks).size).toBe(0)
+    expect(withConfirmedMarks([next], marks)).toEqual([next])
+    expect(retireConfirmedMarks([next], marks).size).toBe(0)
   })
 })
 
-describe('staff task shifts & profile month helpers', () => {
-  it('normalizes explicit shifts in morning → evening → night order and ignores unknown values', () => {
-    expect(normalizeStaffShifts(['night', 'morning', 'noon', 'morning'])).toEqual(['morning', 'night'])
-    expect(normalizeStaffShifts(null)).toEqual([])
-    expect(toggleStaffShift(['morning'], 'evening')).toEqual(['morning', 'evening'])
-    expect(toggleStaffShift(['morning', 'evening'], 'morning')).toEqual(['evening'])
-    expect(formatStaffShiftsSummary(['evening', 'morning'])).toBe('شیفت صبح، عصر')
-    expect(formatStaffShiftsSummary([])).toBe('')
-  })
-
+describe('staff task profile month helpers', () => {
   it('formats current Tehran Jalali month with Persian digits', () => {
     // 2026-12-02 is 11 Azar 1405 in Tehran
     const label = formatCurrentMonthLabel(new Date('2026-12-02T12:00:00+03:30'))

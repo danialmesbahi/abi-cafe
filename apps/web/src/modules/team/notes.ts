@@ -7,7 +7,11 @@ import { TAG_FACE } from '@/modules/counter/components/KeyArt'
 import { photoOf, type Staff } from '@/modules/counter/session'
 import { pausedKeys } from '@/modules/engine/state'
 import { holds } from '@/modules/identity/keys'
+import { instant, moveDay, validDay } from '@/modules/shifts/time'
 import type { StaffNote, StaffNoteMark } from '@/payload-types'
+import { taskDeadlineCutoff } from './deadline'
+import { readTaskSchedule } from './readTaskSchedule'
+import type { TaskShiftRoster } from './taskSchedule'
 
 export type NoteKind = 'task' | 'note'
 export interface NoteVM {
@@ -25,28 +29,41 @@ export interface NoteVM {
   points?: number
   winnerId?: number | null
   winnerName?: string | null
+  winnerDoneAt?: string | null
   occurrence?: string
+  active?: boolean
+  dueDay?: string | null
+  dueTime?: string | null
+  deadlineAt?: number | null
 }
 export interface PersonVM {
   id: number
   name: string
+  username?: string | null
   title: string
-  shifts?: string[]
   ink: string
   photo: string | null
+  active?: boolean
 }
 export interface MarkVM {
   note: number
   person: number
   seenAt: string | null
   doneAt: string | null
+  day?: string
 }
 export interface TasksBoard {
   notes: NoteVM[]
   people: PersonVM[]
   marks: MarkVM[]
+  day?: string
+  today?: string
+  asOf?: number
+  serverNow?: number
+  formerPeople?: PersonVM[]
   monthlyRanking?: { personId: number; points: number; completed: number }[]
-  canManageShifts?: boolean
+  schedule?: TaskShiftRoster
+  todaySchedule?: TaskShiftRoster
 }
 export interface ForMeItem extends NoteVM {
   seenAt: string | null
@@ -57,16 +74,20 @@ const idOf = (value: number | { id: number } | null | undefined) => typeof value
 export const dayFor = (daily: boolean, today = tehranDate()) => daily ? today : 'once'
 const present = (id: number | null): id is number => id !== null
 
-function toVM(n: StaffNote, names: Map<number, string>, today: string, winner?: Pick<StaffNoteMark, 'person'>): NoteVM {
+function toVM(n: StaffNote, names: Map<number, string>, day: string, winner?: Pick<StaffNoteMark, 'person' | 'doneAt'>): NoteVM {
   const authorId = idOf(n.author)
   const winnerId = idOf(winner?.person)
   return {
     id: n.id, kind: n.kind, text: n.text, detail: n.detail ?? '', everyone: Boolean(n.everyone),
     people: (n.people ?? []).map(idOf).filter(present),
-    daily: n.repeat === 'daily', occurrence: dayFor(n.repeat === 'daily', today),
+    daily: n.repeat === 'daily', occurrence: dayFor(n.repeat === 'daily', day), active: Boolean(n.active),
     author: authorId ? names.get(authorId) ?? '' : '', authorId, createdAt: n.createdAt,
     mode: n.mode ?? 'individual', points: n.kind === 'task' ? n.points ?? 0 : 0,
     winnerId, winnerName: winner ? names.get(winnerId!) ?? 'همکار پیشین' : null,
+    winnerDoneAt: winner?.doneAt ?? null,
+    dueDay: n.kind === 'task' ? n.dueDay ?? null : null,
+    dueTime: n.kind === 'task' ? n.dueTime ?? null : null,
+    deadlineAt: n.kind === 'task' ? taskDeadlineCutoff(n.repeat, n, { day, createdAt: n.createdAt }) : null,
   }
 }
 
@@ -94,53 +115,103 @@ function completedThisMonth(today: string) {
 export async function getStaffTaskScore(staff: Staff) {
   const payload = await getPayloadClient()
   const month = completedThisMonth(tehranDate())
-  const { rows: [score] } = await payload.db.drizzle.execute(sql`
+  const { rows: [score] } = await payload.db.drizzle.execute<{
+    total: string
+    points: string
+    completed: string
+    recent: {
+      id: number
+      title: string | null
+      done_at: string
+      points: number
+      mode: 'individual' | 'race'
+    }[]
+  }>(sql`
+    WITH completed AS (
+      SELECT id, note_id, done_at, awarded_points, race_slot FROM staff_note_marks
+      WHERE person_id = ${staff.id} AND awarded_points IS NOT NULL AND done_at IS NOT NULL
+    ), recent AS (
+      SELECT c.id, n.text AS title, c.done_at, c.awarded_points AS points,
+             CASE WHEN c.race_slot IS NULL THEN 'individual' ELSE 'race' END AS mode
+      FROM completed c LEFT JOIN staff_notes n ON n.id = c.note_id
+      ORDER BY c.done_at DESC, c.id DESC LIMIT 12
+    )
     SELECT coalesce(sum(awarded_points), 0) AS total,
            coalesce(sum(awarded_points) FILTER (WHERE ${month}), 0) AS points,
-           count(*) FILTER (WHERE ${month}) AS completed
-    FROM staff_note_marks WHERE person_id = ${staff.id} AND awarded_points IS NOT NULL AND done_at IS NOT NULL`)
-  return { totalPoints: Number(score.total), monthPoints: Number(score.points), monthCompleted: Number(score.completed) }
+           count(*) FILTER (WHERE ${month}) AS completed,
+           (SELECT coalesce(json_agg(recent ORDER BY recent.done_at DESC, recent.id DESC), '[]'::json) FROM recent) AS recent
+    FROM completed`)
+  return {
+    totalPoints: Number(score.total), monthPoints: Number(score.points), monthCompleted: Number(score.completed),
+    recent: score.recent.map((award) => ({
+      id: award.id, title: award.title ?? 'کار پیشین', doneAt: new Date(award.done_at).toISOString(),
+      points: award.points, mode: award.mode,
+    })),
+  }
 }
 
-export async function getTasksBoard(staff: Staff): Promise<TasksBoard> {
+export async function getTasksBoard(staff: Staff, requestedDay?: string): Promise<TasksBoard> {
   if (!holds(staff, 'tasks') || pausedKeys().has('tasks')) throw new Error('این کار در دسترسی تو نیست.')
   const payload = await getPayloadClient()
-  const today = tehranDate()
+  const now = new Date()
+  const today = tehranDate(now)
+  const day = validDay(requestedDay) && requestedDay <= today ? requestedDay : today
+  const until = day === today ? undefined : new Date(instant(`${moveDay(day, 1)}T00:00`))
+  const inDayHistory = (at: string | null | undefined) => at && (!until || Date.parse(at) < until.valueOf()) ? at : null
   const [notes, users, scores] = await Promise.all([
-    payload.find({ collection: 'staff-notes', where: { active: { equals: true } }, sort: '-createdAt', depth: 0, limit: 0, pagination: false, user: staff, overrideAccess: false }),
+    payload.find({
+      collection: 'staff-notes', where: until ? { createdAt: { less_than: until.toISOString() } } : undefined,
+      sort: ['-createdAt', '-id'], depth: 0, limit: 0, pagination: false, user: staff, overrideAccess: false,
+    }),
     payload.find({
       collection: 'users', where: { active: { not_equals: false } }, sort: 'name', depth: 1,
       limit: 0, pagination: false, overrideAccess: true,
-      select: { name: true, title: true, taskShifts: true, tagInk: true, photo: true },
+      select: { name: true, username: true, title: true, tagInk: true, photo: true },
     }),
     payload.db.drizzle.execute(sql`SELECT person_id, sum(awarded_points) AS points, count(*) AS completed
       FROM staff_note_marks WHERE ${completedThisMonth(today)} AND awarded_points IS NOT NULL GROUP BY person_id`),
   ])
-  const days = new Map(notes.docs.map((n) => [n.id, dayFor(n.repeat === 'daily', today)]))
+  const days = new Map(notes.docs.map((n) => [n.id, dayFor(n.repeat === 'daily', day)]))
   const marks = days.size ? (await payload.find({
-    collection: 'staff-note-marks', where: { and: [{ note: { in: [...days.keys()] } }, { day: { in: [today, 'once'] } }] },
+    collection: 'staff-note-marks', where: { and: [{ note: { in: [...days.keys()] } }, { day: { in: [day, 'once'] } }] },
     depth: 0, limit: 0, pagination: false, user: staff, overrideAccess: false,
-  })).docs.filter((m) => days.get(idOf(m.note)!) === m.day) : []
-  const winners = new Map(marks.filter((m) => m.raceSlot).map((m) => [idOf(m.note), m]))
+  })).docs.filter((m) => days.get(idOf(m.note)!) === m.day && (inDayHistory(m.seenAt) || inDayHistory(m.doneAt))) : []
+  const winners = new Map(marks.filter((m) => m.raceSlot && inDayHistory(m.doneAt)).map((m) => [idOf(m.note), m]))
   const names = new Map(users.docs.map((u) => [u.id, u.name]))
+  const formerIds = [...new Set(notes.docs.flatMap((n) => (n.people ?? []).map(idOf)).filter(present).filter((id) => !names.has(id)))]
+  const former = formerIds.length ? (await payload.find({
+    collection: 'users', where: { id: { in: formerIds } }, sort: 'name', depth: 0,
+    limit: 0, pagination: false, overrideAccess: true, select: { name: true, title: true, tagInk: true },
+  })).docs : []
+  for (const u of former) names.set(u.id, u.name)
   const authorsAndWinners = [...notes.docs.map((n) => idOf(n.author)), ...[...winners.values()].map((m) => idOf(m.person))]
   for (const [id, name] of await namesOf(authorsAndWinners.filter((id) => id !== null && !names.has(id)))) names.set(id, name)
   const people = await Promise.all(users.docs.map(async (u) => ({
-    id: u.id, name: u.name, title: u.title ?? '', shifts: u.taskShifts ?? [],
+    id: u.id, name: u.name, username: u.username ?? null, title: u.title ?? '',
     ink: TAG_FACE[u.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo: await photoOf(u),
   })))
   const byPerson = new Map(scores.rows.map((r) => [Number(r.person_id), r]))
+  const activeIds = people.map(({ id }) => id)
+  const [schedule, todaySchedule] = await Promise.all([
+    readTaskSchedule(payload, staff, day, day === today ? activeIds : [...activeIds, ...formerIds]),
+    day === today ? undefined : readTaskSchedule(payload, staff, today, activeIds),
+  ])
   return {
-    notes: notes.docs.map((n) => toVM(n, names, today, winners.get(n.id))),
-    people,
+    notes: notes.docs.map((n) => toVM(n, names, day, winners.get(n.id))),
+    day, today, asOf: until?.getTime() ?? now.getTime(), serverNow: now.getTime(), people,
+    formerPeople: former.map((u) => ({
+      id: u.id, name: u.name, title: u.title ?? '',
+      ink: TAG_FACE[u.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo: null, active: false,
+    })),
     marks: marks.filter((m) => present(idOf(m.person))).map((m) => ({
-      note: idOf(m.note)!, person: idOf(m.person)!, seenAt: m.seenAt ?? null, doneAt: m.doneAt ?? null,
+      note: idOf(m.note)!, person: idOf(m.person)!, day: m.day,
+      seenAt: inDayHistory(m.seenAt), doneAt: inDayHistory(m.doneAt),
     })),
     monthlyRanking: people.map(({ id }) => {
       const row = byPerson.get(id)
       return { personId: id, points: Number(row?.points ?? 0), completed: Number(row?.completed ?? 0) }
     }).sort((a, b) => b.points - a.points),
-    canManageShifts: holds(staff, 'staff') && !pausedKeys().has('staff'),
+    schedule, todaySchedule: todaySchedule ?? schedule,
   }
 }
 

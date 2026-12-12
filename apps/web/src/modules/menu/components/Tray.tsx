@@ -75,18 +75,9 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
       <div className={styles.trayBar} data-full={items.length > 0 || undefined} id="abi-tray">
         <button type="button" className={styles.trayBtn} data-key onClick={open} aria-haspopup="dialog" disabled={items.length === 0}>
           <span className={styles.trayIcon} aria-hidden="true" data-tray-target>
-            {/* a round tray with a cup on it, in three-quarter view, drawn as the die beside it on
-                the dock (its paper, its two sky sides, the navy rim, the saffron light) */}
-            <svg viewBox="0 0 32 32" width="28" height="28" className={styles.die3d}>
-              <path d="M2.8 21.6a13.2 5 0 0 0 26.4 0v2.2a13.2 5 0 0 1-26.4 0z" className={styles.dieRight} />
-              <ellipse cx="16" cy="21.6" rx="13.2" ry="5" className={styles.dieTop} />
-              <ellipse cx="16" cy="21.6" rx="10.2" ry="3.6" className={styles.dieLeft} />
-              <path d="M10.8 11.4h9.4l-1.2 8a3.5 1.3 0 0 1-7 0z" className={styles.dieTop} />
-              <path d="M16.6 11.4h3.6l-1.2 8a3.5 1.3 0 0 1-2.6 1.2z" className={styles.dieRight} />
-              <path d="M20 13.4c2.6-.4 3.6 1 3.2 2.4-.4 1.4-2 2-3.8 1.8" className={styles.dieRim} />
-              <path d="M2.8 21.6a13.2 5 0 0 0 26.4 0v2.2a13.2 5 0 0 1-26.4 0zM2.8 21.6a13.2 5 0 0 1 26.4 0M10.8 11.4h9.4l-1.2 8a3.5 1.3 0 0 1-7 0z" className={styles.dieRim} />
-              <ellipse cx="15.5" cy="11.4" rx="4.7" ry="1.5" className={styles.dieSun} />
-              <ellipse cx="15.5" cy="11.4" rx="4.7" ry="1.5" className={styles.dieRim} />
+            <svg viewBox="0 0 32 24" width="26" height="20">
+              <ellipse cx="16" cy="17" rx="14" ry="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+              <path d="M9 14c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="currentColor" strokeWidth="2.2" />
             </svg>
           </span>
           <span className={styles.trayLabel}>سینی من</span>

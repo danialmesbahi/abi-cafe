@@ -71,9 +71,8 @@ export function websiteJsonLd(site: SiteSetting) {
     '@id': SITE_ID,
     url: SITE_URL,
     name: site.name,
-    // the name Google shows above the result, with the city for the café of the same name elsewhere,
-    // and the ways people type it (no madda, Latin) so every spelling lands on the same site
-    alternateName: [...new Set([site.latinName || 'Cafe Abi', 'Abi Cafe', 'abicafe', ...CITY_NAMES, ...TYPED_NAMES])],
+    // the name Google shows above the result, with the city for the café of the same name elsewhere
+    alternateName: [site.latinName || 'Cafe Abi', ...CITY_NAMES],
     inLanguage: 'fa-IR',
     publisher: { '@id': ORG_ID },
   }

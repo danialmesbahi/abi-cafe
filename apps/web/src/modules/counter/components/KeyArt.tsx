@@ -84,13 +84,6 @@ const GLYPH: Record<MarkName, React.ReactNode> = {
   ),
   home: <path d="M4.5 11.5 12 5l7.5 6.5V19.5h-5v-5h-5v5h-5z" />,
   voices: <path d="M3 12h2.5l2-5 3 11 3-14 3 10 1.5-3H21" />,
-  points: (
-    <>
-      <path d="M12 3v11" />
-      <path d="M7 21h10l-1-3H8z" />
-      <path d="M8.5 7.5h7v4.5h-7z" />
-    </>
-  ),
   tables: (
     <>
       <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />

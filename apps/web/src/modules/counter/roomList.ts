@@ -32,7 +32,6 @@ const ROOM: Record<KeyName, { title: string; short?: string; href: string; soon?
   voices: { title: 'صداها', href: '/counter/voices' },
   surveys: { title: 'نظرسنجی‌ها', href: '/counter/surveys' },
   tables: { title: 'میزها و QR', short: 'میزها', href: '/counter/tables' },
-  points: { title: 'امتیاز', href: '/counter/points' },
   games: { title: 'بلیت بازی', short: 'بلیت بازی', href: '/counter/games' },
   reports: { title: 'آمار', href: '/counter/reports' },
   settings: { title: 'تنظیمات کافه', short: 'تنظیمات', href: '/counter/settings' },

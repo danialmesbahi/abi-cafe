@@ -35,7 +35,7 @@
   padding: var(--s3);
   border: 1px solid var(--rule);
   border-radius: var(--r-3);
-  background: var(--bg);
+  background: var(--paper);
 }
 .facts {
   font-style: normal;
@@ -64,7 +64,7 @@
   flex: none;
   font-size: var(--step-2);
   line-height: 1;
-  color: var(--fg-cobalt);
+  color: var(--abi-700);
   transition: transform var(--t-fast) var(--ease-slide);
 }
 .q[open] summary::after {

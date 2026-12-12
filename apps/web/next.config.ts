@@ -70,7 +70,7 @@ const csp = [
   .join('; ')
 
 const permissions = (geolocation: '()' | '(self)') =>
-  `microphone=(self), camera=(self), geolocation=${geolocation}, payment=(), usb=()`
+  `microphone=(self), camera=(), geolocation=${geolocation}, payment=(), usb=()`
 
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },

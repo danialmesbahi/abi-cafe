@@ -21,7 +21,6 @@ import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranM
 import type { Meal } from '../constants'
 import { MealGlyph } from './MealGlyph'
 import { pushPopupStep } from './popupStep'
-import { TableBell } from '@/modules/tables/TableBell'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, type TrayStock } from './trayStore'
@@ -725,7 +724,7 @@ export function MenuExperience({
               type="search"
               inputMode="search"
               enterKeyHint="search"
-              placeholder="دلت چی می‌خواد؟"
+              placeholder={meals.length ? 'دلت چی می‌خواد؟ لته، املت، پاستا…' : 'دلت چی می‌خواد؟ لته، زعفران…'}
               autoComplete="off"
               defaultValue=""
               onChange={(e) => {
@@ -1112,8 +1111,6 @@ export function MenuExperience({
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} taxPercent={settings.taxPercent} />
-          {/* the table's key (modules/tables/TableBell), beside the tray, while the guest sits at a table */}
-          <span id="abi-bell-slot" className={styles.bellSlot} />
           {hasAnyItems && (
             <button
               type="button"
@@ -1129,8 +1126,6 @@ export function MenuExperience({
           )}
         </div>
       </div>
-
-      <TableBell />
 
       <ItemSheet
         item={openItemVM}

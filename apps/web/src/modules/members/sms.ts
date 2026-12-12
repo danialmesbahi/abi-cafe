@@ -1,6 +1,5 @@
 import 'server-only'
 import { maskMobile } from '@abi/contracts/members'
-import { SITE_URL } from '@/lib/site'
 
 /**
  * Who carries the code to the guest's phone. The real provider (sms.ir, Kavenegar, …) is chosen
@@ -22,16 +21,9 @@ const dev: SmsDriver = {
 
 const PROD = process.env.NODE_ENV === 'production'
 
-/**
- * `npm run preview:main` is a production build on a developer's own machine, with no SMS account:
- * `LOCAL_PREVIEW_SMS=true` in its `.env` lets it show the code on the page. Showing the code means
- * anyone could sign in as any number, so it is refused on any site that runs on https.
- */
-const localPreview = () => process.env.LOCAL_PREVIEW_SMS === 'true' && !SITE_URL.startsWith('https://')
-
 export function smsDriver(): SmsDriver | null {
   const which = process.env.SMS_PROVIDER ?? (PROD ? '' : 'dev')
-  if (which === 'dev' && (!PROD || localPreview())) return dev
+  if (which === 'dev' && !PROD) return dev
   return null
 }
 

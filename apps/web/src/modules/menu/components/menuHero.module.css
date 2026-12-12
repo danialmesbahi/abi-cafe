@@ -16,8 +16,8 @@
   --gap: 1.3rem;
   --strip: calc(196px * var(--k));
   padding-block: calc(var(--header-space) + var(--s0)) calc(var(--gap) + var(--strip));
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--paper);
+  color: var(--abi-900);
 }
 /* the cloth itself, drawn in the house style (design/references/15.jpg) and cut into two pieces of the
    same width that tile sideways: the gingham, which also tiles upwards, and the strip at its foot with
@@ -90,8 +90,8 @@
   gap: 0.15rem;
   padding: 0.7rem 0.85rem 0.75rem;
   border-radius: 3px;
-  background: var(--bg);
-  color: var(--fg);
+  background: var(--paper);
+  color: var(--abi-900);
   rotate: -1.6deg;
   box-shadow:
     0 1px 1px rgb(27 37 99 / 0.12),
@@ -102,9 +102,9 @@
   content: '';
   position: absolute;
   inset: 5px;
-  border: 1px solid color-mix(in oklab, var(--ink-line) 28%, transparent);
+  border: 1px solid color-mix(in oklab, var(--abi-900) 28%, transparent);
   border-radius: 2px;
-  box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px color-mix(in oklab, var(--abi-900) 14%, transparent);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px color-mix(in oklab, var(--abi-900) 14%, transparent);
   pointer-events: none;
 }
 .hello {
@@ -120,7 +120,7 @@
   font-weight: 400;
   font-size: clamp(2rem, 9vw, 4.4rem);
   line-height: 1.15;
-  color: var(--fg);
+  color: var(--abi-900);
   text-shadow: 0.04em 0.045em 0 var(--abi-300);
 }
 .line {
@@ -411,13 +411,4 @@
     inset-inline-start: 86%;
     inset-block-start: 60%;
   }
-}
-
-/* the printed card lying on the cloth is an object: it stays paper */
-:global(:root[data-mode='dark']) .card,
-:global(:root[data-mode='dark']) .slip {
-  --bg: var(--paper);
-  --fg: var(--abi-900);
-  --fg-muted: #46507d;
-  --ink-line: var(--abi-900);
 }

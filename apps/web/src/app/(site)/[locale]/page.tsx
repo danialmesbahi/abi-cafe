@@ -95,7 +95,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       {/* 1 · The door */}
-      <HarborHero headline={home.headline || 'آبی منتظرته'} place={`${site.name || 'کافه آبی'}، کافه هنری در ${site.city || 'بوشهر'}`} lede={home.lede} note={home.announcement} initialPart={daypartNow()} />
+      <HarborHero headline={home.headline || 'آبی منتظرته'} place={`کافه هنری در ${site.city || 'بوشهر'}`} lede={home.lede} note={home.announcement} initialPart={daypartNow()} />
 
       {/* Everything below the door, in the order «صفحه اول» chose (the numbers are the default order) */}
       <HomeFlow order={homeOrder(home.sections)} className={styles.flow}>

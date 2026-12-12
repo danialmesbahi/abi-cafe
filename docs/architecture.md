@@ -20,11 +20,6 @@ apps/web/src/
     analytics/  first-party events, insights queries, dashboard, tracker
     games/      «بازی‌های آبی»: game passes (the counter's tickets), the guest page, hall and tables UI
     site/       globals (café facts, homepage content and section order: `sections.ts`), chrome (header/nav/dock/footer)
-    engine/     «موتورخانه»: section switches (on, read-only, under repair, off), the gates, the owner's locked panel
-    members/    «کارت آبی», the guest card: members, ranks, points ledger, sign-in by SMS code (`sms.ts`)
-    tables/     café tables and their QR codes, sittings, guest calls and the staff bell
-    shifts/     shift planner, recurring series, absences, coverage, attendance (`attendance/`)
-    team/       the task board (deadlines, marks and points) and staff notes
     jobs.ts     background tasks
   app/
     (site)/[locale]/…   public pages (Persian default, no URL prefix)
@@ -168,14 +163,6 @@ Guests who ordered play together in real time: دوز now; منچ, تخته‌ن
 - Run it with `npm run games` (dev, reads `apps/web/.env`); `preview:main` and the Playwright
   config start it too; in production it is the Dockerfile's `games` target.
 
-## Calling from a table («صدا زدن»)
-
-Scanning a table's QR (`/m/<code>`) opens an hour's sitting: a signed cookie sent only to `/api/public/table/*`, so the pages the CDN keeps never carry it. A guest calls for one of five fixed reasons, the last of which («کار خیلی فوری») rings as a looping siren, (`modules/tables/limits.ts`); the people who answer each reason are set in «میزها و QR» (`call-duties`). The calls are rows in `table-calls`, and they end by age, never by a cron.
-
-Live delivery is `modules/tables/calls.ts`: one version number and its waiters on `globalThis` (one web process, as `lib/live.ts`). Phones hold a plain long ask of at most 20 s, answered the moment anything moves, so it crosses Arvan and the proxies untouched and heals itself by asking again. Only staff on duty hold one; others look in every 20 s (a held request would keep e2e's `networkidle` waiting forever). A staff device reports the calls on its screen (`heard`), which is what tells the guest the bell really reached someone: otherwise the guest is told it did not get through after 10 s.
-
-Sound: `CallAlerts.tsx` plays a chime and two pre-made clips (`public/brand/calls/v1`, `scripts/call-voices.mjs`, Gemini TTS, table numbers 1 to 40 and one line per reason). `/brand` is cached for a year, so changed clips need a new folder. A browser sounds only with the page open and after one touch; there is no push to a locked phone.
-
 ## Security summary
 
 CSP, HSTS (prod), nosniff, frame-ancestors, Permissions-Policy (microphone same-origin, geolocation same-origin on counter documents only),
@@ -199,8 +186,7 @@ access all close; the key board hides it and keeps it on people's rings for late
 The journal starts off (`DEFAULT_MODES`).
 
 - Stored in the `engine-room` global and `engine-log` collection, both closed to every
-  Payload route (`access: false`); only `engine/server.ts` and `engine/load.ts` (through
-  `boot.ts`) touch them, with `overrideAccess`. `load.ts` never imports the counter session.
+  Payload route (`access: false`); only `engine/server.ts` touches them, with `overrideAccess`.
 - In force per process in `globalThis` (`state.ts`): Payload's `onInit` loads it, every change
   reloads it, and it is re-read at most a minute old, so the proxy, access rules and pages agree.
   Each section's layout (`SectionGate`) and each public route (`apiGate`) check again.

@@ -99,3 +99,10 @@
   .dash { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { .dayLink, .cell a { transition: background-color .15s ease; } }
+/* the narrowest phones: the grid takes the card's padding back and the hours a smaller size, so «۱۴:۱۵» keeps its first digit */
+@media (max-width: 380px) {
+  .month { margin-inline: calc(-.5 * clamp(.85rem, 2vw, 1.35rem)); }
+  .monthHead, .monthGrid { gap: 2px; }
+  .cell a { padding: 3px 1px; border-radius: 8px; }
+  .chip { font-size: .6rem; padding-inline: 0; border-radius: 4px; }
+}

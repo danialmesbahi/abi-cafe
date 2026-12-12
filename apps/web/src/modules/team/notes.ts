@@ -10,6 +10,7 @@ import { holds } from '@/modules/identity/keys'
 import { instant, moveDay, validDay } from '@/modules/shifts/time'
 import type { StaffNote, StaffNoteMark } from '@/payload-types'
 import { taskDeadlineCutoff } from './deadline'
+import type { Priority } from './priority'
 import { readTaskSchedule } from './readTaskSchedule'
 import type { TaskShiftRoster } from './taskSchedule'
 
@@ -25,6 +26,7 @@ export interface NoteVM {
   author: string
   authorId: number | null
   createdAt: string
+  priority?: Priority
   mode?: 'individual' | 'race'
   points?: number
   winnerId?: number | null
@@ -82,6 +84,7 @@ function toVM(n: StaffNote, names: Map<number, string>, day: string, winner?: Pi
     people: (n.people ?? []).map(idOf).filter(present),
     daily: n.repeat === 'daily', occurrence: dayFor(n.repeat === 'daily', day), active: Boolean(n.active),
     author: authorId ? names.get(authorId) ?? '' : '', authorId, createdAt: n.createdAt,
+    priority: n.priority === 'urgent' ? 'urgent' : 'normal',
     mode: n.mode ?? 'individual', points: n.kind === 'task' ? n.points ?? 0 : 0,
     winnerId, winnerName: winner ? names.get(winnerId!) ?? 'همکار پیشین' : null,
     winnerDoneAt: winner?.doneAt ?? null,

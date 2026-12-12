@@ -44,7 +44,7 @@ function moveRadio(event: KeyboardEvent<HTMLDivElement>) {
 export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule, startWithSchedule, others, template, asOf }: {
   open: boolean
   onClose: () => void
-  onCreated: (note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>) => void
+  onCreated: (note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'priority' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>) => void
   onDirtyChange: (dirty: boolean) => void
   schedule: TaskShiftRoster
   startWithSchedule?: boolean
@@ -54,6 +54,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
 }) {
   const [kind, setKind] = useState<NoteKind>(template?.kind ?? 'task')
   const [mode, setMode] = useState<TaskMode>(template ? noteModeOf(template) : 'individual')
+  const [urgent, setUrgent] = useState(template?.priority === 'urgent')
   const [pointsRaw, setPointsRaw] = useState(toFaDigits(String(template ? notePointsOf(template) : DEFAULT_TASK_POINTS)))
   const [text, setText] = useState(template?.text ?? '')
   const [detail, setDetail] = useState(template?.detail ?? '')
@@ -81,7 +82,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
   const missingShifts = targetShifts.filter((key) => !shiftKeys.includes(key))
 
   const dirty = Boolean(text.trim() || detail.trim() || everyone || targetRoles.length || targetShifts.length || manualIds.length)
-    || kind !== 'task' || mode !== 'individual' || daily || pointsRaw !== toFaDigits(String(DEFAULT_TASK_POINTS))
+    || kind !== 'task' || mode !== 'individual' || urgent || daily || pointsRaw !== toFaDigits(String(DEFAULT_TASK_POINTS))
     || onceDeadline.enabled || dailyDeadline.enabled
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
 
@@ -195,6 +196,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
     setText('')
     setDetail('')
     setMoreOpen(false)
+    setUrgent(false)
     setDaily(false)
     setOnceDeadline(noDeadline)
     setDailyDeadline(noDeadline)
@@ -213,7 +215,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
     inFlight.current = true
     setError('')
     const input = {
-      kind, mode: effectiveMode, points: parsedPoints ?? 0,
+      kind, mode: effectiveMode, priority: urgent ? 'urgent' as const : 'normal' as const, points: parsedPoints ?? 0,
       text: text.trim().replace(/\s+/g, ' '), detail: detail.trim(),
       people: audience.recipientIds, everyone: false, daily: kind === 'task' && daily,
       dueDay: deadlineFields?.dueDay ?? null, dueTime: deadlineFields?.dueTime ?? null,
@@ -278,6 +280,16 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
               {faNum(text.length)} / {faNum(NOTE_TEXT_MAX)}
             </small>
           )}
+        </label>
+
+        {/* «فوری»: the one switch that lifts it above everything on their page */}
+        <label className={styles.urgentSwitch} data-on={urgent || undefined}>
+          <input type="checkbox" role="switch" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
+          <span className={styles.urgentTrack} aria-hidden="true"><i /></span>
+          <span>
+            <b>فوری</b>
+            <small>بالای فهرست همه می‌نشیند و با رنگ هشدار دیده می‌شود.</small>
+          </span>
         </label>
 
         {moreOpen ? (

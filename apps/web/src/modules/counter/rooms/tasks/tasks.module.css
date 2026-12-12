@@ -1492,3 +1492,163 @@
     transition: none;
   }
 }
+
+/* ─────────── «فوری»: the alarm's saffron, on the card's edge and in its tag */
+.urgentTag {
+  padding-inline: 8px;
+  border-radius: 999px;
+  background: var(--lit-saffron);
+  color: var(--abi-950);
+  font-weight: 850;
+  line-height: 22px;
+}
+.card[data-urgent] {
+  --k: var(--lit-saffron);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lit-saffron) 55%, transparent);
+}
+
+/* the composer's one switch */
+.urgentSwitch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  cursor: pointer;
+}
+.urgentSwitch input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.urgentSwitch span:last-child { display: grid; gap: 2px; }
+.urgentSwitch b { color: var(--cream); font-size: .92rem; font-weight: 850; }
+.urgentSwitch small { color: var(--c-label); font-size: .76rem; font-weight: 650; line-height: 1.6; }
+.urgentTrack {
+  position: relative;
+  display: block;
+  inline-size: 44px;
+  block-size: 26px;
+  border-radius: 13px;
+  background: var(--c-raise-2);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.urgentTrack i {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--c-label);
+}
+.urgentSwitch[data-on] { box-shadow: inset 0 0 0 1.5px var(--lit-saffron); }
+.urgentSwitch[data-on] .urgentTrack { background: color-mix(in oklab, var(--lit-saffron) 40%, transparent); }
+.urgentSwitch[data-on] .urgentTrack i { inset-inline-start: 21px; background: var(--lit-saffron); }
+.urgentSwitch:focus-within { outline: 2px solid var(--abi-300); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .urgentTrack i { transition: inset-inline-start .18s ease, background-color .18s ease; } }
+
+/* ─────────── the day at a glance */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.stat {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-block-size: 76px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+}
+button.stat { cursor: pointer; }
+.stat > span:first-child { color: var(--c-label); font-size: .78rem; font-weight: 800; }
+.stat b { font: 400 1.7rem/1.25 var(--font-display); color: var(--abi-300); }
+.stat small { color: var(--lit-saffron); font-size: .74rem; font-weight: 800; }
+.stat[data-stat='overdue'] b { color: var(--red-lit); }
+.stat[data-stat='done'] b { color: var(--ok-lit); }
+.stat[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--abi-300); background: var(--c-panel); }
+.stat:focus-visible { outline: 2px solid var(--abi-300); outline-offset: 2px; }
+.rateBar { display: block; block-size: 5px; margin-block-start: 4px; border-radius: 3px; background: var(--c-raise-2); overflow: hidden; }
+.rateBar i { display: block; block-size: 100%; border-radius: inherit; background: var(--ok-lit); }
+@media (max-width: 560px) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ─────────── list or board */
+.layoutSwitch {
+  display: inline-flex;
+  margin-inline-start: auto;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-edge);
+}
+.resetFilters + .layoutSwitch { margin-inline-start: 0; }
+.layoutSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--c-label);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.layoutSwitch button[aria-pressed='true'] { background: var(--c-raise-2); color: var(--cream); }
+.layoutSwitch button:focus-visible { outline: 2px solid var(--abi-300); outline-offset: 1px; }
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.column {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--c-panel);
+  box-shadow: inset 0 0 0 1px var(--c-edge);
+}
+.column .cards { grid-template-columns: minmax(0, 1fr); }
+.columnHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 4px;
+  color: var(--cream);
+  font-size: .92rem;
+  font-weight: 900;
+}
+.column[data-column='overdue'] .columnHead { color: var(--red-lit); }
+.column[data-column='done'] .columnHead { color: var(--ok-lit); }
+.columnEmpty { margin: 0; padding: 14px 6px; color: var(--c-label); font-size: .82rem; text-align: center; }
+/* phones: the board slides sideways, one column at a time */
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 26rem);
+    overflow-x: auto;
+    scroll-snap-type: inline mandatory;
+    overscroll-behavior-inline: contain;
+    padding-block-end: 6px;
+  }
+  .column { scroll-snap-align: start; }
+}

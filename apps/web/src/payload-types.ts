@@ -325,6 +325,7 @@ export interface StaffNote {
   kind: 'task' | 'note';
   mode: 'individual' | 'race';
   points: number;
+  priority?: ('normal' | 'urgent') | null;
   text: string;
   detail?: string | null;
   everyone?: boolean | null;
@@ -1662,6 +1663,7 @@ export interface StaffNotesSelect<T extends boolean = true> {
   kind?: T;
   mode?: T;
   points?: T;
+  priority?: T;
   text?: T;
   detail?: T;
   everyone?: T;

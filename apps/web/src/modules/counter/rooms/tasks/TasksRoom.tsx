@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } f
 import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { taskDeadlineCutoff, taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
 import type { MarkVM } from '@/modules/team/notes'
+import { isUrgent, URGENT_LABEL, urgentFirst, type Priority } from '@/modules/team/priority'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { whenFa } from '@/modules/team/when'
@@ -13,7 +14,7 @@ import { moveDay, validDay } from '@/modules/shifts/time'
 import { Avatar } from '../../components/Rail'
 import { faNum, Sheet, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { setNoteActiveAction } from './actions'
+import { setNoteActiveAction, setNotePriorityAction } from './actions'
 import { MonthlyRanking } from './MonthlyRanking'
 import { TaskComposer } from './TaskComposer'
 import { TaskDatePicker } from './TaskDatePicker'
@@ -68,6 +69,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
   const [shiftKey, setShiftFilter] = useState('all')
   const [personFilter, setPersonFilter] = useState<'all' | number>('all')
   const [sort, setSort] = useState<BoardSort>('recent')
+  const [layout, setLayoutState] = useState<'list' | 'columns'>('list')
   const [liveNow, setLiveNow] = useState(() => board.serverNow ?? Date.now())
   const clock = useRef<{ stamp: number | undefined; base: number; started: number } | null>(null)
   const rolloverRequested = useRef('')
@@ -84,6 +86,13 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
   const dayEnds = isPast ? null : taskDeadlineCutoff('once', { dueDay: day })
 
   useEffect(() => setNotes(board.notes), [board.notes])
+  useEffect(() => {
+    if (localStorage.getItem('abi-tasks-layout') === 'columns') setLayoutState('columns')
+  }, [])
+  function setLayout(next: 'list' | 'columns') {
+    setLayoutState(next)
+    localStorage.setItem('abi-tasks-layout', next)
+  }
 
   useEffect(() => {
     if (!clock.current || clock.current.stamp !== stamp) {
@@ -141,9 +150,34 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
   }, [notes, statusFilter])
   const baselineCount = typeCounts.all
 
+  // «فوری» rises above everything; within each priority the chosen order stands.
   const shown = useMemo(() => filterBoardNotes(notes, board.people, byId, markOf, {
     search, type: typeFilter, status: statusFilter, role: roleFilter, shiftPeople, person: personFilter, sort, asOf,
-  }), [notes, board.people, byId, markOf, search, typeFilter, statusFilter, roleFilter, shiftPeople, personFilter, sort, asOf])
+  }).sort(urgentFirst), [notes, board.people, byId, markOf, search, typeFilter, statusFilter, roleFilter, shiftPeople, personFilter, sort, asOf])
+  /** The day at a glance: what is open, what is late, what is done, and how much of all the work is done. */
+  const summary = useMemo(() => {
+    let open = 0, overdue = 0, done = 0, urgent = 0, marksDone = 0, marksAll = 0
+    for (const note of notes) {
+      if (note.active === false) continue
+      const to = recipientsOfNote(note, board.people, byId)
+      const status = boardStatusOf(note, to, markOf, byId)
+      if (status === 'done') done += 1
+      else {
+        open += 1
+        if (isUrgent(note)) urgent += 1
+        if (taskDeadlineState(note.deadlineAt ?? null, asOf) === 'overdue') overdue += 1
+      }
+      if (note.kind !== 'task') continue
+      if (noteModeOf(note) === 'race') {
+        marksAll += 1
+        if (status === 'done') marksDone += 1
+      } else {
+        marksAll += to.length
+        marksDone += to.filter((p) => markOf.get(`${note.id}:${p.id}`)?.doneAt).length
+      }
+    }
+    return { open, overdue, done, urgent, percent: marksAll ? Math.round((marksDone / marksAll) * 100) : null }
+  }, [notes, board.people, byId, markOf, asOf])
 
   const hasExtraFilters = roleFilter !== 'all' || shiftFilter !== 'all' || personFilter !== 'all'
   const filterCount = [typeFilter, statusFilter, roleFilter, shiftFilter, personFilter].filter((filter) => filter !== 'all').length
@@ -192,6 +226,20 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
     router.refresh()
   }
 
+  function changePriority(note: TaskNoteVM, priority: Priority, announceUndo = true) {
+    start(async () => {
+      try {
+        const result = await setNotePriorityAction(note.id, priority)
+        if (!result.ok) return toast.fail(result.error)
+        setNotes((current) => current.map((entry) => entry.id === note.id ? { ...entry, priority } : entry))
+        toast.say(priority === 'urgent' ? `«${note.text}» فوری شد و بالای فهرست همه رفت.` : `«${note.text}» دوباره عادی شد.`,
+          announceUndo ? () => changePriority(note, priority === 'urgent' ? 'normal' : 'urgent', false) : undefined)
+        router.refresh()
+      } catch {
+        toast.fail('ارتباط برقرار نشد. دوباره امتحان کن.')
+      }
+    })
+  }
   function changeActive(note: TaskNoteVM, active: boolean, announceUndo = true) {
     start(async () => {
       try {
@@ -207,6 +255,151 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
     })
   }
 
+  const card = (n: TaskNoteVM) => {
+    const to = recipientsOfNote(n, board.people, byId)
+    const nMode = noteModeOf(n)
+    const nPoints = notePointsOf(n)
+    const isRace = nMode === 'race'
+    const states = to.map((p) => ({ p, m: markOf.get(`${n.id}:${p.id}`) as MarkVM | undefined }))
+    const winner = findRaceWinner(n, to, markOf, byId)
+    const done = states.filter((s) => s.m?.doneAt).length
+    const seen = states.filter((s) => s.m?.seenAt).length
+    const archived = n.active === false
+    const status = archived ? 'archived' : boardStatusOf(n, to, markOf, byId)
+    const doneWord = n.kind === 'task' ? 'انجام داد' : 'خواند'
+    const fillPercent = isRace ? (winner ? 100 : 0) : to.length ? (done / to.length) * 100 : 0
+    const todayLabel = n.daily && !isPast ? ' امروز' : ''
+    const completionLabel = todayLabel ? 'امروز انجام شد' : 'انجام شد'
+    const progressLabel = isRace
+      ? winner ? completionLabel : 'هنوز انجام نشده'
+      : `${faNum(done)} از ${faNum(to.length)} ${doneWord}${todayLabel}`
+    const cutoff = n.deadlineAt ?? null
+    const deadline = n.kind === 'task' ? taskDeadlineLabel(n.daily ? 'daily' : 'once', n, cutoff) : null
+    const overdue = status === 'open' && taskDeadlineState(cutoff, asOf) === 'overdue'
+    const winnerLate = Boolean(winner?.doneAt && taskDeadlineState(cutoff, asOf, winner.doneAt) === 'late')
+
+    return (
+      <li key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}
+        data-urgent={(isUrgent(n) && status === 'open') || undefined}>
+        <div className={styles.cardTop}>
+          <span className={styles.cardIcon} aria-hidden="true">
+            {n.kind === 'note' ? <NoteIcon /> : isRace ? <VolunteerTaskIcon /> : <TaskIcon />}
+          </span>
+          <div className={styles.cardText}>
+            <p className={styles.cardLine}>{n.text}</p>
+            {n.detail && <p className={styles.cardDetail}>{n.detail}</p>}
+            <p className={styles.cardMeta}>
+              {isUrgent(n) && <span className={styles.urgentTag}>{URGENT_LABEL}</span>}
+              <span className={styles.kindTag} data-race={isRace || undefined}>
+                {noteKindLabel(n.kind, nMode)}
+              </span>
+              {n.kind === 'task' && (
+                <span className={styles.pointsTag} data-zero={nPoints === 0 || undefined}>
+                  {nPoints > 0 ? `${faNum(nPoints)} امتیاز` : 'بدون امتیاز'}
+                </span>
+              )}
+              {n.daily && <span className={styles.daily}>هر روز</span>}
+              <span>{n.everyone ? 'برای همه' : `${faNum(to.length)} گیرنده`}</span>
+              <span>{whenFa(n.createdAt)}</span>
+              {n.authorId !== meId && n.author && <span>از {n.author}</span>}
+            </p>
+            {deadline && <p className={styles.cardDeadline}>
+              <span>{deadline}</span>
+              {overdue && <strong>مهلت گذشته</strong>}
+            </p>}
+          </div>
+          {!isPast && (
+            <details className={styles.cardMenu} name="task-actions" onKeyDown={(event) => {
+              if (event.key !== 'Escape') return
+              event.stopPropagation()
+              event.currentTarget.open = false
+              event.currentTarget.querySelector('summary')?.focus()
+            }}>
+              <summary aria-label={`گزینه‌های «${n.text}»`}>•••</summary>
+              <div>
+                {!archived && <button type="button" onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }}>ویرایش متن</button>}
+                {!archived && <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changePriority(n, isUrgent(n) ? 'normal' : 'urgent') }}>
+                  {isUrgent(n) ? 'برداشتن «فوری»' : 'فوری کن'}
+                </button>}
+                <button type="button" onClick={(event) => { closeMenu(event.currentTarget); duplicate(n) }}>ساخت از روی این</button>
+                {archived ? (
+                  <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, true) }} aria-label={`بازگرداندن «${n.text}»`}>
+                    بازگرداندن
+                  </button>
+                ) : (
+                  <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
+                    بایگانی
+                  </button>
+                )}
+              </div>
+            </details>
+          )}
+        </div>
+
+        {winner && (
+          <div className={styles.completionBox}>
+            {winner.person && <Avatar me={winner.person} size={28} />}
+            <div className={styles.completionText}>
+              <b>{winner.name} انجام داد</b>
+              <small>
+                {[
+                  winner.doneAt && whenFa(winner.doneAt),
+                  winnerLate && 'با تأخیر',
+                  nPoints > 0 && `+${faNum(nPoints)} امتیاز`,
+                ].filter(Boolean).join(' • ')}
+              </small>
+            </div>
+          </div>
+        )}
+
+        <div
+          className={styles.progress}
+          role="group"
+          aria-label={`${progressLabel}، ${faNum(seen)} نفر دیدند`}
+        >
+          <span className={styles.bar} aria-hidden="true">
+            <i style={{ inlineSize: `${fillPercent}%` }} />
+          </span>
+          <span>{progressLabel}</span>
+        </div>
+
+        {states.length > 0 && <details className={styles.disclosure}>
+          <summary>وضعیت گیرندگان <small>{faNum(seen)} نفر دیدند</small></summary>
+          <ul className={styles.who}>
+          {states.map(({ p, m }) => {
+            const isWinnerRow = Boolean(winner && winner.id === p.id)
+            const isClosedRaceRow = Boolean(isRace && winner && !isWinnerRow)
+            const state = isWinnerRow ? 'winner' : isClosedRaceRow ? 'closed' : m?.doneAt ? 'done' : m?.seenAt ? 'seen' : 'new'
+            const late = !isRace && Boolean(m?.doneAt && taskDeadlineState(cutoff, asOf, m.doneAt) === 'late')
+            const stateLabel = isWinnerRow
+              ? winner?.doneAt ? `انجام داد ${whenFa(winner.doneAt)}` : 'انجام داد'
+              : isClosedRaceRow
+                ? 'همکار انجام داد'
+                : m?.doneAt
+                  ? `${doneWord} ${whenFa(m.doneAt)}`
+                  : m?.seenAt
+                    ? `دید ${whenFa(m.seenAt)}`
+                    : 'هنوز ندیده'
+            return (
+              <li key={p.id} className={styles.whoRow} data-state={state}>
+                <Avatar me={p} size={28} />
+                <span className={`${styles.whoName} ${styles.personName}`}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
+                <span className={styles.state}>{stateLabel}{late && <small className={styles.lateTag}>با تأخیر</small>}</span>
+              </li>
+            )
+          })}
+          </ul>
+        </details>}
+      </li>
+    )
+  }
+
+  /** Which column a card stands in on the board view. */
+  function columnOf(n: TaskNoteVM): 'open' | 'overdue' | 'done' {
+    const to = recipientsOfNote(n, board.people, byId)
+    if (boardStatusOf(n, to, markOf, byId) === 'done') return 'done'
+    return n.kind === 'task' && taskDeadlineState(n.deadlineAt ?? null, asOf) === 'overdue' ? 'overdue' : 'open'
+  }
   return (
     <div className={styles.wrap}>
       <div className={styles.utilityBar}>
@@ -231,6 +424,26 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
         {isPast && <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</button>}
       </div>
 
+      {/* the day at a glance; each number opens its own filter */}
+      <div className={styles.summary} role="group" aria-label="خلاصه کارها">
+        {([
+          ['open', 'باز', summary.open, summary.urgent ? `${faNum(summary.urgent)} فوری` : null],
+          ['overdue', 'مهلت گذشته', summary.overdue, null],
+          ['done', 'انجام‌شده', summary.done, null],
+        ] as const).map(([key, label, value, note]) => (
+          <button key={key} type="button" className={styles.stat} data-stat={key} aria-pressed={statusFilter === key}
+            onClick={() => setStatusFilter(statusFilter === key ? 'all' : key)}>
+            <span>{label}</span>
+            <b>{faNum(value)}</b>
+            {note && <small>{note}</small>}
+          </button>
+        ))}
+        <div className={styles.stat} data-stat="rate">
+          <span>درصد انجام</span>
+          <b>{summary.percent === null ? '—' : `${faNum(summary.percent)}٪`}</b>
+          {summary.percent !== null && <span className={styles.rateBar} aria-hidden="true"><i style={{ inlineSize: `${summary.percent}%` }} /></span>}
+        </div>
+      </div>
       <section className={styles.list} aria-labelledby="sent-title">
         <div className={styles.listHead}>
           <h2 id="sent-title" tabIndex={-1} className={styles.listTitle}>
@@ -240,6 +453,16 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
             {hasBoardFilters ? `${faNum(shown.length)} از ${faNum(baselineCount)}` : faNum(baselineCount)}
           </span>
           {hasBoardFilters && <button type="button" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</button>}
+          <div className={styles.layoutSwitch} role="group" aria-label="نمای کارها">
+            <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" /></svg>
+              فهرست
+            </button>
+            <button type="button" aria-pressed={layout === 'columns'} onClick={() => setLayout('columns')}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h4.5v14H4zM9.75 5h4.5v9h-4.5zM15.5 5H20v11h-4.5z" /></svg>
+              ستونی
+            </button>
+          </div>
         </div>
 
         {/* Search & board filters */}
@@ -405,141 +628,25 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
         </div>
 
         {shown.length ? (
-          <ul className={styles.cards}>
-            {shown.map((n) => {
-              const to = recipientsOfNote(n, board.people, byId)
-              const nMode = noteModeOf(n)
-              const nPoints = notePointsOf(n)
-              const isRace = nMode === 'race'
-              const states = to.map((p) => ({ p, m: markOf.get(`${n.id}:${p.id}`) as MarkVM | undefined }))
-              const winner = findRaceWinner(n, to, markOf, byId)
-              const done = states.filter((s) => s.m?.doneAt).length
-              const seen = states.filter((s) => s.m?.seenAt).length
-              const archived = n.active === false
-              const status = archived ? 'archived' : boardStatusOf(n, to, markOf, byId)
-              const doneWord = n.kind === 'task' ? 'انجام داد' : 'خواند'
-              const fillPercent = isRace ? (winner ? 100 : 0) : to.length ? (done / to.length) * 100 : 0
-              const todayLabel = n.daily && !isPast ? ' امروز' : ''
-              const completionLabel = todayLabel ? 'امروز انجام شد' : 'انجام شد'
-              const progressLabel = isRace
-                ? winner ? completionLabel : 'هنوز انجام نشده'
-                : `${faNum(done)} از ${faNum(to.length)} ${doneWord}${todayLabel}`
-              const cutoff = n.deadlineAt ?? null
-              const deadline = n.kind === 'task' ? taskDeadlineLabel(n.daily ? 'daily' : 'once', n, cutoff) : null
-              const overdue = status === 'open' && taskDeadlineState(cutoff, asOf) === 'overdue'
-              const winnerLate = Boolean(winner?.doneAt && taskDeadlineState(cutoff, asOf, winner.doneAt) === 'late')
-
-              return (
-                <li key={n.id} className={styles.card} data-kind={n.kind} data-mode={nMode} data-status={status}>
-                  <div className={styles.cardTop}>
-                    <span className={styles.cardIcon} aria-hidden="true">
-                      {n.kind === 'note' ? <NoteIcon /> : isRace ? <VolunteerTaskIcon /> : <TaskIcon />}
-                    </span>
-                    <div className={styles.cardText}>
-                      <p className={styles.cardLine}>{n.text}</p>
-                      {n.detail && <p className={styles.cardDetail}>{n.detail}</p>}
-                      <p className={styles.cardMeta}>
-                        <span className={styles.kindTag} data-race={isRace || undefined}>
-                          {noteKindLabel(n.kind, nMode)}
-                        </span>
-                        {n.kind === 'task' && (
-                          <span className={styles.pointsTag} data-zero={nPoints === 0 || undefined}>
-                            {nPoints > 0 ? `${faNum(nPoints)} امتیاز` : 'بدون امتیاز'}
-                          </span>
-                        )}
-                        {n.daily && <span className={styles.daily}>هر روز</span>}
-                        <span>{n.everyone ? 'برای همه' : `${faNum(to.length)} گیرنده`}</span>
-                        <span>{whenFa(n.createdAt)}</span>
-                        {n.authorId !== meId && n.author && <span>از {n.author}</span>}
-                      </p>
-                      {deadline && <p className={styles.cardDeadline}>
-                        <span>{deadline}</span>
-                        {overdue && <strong>مهلت گذشته</strong>}
-                      </p>}
-                    </div>
-                    {!isPast && (
-                      <details className={styles.cardMenu} name="task-actions" onKeyDown={(event) => {
-                        if (event.key !== 'Escape') return
-                        event.stopPropagation()
-                        event.currentTarget.open = false
-                        event.currentTarget.querySelector('summary')?.focus()
-                      }}>
-                        <summary aria-label={`گزینه‌های «${n.text}»`}>•••</summary>
-                        <div>
-                          {!archived && <button type="button" onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }}>ویرایش متن</button>}
-                          <button type="button" onClick={(event) => { closeMenu(event.currentTarget); duplicate(n) }}>ساخت از روی این</button>
-                          {archived ? (
-                            <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, true) }} aria-label={`بازگرداندن «${n.text}»`}>
-                              بازگرداندن
-                            </button>
-                          ) : (
-                            <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
-                              بایگانی
-                            </button>
-                          )}
-                        </div>
-                      </details>
-                    )}
-                  </div>
-
-                  {winner && (
-                    <div className={styles.completionBox}>
-                      {winner.person && <Avatar me={winner.person} size={28} />}
-                      <div className={styles.completionText}>
-                        <b>{winner.name} انجام داد</b>
-                        <small>
-                          {[
-                            winner.doneAt && whenFa(winner.doneAt),
-                            winnerLate && 'با تأخیر',
-                            nPoints > 0 && `+${faNum(nPoints)} امتیاز`,
-                          ].filter(Boolean).join(' • ')}
-                        </small>
-                      </div>
-                    </div>
-                  )}
-
-                  <div
-                    className={styles.progress}
-                    role="group"
-                    aria-label={`${progressLabel}، ${faNum(seen)} نفر دیدند`}
-                  >
-                    <span className={styles.bar} aria-hidden="true">
-                      <i style={{ inlineSize: `${fillPercent}%` }} />
-                    </span>
-                    <span>{progressLabel}</span>
-                  </div>
-
-                  {states.length > 0 && <details className={styles.disclosure}>
-                    <summary>وضعیت گیرندگان <small>{faNum(seen)} نفر دیدند</small></summary>
-                    <ul className={styles.who}>
-                    {states.map(({ p, m }) => {
-                      const isWinnerRow = Boolean(winner && winner.id === p.id)
-                      const isClosedRaceRow = Boolean(isRace && winner && !isWinnerRow)
-                      const state = isWinnerRow ? 'winner' : isClosedRaceRow ? 'closed' : m?.doneAt ? 'done' : m?.seenAt ? 'seen' : 'new'
-                      const late = !isRace && Boolean(m?.doneAt && taskDeadlineState(cutoff, asOf, m.doneAt) === 'late')
-                      const stateLabel = isWinnerRow
-                        ? winner?.doneAt ? `انجام داد ${whenFa(winner.doneAt)}` : 'انجام داد'
-                        : isClosedRaceRow
-                          ? 'همکار انجام داد'
-                          : m?.doneAt
-                            ? `${doneWord} ${whenFa(m.doneAt)}`
-                            : m?.seenAt
-                              ? `دید ${whenFa(m.seenAt)}`
-                              : 'هنوز ندیده'
-                      return (
-                        <li key={p.id} className={styles.whoRow} data-state={state}>
-                          <Avatar me={p} size={28} />
-                          <span className={`${styles.whoName} ${styles.personName}`}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
-                          <span className={styles.state}>{stateLabel}{late && <small className={styles.lateTag}>با تأخیر</small>}</span>
-                        </li>
-                      )
-                    })}
-                    </ul>
-                  </details>}
-                </li>
-              )
-            })}
-          </ul>
+          layout === 'columns' && statusFilter !== 'archived' ? (
+            <div className={styles.columns}>
+              {([
+                ['open', 'در جریان', shown.filter((n) => columnOf(n) === 'open')],
+                ['overdue', 'مهلت گذشته', shown.filter((n) => columnOf(n) === 'overdue')],
+                ['done', 'انجام‌شده', shown.filter((n) => columnOf(n) === 'done')],
+              ] as const).map(([key, label, items]) => (
+                <section key={key} className={styles.column} data-column={key} aria-labelledby={`task-column-${key}`}>
+                  <h3 id={`task-column-${key}`} className={styles.columnHead}>
+                    {label} <span className={styles.count}>{faNum(items.length)}</span>
+                  </h3>
+                  {items.length ? <ul className={styles.cards}>{items.map(card)}</ul>
+                    : <p className={styles.columnEmpty}>{key === 'overdue' ? 'کاری از مهلتش عقب نیست.' : key === 'done' ? 'هنوز کاری کامل نشده.' : 'کار بازی نمانده.'}</p>}
+                </section>
+              ))}
+            </div>
+          ) : (
+            <ul className={styles.cards}>{shown.map(card)}</ul>
+          )
         ) : (
           <div className={styles.empty}>
             <p>

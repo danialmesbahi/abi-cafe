@@ -109,9 +109,10 @@ export function Dropdown({
       e.stopPropagation()
       close()
     }
-    // the page moving under an open list closes it (the list stays where its key was)
+    // the page moving under an open list closes it (the list stays where its key was); a resize's
+    // target is the window, which is not a Node
     const since = performance.now()
-    const moved = (e: Event) => performance.now() - since > 300 && !list.current?.contains(e.target as Node) && setOpen(false)
+    const moved = (e: Event) => performance.now() - since > 300 && !(e.target instanceof Node && list.current?.contains(e.target)) && setOpen(false)
     document.addEventListener('pointerdown', away)
     document.addEventListener('keydown', esc, true)
     addEventListener('scroll', moved, true)

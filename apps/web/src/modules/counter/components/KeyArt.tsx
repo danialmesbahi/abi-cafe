@@ -30,10 +30,11 @@ export const TAG_FACE: Record<string, string> = {
 
 /**
  * A room's mark: one per key, plus the rooms every member opens without one
- * («ورود و خروج»: a pin with a tick, the punch that only counts inside the café).
+ * («ورود و خروج»: a pin with a tick, the punch that only counts inside the café;
+ * «یادداشت برای همکار»: a sheet with a pen on it).
  */
-export type MarkName = KeyName | 'attendance'
-const MARK_INK: Record<Exclude<MarkName, KeyName>, string> = { attendance: 'palm' }
+export type MarkName = KeyName | 'attendance' | 'notes'
+const MARK_INK: Record<Exclude<MarkName, KeyName>, string> = { attendance: 'palm', notes: 'saffron' }
 const inkOf = (name: MarkName) => (name in MARK_INK ? MARK_INK[name as keyof typeof MARK_INK] : KEY_BY_NAME[name as KeyName].ink)
 
 /** A tiny glyph inside each key's bow (24×24 space, stroke = white). */
@@ -123,6 +124,13 @@ const GLYPH: Record<MarkName, React.ReactNode> = {
     <>
       <path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" />
       <path d="m9.3 10.4 1.9 1.9 3.6-3.7" />
+    </>
+  ),
+  notes: (
+    <>
+      <path d="M6 4h9l3 3v5" />
+      <path d="M6 4v16h6M9 9.5h5M9 13h3" />
+      <path d="m14.5 20 .5-2.5 4.5-4.5 2 2-4.5 4.5-2.5.5z" />
     </>
   ),
   tasks: (

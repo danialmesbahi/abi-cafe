@@ -9,7 +9,6 @@ import styles from '@/modules/counter/components/counter.module.css'
 import { doorsFor } from '@/modules/counter/doors'
 import { ForYou } from '@/modules/counter/components/ForYou'
 import { notesForMe } from '@/modules/team/notes'
-import { peerNoteDesk } from '@/modules/team/peerNotes'
 import { requireStaff } from '@/modules/counter/session'
 import { InstallApp } from '@/ui/InstallApp'
 import { Pending } from '@/ui/Pending'
@@ -39,7 +38,7 @@ const art = (name: string) => (fs.existsSync(path.join(process.cwd(), 'public', 
 
 export default async function TodayPage() {
   const staff = await requireStaff()
-  const [doors, forMe, peer] = await Promise.all([doorsFor(staff), notesForMe(staff), peerNoteDesk(staff)])
+  const [doors, forMe] = await Promise.all([doorsFor(staff), notesForMe(staff)])
   const h = hourNow()
   const part = partOf(h)
   const night = !(h >= 5 && h < 17)
@@ -99,8 +98,8 @@ export default async function TodayPage() {
       {/* an installed counter that never asked for location asks here, so «ورود و خروج» works when it is needed */}
       {doors.some((d) => d.key === 'attendance') && <LocationPermission variant="home" />}
 
-      {/* what the manager and colleagues left for this person, ticked or read right here, and a note for a colleague */}
-      <ForYou items={forMe} meId={staff.id} meName={staff.name} serverNow={Date.now()} peer={peer} />
+      {/* what the manager and colleagues left for this person, ticked or read right here */}
+      <ForYou items={forMe} meId={staff.id} meName={staff.name} serverNow={Date.now()} />
 
       <h2 className={styles.sectionTitle}>
         بخش‌ها

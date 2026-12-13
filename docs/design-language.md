@@ -665,9 +665,11 @@ Four materials, each with one job and one share of a screen:
   by a hairline in the lifted red, and asks on a night sheet with «نگه داشتن» beside the red-ringed
   «حذف برای همیشه». «جدول امتیازها» (the brass trophy key on the day row) opens a sheet with a
   two-way segment (ماه جاری / همه زمان‌ها) and the role chips of the board's filters; ranks are
-  counted again inside the chosen role. «یادداشت برای همکار» is a dashed notepad row with a saffron
-  pen at the foot of «برای تو»: it opens the same composer, note-only, and folds the notes you sent
-  (read count, «پس گرفتن») under it like «فعالیت امروز». Open staff tasks put
+  counted again inside the chosen role. «یادداشت برای همکار» (`/counter/notes`,
+  `rooms/notes/NotesRoom.tsx`) is its own room in the side panel and the home's «بخش‌ها», for every
+  member without «کارها» (saffron mark: a ruled sheet with a pen). Its page is a notepad: one wide
+  dashed sheet with faint rules and a saffron pen that opens the same composer, note-only, and below
+  it the notes you sent in the rows of «برای تو» (read count, «پس گرفتن»). Open staff tasks put
   overdue and approaching deadlines first. Red is reserved for lateness and for deleting for good.
 - **«نظرسنجی‌ها»** (`rooms/surveys/SurveyDesk.tsx`): laid out like «امروز», with nothing of its own
   but the counter's: a side that stays put (the search field, four status keys with counts, the list

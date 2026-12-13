@@ -47,6 +47,7 @@ export async function doorsFor(staff: Staff): Promise<Door[]> {
 
   const live: Record<RoomKey, Pick<Door, 'stat' | 'line' | 'urgent'>> = {
     attendance: { line: 'ورود و خروجت را با گوشی، در کافه ثبت کن' },
+    notes: { line: 'برای یک نفر، چند نفر یا یک شیفت؛ فوری هم می‌شود' },
     today: soldOut ? { stat: fa(soldOut), line: 'آیتم «تموم شد» خورده' } : { line: 'همه‌چیز امروز هست' },
     prices: { stat: fa(items), line: 'آیتم روی منو' },
     menu: { stat: fa(items), line: 'آیتم، در دسته‌ها' },

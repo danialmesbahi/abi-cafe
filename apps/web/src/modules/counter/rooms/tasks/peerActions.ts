@@ -27,6 +27,7 @@ export interface PeerNoteInput {
 const closed = 'یادداشت گذاشتن فعلاً بسته است.'
 const fresh = () => {
   revalidatePath('/counter')
+  revalidatePath('/counter/notes')
   revalidatePath('/counter/tasks')
 }
 

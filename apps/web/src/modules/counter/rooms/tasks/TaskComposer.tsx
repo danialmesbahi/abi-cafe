@@ -41,7 +41,7 @@ function deadlineOf(note: TaskNoteVM | null | undefined, daily: boolean) {
 
 /**
  * One composer, three uses: a new task or note in «کارها و یادداشت‌ها» (`compose`), the full edit of a sent
- * item there (`edit`: every field but the kind, prefilled), and «یادداشت برای همکار» on the staff home (`peer`:
+ * item there (`edit`: every field but the kind, prefilled), and «یادداشت برای همکار» in its own room (`peer`:
  * a note only, for any colleague, with the same person, role and shift targeting and «فوری»).
  */
 export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange, schedule, startWithSchedule, others, template, editing, orderLocked, asOf, variant = 'compose' }: {

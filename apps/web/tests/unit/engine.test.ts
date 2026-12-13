@@ -59,6 +59,16 @@ describe('«موتورخانه»: keys of switched-off rooms', () => {
     expect(roomsOf(null)).toEqual([])
     expect(roomsOf({active:false})).toEqual([])
   })
+  it('opens «یادداشت برای همکار» for every member without «کارها», only while tasks are fully on', () => {
+    const member = { active: true, keys: [] }
+    const lead = { active: true, keys: ['tasks'] }
+    for (const mode of ['on', 'maintenance', 'off'] as const) {
+      setSnapshot(cleanModes({counter:{tasks:mode}}))
+      expect(roomsOf(member).some(r => r.key === 'notes')).toBe(mode === 'on')
+      expect(roomsOf(lead).some(r => r.key === 'notes')).toBe(false)
+    }
+    expect(roomsOf({active:false, keys: []}).some(r => r.key === 'notes')).toBe(false)
+  })
   it('the key comes back when the room is on again', () => {
     setSnapshot({ guest: {}, counter: {} })
     expect(holds(manager, 'journal')).toBe(true)

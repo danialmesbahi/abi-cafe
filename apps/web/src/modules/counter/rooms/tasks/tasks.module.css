@@ -1409,7 +1409,9 @@
   padding: 4px;
   border: 1px solid var(--c-line-strong);
   border-radius: 12px;
-  background: var(--c-panel);
+  /* the panel's tint over solid night, so the card under it never shows through */
+  background: linear-gradient(var(--c-panel), var(--c-panel)), var(--abi-950);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
 }
 /* the last card on the page opens its menu upward, so it stays in view */
 .cardMenu[data-up] > div {

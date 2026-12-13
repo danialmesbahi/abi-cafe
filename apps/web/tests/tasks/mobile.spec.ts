@@ -425,7 +425,7 @@ test('a barista leaves an urgent note for the cashier on shift, who reads it, an
   await expect(page).toHaveURL(/\/counter\/notes$/)
   await expect(page.getByText('هنوز یادداشتی نفرستادی', { exact: false })).toBeVisible()
   await recordScreen(page, '12-notes-room.png')
-  await page.getByRole('button', { name: /یادداشت تازه بنویس/ }).click()
+  await page.getByRole('button', { name: /یادداشت تازه/ }).click()
   const composer = page.getByRole('dialog', { name: 'یادداشت برای همکار' })
   await expect(composer.getByRole('radiogroup', { name: 'نوع' })).toHaveCount(0)
   await composer.getByRole('textbox', { name: 'یادداشت' }).fill('شیر سویا ته یخچال است')

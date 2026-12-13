@@ -7,17 +7,10 @@ import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { whenFa } from '@/modules/team/when'
 import rows from '../../components/forYou.module.css'
 import { faNum, useToast } from '../kit'
+import kit from '../rooms.module.css'
 import { setPeerNoteActiveAction } from '../tasks/peerActions'
 import { TaskComposer } from '../tasks/TaskComposer'
 import styles from './notes.module.css'
-
-const PenIcon = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 4h9l3 3v6" />
-    <path d="M6 4v16h6" />
-    <path d="m14.5 20 .5-2.5 5-5 2 2-5 5-2.5.5Z" />
-  </svg>
-)
 
 /** Who the note went to, in one short line: up to two names, then a count. */
 function toLine(note: SentNoteVM) {
@@ -29,7 +22,7 @@ function toLine(note: SentNoteVM) {
 /**
  * «یادداشت برای همکار»: the room every member opens from the side panel and the home's «بخش‌ها». Any colleague
  * leaves a note (never a task) for one person, several, everyone, or a group by role and shift window, «فوری» if it
- * cannot wait. Below the pen, the notes this person sent lately, how many have read each, and «پس گرفتن» for a
+ * cannot wait. Below «یادداشت تازه», the notes this person sent lately, how many have read each, and «پس گرفتن» for a
  * note sent by mistake.
  */
 export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: number }) {
@@ -63,13 +56,14 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
 
   return (
     <div className={styles.room}>
-      <button type="button" className={styles.pen} onClick={() => setOpen(true)} disabled={!desk.people.length}>
-        <span className={styles.penMark}><PenIcon /></span>
-        <span className={styles.penText}>
-          <b>یادداشت تازه بنویس</b>
-          <small>{desk.people.length ? 'برای یک نفر، چند نفر، همه یا یک شیفت؛ اگر صبر نمی‌کند، فوری.' : 'همکار فعال دیگری ثبت نشده است.'}</small>
-        </span>
-      </button>
+      <div className={styles.bar}>
+        <button type="button" className={`${kit.btnCream} ${styles.write}`} onClick={() => setOpen(true)} disabled={!desk.people.length}>
+          <span aria-hidden="true">+</span> یادداشت تازه
+        </button>
+        <p className={styles.barHint}>
+          {desk.people.length ? 'برای یک نفر، چند نفر، همه یا یک شیفت؛ اگر صبر نمی‌کند، فوری.' : 'همکار فعال دیگری ثبت نشده است.'}
+        </p>
+      </div>
 
       <section className={styles.sent} aria-labelledby="peer-sent-title">
         <h2 id="peer-sent-title" className={styles.sentTitle}>
@@ -117,7 +111,7 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
             })}
           </ul>
         ) : (
-          <p className={styles.empty}>هنوز یادداشتی نفرستادی. اولی را با قلم بالا بنویس.</p>
+          <p className={styles.empty}>هنوز یادداشتی نفرستادی. اولی را با «یادداشت تازه» بنویس.</p>
         )}
       </section>
 

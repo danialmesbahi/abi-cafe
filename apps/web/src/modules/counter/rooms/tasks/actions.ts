@@ -9,10 +9,13 @@ import { taskDeadlineCutoff, validateNewTaskDeadline } from '@/modules/team/dead
 import { NOTE_DETAIL_MAX, NOTE_TEXT_MAX, STAFF_SEEN_BATCH, validTaskPoints } from '@/modules/team/limits'
 import { markStaffNote } from '@/modules/team/mark'
 import { PRIORITIES, type Priority } from '@/modules/team/priority'
+import { activeRecipients, auditSchedule, validIds } from '@/modules/team/audience'
 import { readTaskSchedule } from '@/modules/team/readTaskSchedule'
-import { ALL_SCHEDULED, parseRange, type TaskShiftRoster } from '@/modules/team/taskSchedule'
+import type { TaskShiftRoster } from '@/modules/team/taskSchedule'
+import { holds } from '@/modules/identity/keys'
+import type { NoteVM } from '@/modules/team/notes'
 import { actor, logRoom, say, type Done } from '../server'
-import { resolveAudience, type AudienceSelection } from './taskBoardLogic'
+import type { AudienceSelection } from './taskBoardLogic'
 
 type ShiftSelection = Omit<AudienceSelection, 'everyone'> & { day: string }
 
@@ -34,15 +37,16 @@ export interface NoteInput {
 type CreatedNote = Done<{ id: number; createdAt: string; deadlineAt: number | null }>
   | { ok: false; error: string; schedule: TaskShiftRoster }
 
-const validIds = (ids: unknown): ids is number[] => Array.isArray(ids) && ids.every((id) => Number.isSafeInteger(id) && id > 0)
 
-async function activeRecipients(payload: Awaited<ReturnType<typeof getPayloadClient>>, author: number) {
-  const { docs } = await payload.find({
-    collection: 'users', overrideAccess: true, depth: 0, pagination: false,
-    where: { and: [{ active: { not_equals: false } }, { id: { not_equals: author } }] },
-    select: { title: true },
-  })
-  return docs.map(({ id, title }) => ({ id, title: title ?? '' }))
+
+/** Shape checks shared by a new send and an edit. Null when the input is well formed. */
+function invalidInput(input: NoteInput): string | null {
+  if (!input || !['task', 'note'].includes(input.kind) || typeof input.text !== 'string' || typeof input.detail !== 'string' ||
+      typeof input.everyone !== 'boolean' || typeof input.daily !== 'boolean' || !validIds(input.people)) return 'مشخصات کار درست نیست.'
+  if (input.mode !== undefined && input.mode !== 'race' && input.mode !== 'individual') return 'شیوه انجام کار درست نیست.'
+  if (input.priority !== undefined && !PRIORITIES.includes(input.priority)) return 'اولویت کار درست نیست.'
+  if (input.points !== undefined && !validTaskPoints(input.points)) return 'امتیاز باید عدد صحیح بین ۰ تا ۱۰۰۰ باشد.'
+  return null
 }
 
 export async function getTaskScheduleAction(day: string): Promise<Done<{ schedule: TaskShiftRoster }>> {
@@ -74,11 +78,8 @@ function noteText(input: Pick<NoteInput, 'text' | 'detail'>) {
 export async function createNoteAction(input: NoteInput): Promise<CreatedNote> {
   try {
     const me = await actor('tasks')
-    if (!input || !['task', 'note'].includes(input.kind) || typeof input.text !== 'string' || typeof input.detail !== 'string' ||
-        typeof input.everyone !== 'boolean' || typeof input.daily !== 'boolean' || !validIds(input.people)) return { ok: false, error: 'مشخصات کار درست نیست.' }
-    if (input.mode !== undefined && input.mode !== 'race' && input.mode !== 'individual') return { ok: false, error: 'شیوه انجام کار درست نیست.' }
-    if (input.priority !== undefined && !PRIORITIES.includes(input.priority)) return { ok: false, error: 'اولویت کار درست نیست.' }
-    if (input.points !== undefined && !validTaskPoints(input.points)) return { ok: false, error: 'امتیاز باید عدد صحیح بین ۰ تا ۱۰۰۰ باشد.' }
+    const invalid = invalidInput(input)
+    if (invalid) return { ok: false, error: invalid }
     const { text, detail } = noteText(input)
     const people = [...new Set(input.people)]
     if (!text) return { ok: false, error: 'یک جمله بنویس.' }
@@ -87,22 +88,8 @@ export async function createNoteAction(input: NoteInput): Promise<CreatedNote> {
     const deadline = validateNewTaskDeadline(input.kind, repeat, input, Date.now())
     if (!deadline.ok) return deadline
     const payload = await getPayloadClient()
-    if (input.schedule !== undefined) {
-      const selection = input.schedule
-      if (!selection || input.everyone || !validDay(selection.day) ||
-          !Array.isArray(selection.shifts) || !selection.shifts.length || !selection.shifts.every((key) => typeof key === 'string') ||
-          !Array.isArray(selection.roles) || !selection.roles.every((role) => typeof role === 'string') ||
-          !validIds(selection.manualIds) || !validIds(selection.excludedIds)) return { ok: false, error: 'انتخاب شیفت را بررسی کن.' }
-      if (selection.day < tehranDate()) return { ok: false, error: 'روز برنامه شیفت‌ها را دوباره انتخاب کن.' }
-      const active = await activeRecipients(payload, me.id)
-      const schedule = await readTaskSchedule(payload, me, selection.day, active.map(({ id }) => id))
-      const keys = new Set(schedule.shifts.map(({ key }) => key))
-      const expected = resolveAudience(active, { ...selection, everyone: false }, schedule).recipientIds
-      if (!schedule.available || !keys.size || selection.shifts.some((key) => key !== ALL_SCHEDULED && !keys.has(key) && !parseRange(key)) ||
-          expected.length !== people.length || expected.some((id) => !people.includes(id))) {
-        return { ok: false, error: 'برنامه شیفت‌ها تغییر کرده است. گیرنده‌ها را دوباره بررسی کن.', schedule }
-      }
-    }
+    const audit = await auditSchedule(payload, me, me.id, input, people)
+    if (audit) return audit
     const doc = await payload.create({
       collection: 'staff-notes',
       data: {
@@ -132,27 +119,80 @@ export async function createNoteAction(input: NoteInput): Promise<CreatedNote> {
   }
 }
 
-/** Correct the wording of a sent item without changing its recipients or completion. */
-export async function editNoteTextAction(
-  id: number,
-  input: Pick<NoteInput, 'text' | 'detail'>,
-): Promise<Done<{ text: string; detail: string }>> {
+type SavedNote = Done<{ note: Pick<NoteVM, 'text' | 'detail' | 'priority' | 'mode' | 'points' | 'people' | 'everyone' | 'daily' | 'dueDay' | 'dueTime' | 'deadlineAt'> }>
+  | { ok: false; error: string; schedule?: TaskShiftRoster }
+
+/**
+ * «ویرایش»: everything about a sent item at once, as the composer shows it: wording, «فوری», points, completion
+ * mode, repeat, deadline and recipients (picked by name, role or shift window). Only the kind stays: a task
+ * stays a task. The collection decides what may change (see StaffNotes `editTask`), so earned points and the
+ * rounds already completed are never rewritten.
+ */
+export async function updateNoteAction(id: number, input: NoteInput): Promise<SavedNote> {
   try {
     const me = await actor('tasks')
-    if (!Number.isSafeInteger(id) || id < 1 || typeof input?.text !== 'string' || typeof input.detail !== 'string') {
-      return { ok: false, error: 'متن کار درست نیست.' }
-    }
-    const { text, detail } = noteText(input)
-    if (!text) return { ok: false, error: 'عنوان را بنویس.' }
+    if (!Number.isSafeInteger(id) || id < 1) return { ok: false, error: 'این کار پیدا نشد.' }
+    const invalid = invalidInput(input)
+    if (invalid) return { ok: false, error: invalid }
     const payload = await getPayloadClient()
-    const result = await payload.update({
-      collection: 'staff-notes', where: { and: [{ id: { equals: id } }, { active: { equals: true } }] },
-      data: { text, detail }, user: me, overrideAccess: false, depth: 0,
+    const before = await payload.findByID({ collection: 'staff-notes', id, depth: 0, user: me, overrideAccess: false, disableErrors: true })
+    if (!before || !before.active) return { ok: false, error: 'این کار برای ویرایش در دسترس نیست.' }
+    if (before.kind !== input.kind) return { ok: false, error: 'نوع کار پس از ارسال عوض نمی‌شود.' }
+    const { text, detail } = noteText(input)
+    const people = [...new Set(input.people)]
+    if (!text) return { ok: false, error: 'عنوان را بنویس.' }
+    if (!input.everyone && !people.length) return { ok: false, error: 'بگو برای چه کسی است.' }
+    const author = typeof before.author === 'number' ? before.author : before.author?.id ?? me.id
+    const audit = await auditSchedule(payload, me, author, input, people)
+    if (audit) return audit
+    const task = before.kind === 'task'
+    const repeat = task && input.daily ? 'daily' : 'once'
+    const doc = await payload.update({
+      collection: 'staff-notes', id, depth: 0, user: me, overrideAccess: false,
+      data: {
+        text, detail,
+        priority: input.priority ?? 'normal',
+        ...(task ? {
+          mode: input.mode ?? 'individual', points: input.points ?? 0, repeat,
+          dueDay: repeat === 'once' ? input.dueDay ?? null : null, dueTime: input.dueTime ?? null,
+        } : {}),
+        everyone: input.everyone,
+        people: input.everyone ? [] : people,
+      },
     })
-    if (result.errors.length || !result.docs.length) return { ok: false, error: 'این کار برای ویرایش در دسترس نیست.' }
-    await logRoom('tasks', `متن «${text}» اصلاح شد.`, me)
+    await logRoom('tasks', `«${doc.text}» ویرایش شد.`, me)
     fresh()
-    return { ok: true, text, detail }
+    const today = tehranDate()
+    return {
+      ok: true,
+      note: {
+        text: doc.text, detail: doc.detail ?? '', priority: doc.priority === 'urgent' ? 'urgent' : 'normal',
+        mode: doc.mode ?? 'individual', points: task ? doc.points ?? 0 : 0,
+        people: (doc.people ?? []).map((p) => (typeof p === 'number' ? p : p.id)), everyone: false,
+        daily: doc.repeat === 'daily', dueDay: task ? doc.dueDay ?? null : null, dueTime: task ? doc.dueTime ?? null : null,
+        deadlineAt: task ? taskDeadlineCutoff(doc.repeat, doc, { day: today, createdAt: doc.createdAt }) : null,
+      },
+    }
+  } catch (e) {
+    return { ok: false, error: say(e) }
+  }
+}
+
+/**
+ * «حذف کامل»: the item is gone from every list for good (no undo). The room asks first. Points already earned
+ * from it stay in the leaderboard and each person's history (as «کار پیشین»). A manager's call: the «کارها»
+ * key together with «کارکنان», checked here and again by the collection.
+ */
+export async function deleteNoteAction(id: number): Promise<Done> {
+  try {
+    const me = await actor('tasks')
+    if (!holds(me, 'staff')) return { ok: false, error: 'حذف کامل فقط از دست مدیر برمی‌آید.' }
+    if (!Number.isSafeInteger(id) || id < 1) return { ok: false, error: 'این کار پیدا نشد.' }
+    const payload = await getPayloadClient()
+    const doc = await payload.delete({ collection: 'staff-notes', id, depth: 0, user: me, overrideAccess: false })
+    await logRoom('tasks', `«${doc.text}» برای همیشه حذف شد.`, me)
+    fresh()
+    return { ok: true }
   } catch (e) {
     return { ok: false, error: say(e) }
   }

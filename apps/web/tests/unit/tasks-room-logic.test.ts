@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   boardStatusOf,
-  buildMonthlyRanking,
+  buildRanking,
   duplicateNameLabels,
   filterBoardNotes,
   findRaceWinner,
@@ -223,8 +223,18 @@ describe('tasks room board filters, race winners and monthly ranking', () => {
     expect(filterBoardNotes([mixed, archived], PEOPLE, byId, markOf, { ...base, status: 'archived' })).toEqual([archived])
   })
 
+  it('ranks again inside one role, so the baristas get their own first place', () => {
+    const baristas = PEOPLE.filter((p) => p.title.trim() === 'باریستا')
+    const ranked = buildRanking(baristas, [
+      { personId: 1, points: 40, completed: 4 },
+      { personId: 2, points: 15, completed: 2 },
+      { personId: 3, points: 30, completed: 3 },
+    ])
+    expect(ranked.map((r) => [r.person.id, r.rank, r.points])).toEqual([[1, 1, 40], [2, 2, 15]])
+  })
+
   it('builds monthly ranking highest-to-lowest with zeros and tied ranks', () => {
-    const ranked = buildMonthlyRanking(PEOPLE, [
+    const ranked = buildRanking(PEOPLE, [
       { personId: 2, points: 15, completed: 2 },
       { personId: 1, points: 15, completed: 3 },
       { personId: 3, points: 0, completed: 0 },

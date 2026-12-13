@@ -658,9 +658,17 @@ Four materials, each with one job and one share of a screen:
   the first completion for the group. An individual completion leaves an undo action
   and returns focus to the completion key when reopened. Optional task deadlines use the Jalali
   calendar and a Tehran clock. Both sort choices stay visible in the filter panel with a clear
-  selected state. The optional description keeps its label and hint above the writing area in
-  both the composer and the text editor. Open staff tasks put
-  overdue and approaching deadlines first. Red is reserved for the text that signals lateness.
+  selected state. The optional description keeps its label and hint above the writing area.
+  «ویرایش» reopens the same night sheet as the composer, every field filled in, its key «ذخیره
+  تغییرات»; what can no longer change (mode and repeat after a completed round) stays visible but
+  disabled with one quiet line saying why. «حذف کامل» is the last item of the card menu, set apart
+  by a hairline in the lifted red, and asks on a night sheet with «نگه داشتن» beside the red-ringed
+  «حذف برای همیشه». «جدول امتیازها» (the brass trophy key on the day row) opens a sheet with a
+  two-way segment (ماه جاری / همه زمان‌ها) and the role chips of the board's filters; ranks are
+  counted again inside the chosen role. «یادداشت برای همکار» is a dashed notepad row with a saffron
+  pen at the foot of «برای تو»: it opens the same composer, note-only, and folds the notes you sent
+  (read count, «پس گرفتن») under it like «فعالیت امروز». Open staff tasks put
+  overdue and approaching deadlines first. Red is reserved for lateness and for deleting for good.
 - **«نظرسنجی‌ها»** (`rooms/surveys/SurveyDesk.tsx`): laid out like «امروز», with nothing of its own
   but the counter's: a side that stays put (the search field, four status keys with counts, the list
   as the side panel's rows with a status dot in the runner's teal, the count of answers and this

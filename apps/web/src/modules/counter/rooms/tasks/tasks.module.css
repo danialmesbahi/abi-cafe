@@ -655,7 +655,7 @@
   min-height: 52px;
 }
 
-/* ─────────── monthly ranking */
+/* ─────────── leaderboard (this month or all time, by role) */
 
 /* the key at the end of the day row: a small gold trophy, the words, and this month's leader */
 .rankingKey { margin-inline-start: auto; padding-inline-start: 8px; }
@@ -1430,6 +1430,43 @@
 }
 .cardMenu button:disabled {
   opacity: 0.55;
+}
+/* «حذف کامل»: the one item in the menu with no way back wears the warning ink, set apart by a hairline */
+.cardMenu button[data-danger] {
+  margin-block-start: 4px;
+  border-block-start: 1px solid var(--c-hair);
+  border-radius: 0 0 8px 8px;
+  color: var(--red-lit);
+}
+
+/* ─────────── delete for good: the confirm sheet */
+.removeBox {
+  display: grid;
+  gap: 12px;
+}
+.removeLine {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.8;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+.removeKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.removeKeys > button {
+  flex: 1 1 9rem;
+  min-block-size: 48px;
+}
+.removeBox .removeGo {
+  border-color: var(--red-lit);
+  color: var(--red-lit);
+}
+.removeBox .removeGo:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 .dateBtn:focus-visible,
 .shiftBtn:focus-visible,

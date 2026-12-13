@@ -6,6 +6,7 @@ import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState,
 import { tehranDate } from '@/lib/tehran'
 import { taskDeadlineCutoff } from '@/modules/team/deadline'
 import type { ForMeItem } from '@/modules/team/notes'
+import type { PeerNoteDesk } from '@/modules/team/peerNotes'
 import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { whenFa } from '@/modules/team/when'
@@ -16,6 +17,7 @@ import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
   raceStateOf, retireConfirmedMarks, withConfirmedMarks, type ConfirmedMark, type RaceState,
 } from './forYouLogic'
+import { PeerNotes } from './PeerNotes'
 import { useSeenStaffNotes } from './useSeenStaffNotes'
 import styles from './forYou.module.css'
 
@@ -85,11 +87,13 @@ type FocusRequest = {
 }
 
 /** Staff work, notes, and today's outcomes on the staff homepage. */
-export function ForYou({ items: first, meId, meName, serverNow }: {
+export function ForYou({ items: first, meId, meName, serverNow, peer }: {
   items: ForMeItem[]
   meId: number
   meName: string
   serverNow: number
+  /** «یادداشت برای همکار», while notes between colleagues are open */
+  peer?: PeerNoteDesk | null
 }) {
   const router = useRouter()
   const [marks, setMarks] = useState<ReadonlyMap<string, ConfirmedMark>>(new Map())
@@ -279,6 +283,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
           {activityOpen && <ul id="for-you-activity" className={styles.list}>{activity.map((item) => row(item, true))}</ul>}
         </div>
       )}
+      {peer && <PeerNotes desk={peer} serverNow={serverNow} />}
       {toast.view ?? <div className="sr-only" role="status" />}
     </section>
   )

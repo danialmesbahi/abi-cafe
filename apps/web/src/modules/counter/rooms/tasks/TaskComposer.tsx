@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { parseTaskDeadline, taskDeadlineCutoff, taskDeadlineLabel } from '@/modules/team/deadline'
@@ -12,7 +12,9 @@ import { Avatar } from '../../components/Rail'
 import { faNum, Sheet } from '../kit'
 import { parseClock } from '../shifts/clockInput'
 import kit from '../rooms.module.css'
-import { createNoteAction, getTaskScheduleAction } from './actions'
+import { createNoteAction, getTaskScheduleAction, updateNoteAction } from './actions'
+import { createPeerNoteAction, getPeerScheduleAction } from './peerActions'
+import { moveRadio } from './radio'
 import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import { TaskDatePicker } from './TaskDatePicker'
 import { TaskDescriptionField } from './TaskDescriptionField'
@@ -27,44 +29,60 @@ const emptyAudience: AudienceSelection = { everyone: false, roles: [], shifts: [
 const noDeadline = { enabled: false, day: '', clock: '' }
 const deadlineDayLabel = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'medium', timeZone: 'Asia/Tehran' })
 
-// The composer is RTL: left and down advance in reading order, right and up go back.
-function moveRadio(event: KeyboardEvent<HTMLDivElement>) {
-  const step: Record<string, number> = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }
-  const direction = step[event.key]
-  if (!direction) return
-  const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'))
-  const index = options.indexOf(event.target as HTMLButtonElement)
-  if (index < 0) return
-  event.preventDefault()
-  const next = options[(index + direction + options.length) % options.length]
-  next.focus()
-  next.click()
+type Sent = Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'priority' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>
+export type SavedTask = Pick<TaskNoteVM, 'text' | 'detail' | 'priority' | 'mode' | 'points' | 'people' | 'everyone' | 'daily' | 'dueDay' | 'dueTime' | 'deadlineAt'>
+
+/** How the editor opens a sent item: its deadline as the composer's fields. */
+function deadlineOf(note: TaskNoteVM | null | undefined, daily: boolean) {
+  if (!note || note.kind !== 'task' || note.daily !== daily) return noDeadline
+  if (daily) return note.dueTime ? { enabled: true, day: '', clock: toFaDigits(note.dueTime) } : noDeadline
+  return note.dueDay ? { enabled: true, day: note.dueDay, clock: note.dueTime ? toFaDigits(note.dueTime) : '' } : noDeadline
 }
 
-export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule, startWithSchedule, others, template, asOf }: {
+/**
+ * One composer, three uses: a new task or note in «کارها و یادداشت‌ها» (`compose`), the full edit of a sent
+ * item there (`edit`: every field but the kind, prefilled), and «یادداشت برای همکار» on the staff home (`peer`:
+ * a note only, for any colleague, with the same person, role and shift targeting and «فوری»).
+ */
+export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange, schedule, startWithSchedule, others, template, editing, orderLocked, asOf, variant = 'compose' }: {
   open: boolean
   onClose: () => void
-  onCreated: (note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'priority' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>) => void
-  onDirtyChange: (dirty: boolean) => void
+  onCreated?: (note: Sent) => void
+  onSaved?: (note: SavedTask) => void
+  onDirtyChange?: (dirty: boolean) => void
   schedule: TaskShiftRoster
   startWithSchedule?: boolean
   others: TaskPersonVM[]
-  template: TaskNoteVM | null
+  template?: TaskNoteVM | null
+  /** the sent item being edited (variant `edit`) */
+  editing?: TaskNoteVM
+  /** someone has completed the current round: completion mode and repeat stay as they are */
+  orderLocked?: boolean
   asOf: number
+  variant?: 'compose' | 'edit' | 'peer'
 }) {
-  const [kind, setKind] = useState<NoteKind>(template?.kind ?? 'task')
-  const [mode, setMode] = useState<TaskMode>(template ? noteModeOf(template) : 'individual')
-  const [urgent, setUrgent] = useState(template?.priority === 'urgent')
-  const [pointsRaw, setPointsRaw] = useState(toFaDigits(String(template ? notePointsOf(template) : DEFAULT_TASK_POINTS)))
-  const [text, setText] = useState(template?.text ?? '')
-  const [detail, setDetail] = useState(template?.detail ?? '')
-  const [moreOpen, setMoreOpen] = useState(Boolean(template?.detail))
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [daily, setDaily] = useState(false)
-  const [onceDeadline, setOnceDeadline] = useState(noDeadline)
-  const [dailyDeadline, setDailyDeadline] = useState(noDeadline)
+  const isEdit = variant === 'edit' && Boolean(editing)
+  const isPeer = variant === 'peer'
+  const formId = isEdit ? 'task-editor' : isPeer ? 'peer-note-composer' : 'task-composer'
+  const start_ = isEdit ? editing! : template
+  const [kind, setKind] = useState<NoteKind>(isPeer ? 'note' : start_?.kind ?? 'task')
+  const [mode, setMode] = useState<TaskMode>(start_ ? noteModeOf(start_) : 'individual')
+  const [urgent, setUrgent] = useState(start_?.priority === 'urgent')
+  const [pointsRaw, setPointsRaw] = useState(toFaDigits(String(start_ ? notePointsOf(start_) : DEFAULT_TASK_POINTS)))
+  const [text, setText] = useState(start_?.text ?? '')
+  const [detail, setDetail] = useState(start_?.detail ?? '')
+  const [moreOpen, setMoreOpen] = useState(Boolean(start_?.detail))
+  const [settingsOpen, setSettingsOpen] = useState(isEdit)
+  const [daily, setDaily] = useState(isEdit ? editing!.daily : false)
+  const [onceDeadline, setOnceDeadline] = useState(() => deadlineOf(isEdit ? editing : null, false))
+  const [dailyDeadline, setDailyDeadline] = useState(() => deadlineOf(isEdit ? editing : null, true))
   const [dateOpen, setDateOpen] = useState(false)
-  const [selection, setSelection] = useState<AudienceSelection>(emptyAudience)
+  const [selection, setSelection] = useState<AudienceSelection>(() => {
+    if (!isEdit) return emptyAudience
+    if (editing!.everyone) return { ...emptyAudience, everyone: true }
+    const ids = new Set(others.map(({ id }) => id))
+    return { ...emptyAudience, manualIds: editing!.people.filter((id) => ids.has(id)) }
+  })
   const [personSearch, setPersonSearch] = useState('')
   const [error, setError] = useState('')
   const [chosenSchedule, setChosenSchedule] = useState<TaskShiftRoster>()
@@ -89,11 +107,12 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
     : fromClock && toClock && toClock <= fromClock ? 'ساعت پایان باید بعد از ساعت آغاز باشد؛ برای شب، دو بازه بساز.' : ''
 
   const dirty = Boolean(text.trim() || detail.trim() || everyone || targetRoles.length || targetShifts.length || manualIds.length)
-    || kind !== 'task' || mode !== 'individual' || urgent || daily || pointsRaw !== toFaDigits(String(DEFAULT_TASK_POINTS))
+    || kind !== (isPeer ? 'note' : 'task') || mode !== 'individual' || urgent || daily || pointsRaw !== toFaDigits(String(DEFAULT_TASK_POINTS))
     || onceDeadline.enabled || dailyDeadline.enabled
-  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange])
 
   const availableRoles = useMemo(() => uniqueRoles(others), [others])
+  const formerCount = isEdit && !editing!.everyone ? editing!.people.filter((id) => !otherIds.has(id)).length : 0
   const qualifiers = useMemo(() => duplicateNameLabels(others), [others])
   const roleCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -129,11 +148,14 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
   const deadlineFields = parseTaskDeadline(repeat, usesDeadline ? { dueDay: daily ? null : deadline.day, dueTime: dueClock } : null)
   const previewCutoff = taskDeadlineCutoff(repeat, deadlineFields, { day: today, createdAt: new Date(asOf).toISOString() })
   const invalidClock = Boolean(deadline.clock.trim() && !dueClock)
+  // an edit that keeps the saved deadline keeps it even once it has passed
+  const keepsDeadline = isEdit && editing!.daily === daily &&
+    (deadlineFields?.dueDay ?? null) === (editing!.dueDay ?? null) && (deadlineFields?.dueTime ?? null) === (editing!.dueTime ?? null)
   const deadlineError = !usesDeadline ? null :
     invalidClock ? 'ساعتی بین ۰۰:۰۰ و ۲۳:۵۹ وارد کن.' :
       daily && !dueClock ? 'ساعت مهلت روزانه را بنویس.' :
         !deadlineFields ? 'روز و ساعت مهلت را بررسی کن.' :
-          !daily && previewCutoff !== null && previewCutoff <= asOf ? 'مهلت باید پس از زمان کنونی باشد.' : null
+          !daily && !keepsDeadline && previewCutoff !== null && previewCutoff <= asOf ? 'مهلت باید پس از زمان کنونی باشد.' : null
   const deadlineLabel = usesDeadline && !deadlineError && deadlineFields ? taskDeadlineLabel(repeat, deadlineFields, previewCutoff) : null
   const ready = Boolean(text.trim()) && audience.recipients.length >= minRecipients && !pointsInvalid && !deadlineError &&
     !schedulePending && !missingShifts.length && (!targetShifts.length || roster.day >= today)
@@ -171,7 +193,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
     setError('')
     reloadSchedule(async () => {
       try {
-        const result = await getTaskScheduleAction(day)
+        const result = await (isPeer ? getPeerScheduleAction : getTaskScheduleAction)(day)
         if (!result.ok) return setError(result.error)
         setChosenSchedule(result.schedule)
       } catch {
@@ -195,6 +217,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
   }
 
   function sendButtonLabel() {
+    if (isEdit) return busy ? 'در حال ذخیره…' : 'ذخیره تغییرات'
     if (busy) return 'در حال فرستادن…'
     if (allSelected && others.length > 0) return 'بفرست برای همه'
     if (audience.recipients.length === 1) {
@@ -207,7 +230,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
   }
 
   function reset() {
-    setKind('task')
+    setKind(isPeer ? 'note' : 'task')
     setMode('individual')
     setText('')
     setDetail('')
@@ -239,15 +262,33 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
     }
     start(async () => {
       try {
+        if (isEdit) {
+          const result = await updateNoteAction(editing!.id, input)
+          if (!result.ok) {
+            if ('schedule' in result && result.schedule) setChosenSchedule(result.schedule)
+            return setError(result.error)
+          }
+          return onSaved?.(result.note)
+        }
+        if (isPeer) {
+          const { text, detail, priority, people, everyone, schedule } = input
+          const result = await createPeerNoteAction({ text, detail, priority, people, everyone, schedule })
+          if (!result.ok) {
+            if ('schedule' in result && result.schedule) setChosenSchedule(result.schedule)
+            return setError(result.error)
+          }
+          reset()
+          return onCreated?.({ ...input, id: result.id, createdAt: result.createdAt, deadlineAt: null })
+        }
         const result = await createNoteAction(input)
         if (!result.ok) {
           if ('schedule' in result) setChosenSchedule(result.schedule)
           return setError(result.error)
         }
         reset()
-        onCreated({ ...input, id: result.id, createdAt: result.createdAt, deadlineAt: result.deadlineAt })
+        onCreated?.({ ...input, id: result.id, createdAt: result.createdAt, deadlineAt: result.deadlineAt })
       } catch {
-        setError('ارتباط برقرار نشد. پیش‌نویس را نگه داشتیم.')
+        setError(isEdit ? 'ارتباط برقرار نشد. تغییرات هنوز ذخیره نشده است.' : 'ارتباط برقرار نشد. پیش‌نویس را نگه داشتیم.')
       } finally {
         inFlight.current = false
       }
@@ -258,18 +299,21 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
     audience.recipients.length < minRecipients ? (raceTooFew ? 'دست‌کم دو گیرنده انتخاب کن.' : 'گیرنده را انتخاب کن.') : null)
 
   return (
-    <Sheet open={open} onClose={() => { if (!busy) onClose() }} title="کار یا یادداشت تازه" tone="night" wide focusTitle
+    <Sheet open={open} onClose={() => { if (!busy) onClose() }} tone="night" wide focusTitle
+      title={isEdit ? (kind === 'note' ? 'ویرایش یادداشت' : 'ویرایش کار') : isPeer ? 'یادداشت برای همکار' : 'کار یا یادداشت تازه'}
       footer={
         <div className={styles.composeFooter}>
           {error ? <p className={styles.fieldError} role="alert">{error}</p> : validation && <p className={styles.quietHint}>{validation}</p>}
           {deadlineLabel && <p className={styles.deadlinePreview}>{deadlineLabel}</p>}
-          <button type="submit" form="task-composer" className={`${kit.btnCream} ${styles.send}`} disabled={!ready || busy}>{sendButtonLabel()}</button>
-          {dirty && <button type="button" className={styles.clearLink} onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</button>}
+          <button type="submit" form={formId} className={`${kit.btnCream} ${styles.send}`} disabled={!ready || busy}>{sendButtonLabel()}</button>
+          {dirty && !isEdit && <button type="button" className={styles.clearLink} onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</button>}
         </div>
       }
     >
-      <form id="task-composer" className={styles.composer} onSubmit={send} aria-label="نوشتن کار یا یادداشت">
-        <div className={styles.kinds} role="radiogroup" onKeyDown={moveRadio} aria-label="نوع">
+      <form id={formId} className={styles.composer} onSubmit={send}
+        aria-label={isEdit ? 'ویرایش کار یا یادداشت' : isPeer ? 'نوشتن یادداشت برای همکار' : 'نوشتن کار یا یادداشت'}>
+        {isPeer && <p className={styles.quietHint}>یادداشت در بخش «برای تو» در صفحه همکارها می‌نشیند تا بخوانند. کار و امتیاز را مدیر می‌گذارد.</p>}
+        {!isEdit && !isPeer && <div className={styles.kinds} role="radiogroup" onKeyDown={moveRadio} aria-label="نوع">
           {(['task', 'note'] as const).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} className={styles.kind} data-kind={k} onClick={() => setKind(k)}>
               {k === 'task' ? <TaskIcon /> : <NoteIcon />}
@@ -279,7 +323,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
               </span>
             </button>
           ))}
-        </div>
+        </div>}
 
         <label className={styles.field}>
           <span className={styles.label}>{kind === 'task' ? 'کار' : 'یادداشت'}</span>
@@ -288,7 +332,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
             value={text}
             maxLength={NOTE_TEXT_MAX}
             onChange={(e) => setText(e.target.value)}
-            placeholder={kind === 'task' ? 'مثلاً پیش از باز کردن، آسیاب را تنظیم کن' : 'مثلاً از امروز فرم تحویل شیفت کنار صندوق است'}
+            placeholder={kind === 'task' ? 'مثلاً پیش از باز کردن، آسیاب را تنظیم کن' : isPeer ? 'مثلاً شیر سویا رو به انتهای یخچال گذاشتم' : 'مثلاً از امروز فرم تحویل شیفت کنار صندوق است'}
             enterKeyHint="done"
           />
           {text.length > NOTE_TEXT_MAX - 30 && (
@@ -309,7 +353,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
         </label>
 
         {moreOpen ? (
-          <TaskDescriptionField value={detail} onChange={setDetail} autoFocus />
+          <TaskDescriptionField value={detail} onChange={setDetail} autoFocus={!isEdit} />
         ) : (
           <button type="button" className={styles.more} onClick={() => setMoreOpen(true)}>
             + توضیح بیشتر
@@ -368,11 +412,12 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
           <div className={styles.taskSettings}>
             <div className={styles.settingBlock}>
               <p className={styles.label}>شیوه انجام</p>
-              <div className={styles.modes} role="radiogroup" onKeyDown={moveRadio} aria-label="شیوه انجام">
+              <div className={styles.modes} role="radiogroup" onKeyDown={moveRadio} aria-label="شیوه انجام" aria-describedby={orderLocked ? 'task-order-locked' : undefined}>
                 <button
                   type="button"
                   role="radio"
                   aria-checked={mode === 'individual'} tabIndex={mode === 'individual' ? 0 : -1}
+                  disabled={orderLocked && mode !== 'individual'}
                   className={styles.modeBtn}
                   data-mode="individual"
                   onClick={() => setMode('individual')}
@@ -387,6 +432,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
                   type="button"
                   role="radio"
                   aria-checked={mode === 'race'} tabIndex={mode === 'race' ? 0 : -1}
+                  disabled={orderLocked && mode !== 'race'}
                   className={styles.modeBtn}
                   data-mode="race"
                   onClick={() => setMode('race')}
@@ -399,6 +445,11 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
                 </button>
               </div>
               {mode === 'race' && <p className={styles.quietHint}>با اولین ثبت تاییدشده، کار برای گروه بسته می‌شود.</p>}
+              {orderLocked && <p id="task-order-locked" className={styles.quietHint}>
+                {editing?.daily
+                  ? 'امروز انجامش ثبت شده؛ شیوه انجام و تکرار از فردا عوض می‌شود.'
+                  : 'انجامش ثبت شده؛ شیوه انجام و تکرار دیگر عوض نمی‌شود. برای شیوه تازه، «ساخت از روی این» را بزن.'}
+              </p>}
             </div>
 
             <details className={styles.disclosure} open={settingsOpen} onToggle={(event) => setSettingsOpen(event.currentTarget.open)}>
@@ -462,16 +513,17 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
                     </button>
                   </div>
                 </div>
+                {isEdit && <p className={styles.quietHint}>امتیاز تازه برای انجام‌های بعدی حساب می‌شود؛ امتیازهای ثبت‌شده همان می‌ماند.</p>}
                 {pointsInvalid && (
                   <p id="points-error" className={styles.fieldError} role="alert">
                     امتیاز باید عدد صحیح بین ۰ تا {faNum(TASK_POINTS_MAX)} باشد.
                   </p>
                 )}
                 <div className={styles.repeat} role="radiogroup" onKeyDown={moveRadio} aria-label="تکرار">
-                  <button type="button" role="radio" aria-checked={!daily} tabIndex={!daily ? 0 : -1} onClick={() => setDaily(false)}>
+                  <button type="button" role="radio" aria-checked={!daily} tabIndex={!daily ? 0 : -1} disabled={orderLocked && daily} onClick={() => setDaily(false)}>
                     یک بار
                   </button>
-                  <button type="button" role="radio" aria-checked={daily} tabIndex={daily ? 0 : -1} onClick={() => setDaily(true)}>
+                  <button type="button" role="radio" aria-checked={daily} tabIndex={daily ? 0 : -1} disabled={orderLocked && !daily} onClick={() => setDaily(true)}>
                     هر روز
                     <small>نوبت تازه در نیمه‌شب تهران</small>
                   </button>
@@ -625,7 +677,7 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
           {/* Real resolved recipients preview before sending */}
           <div className={styles.preview}>
             <div className={styles.previewHead}>
-              <span className={styles.previewTitle}>گیرندگان واقعی پیش از ارسال</span>
+              <span className={styles.previewTitle}>{isEdit ? 'گیرندگان پس از ذخیره' : 'گیرندگان واقعی پیش از ارسال'}</span>
               <span className={styles.previewCount} data-empty={audience.recipients.length === 0 || undefined} aria-live="polite">
                 {faNum(audience.recipients.length)} نفر
               </span>
@@ -650,6 +702,12 @@ export function TaskComposer({ open, onClose, onCreated, onDirtyChange, schedule
               </ul>
             )}
 
+            {isEdit && formerCount > 0 && (
+              <p className={styles.previewMuted}>
+                {faNum(formerCount)} نفر از گیرنده‌های قبلی دیگر فعال نیستند و با ذخیره از فهرست کنار می‌روند.
+              </p>
+            )}
+            {isEdit && <p className={styles.previewMuted}>کسی که از فهرست کنار برود، دیگر آن را نمی‌بیند؛ امتیازی که گرفته می‌ماند.</p>}
             {raceTooFew && (
               <p className={styles.previewWarn} role="alert">
                 برای {VOLUNTEER_TASK_LABEL} دست‌کم ۲ نفر را انتخاب کن.

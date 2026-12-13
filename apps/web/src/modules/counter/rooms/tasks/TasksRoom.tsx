@@ -14,14 +14,13 @@ import { moveDay, validDay } from '@/modules/shifts/time'
 import { Avatar } from '../../components/Rail'
 import { faNum, Sheet, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { setNoteActiveAction, setNotePriorityAction } from './actions'
-import { MonthlyRanking } from './MonthlyRanking'
-import { TaskComposer } from './TaskComposer'
+import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './actions'
+import { Leaderboard } from './Leaderboard'
+import { TaskComposer, type SavedTask } from './TaskComposer'
 import { TaskDatePicker } from './TaskDatePicker'
-import { TaskTextEditor } from './TaskTextEditor'
 import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import {
-  boardStatusOf, buildMonthlyRanking, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
+  boardStatusOf, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
   noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, uniqueRoles,
   type BoardSort, type BoardStatusFilter, type BoardTypeFilter, type TaskBoardVM, type TaskNoteVM, type TaskPersonVM,
 } from './taskBoardLogic'
@@ -49,8 +48,10 @@ function closeMenu(button: HTMLButtonElement) {
   }
 }
 
-export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
+export function TasksRoom({ board, meId, composeFromShift, composerSchedule, canDelete = false }: {
   board: TaskBoardVM; meId: number; composeFromShift?: boolean; composerSchedule?: TaskShiftRoster
+  /** «حذف کامل» is a manager's call (the «کارها» key with «کارکنان»); the server checks it again */
+  canDelete?: boolean
 }) {
   const router = useRouter()
   const [notes, setNotes] = useState(board.notes)
@@ -61,6 +62,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
   const [candidate, setCandidate] = useState<TaskNoteVM | null>(null)
   const [dateOpen, setDateOpen] = useState(false)
   const [editing, setEditing] = useState<TaskNoteVM | null>(null)
+  const [removing, setRemoving] = useState<TaskNoteVM | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState<BoardTypeFilter>('all')
@@ -134,7 +136,9 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
   const others = useMemo(() => board.people.filter((person) => person.id !== meId), [board.people, meId])
   const availableRoles = useMemo(() => uniqueRoles(boardPeople), [boardPeople])
   const qualifiers = useMemo(() => duplicateNameLabels(boardPeople), [boardPeople])
-  const rankingRows = useMemo(() => buildMonthlyRanking(board.people, board.monthlyRanking), [board.people, board.monthlyRanking])
+  // an edit addresses the item's own author's colleagues (another manager may have sent it)
+  const editOthers = useMemo(() => editing ? board.people.filter((person) => person.id !== (editing.authorId ?? meId)) : others,
+    [board.people, editing, meId, others])
   const shiftOptions = board.schedule?.shifts ?? []
   const shiftFilter = (shiftKey === ALL_SCHEDULED && shiftOptions.length > 0) || shiftOptions.some(({ key }) => key === shiftKey) ? shiftKey : 'all'
   const shiftPeople = useMemo(() => shiftFilter === 'all' ? undefined : scheduledPeople(board.schedule, [shiftFilter]), [board.schedule, shiftFilter])
@@ -210,10 +214,29 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
     else openDuplicate(note)
   }
 
-  function applyText(id: number, draft: Pick<TaskNoteVM, 'text' | 'detail'>) {
-    setNotes((current) => current.map((note) => note.id === id ? { ...note, ...draft } : note))
+  function applySaved(id: number, saved: SavedTask) {
+    setNotes((current) => current.map((note) => note.id === id ? { ...note, ...saved } : note))
     setEditing(null)
+    toast.say(`تغییرات «${saved.text}» ذخیره شد.`)
     router.refresh()
+  }
+
+  /** Someone completed the current round: mode and repeat stay as they are (the server checks it too). */
+  const roundCompleted = (note: TaskNoteVM) => note.kind === 'task' && board.marks.some((mark) => mark.note === note.id && mark.doneAt)
+
+  function removeForGood(note: TaskNoteVM) {
+    start(async () => {
+      try {
+        const result = await deleteNoteAction(note.id)
+        if (!result.ok) return toast.fail(result.error)
+        setRemoving(null)
+        setNotes((current) => current.filter((entry) => entry.id !== note.id))
+        toast.say(`«${note.text}» برای همیشه حذف شد.`)
+        router.refresh()
+      } catch {
+        toast.fail('ارتباط برقرار نشد. دوباره امتحان کن.')
+      }
+    })
   }
 
   function onCreated(note: Pick<TaskNoteVM, 'id' | 'kind' | 'mode' | 'points' | 'text' | 'detail' | 'people' | 'everyone' | 'daily' | 'createdAt' | 'dueDay' | 'dueTime' | 'deadlineAt'>) {
@@ -317,7 +340,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
             }}>
               <summary aria-label={`گزینه‌های «${n.text}»`}>•••</summary>
               <div>
-                {!archived && <button type="button" onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }}>ویرایش متن</button>}
+                {!archived && <button type="button" onClick={(event) => { closeMenu(event.currentTarget); setEditing(n) }} aria-label={`ویرایش «${n.text}»`}>ویرایش</button>}
                 {!archived && <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changePriority(n, isUrgent(n) ? 'normal' : 'urgent') }}>
                   {isUrgent(n) ? 'برداشتن «فوری»' : 'فوری کن'}
                 </button>}
@@ -329,6 +352,11 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
                 ) : (
                   <button type="button" disabled={busy} onClick={(event) => { closeMenu(event.currentTarget); changeActive(n, false) }} aria-label={`برداشتن «${n.text}»`}>
                     بایگانی
+                  </button>
+                )}
+                {canDelete && (
+                  <button type="button" disabled={busy} data-danger onClick={(event) => { closeMenu(event.currentTarget); setRemoving(n) }} aria-label={`حذف کامل «${n.text}»`}>
+                    حذف کامل
                   </button>
                 )}
               </div>
@@ -422,7 +450,8 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
           <button type="button" className={styles.dateBtn} disabled={busy || !isPast} onClick={() => pickDay(moveDay(day, 1))} aria-label="روز بعد">›</button>
         </div>
         {isPast && <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</button>}
-        <MonthlyRanking rows={rankingRows} monthLabel={currentJalaliMonthLabel(new Date(today + 'T12:00Z'))}
+        <Leaderboard people={board.people} monthly={board.monthlyRanking} allTime={board.allTimeRanking}
+          monthLabel={currentJalaliMonthLabel(new Date(today + 'T12:00Z'))}
           activePersonId={personFilter}
           onSelectPerson={(id) => {
             setPersonFilter((current) => current === id ? 'all' : id)
@@ -681,7 +710,25 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule }: {
           pickDay(next)
         }} />
       </Sheet>
-      {editing && <TaskTextEditor open onClose={() => setEditing(null)} onSaved={(draft) => applyText(editing.id, draft)} note={editing} />}
+      {editing && <TaskComposer key={`edit-${editing.id}`} variant="edit" open editing={editing} orderLocked={roundCompleted(editing)}
+        onClose={() => setEditing(null)} onSaved={(saved) => applySaved(editing.id, saved)} others={editOthers} asOf={currentTime}
+        schedule={board.todaySchedule ?? { day: today, available: false, shifts: [] }}
+      />}
+      <Sheet open={Boolean(removing)} onClose={() => { if (!busy) setRemoving(null) }} title="حذف کامل" tone="night" focusTitle>
+        {removing && <div className={styles.removeBox}>
+          <p className={styles.removeLine}>«{removing.text}» برای همیشه پاک شود؟</p>
+          <p className={styles.quietHint}>
+            از فهرست همه و از بایگانی برداشته می‌شود و برگشت ندارد. امتیازهایی که همکارها تا امروز از آن گرفته‌اند
+            در جدول امتیازها و سابقه‌شان می‌ماند. اگر فقط می‌خواهی از صفحه‌ها برداشته شود، «بایگانی» را بزن.
+          </p>
+          <div className={styles.removeKeys}>
+            <button type="button" className={kit.btnCream} disabled={busy} onClick={() => setRemoving(null)}>نگه داشتن</button>
+            <button type="button" className={`${kit.btnDanger} ${styles.removeGo}`} disabled={busy} onClick={() => removeForGood(removing)}>
+              {busy ? 'در حال حذف…' : 'حذف برای همیشه'}
+            </button>
+          </div>
+        </div>}
+      </Sheet>
       <Sheet open={Boolean(candidate)} onClose={() => setCandidate(null)} title="جایگزین کردن پیش‌نویس" tone="night" focusTitle>
         <p className={styles.quietHint}>با ساخت از روی این کار، پیش‌نویس فعلی پاک می‌شود.</p>
         <div className={styles.utilityBar}>

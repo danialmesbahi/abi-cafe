@@ -64,6 +64,8 @@ export interface TasksBoard {
   serverNow?: number
   formerPeople?: PersonVM[]
   monthlyRanking?: { personId: number; points: number; completed: number }[]
+  /** Every point ever earned, for the all-time leaderboard (archived and deleted tasks included). */
+  allTimeRanking?: { personId: number; points: number; completed: number }[]
   schedule?: TaskShiftRoster
   todaySchedule?: TaskShiftRoster
 }
@@ -161,7 +163,7 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
   const day = validDay(requestedDay) && requestedDay <= today ? requestedDay : today
   const until = day === today ? undefined : new Date(instant(`${moveDay(day, 1)}T00:00`))
   const inDayHistory = (at: string | null | undefined) => at && (!until || Date.parse(at) < until.valueOf()) ? at : null
-  const [notes, users, scores] = await Promise.all([
+  const [notes, users, scores, allTime] = await Promise.all([
     payload.find({
       collection: 'staff-notes', where: until ? { createdAt: { less_than: until.toISOString() } } : undefined,
       sort: ['-createdAt', '-id'], depth: 0, limit: 0, pagination: false, user: staff, overrideAccess: false,
@@ -173,6 +175,8 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
     }),
     payload.db.drizzle.execute(sql`SELECT person_id, sum(awarded_points) AS points, count(*) AS completed
       FROM staff_note_marks WHERE ${completedThisMonth(today)} AND awarded_points IS NOT NULL GROUP BY person_id`),
+    payload.db.drizzle.execute(sql`SELECT person_id, sum(awarded_points) AS points, count(*) AS completed
+      FROM staff_note_marks WHERE awarded_points IS NOT NULL AND done_at IS NOT NULL GROUP BY person_id`),
   ])
   const days = new Map(notes.docs.map((n) => [n.id, dayFor(n.repeat === 'daily', day)]))
   const marks = days.size ? (await payload.find({
@@ -193,7 +197,13 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
     id: u.id, name: u.name, username: u.username ?? null, title: u.title ?? '',
     ink: TAG_FACE[u.tagInk ?? 'sky'] ?? TAG_FACE.sky!, photo: await photoOf(u),
   })))
-  const byPerson = new Map(scores.rows.map((r) => [Number(r.person_id), r]))
+  const rankingOf = (rows: Record<string, unknown>[]) => {
+    const byPerson = new Map(rows.map((r) => [Number(r.person_id), r]))
+    return people.map(({ id }) => {
+      const row = byPerson.get(id)
+      return { personId: id, points: Number(row?.points ?? 0), completed: Number(row?.completed ?? 0) }
+    }).sort((a, b) => b.points - a.points)
+  }
   const activeIds = people.map(({ id }) => id)
   const [schedule, todaySchedule] = await Promise.all([
     readTaskSchedule(payload, staff, day, day === today ? activeIds : [...activeIds, ...formerIds]),
@@ -210,10 +220,7 @@ export async function getTasksBoard(staff: Staff, requestedDay?: string): Promis
       note: idOf(m.note)!, person: idOf(m.person)!, day: m.day,
       seenAt: inDayHistory(m.seenAt), doneAt: inDayHistory(m.doneAt),
     })),
-    monthlyRanking: people.map(({ id }) => {
-      const row = byPerson.get(id)
-      return { personId: id, points: Number(row?.points ?? 0), completed: Number(row?.completed ?? 0) }
-    }).sort((a, b) => b.points - a.points),
+    monthlyRanking: rankingOf(scores.rows), allTimeRanking: rankingOf(allTime.rows),
     schedule, todaySchedule: todaySchedule ?? schedule,
   }
 }

@@ -13,7 +13,7 @@ export type BoardTypeFilter = 'all' | 'individual' | 'race' | 'note'
 export type BoardStatusFilter = 'all' | 'open' | 'done' | 'overdue' | 'archived'
 export type BoardSort = 'recent' | 'deadline'
 
-export interface MonthlyRankEntry {
+export interface RankEntry {
   personId: number
   points: number
   completed: number
@@ -29,7 +29,8 @@ export type TaskPersonVM = PersonVM
 export type TaskBoardVM = Omit<TasksBoard, 'notes' | 'people'> & {
   notes: TaskNoteVM[]
   people: TaskPersonVM[]
-  monthlyRanking?: MonthlyRankEntry[]
+  monthlyRanking?: RankEntry[]
+  allTimeRanking?: RankEntry[]
 }
 
 export type TaskNoteInput = NoteInput & {
@@ -284,12 +285,12 @@ export interface RankedPerson {
 }
 
 /**
- * Current Jalali month ranking:
+ * A ranking for one period (this Jalali month or all time) over the people given (all active staff, or one role):
  * - Sorted highest to lowest points, then completed tasks, then Persian name.
  * - Always includes zero-point active staff.
  * - Equal points receive the exact same rank (standard competition ranking: 1, 1, 3) and `tied: true`.
  */
-export function buildMonthlyRanking(people: readonly TaskPersonVM[], ranking?: readonly MonthlyRankEntry[]): RankedPerson[] {
+export function buildRanking(people: readonly TaskPersonVM[], ranking?: readonly RankEntry[]): RankedPerson[] {
   const byPerson = new Map<number, { points: number; completed: number }>()
   for (const row of ranking ?? []) {
     byPerson.set(row.personId, {

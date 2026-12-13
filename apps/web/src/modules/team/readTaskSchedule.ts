@@ -10,6 +10,15 @@ import type { TaskShiftRoster } from './taskSchedule'
 /** The tasks key grants this one-day roster for assigning work. Full calendars and reasons keep their own access rules. */
 export async function readTaskSchedule(payload: Payload, staff: Staff, day: string, people: readonly number[]): Promise<TaskShiftRoster> {
   if (!validDay(day) || !holds(staff, 'tasks') || pausedKeys().has('tasks')) throw new Error('برنامه این روز در دسترس نیست.')
+  return readRoster(payload, day, people)
+}
+
+/**
+ * The same one-day roster for a note between colleagues: who is on shift at which hours, nothing more (no
+ * reasons, no other days). Every active staff member may address a note this way; the caller checks that.
+ */
+export async function readRoster(payload: Payload, day: string, people: readonly number[]): Promise<TaskShiftRoster> {
+  if (!validDay(day)) throw new Error('برنامه این روز در دسترس نیست.')
   const mode = counterModeNow('shifts')
   const available = mode === 'on' || mode === 'readonly'
   if (!available || !people.length) return { day, available, shifts: [] }

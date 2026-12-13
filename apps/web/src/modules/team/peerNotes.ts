@@ -26,14 +26,16 @@ export interface PeerNoteDesk {
   people: PersonVM[]
   schedule: TaskShiftRoster
   sent: SentNoteVM[]
+  /** how far back «یادداشت‌هایی که فرستادی» reaches */
+  sentDays: number
 }
 
-const SENT_DAYS = 7
-const SENT_MAX = 8
+const SENT_DAYS = 30
+const SENT_MAX = 40
 const idOf = (value: number | { id: number } | null | undefined) => typeof value === 'number' ? value : value?.id ?? null
 
 /**
- * «یادداشت برای همکار» on the staff home: everyone active (but this person) to address, today's roster for the
+ * «یادداشت برای همکار» (`/counter/notes`): everyone active (but this person) to address, today's roster for the
  * role and shift filters, and the notes this person sent in the last week with their read count.
  * Null while the «کارها و یادداشت‌ها» section is not fully on.
  */
@@ -73,5 +75,5 @@ export async function peerNoteDesk(staff: Staff): Promise<PeerNoteDesk | null> {
       names: to.map((id) => names.get(id)).filter((name): name is string => Boolean(name)),
     }
   })
-  return { people, schedule: await readRoster(payload, tehranDate(), people.map(({ id }) => id)), sent }
+  return { people, schedule: await readRoster(payload, tehranDate(), people.map(({ id }) => id)), sent, sentDays: SENT_DAYS }
 }

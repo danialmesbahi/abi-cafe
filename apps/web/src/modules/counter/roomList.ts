@@ -5,8 +5,8 @@ import { KEYS, keysOf, type KeyHolder, type KeyName } from '@/modules/identity/k
  * Every section of «پشت پیشخوان», one per access, in the order of their groups. Client-safe:
  * the cards on the home page, the side panel and the «بخش‌ها» sheet all read this one list.
  */
-/** A room is opened by a key, or (like «ورود و خروج») by every active member without one. */
-export type RoomKey = KeyName | 'attendance'
+/** A room is opened by a key, or (like «ورود و خروج» and «یادداشت برای همکار») by every active member without one. */
+export type RoomKey = KeyName | 'attendance' | 'notes'
 
 export interface Room {
   key: RoomKey
@@ -50,9 +50,10 @@ export const RING_ORDER = [
 
 const rank = (ring: string) => RING_ORDER.findIndex((r) => r.ring === ring)
 
-/** Rooms every active member opens, with no key on the board: their own punches, their own shifts. */
+/** Rooms every active member opens, with no key on the board: their own punches, their own shifts, a note for a colleague. */
 const OPEN_ROOMS: Room[] = [
   { key: 'attendance', title: 'ورود و خروج', short: 'ورود و خروج', href: '/counter/attendance', ink: 'palm', ring: 'counter' },
+  { key: 'notes', title: 'یادداشت برای همکار', short: 'یادداشت همکار', href: '/counter/notes', ink: 'saffron', ring: 'counter' },
 ]
 const openToAll = (key: RoomKey) => key === 'attendance' || key === 'shifts'
 
@@ -67,8 +68,12 @@ export const ROOMS: Room[] = [
 /** The sections this person may open, in group order. */
 export const roomsOf = (user: KeyHolder | null | undefined): Room[] => {
   const own = keysOf(user)
-  // «ورود و خروج» and «شیفت‌ها» ride on the shifts section of «موتورخانه».
-  return ROOMS.filter((r) => openToAll(r.key)
-    ? Boolean(user && user.active !== false && counterModeNow('shifts') !== 'off')
-    : own.has(r.key as KeyName))
+  const active = Boolean(user && user.active !== false)
+  return ROOMS.filter((r) => {
+    // «ورود و خروج» and «شیفت‌ها» ride on the shifts section of «موتورخانه».
+    if (openToAll(r.key)) return active && counterModeNow('shifts') !== 'off'
+    // «یادداشت برای همکار» rides on the tasks section, fully on only; whoever holds «کارها» writes notes there instead.
+    if (r.key === 'notes') return active && !own.has('tasks') && counterModeNow('tasks') === 'on'
+    return own.has(r.key as KeyName)
+  })
 }

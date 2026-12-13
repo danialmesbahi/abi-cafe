@@ -1,0 +1,134 @@
+/*
+ * «یادداشت برای همکار»: a notepad on the counter. The pen is a ruled sheet with a saffron mark (the
+ * colour of the room's key); below it, the notes this person sent, in the same rows as «برای تو».
+ */
+.room {
+  display: grid;
+  gap: 18px;
+  margin-block: 14px 8px;
+}
+
+.pen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 84px;
+  padding-block: 14px;
+  padding-inline: 16px 20px;
+  border: 1px dashed var(--c-line-strong);
+  border-radius: 22px;
+  /* the sheet's faint rules: the café notebook, never louder than the text on it */
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 27px, color-mix(in oklab, var(--cream) 6%, transparent) 27px 28px),
+    var(--c-item);
+  color: var(--cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
+}
+
+.pen:hover {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--lit-saffron) 45%, var(--c-line-strong));
+}
+
+.pen:active {
+  transform: translateY(1px);
+}
+
+.pen:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pen:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 3px;
+}
+
+.penMark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--lit-saffron) 18%, transparent);
+  color: var(--lit-saffron);
+}
+
+.penText {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.penText b {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.penText small {
+  color: var(--c-label);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.7;
+}
+
+.sent {
+  display: grid;
+  gap: 10px;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--c-item-edge);
+  border-radius: 22px;
+  background: var(--c-item);
+}
+
+.sentTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--c-hair);
+  color: var(--cream);
+  font-size: 1rem;
+  font-weight: 850;
+}
+
+.sentTitle small {
+  margin-inline-start: auto;
+  color: var(--c-label);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.read {
+  color: var(--c-text-2);
+  font-weight: 800;
+}
+
+.read[data-all] {
+  color: var(--abi-300);
+}
+
+.empty {
+  margin: 0;
+  color: var(--c-label);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pen {
+    transition: none;
+  }
+
+  .pen:active {
+    transform: none;
+  }
+}

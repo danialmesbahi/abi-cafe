@@ -6,7 +6,9 @@ import { getPayloadClient } from '@/lib/payload'
 import { taskDeadlineState } from '@/modules/team/deadline'
 import { markStaffNote } from '@/modules/team/mark'
 import { getStaffTaskScore, getTasksBoard, notesForMe } from '@/modules/team/notes'
-import { createNoteAction, editNoteTextAction, seenNotesAction, setNoteActiveAction, type NoteInput } from '@/modules/counter/rooms/tasks/actions'
+import { createNoteAction, deleteNoteAction, seenNotesAction, setNoteActiveAction, updateNoteAction, type NoteInput } from '@/modules/counter/rooms/tasks/actions'
+import { createPeerNoteAction, setPeerNoteActiveAction } from '@/modules/counter/rooms/tasks/peerActions'
+import { peerNoteDesk } from '@/modules/team/peerNotes'
 import { actor } from '@/modules/counter/rooms/server'
 import type { Staff } from '@/modules/counter/session'
 import { up, down } from '@/migrations/20261202_123000_v39_competitive_tasks'
@@ -181,12 +183,13 @@ it('retains a personal ledger with archived, zero and orphaned awards in complet
   await markStaffNote(first, orphan, true)
   await markStaffNote(first, note, true)
   await markStaffNote(second, other, true)
-  expect(await editNoteTextAction(race, { text: ' قفسه   بار ', detail: ' توضیح ' })).toMatchObject({ ok: true, text: 'قفسه بار' })
+  const raceEdit: NoteInput = { kind: 'task', text: ' قفسه   بار ', detail: ' توضیح ', everyone: false, people: [first.id, second.id], daily: false, mode: 'race', points: 7 }
+  expect(await updateNoteAction(race, raceEdit)).toMatchObject({ ok: true, note: { text: 'قفسه بار' } })
   expect((await getTasksBoard(manager)).notes.find((item) => item.id === race)).toMatchObject({
     text: 'قفسه بار', detail: 'توضیح', people: [first.id, second.id], points: 7, mode: 'race', winnerId: first.id,
   })
   expect(await setNoteActiveAction(race, false)).toMatchObject({ ok: true })
-  expect(await editNoteTextAction(race, { text: 'نباید ذخیره شود', detail: '' })).toMatchObject({ ok: false })
+  expect(await updateNoteAction(race, { ...raceEdit, text: 'نباید ذخیره شود' })).toMatchObject({ ok: false })
   await db.delete({ collection: 'staff-notes', id: orphan })
 
   const score = await getStaffTaskScore(first)
@@ -263,8 +266,8 @@ it('validates deadline creation and keeps the original cutoff through edits, arc
   expect(result).toMatchObject({ ok: true, deadlineAt: Date.parse('2026-12-08T12:00:00.000Z') })
   if (!result.ok) throw Error(result.error)
   const id = result.id
-  await expect(db.update({ collection: 'staff-notes', id, data: { dueTime: '16:30' } })).rejects.toThrow('مهلت کار پس از ارسال عوض نمی‌شود.')
-  expect(await editNoteTextAction(id, { text: 'تحویل دفتر پیشخوان', detail: '' })).toMatchObject({ ok: true })
+  await expect(db.update({ collection: 'staff-notes', id, data: { dueTime: '08:00' } })).rejects.toThrow('مهلت باید در آینده باشد.')
+  expect(await updateNoteAction(id, { ...base, text: 'تحویل دفتر پیشخوان', dueDay, dueTime: '15:30', mode: 'race', points: 7 })).toMatchObject({ ok: true })
   expect((await notesForMe(first)).find((item) => item.id === id)).toMatchObject({ dueDay, dueTime: '15:30', deadlineAt: result.deadlineAt })
   expect((await notesForMe(outside)).some((item) => item.id === id)).toBe(false)
   expect(await setNoteActiveAction(id, false)).toMatchObject({ ok: true })
@@ -327,4 +330,84 @@ it('migrates an old task and duplicate marks without awarding retroactive points
     done_at = '2026-11-01T02:00Z'::timestamptz AS retained_done
     FROM staff_notes JOIN staff_note_marks ON note_id = staff_notes.id WHERE note_id = ${id}`)
   expect(rows).toEqual([{ mode: 'individual', points: 0, awarded_points: 0, retained_seen: true, retained_done: true }])
+})
+
+it('edits every field of a sent task but its kind, and keeps earned points and completed rounds', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-08T05:00:00.000Z'))
+  const base: NoteInput = { kind: 'task', text: 'جارو', detail: '', everyone: false, people: [first.id], daily: false, points: 3 }
+  const id = await create(base)
+  const edited = await updateNoteAction(id, {
+    ...base, text: 'جارو و تی', detail: 'پیش از باز کردن', priority: 'urgent', points: 9, mode: 'race',
+    people: [first.id, second.id], daily: true, dueTime: '10:00',
+  })
+  expect(edited).toMatchObject({ ok: true, note: { text: 'جارو و تی', priority: 'urgent', points: 9, mode: 'race', daily: true, dueDay: null, dueTime: '10:00' } })
+  expect((await notesForMe(second)).some((item) => item.id === id)).toBe(true)
+  expect(await updateNoteAction(id, { ...base, kind: 'note' })).toMatchObject({ ok: false, error: 'نوع کار پس از ارسال عوض نمی‌شود.' })
+  expect(await updateNoteAction(id, { ...base, mode: 'race', people: [first.id], daily: true })).toMatchObject({ ok: false })
+  await markStaffNote(second, id, true, '2026-12-08')
+  // the round is done: the wording and points change, the mode and repeat do not
+  expect(await updateNoteAction(id, { ...base, mode: 'race', people: [first.id, second.id], daily: true, points: 4 })).toMatchObject({ ok: true })
+  expect(await updateNoteAction(id, { ...base, mode: 'individual', people: [first.id, second.id], daily: true })).toMatchObject({ ok: false })
+  expect(await updateNoteAction(id, { ...base, mode: 'race', people: [first.id, second.id], daily: false })).toMatchObject({ ok: false })
+  expect(await getStaffTaskScore(second)).toMatchObject({ totalPoints: 9 })
+  // removed people stop seeing it, their points stay
+  expect(await updateNoteAction(id, { ...base, mode: 'race', people: [first.id, outside.id], daily: true, points: 4 })).toMatchObject({ ok: true })
+  expect((await notesForMe(second)).some((item) => item.id === id)).toBe(false)
+  expect((await notesForMe(outside)).some((item) => item.id === id)).toBe(true)
+  expect(await getStaffTaskScore(second)).toMatchObject({ totalPoints: 9 })
+  // a past deadline is refused only when it changes
+  const once = await create({ ...base, dueDay: '2026-12-08', dueTime: '12:00' })
+  vi.setSystemTime(new Date('2026-12-08T10:00:00.000Z'))
+  expect(await updateNoteAction(once, { ...base, text: 'دیر شد', dueDay: '2026-12-08', dueTime: '12:00' })).toMatchObject({ ok: true })
+  expect(await updateNoteAction(once, { ...base, dueDay: '2026-12-08', dueTime: '13:00' })).toMatchObject({ ok: false, error: 'مهلت باید در آینده باشد.' })
+  expect(await updateNoteAction(once, { ...base, dueDay: '2026-12-09', dueTime: null })).toMatchObject({ ok: true, note: { dueDay: '2026-12-09', dueTime: null } })
+})
+
+it('deletes for good only for a manager, and the points earned stay in the all-time table', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-10T08:00:00.000Z'))
+  const old = await create({ points: 5, people: [first.id] })
+  await markStaffNote(first, old, true)
+  vi.setSystemTime(new Date('2026-12-08T08:00:00.000Z'))
+  const id = await create({ points: 2, people: [first.id] })
+  await markStaffNote(first, id, true)
+  const tasksOnly = await staff('سرشیفت', ['tasks'])
+  vi.mocked(actor).mockResolvedValue(tasksOnly)
+  expect(await deleteNoteAction(id)).toMatchObject({ ok: false })
+  await expect(db.delete({ collection: 'staff-notes', id, user: tasksOnly, overrideAccess: false })).rejects.toThrow()
+  vi.mocked(actor).mockResolvedValue(manager)
+  expect(await deleteNoteAction(id)).toEqual({ ok: true })
+  const board = await getTasksBoard(manager)
+  expect(board.notes.some((note) => note.id === id)).toBe(false)
+  expect(board.monthlyRanking).toContainEqual({ personId: first.id, points: 2, completed: 1 })
+  expect(board.allTimeRanking).toContainEqual({ personId: first.id, points: 7, completed: 2 })
+  expect(board.allTimeRanking).toContainEqual({ personId: second.id, points: 0, completed: 0 })
+})
+
+it('lets any colleague leave a note, never a task, see who read it and take it back', async () => {
+  vi.mocked(actor).mockResolvedValue(first)
+  await expect(db.create({
+    collection: 'staff-notes', user: first, overrideAccess: false,
+    data: { kind: 'task', mode: 'individual', points: 5, text: 'کار دزدکی', repeat: 'once', people: [second.id] },
+  })).rejects.toThrow('همکارها فقط یادداشت می‌فرستند.')
+  const sent = await createPeerNoteAction({ text: ' شیر  سویا ته یخچال ', detail: '', priority: 'urgent', everyone: false, people: [second.id, outside.id] })
+  expect(sent).toMatchObject({ ok: true })
+  if (!sent.ok) throw new Error(sent.error)
+  const note = (await notesForMe(second)).find((item) => item.id === sent.id)
+  expect(note).toMatchObject({ kind: 'note', text: 'شیر سویا ته یخچال', priority: 'urgent', points: 0, author: first.name })
+  expect((await notesForMe(manager)).some((item) => item.id === sent.id)).toBe(false)
+  await markStaffNote(second, sent.id, true)
+  expect((await peerNoteDesk(first))?.sent).toMatchObject([{ id: sent.id, to: 2, read: 1, active: true }])
+  // nobody else edits or takes back what a colleague sent; the author may only take it back
+  vi.mocked(actor).mockResolvedValue(second)
+  expect(await setPeerNoteActiveAction(sent.id, false)).toMatchObject({ ok: false })
+  await expect(db.update({ collection: 'staff-notes', id: sent.id, user: first, overrideAccess: false, data: { text: 'عوض شد' } })).rejects.toThrow()
+  vi.mocked(actor).mockResolvedValue(first)
+  expect(await setPeerNoteActiveAction(sent.id, false)).toEqual({ ok: true })
+  expect((await notesForMe(outside)).some((item) => item.id === sent.id)).toBe(false)
+  expect(await setPeerNoteActiveAction(sent.id, true)).toEqual({ ok: true })
+  expect((await notesForMe(outside)).some((item) => item.id === sent.id)).toBe(true)
+  // the manager still sees it on the board
+  expect((await getTasksBoard(manager)).notes.find((item) => item.id === sent.id)).toMatchObject({ authorId: first.id, kind: 'note' })
 })

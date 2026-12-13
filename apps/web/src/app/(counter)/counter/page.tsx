@@ -98,7 +98,7 @@ export default async function TodayPage() {
       {/* an installed counter that never asked for location asks here, so «ورود و خروج» works when it is needed */}
       {doors.some((d) => d.key === 'attendance') && <LocationPermission variant="home" />}
 
-      {/* what the manager left for this person: ticked or read right here */}
+      {/* what the manager and colleagues left for this person, ticked or read right here */}
       <ForYou items={forMe} meId={staff.id} meName={staff.name} serverNow={Date.now()} />
 
       <h2 className={styles.sectionTitle}>

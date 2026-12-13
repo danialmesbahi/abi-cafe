@@ -1411,6 +1411,11 @@
   border-radius: 12px;
   background: var(--c-panel);
 }
+/* the last card on the page opens its menu upward, so it stays in view */
+.cardMenu[data-up] > div {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + 4px);
+}
 .cardMenu button {
   min-block-size: 44px;
   border: 0;

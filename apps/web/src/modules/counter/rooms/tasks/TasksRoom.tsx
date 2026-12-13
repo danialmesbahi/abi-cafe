@@ -40,6 +40,18 @@ const ShiftIcon = () => (
   </svg>
 )
 
+/** A card's ••• menu opens downward, or upward when the room below it (in the window) is too short, e.g. the last card. */
+function placeMenu(details: HTMLDetailsElement) {
+  delete details.dataset.up
+  if (!details.open) return
+  const menu = details.querySelector<HTMLElement>(':scope > div')
+  const summary = details.querySelector('summary')
+  if (!menu || !summary) return
+  const below = window.innerHeight - summary.getBoundingClientRect().bottom
+  const above = summary.getBoundingClientRect().top
+  if (menu.offsetHeight + 12 > below && above > below) details.dataset.up = 'true'
+}
+
 function closeMenu(button: HTMLButtonElement) {
   const details = button.closest('details')
   if (details) {
@@ -332,7 +344,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             </p>}
           </div>
           {!isPast && (
-            <details className={styles.cardMenu} name="task-actions" onKeyDown={(event) => {
+            <details className={styles.cardMenu} name="task-actions" onToggle={(event) => placeMenu(event.currentTarget)} onKeyDown={(event) => {
               if (event.key !== 'Escape') return
               event.stopPropagation()
               event.currentTarget.open = false

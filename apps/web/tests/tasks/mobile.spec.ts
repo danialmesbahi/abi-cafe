@@ -396,6 +396,7 @@ test('manager deletes a task for good only after confirming', async ({ page }) =
   const title = 'W'.repeat(72)
   const card = page.getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) })
   await cardOptions(card).click()
+  await expect(card.getByRole('button', { name: `حذف کامل «${title}»` })).toBeInViewport()
   await card.getByRole('button', { name: `حذف کامل «${title}»` }).click()
   const confirm = page.getByRole('dialog', { name: 'حذف کامل' })
   await expect(confirm).toContainText('برگشت ندارد')

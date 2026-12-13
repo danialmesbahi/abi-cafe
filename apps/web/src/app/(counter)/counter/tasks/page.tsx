@@ -5,6 +5,7 @@ import { getTaskScheduleAction } from '@/modules/counter/rooms/tasks/actions'
 import { RoomHead } from '@/modules/counter/rooms/RoomHead'
 import { TasksRoom } from '@/modules/counter/rooms/tasks/TasksRoom'
 import { requireStaff } from '@/modules/counter/session'
+import { holds } from '@/modules/identity/keys'
 import { getTasksBoard } from '@/modules/team/notes'
 import { validDay } from '@/modules/shifts/time'
 
@@ -32,6 +33,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         meId={staff.id}
         composeFromShift={composeFromShift}
         composerSchedule={selectedSchedule?.ok ? selectedSchedule.schedule : board.todaySchedule}
+        canDelete={holds(staff, 'staff')}
       />
     </Shell>
   )

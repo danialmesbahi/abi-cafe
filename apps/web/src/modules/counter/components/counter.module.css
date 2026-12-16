@@ -1895,6 +1895,21 @@
   flex: 1;
   min-width: 0;
 }
+/* a set-aside colleague's face and name open their profile */
+.awayWho {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  gap: 10px;
+}
+/* the face on the person's sheet opens their photo large */
+.sheetFace {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
 .awayBack {
   min-height: 40px;
   padding: 0 14px;
@@ -2296,8 +2311,14 @@
   width: 14px;
   height: 14px;
 }
+/* their 44px targets reach out past the circle, never over the photo's middle (which opens it large) */
 .meHead .faceOff::after {
-  inset: -9px;
+  inset-block: -4px -14px;
+  inset-inline: -4px -14px;
+}
+.meHead button.faceCam::after {
+  inset-block: -4px -14px;
+  inset-inline: -14px -4px;
 }
 .meWho {
   display: grid;
@@ -2946,6 +2967,28 @@ a.meDoor:hover .meDoorGo {
   color: var(--abi-900);
   box-shadow: 0 0 0 3px var(--night);
   transition: transform var(--t-fast) var(--ease-stamp);
+}
+/* with a photo, the circle opens it large and the camera is a key of its own */
+.faceRing[data-zoom] {
+  cursor: zoom-in;
+}
+button.faceCam {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+button.faceCam::after {
+  /* a 44px target around the small key */
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+button.faceCam:hover {
+  transform: scale(1.08);
+}
+button.faceCam:focus-visible {
+  outline: 2px solid var(--abi-300);
+  outline-offset: 3px;
 }
 /* the × at the circle's other side, only while there is a photo */
 .faceOff {

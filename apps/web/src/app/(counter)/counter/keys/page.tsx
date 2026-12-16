@@ -23,6 +23,8 @@ export default async function KeysPage() {
     ? await payload.find({ collection: 'staff-photos', where: { id: { in: photoIds } }, limit: photoIds.length, depth: 0, user: staff, overrideAccess: false, pagination: false })
     : { docs: [] }
   const faceOf = new Map(photos.docs.map((d) => [d.id, onThisSite(d.sizes?.face?.url ?? d.url)]))
+  const fullOf = new Map(photos.docs.map((d) => [d.id, onThisSite(d.url ?? d.sizes?.face?.url)]))
+  const photoId = (u: (typeof res.docs)[number]) => (typeof u.photo === 'object' ? (u.photo?.id ?? -1) : (u.photo ?? -1))
   const people: PersonVM[] = res.docs.map((u) => ({
     id: u.id,
     name: u.name,
@@ -33,7 +35,8 @@ export default async function KeysPage() {
     active: u.active !== false,
     mustChangePassword: Boolean(u.mustChangePassword),
     isMe: u.id === staff.id,
-    photo: faceOf.get(typeof u.photo === 'object' ? (u.photo?.id ?? -1) : (u.photo ?? -1)) ?? null,
+    photo: faceOf.get(photoId(u)) ?? null,
+    photoLarge: fullOf.get(photoId(u)) ?? null,
   }))
   const h = await headers()
   const origin = `${h.get('x-forwarded-proto') ?? 'http'}://${h.get('host')}`

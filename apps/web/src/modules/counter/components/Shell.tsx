@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { waitingVoices } from '../doors'
 import { roomsOf } from '../roomList'
+import { PersonHost } from '../people/PersonSheet'
 import { photoOf, type Staff } from '../session'
 import { FrameGate } from './FrameGate'
 import { TAG_FACE } from './KeyArt'
@@ -31,6 +32,8 @@ export async function Frame({ staff, children }: { staff: Staff; children: React
       }
     >
       {children}
+      {/* every colleague's profile (and their photo, large) opens here, from any room */}
+      <PersonHost />
     </FrameGate>
   )
 }

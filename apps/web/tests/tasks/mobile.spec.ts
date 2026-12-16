@@ -648,7 +648,7 @@ test('undo from the done list and points receipt confirms reopening and restores
   for (const source of ['list', 'receipt']) {
     await action.press('Enter')
     await expect(status).toContainText('۳ امتیاز گرفتی')
-    await expect(section.getByRole('region', { name: /^کارهای باز/ }).getByRole('button').first()).toBeFocused()
+    await expect(section.getByRole('region', { name: /^کارهای باز/ }).locator('[data-task-action]').first()).toBeFocused()
     const undo = status.getByRole('button', { name: 'برگردون' })
     const box = (await undo.boundingBox())!
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
@@ -668,4 +668,102 @@ test('undo from the done list and points receipt confirms reopening and restores
   }
   await page.reload()
   await expect(action).toBeEnabled()
+})
+
+test('a colleague\'s face opens their profile, and their photo opens large to pinch, tap or key closer', async ({ page, browser, baseURL }) => {
+  // the cashier puts up a photo of their own (a drawn face, larger than the screen's fit)
+  const cashier = await browser.newPage({ ...devices['iPhone 14'], baseURL, locale: 'fa-IR' })
+  try {
+    await login(cashier, 'task-register')
+    await cashier.goto('/counter/me', { waitUntil: 'networkidle' })
+    const png = await cashier.evaluate(() => {
+      const c = document.createElement('canvas')
+      c.width = c.height = 900
+      const g = c.getContext('2d')!
+      g.fillStyle = '#1b2563'
+      g.fillRect(0, 0, 900, 900)
+      g.fillStyle = '#f6c445'
+      g.beginPath()
+      g.arc(450, 380, 220, 0, Math.PI * 2)
+      g.fill()
+      return c.toDataURL('image/png').split(',')[1]!
+    })
+    await cashier.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+    await expect(cashier.getByRole('status')).toContainText('عکست گذاشته شد')
+    // on «من» the photo itself opens large; the camera beside it changes it
+    await expect(cashier.getByRole('button', { name: 'عوض کردن عکس من' })).toBeVisible()
+    await cashier.getByRole('button', { name: 'دیدن عکس من در اندازه بزرگ' }).click()
+    const mine = cashier.getByRole('dialog', { name: 'عکس امید آزمون' })
+    await expect(mine.getByRole('img', { name: 'عکس امید آزمون' })).toBeVisible()
+    await cashier.keyboard.press('Escape')
+    await expect(mine).toBeHidden()
+  } finally { await cashier.close() }
+
+  await managerBoard(page)
+  await page.getByRole('button', { name: /^جدول امتیازها/ }).click()
+  const ranking = page.getByRole('dialog', { name: 'جدول امتیازها' })
+  await ranking.getByRole('button', { name: 'پروفایل امید آزمون', exact: true }).click()
+  const profile = page.getByRole('dialog', { name: 'پروفایل همکار' })
+  await expect(profile.getByRole('heading', { name: 'امید آزمون' })).toBeVisible()
+  await expect(profile).toContainText('صندوق‌دار')
+  await expect(profile.getByText('امتیاز این ماه', { exact: true })).toBeVisible()
+  // the manager holds «کارکنان»: the sections this colleague opens, and the way to change them
+  await expect(profile.getByText('بخش‌هایی که باز می‌کند')).toBeVisible()
+  await expect(profile.getByRole('link', { name: 'تغییر دسترسی‌ها در «کارکنان»' })).toBeVisible()
+  await expectEmployeeA11y(page, 'dialog[open]:has([data-person-profile])')
+  await recordScreen(page, '14-profile.png')
+
+  await profile.getByRole('button', { name: 'دیدن عکس امید آزمون در اندازه بزرگ' }).click()
+  const zoom = page.getByRole('dialog', { name: 'عکس امید آزمون' })
+  const photo = zoom.getByRole('img', { name: 'عکس امید آزمون' })
+  await expect(photo).toBeVisible()
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(480)
+  const level = zoom.getByRole('button', { name: /^اندازه/ })
+  await expect(level).toHaveText('۱۰۰٪')
+  await recordScreen(page, '15-photo-whole.png')
+  await zoom.getByRole('button', { name: 'بزرگ‌تر' }).click()
+  await expect(level).toHaveText('۱۶۰٪')
+  for (const key of [zoom.getByRole('button', { name: 'بزرگ‌تر' }), zoom.getByRole('button', { name: 'کوچک‌تر' }), zoom.getByRole('button', { name: 'بستن عکس' })]) {
+    const box = (await key.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  }
+  // a pinch of two fingers spreads it further, around where they are
+  const frame = (await photo.boundingBox())!
+  const cx = frame.x + frame.width / 2
+  const cy = frame.y + frame.height / 2
+  await zoom.locator('[data-zoomed]').evaluate((stage, [x, y]) => {
+    const fire = (type: string, id: number, px: number) =>
+      stage.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: px, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 1 }))
+    fire('pointerdown', 1, x - 30)
+    fire('pointerdown', 2, x + 30)
+    fire('pointermove', 1, x - 60)
+    fire('pointermove', 2, x + 60)
+    fire('pointerup', 1, x - 60)
+    fire('pointerup', 2, x + 60)
+  }, [cx, cy])
+  await expect(level).toHaveText('۳۲۰٪')
+  await recordScreen(page, '16-photo-zoom.png')
+  await level.click()
+  await expect(level).toHaveText('۱۰۰٪')
+  await expectEmployeeA11y(page, 'dialog[open][data-photo-zoom]')
+  await page.keyboard.press('Escape')
+  await expect(zoom).toBeHidden()
+  await expect(profile).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(profile).toBeHidden()
+  await expect(ranking).toBeVisible()
+})
+
+test('a note\'s sender opens their profile from «برای تو», without the keeper\'s details', async ({ page }) => {
+  await login(page, 'task-register')
+  const section = page.getByRole('region', { name: 'برای تو' })
+  await section.getByRole('button', { name: 'مدیر آزمون', exact: true }).first().click()
+  const profile = page.getByRole('dialog', { name: 'پروفایل همکار' })
+  await expect(profile.getByRole('heading', { name: 'مدیر آزمون' })).toBeVisible()
+  await expect(profile).toContainText('مدیر')
+  // a cashier without «کارها» or «کارکنان» sees the tag only
+  await expect(profile.getByText('امتیاز این ماه')).toHaveCount(0)
+  await expect(profile.getByText('بخش‌هایی که باز می‌کند')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(profile).toBeHidden()
 })

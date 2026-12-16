@@ -19,8 +19,22 @@ services:
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - shelf_cache:/var/cache/abi
+      - pages_cache:/var/cache/abi-pages
       - ./instagram-out:/srv/instagram:ro
     depends_on: [tunnel]
+
+  # Asks the page shelf for the guest pages every few minutes (warm.sh), so the copy a guest gets is
+  # never older than the site allows and its refresh through the slow link happens in the background.
+  warm:
+    image: nginx:1.27-alpine
+    container_name: abi-warm
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["/bin/sh", "/warm.sh"]
+    environment:
+      MAIN_DOMAIN: ${MAIN_DOMAIN:-abicafe.com}
+    volumes: [./warm.sh:/warm.sh:ro]
+    depends_on: [shelf]
 
   # Reads the café's public Instagram page every few hours (no login, no API) into ./instagram-out;
   # abi-shelf hands it to the Iran server on 127.0.0.1:18082, through the tunnel's SOCKS exit.
@@ -54,3 +68,4 @@ services:
 volumes:
   caddy_data:
   shelf_cache:
+  pages_cache:

@@ -1,7 +1,7 @@
-# Graph Report - abi-cafe  (2026-12-13)
+# Graph Report - abi-cafe  (2026-12-16)
 
 ## Corpus Check
-- 780 files · ~579,760 words
+- 780 files · ~579,793 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 8, .example 2, .cdn 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `db079d1b`
+- Built from commit: `b05efa3a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,18 +24,18 @@
 - front
 - getPayloadClient
 - journal/[slug]/page.tsx
-- members/server.ts
+- MyCard.tsx
 - engine/server.ts
 - attendance/write.ts
 - games.ts
 - TicketBooth.tsx
 - shifts/actions.ts
-- useToast
+- TableRoom.tsx
 - serverErrors.ts
 - compilerOptions
 - PageLoading
 - WritingDesk.tsx
-- counter/actions.ts
+- keys.ts
 - Booth.tsx
 - [locale]/page.tsx
 - FlavorMap.tsx
@@ -47,7 +47,7 @@
 - ItemSheet.tsx
 - SeasonFeature.tsx
 - ItemRow.tsx
-- faNum
+- TodayBoard.tsx
 - passes.ts
 - کارت حضور با یک اقدام متناسب با آخرین ثبت
 - scripts
@@ -59,7 +59,7 @@
 - Voices.ts
 - apps_web_src_payload_types
 - trayStore.ts
-- counter/me/page.tsx
+- counter/actions.ts
 - Posts.ts
 - SailNav.tsx
 - menu/queries.ts
@@ -75,8 +75,8 @@
 - environment
 - Hall.ts
 - راهنمای کارکنان (Staff guide)
-- AttendanceForms.tsx
-- preview-main.mjs
+- toFaDigits
+- room.spec.ts
 - web/package.json
 - مدیریت تکرار از نوار یک شیفت تکرارشونده
 - revalidate.ts
@@ -84,7 +84,7 @@
 - یادداشت تحویل، ۱۸ مهر ۱۴۰۵ (۱۰ اکتبر ۲۰۲۶)
 - absenceSeries.ts
 - MenuDesk.tsx
-- persian.ts
+- [locale]/menu/page.tsx
 - args
 - pwa.ts
 - src/constants.ts
@@ -96,15 +96,15 @@
 - طرح پروفایل مهمان‌ها («کارت آبی»)
 - Insights.tsx
 - TasksRoom
-- find.ts
+- soundsLike.ts
 - next.config.ts
 - payload.ts
 - ورود و خروج
 - useAudio
 - PhoneCorner.tsx
 - (payload)/layout.tsx
-- CoverageDesk
-- کارت جزئیات کنار نوار شیفت
+- persian.ts
+- CalendarBarActions
 - tokens/package.json
 - SiteFooter.tsx
 - پیوند رسید بررسی‌شده کنار پیام ثبت در گزارش یا صف
@@ -137,7 +137,7 @@
 - deadline.ts
 - counter/page.tsx
 - tasks/run.sh
-- tags.ts
+- ref_vitest
 - browser.sh
 - demo-voices.ts
 - home/data.ts
@@ -155,7 +155,7 @@
 - ledger.ts
 - bridge-exit
 - MeTaskScore.tsx
-- payload
+- identity/access.ts
 - import-music.ts
 - scripts
 - read.mjs
@@ -177,7 +177,7 @@
 - 20261007_004153_v14_menu_choices.ts
 - درخواست‌های جاری و آینده، تداخل‌ها، ردشده‌ها و روزهای گذشته تیم
 - PinSheet
-- react
+- time.ts
 - ShiftRoom.tsx
 - Security summary (CSP, lockout, per-person keys, CSRF, signed tokens, audio sniffing, IP hashes, audit log)
 - x-site
@@ -192,7 +192,7 @@
 - proxy.ts
 - مدیریت تکرار برای جابه‌جایی یا لغو نوبت‌های آینده
 - shot.mjs
-- shifts/page.tsx
+- holds
 - members/collections.ts
 - Props
 - compilerOptions
@@ -234,16 +234,16 @@
 10. `@payloadcms/db-postgres` - 68 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `توقف بازگردانی گروهی و تازه‌کردن برنامه هنگام تغییر یکی از شیفت‌ها` --semantically_similar_to--> `undoTeamShifts()`  [INFERRED] [semantically similar]
-  docs/staff-guide-fa.md → apps/web/src/modules/shifts/write.ts
 - `شمارنده ثبت بر اساس تعداد نوبت‌های انتخاب‌شده` --semantically_similar_to--> `AbsenceRepeat()`  [INFERRED] [semantically similar]
   docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AbsenceRepeat.tsx
-- `فرم ثبت دستی با ساعت آغاز و پایان بازه و انتخاب اولیه خالی` --semantically_similar_to--> `ShiftRoom()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/ShiftRoom.tsx
-- `فیلتر همکارِ صاحب درخواست در تقویم مدیر` --semantically_similar_to--> `ShiftRoom()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/ShiftRoom.tsx
-- `بررسی دوباره اعتبار کد صندوق هنگام ثبت پس از رفع خطای مکان` --semantically_similar_to--> `stampAttendanceAction()`  [INFERRED] [semantically similar]
-  docs/staff-guide-fa.md → apps/web/src/modules/counter/rooms/shifts/attendanceActions.ts
+- `برگشت تمرکز صفحه‌کلید به کادر کد برای ورود کد تازه` --semantically_similar_to--> `AttendanceClock()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AttendanceClock.tsx
+- `تمرکز صفحه‌کلید روی رسید بررسی‌شده میان رسیدهای روز` --semantically_similar_to--> `AttendanceDays()`  [INFERRED] [semantically similar]
+  docs/staff-guide-fa.md → apps/web/src/modules/counter/rooms/shifts/AttendanceDays.tsx
+- `تعداد بازه‌های بدون رسید هم‌زمان کنار نام همکار در کارکرد تیم` --semantically_similar_to--> `AttendanceMonth()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AttendanceMonth.tsx
+- `قرار گرفتن محور ساعت راست‌به‌چپ نزدیک ساعت تداخل در روز انتخاب‌شده` --semantically_similar_to--> `DayBook()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/DayBook.tsx
 
 ## Import Cycles
 - 2-file cycle: `apps/web/src/modules/counter/session.ts -> apps/web/src/modules/engine/server.ts -> apps/web/src/modules/counter/session.ts`
@@ -282,7 +282,7 @@ Nodes (41): generateStaticParams(), getPayloadClient, saveWindowAction(), delete
 Cohesion: 0.09
 Nodes (34): ArticlePage(), authorLd(), generateMetadata(), revalidate, asMedia(), mediaAbsoluteUrl(), MediaLike, ORIGIN (+26 more)
 
-### Community 8 - "members/server.ts"
+### Community 8 - "MyCard.tsx"
 Cohesion: 0.09
 Nodes (28): dynamic, MePage(), metadata, announceCard(), CardFace(), ERRORS, MyCard(), done() (+20 more)
 
@@ -306,7 +306,7 @@ Nodes (31): issuePassesAction(), replacePassAction(), revokePassAction(), getTic
 Cohesion: 0.07
 Nodes (90): down(), up(), down(), up(), change(), coverageNeedAction(), deleteAbsenceAction(), deleteShiftAction() (+82 more)
 
-### Community 14 - "useToast"
+### Community 14 - "TableRoom.tsx"
 Cohesion: 0.08
 Nodes (39): blockTableAction(), createTableAction(), nameOf(), nameTaken(), renameTableAction(), Table, TablesBoard, CopyGlyph() (+31 more)
 
@@ -322,7 +322,7 @@ Nodes (23): Loading(), Loading(), Loading(), Loading(), Loading(), Loading(), Lo
 Cohesion: 0.09
 Nodes (35): LAYOUTS, openStoryAction(), saveStoryAction(), Story, Block, blockNode(), el(), FigureImage (+27 more)
 
-### Community 19 - "counter/actions.ts"
+### Community 19 - "keys.ts"
 Cohesion: 0.06
 Nodes (53): PR checklist (typecheck, tests, e2e, migration, shared files, graphify update), ClosedRoom(), dynamic, metadata, dynamic, KeysPage(), metadata, Face() (+45 more)
 
@@ -370,7 +370,7 @@ Nodes (17): Card(), seasonCardClass, SeasonFeature(), daysLeft(), deal(), grab()
 Cohesion: 0.13
 Nodes (30): formatPrice(), lockScroll(), unlockScroll(), ChoiceOptionVM, ChoiceRow, choiceRows(), Choosable, defaultPicks() (+22 more)
 
-### Community 31 - "faNum"
+### Community 31 - "TodayBoard.tsx"
 Cohesion: 0.09
 Nodes (22): Board, BoardItem, AnnounceSheet(), Entry, Group, IDEAS, initial(), Mark() (+14 more)
 
@@ -414,7 +414,7 @@ Nodes (29): CategoryPage(), generateMetadata(), generateStaticParams(), Category
 Cohesion: 0.19
 Nodes (18): closeIcon, useFold(), Tray(), addToTray(), clearTray(), empty, lines, listeners (+10 more)
 
-### Community 43 - "counter/me/page.tsx"
+### Community 43 - "counter/actions.ts"
 Cohesion: 0.08
 Nodes (43): dynamic, LoginPage(), metadata, safeNext(), forgetRate(), ActionResult, audit(), changePasswordAction() (+35 more)
 
@@ -478,11 +478,11 @@ Nodes (15): Guest, GuestT, Hall, HallState, token(), until(), wait(), GAMES (+7 
 Cohesion: 0.08
 Nodes (37): First-party analytics (no cookies, GPC/DNT respected, retention purge), ثبت‌های اخیر امتیاز کارهای همکار, Gramophone (record crate, persistent mini player), Hero «بندر آبی» (Bushehr seafront, sky follows the hour), فاز ۲: داده، منطق و پنل کافه (Phase 2 design), Access keys (امروز، قیمت‌ها، منو، مجله، هنر، رویدادها، گرامافون، صفحه‌ی اول، صداها، نظرسنجی‌ها، آمار، تنظیمات کافه، کارکنان), Artists and Exhibitions collections, پشت پیشخوان (staff space /counter) (+29 more)
 
-### Community 59 - "AttendanceForms.tsx"
+### Community 59 - "toFaDigits"
 Cohesion: 0.04
 Nodes (108): monthsRange(), formatWeekday(), toFaDigits(), Dropdown(), choose(), close(), HOURS, QUARTERS (+100 more)
 
-### Community 60 - "preview-main.mjs"
+### Community 60 - "room.spec.ts"
 Cohesion: 0.06
 Nodes (41): requireShiftTestDatabase(), address, assign(), barDetails(), calendarRow(), chooseRange(), copy(), editBar() (+33 more)
 
@@ -514,7 +514,7 @@ Nodes (32): applyAbsenceSeries(), compareSpans(), dayOf(), markMoveConflicts(), 
 Cohesion: 0.04
 Nodes (80): roomScrollBack(), roomScrollTo(), roomScrollY(), faMoney(), CategoryDraft, CategoryDraftInput, deleteItemAction(), first() (+72 more)
 
-### Community 68 - "persian.ts"
+### Community 68 - "[locale]/menu/page.tsx"
 Cohesion: 0.09
 Nodes (34): asset(), Card, cardFor(), drawable(), GET(), Words(), dual(), FORMS (+26 more)
 
@@ -562,7 +562,7 @@ Nodes (10): box, fa(), Insights(), stat(), List(), Drizzle, getInsights(), Insig
 Cohesion: 0.11
 Nodes (29): deleteNoteAction(), fresh(), setNoteActiveAction(), setNotePriorityAction(), boardStatusOf(), currentJalaliMonthLabel(), filterBoardNotes(), findRaceWinner() (+21 more)
 
-### Community 80 - "find.ts"
+### Community 80 - "soundsLike.ts"
 Cohesion: 0.22
 Nodes (14): searchKey(), FA, faWord(), Haystack, haystack(), latinWord(), matchScore(), skeletons() (+6 more)
 
@@ -586,11 +586,11 @@ Nodes (32): BODY, cord(), CORD_DOWN, CORD_FROM, CORD_TO, cordAt(), EARPIECE, eas
 Cohesion: 0.10
 Nodes (11): @payloadcms/next@3.90.2, Args, Args, DELETE, GET, OPTIONS, PATCH, POST (+3 more)
 
-### Community 87 - "CoverageDesk"
+### Community 87 - "persian.ts"
 Cohesion: 0.08
 Nodes (37): ARABIC_TO_PERSIAN, jalaliLong, jalaliShort, numberFmt, toLatinDigits(), weekday, ClockField(), parseClock() (+29 more)
 
-### Community 88 - "کارت جزئیات کنار نوار شیفت"
+### Community 88 - "CalendarBarActions"
 Cohesion: 0.14
 Nodes (15): CalendarBarActions(), action(), dismiss(), Icon(), جداسازی ویرایش همین نوبت و مدیریت تکرار عدم حضور در منوی نوار, کارت جزئیات کنار نوار شیفت, ویرایش همین شیفت در کارت جزئیات نوار شیفت, بازگشت «همه بازه‌ها» به فهرست و تمرکز روی ردیف انتخاب قبلی (+7 more)
 
@@ -714,7 +714,7 @@ Nodes (43): art(), dayLine(), dynamic, HELLO, hourNow(), LINE, metadata, Part (+
 Cohesion: 0.20
 Nodes (8): ABI_TASK_QA_CONTAINER, ABI_TASK_QA_DIR, ABI_TASK_QA_PASSWORD, NEXT_TELEMETRY_DISABLED, PAYLOAD_SECRET, S3_BUCKET, run.sh script, SKIP_DB_MIGRATIONS
 
-### Community 122 - "tags.ts"
+### Community 122 - "ref_vitest"
 Cohesion: 0.07
 Nodes (36): fromFile(), empty(), FileTags, fromFileName(), id3v1(), id3v2(), latin1, mp4() (+28 more)
 
@@ -770,7 +770,7 @@ Nodes (10): environment, command, container_name, environment, image, profiles, 
 Cohesion: 0.21
 Nodes (9): Mark(), awardDate, faInt(), formatCurrentMonthLabel(), safeInt(), StaffTaskScoreData, NoteIcon(), TaskIcon() (+1 more)
 
-### Community 140 - "payload"
+### Community 140 - "identity/access.ts"
 Cohesion: 0.09
 Nodes (26): guardFields(), AnalyticsEvents, allow(), allowField(), holdsWorking(), isStaff(), nobody(), staffField() (+18 more)
 
@@ -850,7 +850,7 @@ Nodes (20): رسید بازه اصلی، بازه‌های ردشده و باز�
 Cohesion: 0.83
 Nodes (4): PinSheet(), close(), pick(), reset()
 
-### Community 163 - "react"
+### Community 163 - "time.ts"
 Cohesion: 0.07
 Nodes (57): AbsenceEditor(), changeStartDay(), mode(), pick(), AbsenceRepeat(), AbsenceRepeatCallbacks, patternOptions, patterns (+49 more)
 
@@ -894,7 +894,7 @@ Nodes (14): sectionOfPath(), guestMode(), guestModeNow(), modesNow(), Snapshot, 
 Cohesion: 0.14
 Nodes (13): مدیریت تکرار در کارت جزئیات نوار شیفت, انتخاب نوبت تکرار با تاریخ و نام همکار در پیش‌نمایش مدیریت, بازگردانی تغییرات نوبت‌های ثبت‌شده در مدیریت تکرار, ساعت فعلی نوبت و ساعت پیشنهادی جابه‌جایی در پیش‌نمایش, پیش‌نمایش نوبت‌ها، محدوده همکارها و تاریخ آغاز تغییر تکرار, ویرایش جداگانه شیفت‌های ثبت‌شده پیش از مدیریت تکرار, حفظ نوبت‌های شروع‌شده یا جداگانه ویرایش‌شده, مدیریت تکرار برای جابه‌جایی یا لغو نوبت‌های آینده (+5 more)
 
-### Community 178 - "shifts/page.tsx"
+### Community 178 - "holds"
 Cohesion: 0.10
 Nodes (27): AttendancePage(), dynamic, metadata, dynamic, metadata, NotesPage(), dynamic, metadata (+19 more)
 
@@ -967,23 +967,23 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
   docs/phase2-design-fa.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **149 isolated node(s):** `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `برگرداندن آخرین تغییر تقویم تا پیام بعدی یا بستن رسید`, `رفتن به ماه شروع رسید اصلاح‌شده بعد از زدن پیوند`, `«برگرداندن این ثبت» برای آخرین گروه پیشنهادهای ثبت‌شده` (+144 more)
+- **149 isolated node(s):** `RFC-6238`, `POSTGRES_PASSWORD`, `ABI_SHIFT_TEST_CONTAINER`, `DATABASE_URL`, `PAYLOAD_SECRET` (+144 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1717 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `Stats.tsx`, `Gramophone.tsx`, `ShopWindow.tsx`, `timelineLogic.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `members/server.ts`, `engine/server.ts`, `attendance/write.ts`, `games.ts`, `TicketBooth.tsx`, `shifts/actions.ts`, `useToast`, `serverErrors.ts`, `WritingDesk.tsx`, `counter/actions.ts`, `[locale]/page.tsx`, `FlavorMap.tsx`, `state.ts`, `site.ts`, `TaskComposer.tsx`, `EngineRoom.tsx`, `ItemSheet.tsx`, `ItemRow.tsx`, `SeasonFeature.tsx`, `passes.ts`, `react`, `ShiftRoom.tsx`, `instagramFeed.ts`, `MenuExperience.tsx`, `apps_web_src_payload_types`, `tehranDate`, `counter/me/page.tsx`, `SailNav.tsx`, `members/server.ts`, `proxy.ts`, `counter/me/page.tsx`, `shifts/page.tsx`, `ForYou.tsx`, `AttendanceForms.tsx`, `web/package.json`, `revalidate.ts`, `Tapes.tsx`, `MenuDesk.tsx`, `persian.ts`, `src/constants.ts`, `track`, `react`, `next.config.ts`, `PhoneCorner.tsx`, `(payload)/layout.tsx`, `CoverageDesk`, `SiteFooter.tsx`, `SectionGate`, `DieCard.tsx`, `SurveyRunner.tsx`, `security.ts`, `menu/[slug]/page.tsx`, `views.tsx`, `engine/page.tsx`, `counter/page.tsx`, `MusicRoom.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.146) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `Stats.tsx`, `Gramophone.tsx`, `ShopWindow.tsx`, `timelineLogic.ts`, `getPayloadClient`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `engine/server.ts`, `attendance/write.ts`, `games.ts`, `TicketBooth.tsx`, `shifts/actions.ts`, `TableRoom.tsx`, `serverErrors.ts`, `WritingDesk.tsx`, `keys.ts`, `[locale]/page.tsx`, `FlavorMap.tsx`, `state.ts`, `site.ts`, `TaskComposer.tsx`, `EngineRoom.tsx`, `ItemSheet.tsx`, `ItemRow.tsx`, `SeasonFeature.tsx`, `passes.ts`, `time.ts`, `ShiftRoom.tsx`, `instagramFeed.ts`, `MenuExperience.tsx`, `apps_web_src_payload_types`, `tehranDate`, `counter/actions.ts`, `SailNav.tsx`, `members/server.ts`, `proxy.ts`, `counter/me/page.tsx`, `holds`, `ForYou.tsx`, `toFaDigits`, `web/package.json`, `revalidate.ts`, `Tapes.tsx`, `MenuDesk.tsx`, `[locale]/menu/page.tsx`, `src/constants.ts`, `track`, `react`, `next.config.ts`, `PhoneCorner.tsx`, `(payload)/layout.tsx`, `persian.ts`, `SiteFooter.tsx`, `SectionGate`, `DieCard.tsx`, `SurveyRunner.tsx`, `security.ts`, `menu/[slug]/page.tsx`, `views.tsx`, `engine/page.tsx`, `counter/page.tsx`, `MusicRoom.tsx`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `برگرداندن آخرین تغییر تقویم تا پیام بعدی یا بستن رسید` to the rest of the system?**
+- **What connects `RFC-6238`, `POSTGRES_PASSWORD`, `ABI_SHIFT_TEST_CONTAINER` to the rest of the system?**
   _149 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06400409626216078 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `Stats.tsx`, `Gramophone.tsx`, `ShopWindow.tsx`, `timelineLogic.ts`, `Shelves.tsx`, `journal/[slug]/page.tsx`, `members/server.ts`, `games.ts`, `TicketBooth.tsx`, `useToast`, `PageLoading`, `WritingDesk.tsx`, `counter/actions.ts`, `Booth.tsx`, `SeasonLayer.tsx`, `FlavorMap.tsx`, `[locale]/page.tsx`, `PricesRoom.tsx`, `site.ts`, `TaskComposer.tsx`, `EngineRoom.tsx`, `ItemSheet.tsx`, `ItemRow.tsx`, `faNum`, `SeasonFeature.tsx`, `react`, `ShiftRoom.tsx`, `MenuExperience.tsx`, `trayStore.ts`, `counter/me/page.tsx`, `SailNav.tsx`, `menu/queries.ts`, `counter/me/page.tsx`, `shifts/page.tsx`, `next`, `ForYou.tsx`, `ModerationPanel.tsx`, `AttendanceForms.tsx`, `web/package.json`, `Tapes.tsx`, `MenuDesk.tsx`, `src/constants.ts`, `track`, `Insights.tsx`, `payload.ts`, `PhoneCorner.tsx`, `(payload)/layout.tsx`, `CoverageDesk`, `SiteFooter.tsx`, `DieCard.tsx`, `SurveyRunner.tsx`, `shifts/contract.ts`, `surveys/data.ts`, `jalali.ts`, `menu/[slug]/page.tsx`, `views.tsx`, `SignboardRoom.tsx`, `engine/page.tsx`, `counter/page.tsx`, `MusicRoom.tsx`, `[locale]/layout.tsx`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `Stats.tsx`, `Gramophone.tsx`, `ShopWindow.tsx`, `timelineLogic.ts`, `Shelves.tsx`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `games.ts`, `TicketBooth.tsx`, `TableRoom.tsx`, `PageLoading`, `WritingDesk.tsx`, `keys.ts`, `Booth.tsx`, `SeasonLayer.tsx`, `FlavorMap.tsx`, `[locale]/page.tsx`, `PricesRoom.tsx`, `site.ts`, `TaskComposer.tsx`, `EngineRoom.tsx`, `ItemSheet.tsx`, `ItemRow.tsx`, `TodayBoard.tsx`, `SeasonFeature.tsx`, `time.ts`, `ShiftRoom.tsx`, `MenuExperience.tsx`, `trayStore.ts`, `counter/actions.ts`, `SailNav.tsx`, `menu/queries.ts`, `counter/me/page.tsx`, `holds`, `next`, `ForYou.tsx`, `ModerationPanel.tsx`, `toFaDigits`, `web/package.json`, `Tapes.tsx`, `MenuDesk.tsx`, `src/constants.ts`, `track`, `Insights.tsx`, `payload.ts`, `PhoneCorner.tsx`, `(payload)/layout.tsx`, `persian.ts`, `SiteFooter.tsx`, `DieCard.tsx`, `SurveyRunner.tsx`, `shifts/contract.ts`, `surveys/data.ts`, `jalali.ts`, `menu/[slug]/page.tsx`, `views.tsx`, `SignboardRoom.tsx`, `engine/page.tsx`, `counter/page.tsx`, `MusicRoom.tsx`, `[locale]/layout.tsx`?**
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07886904761904762 - nodes in this community are weakly interconnected._
 

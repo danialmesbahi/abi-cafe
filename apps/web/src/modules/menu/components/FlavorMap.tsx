@@ -91,12 +91,13 @@ const OFFER = 9
 const SERVE = 3
 const KEY = 'abi:barista'
 const FRESH: Talk = { step: 0, answers: [null, null, null, null] }
-const ART = '/brand/flavor/bozorgmehr-v8'
+const ART = '/brand/flavor/whale-v1'
 
 /**
  * «از بزرگمهر بپرس» (the flavour map): the «چی سفارش بدم؟» key opens it as a page of its own over
- * the menu. Bozorgmehr, the café's owner and the face of its brand, stands behind his counter (art
- * traced from his photos, design/references/17–20, two poses, asking and serving) and asks his
+ * the menu. The café's humpback whale, dressed as Bozorgmehr (the owner and the face of the brand:
+ * his straw boater and wooden-bead necklace), stands behind the counter (art in the house style,
+ * design/generated/v2/prompt-flavor-whale.txt, two poses, asking and serving) and asks his
  * questions, each answered with one tap on a big key at the thumb. First what you'd like: a drink,
  * or one of the kitchen's meals (breakfast, dinner; only when the menu has them). A drink: hot or
  * cold, how strong, how sweet. A meal: meat or not, how hungry. Then he sets the three closest on his

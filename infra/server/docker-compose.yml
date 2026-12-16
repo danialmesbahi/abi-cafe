@@ -12,6 +12,12 @@ x-site: &site
   S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
   S3_FORCE_PATH_STYLE: "true"
 
+# Docker keeps every line a container prints, forever: SeaweedFS alone had written 145 MB by
+# 2026-12-16. Keep the last 3 × 10 MB per service.
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -32,6 +38,7 @@ services:
   s3:
     image: chrislusf/seaweedfs:latest
     restart: unless-stopped
+    logging: *logs
     command: server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json -master.volumeSizeLimitMB=256
     ports: ["127.0.0.1:8333:8333"]
     volumes:
@@ -66,6 +73,7 @@ services:
         GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
         BING_SITE_VERIFICATION: ${BING_SITE_VERIFICATION:-}
     restart: unless-stopped
+    logging: *logs
     environment:
       <<: *site
       DATABASE_URL: postgres://abi:${POSTGRES_PASSWORD}@postgres:5432/abi
@@ -95,6 +103,7 @@ services:
       args:
         NPM_REGISTRY: ${NPM_REGISTRY:-}
     restart: unless-stopped
+    logging: *logs
     environment:
       GAMES_SECRET: ${GAMES_SECRET}
       REDIS_URL: redis://redis:6379
@@ -150,6 +159,7 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logs
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:
       DEMO_DOMAIN: ${DEMO_DOMAIN}

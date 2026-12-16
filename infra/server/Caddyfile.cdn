@@ -42,6 +42,11 @@
 			not path /api/* /_next/* /counter /counter/* /admin /admin/*
 		}
 		header @page >Vary "Accept-Encoding"
+		# A router request without its ?_rsc= key gets a 307 to the keyed address, and that 307 would
+		# carry the page's shareable Cache-Control: a CDN or the bridge could then hand the redirect
+		# to everyone who opens the page. It is only ever for the one who asked.
+		@routerbare expression (header({'RSC': '*'}) || header({'Next-Router-Prefetch': '*'}) || header({'Next-Router-State-Tree': '*'})) && !query({'_rsc': '*'})
+		header @routerbare >Cache-Control "private, no-store"
 		encode zstd gzip
 		import /etc/caddy/auth/*.caddy
 		reverse_proxy web:3000 {

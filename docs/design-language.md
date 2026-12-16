@@ -462,7 +462,7 @@ Four materials, each with one job and one share of a screen:
   off); on a phone it is a sheet from the bottom with a grip over a
   dimmed page, with a mouse it stands
   over the key. + puts one on the table's **tray** (it flies there); the tray
-  becomes a big card to show the barista. The **flavour map** («از بزرگمهر بپرس») is the café's humpback whale
+  becomes a big card to show the barista. The **flavour map** («از نهنگ آبی بپرس») is the café's humpback whale
   dressed as Bozorgmehr, the café's owner and the face of its brand: his flat straw boater and his
   wooden-bead necklace with its pointed pendant, nothing else, behind the stone counter (drawn in the
   same navy ink and flat fills as the scene, `design/generated/v2/prompt-flavor-whale.txt`; two 3:2 poses

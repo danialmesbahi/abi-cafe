@@ -230,7 +230,7 @@ test.describe('flavour map (ask the barista)', () => {
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
     await page.getByRole('button', { name: /چی سفارش بدم|چی بنوشم/ }).filter({ visible: true }).first().click()
-    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    const map = page.getByRole('dialog', { name: 'از نهنگ آبی بپرس' })
     await expect(map).toBeVisible()
     // first what you'd like: a drink or one of the kitchen's meals
     await expect(map.getByRole('img', { name: 'سؤال ۱ از ۴' })).toBeVisible()
@@ -248,7 +248,7 @@ test.describe('flavour map (ask the barista)', () => {
     await expect(map.getByText(/قوی، حتماً/)).toBeVisible()
     await map.getByRole('button', { name: /^تلخ/ }).click()
 
-    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    const deck = map.getByRole('list', { name: 'پیشنهادهای نهنگ آبی' })
     await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(espresso|americano)$/)
     await expect(deck.getByRole('listitem')).toHaveCount(3)
     // only drinks: a cake has a sweetness too, but it is not a drink
@@ -281,14 +281,14 @@ test.describe('flavour map (ask the barista)', () => {
     await page.goto('/menu')
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     await page.getByRole('button', { name: /چی سفارش بدم/ }).filter({ visible: true }).first().click()
-    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    const map = page.getByRole('dialog', { name: 'از نهنگ آبی بپرس' })
     await map.getByRole('button', { name: /^شام/ }).click()
     await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
     await expect(map.getByText(/شام، عالیه/)).toBeVisible()
     await map.getByRole('button', { name: /^با گوشت/ }).click()
     await map.getByRole('button', { name: /حسابی سیرم کن/ }).click()
 
-    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    const deck = map.getByRole('list', { name: 'پیشنهادهای نهنگ آبی' })
     // the dinner's fullest plate with meat first, and never a drink or a breakfast
     await expect(deck.locator('article').first()).toHaveAttribute('data-slug', 'chicken-steak')
     await expect(deck).not.toContainText(/املت|لته|دیپ|سیب‌زمینی سرخ‌کرده/)

@@ -110,6 +110,10 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UNIT
+  # The system journal grew to 826 MB by 2026-12-16 (default cap: 10% of the disk). 200 MB is weeks.
+  mkdir -p /etc/systemd/journald.conf.d
+  printf '[Journal]\nSystemMaxUse=200M\n' > /etc/systemd/journald.conf.d/abi.conf
+  systemctl restart systemd-journald
   systemctl daemon-reload
   systemctl enable --now abi-demo-update.timer abi-demo-backup.timer
   echo "done: https://$DEMO_DOMAIN  (staff login: $SEED_ADMIN_EMAIL, password in $dir/.env)"

@@ -13,4 +13,6 @@ docker compose exec -T postgres pg_dump -U abi abi | gzip > "$dest/db-$day.sql.g
 docker run --rm -v abi-demo_s3data:/data:ro -v "$dest":/b alpine tar -czf "/b/files-$day.tar.gz" -C /data .
 find "$dest" -name 'db-*.sql.gz' -mtime +7 -delete
 find "$dest" -name 'files-*.tar.gz' -mtime +7 -delete
+# Hand the freed blocks back to Arvan's disk every night, so its backup counts only live data (see update.sh).
+fstrim / >/dev/null 2>&1 || true
 echo "[$(date -Is)] backup $day: $(du -sh "$dest" | cut -f1) in $dest"

@@ -22,11 +22,17 @@ COPY apps/games/package.json apps/games/package.json
 # Optional npm mirror (e.g. on a server in Iran where registry.npmjs.org is slow).
 ARG NPM_REGISTRY
 RUN npm ci --no-audit --no-fund ${NPM_REGISTRY:+--registry=$NPM_REGISTRY}
+# npm may nest a workspace's own packages (apps/web/node_modules: next, Payload's UI, sharp) instead
+# of hoisting them; every stage copies those folders too. They always exist, empty or not.
+RUN mkdir -p apps/web/node_modules apps/games/node_modules packages/contracts/node_modules packages/tokens/node_modules
 
 # Migrations and the seed, without a Next build: `--target tools` (used by infra/server).
 FROM node:${NODE_VERSION} AS tools
 WORKDIR /repo
 COPY --from=deps /repo/node_modules ./node_modules
+COPY --from=deps /repo/apps/web/node_modules ./apps/web/node_modules
+COPY --from=deps /repo/packages/contracts/node_modules ./packages/contracts/node_modules
+COPY --from=deps /repo/packages/tokens/node_modules ./packages/tokens/node_modules
 COPY . .
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 CMD ["sh", "-c", "npm run migrate -w @abi/web && npm run seed -w @abi/web"]
@@ -34,6 +40,9 @@ CMD ["sh", "-c", "npm run migrate -w @abi/web && npm run seed -w @abi/web"]
 FROM node:${NODE_VERSION} AS build
 WORKDIR /repo
 COPY --from=deps /repo/node_modules ./node_modules
+COPY --from=deps /repo/apps/web/node_modules ./apps/web/node_modules
+COPY --from=deps /repo/packages/contracts/node_modules ./packages/contracts/node_modules
+COPY --from=deps /repo/packages/tokens/node_modules ./packages/tokens/node_modules
 COPY . .
 ARG DATABASE_URL
 ARG PAYLOAD_SECRET
@@ -66,6 +75,8 @@ FROM node:${NODE_VERSION} AS games
 WORKDIR /repo
 ENV NODE_ENV=production GAMES_PORT=2567
 COPY --from=deps /repo/node_modules ./node_modules
+COPY --from=deps /repo/apps/games/node_modules ./apps/games/node_modules
+COPY --from=deps /repo/packages/contracts/node_modules ./packages/contracts/node_modules
 COPY package.json ./
 COPY packages/contracts packages/contracts
 COPY apps/games apps/games

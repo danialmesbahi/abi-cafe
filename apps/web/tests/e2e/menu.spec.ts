@@ -196,6 +196,28 @@ test.describe('the tray', () => {
     await expect(dlg).toBeHidden()
     await expect(tray).toBeDisabled()
   })
+
+  test('«۱۰۰ عربیکا» costs the item’s own price, beside its name and in the tray’s total', async ({ page }) => {
+    await page.goto('/menu')
+    const cards = page.locator('article[data-slug]')
+    // the espresso's arabica has no price of its own: it is the item's own («مثل پایه» in «قیمت‌ها»)
+    await cards.getByRole('button', { name: 'انتخاب‌های اسپرسو' }).click()
+    const pop = page.getByRole('dialog', { name: 'انتخاب‌های اسپرسو' })
+    await expect(pop.getByRole('button', { name: '۱۰۰ عربیکا' })).toHaveAttribute('aria-pressed', 'true')
+    const price = (await pop.locator('[class*="total"]').textContent())?.replace('تومان', '').trim()
+    test.skip(!price, 'prices are hidden on this site')
+    await pop.getByRole('button', { name: /روی سینی/ }).click()
+    await expect(page.getByRole('status')).toContainText('اسپرسو (۱۰۰ عربیکا) روی سینی رفت')
+
+    // after a reload the tray checks itself against the menu again: the price must survive that
+    await page.reload()
+    await page.locator('#abi-tray button').click()
+    const dlg = page.getByRole('dialog', { name: 'سینی' })
+    const line = dlg.locator('li', { hasText: '۱۰۰ عربیکا' })
+    await expect(line).toContainText(price!)
+    await expect(dlg).toContainText(price!)
+    await dlg.getByRole('button', { name: 'خالی کردن سینی' }).click()
+  })
 })
 
 test.describe('the item sheet', () => {
@@ -230,7 +252,7 @@ test.describe('flavour map (ask the barista)', () => {
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     // a phone keeps the key on the dock at the thumb, a desktop in its side menu: the one in view
     await page.getByRole('button', { name: /چی سفارش بدم|چی بنوشم/ }).filter({ visible: true }).first().click()
-    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    const map = page.getByRole('dialog', { name: 'از نهنگ آبی بپرس' })
     await expect(map).toBeVisible()
     // first what you'd like: a drink or one of the kitchen's meals
     await expect(map.getByRole('img', { name: 'سؤال ۱ از ۴' })).toBeVisible()
@@ -248,7 +270,7 @@ test.describe('flavour map (ask the barista)', () => {
     await expect(map.getByText(/قوی، حتماً/)).toBeVisible()
     await map.getByRole('button', { name: /^تلخ/ }).click()
 
-    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    const deck = map.getByRole('list', { name: 'پیشنهادهای نهنگ آبی' })
     await expect(deck.locator('article').first()).toHaveAttribute('data-slug', /^(espresso|americano)$/)
     await expect(deck.getByRole('listitem')).toHaveCount(3)
     // only drinks: a cake has a sweetness too, but it is not a drink
@@ -281,14 +303,14 @@ test.describe('flavour map (ask the barista)', () => {
     await page.goto('/menu')
     await page.evaluate(() => sessionStorage.removeItem('abi:barista'))
     await page.getByRole('button', { name: /چی سفارش بدم/ }).filter({ visible: true }).first().click()
-    const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+    const map = page.getByRole('dialog', { name: 'از نهنگ آبی بپرس' })
     await map.getByRole('button', { name: /^شام/ }).click()
     await expect(map.getByRole('img', { name: 'سؤال ۲ از ۳' })).toBeVisible()
     await expect(map.getByText(/شام، عالیه/)).toBeVisible()
     await map.getByRole('button', { name: /^با گوشت/ }).click()
     await map.getByRole('button', { name: /حسابی سیرم کن/ }).click()
 
-    const deck = map.getByRole('list', { name: 'پیشنهادهای بزرگمهر' })
+    const deck = map.getByRole('list', { name: 'پیشنهادهای نهنگ آبی' })
     // the dinner's fullest plate with meat first, and never a drink or a breakfast
     await expect(deck.locator('article').first()).toHaveAttribute('data-slug', 'chicken-steak')
     await expect(deck).not.toContainText(/املت|لته|دیپ|سیب‌زمینی سرخ‌کرده/)

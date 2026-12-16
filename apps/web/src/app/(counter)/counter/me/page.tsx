@@ -11,7 +11,7 @@ import { Shell } from '@/modules/counter/components/Shell'
 import { onHover } from '@/modules/counter/components/now'
 import styles from '@/modules/counter/components/counter.module.css'
 import { RING_ORDER, roomsOf } from '@/modules/counter/roomList'
-import { photoOf, requireStaff } from '@/modules/counter/session'
+import { photosOf, requireStaff } from '@/modules/counter/session'
 import { getStaffTaskScore } from '@/modules/team/notes'
 import { toFaDigits } from '@/lib/persian'
 
@@ -31,7 +31,7 @@ export default async function MePage() {
   const staff = await requireStaff()
   const first = Boolean(staff.mustChangePassword)
   const [photo, score] = await Promise.all([
-    photoOf(staff),
+    photosOf(staff),
     first ? Promise.resolve(null) : getStaffTaskScore(staff),
   ])
   const rooms = roomsOf(staff)
@@ -42,7 +42,7 @@ export default async function MePage() {
       <div className={styles.mePage} data-first={first || undefined}>
         <div className={styles.meSide}>
           <header className={`${styles.meBox} ${styles.meHead}`}>
-            <PhotoPicker name={staff.name} ink={TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!} photo={photo} />
+            <PhotoPicker name={staff.name} ink={TAG_FACE[staff.tagInk ?? 'sky'] ?? TAG_FACE.sky!} photo={photo.face} large={photo.full} />
             <div className={styles.meWho}>
               <h1 className={styles.meName}>{staff.name}</h1>
               <p className={styles.meRole}>{staff.title || 'پشت پیشخوان کافه آبی'}</p>

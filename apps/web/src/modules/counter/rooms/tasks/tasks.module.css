@@ -599,6 +599,16 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
+/* the face and name open the colleague's profile; the chip keeps its size (a 44px touch round it) */
+.previewWho {
+  position: relative;
+  gap: 6px;
+}
+.previewWho::after {
+  content: '';
+  position: absolute;
+  inset: -11px -6px;
+}
 .previewChip small {
   font-size: 0.7rem;
   font-weight: 600;
@@ -702,6 +712,7 @@
   min-width: 0;
 }
 .rankRow {
+  position: relative;
   inline-size: 100%;
   min-height: 54px;
   display: flex;
@@ -709,14 +720,11 @@
   gap: 10px;
   padding-block: 6px;
   padding-inline: 10px;
-  border: 0;
   border-radius: 14px;
   background: var(--c-tint);
   box-shadow: inset 0 0 0 1px var(--c-hair);
   color: var(--cream);
-  font: inherit;
   text-align: start;
-  cursor: pointer;
   transition:
     background-color var(--t-fast),
     box-shadow var(--t-fast);
@@ -724,13 +732,40 @@
 .rankRow:hover {
   background: var(--c-raise);
 }
-.rankRow[aria-pressed='true'] {
+.rankRow[data-selected] {
   background: color-mix(in oklab, var(--abi-300) 15%, transparent);
   box-shadow: inset 0 0 0 1.5px var(--abi-300);
 }
 .rankItem[data-leader] .rankRow {
   background: color-mix(in oklab, var(--gold) 10%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 45%, transparent);
+}
+/* the row's key: its words and score, its touch spread over the whole row (under the face) */
+.rankPick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.rankPick::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.rankFace {
+  position: relative;
+  z-index: 1;
 }
 .rankBadgeWrap {
   flex: none;

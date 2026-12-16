@@ -9,6 +9,8 @@ import { moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { Dropdown } from '../menu/Dropdown'
 import c from '../../components/counter.module.css'
+import { PersonButton } from '../../people/PersonSheet'
+import pp from '../../people/people.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
@@ -157,7 +159,9 @@ export function AttendanceMonth({
         <div className={s.summary}>
           <div className={s.panelHead}>
             <div>
-              <h2>{person.id === clock.meId ? 'کارکرد من' : person.name}</h2>
+              <h2>
+                {person.id === clock.meId ? 'کارکرد من' : <PersonButton person={{ id: person.id, name: person.name }} className={pp.name44}>{person.name}</PersonButton>}
+              </h2>
               <p className={s.muted}>از {shortDate(month.start)} تا {shortDate(month.through)}</p>
             </div>
             <button type="button" className={c.cBtn} onClick={() => openDays('activity')}>

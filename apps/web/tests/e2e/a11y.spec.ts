@@ -39,7 +39,7 @@ test('a11y: menu flavour map and an open item card have no serious or critical a
   await check()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /چی سفارش بدم|چی بنوشم/ }).filter({ visible: true }).first().click()
-  const map = page.getByRole('dialog', { name: 'از بزرگمهر بپرس' })
+  const map = page.getByRole('dialog', { name: 'از نهنگ آبی بپرس' })
   await map.getByRole('button', { name: /^نوشیدنی/ }).waitFor()
   await check()
   // and with his drinks
@@ -47,6 +47,6 @@ test('a11y: menu flavour map and an open item card have no serious or critical a
   await map.getByRole('button', { name: /^خنک/ }).click()
   await map.getByRole('button', { name: /بیدارم کن/ }).click()
   await map.getByRole('button', { name: /^تلخ/ }).click()
-  await page.getByRole('list', { name: 'پیشنهادهای بزرگمهر' }).waitFor()
+  await page.getByRole('list', { name: 'پیشنهادهای نهنگ آبی' }).waitFor()
   await check()
 })

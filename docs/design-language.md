@@ -462,10 +462,11 @@ Four materials, each with one job and one share of a screen:
   off); on a phone it is a sheet from the bottom with a grip over a
   dimmed page, with a mouse it stands
   over the key. + puts one on the table's **tray** (it flies there); the tray
-  becomes a big card to show the barista. The **flavour map** («از بزرگمهر بپرس») is Bozorgmehr, the café's owner
-  and the face of its brand, behind the stone counter (straw boater, black square glasses, red
-  elephant shirt; his face traced from his own photo, so it is truly him, from `design/references/17–20`;
-  two 3:2 poses with an empty countertop, `brand/flavor/bozorgmehr-v8-*`). The «چی سفارش بدم؟» key
+  becomes a big card to show the barista. The **flavour map** («از نهنگ آبی بپرس») is the café's humpback whale
+  dressed as Bozorgmehr, the café's owner and the face of its brand: his flat straw boater and his
+  wooden-bead necklace with its pointed pendant, nothing else, behind the stone counter (drawn in the
+  same navy ink and flat fills as the scene, `design/generated/v2/prompt-flavor-whale.txt`; two 3:2 poses
+  with an empty countertop, `brand/flavor/whale-v1-*`, and its face on the «چی سفارش بدم؟» key). The «چی سفارش بدم؟» key
   («چی بنوشم؟» when the menu has no kitchen meals) opens
   it as a page of its own over the menu (a phone-wide panel on a desktop), a step in the history: its
   ×, Esc or the phone's back close it and the menu is where it was. He asks his questions in a

@@ -1,3 +1,4 @@
+import * as migration_20261216_230000_v50_locales_parent_index from './20261216_230000_v50_locales_parent_index';
 import * as migration_20261212_160000_v47_task_priority from './20261212_160000_v47_task_priority';
 import * as migration_20261212_230000_v48_hold_points_key from './20261212_230000_v48_hold_points_key';
 import * as migration_20261212_231000_v49_points_key_again from './20261212_231000_v49_points_key_again';
@@ -304,4 +305,5 @@ export const migrations = [
   { up: migration_20261212_160000_v47_task_priority.up, down: migration_20261212_160000_v47_task_priority.down, name: '20261212_160000_v47_task_priority' },
   { up: migration_20261212_230000_v48_hold_points_key.up, down: migration_20261212_230000_v48_hold_points_key.down, name: '20261212_230000_v48_hold_points_key' },
   { up: migration_20261212_231000_v49_points_key_again.up, down: migration_20261212_231000_v49_points_key_again.down, name: '20261212_231000_v49_points_key_again' },
+  { up: migration_20261216_230000_v50_locales_parent_index.up, down: migration_20261216_230000_v50_locales_parent_index.down, name: '20261216_230000_v50_locales_parent_index' },
 ];

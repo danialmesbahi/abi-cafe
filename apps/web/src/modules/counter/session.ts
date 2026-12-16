@@ -105,10 +105,19 @@ export const onThisSite = (url: string | null | undefined): string | null => {
 
 /** The small square of a person's own photo, when they have put one up (served to staff only). */
 export async function photoOf(person: { photo?: unknown }): Promise<string | null> {
-  const p = person.photo as number | { sizes?: { face?: { url?: string | null } }; url?: string | null } | null | undefined
-  if (!p) return null
-  if (typeof p === 'object') return onThisSite(p.sizes?.face?.url ?? p.url)
-  const payload = await getPayloadClient()
-  const doc = await payload.findByID({ collection: 'staff-photos', id: p, depth: 0, overrideAccess: true }).catch(() => null)
-  return onThisSite(doc?.sizes?.face?.url ?? doc?.url)
+  return (await photosOf(person)).face
+}
+
+type PhotoDoc = { sizes?: { face?: { url?: string | null } }; url?: string | null }
+
+/**
+ * Both squares of a person's photo: the small face for lists and the whole stored square for
+ * looking at it large (the zoom). Null, both, when they have not put one up.
+ */
+export async function photosOf(person: { photo?: unknown }): Promise<{ face: string | null; full: string | null }> {
+  const p = person.photo as number | PhotoDoc | null | undefined
+  if (!p) return { face: null, full: null }
+  const doc: PhotoDoc | null =
+    typeof p === 'object' ? p : await (await getPayloadClient()).findByID({ collection: 'staff-photos', id: p, depth: 0, overrideAccess: true }).catch(() => null)
+  return { face: onThisSite(doc?.sizes?.face?.url ?? doc?.url), full: onThisSite(doc?.url ?? doc?.sizes?.face?.url) }
 }

@@ -5,7 +5,8 @@ import { holds } from '../keys'
 /**
  * A staff member's own photo (their face on «پشت پیشخوان»: the side panel, the top bar, «من»).
  * Seen only behind the counter: the file is served through Payload's access check, to signed-in
- * staff. Re-encoded to a small square WebP, so the original file (and its EXIF/GPS) is never kept.
+ * staff. Re-encoded to a square WebP (1080px: sharp enough to open large and zoom into on a phone,
+ * with a 160px face for lists), so the original file (and its EXIF/GPS) is never kept.
  */
 const ownerOrKeeper: Access = ({ req }) => {
   if (holds(req.user, 'staff')) return true
@@ -26,7 +27,7 @@ export const StaffPhotos: CollectionConfig = {
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     formatOptions: { format: 'webp', options: { quality: 82 } },
-    resizeOptions: { width: 480, height: 480, fit: 'cover', position: 'attention' },
+    resizeOptions: { width: 1080, height: 1080, fit: 'cover', position: 'attention', withoutEnlargement: true },
     imageSizes: [{ name: 'face', width: 160, height: 160, fit: 'cover', position: 'attention', formatOptions: { format: 'webp', options: { quality: 80 } } }],
     adminThumbnail: 'face',
   },

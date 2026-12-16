@@ -638,7 +638,26 @@ Four materials, each with one job and one share of a screen:
   shows the sky over the sea at this hour, and the panel folds to a strip of marks (names float
   beside them; the hour stays under the sky window), remembered per device. Everyone may put up
   their own photo and write their own name from «من» (photos: the `staff-photos` collection, seen
-  only by staff). All read one list: `modules/counter/roomList.ts`.
+  only by staff; stored as a 1080px square with a 160px face). All read one list: `modules/counter/roomList.ts`.
+- **A colleague's profile and their photo, large** (`modules/counter/people/`): every face or name
+  of a colleague in a room (task cards and «انجام داد», the recipients' status, the ranking's faces,
+  «از …» in «برای تو» and on cards, the composer's recipient preview, the staff board's set-aside
+  list, the heads of someone's «برنامه» and «کارکرد») is a `PersonButton` that opens one profile
+  sheet, mounted once in the frame (`PersonHost`): a night sheet whose top is the person's tag (the
+  face at 112px on a ring of their tag's colour with a cream lens on its edge, the name in
+  Vazirmatn 900, the title), then «من»'s night boxes: three cells of task points in Lalezar saffron
+  for whoever holds «کارها» (and for oneself), the sections they open as tinted chips with one
+  night key to «کارکنان» for the key keeper. What the page knew shows at once, the rest waits in
+  the skeleton. A name inside a line of words is only faintly underlined (its touch is 44px); a
+  face alone gets a sky ring when aimed at. Where a whole row is a key of its own (the ranking
+  filters the board), the face stands beside it as its own key, never nested. Tapping the photo
+  (in the profile, on «من», on the staff board's person sheet) opens `PhotoZoom`: the whole screen
+  drawn down to the deep night, the photo in a rounded square at the screen's fit, the small face
+  standing in until the large one arrives; two fingers pinch around where they are, one finger
+  moves it while close, a double tap or click goes to 250% at that spot and back, the wheel and
+  the − / + keys step (1–500%), and the percentage between them goes back to the whole photo.
+  The keys are 44px night tiles in a navy bar at the thumb; the name and × sit at the top. The ×,
+  Esc or a tap on the dark around the photo puts it away. Reduced motion: zooming jumps.
 - **The head of every staff page** (`RoomHead`, the staff board «کارکنان و دسترسی‌ها» too): one
   slim row in the side panel's language, a hairline under it. On phones and tablets a small
   night tile with a chevron leads home (on a laptop the side panel's «خانه» does, so it is gone);
@@ -729,7 +748,7 @@ Four materials, each with one job and one share of a screen:
   line under it (and focused); an answer about the whole try is a notice above the fields with a
   title and what to do next; Caps Lock gets an amber heads-up. «من» speaks the side panel's language
   and is built for use, not show (compact night boxes of flat rows: a 34px tinted mark, its words,
-  one key; quiet group names): a strip with me (64px photo with its camera and ×, name, title);
+  one key; quiet group names): a strip with me (64px photo with its camera and ×, the photo itself opening large, name, title);
   «حساب من» (name with «ویرایش» in place, username with a quiet «فقط با مدیر کافه» tag, the
   password folded until «عوض کردن», whose rules tick as you type, and a red last row «خروج از این
   دستگاه» that first asks in a small night card: «بمون» focused, a solid red «خروج»);

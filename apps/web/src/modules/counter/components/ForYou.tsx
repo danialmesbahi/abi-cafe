@@ -17,6 +17,8 @@ import {
   raceStateOf, retireConfirmedMarks, withConfirmedMarks, type ConfirmedMark, type RaceState,
 } from './forYouLogic'
 import { useSeenStaffNotes } from './useSeenStaffNotes'
+import { PersonButton } from '../people/PersonSheet'
+import pp from '../people/people.module.css'
 import styles from './forYou.module.css'
 
 const FAST_POLL_MS = 4_000
@@ -380,7 +382,18 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
               </span>
             )}
             {item.daily && <span>هر روز</span>}
-            {item.author && <span>از {item.author}</span>}
+            {item.author && (
+              <span>
+                از{' '}
+                {item.authorId ? (
+                  <PersonButton person={{ id: item.authorId, name: item.author }} className={pp.name44}>
+                    {item.author}
+                  </PersonButton>
+                ) : (
+                  item.author
+                )}
+              </span>
+            )}
             <span>{whenFa(item.createdAt, now)}</span>
             {item.detail && item.kind !== 'note' && (
               <button type="button" className={styles.more} aria-expanded={open} aria-controls={open ? `${titleId}-detail` : undefined}

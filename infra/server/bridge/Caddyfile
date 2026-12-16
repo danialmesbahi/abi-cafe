@@ -32,9 +32,21 @@
 	}
 	# files that never change come from the bridge's own shelf (nginx.conf, abi-shelf), so a slow
 	# or cut link to Iran doesn't stall a page's CSS, scripts, fonts and pictures
-	@shelf path /_next/static/* /_next/image /_next/image.webp /brand/*
+	@shelf path /_next/static/* /_next/image /_next/image.webp /brand/* /api/media/file/* /api/public/instagram/*
 	handle @shelf {
 		reverse_proxy 127.0.0.1:18081 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	# guest pages that are the same for everyone come from the page shelf (nginx.conf, 18083), which
+	# keeps them as long as the site says and refreshes them in the background; a form's POST and
+	# every other page, API, the counter and games go straight to the tunnel
+	@pages {
+		method GET HEAD
+		path / /menu /menu/* /m /m/* /about /about/* /privacy /privacy/* /voices /voices/* /surveys /surveys/* /s/* /journal /journal/*
+	}
+	handle @pages {
+		reverse_proxy 127.0.0.1:18083 {
 			header_up X-Forwarded-For {client_ip}
 		}
 	}

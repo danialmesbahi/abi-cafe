@@ -9,6 +9,7 @@ import type { NoteKind } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { Avatar } from '../../components/Rail'
+import { PersonButton } from '../../people/PersonSheet'
 import { faNum, Sheet } from '../kit'
 import { parseClock } from '../shifts/clockInput'
 import kit from '../rooms.module.css'
@@ -694,8 +695,10 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
               <ul className={styles.previewList} aria-label="فهرست گیرندگان واقعی">
                 {audience.recipients.map((p) => (
                   <li key={p.id} className={styles.previewChip}>
-                    <Avatar me={p} size={22} />
-                    <span>{p.name}</span>
+                    <PersonButton person={p} className={styles.previewWho}>
+                      <Avatar me={p} size={22} />
+                      <span>{p.name}</span>
+                    </PersonButton>
                     {qualifiers.has(p.id) ? <small><bdi>{qualifiers.get(p.id)}</bdi></small> : p.title.trim() && <small>{p.title.trim()}</small>}
                   </li>
                 ))}

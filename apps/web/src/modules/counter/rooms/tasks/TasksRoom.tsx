@@ -12,6 +12,8 @@ import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from
 import { whenFa } from '@/modules/team/when'
 import { moveDay, validDay } from '@/modules/shifts/time'
 import { Avatar } from '../../components/Rail'
+import { PersonButton } from '../../people/PersonSheet'
+import pp from '../../people/people.module.css'
 import { faNum, Sheet, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './actions'
@@ -336,7 +338,18 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
               {n.daily && <span className={styles.daily}>هر روز</span>}
               <span>{n.everyone ? 'برای همه' : `${faNum(to.length)} گیرنده`}</span>
               <span>{whenFa(n.createdAt)}</span>
-              {n.authorId !== meId && n.author && <span>از {n.author}</span>}
+              {n.authorId !== meId && n.author && (
+                <span>
+                  از{' '}
+                  {n.authorId ? (
+                    <PersonButton person={byId.get(n.authorId) ?? { id: n.authorId, name: n.author }} className={pp.name44}>
+                      {n.author}
+                    </PersonButton>
+                  ) : (
+                    n.author
+                  )}
+                </span>
+              )}
             </p>
             {deadline && <p className={styles.cardDeadline}>
               <span>{deadline}</span>
@@ -378,9 +391,15 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
 
         {winner && (
           <div className={styles.completionBox}>
-            {winner.person && <Avatar me={winner.person} size={28} />}
+            {winner.person && (
+              <PersonButton person={winner.person} className={pp.faceKey} label={`پروفایل ${winner.name}`}>
+                <Avatar me={winner.person} size={28} />
+              </PersonButton>
+            )}
             <div className={styles.completionText}>
-              <b>{winner.name} انجام داد</b>
+              <b>
+                {winner.person ? <PersonButton person={winner.person} className={pp.name44}>{winner.name}</PersonButton> : winner.name} انجام داد
+              </b>
               <small>
                 {[
                   winner.doneAt && whenFa(winner.doneAt),
@@ -422,8 +441,10 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                     : 'هنوز ندیده'
             return (
               <li key={p.id} className={styles.whoRow} data-state={state}>
-                <Avatar me={p} size={28} />
-                <span className={`${styles.whoName} ${styles.personName}`}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
+                <PersonButton person={p} className={styles.whoName}>
+                  <Avatar me={p} size={28} />
+                  <span className={styles.personName}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
+                </PersonButton>
                 <span className={styles.state}>{stateLabel}{late && <small className={styles.lateTag}>با تأخیر</small>}</span>
               </li>
             )

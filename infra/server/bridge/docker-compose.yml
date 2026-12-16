@@ -33,7 +33,10 @@ services:
     entrypoint: ["/bin/sh", "/warm.sh"]
     environment:
       MAIN_DOMAIN: ${MAIN_DOMAIN:-abicafe.com}
-    volumes: [./warm.sh:/warm.sh:ro]
+    volumes:
+      - ./warm.sh:/warm.sh:ro
+      # to empty the page shelf when the site changes (a deploy, or a change at the counter)
+      - pages_cache:/var/cache/abi-pages
     depends_on: [shelf]
 
   # Reads the café's public Instagram page every few hours (no login, no API) into ./instagram-out;

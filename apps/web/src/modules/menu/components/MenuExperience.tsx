@@ -594,7 +594,7 @@ export function MenuExperience({
       ))}
     </div>
   )
-  // «چی سفارش بدم؟» («چی بنوشم؟» without the kitchen's meals; the flavour map's key): the guest's own question, and Bozorgmehr (the café's owner) who
+  // «چی سفارش بدم؟» («چی بنوشم؟» without the kitchen's meals; the flavour map's key): the guest's own question, and the café's whale (in Bozorgmehr's boater) who
   // answers it (FlavorMap) looking out of the key
   const baristaFace = (
     <img src="/brand/flavor/whale-v1-face.webp" alt="" width={160} height={160} decoding="async" className={styles.baristaFace} />

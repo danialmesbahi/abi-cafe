@@ -9,7 +9,7 @@
 .sheet {
   position: fixed;
   /* over the site's bar (40) and the back-to-top key; the tray stays over it (menu.module.css,
-     «the tray over Bozorgmehr»), so what you add from here lands on a tray you can see, and the
+     «the tray over the whale»), so what you add from here lands on a tray you can see, and the
      panel keeps the room at its foot free for it (--tray-room) */
   z-index: 45;
   --tray-room: calc(var(--float-key) + var(--float-bottom) + 10px);

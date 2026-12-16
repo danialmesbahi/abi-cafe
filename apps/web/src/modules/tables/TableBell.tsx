@@ -120,7 +120,7 @@ const HINT = 'abi.table.hinted'
 
 /**
  * Where the key stands: on a phone, a round key on the menu's dock beside the tray (as the die and
- * «از بزرگمهر بپرس»); on a desktop (the menu's own breakpoint), in the tray's bar, the tray's own pill.
+ * «از نهنگ آبی بپرس»); on a desktop (the menu's own breakpoint), in the tray's bar, the tray's own pill.
  */
 const wideQuery = () => window.matchMedia('(min-width: 1000px)')
 function usePlace() {

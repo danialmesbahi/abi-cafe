@@ -2156,7 +2156,7 @@
   }
 }
 
-/* the tray over Bozorgmehr: while «از بزرگمهر بپرس» is open (FlavorMap, a page over the menu) the
+/* the tray over the whale: while «از نهنگ آبی بپرس» is open (FlavorMap, a page over the menu) the
    tray stays at the foot over it, so what is added from there lands on a tray in sight. On a
    phone it is the dock that rises, showing only the tray (and the table's key), not the map's key
    or the die. The menu's own layer (isolation, above) opens for that while, so the tray's z-index

@@ -20,6 +20,11 @@ main() {
   local branch repo old new
   branch=$(sed -n 's/^DEMO_BRANCH=//p' .env | tail -1)
   branch=${branch:-demo}
+  # Only approved work goes online (the user's rule): demo now, main at launch. Never dev.
+  case "$branch" in
+    demo|main) ;;
+    *) echo "refusing to deploy '$branch': only demo or main may go online"; exit 1 ;;
+  esac
   repo=$(cd ../.. && pwd)
   retry git -C "$repo" fetch -q origin "$branch"
   old=$(cat .deployed 2>/dev/null || echo none)
@@ -36,7 +41,12 @@ main() {
 deploy() {
   local new=$1 repo
   repo=$(cd ../.. && pwd)
-  docker compose up -d postgres s3 redis
+  docker compose up -d --wait postgres s3 redis
+  # The build applies the new migrations to the live database (Dockerfile, build stage), so keep
+  # a copy from just before it, as a hand deploy would. No copy, no deploy.
+  snapshot_db "$new"
+  # A full disk fails the build half way: make room first if less than 6 GB is free.
+  if [ "$(df --output=avail -k / | tail -1)" -lt 6291456 ]; then docker builder prune -af >/dev/null || true; fi
   retry docker compose build web games
   docker compose up -d --remove-orphans --wait
   # Caddy's Caddyfile is a single mounted file: git replaces it with a new file, and the running
@@ -47,18 +57,34 @@ deploy() {
   if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - "${caddyfile:-Caddyfile}"; then
     docker compose up -d --force-recreate caddy
   fi
+  tidy
+  echo "$new" > .deployed
+  echo "[$(date -Is)] live: $(git -C "$repo" log -1 --format='%h %s')"
+  warm || true
+}
+
+# Copy the database to /var/backups/abi-cafe/db-predeploy-<time>-<commit>.sql.gz; keep the last 10.
+snapshot_db() {
+  local dest=/var/backups/abi-cafe file
+  mkdir -p "$dest" && chmod 700 "$dest"
+  file="$dest/db-predeploy-$(date -u +%Y%m%d-%H%M%S)-${1:0:7}.sql.gz"
+  docker compose exec -T postgres pg_dump -U abi abi </dev/null | gzip > "$file.part"
+  mv "$file.part" "$file"
+  ls -1t "$dest"/db-predeploy-*.sql.gz | tail -n +11 | xargs -r rm -f
+  echo "[$(date -Is)] database copied to $file"
+}
+
+# Every build leaves gigabytes behind that nothing else removes (2026-11-07: 28 GB of build cache;
+# 2026-12-16: 18 GB again, because `--max-used-space 3gb` did not shrink the cache with the
+# containerd image store), and Arvan's whole-server backup bills by the space used.
+tidy() {
   docker image prune -f >/dev/null
-  # Every build leaves gigabytes of build cache behind and nothing else ever removes it: by
-  # 2026-11-07 it had filled 28 GB of the 47 GB disk (and Arvan's weekly backup bills by size).
-  # Keep at most 3 GB, enough for a quick rebuild of an unchanged dependency layer.
-  docker builder prune -af --max-used-space 3gb >/dev/null 2>&1 || true
+  # Keep only the cache this build just used: the next deploy still reuses unchanged layers.
+  docker builder prune -af --filter until=12h >/dev/null 2>&1 || true
   # Deleted files only leave Arvan's virtual disk (and its whole-server backup, billed by size)
   # once the blocks are discarded, and Ubuntu's fstrim timer runs once a week: a few deploys in
   # between made the backup 25 GB while df showed 15 GB. Discard at once.
   fstrim / >/dev/null 2>&1 || true
-  echo "$new" > .deployed
-  echo "[$(date -Is)] live: $(git -C "$repo" log -1 --format='%h %s')"
-  warm || true
 }
 
 # Resize the pictures of the busiest pages now, so the first visitor doesn't wait for them.

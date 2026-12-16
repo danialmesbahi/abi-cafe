@@ -6,6 +6,9 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
+import { PersonButton } from '../people/PersonSheet'
+import { PhotoZoom } from '../people/PhotoZoom'
+import pp from '../people/people.module.css'
 import { KeyChip, TAG_FACE } from './KeyArt'
 import styles from './counter.module.css'
 
@@ -21,6 +24,8 @@ export interface PersonVM {
   isMe: boolean
   /** their own photo (a small square), when they have put one up */
   photo?: string | null
+  /** the same photo, whole: opens large from the person's sheet */
+  photoLarge?: string | null
 }
 
 type Toast = { text: string; tone?: 'error'; undo?: () => void }
@@ -149,11 +154,13 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
           <ul>
             {away.map((p) => (
               <li key={p.id}>
-                <Face p={p} size={36} />
-                <span>
-                  {p.name}
-                  {p.title ? ` • ${p.title}` : ''}
-                </span>
+                <PersonButton person={{ id: p.id, name: p.name, title: p.title, ink: TAG_FACE[p.tagInk] ?? TAG_FACE.sky, photo: p.photo }} className={styles.awayWho}>
+                  <Face p={p} size={36} />
+                  <span>
+                    {p.name}
+                    {p.title ? ` • ${p.title}` : ''}
+                  </span>
+                </PersonButton>
                 <button type="button" className="btn btn--ghost-light" onClick={() => void setActive(p, true)}>
                   برگرداندن
                 </button>
@@ -255,6 +262,7 @@ function PersonSheet({
   const [ink, setInk] = useState('sky')
   const [confirmOff, setConfirmOff] = useState(false)
   const [ticket, setTicket] = useState<string | null>(null)
+  const [zoom, setZoom] = useState(false)
   const [pending, start] = useTransition()
 
   useEffect(() => {
@@ -264,6 +272,7 @@ function PersonSheet({
     setInk(person.tagInk)
     setConfirmOff(false)
     setTicket(null)
+    setZoom(false)
   }, [person?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!person) return <dialog className={styles.sheet} {...dialog} aria-label="دسترسی‌ها" />
@@ -272,136 +281,145 @@ function PersonSheet({
   const current = presetOf(p.keys)
 
   return (
-    <dialog className={styles.sheet} {...dialog} aria-labelledby="person-title">
-      <div className={styles.sheetIn}>
-        <div className={styles.sheetTop}>
-          <Face p={{ ...p, tagInk: ink }} size={52} />
-          <h2 id="person-title" className={styles.sheetTitle}>
-            دسترسی‌های {p.name}
-          </h2>
-          <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={onClose} aria-label="بستن">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        </div>
-
-        <div className={styles.rowFields}>
-          <div className="field">
-            <label htmlFor="person-name">نام</label>
-            <input id="person-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
-          </div>
-          <div className="field">
-            <label htmlFor="person-role">عنوان</label>
-            <input id="person-role" className="input" value={title} placeholder="مثلاً باریستا" onChange={(e) => setTitle(e.target.value)} />
-          </div>
-        </div>
-        <div className="field">
-          <span className="label" id="person-ink">
-            رنگ (وقتی عکس ندارد)
-          </span>
-          <Swatches ink={ink} onPick={setInk} labelledBy="person-ink" />
-        </div>
-        {dirty && (
-          <button
-            type="button"
-            className="btn"
-            disabled={pending}
-            onClick={() =>
-              start(async () => {
-                const r = await updateTagAction(p.id, { name, title, tagInk: ink })
-                if (r.ok) onSaved(p.id, { name: name.trim(), title: title.trim() || null, tagInk: ink })
-                else onError(r.error)
-              })
-            }
-          >
-            ذخیره
-          </button>
-        )}
-
-        <div className="field">
-          <span className="label">دسترسی‌های آماده</span>
-          <div className={styles.presets}>
-            {PRESETS.map((pr) => (
-              <button
-                key={pr.preset}
-                type="button"
-                className={styles.preset}
-                aria-pressed={current === pr.preset}
-                onClick={() => void onKeys(p, [...pr.keys], `دسترسی‌های «${pr.label}» به ${p.name} داده شد.`)}
-                disabled={p.isMe && !pr.keys.includes('staff')}
-              >
-                {pr.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {RING_ORDER.map((ring) => (
-          <div key={ring.ring} className={styles.ringGroup}>
-            <span className={styles.ringName}>{ring.label}</span>
-            <div className={styles.keys}>
-              {KEYS.filter((k) => k.ring === ring.ring && !hidden.includes(k.key)).map((k) => {
-                const held = p.keys.includes(k.key)
-                const locked = p.isMe && k.key === 'staff'
-                return (
-                  <button
-                    key={k.key}
-                    type="button"
-                    role="switch"
-                    aria-checked={held}
-                    className={styles.keySwitch}
-                    disabled={locked}
-                    title={locked ? 'دسترسی «کارکنان» را نمی‌شود از خودتان گرفت.' : undefined}
-                    onClick={() =>
-                      void onKeys(
-                        p,
-                        held ? p.keys.filter((x) => x !== k.key) : [...p.keys, k.key],
-                        held ? `دسترسی «${label(k.key)}» از ${p.name} گرفته شد.` : `دسترسی «${label(k.key)}» به ${p.name} داده شد.`,
-                      )
-                    }
-                  >
-                    <KeyChip name={k.key} className={styles.switchMark} />
-                    <strong>{k.label}</strong>
-                    <small>{k.hint}</small>
-                    <span className={styles.switchKnob} aria-hidden="true" />
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        ))}
-
-        {ticket && <TempTicket username={p.username ?? ''} password={ticket} loginUrl={typeof location !== 'undefined' ? `${location.origin}/counter/login` : '/counter/login'} />}
-
-        <div className={styles.sheetActions}>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            disabled={pending}
-            onClick={() =>
-              start(async () => {
-                const r = await resetPasswordAction(p.id)
-                if (r.ok) setTicket(r.tempPassword)
-                else onError(r.error)
-              })
-            }
-          >
-            رمز یک‌بارمصرف تازه
-          </button>
-          {!p.isMe &&
-            (confirmOff ? (
-              <button type="button" className="btn btn--clay" onClick={() => onDeactivate(p)}>
-                مطمئنم، کنار بگذار
+    <>
+      <dialog className={styles.sheet} {...dialog} aria-labelledby="person-title">
+        <div className={styles.sheetIn}>
+          <div className={styles.sheetTop}>
+            {p.photo ? (
+              <button type="button" className={`${pp.faceKey} ${styles.sheetFace}`} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${p.name} در اندازه بزرگ`}>
+                <Face p={{ ...p, tagInk: ink }} size={52} />
               </button>
             ) : (
-              <button type="button" className="btn btn--clay" onClick={() => setConfirmOff(true)}>
-                کنار گذاشتن
-              </button>
-            ))}
+              <Face p={{ ...p, tagInk: ink }} size={52} />
+            )}
+            <h2 id="person-title" className={styles.sheetTitle}>
+              دسترسی‌های {p.name}
+            </h2>
+            <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={onClose} aria-label="بستن">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+
+          <div className={styles.rowFields}>
+            <div className="field">
+              <label htmlFor="person-name">نام</label>
+              <input id="person-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="person-role">عنوان</label>
+              <input id="person-role" className="input" value={title} placeholder="مثلاً باریستا" onChange={(e) => setTitle(e.target.value)} />
+            </div>
+          </div>
+          <div className="field">
+            <span className="label" id="person-ink">
+              رنگ (وقتی عکس ندارد)
+            </span>
+            <Swatches ink={ink} onPick={setInk} labelledBy="person-ink" />
+          </div>
+          {dirty && (
+            <button
+              type="button"
+              className="btn"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await updateTagAction(p.id, { name, title, tagInk: ink })
+                  if (r.ok) onSaved(p.id, { name: name.trim(), title: title.trim() || null, tagInk: ink })
+                  else onError(r.error)
+                })
+              }
+            >
+              ذخیره
+            </button>
+          )}
+
+          <div className="field">
+            <span className="label">دسترسی‌های آماده</span>
+            <div className={styles.presets}>
+              {PRESETS.map((pr) => (
+                <button
+                  key={pr.preset}
+                  type="button"
+                  className={styles.preset}
+                  aria-pressed={current === pr.preset}
+                  onClick={() => void onKeys(p, [...pr.keys], `دسترسی‌های «${pr.label}» به ${p.name} داده شد.`)}
+                  disabled={p.isMe && !pr.keys.includes('staff')}
+                >
+                  {pr.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {RING_ORDER.map((ring) => (
+            <div key={ring.ring} className={styles.ringGroup}>
+              <span className={styles.ringName}>{ring.label}</span>
+              <div className={styles.keys}>
+                {KEYS.filter((k) => k.ring === ring.ring && !hidden.includes(k.key)).map((k) => {
+                  const held = p.keys.includes(k.key)
+                  const locked = p.isMe && k.key === 'staff'
+                  return (
+                    <button
+                      key={k.key}
+                      type="button"
+                      role="switch"
+                      aria-checked={held}
+                      className={styles.keySwitch}
+                      disabled={locked}
+                      title={locked ? 'دسترسی «کارکنان» را نمی‌شود از خودتان گرفت.' : undefined}
+                      onClick={() =>
+                        void onKeys(
+                          p,
+                          held ? p.keys.filter((x) => x !== k.key) : [...p.keys, k.key],
+                          held ? `دسترسی «${label(k.key)}» از ${p.name} گرفته شد.` : `دسترسی «${label(k.key)}» به ${p.name} داده شد.`,
+                        )
+                      }
+                    >
+                      <KeyChip name={k.key} className={styles.switchMark} />
+                      <strong>{k.label}</strong>
+                      <small>{k.hint}</small>
+                      <span className={styles.switchKnob} aria-hidden="true" />
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+
+          {ticket && <TempTicket username={p.username ?? ''} password={ticket} loginUrl={typeof location !== 'undefined' ? `${location.origin}/counter/login` : '/counter/login'} />}
+
+          <div className={styles.sheetActions}>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              disabled={pending}
+              onClick={() =>
+                start(async () => {
+                  const r = await resetPasswordAction(p.id)
+                  if (r.ok) setTicket(r.tempPassword)
+                  else onError(r.error)
+                })
+              }
+            >
+              رمز یک‌بارمصرف تازه
+            </button>
+            {!p.isMe &&
+              (confirmOff ? (
+                <button type="button" className="btn btn--clay" onClick={() => onDeactivate(p)}>
+                  مطمئنم، کنار بگذار
+                </button>
+              ) : (
+                <button type="button" className="btn btn--clay" onClick={() => setConfirmOff(true)}>
+                  کنار گذاشتن
+                </button>
+              ))}
+          </div>
         </div>
-      </div>
-    </dialog>
+      </dialog>
+      <PhotoZoom open={zoom} onClose={() => setZoom(false)} src={p.photoLarge ?? p.photo ?? null} placeholder={p.photo} name={p.name} />
+    </>
   )
 }
 

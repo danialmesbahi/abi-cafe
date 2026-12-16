@@ -1,0 +1,459 @@
+/* A colleague's profile and their photo, large: the counter's own night, nothing of its own.
+   (PersonSheet.tsx, PhotoZoom.tsx) */
+
+/* ─────────── a name or face that opens a profile */
+
+/* the words keep their own look (zero specificity: the room's own class wins); only a hairline
+   under a name in a line of words says it opens */
+:where(.who) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.who):active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.who):active {
+    transform: none;
+  }
+}
+/* a name as words in a line («از …»): underlined faintly, still at least 44px to the thumb */
+.name44 {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.name44::after {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
+}
+.name44:hover {
+  text-decoration-color: currentColor;
+}
+/* a face alone: a ring of light when aimed at, a 44px target round it */
+.faceKey {
+  position: relative;
+  flex: none;
+  border-radius: 50%;
+}
+.faceKey::after {
+  content: '';
+  position: absolute;
+  inset: max(-8px, calc((100% - 44px) / 2));
+  border-radius: 50%;
+}
+.faceKey:hover > * {
+  box-shadow: 0 0 0 2px var(--abi-300);
+}
+
+/* ─────────── the profile sheet */
+
+.sheet {
+  max-width: 460px;
+}
+.profile {
+  display: grid;
+  gap: 12px;
+}
+
+/* the tag: the face large on a ring of the tag's colour, the name, the title */
+.tag {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 14px 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(80% 60% at 50% 0%, color-mix(in oklab, var(--tag, var(--abi-300)) 16%, transparent), transparent 72%),
+    var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  text-align: center;
+}
+.bigFace {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-block-end: 8px;
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tag, var(--abi-300));
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button.bigFace {
+  cursor: zoom-in;
+  transition: transform var(--t-fast);
+}
+button.bigFace:hover {
+  transform: scale(1.03);
+}
+button.bigFace:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  button.bigFace,
+  button.bigFace:hover,
+  button.bigFace:active {
+    transform: none;
+  }
+}
+.face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--c-raise);
+  color: var(--abi-900);
+  font-weight: 900;
+  line-height: 1;
+}
+.bigFace .face {
+  box-shadow: 0 0 0 3px var(--night);
+}
+/* the lens on the face's edge: this photo opens large */
+.lens {
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--abi-900);
+  box-shadow: 0 0 0 3px var(--night);
+}
+.name {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--cream);
+}
+.title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.badge {
+  margin-block-start: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--abi-300) 16%, transparent);
+  color: var(--abi-200);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.badge[data-tone='away'] {
+  background: var(--c-raise);
+  color: var(--c-text-2);
+}
+
+/* the boxes under it: «من»'s night boxes */
+.box {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 18px;
+  background: var(--c-item);
+  box-shadow: inset 0 0 0 1px var(--c-item-edge);
+  color: var(--cream);
+}
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--c-label);
+}
+.group small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--c-text-3);
+}
+.note {
+  margin: 0;
+  color: var(--c-text-2);
+}
+.cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cell {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  text-align: center;
+}
+.cell b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--gold);
+}
+.cell small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-text-2);
+}
+.rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rooms li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding-inline: 4px 12px;
+  border-radius: 10px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-hair);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.roomMark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--chip) 18%, transparent);
+  color: var(--chip);
+}
+.roomMark svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ─────────── the photo, large */
+
+.zoom {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: color-mix(in oklab, var(--night-deep) 94%, transparent);
+  color: var(--cream);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.zoom[open] {
+  display: block;
+}
+.zoom::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zoom[open] {
+    animation: zoomIn 220ms ease-out;
+  }
+}
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+  }
+}
+/* the whole screen takes the fingers: nothing behind scrolls or zooms the page */
+.zoomStage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top) + 72px) 12px calc(env(safe-area-inset-bottom) + 96px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: zoom-out;
+}
+.zoomStage[data-zoomed] {
+  cursor: grab;
+}
+.zoomStage[data-zoomed]:active {
+  cursor: grabbing;
+}
+.zoomFrame {
+  position: relative;
+  display: grid;
+  width: min(100%, 720px, calc(100dvh - 190px));
+  aspect-ratio: 1;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--c-raise);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.9);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  cursor: zoom-in;
+}
+.zoomStage[data-zoomed] .zoomFrame {
+  cursor: inherit;
+}
+.zoomFrame[data-glide] {
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoomFrame[data-glide] {
+    transition: none;
+  }
+}
+.zoomPic {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+/* the large one fades in over the small square standing in for it */
+.zoomPic + .zoomPic {
+  opacity: 0;
+}
+.zoomPic[data-on] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zoomPic + .zoomPic {
+    transition: opacity 200ms ease-out;
+  }
+}
+
+.zoomTop {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px 28px;
+  /* a scrim of the night, so the name and × stay legible over a photo brought close */
+  background: linear-gradient(180deg, color-mix(in oklab, var(--night-deep) 88%, transparent), transparent);
+  pointer-events: none;
+}
+.zoomTop > * {
+  pointer-events: auto;
+}
+.zoomName {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--night);
+  box-shadow: inset 0 0 0 1px var(--c-edge);
+  overflow: hidden;
+  font-weight: 900;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zoomKey,
+.zoomLevel {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  /* the raised tile, laid on solid night: it never shows the photo through it */
+  background: linear-gradient(var(--c-raise), var(--c-raise)), var(--night);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast);
+}
+.zoomKey:hover,
+.zoomLevel:hover {
+  background: linear-gradient(var(--c-raise-2), var(--c-raise-2)), var(--night);
+}
+.zoomKey:active,
+.zoomLevel:active {
+  transform: scale(0.94);
+}
+.zoomKey:disabled,
+.zoomLevel:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+.zoomLevel {
+  min-width: 72px;
+  padding-inline: 10px;
+  font-size: 0.9rem;
+}
+.zoomBar {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(env(safe-area-inset-bottom) + 34px);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--night);
+  box-shadow:
+    inset 0 0 0 1px var(--c-edge),
+    0 16px 40px -18px rgb(0 0 0 / 0.9);
+}
+.zoomHint {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  margin: 0;
+  padding: 18px 16px calc(env(safe-area-inset-bottom) + 8px);
+  background: linear-gradient(0deg, color-mix(in oklab, var(--night-deep) 88%, transparent), transparent);
+  color: var(--c-text-2);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}

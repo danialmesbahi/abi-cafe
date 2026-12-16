@@ -1,0 +1,22 @@
+Use your image generation tool in IMAGE EDITING mode.
+
+Attached:
+- image 1: ask.png, the café counter scene of «از بزرگمهر بپرس» (Ask Bozorgmehr) on Cafe Abi's menu: Bozorgmehr, the owner, behind his counter, asking a guest what they would like.
+- image 2: serve.png, the same scene, him presenting the counter with both open hands.
+- image 3: the café's own whale, already drawn in the house style (the humpback in the site's footer).
+- image 4: the real humpback whale that hangs from the café's ceiling (photo, for anatomy only).
+
+The guest-facing character changes: the one behind the counter is now the café's WHALE, not the man. The whale is Cafe Abi's mascot dressed as Bozorgmehr: it wears HIS straw boater and HIS necklace, and it stands where he stands.
+
+Edit image 1, then image 2, the same way:
+1. Replace the man (head, hat, glasses, shirt, arms, hands) with a friendly humpback whale, standing upright behind the counter like a barista, centred exactly where he is and about the same size: its head and the hat fill the same area as his head and hat, its body fills the area of his shoulders and chest, and it disappears behind the countertop where he does.
+2. The whale is the café's humpback of image 3, the same species and colours, made into a warm, charming character (a picture-book character, NOT a cartoon toy): cobalt #2b5690 back and head with fine ink hatching and a few pale speckles, the knobbly tubercles along the top of the head, the cream #f4e5bf throat grooves running down the front like a chest, a calm kind eye with a little sparkle and a soft smile along its long mouth line. Its two long scalloped pectoral fins (cobalt on top, cream underneath, with the knobby leading edge) act as its arms.
+3. Bozorgmehr's hat, exactly as in image 1: a flat-crowned natural straw boater with a flat brim, the woven straw lines and the tan band, sitting on top of the whale's head, tilted a little, at the same place on the picture as his hat.
+4. Bozorgmehr's necklace, exactly as in image 1: a thin cord of small dark wooden beads with the pointed pale pendant, hanging around the whale where its head meets its body, resting on the cream throat grooves.
+5. No glasses, no shirt, no other clothes. Only the hat and the necklace.
+6. Pose: in image 1 the whale asks a question: its head slightly tilted, mouth a little open in a friendly asking smile, one pectoral fin raised and turned open toward the viewer exactly like his open hand ("what would you like?"), the other fin resting low behind the counter. In image 2 it is pleased: a happy smile, eye crinkled, both pectoral fins spread open over the countertop presenting it, like his two open hands.
+7. ONE STYLE for the whole picture: draw the whale in exactly the drawing style of the rest of image 1: the same navy ink line #1b2563, the same flat-colour fills with the same light paper grain and the same fine ink texture, so it belongs in the scene and does not look pasted on, more realistic or more simplified than the samovar, the shelves and the window.
+8. Keep EVERYTHING else exactly as it is: the 1536x1024 framing, the wall, shelves and cups, the samovar, the espresso machine and grinder, the pendant lamp, the window with the harbour and the dhow, the plants, the colours, and the walnut countertop band EMPTY across the whole width (nothing on it), the cream coral-stone counter front. Fill the wall behind where the man's shoulders were, so no trace of him is left.
+No text, letters, numbers or speech bubbles anywhere.
+
+Save as design/generated/v2/flavor/whale/ask.png and design/generated/v2/flavor/whale/serve.png (1536x1024). The two must match everywhere except the fins, the eye and the smile. Reply with the list of paths.

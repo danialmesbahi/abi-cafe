@@ -117,7 +117,7 @@ export function SiteMotion({ every = false }: { every?: boolean }) {
       if (moving && !framed) return
       img.dataset.settle = moving ? 'framed' : 'wait'
       // a picture in a marked frame (an item's card, row or sheet, a meal's table) leaves the skeleton
-      // to its frame; one marked itself (the Bozorgmehr scene) or from the media library (a voice's
+      // to its frame; one marked itself (the whale's counter scene) or from the media library (a voice's
       // photo, a sleeve) holds its own box with it; the house's drawn pieces that float free (season
       // layers, which are aria-hidden, footer art) just fade in when they land
       if (framed && frame) {

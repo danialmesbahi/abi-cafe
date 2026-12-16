@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
+import { pricedVersions } from '@/modules/menu/choices'
 import { clip, og, shareCard } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { MenuExperience } from '@/modules/menu/components/MenuExperience'
@@ -53,7 +54,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
       description: [c.intro, c.meal !== 'always' && c.servedFrom && c.servedTo ? `${MEAL_LABEL[c.meal]}، از ${c.servedFrom} تا ${c.servedTo}` : null].filter(Boolean).join(' • ') || undefined,
       hasMenuItem: c.items.map((i) => {
         const availability = i.status === 'soldOut' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'
-        const priced = settings.showPrices ? [...(i.price ? [{ label: undefined, price: i.price }] : []), ...i.variants.filter((v) => v.price)] : []
+        const priced = settings.showPrices ? pricedVersions(i) : []
         return {
           '@type': 'MenuItem',
           name: i.title,
@@ -64,7 +65,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
           image: i.image ? absolute(i.image.src) : undefined,
           suitableForDiet: i.tags.includes('vegan') ? 'https://schema.org/VeganDiet' : undefined,
           ...(priced.length
-            ? { offers: priced.map((p) => ({ '@type': 'Offer', name: p.label, price: p.price! * 10, priceCurrency: 'IRR', availability })) }
+            ? { offers: priced.map((p) => ({ '@type': 'Offer', name: p.label, price: p.price * 10, priceCurrency: 'IRR', availability })) }
             : {}),
         }
       }),

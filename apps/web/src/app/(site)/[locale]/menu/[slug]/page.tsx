@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { breadcrumbJsonLd, JsonLd, ORG_ID } from '@/lib/jsonld'
+import { pricedVersions } from '@/modules/menu/choices'
 import { clip, og } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { ItemPage } from '@/modules/menu/components/ItemPage'
@@ -50,7 +51,7 @@ export default async function MenuItemPage({ params }: { params: Promise<{ local
   const { item, category, settings } = found
   const url = absolute(itemPath(item.slug))
   const availability = item.status === 'soldOut' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'
-  const priced = settings.showPrices ? [...(item.price ? [{ label: undefined as string | undefined, price: item.price }] : []), ...item.variants.filter((v) => v.price)] : []
+  const priced = settings.showPrices ? pricedVersions(item) : []
 
   const itemLd = {
     '@context': 'https://schema.org',
@@ -66,7 +67,7 @@ export default async function MenuItemPage({ params }: { params: Promise<{ local
     // the same section the menu's own structured data lists it in (menu/page.tsx)
     subjectOf: { '@id': absolute('/menu#menu') },
     ...(priced.length
-      ? { offers: priced.map((p) => ({ '@type': 'Offer', name: p.label, price: p.price! * 10, priceCurrency: 'IRR', availability, offeredBy: { '@id': ORG_ID } })) }
+      ? { offers: priced.map((p) => ({ '@type': 'Offer', name: p.label, price: p.price * 10, priceCurrency: 'IRR', availability, offeredBy: { '@id': ORG_ID } })) }
       : {}),
   }
 

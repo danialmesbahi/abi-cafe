@@ -79,8 +79,10 @@ snapshot_db() {
 # containerd image store), and Arvan's whole-server backup bills by the space used.
 tidy() {
   docker image prune -f >/dev/null
-  # Keep only the cache this build just used: the next deploy still reuses unchanged layers.
-  docker builder prune -af --filter until=12h >/dev/null 2>&1 || true
+  # Drop all of it. Measured 2026-12-16: the cache of the last build alone held 12 GB of the
+  # 15 GB in /var/lib/containerd (the running images need 3 GB), and a build without it took
+  # about as long (≈7 minutes: npm ci is the only step it saves, the Next build always reruns).
+  docker builder prune -af >/dev/null 2>&1 || true
   # Deleted files only leave Arvan's virtual disk (and its whole-server backup, billed by size)
   # once the blocks are discarded, and Ubuntu's fstrim timer runs once a week: a few deploys in
   # between made the backup 25 GB while df showed 15 GB. Discard at once.

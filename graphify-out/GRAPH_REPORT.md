@@ -1,7 +1,7 @@
 # Graph Report - abi-cafe  (2026-12-16)
 
 ## Corpus Check
-- 787 files · ~588,193 words
+- 787 files · ~588,444 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 8, .example 2, .cdn 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b75c247b`
+- Built from commit: `186be4b2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -252,16 +252,16 @@
 10. `@payloadcms/db-postgres` - 69 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `شمارنده ثبت بر اساس تعداد نوبت‌های انتخاب‌شده` --semantically_similar_to--> `AbsenceRepeat()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AbsenceRepeat.tsx
-- `برگشت تمرکز صفحه‌کلید به کادر کد برای ورود کد تازه` --semantically_similar_to--> `AttendanceClock()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AttendanceClock.tsx
-- `تمرکز صفحه‌کلید روی رسید بررسی‌شده میان رسیدهای روز` --semantically_similar_to--> `AttendanceDays()`  [INFERRED] [semantically similar]
-  docs/staff-guide-fa.md → apps/web/src/modules/counter/rooms/shifts/AttendanceDays.tsx
+- `بررسی دوباره اعتبار کد صندوق هنگام ثبت پس از رفع خطای مکان` --semantically_similar_to--> `stampAttendanceAction()`  [INFERRED] [semantically similar]
+  docs/staff-guide-fa.md → apps/web/src/modules/counter/rooms/shifts/attendanceActions.ts
 - `تعداد بازه‌های بدون رسید هم‌زمان کنار نام همکار در کارکرد تیم` --semantically_similar_to--> `AttendanceMonth()`  [INFERRED] [semantically similar]
   docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/AttendanceMonth.tsx
-- `بازگشت «همه بازه‌ها» به فهرست و تمرکز روی ردیف انتخاب قبلی` --semantically_similar_to--> `CalendarBarActions()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/CalendarBarActions.tsx
+- `حفظ تاریخ‌های کنارگذاشته‌شده پس از به‌روزرسانی پیش‌نمایش` --semantically_similar_to--> `saveAbsenceRepeat()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/shifts/absenceSeries.ts
+- `بازگردانی تغییرات نوبت‌های ثبت‌شده در مدیریت تکرار` --semantically_similar_to--> `undoSeriesChange()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/shifts/series.ts
+- `توقف بازگردانی گروهی و تازه‌کردن برنامه هنگام تغییر یکی از شیفت‌ها` --semantically_similar_to--> `undoTeamShifts()`  [INFERRED] [semantically similar]
+  docs/staff-guide-fa.md → apps/web/src/modules/shifts/write.ts
 
 ## Import Cycles
 - 2-file cycle: `apps/web/src/modules/counter/session.ts -> apps/web/src/modules/engine/server.ts -> apps/web/src/modules/counter/session.ts`
@@ -1041,7 +1041,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
   docs/phase2-design-fa.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **149 isolated node(s):** `RFC-6238`, `POSTGRES_PASSWORD`, `ABI_SHIFT_TEST_CONTAINER`, `DATABASE_URL`, `PAYLOAD_SECRET` (+144 more)
+- **149 isolated node(s):** `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `احتساب کار تأییدشده روز آزاد با موظفی معلومِ صفر`, `پیام تأیید ساده برای تنظیم ساعت کاری و محدوده کافه`, `گزارش ماه شروع رسیدِ خارج از بازه فعلی` (+144 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1741 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **65 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1052,12 +1052,12 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.141) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-6238`, `POSTGRES_PASSWORD`, `ABI_SHIFT_TEST_CONTAINER` to the rest of the system?**
+- **What connects `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `احتساب کار تأییدشده روز آزاد با موظفی معلومِ صفر` to the rest of the system?**
   _149 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07932692307692307 - nodes in this community are weakly interconnected._
-- **Why does `toFaDigits()` connect `toFaDigits` to `Gramophone.tsx`, `timelineLogic.ts`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `MeTaskScore.tsx`, `games.ts`, `TicketBooth.tsx`, `InstagramShelf.tsx`, `surveys/queries.ts`, `PersonSheet.tsx`, `AttendanceDays.tsx`, `PhoneCorner.tsx`, `session.ts`, `MenuExperience`, `TaskComposer.tsx`, `ItemSheet.tsx`, `SeasonFeature.tsx`, `ItemRow.tsx`, `state.ts`, `FlavorMap.tsx`, `ShiftRoom.tsx`, `MenuExperience.tsx`, `apps_web_src_payload_types`, `trayStore.ts`, `MySchedule.tsx`, `members/server.ts`, `src/constants.ts`, `next`, `AttendanceForms`, `toJalali`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `route.tsx`, `RecordFlow.tsx`, `Composer.tsx`, `AttendanceClock.tsx`, `AttendanceForms.tsx`, `CoverageDesk.tsx`, `SiteFooter.tsx`, `WaysTable.tsx`, `MenuDesk`, `reports/data.ts`, `jalali.ts`, `room.spec.ts`, `[locale]/menu/page.tsx`, `views.tsx`, `SignboardRoom.tsx`, `shifts/contract.ts`, `AttendanceMonth`, `engine/page.tsx`, `TasksRoom.tsx`, `Shell.tsx`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+- **Why does `react` connect `toFaDigits` to `Stats.tsx`, `useToast`, `Gramophone.tsx`, `faNum`, `Shelves.tsx`, `timelineLogic.ts`, `SurveyDesk.tsx`, `journal/[slug]/page.tsx`, `MyCard.tsx`, `[locale]/page.tsx`, `games.ts`, `TicketBooth.tsx`, `TableRoom.tsx`, `PageLoading`, `WritingDesk.tsx`, `PersonSheet.tsx`, `Booth.tsx`, `DieCard.tsx`, `AttendanceDays.tsx`, `HarborHero.tsx`, `PhoneCorner.tsx`, `session.ts`, `TaskComposer.tsx`, `engine/sections.ts`, `ItemSheet.tsx`, `ItemRow.tsx`, `TodayBoard.tsx`, `state.ts`, `SeasonFeature.tsx`, `FlavorMap.tsx`, `ShiftRoom.tsx`, `MenuExperience.tsx`, `trayStore.ts`, `PasswordForm.tsx`, `MySchedule.tsx`, `keys.ts`, `src/constants.ts`, `next`, `useDialog`, `ForYou.tsx`, `SurveyResults.tsx`, `web/package.json`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `RecordFlow.tsx`, `SailNav.tsx`, `SeasonLayer.tsx`, `Composer.tsx`, `tehranDayLine`, `Insights.tsx`, `AttendanceClock.tsx`, `AttendanceForms.tsx`, `PricesRoom.tsx`, `(payload)/layout.tsx`, `CoverageDesk.tsx`, `SiteFooter.tsx`, `WaysTable.tsx`, `jalali.ts`, `[locale]/menu/page.tsx`, `views.tsx`, `SignboardRoom.tsx`, `shifts/contract.ts`, `[locale]/layout.tsx`, `TasksRoom.tsx`, `Shell.tsx`, `MusicRoom.tsx`?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
 - **Should `faNum` be split into smaller, more focused modules?**
   _Cohesion score 0.10952380952380952 - nodes in this community are weakly interconnected._
 

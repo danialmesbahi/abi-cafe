@@ -1,7 +1,7 @@
 # Graph Report - abi  (2026-12-15)
 
 ## Corpus Check
-- 691 files · ~461,455 words
+- 691 files · ~461,520 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 105 file(s) not represented in the graph (top: .css 93, (none) 8, .example 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `041e8c37`
+- Built from commit: `3f630882`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -982,7 +982,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `Stats.tsx`, `Gramophone.tsx`, `preview-main.mjs`, `keys.ts`, `fonts.ts`, `getPayloadClient`, `toJalali`, `json`, `RecordFlow.tsx`, `InstagramShelf.tsx`, `tasks/actions.ts`, `TableRoom.tsx`, `passes.ts`, `WritingDesk.tsx`, `kit.tsx`, `Booth.tsx`, `site.ts`, `FlavorMap.tsx`, `[locale]/page.tsx`, `tasks/actions.ts`, `menu/queries.ts`, `[locale]/menu/page.tsx`, `TaskComposer.tsx`, `engine/server.ts`, `menu/queries.ts`, `ItemRow.tsx`, `SeasonFeature.tsx`, `s3`, `GamesApp.tsx`, `passes.ts`, `Users.ts`, `Voices.ts`, `tehranDate`, `kit.tsx`, `MenuItems.ts`, `SailNav.tsx`, `ShopWindow.tsx`, `SurveyRunner.tsx`, `proxy.ts`, `next`, `ForYou.tsx`, `20261212_230000_v48_hold_points_key.ts`, `Hero.tsx`, `web/package.json`, `Tapes.tsx`, `shifts/actions.ts`, `MenuDesk.tsx`, `members/server.ts`, `RecordFlow.tsx`, `track`, `faNum`, `next.config.ts`, `AttendanceForms.tsx`, `(payload)/layout.tsx`, `CoverageDesk.tsx`, `SiteFooter.tsx`, `WaysTable.tsx`, `SectionGate`, `contracts/src/index.ts`, `config.ts`, `room.spec.ts`, `TasksRoom.tsx`, `SignboardRoom.tsx`, `[locale]/layout.tsx`, `shifts/actions.ts`, `engine/page.tsx`, `tokens/src/index.ts`, `MusicRoom.tsx`?**
-  _High betweenness centrality (0.149) - this node is a cross-community bridge._
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-6238`, `POSTGRES_PASSWORD`, `ABI_SHIFT_TEST_CONTAINER` to the rest of the system?**
@@ -990,7 +990,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08295625942684766 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `kit.tsx` to `Stats.tsx`, `Gramophone.tsx`, `preview-main.mjs`, `DoozTable.tsx`, `keys.ts`, `getPayloadClient`, `RichText.tsx`, `toJalali`, `tasks/browser-seed.ts`, `tasks/actions.ts`, `TableRoom.tsx`, `PageLoading`, `WritingDesk.tsx`, `kit.tsx`, `Booth.tsx`, `[locale]/page.tsx`, `tasks/actions.ts`, `TaskComposer.tsx`, `engine/server.ts`, `menu/queries.ts`, `ItemRow.tsx`, `TicketBooth.tsx`, `s3`, `GamesApp.tsx`, `SeasonFeature.tsx`, `persian.ts`, `ModerationPanel.tsx`, `Users.ts`, `next`, `trayStore.ts`, `MenuItems.ts`, `SailNav.tsx`, `SurveyRunner.tsx`, `ForYou.tsx`, `20261212_230000_v48_hold_points_key.ts`, `web/package.json`, `Tapes.tsx`, `shifts/actions.ts`, `MenuDesk.tsx`, `members/server.ts`, `RecordFlow.tsx`, `track`, `faNum`, `HomeInstall.tsx`, `Insights.tsx`, `AttendanceForms.tsx`, `PricesRoom.tsx`, `(payload)/layout.tsx`, `CoverageDesk.tsx`, `SiteFooter.tsx`, `WaysTable.tsx`, `tables/data.ts`, `config.ts`, `room.spec.ts`, `TasksRoom.tsx`, `HomeAsk.tsx`, `SignboardRoom.tsx`, `[locale]/layout.tsx`, `engine/page.tsx`, `tokens/src/index.ts`, `MusicRoom.tsx`?**
-  _High betweenness centrality (0.117) - this node is a cross-community bridge._
+  _High betweenness centrality (0.107) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08709273182957393 - nodes in this community are weakly interconnected._
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bumpLive, liveVersion, newTehranDay } from '@/lib/live'
-import { addToTray, clearTray, syncTray, trayLines, type TrayStock } from '@/modules/menu/components/trayStore'
+import { addToTray, clearTray, stockOf, syncTray, trayLines, type TrayStock } from '@/modules/menu/components/trayStore'
 
 describe('the live version open pages follow', () => {
   afterEach(() => vi.useRealTimers())
@@ -54,6 +54,22 @@ describe('the tray follows the menu the page holds now', () => {
       ]),
     )
     expect(trayLines().map((l) => l.price)).toEqual([60000, 110000, 140000])
+  })
+
+  it('keeps the price of a version that costs the item’s own («۱۰۰ عربیکا») and counts it', () => {
+    clearTray()
+    addToTray({ slug: 'espresso', title: 'اسپرسو', variant: '۱۰۰ عربیکا', price: 245000 })
+    addToTray({ slug: 'espresso', title: 'اسپرسو', variant: '۳۰/۷۰ روبوستا، سینگل', price: 150000 })
+    // a line saved while the bug wiped its price heals on the next sync
+    addToTray({ slug: 'latte', title: 'لته کلاسیک', variant: '۱۰۰ عربیکا', price: null })
+    const menu = [
+      { slug: 'espresso', status: 'available', price: 245000, variants: [{ label: '۱۰۰ عربیکا', price: null }, { label: '۳۰/۷۰ روبوستا، سینگل', price: 150000 }] },
+      { slug: 'latte', status: 'available', price: 300000, variants: [{ label: '۱۰۰ عربیکا', price: null }, { label: '۳۰/۷۰ روبوستا', price: 250000 }] },
+    ]
+    expect(stockOf(menu).get('espresso')!.prices).toEqual({ '': 245000, '۱۰۰ عربیکا': 245000, '۳۰/۷۰ روبوستا، سینگل': 150000 })
+    syncTray(stockOf(menu))
+    expect(trayLines().map((l) => l.price)).toEqual([245000, 150000, 300000])
+    expect(trayLines().reduce((a, l) => a + (l.price ?? 0) * l.qty, 0)).toBe(695000)
   })
 
   it('does nothing with an empty menu (a page that failed to read it)', () => {

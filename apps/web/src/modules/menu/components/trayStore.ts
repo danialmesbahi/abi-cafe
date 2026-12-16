@@ -63,6 +63,16 @@ export interface TrayStock {
 }
 
 /**
+ * What the tray checks its lines against, from the menu the page holds: per item, whether it sold
+ * out and the price of the plain item ('') and of each version. A version without its own price
+ * costs the item's («۱۰۰ عربیکا» on a coffee), never «no price»: that once wiped the price off such a
+ * line and left it out of the tray's total.
+ */
+export function stockOf(items: readonly { slug: string; status: string; price: number | null; variants: readonly { label: string; price: number | null }[] }[]): Map<string, TrayStock> {
+  return new Map(items.map((i) => [i.slug, { soldOut: i.status === 'soldOut', prices: { '': i.price, ...Object.fromEntries(i.variants.map((v) => [v.label, v.price ?? i.price])) } }]))
+}
+
+/**
  * Brings the tray in step with the menu the page holds now (it refreshes itself when the counter
  * changes something, ui/LiveRefresh.tsx): a line whose item has sold out or left the menu is marked
  * out, and a plain price or a size's price follows the new one. A price made of picked options

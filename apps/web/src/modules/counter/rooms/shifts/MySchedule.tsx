@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { PersonButton } from '../../people/PersonSheet'
+import pp from '../../people/people.module.css'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { formatWeekday, toFaDigits } from '@/lib/persian'
 import { shiftWorkspaceHref } from './calendarContext'
@@ -94,7 +96,9 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
         <div className={m.summary}>
           <div className={m.panelHead}>
             <div>
-              <h2 id="my-schedule-title">{mine ? 'برنامه من' : 'برنامه ' + v.person.name}</h2>
+              <h2 id="my-schedule-title">
+                {mine ? 'برنامه من' : <>برنامه <PersonButton person={{ id: v.person.id, name: v.person.name }} className={pp.name44}>{v.person.name}</PersonButton></>}
+              </h2>
               <p className={m.muted}>{range} • به وقت تهران</p>
             </div>
           </div>

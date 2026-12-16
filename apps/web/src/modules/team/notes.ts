@@ -117,7 +117,7 @@ function completedThisMonth(today: string) {
          AND done_at < (${next}::date::timestamp AT TIME ZONE 'Asia/Tehran')`
 }
 
-export async function getStaffTaskScore(staff: Staff) {
+export async function getStaffTaskScore(staff: Pick<Staff, 'id'>) {
   const payload = await getPayloadClient()
   const month = completedThisMonth(tehranDate())
   const { rows: [score] } = await payload.db.drizzle.execute<{

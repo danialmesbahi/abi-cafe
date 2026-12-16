@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react'
 import { Avatar } from '../../components/Rail'
+import { PersonButton } from '../../people/PersonSheet'
+import pp from '../../people/people.module.css'
 import { faNum, Sheet } from '../kit'
 import kit from '../rooms.module.css'
 import { moveRadio } from './radio'
@@ -109,7 +111,7 @@ export function Leaderboard({
                   : 'هنوز امتیازی ثبت نشده است؛ همه با امتیاز ۰ در جدول هستند تا نخستین کار انجام شود.'}
               </p>
             )}
-            <p className={styles.rankingHint}>روی هر نفر بزن تا فقط کارهای او در فهرست بماند.</p>
+            <p className={styles.rankingHint}>روی هر نفر بزن تا فقط کارهای او در فهرست بماند؛ روی عکسش، تا پروفایلش باز شود.</p>
             <ol className={styles.rankList}>
               {rows.map((row) => {
                 const isLeader = hasScores && row.rank === 1
@@ -121,34 +123,39 @@ export function Leaderboard({
                     data-leader={isLeader || undefined}
                     data-zero={row.points === 0 || undefined}
                   >
-                    <button
-                      type="button"
-                      className={styles.rankRow}
-                      aria-pressed={isSelected}
-                      onClick={() => { setOpen(false); onSelectPerson(row.person.id) }}
-                      aria-label={`رتبه ${faNum(row.rank)}${row.tied ? ' مساوی' : ''}، ${row.person.name}، ${faNum(row.points)} امتیاز، ${faNum(row.completed)} کار`}
-                    >
-                      <span className={styles.rankBadgeWrap}>
+                    {/* the row filters the board (its key covers the whole row); the face beside it opens the profile */}
+                    <div className={styles.rankRow} data-selected={isSelected || undefined}>
+                      <span className={styles.rankBadgeWrap} aria-hidden="true">
                         <span className={styles.rankNum} data-leader={isLeader || undefined}>
                           {faNum(row.rank)}
                         </span>
                         {row.tied && <span className={styles.tieTag}>مساوی</span>}
                       </span>
 
-                      <Avatar me={row.person} size={32} />
+                      <PersonButton person={row.person} className={`${pp.faceKey} ${styles.rankFace}`} label={`پروفایل ${row.person.name}`}>
+                        <Avatar me={row.person} size={32} />
+                      </PersonButton>
 
-                      <span className={styles.rankInfo}>
-                        <span className={styles.rankName}>{row.person.name}</span>
-                        {row.person.title.trim() && <span className={styles.rankMeta}>{row.person.title.trim()}</span>}
-                      </span>
-
-                      <span className={styles.rankScore}>
-                        <b className={styles.rankPoints} data-zero={row.points === 0 || undefined}>
-                          {faNum(row.points)} امتیاز
-                        </b>
-                        <small className={styles.rankCompleted}>{faNum(row.completed)} کار</small>
-                      </span>
-                    </button>
+                      <button
+                        type="button"
+                        className={styles.rankPick}
+                        aria-pressed={isSelected}
+                        onClick={() => { setOpen(false); onSelectPerson(row.person.id) }}
+                        aria-label={`رتبه ${faNum(row.rank)}${row.tied ? ' مساوی' : ''}، ${row.person.name}، ${faNum(row.points)} امتیاز، ${faNum(row.completed)} کار`}
+                      >
+                        <span className={styles.rankInfo}>
+                          <span className={styles.rankName}>{row.person.name}</span>
+                          {row.person.title.trim() && <span className={styles.rankMeta}>{row.person.title.trim()}</span>}
+                        </span>
+  
+                        <span className={styles.rankScore}>
+                          <b className={styles.rankPoints} data-zero={row.points === 0 || undefined}>
+                            {faNum(row.points)} امتیاز
+                          </b>
+                          <small className={styles.rankCompleted}>{faNum(row.completed)} کار</small>
+                        </span>
+                      </button>
+                    </div>
                   </li>
                 )
               })}

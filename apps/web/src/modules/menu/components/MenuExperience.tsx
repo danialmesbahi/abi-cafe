@@ -24,7 +24,7 @@ import { pushPopupStep } from './popupStep'
 import { TableBell } from '@/modules/tables/TableBell'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
-import { addToTray, type TrayStock } from './trayStore'
+import { addToTray, stockOf } from './trayStore'
 import { defaultPicks, needsChoice, pickOf, type Pick } from '../choices'
 import styles from './menu.module.css'
 import rowStyles from './itemRow.module.css'
@@ -118,10 +118,7 @@ export function MenuExperience({
   const items = useMemo(() => categories.flatMap((c) => c.items), [categories])
   const bySlug = useMemo(() => new Map(items.map((i) => [i.slug, i])), [items])
   // what the tray checks its lines against; new each time the page refreshes from the counter
-  const stock = useMemo(
-    () => new Map<string, TrayStock>(items.map((i) => [i.slug, { soldOut: i.status === 'soldOut', prices: { '': i.price, ...Object.fromEntries(i.variants.map((v) => [v.label, v.price])) } }])),
-    [items],
-  )
+  const stock = useMemo(() => stockOf(items), [items])
   const catBySlug = useMemo(() => new Map(categories.map((c) => [c.slug, c])), [categories])
   const index = useMemo(
     () =>

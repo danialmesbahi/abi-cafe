@@ -6,7 +6,7 @@ import { tehranDate } from '@/lib/tehran'
 import { taxRate } from './tax'
 import type { DietTag, Emblem, Ingredient, Ink, Meal } from './constants'
 import { offSeason, toSeasonVM, type SeasonVM } from './season'
-import type { ChoiceGroupVM } from './choices'
+import { ownPrices, type ChoiceGroupVM } from './choices'
 import { categorySkin, itemSkin, type Skin } from './skins'
 
 /** Serializable view model sent to the menu client: only what the UI needs. */
@@ -18,6 +18,7 @@ export interface MenuItemVM {
   description?: string
   price: number | null
   priceNote?: string
+  /** each version's real price: one without its own already carries the item's (`ownPrices`) */
   variants: { label: string; price: number | null }[]
   /** groups of options picked at the + key: «دانه»، «شیر» */
   choices: ChoiceGroupVM[]
@@ -93,7 +94,7 @@ function toItemVM(i: MenuItem, categorySlug: string, dress: Skin = 'house', meal
     description: i.description || undefined,
     price: i.price ?? null,
     priceNote: i.priceNote || undefined,
-    variants: (i.variants ?? []).map((v) => ({ label: v.label, price: v.price ?? null })),
+    variants: ownPrices(i.price ?? null, (i.variants ?? []).map((v) => ({ label: v.label, price: v.price ?? null }))),
     choices: toChoicesVM(i.choices),
     ingredients: (i.ingredients ?? []).map((x) => x.name),
     tags: (i.tags ?? []) as DietTag[],

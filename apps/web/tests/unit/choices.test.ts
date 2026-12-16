@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { choiceRows, defaultPicks, needsChoice, pickOf, signedPrice } from '@/modules/menu/choices'
+import { choiceRows, defaultPicks, needsChoice, ownPrices, pickOf, pricedVersions, signedPrice } from '@/modules/menu/choices'
 
 const latte = {
   price: 120000,
@@ -40,5 +40,40 @@ describe('a drink’s choices at the + key', () => {
 
   it('keeps an unpriced drink unpriced', () => {
     expect(pickOf({ ...latte, price: null }, [0, 1]).price).toBeNull()
+  })
+})
+
+// the café's espresso: «۱۰۰ عربیکا» has no price of its own («مثل پایه» in the counter's ledger)
+const espresso = {
+  price: 245000,
+  variants: [
+    { label: '۱۰۰ عربیکا', price: null },
+    { label: '۳۰/۷۰ روبوستا، دبل', price: 160000 },
+    { label: '۳۰/۷۰ روبوستا، سینگل', price: 150000 },
+  ],
+  choices: [],
+}
+
+describe('a version without its own price costs the item’s price', () => {
+  it('gives «۱۰۰ عربیکا» the item’s price and keeps the others’ own', () => {
+    expect(ownPrices(espresso.price, espresso.variants).map((v) => v.price)).toEqual([245000, 160000, 150000])
+    expect(ownPrices(null, espresso.variants)[0]!.price).toBeNull()
+  })
+
+  it('prices the arabica pick at the + key, with the syrup on top', () => {
+    expect(pickOf(espresso, [0])).toEqual({ label: '۱۰۰ عربیکا', price: 245000 })
+    const latte = { price: 300000, variants: [{ label: '۱۰۰ عربیکا', price: null }, { label: '۳۰/۷۰ روبوستا', price: 250000 }], choices: [{ name: 'سیروپ', options: [{ label: 'بدون سیروپ', extra: null }, { label: 'وانیل', extra: 30000 }] }] }
+    expect(pickOf(latte, [0, 1])).toEqual({ label: '۱۰۰ عربیکا، وانیل', price: 330000 })
+    expect(pickOf({ ...latte, variants: ownPrices(latte.price, latte.variants) }, [0, 1]).price).toBe(330000)
+  })
+
+  it('offers each version once to search engines, the arabica at the item’s price', () => {
+    expect(pricedVersions(espresso)).toEqual([
+      { label: '۱۰۰ عربیکا', price: 245000 },
+      { label: '۳۰/۷۰ روبوستا، دبل', price: 160000 },
+      { label: '۳۰/۷۰ روبوستا، سینگل', price: 150000 },
+    ])
+    expect(pricedVersions({ price: 90000, variants: [] })).toEqual([{ price: 90000 }])
+    expect(pricedVersions({ price: null, variants: [] })).toEqual([])
   })
 })

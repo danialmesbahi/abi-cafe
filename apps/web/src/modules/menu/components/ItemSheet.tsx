@@ -504,7 +504,7 @@ function specialsFor(item: MenuItemVM, items: MenuItemVM[], category: MenuCatego
 function optionNote(item: MenuItemVM, row: number, k: number, o: { note: number | null; out?: boolean }, showPrices: boolean): ReactNode {
   if (o.out) return 'امروز تمام شد'
   if (item.variants.length && row === 0) {
-    const v = item.variants[k]?.price ?? null
+    const v = item.variants[k] ? (item.variants[k].price ?? item.price) : null
     return showPrices && v !== null ? `${formatPrice(v)} تومان` : ''
   }
   if (!showPrices || !o.note) return ''
@@ -514,7 +514,7 @@ function optionNote(item: MenuItemVM, row: number, k: number, o: { note: number 
 /** The price so far while choosing: the version picked (or the item's own price), plus what each
  *  picked option adds. */
 function runningPrice(item: MenuItemVM, picks: number[]): number | null {
-  const v = item.variants.length && (picks[0] ?? -1) >= 0 ? item.variants[picks[0]!]!.price : item.price
+  const v = item.variants.length && (picks[0] ?? -1) >= 0 ? (item.variants[picks[0]!]!.price ?? item.price) : item.price
   if (v === null) return null
   const from = item.variants.length ? 1 : 0
   const extra = item.choices.reduce((a, g, n) => {

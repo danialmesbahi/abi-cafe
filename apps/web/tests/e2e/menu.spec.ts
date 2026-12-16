@@ -196,6 +196,28 @@ test.describe('the tray', () => {
     await expect(dlg).toBeHidden()
     await expect(tray).toBeDisabled()
   })
+
+  test('«۱۰۰ عربیکا» costs the item’s own price, beside its name and in the tray’s total', async ({ page }) => {
+    await page.goto('/menu')
+    const cards = page.locator('article[data-slug]')
+    // the espresso's arabica has no price of its own: it is the item's own («مثل پایه» in «قیمت‌ها»)
+    await cards.getByRole('button', { name: 'انتخاب‌های اسپرسو' }).click()
+    const pop = page.getByRole('dialog', { name: 'انتخاب‌های اسپرسو' })
+    await expect(pop.getByRole('button', { name: '۱۰۰ عربیکا' })).toHaveAttribute('aria-pressed', 'true')
+    const price = (await pop.locator('[class*="total"]').textContent())?.replace('تومان', '').trim()
+    test.skip(!price, 'prices are hidden on this site')
+    await pop.getByRole('button', { name: /روی سینی/ }).click()
+    await expect(page.getByRole('status')).toContainText('اسپرسو (۱۰۰ عربیکا) روی سینی رفت')
+
+    // after a reload the tray checks itself against the menu again: the price must survive that
+    await page.reload()
+    await page.locator('#abi-tray button').click()
+    const dlg = page.getByRole('dialog', { name: 'سینی' })
+    const line = dlg.locator('li', { hasText: '۱۰۰ عربیکا' })
+    await expect(line).toContainText(price!)
+    await expect(dlg).toContainText(price!)
+    await dlg.getByRole('button', { name: 'خالی کردن سینی' }).click()
+  })
 })
 
 test.describe('the item sheet', () => {

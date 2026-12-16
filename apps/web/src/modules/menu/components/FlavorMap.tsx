@@ -79,7 +79,7 @@ const FILL: Question = {
   ],
 }
 const SAY: Record<Question['id'], string> = {
-  course: 'سلام! من بزرگمهرم. چی میل داری؟',
+  course: 'سلام! من نهنگ آبی‌ام. چی میل داری؟',
   temp: 'خنک می‌خوای یا گرم؟',
   strong: 'چقدر قوی باشه؟',
   sweet: 'با شیرینی چطوری؟',
@@ -94,7 +94,7 @@ const FRESH: Talk = { step: 0, answers: [null, null, null, null] }
 const ART = '/brand/flavor/whale-v1'
 
 /**
- * «از بزرگمهر بپرس» (the flavour map): the «چی سفارش بدم؟» key opens it as a page of its own over
+ * «از نهنگ آبی بپرس» (the flavour map): the «چی سفارش بدم؟» key opens it as a page of its own over
  * the menu. The café's humpback whale, dressed as Bozorgmehr (the owner and the face of the brand:
  * his straw boater and wooden-bead necklace), stands behind the counter (art in the house style,
  * design/generated/v2/prompt-flavor-whale.txt, two poses, asking and serving) and asks his
@@ -257,7 +257,7 @@ export function FlavorMap(props: Props) {
     ? ask.id === 'course'
       ? SAY.course
       : step === 0
-        ? `سلام! من بزرگمهرم. ${SAY[ask.id]}`
+        ? `سلام! من نهنگ آبی‌ام. ${SAY[ask.id]}`
         : `${before} ${SAY[ask.id]}`.trim()
     : offer.length
       ? round === 0
@@ -274,7 +274,7 @@ export function FlavorMap(props: Props) {
       <div ref={panel} className={styles.panel} data-served={served || undefined}>
         <header className={styles.top}>
           <h2 id="map-title" ref={title} tabIndex={-1} className={`display ${styles.title}`}>
-            از بزرگمهر بپرس
+            از نهنگ آبی بپرس
           </h2>
           {!served && (
             <span className={styles.dots} role="img" aria-label={`سؤال ${toFaDigits(step + 1)} از ${toFaDigits(path.length)}`}>
@@ -337,7 +337,7 @@ export function FlavorMap(props: Props) {
             </div>
             {three.length > 0 && (
               <div className={rowStyles.sheet}>
-                <ul key={`${round}-${answers.join()}`} className={`${rowStyles.list} ${styles.deal}`} aria-label="پیشنهادهای بزرگمهر">
+                <ul key={`${round}-${answers.join()}`} className={`${rowStyles.list} ${styles.deal}`} aria-label="پیشنهادهای نهنگ آبی">
                   {/* all three in the house dress («آبی کافه»), so his three read as one set, not three categories */}
                   {three.map((it) => (
                     <ItemRow key={it.slug} item={{ ...it, skin: undefined }} emblem={emblemOf(it)} showPrices={props.showPrices} onOpen={props.onOpen} onAdd={props.onAdd} closed={props.closedOf(it)} />

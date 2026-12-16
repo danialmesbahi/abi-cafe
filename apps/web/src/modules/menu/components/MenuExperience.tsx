@@ -784,7 +784,7 @@ export function MenuExperience({
               {baristaFace}
               <span className={styles.askWords}>
                 {meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'}
-                <small>{meals.length ? ['نوشیدنی', ...meals.map((m) => m.label)].join('، ').replace(/، ([^،]+)$/, ' یا $1') : 'بزرگمهر سه سؤال می‌پرسه'}</small>
+                <small>{meals.length ? ['نوشیدنی', ...meals.map((m) => m.label)].join('، ').replace(/، ([^،]+)$/, ' یا $1') : 'نهنگ آبی سه سؤال می‌پرسه'}</small>
               </span>
             </button>
             <button
@@ -1105,7 +1105,7 @@ export function MenuExperience({
           {hasAnyItems && (
             <button type="button" className={`btn btn--ghost btn--round ${styles.dockKey}`} aria-pressed={view === 'map'} onClick={toggleMap}>
               {baristaFace}
-              <span className="sr-only">{meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'} از بزرگمهر بپرس</span>
+              <span className="sr-only">{meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'} از نهنگ آبی بپرس</span>
             </button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} taxPercent={settings.taxPercent} />

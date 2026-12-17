@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type APIRequestContext } from '@playwright/test'
+import { adminApi } from './helpers'
 
 const card = (slug: string) => `article[data-slug="${slug}"] button[aria-haspopup="dialog"]`
 
@@ -221,12 +222,35 @@ test.describe('the tray', () => {
 })
 
 test.describe('the item sheet', () => {
+  // Which drinks offer the «سیروپ» shelf is the manager's choice (the seed gives none), so the
+  // test puts it on the iced latte itself and takes it off again afterwards.
+  let api: APIRequestContext
+  let restore: (() => Promise<unknown>) | null = null
+  test.beforeAll(async () => {
+    api = await adminApi()
+    const syrup = (await (await api.get(`/api/menu-choices?where[name][equals]=${encodeURIComponent('سیروپ')}&depth=0&limit=1`)).json()).docs[0]
+    const item = (await (await api.get('/api/menu-items?where[slug][equals]=iced-latte&depth=0&limit=1')).json()).docs[0]
+    expect(syrup && item, 'the seeded syrup shelf and iced latte').toBeTruthy()
+    const had: number[] = item.choices ?? []
+    if (!had.includes(syrup.id)) {
+      expect((await api.patch(`/api/menu-items/${item.id}`, { data: { choices: [...had, syrup.id] } })).ok()).toBeTruthy()
+      restore = () => api.patch(`/api/menu-items/${item.id}`, { data: { choices: had } })
+    }
+  })
+  test.afterAll(async () => {
+    await restore?.()
+    await api.dispose()
+  })
+
   test('lists every choice, picks nothing for the guest, and adds nothing until all are picked', async ({ page }) => {
-    await page.goto('/menu?item=iced-latte')
     const sheet = page.getByRole('dialog', { name: 'آیس لته' })
-    await expect(sheet).toBeVisible()
     const choices = sheet.getByRole('region', { name: 'انتخاب‌هایت' })
-    await expect(choices.getByRole('radiogroup')).toHaveCount(2)
+    // the menu page is refreshed in the background after the change: read it until it shows the shelf
+    await expect(async () => {
+      await page.goto('/menu?item=iced-latte')
+      await expect(sheet).toBeVisible()
+      await expect(choices.getByRole('radiogroup')).toHaveCount(2, { timeout: 1000 })
+    }).toPass({ timeout: 20_000 })
     // nothing is chosen for the guest
     await expect(choices.getByRole('radio', { checked: true })).toHaveCount(0)
 
@@ -293,6 +317,8 @@ test.describe('flavour map (ask the barista)', () => {
     // a drink opens over it, and back comes back to it; the phone's back then closes it, the menu kept
     await map.getByRole('button', { name: 'دیدن «آیس آمریکانو»' }).click()
     await expect(page.getByRole('dialog', { name: 'آیس آمریکانو' })).toBeVisible()
+    // the drink is a step of its own in history only once it is in the address (WebKit can paint first)
+    await expect(page).toHaveURL(/[?&]item=iced-americano/)
     await page.goBack()
     await expect(map).toBeVisible()
     await page.goBack()

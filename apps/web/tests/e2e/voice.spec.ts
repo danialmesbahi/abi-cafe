@@ -3,6 +3,20 @@ import { fileURLToPath } from 'url'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { adminApi, KEEPER } from './helpers'
 
+/**
+ * The voice endpoint's burst limiter (4 posts per visitor in 10 minutes) and its daily cap
+ * (8 per visitor) count every post, rejected ones too, and the burst one lives as long as the
+ * server. Each test therefore comes from a visitor of its own (a documentation address, read
+ * through X-Forwarded-For or X-Real-IP whatever TRUSTED_PROXY_HOPS is), so a rerun or a retry
+ * against the same server never meets a 429 left by the last run.
+ */
+test.use({
+  extraHTTPHeaders: async ({}, use) => {
+    const ip = `198.51.${100 + Math.floor(Math.random() * 14)}.${1 + Math.floor(Math.random() * 254)}`
+    await use({ 'X-Forwarded-For': ip, 'X-Real-IP': ip })
+  },
+})
+
 let admin: APIRequestContext
 const created: string[] = []
 const photoFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../design/references/12.jpg')

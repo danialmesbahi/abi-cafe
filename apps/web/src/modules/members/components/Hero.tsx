@@ -84,10 +84,10 @@ function sentence(card: MemberCard): string {
   if (st.seat != null) return `صندلی ${toFaDigits(st.seat)} از ${toFaDigits(card.seats)} میز نهنگ مال توست`
   if (st.next && points?.done) {
     const left = card.path.steps.filter((x) => !x.done && !x.soon).length
-    return `امتیازت کافی است؛ ${toFaDigits(left)} کار تا ${RANKS[st.next.tier]!.name} مانده`
+    return `صدف‌هایت کافی است؛ ${toFaDigits(left)} کار تا ${RANKS[st.next.tier]!.name} مانده`
   }
-  if (st.next && points) return st.total ? `${fa(points.value)} از ${fa(points.target)} امتیاز تا ${RANKS[st.next.tier]!.name}` : 'هنوز امتیازی نگرفته‌ای'
-  return `${fa(st.held)} امتیاز داری؛ اول هر ماه ${fa(card.seats)} نفر نهنگ می‌شوند`
+  if (st.next && points) return st.total ? `${fa(points.value)} از ${fa(points.target)} صدف تا ${RANKS[st.next.tier]!.name}` : 'هنوز صدفی نگرفته‌ای'
+  return `${fa(st.held)} صدف داری؛ اول هر ماه ${fa(card.seats)} نفر نهنگ می‌شوند`
 }
 
 /** The card with the guest's face on it, where they stand, and the one thing to do at the till. */
@@ -116,7 +116,7 @@ export function Hero({ member, card, moment }: { member: MemberView; card: Membe
               <span dir="ltr">
                 +<Count value={moment.points} from={0} />
               </span>{' '}
-              امتیاز
+              صدف
             </b>
             <Track value={pointsShare(card)} from={moment.from} />
           </div>

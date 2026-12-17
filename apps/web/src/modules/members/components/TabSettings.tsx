@@ -269,7 +269,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
               <span>پیامک خبرهای آبی را می‌خواهم</span>
             </label>
             <p>
-              <Link href="/privacy" className="link-ink">
+              <Link href="/privacy#card" className="link-ink">
                 حریم خصوصی آبی
               </Link>
             </p>
@@ -309,7 +309,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
         <Section title="پاک کردن حساب">
           {tearing ? (
             <div className="notice notice--error" role="group" aria-label="پاک کردن حساب">
-              <p>کارت، شماره، عکس و امتیازهایت پاک می‌شود و برنمی‌گردد. صداهایت می‌مانند، بی‌نام.</p>
+              <p>کارت، شماره، عکس و صدف‌هایت پاک می‌شود و برنمی‌گردد. صداهایت می‌مانند، بی‌نام.</p>
               <div className={s.keys}>
                 <button type="button" className="btn btn--red" disabled={busy} onClick={() => void leave('tear')}>
                   پاکش کن
@@ -321,7 +321,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
             </div>
           ) : (
             <>
-              <p className={s.meta}>کارت و امتیازها برای همیشه پاک می‌شود.</p>
+              <p className={s.meta}>کارت و صدف‌ها برای همیشه پاک می‌شود.</p>
               <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setTearing(true)}>
                 پاک کردن حساب
               </button>

@@ -9,7 +9,7 @@ import { formatNumber } from '@/lib/persian'
 import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
 import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
-import { NAHANG, RANKS, blockingMissions, cleanMissions, cleanRules, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Keep, type Line, type MissionFacts, type MissionsByRank, type RankPath, type Standing } from './ranks'
+import { NAHANG, RANKS, blockingMissions, cleanGiven, hasAnyPerk, cleanMissions, cleanPerks, cleanRules, giftsWaiting, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Keep, type Line, type MissionFacts, type MissionsByRank, type PerksByRank, type RankGift, type RankPath, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -19,7 +19,7 @@ const SECRET = process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me-dev-only
 
 type Row = Record<string, unknown>
 type Drizzle = { execute: (q: unknown) => Promise<{ rows: Row[] }> }
-type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; day: string; createdAt: string; reverses?: unknown; reversedBy?: unknown }
+type LedgerDoc = { id: number; points: number; orderAmount?: number | null; reason: string; note?: string | null; day: string; createdAt: string; reverses?: unknown; reversedBy?: unknown }
 
 const isTaken = (e: unknown, field: string) => (e as { data?: { errors?: { path?: string }[] } })?.data?.errors?.some((x) => x.path === field) ?? false
 
@@ -121,6 +121,8 @@ export interface LedgerLine {
   points: number
   reason: string
   amount: number | null
+  /** a gift's or manual correction's line from the café */
+  note: string | null
   at: string
   /** the Tehran day it counts for */
   day: string
@@ -183,9 +185,11 @@ export interface MemberCard {
   seen: number
   /** the card's own code, ready before anything else is on the page */
   pass: Pass
+  /** what this rank gives, and the gifts waiting at the till */
+  perks: PerksView
 }
 
-type CardFields = { id: number; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null; avatar?: string | null; photo?: unknown }
+type CardFields = { id: number; rankGifts?: unknown; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null; avatar?: string | null; photo?: unknown }
 
 async function cardFields(memberId: number): Promise<CardFields> {
   const payload = await getPayloadClient()
@@ -197,7 +201,7 @@ async function cardFields(memberId: number): Promise<CardFields> {
   )) as unknown as CardFields
 }
 
-const lineView = (d: LedgerDoc): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, at: d.createdAt, day: d.day })
+const lineView = (d: LedgerDoc): LedgerLine => ({ id: d.id, points: d.points, reason: d.reason, amount: d.orderAmount ?? null, note: d.note || null, at: d.createdAt, day: d.day })
 
 /** One page of the ledger, newest first (a stamp undone and its undoing are left out). */
 export async function ledgerPage(memberId: number, page: number): Promise<{ lines: LedgerLine[]; more: boolean }> {
@@ -238,6 +242,41 @@ function monthsOf(live: LedgerDoc[]): MonthTotal[] {
 const VOICE_NOTE: Record<string, string> = { pending: 'منتظر شنیدن کافه', approved: 'روی نوارهای آبی', featured: 'برگزیده آبی', hidden: 'پنهان شده', rejected: 'منتشر نشد' }
 const REASON: Record<string, string> = { order: 'خرید', correction: 'اصلاح صندوق', gift: 'هدیه آبی' }
 
+/** Each rank's perks and gift, as the manager wrote them (empty until then). */
+export async function loadPerks(): Promise<PerksByRank> {
+  const payload = await getPayloadClient()
+  return cleanPerks(((await payload.findGlobal({ slug: 'card-rules', depth: 0, overrideAccess: true })) as { perks?: unknown }).perks)
+}
+
+/** The rank gifts this card was already handed. */
+export async function givenOf(memberId: number): Promise<RankGift[]> {
+  const payload = await getPayloadClient()
+  const doc = (await payload.findByID({ collection: 'members', id: memberId, depth: 0, overrideAccess: true })) as { rankGifts?: unknown }
+  return cleanGiven(doc.rankGifts)
+}
+
+/** What the card's rank gives, for the guest's own page and the till. */
+export interface PerksView {
+  /** the perks of the rank the card holds now */
+  now: string[]
+  /** gifts reached and not yet handed over: «ask at the till» */
+  waiting: { tier: number; rank: string; gift: string }[]
+  /** what the next rank would add, as a reason to climb */
+  next: { rank: string; gift: string; perks: string[] } | null
+  /** has the manager written any perk or gift at all? (until then the card says «به‌زودی») */
+  any: boolean
+}
+
+export function perksView(tier: number, perks: PerksByRank, given: readonly RankGift[]): PerksView {
+  const up = tier < NAHANG ? perks[tier + 1] : undefined
+  return {
+    now: perks[tier]?.perks ?? [],
+    waiting: giftsWaiting(tier, perks, given),
+    next: up && (up.gift || up.perks.length) ? { rank: RANKS[tier + 1]!.name, gift: up.gift, perks: up.perks } : null,
+    any: hasAnyPerk(perks),
+  }
+}
+
 /** What the manager has set for each rank (the defaults until then). */
 export async function loadMissions(): Promise<MissionsByRank> {
   const payload = await getPayloadClient()
@@ -264,19 +303,20 @@ export function stillBlocking(standing: Standing, gate: Gate): { rank: string; m
 const faceDay = (iso: string) => tehranDate(new Date(iso))
 
 function ladderOf(tier: number, rules: CardRules): RungView[] {
-  const lines = ['شروع هر کارت', `از ${formatNumber(rules.maddAt)} امتیاز`, `از ${formatNumber(rules.toofanAt)} امتیاز`, `از ${formatNumber(rules.omghAt)} امتیاز`, `${formatNumber(rules.nahangSeats)} صندلی، اول هر ماه`]
+  const lines = ['شروع هر کارت', `از ${formatNumber(rules.maddAt)} صدف`, `از ${formatNumber(rules.toofanAt)} صدف`, `از ${formatNumber(rules.omghAt)} صدف`, `${formatNumber(rules.nahangSeats)} صندلی، اول هر ماه`]
   return RANKS.map((r, i) => ({ name: r.name, art: r.art, line: lines[i]!, state: i < tier ? 'done' : i === tier ? 'now' : 'next' }))
 }
 
 export async function memberCard(memberId: number): Promise<MemberCard> {
   const payload = await getPayloadClient()
   const today = tehranDate()
-  const [fields, { standing, rules, docs, gate }, ledger, activity, asked] = await Promise.all([
+  const [fields, { standing, rules, docs, gate }, ledger, activity, asked, perks] = await Promise.all([
     cardFields(memberId),
     standingFor(memberId),
     ledgerPage(memberId, 1),
     activityOf(memberId),
     payload.count({ collection: 'member-print-requests', where: { and: [{ member: { equals: memberId } }, { status: { equals: 'open' } }] }, overrideAccess: true }),
+    loadPerks(),
   ])
   const live = docs.filter(isLive)
   const orders = linesOf(live.filter((d) => d.reason === 'order'))
@@ -285,7 +325,7 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
   const to = standing.seat != null || standing.tier >= NAHANG ? null : standing.tier + 1
   const path = pathOf(standing, rules, to, to ? (gate.missions[to] ?? []) : [], gate.facts, to !== null && gate.unlocked >= to)
   const timeline: TimelineItem[] = [
-    ...live.slice(0, 60).map((d): TimelineItem => ({ id: `s${d.id}`, kind: 'stamp', title: d.points > 0 ? `${formatNumber(d.points)} امتیاز گرفتی` : `${formatNumber(-d.points)} امتیاز کم شد`, note: `${REASON[d.reason] ?? ''}${d.orderAmount ? `، ${formatNumber(d.orderAmount)} تومان` : ''}`, day: d.day, at: d.createdAt })),
+    ...live.slice(0, 60).map((d): TimelineItem => ({ id: `s${d.id}`, kind: 'stamp', title: d.points > 0 ? `${formatNumber(d.points)} صدف گرفتی` : `${formatNumber(-d.points)} صدف کم شد`, note: `${REASON[d.reason] ?? ''}${d.orderAmount ? `، ${formatNumber(d.orderAmount)} تومان` : ''}${d.note ? `: «${d.note}»` : ''}`, day: d.day, at: d.createdAt })),
     ...activity.voices.map((v): TimelineItem => ({ id: `v${v.id}`, kind: 'voice', title: v.title || 'صدای بی‌عنوان', note: VOICE_NOTE[v.status] ?? '', day: faceDay(v.createdAt), at: v.createdAt })),
     ...activity.games.map((g): TimelineItem => { const at = g.activatedAt ?? g.createdAt; return { id: `g${g.id}`, kind: 'game', title: 'بازی‌های آبی', note: '', day: faceDay(at), at } }),
     ...rankEvents(linesOf(live), rules, today, gate.unlocked).map((e): TimelineItem => ({ id: `r${e.day}`, kind: 'rank', title: `کارتت ${RANKS[e.tier]!.name} شد`, note: e.tier > e.was ? 'یک پله بالا رفتی' : 'یک پله پایین آمد', day: e.day, at: `${e.day}T23:59:00Z` })),
@@ -311,6 +351,7 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     months: monthsOf(live),
     seen: fields.seenTier ?? 0,
     pass: await passOf(openCardCode(fields.codeSecret)!),
+    perks: perksView(standing.tier, perks, cleanGiven(fields.rankGifts)),
   }
 }
 

@@ -1,6 +1,7 @@
 import { APIError, type CollectionBeforeValidateHook, type CollectionAfterChangeHook, type CollectionConfig, type GlobalConfig } from 'payload'
 import { PHOTO_MIME_TYPES } from '@abi/contracts/constants'
 import { NAME_MAX } from '@abi/contracts/games'
+import { MANUAL_POINTS_MAX as MANUAL_MAX, POINTS_NOTE_MAX } from '@abi/contracts/members'
 import { cleanFa, formatNumber } from '@/lib/persian'
 import { allow } from '@/modules/identity/access'
 import { holds } from '@/modules/identity/keys'
@@ -72,6 +73,8 @@ export const Members: CollectionConfig = {
     // the card's permanent code (./cardCode.ts): found only by its HMAC and kept sealed, like the phone number. Only «امتیاز» can issue a new one.
     { name: 'codeKey', type: 'text', unique: true, index: true, admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
     { name: 'codeSecret', type: 'text', admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
+    // the rank gifts already handed over at the till (./ranks.ts → giftsWaiting); only «امتیاز» adds one
+    { name: 'rankGifts', type: 'json', admin: { hidden: true }, access: { read: () => false, create: () => false, update: ({ req }) => holds(req.user as never, 'points') } },
     // the highest rank whose missions are done (./ranks.ts); empty on a card from before missions existed
     { name: 'unlockedTier', type: 'number', admin: { hidden: true }, access: { read: () => false, create: () => false, update: () => false } },
     // unused: a printed card carries the card's own code (above)
@@ -139,24 +142,30 @@ const stampRules: CollectionBeforeValidateHook = async ({ operation, data, req }
   if (operation !== 'create' || !data) return data
   const user = req.user as Parameters<typeof holds>[0] & { id?: number }
   const today = tehranDate()
-  const out = { ...data, staff: user?.id ?? null, day: today, daySlot: null }
+  const out = { ...data, staff: user?.id ?? null, day: today, daySlot: null, note: null }
   const memberId = typeof data.member === 'object' ? data.member?.id : data.member
 
   if (data.reverses) {
     const was = await req.payload.findByID({ collection: 'member-points', id: data.reverses, depth: 0, overrideAccess: true, req })
-    if (was.reversedBy || was.reverses) throw new APIError('این امتیاز قبلاً برگشته.', 400)
-    if (was.day !== today && !holds(user, 'settings')) throw new APIError('فقط امتیازهای امروز برمی‌گردند.', 400)
+    if (was.reversedBy || was.reverses) throw new APIError('این خط قبلاً برگشته.', 400)
+    if (was.reason !== 'order' && !holds(user, 'settings')) throw new APIError('هدیه و اصلاح دستی را فقط کسی با کلید تنظیمات کافه برمی‌گرداند.', 403)
+    if (was.day !== today && !holds(user, 'settings')) throw new APIError('فقط مهرهای امروز برمی‌گردند.', 400)
     return { ...out, member: was.member, points: -was.points, orderAmount: was.orderAmount, reason: 'correction' }
   }
   if (data.reason !== 'order') {
     if (!holds(user, 'settings')) throw new APIError('هدیه و اصلاح دستی فقط با کلید تنظیمات کافه است.', 403)
-    if (!Number.isInteger(data.points) || !data.points) throw new APIError('امتیاز باید یک عدد صحیح باشد.', 400)
-    return out
+    if (data.reason !== 'gift' && data.reason !== 'correction') throw new APIError('دلیل این خط روشن نیست.', 400)
+    if (!Number.isInteger(data.points) || !data.points) throw new APIError('تعداد صدف باید یک عدد صحیح باشد.', 400)
+    if (Math.abs(data.points) > MANUAL_MAX) throw new APIError(`هر خط دستی حداکثر ${formatNumber(MANUAL_MAX)} صدف است.`, 400)
+    if (data.reason === 'gift' && data.points < 0) throw new APIError('هدیه کم نمی‌کند؛ برای کم کردن «اصلاح» را بزن.', 400)
+    const note = typeof data.note === 'string' ? cleanFa(data.note).trim().slice(0, POINTS_NOTE_MAX) : ''
+    if (!note) throw new APIError('یک خط بنویس که چرا؛ مهمان آن را در تاریخچه‌اش می‌بیند.', 400)
+    return { ...out, orderAmount: null, note }
   }
   const rules = cleanRules(await req.payload.findGlobal({ slug: 'card-rules', depth: 0, overrideAccess: true, req }))
   const amount = Number(data.orderAmount)
   const points = pointsFor(amount, rules)
-  if (!Number.isInteger(amount) || points < 1) throw new APIError(`این مبلغ به یک امتیاز نمی‌رسد (هر ${formatNumber(rules.tomansPerPoint)} تومان یک امتیاز).`, 400)
+  if (!Number.isInteger(amount) || points < 1) throw new APIError(`این مبلغ به یک صدف نمی‌رسد (هر ${formatNumber(rules.tomansPerPoint)} تومان یک صدف).`, 400)
   if (amount > ORDER_MAX) throw new APIError('این مبلغ زیادی بزرگ است. دوباره نگاه کن.', 400)
   const { docs } = await req.payload.find({
     collection: 'member-points',
@@ -188,14 +197,14 @@ const ORDER_MAX = 100_000_000
 
 export const MemberPoints: CollectionConfig = {
   slug: 'member-points',
-  labels: { singular: { fa: 'خط امتیاز', en: 'Points entry' }, plural: { fa: 'دفتر امتیاز', en: 'Points ledger' } },
+  labels: { singular: { fa: 'خط صدف', en: 'Points entry' }, plural: { fa: 'دفتر صدف', en: 'Points ledger' } },
   admin: { group, hidden: true, defaultColumns: ['member', 'points', 'orderAmount', 'reason', 'staff', 'createdAt'] },
   access: { read: allow('points'), create: allow('points'), update: () => false, delete: () => false },
   timestamps: true,
   hooks: { beforeValidate: [stampRules], afterChange: [markReversed] },
   fields: [
     { name: 'member', type: 'relationship', relationTo: 'members', required: true, index: true },
-    { name: 'points', type: 'number', required: true, label: { fa: 'امتیاز', en: 'Points' } },
+    { name: 'points', type: 'number', required: true, label: { fa: 'صدف', en: 'Points' } },
     { name: 'orderAmount', type: 'number', min: 0, label: { fa: 'مبلغ سفارش (تومان)', en: 'Order (toman)' } },
     {
       name: 'reason',
@@ -211,6 +220,8 @@ export const MemberPoints: CollectionConfig = {
       ],
     },
     { name: 'staff', type: 'relationship', relationTo: 'users', label: { fa: 'کارکن', en: 'Staff' } },
+    // why a gift or manual correction was given; the guest reads it in their history
+    { name: 'note', type: 'text', maxLength: POINTS_NOTE_MAX, label: { fa: 'نوشته برای مهمان', en: 'Note' } },
     { name: 'day', type: 'text', required: true, index: true, admin: { hidden: true } },
     // member|day|n: unique, so two tills can't both take the day's last stamp
     { name: 'daySlot', type: 'text', unique: true, admin: { hidden: true } },
@@ -236,9 +247,9 @@ export const CardRulesGlobal: GlobalConfig = {
   },
   fields: (
     [
-      ['tomansPerPoint', 'هر چند تومان یک امتیاز', 10_000],
+      ['tomansPerPoint', 'هر چند تومان یک صدف', 10_000],
       ['dailyStamps', 'سقف مهر هر کارت در روز', 3],
-      ['windowDays', 'بازه شمردن امتیاز (روز)', 90],
+      ['windowDays', 'بازه شمردن صدف (روز)', 90],
       ['maddAt', 'خط مد', 100],
       ['toofanAt', 'خط توفان', 300],
       ['omghAt', 'خط عمق', 800],
@@ -248,7 +259,9 @@ export const CardRulesGlobal: GlobalConfig = {
   )
     .map(([name, fa, defaultValue]): GlobalConfig['fields'][number] => ({ name, type: 'number', required: true, min: 1, defaultValue, label: { fa, en: name } }))
     // what a guest can do on the road to a rank, beside points (./ranks.ts); empty means the defaults
-    .concat({ name: 'missions', type: 'json', label: { fa: 'کارهای مسیر رتبه', en: 'Missions' }, admin: { hidden: true } }),
+    .concat({ name: 'missions', type: 'json', label: { fa: 'کارهای مسیر رتبه', en: 'Missions' }, admin: { hidden: true } })
+    // each rank's perks and its one-time gift (./ranks.ts → cleanPerks); empty until the manager writes them
+    .concat({ name: 'perks', type: 'json', label: { fa: 'مزیت‌ها و هدیه هر رتبه', en: 'Perks' }, admin: { hidden: true } }),
 }
 
 /** A guest asked for a printed card. Staff see it in «امتیاز» and mark it done; no date or price is promised. */

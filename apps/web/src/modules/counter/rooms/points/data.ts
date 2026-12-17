@@ -2,8 +2,8 @@ import 'server-only'
 import { getPayloadClient } from '@/lib/payload'
 import { tehranDate } from '@/lib/tehran'
 import { holds } from '@/modules/identity/keys'
-import { loadMissions, loadRules, passFor, type Pass } from '@/modules/members/card'
-import type { CardRules, MissionsByRank } from '@/modules/members/ranks'
+import { loadMissions, loadPerks, loadRules, passFor, type Pass } from '@/modules/members/card'
+import type { CardRules, MissionsByRank, PerksByRank } from '@/modules/members/ranks'
 import type { Staff } from '../../session'
 
 export interface Stamp {
@@ -16,14 +16,50 @@ export interface Stamp {
   undone: boolean
 }
 
+/** One gift or manual correction, in «هدیه و اصلاح دستی». */
+export interface ManualLine {
+  id: number
+  name: string
+  no: number | null
+  points: number
+  reason: 'gift' | 'correction'
+  note: string
+  by: string
+  at: string
+  undone: boolean
+}
+
 export interface PointsBoard {
   stamps: Stamp[]
   rules: CardRules
   missions: MissionsByRank
+  perks: PerksByRank
   /** guests waiting for a printed card */
   prints: { id: number; name: string; no: number | null; at: string; pass: Pass | null }[]
-  /** may this person change «قواعد کارت آبی»? */
+  /** may this person change «قواعد کارت آبی» and give gifts? */
   canRule: boolean
+  /** the latest gifts and manual corrections (only for «تنظیمات کافه») */
+  manual: ManualLine[]
+}
+
+type ManualDoc = { id: number; points: number; reason: string; note?: string | null; createdAt: string; reversedBy?: unknown; member?: { name?: string | null; memberNo?: number | null } | number | null; staff?: { name?: string | null } | number | null }
+
+async function manualLines(staff: Staff): Promise<ManualLine[]> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'member-points',
+    where: { and: [{ reason: { in: ['gift', 'correction'] } }, { reverses: { exists: false } }] },
+    sort: '-createdAt',
+    limit: 30,
+    depth: 1,
+    user: staff,
+    overrideAccess: false,
+  })
+  return (docs as unknown as ManualDoc[]).map((d) => {
+    const m = d.member && typeof d.member === 'object' ? d.member : null
+    const by = d.staff && typeof d.staff === 'object' ? (d.staff.name ?? '').trim().split(/\s+/)[0] || '' : ''
+    return { id: d.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, points: d.points, reason: d.reason === 'gift' ? 'gift' : 'correction', note: d.note ?? '', by, at: d.createdAt, undone: Boolean(d.reversedBy) }
+  })
 }
 
 type Doc = { id: number; points: number; orderAmount?: number | null; createdAt: string; reversedBy?: unknown; member?: { name?: string | null; memberNo?: number | null } | number | null }
@@ -31,7 +67,7 @@ type Doc = { id: number; points: number; orderAmount?: number | null; createdAt:
 /** Today's stamps, newest on top of the spike. A stamp undone stays on it, struck through. */
 export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
   const payload = await getPayloadClient()
-  const [{ docs }, rules, asked, missions] = await Promise.all([
+  const [{ docs }, rules, asked, missions, perks] = await Promise.all([
     payload.find({
       collection: 'member-points',
       where: { and: [{ day: { equals: tehranDate() } }, { reason: { equals: 'order' } }] },
@@ -44,6 +80,7 @@ export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
     loadRules(),
     payload.find({ collection: 'member-print-requests', where: { status: { equals: 'open' } }, sort: 'createdAt', limit: 200, depth: 1, user: staff, overrideAccess: false }),
     loadMissions(),
+    loadPerks(),
   ])
   const stamps = (docs as unknown as Doc[]).map((d) => {
     const m = d.member && typeof d.member === 'object' ? d.member : null
@@ -56,5 +93,6 @@ export async function getPointsBoard(staff: Staff): Promise<PointsBoard> {
       return { id: p.id, name: m?.name || 'بی‌نام', no: m?.memberNo ?? null, at: p.createdAt, pass: m ? await passFor(m.id) : null }
     }),
   )
-  return { stamps, rules, missions, prints, canRule: holds(staff, 'settings') }
+  const canRule = holds(staff, 'settings')
+  return { stamps, rules, missions, perks, prints, canRule, manual: canRule ? await manualLines(staff) : [] }
 }

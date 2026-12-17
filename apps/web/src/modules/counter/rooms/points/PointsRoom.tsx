@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { CardFront } from '@/modules/members/components/CardFront'
-import { RANKS, memberNoLabel, pointsFor, type CardRules, type Mission, type MissionsByRank } from '@/modules/members/ranks'
+import { PERKS_PER_RANK, PERK_LEN, RANKS, memberNoLabel, pointsFor, type CardRules, type Mission, type MissionsByRank, type PerksByRank } from '@/modules/members/ranks'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
-import { findCardAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
+import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
+import { ManualSheet } from './ManualSheet'
 import { Scanner } from './Scanner'
 import styles from './points.module.css'
 
@@ -38,6 +39,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
   const [scanning, setScanning] = useState(false)
   const [canScan, setCanScan] = useState(false)
   const [ruling, setRuling] = useState(false)
+  const [gifting, setGifting] = useState(false)
   const [renewing, setRenewing] = useState(false)
   const codeRef = useRef<HTMLInputElement>(null)
   const amountRef = useRef<HTMLInputElement>(null)
@@ -103,8 +105,19 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
     setStamps((s) => [line, ...s])
     setStruck(true)
     window.setTimeout(reset, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 900)
-    toast.say(`${faNum(r.points)} امتیاز برای ${card.name}${r.rose ? `؛ کارتش شد «${r.rose}»` : ''}`, () => void undo(r.id))
+    toast.say(`${faNum(r.points)} صدف برای ${card.name}${r.rose ? `؛ کارتش شد «${r.rose}»` : ''}`, () => void undo(r.id))
     start(() => router.refresh())
+  }
+
+  async function giveGift(tier: number) {
+    if (!card || busy) return
+    const gift = card.gifts.find((g) => g.tier === tier)
+    setBusy(true)
+    const r = await giveRankGiftAction(card.grant, tier)
+    setBusy(false)
+    if (!r.ok) return setError(r.error)
+    setCard({ ...card, gifts: card.gifts.filter((g) => g.tier !== tier) })
+    toast.say(`هدیه ${gift?.rank ?? ''} به ${card.name} داده شد.`)
   }
 
   async function undo(id: number) {
@@ -195,13 +208,38 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                   </div>
                 </div>
                 <p className={styles.meta}>قبل از مهر، اسم و چهره را با خود مهمان بسنج.</p>
-                <p className={styles.meta}>{faNum(card.held)} امتیاز در بازه</p>
+                <p className={styles.meta}>{faNum(card.held)} صدف در بازه</p>
                 {card.blocked && (
                   <div className={styles.blocked}>
                     <b>برای رسیدن به {card.blocked.rank} هنوز مانده:</b>
                     <ul>
                       {card.blocked.missions.map((m) => (
                         <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {card.gifts.length > 0 && (
+                  <div className={styles.gifts} role="group" aria-label="هدیه‌های منتظر">
+                    {card.gifts.map((g) => (
+                      <div key={g.tier} className={styles.giftTag}>
+                        <span>
+                          <small>{g.tier === 0 ? 'هدیه خوش‌آمد' : `هدیه رسیدن به ${g.rank}`}</small>
+                          <b>{g.gift}</b>
+                        </span>
+                        <button type="button" className={styles.giftKey} disabled={busy} onClick={() => void giveGift(g.tier)}>
+                          دادمش
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {card.perks.length > 0 && (
+                  <div className={styles.blocked}>
+                    <b>مزیت‌های {RANKS[card.tier]?.name}:</b>
+                    <ul>
+                      {card.perks.map((p) => (
+                        <li key={p}>{p}</li>
                       ))}
                     </ul>
                   </div>
@@ -235,7 +273,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               aria-describedby="points-earned points-error"
             />
             <p id="points-earned" className={styles.earned} aria-live="polite">
-              {full ? `سهم امروز این کارت پر است (${faNum(card.cap)} مهر).` : value ? (earned ? `${faNum(earned)} امتیاز` : `کمتر از ${faMoney(card.rate)} تومان امتیاز ندارد`) : `هر ${faMoney(card.rate)} تومان یک امتیاز`}
+              {full ? `سهم امروز این کارت پر است (${faNum(card.cap)} مهر).` : value ? (earned ? `${faNum(earned)} صدف` : `کمتر از ${faMoney(card.rate)} تومان صدف ندارد`) : `هر ${faMoney(card.rate)} تومان یک صدف`}
             </p>
             <p id="points-error" className={styles.error} role="alert">
               {error}
@@ -268,9 +306,14 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
           </form>
         )}
         {board.canRule && (
-          <button type="button" className={styles.rulesKey} onClick={() => setRuling(true)}>
-            قواعد کارت آبی
-          </button>
+          <div className={styles.ruleKeys}>
+            <button type="button" className={styles.rulesKey} onClick={() => setGifting(true)}>
+              هدیه و اصلاح دستی
+            </button>
+            <button type="button" className={styles.rulesKey} onClick={() => setRuling(true)}>
+              قواعد کارت آبی
+            </button>
+          </div>
         )}
       </section>
 
@@ -278,7 +321,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
         <header className={styles.sideHead}>
           <h2 id="spike-h">سیخ فیش امروز</h2>
           <p>
-            {faNum(live.length)} مهر • {faNum(given)} امتیاز
+            {faNum(live.length)} مهر • {faNum(given)} صدف
           </p>
         </header>
         {stamps.length ? (
@@ -353,25 +396,29 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
           }}
         />
       )}
-      {board.canRule && <RulesSheet open={ruling} rules={board.rules} missions={board.missions} onClose={() => setRuling(false)} onSaved={() => (toast.say('قواعد ذخیره شد.'), start(() => router.refresh()))} />}
+      {board.canRule && <RulesSheet open={ruling} rules={board.rules} missions={board.missions} perks={board.perks} onClose={() => setRuling(false)} onSaved={() => (toast.say('قواعد ذخیره شد.'), start(() => router.refresh()))} />}
+      {board.canRule && <ManualSheet open={gifting} onClose={() => setGifting(false)} initial={card} onCard={(c) => setCard((now) => (now && now.grant === c.grant ? c : now))} lines={board.manual} onDone={() => start(() => router.refresh())} say={toast.say} fail={toast.fail} />}
       {toast.view}
     </div>
   )
 }
 
 const RULE_ROWS: { k: keyof CardRules; label: string; hint: string }[] = [
-  { k: 'tomansPerPoint', label: 'هر چند تومان یک امتیاز', hint: 'باقی‌مانده مبلغ حساب نمی‌شود.' },
+  { k: 'tomansPerPoint', label: 'هر چند تومان یک صدف', hint: 'باقی‌مانده مبلغ حساب نمی‌شود.' },
   { k: 'dailyStamps', label: 'سقف مهر هر کارت در روز', hint: 'برگشت‌خورده‌ها جزو سقف نیستند.' },
-  { k: 'windowDays', label: 'بازه شمردن امتیاز (روز)', hint: 'رتبه با امتیاز همین چند روز آخر سنجیده می‌شود.' },
-  { k: 'maddAt', label: 'خط مد', hint: 'امتیاز لازم در بازه' },
-  { k: 'toofanAt', label: 'خط توفان', hint: 'امتیاز لازم در بازه' },
-  { k: 'omghAt', label: 'خط عمق', hint: 'امتیاز لازم در بازه؛ نهنگ‌ها هم از بالای همین خط انتخاب می‌شوند.' },
+  { k: 'windowDays', label: 'بازه شمردن صدف (روز)', hint: 'رتبه با صدف همین چند روز آخر سنجیده می‌شود.' },
+  { k: 'maddAt', label: 'خط مد', hint: 'صدف لازم در بازه' },
+  { k: 'toofanAt', label: 'خط توفان', hint: 'صدف لازم در بازه' },
+  { k: 'omghAt', label: 'خط عمق', hint: 'صدف لازم در بازه؛ نهنگ‌ها هم از بالای همین خط انتخاب می‌شوند.' },
   { k: 'nahangSeats', label: 'صندلی‌های نهنگ', hint: 'اول هر ماه، از روی ماه تمام‌شده' },
   { k: 'absenceDays', label: 'غیبت پیش از افت رتبه (روز)', hint: 'هر ماه حداکثر یک پله پایین می‌آید.' },
 ]
 
-function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean; rules: CardRules; missions: MissionsByRank; onClose: () => void; onSaved: () => void }) {
+function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: boolean; rules: CardRules; missions: MissionsByRank; perks: PerksByRank; onClose: () => void; onSaved: () => void }) {
   const [tasks, setTasks] = useState(missions)
+  const [gives, setGives] = useState<PerksByRank>(() => Object.fromEntries(RANKS.map((_, t) => [t, { gift: perks[t]?.gift ?? '', perks: Array.from({ length: PERKS_PER_RANK }, (_, i) => perks[t]?.perks[i] ?? '') }])))
+  const [perkRank, setPerkRank] = useState(0)
+  const setGive = (change: Partial<PerksByRank[number]>) => setGives((all) => ({ ...all, [perkRank]: { ...all[perkRank]!, ...change } }))
   const [forRank, setForRank] = useState(1)
   const setTask = (kind: Mission['kind'], change: Partial<Mission>) => setTasks((all) => ({ ...all, [forRank]: all[forRank]!.map((m) => (m.kind === kind ? { ...m, ...change } : m)) }))
   const [form, setForm] = useState<Record<string, string>>(() => Object.fromEntries(RULE_ROWS.map((r) => [r.k, String(rules[r.k])])))
@@ -381,7 +428,7 @@ function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const r = await saveRulesAction(form, tasks)
+    const r = await saveRulesAction(form, tasks, gives)
     setBusy(false)
     if (!r.ok) return setError(r.error)
     onClose()
@@ -403,7 +450,7 @@ function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean
           </div>
         ))}
         <h3 className={styles.rulesHead}>کارهای لازم برای هر رتبه</h3>
-        <p className={kit.hint}>مهمان وقتی بالا می‌رود که هم امتیازش برسد و هم کارهای روشنِ آن رتبه تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</p>
+        <p className={kit.hint}>مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن رتبه تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</p>
         <div className={styles.rankKeys} role="group" aria-label="رتبه">
           {[1, 2, 3, 4].map((t) => (
             <button key={t} type="button" className={styles.otherKey} aria-pressed={forRank === t} onClick={() => setForRank(t)}>
@@ -440,6 +487,32 @@ function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean
             </div>
           </fieldset>
         ))}
+        <h3 className={styles.rulesHead}>مزیت‌ها و هدیه هر رتبه</h3>
+        <p className={kit.hint}>هدیه رسیدن یک بار سر صندوق داده می‌شود، اولین باری که کارت به آن رتبه برسد؛ هدیه موج یعنی خوش‌آمد هر کارت تازه. مزیت‌ها تا وقتی کارت در آن رتبه است می‌مانند. صندوق هر دو را کنار اسم مهمان می‌بیند و مهمان در کارتش. خالی بماند، چیزی نشان داده نمی‌شود.</p>
+        <div className={styles.rankKeys} role="group" aria-label="رتبه مزیت‌ها">
+          {RANKS.map((r, t) => (
+            <button key={r.slug} type="button" className={styles.otherKey} aria-pressed={perkRank === t} onClick={() => setPerkRank(t)}>
+              {r.name}
+            </button>
+          ))}
+        </div>
+        <fieldset className={styles.mission}>
+          <legend className="sr-only">مزیت‌های {RANKS[perkRank]!.name}</legend>
+          <div className={kit.field}>
+            <label className={kit.label} htmlFor="perk-gift">
+              {perkRank === 0 ? 'هدیه خوش‌آمد' : `هدیه رسیدن به ${RANKS[perkRank]!.name}`}
+            </label>
+            <input id="perk-gift" className={kit.input} maxLength={PERK_LEN} value={gives[perkRank]!.gift} onChange={(e) => setGive({ gift: e.target.value })} />
+          </div>
+          {gives[perkRank]!.perks.map((p, i) => (
+            <div className={kit.field} key={i}>
+              <label className={kit.label} htmlFor={`perk-${i}`}>
+                مزیت {toFaDigits(i + 1)}
+              </label>
+              <input id={`perk-${i}`} className={kit.input} maxLength={PERK_LEN} value={p} onChange={(e) => setGive({ perks: gives[perkRank]!.perks.map((x, j) => (j === i ? e.target.value : x)) })} />
+            </div>
+          ))}
+        </fieldset>
         <p className={styles.error} role="alert">
           {error}
         </p>

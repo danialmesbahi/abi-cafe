@@ -1134,6 +1134,15 @@ export interface Member {
   memberNo?: number | null;
   codeKey?: string | null;
   codeSecret?: string | null;
+  rankGifts?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   unlockedTier?: number | null;
   printedCode?: string | null;
   updatedAt: string;
@@ -1227,6 +1236,7 @@ export interface MemberPoint {
   orderAmount?: number | null;
   reason: 'order' | 'correction' | 'gift';
   staff?: (number | null) | User;
+  note?: string | null;
   day: string;
   daySlot?: string | null;
   reverses?: (number | null) | MemberPoint;
@@ -2351,6 +2361,7 @@ export interface MembersSelect<T extends boolean = true> {
   memberNo?: T;
   codeKey?: T;
   codeSecret?: T;
+  rankGifts?: T;
   unlockedTier?: T;
   printedCode?: T;
   updatedAt?: T;
@@ -2423,6 +2434,7 @@ export interface MemberPointsSelect<T extends boolean = true> {
   orderAmount?: T;
   reason?: T;
   staff?: T;
+  note?: T;
   day?: T;
   daySlot?: T;
   reverses?: T;
@@ -2723,6 +2735,15 @@ export interface CardRule {
     | number
     | boolean
     | null;
+  perks?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2839,6 +2860,7 @@ export interface CardRulesSelect<T extends boolean = true> {
   nahangSeats?: T;
   absenceDays?: T;
   missions?: T;
+  perks?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

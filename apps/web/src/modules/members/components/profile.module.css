@@ -273,6 +273,11 @@
   color: var(--fg-muted);
   font-size: var(--step--1);
 }
+/* a gift's or correction's line from the café, in its own words */
+.lineNote {
+  overflow-wrap: anywhere;
+  font-size: var(--step--1);
+}
 .empty {
   margin: 0;
   color: var(--fg-muted);
@@ -917,4 +922,35 @@ button.aboutTile:focus-visible {
 }
 .aboutRow small {
   line-height: 1.7;
+}
+
+/* «کیف مزیت‌ها»: a gift waiting at the till is a paper tag; perks are plain rows */
+.giftTags {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.giftTags li {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s1);
+  border-radius: 12px;
+  border-inline-start: 4px solid var(--saffron);
+  background: var(--tint-2);
+}
+.giftTags b {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.perkHead {
+  margin: var(--s1) 0 0;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.perkNext b {
+  font-weight: 600;
 }

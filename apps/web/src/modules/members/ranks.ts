@@ -57,7 +57,7 @@ export function cleanRules(raw: Partial<Record<keyof CardRules, unknown>> | null
 /** Why these numbers can't stand together, in the manager's words (null when they can). */
 export function rulesProblem(r: CardRules): string | null {
   if (!(r.maddAt < r.toofanAt && r.toofanAt < r.omghAt)) return 'خط هر رتبه باید از رتبه پیش از خودش بالاتر باشد.'
-  if (r.windowDays < r.absenceDays) return 'بازه امتیاز نباید از مهلت غیبت کوتاه‌تر باشد.'
+  if (r.windowDays < r.absenceDays) return 'بازه شمردن صدف نباید از مهلت غیبت کوتاه‌تر باشد.'
   return null
 }
 
@@ -385,3 +385,62 @@ export function visitsOf(orders: readonly Line[], today: string): { month: numbe
 
 /** «۷» → «عضو ۰۰۷» (Latin digits; callers turn them Persian). */
 export const memberNoLabel = (no: number) => String(no).padStart(3, '0')
+
+/**
+ * What each rank gives (the manager's choice, 2026-12-16): standing perks while the card holds the
+ * rank, and one gift the first time it gets there, handed over at the till. Every word comes from
+ * «قواعد کارت آبی»; nothing is written here, so an empty rank simply shows nothing. Rank 0 (موج)
+ * is every new card: its gift is a welcome.
+ */
+export interface RankPerks {
+  /** one-time, at the till, the first time the card reaches this rank */
+  gift: string
+  /** for as long as the card holds this rank */
+  perks: string[]
+}
+export type PerksByRank = Record<number, RankPerks>
+export const PERKS_PER_RANK = 4
+export const PERK_LEN = 60
+
+const perkText = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, PERK_LEN) : '')
+
+/** Whatever is stored, as each rank's gift and up to four perks (empty where nothing is written). */
+export function cleanPerks(raw: unknown): PerksByRank {
+  const stored = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, Partial<RankPerks>>) : {}
+  const out: PerksByRank = {}
+  RANKS.forEach((_, tier) => {
+    const r = stored[tier] ?? {}
+    out[tier] = { gift: perkText(r.gift), perks: (Array.isArray(r.perks) ? r.perks : []).map(perkText).filter(Boolean).slice(0, PERKS_PER_RANK) }
+  })
+  return out
+}
+
+export const hasAnyPerk = (p: PerksByRank) => Object.values(p).some((r) => r.gift || r.perks.length)
+
+/** One rank's gift, handed over (kept on the card, so it is given once however often the card climbs back). */
+export interface RankGift {
+  tier: number
+  /** ISO time it was handed over */
+  at: string
+  /** staff id */
+  by: number | null
+}
+
+export function cleanGiven(raw: unknown): RankGift[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((g) => {
+    const tier = Number((g as RankGift)?.tier)
+    return Number.isInteger(tier) && tier >= 0 && tier < RANKS.length ? [{ tier, at: String((g as RankGift).at ?? ''), by: Number((g as RankGift).by) || null }] : []
+  })
+}
+
+/** The gifts waiting at the till: every rank reached so far whose gift is written and not yet handed over. */
+export function giftsWaiting(tier: number, perks: PerksByRank, given: readonly RankGift[]): { tier: number; rank: string; gift: string }[] {
+  const done = new Set(given.map((g) => g.tier))
+  const out: { tier: number; rank: string; gift: string }[] = []
+  for (let t = 0; t <= Math.min(tier, NAHANG); t++) {
+    const gift = perks[t]?.gift
+    if (gift && !done.has(t)) out.push({ tier: t, rank: RANKS[t]!.name, gift })
+  }
+  return out
+}

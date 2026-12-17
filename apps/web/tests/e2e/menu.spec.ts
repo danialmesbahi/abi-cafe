@@ -317,6 +317,8 @@ test.describe('flavour map (ask the barista)', () => {
     // a drink opens over it, and back comes back to it; the phone's back then closes it, the menu kept
     await map.getByRole('button', { name: 'دیدن «آیس آمریکانو»' }).click()
     await expect(page.getByRole('dialog', { name: 'آیس آمریکانو' })).toBeVisible()
+    // the drink is a step of its own in history only once it is in the address (WebKit can paint first)
+    await expect(page).toHaveURL(/[?&]item=iced-americano/)
     await page.goBack()
     await expect(map).toBeVisible()
     await page.goBack()

@@ -1036,6 +1036,11 @@ img[data-tide] {
 :root[data-mode='dark'] .toggle[aria-checked='true'] {
   color: var(--abi-950);
 }
+:root[data-mode='dark'] .notice--error {
+  border-color: rgb(216 65 47 / 0.55);
+  background: color-mix(in oklab, var(--red) 18%, var(--abi-950));
+  color: var(--cream);
+}
 :root[data-mode='dark'] {
   --skel-light: rgb(255 255 255 / 0.12);
 }

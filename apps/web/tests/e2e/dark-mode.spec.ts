@@ -18,8 +18,15 @@ test.describe('device in dark mode', () => {
   test('the harbour keeps the hour of day, and its painted sign its own ink', async ({ page }) => {
     await page.goto('/?sky=day', { waitUntil: 'load' })
     await expect(page.locator('section[data-daypart]')).toHaveAttribute('data-daypart', 'day')
-    const sign = page.locator('section[data-daypart] span', { hasText: 'کافه آبی' }).first()
+    const sign = page.locator('section[data-daypart] span', { hasText: /^کافه آبی$/ }).first()
     expect(await sign.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(43, 86, 144)')
+  })
+
+  test('a cassette is an object: its paper label keeps its navy ink at night', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' })
+    const label = page.locator('[class*="__labelText"]').first()
+    await label.scrollIntoViewIfNeeded()
+    expect(await label.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(27, 37, 99)')
   })
 
   test('a guest who chose light keeps light', async ({ page }) => {
@@ -28,7 +35,7 @@ test.describe('device in dark mode', () => {
     expect(await mode(page)).toBe('light')
   })
 
-  for (const path of ['/', '/menu', '/voices', '/menu/karak']) {
+  for (const path of ['/', '/menu', '/voices', '/voices/record', '/games', '/me', '/menu/karak', '/no-such-page']) {
     test(`no serious contrast or a11y problems on ${path}`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'load' })
       await page.waitForTimeout(900)

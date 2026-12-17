@@ -89,8 +89,8 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
 
 /**
  * One JSON-LD document per script: several entities go into one `@graph` under one `@context`.
- * A bare top-level array is valid JSON-LD, but readers that expect an object (Safari's own page
- * reader among them) read `doc['@context']` off the array and throw on every page.
+ * A bare top-level array is valid JSON-LD, but readers that expect an object (a script injected
+ * into Safari did) read `doc['@context']` off the array and throw on every page.
  */
 export function ldDocument(data: unknown): unknown {
   if (!Array.isArray(data)) return data

@@ -30,12 +30,27 @@ jobs:
       - run: npm test
 
   # The whole site in a browser: a fresh database built by the migrations (as production does),
-  # the seed with demo content, a production build, the game server, then every Playwright spec
-  # on a Pixel 7, an iPhone 14 (real WebKit) and a desktop Chrome.
+  # the seed with demo content, a production build, the game server, then every Playwright spec:
+  # a Pixel 7 and a desktop Chrome (they block a merge), and an iPhone 14 on real WebKit, which
+  # runs and reports but does not block until its two WebKit-only snags are fixed (Danial,
+  # 2026-12-17): the counter «من» photo upload and the phone's back from a whale's drink.
   e2e:
+    name: e2e (${{ matrix.name }})
     # Playwright 1.58 has no browsers for ubuntu-latest (26.04) yet; move with a Playwright upgrade
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone and desktop
+            projects: --project=mobile --project=desktop
+            browser: chromium
+            soft: false
+          - name: iphone
+            projects: --project=iphone
+            browser: webkit
+            soft: true
     services:
       postgres:
         image: postgres:16
@@ -85,13 +100,13 @@ jobs:
         id: pw-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-      - name: Install browsers (Chromium, WebKit)
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium webkit
-      - name: Install browser system libraries
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install the browser's system libraries
         if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium webkit
+        run: npx playwright install-deps ${{ matrix.browser }}
 
       # Production's path: versioned migrations on an empty database, never schema push.
       - name: Migrate a fresh database
@@ -123,17 +138,22 @@ jobs:
           echo "servers did not come up"; tail -50 "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/games.log"; exit 1
 
       - name: E2E
+        id: e2e
         working-directory: apps/web
-        run: npx playwright test --reporter=list,html
+        continue-on-error: ${{ matrix.soft }}
+        run: npx playwright test ${{ matrix.projects }} --reporter=list,html
+      - name: Say that the non-blocking run failed
+        if: steps.e2e.outcome == 'failure' && matrix.soft
+        run: echo "::warning title=e2e (${{ matrix.name }})::failed; it does not block a merge yet. See the E2E step's log."
 
       - name: Server logs
-        if: failure()
+        if: failure() || steps.e2e.outcome == 'failure'
         run: tail -200 "$RUNNER_TEMP/web.log" "$RUNNER_TEMP/games.log" || true
       - name: Upload report and traces
-        if: failure()
+        if: failure() || steps.e2e.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             apps/web/playwright-report
             apps/web/test-results

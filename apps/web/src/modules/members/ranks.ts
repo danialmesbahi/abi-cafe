@@ -7,7 +7,8 @@ import { addMonths, daysBetween, fromJalali, toJalali } from '@/lib/jalali'
  *
  *  - up: the moment the points of the last `windowDays` reach a rank's line;
  *  - down: on the 1st of a Jalali month, by one step at most, only for a card not stamped for
- *    `absenceDays` whose points in the window are under its own rank's line;
+ *    `absenceDays` whose points in the window are under its own rank's keep line (`keepPercent`
+ *    of the line it entered by: 100 means the same line);
  *  - نهنگ: the first `nahangSeats` cards by points in the window, at or over the line of عمق.
  *    The seats are dealt on the 1st of each month, from the month that just closed.
  */
@@ -30,6 +31,8 @@ export interface CardRules {
   omghAt: number
   nahangSeats: number
   absenceDays: number
+  /** the line that keeps a rank, as a percent of the line that opens it (100 = the same line) */
+  keepPercent: number
 }
 
 /** Proposals only, until the manager writes the real ones in the counter. */
@@ -42,6 +45,7 @@ export const DEFAULT_RULES: CardRules = {
   omghAt: 800,
   nahangSeats: 40,
   absenceDays: 30,
+  keepPercent: 100,
 }
 
 /** Whatever is stored, as whole positive numbers (anything missing or broken falls back to its default). */
@@ -56,8 +60,9 @@ export function cleanRules(raw: Partial<Record<keyof CardRules, unknown>> | null
 
 /** Why these numbers can't stand together, in the manager's words (null when they can). */
 export function rulesProblem(r: CardRules): string | null {
-  if (!(r.maddAt < r.toofanAt && r.toofanAt < r.omghAt)) return 'خط هر رتبه باید از رتبه پیش از خودش بالاتر باشد.'
-  if (r.windowDays < r.absenceDays) return 'بازه امتیاز نباید از مهلت غیبت کوتاه‌تر باشد.'
+  if (!(r.maddAt < r.toofanAt && r.toofanAt < r.omghAt)) return 'خط هر لیگ باید از لیگ پیش از خودش بالاتر باشد.'
+  if (r.windowDays < r.absenceDays) return 'بازه شمردن صدف نباید از مهلت غیبت کوتاه‌تر باشد.'
+  if (r.keepPercent > 100) return 'خط ماندن نمی‌تواند از خط ورود بالاتر باشد (حداکثر ۱۰۰ درصد).'
   return null
 }
 
@@ -71,7 +76,11 @@ export interface Line {
   points: number
 }
 
-export const lineOf = (r: CardRules, tier: number) => [0, r.maddAt, r.toofanAt, r.omghAt][tier] ?? 0
+export const lineOf = (r: Pick<CardRules, 'maddAt' | 'toofanAt' | 'omghAt'>, tier: number) => [0, r.maddAt, r.toofanAt, r.omghAt][tier] ?? 0
+
+/** The points in the window that keep a rank once it is reached (never above the line that opened it). */
+export const keepLineOf = (r: Pick<CardRules, 'maddAt' | 'toofanAt' | 'omghAt' | 'keepPercent'>, tier: number) =>
+  Math.ceil((lineOf(r, tier) * Math.min(100, r.keepPercent)) / 100)
 
 export function addDays(day: string, n: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
@@ -100,7 +109,7 @@ function fallsOn(lines: readonly Line[], rules: CardRules, tier: number, first: 
   if (tier <= 0) return false
   const last = lastVisitBefore(lines, first)
   if (!last || daysBetween(last, first) < rules.absenceDays) return false
-  return pointsInWindow(lines, rules, addDays(first, -1)) < lineOf(rules, tier)
+  return pointsInWindow(lines, rules, addDays(first, -1)) < keepLineOf(rules, tier)
 }
 
 /** The rank the ledger has earned by `today`, نهنگ aside (موج … عمق, as 0 … 3). */
@@ -219,7 +228,7 @@ export function keepOf(all: readonly Line[], rules: CardRules, standing: Pick<St
   const lines = all.filter((l) => l.day <= today)
   if (fallsOn(lines, rules, standing.tier, first)) return { kind: 'come', by: lastDay }
   const atClose = pointsInWindow(lines, rules, lastDay)
-  const line = lineOf(rules, standing.tier)
+  const line = keepLineOf(rules, standing.tier)
   return atClose >= line ? { kind: 'safe', over: atClose - line } : { kind: 'seen', until: lastDay }
 }
 
@@ -273,6 +282,8 @@ export function cleanMissions(raw: unknown): MissionsByRank {
 }
 
 const counted = (m: Mission) => m.on && MEASURED.includes(m.kind)
+/** Does any league ask for more than points? */
+export const anyMission = (all: MissionsByRank) => Object.values(all).some((list) => list.some(counted))
 /** The missions that still stand between a card and this rank. «به‌زودی» never does. */
 export const blockingMissions = (list: readonly Mission[] | undefined, facts: MissionFacts) => (list ?? []).filter((m) => counted(m) && facts[m.kind as keyof MissionFacts] < m.target)
 
@@ -385,3 +396,62 @@ export function visitsOf(orders: readonly Line[], today: string): { month: numbe
 
 /** «۷» → «عضو ۰۰۷» (Latin digits; callers turn them Persian). */
 export const memberNoLabel = (no: number) => String(no).padStart(3, '0')
+
+/**
+ * What each rank gives (the manager's choice, 2026-12-16): standing perks while the card holds the
+ * rank, and one gift the first time it gets there, handed over at the till. Every word comes from
+ * «قواعد کارت آبی»; nothing is written here, so an empty rank simply shows nothing. Rank 0 (موج)
+ * is every new card: its gift is a welcome.
+ */
+export interface RankPerks {
+  /** one-time, at the till, the first time the card reaches this rank */
+  gift: string
+  /** for as long as the card holds this rank */
+  perks: string[]
+}
+export type PerksByRank = Record<number, RankPerks>
+export const PERKS_PER_RANK = 4
+export const PERK_LEN = 60
+
+const perkText = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, PERK_LEN) : '')
+
+/** Whatever is stored, as each rank's gift and up to four perks (empty where nothing is written). */
+export function cleanPerks(raw: unknown): PerksByRank {
+  const stored = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, Partial<RankPerks>>) : {}
+  const out: PerksByRank = {}
+  RANKS.forEach((_, tier) => {
+    const r = stored[tier] ?? {}
+    out[tier] = { gift: perkText(r.gift), perks: (Array.isArray(r.perks) ? r.perks : []).map(perkText).filter(Boolean).slice(0, PERKS_PER_RANK) }
+  })
+  return out
+}
+
+export const hasAnyPerk = (p: PerksByRank) => Object.values(p).some((r) => r.gift || r.perks.length)
+
+/** One rank's gift, handed over (kept on the card, so it is given once however often the card climbs back). */
+export interface RankGift {
+  tier: number
+  /** ISO time it was handed over */
+  at: string
+  /** staff id */
+  by: number | null
+}
+
+export function cleanGiven(raw: unknown): RankGift[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((g) => {
+    const tier = Number((g as RankGift)?.tier)
+    return Number.isInteger(tier) && tier >= 0 && tier < RANKS.length ? [{ tier, at: String((g as RankGift).at ?? ''), by: Number((g as RankGift).by) || null }] : []
+  })
+}
+
+/** The gifts waiting at the till: every rank reached so far whose gift is written and not yet handed over. */
+export function giftsWaiting(tier: number, perks: PerksByRank, given: readonly RankGift[]): { tier: number; rank: string; gift: string }[] {
+  const done = new Set(given.map((g) => g.tier))
+  const out: { tier: number; rank: string; gift: string }[] = []
+  for (let t = 0; t <= Math.min(tier, NAHANG); t++) {
+    const gift = perks[t]?.gift
+    if (gift && !done.has(t)) out.push({ tier: t, rank: RANKS[t]!.name, gift })
+  }
+  return out
+}

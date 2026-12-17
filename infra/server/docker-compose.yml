@@ -89,6 +89,12 @@ services:
       # Homepage Instagram posts (docs/demo-server-fa.md → «اینستاگرام از راه پل»)
       INSTAGRAM_READER: ${INSTAGRAM_READER:-}
       INSTAGRAM_PROXY: ${INSTAGRAM_PROXY:-}
+      # «کارت آبی»: closed unless all of these are set (env.example)
+      MEMBERS_ENABLED: ${MEMBERS_ENABLED:-}
+      SMS_PROVIDER: ${SMS_PROVIDER:-}
+      SMSIR_API_KEY: ${SMSIR_API_KEY:-}
+      SMSIR_TEMPLATE_ID: ${SMSIR_TEMPLATE_ID:-}
+      SMSIR_CODE_PARAM: ${SMSIR_CODE_PARAM:-}
     volumes:
       - webcache:/app/apps/web/.next/cache
     depends_on:

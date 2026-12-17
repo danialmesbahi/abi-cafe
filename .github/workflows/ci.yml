@@ -33,7 +33,8 @@ jobs:
   # the seed with demo content, a production build, the game server, then every Playwright spec
   # on a Pixel 7, an iPhone 14 (real WebKit) and a desktop Chrome.
   e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 has no browsers for ubuntu-latest (26.04) yet; move with a Playwright upgrade
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     services:
       postgres:

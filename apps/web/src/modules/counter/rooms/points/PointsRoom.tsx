@@ -3,9 +3,10 @@
 import { CARD_CODE_LENGTH, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { clubRules } from '@/modules/members/club'
 import { CardFront } from '@/modules/members/components/CardFront'
-import { PERKS_PER_RANK, PERK_LEN, RANKS, memberNoLabel, pointsFor, type CardRules, type Mission, type MissionsByRank, type PerksByRank } from '@/modules/members/ranks'
+import { PERKS_PER_RANK, PERK_LEN, RANKS, anyMission, cleanRules, memberNoLabel, pointsFor, type CardRules, type Mission, type MissionsByRank, type PerksByRank } from '@/modules/members/ranks'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
@@ -406,12 +407,13 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
 const RULE_ROWS: { k: keyof CardRules; label: string; hint: string }[] = [
   { k: 'tomansPerPoint', label: 'هر چند تومان یک صدف', hint: 'باقی‌مانده مبلغ حساب نمی‌شود.' },
   { k: 'dailyStamps', label: 'سقف مهر هر کارت در روز', hint: 'برگشت‌خورده‌ها جزو سقف نیستند.' },
-  { k: 'windowDays', label: 'بازه شمردن صدف (روز)', hint: 'رتبه با صدف همین چند روز آخر سنجیده می‌شود.' },
-  { k: 'maddAt', label: 'خط مد', hint: 'صدف لازم در بازه' },
-  { k: 'toofanAt', label: 'خط توفان', hint: 'صدف لازم در بازه' },
-  { k: 'omghAt', label: 'خط عمق', hint: 'صدف لازم در بازه؛ نهنگ‌ها هم از بالای همین خط انتخاب می‌شوند.' },
+  { k: 'windowDays', label: 'بازه شمردن صدف (روز)', hint: 'لیگ با صدف همین چند روز آخر سنجیده می‌شود.' },
+  { k: 'maddAt', label: 'خط لیگ مد', hint: 'صدف لازم در بازه برای ورود' },
+  { k: 'toofanAt', label: 'خط لیگ توفان', hint: 'صدف لازم در بازه برای ورود' },
+  { k: 'omghAt', label: 'خط لیگ عمق', hint: 'صدف لازم در بازه برای ورود؛ نهنگ‌ها هم از بالای همین خط انتخاب می‌شوند.' },
   { k: 'nahangSeats', label: 'صندلی‌های نهنگ', hint: 'اول هر ماه، از روی ماه تمام‌شده' },
-  { k: 'absenceDays', label: 'غیبت پیش از افت رتبه (روز)', hint: 'هر ماه حداکثر یک پله پایین می‌آید.' },
+  { k: 'absenceDays', label: 'غیبت پیش از افت لیگ (روز)', hint: 'اول هر ماه، کارتی که این‌قدر نیامده و زیر خط ماندن است، یک لیگ پایین می‌رود.' },
+  { k: 'keepPercent', label: 'خط ماندن (درصد خط ورود)', hint: 'برای ماندن در هر لیگ، صدف بازه باید دست‌کم این درصد از خط ورودش باشد. ۱۰۰ یعنی همان خط.' },
 ]
 
 function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: boolean; rules: CardRules; missions: MissionsByRank; perks: PerksByRank; onClose: () => void; onSaved: () => void }) {
@@ -449,9 +451,21 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
             </span>
           </div>
         ))}
-        <h3 className={styles.rulesHead}>کارهای لازم برای هر رتبه</h3>
-        <p className={kit.hint}>مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن رتبه تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</p>
-        <div className={styles.rankKeys} role="group" aria-label="رتبه">
+        <section className={styles.rulesPreview} aria-label="مهمان این را می‌خواند">
+          <h3 className={styles.rulesHead}>مهمان این را می‌خواند</h3>
+          <p className={kit.hint}>همین جمله‌ها با همین عددها زیر جدول لیگ‌ها در کارت مهمان و صفحه ورود کارت می‌آیند.</p>
+          <dl>
+            {clubRules(cleanRules(Object.fromEntries(RULE_ROWS.map((r) => [r.k, Number(toLatinDigits(form[r.k] ?? '').replace(/[^\d]/g, ''))]))), anyMission(tasks)).map((r) => (
+              <div key={r.key}>
+                <dt>{r.title}</dt>
+                <dd>{r.line}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <h3 className={styles.rulesHead}>کارهای لازم برای هر لیگ</h3>
+        <p className={kit.hint}>مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن لیگ تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</p>
+        <div className={styles.rankKeys} role="group" aria-label="لیگ">
           {[1, 2, 3, 4].map((t) => (
             <button key={t} type="button" className={styles.otherKey} aria-pressed={forRank === t} onClick={() => setForRank(t)}>
               {RANKS[t]!.name}
@@ -463,7 +477,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
             <legend className="sr-only">{m.label}</legend>
             <label className={styles.missionOn}>
               <input type="checkbox" checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
-              <span>{m.kind === 'invite' ? 'نشان داده شود (هنوز شمرده نمی‌شود و جلوی کسی را نمی‌گیرد)' : 'برای این رتبه لازم است'}</span>
+              <span>{m.kind === 'invite' ? 'نشان داده شود (هنوز شمرده نمی‌شود و جلوی کسی را نمی‌گیرد)' : 'برای این لیگ لازم است'}</span>
             </label>
             <div className={kit.field}>
               <label className={kit.label} htmlFor={`m-${m.kind}`}>
@@ -487,9 +501,9 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
             </div>
           </fieldset>
         ))}
-        <h3 className={styles.rulesHead}>مزیت‌ها و هدیه هر رتبه</h3>
-        <p className={kit.hint}>هدیه رسیدن یک بار سر صندوق داده می‌شود، اولین باری که کارت به آن رتبه برسد؛ هدیه موج یعنی خوش‌آمد هر کارت تازه. مزیت‌ها تا وقتی کارت در آن رتبه است می‌مانند. صندوق هر دو را کنار اسم مهمان می‌بیند و مهمان در کارتش. خالی بماند، چیزی نشان داده نمی‌شود.</p>
-        <div className={styles.rankKeys} role="group" aria-label="رتبه مزیت‌ها">
+        <h3 className={styles.rulesHead}>مزیت‌ها و هدیه هر لیگ</h3>
+        <p className={kit.hint}>هدیه رسیدن یک بار سر صندوق داده می‌شود، اولین باری که کارت به آن لیگ برسد؛ هدیه موج یعنی خوش‌آمد هر کارت تازه. مزیت‌ها تا وقتی کارت در آن لیگ است می‌مانند. صندوق هر دو را کنار اسم مهمان می‌بیند و مهمان در کارتش. خالی بماند، چیزی نشان داده نمی‌شود.</p>
+        <div className={styles.rankKeys} role="group" aria-label="لیگ مزیت‌ها">
           {RANKS.map((r, t) => (
             <button key={r.slug} type="button" className={styles.otherKey} aria-pressed={perkRank === t} onClick={() => setPerkRank(t)}>
               {r.name}

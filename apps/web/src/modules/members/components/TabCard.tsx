@@ -6,6 +6,7 @@ import type { MemberCard } from '../card'
 import { RANKS, type PathStep } from '../ranks'
 import { CardAbout, type AboutTarget } from './CardAbout'
 import { Glyph } from './glyphs'
+import { Leagues } from './Leagues'
 import { Section, Track } from './ProfileParts'
 import { fa, onDay } from './memberDates'
 import s from './profile.module.css'
@@ -171,9 +172,10 @@ function Perks({ card, rank }: { card: MemberCard; rank: string }) {
 
 export function TabCard({ card, rank, onGo, onDropRead }: { card: MemberCard; rank: string; onGo: (tab: 'points' | 'activity' | 'settings') => void; onDropRead: (() => void) | null }) {
   const fresh = card.standing.total === 0 && !card.ledger.lines.length
+  const spot = (to: AboutTarget) => (to === 'path' ? 'road' : to === 'leagues' ? 'leagues' : card.perks.waiting.length || card.perks.now.length || card.perks.next ? 'perks' : 'leagues')
   const go = (to: AboutTarget) =>
-    to === 'path' || to === 'perks'
-      ? document.getElementById(to === 'path' ? 'road' : card.perks.waiting.length || card.perks.now.length || card.perks.next ? 'perks' : 'road')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    to === 'path' || to === 'perks' || to === 'leagues'
+      ? document.getElementById(spot(to))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
       : onGo(to)
   const about = (
     <Section title="کارت آبی چه کار می‌کند">
@@ -194,6 +196,9 @@ export function TabCard({ card, rank, onGo, onDropRead }: { card: MemberCard; ra
       <Risk card={card} rank={rank} />
       <Perks card={card} rank={rank} />
       <Path card={card} onSettings={() => onGo('settings')} />
+      <Section id="leagues" title="لیگ‌های کارت آبی">
+        <Leagues rules={card.club.rules} perks={card.club.perks} missions={card.club.missions} at={card.standing.tier} />
+      </Section>
       {!fresh && about}
     </div>
   )

@@ -2726,6 +2726,7 @@ export interface CardRule {
   omghAt: number;
   nahangSeats: number;
   absenceDays: number;
+  keepPercent: number;
   missions?:
     | {
         [k: string]: unknown;
@@ -2859,6 +2860,7 @@ export interface CardRulesSelect<T extends boolean = true> {
   omghAt?: T;
   nahangSeats?: T;
   absenceDays?: T;
+  keepPercent?: T;
   missions?: T;
   perks?: T;
   updatedAt?: T;

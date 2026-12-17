@@ -250,18 +250,19 @@ export const CardRulesGlobal: GlobalConfig = {
       ['tomansPerPoint', 'هر چند تومان یک صدف', 10_000],
       ['dailyStamps', 'سقف مهر هر کارت در روز', 3],
       ['windowDays', 'بازه شمردن صدف (روز)', 90],
-      ['maddAt', 'خط مد', 100],
-      ['toofanAt', 'خط توفان', 300],
-      ['omghAt', 'خط عمق', 800],
+      ['maddAt', 'خط لیگ مد', 100],
+      ['toofanAt', 'خط لیگ توفان', 300],
+      ['omghAt', 'خط لیگ عمق', 800],
       ['nahangSeats', 'صندلی‌های نهنگ', 40],
-      ['absenceDays', 'غیبت پیش از افت رتبه (روز)', 30],
+      ['absenceDays', 'غیبت پیش از افت لیگ (روز)', 30],
+      ['keepPercent', 'خط ماندن (درصد خط ورود)', 100],
     ] as const
   )
     .map(([name, fa, defaultValue]): GlobalConfig['fields'][number] => ({ name, type: 'number', required: true, min: 1, defaultValue, label: { fa, en: name } }))
     // what a guest can do on the road to a rank, beside points (./ranks.ts); empty means the defaults
-    .concat({ name: 'missions', type: 'json', label: { fa: 'کارهای مسیر رتبه', en: 'Missions' }, admin: { hidden: true } })
+    .concat({ name: 'missions', type: 'json', label: { fa: 'کارهای مسیر لیگ', en: 'Missions' }, admin: { hidden: true } })
     // each rank's perks and its one-time gift (./ranks.ts → cleanPerks); empty until the manager writes them
-    .concat({ name: 'perks', type: 'json', label: { fa: 'مزیت‌ها و هدیه هر رتبه', en: 'Perks' }, admin: { hidden: true } }),
+    .concat({ name: 'perks', type: 'json', label: { fa: 'مزیت‌ها و هدیه هر لیگ', en: 'Perks' }, admin: { hidden: true } }),
 }
 
 /** A guest asked for a printed card. Staff see it in «امتیاز» and mark it done; no date or price is promised. */

@@ -124,13 +124,13 @@ export function TabPoints({ card }: { card: MemberCard }) {
           <span>صدف در {fa(card.windowDays)} روز اخیر</span>
         </p>
         <p className={s.meta}>
-          هر {fa(card.rules.tomansPerPoint)} تومان خرید یک صدف است، تا {fa(card.rules.dailyStamps)} مهر در روز. رتبه‌ات با صدف‌های همین {fa(card.windowDays)} روز حساب می‌شود.
+          هر {fa(card.rules.tomansPerPoint)} تومان خرید یک صدف است، تا {fa(card.rules.dailyStamps)} مهر در روز. لیگت با صدف‌های همین {fa(card.windowDays)} روز حساب می‌شود.
         </p>
       </section>
       <Section title="تاریخچه">
         <History first={card.ledger} months={card.months} today={card.today} />
       </Section>
-      <Section title="پله‌های کارت">
+      <Section title="لیگ‌ها">
         <Ladder card={card} />
       </Section>
     </div>

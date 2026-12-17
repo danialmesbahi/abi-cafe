@@ -9,7 +9,8 @@ import { formatNumber } from '@/lib/persian'
 import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
 import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
-import { NAHANG, RANKS, blockingMissions, cleanGiven, hasAnyPerk, cleanMissions, cleanPerks, cleanRules, giftsWaiting, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Keep, type Line, type MissionFacts, type MissionsByRank, type PerksByRank, type RankGift, type RankPath, type Standing } from './ranks'
+import type { ClubRules } from './club'
+import { NAHANG, RANKS, anyMission, blockingMissions, cleanGiven, hasAnyPerk, cleanMissions, cleanPerks, cleanRules, giftsWaiting, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Keep, type Line, type MissionFacts, type MissionsByRank, type PerksByRank, type RankGift, type RankPath, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -187,6 +188,23 @@ export interface MemberCard {
   pass: Pass
   /** what this rank gives, and the gifts waiting at the till */
   perks: PerksView
+  /** every league and its rules, for the club table */
+  club: ClubView
+}
+
+/** What the club table needs, for a member and for someone not signed in yet alike. */
+export interface ClubView {
+  rules: ClubRules
+  perks: PerksByRank
+  /** does any league ask for more than points */
+  missions: boolean
+}
+
+const clubView = (rules: CardRules, perks: PerksByRank, missions: MissionsByRank): ClubView => ({ rules, perks, missions: anyMission(missions) })
+
+export async function loadClub(): Promise<ClubView> {
+  const [rules, perks, missions] = await Promise.all([loadRules(), loadPerks(), loadMissions()])
+  return clubView(rules, perks, missions)
 }
 
 type CardFields = { id: number; rankGifts?: unknown; memberNo?: number | null; codeSecret?: string | null; codeKey?: string | null; phoneMasked?: string | null; marketingOptIn?: boolean | null; seenTier?: number | null; avatar?: string | null; photo?: unknown }
@@ -352,6 +370,7 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     seen: fields.seenTier ?? 0,
     pass: await passOf(openCardCode(fields.codeSecret)!),
     perks: perksView(standing.tier, perks, cleanGiven(fields.rankGifts)),
+    club: clubView(rules, perks, gate.missions),
   }
 }
 

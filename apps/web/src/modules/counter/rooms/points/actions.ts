@@ -263,6 +263,7 @@ const RULE_LIMITS: Record<keyof CardRules, [number, number]> = {
   omghAt: [1, 1_000_000],
   nahangSeats: [1, 1_000],
   absenceDays: [7, 365],
+  keepPercent: [10, 100],
 }
 
 export async function saveRulesAction(raw: Record<string, string>, rawMissions: MissionsByRank, rawPerks?: PerksByRank): Promise<Done> {

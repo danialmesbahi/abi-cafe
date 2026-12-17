@@ -62,6 +62,11 @@ jobs:
       S3_BUCKET: ''
       TRUSTED_PROXY_HOPS: '1'
       RATE_LIMIT_MULTIPLIER: '1'
+      # the guest card «کارت آبی» with the dev SMS that shows its code on the page; it is
+      # refused on any https site, so this only works on a test machine like this one
+      MEMBERS_ENABLED: 'true'
+      SMS_PROVIDER: dev
+      LOCAL_PREVIEW_SMS: 'true'
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4

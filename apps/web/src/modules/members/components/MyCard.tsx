@@ -81,6 +81,7 @@ const ERRORS: Record<string, string> = {
   phone: 'این شماره موبایل ایران نیست. مثل ۰۹۱۲۳۴۵۶۷۸۹ بنویس.',
   daily: 'امروز به اندازه کافی کد فرستادیم. فردا دوباره امتحان کن.',
   rate_limited: 'کمی صبر کن و دوباره امتحان کن.',
+  sms: 'پیامک کد نرفت. چند دقیقه دیگر دوباره امتحان کن.',
   off: 'کارت آبی هنوز باز نشده.',
   expired: 'وقت این کد تمام شد. یک کد تازه بگیر.',
   spent: 'این کد چند بار اشتباه زده شد. یک کد تازه بگیر.',
@@ -219,7 +220,7 @@ function SignIn({ onIn, rate }: { onIn: (m: MemberView) => void; rate: number })
             {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
           </button>
           <p id="card-consent" className={s.small}>
-            فقط برای ورود؛ پیامک تبلیغاتی نمی‌فرستیم. با گرفتن کد، <Link href="/privacy" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
+            فقط برای ورود؛ پیامک تبلیغاتی نمی‌فرستیم. با گرفتن کد، <Link href="/privacy#card" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
           </p>
         </form>
       </Step>

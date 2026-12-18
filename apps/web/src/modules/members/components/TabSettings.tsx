@@ -250,7 +250,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
           <div className={s.nameRow}>
             <span className={s.rowText}>
               <small>شماره موبایل</small>
-              <b className="num" dir="ltr">
+              <b className={`num ${s.phone}`} dir="ltr">
                 {toFaDigits(card.phone)}
               </b>
             </span>

@@ -267,6 +267,16 @@
 .nameRow .btn {
   flex: none;
 }
+/* the phone row: the number never breaks; on a narrow phone the key drops under it */
+.nameRow:has(.phone) {
+  flex-wrap: wrap;
+  row-gap: var(--s0);
+}
+.phone {
+  justify-self: start;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
 .drinks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));

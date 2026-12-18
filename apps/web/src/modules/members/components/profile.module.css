@@ -389,10 +389,19 @@
   accent-color: var(--abi-700);
 }
 
+/* one inset for the top and both sides, so the close key sits the same distance from the
+   sheet's top edge and its side edge (the page gutter grew to 3rem on a wide screen and pushed
+   the key far in from the side while it stayed close to the top) */
 .sheet {
+  --sheet-in: 1.25rem;
   display: grid;
   gap: var(--s2);
-  padding: var(--s2) var(--gutter) calc(var(--s3) + env(safe-area-inset-bottom));
+  padding: var(--sheet-in) var(--sheet-in) calc(var(--s3) + env(safe-area-inset-bottom));
+}
+@media (min-width: 900px) {
+  .sheet {
+    --sheet-in: var(--s3);
+  }
 }
 .sheetHead {
   display: flex;

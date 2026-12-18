@@ -202,8 +202,12 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
         ) : settings ? (
           <section className={h.settings} aria-labelledby="settings-title">
             <header className={h.settingsHead}>
-              <button ref={backKey} type="button" className="btn btn--ghost btn--small" onClick={closeSettings}>
-                <span aria-hidden="true">›</span> کارت
+              <button ref={backKey} type="button" className={h.backKey} onClick={closeSettings}>
+                {/* back points to the start of the line: right, in Persian */}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                برگشت به کارت
               </button>
               <h2 id="settings-title" className={`display ${s.h2}`}>
                 تنظیمات کارت

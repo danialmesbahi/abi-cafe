@@ -48,7 +48,7 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
         <div className={s.sheet}>
           <header className={s.sheetHead}>
             <h2 className={`display ${s.h2}`}>{title}</h2>
-            <button type="button" className={`btn btn--ghost btn--round ${pop.close}`} onClick={onClose} aria-label="بستن">
+            <button type="button" className={`btn btn--ghost btn--round ${pop.close} ${s.sheetClose}`} onClick={onClose} aria-label="بستن">
               {closeIcon}
             </button>
           </header>

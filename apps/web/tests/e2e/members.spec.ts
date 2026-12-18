@@ -65,7 +65,7 @@ async function readCodeWhenNot(page: Page, old: string) {
 
 /** The card's page leads to its settings (a page of their own), and the settings lead back. */
 const settings = (page: Page) => page.getByRole('button', { name: /^تنظیمات کارت/ }).click()
-const backToCard = (page: Page) => page.getByRole('button', { name: 'کارت', exact: true }).click()
+const backToCard = (page: Page) => page.getByRole('button', { name: 'برگشت به کارت' }).click()
 
 test('the whole profile: card, code, stamp, undo, sheets, settings, print request, delete', async ({ browser }) => {
   test.skip(!(await isOn('/me')), 'cards are off here')
@@ -238,12 +238,15 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await settings(guest)
   await axe(guest)
   await expect(guest.getByRole('group', { name: 'ظاهر سایت' })).toHaveCount(0)
-  await guest.getByRole('button', { name: 'ویرایش اسم' }).click()
-  await guest.getByRole('region', { name: 'تنظیمات کارت' }).getByLabel('اسم روی کارت').fill(`${name}ی`)
-  await guest.getByRole('button', { name: 'ذخیره', exact: true }).click()
+  const nameField = guest.getByRole('region', { name: 'تنظیمات کارت' }).getByLabel('اسم روی کارت')
+  await expect(nameField).toHaveValue(name) // the name is a plain field, nothing to open first
+  await expect(guest.getByRole('button', { name: 'ذخیره اسم' })).toHaveCount(0)
+  await nameField.fill(`${name}ی`)
+  await guest.getByRole('button', { name: 'ذخیره اسم' }).click()
   await expect(guest.getByRole('heading', { level: 1, name: `${name}ی` })).toBeVisible()
   await guest.getByRole('button', { name: 'برگردون' }).click()
   await expect(guest.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
+  await expect(nameField).toHaveValue(name)
   await axe(guest)
   await expect(guest.getByRole('group', { name: 'چهره کارت' }).getByRole('button')).toHaveCount(13) // the twelve characters and one's own photo
   await expect(guest.getByRole('button', { name: 'کرک' })).toHaveCount(0) // no more menu items as faces

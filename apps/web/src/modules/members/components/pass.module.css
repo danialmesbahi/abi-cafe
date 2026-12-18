@@ -87,10 +87,18 @@
   gap: var(--s1);
   padding-block-end: var(--s1);
 }
+/* the QR always sits on its own white tile: a scanner needs dark on light, and at night it would vanish */
 .qr {
   display: block;
-  width: min(62vw, 260px);
+  box-sizing: content-box;
+  width: min(56vw, 240px);
   aspect-ratio: 1;
+  padding: 14px;
+  border-radius: var(--r-3);
+  background: #fff;
+}
+:global(html[data-mode='dark']) .qr {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 12px 32px rgb(0 0 0 / 0.45);
 }
 .qr svg {
   display: block;

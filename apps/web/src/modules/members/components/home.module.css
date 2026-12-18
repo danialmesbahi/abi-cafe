@@ -448,9 +448,33 @@
   gap: var(--s2);
 }
 .settingsHead {
-  display: flex;
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+}
+/* «برگشت به کارت»: a plain line key above the title, its arrow pointing back (right, in Persian) */
+.backKey {
+  display: inline-flex;
   align-items: center;
-  gap: var(--s1);
+  gap: 0.4rem;
+  min-height: var(--tap);
+  margin-inline-start: -0.5rem;
+  padding-inline: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--fg-cobalt);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 800;
+  cursor: pointer;
+}
+.backKey:hover {
+  background: var(--tint-1);
+}
+.backKey:focus-visible {
+  outline: 3px solid var(--abi-400);
+  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------------------- «پنج لیگ آبی» */

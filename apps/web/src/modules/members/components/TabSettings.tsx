@@ -3,7 +3,7 @@
 import { NAME_MAX } from '@abi/contracts/games'
 import type { CharacterSlug, MemberView } from '@abi/contracts/members'
 import Link from 'next/link'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { MemberCard } from '../card'
 import { Digits } from './Hero'
@@ -44,86 +44,78 @@ function PrintRow({ asked: was }: { asked: boolean }) {
   )
 }
 
-/** The name, written where it stands: Enter keeps it, Esc leaves it. */
+/**
+ * The name on the card, as a plain field that always shows it: change it and «ذخیره اسم» appears
+ * with «انصراف»; Enter keeps it, Esc puts the old one back. Nothing to open first.
+ */
 function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promise<string | null> }) {
-  const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(name)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const open = useRef<HTMLButtonElement>(null)
+  // the name changed elsewhere (undo, another tab): the field follows while nothing is being typed
+  const [was, setWas] = useState(name)
+  if (name !== was) {
+    setWas(name)
+    setDraft(name)
+  }
+  const changed = draft.trim() !== name
 
-  function close() {
-    setEditing(false)
+  function reset() {
+    setDraft(name)
     setError(null)
-    requestAnimationFrame(() => open.current?.focus())
   }
   async function keep(e: React.FormEvent) {
     e.preventDefault()
     const n = draft.trim()
-    if (n === name) return close()
+    if (n === name) return reset()
     if (n.length < 2) return setError('یک اسم دو حرفی یا بیشتر.')
     setBusy(true)
     const bad = await onSave(n)
     setBusy(false)
-    if (bad) setError(bad)
-    else close()
+    setError(bad)
   }
 
-  if (!editing)
-    return (
-      <div className={s.nameRow}>
-        <span className={s.rowText}>
-          <small>اسم روی کارت</small>
-          <b>{name}</b>
-        </span>
-        <button
-          ref={open}
-          type="button"
-          className="btn btn--ghost btn--small"
-          aria-label="ویرایش اسم"
-          onClick={() => {
-            setDraft(name)
-            setEditing(true)
-          }}
-        >
-          ویرایش
-        </button>
-      </div>
-    )
   return (
-    <form className={s.form} onSubmit={keep} noValidate>
+    <form className={s.nameForm} onSubmit={keep} noValidate>
       <div className="field">
         <label htmlFor="card-name">اسم روی کارت</label>
         <div className="searchfield">
-        <input
-          id="card-name"
-          autoFocus
-          maxLength={NAME_MAX}
-          autoComplete="nickname"
-          enterKeyHint="done"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              close()
-            }
-          }}
-          aria-describedby="card-name-error"
-        />
+          <input
+            id="card-name"
+            maxLength={NAME_MAX}
+            autoComplete="nickname"
+            enterKeyHint="done"
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value)
+              setError(null)
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && changed) {
+                e.preventDefault()
+                reset()
+              }
+            }}
+            aria-describedby="card-name-help card-name-error"
+          />
         </div>
+        <small id="card-name-help" className={s.meta}>
+          همین اسم روی کارت و در بازی‌ها دیده می‌شود.
+        </small>
       </div>
       <div id="card-name-error" role="alert">
         {error && <p className="notice notice--error">{error}</p>}
       </div>
-      <div className={s.keys}>
-        <button type="submit" className="btn" disabled={busy}>
-          {busy ? 'در حال ذخیره…' : 'ذخیره'}
-        </button>
-        <button type="button" className="btn btn--ghost" onClick={close}>
-          انصراف
-        </button>
-      </div>
+      {changed && (
+        <div className={s.keys}>
+          <button type="submit" className="btn btn--small" disabled={busy}>
+            {busy ? 'در حال ذخیره…' : 'ذخیره اسم'}
+          </button>
+          <button type="button" className="btn btn--ghost btn--small" onClick={reset}>
+            انصراف
+          </button>
+        </div>
+      )}
     </form>
   )
 }
@@ -250,19 +242,18 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
           <div className={s.nameRow}>
             <span className={s.rowText}>
               <small>شماره موبایل</small>
-              <b className="num" dir="ltr">
+              <b className={`num ${s.phone}`} dir="ltr">
                 {toFaDigits(card.phone)}
               </b>
             </span>
-            <button type="button" className="btn btn--ghost btn--small" disabled={busy} onClick={() => void leave('out')}>
-              خروج از این گوشی
-            </button>
           </div>
-          <div className={s.hair} />
           <label className="check">
             <input type="checkbox" checked={marketing} onChange={(e) => void toggle(e.target.checked)} />
             <span>پیامک خبرهای آبی را می‌خواهم</span>
           </label>
+          <button type="button" className={`btn btn--ghost ${s.outKey}`} disabled={busy} onClick={() => void leave('out')}>
+            خروج از این گوشی
+          </button>
           <div className={s.hair} />
           {tearing ? (
             <div className="notice notice--error" role="group" aria-label="پاک کردن حساب">

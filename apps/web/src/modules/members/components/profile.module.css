@@ -267,6 +267,23 @@
 .nameRow .btn {
   flex: none;
 }
+.nameForm {
+  display: grid;
+  gap: var(--s1);
+}
+.nameForm .field small {
+  display: block;
+  margin-block-start: 0.35rem;
+}
+/* the masked number stays on one line, read left to right */
+.phone {
+  justify-self: start;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+}
+.outKey {
+  justify-self: start;
+}
 .drinks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
@@ -389,6 +406,23 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s1);
+}
+/* the sheet's ×: a flat round key that stays exactly where it is (no base under it, no lean toward
+   the mouse), centred on the title's line, in both themes */
+.sheetClose {
+  --depth: 0px;
+  box-shadow: none;
+  translate: none;
+}
+.sheetClose:hover,
+.sheetClose:focus-visible {
+  transform: none;
+  box-shadow: none;
+  background: var(--tint-2);
+}
+.sheetClose:active {
+  transform: scale(0.94);
+  box-shadow: none;
 }
 
 .toastSpot {

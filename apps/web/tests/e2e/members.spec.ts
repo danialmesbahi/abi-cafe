@@ -407,7 +407,7 @@ test('gifts, manual corrections, the league table and what each league gives', a
   await expect(guest.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
   // someone without a card reads the same table before signing up (the rules are back to one line)
   await guest.reload({ waitUntil: 'load' })
-  await guest.getByRole('button', { name: 'پنج لیگ آبی و قاعده‌هایشان' }).click()
+  await guest.getByRole('button', { name: /^پنج لیگ آبی/ }).click()
   await expect(guest.getByText('لیگ نهنگ')).toBeVisible()
   await expect(guest.getByText('ماندن: همین خط', { exact: false }).first()).toBeVisible()
   await axe(guest)

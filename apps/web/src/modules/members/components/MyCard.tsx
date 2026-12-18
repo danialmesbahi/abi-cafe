@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
-import { toFaDigits } from '@/lib/persian'
+import { formatNumber, toFaDigits } from '@/lib/persian'
 import type { ClubView, MemberCard } from '../card'
 import { CardFront } from './CardFront'
+import { Glyph } from './glyphs'
 import { Leagues } from './Leagues'
 import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
@@ -13,6 +14,7 @@ import { ProfileHome } from './ProfileHome'
 import { ProfileSheet } from './ProfileParts'
 import { SiteSettings } from './SiteSettings'
 import type { Openable } from './openable'
+import h from './home.module.css'
 import s from './profile.module.css'
 
 /** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
@@ -47,15 +49,15 @@ export function MyCard({ initial, card, start, club }: { initial: MemberView | n
   return <ProfileHome member={member} initial={card} start={start} welcome={welcome} onSaved={done} onOut={() => done(null)} />
 }
 
+const STEPS = ['شماره', 'کد', 'اسم'] as const
+
 /**
- * Signing in is one small sheet in the middle of the page, one thing at a time: the card, which
- * step this is, one line on what to do, the field and one key. Under it, on the first step only,
- * one sentence on what the card is for and the five leagues behind one key; on every step, the
- * site's own settings, which need no card.
+ * Signing in is one small sheet, one thing at a time: the card, the three named steps, one line
+ * on what to do, the field and one key. Beside it (under it on a phone) what a card gives, on the
+ * first step only, and two plain keys that need no card: the five leagues and the site's settings.
  */
 function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: string; lead: React.ReactNode; club: ClubView; children: React.ReactNode }) {
-  const [leagues, setLeagues] = useState(false)
-  const [site, setSite] = useState(false)
+  const [sheet, setSheet] = useState<'leagues' | 'site' | null>(null)
   return (
     <div className={s.signin}>
       <section className={s.signinBox} aria-labelledby="signin-title">
@@ -63,7 +65,14 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
           <CardFront tier={0} name="اسم تو" no={null} seat={null} seats={0} sizes="208px" />
         </span>
         <header className={s.signinHead}>
-          <span className="kicker">مرحله {toFaDigits(at + 1)} از ۳</span>
+          <ol className={s.steps} aria-label={`مرحله ${toFaDigits(at + 1)} از ۳`}>
+            {STEPS.map((name, i) => (
+              <li key={name} data-done={i < at || undefined} aria-current={i === at ? 'step' : undefined}>
+                <span aria-hidden="true">{toFaDigits(i + 1)}</span>
+                {name}
+              </li>
+            ))}
+          </ol>
           <h1 id="signin-title" className={`display ${s.title}`}>
             {title}
           </h1>
@@ -71,22 +80,55 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
         </header>
         {children}
       </section>
-      {at === 0 && (
-        <div className={s.signinWhy}>
-          <p>با هر خرید صدف جمع کن و از موج تا نهنگ بالا برو. هر لیگ مزیت و هدیه خودش را دارد. رمز نمی‌خواهد، فقط شماره و یک اسم.</p>
-          <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setLeagues(true)}>
-            پنج لیگ آبی و قاعده‌هایشان
+      <aside className={s.signinAside} aria-label="کارت آبی و سایت">
+        {at === 0 && (
+          <ul className={s.gives} aria-label="کارت آبی چه می‌دهد">
+            <li>
+              <Glyph name="stamp" />
+              <span>
+                <b>صدف از هر خرید</b>
+                <small>هر {formatNumber(club.rules.tomansPerPoint)} تومان یک صدف؛ کد را سر صندوق نشان بده.</small>
+              </span>
+            </li>
+            <li>
+              <Glyph name="rank" />
+              <span>
+                <b>پنج لیگ، از موج تا نهنگ</b>
+                <small>با صدف‌ها بالا برو؛ هر لیگ مزیت و هدیه خودش را دارد.</small>
+              </span>
+            </li>
+            <li>
+              <Glyph name="face" />
+              <span>
+                <b>بدون رمز</b>
+                <small>فقط شماره موبایل و یک اسم.</small>
+              </span>
+            </li>
+          </ul>
+        )}
+        <nav className={h.nav} aria-label="بدون کارت هم">
+          <button type="button" onClick={() => setSheet('leagues')}>
+            <span className={h.leaguesThumbs} aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <i key={i} data-at={i === 0 || undefined} />
+              ))}
+            </span>
+            <span>پنج لیگ آبی</span>
+            <small>خط هر لیگ، مزیت‌ها و قاعده‌ها</small>
+            <span aria-hidden="true">‹</span>
           </button>
-          <ProfileSheet open={leagues} title="پنج لیگ آبی" onClose={() => setLeagues(false)}>
-            <Leagues rules={club.rules} perks={club.perks} missions={club.missions} />
-          </ProfileSheet>
-        </div>
-      )}
-      {/* the site's own settings are for anyone, with a card or not */}
-      <button type="button" className={`link-ink ${s.linkKey} ${s.signinSite}`} onClick={() => setSite(true)}>
-        تنظیمات سایت
-      </button>
-      <SiteSettings open={site} onClose={() => setSite(false)} />
+          <button type="button" onClick={() => setSheet('site')}>
+            <Glyph name="sun" />
+            <span>تنظیمات سایت</span>
+            <small>ظاهر روز و شب، روی همین گوشی</small>
+            <span aria-hidden="true">‹</span>
+          </button>
+        </nav>
+      </aside>
+      <ProfileSheet open={sheet === 'leagues'} title="پنج لیگ آبی" onClose={() => setSheet(null)}>
+        <Leagues rules={club.rules} perks={club.perks} missions={club.missions} />
+      </ProfileSheet>
+      <SiteSettings open={sheet === 'site'} onClose={() => setSheet(null)} />
     </div>
   )
 }

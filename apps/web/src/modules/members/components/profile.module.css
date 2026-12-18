@@ -487,6 +487,106 @@
     padding: var(--s4) var(--s3);
   }
 }
+/* from a laptop the sheet and what sits beside it stand side by side */
+@media (min-width: 960px) {
+  .signin {
+    grid-template-columns: 26rem 22rem;
+    justify-content: center;
+    align-items: start;
+    column-gap: var(--s4);
+    width: min(100% - 2 * var(--gutter), 52rem);
+  }
+  .signinAside {
+    position: sticky;
+    top: calc(var(--header-space) + var(--s1));
+  }
+}
+
+/* the three named steps: a short rail of numbered stops */
+.steps {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0 0 0.3rem;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-inline: 0.3rem 0.7rem;
+  border-radius: var(--r-pill);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.steps li > span {
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+.steps li[data-done] > span {
+  border-color: var(--abi-600);
+  background: var(--abi-600);
+  color: #fff;
+}
+.steps li[aria-current='step'] {
+  background: var(--tint-2);
+  color: var(--fg);
+}
+.steps li[aria-current='step'] > span {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* beside the sheet: what a card gives (first step only), then two keys that need no card */
+.signinAside {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+}
+.gives {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0.2rem var(--s2);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-3);
+  background: var(--bg-raised);
+  list-style: none;
+}
+.gives li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+.gives li + li {
+  border-block-start: 1px solid var(--rule);
+}
+.gives svg {
+  flex: none;
+  margin-block-start: 0.2rem;
+  color: var(--fg-cobalt);
+}
+.gives span {
+  display: grid;
+  gap: 0.1rem;
+}
+.gives b {
+  font-weight: 800;
+}
+.gives small {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.8;
+}
 .signinArt {
   display: block;
   justify-self: center;
@@ -538,22 +638,6 @@
 
 /* «لیگ‌های کارت آبی»: a harbour tide table, one ruled row per league */
 
-/* under the first step: what the card is for, and the five leagues behind one key */
-.signinWhy {
-  display: grid;
-  gap: 0.2rem;
-  padding-inline: var(--s1);
-  text-align: center;
-}
-.signinWhy p {
-  margin: 0;
-  color: var(--fg-soft);
-  line-height: 1.9;
-}
-.signinWhy .linkKey {
-  justify-self: center;
-}
-
 /* «تنظیمات سایت»: the site's look, a sheet of its own on «کارت من», apart from the card's settings */
 .siteSet {
   display: grid;
@@ -590,7 +674,4 @@
 .modeKey:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-}
-.signinSite {
-  justify-self: center;
 }

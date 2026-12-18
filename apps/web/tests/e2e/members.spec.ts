@@ -209,18 +209,35 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await axe(guest)
   await leagues.getByRole('button', { name: 'بستن' }).click()
 
-  // settings that really save
+  // how the card goes down, in its own facts: the صدف window, and the two checks of the 1st
+  const down = guest.getByRole('region', { name: 'صدف و لیگت چطور پایین می‌آیند' })
+  await expect(down).toContainText('هر مهر ۹۰ روز در آن می‌ماند')
+  await expect(down.getByRole('listitem')).toHaveCount(2)
+  await expect(down).toContainText('سر جایش می‌ماند')
+
+  // «ظاهر سایت» is the site's, at its foot, not the card's; a card keeps the choice for another phone
+  const mode = () => guest.evaluate(() => document.documentElement.dataset.mode)
+  await guest.goto('/', { waitUntil: 'load' })
+  const look = guest.getByRole('group', { name: 'ظاهر سایت' })
+  const kept = guest.waitForResponse((r) => r.url().endsWith('/api/public/members/me') && r.request().method() === 'PATCH')
+  await look.getByRole('button', { name: 'شب' }).click()
+  await expect.poll(mode).toBe('dark')
+  expect((await kept).ok()).toBe(true)
+  await guest.evaluate(() => localStorage.clear()) // as on another phone
+  await guest.goto('/me', { waitUntil: 'load' })
+  await expect.poll(mode).toBe('dark')
+  await axe(guest)
+  await guest.goto('/', { waitUntil: 'load' })
+  const back = guest.waitForResponse((r) => r.url().endsWith('/api/public/members/me') && r.request().method() === 'PATCH')
+  await look.getByRole('button', { name: 'مثل گوشی' }).click()
+  await expect.poll(mode).toBe('light')
+  await back
+  await guest.goto('/me', { waitUntil: 'load' })
+
+  // settings that really save, and only the card's
   await settings(guest)
   await axe(guest)
-  // «شب»: the look follows the choice at once, stays on the card, and goes back to the device's
-  const mode = () => guest.evaluate(() => document.documentElement.dataset.mode)
-  await guest.getByRole('button', { name: 'تاریک', exact: true }).click()
-  await expect.poll(mode).toBe('dark')
-  await guest.reload({ waitUntil: 'load' })
-  expect(await mode()).toBe('dark')
-  await axe(guest)
-  await guest.getByRole('button', { name: 'مثل دستگاهم' }).click()
-  await expect.poll(mode).toBe('light')
+  await expect(guest.getByRole('group', { name: 'ظاهر سایت' })).toHaveCount(0)
   await guest.getByRole('button', { name: 'ویرایش اسم' }).click()
   await guest.getByRole('region', { name: 'تنظیمات کارت' }).getByLabel('اسم روی کارت').fill(`${name}ی`)
   await guest.getByRole('button', { name: 'ذخیره', exact: true }).click()
@@ -308,7 +325,7 @@ test('gifts, manual corrections, the league table and what each league gives', a
   const club = guest.getByRole('dialog', { name: 'پنج لیگ آبی' })
   await expect(club.locator('li[aria-current="step"]')).toContainText('لیگ موج')
   await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ورود با ۱۰۰ صدف')
-  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن با ۷۰ صدف')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن: ۷۰ صدف')
   await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('هدیه رسیدن: هدیه مد آزمایشی')
   await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('مزیت مد آزمایشی')
   await expect(club).toContainText('۷۰ درصد خط ورود لیگت')
@@ -392,7 +409,7 @@ test('gifts, manual corrections, the league table and what each league gives', a
   await guest.reload({ waitUntil: 'load' })
   await guest.getByRole('button', { name: 'پنج لیگ آبی و قاعده‌هایشان' }).click()
   await expect(guest.getByText('لیگ نهنگ')).toBeVisible()
-  await expect(guest.getByText('ماندن با همین خط').first()).toBeVisible()
+  await expect(guest.getByText('ماندن: همین خط', { exact: false }).first()).toBeVisible()
   await axe(guest)
   await guestCtx.close()
   await staffCtx.close()

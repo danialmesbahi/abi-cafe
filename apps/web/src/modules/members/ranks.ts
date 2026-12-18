@@ -347,6 +347,48 @@ export function riskOf(keep: Keep, today: string): { level: 'low' | 'medium' | '
   return { level: daysBetween(today, keep.by) <= 14 ? 'high' : 'medium', by: keep.by }
 }
 
+/**
+ * How the card's numbers go down, for this guest in plain facts (the page explains, nothing
+ * changes): when the next صدف leaves the window, and what the 1st of next month will check, the
+ * only day a league can drop. A card stays if either check passes; it falls one step if both fail.
+ */
+export interface Down {
+  /** the next صدف to leave the window (the day it no longer counts, and how many) */
+  fade: { on: string; points: number } | null
+  /** the 1st of next month; null on موج (it never drops) and on a seat of نهنگ (dealt anew) */
+  check: {
+    on: string
+    /** the points the window will hold on the month's last day if nothing new comes, and the line */
+    atClose: number
+    line: number
+    /** the last day the card was stamped with points, and whether that is within `absenceDays` of the 1st */
+    last: string | null
+    seen: boolean
+    /** a stamp from this day to the month's end counts as seen for the 1st */
+    comeFrom: string
+    comeBy: string
+    falls: boolean
+  } | null
+}
+
+export function downOf(all: readonly Line[], rules: CardRules, standing: Pick<Standing, 'tier' | 'seat'>, today: string): Down {
+  const lines = all.filter((l) => l.day <= today)
+  const after = addDays(today, -rules.windowDays)
+  const byDay = new Map<string, number>()
+  for (const l of lines) if (l.day > after) byDay.set(l.day, (byDay.get(l.day) ?? 0) + l.points)
+  const oldest = [...byDay.entries()].filter(([, p]) => p > 0).sort(([a], [b]) => a.localeCompare(b))[0]
+  const fade = oldest ? { on: addDays(oldest[0], rules.windowDays), points: oldest[1] } : null
+  if (standing.seat || standing.tier <= 0) return { fade, check: null }
+  const first = firstOfNextMonth(today)
+  const comeBy = addDays(first, -1)
+  const last = lastVisitBefore(lines, addDays(today, 1))
+  const seen = Boolean(last) && daysBetween(last!, first) < rules.absenceDays
+  const from = addDays(first, 1 - rules.absenceDays)
+  const atClose = pointsInWindow(lines, rules, comeBy)
+  const line = keepLineOf(rules, standing.tier)
+  return { fade, check: { on: first, atClose, line, last, seen, comeFrom: from > today ? from : today, comeBy, falls: fallsOn(lines, rules, standing.tier, first) } }
+}
+
 /** Every day the card changed rank, for the guest's timeline. */
 export function rankEvents(all: readonly Line[], rules: CardRules, today: string, unlocked: number = NAHANG): { day: string; tier: number; was: number }[] {
   const lines = all.filter((l) => l.day <= today)

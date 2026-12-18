@@ -4,6 +4,7 @@ import { InstallApp } from '@/ui/InstallApp'
 import { membersEnabled } from '@/modules/members/sms'
 import type { SiteSetting } from '@/payload-types'
 import { NAV } from './nav'
+import { FooterMode } from './FooterMode'
 import { FooterRoom, OpenNow, Pendant } from './FooterLive'
 import { hoursRows } from './footerHours'
 import styles from './footer.module.css'
@@ -124,6 +125,7 @@ export function SiteFooter({ site, hidden = [] }: { site: SiteSetting; hidden?: 
           <InstallApp app="site" />
           <Link href="/privacy">حریم خصوصی</Link>
         </div>
+        <FooterMode />
       </div>
     </FooterRoom>
   )

@@ -5,7 +5,6 @@ import type { CharacterSlug, MemberView } from '@abi/contracts/members'
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { setChoice, type ModeChoice } from '@/lib/theme'
 import type { MemberCard } from '../card'
 import { Digits } from './Hero'
 import { FaceGrid, sendProfile } from './ProfileForm'
@@ -14,35 +13,6 @@ import { Section } from './ProfileParts'
 import s from './profile.module.css'
 
 type Toast = { say: (text: string, undo?: () => void) => void; fail: (text: string) => void }
-
-const MODES: { value: ModeChoice; label: string }[] = [
-  { value: 'system', label: 'مثل دستگاهم' },
-  { value: 'light', label: 'روشن' },
-  { value: 'dark', label: 'تاریک' },
-]
-
-/** «شب»: the site's look, for this guest on any phone. It changes at once and is kept on the card. */
-function ModeRow({ theme, toast, onSaved }: { theme: ModeChoice; toast: Toast; onSaved: (t: ModeChoice) => void }) {
-  async function pick(next: ModeChoice) {
-    if (next === theme) return
-    setChoice(next)
-    onSaved(next)
-    const res = await fetch('/api/public/members/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme: next }) }).catch(() => null)
-    if (res?.ok) return
-    setChoice(theme)
-    onSaved(theme)
-    toast.fail('نشد. دوباره امتحان کن.')
-  }
-  return (
-    <div className={s.modeRow} role="group" aria-label="حالت نمایش">
-      {MODES.map((m) => (
-        <button key={m.value} type="button" className={`toggle ${s.modeKey}`} aria-pressed={theme === m.value} onClick={() => void pick(m.value)}>
-          {m.label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 /** Asking the till for a card to hold: it goes on a list behind the counter, with the code to print. */
 function PrintRow({ asked: was }: { asked: boolean }) {
@@ -109,7 +79,7 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
         <button
           ref={open}
           type="button"
-          className="btn btn--ghost"
+          className="btn btn--ghost btn--small"
           aria-label="ویرایش اسم"
           onClick={() => {
             setDraft(name)
@@ -215,10 +185,8 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
     setOutBad(false)
     try {
       const res = how === 'out' ? await fetch('/api/public/members/logout', { method: 'POST' }) : await fetch('/api/public/members/me', { method: 'DELETE' })
-      if (res.ok) {
-        setChoice('system')
-        onOut()
-      } else setOutBad(true)
+      if (res.ok) onOut()
+      else setOutBad(true)
     } catch {
       setOutBad(true)
     } finally {
@@ -227,9 +195,10 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
   }
   return (
     <div className={`${s.tabBody} ${s.settings}`}>
-      <Section title="اسم و چهره">
+      <Section title="روی کارت">
         <NameRow name={member.name} onSave={(name) => commit({ name }, 'اسمت عوض شد.')} />
         <div className={s.hair} />
+        <p className={s.meta}>چهره کارت</p>
         <FaceGrid
           avatar={member.avatar}
           hasPhoto={Boolean(member.photo)}
@@ -251,35 +220,6 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
         )}
       </Section>
       <div className={s.settingsSide}>
-        <Section title="حالت نمایش">
-          <ModeRow theme={member.theme} toast={toast} onSaved={(theme) => onSaved({ ...member, theme })} />
-        </Section>
-        <Section title="حساب">
-          <div className={s.stack}>
-            <div className={s.nameRow}>
-              <span className={s.rowText}>
-                <small>شماره موبایل</small>
-                <b className="num" dir="ltr">
-                  {toFaDigits(card.phone)}
-                </b>
-              </span>
-            </div>
-            <label className="check">
-              <input type="checkbox" checked={marketing} onChange={(e) => void toggle(e.target.checked)} />
-              <span>پیامک خبرهای آبی را می‌خواهم</span>
-            </label>
-            <p>
-              <Link href="/privacy#card" className="link-ink">
-                حریم خصوصی آبی
-              </Link>
-            </p>
-            <div className={s.keys}>
-              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => void leave('out')}>
-                خروج از این گوشی
-              </button>
-            </div>
-          </div>
-        </Section>
         <Section title="کد کارت">
           <Digits code={card.pass.code} />
           <p className={s.meta}>کد کارتت ثابت است و روی کارت چاپی هم همین می‌آید.</p>
@@ -298,15 +238,32 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
               </div>
             </div>
           ) : (
-            <>
-              <p className={s.meta}>کارتت گم شد یا کسی کدت را دارد؟ یک کد تازه بساز.</p>
+            <div className={s.quiet}>
+              <p className={s.meta}>کارتت گم شد یا کسی کدت را دارد؟</p>
               <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setRenewing(true)}>
                 کد تازه بساز
               </button>
-            </>
+            </div>
           )}
         </Section>
-        <Section title="پاک کردن حساب">
+        <Section title="حساب">
+          <div className={s.nameRow}>
+            <span className={s.rowText}>
+              <small>شماره موبایل</small>
+              <b className="num" dir="ltr">
+                {toFaDigits(card.phone)}
+              </b>
+            </span>
+            <button type="button" className="btn btn--ghost btn--small" disabled={busy} onClick={() => void leave('out')}>
+              خروج از این گوشی
+            </button>
+          </div>
+          <div className={s.hair} />
+          <label className="check">
+            <input type="checkbox" checked={marketing} onChange={(e) => void toggle(e.target.checked)} />
+            <span>پیامک خبرهای آبی را می‌خواهم</span>
+          </label>
+          <div className={s.hair} />
           {tearing ? (
             <div className="notice notice--error" role="group" aria-label="پاک کردن حساب">
               <p>کارت، شماره، عکس و صدف‌هایت پاک می‌شود و برنمی‌گردد. صداهایت می‌مانند، بی‌نام.</p>
@@ -320,15 +277,21 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
               </div>
             </div>
           ) : (
-            <>
+            <div className={s.quiet}>
               <p className={s.meta}>کارت و صدف‌ها برای همیشه پاک می‌شود.</p>
-              <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setTearing(true)}>
+              <button type="button" className={`link-ink ${s.linkKey} ${s.redKey}`} onClick={() => setTearing(true)}>
                 پاک کردن حساب
               </button>
-            </>
+            </div>
           )}
           {outBad && <p className="notice notice--error">نشد. دوباره امتحان کن.</p>}
         </Section>
+        <p className={s.meta}>
+          چه چیزی از کارتت نگه می‌داریم؟{' '}
+          <Link href="/privacy#card" className="link-ink">
+            حریم خصوصی آبی
+          </Link>
+        </p>
       </div>
     </div>
   )

@@ -70,7 +70,7 @@ function usePulse(on: boolean, onNew: (l: NonNullable<Last>) => void) {
  */
 export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }: { member: MemberView; initial: MemberCard | null; start: Openable | null; welcome: boolean; onSaved: (m: MemberView) => void; onOut: () => void }) {
   const [card, setCard] = useState(initial)
-  // the look this card keeps follows it to any phone it is opened on
+  // the site's look, kept on the card from the foot of the site (FooterMode), follows it to any phone it is opened on
   useEffect(() => setChoice(member.theme), [member.theme])
   const [failed, setFailed] = useState(false)
   const [settings, setSettings] = useState(start === 'settings')
@@ -176,7 +176,7 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
     <div className={`wrap ${h.page}`}>
       <h1 className="sr-only">{member.name}</h1>
       <div className={h.side} data-away={settings || undefined}>
-        {card ? <Hero member={member} card={card} moment={moment} /> : !failed && <Skel kind="block" className={s.passWait} />}
+        {card ? <Hero member={member} card={card} moment={moment} explain={!settings && card.ledger.lines.length > 0} /> : !failed && <Skel kind="block" className={s.passWait} />}
       </div>
 
       <div className={h.main}>

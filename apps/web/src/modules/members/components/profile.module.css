@@ -253,6 +253,20 @@
   height: 1px;
   background: var(--rule);
 }
+/* a rare thing to do (a new code, deleting the card): a quiet line and a link, side by side */
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s1);
+}
+.redKey {
+  color: var(--red-ink);
+}
+.nameRow .btn {
+  flex: none;
+}
 .drinks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
@@ -276,8 +290,20 @@
   cursor: pointer;
 }
 .drink[data-own] {
+  grid-column: 1 / -1;
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.6rem;
   border-style: dashed;
   border-color: var(--rule-strong);
+  font-size: var(--step--1);
+}
+.drink[data-own] img,
+.drink[data-own] .camera {
+  width: 40px;
+  height: 40px;
 }
 .drink[aria-pressed='true'] {
   border-style: solid;
@@ -433,16 +459,6 @@
   .track i {
     transition: none;
   }
-}
-
-/* «حالت نمایش»: three keys, one row */
-.modeRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s0);
-}
-.modeKey {
-  min-height: var(--tap);
 }
 
 /* ---------------------------------------------------------------- signing in

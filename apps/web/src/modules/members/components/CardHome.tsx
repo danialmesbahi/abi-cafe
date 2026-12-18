@@ -16,17 +16,81 @@ const REASON: Record<string, string> = {
   gift: 'هدیه آبی',
 }
 
-/** Only when there is something to do about it: come by this date, or the card goes one league down. */
-function KeepLine({ card }: { card: MemberCard }) {
-  const by = card.risk?.by
-  if (!by || card.standing.tier <= 0) return null
+const Check = ({ ok }: { ok: boolean }) => (
+  <span className={h.tick} data-ok={ok || undefined} aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="14" height="14">
+      {ok ? <path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />}
+    </svg>
+  </span>
+)
+
+/**
+ * «صدف و لیگت چطور پایین می‌آیند»: the two ways the card's numbers go down, said with this card's own
+ * facts. The big number is a window, so old صدف leave it; a league can only drop on the 1st, one
+ * step, and only when both checks of that day fail. The rules don't change here, only the telling.
+ */
+export function Down({ card }: { card: MemberCard }) {
+  const { down, standing: st } = card
+  const w = fa(card.windowDays)
+  const rank = RANKS[st.tier]!.name
+  const c = down.check
   return (
-    <p className={h.keep}>
-      <Glyph name="stamp" />
-      <span>
-        اگر تا {onDay(by)} سر نزنی، اول ماه به {RANKS[card.standing.tier - 1]!.name} برمی‌گردی. یک مهر کافی است.
-      </span>
-    </p>
+    <section id="down" className={h.block} aria-labelledby="down-title" data-falls={c?.falls || undefined}>
+      <h2 id="down-title" className={h.head} tabIndex={-1}>
+        صدف و لیگت چطور پایین می‌آیند
+      </h2>
+      <div className={h.down}>
+        <div className={h.downPart}>
+          <h3 className={h.downHead}>صدف‌ها</h3>
+          <p>
+            عدد بزرگ بالا فقط صدف‌های {w} روز اخیر است. هر مهر {w} روز در آن می‌ماند و بعد خودش بیرون می‌رود؛ در دفتر کارت همیشه می‌ماند.
+          </p>
+          {down.fade && (
+            <p className={h.downFact}>
+              {onDay(down.fade.on)}، {fa(down.fade.points)} صدف از این عدد بیرون می‌رود.
+              {st.total > st.held && ` تا حالا روی هم ${fa(st.total)} صدف گرفته‌ای.`}
+            </p>
+          )}
+        </div>
+        <div className={h.downPart}>
+          <h3 className={h.downHead}>لیگ</h3>
+          {st.seat != null ? (
+            <p>میز نهنگ هر ماه از نو چیده می‌شود: اول ماه بعد دوباره {fa(card.seats)} کارت پرصدف‌تر سر آن می‌نشینند.</p>
+          ) : !c ? (
+            <p>موج اولین لیگ است و هیچ‌وقت پایین نمی‌آید.</p>
+          ) : (
+            <>
+              <p>
+                لیگ وسط ماه پایین نمی‌آید. فقط {onDay(c.on)} نگاه می‌کنیم و یکی از این دو کافی است تا در {rank} بمانی:
+              </p>
+              <ul className={h.checks}>
+                <li data-ok={c.atClose >= c.line || undefined}>
+                  <Check ok={c.atClose >= c.line} />
+                  <span className={h.taskText}>
+                    <b>صدف‌های {w} روزت به خط {rank} برسد</b>
+                    <small>
+                      آخر ماه {fa(c.atClose)} صدف داری، خط {fa(c.line)} است
+                    </small>
+                  </span>
+                </li>
+                <li data-ok={c.seen || undefined}>
+                  <Check ok={c.seen} />
+                  <span className={h.taskText}>
+                    <b>در {fa(card.rules.absenceDays)} روز پیش از آن یک مهر بخوری</b>
+                    <small>{c.last ? `آخرین مهرت ${relDay(c.last, card.today)}` : 'هنوز مهری نخورده‌ای'}</small>
+                  </span>
+                </li>
+              </ul>
+              <p className={h.downVerdict}>
+                {c.falls
+                  ? `اگر ${c.comeFrom === card.today ? '' : `از ${onDay(c.comeFrom)} `}تا ${onDay(c.comeBy)} یک مهر نخوری، ${onDay(c.on)} به ${RANKS[st.tier - 1]!.name} برمی‌گردی؛ فقط یک لیگ، و با صدف‌های تازه دوباره بالا می‌آیی.`
+                  : `${rank} ${onDay(c.on)} سر جایش می‌ماند. اگر روزی هر دو نباشد، فقط یک لیگ پایین می‌آیی.`}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -166,13 +230,14 @@ function LastStamp({ card }: { card: MemberCard }) {
 }
 
 /**
- * Everything under the card, in the order a guest needs it: a drop to be told about, the date
- * that keeps the league (only when it matters), gifts waiting at the till, the next league's
- * missions, this league's perks, the five leagues, the last stamp, and the way to the rest.
+ * Everything under the card, in the order a guest needs it: a drop to be told about, gifts waiting
+ * at the till, how the card goes down (first when the league is about to drop), the next league's
+ * missions, this league's perks, the last stamp, and one list of the way to the rest.
  */
 export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings }: { card: MemberCard; onDropRead: (() => void) | null; onLeagues: () => void; onBook: () => void; onSettings: () => void }) {
   const rank = RANKS[card.standing.tier]!.name
   const fresh = !card.ledger.lines.length
+  const falls = Boolean(card.down.check?.falls)
   return (
     <div className={h.body}>
       {onDropRead && (
@@ -183,25 +248,24 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings }: { 
           </button>
         </div>
       )}
-      <KeepLine card={card} />
       <Gifts card={card} />
+      {falls && <Down card={card} />}
       {fresh && <HowTo card={card} />}
       <Missions card={card} onSettings={onSettings} />
       <Perks card={card} rank={rank} />
-      <button type="button" className={h.more} onClick={onLeagues}>
-        <span className={h.leaguesThumbs} aria-hidden="true">
-          {RANKS.map((r, i) => (
-            <i key={r.slug} data-at={i === card.standing.tier || undefined} data-past={i < card.standing.tier || undefined} />
-          ))}
-        </span>
-        <span className={h.taskText}>
-          <b>پنج لیگ آبی</b>
-          <small>از موج تا نهنگ: خط هر لیگ، مزیت‌ها و قاعده‌ها</small>
-        </span>
-        <span aria-hidden="true">‹</span>
-      </button>
       <LastStamp card={card} />
+      {!falls && !fresh && <Down card={card} />}
       <nav aria-label="بیشتر از کارت" className={h.nav}>
+        <button type="button" onClick={onLeagues}>
+          <span className={h.leaguesThumbs} aria-hidden="true">
+            {RANKS.map((r, i) => (
+              <i key={r.slug} data-at={i === card.standing.tier || undefined} data-past={i < card.standing.tier || undefined} />
+            ))}
+          </span>
+          <span>پنج لیگ آبی</span>
+          <small>خط هر لیگ، مزیت‌ها و قاعده‌ها</small>
+          <span aria-hidden="true">‹</span>
+        </button>
         <button type="button" onClick={onBook}>
           <Glyph name="list" />
           <span>دفتر کارت</span>
@@ -211,7 +275,7 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings }: { 
         <button type="button" onClick={onSettings}>
           <Glyph name="face" />
           <span>تنظیمات کارت</span>
-          <small>اسم، چهره، ظاهر، کارت چاپی</small>
+          <small>اسم و چهره، کد کارت، حساب</small>
           <span aria-hidden="true">‹</span>
         </button>
       </nav>

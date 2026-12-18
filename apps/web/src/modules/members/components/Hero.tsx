@@ -96,7 +96,7 @@ function sentence(card: MemberCard): string {
  * The top of the guest's page: the card in the hand, under it the صدف that count (big), the lenj
  * on its way to the next league, one sentence, and the one key the till needs.
  */
-export function Hero({ member, card, moment }: { member: MemberView; card: MemberCard; moment: Moment | null }) {
+export function Hero({ member, card, moment, explain = false }: { member: MemberView; card: MemberCard; moment: Moment | null; explain?: boolean }) {
   const [codeOpen, setCodeOpen] = useState(false)
   const st = card.standing
   useEffect(() => {
@@ -121,7 +121,25 @@ export function Hero({ member, card, moment }: { member: MemberView; card: Membe
           </b>
           <span>صدف</span>
         </p>
-        <small className={s.heldNote}>صدف‌های {fa(card.windowDays)} روز اخیر؛ لیگت با همین‌ها حساب می‌شود.</small>
+        <small className={s.heldNote}>
+          صدف‌های {fa(card.windowDays)} روز اخیر؛ لیگت با همین‌ها حساب می‌شود.
+          {explain && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className={`link-ink ${s.whyKey}`}
+                onClick={() => {
+                  const to = document.getElementById('down')
+                  to?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+                  to?.querySelector('h2')?.focus({ preventScroll: true })
+                }}
+              >
+                چطور کم می‌شود؟
+              </button>
+            </>
+          )}
+        </small>
         {next && <Waterline value={pointsShare(card)} from={moment?.from} label={`راه ${RANKS[st.tier]!.name} تا ${next}`} start={RANKS[st.tier]!.name} end={next} />}
         {moment ? (
           <p className={`${s.line} ${s.moment}`}>

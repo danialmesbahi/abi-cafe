@@ -126,22 +126,6 @@
 .drop p {
   margin: 0;
 }
-.keep {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border: 1.5px dashed var(--rule-strong);
-  border-radius: var(--r-3);
-  font-weight: 700;
-  line-height: 1.9;
-}
-.keep svg {
-  flex: none;
-  margin-block-start: 0.3rem;
-}
-
 /* a gift waiting: a paper note with saffron tape */
 .notes {
   display: grid;
@@ -284,30 +268,9 @@
   line-height: 1.9;
 }
 
-/* the five leagues, behind one key */
-.more {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  min-height: 4rem;
-  padding: 0.7rem var(--s2);
-  border: 2px solid var(--fg);
-  border-radius: var(--r-3);
-  background: var(--bg-raised);
-  box-shadow: 0 3px 0 var(--fg);
-  color: var(--fg);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.more:active {
-  translate: 0 2px;
-  box-shadow: 0 1px 0 var(--fg);
-}
-.more:focus-visible,
 .nav button:focus-visible {
   outline: 3px solid var(--abi-400);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 .leaguesThumbs {
   display: flex;
@@ -339,6 +302,70 @@
 }
 .leaguesThumbs i[data-at] {
   background: var(--saffron);
+}
+
+/* how the card goes down: two parts, the صدف window and the 1st-of-month check */
+.down {
+  display: grid;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-3);
+  background: var(--bg-raised);
+}
+.block[data-falls] .down {
+  border-color: var(--red);
+}
+.downPart {
+  display: grid;
+  gap: 0.5rem;
+  padding: var(--s2);
+}
+.downPart + .downPart {
+  border-block-start: 1px solid var(--rule);
+}
+.downPart p {
+  margin: 0;
+  line-height: 1.9;
+}
+.downHead {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  font-weight: 800;
+}
+.downFact {
+  color: var(--fg-cobalt);
+  font-weight: 700;
+}
+.checks {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.2rem 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+.checks .tick {
+  margin-block-start: 0.15rem;
+  color: var(--fg-muted);
+}
+.checks .tick[data-ok] {
+  border-color: var(--abi-600);
+  background: var(--abi-600);
+  color: #fff;
+}
+.downVerdict {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--r-2);
+  background: var(--tint-1);
+  font-weight: 700;
+}
+.block[data-falls] .downVerdict {
+  background: color-mix(in srgb, var(--red) 10%, var(--bg-raised));
+  color: var(--red-ink);
 }
 
 .stamp {
@@ -386,10 +413,12 @@
 .nav button + button {
   border-block-start: 1px solid var(--rule);
 }
-.nav button > svg {
+.nav button > :first-child {
   grid-area: icon;
+  justify-self: center;
+  width: 2.2rem;
 }
-.nav button > span:nth-of-type(1) {
+.nav button > :nth-child(2) {
   grid-area: title;
   font-weight: 800;
 }
@@ -398,9 +427,13 @@
   color: var(--fg-muted);
   font-size: var(--step--1);
 }
-.nav button > span:last-child {
+.nav button > :last-child {
   grid-area: go;
+  color: var(--fg-muted);
   font-size: 1.3rem;
+}
+.nav button:active {
+  background: var(--tint-1);
 }
 .fine {
   margin: 0;

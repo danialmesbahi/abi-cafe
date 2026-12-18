@@ -10,7 +10,7 @@ import { SITE_URL } from '@/lib/site'
 import { tehranDate } from '@/lib/tehran'
 import { cardCodeKey, issueCardCode, openCardCode } from './cardCode'
 import type { ClubRules } from './club'
-import { NAHANG, RANKS, anyMission, blockingMissions, cleanGiven, hasAnyPerk, cleanMissions, cleanPerks, cleanRules, giftsWaiting, dealSeats, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Keep, type Line, type MissionFacts, type MissionsByRank, type PerksByRank, type RankGift, type RankPath, type Standing } from './ranks'
+import { NAHANG, RANKS, anyMission, blockingMissions, cleanGiven, hasAnyPerk, cleanMissions, cleanPerks, cleanRules, giftsWaiting, dealSeats, downOf, earnedTier, keepOf, monthStatus, paceOf, pathOf, rankEvents, riskOf, seatWindow, standingOf, unlockedNow, visitsOf, type CardRules, type Down, type Keep, type Line, type MissionFacts, type MissionsByRank, type PerksByRank, type RankGift, type RankPath, type Standing } from './ranks'
 
 /**
  * The card's life after sign-up: its number, the code the cashier reads, and where it stands
@@ -182,6 +182,8 @@ export interface MemberCard {
   path: RankPath
   /** how close the card is to losing a step */
   risk: ReturnType<typeof riskOf>
+  /** how its صدف and its league go down, in this card's own facts */
+  down: Down
   /** the rank the guest was last shown (a higher or lower one now gets its moment) */
   seen: number
   /** the card's own code, ready before anything else is on the page */
@@ -366,6 +368,7 @@ export async function memberCard(memberId: number): Promise<MemberCard> {
     keep,
     path,
     risk: riskOf(keep, today),
+    down: downOf(linesOf(live), rules, standing, today),
     months: monthsOf(live),
     seen: fields.seenTier ?? 0,
     pass: await passOf(openCardCode(fields.codeSecret)!),

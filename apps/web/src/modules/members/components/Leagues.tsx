@@ -19,7 +19,7 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
   return (
     <div className={h.club}>
       <p className={h.gist}>
-        هر {fa(rules.tomansPerPoint)} تومان خرید یک صدف است و لیگت با صدف‌های {fa(rules.windowDays)} روز اخیر حساب می‌شود.
+        هر {fa(rules.tomansPerPoint)} تومان خرید یک صدف است و لیگت با صدف‌های {fa(rules.windowDays)} روز اخیر حساب می‌شود. لیگ فقط اول ماه پایین می‌آید، آن هم وقتی صدفت زیر خط لیگ باشد و {fa(rules.absenceDays)} روز مهر نخورده باشی.
       </p>
       <ol className={h.tide} aria-label="لیگ‌ها">
         {rungs.map((r) => {

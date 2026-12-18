@@ -435,6 +435,34 @@
 .nav button:active {
   background: var(--tint-1);
 }
+/* «خروج از حساب»: always on the card's page, under its list, quiet but plain to find */
+.signOut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  justify-self: center;
+  min-height: var(--tap);
+  padding-inline: 1.1rem;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--red-ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.signOut:hover {
+  background: color-mix(in srgb, var(--red) 8%, transparent);
+}
+.signOut:focus-visible {
+  outline: 3px solid var(--abi-400);
+  outline-offset: 2px;
+}
+.signOut:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 .fine {
   margin: 0;
   color: var(--fg-muted);

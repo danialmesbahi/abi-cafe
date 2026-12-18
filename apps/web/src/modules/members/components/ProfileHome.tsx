@@ -164,6 +164,16 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
     window.history.replaceState(window.history.state, '', url)
   }
 
+  // signing out of this phone, from the card's own page (the settings have it too)
+  const [leaving, setLeaving] = useState(false)
+  async function signOut() {
+    setLeaving(true)
+    const res = await fetch('/api/public/members/logout', { method: 'POST' }).catch(() => null)
+    setLeaving(false)
+    if (res?.ok) onOut()
+    else toast.fail('خروج نشد. دوباره امتحان کن.')
+  }
+
   function seen() {
     setCard((c) => (c ? { ...c, seen: c.standing.tier } : c))
     void fetch('/api/public/members/seen', { method: 'POST', keepalive: true }).catch(() => undefined)
@@ -216,7 +226,7 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
             <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />
           </section>
         ) : (
-          <CardHome card={card} onDropRead={dropped ? seen : null} onLeagues={() => setSheet('leagues')} onBook={() => setSheet('book')} onSettings={openSettings} onSite={() => setSheet('site')} />
+          <CardHome card={card} onDropRead={dropped ? seen : null} onLeagues={() => setSheet('leagues')} onBook={() => setSheet('book')} onSettings={openSettings} onSite={() => setSheet('site')} onSignOut={() => void signOut()} leaving={leaving} />
         )}
       </div>
 

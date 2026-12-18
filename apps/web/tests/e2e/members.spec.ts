@@ -418,6 +418,19 @@ test('gifts, manual corrections, the league table and what each league gives', a
   await staffCtx.close()
 })
 
+test('signing out is on the card page itself', async ({ page }) => {
+  test.skip(!(await isOn('/me')), 'cards are off here')
+  const name = `خروج ${[...String(Date.now()).slice(-3)].map((d) => 'ابپتجدرزسش'[Number(d)]).join('')}`
+  await getCard(page, name)
+  const out = page.getByRole('button', { name: 'خروج از حساب' })
+  await expect(out).toBeVisible()
+  await out.click()
+  await expect(page.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'کارت آبی', exact: true })).toBeVisible() // the header's stamp is empty again
+  await page.reload({ waitUntil: 'load' })
+  await expect(page.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
+})
+
 test('the header holds the way to a card, before there is one', async ({ page }) => {
   test.skip(!(await isOn('/me')), 'cards are off here')
   await page.goto('/menu', { waitUntil: 'load' })

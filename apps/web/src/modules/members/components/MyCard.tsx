@@ -5,17 +5,17 @@ import { useEffect, useRef, useState } from 'react'
 import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
 import { toFaDigits } from '@/lib/persian'
 import type { ClubView, MemberCard } from '../card'
-import { hasAnyPerk } from '../ranks'
-import { CardAbout } from './CardAbout'
 import { CardFront } from './CardFront'
 import { Leagues } from './Leagues'
 import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
-import { ProfileHome, type TabId } from './ProfileHome'
+import { ProfileHome } from './ProfileHome'
+import { ProfileSheet } from './ProfileParts'
+import type { Openable } from './openable'
 import s from './profile.module.css'
 
 /** «کارت من»: signing in (number, code, a name) until there is a card, and the profile after that. */
-export function MyCard({ initial, card, startTab, club }: { initial: MemberView | null; card: MemberCard | null; startTab: TabId | null; club: ClubView }) {
+export function MyCard({ initial, card, start, club }: { initial: MemberView | null; card: MemberCard | null; start: Openable | null; club: ClubView }) {
   const [member, setMember] = useState<MemberView | null>(initial)
   // an old card signing in on a new phone goes straight home, and is told so
   const [welcome, setWelcome] = useState(false)
@@ -43,15 +43,16 @@ export function MyCard({ initial, card, startTab, club }: { initial: MemberView 
         <ProfileForm member={member} onDone={done} />
       </Step>
     )
-  return <ProfileHome member={member} initial={card} startTab={startTab} welcome={welcome} onSaved={done} onOut={() => done(null)} />
+  return <ProfileHome member={member} initial={card} start={start} welcome={welcome} onSaved={done} onOut={() => done(null)} />
 }
 
 /**
  * Signing in is one small sheet in the middle of the page, one thing at a time: the card, which
- * step this is, one line on what to do, the field and one key. What the card does waits behind a
- * single line under the sheet, so nothing competes with the form.
+ * step this is, one line on what to do, the field and one key. Under it, on the first step only,
+ * one sentence on what the card is for and the five leagues behind one key.
  */
 function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: string; lead: React.ReactNode; club: ClubView; children: React.ReactNode }) {
+  const [leagues, setLeagues] = useState(false)
   return (
     <div className={s.signin}>
       <section className={s.signinBox} aria-labelledby="signin-title">
@@ -68,20 +69,15 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
         {children}
       </section>
       {at === 0 && (
-        <details className={s.signinMore}>
-          <summary>کارت آبی چه کار می‌کند؟</summary>
-          <div className={s.card}>
-            <CardAbout rate={club.rules.tomansPerPoint} cap={club.rules.dailyStamps} perks={hasAnyPerk(club.perks)} rows />
-          </div>
-        </details>
-      )}
-      {at === 0 && (
-        <details className={s.signinMore}>
-          <summary>لیگ‌ها و قاعده‌هایشان</summary>
-          <div className={s.card}>
+        <div className={s.signinWhy}>
+          <p>با هر خرید صدف جمع کن و از موج تا نهنگ بالا برو. هر لیگ مزیت و هدیه خودش را دارد. رمز نمی‌خواهد، فقط شماره و یک اسم.</p>
+          <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setLeagues(true)}>
+            پنج لیگ آبی و قاعده‌هایشان
+          </button>
+          <ProfileSheet open={leagues} title="پنج لیگ آبی" onClose={() => setLeagues(false)}>
             <Leagues rules={club.rules} perks={club.perks} missions={club.missions} />
-          </div>
-        </details>
+          </ProfileSheet>
+        </div>
       )}
     </div>
   )

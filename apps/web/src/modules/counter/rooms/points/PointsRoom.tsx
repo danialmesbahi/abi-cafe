@@ -453,7 +453,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
         ))}
         <section className={styles.rulesPreview} aria-label="مهمان این را می‌خواند">
           <h3 className={styles.rulesHead}>مهمان این را می‌خواند</h3>
-          <p className={kit.hint}>همین جمله‌ها با همین عددها زیر جدول لیگ‌ها در کارت مهمان و صفحه ورود کارت می‌آیند.</p>
+          <p className={kit.hint}>همین جمله‌ها با همین عددها در برگه «پنج لیگ آبی» کارت مهمان و صفحه ورود کارت می‌آیند.</p>
           <dl>
             {clubRules(cleanRules(Object.fromEntries(RULE_ROWS.map((r) => [r.k, Number(toLatinDigits(form[r.k] ?? '').replace(/[^\d]/g, ''))]))), anyMission(tasks)).map((r) => (
               <div key={r.key}>

@@ -2,59 +2,27 @@
 
 import type { MemberView } from '@abi/contracts/members'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { setChoice } from '@/lib/theme'
 import { Skel } from '@/ui/Skeleton'
 import type { MemberCard } from '../card'
-import { RANKS } from '../ranks'
+import { CardBook } from './CardBook'
+import { CardHome } from './CardHome'
 import { Ceremony } from './Ceremony'
 import { Hero, pointsShare, type Moment } from './Hero'
-import { useProfileToast } from './ProfileParts'
-import { TabActivity } from './TabActivity'
-import { TabCard } from './TabCard'
-import { TabPoints } from './TabPoints'
+import { Leagues } from './Leagues'
+import { ProfileSheet, useProfileToast } from './ProfileParts'
 import { TabSettings } from './TabSettings'
-import { setChoice } from '@/lib/theme'
 import { fa } from './memberDates'
+import type { Openable } from './openable'
+import h from './home.module.css'
 import s from './profile.module.css'
 
-const G = (d: string) => (
-  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-    <path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-export const TABS = [
-  { id: 'card', label: 'کارت', icon: G('M2.5 5.5h15v9h-15z M2.5 9h15') },
-  { id: 'points', label: 'صدف', icon: G('M3 16V11h4v5 M8 16V7h4v9 M13 16V4h4v12') },
-  { id: 'activity', label: 'فعالیت', icon: G('M2.5 10.5h3.2l2-5.5 4 10 2-4.5h3.8') },
-  { id: 'settings', label: 'تنظیمات', icon: G('M4 6h7 M15 6h1 M4 14h1 M9 14h7 M13 6a2 2 0 1 0 0 .01 M7 14a2 2 0 1 0 0 .01') },
-] as const
-export type TabId = (typeof TABS)[number]['id']
-const isTab = (v: unknown): v is TabId => TABS.some((t) => t.id === v)
-const REMEMBER = 'abi-me-tab'
-
-const recall = (): TabId | null => {
-  try {
-    const v = localStorage.getItem(REMEMBER)
-    return isTab(v) ? v : null
-  } catch {
-    return null
-  }
-}
-
-function useWide() {
-  const [wide, setWide] = useState(false)
-  useEffect(() => {
-    const m = matchMedia('(min-width: 1024px)')
-    const read = () => setWide(m.matches)
-    read()
-    m.addEventListener('change', read)
-    return () => m.removeEventListener('change', read)
-  }, [])
-  return wide
-}
+type Sheet = 'leagues' | 'book'
+const sheetOf = (o: Openable | null): Sheet | null => (o === 'leagues' ? 'leagues' : o === 'book' || o === 'points' || o === 'activity' ? 'book' : null)
 
 type Last = { id: number; points: number; undone: boolean } | null
 
-/** While the code is up, asks every few seconds whether a new line has reached the ledger. */
+/** While the page is open, asks every few seconds whether a new line has reached the ledger. */
 function usePulse(on: boolean, onNew: (l: NonNullable<Last>) => void) {
   const seen = useRef<number | undefined>(undefined)
   const said = useRef(onNew)
@@ -95,21 +63,24 @@ function usePulse(on: boolean, onNew: (l: NonNullable<Last>) => void) {
 }
 
 /**
- * «کارت من»: the four tabs, and the card with one sentence and one action. On a phone that is one
- * column with the tabs held under the header; from 1024px the card stays put in a side panel beside
- * the tabs. The tab is in the address and remembered.
+ * «کارت من»: one page, no tabs. The card and its صدف on top with the key for the till; under it
+ * only what this guest needs now (a gift waiting, the date that keeps the league, missions, perks),
+ * then the five leagues and the card's book as sheets, and the settings as a page of their own.
+ * From 1024px the card stays put beside the rest.
  */
-export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut }: { member: MemberView; initial: MemberCard | null; startTab: TabId | null; welcome: boolean; onSaved: (m: MemberView) => void; onOut: () => void }) {
+export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }: { member: MemberView; initial: MemberCard | null; start: Openable | null; welcome: boolean; onSaved: (m: MemberView) => void; onOut: () => void }) {
   const [card, setCard] = useState(initial)
   // the look this card keeps follows it to any phone it is opened on
   useEffect(() => setChoice(member.theme), [member.theme])
   const [failed, setFailed] = useState(false)
-  const [tab, setTab] = useState<TabId>(startTab ?? 'card')
+  const [settings, setSettings] = useState(start === 'settings')
+  const [sheet, setSheet] = useState<Sheet | null>(sheetOf(start))
   const [moment, setMoment] = useState<Moment | null>(null)
-  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
   const cardRef = useRef(card)
   cardRef.current = card
-  const wide = useWide()
+  // the settings were opened from the card (so the phone's back key goes back to it)
+  const pushed = useRef(false)
+  const backKey = useRef<HTMLButtonElement>(null)
   const toast = useProfileToast()
   const { say } = toast
 
@@ -129,13 +100,6 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
     return null
   }, [])
 
-  // the last tab comes back only when the address doesn't name one
-  useEffect(() => {
-    if (startTab) return
-    const last = recall()
-    if (last) setTab(last)
-  }, [startTab])
-
   useEffect(() => {
     if (welcome) say(`خوش برگشتی، ${member.name}`)
     // only when the page opens
@@ -152,11 +116,22 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
     return () => document.removeEventListener('visibilitychange', seen)
   }, [initial, read])
 
-  usePulse(Boolean(card) && (wide || tab === 'card'), (l) => {
+  // the phone's own back key leaves the settings the way it came
+  useEffect(() => {
+    const back = () => {
+      pushed.current = false
+      setSettings(new URL(window.location.href).searchParams.get('tab') === 'settings')
+    }
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
+
+  usePulse(Boolean(card), (l) => {
     const before = cardRef.current ? pointsShare(cardRef.current) : 0
     void read().then((fresh) => {
       if (!fresh) return
       if (l.undone) return say('یک مهر برگشت خورد.')
+      setSheet(null)
       setMoment({ id: l.id, points: l.points, from: before })
       navigator.vibrate?.([18, 40, 30])
     })
@@ -169,26 +144,23 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
     return () => clearTimeout(t)
   }, [moment])
 
-  function go(next: TabId, focus = false) {
-    setTab(next)
-    try {
-      localStorage.setItem(REMEMBER, next)
-    } catch {
-      /* a private window: it just isn't remembered */
-    }
+  function openSettings() {
+    setSheet(null)
+    setSettings(true)
     const url = new URL(window.location.href)
-    url.searchParams.set('tab', next)
-    window.history.replaceState(window.history.state, '', url)
-    if (focus) tabRefs.current[next]?.focus()
+    url.searchParams.set('tab', 'settings')
+    window.history.pushState(window.history.state, '', url)
+    pushed.current = true
+    window.scrollTo({ top: 0 })
+    requestAnimationFrame(() => backKey.current?.focus())
   }
 
-  function keys(e: React.KeyboardEvent) {
-    const i = TABS.findIndex((t) => t.id === tab)
-    // right to left: the next tab is on the left
-    const to = e.key === 'ArrowLeft' ? (i + 1) % TABS.length : e.key === 'ArrowRight' ? (i - 1 + TABS.length) % TABS.length : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : -1
-    if (to < 0) return
-    e.preventDefault()
-    go(TABS[to]!.id, true)
+  function closeSettings() {
+    if (pushed.current) return window.history.back()
+    setSettings(false)
+    const url = new URL(window.location.href)
+    url.searchParams.delete('tab')
+    window.history.replaceState(window.history.state, '', url)
   }
 
   function seen() {
@@ -197,72 +169,62 @@ export function ProfileHome({ member, initial, startTab, welcome, onSaved, onOut
   }
 
   const tier = card?.standing.tier ?? 0
-  const rank = RANKS[tier]!.name
   const riteDue = card != null && tier > card.seen && !moment
   const dropped = card != null && tier < card.seen
 
   return (
-    <div className={`wrap ${s.page}`}>
+    <div className={`wrap ${h.page}`}>
       <h1 className="sr-only">{member.name}</h1>
-      <aside className={s.side}>
-        <div className={s.passSpot} data-here={tab === 'card' || undefined}>
-          {card ? <Hero member={member} card={card} moment={moment} /> : !failed && <Skel kind="block" className={s.passWait} />}
-        </div>
-      </aside>
-
-      <div className={s.main}>
-        <div className={`signboard ${s.tabsBar}`}>
-          <div className={s.tabs} role="tablist" aria-label="بخش‌های پروفایل" onKeyDown={keys}>
-            {TABS.map((t) => (
-              <button
-                key={t.id}
-                ref={(el) => {
-                  tabRefs.current[t.id] = el
-                }}
-                type="button"
-                role="tab"
-                id={`tab-${t.id}`}
-                aria-selected={tab === t.id}
-                aria-controls={`panel-${t.id}`}
-                tabIndex={tab === t.id ? 0 : -1}
-                onClick={() => go(t.id)}
-              >
-                {t.icon}
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0} className={s.panel} key={tab}>
-          {!card ? (
-            failed ? (
-              <div className={s.emptyBox}>
-                <p className={s.empty}>کارتت نیامد. اینترنتت را ببین و دوباره امتحان کن.</p>
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => {
-                    setFailed(false)
-                    void read()
-                  }}
-                >
-                  دوباره
-                </button>
-              </div>
-            ) : (
-              <Skel kind="block" className={s.waiting} />
-            )
-          ) : (
-            <>
-              {tab === 'card' && <TabCard card={card} rank={rank} onGo={(t) => go(t)} onDropRead={dropped ? seen : null} />}
-              {tab === 'points' && <TabPoints card={card} />}
-              {tab === 'activity' && <TabActivity card={card} />}
-              {tab === 'settings' && <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />}
-            </>
-          )}
-        </div>
+      <div className={h.side} data-away={settings || undefined}>
+        {card ? <Hero member={member} card={card} moment={moment} /> : !failed && <Skel kind="block" className={s.passWait} />}
       </div>
+
+      <div className={h.main}>
+        {!card ? (
+          failed ? (
+            <div className={s.emptyBox}>
+              <p className={s.empty}>کارتت نیامد. اینترنتت را ببین و دوباره امتحان کن.</p>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => {
+                  setFailed(false)
+                  void read()
+                }}
+              >
+                دوباره
+              </button>
+            </div>
+          ) : (
+            <Skel kind="block" className={s.waiting} />
+          )
+        ) : settings ? (
+          <section className={h.settings} aria-labelledby="settings-title">
+            <header className={h.settingsHead}>
+              <button ref={backKey} type="button" className="btn btn--ghost btn--small" onClick={closeSettings}>
+                <span aria-hidden="true">›</span> کارت
+              </button>
+              <h2 id="settings-title" className={`display ${s.h2}`}>
+                تنظیمات کارت
+              </h2>
+            </header>
+            <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />
+          </section>
+        ) : (
+          <CardHome card={card} onDropRead={dropped ? seen : null} onLeagues={() => setSheet('leagues')} onBook={() => setSheet('book')} onSettings={openSettings} />
+        )}
+      </div>
+
+      {card && (
+        <ProfileSheet open={sheet === 'leagues'} title="پنج لیگ آبی" onClose={() => setSheet(null)}>
+          <Leagues rules={card.club.rules} perks={card.club.perks} missions={card.club.missions} at={card.standing.tier} held={card.standing.held} />
+        </ProfileSheet>
+      )}
+      {card && (
+        <ProfileSheet open={sheet === 'book'} title="دفتر کارت" onClose={() => setSheet(null)}>
+          <CardBook card={card} />
+        </ProfileSheet>
+      )}
 
       <p className="sr-only" role="status">
         {moment ? `${fa(moment.points)} صدف به کارتت اضافه شد.` : ''}

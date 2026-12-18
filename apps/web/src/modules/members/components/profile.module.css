@@ -2,66 +2,11 @@
    .searchfield, .check, .notice, .eyebrow-chip, .signboard for what stays put, the menu's sheet).
    Only the card itself is dark: it is an object lying on the page. */
 
-/* ---------------------------------------------------------------- the page */
-.page {
-  --rail-top: calc(var(--header-space) - 2px);
-  --held: calc(var(--rail-top) + var(--s0));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2);
-  padding-block: var(--s2) var(--s7);
-}
-:global(html[data-header-hidden]) .page {
-  --rail-top: 0px;
-}
-/* a phone is one column, and the tabs never move: tabs, then the card on its own tab, then the tab */
-.side,
-.main {
-  display: contents;
-}
-.tabsBar {
-  order: 1;
-}
-.passSpot {
-  order: 2;
-}
-.panel {
-  order: 3;
-}
-.passSpot:not([data-here]) {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .page {
-    grid-template-columns: clamp(20rem, 28vw, 23.75rem) minmax(0, 1fr);
-    align-items: start;
-    gap: var(--s4);
-    padding-block-start: var(--s3);
-  }
-  .side {
-    position: sticky;
-    top: var(--held);
-    display: block;
-    transition: top 420ms var(--ease-slide);
-  }
-  .main {
-    display: grid;
-    gap: var(--s3);
-    min-width: 0;
-  }
-  .passSpot:not([data-here]) {
-    display: block;
-  }
-}
+/* ---------------------------------------------------------------- the page (layout: home.module.css) */
 .passWait {
   display: block;
   height: 380px;
   border-radius: var(--r-3);
-}
-.tabsWait {
-  display: block;
-  height: 66px;
-  border-radius: 18px;
 }
 .waiting {
   display: block;
@@ -85,80 +30,6 @@
   object-fit: cover;
 }
 
-/* the tabs: the menu's signboard and navy track, held under the header */
-.tabsBar {
-  position: sticky;
-  top: var(--held);
-  z-index: 15;
-  padding: 7px;
-  transition: top 420ms var(--ease-slide);
-}
-.tabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
-  padding: 4px 4px 6px;
-  border-radius: 13px;
-  background: var(--abi-900);
-}
-.tabs button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  min-height: var(--tap);
-  padding: 0 0.2rem;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--cream);
-  font: inherit;
-  font-size: var(--step--1);
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    transform 140ms var(--ease-light),
-    box-shadow 140ms var(--ease-light);
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-.tabs button:hover {
-  background: rgb(255 255 255 / 0.1);
-}
-.tabs button[aria-selected='true'] {
-  background: var(--cream-soft);
-  color: var(--abi-900);
-  box-shadow: 0 3px 0 var(--cream-edge);
-  transform: translateY(-1px);
-}
-.tabs button:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 1px;
-}
-@media (max-width: 359px) {
-  .tabs svg {
-    display: none;
-  }
-}
-
-.panel {
-  container: panel / inline-size;
-  min-width: 0;
-  animation: panelIn 200ms var(--ease-slide) both;
-}
-.panel:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 4px;
-  border-radius: var(--r-3);
-}
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
 .tabBody {
   display: grid;
   gap: var(--s2);
@@ -212,20 +83,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1);
-}
-.dot {
-  flex: none;
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--siniz);
-}
-.dot[data-level='medium'] {
-  background: var(--saffron);
-}
-.dot[data-level='high'] {
-  background: var(--brass);
 }
 .linkKey {
   justify-self: start;
@@ -307,177 +164,14 @@
 }
 
 /* where the rank stands */
-.risk {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s0) var(--s1);
-  margin: 0;
-  padding: var(--s1) var(--s2);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-2);
-  background: var(--bg-raised);
-  font-size: var(--step--1);
-  font-weight: 700;
-}
-.kind {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s1);
-}
-.kind p {
-  flex: 1 1 16rem;
-  margin: 0;
-}
 
 /* the road to the next rank */
-.path {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.path li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 0.4rem var(--s1);
-  padding-block: var(--s1);
-}
-.path li + li {
-  border-block-start: 1px solid var(--rule);
-}
-.path li[data-now] .mark {
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.path li[data-done] .mark {
-  background: var(--siniz);
-  color: #fff;
-}
-.path li[data-done] b,
-.path li[data-soon] b {
-  color: var(--fg-muted);
-  font-weight: 700;
-}
-.stepBody {
-  display: grid;
-  flex: 1;
-  gap: 0.2rem;
-  min-width: 0;
-}
-.stepBody b {
-  font-weight: 800;
-}
-.stepBody small {
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-}
-.stepTrack {
-  grid-column: 2 / -1;
-}
-.nowTag {
-  color: var(--brass);
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-.stepEnd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--s0);
-}
 
 /* what the card does: six tiles, each a way in */
-.about {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s0);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@container panel (min-width: 34rem) {
-  .about {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s1);
-  }
-}
-@container panel (min-width: 48rem) {
-  .about {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.aboutTile {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s0);
-  width: 100%;
-  height: 100%;
-  min-height: var(--tap);
-  padding: var(--s1);
-  border: 1.5px solid var(--rule);
-  border-radius: var(--r-2);
-  background: var(--bg-raised);
-  color: var(--fg);
-  font: inherit;
-  text-align: start;
-}
-button.aboutTile {
-  cursor: pointer;
-}
-button.aboutTile:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-.aboutTile small {
-  line-height: 1.7;
-}
-.soonLine {
-  color: var(--fg-soft);
-}
 
 /* a new card, three steps */
-.teach {
-  display: grid;
-  gap: var(--s2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.teach li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s1);
-}
-@container panel (min-width: 40rem) {
-  .teach {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--s3);
-  }
-}
 
 /* points */
-.balance {
-  gap: var(--s0);
-}
-.balanceNum {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.5rem;
-  margin: 0;
-  font-weight: 700;
-}
-.balanceNum b {
-  font-size: var(--step-4);
-  font-weight: 400;
-  line-height: 1.1;
-}
 .monthRow {
   display: flex;
   justify-content: space-between;
@@ -506,51 +200,6 @@ button.aboutTile:focus-visible {
 }
 .moreKey {
   justify-self: center;
-}
-.ladderRow {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--s0);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ladderRow li {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.15rem;
-  text-align: center;
-}
-.ladderRow b {
-  margin-block-start: 0.25rem;
-  font-size: var(--step--1);
-  font-weight: 800;
-}
-.ladderRow small {
-  color: var(--fg-muted);
-  font-size: 0.74rem;
-  line-height: 1.5;
-}
-.rungArt {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  border-radius: var(--r-1);
-}
-.rungArt img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ladderRow li[data-state='next'] .rungArt {
-  opacity: 0.55;
-}
-.ladderRow li[data-state='now'] .rungArt {
-  outline: 2.5px solid var(--ink-line);
-  outline-offset: 2px;
 }
 
 /* what happened */
@@ -778,14 +427,10 @@ button.aboutTile:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel,
   .toast {
     animation: none;
   }
-  .track i,
-  .tabs button,
-  .tabsBar,
-  .side {
+  .track i {
     transition: none;
   }
 }
@@ -864,233 +509,31 @@ button.aboutTile:focus-visible {
   font: inherit;
   cursor: pointer;
 }
-.signinMore summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap);
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-.signinMore summary::-webkit-details-marker {
-  display: none;
-}
-.signinMore summary::after {
-  content: '';
-  width: 0.45em;
-  height: 0.45em;
-  margin-inline-start: 0.5em;
-  border-block-end: 2px solid currentColor;
-  border-inline-end: 2px solid currentColor;
-  rotate: 45deg;
-  translate: 0 -0.15em;
-}
-.signinMore[open] summary::after {
-  rotate: 225deg;
-  translate: 0 0.15em;
-}
-.signinMore summary:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: var(--r-2);
-}
 
 /* what the card does, as plain lines inside one card */
-.aboutRows {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.aboutRows li + li {
-  border-block-start: 1px solid var(--rule);
-}
-.aboutRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s1);
-  padding-block: var(--s1);
-}
-.aboutRows li:first-child .aboutRow {
-  padding-block-start: 0;
-}
-.aboutRows li:last-child .aboutRow {
-  padding-block-end: 0;
-}
-.aboutRow small {
-  line-height: 1.7;
-}
 
 /* «کیف مزیت‌ها»: a gift waiting at the till is a paper tag; perks are plain rows */
-.giftTags {
-  display: grid;
-  gap: var(--s1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.giftTags li {
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  padding: var(--s1);
-  border-radius: 12px;
-  border-inline-start: 4px solid var(--saffron);
-  background: var(--tint-2);
-}
-.giftTags b {
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
 .perkHead {
   margin: var(--s1) 0 0;
   color: var(--fg-muted);
   font-size: var(--step--1);
   font-weight: 700;
 }
-.perkNext b {
-  font-weight: 600;
-}
 
 /* «لیگ‌های کارت آبی»: a harbour tide table, one ruled row per league */
-.club {
+
+/* under the first step: what the card is for, and the five leagues behind one key */
+.signinWhy {
   display: grid;
-  gap: var(--s2);
-}
-.tideTable {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block: 2px solid var(--ink-line);
-}
-.tideTable li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s1);
-  padding-block: var(--s1);
-}
-.tideTable li + li {
-  border-block-start: 1px dashed var(--rule-strong);
-}
-.tideTable li[data-now] {
-  margin-inline: calc(var(--s1) * -1);
-  padding-inline: var(--s1);
-  border-radius: 12px;
-  background: var(--tint-2);
-}
-.tideTable li[data-past] .tideArt {
-  opacity: 0.8;
-}
-.tideArt {
-  flex: none;
-  display: block;
-  width: 84px;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-  border-radius: var(--r-1);
-}
-.tideArt img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.tideTable li[data-now] .tideArt {
-  outline: 2.5px solid var(--ink-line);
-  outline-offset: 2px;
-}
-.tideBody {
-  display: grid;
-  flex: 1;
-  min-width: 0;
   gap: 0.2rem;
+  padding-inline: var(--s1);
+  text-align: center;
 }
-.tideBody > b {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s0);
-  font-weight: 800;
-}
-.tideLines {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem var(--s1);
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-  line-height: 1.7;
-}
-.tideLines span + span::before {
-  content: '•';
-  margin-inline-end: var(--s1);
-}
-.tidePerks {
-  display: grid;
-  gap: 0.1rem;
+.signinWhy p {
   margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--step--1);
-  line-height: 1.7;
+  color: var(--fg-soft);
+  line-height: 1.9;
 }
-.tidePerks li {
-  padding-inline-start: 0.8rem;
-  border-inline-start: 3px solid var(--saffron);
-  overflow-wrap: anywhere;
-}
-.clubRules {
-  display: grid;
-  gap: var(--s1);
-  margin: 0;
-}
-.clubRules div {
-  display: grid;
-  gap: 0.1rem;
-}
-.clubRules dt {
-  font-weight: 800;
-}
-.clubRules dd {
-  margin: 0;
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-  line-height: 1.8;
-}
-.reckoner {
-  display: grid;
-  gap: var(--s1);
-  padding: var(--s1);
-  border: 1.5px dashed var(--rule-strong);
-  border-radius: 12px;
-}
-.billKeys {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s0);
-}
-.billKeys .drink {
-  align-content: center;
-}
-.reckonSum {
-  margin: 0;
-  font-size: var(--step-0);
-}
-.reckonSum b {
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 400;
-}
-.reckonVisits {
-  display: grid;
-  gap: 0.1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--fg-muted);
-  font-size: var(--step--1);
-  line-height: 1.8;
+.signinWhy .linkKey {
+  justify-self: center;
 }

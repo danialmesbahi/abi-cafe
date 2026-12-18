@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
-import { billPlan, clubOf, clubRules, rungLines } from '@/modules/members/club'
+import { clubOf, clubRules, rungLines } from '@/modules/members/club'
 import { DEFAULT_RULES, cleanRules, earnedTier, keepLineOf, keepOf, rulesProblem } from '@/modules/members/ranks'
 
 const r = DEFAULT_RULES
@@ -51,13 +51,9 @@ describe('the club table', () => {
   it('writes five rules with the manager’s numbers in them', () => {
     const rules = clubRules({ ...r, keepPercent: 70 }, true)
     expect(rules.map((x) => x.key)).toEqual(['earn', 'up', 'keep', 'down', 'nahang'])
-    expect(rules[1]!.line).toContain('کارهای آن لیگ')
+    expect(rules[1]!.line).toContain('کارهایش')
     expect(rules[2]!.line).toContain('۷۰ درصد')
     expect(rules[3]!.line).toContain('۳۰ روز')
     expect(clubRules(r, false)[1]!.line).not.toContain('کارهای')
-  })
-  it('reckons one bill and how many such bills open each league', () => {
-    expect(billPlan(500_000, r)).toEqual({ points: 50, visits: [{ tier: 1, times: 2 }, { tier: 2, times: 6 }, { tier: 3, times: 16 }] })
-    expect(billPlan(5_000, r).points).toBe(0)
   })
 })

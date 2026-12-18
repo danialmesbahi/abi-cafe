@@ -11,6 +11,7 @@ import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
 import { ProfileHome } from './ProfileHome'
 import { ProfileSheet } from './ProfileParts'
+import { SiteSettings } from './SiteSettings'
 import type { Openable } from './openable'
 import s from './profile.module.css'
 
@@ -49,10 +50,12 @@ export function MyCard({ initial, card, start, club }: { initial: MemberView | n
 /**
  * Signing in is one small sheet in the middle of the page, one thing at a time: the card, which
  * step this is, one line on what to do, the field and one key. Under it, on the first step only,
- * one sentence on what the card is for and the five leagues behind one key.
+ * one sentence on what the card is for and the five leagues behind one key; on every step, the
+ * site's own settings, which need no card.
  */
 function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: string; lead: React.ReactNode; club: ClubView; children: React.ReactNode }) {
   const [leagues, setLeagues] = useState(false)
+  const [site, setSite] = useState(false)
   return (
     <div className={s.signin}>
       <section className={s.signinBox} aria-labelledby="signin-title">
@@ -79,6 +82,11 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
           </ProfileSheet>
         </div>
       )}
+      {/* the site's own settings are for anyone, with a card or not */}
+      <button type="button" className={`link-ink ${s.linkKey} ${s.signinSite}`} onClick={() => setSite(true)}>
+        تنظیمات سایت
+      </button>
+      <SiteSettings open={site} onClose={() => setSite(false)} />
     </div>
   )
 }

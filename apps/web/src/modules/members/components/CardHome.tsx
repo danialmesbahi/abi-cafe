@@ -232,9 +232,9 @@ function LastStamp({ card }: { card: MemberCard }) {
 /**
  * Everything under the card, in the order a guest needs it: a drop to be told about, gifts waiting
  * at the till, how the card goes down (first when the league is about to drop), the next league's
- * missions, this league's perks, the last stamp, and one list of the way to the rest.
+ * missions, this league's perks, the last stamp, and one list of the way to the rest (the site's own settings last, apart from the card's).
  */
-export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings }: { card: MemberCard; onDropRead: (() => void) | null; onLeagues: () => void; onBook: () => void; onSettings: () => void }) {
+export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSite }: { card: MemberCard; onDropRead: (() => void) | null; onLeagues: () => void; onBook: () => void; onSettings: () => void; onSite: () => void }) {
   const rank = RANKS[card.standing.tier]!.name
   const fresh = !card.ledger.lines.length
   const falls = Boolean(card.down.check?.falls)
@@ -276,6 +276,12 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings }: { 
           <Glyph name="face" />
           <span>تنظیمات کارت</span>
           <small>اسم و چهره، کد کارت، حساب</small>
+          <span aria-hidden="true">‹</span>
+        </button>
+        <button type="button" onClick={onSite}>
+          <Glyph name="sun" />
+          <span>تنظیمات سایت</span>
+          <small>ظاهر روز و شب، روی همین گوشی</small>
           <span aria-hidden="true">‹</span>
         </button>
       </nav>

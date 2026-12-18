@@ -553,3 +553,44 @@
 .signinWhy .linkKey {
   justify-self: center;
 }
+
+/* «تنظیمات سایت»: the site's look, a sheet of its own on «کارت من», apart from the card's settings */
+.siteSet {
+  display: grid;
+  gap: var(--s2);
+}
+.siteHead {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 800;
+}
+.modeRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s0);
+}
+.modeKey {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-height: 4.5rem;
+  padding: 0.6rem 0.4rem;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--r-2);
+  background: var(--bg-raised);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.modeKey[aria-pressed='true'] {
+  border-color: var(--ink-line);
+  background: var(--tint-2);
+}
+.modeKey:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.signinSite {
+  justify-self: center;
+}

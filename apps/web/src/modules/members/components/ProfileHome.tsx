@@ -11,14 +11,15 @@ import { Ceremony } from './Ceremony'
 import { Hero, pointsShare, type Moment } from './Hero'
 import { Leagues } from './Leagues'
 import { ProfileSheet, useProfileToast } from './ProfileParts'
+import { SiteSettings } from './SiteSettings'
 import { TabSettings } from './TabSettings'
 import { fa } from './memberDates'
 import type { Openable } from './openable'
 import h from './home.module.css'
 import s from './profile.module.css'
 
-type Sheet = 'leagues' | 'book'
-const sheetOf = (o: Openable | null): Sheet | null => (o === 'leagues' ? 'leagues' : o === 'book' || o === 'points' || o === 'activity' ? 'book' : null)
+type Sheet = 'leagues' | 'book' | 'site'
+const sheetOf = (o: Openable | null): Sheet | null => (o === 'leagues' || o === 'site' ? o : o === 'book' || o === 'points' || o === 'activity' ? 'book' : null)
 
 type Last = { id: number; points: number; undone: boolean } | null
 
@@ -70,7 +71,7 @@ function usePulse(on: boolean, onNew: (l: NonNullable<Last>) => void) {
  */
 export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }: { member: MemberView; initial: MemberCard | null; start: Openable | null; welcome: boolean; onSaved: (m: MemberView) => void; onOut: () => void }) {
   const [card, setCard] = useState(initial)
-  // the site's look, kept on the card from the foot of the site (FooterMode), follows it to any phone it is opened on
+  // the site's look, kept on the card from «تنظیمات سایت», follows it to any phone it is opened on
   useEffect(() => setChoice(member.theme), [member.theme])
   const [failed, setFailed] = useState(false)
   const [settings, setSettings] = useState(start === 'settings')
@@ -211,7 +212,7 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
             <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />
           </section>
         ) : (
-          <CardHome card={card} onDropRead={dropped ? seen : null} onLeagues={() => setSheet('leagues')} onBook={() => setSheet('book')} onSettings={openSettings} />
+          <CardHome card={card} onDropRead={dropped ? seen : null} onLeagues={() => setSheet('leagues')} onBook={() => setSheet('book')} onSettings={openSettings} onSite={() => setSheet('site')} />
         )}
       </div>
 
@@ -225,6 +226,15 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
           <CardBook card={card} />
         </ProfileSheet>
       )}
+
+      <SiteSettings
+        open={sheet === 'site'}
+        onClose={() => setSheet(null)}
+        onPick={(theme) => {
+          onSaved({ ...member, theme })
+          void fetch('/api/public/members/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme }) }).catch(() => null)
+        }}
+      />
 
       <p className="sr-only" role="status">
         {moment ? `${fa(moment.points)} صدف به کارتت اضافه شد.` : ''}

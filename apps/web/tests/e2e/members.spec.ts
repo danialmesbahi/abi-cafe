@@ -215,24 +215,24 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await expect(down.getByRole('listitem')).toHaveCount(2)
   await expect(down).toContainText('سر جایش می‌ماند')
 
-  // «ظاهر سایت» is the site's, at its foot, not the card's; a card keeps the choice for another phone
+  // «تنظیمات سایت» sits on «کارت من» apart from the card's settings; a card keeps the look for another phone
   const mode = () => guest.evaluate(() => document.documentElement.dataset.mode)
-  await guest.goto('/', { waitUntil: 'load' })
-  const look = guest.getByRole('group', { name: 'ظاهر سایت' })
+  await guest.getByRole('button', { name: /^تنظیمات سایت/ }).click()
+  const site = guest.getByRole('dialog', { name: 'تنظیمات سایت' })
   const kept = guest.waitForResponse((r) => r.url().endsWith('/api/public/members/me') && r.request().method() === 'PATCH')
-  await look.getByRole('button', { name: 'شب' }).click()
+  await site.getByRole('group', { name: 'ظاهر سایت' }).getByRole('button', { name: 'شب' }).click()
   await expect.poll(mode).toBe('dark')
   expect((await kept).ok()).toBe(true)
-  await guest.evaluate(() => localStorage.clear()) // as on another phone
-  await guest.goto('/me', { waitUntil: 'load' })
-  await expect.poll(mode).toBe('dark')
   await axe(guest)
-  await guest.goto('/', { waitUntil: 'load' })
+  await site.getByRole('button', { name: 'بستن' }).click()
+  await guest.evaluate(() => localStorage.clear()) // as on another phone
+  await guest.goto('/me?tab=site', { waitUntil: 'load' }) // the address opens the sheet too
+  await expect.poll(mode).toBe('dark')
   const back = guest.waitForResponse((r) => r.url().endsWith('/api/public/members/me') && r.request().method() === 'PATCH')
-  await look.getByRole('button', { name: 'مثل گوشی' }).click()
+  await site.getByRole('button', { name: 'مثل گوشی' }).click()
   await expect.poll(mode).toBe('light')
   await back
-  await guest.goto('/me', { waitUntil: 'load' })
+  await site.getByRole('button', { name: 'بستن' }).click()
 
   // settings that really save, and only the card's
   await settings(guest)

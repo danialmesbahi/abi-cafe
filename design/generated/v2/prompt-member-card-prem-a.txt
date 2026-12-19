@@ -1,0 +1,15 @@
+Use your image generation tool. Danial now prefers concept «تیتانیوم» (attached: design/generated/v2/cards/prem/a-titanium.png, the five cards in a row, موج on the right to نهنگ on the left), but he wants NEW emblems on the موج and مد cards (no wave on موج, no humpback whale on مد: the whale already lives on نهنگ and عمق). Make the FINAL cards of that family, each as its own image, in exactly that style: anodised brushed titanium in the card's own deep colour, very fine horizontal brushing, soft light from the top left, one small emblem laser-etched as crisp hairlines that show the bright raw metal underneath, and the café's mark (attached) small at the upper right, etched the same way. Quiet, minimal, luxurious, premium.
+
+Each image: LANDSCAPE 1536x1024, the card's face only, straight-on, flat, filling the frame EDGE TO EDGE with square corners (the site rounds the corners itself), no background, no table, no shadow around it, no chamfer, border or frame line. The emblem about a quarter of the card's height, in the left half, a little above the middle (same place and size on all). The whole lower right third stays calm, empty brushed metal: a round face, the league name and the guest's name are printed there later. ABSOLUTELY NO text, letters, numbers, chips or fake brand names.
+
+موج and مد get TWO options each, so Danial can choose:
+1a. design/generated/v2/cards/prem/a/1-mowj-shell.png : موج, siniz teal titanium (#1f7074, deep). A single scallop shell (صدف, the café's point), seen from above, its ribs as fine etched lines.
+1b. design/generated/v2/cards/prem/a/1-mowj-gull.png : موج, the same teal. One seagull gliding, wings open, a few fine lines only.
+2a. design/generated/v2/cards/prem/a/2-madd-moon.png : مد (tide), cobalt titanium (#2b5690, deep). A thin crescent moon above three short, calm, parallel water lines: the moon that pulls the tide.
+2b. design/generated/v2/cards/prem/a/2-madd-palm.png : مد, the same cobalt. A single date palm of Bushehr, slender trunk, a few fronds, standing on a hair-thin shore line.
+The other three keep the concept's emblems:
+3. design/generated/v2/cards/prem/a/3-toofan.png : توفان, brick red titanium (#aa4a3a, deep). The lateen sail and hull of a Bushehri dhow as in the attached dhow drawing.
+4. design/generated/v2/cards/prem/a/4-omgh.png : عمق, night navy titanium (#0e1238). A whale's tail fluke diving into a hair-thin water line.
+5. design/generated/v2/cards/prem/a/5-nahang.png : نهنگ, black titanium (#0b0b0f, graphite brushing). The humpback whale (attached whale drawing, never redraw its shape) as a constellation of tiny bright points joined by hair-thin lines.
+
+All seven must clearly belong to one family: the same brushing, the same light, the same etched line weight. Save each final PNG exactly at the given path. Reply with the list of paths.

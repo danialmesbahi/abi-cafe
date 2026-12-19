@@ -4,9 +4,9 @@ import { RANKS, memberNoLabel } from '../ranks'
 import styles from './cardFront.module.css'
 
 /**
- * The card as it is in the hand: matte black, its rank told by one foil (silver, copper, gold,
- * platinum, hologram), and in that foil the name of the rank, then the guest's name and number,
- * set low on the right where the art leaves room. The words scale with
+ * The card as it is in the hand: brushed titanium in its rank's colour (teal, cobalt, brick, navy,
+ * black) with one etched emblem, and in the same bright metal the name of the rank, then the
+ * guest's name and number, set low on the right where the art leaves room. The words scale with
  * the card (container units), so it is the same card at any size. `hero` is the guest's own
  * first screen; behind the counter it is one small picture among others.
  */

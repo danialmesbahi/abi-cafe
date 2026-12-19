@@ -613,9 +613,9 @@
   border: 2.5px solid var(--fg);
   box-shadow: 0 3px 0 var(--fg);
 }
-/* The league's card, cropped to its foil emblem: at this size the whole black card would show a
-   speck. A league not reached yet keeps its full art (black under a veil reads as nothing) and
-   carries a small lock instead. */
+/* The league's card, cropped to its etched emblem: at this size the whole card would show a
+   speck. A league not reached yet keeps its full art (dark metal under a veil reads as nothing)
+   and carries a small lock instead. */
 .tideArt {
   position: relative;
   flex: none;
@@ -632,8 +632,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: translate(15%, 5%) scale(1.8);
-  transform-origin: 35% 45%;
+  transform: translate(19%, 7%) scale(1.8); /* the emblem's centre (31%, 43%) to the middle */
+  transform-origin: 31% 43%;
 }
 .lock {
   position: absolute;

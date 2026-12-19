@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useId } from 'react'
 import { clubOf, clubRules, rungLines, type ClubRules } from '../club'
 import type { PerksByRank } from '../ranks'
+import { Glyph } from './glyphs'
 import { fa } from './memberDates'
 import h from './home.module.css'
 
@@ -41,7 +42,12 @@ export function Leagues({ rules, perks, missions, at, held }: { rules: ClubRules
           return (
             <li key={r.tier} data-now={now || undefined} data-ahead={ahead || undefined} aria-current={now ? 'step' : undefined}>
               <span className={h.tideArt} data-tide-on="">
-                <Image src={r.art} alt="" width={1200} height={800} sizes="88px" />
+                <Image src={r.art} alt="" width={1200} height={800} sizes="176px" />
+                {ahead && (
+                  <span className={h.lock}>
+                    <Glyph name="lock" size={14} />
+                  </span>
+                )}
               </span>
               <div className={h.tideBody}>
                 <div className={h.tideTop}>

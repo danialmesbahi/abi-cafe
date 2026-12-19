@@ -754,7 +754,7 @@ Four materials, each with one job and one share of a screen:
   scrolls to it. Last, one list of four rows: «پنج لیگ آبی» (five bars, the guest's own in saffron), «دفتر کارت», «تنظیمات کارت», and «تنظیمات سایت» (the site's look, apart from the card).
   A new card gets three plain lines on how it works instead of the last stamp. **«پنج لیگ آبی»** (`Leagues.tsx`, words from `members/club.ts`) is
   a sheet: three number tiles first (toman per صدف, the window's days, the days one stamp keeps a league), then the five leagues as rows with
-  their card art, the name in Lalezar, two small facts «ورود» and «ماندن» (label over value), «اینجایی» on a saffron pill and «… صدف مانده» on an
+  their card art cropped to its foil emblem (a league not reached keeps the full art and wears a small lock, never a fade: black under a veil reads as nothing), the name in Lalezar, two small facts «ورود» and «ماندن» (label over value), «اینجایی» on a saffron pill and «… صدف مانده» on an
   outlined pill for the leagues ahead, gifts in brass and perks under a dashed rule; then «قاعده‌ها» (Lalezar title, one muted line), five short
   sentences with the manager's numbers on a pale blue panel. Its × is the site's own round key (lifts and leans like every other ×). The sign-in page opens the same sheet from a key beside the sign-in sheet (see below). **«دفتر کارت»** (`CardBook.tsx`) is a sheet:
   the stamps by Jalali month a page at a time, then voices, games and league changes; each thing once. Settings are a page of their own in

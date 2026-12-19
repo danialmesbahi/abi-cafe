@@ -234,7 +234,7 @@ function LastStamp({ card }: { card: MemberCard }) {
  * at the till, how the card goes down (first when the league is about to drop), the next league's
  * missions, this league's perks, the last stamp, and one list of the way to the rest (the site's own settings last, apart from the card's).
  */
-export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSite }: { card: MemberCard; onDropRead: (() => void) | null; onLeagues: () => void; onBook: () => void; onSettings: () => void; onSite: () => void }) {
+export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSite, onSignOut, leaving }: { card: MemberCard; onDropRead: (() => void) | null; onLeagues: () => void; onBook: () => void; onSettings: () => void; onSite: () => void; onSignOut: () => void; leaving: boolean }) {
   const rank = RANKS[card.standing.tier]!.name
   const fresh = !card.ledger.lines.length
   const falls = Boolean(card.down.check?.falls)
@@ -285,6 +285,10 @@ export function CardHome({ card, onDropRead, onLeagues, onBook, onSettings, onSi
           <span aria-hidden="true">‹</span>
         </button>
       </nav>
+      <button type="button" className={h.signOut} disabled={leaving} onClick={onSignOut}>
+        <Glyph name="out" />
+        {leaving ? 'در حال خروج…' : 'خروج از حساب'}
+      </button>
       {!card.perks.any && <p className={h.fine}>مزیت‌ها و هدیه‌های هر لیگ را کافه به‌زودی می‌نویسد.</p>}
     </div>
   )

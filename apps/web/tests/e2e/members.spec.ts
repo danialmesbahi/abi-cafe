@@ -41,6 +41,7 @@ async function getCard(page: Page, name: string) {
   await page.getByLabel('اسم روی کارت').fill(name)
   await page.getByRole('button', { name: 'کارتم را بساز' }).click()
   await expect(page.getByRole('button', { name: 'نشان دادن کد به صندوق' })).toBeVisible()
+  return phone
 }
 
 async function readCode(page: Page) {
@@ -65,7 +66,7 @@ async function readCodeWhenNot(page: Page, old: string) {
 
 /** The card's page leads to its settings (a page of their own), and the settings lead back. */
 const settings = (page: Page) => page.getByRole('button', { name: /^تنظیمات کارت/ }).click()
-const backToCard = (page: Page) => page.getByRole('button', { name: 'کارت', exact: true }).click()
+const backToCard = (page: Page) => page.getByRole('button', { name: 'برگشت به کارت' }).click()
 
 test('the whole profile: card, code, stamp, undo, sheets, settings, print request, delete', async ({ browser }) => {
   test.skip(!(await isOn('/me')), 'cards are off here')
@@ -76,7 +77,7 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   const staff = await staffCtx.newPage()
   const name = `تست ${[...String(Date.now()).slice(-4)].map((d) => 'ابپتجدرزسش'[Number(d)]).join('')}`
 
-  await getCard(guest, name)
+  const phone = await getCard(guest, name)
   await expect(guest.getByRole('heading', { level: 1, name })).toBeVisible()
   await expect(guest.getByRole('banner').getByRole('link', { name: `کارت آبی من، ${name}` })).toBeVisible() // the header's stamp wears their face
   await expect(guest.getByText(/عضو [۰-۹]{3,}/).first()).toBeVisible()
@@ -238,12 +239,18 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await settings(guest)
   await axe(guest)
   await expect(guest.getByRole('group', { name: 'ظاهر سایت' })).toHaveCount(0)
-  await guest.getByRole('button', { name: 'ویرایش اسم' }).click()
-  await guest.getByRole('region', { name: 'تنظیمات کارت' }).getByLabel('اسم روی کارت').fill(`${name}ی`)
-  await guest.getByRole('button', { name: 'ذخیره', exact: true }).click()
+  const fa = (d: string) => d.replace(/\d/g, (x) => '۰۱۲۳۴۵۶۷۸۹'[Number(x)]!)
+  // the guest's own number, in full: nothing hidden in the middle
+  await expect(guest.getByRole('region', { name: 'حساب' }).getByText(fa(`${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7)}`), { exact: true })).toBeVisible()
+  const nameField = guest.getByRole('region', { name: 'تنظیمات کارت' }).getByLabel('اسم روی کارت')
+  await expect(nameField).toHaveValue(name) // the name is a plain field, nothing to open first
+  await expect(guest.getByRole('button', { name: 'ذخیره اسم' })).toHaveCount(0)
+  await nameField.fill(`${name}ی`)
+  await guest.getByRole('button', { name: 'ذخیره اسم' }).click()
   await expect(guest.getByRole('heading', { level: 1, name: `${name}ی` })).toBeVisible()
   await guest.getByRole('button', { name: 'برگردون' }).click()
   await expect(guest.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
+  await expect(nameField).toHaveValue(name)
   await axe(guest)
   await expect(guest.getByRole('group', { name: 'چهره کارت' }).getByRole('button')).toHaveCount(13) // the twelve characters and one's own photo
   await expect(guest.getByRole('button', { name: 'کرک' })).toHaveCount(0) // no more menu items as faces
@@ -324,8 +331,8 @@ test('gifts, manual corrections, the league table and what each league gives', a
   await guest.getByRole('button', { name: /پنج لیگ آبی/ }).click()
   const club = guest.getByRole('dialog', { name: 'پنج لیگ آبی' })
   await expect(club.locator('li[aria-current="step"]')).toContainText('لیگ موج')
-  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ورود با ۱۰۰ صدف')
-  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن: ۷۰ صدف')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ورود ۱۰۰ صدف')
+  await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن ۷۰ صدف')
   await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('هدیه رسیدن: هدیه مد آزمایشی')
   await expect(club.locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('مزیت مد آزمایشی')
   await expect(club).toContainText('۷۰ درصد خط ورود لیگت')
@@ -409,10 +416,23 @@ test('gifts, manual corrections, the league table and what each league gives', a
   await guest.reload({ waitUntil: 'load' })
   await guest.getByRole('button', { name: /^پنج لیگ آبی/ }).click()
   await expect(guest.getByText('لیگ نهنگ')).toBeVisible()
-  await expect(guest.getByText('ماندن: همین خط', { exact: false }).first()).toBeVisible()
+  await expect(guest.getByRole('dialog', { name: 'پنج لیگ آبی' }).locator('ol > li').filter({ hasText: 'لیگ مد' })).toContainText('ماندن همین خط')
   await axe(guest)
   await guestCtx.close()
   await staffCtx.close()
+})
+
+test('signing out is on the card page itself', async ({ page }) => {
+  test.skip(!(await isOn('/me')), 'cards are off here')
+  const name = `خروج ${[...String(Date.now()).slice(-3)].map((d) => 'ابپتجدرزسش'[Number(d)]).join('')}`
+  await getCard(page, name)
+  const out = page.getByRole('button', { name: 'خروج از حساب' })
+  await expect(out).toBeVisible()
+  await out.click()
+  await expect(page.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'کارت آبی', exact: true })).toBeVisible() // the header's stamp is empty again
+  await page.reload({ waitUntil: 'load' })
+  await expect(page.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
 })
 
 test('the header holds the way to a card, before there is one', async ({ page }) => {

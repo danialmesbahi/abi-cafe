@@ -87,16 +87,18 @@
   gap: var(--s1);
   padding-block-end: var(--s1);
 }
-/* the QR is printed on white paper in both themes: a scanner needs dark ink on a light ground
-   and a quiet margin around it, so the night sheet never swallows the blue squares */
+/* the QR always sits on its own white tile: a scanner needs dark on light, and at night it would vanish */
 .qr {
-  box-sizing: border-box;
   display: block;
-  width: min(68vw, 288px);
+  box-sizing: content-box;
+  width: min(56vw, 240px);
   aspect-ratio: 1;
-  padding: 7%;
-  border-radius: var(--r-2);
-  background: var(--bone);
+  padding: 14px;
+  border-radius: var(--r-3);
+  background: #fff;
+}
+:global(html[data-mode='dark']) .qr {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 12px 32px rgb(0 0 0 / 0.45);
 }
 .qr svg {
   display: block;

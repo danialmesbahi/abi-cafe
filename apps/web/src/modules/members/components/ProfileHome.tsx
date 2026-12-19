@@ -164,6 +164,16 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
     window.history.replaceState(window.history.state, '', url)
   }
 
+  // signing out of this phone, from the card's own page (the settings have it too)
+  const [leaving, setLeaving] = useState(false)
+  async function signOut() {
+    setLeaving(true)
+    const res = await fetch('/api/public/members/logout', { method: 'POST' }).catch(() => null)
+    setLeaving(false)
+    if (res?.ok) onOut()
+    else toast.fail('خروج نشد. دوباره امتحان کن.')
+  }
+
   function seen() {
     setCard((c) => (c ? { ...c, seen: c.standing.tier } : c))
     void fetch('/api/public/members/seen', { method: 'POST', keepalive: true }).catch(() => undefined)
@@ -202,17 +212,28 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
         ) : settings ? (
           <section className={h.settings} aria-labelledby="settings-title">
             <header className={h.settingsHead}>
-              <button ref={backKey} type="button" className="btn btn--ghost btn--small" onClick={closeSettings}>
-                <span aria-hidden="true">›</span> کارت
+              <button ref={backKey} type="button" className={`btn btn--ghost btn--small ${h.backKey}`} onClick={closeSettings}>
+                {/* back points to the start of the line: right, in Persian */}
+                <span className={h.backArrow} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                برگشت به کارت
               </button>
-              <h2 id="settings-title" className={`display ${s.h2}`}>
-                تنظیمات کارت
-              </h2>
+              <div className={h.settingsTitle}>
+                <h2 id="settings-title" className="display">
+                  تنظیمات کارت
+                </h2>
+                <p>
+                  اسم و چهره، کد کارت و حساب. ظاهر روز و شب سایت جداست و در «تنظیمات سایت» است.
+                </p>
+              </div>
             </header>
             <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />
           </section>
         ) : (
-          <CardHome card={card} onDropRead={dropped ? seen : null} onLeagues={() => setSheet('leagues')} onBook={() => setSheet('book')} onSettings={openSettings} onSite={() => setSheet('site')} />
+          <CardHome card={card} onDropRead={dropped ? seen : null} onLeagues={() => setSheet('leagues')} onBook={() => setSheet('book')} onSettings={openSettings} onSite={() => setSheet('site')} onSignOut={() => void signOut()} leaving={leaving} />
         )}
       </div>
 

@@ -4,16 +4,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { closeIcon } from '@/modules/menu/components/popFold'
 import { CharacterFace } from './CharacterFace'
+import { Glyph, type GlyphName } from './glyphs'
 import pop from '@/modules/menu/components/popups.module.css'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
-/** A white site card with a Lalezar title. */
-export function Section({ title, side, className, id, children }: { title: string; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
+/** A white site card: an icon chip, a Lalezar title and one line on what the box is for. */
+export function Section({ title, lead, icon, side, className, id, children }: { title: string; lead?: string; icon?: GlyphName; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
   return (
     <section id={id} className={`${s.card}${className ? ` ${className}` : ''}`} aria-label={title}>
-      <header className={s.cardHead}>
-        <h2 className={`display ${s.h2}`}>{title}</h2>
+      <header className={s.cardHead} data-lead={lead ? '' : undefined}>
+        {icon && (
+          <span className={s.cardIcon}>
+            <Glyph name={icon} size={20} />
+          </span>
+        )}
+        <span className={s.cardTitle}>
+          <h2 className={`display ${s.h2}`}>{title}</h2>
+          {lead && <p className={s.cardLead}>{lead}</p>}
+        </span>
         {side}
       </header>
       {children}

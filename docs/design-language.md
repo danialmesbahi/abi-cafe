@@ -731,11 +731,8 @@ Four materials, each with one job and one share of a screen:
   and «مهمان این را می‌خواند»: the guest's five rule sentences, live from the numbers being typed, in a dashed box. The tiers are called
   «لیگ» everywhere a person reads them (Danial's choice 2026-12-17); their names stay موج، مد، توفان، عمق، نهنگ.
 - **«کارت من»** (`members/components/ProfileHome.tsx`, `/me`; the plan in `docs/profiles-plan-fa.md` §۸, redesigned 2026-12-18): the site's own
-  light page (`--paper`, white lists with a 1.5px `--rule`, the site's `.btn`, `.searchfield`, `.check`, `.notice`); only the card itself is coloured,
-  because it is an object lying on the page. The league cards are «پوستر» (Danial's choice, 2026-12-19): minimal and young, one flat colour of the
-  palette and one big shape bleeding off the left (موج a sky wave on siniz, مد a cream moon and its reflection on cobalt, توفان a lenj with a saffron
-  lateen sail on brick, عمق depth rings on navy, نهنگ a holographic fluke under stars), the logo and a small ring baked in, fine grain, no text;
-  the right stays calm for the face, league and name (`design/generated/v2/cards/min/gen.cjs`, `/brand/cards/v2/`). **One page, no tabs**, and only what the guest needs now. On top (`Hero`): the league's card with
+  light page (`--paper`, white lists with a 1.5px `--rule`, the site's `.btn`, `.searchfield`, `.check`, `.notice`); only the card itself is dark,
+  because it is an object lying on the page. **One page, no tabs**, and only what the guest needs now. On top (`Hero`): the league's card with
   the guest's face on it (`CardFront`); under it the صدف of the window big in Lalezar, one muted line saying those are what the league counts, a
   strip of sea (`Waterline.tsx`: a pale sine wave, the sailed part in `--abi-600`, a lenj with a saffron sail moving from this league at the start
   to the next at the end; a progressbar for screen readers), one sentence («۱۸۰ صدف تا لیگ توفان») and one key, «نشان دادن کد به صندوق», which opens

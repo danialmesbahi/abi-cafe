@@ -4,8 +4,7 @@ import { RANKS, memberNoLabel } from '../ranks'
 import styles from './cardFront.module.css'
 
 /**
- * The card as it is in the hand: its league's poster (one flat colour, one big shape; made by
- * design/generated/v2/cards/min/gen.cjs), and on it the name of the rank, the
+ * The card as it is in the hand: the metal of its rank, and on it the name of the rank, the
  * guest's name and number, set low on the right where the art leaves room. The words scale with
  * the card (container units), so it is the same card at any size. `hero` is the guest's own
  * first screen; behind the counter it is one small picture among others.

@@ -1,7 +1,7 @@
 # Graph Report - abi-wu  (2026-12-19)
 
 ## Corpus Check
-- 868 files · ~648,988 words
+- 868 files · ~648,826 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 9, .example 2, .cdn 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1ee885e6`
+- Built from commit: `2a20cf7f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1069,7 +1069,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
   docs/phase2-design-fa.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **149 isolated node(s):** `یک ردیف برای شیفت شبانه در برنامه شخصی با تاریخ و ساعت پایان`, `باز کردن همان روز و ساعت از ردیف برنامه شخصی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `برگرداندن آخرین تغییر تقویم تا پیام بعدی یا بستن رسید` (+144 more)
+- **149 isolated node(s):** `یک ردیف برای شیفت شبانه در برنامه شخصی با تاریخ و ساعت پایان`, `باز کردن همان روز و ساعت از ردیف برنامه شخصی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `بازگشت «همه بازه‌ها» به فهرست همان منو` (+144 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1878 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1077,7 +1077,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `requireStaff` to `Stats.tsx`, `faNum`, `toFaDigits`, `ShopWindow.tsx`, `persian.ts`, `Gramophone.tsx`, `getPayloadClient`, `track`, `InstagramShelf.tsx`, `engine/server.ts`, `shifts/attendance.test.ts`, `TicketBooth.tsx`, `shifts/actions.ts`, `[locale]/games/page.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `members/server.ts`, `[locale]/page.tsx`, `ranks.ts`, `kit.tsx`, `games/actions.ts`, `route.tsx`, `ItemSheet.tsx`, `MenuExperience`, `counter/layout.tsx`, `passes.ts`, `FlavorMap.tsx`, `toFaDigits`, `react`, `[locale]/menu/page.tsx`, `server-only`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `members.ts`, `proxy.ts`, `next`, `ForYou.tsx`, `MySchedule.tsx`, `[locale]/menu/page.tsx`, `web/package.json`, `revalidate.ts`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `jsonld.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `serverErrors.ts`, `calls.ts`, `next.config.ts`, `CoverageDesk.tsx`, `shifts/page.tsx`, `(payload)/layout.tsx`, `MusicRoom.tsx`, `[locale]/layout.tsx`, `SiteFooter.tsx`, `track`, `SectionGate`, `DieCard.tsx`, `json`, `persian.ts`, `instagram.ts`, `WritingDesk.tsx`, `views.tsx`, `NotesRoom.tsx`, `relativeUrl`, `counter/me/page.tsx`?**
-  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `یک ردیف برای شیفت شبانه در برنامه شخصی با تاریخ و ساعت پایان`, `باز کردن همان روز و ساعت از ردیف برنامه شخصی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت` to the rest of the system?**
@@ -1085,7 +1085,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.1431451612903226 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `Stats.tsx`, `faNum`, `toFaDigits`, `ShopWindow.tsx`, `persian.ts`, `Gramophone.tsx`, `getPayloadClient`, `track`, `engine/server.ts`, `TableBell.tsx`, `HallView.tsx`, `TicketBooth.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `DoozTable.tsx`, `counter/me/page.tsx`, `kit.tsx`, `[locale]/page.tsx`, `ranks.ts`, `kit.tsx`, `MenuExperience`, `ItemSheet.tsx`, `counter/layout.tsx`, `TodayBoard.tsx`, `FlavorMap.tsx`, `toFaDigits`, `menu/constants.ts`, `trayStore.ts`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `members.ts`, `StaffNotes.ts`, `theme.ts`, `next`, `tables/limits.ts`, `Shelves.tsx`, `ForYou.tsx`, `SurveyResults.tsx`, `MySchedule.tsx`, `[locale]/menu/page.tsx`, `web/package.json`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `jsonld.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `Composer.tsx`, `Insights.tsx`, `games.ts`, `CoverageDesk.tsx`, `faNum`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `shifts/page.tsx`, `[locale]/layout.tsx`, `SiteFooter.tsx`, `track`, `DieCard.tsx`, `persian.ts`, `jalali.ts`, `SheetSwipe.tsx`, `instagram.ts`, `HomeInstall.tsx`, `WritingDesk.tsx`, `SignboardRoom.tsx`, `views.tsx`, `requireStaff`, `NotesRoom.tsx`, `relativeUrl`, `counter/me/page.tsx`?**
-  _High betweenness centrality (0.125) - this node is a cross-community bridge._
+  _High betweenness centrality (0.118) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07932692307692307 - nodes in this community are weakly interconnected._
 

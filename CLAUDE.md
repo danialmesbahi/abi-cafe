@@ -20,6 +20,10 @@ Persian-first and RTL. Two developers work on it in parallel, each with Claude, 
    - `docs/staff-guide-fa.md`: what each staff room does, from the user's side.
    - `docs/team-workflow-fa.md`: branches, areas, migrations, setup on a new machine (Persian, for the humans).
    - `docs/demo-server-fa.md`: the rented server that runs the `demo` branch online (`infra/server/`, auto-update every 2 min, indexed by Google).
+3. **Skills in the repo** (`.claude/skills/`, third-party copies, so cloud sessions have them too):
+   - `awesome-design` (brand design references) and `web-design-guidelines` (UI review checklist). Our own `docs/design-language.md` wins over both.
+   - `playwright-cli` (real-browser checks). If the `playwright-cli` command is missing, run `npm install -g @playwright/cli@latest`; the repo's own Playwright is too old for `npx playwright cli`.
+   - The taste skill is not here (about 120 MB): each machine installs it from its source.
 
 ## Stack and layout
 

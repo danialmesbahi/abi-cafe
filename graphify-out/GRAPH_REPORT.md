@@ -1,7 +1,7 @@
 # Graph Report - abi-wu  (2026-12-19)
 
 ## Corpus Check
-- 869 files · ~648,767 words
+- 868 files · ~648,824 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 9, .example 2, .cdn 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cf706c9c`
+- Built from commit: `156d8749`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -266,16 +266,16 @@
 10. `@payloadcms/db-postgres` - 85 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `حفظ تاریخ‌های کنارگذاشته‌شده پس از به‌روزرسانی پیش‌نمایش` --semantically_similar_to--> `saveAbsenceRepeat()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/shifts/absenceSeries.ts
-- `توقف بازگردانی گروهی و تازه‌کردن برنامه هنگام تغییر یکی از شیفت‌ها` --semantically_similar_to--> `undoTeamShifts()`  [INFERRED] [semantically similar]
-  docs/staff-guide-fa.md → apps/web/src/modules/shifts/write.ts
-- `فرم ثبت دستی با ساعت آغاز و پایان بازه و انتخاب اولیه خالی` --semantically_similar_to--> `ShiftRoom()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/ShiftRoom.tsx
-- `فیلتر همکارِ صاحب درخواست در تقویم مدیر` --semantically_similar_to--> `ShiftRoom()`  [INFERRED] [semantically similar]
-  docs/design-language.md → apps/web/src/modules/counter/rooms/shifts/ShiftRoom.tsx
 - `بررسی دوباره اعتبار کد صندوق هنگام ثبت پس از رفع خطای مکان` --semantically_similar_to--> `stampAttendanceAction()`  [INFERRED] [semantically similar]
   docs/staff-guide-fa.md → apps/web/src/modules/counter/rooms/shifts/attendanceActions.ts
+- `نمایش آخرین نوبت منتظر بررسی روزهای گذشته پس از بازگشت به صفحه` --semantically_similar_to--> `clockDay()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/shifts/attendance/read.ts
+- `حفظ تاریخ‌های کنارگذاشته‌شده پس از به‌روزرسانی پیش‌نمایش` --semantically_similar_to--> `saveAbsenceRepeat()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/shifts/absenceSeries.ts
+- `بازگردانی تغییرات نوبت‌های ثبت‌شده در مدیریت تکرار` --semantically_similar_to--> `undoSeriesChange()`  [INFERRED] [semantically similar]
+  docs/design-language.md → apps/web/src/modules/shifts/series.ts
+- `توقف بازگردانی گروهی و تازه‌کردن برنامه هنگام تغییر یکی از شیفت‌ها` --semantically_similar_to--> `undoTeamShifts()`  [INFERRED] [semantically similar]
+  docs/staff-guide-fa.md → apps/web/src/modules/shifts/write.ts
 
 ## Import Cycles
 - None detected.
@@ -1095,7 +1095,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
   docs/phase2-design-fa.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **149 isolated node(s):** `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `بازگشت «همه بازه‌ها» به فهرست همان منو`, `برگردون برای همان نوبت‌های جابه‌جا یا لغوشده`, `تداخل ساعت جابه‌جایی با نوبت شبانه‌ای که تیک آن برداشته شده است` (+144 more)
+- **149 isolated node(s):** `یک ردیف برای شیفت شبانه در برنامه شخصی با تاریخ و ساعت پایان`, `باز کردن همان روز و ساعت از ردیف برنامه شخصی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `برگرداندن آخرین تغییر تقویم تا پیام بعدی یا بستن رسید` (+144 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1880 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **74 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1103,15 +1103,15 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `Stats.tsx`, `Gramophone.tsx`, `toFaDigits`, `ShopWindow.tsx`, `persian.ts`, `getPayloadClient`, `track`, `menu/queries.ts`, `engine/sections.ts`, `shifts/attendance.test.ts`, `games.ts`, `TicketBooth.tsx`, `shifts/actions.ts`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `members/server.ts`, `kit.tsx`, `[locale]/page.tsx`, `ranks.ts`, `ItemSheet.tsx`, `Shell.tsx`, `passes.ts`, `FlavorMap.tsx`, `security.ts`, `react`, `[locale]/menu/page.tsx`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `toJalali`, `Hero.tsx`, `ForYou.tsx`, `engine/page.tsx`, `web/package.json`, `revalidate.ts`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `[locale]/menu/page.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `KeyBoard.tsx`, `next.config.ts`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `[locale]/layout.tsx`, `SiteFooter.tsx`, `SailNav.tsx`, `llms.ts`, `SectionGate`, `tehranDate`, `HomeAsk.tsx`, `WritingDesk.tsx`, `views.tsx`, `requireStaff`, `NotesRoom.tsx`, `journal/[slug]/page.tsx`, `card.ts`, `counter/me/page.tsx`, `faNum`, `InstagramShelf.tsx`, `engine/server.ts`, `MyCard.tsx`, `games/actions.ts`, `route.tsx`, `time.ts`, `server-only`, `today/data.ts`, `proxy.ts`, `counter/page.tsx`, `serverErrors.ts`, `CoverageDesk.tsx`, `shifts/page.tsx`, `MenuHero.tsx`, `CardStamp.tsx`?**
-  _High betweenness centrality (0.142) - this node is a cross-community bridge._
+  _High betweenness centrality (0.134) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت`, `رسید هم‌زمان منتظر بررسی یا باطل‌شده در ریز روزانه`, `بازگشت «همه بازه‌ها» به فهرست همان منو` to the rest of the system?**
+- **What connects `یک ردیف برای شیفت شبانه در برنامه شخصی با تاریخ و ساعت پایان`, `باز کردن همان روز و ساعت از ردیف برنامه شخصی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت` to the rest of the system?**
   _149 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06400409626216078 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `Stats.tsx`, `faNum`, `toFaDigits`, `ShopWindow.tsx`, `persian.ts`, `Gramophone.tsx`, `getPayloadClient`, `track`, `engine/sections.ts`, `TableBell.tsx`, `games.ts`, `TicketBooth.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `kit.tsx`, `[locale]/page.tsx`, `ranks.ts`, `MyCard.tsx`, `ItemSheet.tsx`, `Shell.tsx`, `TodayBoard.tsx`, `time.ts`, `FlavorMap.tsx`, `server-only`, `trayStore.ts`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `theme.ts`, `toJalali`, `ItemRow.tsx`, `Hero.tsx`, `next`, `tables/limits.ts`, `Shelves.tsx`, `ForYou.tsx`, `engine/page.tsx`, `web/package.json`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `[locale]/menu/page.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `KeyBoard.tsx`, `Composer.tsx`, `Insights.tsx`, `CoverageDesk.tsx`, `surveys/data.ts`, `faNum`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `shifts/page.tsx`, `[locale]/layout.tsx`, `Postmark.tsx`, `SiteFooter.tsx`, `SailNav.tsx`, `ModerationPanel.tsx`, `MenuHero.tsx`, `CardStamp.tsx`, `jalali.ts`, `SheetSwipe.tsx`, `HomeAsk.tsx`, `WritingDesk.tsx`, `SignboardRoom.tsx`, `views.tsx`, `NotesRoom.tsx`, `journal/[slug]/page.tsx`, `counter/me/page.tsx`?**
-  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+  _High betweenness centrality (0.131) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08090117767537122 - nodes in this community are weakly interconnected._
 

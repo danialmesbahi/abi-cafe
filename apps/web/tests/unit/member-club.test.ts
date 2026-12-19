@@ -43,10 +43,10 @@ describe('the club table', () => {
     expect(club[2]).toMatchObject({ gift: '', perks: [] })
   })
   it('says the keep line only when it differs from the entry line', () => {
-    expect(rungLines(clubOf(r, {})[1]!, r).keep).toBe('ماندن: همین خط، یا یک مهر در ۳۰ روز')
+    expect(rungLines(clubOf(r, {})[1]!, r)).toEqual({ enter: '۱۰۰ صدف', keep: 'همین خط' })
     const low = { ...r, keepPercent: 70 }
-    expect(rungLines(clubOf(low, {})[1]!, low).keep).toBe('ماندن: ۷۰ صدف، یا یک مهر در ۳۰ روز')
-    expect(rungLines(clubOf(r, {})[0]!, r).keep).toBe('هیچ‌وقت نمی‌افتد')
+    expect(rungLines(clubOf(low, {})[1]!, low).keep).toBe('۷۰ صدف')
+    expect(rungLines(clubOf(r, {})[0]!, r).keep).toBe('همیشه؛ موج نمی‌افتد')
   })
   it('writes five rules with the manager’s numbers in them', () => {
     const rules = clubRules({ ...r, keepPercent: 70 }, true)

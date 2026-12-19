@@ -28,13 +28,12 @@ export function clubOf(rules: ClubRules, perks: PerksByRank): ClubRung[] {
   })
 }
 
-/** One rung's two lines, as the table says them. */
+/** One rung's two facts, as the table shows them under «ورود» and «ماندن». */
 export function rungLines(rung: ClubRung, rules: ClubRules): { enter: string; keep: string } {
   const n = formatNumber
-  if (rung.tier === 0) return { enter: 'شروع هر کارت', keep: 'هیچ‌وقت نمی‌افتد' }
-  if (rung.tier === NAHANG) return { enter: `${n(rules.nahangSeats)} صندلی برای پرصدف‌ترین‌ها`, keep: 'اول هر ماه از نو چیده می‌شود' }
-  const seen = `یا یک مهر در ${n(rules.absenceDays)} روز`
-  return { enter: `ورود با ${n(rung.enter!)} صدف`, keep: rung.keep === rung.enter ? `ماندن: همین خط، ${seen}` : `ماندن: ${n(rung.keep!)} صدف، ${seen}` }
+  if (rung.tier === 0) return { enter: 'شروع هر کارت', keep: 'همیشه؛ موج نمی‌افتد' }
+  if (rung.tier === NAHANG) return { enter: `${n(rules.nahangSeats)} کارت پرصدف ماه`, keep: 'اول هر ماه از نو' }
+  return { enter: `${n(rung.enter!)} صدف`, keep: rung.keep === rung.enter ? 'همین خط' : `${n(rung.keep!)} صدف` }
 }
 
 export interface ClubRule {

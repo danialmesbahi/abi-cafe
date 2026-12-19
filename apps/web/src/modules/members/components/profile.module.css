@@ -459,24 +459,6 @@
   justify-content: space-between;
   gap: var(--s1);
 }
-/* the sheet's ×: a flat round key that stays exactly where it is (no base under it, no lean toward
-   the mouse), centred on the title's line, in both themes */
-.sheetClose {
-  --depth: 0px;
-  box-shadow: none;
-  translate: none;
-}
-.sheetClose:hover,
-.sheetClose:focus-visible {
-  transform: none;
-  box-shadow: none;
-  background: var(--tint-2);
-}
-.sheetClose:active {
-  transform: scale(0.94);
-  box-shadow: none;
-}
-
 .toastSpot {
   position: fixed;
   z-index: 31;

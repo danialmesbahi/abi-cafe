@@ -41,6 +41,7 @@ async function getCard(page: Page, name: string) {
   await page.getByLabel('اسم روی کارت').fill(name)
   await page.getByRole('button', { name: 'کارتم را بساز' }).click()
   await expect(page.getByRole('button', { name: 'نشان دادن کد به صندوق' })).toBeVisible()
+  return phone
 }
 
 async function readCode(page: Page) {
@@ -76,7 +77,7 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   const staff = await staffCtx.newPage()
   const name = `تست ${[...String(Date.now()).slice(-4)].map((d) => 'ابپتجدرزسش'[Number(d)]).join('')}`
 
-  await getCard(guest, name)
+  const phone = await getCard(guest, name)
   await expect(guest.getByRole('heading', { level: 1, name })).toBeVisible()
   await expect(guest.getByRole('banner').getByRole('link', { name: `کارت آبی من، ${name}` })).toBeVisible() // the header's stamp wears their face
   await expect(guest.getByText(/عضو [۰-۹]{3,}/).first()).toBeVisible()
@@ -238,6 +239,9 @@ test('the whole profile: card, code, stamp, undo, sheets, settings, print reques
   await settings(guest)
   await axe(guest)
   await expect(guest.getByRole('group', { name: 'ظاهر سایت' })).toHaveCount(0)
+  const fa = (d: string) => d.replace(/\d/g, (x) => '۰۱۲۳۴۵۶۷۸۹'[Number(x)]!)
+  // the guest's own number, in full: nothing hidden in the middle
+  await expect(guest.getByRole('region', { name: 'حساب' }).getByText(fa(`${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7)}`), { exact: true })).toBeVisible()
   const nameField = guest.getByRole('region', { name: 'تنظیمات کارت' }).getByLabel('اسم روی کارت')
   await expect(nameField).toHaveValue(name) // the name is a plain field, nothing to open first
   await expect(guest.getByRole('button', { name: 'ذخیره اسم' })).toHaveCount(0)

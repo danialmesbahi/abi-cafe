@@ -212,16 +212,23 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
         ) : settings ? (
           <section className={h.settings} aria-labelledby="settings-title">
             <header className={h.settingsHead}>
-              <button ref={backKey} type="button" className={h.backKey} onClick={closeSettings}>
+              <button ref={backKey} type="button" className={`btn btn--ghost btn--small ${h.backKey}`} onClick={closeSettings}>
                 {/* back points to the start of the line: right, in Persian */}
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <span className={h.backArrow} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
                 برگشت به کارت
               </button>
-              <h2 id="settings-title" className={`display ${s.h2}`}>
-                تنظیمات کارت
-              </h2>
+              <div className={h.settingsTitle}>
+                <h2 id="settings-title" className="display">
+                  تنظیمات کارت
+                </h2>
+                <p>
+                  اسم و چهره، کد کارت و حساب. ظاهر روز و شب سایت جداست و در «تنظیمات سایت» است.
+                </p>
+              </div>
             </header>
             <TabSettings member={member} card={card} toast={toast} onSaved={onSaved} onOut={onOut} onRenewed={() => void read()} />
           </section>

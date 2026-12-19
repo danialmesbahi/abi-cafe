@@ -100,7 +100,7 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
           />
         </div>
         <small id="card-name-help" className={s.meta}>
-          همین اسم روی کارت و در بازی‌ها دیده می‌شود.
+          تا {toFaDigits(NAME_MAX)} حرف.
         </small>
       </div>
       <div id="card-name-error" role="alert">
@@ -187,10 +187,10 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
   }
   return (
     <div className={`${s.tabBody} ${s.settings}`}>
-      <Section title="روی کارت">
+      <Section title="روی کارت" icon="face" lead="اسم و چهره‌ای که روی کارتت و در بازی‌ها دیده می‌شود.">
         <NameRow name={member.name} onSave={(name) => commit({ name }, 'اسمت عوض شد.')} />
         <div className={s.hair} />
-        <p className={s.meta}>چهره کارت</p>
+        <p className={s.label}>چهره کارت</p>
         <FaceGrid
           avatar={member.avatar}
           hasPhoto={Boolean(member.photo)}
@@ -212,7 +212,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
         )}
       </Section>
       <div className={s.settingsSide}>
-        <Section title="کد کارت">
+        <Section title="کد کارت" icon="card" lead="صندوق با همین کد کارتت را پیدا می‌کند و صدف می‌زند.">
           <Digits code={card.pass.code} />
           <p className={s.meta}>کد کارتت ثابت است و روی کارت چاپی هم همین می‌آید.</p>
           <PrintRow asked={card.printAsked} />
@@ -238,14 +238,14 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
             </div>
           )}
         </Section>
-        <Section title="حساب">
-          <div className={s.nameRow}>
-            <span className={s.rowText}>
-              <small>شماره موبایل</small>
-              <b className={`num ${s.phone}`} dir="ltr">
-                {toFaDigits(card.phone)}
-              </b>
+        <Section title="حساب" icon="phone" lead="شماره‌ای که با آن وارد می‌شوی، پیامک‌ها و خروج.">
+          <div className={s.phoneRow}>
+            <span className={s.label}>
+              شماره موبایل
             </span>
+            <b className={`num ${s.phone}`} dir="ltr">
+              {toFaDigits(card.phone)}
+            </b>
           </div>
           <label className="check">
             <input type="checkbox" checked={marketing} onChange={(e) => void toggle(e.target.checked)} />

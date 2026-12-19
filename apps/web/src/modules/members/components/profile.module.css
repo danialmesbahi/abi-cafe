@@ -56,6 +56,43 @@
   justify-content: space-between;
   gap: var(--s1);
 }
+/* a box that says what it is for: an icon disc, the title and one quiet line, read as one */
+.cardHead[data-lead] {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding-block-end: var(--s2);
+  border-block-end: 1px solid var(--rule);
+}
+.cardIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+  background: var(--tint-1);
+  color: var(--fg-cobalt);
+}
+.cardTitle {
+  display: grid;
+  flex: 1;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.cardLead {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  line-height: 1.8;
+}
+/* a field's name above what it holds (the name field's own label, «چهره کارت», the number) */
+.label {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
 .h2 {
   margin: 0;
   font-size: var(--step-1);
@@ -275,9 +312,15 @@
   display: block;
   margin-block-start: 0.35rem;
 }
-/* the masked number stays on one line, read left to right */
+/* the guest's own number, in full, on one line and read left to right */
+.phoneRow {
+  display: grid;
+  gap: 0.25rem;
+}
 .phone {
   justify-self: start;
+  font-size: var(--step-1);
+  font-weight: 800;
   white-space: nowrap;
   unicode-bidi: isolate;
 }

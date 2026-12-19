@@ -478,31 +478,40 @@
 .settingsHead {
   display: grid;
   justify-items: start;
-  gap: 0.2rem;
+  gap: var(--s2);
+  padding-block-end: var(--s2);
+  border-block-end: 1.5px solid var(--rule);
 }
-/* «برگشت به کارت»: a plain line key above the title, its arrow pointing back (right, in Persian) */
+/* «برگشت به کارت»: the site's own outlined key, its arrow in a small disc pointing back (right, in Persian) */
 .backKey {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: var(--tap);
-  margin-inline-start: -0.5rem;
-  padding-inline: 0.5rem 0.75rem;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: none;
+  gap: 0.5rem;
+  padding-inline: 0.45rem 1.1rem;
+}
+.backArrow {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--tint-2);
   color: var(--fg-cobalt);
-  font: inherit;
+}
+.settingsTitle {
+  display: grid;
+  gap: 0.35rem;
+  max-inline-size: 34rem;
+}
+.settingsTitle h2 {
+  margin: 0;
+  font-size: var(--step-3);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.settingsTitle p {
+  margin: 0;
+  color: var(--fg-muted);
   font-size: var(--step--1);
-  font-weight: 800;
-  cursor: pointer;
-}
-.backKey:hover {
-  background: var(--tint-1);
-}
-.backKey:focus-visible {
-  outline: 3px solid var(--abi-400);
-  outline-offset: 2px;
+  line-height: 1.9;
 }
 
 /* ---------------------------------------------------------------- «پنج لیگ آبی» */

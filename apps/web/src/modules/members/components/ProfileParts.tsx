@@ -36,13 +36,19 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
   useEffect(() => {
     const d = ref.current
     if (!d) return
-    if (open && !d.open) d.showModal()
+    if (open && !d.open) {
+      d.showModal()
+      // the sheet itself takes the focus, as the menu's do: otherwise the × wears its lifted
+      // focus look from the moment it opens and never rises on hover
+      d.focus()
+    }
     if (!open && d.open) d.close()
   }, [open])
   return (
     <dialog
       ref={ref}
       className={pop.pop}
+      tabIndex={-1}
       aria-label={title}
       data-no-swipe={noSwipe ? '' : undefined}
       onCancel={(e) => {

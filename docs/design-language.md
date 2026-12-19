@@ -756,7 +756,7 @@ Four materials, each with one job and one share of a screen:
   a sheet: three number tiles first (toman per صدف, the window's days, the days one stamp keeps a league), then the five leagues as rows with
   their card art cropped to its etched emblem (a league not reached keeps the full art and wears a small lock, never a fade: dark metal under a veil reads as nothing), the name in Lalezar, two small facts «ورود» and «ماندن» (label over value), «اینجایی» on a saffron pill and «… صدف مانده» on an
   outlined pill for the leagues ahead, gifts in brass and perks under a dashed rule; then «قاعده‌ها» (Lalezar title, one muted line), five short
-  sentences with the manager's numbers on a pale blue panel. Its × is the site's own round key (lifts and leans like every other ×). The sign-in page opens the same sheet from a key beside the sign-in sheet (see below). **«دفتر کارت»** (`CardBook.tsx`) is a sheet:
+  sentences with the manager's numbers on a pale blue panel. Its × is the site's own round key (lifts and leans like every other ×); like the menu's sheets, a profile sheet focuses itself when it opens, so the × never sits in its lifted focus look before the mouse reaches it. The sign-in page opens the same sheet from a key beside the sign-in sheet (see below). **«دفتر کارت»** (`CardBook.tsx`) is a sheet:
   the stamps by Jalali month a page at a time, then voices, games and league changes; each thing once. Settings are a page of their own in
   place of the card's and hold only the card's own things. Their head is the site's outlined key «برگشت به کارت» (arrow in a
   tinted disc, pointing right), a large Lalezar title and one muted line; then three boxes, each with an icon disc, its title and one line on

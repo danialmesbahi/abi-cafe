@@ -1,7 +1,7 @@
 # Graph Report - abi-wu  (2026-12-19)
 
 ## Corpus Check
-- 868 files · ~649,355 words
+- 868 files · ~649,416 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 9, .example 2, .cdn 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2ca3f27a`
+- Built from commit: `4e8dbfc6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1073,16 +1073,16 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `requireStaff` to `Stats.tsx`, `Gramophone.tsx`, `AttendanceMonth.tsx`, `ShopWindow.tsx`, `persian.ts`, `getPayloadClient`, `src/constants.ts`, `EngineRoom.tsx`, `shifts/attendance.test.ts`, `TicketBooth.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `members/server.ts`, `[locale]/page.tsx`, `kit.tsx`, `MenuExperience`, `ItemSheet.tsx`, `counter/layout.tsx`, `server-only`, `FlavorMap.tsx`, `sitting.ts`, `react`, `[locale]/menu/page.tsx`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `members.ts`, `AttendanceForms.tsx`, `next`, `ForYou.tsx`, `engine/page.tsx`, `MySchedule.tsx`, `[locale]/menu/page.tsx`, `web/package.json`, `Tapes.tsx`, `MenuDesk.tsx`, `jsonld.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `Composer.tsx`, `time.ts`, `next.config.ts`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `shifts/actions.ts`, `config.ts`, `SiteFooter.tsx`, `track`, `SectionGate`, `DieCard.tsx`, `json`, `instagram.ts`, `WritingDesk.tsx`, `views.tsx`, `AttendanceClock.tsx`, `relativeUrl`, `keys.ts`, `ProfileParts.tsx`, `llms.ts`, `og`, `payload`, `toFaDigits`, `engine/server.ts`, `MyCard.tsx`, `HomeAsk.tsx`, `state.ts`, `ShiftRoom.tsx`, `server-only`, `theme.ts`, `proxy.ts`, `SiteLayout`, `CardStamp.tsx`, `fonts.ts`, `serverErrors.ts`, `CoverageDesk.tsx`, `shifts/page.tsx`, `persian.ts`?**
-  _High betweenness centrality (0.133) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `Stats.tsx`, `ProfileParts.tsx`, `AttendanceMonth.tsx`, `ShopWindow.tsx`, `persian.ts`, `Gramophone.tsx`, `getPayloadClient`, `llms.ts`, `src/constants.ts`, `EngineRoom.tsx`, `TableBell.tsx`, `games.ts`, `TicketBooth.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `kit.tsx`, `[locale]/page.tsx`, `toFaDigits`, `kit.tsx`, `MyCard.tsx`, `MenuExperience`, `ItemSheet.tsx`, `HomeAsk.tsx`, `counter/layout.tsx`, `TodayBoard.tsx`, `FlavorMap.tsx`, `ShiftRoom.tsx`, `menu/constants.ts`, `trayStore.ts`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `members.ts`, `theme.ts`, `AttendanceForms.tsx`, `next`, `tables/limits.ts`, `CardStamp.tsx`, `ForYou.tsx`, `SiteLayout`, `engine/page.tsx`, `MySchedule.tsx`, `[locale]/menu/page.tsx`, `web/package.json`, `Tapes.tsx`, `useTake.ts`, `MenuDesk.tsx`, `jsonld.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `Composer.tsx`, `time.ts`, `Insights.tsx`, `CoverageDesk.tsx`, `surveys/data.ts`, `faNum`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `shifts/actions.ts`, `shifts/page.tsx`, `SiteFooter.tsx`, `track`, `DieCard.tsx`, `persian.ts`, `jalali.ts`, `SheetSwipe.tsx`, `HomeInstall.tsx`, `WritingDesk.tsx`, `SignboardRoom.tsx`, `views.tsx`, `requireStaff`, `AttendanceClock.tsx`, `relativeUrl`?**
+  _High betweenness centrality (0.119) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `یک ردیف برای شیفت شبانه در برنامه شخصی با تاریخ و ساعت پایان`, `باز کردن همان روز و ساعت از ردیف برنامه شخصی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت` to the rest of the system?**
   _149 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06400409626216078 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `Stats.tsx`, `ProfileParts.tsx`, `AttendanceMonth.tsx`, `ShopWindow.tsx`, `persian.ts`, `Gramophone.tsx`, `getPayloadClient`, `llms.ts`, `src/constants.ts`, `EngineRoom.tsx`, `TableBell.tsx`, `games.ts`, `TicketBooth.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `kit.tsx`, `[locale]/page.tsx`, `toFaDigits`, `kit.tsx`, `MyCard.tsx`, `MenuExperience`, `ItemSheet.tsx`, `HomeAsk.tsx`, `counter/layout.tsx`, `TodayBoard.tsx`, `FlavorMap.tsx`, `ShiftRoom.tsx`, `menu/constants.ts`, `trayStore.ts`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `members.ts`, `theme.ts`, `AttendanceForms.tsx`, `next`, `tables/limits.ts`, `CardStamp.tsx`, `ForYou.tsx`, `SiteLayout`, `engine/page.tsx`, `MySchedule.tsx`, `[locale]/menu/page.tsx`, `web/package.json`, `Tapes.tsx`, `useTake.ts`, `MenuDesk.tsx`, `jsonld.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `Composer.tsx`, `time.ts`, `Insights.tsx`, `CoverageDesk.tsx`, `surveys/data.ts`, `faNum`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `shifts/actions.ts`, `shifts/page.tsx`, `SiteFooter.tsx`, `track`, `DieCard.tsx`, `persian.ts`, `jalali.ts`, `SheetSwipe.tsx`, `HomeInstall.tsx`, `WritingDesk.tsx`, `SignboardRoom.tsx`, `views.tsx`, `requireStaff`, `AttendanceClock.tsx`, `relativeUrl`?**
-  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `next` connect `requireStaff` to `Stats.tsx`, `Gramophone.tsx`, `AttendanceMonth.tsx`, `ShopWindow.tsx`, `persian.ts`, `getPayloadClient`, `src/constants.ts`, `EngineRoom.tsx`, `shifts/attendance.test.ts`, `TicketBooth.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `members/server.ts`, `[locale]/page.tsx`, `kit.tsx`, `MenuExperience`, `ItemSheet.tsx`, `counter/layout.tsx`, `server-only`, `FlavorMap.tsx`, `sitting.ts`, `react`, `[locale]/menu/page.tsx`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `members.ts`, `AttendanceForms.tsx`, `next`, `ForYou.tsx`, `engine/page.tsx`, `MySchedule.tsx`, `[locale]/menu/page.tsx`, `web/package.json`, `Tapes.tsx`, `MenuDesk.tsx`, `jsonld.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `Composer.tsx`, `time.ts`, `next.config.ts`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `shifts/actions.ts`, `config.ts`, `SiteFooter.tsx`, `track`, `SectionGate`, `DieCard.tsx`, `json`, `instagram.ts`, `WritingDesk.tsx`, `views.tsx`, `AttendanceClock.tsx`, `relativeUrl`, `keys.ts`, `ProfileParts.tsx`, `llms.ts`, `og`, `payload`, `toFaDigits`, `engine/server.ts`, `MyCard.tsx`, `HomeAsk.tsx`, `state.ts`, `ShiftRoom.tsx`, `server-only`, `theme.ts`, `proxy.ts`, `SiteLayout`, `CardStamp.tsx`, `fonts.ts`, `serverErrors.ts`, `CoverageDesk.tsx`, `shifts/page.tsx`, `persian.ts`?**
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07932692307692307 - nodes in this community are weakly interconnected._
 

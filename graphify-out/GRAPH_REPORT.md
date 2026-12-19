@@ -1,7 +1,7 @@
 # Graph Report - abi-wu  (2026-12-19)
 
 ## Corpus Check
-- 868 files · ~648,824 words
+- 869 files · ~649,122 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 9, .example 2, .cdn 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `156d8749`
+- Built from commit: `7b6f02e6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1103,7 +1103,7 @@ Nodes (7): امنیت، به زبان ساده, برنامه شیفت‌ها, ت
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `Stats.tsx`, `Gramophone.tsx`, `toFaDigits`, `ShopWindow.tsx`, `persian.ts`, `getPayloadClient`, `track`, `menu/queries.ts`, `engine/sections.ts`, `shifts/attendance.test.ts`, `games.ts`, `TicketBooth.tsx`, `shifts/actions.ts`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `members/server.ts`, `kit.tsx`, `[locale]/page.tsx`, `ranks.ts`, `ItemSheet.tsx`, `Shell.tsx`, `passes.ts`, `FlavorMap.tsx`, `security.ts`, `react`, `[locale]/menu/page.tsx`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `ItemRow.tsx`, `toJalali`, `Hero.tsx`, `ForYou.tsx`, `engine/page.tsx`, `web/package.json`, `revalidate.ts`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `[locale]/menu/page.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `KeyBoard.tsx`, `next.config.ts`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `[locale]/layout.tsx`, `SiteFooter.tsx`, `SailNav.tsx`, `llms.ts`, `SectionGate`, `tehranDate`, `HomeAsk.tsx`, `WritingDesk.tsx`, `views.tsx`, `requireStaff`, `NotesRoom.tsx`, `journal/[slug]/page.tsx`, `card.ts`, `counter/me/page.tsx`, `faNum`, `InstagramShelf.tsx`, `engine/server.ts`, `MyCard.tsx`, `games/actions.ts`, `route.tsx`, `time.ts`, `server-only`, `today/data.ts`, `proxy.ts`, `counter/page.tsx`, `serverErrors.ts`, `CoverageDesk.tsx`, `shifts/page.tsx`, `MenuHero.tsx`, `CardStamp.tsx`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+  _High betweenness centrality (0.137) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `actor()` (e.g. with `Access always checked on the server, not by hiding buttons` and `shifts/attendance.test.ts`) actually correct?**
   _`actor()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `یک ردیف برای شیفت شبانه در برنامه شخصی با تاریخ و ساعت پایان`, `باز کردن همان روز و ساعت از ردیف برنامه شخصی`, `نوبت باز یا خروج جاافتاده پس از ورود در پاره شیفت` to the rest of the system?**
@@ -1111,7 +1111,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Stats.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06400409626216078 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `Stats.tsx`, `faNum`, `toFaDigits`, `ShopWindow.tsx`, `persian.ts`, `Gramophone.tsx`, `getPayloadClient`, `track`, `engine/sections.ts`, `TableBell.tsx`, `games.ts`, `TicketBooth.tsx`, `points/actions.ts`, `PhoneCorner.tsx`, `counter/me/page.tsx`, `kit.tsx`, `[locale]/page.tsx`, `ranks.ts`, `MyCard.tsx`, `ItemSheet.tsx`, `Shell.tsx`, `TodayBoard.tsx`, `time.ts`, `FlavorMap.tsx`, `server-only`, `trayStore.ts`, `TaskComposer.tsx`, `TableRoom.tsx`, `counter/actions.ts`, `theme.ts`, `toJalali`, `ItemRow.tsx`, `Hero.tsx`, `next`, `tables/limits.ts`, `Shelves.tsx`, `ForYou.tsx`, `engine/page.tsx`, `web/package.json`, `Tapes.tsx`, `VoiceRecorder.tsx`, `MenuDesk.tsx`, `[locale]/menu/page.tsx`, `RecordFlow.tsx`, `SeasonFeature.tsx`, `KeyBoard.tsx`, `Composer.tsx`, `Insights.tsx`, `CoverageDesk.tsx`, `surveys/data.ts`, `faNum`, `MusicRoom.tsx`, `(payload)/layout.tsx`, `shifts/page.tsx`, `[locale]/layout.tsx`, `Postmark.tsx`, `SiteFooter.tsx`, `SailNav.tsx`, `ModerationPanel.tsx`, `MenuHero.tsx`, `CardStamp.tsx`, `jalali.ts`, `SheetSwipe.tsx`, `HomeAsk.tsx`, `WritingDesk.tsx`, `SignboardRoom.tsx`, `views.tsx`, `NotesRoom.tsx`, `journal/[slug]/page.tsx`, `counter/me/page.tsx`?**
-  _High betweenness centrality (0.131) - this node is a cross-community bridge._
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **Should `Gramophone.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08090117767537122 - nodes in this community are weakly interconnected._
 

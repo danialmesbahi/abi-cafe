@@ -1,0 +1,19 @@
+Use your image generation tool. Three CONCEPT images for the five league cards of Cafe Abi («Abi» means blue), an art café on the sea front of Bushehr on the Persian Gulf. The guests are Gen Z. They want the cards to feel LUXURIOUS, CLASSY and PREMIUM, and at the same time MINIMAL and modern: quiet luxury, like a titanium or black metal credit card, a luxury hotel key or a high-end watch dial. One material, one small refined emblem, a lot of calm space, perfect light. Never busy, never cartoon, never a flat poster, never vintage, no all-over patterns or monograms. The attached image «current set» is what the café has now: it is too ornate and too heavy; go much simpler and more expensive-looking than that.
+
+The five leagues, in order, and the ONE emblem of each (small, about a quarter of the card's height, placed in the left half, a little above the middle; drawn as a single fine line or a crisp engraving, never a big illustration):
+1. موج (wave): a single breaking wave.
+2. مد (tide): the café's humpback whale, exactly the shape in the attached whale drawing (never bend or redraw it).
+3. توفان (storm): the lateen sail and hull of a Bushehri dhow, as in the attached dhow drawing.
+4. عمق (depth): a whale's tail fluke diving into a thin water line.
+5. نهنگ (whale): the humpback whale as a tiny constellation of points joined by hair-thin lines.
+On every card, also small: the café's mark (attached) at the upper right, in the same finish as the emblem. Leave the whole lower right third calm and empty: a round face, the league name and the guest's name will be printed there later. ABSOLUTELY NO text, letters, numbers, chips, card numbers or fake brand names.
+
+Colours only from the café: night navy #0e1238, cobalt #2b5690, sky #6fa5d4, siniz teal #1f7074, brick #aa4a3a, saffron #e6b43f, brass #85600a, cream #f4e5bf, plus black #0b0b0f, graphite and silver for metal. The five cards of one image must look like one family that climbs in value from موج to نهنگ.
+
+Each image: LANDSCAPE 1536x1024, the five cards (each 3:2 with softly rounded corners) lying flat and front-on in one neat row, slightly overlapping, on a plain very dark warm-grey studio surface, soft top light, a premium product photograph. Cards in the order موج, مد, توفان, عمق, نهنگ from RIGHT to LEFT.
+
+1. design/generated/v2/cards/prem/a-titanium.png : «تیتانیوم». Each card is anodised brushed titanium in its own deep colour: موج siniz teal, مد cobalt, توفان brick red, عمق night navy, نهنگ black titanium. Very fine horizontal brushing, a polished chamfered edge that catches a thin line of light. The emblem and the mark are laser-etched hairlines that show the bright raw metal underneath. Nothing else.
+2. design/generated/v2/cards/prem/b-black-foil.png : «مشکی و فلز». All five cards are the same matte soft-touch black. The league shows only through the metal of the emblem, the mark and a hair-thin edge line: موج brushed silver, مد warm brass, توفان polished saffron gold, عمق platinum with a faint blue cast, نهنگ an iridescent dark holographic foil (oil-slick blues, teal and gold). Crisp hot-foil stamping, slightly raised.
+3. design/generated/v2/cards/prem/c-smoked-glass.png : «شیشه دودی». Each card is a slab of smoked, frosted glass with polished edges that refract light. A soft glow of the league's colour lives inside the glass (موج teal, مد cobalt, توفان warm saffron and brick, عمق deep navy, نهنگ a pearly mix of sky, saffron and teal). The emblem and the mark are etched into the glass, frosted white, very fine.
+
+Save each final PNG exactly at the given path. Reply with the list of paths.

@@ -28,12 +28,12 @@ export function clubOf(rules: ClubRules, perks: PerksByRank): ClubRung[] {
   })
 }
 
-/** One rung's two lines, as the table says them. */
+/** One rung's two facts, as the table shows them under «ورود» and «ماندن». */
 export function rungLines(rung: ClubRung, rules: ClubRules): { enter: string; keep: string } {
   const n = formatNumber
-  if (rung.tier === 0) return { enter: 'شروع هر کارت', keep: 'هیچ‌وقت نمی‌افتد' }
-  if (rung.tier === NAHANG) return { enter: `${n(rules.nahangSeats)} صندلی برای پرصدف‌ترین‌ها`, keep: 'اول هر ماه از نو چیده می‌شود' }
-  return { enter: `ورود با ${n(rung.enter!)} صدف`, keep: rung.keep === rung.enter ? 'ماندن با همین خط' : `ماندن با ${n(rung.keep!)} صدف` }
+  if (rung.tier === 0) return { enter: 'شروع هر کارت', keep: 'همیشه؛ موج نمی‌افتد' }
+  if (rung.tier === NAHANG) return { enter: `${n(rules.nahangSeats)} کارت پرصدف ماه`, keep: 'اول هر ماه از نو' }
+  return { enter: `${n(rung.enter!)} صدف`, keep: rung.keep === rung.enter ? 'همین خط' : `${n(rung.keep!)} صدف` }
 }
 
 export interface ClubRule {
@@ -42,29 +42,17 @@ export interface ClubRule {
   line: string
 }
 
-/** The five rules of the club, each in one sentence with the manager's numbers in it. */
+/** The five rules of the club, each in one short sentence with the manager's numbers in it. */
 export function clubRules(rules: ClubRules, missions: boolean): ClubRule[] {
   const n = formatNumber
   const w = `${n(rules.windowDays)} روز اخیر`
   const same = rules.keepPercent >= 100
+  const line = same ? 'خط لیگت' : `${n(rules.keepPercent)} درصد خط ورود لیگت`
   return [
-    { key: 'earn', title: 'صدف گرفتن', line: `هر ${n(rules.tomansPerPoint)} تومان خرید یک صدف است. سر صندوق کدت را نشان بده؛ تا ${n(rules.dailyStamps)} مهر در روز.` },
-    { key: 'up', title: 'بالا رفتن', line: `لیگ با صدف‌های ${w} سنجیده می‌شود. همان روزی که به خط لیگ بعد برسی، بالا می‌روی${missions ? '، اگر کارهای آن لیگ را هم انجام داده باشی' : ''}.` },
-    {
-      key: 'keep',
-      title: 'ماندن',
-      line: same
-        ? `تا وقتی صدف‌های ${w} از خط لیگت کمتر نشده، یا در ${n(rules.absenceDays)} روز گذشته آمده‌ای، لیگت می‌ماند.`
-        : `برای ماندن کافی است صدف‌های ${w} به ${n(rules.keepPercent)} درصد خط ورود لیگت برسد، یا در ${n(rules.absenceDays)} روز گذشته آمده باشی.`,
-    },
-    { key: 'down', title: 'افتادن', line: `اول هر ماه، کارتی که ${n(rules.absenceDays)} روز نیامده و صدفش زیر خط ماندن است، یک لیگ پایین می‌رود؛ هیچ‌وقت بیشتر از یک لیگ در ماه. موج هیچ‌وقت نمی‌افتد.` },
-    { key: 'nahang', title: 'میز نهنگ', line: `اول هر ماه، ${n(rules.nahangSeats)} کارت پرصدف ماه تمام‌شده که از خط عمق (${n(rules.omghAt)} صدف) گذشته‌اند، سر میز نهنگ می‌نشینند. میز هر ماه از نو چیده می‌شود.` },
+    { key: 'earn', title: 'صدف', line: `هر ${n(rules.tomansPerPoint)} تومان خرید، یک صدف. کدت را سر صندوق نشان بده؛ روزی تا ${n(rules.dailyStamps)} مهر.` },
+    { key: 'up', title: 'بالا رفتن', line: `لیگت با صدف‌های ${w} حساب می‌شود؛ هر صدف ${n(rules.windowDays)} روز بعد از مهرش از این حساب بیرون می‌رود. به خط لیگ بعد که برسی${missions ? ' و کارهایش را کرده باشی' : ''}، همان روز بالا می‌روی.` },
+    { key: 'keep', title: 'ماندن', line: `لیگ وسط ماه پایین نمی‌آید. اول هر ماه یکی از این دو کافی است تا بمانی: صدف‌های ${w} به ${line} برسد، یا در ${n(rules.absenceDays)} روز پیش از آن یک مهر خورده باشی.` },
+    { key: 'down', title: 'پایین آمدن', line: `اگر اول ماه هیچ‌کدام نباشد (صدف زیر ${line} و ${n(rules.absenceDays)} روز بی‌مهر)، فقط یک لیگ پایین می‌آیی و با صدف‌های تازه دوباره بالا می‌روی. موج هیچ‌وقت نمی‌افتد.` },
+    { key: 'nahang', title: 'نهنگ', line: `نهنگ خط ندارد: اول هر ماه، ${n(rules.nahangSeats)} کارتی که تا آخر ماه قبل پرصدف‌ترین بوده‌اند (دست‌کم ${n(rules.omghAt)} صدف) سر میز نهنگ می‌نشینند.` },
   ]
-}
-
-/** The points one bill of `amount` tomans earns, and how many such bills open each lined league. */
-export function billPlan(amount: number, rules: ClubRules): { points: number; visits: { tier: number; times: number }[] } {
-  const points = Math.max(0, Math.floor(amount / rules.tomansPerPoint))
-  const visits = [1, 2, 3].map((tier) => ({ tier, times: points > 0 ? Math.ceil(lineOf(rules, tier) / points) : 0 }))
-  return { points, visits }
 }

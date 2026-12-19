@@ -1,13 +1,38 @@
-/* The card itself: metal art with words struck on it. Sized by its holder; 3:2 always. */
+/* The card itself: anodised brushed titanium in the league's own colour, the emblem etched to
+   the raw metal; the words are struck in that same bright metal. Sized by its holder; 3:2 always.
+   --plate is the league's titanium (behind the art while it loads); a hairline rim of light keeps
+   the edge from melting into a dark page. */
 .card {
+  --etch: #eef0f2;
+  --plate: #0f4a4d; /* موج: siniz teal */
   position: relative;
   display: block;
   container-type: inline-size;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 4.2% / 6.3%; /* a container's own size can't use its own cqw */
-  background: var(--night);
+  background: var(--plate);
   isolation: isolate;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  pointer-events: none;
+}
+.card[data-rank='madd'] {
+  --plate: #17386a; /* cobalt */
+}
+.card[data-rank='toofan'] {
+  --plate: #7a2a1e; /* brick */
+}
+.card[data-rank='omgh'] {
+  --plate: #111737; /* night navy */
+}
+.card[data-rank='nahang'] {
+  --plate: #0c0c0f; /* black titanium */
 }
 .art {
   display: block;
@@ -24,7 +49,7 @@
   justify-items: start;
   gap: 0.6cqw;
   max-width: 31cqw;
-  color: var(--saffron);
+  color: var(--etch);
   text-align: start;
 }
 .face {
@@ -34,7 +59,7 @@
   margin-block-end: 0.8cqw;
   overflow: hidden;
   border-radius: 50%;
-  box-shadow: 0 0 0 0.5cqw var(--saffron);
+  box-shadow: 0 0 0 0.4cqw var(--etch);
 }
 .face img {
   display: block;
@@ -46,12 +71,12 @@
 .rank {
   font-size: 9.6cqw;
   line-height: 1.15;
-  text-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.55);
+  text-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.45);
 }
 .name {
   max-width: 100%;
   overflow: hidden;
-  color: var(--cream);
+  color: var(--etch);
   font-size: 4.4cqw;
   font-weight: 700;
   line-height: 1.4;
@@ -63,7 +88,7 @@
   font-size: 3.3cqw;
 }
 .no {
-  color: var(--cream);
+  color: var(--etch);
   font-size: 3.2cqw;
   font-weight: 600;
   line-height: 1.5;

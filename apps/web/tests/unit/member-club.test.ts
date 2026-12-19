@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fromJalali } from '@/lib/jalali'
-import { billPlan, clubOf, clubRules, rungLines } from '@/modules/members/club'
+import { clubOf, clubRules, rungLines } from '@/modules/members/club'
 import { DEFAULT_RULES, cleanRules, earnedTier, keepLineOf, keepOf, rulesProblem } from '@/modules/members/ranks'
 
 const r = DEFAULT_RULES
@@ -43,21 +43,17 @@ describe('the club table', () => {
     expect(club[2]).toMatchObject({ gift: '', perks: [] })
   })
   it('says the keep line only when it differs from the entry line', () => {
-    expect(rungLines(clubOf(r, {})[1]!, r).keep).toBe('ماندن با همین خط')
+    expect(rungLines(clubOf(r, {})[1]!, r)).toEqual({ enter: '۱۰۰ صدف', keep: 'همین خط' })
     const low = { ...r, keepPercent: 70 }
-    expect(rungLines(clubOf(low, {})[1]!, low).keep).toBe('ماندن با ۷۰ صدف')
-    expect(rungLines(clubOf(r, {})[0]!, r).keep).toBe('هیچ‌وقت نمی‌افتد')
+    expect(rungLines(clubOf(low, {})[1]!, low).keep).toBe('۷۰ صدف')
+    expect(rungLines(clubOf(r, {})[0]!, r).keep).toBe('همیشه؛ موج نمی‌افتد')
   })
   it('writes five rules with the manager’s numbers in them', () => {
     const rules = clubRules({ ...r, keepPercent: 70 }, true)
     expect(rules.map((x) => x.key)).toEqual(['earn', 'up', 'keep', 'down', 'nahang'])
-    expect(rules[1]!.line).toContain('کارهای آن لیگ')
+    expect(rules[1]!.line).toContain('کارهایش')
     expect(rules[2]!.line).toContain('۷۰ درصد')
     expect(rules[3]!.line).toContain('۳۰ روز')
     expect(clubRules(r, false)[1]!.line).not.toContain('کارهای')
-  })
-  it('reckons one bill and how many such bills open each league', () => {
-    expect(billPlan(500_000, r)).toEqual({ points: 50, visits: [{ tier: 1, times: 2 }, { tier: 2, times: 6 }, { tier: 3, times: 16 }] })
-    expect(billPlan(5_000, r).points).toBe(0)
   })
 })

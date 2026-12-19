@@ -1,13 +1,36 @@
-/* The card itself: metal art with words struck on it. Sized by its holder; 3:2 always. */
+/* The card itself: matte black with one foil, the words struck in the same foil. Sized by its
+   holder; 3:2 always. --metal is the rank's foil; a hairline rim of it keeps the black edge from
+   melting into a dark page. */
 .card {
+  --metal: #cfd3d8; /* موج: silver */
   position: relative;
   display: block;
   container-type: inline-size;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 4.2% / 6.3%; /* a container's own size can't use its own cqw */
-  background: var(--night);
+  background: #0b0b0c;
   isolation: isolate;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--metal) 32%, transparent);
+  pointer-events: none;
+}
+.card[data-rank='madd'] {
+  --metal: #d99a7a; /* copper */
+}
+.card[data-rank='toofan'] {
+  --metal: #e3b54a; /* gold */
+}
+.card[data-rank='omgh'] {
+  --metal: #c2d3df; /* platinum, a cold blue cast */
+}
+.card[data-rank='nahang'] {
+  --metal: #9fc4e6; /* the hologram: its rank name shifts through the spectrum below */
 }
 .art {
   display: block;
@@ -24,7 +47,7 @@
   justify-items: start;
   gap: 0.6cqw;
   max-width: 31cqw;
-  color: var(--saffron);
+  color: var(--metal);
   text-align: start;
 }
 .face {
@@ -34,7 +57,7 @@
   margin-block-end: 0.8cqw;
   overflow: hidden;
   border-radius: 50%;
-  box-shadow: 0 0 0 0.5cqw var(--saffron);
+  box-shadow: 0 0 0 0.4cqw var(--metal);
 }
 .face img {
   display: block;
@@ -46,7 +69,14 @@
 .rank {
   font-size: 9.6cqw;
   line-height: 1.15;
-  text-shadow: 0 0.2cqw 0.6cqw rgb(0 0 0 / 0.55);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .card[data-rank='nahang'] .rank {
+    background: linear-gradient(100deg, #f3e2b8 0%, #9fe3e0 35%, #8ea8f0 65%, #e7b8e9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 .name {
   max-width: 100%;

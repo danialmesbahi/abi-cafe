@@ -13,11 +13,11 @@ import { addMonths, daysBetween, fromJalali, toJalali } from '@/lib/jalali'
  *    The seats are dealt on the 1st of each month, from the month that just closed.
  */
 export const RANKS = [
-  { slug: 'mowj', name: 'موج', art: '/brand/cards/mowj.webp' },
-  { slug: 'madd', name: 'مد', art: '/brand/cards/madd.webp' },
-  { slug: 'toofan', name: 'توفان', art: '/brand/cards/toofan.webp' },
-  { slug: 'omgh', name: 'عمق', art: '/brand/cards/omgh.webp' },
-  { slug: 'nahang', name: 'نهنگ', art: '/brand/cards/nahang.webp' },
+  { slug: 'mowj', name: 'موج', art: '/brand/cards/v3/mowj.webp' },
+  { slug: 'madd', name: 'مد', art: '/brand/cards/v3/madd.webp' },
+  { slug: 'toofan', name: 'توفان', art: '/brand/cards/v3/toofan.webp' },
+  { slug: 'omgh', name: 'عمق', art: '/brand/cards/v3/omgh.webp' },
+  { slug: 'nahang', name: 'نهنگ', art: '/brand/cards/v3/nahang.webp' },
 ] as const
 export const NAHANG = RANKS.length - 1
 const OMGH = NAHANG - 1

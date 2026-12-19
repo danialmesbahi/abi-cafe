@@ -74,6 +74,10 @@
   background: var(--tint-1);
   color: var(--fg-cobalt);
 }
+/* at night the tint is the box's own colour: a faint light disc instead */
+:global(html[data-mode='dark']) .cardIcon {
+  background: color-mix(in srgb, var(--abi-700) 35%, var(--bg-raised));
+}
 .cardTitle {
   display: grid;
   flex: 1;
@@ -121,15 +125,8 @@
   flex-wrap: wrap;
   gap: var(--s1);
 }
-.linkKey {
+.startKey {
   justify-self: start;
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--step--1);
-  cursor: pointer;
 }
 .track {
   display: block;
@@ -296,10 +293,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 var(--s1);
+  gap: var(--s1);
 }
-.redKey {
-  color: var(--red-ink);
+/* the one key that can't be undone keeps the site's key shape, in red ink (day and night) */
+.redKey,
+:global(:root[data-mode='dark']) .redKey {
+  --btn-bg: var(--red-ink);
+  --btn-base: var(--red-ink);
+  border-color: var(--red-ink);
 }
 .nameRow .btn {
   flex: none;

@@ -232,7 +232,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
           ) : (
             <div className={s.quiet}>
               <p className={s.meta}>کارتت گم شد یا کسی کدت را دارد؟</p>
-              <button type="button" className={`link-ink ${s.linkKey}`} onClick={() => setRenewing(true)}>
+              <button type="button" className="btn btn--ghost btn--small" onClick={() => setRenewing(true)}>
                 کد تازه بساز
               </button>
             </div>
@@ -270,7 +270,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
           ) : (
             <div className={s.quiet}>
               <p className={s.meta}>کارت و صدف‌ها برای همیشه پاک می‌شود.</p>
-              <button type="button" className={`link-ink ${s.linkKey} ${s.redKey}`} onClick={() => setTearing(true)}>
+              <button type="button" className={`btn btn--ghost btn--small ${s.redKey}`} onClick={() => setTearing(true)}>
                 پاک کردن حساب
               </button>
             </div>

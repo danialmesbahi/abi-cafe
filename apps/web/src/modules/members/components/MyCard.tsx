@@ -335,7 +335,7 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
         <button className={`btn ${s.wide}`} type="submit" disabled={busy || !normalizeOtp(code)}>
           {busy ? 'در حال بررسی…' : 'ورود'}
         </button>
-        <button className={`link-ink ${s.linkKey} ${s.center}`} type="button" disabled={wait > 0 || busy} onClick={() => void send()}>
+        <button className={`btn btn--ghost btn--small ${s.center}`} type="button" disabled={wait > 0 || busy} onClick={() => void send()}>
           {wait > 0 ? `کد نرسید؟ ${toFaDigits(wait)} ثانیه دیگر دوباره بفرست` : 'کد نرسید؟ دوباره بفرست'}
         </button>
       </form>

@@ -52,7 +52,7 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
         ))}
       </div>
       {hasPhoto && onNoPhoto && (
-        <button type="button" className={`link-ink ${s.linkKey}`} onClick={onNoPhoto}>
+        <button type="button" className={`btn btn--ghost btn--small ${s.startKey}`} onClick={onNoPhoto}>
           عکس را بردار
         </button>
       )}

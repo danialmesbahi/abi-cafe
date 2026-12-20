@@ -1,4 +1,4 @@
-.stack, .field, .choiceSet, .summary, .step, .stepActions {
+.stack, .field, .summary, .step, .stepActions {
   display: grid;
   min-inline-size: 0;
   gap: .65rem;
@@ -32,8 +32,7 @@
 .step .field > input { min-block-size: 52px; }
 .field button { justify-content: space-between; }
 .columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; }
-.choiceSet { margin: 0; padding: 0; border: 0; }
-.choiceSet legend { margin-block-end: .35rem; color: var(--c-label); font-size: .88rem; }
+
 .choices, .footer {
   display: flex;
   flex-wrap: wrap;
@@ -68,29 +67,6 @@
   .footer > button { flex: 1 1 auto; min-inline-size: 0; }
 }
 
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: .25rem;
-  padding: .25rem;
-  border: 1px solid var(--c-line);
-  border-radius: 12px;
-  background: var(--c-item);
-}
-.segmented button {
-  min-block-size: 44px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--c-label);
-  font: 750 .9rem var(--font-text);
-  cursor: pointer;
-}
-.segmented button[aria-pressed='true'] {
-  border-color: var(--c-line);
-  background: var(--c-panel);
-  color: var(--cream);
-}
 .absenceFields {
   display: grid;
   gap: .6rem;

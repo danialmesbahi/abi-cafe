@@ -11,6 +11,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Textarea } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
+import { Chip } from '@/ui/Chip'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -250,9 +251,9 @@ export function Question({
       return (
         <div role="radiogroup" {...labelled} className={styles.choices} data-long={long || undefined}>
           {options.map((o) => (
-            <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className="toggle" onClick={() => onChange(o.value, true)}>
+            <Chip key={o.value} kind="radio" on={value === o.value} onClick={() => onChange(o.value, true)}>
               {o.label}
-            </button>
+            </Chip>
           ))}
         </div>
       )
@@ -265,9 +266,9 @@ export function Question({
           {q.options.map((o) => {
             const on = arr.includes(o.value)
             return (
-              <button key={o.value} type="button" role="checkbox" aria-checked={on} className="toggle" onClick={() => onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value])}>
+              <Chip key={o.value} kind="check" on={on} onClick={() => onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value])}>
                 {o.label}
-              </button>
+              </Chip>
             )
           })}
         </div>
@@ -279,9 +280,9 @@ export function Question({
         <div>
           <div role="radiogroup" {...labelled} className={styles.row} style={{ '--n': max } as React.CSSProperties}>
             {Array.from({ length: max }, (_, k) => k + 1).map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${toFaDigits(n)} از ${toFaDigits(max)}`} className="toggle" onClick={() => onChange(n, true)}>
+              <Chip key={n} kind="radio" on={value === n} aria-label={`${toFaDigits(n)} از ${toFaDigits(max)}`} onClick={() => onChange(n, true)}>
                 {toFaDigits(n)}
-              </button>
+              </Chip>
             ))}
           </div>
           <p className={styles.ends} aria-hidden="true">
@@ -298,9 +299,9 @@ export function Question({
         <div>
           <div role="radiogroup" {...labelled} className={`${styles.row} ${styles.scale}`} style={{ '--n': max - min + 1 } as React.CSSProperties}>
             {Array.from({ length: max - min + 1 }, (_, k) => min + k).map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={value === n} className="toggle" onClick={() => onChange(n, true)}>
+              <Chip key={n} kind="radio" on={value === n} onClick={() => onChange(n, true)}>
                 {toFaDigits(n)}
-              </button>
+              </Chip>
             ))}
           </div>
           {(q.minLabel || q.maxLabel) && (

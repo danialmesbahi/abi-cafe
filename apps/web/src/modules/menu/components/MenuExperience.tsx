@@ -28,6 +28,7 @@ import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { DockArt } from '@/ui/DockArt'
 import { Empty } from '@/ui/Empty'
+import { Chip } from '@/ui/Chip'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, stockOf } from './trayStore'
@@ -572,10 +573,10 @@ export function MenuExperience({
     <div className={styles.moods} role="group" aria-label="حال‌وهوا">
       {/* only the moods something on the menu fits: «گیاهی» and «با گوشت» come with the kitchen's meals */}
       {MOODS.filter((m) => items.some((i) => fits(i, m.value))).map((m) => (
-        <button key={m.value} type="button" className={`toggle ${styles.mood}`} aria-pressed={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
+        <Chip key={m.value} className={styles.mood} on={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
           <Icon name={MOOD_ICON[m.value]} size={18} stroke={1.8} />
           {m.label}
-        </button>
+        </Chip>
       ))}
     </div>
   )

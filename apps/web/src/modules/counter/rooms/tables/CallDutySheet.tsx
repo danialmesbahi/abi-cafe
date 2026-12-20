@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { CALL_REASONS, type CallReason } from '@/modules/tables/limits'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
-import kit from '../rooms.module.css'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { setCallDutyAction } from './actions'
 import styles from './tables.module.css'
 
@@ -34,13 +34,13 @@ export function CallDutySheet({ open, onClose, duties, people }: { open: boolean
         {CALL_REASONS.map((r) => (
           <section key={r.key} className={styles.duty}>
             <h3>{r.label}</h3>
-            <div className={kit.chips} role="group" aria-label={r.label}>
+            <ChipRow label={r.label}>
               {people.map((p) => (
-                <button key={p.id} type="button" className={kit.chip} aria-pressed={held[r.key].includes(p.id)} onClick={() => toggle(r.key, p.id)}>
+                <Chip key={p.id} surface="staff" on={held[r.key].includes(p.id)} onClick={() => toggle(r.key, p.id)}>
                   {p.name}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </ChipRow>
             {held[r.key].length === 0 && <p className={styles.dutyEmpty}>هنوز کسی نیست؛ زنگ این دلیل به جایی نمی‌رسد.</p>}
           </section>
         ))}

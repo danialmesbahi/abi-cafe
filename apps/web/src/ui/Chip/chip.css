@@ -1,0 +1,120 @@
+/* The site's chips (Chip.tsx): global classes, so a context restyles them with :global(.chip)
+   under its own class. `.chip` is the guests' key that stays down; `.chip--staff` the counter's
+   pill on the night wall; `.chip-row` lays a group out in one scrolling line. */
+
+/* Chips and filters (ui/Chip): a small key that stays down while it is on. Off, a cream face
+   with an ink rim standing on its ink base; pressed, it sinks onto the base and takes the ink.
+   Its ink is --tg-ink (navy by default). */
+.chip {
+  --tg-ink: var(--abi-900);
+  --tg-depth: 3px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 40px;
+  padding: 0.25em 0.85em;
+  border: 1.5px solid var(--tg-ink);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--tg-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 var(--tg-depth) 0 var(--tg-ink);
+  transition:
+    transform 140ms var(--ease-light),
+    box-shadow 140ms var(--ease-light),
+    background-color 160ms ease,
+    color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .chip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 calc(var(--tg-depth) + 1px) 0 var(--tg-ink);
+  }
+}
+.chip:active,
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'] {
+  transform: translateY(var(--tg-depth));
+  box-shadow:
+    0 0 0 var(--tg-ink),
+    inset 0 2px 0 rgb(0 0 0 / 0.2);
+  transition-duration: 70ms;
+}
+/* a chip in a radio or checkbox group (a survey's answers) is on by aria-checked */
+.chip[aria-pressed='true'],
+.chip[aria-checked='true'] {
+  background: var(--tg-ink);
+  color: var(--cream);
+}
+
+/* night: cream ink, the pressed chip takes the cream */
+:root[data-mode='dark'] .chip {
+  --tg-ink: var(--cream);
+}
+:root[data-mode='dark'] .chip[aria-pressed='true'],
+:root[data-mode='dark'] .chip[aria-checked='true'] {
+  color: var(--abi-950);
+}
+
+/* the counter's chip: a pill chalked on the night wall; on, it is a cream token */
+.chip--staff,
+.chip--staff:hover,
+.chip--staff:active {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--c-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--abi-100);
+  font-size: 0.88rem;
+  transform: none;
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.chip--staff[aria-pressed='true'],
+.chip--staff[aria-checked='true'] {
+  border-color: var(--cream);
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+  transform: none;
+}
+.chip:focus-visible {
+  outline: 2px solid var(--focus, var(--abi-400));
+  outline-offset: 2px;
+}
+.chip:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* a group of chips: one line that scrolls sideways under the thumb */
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+.chip-row > .chip {
+  flex: none;
+}
+/* wrap instead of scroll (a short set that should all be seen) */
+.chip-row--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}

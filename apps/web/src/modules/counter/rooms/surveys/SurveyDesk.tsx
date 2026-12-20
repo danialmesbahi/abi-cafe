@@ -11,6 +11,7 @@ import { useToast } from '@/ui/Toast'
 import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
 import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { setSurveyStatusAction } from './actions'
@@ -100,14 +101,13 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
             )}
           </SearchField>
 
-          <div className={styles.filters} role="group" aria-label="وضعیت">
+          <Segmented label="وضعیت" look="track">
             {FILTERS.map((f) => (
-              <button key={f.v || 'all'} type="button" className={styles.filter} aria-pressed={filter === f.v} onClick={() => setFilter(f.v)}>
+              <Segment key={f.v || 'all'} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
                 {f.label}
-                <i>{faNum(count(f.v))}</i>
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
 
           <div className={styles.listPanel}>
             {shown.length ? (

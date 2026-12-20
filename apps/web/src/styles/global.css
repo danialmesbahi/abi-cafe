@@ -3,6 +3,7 @@
 @import '../ui/Button/button.css';
 @import '../ui/Field/field.css';
 @import '../ui/Notice/notice.css';
+@import '../ui/Chip/chip.css';
 
 /* =============================================================================
    CAFE ABI v2: "آبی"
@@ -366,59 +367,6 @@ html:not([data-keys]) :focus-visible {
     inset 0 0 0 5px rgb(var(--ink-rgb) / 0.3);
 }
 
-/* Chips and filters are toggles: a small key that stays down while it is on. Off, a cream face
-   with an ink rim standing on its ink base; pressed, it sinks onto the base and takes the ink.
-   Its ink is --tg-ink (navy by default). */
-.toggle {
-  --tg-ink: var(--abi-900);
-  --tg-depth: 3px;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4em;
-  min-height: 40px;
-  padding: 0.25em 0.85em;
-  border: 1.5px solid var(--tg-ink);
-  border-radius: 14px;
-  background: var(--bg-soft);
-  color: var(--tg-ink);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 var(--tg-depth) 0 var(--tg-ink);
-  transition:
-    transform 140ms var(--ease-light),
-    box-shadow 140ms var(--ease-light),
-    background-color 160ms ease,
-    color 160ms ease;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-@media (hover: hover) {
-  .toggle:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 calc(var(--tg-depth) + 1px) 0 var(--tg-ink);
-  }
-}
-.toggle:active,
-.toggle[aria-pressed='true'],
-.toggle[aria-checked='true'] {
-  transform: translateY(var(--tg-depth));
-  box-shadow:
-    0 0 0 var(--tg-ink),
-    inset 0 2px 0 rgb(0 0 0 / 0.2);
-  transition-duration: 70ms;
-}
-/* a toggle in a radio or checkbox group (a survey's answers) is on by aria-checked */
-.toggle[aria-pressed='true'],
-.toggle[aria-checked='true'] {
-  background: var(--tg-ink);
-  color: var(--cream);
-}
-
 /* a custom key (its own face and base) opts into the lean with data-key */
 [data-key] {
   translate: calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px);
@@ -771,13 +719,6 @@ img[data-tide] {
 }
 
 /* --------------------------------------------------------------- «شب», the dark theme's keys */
-:root[data-mode='dark'] .toggle {
-  --tg-ink: var(--cream);
-}
-:root[data-mode='dark'] .toggle[aria-pressed='true'],
-:root[data-mode='dark'] .toggle[aria-checked='true'] {
-  color: var(--abi-950);
-}
 :root[data-mode='dark'] {
   --skel-light: rgb(255 255 255 / 0.12);
 }

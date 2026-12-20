@@ -10,8 +10,8 @@
 .form fieldset { margin: 0; padding: 0; border: 0; }
 .form label { display: grid; gap: .3rem; font-size: .88rem; color: var(--c-text-2); }
 .form input:not([type=checkbox]), .form textarea { display: block; min-block-size: 44px; inline-size: 100%; box-sizing: border-box; min-inline-size: 0; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-raise); color: var(--cream); font: inherit; padding: .5rem .75rem; color-scheme: dark; }
-.form .days { display: flex; flex-wrap: wrap; gap: .45rem; }
-.form .check, .days label { display: flex; align-items: center; gap: .3rem; min-block-size: 44px; }
+
+.form .check{ display: flex; align-items: center; gap: .3rem; min-block-size: 44px; }
 .form [role=alert] { color: var(--red-lit); }
 .form small { color: var(--c-text-2); }
 .reviewTimes, .reviewEndpoint { display: grid; align-content: start; gap: .45rem; min-inline-size: 0; }

@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'

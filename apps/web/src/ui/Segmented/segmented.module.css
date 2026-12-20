@@ -1,0 +1,89 @@
+/* The one segmented control (Segmented.tsx): two or more keys in a well, the chosen one lifted.
+   In @layer ui, so a context can place it with a class. */
+
+@layer ui {
+  .set {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--c-line);
+    border-radius: 12px;
+    background: var(--c-item);
+  }
+  /* sized to its words, beside other tools (a view switch) */
+  .inline {
+    display: inline-grid;
+    grid-auto-columns: auto;
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 44px;
+    padding-inline: 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--c-label);
+    font: 750 0.9rem var(--font-text);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--t-fast),
+      color var(--t-fast);
+  }
+  .key[aria-pressed='true'] {
+    border-color: var(--c-line);
+    background: var(--c-panel);
+    color: var(--cream);
+  }
+  .key:focus-visible {
+    outline: 2px solid var(--abi-300);
+    outline-offset: 1px;
+  }
+  .key:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+
+  /* a list's filter track: round keys on a dark rail, each with its count; the chosen one is cream */
+  .track {
+    gap: 0;
+    padding: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--night) 70%, transparent);
+    box-shadow: inset 0 0 0 1px var(--panel-edge, var(--c-line));
+  }
+  .track .key {
+    gap: 5px;
+    min-block-size: 40px; /* with the rail, 44px */
+    padding-inline: 6px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--abi-300);
+    font: 800 0.82rem var(--font-text);
+    white-space: nowrap;
+  }
+  .track .key[aria-pressed='true'] {
+    background: var(--cream);
+    color: var(--abi-900);
+  }
+  .count {
+    min-inline-size: 20px;
+    padding-inline: 5px;
+    border-radius: 999px;
+    background: var(--c-raise-2);
+    color: var(--cream);
+    font-size: 0.7rem;
+    font-style: normal;
+    line-height: 20px;
+    text-align: center;
+  }
+  .key[aria-pressed='true'] .count {
+    background: var(--night);
+  }
+}

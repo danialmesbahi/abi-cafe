@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { formatPrice } from '@/lib/persian'
 import { og } from '@/lib/seo'
 import { PostCard } from '@/modules/content/components/PostCard'

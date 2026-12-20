@@ -11,6 +11,7 @@ import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
+import { Segment, Segmented } from '@/ui/Segmented'
 import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { CallDutySheet } from './CallDutySheet'
@@ -131,14 +132,13 @@ export function TableRoom({ board }: { board: TablesBoard }) {
             </button>
           </form>
 
-          <div className={styles.filters} role="group" aria-label="وضعیت">
+          <Segmented label="وضعیت" look="track">
             {FILTERS.map((f) => (
-              <button key={f.v} type="button" className={styles.filter} aria-pressed={filter === f.v} onClick={() => setFilter(f.v)}>
+              <Segment key={f.v} on={filter === f.v} onClick={() => setFilter(f.v)} count={faNum(count(f.v))}>
                 {f.label}
-                <i>{faNum(count(f.v))}</i>
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
 
           <button type="button" className={styles.dutyKey} onClick={() => setDuties(true)}>
             زنگ میزها: کی جواب می‌دهد؟

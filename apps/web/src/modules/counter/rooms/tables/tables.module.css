@@ -103,53 +103,6 @@
   cursor: default;
 }
 
-.filters {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 2px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--night) 70%, transparent);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-}
-.filter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 40px; /* with the track, 44px */
-  padding-inline: 6px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--abi-300);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.filter i {
-  min-inline-size: 20px;
-  padding-inline: 5px;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font-size: 0.7rem;
-  font-style: normal;
-  line-height: 20px;
-  text-align: center;
-}
-.filter[aria-pressed='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.filter[aria-pressed='true'] i {
-  background: var(--night);
-}
-
 .listPanel {
   display: grid;
   gap: 8px;

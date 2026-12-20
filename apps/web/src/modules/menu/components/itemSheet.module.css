@@ -502,7 +502,7 @@ dialog.sheet {
   display: grid;
   gap: 0.55rem;
 }
-/* an option: an outlined key on the paper (the site's toggle), a ring, its name and what it adds */
+/* an option: an outlined key on the paper (the site's chip), a ring, its name and what it adds */
 .row {
   display: grid;
   grid-template-columns: 22px auto minmax(0, 1fr) auto;

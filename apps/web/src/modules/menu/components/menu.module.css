@@ -14,7 +14,7 @@
 
 /* ─────────── the menu's bar: the header's own signboard (global .signboard) holding the search,
    the die, the moods, the meals and the categories, every control from the design system (the
-   search is the site's .searchfield, the moods .toggle keys that stay down).
+   search is the site's .searchfield, the moods, chips that stay down).
    On a phone it lies on the table's edge under the hero, then stays at the top while reading in
    the header's place (the menu holds the header tucked away, HeaderShell), two tiers high and
    always the same height: the search key, the meals and the moods' key; then every meal's
@@ -184,7 +184,7 @@
   font-weight: 900;
   color: rgb(var(--ink-rgb) / 0.72);
 }
-/* the moods: .toggle keys that stay down while they are on */
+/* the moods: chips (ui/Chip) that stay down while they are on */
 .moods {
   grid-area: moods;
   display: flex;

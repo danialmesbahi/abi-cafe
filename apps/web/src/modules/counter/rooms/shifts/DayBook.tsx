@@ -4,6 +4,7 @@ import type { Absence, Shift, ShiftBoard } from '@/modules/shifts/contract'
 import { coverageRoleKey, type CoverageBand } from '@/modules/shifts/coverage'
 import { overlaps, tehranMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
+import { Segment, Segmented } from '@/ui/Segmented'
 import counter from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { Dropdown } from '../menu/Dropdown'
@@ -350,10 +351,10 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
     <ShiftSheet open={!!list} tone="night"
       title={board.canManage ? <>{listTitle} • {dateLabel(day)}</> : listTitle}
       onClose={() => setList(null)}
-      bar={!board.canManage && <div className={agenda.filters} role="group" aria-label="محدوده برنامه من">
-        <button type="button" className={counter.cBtn} aria-pressed={personalTab === 'day'} onClick={() => setPersonalTab('day')}>این روز</button>
-        <button type="button" className={counter.cBtn} aria-pressed={personalTab === 'upcoming'} onClick={() => setPersonalTab('upcoming')}>پیش رو</button>
-      </div>}>
+      bar={!board.canManage && <Segmented label="محدوده برنامه من">
+        <Segment on={personalTab === 'day'} onClick={() => setPersonalTab('day')}>این روز</Segment>
+        <Segment on={personalTab === 'upcoming'} onClick={() => setPersonalTab('upcoming')}>پیش رو</Segment>
+      </Segmented>}>
       {!board.canManage && personalTab === 'upcoming' ? <PersonalAgenda openCalendar={target => {
         setList(null)
         openPersonalCalendar(target)

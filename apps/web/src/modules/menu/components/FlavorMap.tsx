@@ -16,6 +16,7 @@ import { ItemRow } from './ItemRow'
 import { MEAL_ICON } from '../marks'
 import { pushPopupStep } from '@/ui/Sheet'
 import { Tally } from '@/ui/Tally'
+import { Chip } from '@/ui/Chip'
 import rowStyles from './itemRow.module.css'
 import styles from './flavorMap.module.css'
 
@@ -324,10 +325,10 @@ export function FlavorMap(props: Props) {
                 const a = answers[k] === null ? null : q.answers[answers[k]!]
                 return (
                   a && (
-                    <button key={k} type="button" className={`toggle ${styles.chip}`} onClick={() => go({ step: k })} aria-label={`عوض کردن «${a.label}»`}>
+                    <Chip key={k} className={styles.chip} onClick={() => go({ step: k })} aria-label={`عوض کردن «${a.label}»`}>
                       {a.label}
                       <Icon name="pen" size={13} stroke={2.4} />
-                    </button>
+                    </Chip>
                   )
                 )
               })}

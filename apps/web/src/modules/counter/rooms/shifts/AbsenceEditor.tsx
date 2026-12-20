@@ -7,6 +7,7 @@ import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Textarea } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
 import c from '../../components/counter.module.css'
 import { readOwnShiftOverlapAction } from './actions'
 import { ClockField } from './ClockField'
@@ -122,10 +123,10 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
           <span>{valid && span.start < span.end ? absencePeriod(span) : 'زمان آغاز و پایان را مشخص کن.'}</span>
         </section>
         {seriesButton}
-        <div className={s.segmented} role="group" aria-label="نوع بازه">
-          <button type="button" aria-pressed={!whole} disabled={busy} onClick={() => mode(false)}>بازه ساعتی</button>
-          <button type="button" aria-pressed={whole} disabled={busy} onClick={() => mode(true)}>تمام روز</button>
-        </div>
+        <Segmented label="نوع بازه">
+          <Segment on={!whole} disabled={busy} onClick={() => mode(false)}>بازه ساعتی</Segment>
+          <Segment on={whole} disabled={busy} onClick={() => mode(true)}>تمام روز</Segment>
+        </Segmented>
         <fieldset className={s.absenceFields} disabled={busy}>
           <legend>زمان عدم حضور</legend>
           <div className={s.columns}>

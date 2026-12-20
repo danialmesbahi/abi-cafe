@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { tehranDate, tehranDayLine } from '@/lib/tehran'
 import { taskDeadlineCutoff, taskDeadlineLabel, taskDeadlineState } from '@/modules/team/deadline'
 import type { MarkVM } from '@/modules/team/notes'
@@ -19,10 +19,11 @@ import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Input, Radio, SearchField } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
-import kit from '../rooms.module.css'
 import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './actions'
 import { Leaderboard } from './Leaderboard'
 import { TaskComposer, type SavedTask } from './TaskComposer'
@@ -515,16 +516,16 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             {hasBoardFilters ? `${faNum(shown.length)} از ${faNum(baselineCount)}` : faNum(baselineCount)}
           </span>
           {hasBoardFilters && <button type="button" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</button>}
-          <div className={styles.layoutSwitch} role="group" aria-label="نمای کارها">
-            <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>
+          <Segmented label="نمای کارها" inline className={styles.layoutSwitch}>
+            <Segment on={layout === 'list'} onClick={() => setLayout('list')}>
               <Icon name="lines" size={18} />
               فهرست
-            </button>
-            <button type="button" aria-pressed={layout === 'columns'} onClick={() => setLayout('columns')}>
+            </Segment>
+            <Segment on={layout === 'columns'} onClick={() => setLayout('columns')}>
               <Icon name="columns" size={18} />
               ستونی
-            </button>
-          </div>
+            </Segment>
+          </Segmented>
         </div>
 
         {/* Search & board filters */}
@@ -558,7 +559,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             </div>
             <div className={styles.filterRow}>
               <span className={styles.filterTag}>نوع</span>
-              <div className={kit.chips} role="group" aria-label="فیلتر نوع">
+              <ChipRow label="فیلتر نوع">
                 {(
                   [
                     ['all', 'همه', typeCounts.all],
@@ -567,22 +568,21 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                     ['note', 'یادداشت', typeCounts.note],
                   ] as const
                 ).map(([value, label, count]) => (
-                  <button
+                  <Chip
                     key={value}
-                    type="button"
-                    className={kit.chip}
-                    aria-pressed={typeFilter === value}
+                    surface="staff"
+                    on={typeFilter === value}
                     onClick={() => setTypeFilter(value)}
                   >
                     {label} ({faNum(count)})
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
 
             <div className={styles.filterRow}>
               <span className={styles.filterTag}>وضعیت</span>
-              <div className={kit.chips} role="group" aria-label="فیلتر وضعیت">
+              <ChipRow label="فیلتر وضعیت">
                 {(
                   [
                     ['all', 'همه وضعیت‌ها'],
@@ -592,17 +592,16 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                     ['archived', 'بایگانی'],
                   ] as const
                 ).map(([value, label]) => (
-                  <button
+                  <Chip
                     key={value}
-                    type="button"
-                    className={kit.chip}
-                    aria-pressed={statusFilter === value}
+                    surface="staff"
+                    on={statusFilter === value}
                     onClick={() => setStatusFilter(value)}
                   >
                     {label}
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
 
             <details className={styles.disclosure}>
@@ -611,64 +610,61 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                 {availableRoles.length > 0 && (
                   <div className={styles.filterRow}>
                     <span className={styles.filterTag}>نقش</span>
-                    <div className={kit.chips} role="group" aria-label="فیلتر نقش">
-                      <button type="button" className={kit.chip} aria-pressed={roleFilter === 'all'} onClick={() => setRoleFilter('all')}>
+                    <ChipRow label="فیلتر نقش">
+                      <Chip surface="staff" on={roleFilter === 'all'} onClick={() => setRoleFilter('all')}>
                         همه نقش‌ها
-                      </button>
+                      </Chip>
                       {availableRoles.map((role) => (
-                        <button
+                        <Chip
                           key={role}
-                          type="button"
-                          className={kit.chip}
-                          aria-pressed={roleFilter === role}
+                          surface="staff"
+                          on={roleFilter === role}
                           onClick={() => setRoleFilter(role)}
                         >
                           {role}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
                 )}
 
                 {shiftOptions.length > 0 && <div className={styles.filterRow}>
                   <span className={styles.filterTag}>شیفت</span>
-                  <div className={kit.chips} role="group" aria-label="فیلتر شیفت">
-                    <button type="button" className={kit.chip} aria-pressed={shiftFilter === 'all'} onClick={() => setShiftFilter('all')}>
+                  <ChipRow label="فیلتر شیفت">
+                    <Chip surface="staff" on={shiftFilter === 'all'} onClick={() => setShiftFilter('all')}>
                       همه
-                    </button>
+                    </Chip>
                     {[ALL_SCHEDULED, ...shiftOptions.map(({ key }) => key)].map((shift) => (
-                      <button
+                      <Chip
                         key={shift}
-                        type="button"
-                        className={kit.chip}
-                        aria-pressed={shiftFilter === shift}
+                        surface="staff"
+                        on={shiftFilter === shift}
                         onClick={() => setShiftFilter(shift)}
                       >
                         {shiftLabel(shift)}
-                      </button>
+                      </Chip>
                     ))}
-                  </div>
+                  </ChipRow>
                 </div>}
 
                 {boardPeople.length > 0 && (
                   <div className={styles.filterRow}>
                     <span className={styles.filterTag}>فرد</span>
-                    <div className={kit.chips} role="group" aria-label="نشان دادن برای">
-                      <button type="button" className={kit.chip} aria-pressed={personFilter === 'all'} onClick={() => setPersonFilter('all')}>
+                    <ChipRow label="نشان دادن برای">
+                      <Chip surface="staff" on={personFilter === 'all'} onClick={() => setPersonFilter('all')}>
                         همه
-                      </button>
+                      </Chip>
                       {boardPeople.map((p) => (
-                        <button
+                        <Chip
                           key={p.id}
-                          type="button"
-                          className={kit.chip}
-                          aria-pressed={personFilter === p.id}
+                          surface="staff"
+                          on={personFilter === p.id}
                           onClick={() => setPersonFilter(p.id)}
                         >
                           {p.name}{qualifiers.has(p.id) && <> <bdi>{qualifiers.get(p.id)}</bdi></>}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
                 )}
               </div>

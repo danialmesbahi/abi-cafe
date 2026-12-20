@@ -8,9 +8,10 @@ import { absenceOccurrences, REPEAT_LIMIT } from '@/modules/shifts/recurrence'
 import { moveDay, periodDays } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Checkbox, Input } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { WeekdayPicker } from './WeekdayPicker'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
-import { weekdays } from './attendanceView'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel } from './timelineLogic'
 import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
@@ -155,14 +156,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
               }} />
             </div>
           </div>}
-          {unit === 'week' && <fieldset className={f.choiceSet}>
-            <legend>روزهای تکرار در هفته</legend>
-            <div className={f.choices}>{weekdays.map((label, index) => <label key={label}>
-              <Checkbox checked={days.includes(index)} onChange={event => {
-                setDays(list => event.target.checked ? [...list, index] : list.filter(day => day !== index)); setError('')
-              }} />{label}
-            </label>)}</div>
-          </fieldset>}
+          {unit === 'week' && <WeekdayPicker legend="روزهای تکرار در هفته" value={days} onChange={(next) => { setDays(next); setError('') }} />}
           <div className={f.field}>آخرین روز تکرار
             <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog"
               aria-describedby={untilLabel} data-selected-date={until} aria-expanded={picker} onClick={openDatePicker(() => setPicker(true))}>
@@ -177,10 +171,10 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
               : 'نوبت قابل ثبت پیدا نشد. الگو یا بازه را تغییر بده.'}</p>
             {shiftCount > 0 && <p>{toFaDigits(shiftCount)} نوبت با شیفت هم‌زمان است و برای بررسی به مدیر نشان داده می‌شود.</p>}
           </div>
-          {flagged.length > 0 && flagged.length < rows.length && <div className={f.segmented} role="group" aria-label="نمایش نوبت‌ها">
-            <button type="button" aria-pressed={!onlyFlagged} onClick={() => setOnlyFlagged(false)}>همه نوبت‌ها</button>
-            <button type="button" aria-pressed={onlyFlagged} onClick={() => setOnlyFlagged(true)}>تداخل‌ها ({toFaDigits(flagged.length)})</button>
-          </div>}
+          {flagged.length > 0 && flagged.length < rows.length && <Segmented label="نمایش نوبت‌ها">
+            <Segment on={!onlyFlagged} onClick={() => setOnlyFlagged(false)}>همه نوبت‌ها</Segment>
+            <Segment on={onlyFlagged} onClick={() => setOnlyFlagged(true)}>تداخل‌ها ({toFaDigits(flagged.length)})</Segment>
+          </Segmented>}
           <ul className={s.rows} role="list">{(onlyFlagged ? flagged : rows).map(row => {
             const checked = !row.issue && picks[row.day] !== false
             const status = rowStatus(row, checked)

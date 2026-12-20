@@ -141,7 +141,7 @@
 }
 /* the tiles are the card's keys: a pale face on the panel, rimmed and based in the key's colour,
    the words in the card's ink; pressed, the key's own face and word */
-.keys :global(.toggle) {
+.keys :global(.chip) {
   border-color: var(--st-go);
   background: var(--st-face);
   color: var(--st-ink);
@@ -155,26 +155,26 @@
   text-align: center;
 }
 @media (hover: hover) {
-  .keys :global(.toggle:hover) {
+  .keys :global(.chip:hover) {
     box-shadow: 0 calc(var(--tg-depth) + 1px) 0 var(--st-go-base);
   }
 }
-.keys :global(.toggle:active),
-.keys :global(.toggle[aria-pressed='true']) {
+.keys :global(.chip:active),
+.keys :global(.chip[aria-pressed='true']) {
   box-shadow:
     0 0 0 var(--st-go-base),
     inset 0 2px 0 rgb(0 0 0 / 0.2);
 }
-.keys :global(.toggle[aria-pressed='true']) {
+.keys :global(.chip[aria-pressed='true']) {
   background: var(--st-go);
   color: var(--st-go-ink);
 }
 /* the keyboard's place: a stitched line inside the tile, like a postmark's edge */
-.keys :global(.toggle:focus-visible) {
+.keys :global(.chip:focus-visible) {
   outline: 1.5px dashed currentColor;
   outline-offset: -6px;
 }
-.keys :global(.toggle:disabled) {
+.keys :global(.chip:disabled) {
   opacity: 0.45;
   cursor: not-allowed;
   text-decoration: line-through;

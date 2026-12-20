@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { SeriesChange, SeriesCommand, SeriesPreview, SeriesScope, SeriesUndo, Shift, Span } from '@/modules/shifts/contract'
 import { Checkbox } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
 import c from '../../components/counter.module.css'
 import { applySeriesChangeAction, previewSeriesChangeAction } from './actions'
 import { ClockField } from './ClockField'
@@ -146,14 +147,14 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
         <span>نوبت‌های آینده از {dateLabel(anchorDay)} به بعد</span>
       </section>
       {!preview ? <fieldset disabled={busy} className={f.step}>
-        <div className={f.segmented} role="group" aria-label="همکاران مشمول تغییر">
-          <button type="button" aria-pressed={scope === 'person'} onClick={() => changeScope('person')}>فقط این همکار</button>
-          <button type="button" aria-pressed={scope === 'team'} onClick={() => changeScope('team')}>همه همکاران این برنامه</button>
-        </div>
-        <div className={f.segmented} role="group" aria-label="نوع تغییر برنامه">
-          <button type="button" aria-pressed={operation === 'move'} onClick={() => setOperation('move')}>جابه‌جایی ساعت</button>
-          <button type="button" aria-pressed={operation === 'stop'} onClick={() => setOperation('stop')}>لغو نوبت‌های آینده</button>
-        </div>
+        <Segmented label="همکاران مشمول تغییر">
+          <Segment on={scope === 'person'} onClick={() => changeScope('person')}>فقط این همکار</Segment>
+          <Segment on={scope === 'team'} onClick={() => changeScope('team')}>همه همکاران این برنامه</Segment>
+        </Segmented>
+        <Segmented label="نوع تغییر برنامه">
+          <Segment on={operation === 'move'} onClick={() => setOperation('move')}>جابه‌جایی ساعت</Segment>
+          <Segment on={operation === 'stop'} onClick={() => setOperation('stop')}>لغو نوبت‌های آینده</Segment>
+        </Segmented>
         {operation === 'move' ? <div className={s.time}>
           <ClockField label="ساعت شروع جدید" value={start} onChange={setStart}
             placeholder={toFaDigits(source.segments[0].start.slice(11))} />

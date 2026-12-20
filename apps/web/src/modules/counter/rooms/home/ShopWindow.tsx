@@ -11,6 +11,7 @@ import { Icon } from '@/ui/Icon'
 import { Input, Textarea } from '@/ui/Field'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { Chip, ChipRow } from '@/ui/Chip'
 import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { saveWindowAction } from './actions'
@@ -289,16 +290,16 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
     visit: (
       <section key="visit" ref={pane('visit')} data-part="visit" className={styles.pane} aria-label="به آبی بگو" style={{ viewTransitionName: 'abi-pane-visit' } as React.CSSProperties}>
         {head('visit', sectionLabel('visit'), 'کدام نظرسنجی روی کارت‌پستال این بخش باشد.')}
-        <div className={styles.pills} role="group" aria-label="نظرسنجی این بخش">
-          <button type="button" className={styles.pill} aria-pressed={w.survey === null} onClick={() => set('survey', null)}>
+        <ChipRow wrap label="نظرسنجی این بخش">
+          <Chip surface="staff" on={w.survey === null} onClick={() => set('survey', null)}>
             خودکار (آخرین نظرسنجی باز)
-          </button>
+          </Chip>
           {shelf.surveys.map((s) => (
-            <button key={s.id} type="button" className={styles.pill} aria-pressed={w.survey === s.id} onClick={() => set('survey', s.id)}>
+            <Chip key={s.id} surface="staff" on={w.survey === s.id} onClick={() => set('survey', s.id)}>
               {s.title}
-            </button>
+            </Chip>
           ))}
-        </div>
+        </ChipRow>
         {!shelf.surveys.length && <p className={styles.hint}>نظرسنجی بازی نیست؛ دعوت به گذاشتن صدا نشان داده می‌شود.</p>}
         <p className={styles.hint}>
           سه کاشی برای گفتن به خود کافه: این نظرسنجی با کارت‌پستال (پرسش اولش همان‌جا با یک ضربه جواب داده می‌شود، اگر حال، تک‌گزینه یا امتیاز باشد)، پیام صوتی با تلفن قرمز، و دایرکت اینستاگرام. زیرشان نوار «در گوگل مپ برای آبی بنویس» (پیوندش در اتاق <Link href="/counter/settings">تنظیمات کافه</Link>). هر راهی که نباشد، کاشی‌اش هم نیست.

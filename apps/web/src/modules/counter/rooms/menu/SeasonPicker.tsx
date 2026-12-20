@@ -8,7 +8,6 @@ import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
 import { Check, Field, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
 import styles from './menudesk.module.css'
-import L from './ledger.module.css'
 
 export interface SeasonDraft {
   seasonal: boolean

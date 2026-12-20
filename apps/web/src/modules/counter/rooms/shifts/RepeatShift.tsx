@@ -8,10 +8,11 @@ import { REPEAT_HORIZON, type RepeatAssignment, type RepeatInput, type RepeatPre
 import type { CreatedShift } from '@/modules/shifts/write'
 import { Icon } from '@/ui/Icon'
 import { Checkbox, Input } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { WeekdayPicker } from './WeekdayPicker'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { previewSeriesAction, saveSeriesAction } from './actions'
-import { weekdays } from './attendanceView'
 import { ShiftSheet } from './ShiftSheet'
 import { dateLabel, spanLabel } from './timelineLogic'
 import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
@@ -212,14 +213,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
                   onChange={value => setCustomUnit(value === 'day' ? 'day' : 'week')} />
               </div>
             </div>}
-            {unit === 'week' && <fieldset className={s.choiceSet}>
-              <legend>روزهای تکرار در هفته</legend>
-              <div className={s.choices}>{weekdays.map((label, index) => <label key={label}>
-                <Checkbox checked={days.includes(index)} onChange={e =>
-                  setDays(selected => e.target.checked ? [...selected, index] : selected.filter(day => day !== index))} />
-                <span>{label}</span>
-              </label>)}</div>
-            </fieldset>}
+            {unit === 'week' && <WeekdayPicker legend="روزهای تکرار در هفته" value={days} onChange={setDays} />}
             <div className={s.field}>آخرین روز شروع شیفت
               <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog" aria-expanded={picker}
                 onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <Icon name="chevronDown" size={18} stroke={2.2} /></button>
@@ -234,12 +228,12 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </div>
             {conflictingRows.length > 0 && <>
               {!single && <p className={s.muted}>همکاران آزاد هر روز را می‌توانی جداگانه انتخاب کنی.</p>}
-              <div className={s.segmented} role="group" aria-label="نمایش روزهای پیش‌نمایش">
-                <button type="button" aria-pressed={!showingConflicts} onClick={() => setOnlyConflicts(false)}>همه روزها</button>
-                <button type="button" aria-pressed={showingConflicts} onClick={() => setOnlyConflicts(true)}>
+              <Segmented label="نمایش روزهای پیش‌نمایش">
+                <Segment on={!showingConflicts} onClick={() => setOnlyConflicts(false)}>همه روزها</Segment>
+                <Segment on={showingConflicts} onClick={() => setOnlyConflicts(true)}>
                   تداخل‌ها ({toFaDigits(conflictingRows.length)})
-                </button>
-              </div>
+                </Segment>
+              </Segmented>
             </>}
             {!showingConflicts && available.length > 1 && <AllCheckbox name={single ? 'همه روزهای قابل ثبت' : 'همه شیفت‌های قابل ثبت'}
               total={available.length} count={assignments.length} onChange={checked => select(available, checked)} />}

@@ -54,9 +54,9 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(offenders((f) => /\.showModal\(\)/.test(f.text) && !f.rel.startsWith('ui/Sheet/'), ALLOWED.showModal)).toEqual([])
   })
 
-  it('writes the shared button, field, notice and empty classes only inside their components', () => {
-    const GLOBAL = new Set(['btn', 'pill', 'field', 'label', 'input', 'searchfield', 'check', 'notice', 'empty', 'empty__title'])
-    const PREFIX = /^(btn|pill|field|input|staff)-/
+  it('writes the shared button, field, chip, notice and empty classes only inside their components', () => {
+    const GLOBAL = new Set(['btn', 'pill', 'field', 'label', 'input', 'searchfield', 'check', 'notice', 'empty', 'empty__title', 'chip', 'toggle'])
+    const PREFIX = /^(btn|pill|field|input|check|chip|staff)-/
     const hand = (text: string) =>
       [...text.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\})/g)].some((m) =>
         (m[1] ?? m[2] ?? m[3] ?? '')
@@ -77,11 +77,15 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(offenders((f) => raw(f.text), {})).toEqual([])
   })
 
+  it('draws every on/off switch with <Toggle> (ui/Toggle)', () => {
+    expect(offenders((f) => /role=["']switch["']/.test(f.text), {})).toEqual([])
+  })
+
   it('styles .btn, .pill and the field classes only in their own component', () => {
     // global stylesheets (not CSS modules, whose class names are their own) may restyle them in a
     // context, never define them; a room restyles them with `:global(.btn)` under its own class
     const css = files.filter((f) => f.rel.endsWith('.css') && !f.rel.endsWith('.module.css') && !inUi(f.rel))
-    const base = /^\s*\.(btn|pill|field|input|searchfield|check|notice|empty|staff-[a-z]+)(?![\w-])[^{]*\{/m
+    const base = /^\s*\.(btn|pill|field|input|searchfield|check|notice|empty|chip|toggle|staff-[a-z]+)(?![\w-])[^{]*\{/m
     expect(css.filter((f) => base.test(f.text.replace(/\/\*[\s\S]*?\*\//g, ''))).map((f) => f.rel)).toEqual([])
   })
 

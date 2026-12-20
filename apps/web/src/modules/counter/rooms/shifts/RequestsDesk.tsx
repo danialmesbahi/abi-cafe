@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
-import type { Absence, Shift, Span } from '@/modules/shifts/contract'
+import type {  Shift, Span } from '@/modules/shifts/contract'
 import type { AbsenceQueue } from '@/modules/shifts/requests'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
 import c from '../../components/counter.module.css'
-import rooms from '../rooms.module.css'
 import { at } from './attendanceView'
 import { ShiftSheet } from './ShiftSheet'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
@@ -131,16 +131,16 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
       data-request-command="create" disabled={opening}
       onClick={event => { remember(event.currentTarget); create() }}>اعلام عدم حضور من</button>}
     bar={<div className={s.requestFilters}>
-      <div className={s.tabs + ' ' + s.requestTabs} role="group" aria-label="وضعیت درخواست‌ها">
-        {queues.map(({ key, label }) => <button key={key} type="button" data-request-filter aria-pressed={queue === key}
-          disabled={opening} onClick={() => select(key, mine, 1)}>{label}</button>)}
-      </div>
-      {team && <div className={s.requestScope} role="group" aria-label="محدوده درخواست‌ها">
-        <button type="button" className={c.cBtn} aria-pressed={!mine} disabled={opening}
-          onClick={() => select(queue, false, 1)}>همه همکاران</button>
-        <button type="button" className={c.cBtn} aria-pressed={mine} disabled={opening}
-          onClick={() => select(queue, true, 1)}>درخواست‌های من</button>
-      </div>}
+      <Segmented label="وضعیت درخواست‌ها" className={s.requestTabs}>
+        {queues.map(({ key, label }) => <Segment key={key} data-request-filter on={queue === key}
+          disabled={opening} onClick={() => select(key, mine, 1)}>{label}</Segment>)}
+      </Segmented>
+      {team && <Segmented label="محدوده درخواست‌ها">
+        <Segment on={!mine} disabled={opening}
+          onClick={() => select(queue, false, 1)}>همه همکاران</Segment>
+        <Segment on={mine} disabled={opening}
+          onClick={() => select(queue, true, 1)}>درخواست‌های من</Segment>
+      </Segmented>}
     </div>}>
     <div ref={loading} role="status" tabIndex={-1}>
       {!response && <p className={s.empty + ' ' + s.requestLoading}>در حال دریافت درخواست‌ها…</p>}

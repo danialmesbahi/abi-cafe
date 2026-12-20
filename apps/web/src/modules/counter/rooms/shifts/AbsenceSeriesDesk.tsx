@@ -8,6 +8,7 @@ import type { AbsenceSeriesChange, AbsenceSeriesCommand, AbsenceSeriesPreview, A
 import { moveDay, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Textarea } from '@/ui/Field'
+import { Segment, Segmented } from '@/ui/Segmented'
 import c from '../../components/counter.module.css'
 import { ClockField } from './ClockField'
 import { ShiftSheet } from './ShiftSheet'
@@ -112,10 +113,10 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
         </section>
         {!data ? <fieldset className={f.step} disabled={busy}>
           <h3 ref={heading} tabIndex={-1}>تغییر نوبت‌های آینده</h3>
-          <div className={f.segmented} role="group" aria-label="نوع تغییر تکرار">
-            <button type="button" aria-pressed={operation === 'move'} onClick={() => choose('move')}>تغییر زمان یا دلیل</button>
-            <button type="button" aria-pressed={operation === 'stop'} onClick={() => choose('stop')}>توقف تکرار</button>
-          </div>
+          <Segmented label="نوع تغییر تکرار">
+            <Segment on={operation === 'move'} onClick={() => choose('move')}>تغییر زمان یا دلیل</Segment>
+            <Segment on={operation === 'stop'} onClick={() => choose('stop')}>توقف تکرار</Segment>
+          </Segmented>
           {operation === 'stop' ? <p className={f.muted}>پس از تأیید، نوبت‌های مشخص‌شده از تقویم برداشته می‌شوند.</p> : <>
             {source.series?.exception && <p className={s.note}>این نوبت جداگانه تغییر کرده و به همین شکل می‌ماند. بازه و دلیل زیر برای نوبت‌های عادی آینده است.</p>}
             {whole ? <p className={f.muted}>آغاز نوبت‌های تمام‌روز از ابتدای روز است.</p> : <div className={f.columns}>

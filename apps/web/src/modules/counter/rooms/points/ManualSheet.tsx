@@ -7,6 +7,7 @@ import { faNum, toFaDigits } from '@/lib/persian'
 import { Button } from '@/ui/Button'
 import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { Sheet } from '@/ui/Sheet'
+import { Chip, ChipRow } from '@/ui/Chip'
 import kit from '../rooms.module.css'
 import { findManualCardAction, manualPointsAction, undoManualAction, type FoundCard } from './actions'
 import type { ManualLine } from './data'
@@ -171,23 +172,23 @@ export function ManualSheet({
               </button>
             </div>
 
-            <div className={kit.chips} role="group" aria-label="نوع خط">
-              <button type="button" className={kit.chip} aria-pressed={kind === 'gift'} onClick={() => setKind('gift')}>
+            <ChipRow label="نوع خط">
+              <Chip surface="staff" on={kind === 'gift'} onClick={() => setKind('gift')}>
                 هدیه
-              </button>
-              <button type="button" className={kit.chip} aria-pressed={kind === 'correction'} onClick={() => setKind('correction')}>
+              </Chip>
+              <Chip surface="staff" on={kind === 'correction'} onClick={() => setKind('correction')}>
                 اصلاح
-              </button>
-            </div>
+              </Chip>
+            </ChipRow>
             {kind === 'correction' && (
-              <div className={kit.chips} role="group" aria-label="جهت اصلاح">
-                <button type="button" className={kit.chip} aria-pressed={!less} onClick={() => setLess(false)}>
+              <ChipRow label="جهت اصلاح">
+                <Chip surface="staff" on={!less} onClick={() => setLess(false)}>
                   اضافه کن
-                </button>
-                <button type="button" className={kit.chip} aria-pressed={less} onClick={() => setLess(true)}>
+                </Chip>
+                <Chip surface="staff" on={less} onClick={() => setLess(true)}>
                   کم کن
-                </button>
-              </div>
+                </Chip>
+              </ChipRow>
             )}
 
             <Field surface="staff">

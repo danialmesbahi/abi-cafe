@@ -2,7 +2,6 @@
 
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { Icon } from '@/ui/Icon'
 import { Input } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { faShort, shiftEnd, toClock, toMin } from './hours'

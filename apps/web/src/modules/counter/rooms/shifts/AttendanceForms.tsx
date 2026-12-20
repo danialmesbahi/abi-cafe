@@ -9,6 +9,7 @@ import { onePosition, positionMessage } from './position'
 import { instant, moveDay, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Checkbox, Input, Textarea } from '@/ui/Field'
+import { WeekdayPicker } from './WeekdayPicker'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { dateLabel, duration } from './timelineLogic'
@@ -321,15 +322,7 @@ export function AttendanceForms({
                   </label>
                 </div>
                 {durationError && <p id={durationHelp} role="alert">{durationErrors[durationError]}</p>}
-                <fieldset className={s.days}>
-                  <legend>روزهای کاری</legend>
-                  {weekdays.map((n, i) => (
-                    <label key={n}>
-                      <Checkbox name="weekday" value={i} defaultChecked={plan?.weekdays.includes(i)} />
-                      {n}
-                    </label>
-                  ))}
-                </fieldset>
+                <WeekdayPicker legend="روزهای کاری" name="weekday" defaultValue={plan?.weekdays} />
               </div>
               <p>موظفی از ابتدای روز انتخابی تا نسخه بعدی حساب می‌شود. برای پایان موظفی، مدت روزانه را صفر بگذار.</p>
               {plans.length > 0 && (

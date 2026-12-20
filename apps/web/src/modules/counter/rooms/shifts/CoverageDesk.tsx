@@ -6,8 +6,10 @@ import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { coveragePlan, coverageRoleKey, sameCoverageRule, selectedCoverage, type Assignment, type CoverageBand, type Need } from '@/modules/shifts/coverage'
 import type { CreatedShift } from '@/modules/shifts/write'
-import { Checkbox, Input } from '@/ui/Field'
+import {  Input } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
+import { WeekdayPicker } from './WeekdayPicker'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
@@ -294,10 +296,10 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
       readId.current++
       setOpen(false)
     }} title="پیشنهاد چیدمان" tone="night" footer={footer}
-      bar={<div className={s.tabs} role="group" aria-label="بخش‌های چیدمان">
-        <button type="button" disabled={reading || busy} aria-pressed={tab === 'plan'} onClick={() => setTab('plan')}>پیشنهادها</button>
-        <button type="button" disabled={reading || busy} aria-pressed={tab === 'needs'} onClick={() => setTab('needs')}>نیروی لازم</button>
-      </div>}>
+      bar={<Segmented label="بخش‌های چیدمان">
+        <Segment disabled={reading || busy} on={tab === 'plan'} onClick={() => setTab('plan')}>پیشنهادها</Segment>
+        <Segment disabled={reading || busy} on={tab === 'needs'} onClick={() => setTab('needs')}>نیروی لازم</Segment>
+      </Segmented>}>
       <div className={s.desk}>
         {message && <p className={s.message} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
         {!snapshot && reading && <p role="status" className={s.empty}>در حال دریافت برنامه…</p>}
@@ -366,14 +368,13 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
               <p className={s.muted}>{sameHour ? 'ساعت آغاز و پایان باید متفاوت باشند.'
                 : from && until && until < from ? 'پایان این بازه در روز بعد است.'
                 : 'مثلاً ۸ برای ۰۸:۰۰ یا ۸۳۰ برای ۰۸:۳۰'}</p>
-              <fieldset className={s.weekdays}>
-                <legend>تکرار در روزهای هفته</legend>
-                <div>{weekdays.map((name, index) => <label key={name}>
-                  <Checkbox checked={Boolean(mask & (1 << index))} onChange={() => setMask(mask ^ (1 << index))} />
-                  <span>{name}</span>
-                </label>)}</div>
+              <WeekdayPicker
+                legend="تکرار در روزهای هفته"
+                value={[0, 1, 2, 3, 4, 5, 6].filter((day) => mask & (1 << day))}
+                onChange={(days) => setMask(days.reduce((m, day) => m | (1 << day), 0))}
+              >
                 {!mask && <p className={s.needWarning}>حداقل یک روز را انتخاب کن.</p>}
-              </fieldset>
+              </WeekdayPicker>
               {matchingNeed && <div className={s.decision}>
                 <p role="status">{duplicate ? 'برای همین عنوان کاری، روزها و ساعت از قبل یک نیاز ثبت شده است.'
                   : 'یک نیاز دیگر هم برای این بازه ثبت شده است. چیدمان تعداد بالاتر را حساب می‌کند.'}</p>

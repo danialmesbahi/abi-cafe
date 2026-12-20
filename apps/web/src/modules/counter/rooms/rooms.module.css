@@ -120,40 +120,6 @@
 }
 
 
-/* chips (filters, choices) */
-.chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px 2px 6px;
-  scrollbar-width: none;
-}
-.chips::-webkit-scrollbar {
-  display: none;
-}
-.chip {
-  flex: none;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1.5px solid var(--c-line-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--abi-100);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.chip[aria-pressed='true'] {
-  border-color: var(--cream);
-  background: var(--cream);
-  color: var(--abi-900);
-}
-
 /* ─────────── empty states */
 
 /* ─────────── night forms: the same fields and keys set on the night wall, for a form that lives in

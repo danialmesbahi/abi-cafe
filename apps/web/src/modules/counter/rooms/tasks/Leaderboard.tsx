@@ -5,10 +5,10 @@ import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
-import kit from '../rooms.module.css'
 import { moveRadio } from './radio'
 import { buildRanking, uniqueRoles, type RankEntry, type TaskPersonVM } from './taskBoardLogic'
 import styles from './tasks.module.css'
@@ -76,14 +76,14 @@ export function Leaderboard({
         {roles.length > 0 && (
           <div className={styles.filterRow}>
             <span className={styles.filterTag}>نقش</span>
-            <div className={kit.chips} role="group" aria-label="نشان دادن فقط یک نقش">
-              <button type="button" className={kit.chip} aria-pressed={chosenRole === 'all'} onClick={() => setRole('all')}>همه</button>
+            <ChipRow label="نشان دادن فقط یک نقش">
+              <Chip surface="staff" on={chosenRole === 'all'} onClick={() => setRole('all')}>همه</Chip>
               {roles.map((title) => (
-                <button key={title} type="button" className={kit.chip} aria-pressed={chosenRole === title} onClick={() => setRole(title)}>
+                <Chip key={title} surface="staff" on={chosenRole === title} onClick={() => setRole(title)}>
                   {title}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </ChipRow>
           </div>
         )}
 

@@ -7,7 +7,7 @@ import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
-import { Check, Field, Input } from '@/ui/Field'
+import { Check, Field, Input, Radio } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { MOOD_INK, MOOD_LABELS, THEME_LABELS } from '../constants'
 import { analyse, fetchToken, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
@@ -302,7 +302,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           <div className={styles.chips}>
             {VOICE_THEMES.map((t) => (
               <label key={t} className={styles.chip}>
-                <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} />
+                <Radio name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} />
                 <span>{THEME_LABELS[t]}</span>
               </label>
             ))}
@@ -400,7 +400,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
             <div className={styles.moodGrid}>
               {MOODS.map((m) => (
                 <label key={m} className={styles.mood} style={{ '--m': MOOD_INK[m] } as React.CSSProperties}>
-                  <input type="radio" name="mood" value={m} checked={mood === m} onChange={() => setMood(m)} />
+                  <Radio name="mood" value={m} checked={mood === m} onChange={() => setMood(m)} />
                   <span className={styles.blot} aria-hidden="true" />
                   <span>{MOOD_LABELS[m]}</span>
                 </label>
@@ -420,7 +420,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               </Field>
             </div>
           )}
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" defaultValue="" />
+          <Input bare type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" defaultValue="" />
 
           <div className={styles.consent}>
             <Check checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)}>

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Input } from '@/ui/Field'
 import { unlockAction } from '../actions'
 import styles from './engine.module.css'
 
@@ -36,7 +37,7 @@ export function EngineDoor() {
         <label htmlFor="engine-code" className={styles.hatchLabel}>
           کد شش‌رقمی برنامه‌ی Authenticator
         </label>
-        <input
+        <Input bare
           id="engine-code"
           className={styles.code}
           value={toFaDigits(code)}

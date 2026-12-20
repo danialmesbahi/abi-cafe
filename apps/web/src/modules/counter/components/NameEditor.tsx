@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
 import { useToast } from '@/ui/Toast'
+import { Input } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import { setNameAction } from '../actions'
 import styles from './counter.module.css'
 
@@ -50,7 +52,7 @@ export function NameEditor({ name }: { name: string }) {
         </div>
         {!editing && (
           <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={open} aria-label="ویرایش نام">
-            <PenIcon />
+            <Icon name="pen" size={16} />
             ویرایش
           </button>
         )}
@@ -62,7 +64,7 @@ export function NameEditor({ name }: { name: string }) {
             نام من
           </label>
           <div className={styles.nightBox}>
-            <input
+            <Input bare
               ref={field}
               id="my-name"
               className={`${styles.nightInput} ${styles.nameInput}`}
@@ -74,9 +76,7 @@ export function NameEditor({ name }: { name: string }) {
               enterKeyHint="done"
               disabled={busy}
             />
-            <button type="button" className={styles.nightEye} onClick={() => setEditing(false)} disabled={busy} aria-label="بی‌خیال">
-              <Icon name="close" size={13.5} stroke={2.9} />
-            </button>
+            <CloseKey variant="bare" small label="بی‌خیال" className={styles.nightEye} onClick={() => setEditing(false)} disabled={busy} />
             <button type="submit" className={styles.nameOk} disabled={busy} aria-label="ثبت نام">
               {busy ? (
                 <span className={styles.siSpin} aria-hidden="true" />
@@ -92,8 +92,3 @@ export function NameEditor({ name }: { name: string }) {
   )
 }
 
-export function PenIcon() {
-  return (
-    <Icon name="pen" size={16} />
-  )
-}

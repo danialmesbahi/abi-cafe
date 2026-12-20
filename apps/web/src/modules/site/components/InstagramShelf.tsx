@@ -21,19 +21,6 @@ const NEW_DAYS = 3
 /** 10200 → «۱۰٫۲ هزار», the way Instagram shortens it */
 const count = (n: number) => toFaDigits(n >= 1000 ? `${(n / 1000).toFixed(1).replace(/.0$/, '').replace('.', '٫')} هزار` : n)
 
-const Glyph = () => (
-  <Icon name="instagram" />
-)
-const Out = () => (
-  <Icon name="arrowOut" stroke={2.2} />
-)
-const Play = () => (
-  <Icon name="play" />
-)
-const Album = () => (
-  <Icon name="album" />
-)
-
 function Post({ post, big, today }: { post: InstagramPost; big?: boolean; today: string }) {
   const day = tehranDate(new Date(post.takenAt))
   const when = toFaDigits(jalaliDayMonth(day))
@@ -54,7 +41,7 @@ function Post({ post, big, today }: { post: InstagramPost; big?: boolean; today:
         fill
         sizes={big ? '(min-width: 700px) 38rem, 100vw' : '(min-width: 700px) 19rem, 33vw'}
       />
-      {post.kind !== 'image' && <span className={styles.kind}>{post.kind === 'video' ? <Play /> : <Album />}</span>}
+      {post.kind !== 'image' && <span className={styles.kind}>{post.kind === 'video' ? <Icon name="play" /> : <Icon name="album" />}</span>}
       {fresh && <span className={styles.fresh}>تازه</span>}
       <span className={styles.over}>
         {big && post.caption && <span className={styles.caption}>{post.caption}</span>}
@@ -63,7 +50,7 @@ function Post({ post, big, today }: { post: InstagramPost; big?: boolean; today:
             {KIND[post.kind]}، {when}
           </span>
           <span className={styles.see}>
-            دیدن <Out />
+            دیدن <Icon name="arrowOut" stroke={2.2} />
           </span>
         </span>
       </span>
@@ -98,7 +85,7 @@ export function InstagramShelf({
     <div className={styles.shelf}>
       <header className={styles.head}>
         <p className={styles.eyebrow}>
-          <Glyph />
+          <Icon name="instagram" />
           اینستاگرام {name}
         </p>
         <h2 id={titleId} className={`display ${styles.title}`}>
@@ -136,7 +123,7 @@ export function InstagramShelf({
             </span>
           )}
           <Button external variant="cream" className={styles.follow} href={url} target="_blank" rel="noopener noreferrer">
-            <Glyph />
+            <Icon name="instagram" />
             دنبال کنید
           </Button>
         </div>

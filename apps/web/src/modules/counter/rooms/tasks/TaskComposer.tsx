@@ -11,6 +11,7 @@ import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type 
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
+import { Checkbox, Input } from '@/ui/Field'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '../shifts/clockInput'
@@ -329,7 +330,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
 
         <label className={styles.field}>
           <span className={styles.label}>{kind === 'task' ? 'کار' : 'یادداشت'}</span>
-          <input
+          <Input bare
             data-task-title
             value={text}
             maxLength={NOTE_TEXT_MAX}
@@ -346,7 +347,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
 
         {/* «فوری»: the one switch that lifts it above everything on their page */}
         <label className={styles.urgentSwitch} data-on={urgent || undefined}>
-          <input type="checkbox" role="switch" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
+          <Checkbox role="switch" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
           <span className={styles.urgentTrack} aria-hidden="true"><i /></span>
           <span>
             <b>فوری</b>
@@ -387,7 +388,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   )}
                   <label className={styles.field}>
                     <span className={styles.label}>{daily ? 'هر روز تا ساعت' : 'ساعت مهلت'}</span>
-                    <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12}
+                    <Input bare type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12}
                       placeholder={daily ? '۱۵:۳۰' : 'پایان روز'}
                       aria-invalid={invalidClock || undefined} aria-describedby={deadlineError ? 'task-deadline-error' : 'task-deadline-hint'}
                       value={deadline.clock} onChange={(event) => setDeadline({ ...deadline, clock: toFaDigits(event.target.value) })}
@@ -490,7 +491,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                     >
                       −
                     </button>
-                    <input
+                    <Input bare
                       id="task-points-input"
                       type="text"
                       inputMode="numeric"
@@ -551,7 +552,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
             {others.length > 8 && (
               <label className={styles.field}>
                 <span className="sr-only">جستجوی گیرنده</span>
-                <input type="search" placeholder="نام یا نقش همکار" value={personSearch} onChange={(event) => setPersonSearch(event.target.value)} />
+                <Input bare type="search" placeholder="نام یا نقش همکار" value={personSearch} onChange={(event) => setPersonSearch(event.target.value)} />
               </label>
             )}
             <div className={styles.people} role="group" aria-label="برای چه کسی">
@@ -645,7 +646,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   <div className={styles.rangeRow} role="group" aria-label="بازه ساعت دلخواه">
                     <label className={styles.field}>
                       <span className={styles.label}>سر کار از ساعت</span>
-                      <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۰۷:۰۰"
+                      <Input bare type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۰۷:۰۰"
                         aria-invalid={Boolean(rangeFrom.trim() && !fromClock) || undefined}
                         value={rangeFrom} onChange={(event) => setRangeFrom(toFaDigits(event.target.value))}
                         onBlur={() => { if (fromClock) setRangeFrom(toFaDigits(fromClock)) }}
@@ -653,7 +654,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                     </label>
                     <label className={styles.field}>
                       <span className={styles.label}>تا ساعت</span>
-                      <input type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۱۴:۰۰"
+                      <Input bare type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۱۴:۰۰"
                         aria-invalid={Boolean(rangeTo.trim() && !toClock) || undefined}
                         value={rangeTo} onChange={(event) => setRangeTo(toFaDigits(event.target.value))}
                         onBlur={() => { if (toClock) setRangeTo(toFaDigits(toClock)) }}

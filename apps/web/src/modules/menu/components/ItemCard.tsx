@@ -5,6 +5,7 @@ import { memo, useId, useRef } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import { Icon } from '@/ui/Icon'
+import { Tally } from '@/ui/Tally'
 import type { Emblem as EmblemKey } from '../constants'
 import type { MenuItemVM } from '../queries'
 import { hasCaffeine } from '../mood'
@@ -96,15 +97,7 @@ export const ItemCard = memo(function ItemCard({
               <span className={styles.cardTaste}>
                 {item.temp && <span data-temp={item.temp}>{item.temp === 'hot' ? 'داغ' : 'سرد'}</span>}
                 {strength > 0 && (
-                  <span className={styles.beans}>
-                    <span className="sr-only">قوت {toFaDigits(strength)} از ۵</span>
-                    {Array.from({ length: 5 }, (_, k) => (
-                      <svg key={k} viewBox="0 0 10 13" width="8" height="11" aria-hidden="true" data-on={k < strength || undefined}>
-                        <ellipse cx="5" cy="6.5" rx="4.2" ry="5.8" />
-                        <path d="M4.2 1.4c1.8 2-.9 5.6 1.2 10" />
-                      </svg>
-                    ))}
-                  </span>
+                  <Tally glyph="bean" n={strength} of={5} size={16} stroke={1.3} label={`قوت ${toFaDigits(strength)} از ۵`} className={styles.beans} />
                 )}
                 {chooses.length > 0 && <span className={styles.cardChoices}>{chooses.join('، ')}</span>}
               </span>

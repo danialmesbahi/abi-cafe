@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import { Field } from '@/ui/Field'
+import { Field, Input } from '@/ui/Field'
 import { Icon } from '@/ui/Icon'
 import { Eye } from './Eye'
 import styles from './counter.module.css'
@@ -56,7 +56,7 @@ export function PasswordInput({ described, invalid, ...props }: ComponentProps<'
   const [show, setShow] = useState(false)
   return (
     <>
-      <input
+      <Input bare
         {...props}
         className={styles.nightInput}
         type={show ? 'text' : 'password'}
@@ -71,21 +71,4 @@ export function PasswordInput({ described, invalid, ...props }: ComponentProps<'
   )
 }
 
-export function PersonIcon() {
-  return (
-    <Icon name="person" size={20} stroke={1.8} />
-  )
-}
-
-export function LockIcon() {
-  return (
-    <Icon name="lock" size={20} stroke={1.8} />
-  )
-}
-
 /** A new password's mark: the lock with a small spark. */
-export function NewLockIcon() {
-  return (
-    <Icon name="lockPlus" size={20} stroke={1.8} />
-  )
-}

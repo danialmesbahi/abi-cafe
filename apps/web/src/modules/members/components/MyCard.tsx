@@ -6,7 +6,7 @@ import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView 
 import { Icon } from '@/ui/Icon'
 import { formatNumber, toFaDigits } from '@/lib/persian'
 import { Button } from '@/ui/Button'
-import { Field, SearchField } from '@/ui/Field'
+import { Field, Input, SearchField } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import type { ClubView, MemberCard } from '../card'
 import { CardFront } from './CardFront'
@@ -258,7 +258,7 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
           <Field>
             <label htmlFor="card-phone">شماره موبایل</label>
             <SearchField>
-            <input
+            <Input bare
               id="card-phone"
               className={s.ltr}
               type="tel"
@@ -316,7 +316,7 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
         <Field>
           <label htmlFor="card-code">کد پیامک</label>
           <SearchField>
-          <input
+          <Input bare
             id="card-code"
             ref={codeInput}
             className={s.ltr}

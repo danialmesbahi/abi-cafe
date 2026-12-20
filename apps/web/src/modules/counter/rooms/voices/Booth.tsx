@@ -7,6 +7,8 @@ import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { useToast } from '@/ui/Toast'
+import { Input, SearchField } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import kit from '../rooms.module.css'
 import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
 import { useAudio } from './audio'
@@ -173,9 +175,9 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
           wide screens: one column that stays put while only the list beside it scrolls */}
       <div className={styles.side}>
         <div className={styles.finder}>
-          <label className={styles.search}>
+          <SearchField as="label" surface="staff">
             <Icon name="search" size={20} />
-            <input
+            <Input bare
               ref={field}
               type="search"
               value={query}
@@ -188,11 +190,9 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
               spellCheck={false}
             />
             {query && (
-              <button type="button" className={styles.clear} onClick={() => (setQuery(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <Icon name="close" size={18} stroke={2.2} />
-              </button>
+              <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQuery(''), field.current?.focus())} />
             )}
-          </label>
+          </SearchField>
         </div>
 
         <div className={styles.shelves} role="tablist" aria-label="وضعیت صداها">

@@ -14,6 +14,12 @@ import type { ReactNode } from 'react'
  */
 
 const solid = { fill: 'currentColor', stroke: 'none' } as const
+/** a line drawn across a filled shape (a bean's seam, a leaf's midrib): the page's colour by default,
+ * so it reads as a cut; `--glyph-cut` gives it another */
+const cut = { stroke: 'var(--glyph-cut, var(--paper, #fff))' } as const
+/** a vein on a line glyph (a leaf's midrib): fainter than its outline; on a filled leaf `--glyph-cut`
+ * turns it into a cut */
+const vein = { stroke: 'var(--glyph-cut, currentColor)', opacity: 'var(--glyph-cut-opacity, 0.6)' } as const
 
 export const glyphs = {
   /* ─── actions */
@@ -368,6 +374,91 @@ export const glyphs = {
       <circle {...solid} cx="12" cy="17.1" r="1.6" />
     </>
   ),
+  /* ─── the menu: what a drink is like (the moods, the flavour map, the item card's tags) */
+  /** hot: steam rising */
+  steam: <path d="M8 18c-2.4-2.6 2.4-4.4 0-8M12 18c-2.4-2.6 2.4-4.4 0-8M16 18c-2.4-2.6 2.4-4.4 0-8" />,
+  /** cold */
+  snow: <path d="M12 2.4v19.2M3.72 7.2l16.56 9.6M3.72 16.8l16.56-9.6M9.6 4.2l2.4 2.4 2.4-2.4M9.6 19.8l2.4-2.4 2.4 2.4" />,
+  /** warm or cold, either */
+  half: (
+    <>
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor" />
+    </>
+  ),
+  /** a sugar cube: sweet (one per step on a scale) */
+  sugar: (
+    <>
+      <rect x="5" y="7" width="11" height="11" rx="2" />
+      <path d="M5 7l3-3h11v11l-3 3M16 7l3-3" />
+    </>
+  ),
+  /** no sugar */
+  noSugar: (
+    <>
+      <rect x="5" y="7" width="11" height="11" rx="2" />
+      <path d="M5 7l3-3h11v11l-3 3M16 7l3-3M3.5 20.5l17-17" />
+    </>
+  ),
+  /** vegetarian (its midrib in --glyph-cut where the leaf is filled) */
+  leaf: (
+    <>
+      <path d="M5 19C5 10 10.5 5 19 5c0 8.5-5 14-14 14z" />
+      <path d="M5 19l8-8" style={vein} />
+    </>
+  ),
+  /** meat */
+  drumstick: (
+    <>
+      <ellipse cx="14.5" cy="9.5" rx="5.5" ry="4.5" transform="rotate(-45 14.5 9.5)" />
+      <path d="M10.5 13.5l-4.5 4.5" />
+      <circle cx="5.2" cy="17" r="1.5" />
+      <circle cx="7" cy="18.8" r="1.5" />
+    </>
+  ),
+  /** a coffee bean, filled: strong (its seam in --glyph-cut) */
+  bean: (
+    <>
+      <ellipse cx="12" cy="12" rx="6" ry="8.5" fill="currentColor" stroke="none" />
+      <path d="M11 4.5c3 3-1.5 8 1.8 15" style={cut} />
+    </>
+  ),
+  /** a bowl: how hungry */
+  bowl: (
+    <>
+      <path d="M2 10h20a10 10 0 0 1-20 0z" fill="currentColor" />
+      <path d="M9 6.8c-1.2-1.4 1.2-2.2 0-3.6M15 6.8c-1.2-1.4 1.2-2.2 0-3.6" />
+    </>
+  ),
+  /** dairy */
+  milk: <path d="M8.25 2.25h7.5v3.3l2.25 3.45v12.75H6V9l2.25-3.45zM6 12.75h12" />,
+  /** nuts */
+  nut: <path d="M12 3.75c4.5 0 7.5 3.6 7.5 8.4S15.9 21 12 21 4.5 16.95 4.5 12.15 7.5 3.75 12 3.75zM12 3.75v17.25" />,
+  /** gluten */
+  wheat: <path d="M12 21.75V7.5M12 12 8.25 9.3M12 12l3.75-2.7M12 16.5 8.25 13.8M12 16.5l3.75-2.7M12 7.5 9.9 4.8 12 2.25l2.1 2.55z" />,
+  /** vegan */
+  sprout: <path d="M12 21.75V12M12 12c0-4.5 3-7.5 8.25-7.5 0 5.1-3.6 7.5-8.25 7.5zM12 15c0-3.6-2.4-6-6.75-6 0 4.05 2.85 6 6.75 6z" />,
+  /** from Bushehr */
+  palm: <path d="M12 22.5V10.5M12 10.5C9 6 4.5 6 2.25 7.5M12 10.5c3-4.5 7.5-4.5 9.75-3M12 10.5C10.5 6 7.5 3 4.5 3M12 10.5c1.5-4.5 4.5-7.5 7.5-7.5" />,
+  /** egg */
+  egg: <path d="M12 2.25c4.2 0 7.5 6.45 7.5 11.4S16.2 21.75 12 21.75 4.5 18.6 4.5 13.65 7.8 2.25 12 2.25z" />,
+  /** the meals: the sun on the horizon */
+  mealBreakfast: <path d="M3.6 16.2h16.8M7.2 16.2a4.8 4.8 0 0 1 9.6 0M12 6v2.4M5.4 9l1.8 1.8M18.6 9l-1.8 1.8" />,
+  /** a bowl */
+  mealLunch: <path d="M4.2 12h15.6a7.8 5.4 0 0 1-15.6 0zM7.8 19.8h8.4M10.2 8.4c-0.9-1.2 0.9-1.8 0-3M13.8 8.4c-0.9-1.2 0.9-1.8 0-3" />,
+  /** a cup, all day */
+  mealAllDay: <path d="M5.4 10.2h10.8v3.6a4.8 4.8 0 0 1-4.8 4.8h-1.2a4.8 4.8 0 0 1-4.8-4.8zM16.2 11.4h1.2a1.8 1.8 0 0 1 0 3.6h-1.2M9 7.2c-0.9-1.2 0.9-1.8 0-3M12.6 7.2c-0.9-1.2 0.9-1.8 0-3" />,
+  /** the moon over a plate */
+  mealDinner: <path d="M16.2 12.6a4.8 4.8 0 0 1-6-6 4.8 4.8 0 1 0 6 6zM4.2 19.8h15.6M7.2 19.8c0-2.4 1.8-3.6 4.8-3.6s4.8 1.2 4.8 3.6" />,
+  /** the tray */
+  tray: (
+    <>
+      <ellipse cx="12" cy="15.75" rx="10.5" ry="3.75" />
+      <path d="M6.75 13.5c0-3.75 2.25-6 5.25-6s5.25 2.25 5.25 6" />
+    </>
+  ),
+  /** up or down, solid (a number that rose) */
+  caret: <path {...solid} d="M12 5 20 17H4Z" />,
   /* ─── the guest card and the profile */
   stamp: <path d="M4.8 15.6h14.4M7.2 15.6c0-3.6 1.8-4.2 1.8-7.2a3 3 0 0 1 6 0c0 3 1.8 3.6 1.8 7.2M4.8 19.2h14.4" />,
   gamepad: <path d="M4.8 8.4h14.4v9.6H4.8zM9 11.4V15M7.2 13.2h3.6M15 12.6h.01M16.8 14.4h.01" />,

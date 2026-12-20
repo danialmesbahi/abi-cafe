@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { coveragePlan, coverageRoleKey, sameCoverageRule, selectedCoverage, type Assignment, type CoverageBand, type Need } from '@/modules/shifts/coverage'
 import type { CreatedShift } from '@/modules/shifts/write'
+import { Checkbox, Input } from '@/ui/Field'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
@@ -342,11 +343,11 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
                         { k: 'other', label: 'عنوان دیگری وارد کن' }]} />
                   </div>}
                   {customRole && <label>{roles.length ? 'نام عنوان دیگر' : 'عنوان کاری'}
-                    <input value={otherRole} onChange={event => setOtherRole(event.target.value)}
+                    <Input bare value={otherRole} onChange={event => setOtherRole(event.target.value)}
                       maxLength={60} placeholder="مثلاً باریستا" aria-describedby={roleHintId} required />
                   </label>}
                 </div>
-                <label>تعداد نفرات<input name="count" inputMode="numeric" value={toFaDigits(count)}
+                <label>تعداد نفرات<Input bare name="count" inputMode="numeric" value={toFaDigits(count)}
                   aria-invalid={invalidCount} aria-describedby={invalidCount ? countHintId : undefined}
                   onChange={event => setCount(toLatinDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, 3))} required />
                   {invalidCount && <small id={countHintId} className={s.needWarning}>۱ تا ۹۹ نفر وارد کن.</small>}
@@ -367,7 +368,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
               <fieldset className={s.weekdays}>
                 <legend>تکرار در روزهای هفته</legend>
                 <div>{weekdays.map((name, index) => <label key={name}>
-                  <input type="checkbox" checked={Boolean(mask & (1 << index))} onChange={() => setMask(mask ^ (1 << index))} />
+                  <Checkbox checked={Boolean(mask & (1 << index))} onChange={() => setMask(mask ^ (1 << index))} />
                   <span>{name}</span>
                 </label>)}</div>
                 {!mask && <p className={s.needWarning}>حداقل یک روز را انتخاب کن.</p>}

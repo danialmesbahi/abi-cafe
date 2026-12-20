@@ -1520,22 +1520,9 @@
   --temp: var(--abi-400);
 }
 .beans {
-  display: inline-flex;
-  gap: 1.5px;
-}
-.beans svg {
-  fill: color-mix(in oklab, var(--walnut) 20%, transparent);
-}
-.beans svg[data-on] {
-  fill: #6b3f22;
-}
-.beans path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.1;
-}
-.beans svg:not([data-on]) path {
-  stroke: transparent;
+  --tally-on: #6b3f22;
+  --tally-off: color-mix(in oklab, var(--walnut) 20%, transparent);
+  --glyph-cut: #fff;
 }
 .cardFoot {
   display: flex;
@@ -1884,14 +1871,16 @@
   gap: 3px;
   margin: 0;
 }
-.beans .on {
-  color: #5b3220;
+.taste .beans {
+  --tally-on: #5b3220;
+  --glyph-cut: var(--paper);
 }
-.cubes .on {
-  color: var(--abi-400);
+.taste .cubes {
+  --tally-on: var(--abi-400);
 }
-.taste .off {
-  color: color-mix(in oklab, var(--abi-900) 12%, transparent);
+.taste :is(.beans, .cubes) {
+  --tally-off: color-mix(in oklab, var(--abi-900) 12%, transparent);
+  --tally-gap: 3px;
 }
 
 /* in the cup */

@@ -7,6 +7,7 @@ import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import type { AbsenceSeriesChange, AbsenceSeriesCommand, AbsenceSeriesPreview, AbsenceSeriesResult } from '@/modules/shifts/absenceSeriesContract'
 import { moveDay, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
+import { Textarea } from '@/ui/Field'
 import c from '../../components/counter.module.css'
 import { ClockField } from './ClockField'
 import { ShiftSheet } from './ShiftSheet'
@@ -130,7 +131,7 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
             <p className={f.muted}>{timingIssue || (whole ? 'روز پایان هم کامل در بازه حساب می‌شود.'
               : 'برای بازه شبانه، روز پایان را بعد از روز آغاز انتخاب کن.')}</p>
             <label className={f.field}>دلیل جدید عدم حضور
-              <textarea rows={2} maxLength={SHIFT_REASON_MAX} required value={reason}
+              <Textarea bare rows={2} maxLength={SHIFT_REASON_MAX} required value={reason}
                 onChange={event => { setReason(event.target.value); setError('') }} />
             </label>
             {!changed && <p className={f.muted}>برای تغییر نوبت‌ها، بازه یا دلیل تازه را وارد کن.</p>}

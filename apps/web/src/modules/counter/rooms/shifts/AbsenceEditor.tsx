@@ -6,6 +6,7 @@ import type { Absence, Span } from '@/modules/shifts/contract'
 import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
+import { Textarea } from '@/ui/Field'
 import c from '../../components/counter.module.css'
 import { readOwnShiftOverlapAction } from './actions'
 import { ClockField } from './ClockField'
@@ -171,7 +172,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
               aria-pressed={reason === label} onClick={() => change(span, label)}>{label}</button>)}
           </div>
           <label className={s.field}>دلیل عدم حضور
-            <textarea rows={2} required maxLength={SHIFT_REASON_MAX} value={reason} onChange={e => change(span, e.target.value)}
+            <Textarea bare rows={2} required maxLength={SHIFT_REASON_MAX} value={reason} onChange={e => change(span, e.target.value)}
               placeholder="یک دلیل بالا را انتخاب کن یا کوتاه بنویس." />
           </label>
         </fieldset>

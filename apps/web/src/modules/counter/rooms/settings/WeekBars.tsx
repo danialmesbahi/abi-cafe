@@ -3,6 +3,8 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Input } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import { faShort, shiftEnd, toClock, toMin } from './hours'
 import { DAY_FA, WEEK, type Day, type Shift } from './week'
 import styles from './signboard.module.css'
@@ -176,16 +178,14 @@ function DayEditor({ day, shifts, onChange, onAll, onClose }: { day: Day; shifts
           {shifts.length > 1 && <span className={styles.exactName}>{k ? 'نوبت دوم' : 'نوبت اول'}</span>}
           <label>
             <span>از</span>
-            <input type="time" step={900} value={s.opens} onChange={(e) => e.target.value && onChange(shifts.map((x, j) => (j === k ? { ...x, opens: e.target.value } : x)))} />
+            <Input bare type="time" step={900} value={s.opens} onChange={(e) => e.target.value && onChange(shifts.map((x, j) => (j === k ? { ...x, opens: e.target.value } : x)))} />
           </label>
           <label>
             <span>تا</span>
-            <input type="time" step={900} value={s.closes} onChange={(e) => e.target.value && onChange(shifts.map((x, j) => (j === k ? { ...x, closes: e.target.value } : x)))} />
+            <Input bare type="time" step={900} value={s.closes} onChange={(e) => e.target.value && onChange(shifts.map((x, j) => (j === k ? { ...x, closes: e.target.value } : x)))} />
           </label>
           {shifts.length > 1 && (
-            <button type="button" className={styles.tileSm} onClick={() => onChange(shifts.filter((_, j) => j !== k))} aria-label={`برداشتن ${k ? 'نوبت دوم' : 'نوبت اول'}`}>
-              <Icon name="close" size={16} stroke={2.2} />
-            </button>
+            <CloseKey variant="bare" small label={`برداشتن ${k ? 'نوبت دوم' : 'نوبت اول'}`} className={styles.tileSm} onClick={() => onChange(shifts.filter((_, j) => j !== k))} />
           )}
         </div>
       ))}

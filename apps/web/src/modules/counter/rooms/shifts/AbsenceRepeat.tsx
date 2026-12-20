@@ -7,6 +7,7 @@ import type { AbsenceRepeatInput, AbsenceRepeatResult, AbsenceRepeatRow } from '
 import { absenceOccurrences, REPEAT_LIMIT } from '@/modules/shifts/recurrence'
 import { moveDay, periodDays } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
+import { Checkbox, Input } from '@/ui/Field'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { weekdays } from './attendanceView'
@@ -144,7 +145,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
           </div>
           {!preset && <div className={f.columns}>
             <label className={f.field}>فاصله تکرار
-              <input inputMode="numeric" value={toFaDigits(customInterval)} onChange={event => {
+              <Input bare inputMode="numeric" value={toFaDigits(customInterval)} onChange={event => {
                 setCustomInterval(toLatinDigits(event.target.value).replace(/\D/g, '').slice(0, 2)); setError('')
               }} />
             </label>
@@ -157,7 +158,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
           {unit === 'week' && <fieldset className={f.choiceSet}>
             <legend>روزهای تکرار در هفته</legend>
             <div className={f.choices}>{weekdays.map((label, index) => <label key={label}>
-              <input type="checkbox" checked={days.includes(index)} onChange={event => {
+              <Checkbox checked={days.includes(index)} onChange={event => {
                 setDays(list => event.target.checked ? [...list, index] : list.filter(day => day !== index)); setError('')
               }} />{label}
             </label>)}</div>
@@ -185,7 +186,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
             const status = rowStatus(row, checked)
             return <li key={row.day} className={s.row + ' ' + s.pickRow} data-warning={!!row.issue || row.hasShift}>
               <label>
-                <input type="checkbox" checked={checked} disabled={busy || !!row.issue}
+                <Checkbox checked={checked} disabled={busy || !!row.issue}
                   aria-describedby={status ? untilLabel + '-' + row.day : undefined}
                   onChange={event => {
                     const next = event.target.checked

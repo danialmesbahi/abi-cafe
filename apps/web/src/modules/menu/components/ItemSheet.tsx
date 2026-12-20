@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import { useDialog, windowLook as p } from '@/ui/Sheet'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
+import { DIET_ICON } from '../marks'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
 import { optionLook, strengthWord, sweetnessWord, type OptionLook } from '../optionLook'
@@ -265,7 +266,7 @@ export function ItemSheet({
               {category && <span>{category.title}</span>}
               {badge && (
                 <span className={s.badge}>
-                  <StarIcon />
+                  <Icon name="star" filled stroke={0} />
                   {badge}
                 </span>
               )}
@@ -303,7 +304,7 @@ export function ItemSheet({
           <ul className={s.facts} aria-label="ویژگی‌ها">
             {temp && (
               <li>
-                <TagIcon tag={temp} />
+                <Icon name={DIET_ICON[temp]} stroke={2.4} />
                 {TAG_LABEL[temp]}
               </li>
             )}
@@ -319,7 +320,7 @@ export function ItemSheet({
             )}
             {otherTags.map((t) => (
               <li key={t} data-tag={t}>
-                <TagIcon tag={t} />
+                <Icon name={DIET_ICON[t]} stroke={2.4} />
                 {TAG_LABEL[t]}
               </li>
             ))}
@@ -350,7 +351,7 @@ export function ItemSheet({
                 >
                   <div className={s.groupHead}>
                     <span className={s.groupNum} aria-hidden="true">
-                      {k >= 0 ? <CheckIcon /> : toFaDigits(i + 1)}
+                      {k >= 0 ? <Icon name="check" stroke={3.8} /> : toFaDigits(i + 1)}
                     </span>
                     <h4 id={`group-${r.n}`}>{r.name}</h4>
                     {k >= 0 ? (
@@ -414,10 +415,10 @@ export function ItemSheet({
               {/* a mouse also gets two keys; a finger just swipes */}
               <span className={s.railKeys}>
                 <Button variant="ghost" round aria-label="قبلی‌ها" disabled={rail.atStart} onClick={() => rail.step(-1)}>
-                  <ArrowIcon back />
+                  <Icon name="chevronRight" stroke={3} />
                 </Button>
                 <Button variant="ghost" round aria-label="بعدی‌ها" disabled={rail.atEnd} onClick={() => rail.step(1)}>
-                  <ArrowIcon />
+                  <Icon name="chevronLeft" stroke={3} />
                 </Button>
               </span>
             </div>
@@ -457,7 +458,7 @@ export function ItemSheet({
                 )}
               </p>
               <Button className={s.go} data-key data-waiting={ready ? undefined : ''} onClick={press}>
-                <TrayIcon />
+                <Icon name="tray" size={24} stroke={1.65} />
                 به سینی اضافه کن
               </Button>
             </div>
@@ -671,34 +672,3 @@ function OptionArt({ look }: { look: OptionLook | null }) {
   )
 }
 
-const svg = { viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
-const TAG_ICON: Record<DietTag, ReactNode> = {
-  hot: <path d="M5 13.5h6M4 9.5h8l-.6 4H4.6zM6 2.5c-.8 1 .8 2 0 3.2M10 2.5c-.8 1 .8 2 0 3.2" />,
-  cold: <path d="M8 1.5v13M2.4 4.8l11.2 6.4M2.4 11.2l11.2-6.4M6 2.8 8 4.6l2-1.8M6 13.2l2-1.8 2 1.8" />,
-  'caffeine-free': <path d="M3 13c6 0 10-4 10-10C7 3 3 7 3 13zM3 13l5-5" />,
-  dairy: <path d="M5.5 1.5h5v2.2l1.5 2.3v8.5H4V6l1.5-2.3zM4 8.5h8" />,
-  nuts: <path d="M8 2.5c3 0 5 2.4 5 5.6S10.6 14 8 14 3 11.3 3 8.1 5 2.5 8 2.5zM8 2.5v11.5" />,
-  gluten: <path d="M8 14.5V5M8 8 5.5 6.2M8 8l2.5-1.8M8 11 5.5 9.2M8 11l2.5-1.8M8 5 6.6 3.2 8 1.5l1.4 1.7z" />,
-  vegan: <path d="M8 14.5V8M8 8c0-3 2-5 5.5-5 0 3.4-2.4 5-5.5 5zM8 10c0-2.4-1.6-4-4.5-4 0 2.7 1.9 4 4.5 4z" />,
-  local: <path d="M8 15V7M8 7C6 4 3 4 1.5 5M8 7c2-3 5-3 6.5-2M8 7C7 4 5 2 3 2M8 7c1-3 3-5 5-5" />,
-  egg: <path d="M8 1.5c2.8 0 5 4.3 5 7.6S10.8 14.5 8 14.5 3 12.4 3 9.1 5.2 1.5 8 1.5z" />,
-  vegetarian: <path d="M3 13.5c0-6 3.5-10 10-11-1 6.5-5 10-10 11zM3 13.5 9.5 7M6.5 10H9M5 8.5V6" />,
-}
-const TagIcon = ({ tag }: { tag: DietTag }) => <svg {...svg}>{TAG_ICON[tag]}</svg>
-const StarIcon = () => (
-  <svg viewBox="0 0 12 12" aria-hidden="true">
-    <path fill="currentColor" d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.7 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" />
-  </svg>
-)
-const CheckIcon = () => (
-  <svg viewBox="0 0 12 12" aria-hidden="true">
-    <path d="M2.6 6.3l2.2 2.2 4.6-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-const TrayIcon = () => (
-  <svg viewBox="0 0 32 24" width="24" height="18" aria-hidden="true">
-    <ellipse cx="16" cy="17" rx="14" ry="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-    <path d="M9 14c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="currentColor" strokeWidth="2.2" />
-  </svg>
-)
-const ArrowIcon = ({ back }: { back?: boolean }) => <Icon name={back ? 'chevronRight' : 'chevronLeft'} stroke={3} />

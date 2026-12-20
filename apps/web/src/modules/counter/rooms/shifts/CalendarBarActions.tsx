@@ -32,7 +32,6 @@ const icons = {
   back: 'chevronRight',
 } as const satisfies Record<string, IconName>
 
-const Mark = ({ name }: { name: keyof typeof icons }) => <Icon name={icons[name]} size={21.5} stroke={1.6} />
 
 function barViewport(anchor: HTMLButtonElement, frame: HTMLElement) {
   const header = frame.querySelector('.' + s.headers)
@@ -248,7 +247,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
   }, [grouped, displayedKey])
 
   function action(icon: keyof typeof icons, label: string, run: () => void) {
-    return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Mark name={icon} />{label}</button>
+    return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Icon name={icons[icon]} size={21.5} stroke={1.6} />{label}</button>
   }
   const detail = selected && describeCalendarEntry(selected, day)
   const absence = detail?.absence
@@ -261,7 +260,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
       </header>
       {selected && detail ? <>
         {grouped && <button type="button" className={s.barBack} data-bar-back onClick={() => setSelectedKey(null)}>
-          <Mark name="back" />همه بازه‌ها
+          <Icon name={icons.back} size={21.5} stroke={1.6} />همه بازه‌ها
         </button>}
         <div className={s.barEntry} data-away={!!absence || undefined}>
           <div className={s.barTime}><span>{detail.type}</span><strong>{detail.time}</strong></div>
@@ -288,7 +287,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
           }}>
             <span data-away={!!description.absence || undefined}>{description.type}</span>
             <strong>{description.dayTime}</strong>
-            <Mark name="next" />
+            <Icon name={icons.next} size={21.5} stroke={1.6} />
             {(description.continuesFrom || description.continuesUntil) && <small>
               {[description.continuesFrom, description.continuesUntil].filter(Boolean).join('، ')}
             </small>}

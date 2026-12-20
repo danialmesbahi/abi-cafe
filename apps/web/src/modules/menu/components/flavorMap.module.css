@@ -312,6 +312,9 @@
   gap: 2px;
   width: 40px;
   color: var(--walnut);
+  /* a filled mark's seam (a bean, a leaf) is cut in the key's own paper */
+  --glyph-cut: var(--mark-cut, var(--cream-soft));
+  --glyph-cut-opacity: 1;
 }
 .marks[data-mark='sun'] {
   color: var(--saffron);

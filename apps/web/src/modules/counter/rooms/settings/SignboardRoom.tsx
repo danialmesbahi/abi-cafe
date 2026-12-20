@@ -5,6 +5,7 @@ import { faNum, toFaDigits, toLatinDigits } from '@/lib/persian'
 import { MAX_TAX_PERCENT } from '@/modules/menu/tax'
 import { Icon } from '@/ui/Icon'
 import { useToast } from '@/ui/Toast'
+import { Input, Textarea } from '@/ui/Field'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
 import { openState, tehranNow, weekLines } from './hours'
@@ -225,24 +226,24 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
         <Box icon={I.pen} title="نام و تماس" note="روی کارت کافه">
           <div className={styles.two}>
             <Field label="نام" spot="name">
-              <input className={styles.in} value={b.name} maxLength={60} onChange={(e) => set('name', e.target.value)} />
+              <Input bare className={styles.in} value={b.name} maxLength={60} onChange={(e) => set('name', e.target.value)} />
             </Field>
             <Field label="نام لاتین" spot="name">
-              <input className={styles.in} dir="ltr" value={b.latinName} maxLength={60} onChange={(e) => set('latinName', e.target.value)} />
+              <Input bare className={styles.in} dir="ltr" value={b.latinName} maxLength={60} onChange={(e) => set('latinName', e.target.value)} />
             </Field>
           </div>
           <Field label="معرفی یک‌جمله‌ای" spot="desc" count={[b.description.length, 300]} hint="همین جمله را گوگل و دستیارهای هوش مصنوعی درباره آبی می‌گویند.">
-            <textarea id="sb-desc" className={styles.in} rows={2} value={b.description} maxLength={300} onChange={(e) => set('description', e.target.value)} placeholder="مثلاً: کافه‌ای هنری در بوشهر، با …" />
+            <Textarea bare id="sb-desc" className={styles.in} rows={2} value={b.description} maxLength={300} onChange={(e) => set('description', e.target.value)} placeholder="مثلاً: کافه‌ای هنری در بوشهر، با …" />
           </Field>
           <div className={styles.two}>
             <Field label="اینستاگرام" spot="insta">
               <span className={styles.prefixed}>
                 <span aria-hidden="true">@</span>
-                <input className={styles.in} dir="ltr" value={b.instagram} maxLength={40} onChange={(e) => set('instagram', e.target.value.replace(/^@/, ''))} />
+                <Input bare className={styles.in} dir="ltr" value={b.instagram} maxLength={40} onChange={(e) => set('instagram', e.target.value.replace(/^@/, ''))} />
               </span>
             </Field>
             <Field label="تلفن" spot="phone" hint="روی سایت دکمه «زنگ بزن» می‌شود.">
-              <input id="sb-phone" className={styles.in} dir="ltr" inputMode="tel" value={b.phone} maxLength={30} onChange={(e) => set('phone', e.target.value)} placeholder="077…" />
+              <Input bare id="sb-phone" className={styles.in} dir="ltr" inputMode="tel" value={b.phone} maxLength={30} onChange={(e) => set('phone', e.target.value)} placeholder="077…" />
             </Field>
           </div>
         </Box>
@@ -259,14 +260,14 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
 
         <Box icon={I.pin} title="نشانی و نقشه" note="روی کارت کافه">
           <Field label="نشانی کامل" spot="address" count={[b.address.length, 300]}>
-            <textarea id="sb-address" className={styles.in} rows={2} value={b.address} maxLength={300} onChange={(e) => set('address', e.target.value)} />
+            <Textarea bare id="sb-address" className={styles.in} rows={2} value={b.address} maxLength={300} onChange={(e) => set('address', e.target.value)} />
           </Field>
           <div className={styles.two}>
             <Field label="شهر" spot="address">
-              <input className={styles.in} value={b.city} maxLength={40} onChange={(e) => set('city', e.target.value)} />
+              <Input bare className={styles.in} value={b.city} maxLength={40} onChange={(e) => set('city', e.target.value)} />
             </Field>
             <Field label="پیوند نقشه (نشان، بلد یا گوگل)" spot="map">
-              <input className={styles.in} dir="ltr" value={b.mapUrl} onChange={(e) => set('mapUrl', e.target.value)} placeholder="https://" />
+              <Input bare className={styles.in} dir="ltr" value={b.mapUrl} onChange={(e) => set('mapUrl', e.target.value)} placeholder="https://" />
             </Field>
           </div>
           <div className={styles.geo} data-spot="map">
@@ -295,7 +296,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
 
         <Box icon={I.quote} title="درباره آبی" note="صفحه «درباره آبی»">
           <Field label="داستان کافه" count={[b.aboutStory.length, 1500]} hint="فقط واقعیت بنویس؛ همین را دستیارهای هوش مصنوعی نقل می‌کنند. بندها را با یک خط خالی جدا کن.">
-            <textarea className={styles.in} rows={6} value={b.aboutStory} maxLength={1500} onChange={(e) => set('aboutStory', e.target.value)} placeholder="از کی، چه کسانی، چه چیزی آبی را آبی می‌کند." />
+            <Textarea bare className={styles.in} rows={6} value={b.aboutStory} maxLength={1500} onChange={(e) => set('aboutStory', e.target.value)} placeholder="از کی، چه کسانی، چه چیزی آبی را آبی می‌کند." />
           </Field>
 
           <div className={styles.group}>
@@ -311,8 +312,8 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                       {faNum(i + 1)}
                     </span>
                     <div className={styles.qaFields}>
-                      <input className={styles.in} value={q.question} maxLength={120} aria-label={`پرسش ${faNum(i + 1)}`} placeholder="مثلاً: وای‌فای دارید؟" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)))} />
-                      <textarea className={styles.in} rows={2} value={q.answer} maxLength={500} aria-label={`جواب ${faNum(i + 1)}`} placeholder="جواب کوتاه و دقیق" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))} />
+                      <Input bare className={styles.in} value={q.question} maxLength={120} aria-label={`پرسش ${faNum(i + 1)}`} placeholder="مثلاً: وای‌فای دارید؟" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)))} />
+                      <Textarea bare className={styles.in} rows={2} value={q.answer} maxLength={500} aria-label={`جواب ${faNum(i + 1)}`} placeholder="جواب کوتاه و دقیق" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))} />
                     </div>
                     <button type="button" className={styles.tileIcon} aria-label={`برداشتن پرسش ${faNum(i + 1)}`} onClick={() => set('faq', b.faq.filter((_, j) => j !== i))}>
                       {I.x}
@@ -339,7 +340,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                 <span className={styles.linkMark} aria-hidden="true">
                   {I.link}
                 </span>
-                <input className={styles.in} dir="ltr" value={u} aria-label={`پیوند ${faNum(i + 1)}`} placeholder="https://" onChange={(e) => set('profiles', b.profiles.map((x, j) => (j === i ? e.target.value : x)))} />
+                <Input bare className={styles.in} dir="ltr" value={u} aria-label={`پیوند ${faNum(i + 1)}`} placeholder="https://" onChange={(e) => set('profiles', b.profiles.map((x, j) => (j === i ? e.target.value : x)))} />
                 <button type="button" className={styles.tileIcon} aria-label={`برداشتن پیوند ${faNum(i + 1)}`} onClick={() => set('profiles', b.profiles.filter((_, j) => j !== i))}>
                   {I.x}
                 </button>
@@ -367,7 +368,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
             <span className={styles.lever} aria-hidden="true" />
           </button>
           <Field label="یادداشت واحد قیمت" count={[b.priceUnitNote.length, 80]}>
-            <input className={styles.in} value={b.priceUnitNote} maxLength={80} onChange={(e) => set('priceUnitNote', e.target.value)} />
+            <Input bare className={styles.in} value={b.priceUnitNote} maxLength={80} onChange={(e) => set('priceUnitNote', e.target.value)} />
           </Field>
           <Field
             label="مالیات بر ارزش افزوده (درصد)"
@@ -377,7 +378,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                 : 'صفر یعنی بدون مالیات: سینی فقط جمع سفارش را نشان می‌دهد.'
             }
           >
-            <input
+            <Input bare
               className={styles.in}
               inputMode="numeric"
               value={faNum(b.taxPercent)}
@@ -389,7 +390,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
             />
           </Field>
           <Field label="یادداشت پایین منو" count={[b.offMenuNote.length, 600]} hint="ته منو، روی برگه‌ای با عنوان «خارج از منو» می‌آید.">
-            <textarea className={styles.in} rows={3} value={b.offMenuNote} maxLength={600} onChange={(e) => set('offMenuNote', e.target.value)} placeholder="مثلاً: نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
+            <Textarea bare className={styles.in} rows={3} value={b.offMenuNote} maxLength={600} onChange={(e) => set('offMenuNote', e.target.value)} placeholder="مثلاً: نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
           </Field>
         </Box>
       </div>

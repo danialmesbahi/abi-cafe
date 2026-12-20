@@ -6,6 +6,7 @@ import { AVATARS, NAME_MAX, avatarSrc, normalizePassCode, type AvatarSlug } from
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Input } from '@/ui/Field'
 import { HallView } from './HallView'
 import styles from './games.module.css'
 
@@ -119,7 +120,7 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
           <label className={styles.field} data-bad={error ? '' : undefined}>
             <span className="sr-only">کد بلیت</span>
             <Icon name="ticket" size={22} />
-            <input
+            <Input bare
               value={code}
               onChange={(e) => (setCode(e.target.value), setError(null))}
               inputMode="numeric"
@@ -183,7 +184,7 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
         </label>
         <div className={styles.field} data-bad={error ? '' : undefined}>
           <img src={avatarSrc(avatar)} alt="" width={36} height={36} className={styles.fieldAvatar} />
-          <input
+          <Input bare
             id="guest-name"
             value={name}
             onChange={(e) => (setName(e.target.value), setError(null))}

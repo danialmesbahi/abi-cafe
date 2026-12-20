@@ -5,7 +5,7 @@ import { faNum, formatDuration } from '@/lib/persian'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
 import { Sheet, SheetActions } from '@/ui/Sheet'
-import { PenIcon } from '../../components/NameEditor'
+import { Input, Textarea } from '@/ui/Field'
 import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { eraseVoiceAction } from './actions'
@@ -119,7 +119,7 @@ export function Back({
                 <h4 id={`${tabId('about')}-head`}>شناسنامه نوار</h4>
                 {!editing && (
                   <button type="button" className={counter.cBtn} onClick={edit}>
-                    <PenIcon />
+                    <Icon name="pen" size={16} />
                     ویرایش
                   </button>
                 )}
@@ -129,11 +129,11 @@ export function Back({
                 <form className={styles.editForm} onSubmit={(e) => (e.preventDefault(), edited && (onDetails(v, draft), setEditing(false)))}>
                   <label className={styles.editRow}>
                     <span className={styles.editLabel}>عنوان روی برچسب</span>
-                    <input className={styles.editInput} value={draft.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="بی‌عنوان" enterKeyHint="next" />
+                    <Input bare className={styles.editInput} value={draft.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="بی‌عنوان" enterKeyHint="next" />
                   </label>
                   <label className={styles.editRow}>
                     <span className={styles.editLabel}>نام فرستنده</span>
-                    <input className={styles.editInput} value={draft.name} maxLength={40} onChange={(e) => set('name', e.target.value)} placeholder="بی‌نام" enterKeyHint="done" />
+                    <Input bare className={styles.editInput} value={draft.name} maxLength={40} onChange={(e) => set('name', e.target.value)} placeholder="بی‌نام" enterKeyHint="done" />
                   </label>
                   <div className={styles.editRow} role="radiogroup" aria-label="موضوع">
                     <span className={styles.editLabel} aria-hidden="true">
@@ -284,7 +284,7 @@ export function Back({
               <span className={styles.fieldCount} aria-hidden="true">
                 {faNum(caption.length)} از {faNum(240)}
               </span>
-              <input className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
+              <Input bare className={styles.input} value={caption} maxLength={240} onChange={(e) => setCaption(e.target.value)} placeholder="مثلاً: صدایی از یک عصر بارانی" />
             </label>
             <label className={styles.field}>
               <span className={styles.fieldHead}>
@@ -293,7 +293,7 @@ export function Back({
                   فقط کارکنان
                 </span>
               </span>
-              <textarea className={styles.input} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="برای همکارها: چرا این تصمیم، یا چه کاری مانده" />
+              <Textarea bare className={styles.input} value={notes} rows={2} maxLength={2000} onChange={(e) => setNotes(e.target.value)} placeholder="برای همکارها: چرا این تصمیم، یا چه کاری مانده" />
             </label>
             <div className={styles.editKeys}>
               <span className={styles.editState} aria-live="polite">

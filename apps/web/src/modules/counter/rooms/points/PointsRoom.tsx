@@ -9,7 +9,7 @@ import { clubRules } from '@/modules/members/club'
 import { CardFront } from '@/modules/members/components/CardFront'
 import { PERKS_PER_RANK, PERK_LEN, RANKS, anyMission, cleanRules, memberNoLabel, pointsFor, type CardRules, type Mission, type MissionsByRank, type PerksByRank } from '@/modules/members/ranks'
 import { Button } from '@/ui/Button'
-import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
+import { Checkbox, Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import kit from '../rooms.module.css'
@@ -155,7 +155,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               کد کارت مهمان
             </label>
             <div className={styles.slotRow}>
-              <input
+              <Input bare
                 id="points-code"
                 ref={codeRef}
                 className={styles.slot}
@@ -259,7 +259,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
             <label className={styles.readLabel} htmlFor="points-amount">
               مبلغ سفارش (تومان)
             </label>
-            <input
+            <Input bare
               id="points-amount"
               ref={amountRef}
               className={styles.amount}
@@ -472,7 +472,7 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
           <fieldset key={m.kind} className={styles.mission}>
             <legend className="sr-only">{m.label}</legend>
             <label className={styles.missionOn}>
-              <input type="checkbox" checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
+              <Checkbox checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
               <span>{m.kind === 'invite' ? 'نشان داده شود (هنوز شمرده نمی‌شود و جلوی کسی را نمی‌گیرد)' : 'برای این لیگ لازم است'}</span>
             </label>
             <Field surface="staff" id={`m-${m.kind}`} label="نوشته">

@@ -891,58 +891,7 @@
   box-shadow: inset 0 0 0 1px var(--c-edge);
   min-width: 0;
 }
-.searchWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  border-radius: 14px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-}
-.searchWrap:focus-within {
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--abi-300) 65%, transparent);
-}
-.searchIcon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  padding-inline-start: 12px;
-  color: var(--c-label);
-}
-.searchField {
-  flex: 1;
-  min-width: 0;
-}
-.searchField input {
-  inline-size: 100%;
-  min-height: 46px;
-  padding-block: 8px;
-  padding-inline: 10px;
-  border: 0;
-  background: transparent;
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
-}
-.searchField input:focus {
-  outline: none;
-}
-.searchField input::placeholder {
-  color: rgb(255 255 255 / 0.44);
-  font-weight: 600;
-}
-.searchClear {
-  flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: var(--c-text-3);
-  font: inherit;
-  font-size: 1.25rem;
-  cursor: pointer;
-}
+
 .filterRow {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1211,8 +1160,6 @@
   cursor: pointer;
 }
 
-
-
 .composeFooter {
   display: grid;
   justify-items: start;
@@ -1362,9 +1309,6 @@
   }
   .filterPanel {
     padding: 6px;
-  }
-  .searchField input {
-    font-size: 0.84rem;
   }
 }
 .personName {

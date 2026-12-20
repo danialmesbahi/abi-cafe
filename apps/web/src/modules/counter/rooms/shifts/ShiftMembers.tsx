@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps, validMinute } from '@/modules/shifts/time'
-import { Input } from '@/ui/Field'
+import { Checkbox, Input } from '@/ui/Field'
 import { dayWindow, spanLabel } from './timelineLogic'
 import { Dropdown } from '../menu/Dropdown'
 import s from './shifts.module.css'
@@ -44,7 +44,7 @@ export function ShiftMembers({ board, segments, ids, change }: {
     <div className={s.memberList}>{shown.map(({person,availability}) => {
       const checked = ids.includes(person.id)
       return <label key={person.id} data-checked={checked} data-state={availability.state}>
-        <input type="checkbox" aria-label={person.name} aria-describedby={heading + '-' + person.id} checked={checked}
+        <Checkbox aria-label={person.name} aria-describedby={heading + '-' + person.id} checked={checked}
           onChange={() => change(checked ? ids.filter(id=>id!==person.id) : [...ids,person.id])} />
         <span className={s.memberIdentity} title={[person.name, person.title].filter(Boolean).join(' • ')}>
           <b><bdi>{person.name}</bdi></b>

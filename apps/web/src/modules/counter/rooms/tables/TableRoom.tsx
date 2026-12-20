@@ -114,7 +114,7 @@ export function TableRoom({ board }: { board: TablesBoard }) {
         <aside className={styles.side} aria-label="فهرست میزها">
           <form className={styles.maker} onSubmit={create}>
             <Icon name="qr" size={20} />
-            <input
+            <Input bare
               ref={nameRef}
               value={name}
               onChange={(e) => setName(e.target.value)}

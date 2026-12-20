@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { SeriesChange, SeriesCommand, SeriesPreview, SeriesScope, SeriesUndo, Shift, Span } from '@/modules/shifts/contract'
+import { Checkbox } from '@/ui/Field'
 import c from '../../components/counter.module.css'
 import { applySeriesChangeAction, previewSeriesChangeAction } from './actions'
 import { ClockField } from './ClockField'
@@ -173,9 +174,7 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
           </p>}
         </div>
         {preview.rows.length > 1 && <label className={s.choice}>
-          <input type="checkbox" checked={chosen.length === preview.rows.length} disabled={busy} ref={element => {
-            if (element) element.indeterminate = chosen.length > 0 && chosen.length < preview.rows.length
-          }} onChange={event => select(preview.rows.map(row => row.ref.id), event.target.checked)} />
+          <Checkbox checked={chosen.length === preview.rows.length} disabled={busy} indeterminate={chosen.length > 0 && chosen.length < preview.rows.length} onChange={event => select(preview.rows.map(row => row.ref.id), event.target.checked)} />
           همه نوبت‌ها
         </label>}
         {preview.rows.length > 0 && <ul className={s.rows} role="list">
@@ -186,7 +185,7 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
             const warningId = form + '-issue-' + ref.id
             return <li className={s.row} key={ref.id} data-series-day={day} data-series-id={ref.id} data-issue={!!conflict}>
               <label className={s.choice}>
-                <input type="checkbox" disabled={busy} checked={checked} aria-describedby={conflict ? warningId : undefined}
+                <Checkbox disabled={busy} checked={checked} aria-describedby={conflict ? warningId : undefined}
                   onChange={event => select([ref.id], event.target.checked)} />
                 <strong>{dateLabel(day)} • <bdi>{memberName(ref.personId)}</bdi></strong>
               </label>

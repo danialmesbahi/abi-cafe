@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useCallback, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { Button } from '@/ui/Button'
-import { Check, Field, SearchField } from '@/ui/Field'
+import { Check, Field, Input, SearchField } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import type { MemberCard } from '../card'
 import { Digits } from './Hero'
@@ -83,7 +83,7 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
       <Field>
         <label htmlFor="card-name">اسم روی کارت</label>
         <SearchField>
-          <input
+          <Input bare
             id="card-name"
             maxLength={NAME_MAX}
             autoComplete="nickname"

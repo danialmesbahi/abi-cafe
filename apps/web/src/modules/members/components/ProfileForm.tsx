@@ -9,7 +9,7 @@ import { PhotoCrop } from './PhotoCrop'
 import s from './profile.module.css'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Field, FieldLabel, SearchField } from '@/ui/Field'
+import { Field, FieldLabel, Input, SearchField } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 
 /** Writes the card: name and character always, a new photo or none only when asked. */
@@ -107,7 +107,7 @@ export function ProfileForm({ member, onDone }: { member: MemberView; onDone: (m
       <Field>
         <label htmlFor="card-name">اسم روی کارت</label>
         <SearchField>
-          <input id="card-name" maxLength={NAME_MAX} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="card-name-error" />
+          <Input bare id="card-name" maxLength={NAME_MAX} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="card-name-error" />
         </SearchField>
       </Field>
       <Field>

@@ -6,6 +6,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { faMoney, faNum } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
 import type { DeskItem, DeskShelf } from './data'
@@ -178,9 +179,7 @@ export function ShelvesView({
                   <button type="button" onClick={() => moveOpt(n, 1)} disabled={n === editing.options.length - 1} aria-label={`«${o.label || 'گزینه'}» یکی پایین‌تر`}>
                     <Icon name="chevronDown" size={18} stroke={2.2} />
                   </button>
-                  <button type="button" onClick={() => edit({ options: editing.options.filter((_, k) => k !== n) })} disabled={editing.options.length <= 2} aria-label={`حذف گزینه «${o.label || faNum(n + 1)}»`}>
-                    <Icon name="close" size={15} stroke={2.6} />
-                  </button>
+                  <CloseKey variant="bare" small label={`حذف گزینه «${o.label || faNum(n + 1)}»`} onClick={() => edit({ options: editing.options.filter((_, k) => k !== n) })} disabled={editing.options.length <= 2} />
                 </span>
               </li>
             )

@@ -4,9 +4,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/ui/Button'
-import { Field, FieldLabel, Select } from '@/ui/Field'
+import { Field, FieldLabel, Input, Select, Textarea } from '@/ui/Field'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
 import kit from '../rooms.module.css'
@@ -348,9 +349,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
             <button type="button" className={styles.tool} disabled={idx >= (blocks?.length ?? 0) - 1} onClick={() => mutate((l) => (([l[idx + 1], l[idx]] = [l[idx]!, l[idx + 1]!]), [...l]))} aria-label="پایین‌تر">
               ↓
             </button>
-            <button type="button" className={styles.tool} onClick={() => (mutate((l) => l.filter((b) => b.key !== focused.key)), setFocus(null))} aria-label="حذف این بخش">
-              ×
-            </button>
+            <CloseKey variant="bare" small label="حذف این بخش" className={styles.tool} onClick={() => (mutate((l) => l.filter((b) => b.key !== focused.key)), setFocus(null))} />
           </>
         )}
       </div>
@@ -360,7 +359,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           <div className={styles.coverRow}>
             <PicturePicker image={cover} onChange={(img) => (setCover(img), touch())} alt={title || 'تصویر اصلی'} shape="wide" hint="تصویر اصلی نوشته؛ بالای مقاله و در فهرست مجله." />
           </div>
-          <textarea
+          <Textarea bare
             className={styles.title}
             value={title}
             rows={1}
@@ -370,7 +369,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
             onChange={(e) => (setTitle(e.target.value), touch())}
             onInput={(e) => ((e.currentTarget.style.height = 'auto'), (e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`))}
           />
-          <textarea className={styles.standfirst} value={excerpt} rows={2} maxLength={280} placeholder="چکیده: یکی دو جمله که خواننده را به خواندن دعوت کند" aria-label="چکیده" onChange={(e) => (setExcerpt(e.target.value), touch())} />
+          <Textarea bare className={styles.standfirst} value={excerpt} rows={2} maxLength={280} placeholder="چکیده: یکی دو جمله که خواننده را به خواندن دعوت کند" aria-label="چکیده" onChange={(e) => (setExcerpt(e.target.value), touch())} />
 
           {blocks === null ? (
             <p className={styles.loading}>کاغذ را از کشو درمی‌آوریم…</p>
@@ -578,15 +577,15 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
     case 'pullQuote':
       return (
         <div className={styles.pull}>
-          <textarea className={styles.pullText} value={b.quote} maxLength={600} rows={2} placeholder="جمله‌ای که باید بزرگ دیده شود" aria-label="نقل‌قول برجسته" onChange={(e) => onChange({ ...b, quote: e.target.value })} />
-          <input className={styles.pullBy} value={b.attribution} maxLength={120} placeholder="گوینده (اختیاری)" aria-label="گوینده" onChange={(e) => onChange({ ...b, attribution: e.target.value })} />
+          <Textarea bare className={styles.pullText} value={b.quote} maxLength={600} rows={2} placeholder="جمله‌ای که باید بزرگ دیده شود" aria-label="نقل‌قول برجسته" onChange={(e) => onChange({ ...b, quote: e.target.value })} />
+          <Input bare className={styles.pullBy} value={b.attribution} maxLength={120} placeholder="گوینده (اختیاری)" aria-label="گوینده" onChange={(e) => onChange({ ...b, attribution: e.target.value })} />
         </div>
       )
     case 'figure':
       return (
         <figure className={styles.figure}>
           <PicturePicker image={b.image ? { id: b.image.id, src: b.image.src, thumb: b.image.thumb, width: 800, height: 600, alt: b.caption } : null} onChange={(img) => onChange({ ...b, image: img ? { id: img.id, src: img.src, thumb: img.thumb } : null })} alt={b.caption || 'عکس مقاله'} shape="wide" />
-          <input className={styles.caption} value={b.caption} maxLength={300} placeholder="زیرنویس عکس" aria-label="زیرنویس" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
+          <Input bare className={styles.caption} value={b.caption} maxLength={300} placeholder="زیرنویس عکس" aria-label="زیرنویس" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
           <span className={styles.sizes} role="radiogroup" aria-label="اندازه">
             {[
               ['inline', 'هم‌عرض متن'],
@@ -606,8 +605,8 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
         <div className={styles.qa}>
           {b.pairs.map((p, k) => (
             <div key={k} className={styles.qaPair}>
-              <textarea value={p.question} rows={1} placeholder="پرسش" aria-label="پرسش" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, question: e.target.value } : x)) })} />
-              <textarea value={p.answer} rows={3} placeholder="پاسخ" aria-label="پاسخ" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, answer: e.target.value } : x)) })} />
+              <Textarea bare value={p.question} rows={1} placeholder="پرسش" aria-label="پرسش" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, question: e.target.value } : x)) })} />
+              <Textarea bare value={p.answer} rows={3} placeholder="پاسخ" aria-label="پاسخ" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, answer: e.target.value } : x)) })} />
               {b.pairs.length > 1 && (
                 <button type="button" className={styles.qaDel} onClick={() => onChange({ ...b, pairs: b.pairs.filter((_, j) => j !== k) })}>
                   برداشتن این پرسش
@@ -627,8 +626,8 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
           <span className={styles.embedIcon} aria-hidden="true">
             ▶
           </span>
-          <input dir="ltr" value={b.url} placeholder="https://www.aparat.com/v/…" aria-label="نشانی ویدیو" onChange={(e) => onChange({ ...b, url: e.target.value })} />
-          <input value={b.caption} maxLength={300} placeholder="یک جمله زیر ویدیو" aria-label="زیرنویس ویدیو" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
+          <Input bare dir="ltr" value={b.url} placeholder="https://www.aparat.com/v/…" aria-label="نشانی ویدیو" onChange={(e) => onChange({ ...b, url: e.target.value })} />
+          <Input bare value={b.caption} maxLength={300} placeholder="یک جمله زیر ویدیو" aria-label="زیرنویس ویدیو" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
           {b.url && !ok && <small className={styles.embedErr}>فقط آپارات، یوتیوب، ویمئو یا اینستاگرام.</small>}
         </div>
       )

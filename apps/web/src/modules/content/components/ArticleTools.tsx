@@ -25,10 +25,6 @@ export function ReadSentinel({ slug }: { slug: string }) {
   return <div ref={ref} aria-hidden="true" />
 }
 
-const BackIcon = () => (
-  <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
-)
-
 async function shareOrCopy(url: string, title: string): Promise<'shared' | 'copied' | 'none'> {
   const nav: Navigator = navigator
   if (typeof nav.share === 'function') {
@@ -88,7 +84,7 @@ export function ArticleBar({ title, url, targetId, titleId }: { title: string; u
   return (
     <div className={styles.bar} data-shown={shown || undefined} aria-hidden={!shown || undefined} inert={!shown || undefined}>
       <Link href="/journal" className={styles.barBack} aria-label="بازگشت به مجله">
-        <BackIcon />
+        <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
       </Link>
       <p className={styles.barTitle}>{title}</p>
       <button
@@ -113,7 +109,7 @@ export function BackToJournal({ category }: { category?: { title: string; slug: 
   return (
     <nav className={styles.topRow} aria-label="مسیر">
       <Link href="/journal" className={styles.backPill}>
-        <BackIcon />
+        <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
         مجله
       </Link>
       {category && (

@@ -1,4 +1,5 @@
 import { useId, type AllHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { Checkbox } from './Controls'
 
 /*
  * Every field on the site, for both surfaces (styles in ./field.css). Most fields say it all in
@@ -111,32 +112,38 @@ export function FieldCount({ as: Tag = 'span', surface = 'site', className, ...r
   return <Tag className={cx(surface === 'staff' ? 'staff-count' : 'field-count', className)} {...(rest as object)} />
 }
 
-/** A one-line text field. `slot` is the site's field cut into a signboard (the menu's search). */
-export function Input({ surface = 'site', slot, className, ref, ...rest }: InputHTMLAttributes<HTMLInputElement> & { surface?: Surface; slot?: boolean; ref?: Ref<HTMLInputElement> }) {
-  return <input ref={ref} className={cx(surface === 'staff' ? 'staff-input' : 'input', slot && 'input--slot', className)} {...rest} />
+/** How a control looks: the site's or the staff's field, or `bare` for one its room draws itself
+ * (a line on the signboard, a ledger's cell, a caption under a photo): the same control, no frame. */
+type Look = { surface?: Surface; bare?: boolean }
+const look = (surface: Surface, bare: boolean | undefined, site: string, staff: string) => (bare ? null : surface === 'staff' ? staff : site)
+
+/** A one-line text field. */
+export function Input({ surface = 'site', bare, className, ref, ...rest }: InputHTMLAttributes<HTMLInputElement> & Look & { ref?: Ref<HTMLInputElement> }) {
+  return <input ref={ref} className={cx(look(surface, bare, 'input', 'staff-input'), className) || undefined} {...rest} />
 }
 
-export function Textarea({ surface = 'site', className, ref, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { surface?: Surface; ref?: Ref<HTMLTextAreaElement> }) {
-  return <textarea ref={ref} className={cx(surface === 'staff' ? 'staff-textarea' : 'input', className)} {...rest} />
+export function Textarea({ surface = 'site', bare, className, ref, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & Look & { ref?: Ref<HTMLTextAreaElement> }) {
+  return <textarea ref={ref} className={cx(look(surface, bare, 'input', 'staff-textarea'), className) || undefined} {...rest} />
 }
 
-export function Select({ surface = 'site', className, ref, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { surface?: Surface; ref?: Ref<HTMLSelectElement> }) {
-  return <select ref={ref} className={cx(surface === 'staff' ? 'staff-select' : 'input', className)} {...rest} />
+export function Select({ surface = 'site', bare, className, ref, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & Look & { ref?: Ref<HTMLSelectElement> }) {
+  return <select ref={ref} className={cx(look(surface, bare, 'input', 'staff-select'), className) || undefined} {...rest} />
 }
 
 /**
- * The site's search field: a white pill with its navy rim on a navy base; inside, the glass, the
- * field itself (borderless, 16px so a phone never zooms) and a clear key if any.
+ * A search box: the glass, the field itself (borderless, 16px so a phone never zooms) and a clear key
+ * if any, inside it. The site's is a white pill with its navy rim on a navy base; the staff's is cut
+ * into the night panel.
  */
-export function SearchField({ as: Tag = 'div', className, ...rest }: Box & { as?: 'div' | 'label' }) {
-  return <Tag className={cx('searchfield', className)} {...(rest as object)} />
+export function SearchField({ as: Tag = 'div', surface = 'site', className, ...rest }: Box & { as?: 'div' | 'label'; surface?: Surface }) {
+  return <Tag className={cx(surface === 'staff' ? 'staff-search' : 'searchfield', className)} {...(rest as object)} />
 }
 
 /** A checkbox with its words beside it, on one tappable line. */
-export function Check({ className, children, ref, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { ref?: Ref<HTMLInputElement>; children: ReactNode }) {
+export function Check({ className, children, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { ref?: Ref<HTMLInputElement>; indeterminate?: boolean; children: ReactNode }) {
   return (
     <label className={cx('check', className)}>
-      <input ref={ref} type="checkbox" {...rest} />
+      <Checkbox {...rest} />
       <span>{children}</span>
     </label>
   )

@@ -31,7 +31,7 @@ export function LogoutKey() {
         }}
       >
         <span className={styles.meRowMark} aria-hidden="true">
-          <ExitIcon />
+          <Icon name="logout" size={18} />
         </span>
         <span className={styles.meRowText}>
           <strong>خروج از این دستگاه</strong>
@@ -42,7 +42,7 @@ export function LogoutKey() {
         {open && (
           <div className={styles.exitAskIn}>
             <span className={styles.exitAskMark} aria-hidden="true">
-              <ExitIcon size={22} />
+              <Icon name="logout" size={22} />
             </span>
             <h2 id="exit-title">از این دستگاه خارج می‌شوی؟</h2>
             <p id="exit-text">فقط همین گوشی یا کامپیوتر از حسابت بیرون می‌آید. برای برگشتن، نام کاربری و رمزت را لازم داری.</p>
@@ -64,14 +64,9 @@ function Leave() {
   const { pending } = useFormStatus()
   return (
     <button type="submit" className={styles.cBtn} data-tone="red" data-solid="" disabled={pending} aria-busy={pending || undefined}>
-      {pending ? <span className={styles.siSpin} aria-hidden="true" /> : <ExitIcon />}
+      {pending ? <span className={styles.siSpin} aria-hidden="true" /> : <Icon name="logout" size={18} />}
       خروج
     </button>
   )
 }
 
-function ExitIcon({ size = 18 }: { size?: number }) {
-  return (
-    <Icon name="logout" />
-  )
-}

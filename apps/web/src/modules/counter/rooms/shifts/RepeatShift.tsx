@@ -7,6 +7,7 @@ import { moveDay, periodDays } from '@/modules/shifts/time'
 import { REPEAT_HORIZON, type RepeatAssignment, type RepeatInput, type RepeatPreview } from '@/modules/shifts/recurrence'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { Icon } from '@/ui/Icon'
+import { Checkbox, Input } from '@/ui/Field'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { previewSeriesAction, saveSeriesAction } from './actions'
@@ -47,9 +48,7 @@ function AllCheckbox({ name, total, count, onChange }: {
   name: string; total: number; count: number; onChange: (checked: boolean) => void
 }) {
   return <label className={r.selectAll}>
-    <input type="checkbox" checked={count === total} ref={element => {
-      if (element) element.indeterminate = count > 0 && count < total
-    }} onChange={event => onChange(event.target.checked)} />{name}
+    <Checkbox checked={count === total} indeterminate={count > 0 && count < total} onChange={event => onChange(event.target.checked)} />{name}
   </label>
 }
 
@@ -68,7 +67,7 @@ function TeamDay({ row, people, selected, compact, select }: {
       if (issues.some(candidate => candidate.personId === person.id)) return null
       const assignment = { day, personId: person.id }
       return <label className={r.member} key={person.id}>
-        <input type="checkbox" checked={selected.has(assignmentKey(assignment))}
+        <Checkbox checked={selected.has(assignmentKey(assignment))}
           onChange={event => select([assignment], event.target.checked)} /> <bdi>{person.name}</bdi>
       </label>
     })}</div>
@@ -84,7 +83,7 @@ function TeamDay({ row, people, selected, compact, select }: {
       if (!ownIssues.length) return null
       const nameId = dayHeading + '-' + person.id
       return <label className={r.member} data-blocked key={person.id}>
-        <input type="checkbox" disabled aria-labelledby={nameId} aria-describedby={nameId + '-issue'} />
+        <Checkbox disabled aria-labelledby={nameId} aria-describedby={nameId + '-issue'} />
         <span><bdi id={nameId}>{person.name}</bdi><small id={nameId + '-issue'}>{ownIssues.map(issue =>
           issue.kind === 'shift' ? 'شیفت دارد' : 'عدم حضور دارد').join('، ')}</small></span>
       </label>
@@ -205,7 +204,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </div>
             {!preset && <div className={s.columns}>
               <label className={s.field}>فاصله تکرار
-                <input inputMode="numeric" value={toFaDigits(customInterval)}
+                <Input bare inputMode="numeric" value={toFaDigits(customInterval)}
                   onChange={e => setCustomInterval(toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 2))} />
               </label>
               <div className={s.field}>واحد
@@ -216,7 +215,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             {unit === 'week' && <fieldset className={s.choiceSet}>
               <legend>روزهای تکرار در هفته</legend>
               <div className={s.choices}>{weekdays.map((label, index) => <label key={label}>
-                <input type="checkbox" checked={days.includes(index)} onChange={e =>
+                <Checkbox checked={days.includes(index)} onChange={e =>
                   setDays(selected => e.target.checked ? [...selected, index] : selected.filter(day => day !== index))} />
                 <span>{label}</span>
               </label>)}</div>
@@ -253,7 +252,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
                   {issues.length ? <>
                     <strong>{dateLabel(day)}</strong>
                     <span>{issues.map(issue => people[0].name + (issue.kind === 'shift' ? ' شیفت دارد' : ' عدم حضور دارد')).join('، ')}</span>
-                  </> : <label><input type="checkbox" checked={selected.has(assignmentKey(assignment))}
+                  </> : <label><Checkbox checked={selected.has(assignmentKey(assignment))}
                     onChange={event => select([assignment], event.target.checked)} /> ثبت {dateLabel(day)}</label>}
                 </div>
               })}

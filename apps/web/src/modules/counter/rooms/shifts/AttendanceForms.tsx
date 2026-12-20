@@ -8,6 +8,7 @@ import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { onePosition, positionMessage } from './position'
 import { instant, moveDay, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
+import { Checkbox, Input, Textarea } from '@/ui/Field'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { dateLabel, duration } from './timelineLogic'
@@ -269,7 +270,7 @@ export function AttendanceForms({
               )}
               <label>
                 دلیل تصمیم
-                <textarea name="reason" required maxLength={500} />
+                <Textarea bare name="reason" required maxLength={500} />
               </label>
             </>
           )}
@@ -277,7 +278,7 @@ export function AttendanceForms({
             <>
               <label>
                 تاریخ اثر
-                <input
+                <Input bare
                   name="effective"
                   type="date"
                   min={today}
@@ -294,7 +295,7 @@ export function AttendanceForms({
                 <div className={s.pair}>
                   <label>
                     ساعت روزانه
-                    <input
+                    <Input bare
                       name="hours"
                       type="text"
                       inputMode="numeric"
@@ -307,7 +308,7 @@ export function AttendanceForms({
                   </label>
                   <label>
                     دقیقه اضافه بر ساعت
-                    <input
+                    <Input bare
                       name="minutes"
                       type="text"
                       inputMode="numeric"
@@ -324,7 +325,7 @@ export function AttendanceForms({
                   <legend>روزهای کاری</legend>
                   {weekdays.map((n, i) => (
                     <label key={n}>
-                      <input type="checkbox" name="weekday" value={i} defaultChecked={plan?.weekdays.includes(i)} />
+                      <Checkbox name="weekday" value={i} defaultChecked={plan?.weekdays.includes(i)} />
                       {n}
                     </label>
                   ))}
@@ -347,7 +348,7 @@ export function AttendanceForms({
           {editor.kind === 'fence' && (
             <>
               <label className={s.check}>
-                <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+                <Checkbox checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
                 بررسی محدوده محل کافه
               </label>
               {enabled ? (
@@ -358,7 +359,7 @@ export function AttendanceForms({
                     {(['latitude', 'longitude'] as const).map((key, i) => (
                       <label key={key}>
                         {i ? 'طول جغرافیایی مرکز' : 'عرض جغرافیایی مرکز'}
-                        <input
+                        <Input bare
                           type="number"
                           step="any"
                           dir="ltr"
@@ -374,7 +375,7 @@ export function AttendanceForms({
                   </div>
                   <label>
                     شعاع به متر
-                    <input
+                    <Input bare
                       type="number"
                       step="1"
                       required

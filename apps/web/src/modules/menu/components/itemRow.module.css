@@ -251,29 +251,14 @@
   --temp: var(--abi-400);
 }
 .beans {
-  display: inline-flex;
-  gap: 1.5px;
-}
-.beans svg {
-  fill: color-mix(in oklab, var(--walnut) 20%, transparent);
-}
-.beans svg[data-on] {
-  fill: #6b3f22;
-}
-.beans path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.1;
-}
-.beans svg:not([data-on]) path {
-  stroke: transparent;
+  --tally-on: #6b3f22;
+  --tally-off: color-mix(in oklab, var(--walnut) 20%, transparent);
+  --glyph-cut: #fff;
 }
 /* on «شب بندر», the one dark dress (skins.ts): beans roasted light enough to read on its navy */
-.row[data-skin='night'] .beans svg {
-  fill: rgb(234 241 249 / 0.2);
-}
-.row[data-skin='night'] .beans svg[data-on] {
-  fill: #d6a067;
+.row[data-skin='night'] .beans {
+  --tally-on: #d6a067;
+  --tally-off: rgb(234 241 249 / 0.2);
 }
 
 /* the foot: the price on the key's own line (the key stands at its end, outside the words) */

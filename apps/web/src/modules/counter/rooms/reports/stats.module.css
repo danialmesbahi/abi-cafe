@@ -324,7 +324,7 @@
 .delta[data-flat] {
   color: var(--c-label);
 }
-.delta svg[data-down] {
+.delta .down {
   transform: rotate(180deg);
 }
 .verdict {

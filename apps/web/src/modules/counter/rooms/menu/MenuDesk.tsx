@@ -20,9 +20,10 @@ import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/m
 import type { Ink, Meal } from '@/modules/menu/constants'
 import { Icon, type IconName } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Field, FieldCount, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
+import { Field, FieldCount, FieldHint, FieldLabel, Input, SearchField, Slider, Textarea } from '@/ui/Field'
 import { Sheet, SheetActions } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -474,7 +475,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           aria-current={(s.v === view && !open) || undefined}
           onClick={() => show(s.v)}
         >
-          <SectionIcon v={s.v} />
+          <Icon name={SECTION_GLYPH[s.v]} size={18} className={R.navIcon} />
           <span className={R.navName}>{s.label}</span>
           {s.count && <i>{s.count}</i>}
         </button>
@@ -488,10 +489,10 @@ export function MenuDesk({ desk }: { desk: Desk }) {
       <aside className={R.side} aria-label="منوی اتاق">
         <div className={R.find} ref={findRef}>
           <div className={R.findRow}>
-            <label className={R.search}>
+            <SearchField as="label" surface="staff" className={R.search}>
               <Icon name="search" size={20} />
               <span className="sr-only">جستجو در همه منو</span>
-              <input
+              <Input bare
                 ref={searchRef}
                 type="search"
                 value={q}
@@ -508,15 +509,13 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 autoComplete="off"
               />
               {q ? (
-                <button type="button" className={R.clear} onClick={() => (setQ(''), searchRef.current?.focus())} aria-label="پاک کردن جستجو">
-                  <Icon name="close" size={15} stroke={2.6} />
-                </button>
+                <CloseKey variant="bare" small label="پاک کردن جستجو" className={R.clear} onClick={() => (setQ(''), searchRef.current?.focus())} />
               ) : (
                 <kbd className={R.slash} aria-hidden="true">
                   /
                 </kbd>
               )}
-            </label>
+            </SearchField>
             {/* phones: the sections are one key away */}
             <button type="button" className={R.sectionsKey} aria-haspopup="dialog" onClick={() => setSectionsOpen(true)}>
               {viewLabel}
@@ -805,9 +804,6 @@ const SECTION_GLYPH: Record<View, IconName> = {
   seasons: 'calendar',
   badges: 'star',
   sign: 'signboard',
-}
-function SectionIcon({ v }: { v: View }) {
-  return <Icon name={SECTION_GLYPH[v]} size={18} className={R.navIcon} />
 }
 
 /* ------------------------------------------------------------------ one row of the list */
@@ -1237,9 +1233,7 @@ function ItemPanel({
                     ) : (
                       <MoneyInput value={v.price} placeholder="مثل پایه" onChange={(p) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, price: p } : x)))} />
                     )}
-                    <button type="button" className={styles.x} onClick={() => set('variants', d.variants.filter((_, k) => k !== n))} aria-label={`حذف نسخه ${v.label}`}>
-                      ×
-                    </button>
+                    <CloseKey variant="bare" small label={`حذف نسخه ${v.label}`} className={styles.x} onClick={() => set('variants', d.variants.filter((_, k) => k !== n))} />
                   </li>
                 ))}
               </ul>
@@ -1315,8 +1309,8 @@ function ItemPanel({
           {at === 'taste' && (
           <section data-sec="taste" className={L.sec} aria-label="طعم و فنجان">
             <h3 className={L.secName}>طعم و فنجان</h3>
-            <Slider label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
-            <Slider label="شیرینی" low="تلخ" high="شیرین" value={d.sweetness} onChange={(v) => set('sweetness', v)} />
+            <ScaleField label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
+            <ScaleField label="شیرینی" low="تلخ" high="شیرین" value={d.sweetness} onChange={(v) => set('sweetness', v)} />
             <FieldHint surface="staff" as="p">این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</FieldHint>
             <LayerDesigner layers={d.layers} onChange={(v) => set('layers', v)} />
           </section>
@@ -1429,12 +1423,10 @@ function Words({ values, onChange, placeholder }: { values: string[]; onChange: 
       {values.map((w) => (
         <span key={w} className={styles.word}>
           {w}
-          <button type="button" onClick={() => onChange(values.filter((x) => x !== w))} aria-label={`حذف ${w}`}>
-            ×
-          </button>
+          <CloseKey variant="bare" small label={`حذف ${w}`} onClick={() => onChange(values.filter((x) => x !== w))} />
         </span>
       ))}
-      <input
+      <Input bare
         className={styles.wordInput}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -1449,7 +1441,7 @@ function Words({ values, onChange, placeholder }: { values: string[]; onChange: 
   )
 }
 
-function Slider({ label, low, high, value, onChange }: { label: string; low: string; high: string; value: number | null; onChange: (v: number | null) => void }) {
+function ScaleField({ label, low, high, value, onChange }: { label: string; low: string; high: string; value: number | null; onChange: (v: number | null) => void }) {
   return (
     <Field surface="staff">
       <FieldLabel surface="staff">
@@ -1462,7 +1454,7 @@ function Slider({ label, low, high, value, onChange }: { label: string; low: str
       </FieldLabel>
       <div className={styles.slider}>
         <small>{low}</small>
-        <input type="range" min={0} max={10} step={1} value={value ?? 5} data-unset={value === null || undefined} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
+        <Slider min={0} max={10} step={1} value={value ?? 5} data-unset={value === null || undefined} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
         <small>{high}</small>
       </div>
     </Field>
@@ -1504,9 +1496,7 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
               <button type="button" onClick={() => bump(n, 5)} aria-label={`${ING[l.ingredient]?.label} بیشتر`}>
                 +
               </button>
-              <button type="button" onClick={() => onChange(layers.filter((_, k) => k !== n))} aria-label={`برداشتن ${ING[l.ingredient]?.label}`}>
-                ×
-              </button>
+              <CloseKey variant="bare" small label={`برداشتن ${ING[l.ingredient]?.label}`} onClick={() => onChange(layers.filter((_, k) => k !== n))} />
             </li>
           ))}
           {!layers.length && <li className={styles.layerEmpty}>فنجان خالی است. از رنگ‌های زیر بریز.</li>}

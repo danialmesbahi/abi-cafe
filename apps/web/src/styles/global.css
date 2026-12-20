@@ -809,22 +809,3 @@ img[data-tide] {
   color: var(--field-hint);
   opacity: 1;
 }
-/* «شب»: every text field is the same field as on the paper, its colours mirrored: a face cut
-   into the night, the shell-blue rim and a cobalt base under it */
-:root[data-mode='dark'] .input,
-:root[data-mode='dark'] .input--slot {
-  border-color: var(--field-rim);
-  background: var(--field-face);
-  color: var(--fg);
-}
-:root[data-mode='dark'] .input:focus,
-:root[data-mode='dark'] .input--slot:focus,
-:root[data-mode='dark'] .searchfield:focus-within {
-  border-color: var(--cream);
-}
-:root[data-mode='dark'] .input--slot:focus {
-  box-shadow: 0 0 0 4px var(--field-halo);
-}
-:root[data-mode='dark'] .check input {
-  color-scheme: light;
-}

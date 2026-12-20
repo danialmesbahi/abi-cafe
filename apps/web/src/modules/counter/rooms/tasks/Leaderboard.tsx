@@ -12,10 +12,6 @@ import { moveRadio } from './radio'
 import { buildRanking, uniqueRoles, type RankEntry, type TaskPersonVM } from './taskBoardLogic'
 import styles from './tasks.module.css'
 
-const TrophyIcon = () => (
-  <Icon name="trophy" size={18} />
-)
-
 export type LeaderboardPeriod = 'month' | 'all'
 
 /**
@@ -58,7 +54,7 @@ export function Leaderboard({
   return (
     <>
       <button type="button" className={`${styles.shiftBtn} ${styles.rankingKey}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <span className={styles.rankingMark} aria-hidden="true"><TrophyIcon /></span>
+        <span className={styles.rankingMark} aria-hidden="true"><Icon name="trophy" size={18} /></span>
         جدول امتیازها
         {monthLeaders.length > 0 && <small className={styles.rankingLeader}>
           {monthLeaders.length === 1 ? monthLeaders[0]!.person.name : `${faNum(monthLeaders.length)} نفر اول`}

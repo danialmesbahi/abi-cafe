@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Input, SearchField } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
@@ -88,16 +90,14 @@ export function Browse({
         در نوارها بگرد
       </h2>
 
-      <label className={styles.search}>
+      <SearchField as="label" className={styles.search}>
         <Icon name="search" size={20} stroke={2.2} />
         <span className="sr-only">جستجو در نوارها</span>
-        <input type="search" value={finding.q} onChange={(e) => setFinding({ ...finding, q: e.target.value })} placeholder="اسم، عنوان، یا یک کلمه…" enterKeyHint="search" />
+        <Input bare type="search" value={finding.q} onChange={(e) => setFinding({ ...finding, q: e.target.value })} placeholder="اسم، عنوان، یا یک کلمه…" enterKeyHint="search" />
         {finding.q && (
-          <button type="button" className={styles.clear} onClick={() => setFinding({ ...finding, q: '' })} aria-label="پاک کردن جستجو">
-            <Icon name="close" size={16} stroke={2.4} />
-          </button>
+          <CloseKey variant="bare" small label="پاک کردن جستجو" className={styles.clear} onClick={() => setFinding({ ...finding, q: '' })} />
         )}
-      </label>
+      </SearchField>
 
       <div className={styles.chips} role="group" aria-label="دسته‌ها">
         {sections.map((s) => (

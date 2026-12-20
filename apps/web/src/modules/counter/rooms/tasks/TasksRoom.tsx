@@ -11,11 +11,13 @@ import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { whenFa } from '@/modules/team/when'
 import { moveDay, validDay } from '@/modules/shifts/time'
+import { CloseKey } from '@/ui/CloseKey'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { Input, Radio, SearchField } from '@/ui/Field'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
@@ -30,14 +32,6 @@ import {
   type BoardSort, type BoardStatusFilter, type BoardTypeFilter, type TaskBoardVM, type TaskNoteVM, type TaskPersonVM,
 } from './taskBoardLogic'
 import styles from './tasks.module.css'
-
-const SearchIcon = () => (
-  <Icon name="search" size={18} />
-)
-
-const ShiftIcon = () => (
-  <Icon name="clock" size={18} />
-)
 
 /** A card's ••• menu opens downward, or upward when the room below it (in the window) is too short, e.g. the last card. */
 function placeMenu(details: HTMLDetailsElement) {
@@ -466,7 +460,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
         </Button>
         <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</button>
         {board.schedule?.available && <Link className={styles.shiftBtn} href={`/counter/shifts?day=${day}`}>
-          <ShiftIcon /> برنامه شیفت‌ها
+          <Icon name="clock" size={18} /> برنامه شیفت‌ها
         </Link>}
       </div>
 
@@ -535,25 +529,12 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
         {/* Search & board filters */}
         <div className={styles.filterPanel} role="region" aria-label="جستجو و فیلتر کارها">
           <div className={styles.searchRow}>
-            <div className={styles.searchWrap}>
-              <span className={styles.searchIcon}>
-                <SearchIcon />
-              </span>
-              <label className={styles.searchField}>
-                <span className="sr-only">جستجو در کارها و یادداشت‌ها</span>
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="جستجو در متن، توضیح یا نام همکار..."
-                />
-              </label>
-              {search && (
-                <button type="button" className={styles.searchClear} onClick={() => setSearch('')} aria-label="پاک کردن جستجو">
-                  ×
-                </button>
-              )}
-            </div>
+            <SearchField as="label" surface="staff" className={styles.searchWrap}>
+              <Icon name="search" size={18} />
+              <span className="sr-only">جستجو در کارها و یادداشت‌ها</span>
+              <Input bare type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو در متن، توضیح یا نام همکار..." />
+              {search && <CloseKey variant="bare" label="پاک کردن جستجو" onClick={() => setSearch('')} />}
+            </SearchField>
             <button type="button" className={`${styles.shiftBtn} ${styles.filterTrigger}`} aria-expanded={filtersOpen}
               aria-controls="task-board-filter-options" data-active={filterCount > 0 || sort !== 'recent'}
               onClick={() => setFiltersOpen(!filtersOpen)}>
@@ -568,7 +549,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
               <div className={styles.sortChoices}>
                 {([['recent', 'تازه‌ترین'], ['deadline', 'نزدیک‌ترین مهلت']] as const).map(([value, label]) => (
                   <label key={value} className={styles.sortChoice}>
-                    <input type="radio" name="task-board-sort" checked={sort === value} onChange={() => setSort(value)} />
+                    <Radio name="task-board-sort" checked={sort === value} onChange={() => setSort(value)} />
                     <span>{label}</span>
                   </label>
                 ))}

@@ -92,6 +92,15 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(offenders((f) => hand(f.text) && !f.rel.includes('/admin/'), {})).toEqual([])
   })
 
+  it('draws its form controls only through ui/Field (Input, Textarea, Select, Checkbox, Radio, Slider)', () => {
+    // a file picker and a hidden field have no look of their own; everything a person types in, ticks
+    // or slides is the shared control (bare where its room draws it)
+    const raw = (text: string) =>
+      /<(textarea|select)\b/.test(text) ||
+      [...text.matchAll(/<input\b/g)].some((m) => !/^[^]*?type="(file|hidden)"/.test(text.slice(m.index, text.indexOf('/>', m.index))))
+    expect(offenders((f) => raw(f.text), {})).toEqual([])
+  })
+
   it('styles .btn, .pill and the field classes only in their own component', () => {
     // global stylesheets (not CSS modules, whose class names are their own) may restyle them in a
     // context, never define them; a room restyles them with `:global(.btn)` under its own class

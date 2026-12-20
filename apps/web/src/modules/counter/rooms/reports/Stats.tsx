@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { MOOD_LABELS } from '@/modules/voices/constants'
+import { Icon } from '@/ui/Icon'
 import type { ItemRow, Pair, Ranked, Rate, Stats as Data } from './data'
 import { RANGES, VIEWS, type RangeKey, type ViewKey } from './ranges'
 import styles from './stats.module.css'
@@ -49,9 +50,7 @@ function Delta({ now, prev, kind = 'count', better = 'up', vs }: { now: number |
   const unit = kind === 'count' ? '٪' : kind === 'rate' ? ' واحد' : ''
   return (
     <span className={styles.delta} data-good={up === (better === 'up') ? '' : undefined} data-bad={up !== (better === 'up') ? '' : undefined}>
-      <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" data-down={up ? undefined : ''}>
-        <path d="M6 2.5 10 8.5H2Z" fill="currentColor" />
-      </svg>
+      <Icon name="caret" size={10} className={up ? undefined : styles.down} />
       <span className={styles.sr}>{up ? 'بیشتر از' : 'کمتر از'} {vs}: </span>
       {said}
       {unit}

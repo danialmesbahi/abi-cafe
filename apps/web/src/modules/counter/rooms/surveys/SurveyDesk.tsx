@@ -8,6 +8,8 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
+import { Input, SearchField } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { setSurveyStatusAction } from './actions'
@@ -37,12 +39,6 @@ function metaOf(s: NoteSurvey) {
   const bits = [STATUS.find((t) => t.v === s.status)!.label, `${faNum(s.questions.length)} پرسش`]
   if (s.status === 'open' && s.closesAt) bits.push(`تا ${dayOf(s.closesAt)}`)
   return bits.join(' • ')
-}
-
-function Glass() {
-  return (
-    <Icon name="search" size={20} stroke={2.2} />
-  )
 }
 
 /**
@@ -95,15 +91,13 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
     <>
       <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
         <aside className={styles.side} aria-label="فهرست نظرسنجی‌ها">
-          <label className={styles.search}>
-            <Glass />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="پیدا کردن نظرسنجی" aria-label="پیدا کردن نظرسنجی" />
+          <SearchField as="label" surface="staff">
+            <Icon name="search" size={20} stroke={2.2} />
+            <Input bare type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="پیدا کردن نظرسنجی" aria-label="پیدا کردن نظرسنجی" />
             {q && (
-              <button type="button" className={styles.clear} onClick={() => setQ('')} aria-label="پاک کردن جست‌وجو">
-                ×
-              </button>
+              <CloseKey variant="bare" small label="پاک کردن جست‌وجو" className={styles.clear} onClick={() => setQ('')} />
             )}
-          </label>
+          </SearchField>
 
           <div className={styles.filters} role="group" aria-label="وضعیت">
             {FILTERS.map((f) => (

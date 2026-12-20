@@ -4,7 +4,7 @@
    Global classes, because a context may restyle its fields, but only ui/Field writes them.
 
    Two surfaces, one component:
-   - the site's fields (.field, .input, .input--slot, .searchfield, .check);
+   - the site's fields (.field, .input, .searchfield, .check);
    - the staff space's fields on paper (.staff-*), which turn to the night inside a night panel
      (modules/counter/rooms/rooms.module.css, .night).
    ========================================================================== */
@@ -35,26 +35,6 @@
   border-color: var(--abi-600);
   outline: none;
   box-shadow: 0 0 0 4px var(--field-halo);
-}
-/* a field cut into a signboard: a pale cream slot with the board's navy ink rim and a little shade
-   along its top edge (the menu's search) */
-.input--slot {
-  border: 2px solid var(--ink-line);
-  border-radius: var(--r-pill);
-  background: var(--bg-soft);
-  color: var(--fg);
-  font-weight: 700;
-  box-shadow: inset 0 3px 0 rgb(27 37 99 / 0.08);
-}
-.input--slot::placeholder {
-  color: rgb(var(--ink-rgb) / 0.6);
-  font-weight: 600;
-}
-.input--slot:focus {
-  border-color: var(--ink-line);
-  box-shadow:
-    inset 0 3px 0 rgb(27 37 99 / 0.08),
-    0 0 0 4px var(--abi-200);
 }
 /* the site's search field (the menu, the voices' shelf): a white pill with its navy ink rim on a
    navy base, the glass in blue at its start, the field itself borderless inside. Pressed it shows
@@ -205,4 +185,66 @@
 .staff-field[data-bad] .staff-input,
 .staff-field[data-bad] .staff-textarea {
   border-color: var(--red-ink);
+}
+
+/* the staff rooms' search (the menu desk, the prices, the booth, the crate, today, the surveys): a
+   field cut into the night panel, the glass at its start, a clear key at its end if any */
+.staff-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 14px 4px;
+  border-radius: 16px;
+  background: color-mix(in oklab, #fff 6%, var(--night-up));
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--abi-300);
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+.staff-search:focus-within {
+  background: color-mix(in oklab, #fff 11%, var(--night-up));
+  box-shadow:
+    inset 0 0 0 1px var(--abi-300),
+    0 0 0 4px rgb(152 191 226 / 0.18);
+}
+.staff-search > svg {
+  flex: none;
+}
+.staff-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 1rem; /* 16px: the phone never zooms in */
+  font-weight: 700;
+  outline: none;
+}
+.staff-search input::placeholder {
+  color: rgb(255 255 255 / 0.45);
+}
+.staff-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.staff-search input:disabled {
+  opacity: 0.5;
+}
+
+/* «شب»: every text field is the same field as on the paper, its colours mirrored: a face cut
+   into the night, the shell-blue rim and a cobalt base under it */
+:root[data-mode='dark'] .input {
+  border-color: var(--field-rim);
+  background: var(--field-face);
+  color: var(--fg);
+}
+:root[data-mode='dark'] .input:focus,
+:root[data-mode='dark'] .searchfield:focus-within {
+  border-color: var(--cream);
+}
+:root[data-mode='dark'] .check input {
+  color-scheme: light;
 }

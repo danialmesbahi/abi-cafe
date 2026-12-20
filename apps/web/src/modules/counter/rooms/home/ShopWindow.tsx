@@ -454,7 +454,9 @@ function Picker({
         {allowNone && !needle && (
           <li>
             <button type="button" className={styles.pick} onClick={() => (setQ(''), onPick(null))}>
-              <span className={styles.pickNone}>×</span>
+              <span className={styles.pickNone}>
+                <Icon name="close" size={16} stroke={2.6} />
+              </span>
               خالی بماند
             </button>
           </li>

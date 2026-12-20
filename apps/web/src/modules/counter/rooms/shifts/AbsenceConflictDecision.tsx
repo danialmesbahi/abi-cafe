@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 import { SHIFT_REASON_MAX, type Absence, type AbsenceDecisionScope, type Span } from '@/modules/shifts/contract'
-import { Textarea } from '@/ui/Field'
+import { Radio, Textarea } from '@/ui/Field'
 import { absencePeriod } from './timelineLogic'
 import s from './absenceConflictDecision.module.css'
 
@@ -38,7 +38,7 @@ export function AbsenceConflictDecision({ conflicts, scope, onScope, reason, onR
       <legend>کدام زمان رد شود؟</legend>
       <div className={s.choices}>
         {scopes.map(option => <label key={option.value} className={s.choice}>
-          <input type="radio" name={id + '-scope'} checked={scope === option.value}
+          <Radio name={id + '-scope'} checked={scope === option.value}
             onChange={() => onScope(option.value)} />
           <span>{option.label}</span>
         </label>)}

@@ -18,6 +18,7 @@ import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { useDialog } from '@/ui/Sheet'
+import { Slider } from '@/ui/Field'
 import type { RecordVM } from '../queries'
 import { Bars } from './Bars'
 import styles from './gramophone.module.css'
@@ -373,9 +374,9 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
 
           {/* playback controls read left to right in every language */}
           <div className={styles.player} dir="ltr">
-            <input
+            <Slider
               className={styles.progress}
-              type="range"
+             
               min={0}
               max={1000}
               value={isCurrent ? Math.round(p.progress * 1000) : 0}

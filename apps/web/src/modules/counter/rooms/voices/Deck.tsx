@@ -8,6 +8,7 @@ import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { sheetFrame, useDialog } from '@/ui/Sheet'
+import { CloseKey } from '@/ui/CloseKey'
 import kit from '../rooms.module.css'
 import type { VoiceAudio } from './audio'
 import { Back, type Details, type Tab } from './Back'
@@ -212,9 +213,7 @@ export function Deck({
               <button type="button" className={deck.step} onClick={() => goTo(next)} disabled={!next} aria-label="صدای بعدی">
                 <Icon name="chevronLeft" size={20} stroke={2.2} />
               </button>
-              <button type="button" className={deck.step} onClick={onClose} aria-label="بستن">
-                <Icon name="close" size={18} stroke={2.2} />
-              </button>
+              <CloseKey variant="bare" label="بستن" className={deck.step} onClick={onClose} />
             </div>
           </div>
 

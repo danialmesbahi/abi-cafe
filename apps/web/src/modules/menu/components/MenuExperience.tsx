@@ -19,12 +19,13 @@ import { centerInk } from '../inkCenter'
 import { DISC_ART, ITEM_ART } from './itemArt'
 import { MOODS, fits, fitsAll, hourFa, mealsNow, moodInWords, moodLabel, tehranMinutes, type MealNow, type Mood } from '../mood'
 import type { Meal } from '../constants'
-import { MealGlyph } from './MealGlyph'
+import { MEAL_ICON, MOOD_ICON } from '../marks'
 import { pushPopupStep } from '@/ui/Sheet'
 import { TableBell } from '@/modules/tables/TableBell'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { SearchField } from '@/ui/Field'
+import { Input, SearchField } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, stockOf } from './trayStore'
@@ -588,7 +589,7 @@ export function MenuExperience({
       {/* only the moods something on the menu fits: «گیاهی» and «با گوشت» come with the kitchen's meals */}
       {MOODS.filter((m) => items.some((i) => fits(i, m.value))).map((m) => (
         <button key={m.value} type="button" className={`toggle ${styles.mood}`} aria-pressed={moods.includes(m.value)} onClick={() => toggleMood(m.value)}>
-          <MoodGlyph mood={m.value} />
+          <Icon name={MOOD_ICON[m.value]} size={18} stroke={1.8} />
           {m.label}
         </button>
       ))}
@@ -642,7 +643,7 @@ export function MenuExperience({
           <Fragment key={g.key}>
             {/* the meal's name in the rail: a quiet label (its own key is the meal tab above) */}
             <span className={styles.railMeal} data-in={g.key} data-closed={isClosed(g) || undefined} aria-hidden="true" onClick={() => goToGroup(g)}>
-              <MealGlyph meal={g.key as Meal} />
+              <Icon name={MEAL_ICON[g.key as Meal]} size={32} stroke={1.32} />
               {g.label}
             </span>
             {g.categories.map((c) => catChip(c, g.key))}
@@ -655,7 +656,7 @@ export function MenuExperience({
     <div className={styles.mealTabs} role="group" aria-label="وعده‌ها">
       {groups.map((g) => (
         <button key={g.key} type="button" className={styles.mealTab} data-meal={g.key} aria-pressed={mealShown === g.key} data-closed={isClosed(g) || undefined} onClick={() => goToGroup(g)}>
-          <MealGlyph meal={g.key as Meal} />
+          <Icon name={MEAL_ICON[g.key as Meal]} size={32} stroke={1.32} />
           <span>
             <b>{g.label}</b>
             <small>{hoursOf(g)}</small>
@@ -713,7 +714,7 @@ export function MenuExperience({
             <label htmlFor="menu-q" className="sr-only">
               جستجو در منو
             </label>
-            <input
+            <Input bare
               ref={searchRef}
               id="menu-q"
               type="search"
@@ -734,9 +735,7 @@ export function MenuExperience({
               }}
             />
             {searching && (
-              <button type="button" className={styles.searchClear} aria-label="پاک کردن جستجو" onClick={clearSearch}>
-                <Icon name="close" size={16} stroke={2.6} />
-              </button>
+              <CloseKey variant="bare" small label="پاک کردن جستجو" className={styles.searchClear} onClick={clearSearch} />
             )}
           </SearchField>
           {/* a phone: the moods behind one key beside the meals (how many are on, on it) */}
@@ -811,7 +810,7 @@ export function MenuExperience({
                 toggleMood(typedMood)
               }}
             >
-              <MoodGlyph mood={typedMood} />
+              <Icon name={MOOD_ICON[typedMood]} size={18} stroke={1.8} />
               حال‌وهوای «{moodLabel(typedMood)}» ({toFaDigits(shownItems.filter((i) => fits(i, typedMood)).length)} مورد)
             </Button>
           )}
@@ -944,7 +943,7 @@ export function MenuExperience({
                       {/* the meal's name band, in its own table's deepest tone, the drawing settling into it */}
                       <div className={styles.mealBand}>
                         <h2 className={styles.mealTitle}>
-                          <MealGlyph meal={g.key as Meal} />
+                          <Icon name={MEAL_ICON[g.key as Meal]} size={32} stroke={1.32} />
                           {g.label}
                         </h2>
                         <p className={styles.mealHours}>
@@ -1138,55 +1137,3 @@ export function MenuExperience({
   )
 }
 
-/** The moods' little drawings: an ice cube, steam, a moon, a sugar cube, a coffee bean. */
-function MoodGlyph({ mood }: { mood: Mood }) {
-  const p = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
-  if (mood === 'cold')
-    return (
-      <svg {...p}>
-        <path d="M5 9l7-4 7 4v7l-7 4-7-4z" />
-        <path d="M5 9l7 4 7-4M12 13v7" opacity=".6" />
-      </svg>
-    )
-  if (mood === 'hot')
-    return (
-      <svg {...p}>
-        <path d="M8 18c-2.4-2.6 2.4-4.4 0-8M12 18c-2.4-2.6 2.4-4.4 0-8M16 18c-2.4-2.6 2.4-4.4 0-8" />
-      </svg>
-    )
-  if (mood === 'calm')
-    return (
-      <svg {...p}>
-        <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
-      </svg>
-    )
-  if (mood === 'sweet')
-    return (
-      <svg {...p}>
-        <rect x="5" y="7" width="11" height="11" rx="2" />
-        <path d="M5 7l3-3h11v11l-3 3M16 7l3-3" />
-      </svg>
-    )
-  if (mood === 'veg')
-    return (
-      <svg {...p}>
-        <path d="M5 19C5 10 10.5 5 19 5c0 8.5-5 14-14 14z" />
-        <path d="M5 19l8-8" opacity=".6" />
-      </svg>
-    )
-  if (mood === 'meat')
-    return (
-      <svg {...p}>
-        <ellipse cx="14.5" cy="9.5" rx="5.5" ry="4.5" transform="rotate(-45 14.5 9.5)" />
-        <path d="M10.5 13.5l-4.5 4.5" />
-        <circle cx="5.2" cy="17" r="1.5" />
-        <circle cx="7" cy="18.8" r="1.5" />
-      </svg>
-    )
-  return (
-    <svg {...p} stroke="none">
-      <ellipse cx="12" cy="12" rx="6" ry="8.5" fill="currentColor" />
-      <path d="M11 4.5c3 3-1.5 8 1.8 15" stroke="var(--paper)" strokeWidth="1.6" fill="none" />
-    </svg>
-  )
-}

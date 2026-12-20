@@ -8,8 +8,9 @@ import { ON_GRAMOPHONE } from '@/modules/music/crate'
 import { readFile, readTags, type FileTags } from '@/modules/music/tags'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Field, FieldCount, FieldLabel, Input, Textarea } from '@/ui/Field'
+import { Field, FieldCount, FieldLabel, Input, SearchField, Slider, Textarea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -301,7 +302,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
                 aria-label={`جابه‌جا کردن «${r.title}»، جای ${faNum(n + 1)} از ${faNum(records.length)}`}
                 title="بکش، یا با کلیدهای بالا و پایین"
               >
-                <Dots />
+                <Icon name="grip" size={20} />
               </button>
             )}
             <span className={styles.num} aria-hidden="true">
@@ -348,9 +349,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
               <button type="button" onClick={() => retry(x)}>
                 دوباره
               </button>
-              <button type="button" onClick={() => setIncoming((all) => all.filter((y) => y.key !== x.key))} aria-label={`کنار گذاشتن «${x.title}»`}>
-                <Icon name="close" size={18} stroke={2.2} />
-              </button>
+              <CloseKey variant="bare" label={`کنار گذاشتن «${x.title}»`} onClick={() => setIncoming((all) => all.filter((y) => y.key !== x.key))} />
             </span>
           )}
         </li>
@@ -379,17 +378,15 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
     >
       <div className={styles.side} data-settle-off>
         <div className={styles.find}>
-          <label className={styles.search}>
+          <SearchField as="label" surface="staff">
             <Icon name="search" size={18} stroke={2.2} />
-            <input ref={field} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی آهنگ یا هنرمند" aria-label="جستجوی آهنگ یا هنرمند" enterKeyHint="search" />
+            <Input bare ref={field} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی آهنگ یا هنرمند" aria-label="جستجوی آهنگ یا هنرمند" enterKeyHint="search" />
             {q ? (
-              <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <Icon name="close" size={18} stroke={2.2} />
-              </button>
+              <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} />
             ) : (
               <kbd className={styles.slash}>/</kbd>
             )}
-          </label>
+          </SearchField>
           <div className={styles.views} role="radiogroup" aria-label="کدام صفحه‌ها">
             {VIEWS.map((v) => (
               <button key={v.v} type="button" role="radio" aria-checked={view === v.v} className={styles.view} onClick={() => setView(v.v)} disabled={v.v !== 'all' && !counts[v.v]}>
@@ -509,9 +506,9 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
       <button type="button" className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-label={deck.playing ? 'توقف' : 'پخش'}>
         <Icon name={deck.playing ? 'pause' : 'play'} size={18} />
       </button>
-      <input
+      <Slider
         className={styles.seek}
-        type="range"
+       
         min={0}
         max={Math.max(1, Math.round(total))}
         step={1}
@@ -829,8 +826,3 @@ function Cover({ rec }: { rec: CrateRecord }) {
   return <span className={styles.blank} style={{ '--tone': toneOf(rec.tone).hex } as React.CSSProperties} />
 }
 
-const Dots = () => (
-  <svg viewBox="0 0 12 20" width="12" height="20" fill="currentColor" aria-hidden="true">
-    {[3, 10, 17].map((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.7" />))}
-  </svg>
-)

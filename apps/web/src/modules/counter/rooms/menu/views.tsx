@@ -11,6 +11,8 @@ import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
 import { JALALI_MONTHS, jalaliDayMonth, toJalali } from '@/lib/jalali'
 import { faNum, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Input, Textarea } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
@@ -384,9 +386,7 @@ export function FlavorView({
                   <b>{picked.title}</b>
                   <small>{cats.get(picked.category)?.title}</small>
                 </span>
-                <button type="button" className={R.inHandX} onClick={() => setPickedId(null)} aria-label="کنار گذاشتن">
-                  <Icon name="close" size={15} stroke={2.6} />
-                </button>
+                <CloseKey variant="bare" small label="کنار گذاشتن" className={R.inHandX} onClick={() => setPickedId(null)} />
               </div>
               {placed ? (
                 <>
@@ -671,7 +671,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
             <>
               <label className={R.signField}>
                 <span className="sr-only">یادداشت واحد قیمت</span>
-                <input value={unit} maxLength={80} onChange={(e) => setUnit(e.target.value)} placeholder="مثلاً قیمت‌ها به تومان است." />
+                <Input bare value={unit} maxLength={80} onChange={(e) => setUnit(e.target.value)} placeholder="مثلاً قیمت‌ها به تومان است." />
                 <small>{faNum(unit.length)} / ۸۰ • پای فهرست قیمت‌ها</small>
               </label>
               <button type="submit" className={R.signSave} disabled={busy || unit.trim() === kept.unit.trim()}>
@@ -699,7 +699,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
             <>
               <label className={R.signField}>
                 <span className="sr-only">جمله خارج از منو</span>
-                <textarea value={off} maxLength={600} rows={3} onChange={(e) => setOff(e.target.value)} placeholder="مثلاً نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
+                <Textarea bare value={off} maxLength={600} rows={3} onChange={(e) => setOff(e.target.value)} placeholder="مثلاً نوشیدنی فصلی امروز را از پیشخوان بپرسید." />
                 <small>{faNum(off.length)} / ۶۰۰ • ته منو، روی برگه‌ای با عنوان «خارج از منو»</small>
               </label>
               <button type="submit" className={R.signSave} disabled={busy || off.trim() === kept.off.trim()}>
@@ -734,7 +734,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
             <>
               <label className={R.signField}>
                 <span className="sr-only">اعلان امروز</span>
-                <input value={line} maxLength={70} onChange={(e) => setLine(e.target.value)} placeholder="مثلاً امشب ساعت ۸ موسیقی زنده داریم" />
+                <Input bare value={line} maxLength={70} onChange={(e) => setLine(e.target.value)} placeholder="مثلاً امشب ساعت ۸ موسیقی زنده داریم" />
                 <small>{faNum(line.length)} / ۷۰ • بالای منو و روی تخته جلوی کافه</small>
               </label>
               <button type="submit" className={R.signSave} disabled={busy || line.trim() === kept.line.trim()}>

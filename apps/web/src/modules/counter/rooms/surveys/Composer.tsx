@@ -372,10 +372,10 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   </h3>
                   <span className={styles.tools}>
                     <button type="button" onClick={() => move(q.k, -1)} disabled={qIndex === 0} aria-label="بالاتر بردن پرسش">
-                      <Arrow up />
+                      <Icon name="arrowUp" size={18} stroke={2.4} />
                     </button>
                     <button type="button" onClick={() => move(q.k, 1)} disabled={qIndex === w.questions.length - 1} aria-label="پایین‌تر بردن پرسش">
-                      <Arrow />
+                      <Icon name="arrowDown" size={18} stroke={2.4} />
                     </button>
                     <button type="button" data-tone="red" onClick={() => (answeredOf(q) > 0 && asking !== 'delete' ? setAsking('delete') : remove(q.k))} aria-label="برداشتن پرسش">
                       <Icon name="trash" size={18} stroke={2.2} />
@@ -580,9 +580,7 @@ function Options({ q, error, answered, onChange }: { q: Q; error?: string; answe
                 } else focus(n + 1)
               }}
             />
-            <button type="button" className={styles.optOut} disabled={q.options.length <= 2} onClick={() => onChange(q.options.filter((_, j) => j !== n))} aria-label={`برداشتن گزینه ${n + 1}`}>
-              ×
-            </button>
+            <CloseKey variant="bare" small label={`برداشتن گزینه ${n + 1}`} className={styles.optOut} disabled={q.options.length <= 2} onClick={() => onChange(q.options.filter((_, j) => j !== n))} />
           </li>
         ))}
       </ol>
@@ -627,9 +625,6 @@ function DeleteSurvey({ id, disabled, onDeleted, onError }: { id: number; disabl
   )
 }
 
-function Arrow({ up }: { up?: boolean }) {
-  return <Icon name={up ? 'arrowUp' : 'arrowDown'} size={18} stroke={2.4} />
-}
 
 /** the guest's postcard, in the site's own paper, beside the fields */
 function Card({ children }: { children: React.ReactNode }) {

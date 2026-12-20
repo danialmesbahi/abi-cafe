@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Input } from '@/ui/Field'
 import { parseClock } from './clockInput'
 import s from './shifts.module.css'
 
@@ -17,7 +18,7 @@ export function ClockField({ label, value, onChange, placeholder = '۰۸:۳۰' }
   const [invalid, setInvalid] = useState(false)
   return <div className={s.clockControl}>
     <label htmlFor={id}>{label}</label>
-    <input id={id} type="text" dir="ltr" inputMode="numeric" maxLength={12}
+    <Input bare id={id} type="text" dir="ltr" inputMode="numeric" maxLength={12}
       required placeholder={placeholder} autoComplete="off" spellCheck={false}
       aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
       value={typing ?? toFaDigits(value)}

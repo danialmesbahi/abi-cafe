@@ -145,7 +145,7 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
             </Button>
           </div>
           <Button variant="cream" className={styles.issue} onClick={issue} disabled={busy} aria-busy={busy}>
-            <TicketGlyph />
+            <Icon name="ticket" size={22} />
             {faNum(count)} بلیت بده
           </Button>
         </div>
@@ -174,12 +174,12 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
                     <div className={styles.tableKeys}>
                       {waiting.length > 0 && (
                         <Button variant="ghostLight" round className={styles.iconKey} onClick={() => setShow({ batch: b.id, id: waiting[0]!.id })} aria-label="نشان دادن بلیت‌ها برای اسکن" title="نشان بده">
-                          <QrGlyph />
+                          <Icon name="qr" size={20} />
                         </Button>
                       )}
                       {waiting.length > 0 && (
                         <Button variant="ghostLight" round className={styles.iconKey} onClick={() => print(b.id)} aria-label="چاپ بلیت‌های این میز" title="چاپ">
-                          <PrintGlyph />
+                          <Icon name="print" size={20} />
                         </Button>
                       )}
                       {b.tickets.length < PASS_BATCH_MAX && (
@@ -212,12 +212,12 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
                         <span className={styles.rowKeys}>
                           {t.state === 'new' && (
                             <Button variant="ghostLight" round className={styles.iconKey} onClick={() => setShow({ batch: b.id, id: t.id })} aria-label={`نشان دادن بلیت نفر ${faNum(t.seat)}`}>
-                              <QrGlyph />
+                              <Icon name="qr" size={20} />
                             </Button>
                           )}
                           {t.state === 'active' && (
                             <Button variant="ghostLight" round className={styles.iconKey} onClick={() => replace(t)} aria-label={`بلیت تازه به جای بلیت نفر ${faNum(t.seat)}`} title="گوشی عوض شده؟ بلیت تازه">
-                              <SwapGlyph />
+                              <Icon name="refresh" size={20} />
                             </Button>
                           )}
                           {(t.state === 'new' || t.state === 'active') && (
@@ -227,7 +227,7 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
                               aria-label={`باطل کردن بلیت نفر ${faNum(t.seat)}`}
                               title="باطل کن"
                             >
-                              ×
+                              <Icon name="close" size={18} stroke={2.6} />
                             </Button>
                           )}
                         </span>
@@ -325,7 +325,7 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
             <Icon name="chevronRight" size={22} stroke={2.6} />
           </Button>
           <Button variant="ghostLight" onClick={onPrint}>
-            <PrintGlyph />
+            <Icon name="print" size={20} />
             چاپ این میز
           </Button>
           <Button variant="cream" round className={styles.showArrow} onClick={() => go(1)} disabled={list.length < 2} aria-label="بلیت بعدی">
@@ -366,23 +366,3 @@ function PrintStrip({ batch, onDone }: { batch?: Batch; onDone: () => void }) {
   )
 }
 
-function TicketGlyph() {
-  return (
-    <Icon name="ticket" size={22} />
-  )
-}
-function QrGlyph() {
-  return (
-    <Icon name="qr" size={20} />
-  )
-}
-function PrintGlyph() {
-  return (
-    <Icon name="print" size={20} />
-  )
-}
-function SwapGlyph() {
-  return (
-    <Icon name="refresh" size={20} />
-  )
-}

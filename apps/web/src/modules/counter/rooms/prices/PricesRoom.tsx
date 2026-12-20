@@ -6,6 +6,8 @@ import { Icon } from '@/ui/Icon'
 import { Sheet } from '@/ui/Sheet'
 import { faMoney, faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
+import { Input, SearchField, Select } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
@@ -377,9 +379,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
         {/* the finder: search, the tools and the filters */}
         <div className={styles.finder}>
           <div className={styles.searchRow}>
-            <div className={styles.search}>
+            <SearchField surface="staff" className={styles.search}>
               <Icon name="search" size={20} />
-              <input
+              <Input bare
                 ref={search}
                 type="search"
                 aria-label="جستجو در قیمت‌ها"
@@ -397,11 +399,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 placeholder="کدام؟ لته، latte…"
               />
               {q && (
-                <button type="button" className={styles.clear} onClick={() => (setQ(''), search.current?.focus())} aria-label="پاک کردن جستجو">
-                  <Icon name="close" size={18} stroke={2.2} />
-                </button>
+                <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), search.current?.focus())} />
               )}
-            </div>
+            </SearchField>
             <button type="button" className={styles.tool} onClick={(e) => openBulk(null, e.currentTarget)} aria-label="تغییر گروهی همه منو" title="تغییر گروهی همه منو">
               <b aria-hidden="true">٪</b>
               <span className={styles.toolLabel}>تغییر گروهی</span>
@@ -445,14 +445,14 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               <h2 id="bulk-title">تغییر گروهی</h2>
               <label className={styles.scope}>
                 <span className="sr-only">کدام دسته</span>
-                <select value={bulk.cat ?? ''} onChange={(e) => setBulk({ ...bulk, cat: e.target.value ? Number(e.target.value) : null })}>
+                <Select bare value={bulk.cat ?? ''} onChange={(e) => setBulk({ ...bulk, cat: e.target.value ? Number(e.target.value) : null })}>
                   <option value="">همه منو</option>
                   {book.sections.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.title}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <Icon name="chevronDown" size={13.5} stroke={2.9} />
               </label>
             </div>
@@ -743,7 +743,7 @@ function LedgerCell({ value, item, label, placeholder, warn, signed, onCommit }:
   }
   return (
     <span className={styles.field} data-empty={value === null || undefined} data-warn={warn || undefined} data-bad={bad || undefined}>
-      <input
+      <Input bare
         data-ledger=""
         data-item={item}
         data-empty={warn ? '' : undefined}

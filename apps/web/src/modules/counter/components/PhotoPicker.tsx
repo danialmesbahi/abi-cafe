@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { CloseKey } from '@/ui/CloseKey'
 import { removePhotoAction, setPhotoAction } from '../actions'
 import { PhotoZoom } from '../people/PhotoZoom'
 import styles from './counter.module.css'
@@ -110,9 +111,7 @@ export function PhotoPicker({ name, ink, photo, large }: { name: string; ink: st
         </button>
       )}
       {url && (
-        <button type="button" className={styles.faceOff} onClick={() => setAsking(true)} aria-label="برداشتن عکس من" disabled={busy}>
-          <Icon name="close" size={12.5} stroke={3.1} />
-        </button>
+        <CloseKey variant="bare" small label="برداشتن عکس من" className={styles.faceOff} onClick={() => setAsking(true)} disabled={busy} />
       )}
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
       <Sheet open={asking} onClose={() => setAsking(false)} title="عکست برداشته شود؟" tone="night">

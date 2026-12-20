@@ -3,6 +3,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard } from '@/modules/shifts/contract'
 import { coverageRoleKey, type coveragePlan, type CoverageBand } from '@/modules/shifts/coverage'
 import { overlaps } from '@/modules/shifts/time'
+import { Checkbox } from '@/ui/Field'
 import c from '../../components/counter.module.css'
 import { clock, dateLabel, spanLabel } from './timelineLogic'
 import s from './planningDesk.module.css'
@@ -80,7 +81,7 @@ export function CoverageResults({ day, since, board, plan, bands, selected, read
         بازه‌های «از زمان ثبت» با تأیید تو از همان لحظه شروع می‌شوند. ساعت آغاز بقیه بازه‌ها ثابت است.
       </p>}
       {proposals.map((item, index) => <ProposalRow className={s.proposal} key={item.personId + '/' + item.start}>
-        {!readOnly && <input type="checkbox" checked={selected.includes(index)} disabled={working}
+        {!readOnly && <Checkbox checked={selected.includes(index)} disabled={working}
           onChange={() => toggleProposal(index)} />}
         <span className={s.result}>
           <strong><bdi>{people.get(item.personId)}</bdi></strong>

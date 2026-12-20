@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
+import { Radio } from '@/ui/Field'
 import { lockAction, setModeAction } from '../actions'
 import { counterModesFor, guestModesFor, MODE_LABEL, SECTIONS, type CounterMode, type GuestMode, type Modes, type Section, type SectionId } from '../sections'
 import type { LogLine } from '../server'
@@ -209,7 +210,7 @@ function Lever({
       <div className={styles.stops} style={{ '--stops': options.length } as React.CSSProperties}>
         {options.map((o) => (
           <label key={o.value} className={styles.stop} data-mode={o.value}>
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onPick(o.value)} className={styles.stopInput} />
+            <Radio name={name} value={o.value} checked={value === o.value} onChange={() => onPick(o.value)} className={styles.stopInput} />
             <span>{o.label}</span>
           </label>
         ))}

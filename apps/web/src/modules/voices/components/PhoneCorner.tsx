@@ -81,10 +81,6 @@ const transformAt = (q: Pose) => `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})
 const easeOut = (x: number) => 1 - (1 - x) ** 2.2
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
 
-const HandsetIcon = ({ down = false }: { down?: boolean }) => (
-  <Icon name="phone" filled size={20} style={down ? { rotate: '135deg' } : undefined} />
-)
-
 /**
  * «گوشه تلفن» (the homepage): the café's phone corner, drawn from the real one: two empty
  * armchairs, the walnut slab table and the red phone between them. The phone rings with a guest
@@ -293,11 +289,11 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
                 aria-label={state === 'talking' ? 'گوشی را بگذار' : state === 'held' ? 'دوباره بردار' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
               >
                 {state === 'talking' ? (
-                  <HandsetIcon down />
+                  <Icon name="phone" filled size={20} style={{ rotate: '135deg' }} />
                 ) : state === 'done' ? (
                   <Icon name="replay" size={22} />
                 ) : (
-                  <HandsetIcon />
+                  <Icon name="phone" filled size={20} />
                 )}
               </Button>
               <div className={s.who}>

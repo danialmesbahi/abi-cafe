@@ -8,6 +8,8 @@ import { Button } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
 import { faMoney, faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
+import { Input, SearchField, Textarea } from '@/ui/Field'
+import { CloseKey } from '@/ui/CloseKey'
 import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
@@ -257,7 +259,7 @@ export function TodayBoard({ board }: { board: Board }) {
           )}
           <span className={styles.rowText}>
             <span className={styles.rowName}>
-              {special && <Star />}
+              {special && <Icon name="star" filled stroke={0} size={16} className={styles.star} label="ویژه" />}
               <span className={styles.rowTitle}>{e.title}</span>
             </span>
             <span className={styles.facts}>
@@ -355,9 +357,9 @@ export function TodayBoard({ board }: { board: Board }) {
       )}
 
         <div className={styles.finder}>
-          <div className={styles.search}>
+          <SearchField surface="staff">
             <Icon name="search" size={20} />
-            <input
+            <Input bare
               ref={field}
               type="search"
               aria-label="جستجو در منو"
@@ -375,11 +377,9 @@ export function TodayBoard({ board }: { board: Board }) {
               placeholder="چی تموم شد؟ لته، latte، chai…"
             />
             {q && (
-              <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <Icon name="close" size={18} stroke={2.2} />
-              </button>
+              <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} />
             )}
-          </div>
+          </SearchField>
         </div>
 
         <div className={styles.specials}>
@@ -396,9 +396,7 @@ export function TodayBoard({ board }: { board: Board }) {
                     <strong>{i.title}</strong>
                     <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
                   </button>
-                  <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
-                    <Icon name="close" size={18} stroke={2.2} />
-                  </button>
+                  <CloseKey variant="bare" label={`برداشتن «${i.title}» از ویژه‌ها`} className={styles.unpin} onClick={() => setSpecial(i, false)} />
                 </li>
               ))}
             </ul>
@@ -506,12 +504,6 @@ const initial = (s: string) => s.match(/\p{L}/u)?.[0] ?? ''
 /** The price the way it is said at the counter: «۱۲۰ هزار», or the whole number when it is not round. */
 const toman = (n: number) => (n % 1000 === 0 ? `${faNum(n / 1000)} هزار` : `${faMoney(n)} تومان`)
 
-function Star() {
-  return (
-    <Icon name="star" filled stroke={0} size={16} className={styles.star} label="ویژه" />
-  )
-}
-
 /**
  * «ویژه‌ی امروز»: the four places on the guests' menu, then the menu itself as rows. Tap a row
  * and it opens right there for its one line; one more tap and it is a special. No second page.
@@ -559,16 +551,14 @@ function PinSheet({
       title="ویژه‌ی امروز"
       tone="night"
       bar={
-        <label className={styles.search}>
+        <SearchField as="label" surface="staff">
           <Icon name="search" size={20} />
           <span className="sr-only">جستجو در منو</span>
-          <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
+          <Input bare type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
           {q && (
-            <button type="button" className={styles.clear} onClick={() => (setQ(''), setChosen(null))} aria-label="پاک کردن جستجو">
-              <Icon name="close" size={18} stroke={2.2} />
-            </button>
+            <CloseKey variant="bare" label="پاک کردن جستجو" className={styles.clear} onClick={() => (setQ(''), setChosen(null))} />
           )}
-        </label>
+        </SearchField>
       }
     >
       <div className={styles.slots} aria-label={`${faNum(pinned.length)} از ۴ جای ویژه پر است`}>
@@ -617,7 +607,7 @@ function PinSheet({
                         >
                           <label className={styles.noteField}>
                             <span>یک جمله زیر نامش برای مهمان‌ها (اختیاری)</span>
-                            <input value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
+                            <Input bare value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
                             <small>{faNum(note.length)} / ۹۰</small>
                           </label>
                           <Button type="submit" surface="staff" variant="cream">
@@ -658,7 +648,7 @@ function NoteSheet({ item, note, onClose, onSave }: { item: BoardItem | null; no
         >
           <label className={styles.noteField}>
             <span>یک جمله زیر نامش، روی منو و صفحه‌ی اول</span>
-            <input value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
+            <Input bare value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
             <small>{faNum(text.length)} / ۹۰</small>
           </label>
           <Button type="submit" surface="staff" variant="cream">
@@ -681,7 +671,7 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
     <Sheet open={open} onClose={onClose} title="اعلان امروز" tone="night">
       <label className={styles.noteField}>
         <span>یک خط کوتاه بالای منو و روی تخته‌ی جلوی کافه در صفحه‌ی اول؛ تا وقتی پاکش کنی می‌ماند</span>
-        <textarea value={value} maxLength={70} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
+        <Textarea bare value={value} maxLength={70} rows={2} onChange={(e) => setValue(e.target.value)} placeholder="مثلاً: امشب ساعت ۸ موسیقی زنده داریم" autoFocus />
         <small>{faNum(value.length)} / ۷۰</small>
       </label>
       <div className={styles.ideas} role="group" aria-label="پیشنهادها">

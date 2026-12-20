@@ -9,10 +9,6 @@ import { FooterRoom, OpenNow, Pendant } from './FooterLive'
 import { hoursRows } from './footerHours'
 import styles from './footer.module.css'
 
-const Arrow = () => (
-  <Icon name="arrowLeft" size={14} />
-)
-
 /**
  * «زیر نهنگ»: the page ends under the café's own ceiling (design/references/11.jpg). The
  * humpback swims in front of the cobalt light frame that holds the footer, with
@@ -86,7 +82,7 @@ export function SiteFooter({ site, hidden = [] }: { site: SiteSetting; hidden?: 
             {site.mapUrl && (
               <a href={site.mapUrl} className={styles.map} rel="noopener" target="_blank">
                 مسیر روی نقشه
-                <Arrow />
+                <Icon name="arrowLeft" size={14} />
               </a>
             )}
             {site.phone && (

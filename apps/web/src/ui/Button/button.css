@@ -140,7 +140,9 @@
   border-color: var(--ink-line);
 }
 
-/* ------------------------------------------------------- the staff space's pill */
+/* ------------------------------------------------------- the staff space's pill
+   Drawn for paper. A night surface (a room's `.night` part, a night sheet) says so once by setting
+   --pill-ink, --pill-face, --pill-line and --pill-danger; every key inside follows. */
 
 .pill {
   display: inline-flex;
@@ -151,8 +153,8 @@
   padding: 0 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--abi-900);
-  color: var(--cream);
+  background: var(--pill-face, var(--abi-900));
+  color: var(--pill-face-ink, var(--cream));
   font: inherit;
   font-weight: 800;
   font-size: 0.95rem;
@@ -171,14 +173,14 @@
   box-shadow: 0 10px 22px -14px rgb(0 0 0 / 0.8);
 }
 .pill--ghost {
-  border: 1.5px solid currentColor;
+  border: 1.5px solid var(--pill-line, currentColor);
   background: transparent;
-  color: var(--abi-900);
+  color: var(--pill-ink, var(--abi-900));
 }
 .pill--danger {
-  border: 1.5px solid var(--red-ink);
+  border: 1.5px solid var(--pill-danger, var(--red-ink));
   background: transparent;
-  color: var(--red-ink);
+  color: var(--pill-danger, var(--red-ink));
 }
 .pill:disabled {
   opacity: 0.55;

@@ -263,18 +263,13 @@
   background: var(--abi-900);
   color: var(--cream);
 }
-/* night: its keys (Button surface="staff") turn to the night */
-.night :global(.pill--navy) {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.night :global(.pill--ghost) {
-  border-color: rgb(152 191 226 / 0.45);
-  color: var(--abi-100);
-}
-.night :global(.pill--danger) {
-  border-color: var(--red-lit);
-  color: var(--red-lit);
+/* night: its keys (Button surface="staff", ui/Button/button.css) turn to the night */
+.night {
+  --pill-face: var(--cream);
+  --pill-face-ink: var(--abi-900);
+  --pill-ink: var(--abi-100);
+  --pill-line: rgb(152 191 226 / 0.45);
+  --pill-danger: var(--red-lit);
 }
 .night .switch {
   border-color: var(--c-line-strong);

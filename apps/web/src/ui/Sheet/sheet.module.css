@@ -121,6 +121,12 @@
    a hairline under the head. On wide screens, the same panel as a card in the middle. */
 .sheet[data-tone='night'] {
   --sheet-bg: var(--night);
+  /* its keys turn to the night (ui/Button/button.css) */
+  --pill-face: var(--cream);
+  --pill-face-ink: var(--abi-900);
+  --pill-ink: var(--abi-100);
+  --pill-line: rgb(152 191 226 / 0.45);
+  --pill-danger: var(--red-lit);
   --pad-x: 16px;
   --pad-b: 18px;
   max-height: 86dvh;

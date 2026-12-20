@@ -140,7 +140,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
 
   return (
     <div className={styles.room}>
-      <section className={styles.desk} aria-label="مهر کارت">
+      <section className={`${kit.night} ${styles.desk}`} aria-label="مهر کارت">
         {!card ? (
           <form
             className={styles.read}

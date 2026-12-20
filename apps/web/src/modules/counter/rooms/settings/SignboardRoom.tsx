@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore, useTransition, type FocusEvent, type ReactNode } from 'react'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { faNum, toFaDigits, toLatinDigits } from '@/lib/persian'
 import { MAX_TAX_PERCENT } from '@/modules/menu/tax'
 import { Icon } from '@/ui/Icon'
-import { faNum, useToast } from '../kit'
+import { useToast } from '@/ui/Toast'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
 import { openState, tehranNow, weekLines } from './hours'

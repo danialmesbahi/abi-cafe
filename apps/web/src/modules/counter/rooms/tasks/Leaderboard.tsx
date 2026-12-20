@@ -1,10 +1,11 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { faNum } from '@/lib/persian'
+import { Sheet } from '@/ui/Sheet'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
-import { faNum, Sheet } from '../kit'
 import kit from '../rooms.module.css'
 import { moveRadio } from './radio'
 import { buildRanking, uniqueRoles, type RankEntry, type TaskPersonVM } from './taskBoardLogic'

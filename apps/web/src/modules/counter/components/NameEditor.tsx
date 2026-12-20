@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
+import { useToast } from '@/ui/Toast'
 import { setNameAction } from '../actions'
-import { useToast } from '../rooms/kit'
 import styles from './counter.module.css'
 
 /**

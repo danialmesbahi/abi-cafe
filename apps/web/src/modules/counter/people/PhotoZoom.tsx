@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
-import { useDialog } from '../rooms/kit'
+import { useDialog } from '@/ui/Sheet'
 import styles from './people.module.css'
 
 const MIN = 1

@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { HOME_SECTIONS, HOME_SECTION_LABELS, type HomeSection } from '@/modules/site/sections'
+import { faNum } from '@/lib/persian'
 import keys from '../../components/counter.module.css'
-import { faNum } from '../kit'
 import styles from './window.module.css'
 
 /** a pane of the room: the harbour on top, then the sections below it */

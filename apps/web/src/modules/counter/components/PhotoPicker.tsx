@@ -4,9 +4,10 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
+import { Sheet } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
 import { removePhotoAction, setPhotoAction } from '../actions'
 import { PhotoZoom } from '../people/PhotoZoom'
-import { Sheet, useToast } from '../rooms/kit'
 import styles from './counter.module.css'
 
 /**

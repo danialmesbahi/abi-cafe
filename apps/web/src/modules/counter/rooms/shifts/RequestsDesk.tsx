@@ -95,7 +95,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
   }, [response])
 
   function remember(command: HTMLButtonElement) {
-    const body = desk.current?.closest<HTMLElement>('.' + rooms.sheetBody)
+    const body = desk.current?.closest<HTMLElement>('[data-sheet-body]')
     const name = command.dataset.requestCommand
     if (!body || !name) return
     returnPoint.current = { command: name, scrollTop: body.scrollTop, offset: body.contains(command)
@@ -105,7 +105,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
   useEffect(() => {
     const saved = returnPoint.current
     const dialog = desk.current?.closest('dialog')
-    const body = desk.current?.closest<HTMLElement>('.' + rooms.sheetBody)
+    const body = desk.current?.closest<HTMLElement>('[data-sheet-body]')
     if (!saved || !dialog || !body || !response?.ok || opening) return
     returnPoint.current = null
     const command = dialog.querySelector<HTMLButtonElement>('[data-request-command="' + saved.command + '"]')

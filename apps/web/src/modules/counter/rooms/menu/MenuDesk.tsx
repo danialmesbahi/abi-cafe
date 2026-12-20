@@ -11,7 +11,7 @@ import type { MenuItemVM } from '@/modules/menu/queries'
 import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
 import { MOODS, fits, hasCaffeine } from '@/modules/menu/mood'
 import { tehranDate } from '@/lib/tehran'
-import { toFaDigits } from '@/lib/persian'
+import { faMoney, faNum, toFaDigits } from '@/lib/persian'
 import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
 import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
@@ -21,9 +21,10 @@ import type { Ink, Meal } from '@/modules/menu/constants'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Field, FieldCount, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
+import { Sheet, SheetActions } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
-import { Sheet, faMoney, faNum, useToast } from '../kit'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
 import kit from '../rooms.module.css'
 import { deleteCategoryAction, deleteItemAction, reorderCategoriesAction, reorderItemsAction, saveCategoryAction, saveItemAction, setCategoryVisibleAction, setItemFlagsAction, setTasteAction } from './actions'
@@ -1681,7 +1682,7 @@ function CategoryEditor({
           </Button>
         )}
       </Field>
-      <div className={kit.sheetActions}>
+      <SheetActions>
         {!isNew && (
           <Button
             surface="staff" variant="danger"
@@ -1711,7 +1712,7 @@ function CategoryEditor({
         >
           {isNew ? 'بساز' : 'ذخیره'}
         </Button>
-      </div>
+      </SheetActions>
       </div>
     </Sheet>
   )

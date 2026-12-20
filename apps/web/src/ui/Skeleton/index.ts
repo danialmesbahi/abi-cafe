@@ -1,0 +1,1 @@
+export { Skel } from './Skeleton'

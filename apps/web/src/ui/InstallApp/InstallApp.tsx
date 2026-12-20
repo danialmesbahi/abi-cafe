@@ -1,6 +1,6 @@
 'use client'
 
-import styles from './serviceworker.module.css'
+import styles from './installApp.module.css'
 import { useInstall } from './useInstall'
 
 const LABEL = {

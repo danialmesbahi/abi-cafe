@@ -10,7 +10,8 @@ import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { whenFa } from '@/modules/team/when'
 import { Icon } from '@/ui/Icon'
-import { faNum, useToast } from '../rooms/kit'
+import { faNum } from '@/lib/persian'
+import { useToast } from '@/ui/Toast'
 import { markNoteAction } from '../rooms/tasks/actions'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,

@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useActionState, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useToast } from '@/ui/Toast'
 import { changePasswordAction, type PasswordResult } from '../actions'
-import { useToast } from '../rooms/kit'
 import { JsFlag } from './JsFlag'
 import { PenIcon } from './NameEditor'
 import { LockIcon, NewLockIcon, NightField, PasswordInput } from './NightField'

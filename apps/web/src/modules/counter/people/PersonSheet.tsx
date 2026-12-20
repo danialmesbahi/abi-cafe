@@ -3,8 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { faNum } from '@/lib/persian'
+import { Sheet } from '@/ui/Sheet'
 import { KeyChip } from '../components/KeyArt'
-import { faNum, Sheet } from '../rooms/kit'
 import cs from '../components/counter.module.css'
 import { personProfileAction } from './actions'
 import { PhotoZoom } from './PhotoZoom'

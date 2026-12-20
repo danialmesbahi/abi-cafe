@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
+import { useDialog } from '@/ui/Sheet'
 import { logoutAction } from '../actions'
-import { useDialog } from '../rooms/kit'
 import styles from './counter.module.css'
 
 /**

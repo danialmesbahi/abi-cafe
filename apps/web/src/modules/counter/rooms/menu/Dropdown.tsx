@@ -2,9 +2,8 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { toFaDigits } from '@/lib/persian'
+import { faNum, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
-import { faNum } from '../kit'
 import R from './room.module.css'
 
 export type Option = { k: string; label: string; count?: number }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { tehranDayLine } from '@/lib/tehran'
-import { useInstall } from '@/ui/useInstall'
+import { useInstall } from '@/ui/InstallApp'
 import { Button } from '@/ui/Button'
 import styles from './homeInstall.module.css'
 

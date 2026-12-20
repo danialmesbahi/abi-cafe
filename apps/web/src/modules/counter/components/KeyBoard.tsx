@@ -8,6 +8,7 @@ import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input } from '@/ui/Field'
+import { useDialog } from '@/ui/Sheet'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -209,26 +210,6 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
 
 /* ------------------------------------------------------------------ one person */
 
-function useDialog(open: boolean, onClose: () => void) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (open && !d.open) d.showModal()
-    if (!open && d.open) d.close()
-  }, [open])
-  const props = {
-    ref,
-    onCancel: (e: React.SyntheticEvent) => {
-      e.preventDefault()
-      onClose()
-    },
-    onClick: (e: React.MouseEvent) => {
-      if (e.target === ref.current) onClose()
-    },
-  }
-  return props
-}
 
 function Swatches({ ink, onPick, labelledBy }: { ink: string; onPick: (t: string) => void; labelledBy: string }) {
   return (

@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { formatDuration } from '@/lib/persian'
+import { faNum, formatDuration } from '@/lib/persian'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
+import { Sheet, SheetActions } from '@/ui/Sheet'
 import { PenIcon } from '../../components/NameEditor'
 import counter from '../../components/counter.module.css'
-import { faNum, Sheet } from '../kit'
 import kit from '../rooms.module.css'
 import { eraseVoiceAction } from './actions'
 import type { BoothVoice } from './data'
@@ -351,7 +351,7 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
         <p className={styles.askLine}>
           «{nameOf(v)}» {v.name && `از ${v.name}`} با فایل صدا {v.photo && 'و عکسش '}پاک می‌شود. این کار برنمی‌گردد.
         </p>
-        <div className={kit.sheetActions}>
+        <SheetActions>
           <button
             type="button"
             className={styles.actDangerSolid}
@@ -370,7 +370,7 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
           <button type="button" className={styles.act} onClick={() => setAsking(false)}>
             نه، بماند
           </button>
-        </div>
+        </SheetActions>
       </Sheet>
     </div>
   )

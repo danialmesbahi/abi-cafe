@@ -6,6 +6,7 @@ import { GAMES, avatarSrc, type GameName, type HallGuest } from '@abi/contracts/
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { useDialog } from '@/ui/Sheet'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -215,21 +216,9 @@ function PickGame({
   onCancel: () => void
   onClose: () => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (guest && !d.open) d.showModal()
-    if (!guest && d.open) d.close()
-  }, [guest])
+  const dialog = useDialog(Boolean(guest), onClose)
   return (
-    <dialog
-      ref={ref}
-      className={styles.sheet}
-      onCancel={(e) => (e.preventDefault(), onClose())}
-      onClick={(e) => e.target === ref.current && onClose()}
-      aria-labelledby="pick-title"
-    >
+    <dialog {...dialog} className={styles.sheet} aria-labelledby="pick-title">
       {guest && (
         <div className={styles.sheetIn}>
           <div className={styles.sheetTop}>

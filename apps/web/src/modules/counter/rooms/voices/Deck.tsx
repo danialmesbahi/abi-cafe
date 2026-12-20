@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { formatDuration } from '@/lib/persian'
+import { faNum, formatDuration } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { faNum, useDialog } from '../kit'
+import { sheetFrame, useDialog } from '@/ui/Sheet'
 import kit from '../rooms.module.css'
 import type { VoiceAudio } from './audio'
 import { Back, type Details, type Tab } from './Back'
@@ -197,7 +197,7 @@ export function Deck({
   const count = !v ? '' : waiting ? `${faNum(list.length - at)} نوار مانده` : `${faNum(at + 1)} از ${faNum(list.length)}`
 
   return (
-    <dialog className={`${kit.sheet} ${deck.sheet}`} data-tone="night" {...dialog} aria-labelledby={titleId}>
+    <dialog className={`${sheetFrame} ${deck.sheet}`} data-tone="night" {...dialog} aria-labelledby={titleId}>
       {open && (
         <>
           <div className={deck.head}>

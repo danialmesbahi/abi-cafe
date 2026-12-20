@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react'
 import { CALL_REASONS, type CallReason } from '@/modules/tables/limits'
-import { Sheet, useToast } from '../kit'
+import { Sheet } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
 import kit from '../rooms.module.css'
 import { setCallDutyAction } from './actions'
 import styles from './tables.module.css'

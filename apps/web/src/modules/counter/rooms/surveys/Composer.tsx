@@ -10,8 +10,10 @@ import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input, Textarea } from '@/ui/Field'
+import { faNum } from '@/lib/persian'
+import { useDialog } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
 import keys from '../../components/counter.module.css'
-import { faNum, useDialog } from '../kit'
 import { Dropdown } from '../menu/Dropdown'
 import kit from '../rooms.module.css'
 import { deleteSurveyAction, saveSurveyAction } from './actions'
@@ -97,7 +99,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
   const [tried, setTried] = useState(false)
   const [error, setError] = useState('')
   const [asking, setAsking] = useState<'leave' | 'delete' | null>(null)
-  const [note, setNote] = useState<{ text: string; undo?: () => void } | null>(null)
+  const toast = useToast()
   const [busy, start] = useTransition()
   if (survey !== last) {
     setLast(survey)
@@ -110,14 +112,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
       setTried(false)
       setError('')
       setAsking(null)
-      setNote(null)
+      toast.clear()
     }
   }
-  useEffect(() => {
-    if (!note) return
-    const t = setTimeout(() => setNote(null), note.undo ? 6500 : 3500)
-    return () => clearTimeout(t)
-  }, [note])
 
   const editing = survey && survey !== 'new' ? survey : null
   const dirty = w !== null && strip(w) !== base
@@ -175,12 +172,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
     set({ questions: rest })
     setAsking(null)
     setPane(rest[Math.min(n, rest.length - 1)]?.k ?? 'add')
-    setNote({
-      text: `پرسش ${faNum(n + 1)} برداشته شد.`,
-      undo: () => {
-        setW((x) => (x ? { ...x, questions: [...x.questions.slice(0, n), gone, ...x.questions.slice(n)] } : x))
-        setPane(gone.k)
-      },
+    toast.say(`پرسش ${faNum(n + 1)} برداشته شد.`, () => {
+      setW((x) => (x ? { ...x, questions: [...x.questions.slice(0, n), gone, ...x.questions.slice(n)] } : x))
+      setPane(gone.k)
     })
   }
   function add(type: QType) {
@@ -550,16 +544,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
         </section>
       </div>
 
-      {note && (
-        <div className={kit.toast} role="status">
-          <span>{note.text}</span>
-          {note.undo && (
-            <button type="button" className={kit.undo} onClick={() => (note.undo!(), setNote(null))}>
-              برگردون
-            </button>
-          )}
-        </div>
-      )}
+      {toast.view}
     </dialog>
   )
 }

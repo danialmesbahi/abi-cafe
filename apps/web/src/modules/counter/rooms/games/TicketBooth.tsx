@@ -4,11 +4,12 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { PASS_BATCH_MAX, avatarSrc } from '@abi/contracts/games'
-import { toFaDigits } from '@/lib/persian'
+import { faNum, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
-import { Sheet, faNum, useDialog, useToast } from '../kit'
+import { Sheet, SheetActions, useDialog } from '@/ui/Sheet'
+import { useToast } from '@/ui/Toast'
 import kit from '../rooms.module.css'
 import type { Ticket } from './data'
 import { issuePassesAction, replacePassAction, revokePassAction } from './actions'
@@ -248,14 +249,14 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
             <p className={styles.askLine}>
               {asking.name ? `«${asking.name}»` : `نفر ${faNum(asking.seat)}`} الان در بخش بازی است. با باطل شدن بلیت، دیگر نمی‌تواند وارد شود.
             </p>
-            <div className={kit.sheetActions}>
+            <SheetActions>
               <Button surface="staff" variant="danger" onClick={() => revoke(asking)}>
                 باطل کن
               </Button>
               <Button surface="staff" variant="ghost" onClick={() => setAsking(null)}>
                 نه، بماند
               </Button>
-            </div>
+            </SheetActions>
           </>
         )}
       </Sheet>

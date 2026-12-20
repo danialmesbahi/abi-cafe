@@ -295,7 +295,7 @@ function PersonSheet({
             <h2 id="person-title" className={styles.sheetTitle}>
               دسترسی‌های {p.name}
             </h2>
-            <CloseKey variant="ghost" className={styles.sheetClose} onClick={onClose} />
+            <CloseKey variant="tile" className={styles.sheetClose} onClick={onClose} />
           </div>
 
           <div className={styles.rowFields}>
@@ -451,7 +451,7 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
           <h2 id="new-title" className={styles.sheetTitle}>
             {done ? 'حساب آماده است' : 'نفر تازه'}
           </h2>
-          <CloseKey variant="ghost" className={styles.sheetClose} onClick={close} />
+          <CloseKey variant="tile" className={styles.sheetClose} onClick={close} />
         </div>
 
         {done ? (

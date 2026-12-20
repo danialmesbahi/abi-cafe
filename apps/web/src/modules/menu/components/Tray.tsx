@@ -135,7 +135,7 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
             {/* the tray itself, from above, on the cloth: what is on it, as it was drawn */}
             <div className={p.cloth} data-cloth>
               <div className={p.bar}>
-                <CloseKey variant="ghost" className={p.close} onClick={() => ref.current?.close()} />
+                <CloseKey className={p.close} onClick={() => ref.current?.close()} />
               </div>
               <div className={p.platter} aria-hidden="true">
                 {onPlatter.map((l, i) => (

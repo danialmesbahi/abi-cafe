@@ -48,7 +48,7 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
         <div className={s.sheet}>
           <header className={s.sheetHead}>
             <h2 className={`display ${s.h2}`}>{title}</h2>
-            <CloseKey variant="ghost" className={pop.close} onClick={onClose} />
+            <CloseKey className={pop.close} onClick={onClose} />
           </header>
           {children}
         </div>

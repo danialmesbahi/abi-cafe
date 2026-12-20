@@ -735,7 +735,7 @@ const Crate = memo(function Crate({
             <h3 id="crate-all-title" className={styles.sheetTitle}>
               همه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
             </h3>
-            <CloseKey variant="blue" className={styles.sheetClose} onClick={() => setOpen(false)} label="بستن جعبه" />
+            <CloseKey className={styles.sheetClose} onClick={() => setOpen(false)} label="بستن جعبه" />
           </header>
           <ul className={styles.shelves} aria-label="قفسه صفحه‌ها">
             {records.map((rec, i) => {

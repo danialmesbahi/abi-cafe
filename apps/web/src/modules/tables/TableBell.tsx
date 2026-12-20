@@ -376,7 +376,7 @@ export function TableBell() {
         <div className={`${p.paper} ${styles.paper}`}>
           <div className={styles.head}>
             <h2 className={p.title}>چی لازم دارید؟</h2>
-            <CloseKey variant="ghost" className={p.close} onClick={() => ref.current?.close()} />
+            <CloseKey className={p.close} onClick={() => ref.current?.close()} />
           </div>
           {view && <p className={p.fine}>از {view.table}؛ زنگ همان لحظه پشت پیشخوان می‌خورد.</p>}
           {calls.length > 0 && (

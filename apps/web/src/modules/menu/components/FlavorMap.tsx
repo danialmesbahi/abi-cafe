@@ -284,7 +284,7 @@ export function FlavorMap(props: Props) {
               ))}
             </span>
           )}
-          <CloseKey variant="ghost" className={styles.close} onClick={close} label="بستن و برگشت به منو" />
+          <CloseKey className={styles.close} onClick={close} label="بستن و برگشت به منو" />
         </header>
 
         <div className={styles.scene} data-served={served || undefined}>

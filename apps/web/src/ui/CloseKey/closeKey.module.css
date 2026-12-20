@@ -1,4 +1,4 @@
-/* The site's × (CloseKey.tsx). The round keys are .btn keys (global.css) at the close key's size;
+/* The site's × (CloseKey.tsx). The guest key is a .btn key (ui/Button) at the close key's size;
    the staff space's three looks are drawn here. A context recolours them through their own
    custom properties or [data-close], never with a look of its own. */
 
@@ -6,6 +6,12 @@
   .key {
     --btn-size: 40px;
     --depth: 3px;
+  }
+  /* night: a cream key, so the × never sinks into a dark sheet (a dress still sets its own) */
+  :global(:root[data-mode='dark']) .key {
+    --btn-bg: var(--cream);
+    --btn-fg: var(--abi-900);
+    --btn-base: var(--cream-edge);
   }
 
   .tile,

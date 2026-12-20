@@ -168,7 +168,7 @@ export function DieCard({
             <span className={s.dusk} aria-hidden="true" />
             <span className={s.glow} aria-hidden="true" />
             <span className={s.handle} aria-hidden="true" />
-            <CloseKey variant="ghost" className={`${p.close} ${s.close}`} onClick={() => leave()} />
+            <CloseKey className={`${p.close} ${s.close}`} onClick={() => leave()} />
 
             <div className={s.pool}>
               {/* keyed by the pick, so every new one is set down in the light again */}

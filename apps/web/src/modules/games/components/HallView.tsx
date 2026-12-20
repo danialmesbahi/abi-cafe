@@ -236,7 +236,7 @@ function PickGame({
             <h2 id="pick-title" className={styles.sheetTitle}>
               {waiting ? `منتظر جواب ${guest.name}…` : `با ${guest.name} چه بازی کنیم؟`}
             </h2>
-            <CloseKey variant="ghost" className={styles.sheetClose} onClick={onClose} />
+            <CloseKey className={styles.sheetClose} onClick={onClose} />
           </div>
           {waiting ? (
             <div className={styles.waiting}>

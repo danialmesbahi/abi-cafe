@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 import { SHIFT_REASON_MAX, type Absence, type AbsenceDecisionScope, type Span } from '@/modules/shifts/contract'
-import kit from '../rooms.module.css'
+import { Textarea } from '@/ui/Field'
 import { absencePeriod } from './timelineLogic'
 import s from './absenceConflictDecision.module.css'
 
@@ -68,7 +68,7 @@ export function AbsenceConflictDecision({ conflicts, scope, onScope, reason, onR
       </li>)}
     </ul>
     <label htmlFor={id + '-reason'} className={s.field}>دلیل رد عدم حضور</label>
-    <textarea id={id + '-reason'} className={kit.textarea + ' ' + s.input} rows={2}
+    <Textarea surface="staff" id={id + '-reason'} className={s.input} rows={2}
       required maxLength={SHIFT_REASON_MAX} value={reason} onChange={event => onReason(event.target.value)} />
   </section>
 }

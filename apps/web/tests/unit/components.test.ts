@@ -56,6 +56,24 @@ const ALLOWED = {
   },
 } satisfies Record<string, Record<string, string>>
 
+/** class names read from a CSS module that never defined them, from before this check (they render
+ * no class; delete the reference or give it its rule) */
+const DEAD_BEFORE = new Set([
+  'modules/tables/TableBell.tsx:sheet',
+  'modules/engine/components/WatchDeck.tsx:now',
+  'modules/counter/rooms/tasks/Leaderboard.tsx:rankingSheet',
+  'modules/counter/rooms/voices/Back.tsx:panel',
+  'modules/counter/rooms/shifts/MySchedule.tsx:pad',
+  'modules/counter/rooms/surveys/Composer.tsx:card',
+  'modules/counter/rooms/surveys/Composer.tsx:cardInner',
+  'modules/counter/rooms/surveys/Composer.tsx:qNum',
+  'modules/counter/rooms/reports/Stats.tsx:stepLabel',
+  'modules/counter/rooms/games/TicketBooth.tsx:machineText',
+  'modules/members/components/ProfileParts.tsx:soon',
+  'ui/HeroLinks/HeroLinks.tsx:solid',
+  'app/(site)/[locale]/journal/[slug]/page.tsx:body',
+])
+
 function offenders(test: (f: { rel: string; text: string }) => boolean, allowed: Record<string, string>) {
   return code.filter((f) => !inUi(f.rel) && !inRedesign(f.rel) && !(f.rel in allowed) && test(f)).map((f) => f.rel)
 }
@@ -96,6 +114,22 @@ describe('component-first: one of everything, in src/ui', () => {
     const shared = [...names, 'Input', 'Textarea', 'Select', 'SearchField', 'useDialog', 'useToast']
     const local = new RegExp(`^(?:export )?(?:function|const) (${shared.join('|')})\\b`, 'm')
     expect(offenders((f) => local.test(f.text), ALLOWED.lookAlike)).toEqual([])
+  })
+
+  it('uses only classes its CSS modules still define (a class moved into a component leaves no dead reference)', () => {
+    const missing: string[] = []
+    for (const f of code.filter((c) => c.rel.endsWith('.tsx'))) {
+      for (const [, name, from] of f.text.matchAll(/^import (\w+) from '([^']+\.module\.css)'/gm)) {
+        const file = from.startsWith('@/') ? from.slice(2) : path.posix.join(path.posix.dirname(f.rel), from)
+        const css = files.find((c) => c.rel === path.posix.normalize(file))?.text
+        if (css === undefined) continue
+        const defined = new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:global\([^)]*\)/g, '').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]))
+        for (const [, key] of f.text.matchAll(new RegExp(`\\b${name}\\.([A-Za-z_]\\w*)`, 'g'))) {
+          if (key !== 'module' && !defined.has(key) && !DEAD_BEFORE.has(`${f.rel}:${key}`)) missing.push(`${f.rel}: ${name}.${key}`)
+        }
+      }
+    }
+    expect([...new Set(missing)]).toEqual([])
   })
 
   it('has no stale exceptions', () => {

@@ -9,6 +9,7 @@ import { RANKS, memberNoLabel, pointsFor, type CardRules, type Mission, type Mis
 import { Button } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { Field, FieldHint, Input } from '@/ui/Field'
 import kit from '../rooms.module.css'
 import { findCardAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
@@ -392,20 +393,14 @@ function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean
   return (
     <Sheet open={open} onClose={onClose} title="قواعد کارت آبی" tone="night">
       <form className={`${kit.night} ${styles.rules}`} onSubmit={save} noValidate>
-        <p className={kit.hint}>این عددها پیشنهادی‌اند تا مدیر عددهای واقعی را بنویسد.</p>
+        <FieldHint as="p" surface="staff">این عددها پیشنهادی‌اند تا مدیر عددهای واقعی را بنویسد.</FieldHint>
         {RULE_ROWS.map((r) => (
-          <div className={kit.field} key={r.k}>
-            <label className={kit.label} htmlFor={`rule-${r.k}`}>
-              {r.label}
-            </label>
-            <input id={`rule-${r.k}`} className={kit.input} inputMode="numeric" dir="ltr" value={toFaDigits(form[r.k] ?? '')} onChange={(e) => setForm((f) => ({ ...f, [r.k]: e.target.value }))} aria-describedby={`rule-${r.k}-hint`} />
-            <span id={`rule-${r.k}-hint`} className={kit.hint}>
-              {r.hint}
-            </span>
-          </div>
+          <Field key={r.k} surface="staff" id={`rule-${r.k}`} label={r.label} hint={r.hint}>
+            {(wire) => <Input surface="staff" {...wire} inputMode="numeric" dir="ltr" value={toFaDigits(form[r.k] ?? '')} onChange={(e) => setForm((f) => ({ ...f, [r.k]: e.target.value }))} />}
+          </Field>
         ))}
         <h3 className={styles.rulesHead}>کارهای لازم برای هر رتبه</h3>
-        <p className={kit.hint}>مهمان وقتی بالا می‌رود که هم امتیازش برسد و هم کارهای روشنِ آن رتبه تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</p>
+        <FieldHint as="p" surface="staff">مهمان وقتی بالا می‌رود که هم امتیازش برسد و هم کارهای روشنِ آن رتبه تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</FieldHint>
         <div className={styles.rankKeys} role="group" aria-label="رتبه">
           {[1, 2, 3, 4].map((t) => (
             <button key={t} type="button" className={styles.otherKey} aria-pressed={forRank === t} onClick={() => setForRank(t)}>
@@ -420,25 +415,16 @@ function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean
               <input type="checkbox" checked={m.on} onChange={(e) => setTask(m.kind, { on: e.target.checked })} />
               <span>{m.kind === 'invite' ? 'نشان داده شود (هنوز شمرده نمی‌شود و جلوی کسی را نمی‌گیرد)' : 'برای این رتبه لازم است'}</span>
             </label>
-            <div className={kit.field}>
-              <label className={kit.label} htmlFor={`m-${m.kind}`}>
-                نوشته
-              </label>
-              <input id={`m-${m.kind}`} className={kit.input} maxLength={60} value={m.label} onChange={(e) => setTask(m.kind, { label: e.target.value })} />
-            </div>
+            <Field surface="staff" id={`m-${m.kind}`} label="نوشته">
+                {(wire) => <Input surface="staff" {...wire} maxLength={60} value={m.label} onChange={(e) => setTask(m.kind, { label: e.target.value })} />}
+              </Field>
             <div className={styles.missionRow}>
-              <div className={kit.field}>
-                <label className={kit.label} htmlFor={`t-${m.kind}`}>
-                  چند بار
-                </label>
-                <input id={`t-${m.kind}`} className={kit.input} inputMode="numeric" dir="ltr" value={toFaDigits(m.target)} onChange={(e) => setTask(m.kind, { target: parseToman(e.target.value) ?? 0 })} />
-              </div>
-              <div className={kit.field}>
-                <label className={kit.label} htmlFor={`g-${m.kind}`}>
-                  جایزه
-                </label>
-                <input id={`g-${m.kind}`} className={kit.input} maxLength={40} value={m.reward} onChange={(e) => setTask(m.kind, { reward: e.target.value })} />
-              </div>
+              <Field surface="staff" id={`t-${m.kind}`} label="چند بار">
+                {(wire) => <Input surface="staff" {...wire} inputMode="numeric" dir="ltr" value={toFaDigits(m.target)} onChange={(e) => setTask(m.kind, { target: parseToman(e.target.value) ?? 0 })} />}
+              </Field>
+              <Field surface="staff" id={`g-${m.kind}`} label="جایزه">
+                {(wire) => <Input surface="staff" {...wire} maxLength={40} value={m.reward} onChange={(e) => setTask(m.kind, { reward: e.target.value })} />}
+              </Field>
             </div>
           </fieldset>
         ))}

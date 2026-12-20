@@ -4,6 +4,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
@@ -622,9 +623,9 @@ function PinSheet({
                             <input value={note} maxLength={90} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: با دانه‌ی تازه‌ی اتیوپی" autoFocus enterKeyHint="done" />
                             <small>{faNum(note.length)} / ۹۰</small>
                           </label>
-                          <button type="submit" className={kit.btnCream}>
+                          <Button type="submit" surface="staff" variant="cream">
                             ویژه‌اش کن
-                          </button>
+                          </Button>
                         </form>
                       )}
                     </li>
@@ -663,9 +664,9 @@ function NoteSheet({ item, note, onClose, onSave }: { item: BoardItem | null; no
             <input value={text} maxLength={90} onChange={(e) => setText(e.target.value)} autoFocus enterKeyHint="done" />
             <small>{faNum(text.length)} / ۹۰</small>
           </label>
-          <button type="submit" className={kit.btnCream}>
+          <Button type="submit" surface="staff" variant="cream">
             بنویس
-          </button>
+          </Button>
         </form>
       )}
     </Sheet>
@@ -699,9 +700,9 @@ function AnnounceSheet({ open, text, onClose, onSave }: { open: boolean; text: s
             پاک کردن
           </button>
         )}
-        <button type="button" className={kit.btnCream} onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
+        <Button surface="staff" variant="cream" onClick={() => onSave(value.trim())} disabled={!value.trim() || value.trim() === text}>
           بنویس
-        </button>
+        </Button>
       </div>
     </Sheet>
   )

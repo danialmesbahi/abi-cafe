@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStore'
 import styles from './menu.module.css'
 import p from './popups.module.css'
@@ -126,9 +127,9 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
               ))}
             </ul>
             {billLines ?? (totalText && <p className="num">جمع: {totalText}</p>)}
-            <button type="button" className="btn btn--cream" onClick={() => setBarista(false)}>
+            <Button variant="cream" onClick={() => setBarista(false)}>
               بازگشت به سینی
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -169,24 +170,24 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
                       )}
                     </span>
                     <span className={p.qty} role="group" aria-label={`تعداد ${l.title}`}>
-                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر" disabled={l.out}>
+                      <Button variant="ghost" round onClick={() => setQty(l.key, l.qty + 1)} aria-label="یکی بیشتر" disabled={l.out}>
                         +
-                      </button>
+                      </Button>
                       <span className="num" aria-live="polite">
                         {toFaDigits(l.qty)}
                       </span>
-                      <button type="button" className="btn btn--ghost btn--round" onClick={() => setQty(l.key, l.qty - 1)} aria-label={l.qty === 1 ? 'حذف' : 'یکی کمتر'}>
+                      <Button variant="ghost" round onClick={() => setQty(l.key, l.qty - 1)} aria-label={l.qty === 1 ? 'حذف' : 'یکی کمتر'}>
                         {l.qty === 1 ? '×' : '−'}
-                      </button>
+                      </Button>
                     </span>
                   </li>
                 ))}
               </ul>
               {billLines}
               <div className={p.action}>
-                <button type="button" className={`btn ${p.go}`} data-key onClick={() => setBarista(true)} disabled={count === 0}>
+                <Button className={p.go} data-key onClick={() => setBarista(true)} disabled={count === 0}>
                   نشان دادن به باریستا
-                </button>
+                </Button>
                 <button type="button" className={p.clear} onClick={clearTray}>
                   خالی کردن سینی
                 </button>

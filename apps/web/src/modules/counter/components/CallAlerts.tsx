@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { acceptCallAction } from '@/modules/counter/rooms/tables/actions'
 import { CALL_REASON, type StaffCall, type StaffCalls } from '@/modules/tables/limits'
+import { Button } from '@/ui/Button'
 import styles from './callalerts.module.css'
 
 /** Spoken clips, made ahead of time (scripts/call-voices.mjs). A clip that is missing is simply skipped. */
@@ -243,16 +244,15 @@ export function CallAlerts() {
   return (
     <div className={styles.stack}>
       {!sound && (
-        <button
-          type="button"
-          className={`btn btn--cream ${styles.unlock}`}
+        <Button
+          variant="cream" className={styles.unlock}
           onClick={() => {
             voice.current ??= new Voice()
             void voice.current.unlock().then(setSound)
           }}
         >
           برای روشن شدن زنگ میزها، اینجا را بزن
-        </button>
+        </Button>
       )}
       {note && (
         <p className={styles.note} role="status">
@@ -267,9 +267,9 @@ export function CallAlerts() {
               <span>{CALL_REASON[c.reason].line}</span>
               <small className="num">{ago(c.at, now || Date.now())}</small>
             </div>
-            <button type="button" className="btn btn--cream" onClick={() => accept(c.id)}>
+            <Button variant="cream" onClick={() => accept(c.id)}>
               دارم میام
-            </button>
+            </Button>
           </div>
         ))}
         {calls.length > 3 && <p className={`num ${styles.note}`}>{toFaDigits(calls.length - 3)} میز دیگر در صف</p>}

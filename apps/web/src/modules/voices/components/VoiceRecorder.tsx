@@ -6,6 +6,7 @@ import { MOODS, VOICE_LIMITS, VOICE_THEMES, isAllowedAudioMime, type Mood, type 
 import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
+import { Button } from '@/ui/Button'
 import { MOOD_INK, MOOD_LABELS, THEME_LABELS } from '../constants'
 import { analyse, fetchToken, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
 import { RotaryDial } from './RotaryDial'
@@ -266,12 +267,12 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
         )}
         {!embedded && (
           <div className={styles.row}>
-            <Link href="/voices" className="btn">
+            <Button href="/voices">
               شنیدن صداهای دیگر
-            </Link>
-            <Link href="/menu" className="btn btn--ghost">
+            </Button>
+            <Button href="/menu" variant="ghost">
               برگشت به منو
-            </Link>
+            </Button>
           </div>
         )}
       </div>
@@ -388,9 +389,9 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               controls
             />
           </div>
-          <button type="button" className="btn btn--ghost" onClick={reset} disabled={phase.k === 'uploading'}>
+          <Button variant="ghost" onClick={reset} disabled={phase.k === 'uploading'}>
             دوباره ضبط کن
-          </button>
+          </Button>
 
           <fieldset className={styles.moods} disabled={phase.k === 'uploading'}>
             <legend className={styles.legend}>حالت را با یک رنگ بگو</legend>
@@ -448,14 +449,14 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               <p>
                 در حال فرستادن… <span className="num">{toFaDigits(Math.round(phase.progress * 100))}٪</span>
               </p>
-              <button type="button" className="btn btn--ghost" onClick={() => abortRef.current?.abort()}>
+              <Button variant="ghost" onClick={() => abortRef.current?.abort()}>
                 لغو
-              </button>
+              </Button>
             </div>
           ) : (
-            <button type="button" className="btn btn--clay btn--big" onClick={() => void submit()}>
+            <Button variant="clay" size="big" onClick={() => void submit()}>
               {phase.k === 'error' ? 'دوباره بفرست' : 'بفرست برای آبی'}
-            </button>
+            </Button>
           )}
         </div>
       )}

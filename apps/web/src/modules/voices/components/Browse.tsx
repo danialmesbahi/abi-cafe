@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
@@ -162,9 +163,9 @@ export function Browse({
             })}
           </ol>
           {list.length > shown && (
-            <button type="button" className={`btn btn--ghost ${styles.more}`} onClick={() => setShown((n) => n + PAGE)}>
+            <Button variant="ghost" className={styles.more} onClick={() => setShown((n) => n + PAGE)}>
               نوارهای بیشتر ({toFaDigits(list.length - shown)})
-            </button>
+            </Button>
           )}
         </>
       )}

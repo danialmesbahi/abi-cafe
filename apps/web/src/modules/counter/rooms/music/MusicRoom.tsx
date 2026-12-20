@@ -7,6 +7,7 @@ import { formatDuration, searchKey } from '@/lib/persian'
 import { ON_GRAMOPHONE } from '@/modules/music/crate'
 import { readFile, readTags, type FileTags } from '@/modules/music/tags'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -405,9 +406,9 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
             {over ? 'رها کن تا اضافه شود' : 'فایل‌ها را اینجا بینداز'}
             <small>نام، هنرمند، مدت و جلد از خود فایل خوانده می‌شود. mp3، m4a، ogg یا wav تا ۱۴ مگابایت.</small>
           </p>
-          <button type="button" className={kit.btnCream} onClick={() => fileInput.current?.click()}>
+          <Button surface="staff" variant="cream" onClick={() => fileInput.current?.click()}>
             <Icon name="plus" size={18} stroke={2.6} /> افزودن آهنگ
-          </button>
+          </Button>
         </div>
         <input
           ref={fileInput}
@@ -721,9 +722,9 @@ function TrackPage({
           <span className={styles.saveState} data-warn={warn || undefined} aria-live="polite">
             {warn ? 'تغییرها ذخیره نشده‌اند. ذخیره کن، یا یک بار دیگر «همه صفحه‌ها» را بزن تا کنار گذاشته شوند.' : dirty ? 'تغییرها هنوز ذخیره نشده‌اند.' : 'همه‌چیز ذخیره شده است.'}
           </span>
-          <button type="button" className={kit.btnCream} disabled={busy || !dirty || !d.title.trim()} onClick={save}>
+          <Button surface="staff" variant="cream" disabled={busy || !dirty || !d.title.trim()} onClick={save}>
             {busy ? 'در حال ذخیره…' : 'ذخیره'}
-          </button>
+          </Button>
         </div>
       </article>
     </div>

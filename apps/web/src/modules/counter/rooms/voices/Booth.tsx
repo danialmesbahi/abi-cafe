@@ -5,6 +5,7 @@ import { formatDuration } from '@/lib/persian'
 import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
@@ -213,11 +214,11 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         {query.trim() && listed.length > 0 && <p className={styles.found}>{faNum(listed.length)} صدا پیدا شد</p>}
         {/* what waits is listened to as a deck, in the list's order */}
         {shelf === 'waiting' && !query.trim() && listed.length > 0 && (
-          <button type="button" className={`${kit.btnCream} ${styles.start}`} onClick={() => openDeck(listed[0]!, true)}>
+          <Button surface="staff" variant="cream" className={styles.start} onClick={() => openDeck(listed[0]!, true)}>
             <Icon name="play" size={20} />
             گوش دادن به صف
             <span className={styles.startCount}>{faNum(listed.length)} نوار</span>
-          </button>
+          </Button>
         )}
 
         {listed.length ? (
@@ -252,9 +253,9 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
             <p>اینجا صدایی با «{query.trim()}» نیست.</p>
             <div className={styles.elsewhere}>
               {elsewhere.map((s) => (
-                <button key={s.id} type="button" className={kit.btnGhost} onClick={() => pickShelf(s.id)}>
+                <Button key={s.id} surface="staff" variant="ghost" onClick={() => pickShelf(s.id)}>
                   {faNum(counts[s.id])} صدا در «{s.label}»
-                </button>
+                </Button>
               ))}
             </div>
           </div>

@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Button } from '@/ui/Button'
 import { guestMode } from '../server'
 import { SECTION_BY_ID, type SectionId } from '../sections'
 import styles from './repair.module.css'
@@ -25,12 +25,12 @@ export function UnderRepair({ label }: { label: string }) {
         <p className={styles.line}>«{label}» را داریم سر و سامان می‌دهیم. کمی بعد سر بزن.</p>
       </div>
       <div className={styles.ways}>
-        <Link href="/menu" className="btn btn--clay">
+        <Button href="/menu" variant="clay">
           منو
-        </Link>
-        <Link href="/" className="btn btn--ghost">
+        </Button>
+        <Button href="/" variant="ghost">
           صفحه اول
-        </Link>
+        </Button>
       </div>
     </div>
   )

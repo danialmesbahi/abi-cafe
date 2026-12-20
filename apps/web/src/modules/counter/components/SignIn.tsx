@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useActionState, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Button } from '@/ui/Button'
 import { loginAction, type LoginResult } from '../actions'
 import { JsFlag } from './JsFlag'
 import { LockIcon, NightField, PasswordInput, PersonIcon } from './NightField'
@@ -170,10 +171,10 @@ export function SignIn({ greet, next = '/counter' }: { greet: { hello: string; d
           />
         </NightField>
 
-        <button type="submit" className={`btn btn--cream ${styles.siGo}`} disabled={pending || done} aria-busy={pending || undefined}>
+        <Button type="submit" variant="cream" className={styles.siGo} disabled={pending || done} aria-busy={pending || undefined}>
           {pending && <span className={styles.siSpin} aria-hidden="true" />}
           {done ? 'خوش آمدی' : pending ? 'در حال ورود' : 'ورود'}
-        </button>
+        </Button>
         <p className={styles.siHint}>رمز را فراموش کردی یا حساب نداری؟ مدیر کافه یک رمز تازه برایت می‌سازد.</p>
       </form>
     </main>

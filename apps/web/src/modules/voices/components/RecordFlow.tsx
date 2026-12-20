@@ -7,6 +7,7 @@ import { VOICE_PHOTO_LIMITS, type VoiceMood, type VoiceTheme } from '@abi/contra
 import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '../constants'
 import { ALL_SPARKS, THEME_WORDS } from '../forms'
 import { fetchToken, uploadWithProgress } from './audio'
@@ -260,9 +261,9 @@ export function RecordFlow() {
                 <span />
               </div>
             )}
-            <button
-              type="button"
-              className={recording ? 'btn btn--big' : 'btn btn--clay btn--big'}
+            <Button
+              size="big"
+              variant={recording ? 'navy' : 'clay'}
               onClick={recording ? stop : () => void rec()}
               disabled={deskState === 'calling' || deskState === 'ejecting' || t.phase.k === 'processing'}
             >
@@ -270,10 +271,10 @@ export function RecordFlow() {
                 <path d="M5.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3.5 5.5a2 2 0 0 1 2-2z" fill="currentColor" />
               </svg>
               {recording ? 'گوشی را بگذار' : deskState === 'calling' ? 'بعد از بوق حرف بزن…' : ejecting || t.phase.k === 'processing' ? 'نوارت بیرون می‌آید…' : 'گوشی را بردار'}
-            </button>
+            </Button>
             {/* the other way in, a second key right under the first: a voice already on the phone */}
             {deskState === 'idle' && t.phase.k !== 'processing' && (
-              <label className={`btn btn--ghost btn--small ${styles.fileKey}`}>
+              <Button as="label" variant="ghost" size="small" className={styles.fileKey}>
                 <input type="file" accept="audio/*" onChange={(e) => (void t.fromFile(e.target.files?.[0]).then(setFileError), (e.target.value = ''))} />
                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                   <path d="M9 18.5V6l10-2.5v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -281,7 +282,7 @@ export function RecordFlow() {
                   <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
                 </svg>
                 یا یک فایل صوتی بفرست
-              </label>
+              </Button>
             )}
             <div className={styles.status} aria-live="polite">
               {recording && (
@@ -326,9 +327,8 @@ export function RecordFlow() {
             <div className={styles.preview}>
               {tape}
               <div className={styles.listen}>
-                <button
-                  type="button"
-                  className="btn btn--round btn--ghost"
+                <Button
+                  variant="ghost" round
                   onClick={() => {
                     const a = audioEl.current
                     if (!a) return
@@ -344,7 +344,7 @@ export function RecordFlow() {
                   ) : (
                     <Icon name="play" size={20} />
                   )}
-                </button>
+                </Button>
                 <span className={styles.listenText}>{listen.playing ? 'در حال شنیدن…' : 'نوارت را بشنو'}</span>
                 <span className="num">{formatDuration(t.take.durationMs)}</span>
                 <button type="button" className={styles.link} onClick={again}>
@@ -454,10 +454,10 @@ export function RecordFlow() {
                             <img src={photo.url} alt="عکسی که روی نوارت می‌نشیند" />
                           </span>
                           <div className={styles.photoKeys}>
-                            <label className={`btn btn--cream ${styles.photoBtn}`}>
+                            <Button as="label" variant="cream" className={styles.photoBtn}>
                               <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={(e) => (void pickPhoto(e.target.files?.[0]), (e.target.value = ''))} />
                               عکس دیگر
-                            </label>
+                            </Button>
                             <button type="button" className={styles.link} onClick={() => setPhoto(null)}>
                               بدون عکس
                             </button>
@@ -543,13 +543,13 @@ export function RecordFlow() {
               {formError && <p className="notice notice--error">{formError}</p>}
               <div className={styles.nav}>
                 {stage === 'check' ? (
-                  <button type="button" className="btn btn--clay btn--big" onClick={() => void submit()}>
+                  <Button variant="clay" size="big" onClick={() => void submit()}>
                     نوار را دربیاور و بفرست
-                  </button>
+                  </Button>
                 ) : (
-                  <button type="button" className="btn btn--big" onClick={forward} disabled={(stage === 'about' && !theme) || (stage === 'mood' && !mood)}>
+                  <Button size="big" onClick={forward} disabled={(stage === 'about' && !theme) || (stage === 'mood' && !mood)}>
                     {stage === 'label' ? 'ادامه' : 'بعدی'}
-                  </button>
+                  </Button>
                 )}
                 {stage !== 'about' && (
                   <button type="button" className={styles.link} onClick={back}>
@@ -590,12 +590,12 @@ export function RecordFlow() {
                 {sentPublic ? ' اگر مناسب باشد، به‌زودی در «صداهای آبی» کنار بقیه پخش می‌شود.' : ' این نوار فقط برای خود کافه می‌ماند و منتشر نمی‌شود.'}
               </p>
               <div className={styles.doneKeys}>
-                <Link href="/voices" className="btn">
+                <Button href="/voices">
                   برگشت به صداهای آبی
-                </Link>
-                <Link href="/menu" className="btn btn--ghost">
+                </Button>
+                <Button href="/menu" variant="ghost">
                   منوی امروز
-                </Link>
+                </Button>
               </div>
             </div>
           )}

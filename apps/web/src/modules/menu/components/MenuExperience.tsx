@@ -23,6 +23,7 @@ import { MealGlyph } from './MealGlyph'
 import { pushPopupStep } from './popupStep'
 import { TableBell } from '@/modules/tables/TableBell'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, stockOf } from './trayStore'
@@ -685,9 +686,8 @@ export function MenuExperience({
       <div ref={barRef} className={`signboard ${styles.barShell}`} data-stuck={stuck || undefined} data-meals={grouped || undefined} data-searching={searchOpen || searching || undefined}>
       <div className={styles.moodBar}>
         <div className={styles.ask}>
-          <button
-            type="button"
-            className={`btn btn--ghost btn--round ${styles.searchKey}`}
+          <Button
+            variant="ghost" round className={styles.searchKey}
             aria-label={searchOpen || searching ? 'بستن جستجو' : 'باز کردن جستجو'}
             onPointerDown={() => (keyDown.current = Date.now())}
             onClick={() => {
@@ -709,7 +709,7 @@ export function MenuExperience({
             ) : (
               findIcon
             )}
-          </button>
+          </Button>
           <div className={`searchfield ${styles.search}`} role="search">
             {findIcon}
             <label htmlFor="menu-q" className="sr-only">
@@ -742,9 +742,8 @@ export function MenuExperience({
             )}
           </div>
           {/* a phone: the moods behind one key beside the meals (how many are on, on it) */}
-          <button
-            type="button"
-            className={`btn btn--ghost btn--round ${styles.moodKey}`}
+          <Button
+            variant="ghost" round className={styles.moodKey}
             aria-label={filtering ? `حال‌وهوا: ${moodWords}` : 'حال‌وهوا'}
             aria-expanded={moodsOpen}
             aria-controls="menu-moods"
@@ -757,7 +756,7 @@ export function MenuExperience({
               <circle cx="10" cy="17" r="2.2" />
             </svg>
             {filtering && <span className={styles.moodCount}>{toFaDigits(moods.length)}</span>}
-          </button>
+          </Button>
         </div>
         <p className={styles.askMood}>یا بگو چه حالی داری:</p>
         {/* on a desktop the moods sit in the side menu; on a phone they are a panel over the page */}
@@ -765,28 +764,27 @@ export function MenuExperience({
           <p className={styles.moodPanelHead}>چه حالی داری؟</p>
           {moodChips}
           <div className={styles.moodPanelFoot}>
-            <button type="button" className="btn" onClick={showMatches}>
+            <Button onClick={showMatches}>
               {filtering ? (matches.length ? `دیدن ${toFaDigits(matches.length)} مورد` : 'یکی را بردار') : 'دیدن همه منو'}
-            </button>
+            </Button>
             {filtering && (
-              <button type="button" className="btn btn--ghost" onClick={clearMoods}>
+              <Button variant="ghost" onClick={clearMoods}>
                 پاک کردن
-              </button>
+              </Button>
             )}
           </div>
         </div>
         {hasAnyItems && (
           <div className={styles.tools}>
-            <button type="button" className="btn btn--ghost" aria-pressed={view === 'map'} onClick={toggleMap}>
+            <Button variant="ghost" aria-pressed={view === 'map'} onClick={toggleMap}>
               {baristaFace}
               <span className={styles.askWords}>
                 {meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'}
                 <small>{meals.length ? ['نوشیدنی', ...meals.map((m) => m.label)].join('، ').replace(/، ([^،]+)$/, ' یا $1') : 'نهنگ آبی سه سؤال می‌پرسه'}</small>
               </span>
-            </button>
-            <button
-              type="button"
-              className={`btn btn--ghost ${styles.toolDie}`}
+            </Button>
+            <Button
+              variant="ghost" className={styles.toolDie}
               data-rolling={rolling || undefined}
               aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'}
               onClick={roll}
@@ -795,7 +793,7 @@ export function MenuExperience({
               {dieIcon(22)}
               تاس
               {filtering && diePool.length > 0 && <span className={styles.dieCount}>{toFaDigits(diePool.length)}</span>}
-            </button>
+            </Button>
           </div>
         )}
         {mealTabs}
@@ -812,9 +810,8 @@ export function MenuExperience({
       {searching && (
         <section ref={resultsRef} className={`wrap ${styles.results}`} aria-live="polite" aria-label="نتیجه جستجو">
           {typedMood && !moods.includes(typedMood) && (
-            <button
-              type="button"
-              className={`btn btn--ghost ${styles.moodHint}`}
+            <Button
+              variant="ghost" className={styles.moodHint}
               onClick={() => {
                 clearSearch()
                 toggleMood(typedMood)
@@ -822,7 +819,7 @@ export function MenuExperience({
             >
               <MoodGlyph mood={typedMood} />
               حال‌وهوای «{moodLabel(typedMood)}» ({toFaDigits(shownItems.filter((i) => fits(i, typedMood)).length)} مورد)
-            </button>
+            </Button>
           )}
           {results.length === 0 ? (
             <p className={styles.noResults}>«{query}» در منو نیست. شاید در کافه باشد؛ از پیشخوان بپرسید.</p>
@@ -864,9 +861,9 @@ export function MenuExperience({
               <span>
                 {matches.length > 0 ? `${toFaDigits(matches.length)} مورد ${moodWords}` : `چیزی ${moodWords} نداریم`}
               </span>
-              <button type="button" className="btn btn--ghost" onClick={clearMoods}>
+              <Button variant="ghost" onClick={clearMoods}>
                 پاک کردن
-              </button>
+              </Button>
             </div>
           )}
           {filtering && matches.length === 0 && (
@@ -874,15 +871,15 @@ export function MenuExperience({
               <p>این‌ها با هم جور نمی‌شوند. یکی را بردار:</p>
               <div>
                 {ways.map((w) => (
-                  <button key={w.drop} type="button" className="btn" onClick={() => toggleMood(w.drop)}>
+                  <Button key={w.drop} onClick={() => toggleMood(w.drop)}>
                     <span>فقط {w.keep.map(moodLabel).join(' و ')}</span>
                     <small>{toFaDigits(w.n)} مورد</small>
-                  </button>
+                  </Button>
                 ))}
                 {ways.length === 0 && (
-                  <button type="button" className="btn btn--ghost" onClick={clearMoods}>
+                  <Button variant="ghost" onClick={clearMoods}>
                     <span>همه منو</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -1008,9 +1005,8 @@ export function MenuExperience({
                   )}
                   {rest.length > 0 && (
                     <>
-                      <button
-                        type="button"
-                        className={`btn btn--ghost ${styles.folded}`}
+                      <Button
+                        variant="ghost" className={styles.folded}
                         aria-expanded={open}
                         onClick={() =>
                           setUnfolded((s) => {
@@ -1023,7 +1019,7 @@ export function MenuExperience({
                       >
                         <span>{toFaDigits(rest.length)} تای دیگر این دسته</span>
                         <b>{open ? 'بستن' : 'نشان بده'}</b>
-                      </button>
+                      </Button>
                       {open &&
                         itemList(
                           rest.map((it) => (
@@ -1100,18 +1096,17 @@ export function MenuExperience({
       <div className={styles.dock}>
         <div className={styles.dockBoard} role="toolbar" aria-label="ابزار منو">
           {hasAnyItems && (
-            <button type="button" className={`btn btn--ghost btn--round ${styles.dockKey}`} aria-pressed={view === 'map'} onClick={toggleMap}>
+            <Button variant="ghost" round className={styles.dockKey} aria-pressed={view === 'map'} onClick={toggleMap}>
               {baristaFace}
               <span className="sr-only">{meals.length ? 'چی سفارش بدم؟' : 'چی بنوشم؟'} از نهنگ آبی بپرس</span>
-            </button>
+            </Button>
           )}
           <Tray showPrices={settings.showPrices} stock={stock} taxPercent={settings.taxPercent} />
           {/* the table's key (modules/tables/TableBell), beside the tray, while the guest sits at a table */}
           <span id="abi-bell-slot" className={styles.bellSlot} />
           {hasAnyItems && (
-            <button
-              type="button"
-              className={`btn btn--ghost btn--round ${styles.dockKey} ${styles.dockDie}`}
+            <Button
+              variant="ghost" round className={`${styles.dockKey} ${styles.dockDie}`}
               data-rolling={rolling || undefined}
               aria-label={filtering ? `انتخاب با تاس از میان ${toFaDigits(diePool.length)} مورد` : 'انتخاب با تاس'}
               onClick={roll}
@@ -1119,7 +1114,7 @@ export function MenuExperience({
             >
               {dieIcon(24)}
               {filtering && diePool.length > 0 && <span className={styles.dieCount}>{toFaDigits(diePool.length)}</span>}
-            </button>
+            </Button>
           )}
         </div>
       </div>

@@ -1,4 +1,6 @@
 @import '@abi/tokens/tokens.css';
+/* the shared components' global classes (each one's own file, ui/<Component>/) */
+@import '../ui/Button/button.css';
 
 /* =============================================================================
    CAFE ABI v2: "آبی"
@@ -362,119 +364,6 @@ html:not([data-keys]) :focus-visible {
     inset 0 0 0 5px rgb(var(--ink-rgb) / 0.3);
 }
 
-/* --------------------------------------------------------------- buttons */
-
-.btn {
-  /* every button is a key, like the hero's (src/ui/HeroLinks): a face on a darker base that
-     lifts on hover, sinks onto the base when pressed, lets a warm light pass over it, and leans
-     toward the mouse (--mx/--my from ui/KeyMagnet). */
-  --btn-bg: var(--abi-900);
-  --btn-fg: #fff;
-  --btn-face: var(--btn-bg);
-  --btn-base: var(--abi-950);
-  --depth: 4px;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55em;
-  min-height: var(--tap);
-  padding: 0.55em 1.35em 0.6em;
-  border: 2px solid var(--btn-bg);
-  border-radius: var(--r-pill);
-  background:
-    linear-gradient(105deg, transparent 30%, rgb(255 236 190 / 0.34) 48%, rgb(255 255 255 / 0.1) 54%, transparent 70%) -160% 0 / 250% 100% no-repeat,
-    var(--btn-face);
-  color: var(--btn-fg);
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: 0 var(--depth) 0 var(--btn-base);
-  translate: calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px);
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2),
-    background-position 0ms;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-.btn:hover,
-.btn:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: 0 calc(var(--depth) + 2px) 0 var(--btn-base);
-  background-position: 160% 0, 0 0;
-  transition:
-    transform 160ms var(--ease-light),
-    box-shadow 160ms var(--ease-light),
-    translate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2),
-    background-position 1000ms var(--ease-light);
-}
-.btn:active {
-  transform: translateY(var(--depth));
-  box-shadow: 0 0 0 var(--btn-base);
-  transition-duration: 70ms;
-}
-.btn[disabled],
-.btn[aria-disabled='true'] {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-  translate: none;
-  box-shadow: 0 var(--depth) 0 var(--btn-base);
-}
-.btn--blue {
-  --btn-bg: var(--abi-600);
-  --btn-base: var(--abi-800);
-}
-.btn--clay,
-.btn--red {
-  --btn-bg: var(--red-ink);
-  --btn-base: #7c1f12;
-}
-.btn--cream {
-  --btn-bg: var(--cream);
-  --btn-fg: var(--abi-900);
-  --btn-base: var(--cream-edge);
-}
-/* an outlined key: a cream face with an ink rim on the same ink base (the hero's second key) */
-.btn--ghost {
-  --btn-face: var(--bg-soft);
-  --btn-base: var(--btn-bg);
-  color: var(--btn-bg);
-}
-.btn--ghost-light {
-  --btn-bg: #fff;
-  --btn-face: rgb(255 255 255 / 0.1);
-  --btn-base: rgb(255 255 255 / 0.55);
-  color: #fff;
-}
-.btn--big {
-  font-size: var(--step-1);
-  min-height: 3.4rem;
-  padding-inline: 1.7em;
-  --depth: 5px;
-}
-/* a key inside a row of words: the same key at the small end, still a full tap target */
-.btn--small {
-  --depth: 3px;
-  padding: 0.25em 1em 0.3em;
-  font-size: var(--step--1);
-}
-
-/* a round key with only an icon (the gramophone's and the music player's keys, the crate's
-   arrows): any colour above, its size from --btn-size (44px by default) */
-.btn--round {
-  flex: none;
-  width: var(--btn-size, var(--tap));
-  height: var(--btn-size, var(--tap));
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-}
-.btn--round svg {
-  display: block;
-}
 /* Chips and filters are toggles: a small key that stays down while it is on. Off, a cream face
    with an ink rim standing on its ink base; pressed, it sinks onto the base and takes the ink.
    Its ink is --tg-ink (navy by default). */
@@ -533,13 +422,8 @@ html:not([data-keys]) :focus-visible {
   translate: calc(var(--mx, 0) * 4px) calc(var(--my, 0) * 3px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn,
   [data-key] {
     translate: none !important;
-  }
-  .btn:hover,
-  .btn:focus-visible {
-    background-position: -160% 0, 0 0;
   }
 }
 
@@ -1024,11 +908,6 @@ img[data-tide] {
 }
 
 /* --------------------------------------------------------------- «شب», the dark theme's keys */
-:root[data-mode='dark'] .btn--ghost {
-  --btn-bg: var(--cream);
-  --btn-base: var(--abi-800);
-  border-color: var(--ink-line);
-}
 :root[data-mode='dark'] .toggle {
   --tg-ink: var(--cream);
 }

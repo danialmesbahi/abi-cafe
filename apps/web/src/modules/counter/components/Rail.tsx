@@ -9,6 +9,7 @@ import type { KeyName } from '@/modules/identity/keys'
 import { Pending } from '@/ui/Pending'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { RING_ORDER, type Room } from '../roomList'
 import { useBadges } from './FrameGate'
 import { KeyChip } from './KeyArt'
@@ -145,14 +146,14 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
       <div className={styles.sideHead}>
         <Brand path={path} />
       </div>
-      <button type="button" className={`btn btn--ghost-light btn--round ${styles.slimBtn}`} onClick={fold} aria-pressed={slim} aria-label="جمع کردن منو" {...tipProps(slim ? 'باز کردن منو' : 'جمع کردن منو')}>
+      <Button variant="ghostLight" round className={styles.slimBtn} onClick={fold} aria-pressed={slim} aria-label="جمع کردن منو" {...tipProps(slim ? 'باز کردن منو' : 'جمع کردن منو')}>
         {/* the panel (on the right) and an arrow the way it will go: into the edge to fold, out to open */}
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
           <path d="M15 4.5v15" />
           <path className={styles.slimArrow} d="M8 9.5 10.5 12 8 14.5" />
         </svg>
-      </button>
+      </Button>
       <nav className={styles.rail} aria-label="پشت پیشخوان">
         <div className={styles.railFrame} data-above={edges.above || undefined} data-below={edges.below || undefined}>
           <button type="button" className={styles.moreUp} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: -180, behavior: 'smooth' })}>

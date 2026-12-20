@@ -6,6 +6,7 @@ import type { PeerNoteDesk, SentNoteVM } from '@/modules/team/peerNotes'
 import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { whenFa } from '@/modules/team/when'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import rows from '../../components/forYou.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -58,9 +59,9 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
   return (
     <div className={styles.room}>
       <div className={styles.bar}>
-        <button type="button" className={`${kit.btnCream} ${styles.write}`} onClick={() => setOpen(true)} disabled={!desk.people.length}>
+        <Button surface="staff" variant="cream" className={styles.write} onClick={() => setOpen(true)} disabled={!desk.people.length}>
           <span aria-hidden="true">+</span> یادداشت تازه
-        </button>
+        </Button>
         <p className={styles.barHint}>
           {desk.people.length ? 'برای یک نفر، چند نفر، همه یا یک شیفت؛ اگر صبر نمی‌کند، فوری.' : 'همکار فعال دیگری ثبت نشده است.'}
         </p>

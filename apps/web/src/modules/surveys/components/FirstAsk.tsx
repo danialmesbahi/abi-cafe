@@ -1,11 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { MOODS, type AnswerValue } from '@abi/contracts/constants'
 import { toFaDigits } from '@/lib/persian'
 import { MOOD_LABELS } from '@/modules/voices/constants'
+import { Button } from '@/ui/Button'
 import { handOffFirstAnswer, surveyDoneKey } from '../handoff'
 import type { PublicQuestion } from '../queries'
 import styles from './firstAsk.module.css'
@@ -66,9 +66,9 @@ export function FirstAsk({ surveyId, slug, count, question, promptId }: { survey
       </div>
       <div className={styles.next} aria-live="polite">
         {picked !== null && (
-          <Link href={`/surveys/${slug}`} className="btn">
+          <Button href={`/surveys/${slug}`}>
             {rest > 0 ? `${toFaDigits(rest)} پرسش دیگر` : 'فرستادن'} <span className="arrow arrow--fwd" aria-hidden="true" />
-          </Link>
+          </Button>
         )}
       </div>
     </div>

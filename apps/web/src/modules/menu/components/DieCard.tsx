@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import p from './popups.module.css'
 import s from './dieTable.module.css'
 import { pushPopupStep } from './popupStep'
@@ -221,9 +222,8 @@ export function DieCard({
               {rolling ? '' : `تاس ${rolled.title} رو آورد`}
             </p>
             <div className={`${p.action} ${s.action}`}>
-              <button
-                type="button"
-                className={`btn ${p.go}`}
+              <Button
+                className={p.go}
                 data-key
                 data-price={price ? '' : undefined}
                 disabled={rolling}
@@ -234,15 +234,15 @@ export function DieCard({
               >
                 <span>{addLabel}</span>
                 {price && <span className="num" data-hidden={rolling || undefined}>{price} تومان</span>}
-              </button>
+              </Button>
               <div className={s.pair}>
-                <button type="button" className="btn btn--ghost" disabled={rolling || pool.length < 2} onClick={again}>
+                <Button variant="ghost" disabled={rolling || pool.length < 2} onClick={again}>
                   {dieIcon}
                   یه تاس دیگه
-                </button>
-                <button type="button" className="btn btn--ghost" disabled={rolling} onClick={() => leave(onSee)}>
+                </Button>
+                <Button variant="ghost" disabled={rolling} onClick={() => leave(onSee)}>
                   ببینمش
-                </button>
+                </Button>
               </div>
             </div>
           </div>

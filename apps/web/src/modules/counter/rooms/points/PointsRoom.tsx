@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { CardFront } from '@/modules/members/components/CardFront'
 import { RANKS, memberNoLabel, pointsFor, type CardRules, type Mission, type MissionsByRank } from '@/modules/members/ranks'
+import { Button } from '@/ui/Button'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { findCardAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
@@ -443,9 +444,9 @@ function RulesSheet({ open, rules, missions, onClose, onSaved }: { open: boolean
         <p className={styles.error} role="alert">
           {error}
         </p>
-        <button className={kit.btnCream} type="submit" disabled={busy}>
+        <Button surface="staff" variant="cream" type="submit" disabled={busy}>
           {busy ? 'در حال ذخیره…' : 'ذخیره'}
-        </button>
+        </Button>
       </form>
     </Sheet>
   )

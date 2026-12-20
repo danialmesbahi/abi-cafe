@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
 import { timeLeft, type SeasonVM } from '../season'
 import { SeasonLayer } from './SeasonLayer'
 import s from './season.module.css'
@@ -423,10 +424,10 @@ function Card({ pick, now, showPrices }: { pick: SeasonPick; now: number | null;
 
           <div className={s.foot}>
             {/* the name's link covers the whole card; this is its visible handle */}
-            <span className={`btn ${s.go}`} aria-hidden="true">
+            <Button as="span" className={s.go} aria-hidden="true">
               تا هست، بچشش
               <span className="arrow arrow--fwd" />
-            </span>
+            </Button>
             {showPrices && pick.price && (
               <span className={`num ${s.price}`}>
                 {pick.price} <small>تومان</small>

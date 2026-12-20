@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { tehranDayLine } from '@/lib/tehran'
 import { useInstall } from '@/ui/useInstall'
+import { Button } from '@/ui/Button'
 import styles from './homeInstall.module.css'
 
 /** the phone's lock-screen line and clock, in Bushehr's own time («جمعه ۴ آبان», «۲۱:۳۰») */
@@ -91,12 +92,12 @@ export function HomeInstall() {
         <div className={styles.text}>
           <div className={styles.act} aria-live="polite">
             {state === 'prompt' && (
-              <button type="button" className="btn btn--big btn--cream" onClick={install}>
+              <Button variant="cream" size="big" onClick={install}>
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                   <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 نصب آبی اسپیس کافه
-              </button>
+              </Button>
             )}
 
             {state === 'ios' && (

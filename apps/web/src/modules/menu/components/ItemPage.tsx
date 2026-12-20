@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Emblem } from '@/ui/Emblem'
+import { Button } from '@/ui/Button'
 import { DIET_TAGS, type DietTag } from '../constants'
 import { strengthWord, sweetnessWord } from '../optionLook'
 import { itemPath, priceLine, servedLine } from '../itemPage'
@@ -96,12 +97,12 @@ export function ItemPage({ item, category, showPrices, place }: { item: MenuItem
         </p>
 
         <div className={s.actions}>
-          <Link href={`/menu?item=${encodeURIComponent(item.slug)}`} className="btn btn--blue btn--big">
+          <Button href={`/menu?item=${encodeURIComponent(item.slug)}`} variant="blue" size="big">
             دیدن در منو و انتخاب
-          </Link>
-          <Link href="/menu" className="btn btn--ghost">
+          </Button>
+          <Button href="/menu" variant="ghost">
             همه منو
-          </Link>
+          </Button>
         </div>
 
         {mates.length > 0 && (

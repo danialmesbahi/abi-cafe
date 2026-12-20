@@ -6,6 +6,7 @@ import menu from '@/modules/menu/components/menu.module.css'
 import p from '@/modules/menu/components/popups.module.css'
 import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -79,19 +80,19 @@ const REASON_ICON: Record<CallReason, React.ReactNode> = {
 function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; onEnd: () => void; onRetry: () => void }) {
   const r = CALL_REASON[call.reason]
   const again = (
-    <button type="button" className="btn" disabled={left > 0} onClick={onRetry}>
+    <Button disabled={left > 0} onClick={onRetry}>
       دوباره زنگ بزن
       {left > 0 && <span className="num"> ({toFaDigits(left)})</span>}
-    </button>
+    </Button>
   )
   if (call.state === 'coming')
     return (
       <div className={styles.state} data-state="coming" role="status">
         <b>{call.who ? `${call.who} داره میاد` : 'الان میان پیشتون'}</b>
         <small>{r.label}</small>
-        <button type="button" className="btn" onClick={onEnd}>
+        <Button onClick={onEnd}>
           اومد
-        </button>
+        </Button>
       </div>
     )
   if (call.state === 'ringing')
@@ -101,9 +102,9 @@ function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; o
         <small>{r.label}</small>
         <div className={styles.keys}>
           {again}
-          <button type="button" className="btn btn--ghost" onClick={onEnd}>
+          <Button variant="ghost" onClick={onEnd}>
             منصرف شدم
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -346,10 +347,9 @@ export function TableBell() {
   ) : (
     <span className={`${styles.slot} ${styles.inDock}`} data-table-key>
       {note}
-      <button
-        type="button"
+      <Button
         ref={keyRef}
-        className={`btn btn--ghost btn--round ${menu.dockKey} ${styles.round}`}
+        variant="ghost" round className={`${menu.dockKey} ${styles.round}`}
         data-mood={mood}
         onClick={open}
         aria-haspopup="dialog"
@@ -357,7 +357,7 @@ export function TableBell() {
       >
         {bellIcon}
         {mood && <span className={styles.dot} aria-hidden="true" />}
-      </button>
+      </Button>
     </span>
   )
 
@@ -395,10 +395,10 @@ export function TableBell() {
             {CALL_REASONS.filter((r) => !called.has(r.key)).map((r) => {
               const left = leftOf(r.key)
               return (
-                <button
+                <Button
                   key={r.key}
-                  type="button"
-                  className={`btn ${r.key === 'urgent' ? 'btn--red' : 'btn--ghost'} ${styles.reason}`}
+                  variant={r.key === 'urgent' ? 'clay' : 'ghost'}
+                  className={styles.reason}
                   data-urgent={r.key === 'urgent' || undefined}
                   disabled={left > 0}
                   onClick={() => void call(r.key)}
@@ -408,7 +408,7 @@ export function TableBell() {
                     {r.label}
                     {left > 0 && <span className="num"> ({toFaDigits(left)})</span>}
                   </span>
-                </button>
+                </Button>
               )
             })}
           </div>

@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { faMoney, faNum } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
@@ -212,12 +213,12 @@ export function ShelvesView({
         {sure ? (
           <>
             <span data-warn="">قفسه «{editing.name}» از همه نوشیدنی‌ها برداشته شود؟</span>
-            <button type="button" className={kit.btnGhost} onClick={() => setSure(false)} disabled={busy}>
+            <Button surface="staff" variant="ghost" onClick={() => setSure(false)} disabled={busy}>
               نه
-            </button>
-            <button type="button" className={kit.btnDanger} onClick={remove} disabled={busy}>
+            </Button>
+            <Button surface="staff" variant="danger" onClick={remove} disabled={busy}>
               بله، بردار
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -228,13 +229,13 @@ export function ShelvesView({
             )}
             <span>{busy ? 'در حال ذخیره…' : dirty ? 'تغییرها ذخیره نشده' : isNew ? 'نام و گزینه‌ها را بنویس' : 'همه چیز ذخیره است'}</span>
             {dirty && (
-              <button type="button" className={kit.btnGhost} onClick={() => (setDraft(null), isNew && setPicked(null))} disabled={busy}>
+              <Button surface="staff" variant="ghost" onClick={() => (setDraft(null), isNew && setPicked(null))} disabled={busy}>
                 رها کن
-              </button>
+              </Button>
             )}
-            <button type="button" className={kit.btn} onClick={save} disabled={busy || !dirty || !editing.name.trim()}>
+            <Button surface="staff" onClick={save} disabled={busy || !dirty || !editing.name.trim()}>
               {isNew ? 'بساز' : 'ذخیره'}
-            </button>
+            </Button>
           </>
         )}
       </footer>

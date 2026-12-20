@@ -6,6 +6,7 @@ import { Waveform } from '@/ui/Waveform'
 import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { faNum, useDialog } from '../kit'
 import kit from '../rooms.module.css'
 import type { VoiceAudio } from './audio'
@@ -393,13 +394,13 @@ export function Deck({
               <p>{waiting ? 'صف تمام شد؛ همه صداها شنیده شدند.' : 'به ته این قفسه رسیدی.'}</p>
               <div className={deck.doneKeys}>
                 {canUndo && (
-                  <button type="button" className={kit.btnGhost} onClick={onUndo}>
+                  <Button surface="staff" variant="ghost" onClick={onUndo}>
                     برگرداندن آخری
-                  </button>
+                  </Button>
                 )}
-                <button type="button" className={kit.btnCream} onClick={onClose}>
+                <Button surface="staff" variant="cream" onClick={onClose}>
                   بستن
-                </button>
+                </Button>
               </div>
             </div>
           )}

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import keys from '../../components/counter.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -152,9 +153,9 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
           ) : (
             <div className={kit.empty}>
               هنوز نظرسنجی‌ای نیست. اولی را بنویس، بعد بازش کن تا مهمان‌ها با QR میزها پاسخ بدهند.
-              <button type="button" className={kit.btn} onClick={() => setWriting('new')}>
+              <Button surface="staff" onClick={() => setWriting('new')}>
                 نظرسنجی تازه
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -207,9 +208,9 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
               {s.closesAt && ` • ${s.status === 'closed' ? 'بسته شد' : 'بسته می‌شود'} ${dayOf(s.closesAt)}`}
             </p>
           </div>
-          <button type="button" className={kit.btn} onClick={onWrite}>
+          <Button surface="staff" onClick={onWrite}>
             ویرایش پرسش‌ها
-          </button>
+          </Button>
         </header>
         {s.intro && <p className={styles.intro}>{s.intro}</p>}
 

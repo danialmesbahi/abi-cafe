@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect } from 'react'
+import { Button } from '@/ui/Button'
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -12,12 +12,12 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className="empty__title">چیزی درست کار نکرد.</p>
       <p>ممکن است اتصال لحظه‌ای قطع شده باشد. دوباره امتحان کن؛ اگر در کافه هستی، منوی چاپی هم روی میزهاست.</p>
       <div style={{ display: 'flex', gap: 'var(--s2)', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <button type="button" className="btn" onClick={reset}>
+        <Button onClick={reset}>
           دوباره
-        </button>
-        <Link href="/menu" className="btn btn--ghost">
+        </Button>
+        <Button href="/menu" variant="ghost">
           منو
-        </Link>
+        </Button>
       </div>
     </div>
   )

@@ -19,6 +19,7 @@ import { SkinPicker } from './SkinPicker'
 import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/menu/skins'
 import type { Ink, Meal } from '@/modules/menu/constants'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
@@ -649,17 +650,17 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             {!cats.length && (
               <div className={R.empty}>
                 <p>منو هنوز دسته‌ای ندارد. اول یک دسته بساز، مثل «قهوه داغ».</p>
-                <button type="button" className={kit.btnCream} onClick={() => setCatEditing('new')}>
+                <Button surface="staff" variant="cream" onClick={() => setCatEditing('new')}>
                   + دسته تازه
-                </button>
+                </Button>
               </div>
             )}
             {cats.length > 0 && !mealCats.length && !narrowed && (
               <div className={R.empty}>
                 <p>{mealLabel} هنوز دسته‌ای ندارد. اگر این وعده را سرو می‌کنید، یک دسته برایش بساز تا روی منو بیاید.</p>
-                <button type="button" className={kit.btnCream} onClick={() => (setNewMeal(meal), setCatEditing('new'))}>
+                <Button surface="staff" variant="cream" onClick={() => (setNewMeal(meal), setCatEditing('new'))}>
                   + دسته تازه برای {mealLabel}
-                </button>
+                </Button>
               </div>
             )}
           </>
@@ -1287,9 +1288,9 @@ function ItemPanel({
                 ))}
               </ul>
               {d.variants.length < 8 && (
-                <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={() => set('variants', [...d.variants, { id: `new-${Date.now()}`, label: '', price: null }])}>
+                <Button surface="staff" variant="ghost" className={L.small} onClick={() => set('variants', [...d.variants, { id: `new-${Date.now()}`, label: '', price: null }])}>
                   + نسخه
-                </button>
+                </Button>
               )}
               {lockedPrices && d.variants.some((v) => v.id.startsWith('new')) && <span className={kit.hint}>قیمت نسخه تازه را بعد از ذخیره در «قیمت‌ها» بزن؛ تا آن موقع مثل پایه است.</span>}
             </div>
@@ -1304,9 +1305,9 @@ function ItemPanel({
                     </button>
                   )
                 })}
-                <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={onShelves}>
+                <Button surface="staff" variant="ghost" className={L.small} onClick={onShelves}>
                   {shelves.length ? 'مدیریت قفسه‌ها' : '+ ساختن قفسه'}
-                </button>
+                </Button>
               </div>
             </div>
           </section>
@@ -1391,45 +1392,45 @@ function ItemPanel({
             <span className={L.saveState} data-warn="">
               «{item.title}» برای همیشه از منو برداشته شود؟
             </span>
-            <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={() => setSure(false)}>
+            <Button surface="staff" variant="ghost" className={L.small} onClick={() => setSure(false)}>
               نه
-            </button>
-            <button type="button" className={kit.btnDanger} onClick={remove} disabled={busy}>
+            </Button>
+            <Button surface="staff" variant="danger" onClick={remove} disabled={busy}>
               بله، حذف شود
-            </button>
+            </Button>
           </>
         ) : leaving ? (
           <>
             <span className={L.saveState} data-warn="">
               تغییرهای این آیتم ذخیره نشده.
             </span>
-            <button type="button" className={`${kit.btnGhost} ${L.small}`} onClick={onStay}>
+            <Button surface="staff" variant="ghost" className={L.small} onClick={onStay}>
               بمان
-            </button>
-            <button type="button" className={`${kit.btnDanger} ${L.small}`} onClick={onDiscard}>
+            </Button>
+            <Button surface="staff" variant="danger" className={L.small} onClick={onDiscard}>
               رها کن
-            </button>
-            <button type="button" className={kit.btn} onClick={() => save()} disabled={busy || !d.title.trim()}>
+            </Button>
+            <Button surface="staff" onClick={() => save()} disabled={busy || !d.title.trim()}>
               ذخیره
-            </button>
+            </Button>
           </>
         ) : (
           <>
             <span className={L.saveState} aria-live="polite">
               {busy ? 'در حال ذخیره…' : dirty ? (isNew ? (d.title.trim() ? 'آماده افزودن' : 'اول نامش را بنویس') : `${faNum(changed)} تغییر`) : isNew ? 'اول نامش را بنویس' : 'همه چیز ذخیره است'}
             </span>
-            <button type="button" className={`${kit.btnGhost} ${L.peekKey}`} onClick={() => setPeek((p) => !p)} aria-pressed={peek}>
+            <Button surface="staff" variant="ghost" className={L.peekKey} onClick={() => setPeek((p) => !p)} aria-pressed={peek}>
               {peek ? 'برگشت به فرم' : 'نمای مهمان'}
-            </button>
+            </Button>
             {/* wide: walking a list («بی‌عکس»…), one press saves this one and opens the next */}
             {onNext && !isNew && (
-              <button type="button" className={`${kit.btnGhost} ${L.nextKey}`} onClick={() => (dirty ? save(true) : onNext())} disabled={busy}>
+              <Button surface="staff" variant="ghost" className={L.nextKey} onClick={() => (dirty ? save(true) : onNext())} disabled={busy}>
                 {dirty ? 'ذخیره و بعدی' : 'بعدی'}
-              </button>
+              </Button>
             )}
-            <button type="button" className={kit.btn} onClick={() => save()} disabled={busy || !dirty || !d.title.trim()}>
+            <Button surface="staff" onClick={() => save()} disabled={busy || !dirty || !d.title.trim()}>
               {isNew ? 'به منو اضافه کن' : 'ذخیره'}
-            </button>
+            </Button>
           </>
         )}
       </footer>
@@ -1674,16 +1675,15 @@ function CategoryEditor({
           </div>
         ))}
         {d.notes.length < 4 && (
-          <button type="button" className={kit.btnGhost} onClick={() => set('notes', [...d.notes, { title: '', body: '' }])}>
+          <Button surface="staff" variant="ghost" onClick={() => set('notes', [...d.notes, { title: '', body: '' }])}>
             + کادر
-          </button>
+          </Button>
         )}
       </div>
       <div className={kit.sheetActions}>
         {!isNew && (
-          <button
-            type="button"
-            className={kit.btnDanger}
+          <Button
+            surface="staff" variant="danger"
             disabled={busy || count > 0}
             title={count ? 'اول آیتم‌های این دسته را جابه‌جا کن' : undefined}
             onClick={() =>
@@ -1695,11 +1695,10 @@ function CategoryEditor({
             }
           >
             {count ? `${faNum(count)} آیتم دارد` : 'حذف دسته'}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className={kit.btn}
+        <Button
+          surface="staff"
           disabled={busy || !d.title.trim()}
           onClick={() =>
             start(async () => {
@@ -1710,7 +1709,7 @@ function CategoryEditor({
           }
         >
           {isNew ? 'بساز' : 'ذخیره'}
-        </button>
+        </Button>
       </div>
       </div>
     </Sheet>

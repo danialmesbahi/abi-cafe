@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef } from 'react'
+import { Button } from '@/ui/Button'
 import type { PublicVoice } from '../queries'
 import { nameOf, titleOf } from './TapeDeck'
 import styles from './photo.module.css'
@@ -55,12 +56,12 @@ export function PhotoView({ voice, playing, onPlay, onClose }: { voice: PublicVo
         </figcaption>
       </figure>
       <div className={styles.keys}>
-        <button type="button" className="btn btn--clay" onClick={onPlay}>
+        <Button variant="clay" onClick={onPlay}>
           {playing ? 'مکث' : 'پخش همین نوار'}
-        </button>
-        <button type="button" className="btn btn--cream" onClick={close} autoFocus>
+        </Button>
+        <Button variant="cream" onClick={close} autoFocus>
           بستن
-        </button>
+        </Button>
       </div>
     </dialog>
   )

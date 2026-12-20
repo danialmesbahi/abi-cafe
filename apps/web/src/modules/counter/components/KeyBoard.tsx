@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -161,9 +162,9 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
                     {p.title ? ` • ${p.title}` : ''}
                   </span>
                 </PersonButton>
-                <button type="button" className="btn btn--ghost-light" onClick={() => void setActive(p, true)}>
+                <Button variant="ghostLight" onClick={() => void setActive(p, true)}>
                   برگرداندن
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
@@ -315,9 +316,7 @@ function PersonSheet({
             <Swatches ink={ink} onPick={setInk} labelledBy="person-ink" />
           </div>
           {dirty && (
-            <button
-              type="button"
-              className="btn"
+            <Button
               disabled={pending}
               onClick={() =>
                 start(async () => {
@@ -328,7 +327,7 @@ function PersonSheet({
               }
             >
               ذخیره
-            </button>
+            </Button>
           )}
 
           <div className="field">
@@ -387,9 +386,8 @@ function PersonSheet({
           {ticket && <TempTicket username={p.username ?? ''} password={ticket} loginUrl={typeof location !== 'undefined' ? `${location.origin}/counter/login` : '/counter/login'} />}
 
           <div className={styles.sheetActions}>
-            <button
-              type="button"
-              className="btn btn--ghost"
+            <Button
+              variant="ghost"
               disabled={pending}
               onClick={() =>
                 start(async () => {
@@ -400,16 +398,16 @@ function PersonSheet({
               }
             >
               رمز یک‌بارمصرف تازه
-            </button>
+            </Button>
             {!p.isMe &&
               (confirmOff ? (
-                <button type="button" className="btn btn--clay" onClick={() => onDeactivate(p)}>
+                <Button variant="clay" onClick={() => onDeactivate(p)}>
                   مطمئنم، کنار بگذار
-                </button>
+                </Button>
               ) : (
-                <button type="button" className="btn btn--clay" onClick={() => setConfirmOff(true)}>
+                <Button variant="clay" onClick={() => setConfirmOff(true)}>
                   کنار گذاشتن
-                </button>
+                </Button>
               ))}
           </div>
         </div>
@@ -457,9 +455,9 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
         {done ? (
           <>
             <TempTicket username={done.username} password={done.password} loginUrl={loginUrl} />
-            <button type="button" className="btn" onClick={close}>
+            <Button onClick={close}>
               تمام
-            </button>
+            </Button>
           </>
         ) : (
           <form
@@ -526,9 +524,9 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
               </span>
               <Swatches ink={ink} onPick={setInk} labelledBy="new-ink" />
             </div>
-            <button type="submit" className="btn" disabled={pending}>
+            <Button type="submit" disabled={pending}>
               {pending ? 'در حال ساختن…' : 'ساختن حساب'}
-            </button>
+            </Button>
           </form>
         )}
       </div>

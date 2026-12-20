@@ -12,6 +12,7 @@ import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from
 import { whenFa } from '@/modules/team/when'
 import { moveDay, validDay } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
@@ -464,9 +465,9 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
   return (
     <div className={styles.wrap}>
       <div className={styles.utilityBar}>
-        <button type="button" className={`${kit.btnCream} ${styles.composeTrigger}`} onClick={() => setComposeOpen(true)}>
+        <Button surface="staff" variant="cream" className={styles.composeTrigger} onClick={() => setComposeOpen(true)}>
           <span aria-hidden="true">+</span> کار یا یادداشت تازه
-        </button>
+        </Button>
         <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</button>
         {board.schedule?.available && <Link className={styles.shiftBtn} href={`/counter/shifts?day=${day}`}>
           <ShiftIcon /> برنامه شیفت‌ها
@@ -755,18 +756,18 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             در جدول امتیازها و سابقه‌شان می‌ماند. اگر فقط می‌خواهی از صفحه‌ها برداشته شود، «بایگانی» را بزن.
           </p>
           <div className={styles.removeKeys}>
-            <button type="button" className={kit.btnCream} disabled={busy} onClick={() => setRemoving(null)}>نگه داشتن</button>
-            <button type="button" className={`${kit.btnDanger} ${styles.removeGo}`} disabled={busy} onClick={() => removeForGood(removing)}>
+            <Button surface="staff" variant="cream" disabled={busy} onClick={() => setRemoving(null)}>نگه داشتن</Button>
+            <Button surface="staff" variant="danger" className={styles.removeGo} disabled={busy} onClick={() => removeForGood(removing)}>
               {busy ? 'در حال حذف…' : 'حذف برای همیشه'}
-            </button>
+            </Button>
           </div>
         </div>}
       </Sheet>
       <Sheet open={Boolean(candidate)} onClose={() => setCandidate(null)} title="جایگزین کردن پیش‌نویس" tone="night" focusTitle>
         <p className={styles.quietHint}>با ساخت از روی این کار، پیش‌نویس فعلی پاک می‌شود.</p>
         <div className={styles.utilityBar}>
-          <button type="button" className={kit.btn} onClick={() => setCandidate(null)}>نگه داشتن پیش‌نویس</button>
-          <button type="button" className={kit.btnCream} onClick={() => { if (candidate) openDuplicate(candidate) }}>ساخت از روی این</button>
+          <Button surface="staff" onClick={() => setCandidate(null)}>نگه داشتن پیش‌نویس</Button>
+          <Button surface="staff" variant="cream" onClick={() => { if (candidate) openDuplicate(candidate) }}>ساخت از روی این</Button>
         </div>
       </Sheet>
       {toast.view}

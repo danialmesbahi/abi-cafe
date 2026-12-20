@@ -104,7 +104,7 @@
   .head[data-compact-actions] .headText {
     flex-basis: 7rem;
   }
-  .head[data-compact-actions] .headActions .btn {
+  .head[data-compact-actions] .headActions :global(.pill--navy) {
     min-block-size: 44px;
     min-inline-size: 44px;
     padding-inline: .5rem;
@@ -117,62 +117,6 @@
   .head[data-compact-actions] .headActionShort {
     display: inline;
   }
-}
-
-/* ─────────── buttons */
-
-.btn,
-.btnGhost,
-.btnDanger,
-.btnCream {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.95rem;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    transform var(--t-fast) var(--ease-stamp),
-    background-color var(--t-fast);
-}
-.btn:active,
-.btnGhost:active,
-.btnDanger:active,
-.btnCream:active {
-  transform: scale(0.96);
-}
-.btn {
-  border: 0;
-  background: var(--abi-900);
-  color: var(--cream);
-}
-.btnCream {
-  border: 0;
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: 0 10px 22px -14px rgb(0 0 0 / 0.8);
-}
-.btnGhost {
-  border: 1.5px solid currentColor;
-  background: transparent;
-  color: var(--abi-900);
-}
-.btnDanger {
-  border: 1.5px solid var(--red-ink);
-  background: transparent;
-  color: var(--red-ink);
-}
-.btn:disabled,
-.btnCream:disabled,
-.btnGhost:disabled {
-  opacity: 0.55;
-  cursor: default;
 }
 
 /* ─────────── fields (on paper) */
@@ -433,7 +377,7 @@
   background: var(--sheet-bg);
   border-top: 1.5px dashed rgb(27 37 99 / 0.2);
 }
-.sheetActions > .btn {
+.sheetActions > :global(.pill--navy) {
   flex: 1;
 }
 
@@ -636,15 +580,16 @@
   background: var(--abi-900);
   color: var(--cream);
 }
-.night .btn {
+/* night: its keys (Button surface="staff") turn to the night */
+.night :global(.pill--navy) {
   background: var(--cream);
   color: var(--abi-900);
 }
-.night .btnGhost {
+.night :global(.pill--ghost) {
   border-color: rgb(152 191 226 / 0.45);
   color: var(--abi-100);
 }
-.night .btnDanger {
+.night :global(.pill--danger) {
   border-color: var(--red-lit);
   color: var(--red-lit);
 }

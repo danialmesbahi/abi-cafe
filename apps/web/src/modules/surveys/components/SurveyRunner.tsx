@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MOODS, type AnswerValue } from '@abi/contracts/constants'
 import { track, getSource } from '@/modules/analytics/client'
@@ -9,6 +8,7 @@ import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { fetchToken } from '@/modules/voices/components/audio'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -171,9 +171,9 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
         <p className="kicker">{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</p>
         <h1 className={`display ${styles.title}`}>{survey.title}</h1>
         {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
-        <button type="button" className={`btn ${styles.begin}`} onClick={begin}>
+        <Button className={styles.begin} onClick={begin}>
           {answeredCount > 0 ? 'ادامه' : 'شروع'} <span className="arrow arrow--fwd" aria-hidden="true" />
-        </button>
+        </Button>
         <p className={styles.fine}>بی‌نام است. فقط پاسخ‌ها ذخیره می‌شوند.</p>
       </div>
     )
@@ -211,17 +211,17 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
 
       <div className={styles.nav}>
         {last ? (
-          <button type="button" className="btn" onClick={() => void send()} disabled={stage === 'sending'}>
+          <Button onClick={() => void send()} disabled={stage === 'sending'}>
             {stage === 'sending' ? 'در حال فرستادن…' : stage === 'error' ? 'دوباره بفرست' : 'بفرست'}
-          </button>
+          </Button>
         ) : (
-          <button type="button" className="btn" onClick={() => go(1)}>
+          <Button onClick={() => go(1)}>
             {q && !isAnswered(q) && !q.required ? 'رد شو' : 'بعدی'} <span className="arrow arrow--fwd" aria-hidden="true" />
-          </button>
+          </Button>
         )}
-        <button type="button" className="btn btn--ghost" onClick={() => go(-1)} disabled={i === 0}>
+        <Button variant="ghost" onClick={() => go(-1)} disabled={i === 0}>
           قبلی
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -340,12 +340,12 @@ function Final({ title, body }: { title: string; body: string }) {
       <h1 className={`display ${styles.title}`}>{title}</h1>
       <p className={styles.lede}>{body}</p>
       <div className={styles.finalLinks}>
-        <Link href="/menu" className="btn">
+        <Button href="/menu">
           منو
-        </Link>
-        <Link href="/voices" className="btn btn--ghost">
+        </Button>
+        <Button href="/voices" variant="ghost">
           صداهای آبی
-        </Link>
+        </Button>
       </div>
     </div>
   )

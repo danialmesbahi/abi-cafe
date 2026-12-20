@@ -7,6 +7,7 @@ import { PASS_BATCH_MAX, avatarSrc } from '@abi/contracts/games'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { Sheet, faNum, useDialog, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Ticket } from './data'
@@ -131,21 +132,21 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
         </div>
         <div className={styles.machineRow}>
           <div className={styles.stepper} role="group" aria-label="چند نفر؟">
-            <button type="button" className={`btn btn--ghost-light btn--round ${styles.step}`} onClick={() => setCount((c) => Math.min(PASS_BATCH_MAX, c + 1))} disabled={count >= PASS_BATCH_MAX} aria-label="یک نفر بیشتر">
+            <Button variant="ghostLight" round className={styles.step} onClick={() => setCount((c) => Math.min(PASS_BATCH_MAX, c + 1))} disabled={count >= PASS_BATCH_MAX} aria-label="یک نفر بیشتر">
               +
-            </button>
+            </Button>
             <output className={styles.count} aria-live="polite">
               <b>{faNum(count)}</b>
               <span>نفر</span>
             </output>
-            <button type="button" className={`btn btn--ghost-light btn--round ${styles.step}`} onClick={() => setCount((c) => Math.max(1, c - 1))} disabled={count <= 1} aria-label="یک نفر کمتر">
+            <Button variant="ghostLight" round className={styles.step} onClick={() => setCount((c) => Math.max(1, c - 1))} disabled={count <= 1} aria-label="یک نفر کمتر">
               −
-            </button>
+            </Button>
           </div>
-          <button type="button" className={`btn btn--cream ${styles.issue}`} onClick={issue} disabled={busy} aria-busy={busy}>
+          <Button variant="cream" className={styles.issue} onClick={issue} disabled={busy} aria-busy={busy}>
             <TicketGlyph />
             {faNum(count)} بلیت بده
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -171,19 +172,19 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
                     </div>
                     <div className={styles.tableKeys}>
                       {waiting.length > 0 && (
-                        <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => setShow({ batch: b.id, id: waiting[0]!.id })} aria-label="نشان دادن بلیت‌ها برای اسکن" title="نشان بده">
+                        <Button variant="ghostLight" round className={styles.iconKey} onClick={() => setShow({ batch: b.id, id: waiting[0]!.id })} aria-label="نشان دادن بلیت‌ها برای اسکن" title="نشان بده">
                           <QrGlyph />
-                        </button>
+                        </Button>
                       )}
                       {waiting.length > 0 && (
-                        <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => print(b.id)} aria-label="چاپ بلیت‌های این میز" title="چاپ">
+                        <Button variant="ghostLight" round className={styles.iconKey} onClick={() => print(b.id)} aria-label="چاپ بلیت‌های این میز" title="چاپ">
                           <PrintGlyph />
-                        </button>
+                        </Button>
                       )}
                       {b.tickets.length < PASS_BATCH_MAX && (
-                        <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => oneMore(b.id)} aria-label="یک بلیت دیگر برای این میز" title="یک نفر دیگر">
+                        <Button variant="ghostLight" round className={styles.iconKey} onClick={() => oneMore(b.id)} aria-label="یک بلیت دیگر برای این میز" title="یک نفر دیگر">
                           +
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </header>
@@ -209,25 +210,24 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
                         </span>
                         <span className={styles.rowKeys}>
                           {t.state === 'new' && (
-                            <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => setShow({ batch: b.id, id: t.id })} aria-label={`نشان دادن بلیت نفر ${faNum(t.seat)}`}>
+                            <Button variant="ghostLight" round className={styles.iconKey} onClick={() => setShow({ batch: b.id, id: t.id })} aria-label={`نشان دادن بلیت نفر ${faNum(t.seat)}`}>
                               <QrGlyph />
-                            </button>
+                            </Button>
                           )}
                           {t.state === 'active' && (
-                            <button type="button" className={`btn btn--ghost-light btn--round ${styles.iconKey}`} onClick={() => replace(t)} aria-label={`بلیت تازه به جای بلیت نفر ${faNum(t.seat)}`} title="گوشی عوض شده؟ بلیت تازه">
+                            <Button variant="ghostLight" round className={styles.iconKey} onClick={() => replace(t)} aria-label={`بلیت تازه به جای بلیت نفر ${faNum(t.seat)}`} title="گوشی عوض شده؟ بلیت تازه">
                               <SwapGlyph />
-                            </button>
+                            </Button>
                           )}
                           {(t.state === 'new' || t.state === 'active') && (
-                            <button
-                              type="button"
-                              className={`btn btn--ghost-light btn--round ${styles.iconKey} ${styles.iconDanger}`}
+                            <Button
+                              variant="ghostLight" round className={`${styles.iconKey} ${styles.iconDanger}`}
                               onClick={() => (t.state === 'active' ? setAsking(t) : revoke(t))}
                               aria-label={`باطل کردن بلیت نفر ${faNum(t.seat)}`}
                               title="باطل کن"
                             >
                               ×
-                            </button>
+                            </Button>
                           )}
                         </span>
                       </li>
@@ -249,12 +249,12 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
               {asking.name ? `«${asking.name}»` : `نفر ${faNum(asking.seat)}`} الان در بخش بازی است. با باطل شدن بلیت، دیگر نمی‌تواند وارد شود.
             </p>
             <div className={kit.sheetActions}>
-              <button type="button" className={kit.btnDanger} onClick={() => revoke(asking)}>
+              <Button surface="staff" variant="danger" onClick={() => revoke(asking)}>
                 باطل کن
-              </button>
-              <button type="button" className={kit.btnGhost} onClick={() => setAsking(null)}>
+              </Button>
+              <Button surface="staff" variant="ghost" onClick={() => setAsking(null)}>
                 نه، بماند
-              </button>
+              </Button>
             </div>
           </>
         )}
@@ -320,16 +320,16 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
           )}
         </div>
         <div className={styles.showKeys}>
-          <button type="button" className={`btn btn--cream btn--round ${styles.showArrow}`} onClick={() => go(-1)} disabled={list.length < 2} aria-label="بلیت قبلی">
+          <Button variant="cream" round className={styles.showArrow} onClick={() => go(-1)} disabled={list.length < 2} aria-label="بلیت قبلی">
             <Icon name="chevronRight" size={22} stroke={2.6} />
-          </button>
-          <button type="button" className="btn btn--ghost-light" onClick={onPrint}>
+          </Button>
+          <Button variant="ghostLight" onClick={onPrint}>
             <PrintGlyph />
             چاپ این میز
-          </button>
-          <button type="button" className={`btn btn--cream btn--round ${styles.showArrow}`} onClick={() => go(1)} disabled={list.length < 2} aria-label="بلیت بعدی">
+          </Button>
+          <Button variant="cream" round className={styles.showArrow} onClick={() => go(1)} disabled={list.length < 2} aria-label="بلیت بعدی">
             <Icon name="chevronLeft" size={22} stroke={2.6} />
-          </button>
+          </Button>
         </div>
       </div>
     </dialog>

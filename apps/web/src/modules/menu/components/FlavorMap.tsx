@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import type { Pick } from '../choices'
 import type { Emblem as EmblemKey, Meal } from '../constants'
 import { hasMeat, hourFa, type MealNow } from '../mood'
@@ -343,9 +344,8 @@ export function FlavorMap(props: Props) {
               </div>
             )}
             {rounds > 1 && (
-              <button
-                type="button"
-                className={`btn ${styles.more}`}
+              <Button
+                className={styles.more}
                 onClick={() => {
                   // the next three, and back up to see them set on his counter
                   setAt(at + 1)
@@ -356,7 +356,7 @@ export function FlavorMap(props: Props) {
                 <small>
                   {toFaDigits(round + 1)} از {toFaDigits(rounds)}
                 </small>
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -366,13 +366,13 @@ export function FlavorMap(props: Props) {
           <div className={styles.foot}>
             <div className={styles.answers} role="group" aria-label={say}>
               {ask.answers.map((a, k) => (
-                <button key={a.label} type="button" className={`btn btn--ghost ${styles.answer}`} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
+                <Button key={a.label} variant="ghost" className={styles.answer} aria-pressed={chosen === k || answers[step] === k} onClick={() => answer(k)}>
                   <Marks a={a} />
                   <span className={styles.answerText}>
                     <b>{a.label}</b>
                     <small>{a.sub}</small>
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
             {step > 0 && (

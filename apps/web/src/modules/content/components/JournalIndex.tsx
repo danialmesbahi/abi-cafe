@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
 import type { JournalCategory, Post } from '@/payload-types'
+import { Button } from '@/ui/Button'
 import { PostCard } from './PostCard'
 import styles from './journal.module.css'
 
@@ -59,9 +60,9 @@ export function JournalIndex({
           <div className="empty">
             <p className="empty__title">هنوز نوشته‌ای در این بخش نیست.</p>
             <p>به‌زودی. تا آن موقع، سری به بخش‌های دیگر بزنید.</p>
-            <Link href="/journal" className="btn btn--blue">
+            <Button href="/journal" variant="blue">
               همه نوشته‌ها
-            </Link>
+            </Button>
           </div>
         ) : (
           <>

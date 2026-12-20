@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { jalaliDayMonth } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { tehranDate } from '@/lib/tehran'
+import { Button } from '@/ui/Button'
 import type { InstagramFeed, InstagramPost } from '../instagramFeed'
 import type { InstagramProfile } from '../instagram'
 import styles from './instagramShelf.module.css'
@@ -143,10 +144,10 @@ export function InstagramShelf({
               )}
             </span>
           )}
-          <a className={`btn btn--cream ${styles.follow}`} href={url} target="_blank" rel="noopener noreferrer">
+          <Button external variant="cream" className={styles.follow} href={url} target="_blank" rel="noopener noreferrer">
             <Glyph />
             دنبال کنید
-          </a>
+          </Button>
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { AVATARS, NAME_MAX, avatarSrc, normalizePassCode, type AvatarSlug } from '@abi/contracts/games'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { HallView } from './HallView'
 import styles from './games.module.css'
 
@@ -131,9 +132,9 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
               aria-describedby={error ? 'door-error' : undefined}
             />
           </label>
-          <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
+          <Button type="submit" disabled={busy} aria-busy={busy}>
             {busy ? 'یک لحظه…' : 'ورود'}
-          </button>
+          </Button>
         </form>
         {error && (
           <p id="door-error" className={styles.bad} role="alert">
@@ -211,13 +212,13 @@ function Naming({ pass, onDone, onCancel }: { pass: GuestPass; onDone: (p: Guest
           </div>
         </fieldset>
         <div className={styles.namingKeys}>
-          <button type="submit" className="btn btn--big" disabled={busy} aria-busy={busy}>
+          <Button type="submit" size="big" disabled={busy} aria-busy={busy}>
             {pass.name ? 'همین باشد' : 'بریم تو'}
-          </button>
+          </Button>
           {onCancel && (
-            <button type="button" className="btn btn--ghost" onClick={onCancel}>
+            <Button variant="ghost" onClick={onCancel}>
               بی‌خیال
-            </button>
+            </Button>
           )}
         </div>
       </form>

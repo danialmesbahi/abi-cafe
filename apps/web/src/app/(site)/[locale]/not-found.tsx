@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { TrackNotFound } from '@/modules/analytics/ErrorWatch'
+import { Button } from '@/ui/Button'
 
 export const metadata: Metadata = { title: 'این صفحه پیدا نشد', robots: { index: false, follow: true } }
 
@@ -14,12 +14,12 @@ export default function NotFound() {
       <p className="empty__title">این صفحه روی دیوار نیست.</p>
       <p>شاید جابه‌جا شده باشد. از اینجا ادامه بده:</p>
       <div style={{ display: 'flex', gap: 'var(--s2)', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <Link href="/menu" className="btn">
+        <Button href="/menu">
           منو
-        </Link>
-        <Link href="/" className="btn btn--ghost">
+        </Button>
+        <Button href="/" variant="ghost">
           صفحه اول
-        </Link>
+        </Button>
       </div>
     </div>
   )

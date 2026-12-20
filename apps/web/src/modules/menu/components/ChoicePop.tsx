@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { formatPrice } from '@/lib/persian'
 import { lockScroll, unlockScroll } from '@/lib/scrollLock'
+import { Button } from '@/ui/Button'
 import { choiceRows, defaultPicks, pickOf, signedPrice, type Pick } from '../choices'
 import type { MenuItemVM } from '../queries'
 import { centerInk } from '../inkCenter'
@@ -161,14 +162,14 @@ export function ChoicePop({
         ),
       )}
       <div className={styles.foot}>
-        <button type="button" className={`btn ${styles.put}`} onClick={put}>
+        <Button className={styles.put} onClick={put}>
           <span>روی سینی</span>
           {price && (
             <span key={price} className={`num ${styles.total}`}>
               {price} تومان
             </span>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   )

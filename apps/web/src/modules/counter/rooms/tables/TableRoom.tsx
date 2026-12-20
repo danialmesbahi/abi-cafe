@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { TABLE_NAME_MAX, type TableState } from '@/modules/tables/limits'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import keys from '../../components/counter.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -199,9 +200,9 @@ export function TableRoom({ board }: { board: TablesBoard }) {
             <div className={kit.empty}>
               {tables.length ? 'میزی را از فهرست باز کن.' : 'هنوز میزی نیست. برای هر میز یک کارت QR بساز و چاپ کن؛ بازدید منو از هر میز جدا شمرده می‌شود.'}
               {!tables.length && (
-                <button type="button" className={kit.btn} onClick={() => nameRef.current?.focus()}>
+                <Button surface="staff" onClick={() => nameRef.current?.focus()}>
                   میز تازه
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -285,10 +286,10 @@ function Dossier({
             </p>
           </div>
           {!blocked && (
-            <button type="button" className={kit.btn} onClick={onPrint}>
+            <Button surface="staff" onClick={onPrint}>
               <Icon name="print" size={20} />
               چاپ کارت
-            </button>
+            </Button>
           )}
         </header>
 
@@ -340,9 +341,9 @@ function Dossier({
                 </label>
                 <div className={styles.renameRow}>
                   <input id="tb-rename" className={kit.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={TABLE_NAME_MAX} autoComplete="off" autoFocus />
-                  <button type="submit" className={kit.btn} disabled={busy || !tidy(name) || tidy(name) === t.name}>
+                  <Button type="submit" surface="staff" disabled={busy || !tidy(name) || tidy(name) === t.name}>
                     نگه دار
-                  </button>
+                  </Button>
                 </div>
                 <span className={kit.hint}>QR همان می‌ماند. اگر نام روی کارت چاپ شده، کارت تازه چاپ کن.</span>
               </form>

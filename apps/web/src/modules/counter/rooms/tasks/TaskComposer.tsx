@@ -9,6 +9,7 @@ import type { NoteKind } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { faNum, Sheet } from '../kit'
@@ -306,7 +307,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
         <div className={styles.composeFooter}>
           {error ? <p className={styles.fieldError} role="alert">{error}</p> : validation && <p className={styles.quietHint}>{validation}</p>}
           {deadlineLabel && <p className={styles.deadlinePreview}>{deadlineLabel}</p>}
-          <button type="submit" form={formId} className={`${kit.btnCream} ${styles.send}`} disabled={!ready || busy}>{sendButtonLabel()}</button>
+          <Button type="submit" form={formId} surface="staff" variant="cream" className={styles.send} disabled={!ready || busy}>{sendButtonLabel()}</Button>
           {dirty && !isEdit && <button type="button" className={styles.clearLink} onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</button>}
         </div>
       }

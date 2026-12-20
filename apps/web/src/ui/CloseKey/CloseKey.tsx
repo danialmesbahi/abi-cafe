@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react'
+import { buttonClass } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
 import s from './closeKey.module.css'
 
@@ -33,7 +34,7 @@ export function CloseKey({
   small?: boolean
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'className' | 'children' | 'type'>) {
   const round = variant === 'key'
-  const cls = round ? ['btn btn--round', s.key] : [s[variant]]
+  const cls = round ? [buttonClass({ round: true }), s.key] : [s[variant]]
   return (
     <button
       type="button"

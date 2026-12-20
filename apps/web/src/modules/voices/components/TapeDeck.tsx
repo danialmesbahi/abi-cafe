@@ -4,6 +4,7 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatDayMonth, formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { MOOD_LABELS, MOOD_TAPE, THEME_LABELS } from '../constants'
 import type { PublicVoice } from '../queries'
 import { Cassette } from './Cassette'
@@ -136,7 +137,7 @@ export function NowPlaying({
             {voice.featured && <span className={styles.chosen}>برگزیده آبی</span>}
           </p>
         </div>
-        <button type="button" className={`btn btn--round btn--ghost ${styles.share}`} onClick={onShare} aria-label="فرستادن این نوار برای کسی">
+        <Button variant="ghost" round className={styles.share} onClick={onShare} aria-label="فرستادن این نوار برای کسی">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path
               d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"
@@ -147,7 +148,7 @@ export function NowPlaying({
               strokeLinejoin="round"
             />
           </svg>
-        </button>
+        </Button>
       </div>
       {voice.caption && (
         <p className={styles.note}>
@@ -176,14 +177,13 @@ export function NowPlaying({
       </div>
 
       <div className={styles.keys} dir="ltr">
-        <button type="button" className="btn btn--round btn--ghost" style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(-1)} aria-label="نوار قبلی" disabled={count < 2}>
+        <Button variant="ghost" round style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(-1)} aria-label="نوار قبلی" disabled={count < 2}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M11 6v12l-8-6zM20 6v12l-8-6z" fill="currentColor" />
           </svg>
-        </button>
-        <button
-          type="button"
-          className="btn btn--clay btn--round"
+        </Button>
+        <Button
+          variant="clay" round
           style={{ '--btn-size': '68px' } as React.CSSProperties}
           onClick={onToggle}
           aria-label={playing ? 'مکث' : 'پخش'}
@@ -198,12 +198,12 @@ export function NowPlaying({
           ) : (
             <Icon name="play" size={28} />
           )}
-        </button>
-        <button type="button" className="btn btn--round btn--ghost" style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(1)} aria-label="نوار بعدی" disabled={count < 2}>
+        </Button>
+        <Button variant="ghost" round style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(1)} aria-label="نوار بعدی" disabled={count < 2}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M13 6v12l8-6zM4 6v12l8-6z" fill="currentColor" />
           </svg>
-        </button>
+        </Button>
       </div>
       {shared === 'copied' && (
         <p className={styles.copied} role="status">

@@ -29,6 +29,7 @@ import { PhoneCorner } from '@/modules/voices/components/PhoneCorner'
 import { countPublicVoices, getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
+import { Button } from '@/ui/Button'
 import styles from './home.module.css'
 
 export const revalidate = 600
@@ -156,12 +157,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {home.wallText && <p className={styles.wallBody}>{home.wallText}</p>}
             {home.wallArtist && <p className={styles.wallArtist}>{home.wallArtist}</p>}
             {isOn('journal') && (
-            <Link
+            <Button
               href={home.wallLink && typeof home.wallLink === 'object' && home.wallLink.slug ? `/journal/${home.wallLink.slug}` : '/journal/category/artists'}
-              className="btn btn--cream"
+              variant="cream"
             >
               هنرمندان آبی <span className="arrow arrow--fwd" aria-hidden="true" />
-            </Link>
+            </Button>
             )}
           </div>
         </div>
@@ -205,9 +206,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   تازه‌ها از آبی
                 </h2>
               </div>
-              <Link href="/journal" className="btn btn--ghost">
+              <Button href="/journal" variant="ghost">
                 همه نوشته‌ها
-              </Link>
+              </Button>
             </header>
             <div className={styles.journalGrid} data-reveal-kids>
               {journal.map((p, i) => (

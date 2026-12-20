@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { GAMES, avatarSrc, type GameName, type HallGuest } from '@abi/contracts/games'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -71,17 +72,17 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
             <LineDot line={hall.line} /> {until(pass.expiresAt)}
           </p>
         </div>
-        <button type="button" className={`btn btn--ghost btn--round ${styles.meEdit}`} onClick={onRename} aria-label="عوض کردن اسم و نوشیدنی">
+        <Button variant="ghost" round className={styles.meEdit} onClick={onRename} aria-label="عوض کردن اسم و نوشیدنی">
           <Icon name="pen" size={20} stroke={2.2} />
-        </button>
+        </Button>
       </header>
 
       {hall.line === 'replaced' && (
         <div className={styles.notice} role="status">
           <p>این بلیت روی صفحه‌ی دیگری باز شد.</p>
-          <button type="button" className="btn" onClick={() => setDial((d) => d + 1)}>
+          <Button onClick={() => setDial((d) => d + 1)}>
             همین‌جا بازی کن
-          </button>
+          </Button>
         </div>
       )}
 
@@ -153,12 +154,12 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
                 <b>{from?.name ?? 'کسی'}</b> دعوتت کرد به <b>{game?.label}</b>
               </p>
               <div className={styles.inviteKeys}>
-                <button type="button" className="btn" onClick={() => hall.answer(inv.id, true)}>
+                <Button onClick={() => hall.answer(inv.id, true)}>
                   بزن بریم
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={() => hall.answer(inv.id, false)}>
+                </Button>
+                <Button variant="ghost" onClick={() => hall.answer(inv.id, false)}>
                   الان نه
-                </button>
+                </Button>
               </div>
               <Countdown at={inv.at} ms={inv.ms} />
             </div>
@@ -242,9 +243,9 @@ function PickGame({
             <div className={styles.waiting}>
               <p>دعوتت رسید. تا جواب بدهد همین‌جا بمان.</p>
               <Countdown at={waiting.at} ms={waiting.ms} />
-              <button type="button" className="btn btn--ghost" onClick={onCancel}>
+              <Button variant="ghost" onClick={onCancel}>
                 پس بگیر
-              </button>
+              </Button>
             </div>
           ) : (
             <ul className={styles.pick}>

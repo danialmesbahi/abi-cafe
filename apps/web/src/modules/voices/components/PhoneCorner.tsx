@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
+import { Button } from '@/ui/Button'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { lineUp, markHeard, readHeard } from '../tapes'
@@ -288,9 +289,10 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
         <section className={s.call} aria-label="پشت خط">
           {current ? (
             <>
-              <button
-                type="button"
-                className={`btn btn--round ${state === 'talking' ? 'btn--red' : 'btn--cream'} ${s.answer}`}
+              <Button
+                round
+                variant={state === 'talking' ? 'clay' : 'cream'}
+                className={s.answer}
                 onClick={pickUp}
                 aria-label={state === 'talking' ? 'گوشی را بگذار' : state === 'held' ? 'دوباره بردار' : state === 'done' ? 'دوباره بشنو' : 'گوشی را بردار'}
               >
@@ -303,7 +305,7 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
                 ) : (
                   <HandsetIcon />
                 )}
-              </button>
+              </Button>
               <div className={s.who}>
                 <p className={s.cue} role="status">
                   <span className={s.cueDot} aria-hidden="true" />
@@ -329,9 +331,9 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
                 )}
               </div>
               {state === 'done' && order.length > 1 && (
-                <button type="button" className={`btn btn--ghost-light ${s.skip}`} onClick={ringNext}>
+                <Button variant="ghostLight" className={s.skip} onClick={ringNext}>
                   نفر بعدی
-                </button>
+                </Button>
               )}
             </>
           ) : (
@@ -351,10 +353,10 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
             نوبت توست
           </h3>
           <p className={s.turnText}>یک خاطره، یک حس، یا یک سلام به آبی؛ چند ثانیه کافی است.</p>
-          <Link href="/voices/record" className={`btn btn--red ${s.record}`}>
+          <Button href="/voices/record" variant="clay" className={s.record}>
             <span className={s.recDot} aria-hidden="true" />
             حرفت را بزن
-          </Link>
+          </Button>
         </section>
         <div className={s.tear} aria-hidden="true" />
         <Link href="/voices" className={s.shelf}>

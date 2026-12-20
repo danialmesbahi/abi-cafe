@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@/ui/Button'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
 import { faNum, useToast } from '../kit'
@@ -296,12 +297,12 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
         <button type="button" className={styles.detailsBtn} aria-expanded={details} onClick={() => setDetails((d) => !d)}>
           جزئیات
         </button>
-        <button type="button" className={kit.btnGhost} style={{ color: 'var(--cream)' }} disabled={busy} onClick={() => save('draft')}>
+        <Button surface="staff" variant="ghost" style={{ color: 'var(--cream)' }} disabled={busy} onClick={() => save('draft')}>
           نگه دار
-        </button>
-        <button type="button" className={kit.btnCream} disabled={busy || !title.trim()} onClick={() => save('publish')}>
+        </Button>
+        <Button surface="staff" variant="cream" disabled={busy || !title.trim()} onClick={() => save('publish')}>
           {status === 'published' ? 'انتشار تغییرها' : 'انتشار'}
-        </button>
+        </Button>
       </header>
 
       {/* the formatting strip: acts on the line you are writing */}
@@ -450,19 +451,18 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
             </div>
           </div>
           {id !== null && sheet && (
-            <a className={kit.btnGhost} href={`/journal/${sheet.slug}`} target="_blank" rel="noreferrer">
+            <Button external surface="staff" variant="ghost" href={`/journal/${sheet.slug}`} target="_blank" rel="noreferrer">
               دیدن روی سایت
-            </a>
+            </Button>
           )}
           {status === 'published' && (
-            <button type="button" className={kit.btnGhost} disabled={busy} onClick={() => save('unpublish')}>
+            <Button surface="staff" variant="ghost" disabled={busy} onClick={() => save('unpublish')}>
               برداشتن از سایت
-            </button>
+            </Button>
           )}
           {id !== null && (
-            <button
-              type="button"
-              className={kit.btnDanger}
+            <Button
+              surface="staff" variant="danger"
               disabled={busy}
               onClick={() =>
                 sure
@@ -476,7 +476,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
               }
             >
               {sure ? 'بله، برای همیشه دور انداخته شود' : 'دور انداختن'}
-            </button>
+            </Button>
           )}
         </aside>
       </div>

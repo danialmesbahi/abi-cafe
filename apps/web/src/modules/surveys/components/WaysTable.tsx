@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
 import type { PublicQuestion } from '../queries'
 import { FirstAsk } from './FirstAsk'
 import styles from './waysTable.module.css'
@@ -56,9 +57,9 @@ function Survey({ way }: { way: Extract<Way, { key: 'survey' }> }) {
       {way.first ? (
         <FirstAsk surveyId={way.surveyId} slug={way.slug} count={way.count} question={way.first} promptId={promptId} />
       ) : (
-        <Link href={`/surveys/${way.slug}`} className={`btn ${styles.start}`}>
+        <Button href={`/surveys/${way.slug}`} className={styles.start}>
           شروع <span className="arrow arrow--fwd" aria-hidden="true" />
-        </Link>
+        </Button>
       )}
     </section>
   )

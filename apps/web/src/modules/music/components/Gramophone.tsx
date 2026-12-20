@@ -16,6 +16,7 @@ import {
 } from '@/modules/voices/components/player'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import type { RecordVM } from '../queries'
 import { Bars } from './Bars'
 import styles from './gramophone.module.css'
@@ -414,7 +415,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
   )
 }
 
-/** A round key of the site's own (.btn--round): navy-blue, or cream for play / pause. */
+/** The deck's round key (Button): blue, or cream for play / pause. */
 function Key({
   label,
   big,
@@ -429,16 +430,17 @@ function Key({
   children: React.ReactNode
 }) {
   return (
-    <button
-      type="button"
-      className={`btn btn--round ${big ? 'btn--cream' : 'btn--blue'} ${styles.key}`}
+    <Button
+      round
+      variant={big ? 'cream' : 'blue'}
+      className={styles.key}
       data-big={big || undefined}
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
     >
       {children}
-    </button>
+    </Button>
   )
 }
 
@@ -651,19 +653,19 @@ const Crate = memo(function Crate({
         <div className={styles.tools}>
           {overflow && (
             <>
-              <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
+              <Button variant="blue" round className={styles.arrow} aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
                 <Icon name="chevronRight" size={20} stroke={2.4} />
-              </button>
-              <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
+              </Button>
+              <Button variant="blue" round className={styles.arrow} aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
                 <Icon name="chevronLeft" size={20} stroke={2.4} />
-              </button>
+              </Button>
             </>
           )}
           {overflow && (
-            <button type="button" className={`btn btn--blue ${styles.toggle}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+            <Button variant="blue" className={styles.toggle} aria-haspopup="dialog" onClick={() => setOpen(true)}>
               <Icon name="grid" size={20} />
               <span>همه</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>

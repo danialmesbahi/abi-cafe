@@ -18,6 +18,7 @@ import { getMenu } from '@/modules/menu/queries'
 import type { Author, JournalCategory, Tag } from '@/payload-types'
 import { MediaImage } from '@/ui/MediaImage'
 import styles from '@/modules/content/components/article.module.css'
+import { Button } from '@/ui/Button'
 
 export const revalidate = 3600
 
@@ -207,9 +208,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               ))}
             </div>
           )}
-          <Link href="/journal" className={`btn btn--ghost ${styles.allLink}`}>
+          <Button href="/journal" variant="ghost" className={styles.allLink}>
             همه نوشته‌های مجله
-          </Link>
+          </Button>
         </aside>
       )}
 

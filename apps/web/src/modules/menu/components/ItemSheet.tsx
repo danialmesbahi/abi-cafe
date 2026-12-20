@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
@@ -427,12 +428,12 @@ export function ItemSheet({
               <span className={s.moreSub}>{more.sub}</span>
               {/* a mouse also gets two keys; a finger just swipes */}
               <span className={s.railKeys}>
-                <button type="button" className="btn btn--ghost btn--round" aria-label="قبلی‌ها" disabled={rail.atStart} onClick={() => rail.step(-1)}>
+                <Button variant="ghost" round aria-label="قبلی‌ها" disabled={rail.atStart} onClick={() => rail.step(-1)}>
                   <ArrowIcon back />
-                </button>
-                <button type="button" className="btn btn--ghost btn--round" aria-label="بعدی‌ها" disabled={rail.atEnd} onClick={() => rail.step(1)}>
+                </Button>
+                <Button variant="ghost" round aria-label="بعدی‌ها" disabled={rail.atEnd} onClick={() => rail.step(1)}>
                   <ArrowIcon />
-                </button>
+                </Button>
               </span>
             </div>
             <ul className={s.specials} ref={railRef}>
@@ -470,10 +471,10 @@ export function ItemSheet({
                   </b>
                 )}
               </p>
-              <button type="button" className={`btn ${s.go}`} data-key data-waiting={ready ? undefined : ''} onClick={press}>
+              <Button className={s.go} data-key data-waiting={ready ? undefined : ''} onClick={press}>
                 <TrayIcon />
                 به سینی اضافه کن
-              </button>
+              </Button>
             </div>
           )}
         </div>

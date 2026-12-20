@@ -4,6 +4,7 @@
 import type { Room } from '@colyseus/sdk'
 import { useEffect, useState } from 'react'
 import { avatarSrc } from '@abi/contracts/games'
+import { Button } from '@/ui/Button'
 import { MarkO, MarkX } from './glyphs'
 import styles from './dooz.module.css'
 
@@ -127,13 +128,13 @@ export function DoozTable({ room, me, onLeave }: { room: Room; me: string; onLea
 
       <footer className={styles.keys}>
         {s.winner && !them.gone && (
-          <button type="button" className="btn btn--big" onClick={() => room.send('again')} disabled={mine.again}>
+          <Button size="big" onClick={() => room.send('again')} disabled={mine.again}>
             {mine.again ? `منتظر ${them.name}…` : them.again ? `${them.name} یک دست دیگر می‌خواهد` : 'یک دست دیگر'}
-          </button>
+          </Button>
         )}
-        <button type="button" className="btn btn--ghost" onClick={() => void room.leave()}>
+        <Button variant="ghost" onClick={() => void room.leave()}>
           برگشت به جمع
-        </button>
+        </Button>
       </footer>
       {s.draws > 0 && <p className={styles.draws}>{s.draws.toLocaleString('fa-IR')} دست مساوی</p>}
     </div>

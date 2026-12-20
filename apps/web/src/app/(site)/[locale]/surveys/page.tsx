@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
 import { og } from '@/lib/seo'
 import { getOpenSurveys } from '@/modules/surveys/queries'
+import { Button } from '@/ui/Button'
 
 export const revalidate = 300
 
@@ -63,9 +64,9 @@ export default async function SurveysPage() {
         <p className="notice">فعلاً نظرسنجی بازی نداریم. پیام صوتی همیشه باز است.</p>
       )}
 
-      <Link href="/voices/record" className="btn btn--clay btn--big" style={{ justifySelf: 'start' }}>
+      <Button href="/voices/record" variant="clay" size="big" style={{ justifySelf: 'start' }}>
         پیام صوتی روی تلفن قرمز
-      </Link>
+      </Button>
     </div>
   )
 }

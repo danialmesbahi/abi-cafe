@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState } from 'react'
+import { Button } from '@/ui/Button'
 import type { DeskImage } from './menu/data'
 import { uploadPictureAction } from './pictures'
 import kit from './rooms.module.css'
@@ -79,9 +80,9 @@ export function PicturePicker({
         {busy && <span className={styles.busy}>در حال فرستادن…</span>}
       </div>
       <div className={styles.side}>
-        <button type="button" className={kit.btnGhost} onClick={() => input.current?.click()} disabled={busy}>
+        <Button surface="staff" variant="ghost" onClick={() => input.current?.click()} disabled={busy}>
           {image ? 'تصویر دیگر' : 'انتخاب تصویر'}
-        </button>
+        </Button>
         {image && (
           <button type="button" className={styles.remove} onClick={() => onChange(null)} disabled={busy}>
             برداشتن تصویر

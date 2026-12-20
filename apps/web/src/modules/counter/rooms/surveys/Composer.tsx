@@ -8,6 +8,7 @@ import type { PublicQuestion } from '@/modules/surveys/queries'
 import guest from '@/modules/surveys/components/survey.module.css'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import keys from '../../components/counter.module.css'
 import { faNum, useDialog } from '../kit'
 import { Dropdown } from '../menu/Dropdown'
@@ -219,9 +220,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
             {missing ? `${faNum(missing)} جا هنوز کامل نیست` : dirty ? 'تغییرها هنوز ذخیره نشده' : editing ? 'همه چیز ذخیره است' : 'هنوز ساخته نشده'}
           </p>
         </div>
-        <button type="button" className={kit.btn} onClick={save} disabled={busy || (Boolean(editing) && !dirty)}>
+        <Button surface="staff" onClick={save} disabled={busy || (Boolean(editing) && !dirty)}>
           {busy ? 'در حال ذخیره…' : editing ? 'ذخیره' : 'ساختن'}
-        </button>
+        </Button>
       </header>
 
       {error && (
@@ -336,9 +337,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 <p className="kicker">{faNum(w.questions.length)} پرسش، کمتر از یک دقیقه</p>
                 <h4 className={`display ${guest.title}`}>{w.title.trim() || 'عنوان نظرسنجی'}</h4>
                 {w.intro.trim() && <p className={guest.intro}>{w.intro}</p>}
-                <span className="btn btn--clay btn--big" aria-hidden="true">
+                <Button as="span" variant="clay" size="big" aria-hidden="true">
                   شروع
-                </span>
+                </Button>
               </Card>
             </div>
           )}

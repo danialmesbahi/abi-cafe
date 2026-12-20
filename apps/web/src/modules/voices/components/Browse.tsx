@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
@@ -95,9 +96,7 @@ export function Browse({
         <input type="search" value={finding.q} onChange={(e) => setFinding({ ...finding, q: e.target.value })} placeholder="اسم، عنوان، یا یک کلمه…" enterKeyHint="search" />
         {finding.q && (
           <button type="button" className={styles.clear} onClick={() => setFinding({ ...finding, q: '' })} aria-label="پاک کردن جستجو">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-            </svg>
+            <Icon name="close" size={16} stroke={2.4} />
           </button>
         )}
       </label>
@@ -154,9 +153,7 @@ export function Browse({
                   {v.photo && (
                     <button type="button" className={styles.coverKey} onClick={() => onPhoto(v)} aria-label={`دیدن عکس «${titleOf(v)}» در اندازه بزرگ`}>
                       <span className={styles.zoom} aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="12" height="12">
-                          <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+                        <Icon name="expand" size={12} stroke={2.4} />
                       </span>
                     </button>
                   )}
@@ -233,9 +230,7 @@ export function RowFace({
       </span>
       {heard ? (
         <span className={styles.heard} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="14" height="14">
-            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icon name="check" size={14} stroke={3} />
           شنیده‌ای
         </span>
       ) : (

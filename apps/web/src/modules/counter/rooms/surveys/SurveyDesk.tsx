@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { MOOD_LABELS } from '@/modules/voices/constants'
+import { Icon } from '@/ui/Icon'
 import keys from '../../components/counter.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -38,10 +39,7 @@ function metaOf(s: NoteSurvey) {
 
 function Glass() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="6.5" />
-      <path d="m16 16 4.5 4.5" />
-    </svg>
+    <Icon name="search" size={20} stroke={2.2} />
   )
 }
 
@@ -194,9 +192,7 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
   return (
     <article className={styles.dossier} aria-labelledby="survey-title">
       <button type="button" className={styles.back} onClick={onBack}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m9 6 6 6-6 6" />
-        </svg>
+        <Icon name="chevronRight" size={18} stroke={2.4} />
         همه نظرسنجی‌ها
       </button>
 

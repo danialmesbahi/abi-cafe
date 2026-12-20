@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useState, useTransition } from 'react'
+import { Icon } from '@/ui/Icon'
 import { faMoney, faNum } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
@@ -122,9 +123,7 @@ export function ShelvesView({
       <header className={R.jarHead}>
         {!wide && (
           <button type="button" className={R.jarBack} onClick={() => (dirty ? onError('اول ذخیره کن یا «رها کن» را بزن.') : (setPicked(null), setDraft(null)))}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <Icon name="arrowRight" size={18} stroke={2.2} />
             همه قفسه‌ها
           </button>
         )}
@@ -172,19 +171,13 @@ export function ShelvesView({
                 </span>
                 <span className={R.optKeys}>
                   <button type="button" onClick={() => moveOpt(n, -1)} disabled={n === 0} aria-label={`«${o.label || 'گزینه'}» یکی بالاتر`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m6 14 6-6 6 6" />
-                    </svg>
+                    <Icon name="chevronUp" size={18} stroke={2.2} />
                   </button>
                   <button type="button" onClick={() => moveOpt(n, 1)} disabled={n === editing.options.length - 1} aria-label={`«${o.label || 'گزینه'}» یکی پایین‌تر`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m6 10 6 6 6-6" />
-                    </svg>
+                    <Icon name="chevronDown" size={18} stroke={2.2} />
                   </button>
                   <button type="button" onClick={() => edit({ options: editing.options.filter((_, k) => k !== n) })} disabled={editing.options.length <= 2} aria-label={`حذف گزینه «${o.label || faNum(n + 1)}»`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M7 7l10 10M17 7 7 17" />
-                    </svg>
+                    <Icon name="close" size={15} stroke={2.6} />
                   </button>
                 </span>
               </li>

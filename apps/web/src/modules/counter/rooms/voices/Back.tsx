@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { formatDuration } from '@/lib/persian'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '@/modules/voices/constants'
+import { Icon } from '@/ui/Icon'
 import { PenIcon } from '../../components/NameEditor'
 import counter from '../../components/counter.module.css'
 import { faNum, Sheet } from '../kit'
@@ -253,10 +254,7 @@ export function Back({
             <div className={styles.recordKeys}>
               {v.status !== 'pending' && (
                 <button type="button" className={counter.cBtn} onClick={onRequeue}>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M9 14 4 9l5-5" />
-                    <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-                  </svg>
+                  <Icon name="undo" size={16} stroke={2.2} />
                   برگرداندن به صف
                 </button>
               )}

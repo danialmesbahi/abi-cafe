@@ -10,6 +10,7 @@ import { INKS, type Emblem as EmblemKey } from '@/modules/menu/constants'
 import { seasonAutoLabel, seasonPhase } from '@/modules/menu/season'
 import { JALALI_MONTHS, jalaliDayMonth, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { faNum } from '../kit'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
@@ -97,14 +98,10 @@ export function MealsView({
                   {ordering ? (
                     <span className={R.move}>
                       <button type="button" onClick={() => onMove(c.id, -1)} disabled={n === 0} aria-label={`«${c.title}» یکی بالاتر`}>
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="m6 14 6-6 6 6" />
-                        </svg>
+                        <Icon name="chevronUp" size={18} stroke={2.2} />
                       </button>
                       <button type="button" onClick={() => onMove(c.id, 1)} disabled={n === list.length - 1} aria-label={`«${c.title}» یکی پایین‌تر`}>
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="m6 10 6 6 6-6" />
-                        </svg>
+                        <Icon name="chevronDown" size={18} stroke={2.2} />
                       </button>
                     </span>
                   ) : (
@@ -389,9 +386,7 @@ export function FlavorView({
                   <small>{cats.get(picked.category)?.title}</small>
                 </span>
                 <button type="button" className={R.inHandX} onClick={() => setPickedId(null)} aria-label="کنار گذاشتن">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M7 7l10 10M17 7 7 17" />
-                  </svg>
+                  <Icon name="close" size={15} stroke={2.6} />
                 </button>
               </div>
               {placed ? (

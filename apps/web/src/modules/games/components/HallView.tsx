@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GAMES, avatarSrc, type GameName, type HallGuest } from '@abi/contracts/games'
+import { Icon } from '@/ui/Icon'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -70,10 +71,7 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
           </p>
         </div>
         <button type="button" className={`btn btn--ghost btn--round ${styles.meEdit}`} onClick={onRename} aria-label="عوض کردن اسم و نوشیدنی">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 20h4L19 9l-4-4L4 16z" />
-            <path d="M13.5 6.5l4 4" />
-          </svg>
+          <Icon name="pen" size={20} stroke={2.2} />
         </button>
       </header>
 

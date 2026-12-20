@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatDayMonth, formatDuration, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { MOOD_LABELS, MOOD_TAPE, THEME_LABELS } from '../constants'
 import type { PublicVoice } from '../queries'
 import { Cassette } from './Cassette'
@@ -113,9 +114,7 @@ export function NowPlaying({
           <button type="button" className={styles.duo} onClick={onPhoto} aria-label={`دیدن عکس ${nameOf(voice)} در اندازه بزرگ`}>
             <img src={voice.photo.url} alt="" width={voice.photo.width} height={voice.photo.height} draggable={false} decoding="async" />
             <span className={styles.zoom} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14">
-                <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <Icon name="expand" size={14} stroke={2.2} />
             </span>
           </button>
         )}
@@ -197,9 +196,7 @@ export function NowPlaying({
               <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
             </svg>
           ) : (
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-              <path d="M8 5v14l11-7z" fill="currentColor" />
-            </svg>
+            <Icon name="play" size={28} />
           )}
         </button>
         <button type="button" className="btn btn--round btn--ghost" style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(1)} aria-label="نوار بعدی" disabled={count < 2}>

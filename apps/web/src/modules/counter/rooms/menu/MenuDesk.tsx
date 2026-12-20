@@ -18,6 +18,7 @@ import { SeasonPicker } from './SeasonPicker'
 import { SkinPicker } from './SkinPicker'
 import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/menu/skins'
 import type { Ink, Meal } from '@/modules/menu/constants'
+import { Icon } from '@/ui/Icon'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
@@ -485,10 +486,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
         <div className={R.find} ref={findRef}>
           <div className={R.findRow}>
             <label className={R.search}>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="6.5" />
-                <path d="m16 16 4.5 4.5" />
-              </svg>
+              <Icon name="search" size={20} />
               <span className="sr-only">جستجو در همه منو</span>
               <input
                 ref={searchRef}
@@ -508,9 +506,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               />
               {q ? (
                 <button type="button" className={R.clear} onClick={() => (setQ(''), searchRef.current?.focus())} aria-label="پاک کردن جستجو">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M7 7l10 10M17 7 7 17" />
-                  </svg>
+                  <Icon name="close" size={15} stroke={2.6} />
                 </button>
               ) : (
                 <kbd className={R.slash} aria-hidden="true">
@@ -521,9 +517,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             {/* phones: the sections are one key away */}
             <button type="button" className={R.sectionsKey} aria-haspopup="dialog" onClick={() => setSectionsOpen(true)}>
               {viewLabel}
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
+              <Icon name="chevronDown" size={16} stroke={2.4} />
             </button>
           </div>
           <div className={R.meals} role="radiogroup" aria-label="وعده‌ها">
@@ -614,9 +608,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                       </button>
                     )}
                     <button type="button" className={R.wideKey} onClick={() => go(blank(c.id))} aria-label={`آیتم تازه در «${c.title}»`}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
+                      <Icon name="plus" size={16} stroke={2.4} />
                       آیتم
                     </button>
                     <button type="button" onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`} title="ویرایش دسته">
@@ -948,14 +940,10 @@ function Row({
       {arranging ? (
         <span className={R.move}>
           <button type="button" onClick={() => onMove(-1)} disabled={first} aria-label={`«${i.title}» یک خانه بالاتر`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 14 6-6 6 6" />
-            </svg>
+            <Icon name="chevronUp" size={18} stroke={2.2} />
           </button>
           <button type="button" onClick={() => onMove(1)} disabled={last} aria-label={`«${i.title}» یک خانه پایین‌تر`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 10 6 6 6-6" />
-            </svg>
+            <Icon name="chevronDown" size={18} stroke={2.2} />
           </button>
         </span>
       ) : (
@@ -1175,9 +1163,7 @@ function ItemPanel({
     <div className={`${L.panel} ${NIGHT}`} role={wide ? 'region' : 'dialog'} aria-modal={wide ? undefined : true} aria-labelledby={titleId}>
       <header className={L.panelTop}>
         <button type="button" className={L.close} onClick={onClose} aria-label="بستن و برگشت به فهرست">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+          <Icon name="arrowRight" size={20} stroke={2.2} />
           <span className={L.closeWord}>فهرست</span>
         </button>
         <span className={L.panelThumb} style={{ '--ink': INK_HEX[category?.ink ?? 'clay'] } as React.CSSProperties}>
@@ -1201,14 +1187,10 @@ function ItemPanel({
           <span className={L.walk}>
             {place && <small>{place}</small>}
             <button type="button" onClick={onPrev} disabled={!onPrev} aria-label="آیتم قبلی">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m9 6 6 6-6 6" />
-              </svg>
+              <Icon name="chevronRight" size={18} stroke={2.2} />
             </button>
             <button type="button" onClick={onNext} disabled={!onNext} aria-label="آیتم بعدی">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m15 6-6 6 6 6" />
-              </svg>
+              <Icon name="chevronLeft" size={18} stroke={2.2} />
             </button>
           </span>
         )}
@@ -1393,9 +1375,7 @@ function ItemPanel({
           {nextSection && (
             <button type="button" className={L.nextPart} onClick={() => goTo(nextSection.id)}>
               بخش بعدی: {nextSection.label}
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M19 12H5M11 6l-6 6 6 6" />
-              </svg>
+              <Icon name="arrowLeft" size={18} stroke={2.2} />
             </button>
           )}
 
@@ -1537,9 +1517,7 @@ function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
   return (
     <button type="button" role="checkbox" aria-checked={on} className={L.check} onClick={() => onChange(!on)}>
       <span className={L.checkBox} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-          <path d="m5 12 5 5 9-10" />
-        </svg>
+        <Icon name="check" size={18} stroke={3} />
       </span>
       <span className={L.checkText}>
         {label}

@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { useDialog } from '../rooms/kit'
 import styles from './people.module.css'
 
@@ -264,9 +265,7 @@ export function PhotoZoom({
           <div className={styles.zoomTop}>
             <p className={styles.zoomName}>{name}</p>
             <button type="button" className={styles.zoomKey} onClick={onClose} aria-label="بستن عکس" autoFocus>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <Icon name="close" size={20} stroke={2.2} />
             </button>
           </div>
 

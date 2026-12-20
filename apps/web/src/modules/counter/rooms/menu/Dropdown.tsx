@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { faNum } from '../kit'
 import R from './room.module.css'
 
@@ -161,9 +162,7 @@ export function Dropdown({
             }}
           >
             <span className={R.pickTick} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m5 12 5 5 9-10" />
-              </svg>
+              <Icon name="check" size={16} stroke={3} />
             </span>
             <span className={R.pickName}>{o.label}</span>
             {o.count !== undefined && <i>{faNum(o.count)}</i>}
@@ -191,9 +190,7 @@ export function Dropdown({
           {prefix && `${prefix}: `}
           <em>{chosen ? chosen.label : (all ?? '')}</em>
         </span>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <Icon name="chevronDown" size={16} stroke={2.4} />
       </button>
       {open && place && createPortal(menu, place.host)}
     </div>

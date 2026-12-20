@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { PASS_BATCH_MAX, avatarSrc } from '@abi/contracts/games'
 import { toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { Sheet, faNum, useDialog, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Ticket } from './data'
@@ -321,18 +322,14 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
         </div>
         <div className={styles.showKeys}>
           <button type="button" className={`btn btn--cream btn--round ${styles.showArrow}`} onClick={() => go(-1)} disabled={list.length < 2} aria-label="بلیت قبلی">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
+            <Icon name="chevronRight" size={22} stroke={2.6} />
           </button>
           <button type="button" className="btn btn--ghost-light" onClick={onPrint}>
             <PrintGlyph />
             چاپ این میز
           </button>
           <button type="button" className={`btn btn--cream btn--round ${styles.showArrow}`} onClick={() => go(1)} disabled={list.length < 2} aria-label="بلیت بعدی">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M15 6l-6 6 6 6" />
-            </svg>
+            <Icon name="chevronLeft" size={22} stroke={2.6} />
           </button>
         </div>
       </div>
@@ -371,10 +368,7 @@ function PrintStrip({ batch, onDone }: { batch?: Batch; onDone: () => void }) {
 
 function TicketGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" />
-      <path d="M14.5 8v1.6M14.5 11.2v1.6M14.5 14.4V16" />
-    </svg>
+    <Icon name="ticket" size={22} />
   )
 }
 function QrGlyph() {
@@ -389,10 +383,7 @@ function QrGlyph() {
 }
 function PrintGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
-      <path d="M7 14h10v6H7z" />
-    </svg>
+    <Icon name="print" size={20} />
   )
 }
 function SwapGlyph() {

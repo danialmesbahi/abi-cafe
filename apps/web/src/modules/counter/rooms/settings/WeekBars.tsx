@@ -2,6 +2,7 @@
 
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { faShort, shiftEnd, toClock, toMin } from './hours'
 import { DAY_FA, WEEK, type Day, type Shift } from './week'
 import styles from './signboard.module.css'
@@ -183,9 +184,7 @@ function DayEditor({ day, shifts, onChange, onAll, onClose }: { day: Day; shifts
           </label>
           {shifts.length > 1 && (
             <button type="button" className={styles.tileSm} onClick={() => onChange(shifts.filter((_, j) => j !== k))} aria-label={`برداشتن ${k ? 'نوبت دوم' : 'نوبت اول'}`}>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <Icon name="close" size={16} stroke={2.2} />
             </button>
           )}
         </div>

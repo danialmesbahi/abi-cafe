@@ -7,6 +7,7 @@ import { normalizeFa } from '@/lib/persian'
 import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import type { HomeSection } from '@/modules/site/sections'
+import { Icon } from '@/ui/Icon'
 import keys from '../../components/counter.module.css'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -246,9 +247,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
                 <span className={styles.label}>پیوند به مجله (اختیاری)</span>
                 <button type="button" className={styles.linkPick} data-empty={!w.wallLink || undefined} onClick={() => setPicking({ kind: 'wallLink' })} aria-label={w.wallLink ? `پیوند دیوار: ${post(w.wallLink)?.title ?? 'نوشته'}. بزن تا عوض شود` : 'پیوند دیوار به یک نوشته‌ی مجله'}>
                   <span>{w.wallLink ? (post(w.wallLink)?.title ?? 'نوشته') : 'یک نوشته را انتخاب کن'}</span>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M15 6l-6 6 6 6" />
-                  </svg>
+                  <Icon name="chevronLeft" size={16} stroke={2.4} />
                 </button>
               </div>
             </div>

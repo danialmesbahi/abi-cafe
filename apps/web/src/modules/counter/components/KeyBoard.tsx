@@ -4,6 +4,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
+import { Icon } from '@/ui/Icon'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -136,9 +137,7 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
         <li>
           <button type="button" className={`${styles.member} ${styles.memberNew}`} onClick={() => setCreating(true)} aria-haspopup="dialog" aria-label="حساب تازه برای یک نفر جدید">
             <span className={styles.memberPlus} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
+              <Icon name="plus" size={24} stroke={2.2} />
             </span>
             <span className={styles.memberWho}>
               <span className={styles.memberName}>نفر تازه</span>
@@ -296,9 +295,7 @@ function PersonSheet({
               دسترسی‌های {p.name}
             </h2>
             <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={onClose} aria-label="بستن">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <Icon name="close" size={20} stroke={2.4} />
             </button>
           </div>
 
@@ -456,9 +453,7 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
             {done ? 'حساب آماده است' : 'نفر تازه'}
           </h2>
           <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={close} aria-label="بستن">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <Icon name="close" size={20} stroke={2.4} />
           </button>
         </div>
 

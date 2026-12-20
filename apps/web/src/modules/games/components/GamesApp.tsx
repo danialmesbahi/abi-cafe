@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { AVATARS, NAME_MAX, avatarSrc, normalizePassCode, type AvatarSlug } from '@abi/contracts/games'
 import { toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { HallView } from './HallView'
 import styles from './games.module.css'
 
@@ -116,10 +117,7 @@ function Door({ join, over, onIn }: { join?: boolean; over?: boolean; onIn: (p: 
         >
           <label className={styles.field} data-bad={error ? '' : undefined}>
             <span className="sr-only">کد بلیت</span>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z" />
-              <path d="M14.5 8v1.6M14.5 11.2v1.6M14.5 14.4V16" />
-            </svg>
+            <Icon name="ticket" size={22} />
             <input
               value={code}
               onChange={(e) => (setCode(e.target.value), setError(null))}

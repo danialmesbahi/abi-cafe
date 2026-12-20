@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { formatDuration, searchKey } from '@/lib/persian'
 import { ON_GRAMOPHONE } from '@/modules/music/crate'
 import { readFile, readTags, type FileTags } from '@/modules/music/tags'
+import { Icon } from '@/ui/Icon'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -307,7 +308,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
             <button type="button" className={styles.thumb} onClick={() => deck.toggle(r)} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} «${r.title}»`}>
               <Cover rec={r} />
               <span className={styles.thumbKey} aria-hidden="true">
-                {playing ? <PauseIcon /> : <PlayIcon />}
+                <Icon name={playing ? 'pause' : 'play'} size={18} />
               </span>
             </button>
             <button type="button" className={styles.rowMain} onClick={() => openRecord(r.id)}>
@@ -346,7 +347,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
                 دوباره
               </button>
               <button type="button" onClick={() => setIncoming((all) => all.filter((y) => y.key !== x.key))} aria-label={`کنار گذاشتن «${x.title}»`}>
-                <XIcon />
+                <Icon name="close" size={18} stroke={2.2} />
               </button>
             </span>
           )}
@@ -377,11 +378,11 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
       <div className={styles.side} data-settle-off>
         <div className={styles.find}>
           <label className={styles.search}>
-            <SearchIcon />
+            <Icon name="search" size={18} stroke={2.2} />
             <input ref={field} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی آهنگ یا هنرمند" aria-label="جستجوی آهنگ یا هنرمند" enterKeyHint="search" />
             {q ? (
               <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <XIcon />
+                <Icon name="close" size={18} stroke={2.2} />
               </button>
             ) : (
               <kbd className={styles.slash}>/</kbd>
@@ -405,7 +406,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
             <small>نام، هنرمند، مدت و جلد از خود فایل خوانده می‌شود. mp3، m4a، ogg یا wav تا ۱۴ مگابایت.</small>
           </p>
           <button type="button" className={kit.btnCream} onClick={() => fileInput.current?.click()}>
-            <PlusIcon /> افزودن آهنگ
+            <Icon name="plus" size={18} stroke={2.6} /> افزودن آهنگ
           </button>
         </div>
         <input
@@ -470,7 +471,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
 
       {!open && (
         <button type="button" className={styles.fab} onClick={() => fileInput.current?.click()} aria-label="افزودن آهنگ">
-          <PlusIcon /> <span className={styles.fabWord}>افزودن</span> آهنگ
+          <Icon name="plus" size={18} stroke={2.6} /> <span className={styles.fabWord}>افزودن</span> آهنگ
         </button>
       )}
       {toast.view}
@@ -504,7 +505,7 @@ function Deck({ deck, rec, live }: { deck: ReturnType<typeof useDeck>; rec: Crat
         <small>{rec.artist || 'هنرمند نوشته نشده'}</small>
       </span>
       <button type="button" className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-label={deck.playing ? 'توقف' : 'پخش'}>
-        {deck.playing ? <PauseIcon /> : <PlayIcon />}
+        <Icon name={deck.playing ? 'pause' : 'play'} size={18} />
       </button>
       <input
         className={styles.seek}
@@ -605,9 +606,7 @@ function TrackPage({
       <article className={styles.panel} aria-label={`صفحه «${rec.title}»`}>
         <div className={styles.panelTop}>
           <button type="button" className={styles.back} onClick={close}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
+            <Icon name="chevronRight" size={18} stroke={2.4} />
             همه صفحه‌ها
           </button>
           <span className={styles.panelName}>
@@ -618,7 +617,7 @@ function TrackPage({
             </small>
           </span>
           <button type="button" className={styles.deckKey} onClick={() => deck.toggle(rec)} aria-pressed={playing} aria-label={playing ? 'توقف' : `پخش «${rec.title}»`}>
-            {playing ? <PauseIcon /> : <PlayIcon />}
+            <Icon name={playing ? 'pause' : 'play'} size={18} />
           </button>
         </div>
 
@@ -828,34 +827,6 @@ function Cover({ rec }: { rec: CrateRecord }) {
   return <span className={styles.blank} style={{ '--tone': toneOf(rec.tone).hex } as React.CSSProperties} />
 }
 
-const svg = { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
-const PlayIcon = () => (
-  <svg {...svg} fill="currentColor" stroke="none">
-    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-  </svg>
-)
-const PauseIcon = () => (
-  <svg {...svg} fill="currentColor" stroke="none">
-    <rect x="6" y="5" width="4" height="14" rx="1.2" />
-    <rect x="14" y="5" width="4" height="14" rx="1.2" />
-  </svg>
-)
-const PlusIcon = () => (
-  <svg {...svg} strokeWidth={2.6}>
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-)
-const XIcon = () => (
-  <svg {...svg}>
-    <path d="M6 6l12 12M18 6 6 18" />
-  </svg>
-)
-const SearchIcon = () => (
-  <svg {...svg}>
-    <circle cx="11" cy="11" r="6.5" />
-    <path d="m20 20-4.2-4.2" />
-  </svg>
-)
 const Dots = () => (
   <svg viewBox="0 0 12 20" width="12" height="20" fill="currentColor" aria-hidden="true">
     {[3, 10, 17].map((y) => [3, 9].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.7" />))}

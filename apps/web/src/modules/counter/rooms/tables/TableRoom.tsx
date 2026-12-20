@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { TABLE_NAME_MAX, type TableState } from '@/modules/tables/limits'
+import { Icon } from '@/ui/Icon'
 import keys from '../../components/counter.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -109,7 +110,7 @@ export function TableRoom({ board }: { board: TablesBoard }) {
       <div className={`${kit.night} ${styles.room}`} data-reading={reading || undefined}>
         <aside className={styles.side} aria-label="فهرست میزها">
           <form className={styles.maker} onSubmit={create}>
-            <TableGlyph />
+            <Icon name="qr" size={20} />
             <input
               ref={nameRef}
               value={name}
@@ -121,7 +122,7 @@ export function TableRoom({ board }: { board: TablesBoard }) {
               enterKeyHint="done"
             />
             <button type="submit" className={styles.make} disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
-              <PlusGlyph />
+              <Icon name="plus" size={20} stroke={2.4} />
             </button>
           </form>
 
@@ -164,7 +165,7 @@ export function TableRoom({ board }: { board: TablesBoard }) {
             )}
             {live.length > 0 && filter !== 'blocked' && (
               <button type="button" className={`${keys.cBtn} ${styles.printAll}`} onClick={() => print(live.map((x) => x.id))}>
-                <PrintGlyph />
+                <Icon name="print" size={20} />
                 چاپ همه کارت‌ها ({faNum(live.length)})
               </button>
             )}
@@ -269,9 +270,7 @@ function Dossier({
   return (
     <article className={styles.dossier} aria-labelledby="table-title">
       <button type="button" className={styles.back} onClick={onBack}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="m9 6 6 6-6 6" />
-        </svg>
+        <Icon name="chevronRight" size={18} stroke={2.4} />
         همه میزها
       </button>
 
@@ -287,7 +286,7 @@ function Dossier({
           </div>
           {!blocked && (
             <button type="button" className={kit.btn} onClick={onPrint}>
-              <PrintGlyph />
+              <Icon name="print" size={20} />
               چاپ کارت
             </button>
           )}
@@ -325,11 +324,11 @@ function Dossier({
 
             <div className={styles.keys}>
               <button type="button" className={keys.cBtn} onClick={() => navigator.clipboard?.writeText(t.url).then(() => onSaid('نشانی کپی شد.'), () => onFail('کپی نشد؛ نشانی را از روی کارت بخوان.'))}>
-                <CopyGlyph />
+                <Icon name="copy" size={20} />
                 کپی نشانی
               </button>
               <button type="button" className={keys.cBtn} aria-expanded={renaming} onClick={() => (setRenaming((v) => !v), setName(t.name))}>
-                <PenGlyph />
+                <Icon name="pen" size={20} />
                 تغییر نام
               </button>
             </div>
@@ -426,45 +425,3 @@ function PrintCards({ tables, site, onDone }: { tables: Table[]; site: string; o
   )
 }
 
-const icon = { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
-function PrintGlyph() {
-  return (
-    <svg {...icon}>
-      <path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2" />
-      <path d="M7 14h10v6H7z" />
-    </svg>
-  )
-}
-function PlusGlyph() {
-  return (
-    <svg {...icon} strokeWidth={2.4}>
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  )
-}
-function TableGlyph() {
-  return (
-    <svg {...icon}>
-      <rect x="4.5" y="4.5" width="5.5" height="5.5" rx="1" />
-      <rect x="14" y="4.5" width="5.5" height="5.5" rx="1" />
-      <rect x="4.5" y="14" width="5.5" height="5.5" rx="1" />
-      <path d="M14 14h2.2v2.2M19.5 14v.01M17.3 17.3h2.2v2.2M14 19.5h2.2" />
-    </svg>
-  )
-}
-function CopyGlyph() {
-  return (
-    <svg {...icon}>
-      <rect x="8" y="8" width="12" height="12" rx="2" />
-      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-    </svg>
-  )
-}
-function PenGlyph() {
-  return (
-    <svg {...icon}>
-      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
-      <path d="m13.5 6.5 4 4" />
-    </svg>
-  )
-}

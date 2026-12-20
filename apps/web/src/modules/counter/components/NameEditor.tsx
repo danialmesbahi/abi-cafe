@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
+import { Icon } from '@/ui/Icon'
 import { setNameAction } from '../actions'
 import { useToast } from '../rooms/kit'
 import styles from './counter.module.css'
@@ -77,9 +78,7 @@ export function NameEditor({ name }: { name: string }) {
               disabled={busy}
             />
             <button type="button" className={styles.nightEye} onClick={() => setEditing(false)} disabled={busy} aria-label="بی‌خیال">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-              </svg>
+              <Icon name="close" size={13.5} stroke={2.9} />
             </button>
             <button type="submit" className={styles.nameOk} disabled={busy} aria-label="ثبت نام">
               {busy ? (
@@ -100,9 +99,6 @@ export function NameEditor({ name }: { name: string }) {
 
 export function PenIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 20h4L19 9l-4-4L4 16z" />
-      <path d="M13.5 6.5l4 4" />
-    </svg>
+    <Icon name="pen" size={16} />
   )
 }

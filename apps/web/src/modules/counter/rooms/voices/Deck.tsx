@@ -5,6 +5,7 @@ import { formatDuration } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS, THEME_LABELS } from '@/modules/voices/constants'
+import { Icon } from '@/ui/Icon'
 import { faNum, useDialog } from '../kit'
 import kit from '../rooms.module.css'
 import type { VoiceAudio } from './audio'
@@ -205,19 +206,13 @@ export function Deck({
             </h2>
             <div className={deck.steps}>
               <button type="button" className={deck.step} onClick={() => goTo(prev)} disabled={!prev} aria-label="صدای قبلی">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
+                <Icon name="chevronRight" size={20} stroke={2.2} />
               </button>
               <button type="button" className={deck.step} onClick={() => goTo(next)} disabled={!next} aria-label="صدای بعدی">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m15 6-6 6 6 6" />
-                </svg>
+                <Icon name="chevronLeft" size={20} stroke={2.2} />
               </button>
               <button type="button" className={deck.step} onClick={onClose} aria-label="بستن">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
+                <Icon name="close" size={18} stroke={2.2} />
               </button>
             </div>
           </div>
@@ -295,9 +290,7 @@ export function Deck({
                             <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
                           </svg>
                         ) : (
-                          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                            <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                          </svg>
+                          <Icon name="play" size={22} />
                         )}
                       </button>
                       <div
@@ -330,14 +323,9 @@ export function Deck({
                       <p className={`${styles.consent}`} data-ok={v.consent || undefined}>
                         <span className={styles.consentMark} aria-hidden="true">
                           {v.consent ? (
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="m5 12.5 4.5 4.5L19 7.5" />
-                            </svg>
+                            <Icon name="check" size={13} stroke={2.8} />
                           ) : (
-                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="5" y="11" width="14" height="9" rx="2" />
-                              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                            </svg>
+                            <Icon name="lock" size={13} stroke={2.4} />
                           )}
                         </span>
                         {v.consent ? 'فرستنده اجازه انتشار داده' : 'فقط برای کافه؛ روی دیوار نمی‌رود'}
@@ -376,10 +364,7 @@ export function Deck({
                       <KeyIcon s={k.status} />
                       {k.needsConsent && !v.consent && (
                         <span className={deck.keyLock}>
-                          <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="5" y="11" width="14" height="9" rx="2" />
-                            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                          </svg>
+                          <Icon name="lock" size={11} stroke={3} />
                         </span>
                       )}
                     </span>
@@ -388,10 +373,7 @@ export function Deck({
                 ))}
                 <button type="button" className={deck.key} data-s="undo" disabled={!canUndo} onClick={onUndo}>
                   <span className={deck.keyFace} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M9 14 4 9l5-5" />
-                      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
-                    </svg>
+                    <Icon name="undo" size={20} stroke={2.2} />
                   </span>
                   برگردان
                 </button>
@@ -429,29 +411,6 @@ export function Deck({
 }
 
 function KeyIcon({ s }: { s: VoiceStatus }) {
-  const p = { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
-  if (s === 'approved')
-    return (
-      <svg {...p}>
-        <path d="m5 12.5 4.5 4.5L19 7.5" />
-      </svg>
-    )
-  if (s === 'featured')
-    return (
-      <svg {...p}>
-        <path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" />
-      </svg>
-    )
-  if (s === 'hidden')
-    return (
-      <svg {...p}>
-        <rect x="5" y="11" width="14" height="9" rx="2" />
-        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-      </svg>
-    )
-  return (
-    <svg {...p}>
-      <path d="M6 6l12 12M18 6 6 18" />
-    </svg>
-  )
+  const name = s === 'approved' ? 'check' : s === 'featured' ? 'star' : s === 'hidden' ? 'lock' : 'close'
+  return <Icon name={name} size={22} stroke={2.2} />
 }

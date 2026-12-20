@@ -6,6 +6,7 @@ import { tehranDate } from '@/lib/tehran'
 import { Question } from '@/modules/surveys/components/SurveyRunner'
 import type { PublicQuestion } from '@/modules/surveys/queries'
 import guest from '@/modules/surveys/components/survey.module.css'
+import { Icon } from '@/ui/Icon'
 import keys from '../../components/counter.module.css'
 import { faNum, useDialog } from '../kit'
 import { Dropdown } from '../menu/Dropdown'
@@ -211,9 +212,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
     <dialog ref={dialog.ref} className={`${kit.night} ${styles.composer}`} onCancel={dialog.onCancel} onClick={dialog.onClick} aria-labelledby={titleId} data-in-pane={inPane || undefined}>
       <header className={styles.bar}>
         <button type="button" className={styles.close} onClick={requestClose} aria-label="بستن">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
+          <Icon name="close" size={18} stroke={2.2} />
         </button>
         <div className={styles.barText}>
           <h2 id={titleId}>{editing ? editing.title || 'نظرسنجی' : 'نظرسنجی تازه'}</h2>
@@ -318,9 +317,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
         {/* ─────────── the part in hand */}
         <section className={styles.pane} aria-label="ویرایش">
           <button type="button" className={styles.back} onClick={() => setInPane(false)}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m9 6 6 6-6 6" />
-            </svg>
+            <Icon name="chevronRight" size={18} stroke={2.4} />
             همه بخش‌ها
           </button>
 

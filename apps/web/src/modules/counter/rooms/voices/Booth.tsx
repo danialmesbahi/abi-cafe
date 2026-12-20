@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { formatDuration } from '@/lib/persian'
 import { Cassette } from '@/modules/voices/components/Cassette'
 import { MOOD_LABELS } from '@/modules/voices/constants'
+import { Icon } from '@/ui/Icon'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
@@ -172,10 +173,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
       <div className={styles.side}>
         <div className={styles.finder}>
           <label className={styles.search}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
+            <Icon name="search" size={20} />
             <input
               ref={field}
               type="search"
@@ -190,9 +188,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
             />
             {query && (
               <button type="button" className={styles.clear} onClick={() => (setQuery(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
+                <Icon name="close" size={18} stroke={2.2} />
               </button>
             )}
           </label>
@@ -218,9 +214,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
         {/* what waits is listened to as a deck, in the list's order */}
         {shelf === 'waiting' && !query.trim() && listed.length > 0 && (
           <button type="button" className={`${kit.btnCream} ${styles.start}`} onClick={() => openDeck(listed[0]!, true)}>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-            </svg>
+            <Icon name="play" size={20} />
             گوش دادن به صف
             <span className={styles.startCount}>{faNum(listed.length)} نوار</span>
           </button>
@@ -327,9 +321,7 @@ function TapeCard({ v, playing, progress, showStatus, showDay, onPlay, onOpen }:
               <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
             </svg>
           ) : (
-            <svg viewBox="0 0 24 24" width="16" height="16">
-              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-            </svg>
+            <Icon name="play" size={16} />
           )}
           </span>
         </button>

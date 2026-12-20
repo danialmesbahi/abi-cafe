@@ -11,6 +11,7 @@ import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { whenFa } from '@/modules/team/when'
 import { moveDay, validDay } from '@/modules/shifts/time'
+import { Icon } from '@/ui/Icon'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
@@ -20,7 +21,6 @@ import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './
 import { Leaderboard } from './Leaderboard'
 import { TaskComposer, type SavedTask } from './TaskComposer'
 import { TaskDatePicker } from './TaskDatePicker'
-import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import {
   boardStatusOf, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
   noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, uniqueRoles,
@@ -320,7 +320,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
         data-urgent={(isUrgent(n) && status === 'open') || undefined}>
         <div className={styles.cardTop}>
           <span className={styles.cardIcon} aria-hidden="true">
-            {n.kind === 'note' ? <NoteIcon /> : isRace ? <VolunteerTaskIcon /> : <TaskIcon />}
+            <Icon name={n.kind === 'note' ? 'note' : isRace ? 'people' : 'task'} size={20} />
           </span>
           <div className={styles.cardText}>
             <p className={styles.cardLine}>{n.text}</p>

@@ -8,6 +8,7 @@ import { toFaDigits } from '@/lib/persian'
 import { VoiceRecorder } from '@/modules/voices/components/VoiceRecorder'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { fetchToken } from '@/modules/voices/components/audio'
+import { Icon } from '@/ui/Icon'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -334,9 +335,7 @@ function Final({ title, body }: { title: string; body: string }) {
   return (
     <div className={styles.final} data-stage="final" role="status">
       <span className={styles.tick} aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
+        <Icon name="check" stroke={2.4} />
       </span>
       <h1 className={`display ${styles.title}`}>{title}</h1>
       <p className={styles.lede}>{body}</p>

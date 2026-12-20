@@ -14,8 +14,9 @@ import {
   usePlayer,
   type Playable,
 } from '@/modules/voices/components/player'
+import { Icon } from '@/ui/Icon'
 import type { RecordVM } from '../queries'
-import { Bars, ChevronEnd, ChevronStart, CloseIcon, GridIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons'
+import { Bars } from './Bars'
 import styles from './gramophone.module.css'
 
 /*
@@ -389,13 +390,13 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
             </span>
             <div className={styles.transport}>
               <Key label="صفحه قبلی" onClick={prev} disabled={n < 2}>
-                <PrevIcon size={22} />
+                <Icon name="prev" size={22} />
               </Key>
               <Key label={playing ? 'توقف' : 'پخش'} onClick={play} big>
-                {loading || cue ? <span className={styles.loader} aria-hidden="true" /> : playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
+                {loading || cue ? <span className={styles.loader} aria-hidden="true" /> : playing ? <Icon name="pause" size={28} /> : <Icon name="play" size={28} />}
               </Key>
               <Key label="صفحه بعدی" onClick={next} disabled={n < 2}>
-                <NextIcon size={22} />
+                <Icon name="next" size={22} />
               </Key>
             </div>
           </div>
@@ -650,16 +651,16 @@ const Crate = memo(function Crate({
           {overflow && (
             <>
               <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های قبلی" disabled={before === 0} onClick={() => flip(-1)}>
-                <ChevronStart size={20} />
+                <Icon name="chevronRight" size={20} stroke={2.4} />
               </button>
               <button type="button" className={`btn btn--blue btn--round ${styles.arrow}`} aria-label="صفحه‌های بعدی" disabled={after === 0} onClick={() => flip(1)}>
-                <ChevronEnd size={20} />
+                <Icon name="chevronLeft" size={20} stroke={2.4} />
               </button>
             </>
           )}
           {overflow && (
             <button type="button" className={`btn btn--blue ${styles.toggle}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-              <GridIcon />
+              <Icon name="grid" size={20} />
               <span>همه</span>
             </button>
           )}
@@ -734,7 +735,7 @@ const Crate = memo(function Crate({
               همه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
             </h3>
             <button type="button" className={`btn btn--blue btn--round ${styles.sheetClose}`} aria-label="بستن جعبه" onClick={() => setOpen(false)}>
-              <CloseIcon size={20} />
+              <Icon name="close" size={18.5} stroke={2.6} />
             </button>
           </header>
           <ul className={styles.shelves} aria-label="قفسه صفحه‌ها">

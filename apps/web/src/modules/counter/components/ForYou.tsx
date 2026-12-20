@@ -9,9 +9,9 @@ import type { ForMeItem } from '@/modules/team/notes'
 import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { whenFa } from '@/modules/team/when'
+import { Icon } from '@/ui/Icon'
 import { faNum, useToast } from '../rooms/kit'
 import { markNoteAction } from '../rooms/tasks/actions'
-import { TaskIcon, VolunteerTaskIcon } from '../rooms/tasks/TaskIcons'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
   raceStateOf, retireConfirmedMarks, withConfirmedMarks, type ConfirmedMark, type RaceState,
@@ -65,16 +65,14 @@ function Mark({ kind, raceState, done }: { kind: ForMeItem['kind']; raceState?: 
   if (raceState) {
     return (
       <span className={styles.raceMark} data-state={raceState} aria-hidden="true">
-        {raceState === 'open' ? <VolunteerTaskIcon /> : <TaskIcon />}
+        <Icon name={raceState === 'open' ? 'people' : 'task'} size={20} />
       </span>
     )
   }
   if (kind === 'task') return <span className={styles.tick} data-on={done || undefined} aria-hidden="true" />
   return (
     <span className={styles.noteMark} data-on={done || undefined} aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 4h9l3 3v13H6zM10 11h5m-5 4h5" />
-      </svg>
+      <Icon name="note" size={18} />
     </span>
   )
 }
@@ -274,9 +272,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
             onClick={() => setActivityOpen(!activityOpen)}
           >
             فعالیت امروز <span className={styles.count}>{faNum(activity.length)}</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            <Icon name="chevronDown" size={16} />
           </button>
           {activityOpen && <ul id="for-you-activity" className={styles.list}>{activity.map((item) => row(item, true))}</ul>}
         </div>
@@ -314,9 +310,7 @@ function TaskGroup({ id, title, count, indicator, limit, noun, children }: {
           onClick={() => setAll(!all)}
         >
           {all ? 'جمع کردن فهرست' : `دیدن ${faNum(hidden)} ${noun} دیگر`}
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          <Icon name="chevronDown" size={16} />
         </button>
       )}
     </section>

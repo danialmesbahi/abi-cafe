@@ -7,6 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { toFaDigits } from '@/lib/persian'
 import type { KeyName } from '@/modules/identity/keys'
 import { Pending } from '@/ui/Pending'
+import { Icon } from '@/ui/Icon'
 import { RING_ORDER, type Room } from '../roomList'
 import { useBadges } from './FrameGate'
 import { KeyChip } from './KeyArt'
@@ -208,9 +209,7 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
             </span>
             {me.title && <small>{me.title}</small>}
           </span>
-          <svg className={styles.meGo} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M14 7l-5 5 5 5" />
-          </svg>
+          <Icon name="chevronLeft" size={13.5} stroke={2.6} className={styles.meGo} />
           <Pending />
         </Link>
       </nav>
@@ -328,9 +327,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
           <div className={styles.ringSheetTop}>
             <h2 className={styles.ringSheetTitle}>بخش‌ها</h2>
             <button type="button" className={styles.ringClose} onClick={shut} aria-label="بستن">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <Icon name="close" size={18} stroke={2.4} />
             </button>
           </div>
           {[{ ring: '', label: '' }, ...RING_ORDER].map(({ ring, label }) => {

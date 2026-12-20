@@ -14,6 +14,7 @@ import { InstallApp } from '@/ui/InstallApp'
 import { Pending } from '@/ui/Pending'
 import { onHover } from '@/modules/counter/components/now'
 import { LocationPermission } from '@/modules/counter/rooms/shifts/LocationPermission'
+import { Icon } from '@/ui/Icon'
 
 export const metadata: Metadata = { title: 'خانه' }
 export const dynamic = 'force-dynamic'
@@ -121,9 +122,7 @@ export default async function TodayPage() {
                 {d.urgent ? (
                   <span className={styles.flag}>منتظر تو</span>
                 ) : (
-                  <svg className={styles.go} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M14 7l-5 5 5 5" />
-                  </svg>
+                  <Icon name="chevronLeft" size={15} stroke={2.6} className={styles.go} />
                 )}
               </span>
               <span className={styles.doorName}>{d.title}</span>

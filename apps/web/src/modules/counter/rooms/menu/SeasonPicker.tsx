@@ -6,6 +6,7 @@ import { tehranDate } from '@/lib/tehran'
 import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
+import { Icon } from '@/ui/Icon'
 import kit from '../rooms.module.css'
 import styles from './menudesk.module.css'
 import L from './ledger.module.css'
@@ -54,9 +55,7 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
     <div className={styles.pane}>
       <button type="button" role="checkbox" aria-checked={d.seasonal} className={L.check} onClick={() => onChange({ seasonal: !d.seasonal })}>
         <span className={L.checkBox} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m5 12 5 5 9-10" />
-          </svg>
+          <Icon name="check" size={18} stroke={3} />
         </span>
         <span className={L.checkText}>
           آیتم فصلی

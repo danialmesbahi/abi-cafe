@@ -8,6 +8,7 @@ import { NOTE_TEXT_MAX, TASK_POINTS_MAX } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
+import { Icon } from '@/ui/Icon'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { faNum, Sheet } from '../kit'
@@ -16,7 +17,6 @@ import kit from '../rooms.module.css'
 import { createNoteAction, getTaskScheduleAction, updateNoteAction } from './actions'
 import { createPeerNoteAction, getPeerScheduleAction } from './peerActions'
 import { moveRadio } from './radio'
-import { NoteIcon, TaskIcon, VolunteerTaskIcon } from './TaskIcons'
 import { TaskDatePicker } from './TaskDatePicker'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import {
@@ -317,7 +317,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
         {!isEdit && !isPeer && <div className={styles.kinds} role="radiogroup" onKeyDown={moveRadio} aria-label="نوع">
           {(['task', 'note'] as const).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} className={styles.kind} data-kind={k} onClick={() => setKind(k)}>
-              {k === 'task' ? <TaskIcon /> : <NoteIcon />}
+              <Icon name={k === 'task' ? 'task' : 'note'} size={20} />
               <span>
                 <b>{k === 'task' ? 'کار' : 'یادداشت'}</b>
                 <small>{k === 'task' ? 'تیک می‌خورد و امتیاز دارد' : 'خوانده می‌شود، بدون امتیاز'}</small>
@@ -423,7 +423,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   data-mode="individual"
                   onClick={() => setMode('individual')}
                 >
-                  <TaskIcon />
+                  <Icon name="task" size={20} />
                   <span>
                     <b>فردی</b>
                     <small>هر نفر جداگانه انجام می‌دهد</small>
@@ -438,7 +438,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   data-mode="race"
                   onClick={() => setMode('race')}
                 >
-                  <VolunteerTaskIcon />
+                  <Icon name="people" size={20} />
                   <span>
                     <b>{VOLUNTEER_TASK_LABEL}</b>
                     <small>یک نفر از گروه انجام می‌دهد</small>

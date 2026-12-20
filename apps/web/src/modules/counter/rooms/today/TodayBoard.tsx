@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import { haystack, matchScore, type Haystack } from '@/lib/soundsLike'
+import { Icon } from '@/ui/Icon'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
@@ -325,10 +326,7 @@ export function TodayBoard({ board }: { board: Board }) {
                       {e.kind === 'opt' && <small>{groupOf.get(e.group)!.title}</small>}
                       {e.title}
                     </span>
-                    <svg className={styles.chipBack} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M9 14 4 9l5-5" />
-                      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-                    </svg>
+                    <Icon name="undo" size={18} stroke={2.2} className={styles.chipBack} />
                   </button>
                 </li>
               ))}
@@ -358,10 +356,7 @@ export function TodayBoard({ board }: { board: Board }) {
 
         <div className={styles.finder}>
           <div className={styles.search}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4.5 4.5" />
-            </svg>
+            <Icon name="search" size={20} />
             <input
               ref={field}
               type="search"
@@ -381,9 +376,7 @@ export function TodayBoard({ board }: { board: Board }) {
             />
             {q && (
               <button type="button" className={styles.clear} onClick={() => (setQ(''), field.current?.focus())} aria-label="پاک کردن جستجو">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
+                <Icon name="close" size={18} stroke={2.2} />
               </button>
             )}
           </div>
@@ -404,9 +397,7 @@ export function TodayBoard({ board }: { board: Board }) {
                     <span data-empty={!specials[i.id]!.note || undefined}>{specials[i.id]!.note || 'یک جمله برایش بنویس'}</span>
                   </button>
                   <button type="button" className={styles.unpin} onClick={() => setSpecial(i, false)} aria-label={`برداشتن «${i.title}» از ویژه‌ها`}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M6 6l12 12M18 6 6 18" />
-                    </svg>
+                    <Icon name="close" size={18} stroke={2.2} />
                   </button>
                 </li>
               ))}
@@ -414,9 +405,7 @@ export function TodayBoard({ board }: { board: Board }) {
           )}
           {pinned.length < 4 && (
             <button type="button" className={styles.addSpecial} onClick={() => setPinOpen(true)}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
+              <Icon name="plus" size={18} stroke={2.4} />
               {pinned.length ? 'یک ویژه‌ی دیگر' : 'ویژه‌ی امروز را انتخاب کن'}
             </button>
           )}
@@ -457,9 +446,7 @@ export function TodayBoard({ board }: { board: Board }) {
                   <span className={styles.groupName}>{g.title}</span>
                   {offs > 0 ? <b className={styles.groupOut}>{faNum(offs)} تموم</b> : <span className={styles.groupCount}>{faNum(g.entries.length)}</span>}
                   {!wide && (
-                    <svg className={styles.chev} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
+                    <Icon name="chevronDown" size={18} stroke={2.2} className={styles.chev} />
                   )}
                 </>
               )
@@ -575,17 +562,12 @@ function PinSheet({
       tone="night"
       bar={
         <label className={styles.search}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="m16 16 4.5 4.5" />
-          </svg>
+          <Icon name="search" size={20} />
           <span className="sr-only">جستجو در منو</span>
           <input type="search" value={q} onChange={(e) => (setQ(e.target.value), setChosen(null))} placeholder="کدام؟ لته، cake، chai…" />
           {q && (
             <button type="button" className={styles.clear} onClick={() => (setQ(''), setChosen(null))} aria-label="پاک کردن جستجو">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <Icon name="close" size={18} stroke={2.2} />
             </button>
           )}
         </label>
@@ -624,9 +606,7 @@ function PinSheet({
                           {(needle || out) && <small className={styles.rowSub}>{[needle && g, out && 'امروز تموم شده'].filter(Boolean).join(' • ')}</small>}
                         </span>
                         <span className={styles.pickPlus} aria-hidden="true">
-                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                            <path d="M12 5v14M5 12h14" />
-                          </svg>
+                          <Icon name="plus" size={18} stroke={2.4} />
                         </span>
                       </button>
                       {isOpen && (

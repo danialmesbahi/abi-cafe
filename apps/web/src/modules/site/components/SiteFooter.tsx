@@ -3,15 +3,14 @@ import Link from 'next/link'
 import { InstallApp } from '@/ui/InstallApp'
 import { membersEnabled } from '@/modules/members/sms'
 import type { SiteSetting } from '@/payload-types'
+import { Icon } from '@/ui/Icon'
 import { NAV } from './nav'
 import { FooterRoom, OpenNow, Pendant } from './FooterLive'
 import { hoursRows } from './footerHours'
 import styles from './footer.module.css'
 
 const Arrow = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M19 12H5M11 6l-6 6 6 6" />
-  </svg>
+  <Icon name="arrowLeft" size={14} />
 )
 
 /**

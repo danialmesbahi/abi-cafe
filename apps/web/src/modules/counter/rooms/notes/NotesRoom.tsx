@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import type { PeerNoteDesk, SentNoteVM } from '@/modules/team/peerNotes'
 import { isUrgent, URGENT_LABEL } from '@/modules/team/priority'
 import { whenFa } from '@/modules/team/when'
+import { Icon } from '@/ui/Icon'
 import rows from '../../components/forYou.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -80,9 +81,7 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
                   data-urgent={(note.active && isUrgent(note)) || undefined}>
                   <article className={rows.row} aria-labelledby={`peer-sent-${note.id}`}>
                     <span className={rows.noteMark} data-on={all || undefined} aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M6 4h9l3 3v13H6zM10 11h5m-5 4h5" />
-                      </svg>
+                      <Icon name="note" size={18} />
                     </span>
                     <div className={rows.body}>
                       <h3 className={rows.text} id={`peer-sent-${note.id}`}>

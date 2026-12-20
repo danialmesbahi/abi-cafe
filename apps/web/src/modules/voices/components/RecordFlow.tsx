@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { VOICE_PHOTO_LIMITS, type VoiceMood, type VoiceTheme } from '@abi/contracts/constants'
 import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '../constants'
 import { ALL_SPARKS, THEME_WORDS } from '../forms'
 import { fetchToken, uploadWithProgress } from './audio'
@@ -341,9 +342,7 @@ export function RecordFlow() {
                       <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
                     </svg>
                   ) : (
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" fill="currentColor" />
-                    </svg>
+                    <Icon name="play" size={20} />
                   )}
                 </button>
                 <span className={styles.listenText}>{listen.playing ? 'در حال شنیدن…' : 'نوارت را بشنو'}</span>

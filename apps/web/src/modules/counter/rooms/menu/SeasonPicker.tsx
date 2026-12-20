@@ -6,8 +6,7 @@ import { tehranDate } from '@/lib/tehran'
 import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
-import { Icon } from '@/ui/Icon'
-import { Field, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
+import { Check, Field, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
 import styles from './menudesk.module.css'
 import L from './ledger.module.css'
 
@@ -53,15 +52,9 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
 
   return (
     <div className={styles.pane}>
-      <button type="button" role="checkbox" aria-checked={d.seasonal} className={L.check} onClick={() => onChange({ seasonal: !d.seasonal })}>
-        <span className={L.checkBox} aria-hidden="true">
-          <Icon name="check" size={18} stroke={3} />
-        </span>
-        <span className={L.checkText}>
-          آیتم فصلی
-          <small>فقط در یک بازه سرو می‌شود و بعد از آن دیگر هرگز؛ روی صفحه‌ی اول با شمارش معکوس می‌آید.</small>
-        </span>
-      </button>
+      <Check surface="staff" checked={d.seasonal} onChange={(e) => onChange({ seasonal: e.target.checked })} hint="فقط در یک بازه سرو می‌شود و بعد از آن دیگر هرگز؛ روی صفحه‌ی اول با شمارش معکوس می‌آید.">
+        آیتم فصلی
+      </Check>
 
       {d.seasonal && (
         <>

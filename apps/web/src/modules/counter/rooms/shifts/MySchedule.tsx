@@ -160,7 +160,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
             <div className={s.month}>
               <div className={s.monthHead} aria-hidden="true">{SHORT.map((d) => <span key={d}>{d}</span>)}</div>
               <ol className={s.monthGrid}>
-                {Array.from({ length: v.lead }, (_, i) => <li key={'lead' + i} className={s.pad} aria-hidden="true" />)}
+                {Array.from({ length: v.lead }, (_, i) => <li key={'lead' + i} aria-hidden="true" />)}
                 {v.days.map((day) => {
                   const pieces = v.byDay[day] ?? []
                   const label = `${dayName(day)} ${jDay(day)}: ${pieces.length ? pieces.map((p) => (p.kind === 'shift' ? 'شیفت ' : 'عدم حضور ') + say(p)).join('، ') : 'بدون شیفت'}`

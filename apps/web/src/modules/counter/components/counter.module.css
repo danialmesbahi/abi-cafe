@@ -84,25 +84,9 @@
 }
 
 /* fields */
-.field {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.field label,
-.fieldLabel {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--abi-700);
-  transition: color var(--t-fast);
-}
-.field:focus-within label {
-  color: var(--abi-900);
-}
+
 /* the field draws the focus ring; the input must not add the site-wide outline */
-.input:focus-visible {
-  outline: none;
-}
+
 .eye {
   overflow: visible;
 }
@@ -164,31 +148,6 @@
   text-align: center;
 }
 /* other forms (sheets, «من») share the same field language */
-.input {
-  width: 100%;
-  min-height: 52px;
-  padding: 0 14px;
-  border: 2px solid rgb(27 37 99 / 0.14);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 1.05rem;
-  outline: none;
-  transition:
-    border-color var(--t-fast),
-    box-shadow var(--t-base) var(--ease-light);
-}
-.input:hover {
-  border-color: rgb(27 37 99 / 0.3);
-}
-.input:focus {
-  border-color: var(--abi-900);
-  box-shadow: 0 0 0 4px rgb(111 165 212 / 0.38);
-}
-.input[dir='ltr'] {
-  text-align: left;
-}
 
 /* ─────────── the shell (signed in)
    The night wall of the back room, and on it only quiet, solid surfaces with hairline edges.
@@ -979,11 +938,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.railNone {
-  padding: 16px 10px;
-  font-size: 0.86rem;
-  color: var(--abi-300);
-}
+
 /* the foot of the panel: the hour (a small window on the sea, the time, the day) and you. Two
    plain rows on the same grid as the sections above, no boxes: a square picture beside its words,
    and your round face beside yours. A hairline sets them apart from the list. Folded, only the
@@ -1441,31 +1396,7 @@
   color: var(--abi-300);
 }
 /* my key ring: keys fanned around a brass ring */
-.ring {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  padding: 18px 16px 16px;
-  border-radius: 22px;
-  background: var(--c-raise);
-  border: 1px solid var(--c-line);
-}
-.ringKey {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: var(--abi-100);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ringKey {
-    animation: hang 700ms var(--ease-stamp) both;
-    animation-delay: calc(var(--i, 0) * 60ms);
-    transform-origin: 20% 50%;
-  }
-}
+
 @keyframes hang {
   from {
     opacity: 0;
@@ -1648,18 +1579,6 @@
   border-radius: 999px;
   border: 1.5px dashed var(--c-line-strong);
   color: var(--abi-200);
-}
-.advanced {
-  position: absolute;
-  top: 12px;
-  inset-inline-end: 12px;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--abi-50);
-  color: var(--abi-700);
 }
 
 /* ─────────── a quiet line on «خانه» (every other page has the room head, `RoomHead`) */
@@ -1867,18 +1786,6 @@
   background: none;
   cursor: zoom-in;
 }
-.awayBack {
-  min-height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
-}
 
 /* ─────────── sheets (a person, someone new, a one-time password): «من»'s night box (--c-item),
    risen from below on a phone and a card in the middle on a wide screen; the site's white fields,
@@ -1902,13 +1809,7 @@
     inset 0 0 0 1px var(--c-item-edge),
     0 -20px 60px -20px rgb(0 0 0 / 0.7);
 }
-.sheet .field label,
-.sheet .fieldLabel {
-  color: var(--c-label);
-}
-.sheet .field:focus-within label {
-  color: var(--cream);
-}
+
 /* the site's keys, said in the night's words inside the sheet */
 .sheet .hint {
   color: var(--c-text-3);
@@ -1961,26 +1862,13 @@
   font-size: 1.8rem;
   line-height: 1.2;
 }
-.close {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--c-raise);
-  color: var(--cream);
-  font-size: 1.6rem;
-  cursor: pointer;
-}
+
 .rowFields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-.rowFields .field {
-  margin: 0;
-}
+
 .swatches {
   display: flex;
   flex-wrap: wrap;
@@ -2034,29 +1922,13 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 8px;
 }
+/* a key on the board: a held key lifts out of the wall and its mark takes the sky */
 .keySwitch {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 1px 10px;
   min-height: 64px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 16px;
   background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
   color: var(--c-text-3);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    box-shadow var(--t-fast),
-    color var(--t-fast);
 }
 .switchMark {
-  grid-row: span 2;
   display: grid;
   place-items: center;
   width: 38px;
@@ -2072,28 +1944,6 @@
   width: 20px;
   height: 20px;
 }
-.switchKnob {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  position: relative;
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  transition: background-color var(--t-fast);
-}
-.switchKnob::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-  transition: transform 240ms var(--ease-stamp);
-}
 .keySwitch[aria-checked='true'] {
   background: var(--c-raise);
   box-shadow: inset 0 0 0 1.5px var(--abi-300);
@@ -2103,59 +1953,12 @@
   background: var(--abi-300);
   color: var(--abi-950);
 }
-.keySwitch[aria-checked='true'] .switchKnob {
-  background: var(--abi-400);
-}
-.keySwitch[aria-checked='true'] .switchKnob::after {
-  transform: translateX(-16px);
-}
-.keySwitch strong {
-  font-size: 0.95rem;
-}
-.keySwitch small {
-  font-size: 0.72rem;
-  line-height: 1.5;
-  opacity: 0.8;
-}
-.keySwitch:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
 .sheetActions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 8px;
   border-top: 1.5px dashed var(--c-line);
-}
-.ghostBtn,
-.dangerBtn,
-.solidBtn {
-  min-height: 46px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-.ghostBtn {
-  border: 1.5px solid var(--c-line);
-  background: var(--c-raise);
-  color: var(--cream);
-}
-.dangerBtn {
-  border: 1.5px solid color-mix(in oklab, var(--red-lit) 60%, transparent);
-  background: transparent;
-  color: var(--red-lit);
-}
-.solidBtn {
-  border: 0;
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.solidBtn:disabled {
-  opacity: 0.6;
 }
 
 /* the one-time key card */
@@ -3019,18 +2822,14 @@ button.faceCam:focus-visible {
   .bannerText {
     padding: 80px 32px 26px;
   }
-  .hooks {
-    grid-template-columns: repeat(auto-fill, minmax(184px, 1fr));
-  }
+
   .sheet {
     max-width: 760px;
   }
   .keys {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .meCard {
-    max-width: 640px;
-  }
+
 }
 @media (min-width: 1600px) {
   .doors {
@@ -3497,9 +3296,6 @@ button.faceCam:focus-visible {
   flex: none;
 }
 /* the site's fields on the staff space: dark text in a white field wherever it sits */
-.body :global(.input) {
-  color: var(--abi-900);
-}
 
 @keyframes sheetRise {
   from {

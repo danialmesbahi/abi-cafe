@@ -266,15 +266,7 @@
 }
 
 /* ─── the same choices in the item's sheet: a small name over each row of keys */
-.sheetRow {
-  display: grid;
-  gap: 0.35rem;
-}
-.sheetName {
-  font-size: var(--step--1);
-  font-weight: 700;
-  color: var(--fg-cobalt);
-}
+
 /* the total ticks over like the register's drum when a choice changes it */
 .total {
   display: inline-block;

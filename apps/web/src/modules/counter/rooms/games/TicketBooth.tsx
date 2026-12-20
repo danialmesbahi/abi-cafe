@@ -126,7 +126,7 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
   return (
     <div className={styles.booth}>
       <section className={styles.machine} aria-labelledby="tb-new">
-        <div className={styles.machineText}>
+        <div>
           <h2 id="tb-new" className={styles.machineTitle}>
             بلیت تازه
           </h2>

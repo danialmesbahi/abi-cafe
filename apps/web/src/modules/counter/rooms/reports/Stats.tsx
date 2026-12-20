@@ -148,7 +148,7 @@ function Funnel({ steps, of }: { steps: [string, number][]; of: string }) {
         const before = i ? steps[i - 1]![1] : v
         return (
           <li key={label} className={styles.step}>
-            <span className={styles.stepLabel}>{label}</span>
+            <span>{label}</span>
             <span className={styles.stepTrack} aria-hidden="true">
               <i style={{ inlineSize: `${Math.max(2, (v / top) * 100)}%` }} />
             </span>

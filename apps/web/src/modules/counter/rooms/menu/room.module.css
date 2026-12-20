@@ -1054,52 +1054,7 @@
     background: var(--c-raise-2);
   }
 }
-/* the switch: on the menu or not (the counter's lever, as in «امروز») */
-.lever {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.lever span {
-  position: relative;
-  width: 44px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--c-raise-3);
-  transition: background-color var(--t-fast);
-}
-.lever span::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--abi-300);
-  transition:
-    inset-inline-start var(--t-fast),
-    background-color var(--t-fast);
-}
-.lever[aria-checked='true'] span {
-  background: var(--siniz);
-}
-.lever[aria-checked='true'] span::after {
-  inset-inline-start: 21px;
-  background: var(--cream);
-}
-@media (prefers-reduced-motion: reduce) {
-  .lever span,
-  .lever span::after {
-    transition: none;
-  }
-}
+
 .move {
   flex: none;
   display: flex;
@@ -2505,42 +2460,7 @@
 }
 
 /* ─────────── the signboard, written in place */
-.signSwitch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 6px 6px 6px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--c-raise);
-  color: var(--cream);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.signSwitch > span:first-child {
-  flex: 1;
-  display: grid;
-}
-.signSwitch b {
-  font-weight: 900;
-}
-.signSwitch small {
-  color: var(--abi-300);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-.signSwitch .lever {
-  pointer-events: none;
-}
-.signSwitch[aria-checked='true'] .lever span {
-  background: var(--siniz);
-}
-.signSwitch[aria-checked='true'] .lever span::after {
-  inset-inline-start: 21px;
-  background: var(--cream);
-}
+
 .signField {
   display: grid;
   gap: 6px;

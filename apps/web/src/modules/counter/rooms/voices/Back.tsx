@@ -7,6 +7,7 @@ import { Icon } from '@/ui/Icon'
 import { Sheet, SheetActions } from '@/ui/Sheet'
 import { Input, Textarea } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
 import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { eraseVoiceAction } from './actions'
@@ -74,7 +75,7 @@ export function Back({
         ))}
       </div>
 
-      <div className={styles.panel} role="tabpanel" id={tabId(tab)} aria-labelledby={`${tabId(tab)}-tab`}>
+      <div role="tabpanel" id={tabId(tab)} aria-labelledby={`${tabId(tab)}-tab`}>
         {tab === 'stats' &&
           (s.plays || s.seen ? (
             <>
@@ -243,13 +244,15 @@ export function Back({
 
             {/* the guest's photo: shown on the site or kept for us, never lost */}
             {v.photo && (
-              <button type="button" role="switch" aria-checked={v.photoShown} className={styles.photoSwitch} onClick={() => onPhotoShown(v, !v.photoShown)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={v.photo} alt="" loading="lazy" />
-                <strong>نمایش عکس روی سایت</strong>
-                <small>{v.photoShown ? 'روی برچسب نوار و دیوار صداها چاپ می‌شود.' : 'فقط ما می‌بینیم؛ روی سایت نمی‌آید.'}</small>
-                <span className={styles.knob} aria-hidden="true" />
-              </button>
+              <Toggle
+                className={styles.photoSwitch}
+                on={v.photoShown}
+                onChange={(next) => onPhotoShown(v, next)}
+                // eslint-disable-next-line @next/next/no-img-element
+                art={<img src={v.photo} alt="" loading="lazy" />}
+                label="نمایش عکس روی سایت"
+                hint={v.photoShown ? 'روی برچسب نوار و دیوار صداها چاپ می‌شود.' : 'فقط ما می‌بینیم؛ روی سایت نمی‌آید.'}
+              />
             )}
 
             <div className={styles.recordKeys}>

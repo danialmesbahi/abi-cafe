@@ -9,6 +9,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input } from '@/ui/Field'
 import { useDialog } from '@/ui/Sheet'
+import { Toggle } from '@/ui/Toggle'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -338,27 +339,23 @@ function PersonSheet({
                   const held = p.keys.includes(k.key)
                   const locked = p.isMe && k.key === 'staff'
                   return (
-                    <button
+                    <Toggle
                       key={k.key}
-                      type="button"
-                      role="switch"
-                      aria-checked={held}
                       className={styles.keySwitch}
+                      on={held}
                       disabled={locked}
                       title={locked ? 'دسترسی «کارکنان» را نمی‌شود از خودتان گرفت.' : undefined}
-                      onClick={() =>
+                      onChange={() =>
                         void onKeys(
                           p,
                           held ? p.keys.filter((x) => x !== k.key) : [...p.keys, k.key],
                           held ? `دسترسی «${label(k.key)}» از ${p.name} گرفته شد.` : `دسترسی «${label(k.key)}» به ${p.name} داده شد.`,
                         )
                       }
-                    >
-                      <KeyChip name={k.key} className={styles.switchMark} />
-                      <strong>{k.label}</strong>
-                      <small>{k.hint}</small>
-                      <span className={styles.switchKnob} aria-hidden="true" />
-                    </button>
+                      art={<KeyChip name={k.key} className={styles.switchMark} />}
+                      label={k.label}
+                      hint={k.hint}
+                    />
                   )
                 })}
               </div>

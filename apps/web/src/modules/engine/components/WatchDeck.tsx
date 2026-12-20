@@ -28,7 +28,7 @@ export function WatchDeck({ data }: { data: Watch }) {
       </header>
 
       <div className={styles.grid}>
-        <article className={`${styles.card} ${styles.now}`} aria-labelledby="w-now">
+        <article className={styles.card} aria-labelledby="w-now">
           <h3 id="w-now" className={styles.cardTitle}>
             الان روی سایت
           </h3>

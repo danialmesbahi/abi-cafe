@@ -12,6 +12,7 @@ import { Field, FieldCount, FieldLabel, Input, SearchField, Slider, Textarea } f
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -325,9 +326,7 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
               </span>
               <span className={styles.len}>{len(r.duration)}</span>
             </button>
-            <button type="button" role="switch" aria-checked={r.published} className={styles.lever} onClick={() => toggleLive(r)} aria-label={`«${r.title}» روی گرامافون سایت`}>
-              <span />
-            </button>
+            <Toggle bare on={r.published} onChange={() => toggleLive(r)} label={`«${r.title}» روی گرامافون سایت`} />
           </li>
           {lastOnSite === r.id && canMove && <li className={styles.fold}>گرامافون صفحه اول تا اینجا را نشان می‌دهد؛ پایینی‌ها در جعبه می‌مانند.</li>}
           </Fragment>
@@ -648,13 +647,7 @@ function TrackPage({
 
           <section className={styles.sec} aria-label="روی گرامافون">
             <h3 className={styles.secName}>روی گرامافون</h3>
-            <button type="button" role="switch" aria-checked={d.published} className={kit.switch} onClick={() => set('published', !d.published)}>
-              <span>
-                روی گرامافون سایت
-                <small>{d.published ? 'مهمان‌ها این صفحه را می‌بینند و می‌شنوند.' :'در جعبه می‌ماند ولی مهمان‌ها نمی‌بینند.'}</small>
-              </span>
-              <span className={kit.lever} aria-hidden="true" />
-            </button>
+            <Toggle tone="paper" on={d.published} onChange={() => set('published', !d.published)} label="روی گرامافون سایت" hint={d.published ? 'مهمان‌ها این صفحه را می‌بینند و می‌شنوند.' :'در جعبه می‌ماند ولی مهمان‌ها نمی‌بینند.'} />
             <div className={styles.place}>
               <span>
                 جای {faNum(index + 1)} از {faNum(total)}

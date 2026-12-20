@@ -51,9 +51,6 @@
   }
 }
 /* the off lever reads on the night (the on lever keeps the kit's own colour) */
-.composer .lever:not([aria-checked='true'] *) {
-  background: var(--c-line-strong);
-}
 
 /* ─────────── the bar */
 

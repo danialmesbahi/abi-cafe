@@ -13,6 +13,7 @@ import { faNum, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Input, Textarea } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Toggle } from '@/ui/Toggle'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
@@ -106,9 +107,7 @@ export function MealsView({
                       </button>
                     </span>
                   ) : (
-                    <button type="button" role="switch" aria-checked={c.visible} className={R.lever} onClick={() => onShown(c, !c.visible)} aria-label={`دسته «${c.title}» روی منوی مهمان‌ها`}>
-                      <span aria-hidden="true" />
-                    </button>
+                    <Toggle bare on={c.visible} onChange={() => onShown(c, !c.visible)} label={`دسته «${c.title}» روی منوی مهمان‌ها`} />
                   )}
                 </div>
               ))}
@@ -584,14 +583,10 @@ export function BadgesView({
               </button>
               <span className={R.markCell}>{i.isSpecial ? <em className={R.special}>ویژه</em> : <span aria-hidden="true">—</span>}</span>
               <span className={R.markCell}>
-                <button type="button" role="switch" aria-checked={i.isRecommended} className={R.lever} onClick={() => onFlag(i, { isRecommended: !i.isRecommended }, i.isRecommended ? `«${i.title}» دیگر پیشنهاد باریستا نیست.` : `«${i.title}» پیشنهاد باریستا شد.`)} aria-label={`«${i.title}»: پیشنهاد باریستا`}>
-                  <span aria-hidden="true" />
-                </button>
+                <Toggle bare on={i.isRecommended} onChange={() => onFlag(i, { isRecommended: !i.isRecommended }, i.isRecommended ? `«${i.title}» دیگر پیشنهاد باریستا نیست.` : `«${i.title}» پیشنهاد باریستا شد.`)} label={`«${i.title}»: پیشنهاد باریستا`} />
               </span>
               <span className={R.markCell}>
-                <button type="button" role="switch" aria-checked={i.isNew} className={R.lever} onClick={() => onFlag(i, { isNew: !i.isNew }, i.isNew ? `برچسب «تازه» از «${i.title}» برداشته شد.` : `«${i.title}» برچسب «تازه» گرفت.`)} aria-label={`«${i.title}»: تازه`}>
-                  <span aria-hidden="true" />
-                </button>
+                <Toggle bare on={i.isNew} onChange={() => onFlag(i, { isNew: !i.isNew }, i.isNew ? `برچسب «تازه» از «${i.title}» برداشته شد.` : `«${i.title}» برچسب «تازه» گرفت.`)} label={`«${i.title}»: تازه`} />
               </span>
             </li>
           ))}
@@ -641,15 +636,7 @@ export function SignView({ sign, showPrices, onSay, onError }: { sign: Desk['sig
         <section className={R.signCard} aria-labelledby="sign-prices">
           <h3 id="sign-prices">قیمت‌ها روی منو</h3>
           {sign.canSettings ? (
-            <button type="button" role="switch" aria-checked={shown} className={R.signSwitch} onClick={flipPrices} disabled={busy}>
-              <span>
-                <b>{shown ? 'دیده می‌شوند' : 'پنهان‌اند'}</b>
-                <small>{shown ? 'کنار هر آیتم قیمتش آمده' : 'منو بی‌قیمت دیده می‌شود'}</small>
-              </span>
-              <span className={R.lever} data-on={shown || undefined} aria-hidden="true">
-                <span />
-              </span>
-            </button>
+            <Toggle on={shown} onChange={() => flipPrices()} label={shown ? 'دیده می‌شوند' : 'پنهان‌اند'} hint={shown ? 'کنار هر آیتم قیمتش آمده' : 'منو بی‌قیمت دیده می‌شود'} disabled={busy} />
           ) : (
             <>
               <p>{shown ? 'دیده می‌شوند' : 'پنهان‌اند'}</p>

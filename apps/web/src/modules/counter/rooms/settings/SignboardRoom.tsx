@@ -6,6 +6,7 @@ import { MAX_TAX_PERCENT } from '@/modules/menu/tax'
 import { Icon } from '@/ui/Icon'
 import { useToast } from '@/ui/Toast'
 import { Input, Textarea } from '@/ui/Field'
+import { Toggle } from '@/ui/Toggle'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
 import { openState, tehranNow, weekLines } from './hours'
@@ -360,13 +361,7 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
         </Box>
 
         <Box icon={I.menu} title="منوی مهمان‌ها" note="صفحه منو">
-          <button type="button" role="switch" aria-checked={b.showPrices} className={styles.switch} onClick={() => set('showPrices', !b.showPrices)}>
-            <span>
-              نمایش قیمت‌ها
-              <small>{b.showPrices ? 'قیمت‌ها روی منو دیده می‌شوند' : 'منو بدون قیمت دیده می‌شود'}</small>
-            </span>
-            <span className={styles.lever} aria-hidden="true" />
-          </button>
+          <Toggle on={b.showPrices} onChange={() => set('showPrices', !b.showPrices)} label="نمایش قیمت‌ها" hint={b.showPrices ? 'قیمت‌ها روی منو دیده می‌شوند' : 'منو بدون قیمت دیده می‌شود'} />
           <Field label="یادداشت واحد قیمت" count={[b.priceUnitNote.length, 80]}>
             <Input bare className={styles.in} value={b.priceUnitNote} maxLength={80} onChange={(e) => set('priceUnitNote', e.target.value)} />
           </Field>

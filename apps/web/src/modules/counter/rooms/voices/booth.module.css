@@ -1062,32 +1062,14 @@
   color: var(--c-label);
 }
 
-/* ── the photo's switch: the photo is its mark, a lever at the end (the runner's teal: on the wall) */
+/* the guest's photo on the Toggle: dimmed while it stays with us */
 .photoSwitch {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px 12px;
-  width: 100%;
-  min-height: 72px;
-  padding: 10px 14px;
+  min-block-size: 72px;
   padding-inline-start: 10px;
-  border: 0;
-  border-radius: 16px;
   background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--c-hair);
-  color: var(--cream);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: box-shadow var(--t-fast);
-}
-.photoSwitch:hover {
-  box-shadow: inset 0 0 0 1px var(--c-line);
 }
 .photoSwitch img {
-  grid-row: span 2;
+  display: block;
   width: 52px;
   height: 52px;
   border-radius: 12px;
@@ -1097,53 +1079,6 @@
     opacity var(--t-fast),
     filter var(--t-fast);
 }
-.photoSwitch strong {
-  align-self: end;
-  font-size: 0.92rem;
-  font-weight: 800;
-  line-height: 1.5;
-}
-.photoSwitch small {
-  align-self: start;
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.6;
-  color: var(--abi-200);
-}
-.knob {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  position: relative;
-  width: 40px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--c-raise-3);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  transition: background-color var(--t-fast);
-}
-.knob::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--abi-200);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-  transition:
-    transform 240ms var(--ease-stamp),
-    background-color var(--t-fast);
-}
-.photoSwitch[aria-checked='true'] .knob {
-  background: var(--siniz);
-  box-shadow: none;
-}
-.photoSwitch[aria-checked='true'] .knob::after {
-  background: var(--cream);
-  transform: translateX(-16px);
-}
-/* hidden from the site: the photo fades, still here for us */
 .photoSwitch[aria-checked='false'] img {
   opacity: 0.45;
   filter: grayscale(0.7);

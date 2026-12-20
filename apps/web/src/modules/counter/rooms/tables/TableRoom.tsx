@@ -10,6 +10,7 @@ import { FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
 import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { CallDutySheet } from './CallDutySheet'
@@ -308,15 +309,7 @@ function Dossier({
                 <span className={styles.tentName}>{t.name}</span>
               </figure>
               <div className={styles.faceText}>
-                <button type="button" role="switch" aria-checked={t.state === 'active'} className={styles.switchRow} onClick={() => onPause(t.state === 'active')}>
-                  <span className={styles.switchText}>
-                    <b>{t.state === 'active' ? 'QR روشن است' : 'QR خاموش است'}</b>
-                    <small>{STATE_HINT[t.state]}</small>
-                  </span>
-                  <span className={styles.lever} aria-hidden="true">
-                    <span />
-                  </span>
-                </button>
+                <Toggle on={t.state === 'active'} onChange={() => onPause(t.state === 'active')} label={t.state === 'active' ? 'QR روشن است' : 'QR خاموش است'} hint={STATE_HINT[t.state]} />
                 <div className={styles.share}>
                   <span className={styles.shareLabel}>نشانی کارت</span>
                   <span className={styles.link} dir="ltr">

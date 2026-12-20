@@ -21,11 +21,12 @@ import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/m
 import type { Ink, Meal } from '@/modules/menu/constants'
 import { Icon, type IconName } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Field, FieldCount, FieldHint, FieldLabel, Input, SearchField, Slider, Textarea } from '@/ui/Field'
+import { Check, Field, FieldCount, FieldHint, FieldLabel, Input, SearchField, Slider, Textarea } from '@/ui/Field'
 import { Sheet, SheetActions } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -902,9 +903,7 @@ function Row({
           </button>
         </span>
       ) : (
-        <button type="button" role="switch" aria-checked={shown} className={R.lever} onClick={onShown} aria-label={`«${i.title}» روی منوی مهمان‌ها`}>
-          <span aria-hidden="true" />
-        </button>
+        <Toggle bare on={shown} onChange={() => onShown()} label={`«${i.title}» روی منوی مهمان‌ها`} />
       )}
     </li>
   )
@@ -1130,13 +1129,7 @@ function ItemPanel({
         </span>
         {/* on the guests' menu or not: the same switch as on the list's rows */}
         {!isNew && (
-          <button type="button" role="switch" aria-checked={status !== 'hidden'} className={L.statusSwitch} onClick={onShown}>
-            <span className={L.statusText}>
-              <b>{status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'}</b>
-              <small>{status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'}</small>
-            </span>
-            <span className={L.knob} aria-hidden="true" />
-          </button>
+          <Toggle className={L.statusSwitch} on={status !== 'hidden'} onChange={() => onShown()} label={status === 'hidden' ? 'پنهان از مهمان‌ها' : 'روی منو'} hint={status === 'hidden' ? 'مهمان‌ها نمی‌بینندش' : status === 'soldOut' ? 'فعلاً تمام شده' : 'مهمان‌ها می‌بینندش'} />
         )}
         {(onPrev || onNext) && (
           <span className={L.walk}>
@@ -1268,8 +1261,12 @@ function ItemPanel({
           {at === 'card' && (
           <section data-sec="card" className={L.sec} aria-label="روی کارت">
             <h3 className={L.secName}>روی کارت</h3>
-            <Toggle on={d.isRecommended} onChange={(v) => set('isRecommended', v)} label="پیشنهاد باریستا" hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید" />
-            <Toggle on={d.isNew} onChange={(v) => set('isNew', v)} label="تازه" hint="برچسب «تازه» روی کارت" />
+            <Check surface="staff" checked={d.isRecommended} onChange={(e) => set('isRecommended', e.target.checked)} hint="در «پیشنهاد این ساعت» و صفحه اول بالاتر می‌آید">
+              پیشنهاد باریستا
+            </Check>
+            <Check surface="staff" checked={d.isNew} onChange={(e) => set('isNew', e.target.checked)} hint="برچسب «تازه» روی کارت">
+              تازه
+            </Check>
             {d.seasonal ? (
               <p className={L.note}>آیتم فصلی در روزهای فصلش طرح ماه خودش را می‌پوشد.</p>
             ) : (
@@ -1463,21 +1460,6 @@ function ScaleField({ label, low, high, value, onChange }: { label: string; low:
   )
 }
 
-/** a choice inside a form: a box that is ticked, kept with «ذخیره» (a switch only where a press acts at once) */
-function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
-  return (
-    <button type="button" role="checkbox" aria-checked={on} className={L.check} onClick={() => onChange(!on)}>
-      <span className={L.checkBox} aria-hidden="true">
-        <Icon name="check" size={18} stroke={3} />
-      </span>
-      <span className={L.checkText}>
-        {label}
-        <small>{hint}</small>
-      </span>
-    </button>
-  )
-}
-
 /** Build the cup bottom to top: pour a layer, make it bigger or smaller, the glass refills. */
 function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; share: number }[]; onChange: (v: { ingredient: string; share: number }[]) => void }) {
   const total = layers.reduce((a, l) => a + l.share, 0) || 1
@@ -1591,7 +1573,9 @@ function CategoryEditor({
         <SkinPicker label="پوسته کارت‌ها روی منو" value={d.cardSkin} follow={{ value: FOLLOW_INK, label: 'هم‌رنگ جوهر', skin: INK_SKIN[d.ink as Ink] ?? 'house' }} onChange={(v) => set('cardSkin', v)} />
         <FieldHint surface="staff">همه آیتم‌های این دسته این پوسته را می‌پوشند، مگر آیتمی که پوسته خودش را دارد؛ پنجره‌ای که با زدن کارت باز می‌شود هم همین رنگ را می‌گیرد. اندازه و شکل کارت عوض نمی‌شود؛ آیتم فصلی همیشه طرح ماهش را دارد.</FieldHint>
       </Field>
-      <Toggle on={d.visible} onChange={(v) => set('visible', v)} label="روی منوی مهمان‌ها" hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند" />
+      <Check surface="staff" checked={d.visible} onChange={(e) => set('visible', e.target.checked)} hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند">
+        روی منوی مهمان‌ها
+      </Check>
       <Field surface="staff" as="label">
         <FieldLabel surface="staff">کی سرو می‌شود؟</FieldLabel>
         <Dropdown label="کی سرو می‌شود؟" value={d.meal} options={MEALS.map((m) => ({ k: m.value, label: m.label }))} onChange={(v) => set('meal', v)} />

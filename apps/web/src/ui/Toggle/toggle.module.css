@@ -1,0 +1,146 @@
+/* The one on/off switch (Toggle.tsx): a row with its words and a lever, or the lever alone in a
+   list row. A press acts at once. In @layer ui, so a context can place or tint it with a class;
+   --toggle-on recolours the lit lever (a red «فوری»). */
+
+@layer ui {
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: 60px;
+    padding: 8px 12px;
+    padding-inline-start: 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--c-raise);
+    box-shadow: inset 0 0 0 1px var(--c-hair, var(--c-line));
+    color: var(--cream);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition:
+      background-color var(--t-fast),
+      box-shadow var(--t-fast);
+  }
+  @media (hover: hover) {
+    .toggle:hover:not(:disabled) {
+      background: var(--c-raise-2);
+    }
+  }
+  .toggle:focus-visible,
+  .bare:focus-visible {
+    outline: 2px solid var(--abi-300);
+    outline-offset: 2px;
+  }
+  .toggle:disabled,
+  .bare:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .art {
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  .text {
+    flex: 1;
+    min-inline-size: 0;
+    display: grid;
+    gap: 2px;
+    line-height: 1.45;
+  }
+  .label {
+    font-size: 0.92rem;
+    font-weight: 800;
+  }
+  .hint {
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--abi-200);
+  }
+
+  /* the lever: a pill whose knob slides to the end and lights in the runner's teal */
+  .lever {
+    position: relative;
+    flex: none;
+    inline-size: 44px;
+    block-size: 26px;
+    border-radius: 999px;
+    background: var(--c-raise-3);
+    transition: background-color var(--t-fast);
+  }
+  .lever::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 3px;
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 50%;
+    background: var(--abi-300);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    transition:
+      inset-inline-start var(--t-fast) var(--ease-stamp, ease),
+      background-color var(--t-fast);
+  }
+  [aria-checked='true'] > .lever {
+    background: var(--toggle-on, var(--siniz));
+  }
+  [aria-checked='true'] > .lever::after {
+    inset-inline-start: 21px;
+    background: var(--cream);
+  }
+
+  /* the lever alone, in a list row: a 44px target, the row's name in aria-label */
+  .bare {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* paper (a white form card): navy words, a brass lever */
+  .paper {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px rgb(27 37 99 / 0.14);
+    color: var(--abi-900);
+  }
+  @media (hover: hover) {
+    .paper:hover:not(:disabled) {
+      background: var(--bone, #fff);
+    }
+  }
+  .paper .hint {
+    color: rgb(27 37 99 / 0.76);
+  }
+  .paper .lever {
+    background: rgb(27 37 99 / 0.15);
+  }
+  .paper .lever::after {
+    background: #fff;
+  }
+  .paper[aria-checked='true'] > .lever {
+    background: var(--toggle-on, var(--abi-700));
+  }
+  .paper[aria-checked='true'] > .lever::after {
+    background: var(--gold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lever,
+    .lever::after {
+      transition: none;
+    }
+  }
+}

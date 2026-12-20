@@ -11,7 +11,8 @@ import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type 
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
-import { Checkbox, Input } from '@/ui/Field'
+import { Input } from '@/ui/Field'
+import { Toggle } from '@/ui/Toggle'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '../shifts/clockInput'
@@ -346,14 +347,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
         </label>
 
         {/* «فوری»: the one switch that lifts it above everything on their page */}
-        <label className={styles.urgentSwitch} data-on={urgent || undefined}>
-          <Checkbox role="switch" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
-          <span className={styles.urgentTrack} aria-hidden="true"><i /></span>
-          <span>
-            <b>فوری</b>
-            <small>بالای فهرست همه می‌نشیند و با رنگ هشدار دیده می‌شود.</small>
-          </span>
-        </label>
+        <Toggle className={styles.urgentSwitch} on={urgent} onChange={setUrgent} label="فوری" hint="بالای فهرست همه می‌نشیند و با رنگ هشدار دیده می‌شود." />
 
         {moreOpen ? (
           <TaskDescriptionField value={detail} onChange={setDetail} autoFocus={!isEdit} />

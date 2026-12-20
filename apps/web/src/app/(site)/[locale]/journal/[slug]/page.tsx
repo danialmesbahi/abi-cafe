@@ -146,7 +146,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       )}
 
       {/* the article's words can be selected and copied (the rest of the site is an app: it can't) */}
-      <div className={styles.body} data-selectable>
+      <div data-selectable>
         <RichText data={post.content} />
       </div>
       <p className={styles.end} aria-hidden="true">

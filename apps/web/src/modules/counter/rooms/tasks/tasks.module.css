@@ -1126,20 +1126,6 @@
   box-shadow: inset 0 0 0 1px var(--c-hair);
 }
 
-.emptyReset {
-  min-height: 44px;
-  padding-inline: 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
 .composeFooter {
   display: grid;
   justify-items: start;
@@ -1468,46 +1454,13 @@
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lit-saffron) 55%, transparent);
 }
 
-/* the composer's one switch */
+/* «فوری» lights in the warning saffron */
 .urgentSwitch {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  min-block-size: 52px;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  cursor: pointer;
+  --toggle-on: color-mix(in oklab, var(--lit-saffron) 55%, transparent);
 }
-.urgentSwitch input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
-.urgentSwitch span:last-child { display: grid; gap: 2px; }
-.urgentSwitch b { color: var(--cream); font-size: .92rem; font-weight: 850; }
-.urgentSwitch small { color: var(--c-label); font-size: .76rem; font-weight: 650; line-height: 1.6; }
-.urgentTrack {
-  position: relative;
-  display: block;
-  inline-size: 44px;
-  block-size: 26px;
-  border-radius: 13px;
-  background: var(--c-raise-2);
-  box-shadow: inset 0 0 0 1px var(--c-line);
+.urgentSwitch[aria-checked='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--lit-saffron);
 }
-.urgentTrack i {
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  inline-size: 20px;
-  block-size: 20px;
-  border-radius: 50%;
-  background: var(--c-label);
-}
-.urgentSwitch[data-on] { box-shadow: inset 0 0 0 1.5px var(--lit-saffron); }
-.urgentSwitch[data-on] .urgentTrack { background: color-mix(in oklab, var(--lit-saffron) 40%, transparent); }
-.urgentSwitch[data-on] .urgentTrack i { inset-inline-start: 21px; background: var(--lit-saffron); }
-.urgentSwitch:focus-within { outline: 2px solid var(--abi-300); outline-offset: 2px; }
-@media (prefers-reduced-motion: no-preference) { .urgentTrack i { transition: inset-inline-start .18s ease, background-color .18s ease; } }
 
 /* ─────────── the day at a glance */
 .summary {

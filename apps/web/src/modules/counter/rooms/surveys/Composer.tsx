@@ -14,6 +14,7 @@ import { faNum } from '@/lib/persian'
 import { useDialog } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
+import { Toggle } from '@/ui/Toggle'
 import keys from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import kit from '../rooms.module.css'
@@ -472,13 +473,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 {q.type === 'mood' && <p className={styles.hint}>شش حال آبی خودشان می‌آیند؛ چیزی برای نوشتن ندارد.</p>}
                 {q.type === 'voice' && <p className={styles.hint}>مهمان با ضبط‌کننده آبی جواب می‌دهد؛ صداها در اتاق «صداها» شنیده می‌شوند.</p>}
 
-                <button type="button" role="switch" aria-checked={q.required} className={kit.switch} onClick={() => setQ(q.k, { required: !q.required })}>
-                  <span>
-                    جواب این پرسش لازم است
-                    <small>{q.required ? 'بدون جواب نمی‌شود رفت جلو.' : 'مهمان می‌تواند «رد شدن» را بزند.'}</small>
-                  </span>
-                  <span className={`${kit.lever} ${styles.lever}`} aria-hidden="true" />
-                </button>
+                <Toggle tone="paper" on={q.required} onChange={() => setQ(q.k, { required: !q.required })} label="جواب این پرسش لازم است" hint={q.required ? 'بدون جواب نمی‌شود رفت جلو.' : 'مهمان می‌تواند «رد شدن» را بزند.'} />
 
                 <div className={styles.step}>
                   <button type="button" className={keys.cBtn} disabled={qIndex === 0} onClick={() => open(w.questions[qIndex - 1]!.k)}>
@@ -517,13 +512,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                     onChange={(k) => k !== 'kept' && set({ closesAt: k === '' ? null : endOfDay(Number(k)) })}
                   />
                 </Field>
-                <button type="button" role="switch" aria-checked={w.oncePerVisitor} className={kit.switch} onClick={() => set({ oncePerVisitor: !w.oncePerVisitor })}>
-                  <span>
-                    هر نفر یک بار
-                    <small>جلوی پاسخ تکراری از یک گوشی را می‌گیرد.</small>
-                  </span>
-                  <span className={`${kit.lever} ${styles.lever}`} aria-hidden="true" />
-                </button>
+                <Toggle tone="paper" on={w.oncePerVisitor} onChange={() => set({ oncePerVisitor: !w.oncePerVisitor })} label="هر نفر یک بار" hint="جلوی پاسخ تکراری از یک گوشی را می‌گیرد." />
                 {editing && (
                   <div className={styles.danger}>
                     <p>
@@ -633,9 +622,7 @@ function Card({ children }: { children: React.ReactNode }) {
     <figure className={styles.preview}>
       <figcaption>مهمان این‌طور می‌بیند</figcaption>
       <div className={styles.paper}>
-        <div className={guest.card}>
-          <div className={guest.cardInner}>{children}</div>
-        </div>
+        <div className={guest.q}>{children}</div>
       </div>
     </figure>
   )
@@ -659,7 +646,7 @@ function QuestionPreview({ q, n, count }: { q: Q; n: number; count: number }) {
   }
   return (
     <Card>
-      <p className={guest.qNum}>
+      <p className={guest.count}>
         {faNum(n)} / {faNum(count)} {!q.required && <span>(اختیاری)</span>}
       </p>
       <h4 className={`display ${guest.prompt}`} id={`q-${pq.id}`}>

@@ -29,11 +29,6 @@ const files = walk(SRC)
 const code = files.filter((f) => f.rel.endsWith('.tsx') || f.rel.endsWith('.ts'))
 const inUi = (rel: string) => rel.startsWith('ui/')
 
-/** areas being redesigned on their own branch (the guest card and /counter/me); they move onto
- * the shared components when that work lands */
-const REDESIGN: RegExp[] = []
-const inRedesign = (rel: string) => REDESIGN.some((r) => r.test(rel))
-
 const ALLOWED = {
   /** a 24-unit icon drawn outside ui/Icon */
   inlineIcon: {},
@@ -45,25 +40,9 @@ const ALLOWED = {
   },
 } satisfies Record<string, Record<string, string>>
 
-/** class names read from a CSS module that never defined them, from before this check (they render
- * no class; delete the reference or give it its rule) */
-const DEAD_BEFORE = new Set([
-  'modules/engine/components/WatchDeck.tsx:now',
-  'modules/counter/rooms/tasks/Leaderboard.tsx:rankingSheet',
-  'modules/counter/rooms/voices/Back.tsx:panel',
-  'modules/counter/rooms/shifts/MySchedule.tsx:pad',
-  'modules/counter/rooms/surveys/Composer.tsx:card',
-  'modules/counter/rooms/surveys/Composer.tsx:cardInner',
-  'modules/counter/rooms/surveys/Composer.tsx:qNum',
-  'modules/counter/rooms/reports/Stats.tsx:stepLabel',
-  'modules/counter/rooms/games/TicketBooth.tsx:machineText',
-  'modules/members/components/ProfileParts.tsx:soon',
-  'ui/HeroLinks/HeroLinks.tsx:solid',
-  'app/(site)/[locale]/journal/[slug]/page.tsx:body',
-])
 
 function offenders(test: (f: { rel: string; text: string }) => boolean, allowed: Record<string, string>) {
-  return code.filter((f) => !inUi(f.rel) && !inRedesign(f.rel) && !(f.rel in allowed) && test(f)).map((f) => f.rel)
+  return code.filter((f) => !inUi(f.rel) && !(f.rel in allowed) && test(f)).map((f) => f.rel)
 }
 
 describe('component-first: one of everything, in src/ui', () => {
@@ -123,18 +102,41 @@ describe('component-first: one of everything, in src/ui', () => {
 
   it('uses only classes its CSS modules still define (a class moved into a component leaves no dead reference)', () => {
     const missing: string[] = []
-    for (const f of code.filter((c) => c.rel.endsWith('.tsx') && !inRedesign(c.rel))) {
+    for (const f of code.filter((c) => c.rel.endsWith('.tsx'))) {
       for (const [, name, from] of f.text.matchAll(/^import (\w+) from '([^']+\.module\.css)'/gm)) {
         const file = from.startsWith('@/') ? from.slice(2) : path.posix.join(path.posix.dirname(f.rel), from)
         const css = files.find((c) => c.rel === path.posix.normalize(file))?.text
         if (css === undefined) continue
         const defined = new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/:global\([^)]*\)/g, '').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]))
         for (const [, key] of f.text.matchAll(new RegExp(`\\b${name}\\.([A-Za-z_]\\w*)`, 'g'))) {
-          if (key !== 'module' && !defined.has(key) && !DEAD_BEFORE.has(`${f.rel}:${key}`)) missing.push(`${f.rel}: ${name}.${key}`)
+          if (key !== 'module' && !defined.has(key)) missing.push(`${f.rel}: ${name}.${key}`)
         }
       }
     }
     expect([...new Set(missing)]).toEqual([])
+  })
+
+  it('keeps no styles nothing uses (a class every importer of its CSS module has stopped naming)', () => {
+    const users = new Map<string, { name: string; text: string }[]>()
+    for (const f of code) {
+      for (const [, name, from] of f.text.matchAll(/^import (\w+) from '([^']+\.module\.css)'/gm)) {
+        const file = path.posix.normalize(from.startsWith('@/') ? from.slice(2) : path.posix.join(path.posix.dirname(f.rel), from))
+        users.set(file, [...(users.get(file) ?? []), { name: name!, text: f.text }])
+      }
+    }
+    const unused: string[] = []
+    for (const [file, by] of users) {
+      const css = files.find((c) => c.rel === file)?.text
+      if (css === undefined || by.some((u) => new RegExp(`\\b${u.name}\\[(?!['"])`).test(u.text))) continue
+      const bare = css
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/:global\([^)]*\)/g, '')
+        .replace(/url\([^)]*\)/g, '')
+        .replace(/"[^"]*"|'[^']*'/g, '')
+      const used = new Set(by.flatMap((u) => [...u.text.matchAll(new RegExp(`\\b${u.name}(?:\\.([A-Za-z_]\\w*)|\\[['"]([\\w-]+)['"]\\])`, 'g'))].map((m) => m[1] ?? m[2])))
+      for (const [, cls] of bare.matchAll(/(?<![\w-])\.([A-Za-z_][\w-]*)/g)) if (!used.has(cls)) unused.push(`${file}: .${cls}`)
+    }
+    expect([...new Set(unused)]).toEqual([])
   })
 
   it('has no stale exceptions', () => {

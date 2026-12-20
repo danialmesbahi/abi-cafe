@@ -40,7 +40,7 @@ function useKey() {
 function Key({ href, tone, icon, children, className }: { href: string; tone: 'solid' | 'line'; icon: React.ReactNode; children: React.ReactNode; className?: string }) {
   const { ref, on, handlers } = useKey()
   return (
-    <Link ref={ref} href={href} className={cx(s.key, tone === 'solid' ? s.solid : s.line, className)} data-on={on || undefined} {...handlers}>
+    <Link ref={ref} href={href} className={cx(s.key, tone === 'solid' ? undefined : s.line, className)} data-on={on || undefined} {...handlers}>
       <span className={s.base} aria-hidden="true" />
       <span className={s.face}>
         <span className={s.sheen} aria-hidden="true" />

@@ -62,7 +62,7 @@ export function Leaderboard({
         </small>}
       </button>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="جدول امتیازها" tone="night" focusTitle className={styles.rankingSheet}>
+      <Sheet open={open} onClose={() => setOpen(false)} title="جدول امتیازها" tone="night" focusTitle>
         <div className={styles.repeat} role="radiogroup" aria-label="بازه امتیازها" onKeyDown={moveRadio}>
           {([['month', 'ماه جاری', monthLabel], ['all', 'همه زمان‌ها', 'از نخستین کار']] as const).map(([value, label, hint]) => (
             <button key={value} type="button" role="radio" aria-checked={period === value} tabIndex={period === value ? 0 : -1}

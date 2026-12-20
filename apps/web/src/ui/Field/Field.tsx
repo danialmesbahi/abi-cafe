@@ -1,4 +1,5 @@
 import { useId, type AllHTMLAttributes, InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { Icon } from '@/ui/Icon'
 import { Checkbox } from './Controls'
 
 /*
@@ -140,11 +141,34 @@ export function SearchField({ as: Tag = 'div', surface = 'site', className, ...r
 }
 
 /** A checkbox with its words beside it, on one tappable line. */
-export function Check({ className, children, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { ref?: Ref<HTMLInputElement>; indeterminate?: boolean; children: ReactNode }) {
+export function Check({
+  className,
+  children,
+  hint,
+  surface = 'site',
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & { ref?: Ref<HTMLInputElement>; indeterminate?: boolean; hint?: ReactNode; surface?: 'site' | 'staff'; children: ReactNode }) {
+  if (surface === 'staff')
+    return (
+      // the counter's form row: a box that is ticked and kept with «ذخیره» (what acts at once is a Toggle)
+      <label className={cx('check check--staff', className)}>
+        <Checkbox {...rest} className="check-input" />
+        <span className="check-box" aria-hidden="true">
+          <Icon name="check" size={18} stroke={3} />
+        </span>
+        <span className="check-text">
+          {children}
+          {hint && <small>{hint}</small>}
+        </span>
+      </label>
+    )
   return (
     <label className={cx('check', className)}>
       <Checkbox {...rest} />
-      <span>{children}</span>
+      <span>
+        {children}
+        {hint && <small className="check-hint">{hint}</small>}
+      </span>
     </label>
   )
 }

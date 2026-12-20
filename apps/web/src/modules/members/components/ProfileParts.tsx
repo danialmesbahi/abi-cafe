@@ -106,7 +106,7 @@ export function Track({ value, from, label }: { value: number; from?: number; la
 /** Something the café hasn't written yet: a quiet dashed slot. */
 export function Soon({ title, line }: { title: string; line: string }) {
   return (
-    <div className={s.soon}>
+    <div>
       <span className={s.rowText}>
         <b>{title}</b>
         <small>{line}</small>

@@ -2,11 +2,9 @@
 .tabs { margin-block:12px; }
 .tabs a { flex:1; display:flex; justify-content:center; align-items:center; gap:6px; min-block-size:44px; border-radius:11px; text-decoration:none; font-weight:800; font-size:.88rem; color:var(--c-label); }
 .tabs a[aria-current] { background:var(--c-panel); color:var(--cream); box-shadow:inset 0 0 0 1px var(--c-line); }
-.ticket { min-inline-size: 0; border-radius: 20px; background: var(--c-item); color: var(--cream); box-shadow: inset 0 0 0 1px var(--c-item-edge); overflow-wrap: anywhere; }
-.body, .ticket header { padding: clamp(14px, 2vw, 20px); }
-.ticket header, .line { display: flex; justify-content: space-between; align-items: center; gap: .7rem; flex-wrap: wrap; }
-.ticket header { border-block-end: 1px solid var(--c-hair); }
-.ticket header > span { color: var(--c-label); font-size: .84rem; }
+
+ .line { display: flex; justify-content: space-between; align-items: center; gap: .7rem; flex-wrap: wrap; }
+
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .form, .form fieldset { display: grid; gap: .75rem; min-inline-size: 0; }
 .form fieldset { margin: 0; padding: 0; border: 0; }

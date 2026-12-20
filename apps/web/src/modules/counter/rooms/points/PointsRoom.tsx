@@ -303,20 +303,20 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 </div>
               </div>
             ) : (
-              <button type="button" className={styles.rulesKey} onClick={() => setRenewing(true)}>
+              <Button surface="staff" variant="ghost" className={styles.rulesKey} onClick={() => setRenewing(true)}>
                 کارت گم شده؟ کد تازه بساز
-              </button>
+              </Button>
             )}
           </form>
         )}
         {board.canRule && (
           <div className={styles.ruleKeys}>
-            <button type="button" className={styles.rulesKey} onClick={() => setGifting(true)}>
+            <Button surface="staff" variant="ghost" onClick={() => setGifting(true)}>
               هدیه و اصلاح دستی
-            </button>
-            <button type="button" className={styles.rulesKey} onClick={() => setRuling(true)}>
+            </Button>
+            <Button surface="staff" variant="ghost" onClick={() => setRuling(true)}>
               قواعد کارت آبی
-            </button>
+            </Button>
           </div>
         )}
       </section>

@@ -296,19 +296,9 @@
     animation: none;
   }
 }
+/* the lost-card key: a staff ghost key (ui/Button), centred under its form */
 .rulesKey {
   justify-self: center;
-  min-height: 44px;
-  padding-inline: 14px;
-  border: 0;
-  background: none;
-  color: var(--c-label);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 /* ─────────── the spike: one brass rod through every receipt */
@@ -578,7 +568,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px 12px;
+  gap: 10px;
 }
 .manualFind,
 .manualForm {

@@ -10,6 +10,7 @@ import { instant, moveDay, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Checkbox, Input, Textarea } from '@/ui/Field'
 import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { WeekdayPicker } from './WeekdayPicker'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
@@ -17,7 +18,6 @@ import { dateLabel, duration } from './timelineLogic'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './attendance.module.css'
 
 export type Editor =
@@ -400,7 +400,7 @@ export function AttendanceForms({
     </ShiftSheet>
     {picker && row && <ShiftSheet open compact tone="night" title={picker === 'start' ? 'انتخاب روز ورود' : 'انتخاب روز خروج'}
       onClose={() => setPicker(null)}>
-      <WeekDatePicker day={picker === 'start' ? startDay : endDay} today={today} todayLabel="انتخاب امروز" onPick={day => {
+      <MonthCalendar day={picker === 'start' ? startDay : endDay} today={today} todayLabel="انتخاب امروز" onPick={day => {
         if (picker === 'start') setStartDay(day)
         else setRecordedEndDay(day)
         if (!outdated) setError('')

@@ -6,6 +6,7 @@ import { Sheet } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { Button } from '@/ui/Button'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
@@ -54,13 +55,13 @@ export function Leaderboard({
 
   return (
     <>
-      <button type="button" className={`${styles.shiftBtn} ${styles.rankingKey}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button surface="staff" tile className={styles.rankingKey} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <span className={styles.rankingMark} aria-hidden="true"><Icon name="trophy" size={18} /></span>
         جدول امتیازها
         {monthLeaders.length > 0 && <small className={styles.rankingLeader}>
           {monthLeaders.length === 1 ? monthLeaders[0]!.person.name : `${faNum(monthLeaders.length)} نفر اول`}
         </small>}
-      </button>
+      </Button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="جدول امتیازها" tone="night" focusTitle>
         <div className={styles.repeat} role="radiogroup" aria-label="بازه امتیازها" onKeyDown={moveRadio}>

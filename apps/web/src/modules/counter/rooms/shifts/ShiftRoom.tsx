@@ -23,7 +23,6 @@ import { shiftWorkspaceHref, type RequestCalendarTarget } from './calendarContex
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import { RepeatShift } from './RepeatShift'
 import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
@@ -31,6 +30,7 @@ import { Field, Input } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { AbsenceEditor } from './AbsenceEditor'
 import { AbsenceSeriesDesk } from './AbsenceSeriesDesk'
 import { RequestsDesk, type RequestReturnPoint, type RequestSelection } from './RequestsDesk'
@@ -571,7 +571,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
     </section>
     <div className={styles.notices}>{toast.view}</div>
     <ShiftSheet compact open={calendar} onClose={() => setCalendar(false)} title="انتخاب تاریخ" tone="night">
-      {calendar && <WeekDatePicker day={day} today={today} onPick={d => {
+      {calendar && <MonthCalendar day={day} today={today} onPick={d => {
         setCalendar(false)
         if (board.days.includes(d) && !pendingDay) {
           if (d !== day) focusDay(d)
@@ -754,7 +754,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
       segments={draft.segments} today={today} close={() => setRepeat(false)} saved={seriesSaved} />}
     <ShiftSheet compact open={!!changeDay && !!draft} onClose={() => setChangeDay(null)} tone="night"
       title={changeDay === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}>
-      {changeDay && currentPart && draft && <WeekDatePicker key={changeDay} day={currentPart[changeDay].slice(0,10)} today={today}
+      {changeDay && currentPart && draft && <MonthCalendar key={changeDay} day={currentPart[changeDay].slice(0,10)} today={today}
         todayLabel="انتخاب امروز" onPick={picked => {
           const updated = { ...currentPart, [changeDay]: picked + currentPart[changeDay].slice(10) }
           if (changeDay === 'start') {

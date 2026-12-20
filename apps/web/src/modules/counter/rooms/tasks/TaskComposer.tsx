@@ -14,13 +14,13 @@ import { Sheet } from '@/ui/Sheet'
 import { Input } from '@/ui/Field'
 import { Toggle } from '@/ui/Toggle'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { MonthCalendar } from '@/ui/MonthCalendar'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '../shifts/clockInput'
 import { createNoteAction, getTaskScheduleAction, updateNoteAction } from './actions'
 import { createPeerNoteAction, getPeerScheduleAction } from './peerActions'
 import { moveRadio } from './radio'
-import { TaskDatePicker } from './TaskDatePicker'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import {
   clampPoints, DEFAULT_TASK_POINTS, duplicateNameLabels, normalizeSearch, noteModeOf,
@@ -310,7 +310,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
           {error ? <p className={styles.fieldError} role="alert">{error}</p> : validation && <p className={styles.quietHint}>{validation}</p>}
           {deadlineLabel && <p className={styles.deadlinePreview}>{deadlineLabel}</p>}
           <Button type="submit" form={formId} surface="staff" variant="cream" className={styles.send} disabled={!ready || busy}>{sendButtonLabel()}</Button>
-          {dirty && !isEdit && <button type="button" className={styles.clearLink} onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</button>}
+          {dirty && !isEdit && <Button surface="staff" tile variant="quiet" size="small" onClick={reset} disabled={busy}>پاک کردن پیش‌نویس</Button>}
         </div>
       }
     >
@@ -352,32 +352,31 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
         {moreOpen ? (
           <TaskDescriptionField value={detail} onChange={setDetail} autoFocus={!isEdit} />
         ) : (
-          <button type="button" className={styles.more} onClick={() => setMoreOpen(true)}>
+          <Button surface="staff" tile variant="quiet" className={styles.more} onClick={() => setMoreOpen(true)}>
             + توضیح بیشتر
-          </button>
+          </Button>
         )}
 
         {kind === 'task' && (
           <div className={styles.deadlineField}>
             {!usesDeadline ? (
-              <button type="button" className={styles.shiftBtn} onClick={() => setDeadline({ enabled: true, day: daily ? '' : today, clock: '' })}>
+              <Button surface="staff" tile onClick={() => setDeadline({ enabled: true, day: daily ? '' : today, clock: '' })}>
                 افزودن مهلت
-              </button>
+              </Button>
             ) : (
               <>
                 <div className={styles.deadlineHead}>
                   <span className={styles.label}>مهلت انجام</span>
-                  <button type="button" className={styles.clearLink} onClick={() => { setDeadline(noDeadline); setDateOpen(false) }}>برداشتن مهلت</button>
+                  <Button surface="staff" tile variant="quiet" size="small" onClick={() => { setDeadline(noDeadline); setDateOpen(false) }}>برداشتن مهلت</Button>
                 </div>
                 <div className={styles.deadlineInputs}>
                   {!daily && (
                     <div className={styles.field}>
                       <span className={styles.label}>روز مهلت</span>
-                      <button ref={deadlineDayButton} type="button" aria-label="روز مهلت" aria-describedby="task-deadline-day" aria-expanded={dateOpen}
-                        className={styles.shiftBtn} onClick={() => setDateOpen(!dateOpen)}>
+                      <Button surface="staff" tile ref={deadlineDayButton} aria-label="روز مهلت" aria-describedby="task-deadline-day" aria-expanded={dateOpen} onClick={() => setDateOpen(!dateOpen)}>
                         <span id="task-deadline-day">{deadline.day === today ? 'امروز' : deadlineDayLabel.format(new Date(deadline.day + 'T12:00Z'))}</span>
                         <span aria-hidden="true">⌄</span>
-                      </button>
+                      </Button>
                     </div>
                   )}
                   <label className={styles.field}>
@@ -390,7 +389,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   </label>
                 </div>
                 {!daily && dateOpen && (
-                  <TaskDatePicker day={deadline.day} today={today} earliest={today} onPick={(next) => {
+                  <MonthCalendar day={deadline.day} today={today} earliest={today} onPick={(next) => {
                     setDeadline({ ...deadline, day: next })
                     setDateOpen(false)
                     deadlineDayButton.current?.focus()
@@ -534,9 +533,9 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
           <div className={styles.forWhoHead}>
             <p className={styles.label}>برای چه کسانی</p>
             {(everyone || audience.hasGroupFilter || manualIds.length > 0) && (
-              <button type="button" className={styles.clearLink} onClick={clearAudience}>
+              <Button surface="staff" tile variant="quiet" size="small" onClick={clearAudience}>
                 پاک کردن انتخاب
-              </button>
+              </Button>
             )}
           </div>
 
@@ -606,13 +605,13 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
               <div className={styles.targetGroup}>
                 <div className={styles.forWhoHead}>
                   <span className={styles.subLabel}>از برنامه شیفت‌ها</span>
-                  <button type="button" className={styles.shiftBtn} onClick={() => setScheduleDateOpen(!scheduleDateOpen)}
+                  <Button surface="staff" tile onClick={() => setScheduleDateOpen(!scheduleDateOpen)}
                     aria-label="روز برنامه شیفت‌ها" aria-expanded={scheduleDateOpen} aria-controls="task-shift-date" disabled={schedulePending || busy}>
                     {roster.day === today ? 'امروز' : tehranDayLine(new Date(roster.day + 'T12:00Z'))} <span aria-hidden="true">⌄</span>
-                  </button>
+                  </Button>
                 </div>
                 <div id="task-shift-date" hidden={!scheduleDateOpen}>
-                  {scheduleDateOpen && <TaskDatePicker day={roster.day} today={today} earliest={today} onPick={pickScheduleDay} />}
+                  {scheduleDateOpen && <MonthCalendar day={roster.day} today={today} earliest={today} onPick={pickScheduleDay} />}
                 </div>
                 {schedulePending && <p className={styles.quietHint} role="status">در حال خواندن برنامه…</p>}
                 <ChipRow label="فیلتر گیرنده بر اساس شیفت" wrap>
@@ -651,8 +650,8 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                         onBlur={() => { if (toClock) setRangeTo(toFaDigits(toClock)) }}
                         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addRange() } }} />
                     </label>
-                    <button type="button" className={styles.shiftBtn} onClick={addRange}
-                      disabled={!fromClock || !toClock || Boolean(rangeError) || schedulePending || busy}>افزودن بازه</button>
+                    <Button surface="staff" tile onClick={addRange}
+                      disabled={!fromClock || !toClock || Boolean(rangeError) || schedulePending || busy}>افزودن بازه</Button>
                   </div>
                   {rangeError
                     ? <p className={styles.fieldError} role="alert">{rangeError}</p>

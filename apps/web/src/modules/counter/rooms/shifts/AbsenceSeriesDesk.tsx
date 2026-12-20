@@ -10,10 +10,10 @@ import { Icon } from '@/ui/Icon'
 import { Textarea } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { ClockField } from './ClockField'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import f from './scheduleForms.module.css'
 import s from './absenceSeries.module.css'
 
@@ -154,7 +154,7 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
       </form>
     </ShiftSheet>
     <ShiftSheet compact open={picker} title="انتخاب روز پایان جدید" tone="night" onClose={() => setPicker(false)}>
-      {picker && <WeekDatePicker day={last} today={today} onPick={day => { setLast(day); setPicker(false); setError('') }} />}
+      {picker && <MonthCalendar day={last} today={today} onPick={day => { setLast(day); setPicker(false); setError('') }} />}
     </ShiftSheet>
   </>
 }

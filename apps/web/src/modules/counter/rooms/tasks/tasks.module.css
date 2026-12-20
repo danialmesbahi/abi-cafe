@@ -33,30 +33,7 @@
   background: var(--c-panel);
   box-shadow: inset 0 0 0 1px var(--c-edge);
 }
-.shiftBtn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 16px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.shiftBtn:hover {
-  background: var(--c-raise-2);
-}
+
 .filterTrigger {
   display: none;
 }
@@ -71,65 +48,12 @@
 .dayNav {
   flex-wrap: nowrap;
 }
-.dateBtn {
-  display: grid;
-  place-items: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-.dateBtn:disabled,
-.shiftBtn:disabled,
+
 .calendarSheet button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-.dateCalendar {
-  display: grid;
-  gap: 12px;
-  text-align: center;
-}
-.dateCalendarHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.dateCalendarGrid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  row-gap: 4px;
-}
-.dateCalendarGrid > span {
-  color: var(--c-text-3);
-  font-weight: 700;
-}
-.dateCalendarGrid .dateBtn {
-  min-inline-size: 0;
-  font-size: 0.9rem;
-}
-.dateCalendarGrid .dateBtn[aria-current] {
-  box-shadow: inset 0 0 0 1px var(--abi-300);
-}
-.dateCalendarGrid .dateBtn[aria-pressed='true'] {
-  background: var(--abi-300);
-  color: var(--abi-950);
-}
-@media (max-width: 380px) {
-  .dateCalendarGrid {
-    margin-inline: calc(6px - var(--pad-x));
-  }
-}
+
 /* ─────────── composer */
 
 .composer {
@@ -374,15 +298,6 @@
 }
 .more {
   justify-self: start;
-  min-height: 44px;
-  padding-inline: 4px;
-  border: 0;
-  background: none;
-  color: var(--abi-300);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 800;
-  cursor: pointer;
 }
 
 /* audience targeting */
@@ -407,18 +322,7 @@
   font-weight: 700;
   color: var(--c-text-3);
 }
-.clearLink {
-  min-height: 44px;
-  padding-inline: 8px;
-  margin-block: -8px;
-  border: 0;
-  background: transparent;
-  color: var(--abi-300);
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 800;
-  cursor: pointer;
-}
+
 .targetGroup {
   display: grid;
   gap: 6px;
@@ -810,17 +714,6 @@
 }
 .resetFilters {
   margin-inline-start: auto;
-  min-height: 44px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--abi-200);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  cursor: pointer;
 }
 
 .filterPanel {
@@ -1081,10 +974,7 @@
 .composeFooter .send {
   inline-size: 100%;
 }
-.composeFooter .clearLink {
-  min-block-size: 44px;
-  margin-block: 0;
-}
+
 .deadlineField {
   display: grid;
   justify-items: start;
@@ -1103,16 +993,12 @@
   justify-content: space-between;
   align-items: center;
 }
-.deadlineHead .clearLink {
-  margin-block: 0;
-}
+
 .deadlineInputs > label {
   flex: 1 1 110px;
   min-inline-size: 0;
 }
-.deadlineField > .dateCalendar {
-  inline-size: 100%;
-}
+
 .deadlinePreview,
 .cardDeadline {
   display: flex;
@@ -1367,8 +1253,7 @@
   opacity: 0.55;
   cursor: default;
 }
-.dateBtn:focus-visible,
-.shiftBtn:focus-visible,
+
 .cardMenu > summary:focus-visible,
 .disclosure > summary:focus-visible {
   outline: 2px solid var(--abi-300);
@@ -1379,7 +1264,6 @@
   .modeBtn,
   .person,
   .rankRow,
-  .shiftBtn,
   .bar i {
     transition: none;
   }
@@ -1499,10 +1383,10 @@ button.stat { cursor: pointer; }
   margin-block-start: 4px;
 }
 .rangeRow .field input { min-height: 48px; padding-block: 10px; text-align: center; font-variant-numeric: tabular-nums; }
-.rangeRow > .shiftBtn { min-height: 48px; }
+.rangeRow > :global(.pill--tile) { min-height: 48px; }
 @media (max-width: 420px) {
   .rangeRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .rangeRow > .shiftBtn { grid-column: 1 / -1; justify-content: center; }
+  .rangeRow > :global(.pill--tile) { grid-column: 1 / -1; justify-content: center; }
 }
 /* on a phone the day row keeps one line: the key drops the leader's name (the sheet still has it) */
 @media (max-width: 560px) {

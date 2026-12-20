@@ -375,87 +375,6 @@
 
 /* ─────────── keys: 12px tiles, cream solid only for the main action */
 
-.tile,
-.tileMain,
-.tileSm,
-.tileAdd,
-.tileIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    transform var(--t-fast) var(--ease-stamp),
-    background-color var(--t-fast),
-    opacity var(--t-fast);
-}
-.tile:hover,
-.tileSm:hover,
-.tileAdd:hover,
-.tileIcon:hover {
-  background: var(--c-raise-2);
-}
-.tile:active,
-.tileMain:active,
-.tileSm:active,
-.tileAdd:active,
-.tileIcon:active {
-  transform: scale(0.96);
-}
-.tileMain {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-  font-weight: 900;
-}
-.tile:disabled,
-.tileMain:disabled {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
-}
-.tileSm {
-  min-height: 40px;
-  padding: 0 12px;
-  font-size: 0.8rem;
-}
-.tileSm[data-dashed],
-.tileAdd {
-  background: transparent;
-  box-shadow: none;
-  outline: 1px dashed var(--c-line-strong);
-  outline-offset: -1px;
-  color: var(--abi-200);
-}
-.tileSm[data-quiet] {
-  background: transparent;
-  box-shadow: none;
-  color: var(--abi-200);
-}
-.tileAdd {
-  justify-self: start;
-}
-.tileIcon {
-  flex: none;
-  width: 44px;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--abi-200);
-}
-
 /* ─────────── the list: «من»'s night boxes */
 
 .box {
@@ -687,7 +606,6 @@ textarea.in {
   color: var(--abi-200);
 }
 
-
 /* ─────────── the week as bars along the day */
 
 .week {
@@ -837,22 +755,6 @@ textarea.in {
 }
 .pill {
   justify-self: stretch;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--c-line-strong);
-  color: var(--abi-100);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.pill[aria-pressed='true'] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
 }
 /* a day written exactly */
 .dayEdit {

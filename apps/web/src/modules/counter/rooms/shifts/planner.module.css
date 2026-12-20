@@ -11,7 +11,7 @@
   overflow:hidden;
   background:var(--night);
 }
-.top,.toolbar,.toolbar > div,.controls,.guide,.legend,.monthNav {
+.top,.toolbar,.toolbar > div,.controls,.guide,.legend{
   display:flex;
   align-items:center;
   flex-wrap:wrap;
@@ -476,32 +476,6 @@
 .dayListTime { grid-column:1/-1; font-size:.95rem; font-weight:700; font-variant-numeric:tabular-nums; }
 .dayListDetail,.dayListConflict { grid-column:1/-1; overflow-wrap:anywhere; }
 .dayList button[data-away] .dayListTime,.dayList button .dayListConflict { color:var(--lit-saffron); }
-.picker { display:grid; gap:.65rem; }
-.monthNav { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; text-align:center; }
-.monthNav strong { font-size:1.04rem; }
-.picker button {
-  min-block-size:44px;
-  border:1px solid transparent;
-  border-radius:9px;
-  padding:0;
-  background:transparent;
-  color:var(--cream);
-  font:inherit;
-  cursor:pointer;
-}
-.monthNav button, .picker .pickToday {
-  display:grid;
-  place-items:center;
-  background:var(--c-raise);
-  border-color:var(--c-line);
-}
-.monthGrid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:0; text-align:center; }
-.monthGrid span { padding-block:.2rem; color:var(--c-label); font-size:.81rem; }
-.monthGrid button { font-variant-numeric:tabular-nums; }
-.picker button:hover { background:var(--c-panel); }
-.monthGrid button[aria-current] { border-color:var(--lit-sky); }
-.monthGrid button[data-chosen], .monthGrid button[data-chosen]:hover { background:var(--lit-sky); color:var(--abi-950); }
-.picker .pickToday { justify-self:center; padding-inline:1rem; color:var(--lit-sky); }
 
 .barPopover {
   position:fixed;

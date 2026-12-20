@@ -21,13 +21,13 @@ import { Input, Radio, SearchField } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { MonthCalendar } from '@/ui/MonthCalendar'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { deleteNoteAction, setNoteActiveAction, setNotePriorityAction } from './actions'
 import { Leaderboard } from './Leaderboard'
 import { TaskComposer, type SavedTask } from './TaskComposer'
-import { TaskDatePicker } from './TaskDatePicker'
 import {
   boardStatusOf, currentJalaliMonthLabel, duplicateNameLabels, filterBoardNotes, findRaceWinner,
   noteKindLabel, noteModeOf, notePointsOf, recipientsOfNote, uniqueRoles,
@@ -460,22 +460,22 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
         <Button surface="staff" variant="cream" className={styles.composeTrigger} onClick={() => setComposeOpen(true)}>
           <span aria-hidden="true">+</span> کار یا یادداشت تازه
         </Button>
-        <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</button>
-        {board.schedule?.available && <Link className={styles.shiftBtn} href={`/counter/shifts?day=${day}`}>
+        <Button surface="staff" tile disabled={busy} onClick={() => start(() => router.refresh())}>تازه کردن</Button>
+        {board.schedule?.available && <Button surface="staff" tile href={`/counter/shifts?day=${day}`}>
           <Icon name="clock" size={18} /> برنامه شیفت‌ها
-        </Link>}
+        </Button>}
       </div>
 
       <div className={styles.dateBar}>
         <div className={styles.dayNav} role="group" aria-label="روز گزارش کارها">
-          <button type="button" className={styles.dateBtn} disabled={busy} onClick={() => pickDay(moveDay(day, -1))} aria-label="روز قبل">‹</button>
-          <button type="button" className={styles.shiftBtn} disabled={busy} aria-label="تاریخ گزارش کارها" onClick={() => setDateOpen(true)}>
+          <Button surface="staff" tile round disabled={busy} onClick={() => pickDay(moveDay(day, -1))} aria-label="روز قبل"><Icon name="chevronRight" size={18} stroke={2.2} /></Button>
+          <Button surface="staff" tile disabled={busy} aria-label="تاریخ گزارش کارها" onClick={() => setDateOpen(true)}>
             <span>{isPast ? tehranDayLine(new Date(day + 'T12:00Z')) : 'امروز'}</span>
             <span aria-hidden="true">⌄</span>
-          </button>
-          <button type="button" className={styles.dateBtn} disabled={busy || !isPast} onClick={() => pickDay(moveDay(day, 1))} aria-label="روز بعد">›</button>
+          </Button>
+          <Button surface="staff" tile round disabled={busy || !isPast} onClick={() => pickDay(moveDay(day, 1))} aria-label="روز بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Button>
         </div>
-        {isPast && <button type="button" className={styles.shiftBtn} disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</button>}
+        {isPast && <Button surface="staff" tile disabled={busy} onClick={() => pickDay(today)}>بازگشت به امروز</Button>}
         <Leaderboard people={board.people} monthly={board.monthlyRanking} allTime={board.allTimeRanking}
           monthLabel={currentJalaliMonthLabel(new Date(today + 'T12:00Z'))}
           activePersonId={personFilter}
@@ -515,7 +515,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           <span className={styles.count}>
             {hasBoardFilters ? `${faNum(shown.length)} از ${faNum(baselineCount)}` : faNum(baselineCount)}
           </span>
-          {hasBoardFilters && <button type="button" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</button>}
+          {hasBoardFilters && <Button surface="staff" tile size="small" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</Button>}
           <Segmented label="نمای کارها" inline className={styles.layoutSwitch}>
             <Segment on={layout === 'list'} onClick={() => setLayout('list')}>
               <Icon name="lines" size={18} />
@@ -537,12 +537,12 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
               <Input bare type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="جستجو در متن، توضیح یا نام همکار..." />
               {search && <CloseKey variant="bare" label="پاک کردن جستجو" onClick={() => setSearch('')} />}
             </SearchField>
-            <button type="button" className={`${styles.shiftBtn} ${styles.filterTrigger}`} aria-expanded={filtersOpen}
+            <Button surface="staff" tile className={styles.filterTrigger} aria-expanded={filtersOpen}
               aria-controls="task-board-filter-options" data-active={filterCount > 0 || sort !== 'recent'}
               onClick={() => setFiltersOpen(!filtersOpen)}>
               فیلترها{filterCount > 0 && ` (${faNum(filterCount)})`}
               {sort !== 'recent' && <span className="sr-only"> • مرتب‌سازی فعال</span>}
-            </button>
+            </Button>
           </div>
 
           <div id="task-board-filter-options" className={styles.filterOptions} data-open={filtersOpen}>
@@ -713,7 +713,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
         startWithSchedule={composeFromShift}
       />
       <Sheet open={dateOpen} onClose={() => setDateOpen(false)} title="روز گزارش کارها" className={styles.calendarSheet} tone="night" focusTitle>
-        <TaskDatePicker day={day} today={today} latest={today} onPick={(next) => {
+        <MonthCalendar day={day} today={today} latest={today} onPick={(next) => {
           setDateOpen(false)
           pickDay(next)
         }} />

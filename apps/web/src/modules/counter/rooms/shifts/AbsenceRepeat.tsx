@@ -10,11 +10,11 @@ import { Icon } from '@/ui/Icon'
 import { Checkbox, Input } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { WeekdayPicker } from './WeekdayPicker'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import f from './scheduleForms.module.css'
 import s from './absenceSeries.module.css'
 
@@ -195,7 +195,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
       </div>
     </ShiftSheet>
     <ShiftSheet compact open={picker} tone="night" title="انتخاب آخرین روز تکرار" onClose={() => setPicker(false)}>
-      {picker && <WeekDatePicker day={until} today={today} onPick={day => { setUntil(day); setPicker(false); setError('') }} />}
+      {picker && <MonthCalendar day={until} today={today} onPick={day => { setUntil(day); setPicker(false); setError('') }} />}
     </ShiftSheet>
   </>
 }

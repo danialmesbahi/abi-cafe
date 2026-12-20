@@ -7,6 +7,7 @@ import { Icon } from '@/ui/Icon'
 import { useToast } from '@/ui/Toast'
 import { Input, Textarea } from '@/ui/Field'
 import { Toggle } from '@/ui/Toggle'
+import { Button } from '@/ui/Button'
 import { saveSignboardAction } from './actions'
 import type { Signboard } from './data'
 import { openState, tehranNow, weekLines } from './hours'
@@ -212,13 +213,13 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
             )}
           </p>
           <div className={styles.saveKeys}>
-            <button type="button" className={styles.tile} disabled={!dirty || busy} onClick={() => setB(saved)}>
+            <Button surface="staff" tile disabled={!dirty || busy} onClick={() => setB(saved)}>
               {I.undo}
               برگردان
-            </button>
-            <button type="button" className={styles.tileMain} disabled={!dirty || busy} onClick={() => persist(b, saved)}>
+            </Button>
+            <Button surface="staff" tile variant="cream" disabled={!dirty || busy} onClick={() => persist(b, saved)}>
               {busy ? 'در حال نوشتن…' : 'روی سایت بنویس'}
-            </button>
+            </Button>
           </div>
         </section>
       </aside>
@@ -288,10 +289,10 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                 </>
               )}
             </span>
-            <button id="sb-locate" type="button" className={styles.tile} disabled={locating} onClick={locate}>
+            <Button surface="staff" tile id="sb-locate" disabled={locating} onClick={locate}>
               {I.locate}
               {locating ? 'در حال پیدا کردن…' : placed ? 'دوباره، از جای فعلی من' : 'جای فعلی من'}
-            </button>
+            </Button>
           </div>
         </Box>
 
@@ -316,18 +317,18 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                       <Input bare className={styles.in} value={q.question} maxLength={120} aria-label={`پرسش ${faNum(i + 1)}`} placeholder="مثلاً: وای‌فای دارید؟" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, question: e.target.value } : x)))} />
                       <Textarea bare className={styles.in} rows={2} value={q.answer} maxLength={500} aria-label={`جواب ${faNum(i + 1)}`} placeholder="جواب کوتاه و دقیق" onChange={(e) => set('faq', b.faq.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)))} />
                     </div>
-                    <button type="button" className={styles.tileIcon} aria-label={`برداشتن پرسش ${faNum(i + 1)}`} onClick={() => set('faq', b.faq.filter((_, j) => j !== i))}>
+                    <Button surface="staff" tile round aria-label={`برداشتن پرسش ${faNum(i + 1)}`} onClick={() => set('faq', b.faq.filter((_, j) => j !== i))}>
                       {I.x}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ol>
             )}
             {b.faq.length < 12 && (
-              <button type="button" className={styles.tileAdd} onClick={() => set('faq', [...b.faq, { question: '', answer: '' }])}>
+              <Button surface="staff" tile variant="dashed" onClick={() => set('faq', [...b.faq, { question: '', answer: '' }])}>
                 {I.plus}
                 پرسش تازه
-              </button>
+              </Button>
             )}
           </div>
 
@@ -342,16 +343,16 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                   {I.link}
                 </span>
                 <Input bare className={styles.in} dir="ltr" value={u} aria-label={`پیوند ${faNum(i + 1)}`} placeholder="https://" onChange={(e) => set('profiles', b.profiles.map((x, j) => (j === i ? e.target.value : x)))} />
-                <button type="button" className={styles.tileIcon} aria-label={`برداشتن پیوند ${faNum(i + 1)}`} onClick={() => set('profiles', b.profiles.filter((_, j) => j !== i))}>
+                <Button surface="staff" tile round aria-label={`برداشتن پیوند ${faNum(i + 1)}`} onClick={() => set('profiles', b.profiles.filter((_, j) => j !== i))}>
                   {I.x}
-                </button>
+                </Button>
               </div>
             ))}
             {b.profiles.length < 8 && (
-              <button type="button" className={styles.tileAdd} onClick={() => set('profiles', [...b.profiles, ''])}>
+              <Button surface="staff" tile variant="dashed" onClick={() => set('profiles', [...b.profiles, ''])}>
                 {I.plus}
                 پیوند تازه
-              </button>
+              </Button>
             )}
             <p className={styles.hint}>
               {I.info}

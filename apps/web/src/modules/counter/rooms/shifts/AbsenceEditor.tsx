@@ -10,13 +10,13 @@ import { Textarea } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { readOwnShiftOverlapAction } from './actions'
 import { ClockField } from './ClockField'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
 import { AbsenceRepeat, type AbsenceRepeatCallbacks } from './AbsenceRepeat'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan, offset } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './scheduleForms.module.css'
 
 type Props = {
@@ -208,7 +208,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
     {repeating && repeat && <AbsenceRepeat span={span} reason={reason} today={today} close={() => setRepeating(false)} callbacks={repeat} />}
     <ShiftSheet compact open={!!picker} tone="night" title={picker === 'start' ? 'انتخاب روز آغاز' : 'انتخاب روز پایان'}
       onClose={() => setPicker(null)}>
-      {picker && <WeekDatePicker day={picker === 'start' ? first : last} today={today} onPick={pick} />}
+      {picker && <MonthCalendar day={picker === 'start' ? first : last} today={today} onPick={pick} />}
     </ShiftSheet>
   </>
 }

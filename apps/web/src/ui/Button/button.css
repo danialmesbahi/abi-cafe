@@ -108,6 +108,26 @@
   font-size: var(--step--1);
 }
 
+/* a key in words: no face, no base, an underlined word in the site's link colour (a quiet second
+   step under a form: «از اول»، «دوباره ضبط کن»), still a full 44px tap target */
+.btn--text,
+.btn--text:hover,
+.btn--text:focus-visible,
+.btn--text:active,
+.btn--text[disabled] {
+  min-height: var(--tap);
+  padding: 0 0.4em;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fg-cobalt);
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transform: none;
+  translate: none;
+}
+
 /* a round key with only an icon (the gramophone's and the music player's keys, the crate's
    arrows): any colour above, its size from --btn-size (44px by default) */
 .btn--round {
@@ -265,3 +285,39 @@
   opacity: 0.45;
 }
 
+/* quiet: words on the night with no tile until the finger is over it (an undo, «پاک کردن»)
+   dashed: one more of something (a question, a link, a second hour) */
+.pill--tile.pill--quiet {
+  background: transparent;
+  box-shadow: none;
+  color: var(--c-label);
+  font-weight: 750;
+}
+@media (hover: hover) {
+  .pill--tile.pill--quiet:hover:not(:disabled) {
+    background: var(--c-raise);
+    color: var(--cream);
+  }
+}
+.pill--tile.pill--dashed {
+  background: transparent;
+  box-shadow: none;
+  outline: 1px dashed var(--c-line-strong);
+  outline-offset: -1px;
+  color: var(--abi-200);
+}
+.pill--tile-small {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+.pill--tile-square {
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+}
+.pill--tile-square.pill--tile-small {
+  width: 40px;
+  min-width: 40px;
+}

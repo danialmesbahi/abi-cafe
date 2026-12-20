@@ -4,6 +4,8 @@ import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { Input } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
+import { Chip } from '@/ui/Chip'
 import { faShort, shiftEnd, toClock, toMin } from './hours'
 import { DAY_FA, WEEK, type Day, type Shift } from './week'
 import styles from './signboard.module.css'
@@ -153,9 +155,9 @@ export function WeekBars({ week, onChange, editing, setEditing }: { week: Week; 
                   ))}
                   {!open && <span className={styles.closedTag}>تعطیل</span>}
                 </div>
-                <button type="button" className={styles.pill} aria-pressed={open} onClick={() => toggleDay(d)} aria-label={`${DAY_FA[d]}: ${open ? 'باز (بزن تا تعطیل شود)' : 'تعطیل (بزن تا باز شود)'}`}>
+                <Chip surface="staff" className={styles.pill} on={open} onClick={() => toggleDay(d)} aria-label={`${DAY_FA[d]}: ${open ? 'باز (بزن تا تعطیل شود)' : 'تعطیل (بزن تا باز شود)'}`}>
                   {open ? 'باز' : 'تعطیل'}
-                </button>
+                </Chip>
               </div>
               {editing === d && open && <DayEditor day={d} shifts={shifts} onChange={(x) => setDay(d, x)} onAll={() => onChange(Object.fromEntries(WEEK.map((x) => [x, x === d || week[x].length ? shifts.map((s) => ({ ...s })) : week[x]])) as Week)} onClose={() => setEditing(null)} />}
             </li>
@@ -184,22 +186,22 @@ function DayEditor({ day, shifts, onChange, onAll, onClose }: { day: Day; shifts
             <Input bare type="time" step={900} value={s.closes} onChange={(e) => e.target.value && onChange(shifts.map((x, j) => (j === k ? { ...x, closes: e.target.value } : x)))} />
           </label>
           {shifts.length > 1 && (
-            <CloseKey variant="bare" small label={`برداشتن ${k ? 'نوبت دوم' : 'نوبت اول'}`} className={styles.tileSm} onClick={() => onChange(shifts.filter((_, j) => j !== k))} />
+            <CloseKey variant="bare" small label={`برداشتن ${k ? 'نوبت دوم' : 'نوبت اول'}`} onClick={() => onChange(shifts.filter((_, j) => j !== k))} />
           )}
         </div>
       ))}
       <div className={styles.exactKeys}>
         {room && (
-          <button type="button" className={styles.tileSm} data-dashed="" onClick={() => onChange([...shifts, { opens: toClock(shiftEnd(last) + 60), closes: toClock(Math.min(shiftEnd(last) + 300, END)) }])}>
+          <Button surface="staff" tile size="small" variant="dashed" onClick={() => onChange([...shifts, { opens: toClock(shiftEnd(last) + 60), closes: toClock(Math.min(shiftEnd(last) + 300, END)) }])}>
             + نوبت دوم
-          </button>
+          </Button>
         )}
-        <button type="button" className={styles.tileSm} onClick={onAll}>
+        <Button surface="staff" tile size="small" onClick={onAll}>
           همین ساعت برای همه روزهای باز
-        </button>
-        <button type="button" className={styles.tileSm} data-quiet="" onClick={onClose}>
+        </Button>
+        <Button surface="staff" tile size="small" variant="quiet" onClick={onClose}>
           بستن
-        </button>
+        </Button>
       </div>
     </div>
   )

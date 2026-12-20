@@ -10,12 +10,12 @@ import { Icon } from '@/ui/Icon'
 import { Checkbox, Input } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Button } from '@/ui/Button'
+import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
 import { WeekdayPicker } from './WeekdayPicker'
 import { Dropdown } from '../menu/Dropdown'
 import { previewSeriesAction, saveSeriesAction } from './actions'
 import { ShiftSheet } from './ShiftSheet'
 import { dateLabel, spanLabel } from './timelineLogic'
-import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import s from './scheduleForms.module.css'
 import r from './repeatShift.module.css'
 
@@ -256,7 +256,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
       </div>
     </ShiftSheet>
     <ShiftSheet compact open={picker} tone="night" title="انتخاب آخرین روز تکرار" onClose={() => setPicker(false)}>
-      {picker && <WeekDatePicker day={until} today={today} onPick={value => { setUntil(value); setPicker(false) }} />}
+      {picker && <MonthCalendar day={until} today={today} onPick={value => { setUntil(value); setPicker(false) }} />}
     </ShiftSheet>
   </>
 }

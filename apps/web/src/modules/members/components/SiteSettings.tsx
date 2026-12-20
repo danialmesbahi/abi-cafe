@@ -1,32 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Icon, type IconName } from '@/ui/Icon'
 import { readChoice, setChoice, type ModeChoice } from '@/lib/theme'
 import { ProfileSheet } from './ProfileParts'
 import s from './profile.module.css'
 
-const MODES: { value: ModeChoice; label: string; icon: React.ReactNode }[] = [
-  {
-    value: 'light',
-    label: 'روز',
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
-      </>
-    ),
-  },
-  { value: 'dark', label: 'شب', icon: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" /> },
-  {
-    value: 'system',
-    label: 'مثل گوشی',
-    icon: (
-      <>
-        <rect x="7" y="3" width="10" height="18" rx="2.5" />
-        <path d="M11 18h2" />
-      </>
-    ),
-  },
+const MODES: { value: ModeChoice; label: string; icon: IconName }[] = [
+  { value: 'light', label: 'روز', icon: 'sun' },
+  { value: 'dark', label: 'شب', icon: 'moon' },
+  { value: 'system', label: 'مثل گوشی', icon: 'mobile' },
 ]
 
 /**
@@ -55,9 +38,7 @@ export function SiteSettings({ open, onClose, onPick }: { open: boolean; onClose
           <div className={s.modeRow} role="group" aria-label="ظاهر سایت">
             {MODES.map((m) => (
               <button key={m.value} type="button" className={s.modeKey} aria-pressed={choice === m.value} onClick={() => pick(m.value)}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {m.icon}
-                </svg>
+                <Icon name={m.icon} size={22} stroke={1.8} />
                 {m.label}
               </button>
             ))}

@@ -3,11 +3,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
+import { Icon, type IconName } from '@/ui/Icon'
 import { Skel } from '@/ui/Skeleton'
-import type { LedgerLine, MemberCard } from '../card'
-import { Glyph } from './glyphs'
+import { Button } from '@/ui/Button'
+import { Notice } from '@/ui/Notice'
+import type { LedgerLine, MemberCard, TimelineItem } from '../card'
 import { fa, relDay } from './memberDates'
 import s from './profile.module.css'
+
+/** each kind of line on the card's timeline, by its mark */
+const KIND_ICON: Record<TimelineItem['kind'], IconName> = { stamp: 'stamp', voice: 'mic', game: 'gamepad', rank: 'star' }
 
 const REASON: Record<string, string> = {
   order: 'خرید',
@@ -90,11 +95,11 @@ function History({ first, months, today }: { first: MemberCard['ledger']; months
         )
       })}
       {busy && <Skel kind="line" className={s.lineWait} />}
-      {bad && <p className="notice notice--error">بقیه‌اش نیامد. دوباره امتحان کن.</p>}
+      {bad && <Notice tone="error">بقیه‌اش نیامد. دوباره امتحان کن.</Notice>}
       {more && (
-        <button type="button" className={`btn btn--ghost ${s.moreKey}`} disabled={busy} onClick={() => void next()}>
+        <Button variant="ghost" className={s.moreKey} disabled={busy} onClick={() => void next()}>
           {busy ? 'در حال آوردن…' : 'مهرهای قدیمی‌تر'}
-        </button>
+        </Button>
       )}
     </div>
   )
@@ -119,7 +124,7 @@ export function CardBook({ card }: { card: MemberCard }) {
             {rest.map((t) => (
               <li key={t.id} data-kind={t.kind}>
                 <span className={s.mark}>
-                  <Glyph name={t.kind} />
+                  <Icon name={KIND_ICON[t.kind]} size={18} stroke={1.9} />
                 </span>
                 <span className={s.rowText}>
                   <b>{t.title}</b>

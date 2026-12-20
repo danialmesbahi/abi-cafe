@@ -31,7 +31,7 @@ const inUi = (rel: string) => rel.startsWith('ui/')
 
 /** areas being redesigned on their own branch (the guest card and /counter/me); they move onto
  * the shared components when that work lands */
-const REDESIGN = [/^modules\/members\//, /^modules\/counter\/rooms\/points\//, /^app\/\(counter\)\/counter\/me\//]
+const REDESIGN: RegExp[] = []
 const inRedesign = (rel: string) => REDESIGN.some((r) => r.test(rel))
 
 const ALLOWED = {
@@ -110,8 +110,16 @@ describe('component-first: one of everything, in src/ui', () => {
   })
 
   it('keeps no local look-alikes of the shared components', () => {
-    const names = readdirSync(path.join(SRC, 'ui')).filter((n) => /^[A-Z]/.test(n))
-    const shared = [...names, 'Input', 'Textarea', 'Select', 'SearchField', 'useDialog', 'useToast']
+    // every name the library exports (ui/<Component>/index.ts), not only the folder names
+    const shared = [
+      ...new Set(
+        files
+          .filter((f) => /^ui\/[^/]+\/index\.ts$/.test(f.rel))
+          .flatMap((f) => [...f.text.matchAll(/export \{([^}]*)\}/g)].flatMap((m) => m[1]!.split(',')))
+          .map((n) => n.trim())
+          .filter((n) => n && !n.startsWith('type ')),
+      ),
+    ]
     const local = new RegExp(`^(?:export )?(?:function|const) (${shared.join('|')})\\b`, 'm')
     expect(offenders((f) => local.test(f.text), ALLOWED.lookAlike)).toEqual([])
   })

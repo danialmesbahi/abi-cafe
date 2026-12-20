@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { MEMBER_PHOTO } from '@abi/contracts/members'
 import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/ui/Button'
 import { ProfileSheet } from './ProfileParts'
 import s from './profile.module.css'
 
@@ -124,12 +125,12 @@ export function PhotoCrop({ file, onDone, onCancel, onBad }: { file: File; onDon
           <input type="range" min={1} max={3} step={0.02} value={zoom} onChange={(e) => zoomTo(Number(e.target.value))} />
         </label>
         <div className={s.keys}>
-          <button type="button" className="btn" disabled={!src} onClick={done}>
+          <Button disabled={!src} onClick={done}>
             همین خوب است
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={onCancel}>
+          </Button>
+          <Button variant="ghost" onClick={onCancel}>
             نه
-          </button>
+          </Button>
         </div>
       </div>
     </ProfileSheet>

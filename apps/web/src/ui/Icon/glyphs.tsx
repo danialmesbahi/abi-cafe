@@ -368,6 +368,35 @@ export const glyphs = {
       <circle {...solid} cx="12" cy="17.1" r="1.6" />
     </>
   ),
+  /* ─── the guest card and the profile */
+  stamp: <path d="M4.8 15.6h14.4M7.2 15.6c0-3.6 1.8-4.2 1.8-7.2a3 3 0 0 1 6 0c0 3 1.8 3.6 1.8 7.2M4.8 19.2h14.4" />,
+  gamepad: <path d="M4.8 8.4h14.4v9.6H4.8zM9 11.4V15M7.2 13.2h3.6M15 12.6h.01M16.8 14.4h.01" />,
+  card: <path d="M3 6.6h18v10.8H3zM3 10.8h18M6.6 14.4h3.6" />,
+  bullets: <path d="M8.4 6h12M8.4 12h12M8.4 18h12M4.2 6h.01M4.2 12h.01M4.2 18h.01" />,
+  /** a username: the "@" drawn as one line */
+  at: (
+    <>
+      <circle cx="12" cy="12" r="3.6" />
+      <path d="M15.6 12v1.4a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7" />
+    </>
+  ),
+  /** the camera's frame corners: scan a code */
+  scan: <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4M7 12h10" />,
+  /* ─── day and night */
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+    </>
+  ),
+  moon: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />,
+  /** the phone as a device (not a call): «مثل گوشی», the account's number */
+  mobile: (
+    <>
+      <rect x="7" y="3" width="10" height="18" rx="2.5" />
+      <path d="M11 18h2" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9" />

@@ -11,14 +11,21 @@ import { useEffect, useRef, type RefObject } from 'react'
  *
  * Every dialog of the site opens this way; never call showModal() in a component.
  */
-export function useDialog(open: boolean, onClose: () => void, initialFocus?: RefObject<HTMLElement | null>) {
+export function useDialog(
+  open: boolean,
+  onClose: () => void,
+  /** what takes the focus as it opens: an element in it, or the dialog itself ('dialog', with
+   * tabIndex={-1}: no key wears its focus ring from the first moment); the browser's choice if left out */
+  initialFocus?: RefObject<HTMLElement | null> | 'dialog',
+) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
     if (!d) return
     if (open && !d.open) {
       d.showModal()
-      initialFocus?.current?.focus({ preventScroll: true })
+      const first = initialFocus === 'dialog' ? d : initialFocus?.current
+      first?.focus({ preventScroll: true })
     }
     if (!open && d.open) d.close()
   }, [open, initialFocus])

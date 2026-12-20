@@ -3,6 +3,7 @@
 import { CARD_CODE_LENGTH, normalizeCardCode, parseToman } from '@abi/contracts/members'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
+import { Icon } from '@/ui/Icon'
 import { faMoney, faNum, toFaDigits, toLatinDigits } from '@/lib/persian'
 import { clubRules } from '@/modules/members/club'
 import { CardFront } from '@/modules/members/components/CardFront'
@@ -175,9 +176,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               />
               {canScan && (
                 <button type="button" className={styles.scanKey} onClick={() => setScanning(true)} aria-label="اسکن با دوربین">
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4M7 12h10" />
-                  </svg>
+                  <Icon name="scan" size={26} />
                 </button>
               )}
             </div>

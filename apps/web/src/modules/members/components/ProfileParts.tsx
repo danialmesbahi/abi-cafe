@@ -3,20 +3,21 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CharacterFace } from './CharacterFace'
-import { Glyph, type GlyphName } from './glyphs'
 import pop from '@/modules/menu/components/popups.module.css'
 import { CloseKey } from '@/ui/CloseKey'
+import { Icon, type IconName } from '@/ui/Icon'
+import { useDialog } from '@/ui/Sheet'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
 /** A white site card: an icon chip, a Lalezar title and one line on what the box is for. */
-export function Section({ title, lead, icon, side, className, id, children }: { title: string; lead?: string; icon?: GlyphName; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
+export function Section({ title, lead, icon, side, className, id, children }: { title: string; lead?: string; icon?: IconName; side?: React.ReactNode; className?: string; id?: string; children: React.ReactNode }) {
   return (
     <section id={id} className={`${s.card}${className ? ` ${className}` : ''}`} aria-label={title}>
       <header className={s.cardHead} data-lead={lead ? '' : undefined}>
         {icon && (
           <span className={s.cardIcon}>
-            <Glyph name={icon} size={20} />
+            <Icon name={icon} size={20} stroke={1.9} />
           </span>
         )}
         <span className={s.cardTitle}>
@@ -32,33 +33,11 @@ export function Section({ title, lead, icon, side, className, id, children }: { 
 
 /** The site's sheet: the menu's own window (from the bottom on a phone, centred on a desktop). */
 export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open: boolean; title: string; onClose: () => void; noSwipe?: boolean; children: React.ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (open && !d.open) {
-      d.showModal()
-      // the sheet itself takes the focus, as the menu's do: otherwise the × wears its lifted
-      // focus look from the moment it opens and never rises on hover
-      d.focus()
-    }
-    if (!open && d.open) d.close()
-  }, [open])
+  // the sheet itself takes the focus, as the menu's do: otherwise the × wears its lifted focus look
+  // from the moment it opens and never rises on hover
+  const dialog = useDialog(open, onClose, 'dialog')
   return (
-    <dialog
-      ref={ref}
-      className={pop.pop}
-      tabIndex={-1}
-      aria-label={title}
-      data-no-swipe={noSwipe ? '' : undefined}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose()
-      }}
-    >
+    <dialog {...dialog} className={pop.pop} tabIndex={-1} aria-label={title} data-no-swipe={noSwipe ? '' : undefined}>
       {open && (
         <div className={s.sheet}>
           <header className={s.sheetHead}>

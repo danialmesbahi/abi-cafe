@@ -74,8 +74,7 @@
   --btn-bg: var(--abi-600);
   --btn-base: var(--abi-800);
 }
-.btn--clay,
-.btn--red {
+.btn--clay {
   --btn-bg: var(--red-ink);
   --btn-base: #7c1f12;
 }

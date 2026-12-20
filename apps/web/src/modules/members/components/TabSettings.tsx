@@ -5,6 +5,9 @@ import type { CharacterSlug, MemberView } from '@abi/contracts/members'
 import Link from 'next/link'
 import { useCallback, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Check, Field, SearchField } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
 import type { MemberCard } from '../card'
 import { Digits } from './Hero'
 import { FaceGrid, sendProfile } from './ProfileForm'
@@ -34,11 +37,11 @@ function PrintRow({ asked: was }: { asked: boolean }) {
   }
   return (
     <>
-      {bad && <p className="notice notice--error">نرسید. دوباره امتحان کن.</p>}
+      {bad && <Notice tone="error">نرسید. دوباره امتحان کن.</Notice>}
       <div className={s.keys}>
-        <button type="button" className="btn btn--ghost" disabled={asked || busy} onClick={() => void ask()}>
+        <Button variant="ghost" disabled={asked || busy} onClick={() => void ask()}>
           {asked ? 'درخواستت رسید' : 'کارت چاپی می‌خواهم'}
-        </button>
+        </Button>
       </div>
     </>
   )
@@ -77,9 +80,9 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
 
   return (
     <form className={s.nameForm} onSubmit={keep} noValidate>
-      <div className="field">
+      <Field>
         <label htmlFor="card-name">اسم روی کارت</label>
-        <div className="searchfield">
+        <SearchField>
           <input
             id="card-name"
             maxLength={NAME_MAX}
@@ -98,22 +101,22 @@ function NameRow({ name, onSave }: { name: string; onSave: (n: string) => Promis
             }}
             aria-describedby="card-name-help card-name-error"
           />
-        </div>
+        </SearchField>
         <small id="card-name-help" className={s.meta}>
           تا {toFaDigits(NAME_MAX)} حرف.
         </small>
-      </div>
+      </Field>
       <div id="card-name-error" role="alert">
-        {error && <p className="notice notice--error">{error}</p>}
+        {error && <Notice tone="error">{error}</Notice>}
       </div>
       {changed && (
         <div className={s.keys}>
-          <button type="submit" className="btn btn--small" disabled={busy}>
+          <Button type="submit" size="small" disabled={busy}>
             {busy ? 'در حال ذخیره…' : 'ذخیره اسم'}
-          </button>
-          <button type="button" className="btn btn--ghost btn--small" onClick={reset}>
+          </Button>
+          <Button variant="ghost" size="small" onClick={reset}>
             انصراف
-          </button>
+          </Button>
         </div>
       )}
     </form>
@@ -187,7 +190,7 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
   }
   return (
     <div className={`${s.tabBody} ${s.settings}`}>
-      <Section title="روی کارت" icon="face" lead="اسم و چهره‌ای که روی کارتت و در بازی‌ها دیده می‌شود.">
+      <Section title="روی کارت" icon="person" lead="اسم و چهره‌ای که روی کارتت و در بازی‌ها دیده می‌شود.">
         <NameRow name={member.name} onSave={(name) => commit({ name }, 'اسمت عوض شد.')} />
         <div className={s.hair} />
         <p className={s.label}>چهره کارت</p>
@@ -218,27 +221,27 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
           <PrintRow asked={card.printAsked} />
           <div className={s.hair} />
           {renewing ? (
-            <div className="notice" role="group" aria-label="کد تازه">
+            <Notice as="div" role="group" aria-label="کد تازه">
               <p>کد فعلی همین حالا از کار می‌افتد و اگر کارت چاپی داری باید دوباره چاپ شود.</p>
               <div className={s.keys}>
-                <button type="button" className="btn" disabled={busy} onClick={() => void renew()}>
+                <Button disabled={busy} onClick={() => void renew()}>
                   بله، کد تازه بساز
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={() => setRenewing(false)}>
+                </Button>
+                <Button variant="ghost" onClick={() => setRenewing(false)}>
                   نه، بماند
-                </button>
+                </Button>
               </div>
-            </div>
+            </Notice>
           ) : (
             <div className={s.quiet}>
               <p className={s.meta}>کارتت گم شد یا کسی کدت را دارد؟</p>
-              <button type="button" className="btn btn--ghost btn--small" onClick={() => setRenewing(true)}>
+              <Button variant="ghost" size="small" onClick={() => setRenewing(true)}>
                 کد تازه بساز
-              </button>
+              </Button>
             </div>
           )}
         </Section>
-        <Section title="حساب" icon="phone" lead="شماره‌ای که با آن وارد می‌شوی، پیامک‌ها و خروج.">
+        <Section title="حساب" icon="mobile" lead="شماره‌ای که با آن وارد می‌شوی، پیامک‌ها و خروج.">
           <div className={s.phoneRow}>
             <span className={s.label}>
               شماره موبایل
@@ -247,35 +250,34 @@ export function TabSettings({ member, card, toast, onSaved, onOut, onRenewed }: 
               {toFaDigits(card.phone)}
             </b>
           </div>
-          <label className="check">
-            <input type="checkbox" checked={marketing} onChange={(e) => void toggle(e.target.checked)} />
-            <span>پیامک خبرهای آبی را می‌خواهم</span>
-          </label>
-          <button type="button" className={`btn btn--ghost ${s.outKey}`} disabled={busy} onClick={() => void leave('out')}>
+          <Check checked={marketing} onChange={(e) => void toggle(e.target.checked)}>
+            پیامک خبرهای آبی را می‌خواهم
+          </Check>
+          <Button variant="ghost" className={s.outKey} disabled={busy} onClick={() => void leave('out')}>
             خروج از این گوشی
-          </button>
+          </Button>
           <div className={s.hair} />
           {tearing ? (
-            <div className="notice notice--error" role="group" aria-label="پاک کردن حساب">
+            <Notice as="div" tone="error" role="group" aria-label="پاک کردن حساب">
               <p>کارت، شماره، عکس و صدف‌هایت پاک می‌شود و برنمی‌گردد. صداهایت می‌مانند، بی‌نام.</p>
               <div className={s.keys}>
-                <button type="button" className="btn btn--red" disabled={busy} onClick={() => void leave('tear')}>
+                <Button variant="clay" disabled={busy} onClick={() => void leave('tear')}>
                   پاکش کن
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={() => setTearing(false)}>
+                </Button>
+                <Button variant="ghost" onClick={() => setTearing(false)}>
                   نه، بماند
-                </button>
+                </Button>
               </div>
-            </div>
+            </Notice>
           ) : (
             <div className={s.quiet}>
               <p className={s.meta}>کارت و صدف‌ها برای همیشه پاک می‌شود.</p>
-              <button type="button" className={`btn btn--ghost btn--small ${s.redKey}`} onClick={() => setTearing(true)}>
+              <Button variant="ghost" size="small" className={s.redKey} onClick={() => setTearing(true)}>
                 پاک کردن حساب
-              </button>
+              </Button>
             </div>
           )}
-          {outBad && <p className="notice notice--error">نشد. دوباره امتحان کن.</p>}
+          {outBad && <Notice tone="error">نشد. دوباره امتحان کن.</Notice>}
         </Section>
         <p className={s.meta}>
           چه چیزی از کارتت نگه می‌داریم؟{' '}

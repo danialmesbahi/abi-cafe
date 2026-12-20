@@ -3,10 +3,13 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { OTP_LENGTH, maskMobile, normalizeMobile, normalizeOtp, type MemberView } from '@abi/contracts/members'
+import { Icon } from '@/ui/Icon'
 import { formatNumber, toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Field, SearchField } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
 import type { ClubView, MemberCard } from '../card'
 import { CardFront } from './CardFront'
-import { Glyph } from './glyphs'
 import { Leagues } from './Leagues'
 import { announceCard } from './cardHint'
 import { ProfileForm } from './ProfileForm'
@@ -84,21 +87,21 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
         {at === 0 && (
           <ul className={s.gives} aria-label="کارت آبی چه می‌دهد">
             <li>
-              <Glyph name="stamp" />
+              <Icon name="stamp" size={18} stroke={1.9} />
               <span>
                 <b>صدف از هر خرید</b>
                 <small>هر {formatNumber(club.rules.tomansPerPoint)} تومان یک صدف؛ کد را سر صندوق نشان بده.</small>
               </span>
             </li>
             <li>
-              <Glyph name="rank" />
+              <Icon name="star" size={18} stroke={1.9} />
               <span>
                 <b>پنج لیگ، از موج تا نهنگ</b>
                 <small>با صدف‌ها بالا برو؛ هر لیگ مزیت و هدیه خودش را دارد.</small>
               </span>
             </li>
             <li>
-              <Glyph name="face" />
+              <Icon name="person" size={18} stroke={1.9} />
               <span>
                 <b>بدون رمز</b>
                 <small>فقط شماره موبایل و یک اسم.</small>
@@ -118,7 +121,7 @@ function Step({ at, title, lead, club, children }: { at: 0 | 1 | 2; title: strin
             <span aria-hidden="true">‹</span>
           </button>
           <button type="button" onClick={() => setSheet('site')}>
-            <Glyph name="sun" />
+            <Icon name="sun" size={18} stroke={1.9} />
             <span>تنظیمات سایت</span>
             <small>ظاهر روز و شب، روی همین گوشی</small>
             <span aria-hidden="true">‹</span>
@@ -153,7 +156,7 @@ async function post<T>(url: string, body: unknown): Promise<{ ok: boolean; statu
 function ErrorLine({ text }: { text: string | null }) {
   return (
     <div id="card-error" role="alert">
-      {text && <p className="notice notice--error">{text}</p>}
+      {text && <Notice tone="error">{text}</Notice>}
     </div>
   )
 }
@@ -252,9 +255,9 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
     return (
       <Step at={0} title="کارت آبی بگیر" lead="شماره موبایلت را بزن تا کد ورود را پیامک کنیم." club={club}>
         <form className={s.form} onSubmit={send} noValidate>
-          <div className="field">
+          <Field>
             <label htmlFor="card-phone">شماره موبایل</label>
-            <div className="searchfield">
+            <SearchField>
             <input
               id="card-phone"
               className={s.ltr}
@@ -269,12 +272,12 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
               aria-invalid={Boolean(error) || undefined}
               aria-describedby="card-consent card-error"
             />
-            </div>
-          </div>
+            </SearchField>
+          </Field>
           <ErrorLine text={error} />
-          <button className={`btn ${s.wide}`} type="submit" disabled={busy}>
+          <Button className={s.wide} type="submit" disabled={busy}>
             {busy ? 'در حال فرستادن…' : 'کد را بفرست'}
-          </button>
+          </Button>
           <p id="card-consent" className={s.small}>
             فقط برای ورود؛ پیامک تبلیغاتی نمی‌فرستیم. با گرفتن کد، <Link href="/privacy#card" className="link-ink">حریم خصوصی آبی</Link> را می‌پذیری.
           </p>
@@ -298,9 +301,9 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
       club={club}
     >
       {devCode && (
-        <p className="notice">
+        <Notice>
           کد آزمایشی (فقط روی نسخه توسعه، پیامکی نرفته): <b className="num">{toFaDigits(devCode)}</b>
-        </p>
+        </Notice>
       )}
       <form
         className={s.form}
@@ -310,9 +313,9 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
         }}
         noValidate
       >
-        <div className="field">
+        <Field>
           <label htmlFor="card-code">کد پیامک</label>
-          <div className="searchfield">
+          <SearchField>
           <input
             id="card-code"
             ref={codeInput}
@@ -329,15 +332,15 @@ function SignIn({ onIn, club }: { onIn: (m: MemberView) => void; club: ClubView 
             aria-invalid={Boolean(error) || undefined}
             aria-describedby="card-error"
           />
-          </div>
-        </div>
+          </SearchField>
+        </Field>
         <ErrorLine text={error} />
-        <button className={`btn ${s.wide}`} type="submit" disabled={busy || !normalizeOtp(code)}>
+        <Button className={s.wide} type="submit" disabled={busy || !normalizeOtp(code)}>
           {busy ? 'در حال بررسی…' : 'ورود'}
-        </button>
-        <button className={`btn btn--ghost btn--small ${s.center}`} type="button" disabled={wait > 0 || busy} onClick={() => void send()}>
+        </Button>
+        <Button variant="ghost" size="small" className={s.center} disabled={wait > 0 || busy} onClick={() => void send()}>
           {wait > 0 ? `کد نرسید؟ ${toFaDigits(wait)} ثانیه دیگر دوباره بفرست` : 'کد نرسید؟ دوباره بفرست'}
-        </button>
+        </Button>
       </form>
     </Step>
   )

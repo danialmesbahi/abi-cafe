@@ -7,6 +7,10 @@ import { CharacterFace } from './CharacterFace'
 import { Face } from './ProfileParts'
 import { PhotoCrop } from './PhotoCrop'
 import s from './profile.module.css'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
+import { Field, FieldLabel, SearchField } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
 
 /** Writes the card: name and character always, a new photo or none only when asked. */
 export async function sendProfile(change: { name: string; avatar: string; photo?: Blob | null }): Promise<MemberView> {
@@ -37,9 +41,7 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
             <Face photo={photoUrl} character="" size={52} />
           ) : (
             <span className={s.camera} aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24">
-                <path d="M4 8h3l2-3h6l2 3h3v11H4z M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-              </svg>
+              <Icon name="camera" size={24} stroke={1.7} />
             </span>
           )}
           <span>{hasPhoto ? 'عکس دیگر' : 'عکس خودم'}</span>
@@ -52,9 +54,9 @@ export function FaceGrid({ avatar, hasPhoto, photoUrl, onAvatar, onFile, onNoPho
         ))}
       </div>
       {hasPhoto && onNoPhoto && (
-        <button type="button" className={`btn btn--ghost btn--small ${s.startKey}`} onClick={onNoPhoto}>
+        <Button variant="ghost" size="small" className={s.startKey} onClick={onNoPhoto}>
           عکس را بردار
-        </button>
+        </Button>
       )}
       <input
         ref={file}
@@ -102,14 +104,14 @@ export function ProfileForm({ member, onDone }: { member: MemberView; onDone: (m
 
   return (
     <form className={s.form} onSubmit={save} noValidate>
-      <div className="field">
+      <Field>
         <label htmlFor="card-name">اسم روی کارت</label>
-        <div className="searchfield">
+        <SearchField>
           <input id="card-name" maxLength={NAME_MAX} autoComplete="nickname" value={name} onChange={(e) => setName(e.target.value)} aria-describedby="card-name-error" />
-        </div>
-      </div>
-      <div className="field">
-        <span className="label">چهره‌ات</span>
+        </SearchField>
+      </Field>
+      <Field>
+        <FieldLabel>چهره‌ات</FieldLabel>
         <FaceGrid
           avatar={avatar}
           hasPhoto={Boolean(photo)}
@@ -120,14 +122,14 @@ export function ProfileForm({ member, onDone }: { member: MemberView; onDone: (m
           }}
           onFile={setCropping}
         />
-      </div>
+      </Field>
       <div id="card-name-error" role="alert">
-        {error && <p className="notice notice--error">{error}</p>}
+        {error && <Notice tone="error">{error}</Notice>}
       </div>
       <div className={s.keys}>
-        <button className="btn" type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy}>
           {busy ? 'در حال ساختن…' : 'کارتم را بساز'}
-        </button>
+        </Button>
       </div>
       {cropping && (
         <PhotoCrop

@@ -4,6 +4,8 @@ import type { MemberView } from '@abi/contracts/members'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { setChoice } from '@/lib/theme'
 import { Skel } from '@/ui/Skeleton'
+import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import type { MemberCard } from '../card'
 import { CardBook } from './CardBook'
 import { CardHome } from './CardHome'
@@ -195,16 +197,16 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
           failed ? (
             <div className={s.emptyBox}>
               <p className={s.empty}>کارتت نیامد. اینترنتت را ببین و دوباره امتحان کن.</p>
-              <button
-                type="button"
-                className="btn btn--ghost"
+              <Button
+               
+                variant="ghost"
                 onClick={() => {
                   setFailed(false)
                   void read()
                 }}
               >
                 دوباره
-              </button>
+              </Button>
             </div>
           ) : (
             <Skel kind="block" className={s.waiting} />
@@ -212,15 +214,13 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
         ) : settings ? (
           <section className={h.settings} aria-labelledby="settings-title">
             <header className={h.settingsHead}>
-              <button ref={backKey} type="button" className={`btn btn--ghost btn--small ${h.backKey}`} onClick={closeSettings}>
+              <Button ref={backKey} variant="ghost" size="small" className={h.backKey} onClick={closeSettings}>
                 {/* back points to the start of the line: right, in Persian */}
                 <span className={h.backArrow} aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="18" height="18">
-                    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <Icon name="arrowRight" size={18} stroke={2.4} />
                 </span>
                 برگشت به کارت
-              </button>
+              </Button>
               <div className={h.settingsTitle}>
                 <h2 id="settings-title" className="display">
                   تنظیمات کارت

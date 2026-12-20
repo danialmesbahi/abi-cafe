@@ -3,6 +3,8 @@
 import type { MemberView } from '@abi/contracts/members'
 import { useEffect, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
+import { Notice } from '@/ui/Notice'
 import type { MemberCard } from '../card'
 import { RANKS, memberNoLabel } from '../ranks'
 import { CardFront } from './CardFront'
@@ -125,14 +127,14 @@ export function Ceremony({ member, card, onClose }: { member: MemberView; card: 
           </span>
         </div>
         <p className={s.riteLine}>{line}</p>
-        {bad && <p className="notice notice--error">تصویر ساخته نشد. دوباره امتحان کن.</p>}
+        {bad && <Notice tone="error">تصویر ساخته نشد. دوباره امتحان کن.</Notice>}
         <div className={s.riteKeys}>
-          <button type="button" className="btn" disabled={busy} onClick={() => void story()}>
+          <Button disabled={busy} onClick={() => void story()}>
             {busy ? 'در حال ساختن…' : 'ذخیره برای استوری'}
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          </Button>
+          <Button variant="ghost" onClick={onClose}>
             باشه
-          </button>
+          </Button>
         </div>
       </div>
     </ProfileSheet>

@@ -3,7 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import type { MemberView } from '@abi/contracts/members'
 import { useEffect, useState } from 'react'
+import { Icon } from '@/ui/Icon'
 import { toFaDigits } from '@/lib/persian'
+import { Button } from '@/ui/Button'
 import type { MemberCard, Pass } from '../card'
 import { RANKS } from '../ranks'
 import { CardFront } from './CardFront'
@@ -155,12 +157,10 @@ export function Hero({ member, card, moment, explain = false }: { member: Member
           <p className={s.line}>{sentence(card)}</p>
         )}
       </div>
-      <button type="button" className={`btn ${s.codeKey}`} onClick={() => setCodeOpen(true)}>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" fill="none" stroke="currentColor" strokeWidth="2" />
-        </svg>
+      <Button className={s.codeKey} onClick={() => setCodeOpen(true)}>
+        <Icon name="qr" size={22} />
         نشان دادن کد به صندوق
-      </button>
+      </Button>
       {codeOpen && <CodeSheet pass={card.pass} gifts={card.perks.waiting.length} onClose={() => setCodeOpen(false)} />}
     </div>
   )

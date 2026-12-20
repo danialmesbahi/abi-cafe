@@ -339,17 +339,6 @@
 }
 .link {
   justify-self: center;
-  min-height: var(--tap);
-  padding: 0 0.6rem;
-  border: 0;
-  background: none;
-  color: var(--fg-cobalt);
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
 }
 .said {
   display: flex;

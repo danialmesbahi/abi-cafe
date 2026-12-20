@@ -9,6 +9,8 @@ import { Input, Textarea } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Button } from '@/ui/Button'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { eraseVoiceAction } from './actions'
 import type { BoothVoice } from './data'
 import { ago, day, fullDay, hour, nameOf, SOURCE_WORD, STATUS_WORD } from './words'
@@ -64,15 +66,14 @@ export function Back({
   const tabId = (t: Tab) => `voice-${v.id}-${t}`
   return (
     <>
-      <div className={styles.tabs} role="tablist" aria-label="بیشتر درباره این صدا">
+      <Segmented tabs label="بیشتر درباره این صدا">
         {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" id={`${tabId(t.id)}-tab`} aria-controls={tabId(t.id)} aria-selected={tab === t.id} className={styles.tab} onClick={() => onTab(t.id)}>
+          <Segment key={t.id} on={tab === t.id} id={`${tabId(t.id)}-tab`} aria-controls={tabId(t.id)} count={t.id === 'stats' && s.plays > 0 ? faNum(s.plays) : undefined} onClick={() => onTab(t.id)}>
             {t.label}
-            {t.id === 'stats' && s.plays > 0 && <span className={styles.tabCount}>{faNum(s.plays)}</span>}
             {t.id === 'words' && (v.caption || v.notes) && <span className={styles.tabDot} aria-hidden="true" />}
-          </button>
+          </Segment>
         ))}
-      </div>
+      </Segmented>
 
       <div role="tabpanel" id={tabId(tab)} aria-labelledby={`${tabId(tab)}-tab`}>
         {tab === 'stats' &&
@@ -136,30 +137,30 @@ export function Back({
                     <span className={styles.editLabel}>نام فرستنده</span>
                     <Input bare className={styles.editInput} value={draft.name} maxLength={40} onChange={(e) => set('name', e.target.value)} placeholder="بی‌نام" enterKeyHint="done" />
                   </label>
-                  <div className={styles.editRow} role="radiogroup" aria-label="موضوع">
+                  <div className={styles.editRow}>
                     <span className={styles.editLabel} aria-hidden="true">
                       موضوع
                     </span>
-                    <div className={styles.chips}>
+                    <ChipRow radio wrap label="موضوع">
                       {(Object.keys(THEME_LABELS) as (keyof typeof THEME_LABELS)[]).map((k) => (
-                        <button key={k} type="button" role="radio" aria-checked={draft.theme === k} className={styles.chip} onClick={() => set('theme', k)}>
+                        <Chip key={k} surface="staff" kind="radio" on={draft.theme === k} onClick={() => set('theme', k)}>
                           {THEME_LABELS[k]}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
-                  <div className={styles.editRow} role="radiogroup" aria-label="حس">
+                  <div className={styles.editRow}>
                     <span className={styles.editLabel} aria-hidden="true">
                       حس <small>رنگ نوار را هم عوض می‌کند</small>
                     </span>
-                    <div className={styles.chips}>
+                    <ChipRow radio wrap label="حس">
                       {MOOD_ORDER.map((m) => (
-                        <button key={m} type="button" role="radio" aria-checked={draft.mood === m} className={styles.chip} style={{ '--tape': MOOD_TAPE[m] } as React.CSSProperties} onClick={() => set('mood', m)}>
+                        <Chip key={m} surface="staff" kind="radio" on={draft.mood === m} style={{ '--tape': MOOD_TAPE[m] } as React.CSSProperties} onClick={() => set('mood', m)}>
                           <span className={styles.chipInk} aria-hidden="true" />
                           {MOOD_LABELS[m]}
-                        </button>
+                        </Chip>
                       ))}
-                    </div>
+                    </ChipRow>
                   </div>
                   {/* the counter's save bar: where the changes stand, then the one cream key */}
                   <div className={styles.editKeys}>
@@ -340,18 +341,16 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
         <p className={styles.eraseTitle}>پاک کردن برای همیشه</p>
         <p className={styles.eraseHint}>فایل صدا و عکسش پاک می‌شوند و برنمی‌گردند. برای برداشتن از سایت، «فقط ما» یا «رد» کافی است.</p>
       </div>
-      <button type="button" className={styles.actDanger} onClick={() => setAsking(true)}>
+      <Button surface="staff" tile variant="danger" onClick={() => setAsking(true)}>
         <Icon name="trash" size={16} stroke={2.2} />
         پاک کردن
-      </button>
+      </Button>
       <Sheet open={asking} onClose={() => setAsking(false)} title="این صدا برای همیشه پاک شود؟" tone="night">
         <p className={styles.askLine}>
           «{nameOf(v)}» {v.name && `از ${v.name}`} با فایل صدا {v.photo && 'و عکسش '}پاک می‌شود. این کار برنمی‌گردد.
         </p>
         <SheetActions>
-          <button
-            type="button"
-            className={styles.actDangerSolid}
+          <Button surface="staff" tile variant="red"
             disabled={busy}
             onClick={() =>
               start(async () => {
@@ -363,10 +362,10 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
             }
           >
             {busy ? 'در حال پاک کردن…' : 'بله، پاک شود'}
-          </button>
-          <button type="button" className={styles.act} onClick={() => setAsking(false)}>
+          </Button>
+          <Button surface="staff" tile onClick={() => setAsking(false)}>
             نه، بماند
-          </button>
+          </Button>
         </SheetActions>
       </Sheet>
     </div>

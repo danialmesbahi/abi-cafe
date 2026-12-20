@@ -10,6 +10,7 @@ import { useToast } from '@/ui/Toast'
 import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { QuietPhone } from './QuietPhone'
 import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
 import { useAudio } from './audio'
@@ -196,14 +197,13 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
           </SearchField>
         </div>
 
-        <div className={styles.shelves} role="tablist" aria-label="وضعیت صداها">
+        <Segmented tabs label="وضعیت صداها" className={styles.shelves}>
           {SHELVES.map((s) => (
-            <button key={s.id} type="button" role="tab" aria-selected={shelf === s.id} className={styles.shelf} data-alert={s.id === 'waiting' && counts.waiting > 0 && !query.trim() ? true : undefined} onClick={() => pickShelf(s.id)}>
+            <Segment key={s.id} on={shelf === s.id} className={styles.shelf} count={faNum(counts[s.id])} alert={s.id === 'waiting' && counts.waiting > 0 && !query.trim()} onClick={() => pickShelf(s.id)}>
               <span className={styles.shelfName}>{s.label}</span>
-              <span className={styles.shelfCount}>{faNum(counts[s.id])}</span>
-            </button>
+            </Segment>
           ))}
-        </div>
+        </Segmented>
 
         <p className={styles.tips}>
           <kbd>فاصله</kbd> پخش و توقف • <kbd>/</kbd> جستجو

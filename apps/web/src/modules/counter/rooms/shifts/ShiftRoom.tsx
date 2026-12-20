@@ -652,12 +652,12 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
               })}
             </div>
             <p className={styles.fieldHint}>مثلاً ۸ برای ۰۸:۰۰ یا ۸۳۰ برای ۰۸:۳۰</p>
-            <button type="button" className={plan.textButton} aria-label="انتخاب روز پایان"
+            <Button surface="staff" tile variant="quiet" aria-label="انتخاب روز پایان"
               data-selected-date={currentPart.end.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'end'}
               onClick={openDatePicker(() => setChangeDay('end'))}>
               {currentPart.end.slice(0,10) === currentPart.start.slice(0,10)
                 ? 'پایان در روز دیگر؟' : 'روز پایان • ' + dateLabel(currentPart.end.slice(0,10))}
-            </button>
+            </Button>
             {timingIssue && <p className={styles.timingIssue} role="status">{timingIssue}</p>}
             {draft.segments.length > 1 && <Button surface="staff" tile onClick={() => {
               setSelected(0); setTool(null); edit(removeDraftPart(draft, selected))

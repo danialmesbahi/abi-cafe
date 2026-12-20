@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/ui/Button'
 import { KeyGlyph } from '../../components/KeyArt'
@@ -79,8 +78,8 @@ export function LocationPermission({ variant, onGranted }: { variant: 'room' | '
         <span className={s.geoPin} aria-hidden="true"><KeyGlyph name="attendance" size={20} /></span>
         <p>{state === 'denied' ? 'مکان گوشی برای پیشخوان بسته است؛ ورود و خروج بدون آن ثبت نمی‌شود.' : 'برای ثبت ورود و خروج، پیشخوان باید مکان گوشی را بداند.'}</p>
         {state === 'denied'
-          ? <Link className={s.clockLink} href="/counter/attendance">راه باز کردن</Link>
-          : <button type="button" className={s.clockLink} disabled={asking} onClick={() => void ask()}>{asking ? 'منتظر جواب گوشی…' : 'اجازه دادن'}</button>}
+          ? <Button surface="staff" tile variant="quiet" href="/counter/attendance">راه باز کردن</Button>
+          : <Button surface="staff" tile variant="quiet" disabled={asking} onClick={() => void ask()}>{asking ? 'منتظر جواب گوشی…' : 'اجازه دادن'}</Button>}
       </aside>
     )
   }

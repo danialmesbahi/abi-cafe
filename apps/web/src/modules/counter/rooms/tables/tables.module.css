@@ -78,30 +78,6 @@
 .maker input::placeholder {
   color: rgb(255 255 255 / 0.45);
 }
-.make {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--cream);
-  color: var(--abi-900);
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast),
-    transform var(--t-fast);
-}
-.make:active {
-  transform: scale(0.94);
-}
-.make:disabled {
-  background: var(--c-raise);
-  color: var(--c-text-3);
-  cursor: default;
-}
 
 .listPanel {
   display: grid;
@@ -476,8 +452,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   
-  .qr,
-  .make {
+  .qr{
     transition: none;
   }
 }
@@ -558,17 +533,7 @@
 }
 
 /* ─────────── زنگ میزها: who answers which reason */
-.dutyKey {
-  min-height: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--c-edge);
-  border-radius: 12px;
-  background: var(--c-raise);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
+
 .dutyHint {
   margin: 0 0 12px;
   color: var(--c-text-3);

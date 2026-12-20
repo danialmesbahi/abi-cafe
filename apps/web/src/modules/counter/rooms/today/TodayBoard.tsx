@@ -11,6 +11,7 @@ import { useToast } from '@/ui/Toast'
 import { Input, SearchField, Textarea } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
 import styles from './today.module.css'
@@ -422,16 +423,13 @@ export function TodayBoard({ board }: { board: Board }) {
           <>
           {/* two sides of one list: the menu's dishes and drinks, or the shelves of choices */}
           {board.shelves.length > 0 && (
-            <div className={styles.sides} data-view={view} role="tablist" aria-label="کدام فهرست">
+            <Segmented tabs look="track" label="کدام فهرست" className={styles.sides}>
               {sides.map((s) => (
-                <button key={s.v} type="button" role="tab" id={`side-${s.v}`} aria-controls="today-list" aria-selected={view === s.v} className={styles.sideKey} onClick={() => pickView(s.v)}>
+                <Segment key={s.v} on={view === s.v} id={`side-${s.v}`} aria-controls="today-list" count={s.offs > 0 ? `${faNum(s.offs)} تموم` : faNum(s.all)} alert={s.offs > 0} onClick={() => pickView(s.v)}>
                   {s.label}
-                  <span className={styles.sideCount} data-out={s.offs > 0 || undefined}>
-                    {s.offs > 0 ? `${faNum(s.offs)} تموم` : faNum(s.all)}
-                  </span>
-                </button>
+                </Segment>
               ))}
-            </div>
+            </Segmented>
           )}
           {view === 'shelves' && board.shelves.length > 0 && <p className={styles.shelfLabel}>هر گزینه با هم از همه‌ی نوشیدنی‌هایی که آن را دارند کم می‌شود.</p>}
           <div className={styles.groups} id="today-list" role={board.shelves.length ? 'tabpanel' : undefined} aria-labelledby={board.shelves.length ? `side-${view}` : undefined}>

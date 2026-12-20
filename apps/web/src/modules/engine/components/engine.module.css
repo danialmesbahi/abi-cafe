@@ -358,17 +358,6 @@
 .toast span {
   flex: 1;
 }
-.undo {
-  min-height: 44px;
-  border: 0;
-  background: none;
-  color: var(--abi-700);
-  font: inherit;
-  font-weight: 900;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
 
 /* ─────────── the hatch: the engine room's round steel door */
 

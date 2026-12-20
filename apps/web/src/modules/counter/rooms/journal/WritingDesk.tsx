@@ -283,16 +283,14 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
   return (
     <div className={styles.writing}>
       <header className={styles.bar}>
-        <button
-          type="button"
-          className={styles.back}
+        <Button surface="staff" tile
           onClick={() => {
             if (dirty && !confirm('تغییرهای نگه‌داشته‌نشده پاک می‌شوند. برگردیم؟')) return
             onClose(changed)
           }}
         >
           ← میز
-        </button>
+        </Button>
         <span className={styles.state} data-s={status}>
           {status === 'published' ? 'منتشر شده' : 'پیش‌نویس'}
           {dirty && ' • تغییر نگه‌داشته‌نشده'}
@@ -609,15 +607,15 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
               <Textarea bare value={p.question} rows={1} placeholder="پرسش" aria-label="پرسش" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, question: e.target.value } : x)) })} />
               <Textarea bare value={p.answer} rows={3} placeholder="پاسخ" aria-label="پاسخ" onChange={(e) => onChange({ ...b, pairs: b.pairs.map((x, j) => (j === k ? { ...x, answer: e.target.value } : x)) })} />
               {b.pairs.length > 1 && (
-                <button type="button" className={styles.qaDel} onClick={() => onChange({ ...b, pairs: b.pairs.filter((_, j) => j !== k) })}>
+                <Button surface="staff" variant="textDanger" className={styles.qaKey} onClick={() => onChange({ ...b, pairs: b.pairs.filter((_, j) => j !== k) })}>
                   برداشتن این پرسش
-                </button>
+                </Button>
               )}
             </div>
           ))}
-          <button type="button" className={styles.qaAdd} onClick={() => onChange({ ...b, pairs: [...b.pairs, { question: '', answer: '' }] })}>
+          <Button surface="staff" variant="text" className={styles.qaKey} onClick={() => onChange({ ...b, pairs: [...b.pairs, { question: '', answer: '' }] })}>
             + پرسش و پاسخ
-          </button>
+          </Button>
         </div>
       )
     case 'embed': {

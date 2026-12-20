@@ -541,9 +541,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
 
         <div className={R.sideKeys}>
           {cats.length > 0 && (
-            <button type="button" className={R.newKey} onClick={newItem}>
+            <Button surface="staff" tile variant="cream" className={R.newKey} onClick={newItem}>
               + آیتم تازه
-            </button>
+            </Button>
           )}
           <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
             دیدن منوی مهمان
@@ -568,9 +568,9 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                 <Pick label="ویژگی" value={f.tag} onChange={(tag) => setF((x) => ({ ...x, tag }))} options={DIET_TAGS.map((t) => ({ k: t.value, label: t.label }))} />
                 <Pick label="کمبود" value={f.gap} onChange={(gap) => setF((x) => ({ ...x, gap }))} options={GAPS.map((g) => ({ k: g.k, label: g.label, count: gapCount[g.k] ?? 0 }))} />
                 {narrowed && (
-                  <button type="button" className={R.reset} onClick={() => (setQ(''), setF(NO_FILTERS))}>
+                  <Button surface="staff" tile variant="quiet" size="small" onClick={() => (setQ(''), setF(NO_FILTERS))}>
                     پاک کردن
-                  </button>
+                  </Button>
                 )}
                 <span className={R.legend} aria-hidden="true">
                   <Has icon="pic" ok /> عکس <Has icon="words" ok /> توضیح <Has icon="map" ok /> نقشه طعم

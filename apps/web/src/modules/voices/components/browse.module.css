@@ -235,17 +235,7 @@
   display: flex;
   margin: var(--s3) auto 0;
 }
-.reset {
-  min-height: var(--tap);
-  padding: 0 0.3rem;
-  border: 0;
-  background: none;
-  color: var(--fg-cobalt);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  cursor: pointer;
-}
+
 .cover:has(.eq) .glyph {
   opacity: 0;
 }

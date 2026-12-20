@@ -126,9 +126,9 @@ export function TableRoom({ board }: { board: TablesBoard }) {
               autoComplete="off"
               enterKeyHint="done"
             />
-            <button type="submit" className={styles.make} disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
+            <Button surface="staff" tile round variant="cream" type="submit" disabled={making || !tidy(name)} aria-busy={making} aria-label="ساختن میز">
               <Icon name="plus" size={20} stroke={2.4} />
-            </button>
+            </Button>
           </form>
 
           <Segmented label="وضعیت" look="track">
@@ -139,9 +139,9 @@ export function TableRoom({ board }: { board: TablesBoard }) {
             ))}
           </Segmented>
 
-          <button type="button" className={styles.dutyKey} onClick={() => setDuties(true)}>
+          <Button surface="staff" tile onClick={() => setDuties(true)}>
             زنگ میزها: کی جواب می‌دهد؟
-          </button>
+          </Button>
 
           <div className={styles.listPanel}>
             {shown.length ? (
@@ -273,10 +273,10 @@ function Dossier({
 
   return (
     <article className={styles.dossier} aria-labelledby="table-title">
-      <button type="button" className={styles.back} onClick={onBack}>
+      <Button surface="staff" tile className={styles.back} onClick={onBack}>
         <Icon name="chevronRight" size={18} stroke={2.4} />
         همه میزها
-      </button>
+      </Button>
 
       <section className={styles.card}>
         <header className={styles.top}>

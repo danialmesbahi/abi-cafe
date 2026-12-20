@@ -332,9 +332,9 @@ export function FlavorMap(props: Props) {
                   )
                 )
               })}
-              <button type="button" className={styles.link} onClick={() => go({ ...FRESH })}>
+              <Button variant="text" className={styles.link} onClick={() => go({ ...FRESH })}>
                 از اول
-              </button>
+              </Button>
             </div>
             {three.length > 0 && (
               <div className={rowStyles.sheet}>
@@ -379,9 +379,9 @@ export function FlavorMap(props: Props) {
               ))}
             </div>
             {step > 0 && (
-              <button type="button" className={styles.link} onClick={() => go({ step: step - 1 })}>
+              <Button variant="text" className={styles.link} onClick={() => go({ step: step - 1 })}>
                 سؤال قبل
-              </button>
+              </Button>
             )}
           </div>
         )}

@@ -84,9 +84,9 @@ export function PicturePicker({
           {image ? 'تصویر دیگر' : 'انتخاب تصویر'}
         </Button>
         {image && (
-          <button type="button" className={styles.remove} onClick={() => onChange(null)} disabled={busy}>
+          <Button surface="staff" variant="textDanger" onClick={() => onChange(null)} disabled={busy}>
             برداشتن تصویر
-          </button>
+          </Button>
         )}
         {hint && <FieldHint surface="staff" as="p">{hint}</FieldHint>}
         {error && (

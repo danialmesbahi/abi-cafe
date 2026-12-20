@@ -177,9 +177,9 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                 aria-describedby="points-error"
               />
               {canScan && (
-                <button type="button" className={styles.scanKey} onClick={() => setScanning(true)} aria-label="اسکن با دوربین">
+                <Button surface="staff" tile className={styles.scanKey} onClick={() => setScanning(true)} aria-label="اسکن با دوربین">
                   <Icon name="scan" size={26} />
-                </button>
+                </Button>
               )}
             </div>
             <p id="points-error" className={styles.error} role="alert">
@@ -232,9 +232,9 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                           <small>{g.tier === 0 ? 'هدیه خوش‌آمد' : `هدیه رسیدن به ${g.rank}`}</small>
                           <b>{g.gift}</b>
                         </span>
-                        <button type="button" className={styles.giftKey} disabled={busy} onClick={() => void giveGift(g.tier)}>
+                        <Button surface="staff" tile size="small" disabled={busy} onClick={() => void giveGift(g.tier)}>
                           دادمش
-                        </button>
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -284,23 +284,23 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
               {error}
             </p>
             <div className={styles.keys}>
-              <button className={styles.stampKey} type="submit" disabled={busy || !earned || full}>
+              <Button surface="staff" tile variant="cream" className={styles.stampKey} type="submit" disabled={busy || !earned || full}>
                 {busy ? 'در حال مهر زدن…' : 'مهرش کن'}
-              </button>
-              <button className={styles.otherKey} type="button" onClick={reset} disabled={busy}>
+              </Button>
+              <Button surface="staff" tile variant="quiet" onClick={reset} disabled={busy}>
                 کارت دیگر
-              </button>
+              </Button>
             </div>
             {renewing ? (
               <div className={styles.renew} role="group" aria-label="کد تازه">
                 <p>کد فعلی همین حالا از کار می‌افتد و اگر کارت چاپی دارد باید دوباره چاپ شود.</p>
                 <div className={styles.keys}>
-                  <button className={styles.otherKey} type="button" disabled={busy} onClick={() => void renew()}>
+                  <Button surface="staff" tile variant="quiet" disabled={busy} onClick={() => void renew()}>
                     بله، کد تازه بساز
-                  </button>
-                  <button className={styles.otherKey} type="button" onClick={() => setRenewing(false)}>
+                  </Button>
+                  <Button surface="staff" tile variant="quiet" onClick={() => setRenewing(false)}>
                     نه
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -345,9 +345,9 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                   <span>{faMoney(s.amount)} تومان</span>
                 </div>
                 {!s.undone && (
-                  <button type="button" className={styles.slipUndo} onClick={() => void undo(s.id)} aria-label={`برگرداندن مهر ${s.name}`}>
+                  <Button surface="staff" tile variant="quiet" size="small" onClick={() => void undo(s.id)} aria-label={`برگرداندن مهر ${s.name}`}>
                     برگردون
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
@@ -371,9 +371,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                     )}
                   </span>
                   {p.pass && <i className={styles.printQr} aria-hidden="true" dangerouslySetInnerHTML={{ __html: p.pass.qr }} />}
-                  <button
-                    type="button"
-                    className={styles.slipUndo}
+                  <Button surface="staff" tile variant="quiet" size="small"
                     onClick={async () => {
                       const r = await printDoneAction(p.id)
                       if (!r.ok) return toast.fail(r.error)
@@ -383,7 +381,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
                     aria-label={`چاپ کارت ${p.name} انجام شد`}
                   >
                     چاپ شد
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

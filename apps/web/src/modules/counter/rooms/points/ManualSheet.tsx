@@ -167,9 +167,9 @@ export function ManualSheet({
                   {card.no != null && <> • عضو {toFaDigits(memberNoLabel(card.no))}</>} • {faNum(card.held)} صدف در بازه
                 </span>
               </div>
-              <button type="button" className={styles.slipUndo} onClick={() => setCard(null)} disabled={busy}>
+              <Button surface="staff" tile variant="quiet" size="small" onClick={() => setCard(null)} disabled={busy}>
                 کارت دیگر
-              </button>
+              </Button>
             </div>
 
             <ChipRow label="نوع خط">
@@ -278,9 +278,9 @@ export function ManualSheet({
                     {gone ? 'برگشت' : `${l.points > 0 ? '+' : '−'}${faNum(Math.abs(l.points))}`}
                   </b>
                   {!gone && (
-                    <button type="button" className={styles.slipUndo} onClick={() => void undo(l.id)} aria-label={`برگرداندن خط دستی ${l.name}`}>
+                    <Button surface="staff" tile variant="quiet" size="small" onClick={() => void undo(l.id)} aria-label={`برگرداندن خط دستی ${l.name}`}>
                       برگردون
-                    </button>
+                    </Button>
                   )}
                 </li>
               )

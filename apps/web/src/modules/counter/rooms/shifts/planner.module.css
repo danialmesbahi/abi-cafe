@@ -278,7 +278,7 @@
   background:color-mix(in srgb,var(--lit-saffron) 15%,transparent);
   pointer-events:none;
 }
-.surface,.event,.textButton { border:0; font:inherit; cursor:pointer; }
+.surface,.event{ border:0; font:inherit; cursor:pointer; }
 .surface {
   position:absolute;
   inset:0;
@@ -419,7 +419,7 @@
 .legend span { display:inline-flex; align-items:center; gap:.3rem; }
 .legend span::before { content:""; inline-size:.65rem; block-size:.65rem; border-radius:3px; background:var(--lit-sky); }
 .legend span:nth-child(2)::before { background:repeating-linear-gradient(135deg,var(--brass) 0 2px,var(--gold) 2px 5px); }
-.textButton { display:inline-flex; min-block-size:44px; align-items:center; padding:.3rem .4rem; color:var(--c-label); background:transparent; font-size:.85rem; }
+
 @media (max-width:720px) {
   .top { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:.6rem .65rem; }
   .top h2 { font-size:1.45rem; }

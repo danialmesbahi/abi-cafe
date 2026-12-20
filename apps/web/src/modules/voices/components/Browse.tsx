@@ -128,9 +128,9 @@ export function Browse({
       {list.length === 0 ? (
         <Empty line>
           نواری با این مشخصات پیدا نشد.{' '}
-          <button type="button" className={styles.reset} onClick={() => setFinding(START)}>
+          <Button variant="text" onClick={() => setFinding(START)}>
             همه نوارها را نشانم بده
-          </button>
+          </Button>
         </Empty>
       ) : (
         <>

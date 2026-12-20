@@ -193,9 +193,9 @@ export function AttendanceClock({
       data-kind={kind} aria-describedby={error ? hintId + ' ' + errorId : hintId}>
       {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : command}
     </Button>
-    {slowSave && <button type="button" className={s.clockLink} onClick={() => window.location.reload()}>
+    {slowSave && <Button surface="staff" tile variant="quiet" onClick={() => window.location.reload()}>
       بازخوانی و بررسی رسید
-    </button>}
+    </Button>}
   </form>
 
   return <div className={s.clockRoom}>
@@ -214,9 +214,9 @@ export function AttendanceClock({
       <div className={s.punchBody}>
         <div className={s.punchSuccess} data-visible={!!feedback}>
           <p role="status">{feedback?.message}</p>
-          {feedback?.followUp && <Link className={s.clockLink} ref={feedbackLink} href={receiptHref(feedback.followUp.receipt)}>
+          {feedback?.followUp && <Button surface="staff" tile variant="quiet" ref={feedbackLink} href={receiptHref(feedback.followUp.receipt)}>
             {feedback.followUp.label}
-          </Link>}
+          </Button>}
         </div>
         {clock.readOnly ? <p>رسیدهای قبلی را همچنان می‌توانی ببینی.</p> : !clock.configured ? <>
           <p>{clock.canManage ? 'برای فعال شدن ثبت، محدوده محل کافه را مشخص کن.' : 'از مدیر بخواه محدوده کافه را تنظیم کند.'}</p>
@@ -231,8 +231,8 @@ export function AttendanceClock({
           <LocationPermission variant="room" />
           {needsCheckoutReview && <p className={s.warn}>از آخرین ورود بیش از ۱۶ ساعت گذشته. مدیر این نوبت را بررسی می‌کند.</p>}
           {!restart && punchForm}
-          {clock.canRestart && <button type="button" className={s.clockLink} disabled={busy}
-            onClick={() => changeMode(true)}>خروج قبلی را فراموش کردی؟</button>}
+          {clock.canRestart && <Button surface="staff" tile variant="quiet" disabled={busy}
+            onClick={() => changeMode(true)}>خروج قبلی را فراموش کردی؟</Button>}
         </>}
       </div>
     </section>
@@ -241,7 +241,7 @@ export function AttendanceClock({
       {priorPending && priorPending.id !== feedback?.followUp?.receipt.id && <section className={s.clockLog} aria-labelledby="clock-follow-up">
         <h2 id="clock-follow-up">پیگیری نوبت قبلی</h2>
         <p>منتظر بررسی مدیر • ورود {at(priorPending.start)}</p>
-        <Link className={s.clockLink} href={receiptHref(priorPending)}>دیدن رسید قبلی</Link>
+        <Button surface="staff" tile variant="quiet" href={receiptHref(priorPending)}>دیدن رسید قبلی</Button>
       </section>}
       <section className={s.clockLog} aria-labelledby="clock-schedule">
         <h2 id="clock-schedule">برنامه امروز</h2>
@@ -264,7 +264,7 @@ export function AttendanceClock({
           : <p>{shifts.length > 0 && 'شیفت بعدی هنوز در برنامه نیست. '}<Link className={s.clockLink} href={calendarHref}>دیدن تقویم</Link></p>)}
       </section>
       <section className={s.clockLog} aria-labelledby="clock-receipts">
-        <header><h2 id="clock-receipts">رسیدهای امروز</h2><Link className={s.clockLink} href={reportHref}>کارکرد این ماه</Link></header>
+        <header><h2 id="clock-receipts">رسیدهای امروز</h2><Button surface="staff" tile variant="quiet" href={reportHref}>کارکرد این ماه</Button></header>
         {!receipts.length ? <p>هنوز ورود یا خروجی برای امروز ثبت نشده.</p> : receipts.map(row =>
           <AttendanceEntry key={row.id} row={row} asOf={asOf} />)}
       </section>

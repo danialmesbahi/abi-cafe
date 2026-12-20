@@ -10,6 +10,7 @@ import { Button } from '@/ui/Button'
 import { Field, FieldLabel, Input } from '@/ui/Field'
 import { useDialog } from '@/ui/Sheet'
 import { Toggle } from '@/ui/Toggle'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -199,9 +200,9 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
         <div className={styles.toast} role="status" data-tone={toast.tone}>
           <span>{toast.text}</span>
           {toast.undo && (
-            <button type="button" className={styles.undo} onClick={() => (toast.undo!(), setToast(null))}>
+            <Button surface="staff" variant="text" onClick={() => (toast.undo!(), setToast(null))}>
               برگردان
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -315,20 +316,16 @@ function PersonSheet({
 
           <Field>
             <FieldLabel>دسترسی‌های آماده</FieldLabel>
-            <div className={styles.presets}>
+            <ChipRow wrap label="دسترسی‌های آماده">
               {PRESETS.map((pr) => (
-                <button
-                  key={pr.preset}
-                  type="button"
-                  className={styles.preset}
-                  aria-pressed={current === pr.preset}
+                <Chip key={pr.preset} surface="staff" on={current === pr.preset}
                   onClick={() => void onKeys(p, [...pr.keys], `دسترسی‌های «${pr.label}» به ${p.name} داده شد.`)}
                   disabled={p.isMe && !pr.keys.includes('staff')}
                 >
                   {pr.label}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </ChipRow>
           </Field>
 
           {RING_ORDER.map((ring) => (
@@ -486,13 +483,13 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
             </Field>
             <Field>
               <FieldLabel>دسترسی‌های شروع</FieldLabel>
-              <div className={styles.presets}>
+              <ChipRow wrap label="دسترسی‌های شروع">
                 {PRESETS.map((pr) => (
-                  <button key={pr.preset} type="button" className={styles.preset} aria-pressed={preset === pr.preset} onClick={() => setPreset(pr.preset)}>
+                  <Chip key={pr.preset} surface="staff" on={preset === pr.preset} onClick={() => setPreset(pr.preset)}>
                     {pr.label}
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
               <span className={styles.hint} style={{ textAlign: 'start' }}>
                 بعداً هر دسترسی را می‌شود داد یا گرفت.
               </span>
@@ -525,10 +522,8 @@ function TempTicket({ username, password, loginUrl }: { username: string; passwo
       </span>
       <span className={styles.ticketPw}>{password}</span>
       <span className={styles.ticketNote}>این رمز فقط همین یک بار دیده می‌شود؛ با اولین ورود، رمز تازه‌ای ساخته می‌شود.</span>
-      <div className={styles.presets} style={{ justifyContent: 'center', marginTop: 6 }}>
-        <button
-          type="button"
-          className={styles.preset}
+      <div className={styles.ticketKeys}>
+        <Button surface="staff" tile size="small"
           onClick={() =>
             void navigator.clipboard?.writeText(text).then(() => {
               setCopied(true)
@@ -537,11 +532,11 @@ function TempTicket({ username, password, loginUrl }: { username: string; passwo
           }
         >
           {copied ? 'رونوشت شد' : 'رونوشت'}
-        </button>
+        </Button>
         {typeof navigator !== 'undefined' && 'share' in navigator && (
-          <button type="button" className={styles.preset} onClick={() => void navigator.share({ text }).catch(() => {})}>
+          <Button surface="staff" tile size="small" onClick={() => void navigator.share({ text }).catch(() => {})}>
             فرستادن
-          </button>
+          </Button>
         )}
       </div>
     </div>

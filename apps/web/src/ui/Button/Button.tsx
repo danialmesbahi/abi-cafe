@@ -4,7 +4,7 @@ import type { AllHTMLAttributes, ComponentProps, CSSProperties, ReactNode, Ref }
 /** the site's keys */
 export type SiteVariant = 'navy' | 'blue' | 'clay' | 'cream' | 'ghost' | 'ghostLight' | 'text'
 /** the staff space's pills (and, with `tile`, its night tiles: plain, quiet, dashed, danger, red, brass, cream) */
-export type StaffVariant = 'navy' | 'cream' | 'ghost' | 'danger' | 'red' | 'brass' | 'quiet' | 'dashed'
+export type StaffVariant = 'navy' | 'cream' | 'ghost' | 'danger' | 'red' | 'brass' | 'quiet' | 'dashed' | 'text' | 'textDanger'
 
 type Look =
   | { surface?: 'site'; variant?: SiteVariant; size?: 'small' | 'big'; round?: boolean }
@@ -45,7 +45,7 @@ export function buttonClass(look: Look, className?: string) {
   const tile = look.surface === 'staff' && look.tile
   const parts =
     look.surface === 'staff'
-      ? ['pill', tile && 'pill--tile', (!tile || look.variant) && `pill--${v}`, tile && look.size && 'pill--tile-small', tile && look.round && 'pill--tile-square']
+      ? ['pill', tile && 'pill--tile', (!tile || look.variant) && `pill--${v === 'textDanger' ? 'text pill--text-danger' : v}`, tile && look.size && 'pill--tile-small', tile && look.round && 'pill--tile-square']
       : ['btn', SITE[v as SiteVariant], look.size && `btn--${look.size}`, look.round && 'btn--round']
   return [...parts, className].filter(Boolean).join(' ')
 }
@@ -55,7 +55,8 @@ export function buttonClass(look: Look, className?: string) {
  * styles in ./button.css) and the staff space's flat pill (`surface="staff"`; `tile` for the night
  * wall's 12px tile: plain, or `quiet` (words only), `dashed` (add one more), `danger`, `red`,
  * `brass`, `cream`; `size="small"` and `round` (a square icon tile) on a tile). The site's `text`
- * key is a link in words that is still a 44px tap target. A context only
+ * key and the staff's `text`/`textDanger` pill are a link in words that is still a 44px tap target
+ * (on the staff space, in the surface's --pill-ink / --pill-danger). A context only
  * places it or recolours it through its custom properties (--btn-bg, --btn-size...).
  * A key with only an icon is `round` and has an `aria-label`.
  */

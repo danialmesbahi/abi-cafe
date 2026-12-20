@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { Radio } from '@/ui/Field'
+import { Button } from '@/ui/Button'
 import { lockAction, setModeAction } from '../actions'
 import { counterModesFor, guestModesFor, MODE_LABEL, SECTIONS, type CounterMode, type GuestMode, type Modes, type Section, type SectionId } from '../sections'
 import type { LogLine } from '../server'
@@ -179,9 +180,9 @@ export function EngineRoom({
         <div className={styles.toast} role="status" data-tone={toast.tone}>
           <span>{toast.text}</span>
           {toast.undo && (
-            <button type="button" className={styles.undo} onClick={() => (toast.undo!(), setToast(null))}>
+            <Button surface="staff" variant="text" onClick={() => (toast.undo!(), setToast(null))}>
               برگردون
-            </button>
+            </Button>
           )}
         </div>
       )}

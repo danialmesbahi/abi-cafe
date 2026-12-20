@@ -309,9 +309,9 @@ export function RecordFlow() {
             <p className={styles.sparkText} aria-live="polite">
               «{sparks[spark % sparks.length]}»
             </p>
-            <button type="button" className={styles.link} onClick={() => setSpark((n) => n + 1)}>
+            <Button variant="text" onClick={() => setSpark((n) => n + 1)}>
               یک جرقه دیگر
-            </button>
+            </Button>
           </div>
         </section>
       )}
@@ -341,9 +341,9 @@ export function RecordFlow() {
                 </Button>
                 <span className={styles.listenText}>{listen.playing ? 'در حال شنیدن…' : 'نوارت را بشنو'}</span>
                 <span className="num">{formatDuration(t.take.durationMs)}</span>
-                <button type="button" className={styles.link} onClick={again}>
+                <Button variant="text" onClick={again}>
                   دوباره ضبط کن
-                </button>
+                </Button>
                 <audio
                   ref={audioEl}
                   src={t.take.url}
@@ -452,9 +452,9 @@ export function RecordFlow() {
                               <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={(e) => (void pickPhoto(e.target.files?.[0]), (e.target.value = ''))} />
                               عکس دیگر
                             </Button>
-                            <button type="button" className={styles.link} onClick={() => setPhoto(null)}>
+                            <Button variant="text" onClick={() => setPhoto(null)}>
                               بدون عکس
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       ) : (
@@ -537,9 +537,9 @@ export function RecordFlow() {
                   </Button>
                 )}
                 {stage !== 'about' && (
-                  <button type="button" className={styles.link} onClick={back}>
+                  <Button variant="text" onClick={back}>
                     برگشت
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -561,9 +561,9 @@ export function RecordFlow() {
               <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-label="در حال فرستادن">
                 <span style={{ inlineSize: `${Math.round(progress * 100)}%` }} />
               </div>
-              <button type="button" className={styles.link} onClick={() => abortRef.current?.abort()}>
+              <Button variant="text" onClick={() => abortRef.current?.abort()}>
                 لغو
-              </button>
+              </Button>
             </div>
           ) : (
             <div className={styles.head}>

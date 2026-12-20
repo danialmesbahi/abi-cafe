@@ -35,7 +35,8 @@
       background-color var(--t-fast),
       color var(--t-fast);
   }
-  .key[aria-pressed='true'] {
+  .key[aria-pressed='true'],
+  .key[aria-selected='true'] {
     border-color: var(--c-line);
     background: var(--c-panel);
     color: var(--cream);
@@ -68,7 +69,8 @@
     font: 800 0.82rem var(--font-text);
     white-space: nowrap;
   }
-  .track .key[aria-pressed='true'] {
+  .track .key[aria-pressed='true'],
+  .track .key[aria-selected='true'] {
     background: var(--cream);
     color: var(--abi-900);
   }
@@ -83,7 +85,14 @@
     line-height: 20px;
     text-align: center;
   }
-  .key[aria-pressed='true'] .count {
+  .key[aria-pressed='true'] .count,
+  .key[aria-selected='true'] .count {
     background: var(--night);
+  }
+  .count[data-alert],
+  .key[aria-pressed='true'] .count[data-alert],
+  .key[aria-selected='true'] .count[data-alert] {
+    background: var(--red-lit);
+    color: var(--abi-950);
   }
 }

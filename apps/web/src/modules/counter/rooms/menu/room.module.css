@@ -459,8 +459,7 @@
   .filters::-webkit-scrollbar {
     display: none;
   }
-  .pickWrap,
-  .reset {
+  .pickWrap{
     flex: none;
   }
 }
@@ -644,19 +643,6 @@
     animation: none;
     transition: none;
   }
-}
-.reset {
-  min-height: 40px;
-  padding: 0 10px;
-  border: 0;
-  background: none;
-  color: var(--abi-300);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.82rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 /* ─────────── the items: a card per category, a quiet row per item */

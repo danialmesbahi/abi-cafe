@@ -205,6 +205,23 @@
   opacity: 0.55;
   cursor: default;
 }
+/* a pill in words: an underlined word for a quiet step on paper («برگردان»، «برداشتن تصویر»);
+   a night surface's --pill-ink and --pill-danger recolour it */
+.pill--text,
+.pill--text:active {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--pill-ink, var(--abi-700));
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transform: none;
+}
+.pill--text-danger {
+  color: var(--pill-danger, var(--red-ink));
+}
 
 /* ------------------------------------------------------- the night wall's tile (surface="staff" tile)
    A 12px tile raised on the night: plain for most keys, a red tint for a risky one, and three solid

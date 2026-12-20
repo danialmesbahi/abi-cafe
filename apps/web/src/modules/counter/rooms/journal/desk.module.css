@@ -184,17 +184,7 @@
     top: 0;
   }
 }
-.back {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise-2);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
+
 .state {
   font-size: 0.82rem;
   font-weight: 800;
@@ -560,20 +550,8 @@
 .qaPair textarea:first-child {
   font-weight: 900;
 }
-.qaDel,
-.qaAdd {
+.qaKey {
   justify-self: start;
-  border: 0;
-  background: none;
-  color: var(--abi-700);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-.qaDel {
-  color: var(--red-ink);
 }
 .embed {
   display: grid;

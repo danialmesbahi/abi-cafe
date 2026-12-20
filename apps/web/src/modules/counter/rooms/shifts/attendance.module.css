@@ -154,7 +154,6 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.clockLink:disabled { opacity: .6; cursor: default; }
 .clockSummary { display: grid; gap: .75rem; min-inline-size: 0; }
 .clockLog { display: grid; gap: .6rem; }
 .clockLog header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem .65rem; }

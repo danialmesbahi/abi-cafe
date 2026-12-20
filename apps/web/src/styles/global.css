@@ -1,3 +1,5 @@
+/* layers, lowest first: the element base, then the shared components; unlayered rooms and pages win */
+@layer reset, ui;
 @import '@abi/tokens/tokens.css';
 /* the shared components' global classes (each one's own file, ui/<Component>/) */
 @import '../ui/Button/button.css';
@@ -46,140 +48,144 @@
   }
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+/* the element base, in the lowest layer: every class (the components' @layer ui included) wins
+   over it, whatever its weight */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-/* no visible scrollbar anywhere (the page, panels, sheets, rails, text boxes) on any device;
-   scrolling itself is unchanged: wheel, touch, keys and the rails' own arrows still move */
-* {
-  scrollbar-width: none;
-}
-*::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
+  /* no visible scrollbar anywhere (the page, panels, sheets, rails, text boxes) on any device;
+     scrolling itself is unchanged: wheel, touch, keys and the rails' own arrows still move */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 
-/* an app, not a document: a long press or a drag picks nothing up. No text selection, no
-   iOS «save / open» callout, no dragging pictures or links out (ui/AppFeel.tsx blocks the
-   touch long-press menu and native drags too). Form fields keep selecting and pasting, and
-   reading text marked [data-selectable] (a journal article's words) can be selected and copied. */
-html {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-img,
-svg,
-a,
-video {
-  -webkit-user-drag: none;
-}
-input,
-textarea,
-select,
-[contenteditable]:not([contenteditable='false']),
-[data-selectable] {
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
-}
-/* reading text that may be quoted (a journal article): its words select, its pictures don't */
-[data-selectable] img {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  scroll-padding-block-start: 5rem;
-  overflow-x: clip;
-}
-
-@media (prefers-reduced-motion: no-preference) {
+  /* an app, not a document: a long press or a drag picks nothing up. No text selection, no
+     iOS «save / open» callout, no dragging pictures or links out (ui/AppFeel.tsx blocks the
+     touch long-press menu and native drags too). Form fields keep selecting and pasting, and
+     reading text marked [data-selectable] (a journal article's words) can be selected and copied. */
   html {
-    scroll-behavior: smooth;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
-}
-
-/* A sheet open on a touch screen: the page behind it holds still, so a pull on the sheet
-   (ui/SheetSwipe.tsx) never scrolls the page and brings the header back. Pulled down, the
-   sheet's shade lightens with it. */
-@media (pointer: coarse) {
-  html:has(dialog:modal) {
-    overflow: hidden;
+  img,
+  svg,
+  a,
+  video {
+    -webkit-user-drag: none;
   }
-}
-dialog[data-sheet-pull]::backdrop {
-  opacity: var(--sheet-fade, 1);
-}
+  input,
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable='false']),
+  [data-selectable] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  /* reading text that may be quoted (a journal article): its words select, its pictures don't */
+  [data-selectable] img {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  /* the page's own layer: the footer sits under it (z-index -1) and stays clickable */
-  isolation: isolate;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-text);
-  font-size: var(--step-0);
-  line-height: 1.9;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-}
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-block-start: 5rem;
+    overflow-x: clip;
+  }
 
-img,
-svg,
-video,
-canvas {
-  display: block;
-  max-width: 100%;
-}
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 
-img {
-  height: auto;
-}
+  /* A sheet open on a touch screen: the page behind it holds still, so a pull on the sheet
+     (ui/SheetSwipe.tsx) never scrolls the page and brings the header back. Pulled down, the
+     sheet's shade lightens with it. */
+  @media (pointer: coarse) {
+    html:has(dialog:modal) {
+      overflow: hidden;
+    }
+  }
+  dialog[data-sheet-pull]::backdrop {
+    opacity: var(--sheet-fade, 1);
+  }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    /* the page's own layer: the footer sits under it (z-index -1) and stays clickable */
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-text);
+    font-size: var(--step-0);
+    line-height: 1.9;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
 
-a {
-  color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.35em;
-}
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
 
-h1,
-h2,
-h3,
-h4 {
-  margin: 0;
-  font-weight: 800;
-  line-height: 1.3;
-  text-wrap: balance;
-}
+  img {
+    height: auto;
+  }
 
-p {
-  margin: 0;
-  text-wrap: pretty;
-}
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
 
-ul,
-ol {
-  margin: 0;
-  padding: 0;
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-weight: 800;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+  }
 }
 
 :focus-visible {

@@ -1,3 +1,4 @@
+@layer reset, ui;
 /* The café's steam (Steam.tsx). The caller places it (position, inset, width); a context can
    retint it with --steam-ink. In @layer ui, so a caller's class always wins. */
 

@@ -1,3 +1,4 @@
+@layer reset, ui;
 /* The one "nothing here yet" (Empty.tsx): a quiet line, or a box with a title, a drawing and a key.
    In @layer ui, so a context can place it or tint it (a paper room sets its own ink) with a class. */
 

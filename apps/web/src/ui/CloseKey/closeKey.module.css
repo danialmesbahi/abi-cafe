@@ -1,3 +1,4 @@
+@layer reset, ui;
 /* The site's × (CloseKey.tsx). The guest key is a .btn key (ui/Button) at the close key's size;
    the staff space's three looks are drawn here. A context recolours them through their own
    custom properties or [data-close], never with a look of its own. */

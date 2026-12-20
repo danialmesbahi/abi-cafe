@@ -1,3 +1,4 @@
+@layer reset, ui;
 /* The one segmented control (Segmented.tsx): two or more keys in a well, the chosen one lifted.
    In @layer ui, so a context can place it with a class. */
 

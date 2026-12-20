@@ -1,3 +1,4 @@
+@layer reset, ui;
 /* The one month calendar (MonthCalendar.tsx), on the staff space's night. In @layer ui, so a
    context can place it with a class. */
 

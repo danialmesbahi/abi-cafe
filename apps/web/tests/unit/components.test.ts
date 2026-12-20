@@ -81,6 +81,10 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(offenders((f) => /role=["']switch["']/.test(f.text), {})).toEqual([])
   })
 
+  it('states the layer order first in every layered component sheet (else a sheet loaded before global.css puts the element base above it)', () => {
+    expect(files.filter((f) => /@layer ui \{/.test(f.text) && !f.text.startsWith('@layer reset, ui;')).map((f) => f.rel)).toEqual([])
+  })
+
   it('keeps no hand-made key family in a CSS module (the night tile is <Button surface="staff" tile>)', () => {
     expect(code.filter((f) => /\.cBtn\b/.test(f.text)).map((f) => f.rel)).toEqual([])
   })

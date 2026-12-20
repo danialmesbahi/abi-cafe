@@ -15,6 +15,7 @@ import { Input } from '@/ui/Field'
 import { Toggle } from '@/ui/Toggle'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { MonthCalendar } from '@/ui/MonthCalendar'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '../shifts/clockInput'
@@ -514,15 +515,15 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                     امتیاز باید عدد صحیح بین ۰ تا {faNum(TASK_POINTS_MAX)} باشد.
                   </p>
                 )}
-                <div className={styles.repeat} role="radiogroup" onKeyDown={moveRadio} aria-label="تکرار">
-                  <button type="button" role="radio" aria-checked={!daily} tabIndex={!daily ? 0 : -1} disabled={orderLocked && daily} onClick={() => setDaily(false)}>
+                <Segmented radio label="تکرار" className={styles.repeat}>
+                  <Segment on={!daily} disabled={orderLocked && daily} onClick={() => setDaily(false)}>
                     یک بار
-                  </button>
-                  <button type="button" role="radio" aria-checked={daily} tabIndex={daily ? 0 : -1} disabled={orderLocked && !daily} onClick={() => setDaily(true)}>
+                  </Segment>
+                  <Segment on={daily} disabled={orderLocked && !daily} onClick={() => setDaily(true)}>
                     هر روز
                     <small>نوبت تازه در نیمه‌شب تهران</small>
-                  </button>
-                </div>
+                  </Segment>
+                </Segmented>
               </div>
             </details>
           </div>

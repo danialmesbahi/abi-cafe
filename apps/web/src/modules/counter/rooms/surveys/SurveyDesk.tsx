@@ -210,14 +210,14 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
         {s.intro && <p className={styles.intro}>{s.intro}</p>}
 
         <div className={styles.statusRow}>
-          <div className={styles.seg} role="radiogroup" aria-label="وضعیت نظرسنجی">
+          <Segmented radio look="track" label="وضعیت نظرسنجی" className={styles.seg}>
             {STATUS.map((t) => (
-              <button key={t.v} type="button" role="radio" aria-checked={s.status === t.v} data-v={t.v} onClick={() => s.status !== t.v && onStatus(t.v)}>
+              <Segment on={s.status === t.v} key={t.v} data-v={t.v} onClick={() => s.status !== t.v && onStatus(t.v)}>
                 {t.v === 'open' && <span className={styles.dot} data-s="open" aria-hidden="true" />}
                 {t.label}
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
           <p className={styles.hint}>{STATUS.find((t) => t.v === s.status)!.hint}</p>
         </div>
 

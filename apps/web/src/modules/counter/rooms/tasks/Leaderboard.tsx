@@ -7,10 +7,10 @@ import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
-import { moveRadio } from './radio'
 import { buildRanking, uniqueRoles, type RankEntry, type TaskPersonVM } from './taskBoardLogic'
 import styles from './tasks.module.css'
 
@@ -64,15 +64,15 @@ export function Leaderboard({
       </Button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="جدول امتیازها" tone="night" focusTitle>
-        <div className={styles.repeat} role="radiogroup" aria-label="بازه امتیازها" onKeyDown={moveRadio}>
+        <Segmented radio label="بازه امتیازها" className={styles.repeat}>
           {([['month', 'ماه جاری', monthLabel], ['all', 'همه زمان‌ها', 'از نخستین کار']] as const).map(([value, label, hint]) => (
-            <button key={value} type="button" role="radio" aria-checked={period === value} tabIndex={period === value ? 0 : -1}
+            <Segment on={period === value} key={value}
               onClick={() => setPeriod(value)}>
               {label}
               <small>{hint}</small>
-            </button>
+            </Segment>
           ))}
-        </div>
+        </Segmented>
 
         {roles.length > 0 && (
           <div className={styles.filterRow}>

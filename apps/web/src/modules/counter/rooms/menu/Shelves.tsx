@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button'
 import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { faMoney, faNum } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
+import { Segment, Segmented } from '@/ui/Segmented'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
 import type { DeskItem, DeskShelf } from './data'
@@ -150,14 +151,14 @@ export function ShelvesView({
                 <span className={R.optMark}>{n === 0 ? 'پیش‌فرض' : faNum(n + 1)}</span>
                 <Input surface="staff" value={o.label} maxLength={30} aria-label={`نام گزینه ${faNum(n + 1)}`} onChange={(e) => setOpt(n, { label: e.target.value })} placeholder={n === 0 ? 'مثلاً شیر معمولی' : 'مثلاً شیر بادام'} />
                 <span className={R.optPrice}>
-                  <span className={R.optSign} role="radiogroup" aria-label={`فرق قیمت ${o.label || 'گزینه'}`}>
-                    <button type="button" role="radio" aria-checked={!less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: false })), setOpt(n, { extra: o.extra ? Math.abs(o.extra) : o.extra }))}>
+                  <Segmented radio inline label={`فرق قیمت ${o.label || 'گزینه'}`}>
+                    <Segment on={!less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: false })), setOpt(n, { extra: o.extra ? Math.abs(o.extra) : o.extra }))}>
                       گران‌تر
-                    </button>
-                    <button type="button" role="radio" aria-checked={less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: true })), setOpt(n, { extra: o.extra ? -Math.abs(o.extra) : o.extra }))}>
+                    </Segment>
+                    <Segment on={less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: true })), setOpt(n, { extra: o.extra ? -Math.abs(o.extra) : o.extra }))}>
                       ارزان‌تر
-                    </button>
-                  </span>
+                    </Segment>
+                  </Segmented>
                   <Input
                     surface="staff" className={R.optMoney}
                     inputMode="numeric"

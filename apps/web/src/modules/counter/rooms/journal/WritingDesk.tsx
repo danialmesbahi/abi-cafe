@@ -585,18 +585,18 @@ function BlockView({ b, register, onChange, onEdit, onSplit, onRemoveEmpty }: { 
         <figure className={styles.figure}>
           <PicturePicker image={b.image ? { id: b.image.id, src: b.image.src, thumb: b.image.thumb, width: 800, height: 600, alt: b.caption } : null} onChange={(img) => onChange({ ...b, image: img ? { id: img.id, src: img.src, thumb: img.thumb } : null })} alt={b.caption || 'عکس مقاله'} shape="wide" />
           <Input bare className={styles.caption} value={b.caption} maxLength={300} placeholder="زیرنویس عکس" aria-label="زیرنویس" onChange={(e) => onChange({ ...b, caption: e.target.value })} />
-          <span className={styles.sizes} role="radiogroup" aria-label="اندازه">
+          <ChipRow radio wrap label="اندازه">
             {[
               ['inline', 'هم‌عرض متن'],
               ['wide', 'پهن'],
               ['full', 'تمام‌عرض'],
               ['margin', 'کنار متن'],
             ].map(([v, l]) => (
-              <button key={v} type="button" role="radio" aria-checked={b.size === v} onClick={() => onChange({ ...b, size: v! })}>
+              <Chip kind="radio" on={b.size === v} key={v} onClick={() => onChange({ ...b, size: v! })}>
                 {l}
-              </button>
+              </Chip>
             ))}
-          </span>
+          </ChipRow>
         </figure>
       )
     case 'qa':

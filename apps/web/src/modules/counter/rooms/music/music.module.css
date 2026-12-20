@@ -148,95 +148,19 @@
   }
 }
 
-/* the lists: a row of chips on a phone, the side's own menu on a wide screen */
+/* the lists: a Segmented row that scrolls on a phone, the side's own menu on a wide screen */
 .views {
-  display: flex;
-  gap: 6px;
-  margin-inline: -16px;
-  padding-inline: 16px;
+  max-inline-size: 100%;
   overflow-x: auto;
   scrollbar-width: none;
-}
-.views::-webkit-scrollbar {
-  display: none;
-}
-@media (min-width: 640px) {
-  .views {
-    margin-inline: -24px;
-    padding-inline: 24px;
-  }
-}
-.view {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise);
-  color: var(--c-text-2);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.86rem;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--t-fast);
-}
-.view i {
-  font-style: normal;
-  font-size: 0.76rem;
-  color: var(--abi-300);
-}
-.view[aria-checked='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.view[aria-checked='true'] i {
-  color: var(--abi-900);
-  opacity: 0.75;
-}
-.view:disabled {
-  display: none;
 }
 @media (min-width: 1024px) {
   .views {
     display: grid;
-    gap: 2px;
-    margin: 0;
-    padding: 6px;
-    border-radius: 18px;
-    background: var(--panel);
-    box-shadow: inset 0 0 0 1px var(--panel-edge);
-  }
-  .view {
-    display: flex;
-    justify-content: space-between;
-    min-height: 40px;
-    padding: 0 12px;
-    border-radius: 12px;
-    background: none;
-  }
-  .view:disabled {
-    display: flex;
-    opacity: 0.45;
-    cursor: default;
-  }
-  .view[aria-checked='true'] {
-    background: var(--c-raise-2);
-    color: var(--cream);
-  }
-  .view[aria-checked='true'] i {
-    color: var(--abi-300);
-    opacity: 1;
+    grid-auto-flow: row;
   }
 }
-@media (hover: hover) {
-  .view:not([aria-checked='true'], :disabled):hover {
-    background: var(--c-raise-2);
-  }
-}
+
 
 /* ─────────── the little player */
 

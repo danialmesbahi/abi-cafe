@@ -11,6 +11,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
@@ -419,7 +420,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               </small>
             </button>
           </div>
-          <div className={styles.seg} role="radiogroup" aria-label="کدام آیتم‌ها" hidden={Boolean(bulk)}>
+          <Segmented radio label="کدام آیتم‌ها" className={styles.seg} hidden={Boolean(bulk)}>
             {(
               [
                 ['all', 'همه', lines.length],
@@ -427,12 +428,11 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 ['fresh', 'تازه‌ها', freshCount],
               ] as const
             ).map(([f, label, n]) => (
-              <button key={f} type="button" role="radio" aria-checked={filter === f} data-warn={f === 'missing' && n ? '' : undefined} disabled={Boolean(bulk)} onClick={() => setFilter(f)}>
+              <Segment on={filter === f} key={f} count={n ? faNum(n) : undefined} alert={f === 'missing' && n > 0} disabled={Boolean(bulk)} onClick={() => setFilter(f)}>
                 {label}
-                {n ? <span className={styles.badge}>{faNum(n)}</span> : null}
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
           {catNav(styles.catsPhone)}
         </div>
 
@@ -459,13 +459,13 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               </label>
             </div>
             <div className={styles.bulkDial}>
-              <div className={styles.way} role="radiogroup" aria-label="جهت تغییر">
+              <Segmented radio inline label="جهت تغییر" className={styles.way}>
                 {([true, false] as const).map((u) => (
-                  <button key={String(u)} type="button" role="radio" aria-checked={up === u} data-way={u ? 'up' : 'down'} onClick={() => turn(u)}>
+                  <Segment on={up === u} key={String(u)} data-way={u ? 'up' : 'down'} onClick={() => turn(u)}>
                     {u ? 'گران‌تر' : 'ارزان‌تر'}
-                  </button>
+                  </Segment>
                 ))}
-              </div>
+              </Segmented>
               <div className={styles.dial}>
                 <button type="button" className={styles.step} disabled={size <= 1} onClick={() => resize(size - 1)} aria-label="یک درصد کمتر">
                   −
@@ -488,9 +488,9 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                 ))}
               </ChipRow>
             </div>
-            <div className={styles.bulkRow} role="radiogroup" aria-label="گرد کردن">
-              <span className={styles.bulkLabel}>گرد به</span>
-              <ChipRow wrap>
+            <div className={styles.bulkRow}>
+              <span className={styles.bulkLabel} aria-hidden="true">گرد به</span>
+              <ChipRow wrap radio label="گرد کردن">
                 {STEPS.map((st) => (
                   <Chip surface="staff" key={st} kind="radio" on={bulk.step === st} onClick={() => setBulk({ ...bulk, step: st })}>
                     {faNum(st / 1000)} هزار

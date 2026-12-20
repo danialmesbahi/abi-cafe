@@ -27,6 +27,7 @@ import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
+import { Segment, Segmented } from '@/ui/Segmented'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -525,14 +526,14 @@ export function MenuDesk({ desk }: { desk: Desk }) {
               <Icon name="chevronDown" size={16} stroke={2.4} />
             </button>
           </div>
-          <div className={R.meals} role="radiogroup" aria-label="وعده‌ها">
+          <Segmented radio label="وعده‌ها" className={R.meals}>
             {MEAL_TABS.map((m) => (
-              <button key={m.k} type="button" role="radio" aria-checked={meal === m.k} onClick={() => pickMeal(m.k)}>
+              <Segment on={meal === m.k} key={m.k} onClick={() => pickMeal(m.k)}>
                 {m.label}
                 <small>{mealHours(m.k, cats)}</small>
-              </button>
+              </Segment>
             ))}
-          </div>
+          </Segmented>
         </div>
 
         <nav className={R.box} aria-label="بخش‌های منو">

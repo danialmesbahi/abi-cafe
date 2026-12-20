@@ -13,6 +13,7 @@ import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
+import { Segment, Segmented } from '@/ui/Segmented'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -387,14 +388,13 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
               <kbd className={styles.slash}>/</kbd>
             )}
           </SearchField>
-          <div className={styles.views} role="radiogroup" aria-label="کدام صفحه‌ها">
+          <Segmented radio inline label="کدام صفحه‌ها" className={styles.views}>
             {VIEWS.map((v) => (
-              <button key={v.v} type="button" role="radio" aria-checked={view === v.v} className={styles.view} onClick={() => setView(v.v)} disabled={v.v !== 'all' && !counts[v.v]}>
-                <span>{v.label}</span>
-                <i>{faNum(counts[v.v])}</i>
-              </button>
+              <Segment on={view === v.v} key={v.v} count={faNum(counts[v.v])} onClick={() => setView(v.v)} disabled={v.v !== 'all' && !counts[v.v]}>
+                {v.label}
+              </Segment>
             ))}
-          </div>
+          </Segmented>
         </div>
 
         <Deck deck={deck} rec={records.find((r) => r.id === deck.id) ?? null} live={live.length} />

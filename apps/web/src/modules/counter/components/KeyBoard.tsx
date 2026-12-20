@@ -7,6 +7,7 @@ import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/mo
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { Field, FieldLabel, Input } from '@/ui/Field'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -300,21 +301,21 @@ function PersonSheet({
           </div>
 
           <div className={styles.rowFields}>
-            <div className="field">
+            <Field>
               <label htmlFor="person-name">نام</label>
-              <input id="person-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div className="field">
+              <Input id="person-name" value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field>
               <label htmlFor="person-role">عنوان</label>
-              <input id="person-role" className="input" value={title} placeholder="مثلاً باریستا" onChange={(e) => setTitle(e.target.value)} />
-            </div>
+              <Input id="person-role" value={title} placeholder="مثلاً باریستا" onChange={(e) => setTitle(e.target.value)} />
+            </Field>
           </div>
-          <div className="field">
-            <span className="label" id="person-ink">
+          <Field>
+            <FieldLabel id="person-ink">
               رنگ (وقتی عکس ندارد)
-            </span>
+            </FieldLabel>
             <Swatches ink={ink} onPick={setInk} labelledBy="person-ink" />
-          </div>
+          </Field>
           {dirty && (
             <Button
               disabled={pending}
@@ -330,8 +331,8 @@ function PersonSheet({
             </Button>
           )}
 
-          <div className="field">
-            <span className="label">دسترسی‌های آماده</span>
+          <Field>
+            <FieldLabel>دسترسی‌های آماده</FieldLabel>
             <div className={styles.presets}>
               {PRESETS.map((pr) => (
                 <button
@@ -346,7 +347,7 @@ function PersonSheet({
                 </button>
               ))}
             </div>
-          </div>
+          </Field>
 
           {RING_ORDER.map((ring) => (
             <div key={ring.ring} className={styles.ringGroup}>
@@ -480,15 +481,15 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
               </p>
             )}
             <div className={styles.rowFields}>
-              <div className="field">
+              <Field>
                 <label htmlFor="new-name">نام</label>
-                <input id="new-name" className="input" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="off" />
-              </div>
-              <div className="field">
+                <Input id="new-name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="off" />
+              </Field>
+              <Field>
                 <label htmlFor="new-user">نام کاربری (انگلیسی)</label>
-                <input
+                <Input
                   id="new-user"
-                  className="input"
+                 
                   dir="ltr"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))}
@@ -499,14 +500,14 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
                   autoComplete="off"
                   placeholder="sara"
                 />
-              </div>
+              </Field>
             </div>
-            <div className="field">
+            <Field>
               <label htmlFor="new-role">عنوان (اختیاری)</label>
-              <input id="new-role" className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً باریستا" />
-            </div>
-            <div className="field">
-              <span className="label">دسترسی‌های شروع</span>
+              <Input id="new-role" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً باریستا" />
+            </Field>
+            <Field>
+              <FieldLabel>دسترسی‌های شروع</FieldLabel>
               <div className={styles.presets}>
                 {PRESETS.map((pr) => (
                   <button key={pr.preset} type="button" className={styles.preset} aria-pressed={preset === pr.preset} onClick={() => setPreset(pr.preset)}>
@@ -517,13 +518,13 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
               <span className={styles.hint} style={{ textAlign: 'start' }}>
                 بعداً هر دسترسی را می‌شود داد یا گرفت.
               </span>
-            </div>
-            <div className="field">
-              <span className="label" id="new-ink">
+            </Field>
+            <Field>
+              <FieldLabel id="new-ink">
                 رنگ (وقتی عکس ندارد)
-              </span>
+              </FieldLabel>
               <Swatches ink={ink} onPick={setInk} labelledBy="new-ink" />
-            </div>
+            </Field>
             <Button type="submit" disabled={pending}>
               {pending ? 'در حال ساختن…' : 'ساختن حساب'}
             </Button>

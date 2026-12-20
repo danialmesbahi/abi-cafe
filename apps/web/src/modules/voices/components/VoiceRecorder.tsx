@@ -7,6 +7,8 @@ import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
+import { Field, Input } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
 import { MOOD_INK, MOOD_LABELS, THEME_LABELS } from '../constants'
 import { analyse, fetchToken, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
 import { RotaryDial } from './RotaryDial'
@@ -292,7 +294,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           ))}
         </ol>
       )}
-      {!online && <p className="notice notice--error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</p>}
+      {!online && <Notice tone="error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</Notice>}
 
       {!take && !embedded && (
         <fieldset className={styles.themes} disabled={recording}>
@@ -334,19 +336,19 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
             )}
             {phase.k === 'processing' && <p>در حال آماده کردن صدا…</p>}
             {phase.k === 'denied' && (
-              <div className="notice notice--error">
+              <Notice as="div" tone="error">
                 <p>
                   <strong>اجازه میکروفون داده نشد.</strong> از تنظیمات مرورگر (نماد قفل کنار نشانی) میکروفون را برای این سایت روشن کن و دوباره بزن. می‌توانی به‌جایش یک فایل صوتی هم بفرستی.
                 </p>
-              </div>
+              </Notice>
             )}
-            {phase.k === 'nodevice' && <p className="notice notice--error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</p>}
+            {phase.k === 'nodevice' && <Notice tone="error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</Notice>}
             {phase.k === 'unsupported' && (
-              <p className="notice notice--error">
+              <Notice tone="error">
                 {phase.why === 'insecure' ? 'ضبط صدا فقط روی اتصال امن (https) ممکن است.' : 'این مرورگر ضبط صدا را پشتیبانی نمی‌کند.'} می‌توانی یک فایل صوتی بفرستی.
-              </p>
+              </Notice>
             )}
-            {phase.k === 'error' && <p className="notice notice--error">{phase.message}</p>}
+            {phase.k === 'error' && <Notice tone="error">{phase.message}</Notice>}
           </div>
 
           {!recording && phase.k !== 'processing' && (
@@ -355,7 +357,7 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
               <span>یا یک فایل صوتی انتخاب کن</span>
             </label>
           )}
-          {formError && !take && <p className="notice notice--error">{formError}</p>}
+          {formError && !take && <Notice tone="error">{formError}</Notice>}
         </div>
       )}
 
@@ -408,14 +410,14 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
 
           {!embedded && (
             <div className={styles.fields}>
-              <div className="field">
+              <Field>
                 <label htmlFor="v-title">یک عنوان کوتاه (اختیاری)</label>
-                <input id="v-title" className="input" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً عصر جمعه، کنار پنجره" />
-              </div>
-              <div className="field">
+                <Input id="v-title" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثلاً عصر جمعه، کنار پنجره" />
+              </Field>
+              <Field>
                 <label htmlFor="v-name">اسمی که کنار صدا بیاید (اختیاری)</label>
-                <input id="v-name" className="input" maxLength={40} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
-              </div>
+                <Input id="v-name" maxLength={40} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
+              </Field>
             </div>
           )}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" defaultValue="" />
@@ -440,8 +442,8 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
             <p className={styles.moderation}>هیچ صدایی خودکار منتشر نمی‌شود؛ همه را اول آدم‌های آبی گوش می‌دهند.</p>
           </div>
 
-          {formError && <p className="notice notice--error">{formError}</p>}
-          {phase.k === 'error' && <p className="notice notice--error">{phase.message}</p>}
+          {formError && <Notice tone="error">{formError}</Notice>}
+          {phase.k === 'error' && <Notice tone="error">{phase.message}</Notice>}
 
           {phase.k === 'uploading' ? (
             <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phase.progress * 100)} aria-label="در حال فرستادن">

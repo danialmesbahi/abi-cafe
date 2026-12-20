@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { TABLE_NAME_MAX, type TableState } from '@/modules/tables/limits'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { FieldHint, FieldLabel, Input } from '@/ui/Field'
 import keys from '../../components/counter.module.css'
 import { faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -336,16 +337,16 @@ function Dossier({
 
             {renaming && (
               <form className={styles.rename} onSubmit={rename}>
-                <label className={kit.label} htmlFor="tb-rename">
+                <FieldLabel surface="staff" as="label" htmlFor="tb-rename">
                   نام یا شماره میز
-                </label>
+                </FieldLabel>
                 <div className={styles.renameRow}>
-                  <input id="tb-rename" className={kit.input} value={name} onChange={(e) => setName(e.target.value)} maxLength={TABLE_NAME_MAX} autoComplete="off" autoFocus />
+                  <Input id="tb-rename" surface="staff" value={name} onChange={(e) => setName(e.target.value)} maxLength={TABLE_NAME_MAX} autoComplete="off" autoFocus />
                   <Button type="submit" surface="staff" disabled={busy || !tidy(name) || tidy(name) === t.name}>
                     نگه دار
                   </Button>
                 </div>
-                <span className={kit.hint}>QR همان می‌ماند. اگر نام روی کارت چاپ شده، کارت تازه چاپ کن.</span>
+                <FieldHint surface="staff">QR همان می‌ماند. اگر نام روی کارت چاپ شده، کارت تازه چاپ کن.</FieldHint>
               </form>
             )}
           </>
@@ -380,11 +381,11 @@ function Dossier({
           </div>
           {blocking && (
             <form className={styles.confirm} onSubmit={block}>
-              <p className={kit.hint}>برنمی‌گردد. QR این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید و برای همین میز باید کارت تازه بسازی و چاپ کنی.</p>
-              <label className={kit.label} htmlFor="tb-typed">
+              <FieldHint surface="staff" as="p">برنمی‌گردد. QR این کارت دیگر هیچ‌وقت به حساب میز نمی‌آید و برای همین میز باید کارت تازه بسازی و چاپ کنی.</FieldHint>
+              <FieldLabel surface="staff" as="label" htmlFor="tb-typed">
                 برای تأیید، نام میز را بنویس: «{t.name}»
-              </label>
-              <input id="tb-typed" className={kit.input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
+              </FieldLabel>
+              <Input id="tb-typed" surface="staff" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
               <div className={styles.confirmKeys}>
                 <button type="submit" className={`${keys.cBtn} ${styles.final}`} data-tone="red" data-solid disabled={busy || tidy(typed) !== t.name}>
                   برای همیشه مسدود کن

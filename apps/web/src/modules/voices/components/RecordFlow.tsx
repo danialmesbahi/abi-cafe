@@ -8,6 +8,8 @@ import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Field, Input } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '../constants'
 import { ALL_SPARKS, THEME_WORDS } from '../forms'
 import { fetchToken, uploadWithProgress } from './audio'
@@ -233,7 +235,7 @@ export function RecordFlow() {
           })}
         </ol>
       )}
-      {!online && <p className="notice notice--error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</p>}
+      {!online && <Notice tone="error">اتصال اینترنت قطع است. ضبط ممکن است، ولی فرستادن باید صبر کند.</Notice>}
 
       {/* ─────────── 1. record */}
       {stage === 'record' && (
@@ -294,18 +296,18 @@ export function RecordFlow() {
               )}
               {t.phase.k === 'requesting' && <p>مرورگر اجازه استفاده از میکروفون را می‌پرسد…</p>}
               {t.phase.k === 'denied' && (
-                <p className="notice notice--error">
+                <Notice tone="error">
                   <strong>اجازه میکروفون داده نشد.</strong> از تنظیمات مرورگر (نماد قفل کنار نشانی) میکروفون را برای این سایت روشن کن و دوباره بزن، یا یک فایل صوتی بفرست.
-                </p>
+                </Notice>
               )}
-              {t.phase.k === 'nodevice' && <p className="notice notice--error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</p>}
+              {t.phase.k === 'nodevice' && <Notice tone="error">میکروفونی پیدا نشد. می‌توانی یک فایل صوتی از گوشی‌ات انتخاب کنی.</Notice>}
               {t.phase.k === 'unsupported' && (
-                <p className="notice notice--error">
+                <Notice tone="error">
                   {t.phase.why === 'insecure' ? 'ضبط صدا فقط روی اتصال امن (https) ممکن است.' : 'این مرورگر ضبط صدا را پشتیبانی نمی‌کند.'} می‌توانی یک فایل صوتی بفرست.
-                </p>
+                </Notice>
               )}
-              {t.phase.k === 'error' && <p className="notice notice--error">{t.phase.message}</p>}
-              {fileError && <p className="notice notice--error">{fileError}</p>}
+              {t.phase.k === 'error' && <Notice tone="error">{t.phase.message}</Notice>}
+              {fileError && <Notice tone="error">{fileError}</Notice>}
             </div>
           </div>
           <div className={styles.spark}>
@@ -431,21 +433,21 @@ export function RecordFlow() {
                     <p className={styles.lede}>همه اختیاری است؛ اگر عنوان را خالی بگذاری، اسم موضوع رویش می‌نشیند.</p>
                   </header>
                   <div className={styles.fields}>
-                    <div className="field">
+                    <Field>
                       <label htmlFor="v-title">عنوان روی برچسب</label>
-                      <input
+                      <Input
                         id="v-title"
-                        className="input"
+                       
                         maxLength={80}
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder={theme ? THEME_WORDS[theme].titleHint : 'مثلاً اولین قهوه، کنار پنجره'}
                       />
-                    </div>
-                    <div className="field">
+                    </Field>
+                    <Field>
                       <label htmlFor="v-name">اسمت روی برچسب</label>
-                      <input id="v-name" className="input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
-                    </div>
+                      <Input id="v-name" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="می‌توانی خالی بگذاری" autoComplete="nickname" />
+                    </Field>
                     <div className={styles.group}>
                       <p className={styles.legend}>یک عکس روی نوارت</p>
                       {photo ? (
@@ -475,7 +477,7 @@ export function RecordFlow() {
                         </label>
                       )}
                       <p className={styles.hint}>عکس با جوهر سرمه‌ای روی کاغذ کرم چاپ می‌شود. پیش از فرستادن در گوشی خودت کوچک و اطلاعات پنهانش (مثل مکان) پاک می‌شود.</p>
-                      {fileError && <p className="notice notice--error">{fileError}</p>}
+                      {fileError && <Notice tone="error">{fileError}</Notice>}
                     </div>
                   </div>
                 </>
@@ -540,7 +542,7 @@ export function RecordFlow() {
                 </>
               )}
 
-              {formError && <p className="notice notice--error">{formError}</p>}
+              {formError && <Notice tone="error">{formError}</Notice>}
               <div className={styles.nav}>
                 {stage === 'check' ? (
                   <Button variant="clay" size="big" onClick={() => void submit()}>

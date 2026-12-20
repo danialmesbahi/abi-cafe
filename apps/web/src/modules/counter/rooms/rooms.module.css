@@ -119,62 +119,6 @@
   }
 }
 
-/* ─────────── fields (on paper) */
-
-.field {
-  display: grid;
-  gap: 6px;
-}
-.label {
-  font-size: 0.86rem;
-  font-weight: 900;
-  color: var(--abi-700);
-}
-.hint {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: rgb(27 37 99 / 0.76);
-  line-height: 1.7;
-}
-.input,
-.textarea,
-.select {
-  width: 100%;
-  min-height: 52px;
-  padding: 12px 16px;
-  border: 1.5px solid rgb(27 37 99 / 0.18);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--abi-900);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  transition:
-    border-color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.textarea {
-  min-height: 110px;
-  line-height: 1.9;
-  resize: vertical;
-}
-.input:focus,
-.textarea:focus,
-.select:focus {
-  outline: none;
-  border-color: var(--abi-600);
-  box-shadow: 0 0 0 4px rgb(111 165 212 / 0.28);
-}
-.input[dir='ltr'] {
-  text-align: left;
-}
-.counter {
-  justify-self: end;
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: rgb(27 37 99 / 0.76);
-}
-
 /* a switch that looks like a little brass lever */
 .switch {
   display: flex;
@@ -550,33 +494,40 @@
 /* ─────────── night forms: the same fields and keys set on the night wall, for a form that lives in
    a room instead of on a paper receipt (the menu room's item page, its shelf, a category). A scope:
    put `night` on the form's box. */
-.night .label {
+.night :global(.staff-label) {
   color: var(--abi-200);
 }
-.night .hint,
-.night .counter {
+.night :global(.staff-hint),
+.night :global(.staff-count) {
   color: var(--c-label);
 }
-.night .input,
-.night .textarea,
-.night .select {
+.night :global(.staff-input),
+.night :global(.staff-textarea),
+.night :global(.staff-select) {
   border-color: var(--c-line-strong);
   background-color: var(--c-raise);
   color: var(--cream);
   color-scheme: dark;
 }
-.night .input::placeholder,
-.night .textarea::placeholder {
+.night :global(.staff-input)::placeholder,
+.night :global(.staff-textarea)::placeholder {
   color: rgb(255 255 255 / 0.38);
 }
-.night .input:focus,
-.night .textarea:focus,
-.night .select:focus {
+.night :global(.staff-input):focus,
+.night :global(.staff-textarea):focus,
+.night :global(.staff-select):focus {
   border-color: var(--abi-300);
   background-color: var(--c-raise-2);
   box-shadow: 0 0 0 4px rgb(152 191 226 / 0.18);
 }
-.night .select option {
+.night :global(.staff-error) {
+  color: var(--red-lit);
+}
+.night :global(.staff-field[data-bad]) :global(.staff-input),
+.night :global(.staff-field[data-bad]) :global(.staff-textarea) {
+  border-color: var(--red-lit);
+}
+.night :global(.staff-select) option {
   background: var(--abi-900);
   color: var(--cream);
 }

@@ -20,6 +20,7 @@ import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/m
 import type { Ink, Meal } from '@/modules/menu/constants'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Field, FieldCount, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { Sheet, faMoney, faNum, useToast } from '../kit'
@@ -1224,28 +1225,28 @@ function ItemPanel({
           <section data-sec="words" className={L.sec} aria-label="نام و توضیح">
             <h3 className={L.secName}>نام و توضیح</h3>
             <div className={L.pair}>
-            <label className={kit.field}>
-              <span className={kit.label}>نام</span>
-              <input className={kit.input} value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="مثلاً لته زعفرانی" autoFocus={isNew} />
-            </label>
-            <label className={kit.field}>
-              <span className={kit.label}>نام لاتین (اختیاری)</span>
-              <input className={kit.input} dir="ltr" value={d.latinName} maxLength={80} onChange={(e) => set('latinName', e.target.value)} placeholder="Saffron Latte" />
-            </label>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">نام</FieldLabel>
+              <Input surface="staff" value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="مثلاً لته زعفرانی" autoFocus={isNew} />
+            </Field>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">نام لاتین (اختیاری)</FieldLabel>
+              <Input surface="staff" dir="ltr" value={d.latinName} maxLength={80} onChange={(e) => set('latinName', e.target.value)} placeholder="Saffron Latte" />
+            </Field>
             </div>
-            <label className={kit.field}>
-              <span className={kit.label}>توضیح</span>
-              <textarea className={kit.textarea} value={d.description} maxLength={400} onChange={(e) => set('description', e.target.value)} placeholder="چند کلمه که مهمان را وسوسه کند." />
-              <span className={kit.counter}>{faNum(d.description.length)} / ۴۰۰</span>
-            </label>
-            <label className={kit.field}>
-              <span className={kit.label}>دسته</span>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">توضیح</FieldLabel>
+              <Textarea surface="staff" value={d.description} maxLength={400} onChange={(e) => set('description', e.target.value)} placeholder="چند کلمه که مهمان را وسوسه کند." />
+              <FieldCount surface="staff">{faNum(d.description.length)} / ۴۰۰</FieldCount>
+            </Field>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">دسته</FieldLabel>
               <Dropdown label="دسته" value={String(d.category)} options={categories.map((c) => ({ k: String(c.id), label: c.title }))} onChange={(v) => set('category', Number(v))} />
-            </label>
-            <div className={kit.field}>
-              <span className={kit.label}>ترکیبات</span>
+            </Field>
+            <Field surface="staff">
+              <FieldLabel surface="staff">ترکیبات</FieldLabel>
               <Words values={d.ingredients} onChange={(v) => set('ingredients', v)} placeholder="مثلاً شیر، زعفران، اسپرسو" />
-            </div>
+            </Field>
           </section>
           )}
 
@@ -1260,22 +1261,22 @@ function ItemPanel({
                 {canPrices ? <Link href={`/counter/prices?item=${d.id}`}>عوض کردن در «قیمت‌ها»</Link> : <small>با کلید «قیمت‌ها» عوض می‌شود</small>}
               </div>
             ) : (
-              <label className={kit.field}>
-                <span className={kit.label}>قیمت (تومان)</span>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">قیمت (تومان)</FieldLabel>
                 <MoneyInput value={d.price} onChange={(v) => set('price', v)} />
-                <span className={kit.hint}>بعد از ساختن، قیمت در اتاق «قیمت‌ها» عوض می‌شود.</span>
-              </label>
+                <FieldHint surface="staff">بعد از ساختن، قیمت در اتاق «قیمت‌ها» عوض می‌شود.</FieldHint>
+              </Field>
             )}
-            <label className={kit.field}>
-              <span className={kit.label}>یادداشت قیمت (اختیاری)</span>
-              <input className={kit.input} value={d.priceNote} maxLength={60} onChange={(e) => set('priceNote', e.target.value)} placeholder="مثلاً هر برش" />
-            </label>
-            <div className={kit.field}>
-              <span className={kit.label}>نسخه‌ها (مثل کلاسیک / سودا؛ هر کدام با قیمت خودش)</span>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">یادداشت قیمت (اختیاری)</FieldLabel>
+              <Input surface="staff" value={d.priceNote} maxLength={60} onChange={(e) => set('priceNote', e.target.value)} placeholder="مثلاً هر برش" />
+            </Field>
+            <Field surface="staff">
+              <FieldLabel surface="staff">نسخه‌ها (مثل کلاسیک / سودا؛ هر کدام با قیمت خودش)</FieldLabel>
               <ul className={styles.variantList}>
                 {d.variants.map((v, n) => (
                   <li key={v.id}>
-                    <input className={kit.input} value={v.label} maxLength={40} aria-label="نام نسخه" onChange={(e) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, label: e.target.value } : x)))} placeholder="نام نسخه" />
+                    <Input surface="staff" value={v.label} maxLength={40} aria-label="نام نسخه" onChange={(e) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, label: e.target.value } : x)))} placeholder="نام نسخه" />
                     {lockedPrices ? (
                       <span className={L.variantPrice}>{v.price === null ? 'مثل پایه' : faMoney(v.price)}</span>
                     ) : (
@@ -1292,10 +1293,10 @@ function ItemPanel({
                   + نسخه
                 </Button>
               )}
-              {lockedPrices && d.variants.some((v) => v.id.startsWith('new')) && <span className={kit.hint}>قیمت نسخه تازه را بعد از ذخیره در «قیمت‌ها» بزن؛ تا آن موقع مثل پایه است.</span>}
-            </div>
-            <div className={kit.field}>
-              <span className={kit.label}>انتخاب‌ها از قفسه (مهمان کنار دکمه + انتخاب می‌کند)</span>
+              {lockedPrices && d.variants.some((v) => v.id.startsWith('new')) && <FieldHint surface="staff">قیمت نسخه تازه را بعد از ذخیره در «قیمت‌ها» بزن؛ تا آن موقع مثل پایه است.</FieldHint>}
+            </Field>
+            <Field surface="staff">
+              <FieldLabel surface="staff">انتخاب‌ها از قفسه (مهمان کنار دکمه + انتخاب می‌کند)</FieldLabel>
               <div className={styles.tagRow}>
                 {shelves.map((s) => {
                   const on = d.choices.includes(s.id)
@@ -1309,7 +1310,7 @@ function ItemPanel({
                   {shelves.length ? 'مدیریت قفسه‌ها' : '+ ساختن قفسه'}
                 </Button>
               </div>
-            </div>
+            </Field>
           </section>
           )}
 
@@ -1321,20 +1322,20 @@ function ItemPanel({
             {d.seasonal ? (
               <p className={L.note}>آیتم فصلی در روزهای فصلش طرح ماه خودش را می‌پوشد.</p>
             ) : (
-              <div className={kit.field}>
-                <span className={kit.label}>پوسته کارت</span>
+              <Field surface="staff">
+                <FieldLabel surface="staff">پوسته کارت</FieldLabel>
                 <SkinPicker label="پوسته کارت" value={d.cardSkin} follow={{ value: FOLLOW_CATEGORY, label: 'مثل دسته‌اش', skin: category ? categorySkin(category) : 'house' }} onChange={(v) => set('cardSkin', v)} />
-              </div>
+              </Field>
             )}
             {d.isSpecial && <p className={L.note}>امروز «ویژه» است؛ ویژه‌ها در اتاق «امروز» زده و برداشته می‌شوند.</p>}
             {(d.isSpecial || d.isRecommended) && (
-              <label className={kit.field}>
-                <span className={kit.label}>یک جمله کوتاه زیر نامش</span>
-                <input className={kit.input} value={d.specialNote} maxLength={90} onChange={(e) => set('specialNote', e.target.value)} placeholder="مثلاً با دانه تازه اتیوپی" />
-              </label>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">یک جمله کوتاه زیر نامش</FieldLabel>
+                <Input surface="staff" value={d.specialNote} maxLength={90} onChange={(e) => set('specialNote', e.target.value)} placeholder="مثلاً با دانه تازه اتیوپی" />
+              </Field>
             )}
-            <div className={kit.field}>
-              <span className={kit.label}>برچسب‌ها</span>
+            <Field surface="staff">
+              <FieldLabel surface="staff">برچسب‌ها</FieldLabel>
               <div className={styles.tagRow}>
                 {DIET_TAGS.map((t) => {
                   const on = d.tags.includes(t.value)
@@ -1345,7 +1346,7 @@ function ItemPanel({
                   )
                 })}
               </div>
-            </div>
+            </Field>
           </section>
           )}
 
@@ -1361,7 +1362,7 @@ function ItemPanel({
             <h3 className={L.secName}>طعم و فنجان</h3>
             <Slider label="قدرت" low="ملایم" high="پرقدرت" value={d.strength} onChange={(v) => set('strength', v)} />
             <Slider label="شیرینی" low="تلخ" high="شیرین" value={d.sweetness} onChange={(v) => set('sweetness', v)} />
-            <p className={kit.hint}>این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</p>
+            <FieldHint surface="staff" as="p">این دو عدد جای این نوشیدنی را روی «نقشه طعم» منو مشخص می‌کنند.</FieldHint>
             <LayerDesigner layers={d.layers} onChange={(v) => set('layers', v)} />
           </section>
           )}
@@ -1442,8 +1443,8 @@ function ItemPanel({
 
 function MoneyInput({ value, onChange, disabled, placeholder = 'بی‌قیمت' }: { value: number | null; onChange: (v: number | null) => void; disabled?: boolean; placeholder?: string }) {
   return (
-    <input
-      className={`${kit.input} ${styles.money}`}
+    <Input
+      surface="staff" className={styles.money}
       inputMode="numeric"
       dir="ltr"
       disabled={disabled}
@@ -1495,21 +1496,21 @@ function Words({ values, onChange, placeholder }: { values: string[]; onChange: 
 
 function Slider({ label, low, high, value, onChange }: { label: string; low: string; high: string; value: number | null; onChange: (v: number | null) => void }) {
   return (
-    <div className={kit.field}>
-      <span className={kit.label}>
+    <Field surface="staff">
+      <FieldLabel surface="staff">
         {label}: <b>{value === null ? 'نامشخص' : faNum(value)}</b>
         {value !== null && (
           <button type="button" className={styles.unset} onClick={() => onChange(null)}>
             پاک
           </button>
         )}
-      </span>
+      </FieldLabel>
       <div className={styles.slider}>
         <small>{low}</small>
         <input type="range" min={0} max={10} step={1} value={value ?? 5} data-unset={value === null || undefined} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} />
         <small>{high}</small>
       </div>
-    </div>
+    </Field>
   )
 }
 
@@ -1533,8 +1534,8 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
   const total = layers.reduce((a, l) => a + l.share, 0) || 1
   const bump = (n: number, by: number) => onChange(layers.map((l, k) => (k === n ? { ...l, share: Math.max(5, Math.min(100, l.share + by)) } : l)))
   return (
-    <div className={kit.field}>
-      <span className={kit.label}>در فنجان (از پایین به بالا)</span>
+    <Field surface="staff">
+      <FieldLabel surface="staff">در فنجان (از پایین به بالا)</FieldLabel>
       <div className={styles.layers}>
         <ol className={styles.layerList}>
           {[...layers.entries()].reverse().map(([n, l]) => (
@@ -1566,7 +1567,7 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
           ))}
         </div>
       )}
-    </div>
+    </Field>
   )
 }
 
@@ -1609,16 +1610,16 @@ function CategoryEditor({
         </span>
         <strong>{d.title || 'نام دسته'}</strong>
       </div>
-      <label className={kit.field}>
-        <span className={kit.label}>نام</span>
-        <input className={kit.input} value={d.title} maxLength={60} onChange={(e) => set('title', e.target.value)} autoFocus={isNew} />
-      </label>
-      <label className={kit.field}>
-        <span className={kit.label}>یک خط معرفی (اختیاری)</span>
-        <input className={kit.input} value={d.intro} maxLength={160} onChange={(e) => set('intro', e.target.value)} />
-      </label>
-      <div className={kit.field}>
-        <span className={kit.label}>نقش تمبر</span>
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">نام</FieldLabel>
+        <Input surface="staff" value={d.title} maxLength={60} onChange={(e) => set('title', e.target.value)} autoFocus={isNew} />
+      </Field>
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">یک خط معرفی (اختیاری)</FieldLabel>
+        <Input surface="staff" value={d.intro} maxLength={160} onChange={(e) => set('intro', e.target.value)} />
+      </Field>
+      <Field surface="staff">
+        <FieldLabel surface="staff">نقش تمبر</FieldLabel>
         <div className={styles.emblems} role="radiogroup" aria-label="نقش تمبر">
           {EMBLEMS.map((e) => (
             <button key={e.value} type="button" role="radio" aria-checked={d.emblem === e.value} className={styles.emblemBtn} onClick={() => set('emblem', e.value)} title={e.label}>
@@ -1627,9 +1628,9 @@ function CategoryEditor({
             </button>
           ))}
         </div>
-      </div>
-      <div className={kit.field}>
-        <span className={kit.label}>رنگ جوهر</span>
+      </Field>
+      <Field surface="staff">
+        <FieldLabel surface="staff">رنگ جوهر</FieldLabel>
         <div className={styles.inks} role="radiogroup" aria-label="رنگ جوهر">
           {INKS.map((i) => (
             <button key={i.value} type="button" role="radio" aria-checked={d.ink === i.value} className={styles.inkBtn} style={{ background: INK_HEX[i.value] }} onClick={() => set('ink', i.value)} title={i.label}>
@@ -1637,38 +1638,38 @@ function CategoryEditor({
             </button>
           ))}
         </div>
-      </div>
-      <div className={kit.field}>
-        <span className={kit.label}>پوسته کارت‌ها روی منو</span>
+      </Field>
+      <Field surface="staff">
+        <FieldLabel surface="staff">پوسته کارت‌ها روی منو</FieldLabel>
         <SkinPicker label="پوسته کارت‌ها روی منو" value={d.cardSkin} follow={{ value: FOLLOW_INK, label: 'هم‌رنگ جوهر', skin: INK_SKIN[d.ink as Ink] ?? 'house' }} onChange={(v) => set('cardSkin', v)} />
-        <span className={kit.hint}>همه آیتم‌های این دسته این پوسته را می‌پوشند، مگر آیتمی که پوسته خودش را دارد؛ پنجره‌ای که با زدن کارت باز می‌شود هم همین رنگ را می‌گیرد. اندازه و شکل کارت عوض نمی‌شود؛ آیتم فصلی همیشه طرح ماهش را دارد.</span>
-      </div>
+        <FieldHint surface="staff">همه آیتم‌های این دسته این پوسته را می‌پوشند، مگر آیتمی که پوسته خودش را دارد؛ پنجره‌ای که با زدن کارت باز می‌شود هم همین رنگ را می‌گیرد. اندازه و شکل کارت عوض نمی‌شود؛ آیتم فصلی همیشه طرح ماهش را دارد.</FieldHint>
+      </Field>
       <Toggle on={d.visible} onChange={(v) => set('visible', v)} label="روی منوی مهمان‌ها" hint="خاموش: دسته و آیتم‌هایش از منو برداشته می‌شوند" />
-      <label className={kit.field}>
-        <span className={kit.label}>کی سرو می‌شود؟</span>
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">کی سرو می‌شود؟</FieldLabel>
         <Dropdown label="کی سرو می‌شود؟" value={d.meal} options={MEALS.map((m) => ({ k: m.value, label: m.label }))} onChange={(v) => set('meal', v)} />
-        <span className={kit.hint}>
+        <FieldHint surface="staff">
           {d.meal === 'always' ? 'همیشه روی منو، از صبح تا شب.' : `فقط در ساعت‌های زیر، بالای منو و با کارت خودش. ساعت برای همه دسته‌های ${MEALS.find((m) => m.value === d.meal)?.label} یکی است.`}
-        </span>
-      </label>
+        </FieldHint>
+      </Field>
       {d.meal !== 'always' && (
         <>
-          <div className={kit.field}>
-            <span className={kit.label}>ساعت سرو</span>
+          <Field surface="staff">
+            <FieldLabel surface="staff">ساعت سرو</FieldLabel>
             <span className={R.hours} data-form="">
               <TimePick value={d.servedFrom} label="شروع" onChange={(v) => set('servedFrom', v)} />
               <span aria-hidden="true">تا</span>
               <TimePick value={d.servedTo} label="پایان" onChange={(v) => set('servedTo', v)} />
             </span>
-          </div>
+          </Field>
         </>
       )}
-      <div className={kit.field}>
-        <span className={kit.label}>کادرهای توضیح (مثل «سیروپ‌های انتخابی»)</span>
+      <Field surface="staff">
+        <FieldLabel surface="staff">کادرهای توضیح (مثل «سیروپ‌های انتخابی»)</FieldLabel>
         {d.notes.map((n, k) => (
           <div key={k} className={styles.noteBox}>
-            <input className={kit.input} value={n.title} maxLength={60} placeholder="عنوان" aria-label="عنوان کادر" onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, title: e.target.value } : x)))} />
-            <textarea className={kit.textarea} value={n.body} maxLength={300} placeholder="متن" aria-label="متن کادر" rows={2} onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, body: e.target.value } : x)))} />
+            <Input surface="staff" value={n.title} maxLength={60} placeholder="عنوان" aria-label="عنوان کادر" onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, title: e.target.value } : x)))} />
+            <Textarea surface="staff" value={n.body} maxLength={300} placeholder="متن" aria-label="متن کادر" rows={2} onChange={(e) => set('notes', d.notes.map((x, j) => (j === k ? { ...x, body: e.target.value } : x)))} />
             <button type="button" className={styles.unset} onClick={() => set('notes', d.notes.filter((_, j) => j !== k))}>
               برداشتن این کادر
             </button>
@@ -1679,7 +1680,7 @@ function CategoryEditor({
             + کادر
           </Button>
         )}
-      </div>
+      </Field>
       <div className={kit.sheetActions}>
         {!isNew && (
           <Button

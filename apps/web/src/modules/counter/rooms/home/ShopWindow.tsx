@@ -8,6 +8,7 @@ import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import type { HomeSection } from '@/modules/site/sections'
 import { Icon } from '@/ui/Icon'
+import { Input, Textarea } from '@/ui/Field'
 import keys from '../../components/counter.module.css'
 import { Sheet, faNum, useToast } from '../kit'
 import kit from '../rooms.module.css'
@@ -193,7 +194,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             </button>
           ),
         )}
-        {field('تیتر بخش', 60, w.counterTitle, <input className={kit.input} value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} />)}
+        {field('تیتر بخش', 60, w.counterTitle, <Input surface="staff" value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} />)}
         {shelf.seasons.length > 0 && (
           <ul className={styles.seasons} aria-label="آیتم‌های فصلی">
             {shelf.seasons.map((s) => (
@@ -239,10 +240,10 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
             <img src="/brand/scenes/wall-720.webp" alt="" loading="lazy" width={720} height={900} />
           </span>
           <div className={styles.fields}>
-            {field('عنوان', 60, w.wallTitle, <input className={kit.input} value={w.wallTitle} maxLength={60} onChange={(e) => set('wallTitle', e.target.value)} />)}
-            {field('متن', 600, w.wallText, <textarea className={kit.textarea} value={w.wallText} maxLength={600} rows={4} placeholder="چند جمله درباره‌ی آنچه این روزها روی دیوار است" onChange={(e) => set('wallText', e.target.value)} />)}
+            {field('عنوان', 60, w.wallTitle, <Input surface="staff" value={w.wallTitle} maxLength={60} onChange={(e) => set('wallTitle', e.target.value)} />)}
+            {field('متن', 600, w.wallText, <Textarea surface="staff" value={w.wallText} maxLength={600} rows={4} placeholder="چند جمله درباره‌ی آنچه این روزها روی دیوار است" onChange={(e) => set('wallText', e.target.value)} />)}
             <div className={styles.two}>
-              {field('نام هنرمند (اختیاری)', 80, w.wallArtist, <input className={kit.input} value={w.wallArtist} maxLength={80} placeholder="اسم هنرمند" onChange={(e) => set('wallArtist', e.target.value)} />)}
+              {field('نام هنرمند (اختیاری)', 80, w.wallArtist, <Input surface="staff" value={w.wallArtist} maxLength={80} placeholder="اسم هنرمند" onChange={(e) => set('wallArtist', e.target.value)} />)}
               <div className={styles.field}>
                 <span className={styles.label}>پیوند به مجله (اختیاری)</span>
                 <button type="button" className={styles.linkPick} data-empty={!w.wallLink || undefined} onClick={() => setPicking({ kind: 'wallLink' })} aria-label={w.wallLink ? `پیوند دیوار: ${post(w.wallLink)?.title ?? 'نوشته'}. بزن تا عوض شود` : 'پیوند دیوار به یک نوشته‌ی مجله'}>
@@ -362,14 +363,14 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
               )}
             </div>
           </figure>
-          {field('تیتر بزرگ', 28, w.headline, <input className={`${kit.input} ${styles.headline}`} value={w.headline} maxLength={28} onChange={(e) => set('headline', e.target.value)} />, 'اسم کافه و شهر بالای تیتر خودشان می‌آیند.')}
+          {field('تیتر بزرگ', 28, w.headline, <Input surface="staff" className={styles.headline} value={w.headline} maxLength={28} onChange={(e) => set('headline', e.target.value)} />, 'اسم کافه و شهر بالای تیتر خودشان می‌آیند.')}
           <div className={styles.two}>
-            {field('جمله زیر تیتر', 220, w.lede, <textarea className={kit.textarea} value={w.lede} maxLength={220} rows={3} placeholder="یک جمله کوتاه زیر تیتر" onChange={(e) => set('lede', e.target.value)} />)}
+            {field('جمله زیر تیتر', 220, w.lede, <Textarea surface="staff" value={w.lede} maxLength={220} rows={3} placeholder="یک جمله کوتاه زیر تیتر" onChange={(e) => set('lede', e.target.value)} />)}
             {field(
               'تخته امروز (اختیاری)',
               70,
               w.announcement,
-              <textarea className={kit.textarea} value={w.announcement} maxLength={70} rows={3} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value.replace(/\n/g, ' '))} />,
+              <Textarea surface="staff" value={w.announcement} maxLength={70} rows={3} placeholder="امروز حرفی برای مهمان‌ها داری؟" onChange={(e) => set('announcement', e.target.value.replace(/\n/g, ' '))} />,
               'یک خط؛ روی تخته جلوی کافه و بالای منو (همان اعلان اتاق «امروز»). خالی باشد، تخته نیست.',
             )}
           </div>
@@ -446,7 +447,7 @@ function Picker({
       tone="night"
       bar={
         <div className={kit.night}>
-          <input className={`${kit.input} ${styles.pickFind}`} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو" aria-label="جستجو" />
+          <Input surface="staff" className={styles.pickFind} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو" aria-label="جستجو" />
         </div>
       }
     >

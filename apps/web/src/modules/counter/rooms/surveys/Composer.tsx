@@ -9,6 +9,7 @@ import guest from '@/modules/surveys/components/survey.module.css'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { Field, FieldLabel, Input, Textarea } from '@/ui/Field'
 import keys from '../../components/counter.module.css'
 import { faNum, useDialog } from '../kit'
 import { Dropdown } from '../menu/Dropdown'
@@ -326,11 +327,11 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
               <div className={styles.fields}>
                 <h3 className={styles.paneTitle}>شروع نظرسنجی</h3>
                 {answers > 0 && <p className={styles.warn}>این نظرسنجی {faNum(answers)} پاسخ دارد. پرسش‌هایی که جواب دارند را برندار و معنی‌شان را عوض نکن؛ جواب‌هایشان گم می‌شوند.</p>}
-                <Field label="عنوان" count={[w.title.length, 120]} error={tried ? problems.get('title') : undefined}>
-                  {(p) => <input {...p} className={kit.input} value={w.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} placeholder="مثلاً: یک دقیقه با آبی" />}
+                <Field surface="staff" label="عنوان" count={[w.title.length, 120]} error={tried ? problems.get('title') : undefined}>
+                  {(p) => <Input {...p} surface="staff" value={w.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} placeholder="مثلاً: یک دقیقه با آبی" />}
                 </Field>
-                <Field label="جمله آغاز" hint="اختیاری؛ زیر عنوان، پیش از دکمه «شروع»." count={[w.intro.length, 600]}>
-                  {(p) => <textarea {...p} className={kit.textarea} rows={3} value={w.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} placeholder="مثلاً: چند پرسش کوتاه؛ کمتر از یک دقیقه." />}
+                <Field surface="staff" label="جمله آغاز" hint="اختیاری؛ زیر عنوان، پیش از دکمه «شروع»." count={[w.intro.length, 600]}>
+                  {(p) => <Textarea {...p} surface="staff" rows={3} value={w.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} placeholder="مثلاً: چند پرسش کوتاه؛ کمتر از یک دقیقه." />}
                 </Field>
               </div>
               <Card>
@@ -405,8 +406,8 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                   </div>
                 )}
 
-                <div className={kit.field}>
-                  <span className={kit.label}>نوع</span>
+                <Field surface="staff">
+                  <FieldLabel surface="staff">نوع</FieldLabel>
                   {q.id ? (
                     <p className={styles.fixed}>
                       <span className={styles.glyph} aria-hidden="true">
@@ -427,52 +428,52 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                       }}
                     />
                   )}
-                </div>
-                <Field label="متن پرسش" count={[q.prompt.length, 200]} error={tried && !q.prompt.trim() ? problems.get(q.k) : undefined} id={`prompt-${q.k}`}>
-                  {(p) => <input {...p} className={kit.input} value={q.prompt} maxLength={200} onChange={(e) => setQ(q.k, { prompt: e.target.value })} placeholder="مثلاً: قهوه امروز چطور بود؟" />}
                 </Field>
-                <Field label="راهنمای کوتاه" hint="اختیاری؛ یک خط کم‌رنگ زیر پرسش." count={[q.help.length, 200]}>
-                  {(p) => <input {...p} className={kit.input} value={q.help} maxLength={200} onChange={(e) => setQ(q.k, { help: e.target.value })} />}
+                <Field surface="staff" label="متن پرسش" count={[q.prompt.length, 200]} error={tried && !q.prompt.trim() ? problems.get(q.k) : undefined} id={`prompt-${q.k}`}>
+                  {(p) => <Input {...p} surface="staff" value={q.prompt} maxLength={200} onChange={(e) => setQ(q.k, { prompt: e.target.value })} placeholder="مثلاً: قهوه امروز چطور بود؟" />}
+                </Field>
+                <Field surface="staff" label="راهنمای کوتاه" hint="اختیاری؛ یک خط کم‌رنگ زیر پرسش." count={[q.help.length, 200]}>
+                  {(p) => <Input {...p} surface="staff" value={q.help} maxLength={200} onChange={(e) => setQ(q.k, { help: e.target.value })} />}
                 </Field>
 
                 {isChoice(q.type) && <Options q={q} error={tried && q.prompt.trim() ? problems.get(q.k) : undefined} onChange={(options) => setQ(q.k, { options })} answered={answeredOf(q) > 0} />}
                 {q.type === 'rating' && (
-                  <div className={kit.field}>
-                    <span className={kit.label}>چند فنجان</span>
+                  <Field surface="staff">
+                    <FieldLabel surface="staff">چند فنجان</FieldLabel>
                     <Dropdown label="چند فنجان" value={String(q.max ?? 5)} options={[3, 4, 5, 7, 10].map((v) => ({ k: String(v), label: `از ۱ تا ${faNum(v)}` }))} onChange={(v) => setQ(q.k, { max: Number(v) })} />
-                  </div>
+                  </Field>
                 )}
                 {q.type === 'scale' && (
                   <>
                     <div className={styles.pair}>
-                      <div className={kit.field}>
-                        <span className={kit.label}>از</span>
+                      <Field surface="staff">
+                        <FieldLabel surface="staff">از</FieldLabel>
                         <Dropdown label="شروع طیف" value={String(q.min ?? 0)} options={[0, 1].map((v) => ({ k: String(v), label: faNum(v) }))} onChange={(v) => setQ(q.k, { min: Number(v) })} />
-                      </div>
-                      <div className={kit.field}>
-                        <span className={kit.label}>تا</span>
+                      </Field>
+                      <Field surface="staff">
+                        <FieldLabel surface="staff">تا</FieldLabel>
                         <Dropdown label="پایان طیف" value={String(q.max ?? 10)} options={[5, 7, 10].map((v) => ({ k: String(v), label: faNum(v) }))} onChange={(v) => setQ(q.k, { max: Number(v) })} />
-                      </div>
+                      </Field>
                     </div>
                     <div className={styles.pair}>
-                      <Field label="کنار عدد کوچک" hint="مثلاً «اصلاً»" count={[q.minLabel.length, 40]}>
-                        {(p) => <input {...p} className={kit.input} value={q.minLabel} maxLength={40} onChange={(e) => setQ(q.k, { minLabel: e.target.value })} />}
+                      <Field surface="staff" label="کنار عدد کوچک" hint="مثلاً «اصلاً»" count={[q.minLabel.length, 40]}>
+                        {(p) => <Input {...p} surface="staff" value={q.minLabel} maxLength={40} onChange={(e) => setQ(q.k, { minLabel: e.target.value })} />}
                       </Field>
-                      <Field label="کنار عدد بزرگ" hint="مثلاً «حتماً»" count={[q.maxLabel.length, 40]}>
-                        {(p) => <input {...p} className={kit.input} value={q.maxLabel} maxLength={40} onChange={(e) => setQ(q.k, { maxLabel: e.target.value })} />}
+                      <Field surface="staff" label="کنار عدد بزرگ" hint="مثلاً «حتماً»" count={[q.maxLabel.length, 40]}>
+                        {(p) => <Input {...p} surface="staff" value={q.maxLabel} maxLength={40} onChange={(e) => setQ(q.k, { maxLabel: e.target.value })} />}
                       </Field>
                     </div>
                   </>
                 )}
                 {q.type === 'text' && (
                   <div className={styles.pair}>
-                    <Field label="متن کم‌رنگ داخل کادر" hint="اختیاری" count={[q.placeholder.length, 80]}>
-                      {(p) => <input {...p} className={kit.input} value={q.placeholder} maxLength={80} onChange={(e) => setQ(q.k, { placeholder: e.target.value })} />}
+                    <Field surface="staff" label="متن کم‌رنگ داخل کادر" hint="اختیاری" count={[q.placeholder.length, 80]}>
+                      {(p) => <Input {...p} surface="staff" value={q.placeholder} maxLength={80} onChange={(e) => setQ(q.k, { placeholder: e.target.value })} />}
                     </Field>
-                    <div className={kit.field}>
-                      <span className={kit.label}>بلندی جواب</span>
+                    <Field surface="staff">
+                      <FieldLabel surface="staff">بلندی جواب</FieldLabel>
                       <Dropdown label="بلندی جواب" value={String(q.maxLength ?? 600)} options={[200, 600, 1000, 2000].map((v) => ({ k: String(v), label: `تا ${faNum(v)} حرف` }))} onChange={(v) => setQ(q.k, { maxLength: Number(v) })} />
-                    </div>
+                    </Field>
                   </div>
                 )}
                 {q.type === 'mood' && <p className={styles.hint}>شش حال آبی خودشان می‌آیند؛ چیزی برای نوشتن ندارد.</p>}
@@ -511,18 +512,18 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
             <div className={styles.split}>
               <div className={styles.fields}>
                 <h3 className={styles.paneTitle}>پایان و قاعده‌ها</h3>
-                <Field label="پیام پایان" hint="بعد از «بفرست» دیده می‌شود." count={[w.outro.length, 600]}>
-                  {(p) => <textarea {...p} className={kit.textarea} rows={3} value={w.outro} maxLength={600} onChange={(e) => set({ outro: e.target.value })} />}
+                <Field surface="staff" label="پیام پایان" hint="بعد از «بفرست» دیده می‌شود." count={[w.outro.length, 600]}>
+                  {(p) => <Textarea {...p} surface="staff" rows={3} value={w.outro} maxLength={600} onChange={(e) => set({ outro: e.target.value })} />}
                 </Field>
-                <div className={kit.field}>
-                  <span className={kit.label}>بسته شدن خودکار</span>
+                <Field surface="staff">
+                  <FieldLabel surface="staff">بسته شدن خودکار</FieldLabel>
                   <Dropdown
                     label="بسته شدن خودکار"
                     value={w.closesAt ? 'kept' : ''}
                     options={w.closesAt ? [{ k: 'kept', label: `تا ${dayOf(w.closesAt)}` }, ...CLOSES] : CLOSES}
                     onChange={(k) => k !== 'kept' && set({ closesAt: k === '' ? null : endOfDay(Number(k)) })}
                   />
-                </div>
+                </Field>
                 <button type="button" role="switch" aria-checked={w.oncePerVisitor} className={kit.switch} onClick={() => set({ oncePerVisitor: !w.oncePerVisitor })}>
                   <span>
                     هر نفر یک بار
@@ -566,47 +567,22 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
 /* ------------------------------------------------------------------ small parts */
 
 /** a labelled field with its count, a quiet hint, and what is wrong with it said right under it */
-function Field({ label, hint, count, error, id, children }: { label: string; hint?: string; count?: [number, number]; error?: string; id?: string; children: (p: { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }) => React.ReactNode }) {
-  const own = useId()
-  const fid = id ?? own
-  const note = `${fid}-note`
-  return (
-    <div className={kit.field} data-bad={error ? '' : undefined}>
-      <span className={styles.fieldHead}>
-        <label className={kit.label} htmlFor={fid}>
-          {label}
-        </label>
-        {count && count[0] > count[1] * 0.7 && (
-          <small className={styles.count}>
-            {faNum(count[0])} از {faNum(count[1])}
-          </small>
-        )}
-      </span>
-      {children({ id: fid, ...(error ? { 'aria-invalid': true as const } : {}), ...(error || hint ? { 'aria-describedby': note } : {}) })}
-      {(error || hint) && (
-        <small id={note} className={error ? styles.err : styles.hint}>
-          {error ?? hint}
-        </small>
-      )}
-    </div>
-  )
-}
 
 function Options({ q, error, answered, onChange }: { q: Q; error?: string; answered: boolean; onChange: (o: DraftQuestion['options']) => void }) {
   const focus = (n: number) => requestAnimationFrame(() => document.getElementById(`opt-${q.k}-${n}`)?.focus())
   return (
-    <div className={kit.field} data-bad={error ? '' : undefined}>
+    <Field surface="staff" data-bad={error ? '' : undefined}>
       <span className={styles.fieldHead}>
-        <span className={kit.label}>گزینه‌ها</span>
+        <FieldLabel surface="staff">گزینه‌ها</FieldLabel>
         <small className={styles.count}>{faNum(q.options.length)} از ۱۲</small>
       </span>
       <ol className={styles.opts}>
         {q.options.map((o, n) => (
           <li key={n}>
             <span className={styles.optMark} data-type={q.type} aria-hidden="true" />
-            <input
+            <Input
               id={`opt-${q.k}-${n}`}
-              className={kit.input}
+              surface="staff"
               value={o.label}
               maxLength={80}
               placeholder={`گزینه ${faNum(n + 1)}`}
@@ -640,7 +616,7 @@ function Options({ q, error, answered, onChange }: { q: Q; error?: string; answe
         </button>
       )}
       <small className={error ? styles.err : styles.hint}>{error ?? (answered ? 'گزینه‌ای که جواب گرفته را برندار؛ متنش را فقط درست کن.' : 'دکمه Enter گزینه بعدی را باز می‌کند.')}</small>
-    </div>
+    </Field>
   )
 }
 

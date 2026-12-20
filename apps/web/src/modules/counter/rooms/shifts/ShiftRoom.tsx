@@ -31,6 +31,7 @@ import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
 import { RepeatShift } from './RepeatShift'
 import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
+import { Field, Input } from '@/ui/Field'
 import { AbsenceEditor } from './AbsenceEditor'
 import { AbsenceSeriesDesk } from './AbsenceSeriesDesk'
 import { RequestsDesk, type RequestReturnPoint, type RequestSelection } from './RequestsDesk'
@@ -689,14 +690,14 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
           </div></details>}
           {tool && tool !== 'reselect' && <div className={styles.segment}>
             {tool === 'split' ? <div className={styles.dates}>
-              <label className={kit.field}>روز تقسیم
-                <input type="date" dir="ltr" className={kit.input} value={target.slice(0,10)}
+              <Field surface="staff" as="label">روز تقسیم
+                <Input type="date" dir="ltr" surface="staff" value={target.slice(0,10)}
                   onChange={e => setTarget(e.target.value + 'T' + target.slice(11))} />
-              </label>
+              </Field>
               <ClockField label="زمان تقسیم" value={target.slice(11)}
                 onChange={time => setTarget(target.slice(0,10) + 'T' + time)} />
             </div> : <label>روز مقصد
-              <input className={kit.input} type="date" dir="ltr" value={target} onChange={e => setTarget(e.target.value)} />
+              <Input surface="staff" type="date" dir="ltr" value={target} onChange={e => setTarget(e.target.value)} />
               {validDay(target) && <small aria-hidden="true">{dateLabel(target)}</small>}
             </label>}
             <div className={styles.tools}><button className={counter.cBtn} type="button" onClick={() => {

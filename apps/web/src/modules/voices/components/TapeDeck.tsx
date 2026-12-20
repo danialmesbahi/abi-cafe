@@ -5,6 +5,7 @@ import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatDayMonth, formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Input } from '@/ui/Field'
 import { MOOD_LABELS, MOOD_TAPE, THEME_LABELS } from '../constants'
 import type { PublicVoice } from '../queries'
 import { Cassette } from './Cassette'
@@ -213,7 +214,7 @@ export function NowPlaying({
       {shared === 'manual' && (
         <label className={styles.manual}>
           <span>این نشانی را نگه دار و برای هر کس بخواهی بفرست:</span>
-          <input className="input" readOnly value={`${location.origin}/voices#v-${voice.id}`} onFocus={(e) => e.currentTarget.select()} autoFocus />
+          <Input readOnly value={`${location.origin}/voices#v-${voice.id}`} onFocus={(e) => e.currentTarget.select()} autoFocus />
         </label>
       )}
       {error && (

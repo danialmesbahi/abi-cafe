@@ -4,6 +4,7 @@
 import { useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { faMoney, faNum } from '../kit'
 import kit from '../rooms.module.css'
 import { deleteShelfAction, saveShelfAction } from './actions'
@@ -131,14 +132,14 @@ export function ShelvesView({
         <h3>{isNew ? 'قفسه تازه' : editing.name || 'بی‌نام'}</h3>
       </header>
 
-      <label className={kit.field}>
-        <span className={kit.label}>نام قفسه</span>
-        <input className={kit.input} value={editing.name} maxLength={30} onChange={(e) => edit({ name: e.target.value })} placeholder="مثلاً شیر" autoFocus={isNew} />
-      </label>
+      <Field surface="staff" as="label">
+        <FieldLabel surface="staff">نام قفسه</FieldLabel>
+        <Input surface="staff" value={editing.name} maxLength={30} onChange={(e) => edit({ name: e.target.value })} placeholder="مثلاً شیر" autoFocus={isNew} />
+      </Field>
 
       <div className={R.optBlock}>
         <p className={R.optTitle}>گزینه‌ها</p>
-        <p className={kit.hint}>مهمان کنار دکمه + یکی را انتخاب می‌کند. اولی پیش‌فرض است؛ با فلش‌ها ترتیب را عوض کن. فرق قیمت را با «گران‌تر» یا «ارزان‌تر» بنویس، یا خالی بگذار تا همان قیمت بماند.</p>
+        <FieldHint surface="staff" as="p">مهمان کنار دکمه + یکی را انتخاب می‌کند. اولی پیش‌فرض است؛ با فلش‌ها ترتیب را عوض کن. فرق قیمت را با «گران‌تر» یا «ارزان‌تر» بنویس، یا خالی بگذار تا همان قیمت بماند.</FieldHint>
         {priceLocked && <p className={R.optLock}>فرق قیمت‌ها با کلید «قیمت‌ها» عوض می‌شود؛ اینجا فقط دیده می‌شوند.</p>}
         <ol className={R.optList}>
           {editing.options.map((o, n) => {
@@ -146,7 +147,7 @@ export function ShelvesView({
             return (
               <li key={o.id} className={R.optRow} data-default={n === 0 || undefined}>
                 <span className={R.optMark}>{n === 0 ? 'پیش‌فرض' : faNum(n + 1)}</span>
-                <input className={kit.input} value={o.label} maxLength={30} aria-label={`نام گزینه ${faNum(n + 1)}`} onChange={(e) => setOpt(n, { label: e.target.value })} placeholder={n === 0 ? 'مثلاً شیر معمولی' : 'مثلاً شیر بادام'} />
+                <Input surface="staff" value={o.label} maxLength={30} aria-label={`نام گزینه ${faNum(n + 1)}`} onChange={(e) => setOpt(n, { label: e.target.value })} placeholder={n === 0 ? 'مثلاً شیر معمولی' : 'مثلاً شیر بادام'} />
                 <span className={R.optPrice}>
                   <span className={R.optSign} role="radiogroup" aria-label={`فرق قیمت ${o.label || 'گزینه'}`}>
                     <button type="button" role="radio" aria-checked={!less} disabled={priceLocked} onClick={() => (setNeg((x) => ({ ...x, [o.id]: false })), setOpt(n, { extra: o.extra ? Math.abs(o.extra) : o.extra }))}>
@@ -156,8 +157,8 @@ export function ShelvesView({
                       ارزان‌تر
                     </button>
                   </span>
-                  <input
-                    className={`${kit.input} ${R.optMoney}`}
+                  <Input
+                    surface="staff" className={R.optMoney}
                     inputMode="numeric"
                     dir="ltr"
                     aria-label={`چقدر ${less ? 'ارزان‌تر' : 'گران‌تر'} (تومان)`}
@@ -204,7 +205,7 @@ export function ShelvesView({
               ))}
             </div>
           ) : (
-            <p className={kit.hint}>هنوز هیچ. هر نوشیدنی را باز کن و در «قیمت و انتخاب‌ها» این قفسه را تیک بزن.</p>
+            <FieldHint surface="staff" as="p">هنوز هیچ. هر نوشیدنی را باز کن و در «قیمت و انتخاب‌ها» این قفسه را تیک بزن.</FieldHint>
           )}
         </div>
       )}

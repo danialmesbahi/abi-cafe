@@ -2,9 +2,9 @@ import { useId, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { ShiftBoard, Span } from '@/modules/shifts/contract'
 import { overlaps, validMinute } from '@/modules/shifts/time'
+import { Input } from '@/ui/Field'
 import { dayWindow, spanLabel } from './timelineLogic'
 import { Dropdown } from '../menu/Dropdown'
-import kit from '../rooms.module.css'
 import s from './shifts.module.css'
 
 type Availability = { state: 'free' | 'busy' | 'away' | 'unknown'; label: string }
@@ -37,7 +37,7 @@ export function ShiftMembers({ board, segments, ids, change }: {
   return <section className={s.members} aria-labelledby={heading}>
     <h3 id={heading}>انتخاب همکار</h3>
     <div className={s.memberHead}>
-      {board.people.length > 6 && <input className={kit.input} aria-label="جستجوی نام یا نقش" placeholder="نام یا نقش همکار"
+      {board.people.length > 6 && <Input surface="staff" aria-label="جستجوی نام یا نقش" placeholder="نام یا نقش همکار"
         value={query} onChange={e => setQuery(e.target.value)} />}
       <p aria-live="polite">{ids.length ? toFaDigits(ids.length) + ' نفر انتخاب شده' : 'همکارهای این شیفت را انتخاب کن.'}</p>
     </div>

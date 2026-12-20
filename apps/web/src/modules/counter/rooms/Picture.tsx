@@ -3,9 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState } from 'react'
 import { Button } from '@/ui/Button'
+import { FieldHint } from '@/ui/Field'
 import type { DeskImage } from './menu/data'
 import { uploadPictureAction } from './pictures'
-import kit from './rooms.module.css'
 import styles from './picture.module.css'
 
 /** Shrink a phone photo before it travels over the café Wi-Fi (keeps transparency: WebP). */
@@ -88,7 +88,7 @@ export function PicturePicker({
             برداشتن تصویر
           </button>
         )}
-        {hint && <p className={kit.hint}>{hint}</p>}
+        {hint && <FieldHint surface="staff" as="p">{hint}</FieldHint>}
         {error && (
           <p className={styles.error} role="alert">
             {error}

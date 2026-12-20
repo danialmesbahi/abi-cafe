@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/ui/Button'
+import { Field, FieldLabel, Select } from '@/ui/Field'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
 import { faNum, useToast } from '../kit'
@@ -416,19 +417,19 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
         </article>
 
         <aside className={styles.details} data-open={details || undefined}>
-          <label className={kit.field}>
-            <span className={kit.label}>بخش مجله</span>
-            <select className={kit.select} value={category ?? ''} onChange={(e) => (setCategory(e.target.value ? Number(e.target.value) : null), touch())}>
+          <Field surface="staff" as="label">
+            <FieldLabel surface="staff">بخش مجله</FieldLabel>
+            <Select surface="staff" value={category ?? ''} onChange={(e) => (setCategory(e.target.value ? Number(e.target.value) : null), touch())}>
               <option value="">بدون بخش</option>
               {desk.categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
                 </option>
               ))}
-            </select>
-          </label>
-          <div className={kit.field}>
-            <span className={kit.label}>نویسنده</span>
+            </Select>
+          </Field>
+          <Field surface="staff">
+            <FieldLabel surface="staff">نویسنده</FieldLabel>
             <div className={styles.chips}>
               {desk.authors.map((a) => {
                 const on = authors.includes(a.id)
@@ -439,9 +440,9 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
                 )
               })}
             </div>
-          </div>
-          <div className={kit.field}>
-            <span className={kit.label}>قالب</span>
+          </Field>
+          <Field surface="staff">
+            <FieldLabel surface="staff">قالب</FieldLabel>
             <div className={styles.chips}>
               {LAYOUTS.map((l) => (
                 <button key={l.v} type="button" className={styles.chip} aria-pressed={layout === l.v} onClick={() => (setLayout(l.v), touch())}>
@@ -449,7 +450,7 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
                 </button>
               ))}
             </div>
-          </div>
+          </Field>
           {id !== null && sheet && (
             <Button external surface="staff" variant="ghost" href={`/journal/${sheet.slug}`} target="_blank" rel="noreferrer">
               دیدن روی سایت

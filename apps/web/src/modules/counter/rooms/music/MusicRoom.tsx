@@ -8,6 +8,7 @@ import { ON_GRAMOPHONE } from '@/modules/music/crate'
 import { readFile, readTags, type FileTags } from '@/modules/music/tags'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Field, FieldCount, FieldLabel, Input, Textarea } from '@/ui/Field'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -631,22 +632,22 @@ function TrackPage({
           <section className={styles.sec} aria-label="نام و هنرمند">
             <h3 className={styles.secName}>نام و هنرمند</h3>
             <div className={styles.pair}>
-              <label className={kit.field}>
-                <span className={kit.label}>نام آهنگ</span>
-                <input className={kit.input} value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} />
-              </label>
-              <label className={kit.field}>
-                <span className={kit.label}>هنرمند</span>
-                <input className={kit.input} value={d.artist} maxLength={80} onChange={(e) => set('artist', e.target.value)} placeholder="اختیاری" />
-              </label>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">نام آهنگ</FieldLabel>
+                <Input surface="staff" value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} />
+              </Field>
+              <Field surface="staff" as="label">
+                <FieldLabel surface="staff">هنرمند</FieldLabel>
+                <Input surface="staff" value={d.artist} maxLength={80} onChange={(e) => set('artist', e.target.value)} placeholder="اختیاری" />
+              </Field>
             </div>
-            <label className={kit.field}>
-              <span className={kit.label}>یک جمله درباره این آهنگ</span>
-              <textarea className={kit.textarea} value={d.note} maxLength={200} rows={2} onChange={(e) => set('note', e.target.value)} placeholder="زیر نام آهنگ روی گرامافون می‌آید. اختیاری." />
-              <span className={kit.counter}>
+            <Field surface="staff" as="label">
+              <FieldLabel surface="staff">یک جمله درباره این آهنگ</FieldLabel>
+              <Textarea surface="staff" value={d.note} maxLength={200} rows={2} onChange={(e) => set('note', e.target.value)} placeholder="زیر نام آهنگ روی گرامافون می‌آید. اختیاری." />
+              <FieldCount surface="staff">
                 {faNum(d.note.length)} / {faNum(200)}
-              </span>
-            </label>
+              </FieldCount>
+            </Field>
             <button type="button" className={styles.fromFile} onClick={fromFile} disabled={reading}>
               {reading ? 'در حال خواندن فایل…' : 'خواندن دوباره نام، هنرمند و جلد از خود فایل'}
             </button>
@@ -675,8 +676,8 @@ function TrackPage({
                 </button>
               </span>
             </div>
-            <div className={kit.field}>
-              <span className={kit.label}>رنگ برچسب وسط صفحه</span>
+            <Field surface="staff">
+              <FieldLabel surface="staff">رنگ برچسب وسط صفحه</FieldLabel>
               <div className={styles.tones} role="radiogroup" aria-label="رنگ برچسب">
                 {TONES.map((t) => (
                   <button key={t.v} type="button" role="radio" aria-checked={d.tone === t.v} className={styles.tone} style={{ '--tone': t.hex } as React.CSSProperties} onClick={() => set('tone', t.v)}>
@@ -685,7 +686,7 @@ function TrackPage({
                   </button>
                 ))}
               </div>
-            </div>
+            </Field>
           </section>
 
           <div className={styles.danger}>

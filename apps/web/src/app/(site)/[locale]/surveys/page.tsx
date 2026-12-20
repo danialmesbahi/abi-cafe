@@ -4,6 +4,7 @@ import { toFaDigits } from '@/lib/persian'
 import { og } from '@/lib/seo'
 import { getOpenSurveys } from '@/modules/surveys/queries'
 import { Button } from '@/ui/Button'
+import { Notice } from '@/ui/Notice'
 
 export const revalidate = 300
 
@@ -61,7 +62,7 @@ export default async function SurveysPage() {
           ))}
         </ol>
       ) : (
-        <p className="notice">فعلاً نظرسنجی بازی نداریم. پیام صوتی همیشه باز است.</p>
+        <Notice>فعلاً نظرسنجی بازی نداریم. پیام صوتی همیشه باز است.</Notice>
       )}
 
       <Button href="/voices/record" variant="clay" size="big" style={{ justifySelf: 'start' }}>

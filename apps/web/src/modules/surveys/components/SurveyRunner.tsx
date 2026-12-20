@@ -9,6 +9,8 @@ import { MOOD_LABELS } from '@/modules/voices/constants'
 import { fetchToken } from '@/modules/voices/components/audio'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Textarea } from '@/ui/Field'
+import { Notice } from '@/ui/Notice'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -202,9 +204,9 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
           {(q.help || !q.required) && <p className={styles.help}>{[q.help, !q.required && !q.help?.includes('اختیاری') ? 'اختیاری است.' : null].filter(Boolean).join(' ')}</p>}
           <Question q={q} value={answers[q.id]} onChange={setAnswer} surveySlug={survey.slug} />
           {error && (
-            <p className="notice notice--error" role="alert">
+            <Notice tone="error" role="alert">
               {error}
-            </p>
+            </Notice>
           )}
         </div>
       )}
@@ -315,7 +317,7 @@ export function Question({
       const limit = q.maxLength ?? 600
       return (
         <div className={styles.text}>
-          <textarea aria-labelledby={`q-${q.id}`} className={`input ${styles.textarea}`} maxLength={limit} rows={5} value={s} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
+          <Textarea aria-labelledby={`q-${q.id}`} className={styles.textarea} maxLength={limit} rows={5} value={s} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} />
           <span className={styles.counter}>
             {toFaDigits(s.length)} / {toFaDigits(limit)}
           </span>
@@ -324,7 +326,7 @@ export function Question({
     }
     case 'voice':
       return typeof value === 'string' && value ? (
-        <p className="notice">صدایت ثبت شد و کنار پاسخ‌ها می‌رود.</p>
+        <Notice>صدایت ثبت شد و کنار پاسخ‌ها می‌رود.</Notice>
       ) : (
         <VoiceRecorder embedded surveySlug={surveySlug} onSubmitted={(id) => onChange(id)} />
       )

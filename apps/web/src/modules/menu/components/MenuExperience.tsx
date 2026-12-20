@@ -24,6 +24,7 @@ import { pushPopupStep } from './popupStep'
 import { TableBell } from '@/modules/tables/TableBell'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { SearchField } from '@/ui/Field'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, stockOf } from './trayStore'
@@ -710,7 +711,7 @@ export function MenuExperience({
               findIcon
             )}
           </Button>
-          <div className={`searchfield ${styles.search}`} role="search">
+          <SearchField className={styles.search} role="search">
             {findIcon}
             <label htmlFor="menu-q" className="sr-only">
               جستجو در منو
@@ -740,7 +741,7 @@ export function MenuExperience({
                 <Icon name="close" size={16} stroke={2.6} />
               </button>
             )}
-          </div>
+          </SearchField>
           {/* a phone: the moods behind one key beside the meals (how many are on, on it) */}
           <Button
             variant="ghost" round className={styles.moodKey}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type ComponentProps, type ReactNode } from 'react'
+import { Field } from '@/ui/Field'
 import { Eye } from './Eye'
 import styles from './counter.module.css'
 
@@ -31,7 +32,7 @@ export function NightField({
 }) {
   const line = error ?? info
   return (
-    <div className={`field ${styles.nightField}`} data-invalid={error ? '' : undefined} data-eye={eye ? '' : undefined}>
+    <Field className={styles.nightField} data-invalid={error ? '' : undefined} data-eye={eye ? '' : undefined}>
       <label htmlFor={id}>{label}</label>
       <div className={styles.nightBox}>
         <span className={styles.nightIcon} aria-hidden="true">
@@ -49,7 +50,7 @@ export function NightField({
           {line}
         </p>
       )}
-    </div>
+    </Field>
   )
 }
 

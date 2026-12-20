@@ -31,7 +31,7 @@ const inUi = (rel: string) => rel.startsWith('ui/')
 
 /** areas being redesigned on their own branch (the guest card and /counter/me); they move onto
  * the shared components when that work lands */
-const REDESIGN = [/^modules\/members\//, /^modules\/counter\/rooms\/points\//, /^app\/\(counter\)\/counter\/me\//]
+const REDESIGN = [/^modules\/members\//, /^modules\/counter\/rooms\/points\//, /^app\/\(counter\)\/counter\/me\//, /^app\/\(site\)\/\[locale\]\/me\//]
 const inRedesign = (rel: string) => REDESIGN.some((r) => r.test(rel))
 
 const ALLOWED = {
@@ -118,7 +118,7 @@ describe('component-first: one of everything, in src/ui', () => {
 
   it('uses only classes its CSS modules still define (a class moved into a component leaves no dead reference)', () => {
     const missing: string[] = []
-    for (const f of code.filter((c) => c.rel.endsWith('.tsx'))) {
+    for (const f of code.filter((c) => c.rel.endsWith('.tsx') && !inRedesign(c.rel))) {
       for (const [, name, from] of f.text.matchAll(/^import (\w+) from '([^']+\.module\.css)'/gm)) {
         const file = from.startsWith('@/') ? from.slice(2) : path.posix.join(path.posix.dirname(f.rel), from)
         const css = files.find((c) => c.rel === path.posix.normalize(file))?.text

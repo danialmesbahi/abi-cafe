@@ -1,32 +1,18 @@
 'use client'
 
-import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { Skel } from '@/ui/Skeleton'
 import type { LedgerLine, MemberCard } from '../card'
-import { Count, Section } from './ProfileParts'
+import { Glyph } from './glyphs'
 import { fa, relDay } from './memberDates'
 import s from './profile.module.css'
 
-const REASON: Record<string, string> = { order: 'خرید', correction: 'اصلاح صندوق', gift: 'هدیه آبی' }
-
-/** The five cards in a row, and which one is yours. */
-function Ladder({ card }: { card: MemberCard }) {
-  return (
-    <ol className={s.ladderRow}>
-      {card.ladder.map((r) => (
-        <li key={r.name} data-state={r.state} aria-current={r.state === 'now' ? 'step' : undefined}>
-          <span className={s.rungArt} data-tide-on="">
-            <Image src={r.art} alt="" width={1200} height={800} sizes="(min-width: 1024px) 150px, 20vw" />
-          </span>
-          <b>{r.name}</b>
-          <small>{r.line}</small>
-        </li>
-      ))}
-    </ol>
-  )
+const REASON: Record<string, string> = {
+  order: 'خرید',
+  correction: 'اصلاح صندوق',
+  gift: 'هدیه آبی',
 }
 
 function History({ first, months, today }: { first: MemberCard['ledger']; months: MemberCard['months']; today: string }) {
@@ -44,7 +30,9 @@ function History({ first, months, today }: { first: MemberCard['ledger']; months
     setBusy(true)
     setBad(false)
     try {
-      const res = await fetch(`/api/public/members/ledger?page=${page + 1}`, { cache: 'no-store' })
+      const res = await fetch(`/api/public/members/ledger?page=${page + 1}`, {
+        cache: 'no-store',
+      })
       if (!res.ok) throw new Error('ledger')
       const b = (await res.json()) as MemberCard['ledger']
       setLines((l) => [...l, ...b.lines])
@@ -78,13 +66,14 @@ function History({ first, months, today }: { first: MemberCard['ledger']; months
               <span>
                 {m?.name ?? JALALI_MONTHS[jm! - 1]} {m && toFaDigits(m.year)}
               </span>
-              {m && <span className={s.monthSum}>{fa(m.points)} امتیاز</span>}
+              {m && <span className={s.monthSum}>{fa(m.points)} صدف</span>}
             </h3>
             <ul className={s.rows}>
               {g.lines.map((l) => (
                 <li key={l.id} className={s.ledger} data-line="">
                   <span className={s.rowText}>
                     <b>{REASON[l.reason] ?? ''}</b>
+                    {l.note && <span className={s.lineNote}>«{l.note}»</span>}
                     <small>
                       {relDay(l.day, today)}
                       {l.amount ? ` • ${fa(l.amount)} تومان` : ''}
@@ -111,27 +100,40 @@ function History({ first, months, today }: { first: MemberCard['ledger']; months
   )
 }
 
-export function TabPoints({ card }: { card: MemberCard }) {
-  const st = card.standing
+/**
+ * «دفتر کارت»: every stamp by month (older ones a page at a time), then everything else the card
+ * has done: voices, games and its leagues. Each thing is said once.
+ */
+export function CardBook({ card }: { card: MemberCard }) {
+  const rest = card.timeline.filter((t) => t.kind !== 'stamp')
   return (
-    <div className={s.tabBody}>
-      <section className={`${s.card} ${s.balance}`} aria-label="امتیاز">
-        <p className={s.balanceNum}>
-          <b className="display">
-            <Count value={st.held} />
-          </b>
-          <span>امتیاز در {fa(card.windowDays)} روز اخیر</span>
-        </p>
-        <p className={s.meta}>
-          هر {fa(card.rules.tomansPerPoint)} تومان خرید یک امتیاز است، تا {fa(card.rules.dailyStamps)} مهر در روز. رتبه‌ات با امتیاز همین {fa(card.windowDays)} روز حساب می‌شود.
-        </p>
-      </section>
-      <Section title="تاریخچه">
+    <div className={s.stack}>
+      <section aria-label="مهرها" className={s.stackSm}>
+        <h3 className={s.perkHead}>مهرها</h3>
         <History first={card.ledger} months={card.months} today={card.today} />
-      </Section>
-      <Section title="پله‌های کارت">
-        <Ladder card={card} />
-      </Section>
+      </section>
+      <section aria-label="صداها، بازی‌ها و لیگ‌ها" className={s.stackSm}>
+        <h3 className={s.perkHead}>صداها، بازی‌ها و لیگ‌ها</h3>
+        {rest.length ? (
+          <ol className={s.timeline}>
+            {rest.map((t) => (
+              <li key={t.id} data-kind={t.kind}>
+                <span className={s.mark}>
+                  <Glyph name={t.kind} />
+                </span>
+                <span className={s.rowText}>
+                  <b>{t.title}</b>
+                  {t.note && <small>{t.note}</small>}
+                </span>
+                <small className={s.when}>{relDay(t.day, card.today)}</small>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className={s.empty}>اولین صدایی که بگذاری یا بازی‌ای که با کارتت بکنی، این‌جا می‌نشیند.</p>
+        )}
+        <p className={s.meta}>نظرسنجی‌های آبی بی‌نام‌اند، برای همین این‌جا نمی‌آیند.</p>
+      </section>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-/** «شب»: the dark theme. Set before the first paint from the device, or from the guest's own choice. */
+/** «شب»: the dark theme. Set before the first paint from the device, or from the guest's own choice («تنظیمات سایت» on «کارت من»). */
 const mode = (page: Page) => page.evaluate(() => document.documentElement.dataset.mode)
 const ground = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
@@ -46,6 +46,24 @@ test.describe('device in light mode', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     expect(await mode(page)).toBe('light')
     expect(await ground(page)).toBe('rgb(248, 250, 252)')
+  })
+
+  test('«تنظیمات سایت» on «کارت من», even signed out, sets the look, keeps it, and gives it back to the phone', async ({ page }) => {
+    await page.goto('/me', { waitUntil: 'load' })
+    const open = page.getByRole('button', { name: 'تنظیمات سایت' })
+    test.skip(!(await open.count()), 'cards are off here')
+    await open.click()
+    const look = page.getByRole('dialog', { name: 'تنظیمات سایت' }).getByRole('group', { name: 'ظاهر سایت' })
+    await look.getByRole('button', { name: 'شب' }).click()
+    await expect(look.getByRole('button', { name: 'شب' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await mode(page)).toBe('dark')
+    await page.goto('/', { waitUntil: 'load' })
+    expect(await mode(page)).toBe('dark')
+    await page.goto('/me', { waitUntil: 'load' })
+    await open.click()
+    await expect(look.getByRole('button', { name: 'شب' })).toHaveAttribute('aria-pressed', 'true')
+    await look.getByRole('button', { name: 'مثل گوشی' }).click()
+    expect(await mode(page)).toBe('light')
   })
 
   test('a guest who chose dark keeps dark, and the staff rooms never change', async ({ page }) => {

@@ -1,0 +1,12 @@
+Use your image generation tool. Danial chose concept «مشکی و فلز» (attached: design/generated/v2/cards/prem/b-black-foil.png, the five cards in a row, موج on the right to نهنگ on the left). Now make the FINAL five cards of that family, each as its own image, in exactly that style: matte soft-touch black, one small crisp hot-foil emblem (slightly raised, real metal light on it), the café's mark (attached) small at the upper right in the same metal. Quiet, minimal, luxurious, premium.
+
+Each image: LANDSCAPE 1536x1024, the card's face only, straight-on, flat, filling the frame EDGE TO EDGE with square corners (the site rounds the corners itself), no background, no table, no shadow around it, no border or frame line. The black has a very fine real soft-touch texture and a faint soft light from the top left. The emblem about a quarter of the card's height, in the left half, a little above the middle (same place on all five). The whole lower right third stays calm and empty black: a round face, the league name and the guest's name are printed there later. ABSOLUTELY NO text, letters, numbers, chips or fake brand names.
+
+The five metals must be clearly different from each other and climb in value:
+1. design/generated/v2/cards/prem/b/1-mowj.png : موج. A single breaking wave, in cool brushed SILVER.
+2. design/generated/v2/cards/prem/b/2-madd.png : مد. The café's humpback whale exactly as in the attached whale drawing (never redraw its shape), in warm rose COPPER / bronze, clearly redder and darker than gold.
+3. design/generated/v2/cards/prem/b/3-toofan.png : توفان. The lateen sail and hull of a Bushehri dhow as in the attached dhow drawing, in bright polished saffron GOLD (#e6b43f highlights, brass #85600a shadows).
+4. design/generated/v2/cards/prem/b/4-omgh.png : عمق. A whale's tail fluke diving into a hair-thin water line, in PLATINUM with a faint cool blue cast.
+5. design/generated/v2/cards/prem/b/5-nahang.png : نهنگ. The humpback whale as a constellation of tiny points joined by hair-thin lines, in an iridescent dark HOLOGRAPHIC foil (oil-slick blues, siniz teal #1f7074 and gold shifting along it); the café's mark in the same holographic foil.
+
+Save each final PNG exactly at the given path. Reply with the list of paths.

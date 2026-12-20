@@ -27,6 +27,6 @@ export async function POST(req: Request) {
   if (!flood.ok) return json({ error: 'rate_limited', retryAfter: flood.retryAfter }, 429, { 'Retry-After': String(flood.retryAfter) })
 
   const sent = await requestCode(mobile)
-  if (!sent.ok) return json({ error: sent.error, retryAfter: sent.retryAfter }, sent.error === 'off' ? 404 : 429)
+  if (!sent.ok) return json({ error: sent.error, retryAfter: sent.retryAfter }, sent.error === 'off' ? 404 : sent.error === 'sms' ? 502 : 429)
   return json(sent)
 }

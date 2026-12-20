@@ -31,7 +31,7 @@ const inUi = (rel: string) => rel.startsWith('ui/')
 
 /** areas being redesigned on their own branch (the guest card and /counter/me); they move onto
  * the shared components when that work lands */
-const REDESIGN = [/^modules\/members\//, /^modules\/counter\/rooms\/points\//, /^app\/\(counter\)\/counter\/me\//, /^app\/\(site\)\/\[locale\]\/me\//]
+const REDESIGN = [/^modules\/members\//, /^modules\/counter\/rooms\/points\//, /^app\/\(counter\)\/counter\/me\//]
 const inRedesign = (rel: string) => REDESIGN.some((r) => r.test(rel))
 
 const ALLOWED = {

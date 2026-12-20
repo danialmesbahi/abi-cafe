@@ -8,6 +8,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { KeyName } from '@/modules/identity/keys'
 import { Pending } from '@/ui/Pending'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import { RING_ORDER, type Room } from '../roomList'
 import { useBadges } from './FrameGate'
 import { KeyChip } from './KeyArt'
@@ -326,9 +327,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
           <span className={styles.ringHandle} aria-hidden="true" />
           <div className={styles.ringSheetTop}>
             <h2 className={styles.ringSheetTitle}>بخش‌ها</h2>
-            <button type="button" className={styles.ringClose} onClick={shut} aria-label="بستن">
-              <Icon name="close" size={18} stroke={2.4} />
-            </button>
+            <CloseKey variant="tile" className={styles.ringClose} onClick={shut} />
           </div>
           {[{ ring: '', label: '' }, ...RING_ORDER].map(({ ring, label }) => {
             const inRing = tiles.filter((r) => r.ring === ring)

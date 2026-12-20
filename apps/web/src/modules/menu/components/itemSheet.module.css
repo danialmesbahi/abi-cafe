@@ -125,10 +125,6 @@ dialog.sheet {
   margin-inline-start: auto;
   pointer-events: auto;
 }
-.close svg {
-  inline-size: 16px;
-  block-size: 16px;
-}
 
 /* a desktop's own strip for the close key (hidden on a phone, where the top bar carries it) */
 .deskHead {

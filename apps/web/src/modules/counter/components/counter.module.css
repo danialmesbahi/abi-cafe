@@ -435,26 +435,9 @@
 }
 /* close: a small night tile, as the counter's other keys */
 .ringClose {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
+  inline-size: 40px;
+  block-size: 40px;
   border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--abi-200);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    transform var(--t-fast);
-}
-.ringClose:active {
-  transform: scale(0.94);
-  background: var(--c-raise-2);
 }
 /* a group: its quiet name (the panel's), with a hairline above every group after the first */
 .ringGroupSheet + .ringGroupSheet {

@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { closeIcon } from '@/modules/menu/components/popFold'
 import menu from '@/modules/menu/components/menu.module.css'
 import p from '@/modules/menu/components/popups.module.css'
 import { toFaDigits } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -324,9 +324,7 @@ export function TableBell() {
         <span className={styles.hintWords}>
           {table ? `پشت ${table} نشستید.` : 'پشت میز نشستید.'} هر وقت کاری داشتید، از اینجا صدامون کنید.
         </span>
-        <button type="button" className={styles.hintClose} onClick={() => setHint(false)} aria-label="بستن یادداشت">
-          {closeIcon}
-        </button>
+        <CloseKey variant="bare" small className={styles.hintClose} onClick={() => setHint(false)} label="بستن یادداشت" />
         <span className={styles.hintTrack} aria-hidden="true">
           <span className={styles.hintTime} onAnimationEnd={() => setHint(false)} />
         </span>
@@ -378,9 +376,7 @@ export function TableBell() {
         <div className={`${p.paper} ${styles.paper}`}>
           <div className={styles.head}>
             <h2 className={p.title}>چی لازم دارید؟</h2>
-            <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={() => ref.current?.close()} aria-label="بستن">
-              {closeIcon}
-            </button>
+            <CloseKey variant="ghost" className={p.close} onClick={() => ref.current?.close()} />
           </div>
           {view && <p className={p.fine}>از {view.table}؛ زنگ همان لحظه پشت پیشخوان می‌خورد.</p>}
           {calls.length > 0 && (

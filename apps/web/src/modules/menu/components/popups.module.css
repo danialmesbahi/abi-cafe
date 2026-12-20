@@ -174,10 +174,6 @@
   --depth: 3px;
   margin-inline-start: auto;
 }
-.close svg {
-  width: 16px;
-  height: 16px;
-}
 
 /* ─── the paper under the cloth */
 .paper {

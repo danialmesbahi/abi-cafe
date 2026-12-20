@@ -7,6 +7,7 @@ import { Question } from '@/modules/surveys/components/SurveyRunner'
 import type { PublicQuestion } from '@/modules/surveys/queries'
 import guest from '@/modules/surveys/components/survey.module.css'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import keys from '../../components/counter.module.css'
 import { faNum, useDialog } from '../kit'
 import { Dropdown } from '../menu/Dropdown'
@@ -211,9 +212,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
   return (
     <dialog ref={dialog.ref} className={`${kit.night} ${styles.composer}`} onCancel={dialog.onCancel} onClick={dialog.onClick} aria-labelledby={titleId} data-in-pane={inPane || undefined}>
       <header className={styles.bar}>
-        <button type="button" className={styles.close} onClick={requestClose} aria-label="بستن">
-          <Icon name="close" size={18} stroke={2.2} />
-        </button>
+        <CloseKey variant="tile" onClick={requestClose} />
         <div className={styles.barText}>
           <h2 id={titleId}>{editing ? editing.title || 'نظرسنجی' : 'نظرسنجی تازه'}</h2>
           <p data-tone={missing ? 'red' : dirty ? 'gold' : undefined} aria-live="polite">

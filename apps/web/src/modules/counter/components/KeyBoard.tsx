@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { KEY_NAMES, KEYS, PRESETS, presetOf, TAG_INKS, type KeyName } from '@/modules/identity/keys'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -294,9 +295,7 @@ function PersonSheet({
             <h2 id="person-title" className={styles.sheetTitle}>
               دسترسی‌های {p.name}
             </h2>
-            <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={onClose} aria-label="بستن">
-              <Icon name="close" size={20} stroke={2.4} />
-            </button>
+            <CloseKey variant="ghost" className={styles.sheetClose} onClick={onClose} />
           </div>
 
           <div className={styles.rowFields}>
@@ -452,9 +451,7 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
           <h2 id="new-title" className={styles.sheetTitle}>
             {done ? 'حساب آماده است' : 'نفر تازه'}
           </h2>
-          <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={close} aria-label="بستن">
-            <Icon name="close" size={20} stroke={2.4} />
-          </button>
+          <CloseKey variant="ghost" className={styles.sheetClose} onClick={close} />
         </div>
 
         {done ? (

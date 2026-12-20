@@ -15,6 +15,7 @@ import {
   type Playable,
 } from '@/modules/voices/components/player'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import type { RecordVM } from '../queries'
 import { Bars } from './Bars'
 import styles from './gramophone.module.css'
@@ -734,9 +735,7 @@ const Crate = memo(function Crate({
             <h3 id="crate-all-title" className={styles.sheetTitle}>
               همه صفحه‌ها <span className={styles.crateCount}>• {toFaDigits(count)} صفحه</span>
             </h3>
-            <button type="button" className={`btn btn--blue btn--round ${styles.sheetClose}`} aria-label="بستن جعبه" onClick={() => setOpen(false)}>
-              <Icon name="close" size={18.5} stroke={2.6} />
-            </button>
+            <CloseKey variant="blue" className={styles.sheetClose} onClick={() => setOpen(false)} label="بستن جعبه" />
           </header>
           <ul className={styles.shelves} aria-label="قفسه صفحه‌ها">
             {records.map((rec, i) => {

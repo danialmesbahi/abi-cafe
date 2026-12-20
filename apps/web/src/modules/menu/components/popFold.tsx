@@ -39,10 +39,3 @@ export function useFold(ref: RefObject<HTMLDialogElement | null>, key: unknown) 
     }
   }, [ref, key])
 }
-
-/** The close key's ×. */
-export const closeIcon = (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-  </svg>
-)

@@ -2,9 +2,9 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { CloseKey } from '@/ui/CloseKey'
 import p from './popups.module.css'
 import s from './dieTable.module.css'
-import { closeIcon } from './popFold'
 import { pushPopupStep } from './popupStep'
 import type { MenuItemVM } from '../queries'
 
@@ -168,9 +168,7 @@ export function DieCard({
             <span className={s.dusk} aria-hidden="true" />
             <span className={s.glow} aria-hidden="true" />
             <span className={s.handle} aria-hidden="true" />
-            <button type="button" className={`btn btn--ghost btn--round ${p.close} ${s.close}`} onClick={() => leave()} aria-label="بستن">
-              {closeIcon}
-            </button>
+            <CloseKey variant="ghost" className={`${p.close} ${s.close}`} onClick={() => leave()} />
 
             <div className={s.pool}>
               {/* keyed by the pick, so every new one is set down in the light again */}

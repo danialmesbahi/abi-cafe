@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GAMES, avatarSrc, type GameName, type HallGuest } from '@abi/contracts/games'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -235,9 +236,7 @@ function PickGame({
             <h2 id="pick-title" className={styles.sheetTitle}>
               {waiting ? `منتظر جواب ${guest.name}…` : `با ${guest.name} چه بازی کنیم؟`}
             </h2>
-            <button type="button" className={`btn btn--ghost btn--round ${styles.sheetClose}`} onClick={onClose} aria-label="بستن">
-              ×
-            </button>
+            <CloseKey variant="ghost" className={styles.sheetClose} onClick={onClose} />
           </div>
           {waiting ? (
             <div className={styles.waiting}>

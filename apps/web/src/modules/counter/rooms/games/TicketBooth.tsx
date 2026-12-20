@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { PASS_BATCH_MAX, avatarSrc } from '@abi/contracts/games'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import { Sheet, faNum, useDialog, useToast } from '../kit'
 import kit from '../rooms.module.css'
 import type { Ticket } from './data'
@@ -298,9 +299,7 @@ function Showcase({ batch, id, onMove, onClose, onPrint }: { batch: Batch; id: n
           <span className={styles.showCount}>
             نفر {faNum(t.seat)} از {faNum(batch.tickets.length)}
           </span>
-          <button type="button" className={styles.showClose} onClick={onClose} aria-label="بستن">
-            ×
-          </button>
+          <CloseKey variant="tile" onClick={onClose} />
         </div>
         <div className={styles.bigTicket} data-scanned={scanned || undefined}>
           <div className={styles.bigStub} aria-hidden="true">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import styles from './rooms.module.css'
 
 /* The small things every room shares: a sheet that opens like a drawer, a receipt-toast that
@@ -49,10 +50,7 @@ export function useToast({ keepUndo = false }: { keepUndo?: boolean } = {}) {
           {toast.undoLabel ?? 'برگردون'}
         </button>
       )}
-      {keepUndo && toast.undo && <button type="button" className={styles.dismissToast} aria-label="بستن پیام ثبت"
-        onClick={() => setToast(null)}>
-        <Icon name="close" size={18} />
-      </button>}
+      {keepUndo && toast.undo && <CloseKey variant="bare" className={styles.dismissToast} label="بستن پیام ثبت" onClick={() => setToast(null)} />}
     </div>
   ) : null
   return { say, fail, view }
@@ -99,9 +97,7 @@ export function Sheet({
               <h2 id={id} className={styles.sheetTitle} ref={heading} tabIndex={focusTitle ? -1 : undefined}>
                 {title}
               </h2>
-              <button type="button" className={styles.close} data-sheet-close onClick={onClose} aria-label="بستن">
-                <Icon name="close" size={18} stroke={2.2} />
-              </button>
+              <CloseKey variant={tone === 'night' ? 'tile' : 'soft'} data-sheet-close onClick={onClose} />
             </div>
             {bar && <div className={styles.sheetBar}>{bar}</div>}
           </div>

@@ -3,10 +3,11 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
 import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStore'
 import styles from './menu.module.css'
 import p from './popups.module.css'
-import { closeIcon, useFold } from './popFold'
+import { useFold } from './popFold'
 import { withTax } from '../tax'
 
 /**
@@ -134,9 +135,7 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
             {/* the tray itself, from above, on the cloth: what is on it, as it was drawn */}
             <div className={p.cloth} data-cloth>
               <div className={p.bar}>
-                <button type="button" className={`btn btn--ghost btn--round ${p.close}`} onClick={() => ref.current?.close()} aria-label="بستن">
-                  {closeIcon}
-                </button>
+                <CloseKey variant="ghost" className={p.close} onClick={() => ref.current?.close()} />
               </div>
               <div className={p.platter} aria-hidden="true">
                 {onPlatter.map((l, i) => (

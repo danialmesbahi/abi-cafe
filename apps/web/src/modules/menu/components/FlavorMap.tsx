@@ -5,6 +5,7 @@ import { ITEM_ART } from './itemArt'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
+import { CloseKey } from '@/ui/CloseKey'
 import type { Pick } from '../choices'
 import type { Emblem as EmblemKey, Meal } from '../constants'
 import { hasMeat, hourFa, type MealNow } from '../mood'
@@ -283,11 +284,7 @@ export function FlavorMap(props: Props) {
               ))}
             </span>
           )}
-          <button type="button" className={`btn btn--ghost btn--round ${styles.close}`} onClick={close} aria-label="بستن و برگشت به منو">
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 5l10 10M15 5L5 15" />
-            </svg>
-          </button>
+          <CloseKey variant="ghost" className={styles.close} onClick={close} label="بستن و برگشت به منو" />
         </header>
 
         <div className={styles.scene} data-served={served || undefined}>

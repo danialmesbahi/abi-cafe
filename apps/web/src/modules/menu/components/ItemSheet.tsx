@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
+import { CloseKey } from '@/ui/CloseKey'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
@@ -13,7 +14,6 @@ import { choiceRows, pickOf, signedPrice } from '../choices'
 import { skinVars } from '../skins'
 import { Steam } from './CupArt'
 import { SeasonLayer } from './SeasonLayer'
-import { closeIcon } from './popFold'
 import { useDragRail } from './dragRail'
 import { ITEM_ART } from './itemArt'
 import p from './popups.module.css'
@@ -241,9 +241,7 @@ export function ItemSheet({
           <b>{item.title}</b>
           {price && <span className="num">{price} تومان</span>}
         </span>
-        <button type="button" className={`btn btn--round ${s.close}`} onClick={onClose} aria-label="بستن">
-          {closeIcon}
-        </button>
+        <CloseKey className={s.close} onClick={onClose} />
       </div>
 
       <div className={`${p.cloth} ${s.cloth}`} data-cloth>
@@ -271,9 +269,7 @@ export function ItemSheet({
         {/* a desktop: the close key on a strip of its own at the card's top, which stays while the
             card scrolls, so the words always pass under the strip, never under the key */}
         <div className={s.deskHead}>
-          <button type="button" className={`btn btn--round ${s.close}`} onClick={onClose} aria-label="بستن">
-            {closeIcon}
-          </button>
+          <CloseKey className={s.close} onClick={onClose} />
         </div>
 
         {/* 1. what it is */}

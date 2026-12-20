@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { CloseKey } from '@/ui/CloseKey'
 import { useDialog } from '../rooms/kit'
 import styles from './people.module.css'
 
@@ -264,9 +265,7 @@ export function PhotoZoom({
 
           <div className={styles.zoomTop}>
             <p className={styles.zoomName}>{name}</p>
-            <button type="button" className={styles.zoomKey} onClick={onClose} aria-label="بستن عکس" autoFocus>
-              <Icon name="close" size={20} stroke={2.2} />
-            </button>
+            <CloseKey variant="tile" onClick={onClose} label="بستن عکس" autoFocus />
           </div>
 
           <div className={styles.zoomBar} role="group" aria-label="بزرگ‌نمایی عکس">

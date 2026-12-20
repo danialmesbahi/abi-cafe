@@ -17,8 +17,8 @@ export function Icon({
   style,
 }: {
   name: IconName
-  /** px; leave out to size it from CSS */
-  size?: number
+  /** px (or a CSS length such as '1em'); leave out to size it from CSS */
+  size?: number | string
   /** line width on the 24-unit grid */
   stroke?: number
   label?: string

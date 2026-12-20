@@ -2,9 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { closeIcon } from '@/modules/menu/components/popFold'
 import { CharacterFace } from './CharacterFace'
 import pop from '@/modules/menu/components/popups.module.css'
+import { CloseKey } from '@/ui/CloseKey'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
@@ -48,9 +48,7 @@ export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open
         <div className={s.sheet}>
           <header className={s.sheetHead}>
             <h2 className={`display ${s.h2}`}>{title}</h2>
-            <button type="button" className={`btn btn--ghost btn--round ${pop.close}`} onClick={onClose} aria-label="بستن">
-              {closeIcon}
-            </button>
+            <CloseKey variant="ghost" className={pop.close} onClick={onClose} />
           </header>
           {children}
         </div>

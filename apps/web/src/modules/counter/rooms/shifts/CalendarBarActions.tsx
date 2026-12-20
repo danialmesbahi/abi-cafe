@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Absence, Shift } from '@/modules/shifts/contract'
+import { CloseKey } from '@/ui/CloseKey'
+import { Icon, type IconName } from '@/ui/Icon'
 import { describeCalendarEntry, type CalendarEntry } from './calendarLayout'
 import type { Draft } from './timelineLogic'
 import s from './planner.module.css'
@@ -20,20 +22,17 @@ type Props = {
   close: () => void
 }
 
+/** the bar's marks, from the site's one icon set */
 const icons = {
-  edit: 'm4 16 1-4L14 3l3 3-9 9-4 1Zm8-11 3 3',
-  people: 'M2.5 16v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1m3-10v6m-3-3h6M7.5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
-  copy: 'M14 7V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3m2-7h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a2 2 0 0 1 2-2Z',
-  repeat: 'M4 8a3 3 0 0 1 3-3h9m-2.5-2.5L16 5l-2.5 2.5M16 12a3 3 0 0 1-3 3H4m2.5 2.5L4 15l2.5-2.5',
-  close: 'm5 5 10 10M15 5 5 15',
-  next: 'm12 5-5 5 5 5',
-  back: 'm8 5 5 5-5 5',
-}
+  edit: 'pen',
+  people: 'personAdd',
+  copy: 'copy',
+  repeat: 'repeat',
+  next: 'chevronLeft',
+  back: 'chevronRight',
+} as const satisfies Record<string, IconName>
 
-function Icon({ name }: { name: keyof typeof icons }) {
-  return <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none"
-    stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
-}
+const Mark = ({ name }: { name: keyof typeof icons }) => <Icon name={icons[name]} size={21.5} stroke={1.6} />
 
 function barViewport(anchor: HTMLButtonElement, frame: HTMLElement) {
   const header = frame.querySelector('.' + s.headers)
@@ -249,7 +248,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
   }, [grouped, displayedKey])
 
   function action(icon: keyof typeof icons, label: string, run: () => void) {
-    return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Icon name={icon} />{label}</button>
+    return <button type="button" data-bar-action onClick={() => { dismiss(); run() }}><Mark name={icon} />{label}</button>
   }
   const detail = selected && describeCalendarEntry(selected, day)
   const absence = detail?.absence
@@ -258,11 +257,11 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
     <div ref={card} className={s.barCard}>
       <header className={s.barHeader}>
         <div><strong><bdi>{first.name}</bdi></strong>{first.title && <small><bdi>{first.title}</bdi></small>}</div>
-        <button type="button" className={s.barClose} data-bar-close aria-label="بستن جزئیات بازه" onClick={dismiss}><Icon name="close" /></button>
+        <CloseKey variant="bare" className={s.barClose} data-bar-close label="بستن جزئیات بازه" onClick={dismiss} />
       </header>
       {selected && detail ? <>
         {grouped && <button type="button" className={s.barBack} data-bar-back onClick={() => setSelectedKey(null)}>
-          <Icon name="back" />همه بازه‌ها
+          <Mark name="back" />همه بازه‌ها
         </button>}
         <div className={s.barEntry} data-away={!!absence || undefined}>
           <div className={s.barTime}><span>{detail.type}</span><strong>{detail.time}</strong></div>
@@ -289,7 +288,7 @@ export function CalendarBarActions({ id, day, anchor, entries, manage, mayEditAb
           }}>
             <span data-away={!!description.absence || undefined}>{description.type}</span>
             <strong>{description.dayTime}</strong>
-            <Icon name="next" />
+            <Mark name="next" />
             {(description.continuesFrom || description.continuesUntil) && <small>
               {[description.continuesFrom, description.continuesUntil].filter(Boolean).join('، ')}
             </small>}

@@ -339,13 +339,11 @@
   font-weight: 700;
   color: var(--fg-muted);
 }
+/* the hall's quiet line sits in a chalked frame */
 .empty {
   padding: var(--s3) var(--s2);
   border: 1.5px dashed var(--rule-strong);
   border-radius: 22px;
-  text-align: center;
-  line-height: 1.9;
-  color: var(--fg-muted);
 }
 .guests {
   display: grid;

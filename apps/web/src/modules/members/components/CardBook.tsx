@@ -7,6 +7,7 @@ import { Icon, type IconName } from '@/ui/Icon'
 import { Skel } from '@/ui/Skeleton'
 import { Button } from '@/ui/Button'
 import { Notice } from '@/ui/Notice'
+import { Empty } from '@/ui/Empty'
 import type { LedgerLine, MemberCard, TimelineItem } from '../card'
 import { fa, relDay } from './memberDates'
 import s from './profile.module.css'
@@ -59,7 +60,7 @@ function History({ first, months, today }: { first: MemberCard['ledger']; months
     }
     return out
   }, [lines])
-  if (!lines.length) return <p className={s.empty}>هنوز مهری نخورده. دفعه بعد کدت را به صندوق نشان بده.</p>
+  if (!lines.length) return <Empty line className={s.empty}>هنوز مهری نخورده. دفعه بعد کدت را به صندوق نشان بده.</Empty>
   return (
     <div className={s.stackSm}>
       {groups.map((g) => {
@@ -135,7 +136,7 @@ export function CardBook({ card }: { card: MemberCard }) {
             ))}
           </ol>
         ) : (
-          <p className={s.empty}>اولین صدایی که بگذاری یا بازی‌ای که با کارتت بکنی، این‌جا می‌نشیند.</p>
+          <Empty line className={s.empty}>اولین صدایی که بگذاری یا بازی‌ای که با کارتت بکنی، این‌جا می‌نشیند.</Empty>
         )}
         <p className={s.meta}>نظرسنجی‌های آبی بی‌نام‌اند، برای همین این‌جا نمی‌آیند.</p>
       </section>

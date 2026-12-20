@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { preload } from 'react-dom'
 import { ChalkNote } from '@/modules/site/components/ChalkNote'
 import { toFaDigits } from '@/lib/persian'
+import { Steam } from '@/ui/Steam'
 import styles from './menuHero.module.css'
 
 export type Daypart = 'morning' | 'noon' | 'evening' | 'night'
@@ -150,11 +151,7 @@ export function MenuHero({
           {cup && (
             <span key={cup} className={styles.cup}>
               <Image src={`/brand/table/${cup}.webp`} alt="" width={1100} height={1100} sizes="(min-width: 900px) 170px, 22vw" priority />
-              <svg className={styles.steam} viewBox="0 0 100 100">
-                <path d="M40 70c-8-10 10-14 2-26s8-16 4-24" />
-                <path d="M56 74c-6-10 12-14 4-26s6-16 2-22" />
-                <path d="M48 60c-6-8 8-12 2-20" />
-              </svg>
+              <Steam look="curl" className={styles.steam} />
             </span>
           )}
         </div>

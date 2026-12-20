@@ -169,11 +169,11 @@
   overflow-wrap: anywhere;
   font-size: var(--step--1);
 }
+/* in a card: the line keeps to the card's start, in its small size */
 .empty {
-  margin: 0;
-  color: var(--fg-muted);
+  padding: 0;
+  text-align: start;
   font-size: var(--step--1);
-  line-height: 1.8;
 }
 .emptyBox {
   display: grid;

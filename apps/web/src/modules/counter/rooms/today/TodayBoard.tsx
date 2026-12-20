@@ -10,6 +10,7 @@ import { faMoney, faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Input, SearchField, Textarea } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
 import kit from '../rooms.module.css'
 import type { Board, BoardItem } from './data'
 import { setAnnouncementAction, setOptionOutAction, setOutAction, setSpecialAction } from './actions'
@@ -339,7 +340,7 @@ export function TodayBoard({ board }: { board: Board }) {
             <p className={styles.trayHint}>بزن تا دوباره روی منو باشد. فردا صبح همه خودشان برمی‌گردند.</p>
           </>
         ) : (
-          <p className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پیدایش کن و بزن.</p>
+          <Empty surface="staff" line className={styles.trayNone}>همه‌چیز هست. چیزی تموم شد؟ پیدایش کن و بزن.</Empty>
         )}
       </section>
 
@@ -416,7 +417,7 @@ export function TodayBoard({ board }: { board: Board }) {
           found.length ? (
             <ul className={styles.rows}>{found.map((e) => row(e, true))}</ul>
           ) : (
-            <p className={styles.nothing}>«{q.trim()}» روی منوی امروز نیست.</p>
+            <Empty surface="staff" line>«{q.trim()}» روی منوی امروز نیست.</Empty>
           )
         ) : (
           <>
@@ -623,7 +624,7 @@ function PinSheet({
           ))}
         </div>
       ) : (
-        <p className={styles.nothing}>«{needle}» روی منو نیست.</p>
+        <Empty surface="staff" line>«{needle}» روی منو نیست.</Empty>
       )}
     </Sheet>
   )

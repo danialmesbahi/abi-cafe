@@ -6,6 +6,7 @@ import { setChoice } from '@/lib/theme'
 import { Skel } from '@/ui/Skeleton'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
 import type { MemberCard } from '../card'
 import { CardBook } from './CardBook'
 import { CardHome } from './CardHome'
@@ -196,7 +197,7 @@ export function ProfileHome({ member, initial, start, welcome, onSaved, onOut }:
         {!card ? (
           failed ? (
             <div className={s.emptyBox}>
-              <p className={s.empty}>کارتت نیامد. اینترنتت را ببین و دوباره امتحان کن.</p>
+              <Empty line className={s.empty}>کارتت نیامد. اینترنتت را ببین و دوباره امتحان کن.</Empty>
               <Button
                
                 variant="ghost"

@@ -13,6 +13,7 @@ import { Field, FieldLabel, Input, Textarea } from '@/ui/Field'
 import { faNum } from '@/lib/persian'
 import { useDialog } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
 import keys from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import kit from '../rooms.module.css'
@@ -284,9 +285,9 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
               })}
             </ol>
           ) : (
-            <p className={styles.empty} data-bad={(tried && problems.has('questions')) || undefined}>
+            <Empty surface="staff" line className={styles.empty} data-bad={(tried && problems.has('questions')) || undefined}>
               هنوز پرسشی نیست.
-            </p>
+            </Empty>
           )}
           {w.questions.length < 20 && (
             <button type="button" className={styles.addKey} aria-current={pane === 'add' || undefined} onClick={() => open('add')}>

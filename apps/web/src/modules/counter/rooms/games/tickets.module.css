@@ -79,14 +79,6 @@
   font-weight: 900;
   color: var(--abi-100);
 }
-.empty {
-  padding: 26px 18px;
-  border: 1.5px dashed var(--c-line-strong);
-  border-radius: 22px;
-  text-align: center;
-  color: var(--abi-200);
-  font-weight: 700;
-}
 .tables {
   display: grid;
   gap: 14px;

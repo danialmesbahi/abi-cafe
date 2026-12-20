@@ -12,6 +12,7 @@ import { whenFa } from '@/modules/team/when'
 import { Icon } from '@/ui/Icon'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
 import { markNoteAction } from '../rooms/tasks/actions'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
@@ -258,7 +259,7 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
         </TaskGroup>
       )}
       {!tasks.length && !unread.length && (
-        <p className={styles.empty}>فعلا کار باز یا یادداشت تازه‌ای نداری.</p>
+        <Empty surface="staff" line className={styles.empty}>فعلا کار باز یا یادداشت تازه‌ای نداری.</Empty>
       )}
       {outcomes.length > 0 && (
         <TaskGroup id="for-you-race-results" title="کارهای داوطلبانه انجام‌شده" count={outcomes.length} limit={2} noun="کار">

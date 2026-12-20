@@ -10,6 +10,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Sheet, SheetActions, useDialog } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
 import kit from '../rooms.module.css'
 import type { Ticket } from './data'
 import { issuePassesAction, replacePassAction, revokePassAction } from './actions'
@@ -156,7 +157,7 @@ export function TicketBooth({ tickets }: { tickets: Ticket[] }) {
           بلیت‌های امروز
         </h2>
         {batches.length === 0 ? (
-          <p className={styles.empty}>امروز هنوز بلیتی داده نشده.</p>
+          <Empty surface="staff">امروز هنوز بلیتی داده نشده.</Empty>
         ) : (
           <div className={styles.tables}>
             {batches.map((b) => {

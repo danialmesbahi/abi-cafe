@@ -5,6 +5,7 @@ import type { Absence, Shift, Span } from '@/modules/shifts/contract'
 import type { AbsenceQueue } from '@/modules/shifts/requests'
 import { toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
 import c from '../../components/counter.module.css'
 import rooms from '../rooms.module.css'
 import { at } from './attendanceView'
@@ -153,9 +154,9 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
           setRetry(attempt => attempt + 1)
         }}>دریافت دوباره</button>
       </div> : <>
-        {response.data.rows.length === 0 && <p className={s.empty} role="status" data-request-start tabIndex={-1}>
+        {response.data.rows.length === 0 && <Empty surface="staff" line className={s.empty} role="status" data-request-start tabIndex={-1}>
           {page > 1 ? 'این صفحه در حال حاضر خالی است.' : mine ? period.personal : period.empty}
-        </p>}
+        </Empty>}
         {response.data.rows.map(({ item, name, shifts }, index) => {
           const { now } = response.data
           const conflicts = shifts.flatMap(shift => {

@@ -9,6 +9,7 @@ import { Button } from '@/ui/Button'
 import { FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
 import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { CallDutySheet } from './CallDutySheet'
@@ -164,7 +165,7 @@ export function TableRoom({ board }: { board: TablesBoard }) {
                 ))}
               </ul>
             ) : (
-              <p className={styles.nothing}>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</p>
+              <Empty surface="staff" line>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</Empty>
             )}
             {live.length > 0 && filter !== 'blocked' && (
               <button type="button" className={`${keys.cBtn} ${styles.printAll}`} onClick={() => print(live.map((x) => x.id))}>
@@ -199,14 +200,14 @@ export function TableRoom({ board }: { board: TablesBoard }) {
               }}
             />
           ) : (
-            <div className={kit.empty}>
+            <Empty surface="staff">
               {tables.length ? 'میزی را از فهرست باز کن.' : 'هنوز میزی نیست. برای هر میز یک کارت QR بساز و چاپ کن؛ بازدید منو از هر میز جدا شمرده می‌شود.'}
               {!tables.length && (
                 <Button surface="staff" onClick={() => nameRef.current?.focus()}>
                   میز تازه
                 </Button>
               )}
-            </div>
+            </Empty>
           )}
         </div>
       </div>

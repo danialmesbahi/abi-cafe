@@ -846,14 +846,12 @@
   line-height: 1.7;
   color: var(--abi-200);
 }
+/* the tape's numbers: a quiet line in a tinted well */
 .empty {
-  margin: 0;
   padding: 14px;
   border-radius: 14px;
   background: var(--c-tint);
-  font-size: 0.85rem;
-  line-height: 1.8;
-  color: var(--abi-100);
+  text-align: start;
 }
 
 /* the details */
@@ -1335,31 +1333,9 @@ textarea.input {
 
 /* ─────────── when there is nothing to show */
 
-.none {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 28px 12px;
-  color: var(--abi-200);
-  text-align: center;
-}
-.none p {
-  margin: 0;
-}
 .elsewhere {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-}
-.quiet {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 36px 12px;
-  color: var(--abi-200);
-  text-align: center;
-}
-.quiet p {
-  margin: 0;
 }

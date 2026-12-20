@@ -9,6 +9,8 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { sheetFrame, useDialog } from '@/ui/Sheet'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
+import { QuietPhone } from './QuietPhone'
 import kit from '../rooms.module.css'
 import type { VoiceAudio } from './audio'
 import { Back, type Details, type Tab } from './Back'
@@ -380,25 +382,25 @@ export function Deck({
               </p>
             </>
           ) : (
-            <div className={deck.done}>
-              <svg viewBox="0 0 120 90" width="120" aria-hidden="true">
-                <path d="M20 58c0-18 18-30 40-30s40 12 40 30v8H20z" fill="var(--red-lit)" />
-                <path d="M30 40c-10-14 6-30 30-30s40 16 30 30" fill="none" stroke="var(--red-lit)" strokeWidth="9" strokeLinecap="round" />
-                <circle cx="60" cy="56" r="13" fill="var(--abi-950)" />
-                <circle cx="60" cy="56" r="4" fill="var(--red-lit)" />
-              </svg>
-              <p>{waiting ? 'صف تمام شد؛ همه صداها شنیده شدند.' : 'به ته این قفسه رسیدی.'}</p>
-              <div className={deck.doneKeys}>
-                {canUndo && (
-                  <Button surface="staff" variant="ghost" onClick={onUndo}>
-                    برگرداندن آخری
+            <Empty
+              surface="staff"
+              className={deck.done}
+              art={<QuietPhone />}
+              actions={
+                <>
+                  {canUndo && (
+                    <Button surface="staff" variant="ghost" onClick={onUndo}>
+                      برگرداندن آخری
+                    </Button>
+                  )}
+                  <Button surface="staff" variant="cream" onClick={onClose}>
+                    بستن
                   </Button>
-                )}
-                <Button surface="staff" variant="cream" onClick={onClose}>
-                  بستن
-                </Button>
-              </div>
-            </div>
+                </>
+              }
+            >
+              {waiting ? 'صف تمام شد؛ همه صداها شنیده شدند.' : 'به ته این قفسه رسیدی.'}
+            </Empty>
           )}
           {toast && <div className={deck.toast}>{toast}</div>}
         </>

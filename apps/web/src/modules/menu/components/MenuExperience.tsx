@@ -26,6 +26,8 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { DockArt } from '@/ui/DockArt'
+import { Empty } from '@/ui/Empty'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, stockOf } from './trayStore'
@@ -561,26 +563,8 @@ export function MenuExperience({
     )
   const hoursOf = (g: Group) => (g.meal ? `${hourFa(g.meal.from)} تا ${hourFa(g.meal.to)}` : 'همه روز')
 
-  // a white die in three-quarter view, soft at every corner: the lit top with its saffron pip, two
-  // sides in the counter's sky (colours in .die* of menu.module.css)
-  const dieOutline = 'M13.7 3.9Q16 2.6 18.3 3.9L25.3 7.9Q27.6 9.2 27.6 11.8V20Q27.6 22.6 25.4 23.9L18.2 28.1Q16 29.4 13.8 28.1L6.6 23.9Q4.4 22.6 4.4 20V11.8Q4.4 9.2 6.7 7.9Z'
-  const dieIcon = (size: number) => (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className={styles.die3d}>
-      <path d={dieOutline} className={styles.dieTop} />
-      <path d="M4.4 11.8Q4.4 9.2 6.7 10.5L16 15.8V26.8Q16 29.4 13.8 28.1L6.6 23.9Q4.4 22.6 4.4 20Z" className={styles.dieLeft} />
-      <path d="M16 15.8L25.3 10.5Q27.6 9.2 27.6 11.8V20Q27.6 22.6 25.4 23.9L18.2 28.1Q16 29.4 16 26.8Z" className={styles.dieRight} />
-      <path d="M16 15.8L6.9 10.6M16 15.8L25.1 10.6M16 15.8V27" className={styles.dieEdge} />
-      <path d={dieOutline} className={styles.dieRim} />
-      <ellipse cx="16" cy="9.2" rx="2.8" ry="1.6" className={styles.dieSun} />
-      <g className={styles.diePips}>
-        <circle cx="7.9" cy="15.2" r="1.8" />
-        <circle cx="12.5" cy="23.2" r="1.8" />
-        <circle cx="18.9" cy="17.5" r="1.7" />
-        <circle cx="21.8" cy="19.2" r="1.7" />
-        <circle cx="24.7" cy="20.9" r="1.7" />
-      </g>
-    </svg>
-  )
+  // the dock's painted die (ui/DockArt)
+  const dieIcon = (size: number) => <DockArt art="die" size={size} className={styles.die3d} />
   const findIcon = (
     <Icon name="search" size={20} stroke={2.4} />
   )
@@ -815,7 +799,7 @@ export function MenuExperience({
             </Button>
           )}
           {results.length === 0 ? (
-            <p className={styles.noResults}>«{query}» در منو نیست. شاید در کافه باشد؛ از پیشخوان بپرسید.</p>
+            <Empty line>«{query}» در منو نیست. شاید در کافه باشد؛ از پیشخوان بپرسید.</Empty>
           ) : (
             <>
               <p className={styles.resultsCount}>{toFaDigits(results.length)} مورد پیدا شد</p>
@@ -921,10 +905,9 @@ export function MenuExperience({
 
           <div className={`wrap ${styles.sections}`}>
             {!hasAnyItems && (
-              <div className="empty">
-                <p className="empty__title">منو در حال چیدن است</p>
+              <Empty title="منو در حال چیدن است">
                 <p>چند دقیقه دیگر سر بزنید، یا از پیشخوان بپرسید امروز چه داریم.</p>
-              </div>
+              </Empty>
             )}
             {groups.map((g) => {
               const closed = isClosed(g)
@@ -994,7 +977,7 @@ export function MenuExperience({
                       )),
                     )
                   ) : (
-                    !c.notes.length && <p className={styles.emptyCat}>امروز چیزی در این بخش نداریم.</p>
+                    !c.notes.length && <Empty line>امروز چیزی در این بخش نداریم.</Empty>
                   )}
                   {rest.length > 0 && (
                     <>

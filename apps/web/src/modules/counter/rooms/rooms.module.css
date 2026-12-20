@@ -210,18 +210,6 @@
 
 /* ─────────── empty states */
 
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 36px 20px;
-  border: 1.5px dashed var(--c-line-strong);
-  border-radius: 22px;
-  color: var(--abi-200);
-  text-align: center;
-  font-weight: 700;
-  line-height: 1.9;
-}
 
 /* ─────────── night forms: the same fields and keys set on the night wall, for a form that lives in
    a room instead of on a paper receipt (the menu room's item page, its shelf, a category). A scope:

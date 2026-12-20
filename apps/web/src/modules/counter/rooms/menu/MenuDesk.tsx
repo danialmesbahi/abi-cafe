@@ -12,7 +12,8 @@ import { seasonAutoLabel, seasonPhase, toSeasonVM } from '@/modules/menu/season'
 import { MOODS, fits, hasCaffeine } from '@/modules/menu/mood'
 import { tehranDate } from '@/lib/tehran'
 import { faMoney, faNum, toFaDigits } from '@/lib/persian'
-import { CupDiagram, Steam, TasteMeter } from '@/modules/menu/components/CupArt'
+import { CupDiagram, TasteMeter } from '@/modules/menu/components/CupArt'
+import { Steam } from '@/ui/Steam'
 import { PicturePicker } from '../Picture'
 import { SeasonPicker } from './SeasonPicker'
 import { SkinPicker } from './SkinPicker'
@@ -24,6 +25,7 @@ import { Field, FieldCount, FieldHint, FieldLabel, Input, SearchField, Slider, T
 import { Sheet, SheetActions } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -642,20 +644,20 @@ export function MenuDesk({ desk }: { desk: Desk }) {
             ))}
             </div>
             {!cats.length && (
-              <div className={R.empty}>
+              <Empty surface="staff">
                 <p>منو هنوز دسته‌ای ندارد. اول یک دسته بساز، مثل «قهوه داغ».</p>
                 <Button surface="staff" variant="cream" onClick={() => setCatEditing('new')}>
                   + دسته تازه
                 </Button>
-              </div>
+              </Empty>
             )}
             {cats.length > 0 && !mealCats.length && !narrowed && (
-              <div className={R.empty}>
+              <Empty surface="staff">
                 <p>{mealLabel} هنوز دسته‌ای ندارد. اگر این وعده را سرو می‌کنید، یک دسته برایش بساز تا روی منو بیاید.</p>
                 <Button surface="staff" variant="cream" onClick={() => (setNewMeal(meal), setCatEditing('new'))}>
                   + دسته تازه برای {mealLabel}
                 </Button>
-              </div>
+              </Empty>
             )}
           </>
         )}

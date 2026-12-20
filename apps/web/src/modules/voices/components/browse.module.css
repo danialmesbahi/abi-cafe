@@ -265,10 +265,6 @@
   display: flex;
   margin: var(--s3) auto 0;
 }
-.none {
-  padding-block: var(--s3);
-  color: var(--fg-muted);
-}
 .reset {
   min-height: var(--tap);
   padding: 0 0.3rem;

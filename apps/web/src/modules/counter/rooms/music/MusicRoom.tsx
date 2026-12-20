@@ -11,6 +11,7 @@ import { Button } from '@/ui/Button'
 import { Field, FieldCount, FieldLabel, Input, SearchField, Slider, Textarea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -428,19 +429,14 @@ export function MusicRoom({ records: initial }: { records: CrateRecord[] }) {
         </div>
         {shown.length || incoming.length ? (
           rows
+        ) : key ? (
+          <Empty surface="staff">{`«${q.trim()}» در جعبه نیست.`}</Empty>
+        ) : records.length ? (
+          <Empty surface="staff">صفحه‌ای در این فهرست نیست.</Empty>
         ) : (
-          <div className={styles.empty}>
-            {key ? (
-              <p>«{q.trim()}» در جعبه نیست.</p>
-            ) : records.length ? (
-              <p>صفحه‌ای در این فهرست نیست.</p>
-            ) : (
-              <>
-                <p>هنوز صفحه‌ای روی گرامافون نیست.</p>
-                <small>فایل آهنگ را بینداز یا «افزودن آهنگ» را بزن؛ نام و جلدش از خود فایل خوانده می‌شود.</small>
-              </>
-            )}
-          </div>
+          <Empty surface="staff" title="هنوز صفحه‌ای روی گرامافون نیست.">
+            فایل آهنگ را بینداز یا «افزودن آهنگ» را بزن؛ نام و جلدش از خود فایل خوانده می‌شود.
+          </Empty>
         )}
       </section>
 

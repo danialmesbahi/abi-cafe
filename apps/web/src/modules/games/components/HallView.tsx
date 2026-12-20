@@ -7,6 +7,7 @@ import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { useDialog } from '@/ui/Sheet'
+import { Empty } from '@/ui/Empty'
 import { DoozTable } from './DoozTable'
 import type { GuestPass } from './GamesApp'
 import { GameGlyph } from './glyphs'
@@ -95,9 +96,9 @@ export function HallView({ pass, url, onRename, onOver }: { pass: GuestPass; url
           <p className={styles.sectionLine}>{others.length ? `${others.length.toLocaleString('fa-IR')} نفر غیر از تو • روی یکی بزن و دعوتش کن` : ''}</p>
         </div>
         {hall.line === 'connecting' && hall.guests.length === 0 ? (
-          <p className={styles.empty}>در حال وصل شدن به جمع…</p>
+          <Empty line className={styles.empty}>در حال وصل شدن به جمع…</Empty>
         ) : others.length === 0 ? (
-          <p className={styles.empty}>هنوز کسی جز تو اینجا نیست. دوستت هم از صندوق بلیت بگیرد، اینجا پیدایش می‌کنی.</p>
+          <Empty line className={styles.empty}>هنوز کسی جز تو اینجا نیست. دوستت هم از صندوق بلیت بگیرد، اینجا پیدایش می‌کنی.</Empty>
         ) : (
           <ul className={styles.guests}>
             {others.map((g) => (

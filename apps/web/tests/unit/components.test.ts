@@ -36,10 +36,7 @@ const inRedesign = (rel: string) => REDESIGN.some((r) => r.test(rel))
 
 const ALLOWED = {
   /** a 24-unit icon drawn outside ui/Icon */
-  inlineIcon: {
-    // the counter's room marks: each room's own engraved glyph on its key (a family of its own, drawn for the keys)
-    'modules/counter/components/KeyArt.tsx': 'room marks on the keys',
-  },
+  inlineIcon: {},
   /** <dialog> opened with showModal() outside ui/Sheet */
   showModal: {},
   /** a local component that shares a name with one in ui/ */
@@ -78,8 +75,8 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(offenders((f) => /\.showModal\(\)/.test(f.text) && !f.rel.startsWith('ui/Sheet/'), ALLOWED.showModal)).toEqual([])
   })
 
-  it('writes the shared button, field and notice classes only inside their components', () => {
-    const GLOBAL = new Set(['btn', 'pill', 'field', 'label', 'input', 'searchfield', 'check', 'notice'])
+  it('writes the shared button, field, notice and empty classes only inside their components', () => {
+    const GLOBAL = new Set(['btn', 'pill', 'field', 'label', 'input', 'searchfield', 'check', 'notice', 'empty', 'empty__title'])
     const PREFIX = /^(btn|pill|field|input|staff)-/
     const hand = (text: string) =>
       [...text.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\})/g)].some((m) =>
@@ -105,7 +102,7 @@ describe('component-first: one of everything, in src/ui', () => {
     // global stylesheets (not CSS modules, whose class names are their own) may restyle them in a
     // context, never define them; a room restyles them with `:global(.btn)` under its own class
     const css = files.filter((f) => f.rel.endsWith('.css') && !f.rel.endsWith('.module.css') && !inUi(f.rel))
-    const base = /^\s*\.(btn|pill|field|input|searchfield|check|notice|staff-[a-z]+)(?![\w-])[^{]*\{/m
+    const base = /^\s*\.(btn|pill|field|input|searchfield|check|notice|empty|staff-[a-z]+)(?![\w-])[^{]*\{/m
     expect(css.filter((f) => base.test(f.text.replace(/\/\*[\s\S]*?\*\//g, ''))).map((f) => f.rel)).toEqual([])
   })
 

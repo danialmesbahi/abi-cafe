@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
 import { MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { seeVoice } from '../seen'
@@ -188,7 +189,7 @@ export function Tapes({ voices }: { voices: PublicVoice[] }) {
               }}
             />
           ) : (
-            <p className={styles.empty}>هنوز نواری در ضبط صوت نیست. شاید اولین نوار مال تو باشد.</p>
+            <Empty line>هنوز نواری در ضبط صوت نیست. شاید اولین نوار مال تو باشد.</Empty>
           )}
         </section>
 

@@ -7,6 +7,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import type { AttendanceQueue as QueueState } from '@/modules/shifts/attendance/recordState'
 import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
@@ -93,7 +94,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
           onChange={value => router.push(href({ scope: value === 'report' ? 'report' : 'all' }), { scroll: false })} />
       </div>
       <div aria-live="polite">
-        {queue.total > 0 ? <p className={s.queueCount}>{toFaDigits(queue.total)} نوبت</p> : <p className={s.empty}>{empty}</p>}
+        {queue.total > 0 ? <p className={s.queueCount}>{toFaDigits(queue.total)} نوبت</p> : <Empty surface="staff" line className={s.empty}>{empty}</Empty>}
       </div>
       <div className={s.queueList}>
         {queue.entries.map(row => <AttendanceEntry key={row.id} row={row} asOf={queue.asOf}

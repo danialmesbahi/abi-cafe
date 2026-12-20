@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
 import type { ItemRow, Pair, Ranked, Rate, Stats as Data } from './data'
 import { RANGES, VIEWS, type RangeKey, type ViewKey } from './ranges'
 import styles from './stats.module.css'
@@ -81,10 +82,15 @@ function Card({ title, note, children, wide }: { title: string; note?: React.Rea
   )
 }
 
-const Empty = ({ children = 'در این بازه هنوز چیزی ثبت نشده.' }: { children?: React.ReactNode }) => <p className={styles.empty}>{children}</p>
+/** a report with nothing in its range: the one empty line, in the report's paper ink */
+const NoData = ({ children = 'در این بازه هنوز چیزی ثبت نشده.' }: { children?: React.ReactNode }) => (
+  <Empty surface="staff" line className={styles.empty}>
+    {children}
+  </Empty>
+)
 
 function Bars({ rows, unit, empty }: { rows: Ranked[]; unit?: string; empty?: string }) {
-  if (!rows.length) return <Empty>{empty}</Empty>
+  if (!rows.length) return <NoData>{empty}</NoData>
   const max = Math.max(1, ...rows.map((r) => r.count))
   return (
     <ol className={styles.bars}>
@@ -103,7 +109,7 @@ function Bars({ rows, unit, empty }: { rows: Ranked[]; unit?: string; empty?: st
 }
 
 function Items({ rows, empty }: { rows: ItemRow[]; empty?: string }) {
-  if (!rows.length) return <Empty>{empty}</Empty>
+  if (!rows.length) return <NoData>{empty}</NoData>
   const max = Math.max(1, ...rows.map((r) => r.opens))
   return (
     <ol className={styles.items} data-settle-off>
@@ -135,7 +141,7 @@ function Items({ rows, empty }: { rows: ItemRow[]; empty?: string }) {
 
 function Funnel({ steps, of }: { steps: [string, number][]; of: string }) {
   const top = steps[0]?.[1] ?? 0
-  if (!top) return <Empty />
+  if (!top) return <NoData />
   return (
     <ol className={styles.funnel}>
       {steps.map(([label, v], i) => {
@@ -169,7 +175,7 @@ function Trend({ trend, vs }: { trend: Data['guests']['trend']; vs: string }) {
   const line = (arr: number[]) => arr.map((v, i) => `${i ? 'L' : 'M'}${(x(i) * 10).toFixed(1)},${y(v).toFixed(2)}`).join(' ')
   const last = nowPts.length - 1
   const ticks = trend.hourly ? [0, 6, 12, 18, 23] : tickIdx(len)
-  if (!nowPts.some(Boolean) && !trend.prev.some(Boolean)) return <Empty />
+  if (!nowPts.some(Boolean) && !trend.prev.some(Boolean)) return <NoData />
   return (
     <figure className={styles.trend}>
       <div className={styles.plot} role="img" aria-label={`مهمان در هر ${trend.hourly ? 'ساعت' : 'روز'}؛ بیشترین ${fa(Math.max(...nowPts, 0))}`}>
@@ -224,7 +230,7 @@ function tickIdx(len: number) {
 /** When guests come: the week (Saturday first) by the hour, deeper sky where more came. */
 function Heat({ grid }: { grid: number[][] }) {
   const max = Math.max(0, ...grid.flat())
-  if (!max) return <Empty />
+  if (!max) return <NoData />
   let peak = [0, 0]
   grid.forEach((row, d) => row.forEach((v, h) => v > grid[peak[0]!]![peak[1]!]! && (peak = [d, h])))
   const hours = Array.from({ length: 16 }, (_, i) => i + 8) // the café's day: 8 in the morning to midnight
@@ -559,7 +565,7 @@ export function Stats({ data, view: first }: { data: Data; view: ViewKey }) {
                     ))}
                   </ol>
                 ) : (
-                  <Empty />
+                  <NoData />
                 )}
               </Card>
             </div>
@@ -644,7 +650,7 @@ function Highlights({ data }: { data: Data }) {
   if (source) lines.push(['ورودی اصلی', `${source.label} • ${fa(source.count)} مهمان`])
   if (record) lines.push(['صفحه پرپخش', record.label])
   if (data.voices.pending) lines.push(['صدای منتظر', `${fa(data.voices.pending)} صدا`])
-  if (!lines.length) return <Empty />
+  if (!lines.length) return <NoData />
   return (
     <dl className={styles.facts}>
       {lines.map(([k, v]) => (

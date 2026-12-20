@@ -18,6 +18,7 @@ import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Input, Radio, SearchField } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
@@ -688,7 +689,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
                     {label} <span className={styles.count}>{faNum(items.length)}</span>
                   </h3>
                   {items.length ? <ul className={styles.cards}>{items.map(card)}</ul>
-                    : <p className={styles.columnEmpty}>{key === 'overdue' ? 'کاری از مهلتش عقب نیست.' : key === 'done' ? 'هنوز کاری کامل نشده.' : 'کار بازی نمانده.'}</p>}
+                    : <Empty surface="staff" line>{key === 'overdue' ? 'کاری از مهلتش عقب نیست.' : key === 'done' ? 'هنوز کاری کامل نشده.' : 'کار بازی نمانده.'}</Empty>}
                 </section>
               ))}
             </div>
@@ -696,7 +697,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             <ul className={styles.cards}>{shown.map(card)}</ul>
           )
         ) : (
-          <div className={styles.empty}>
+          <Empty surface="staff">
             <p>
               {hasBoardFilters && statusFilter !== 'archived'
                 ? 'با این فیلترها کاری پیدا نشد.'
@@ -706,7 +707,7 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
             {hasBoardFilters && (
               <p className={styles.quietHint}>می‌توانی فیلترها را از بالای فهرست پاک کنی.</p>
             )}
-          </div>
+          </Empty>
         )}
       </section>
 

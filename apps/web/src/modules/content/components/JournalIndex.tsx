@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { toFaDigits } from '@/lib/persian'
 import type { JournalCategory, Post } from '@/payload-types'
 import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
 import { PostCard } from './PostCard'
 import styles from './journal.module.css'
 
@@ -57,13 +58,12 @@ export function JournalIndex({
 
       <div className="wrap">
         {!lead ? (
-          <div className="empty">
-            <p className="empty__title">هنوز نوشته‌ای در این بخش نیست.</p>
+          <Empty title="هنوز نوشته‌ای در این بخش نیست.">
             <p>به‌زودی. تا آن موقع، سری به بخش‌های دیگر بزنید.</p>
             <Button href="/journal" variant="blue">
               همه نوشته‌ها
             </Button>
-          </div>
+          </Empty>
         ) : (
           <>
             {showLead && (

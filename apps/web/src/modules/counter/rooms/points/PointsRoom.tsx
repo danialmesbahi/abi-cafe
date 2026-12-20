@@ -12,6 +12,7 @@ import { Button } from '@/ui/Button'
 import { Checkbox, Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
 import kit from '../rooms.module.css'
 import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
@@ -351,7 +352,7 @@ export function PointsRoom({ board }: { board: PointsBoard }) {
             ))}
           </ol>
         ) : (
-          <p className={kit.empty}>امروز هنوز کارتی مهر نخورده.</p>
+          <Empty surface="staff">امروز هنوز کارتی مهر نخورده.</Empty>
         )}
         {board.prints.length > 0 && (
           <section className={styles.prints} aria-labelledby="prints-h">

@@ -384,12 +384,9 @@
   color: var(--soft);
   text-align: end;
 }
+/* the report's paper: the quiet line in its soft ink */
 .empty {
-  padding: 18px 4px;
-  font-size: 0.85rem;
-  font-weight: 700;
   color: var(--soft);
-  text-align: center;
 }
 .foot {
   font-size: 0.76rem;

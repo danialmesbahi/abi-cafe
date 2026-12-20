@@ -92,14 +92,3 @@ export function TasteMeter({ strength, sweetness }: { strength: number | null; s
     </dl>
   )
 }
-
-/** Three wisps of steam over a hot drink. */
-export function Steam() {
-  return (
-    <svg className={styles.steam} viewBox="0 0 80 60" aria-hidden="true">
-      {[18, 40, 62].map((x, i) => (
-        <path key={x} d={`M${x} 58 C ${x - 10} 44, ${x + 10} 34, ${x} 20 S ${x - 6} 6, ${x} 0`} style={{ '--i': i } as React.CSSProperties} />
-      ))}
-    </svg>
-  )
-}

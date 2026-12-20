@@ -8,6 +8,7 @@ import { faMoney, faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Input, SearchField, Select } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
@@ -559,7 +560,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               ))}
             </ul>
           ) : (
-            <p className={styles.quiet}>هنوز قیمتی عوض نشده.</p>
+            <Empty surface="staff" line className={styles.quiet}>هنوز قیمتی عوض نشده.</Empty>
           )}
           <button type="button" className={styles.link} onClick={() => setHistory(true)}>
             همه دفتر قیمت‌ها
@@ -656,7 +657,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
           </section>
         )}
 
-        {!sections.length && !shelves.length && <p className={styles.none}>{empty}</p>}
+        {!sections.length && !shelves.length && <Empty surface="staff" line className={styles.none}>{empty}</Empty>}
       </div>
 
       <LogSheet open={history} log={log} onClose={() => setHistory(false)} />
@@ -813,7 +814,7 @@ function LogSheet({ open, log, onClose }: { open: boolean; log: PriceLog[]; onCl
           ))}
         </div>
       ) : (
-        <p className={styles.quiet}>هنوز قیمتی عوض نشده. اولین تغییر اینجا نوشته می‌شود.</p>
+        <Empty surface="staff" line className={styles.quiet}>هنوز قیمتی عوض نشده. اولین تغییر اینجا نوشته می‌شود.</Empty>
       )}
     </Sheet>
   )

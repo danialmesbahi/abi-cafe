@@ -8,6 +8,7 @@ import { toFaDigits } from '@/lib/persian'
 import { moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
 import { Dropdown } from '../menu/Dropdown'
 import c from '../../components/counter.module.css'
 import { PersonButton } from '../../people/PersonSheet'
@@ -260,9 +261,9 @@ export function AttendanceMonth({
             ]} onChange={value => router.push(href({ teamFilter: value === 'follow-up' ? 'follow-up' : 'all' }), { scroll: false })} />
           <p className={s.muted} role="status">{toFaDigits(team.length)} همکار در این فهرست</p>
         </div>
-        {!team.length && <p className={s.empty}>
+        {!team.length && <Empty surface="staff" line className={s.empty}>
           {teamFilter === 'follow-up' ? 'در بازه انتخابی موردی برای پیگیری نیست.' : 'همکاری برای نمایش در این گزارش نیست.'}
-        </p>}
+        </Empty>}
         <div className={s.teamList}>
           {team.map(member => {
             const memberBalance = monthBalance(member, month, today)

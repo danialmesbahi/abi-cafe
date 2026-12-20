@@ -7,6 +7,7 @@ import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { coveragePlan, coverageRoleKey, sameCoverageRule, selectedCoverage, type Assignment, type CoverageBand, type Need } from '@/modules/shifts/coverage'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { Checkbox, Input } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
@@ -388,7 +389,7 @@ export function CoverageDesk({ day, readOnly, reviewing, inspect }: {
               {!readOnly && <button type="button" className={c.cBtn} data-tone="cream" data-solid
                 disabled={disabled} onClick={() => showNeed()}>افزودن نیاز</button>}
             </div>
-            {!needs.length && <p className={s.empty}>نیازی ثبت نشده است.</p>}
+            {!needs.length && <Empty surface="staff" line className={s.empty}>نیازی ثبت نشده است.</Empty>}
             {needs.map(need => <article key={need.id} className={s.card}>
               <div className={s.head}>
                 <strong id={formId + '-need-' + need.id}><bdi>{need.role}</bdi> • {toFaDigits(need.count)} نفر</strong>

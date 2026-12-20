@@ -9,6 +9,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
+import { Empty } from '@/ui/Empty'
 import rows from '../../components/forYou.module.css'
 import kit from '../rooms.module.css'
 import { setPeerNoteActiveAction } from '../tasks/peerActions'
@@ -112,7 +113,7 @@ export function NotesRoom({ desk, serverNow }: { desk: PeerNoteDesk; serverNow: 
             })}
           </ul>
         ) : (
-          <p className={styles.empty}>هنوز یادداشتی نفرستادی. اولی را با «یادداشت تازه» بنویس.</p>
+          <Empty surface="staff" line>هنوز یادداشتی نفرستادی. اولی را با «یادداشت تازه» بنویس.</Empty>
         )}
       </section>
 

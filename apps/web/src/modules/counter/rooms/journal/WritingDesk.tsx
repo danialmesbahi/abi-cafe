@@ -8,6 +8,7 @@ import { Field, FieldLabel, Input, Select, Textarea } from '@/ui/Field'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
 import kit from '../rooms.module.css'
@@ -181,7 +182,7 @@ export function WritingDesk({ desk }: { desk: Desk }) {
         </h2>
         <small>{faNum(published.length)} نوشته روی سایت</small>
       </div>
-      {published.length ? <ul className={`${styles.pile} ${styles.archive}`}>{published.map(card)}</ul> : <p className={kit.empty}>هنوز نوشته‌ای منتشر نشده.</p>}
+      {published.length ? <ul className={`${styles.pile} ${styles.archive}`}>{published.map(card)}</ul> : <Empty surface="staff">هنوز نوشته‌ای منتشر نشده.</Empty>}
       {toast.view}
     </>
   )

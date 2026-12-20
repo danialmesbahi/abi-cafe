@@ -8,6 +8,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Icon, type IconName } from '@/ui/Icon'
 import { useDialog, windowLook as p } from '@/ui/Sheet'
+import { DockArt } from '@/ui/DockArt'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -19,24 +20,8 @@ const post = (path: string, body: unknown) =>
     body: JSON.stringify(body),
   })
 
-/**
- * The waiter's key: a counter bell in three-quarter view, drawn as the die beside it on the dock
- * (its paper top, its two sky sides, the navy rim and the saffron light, from the die's own
- * colours in menu.module.css), so the keys at the thumb read as one set.
- */
-const bellIcon = (
-  <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" className={menu.die3d}>
-    <path d="M3.6 23.4a12.4 3.9 0 0 0 24.8 0v2.1a12.4 3.9 0 0 1-24.8 0z" className={menu.dieRight} />
-    <ellipse cx="16" cy="23.4" rx="12.4" ry="3.9" className={menu.dieLeft} />
-    <path d="M6.6 23.2C6.6 15.6 10.6 11 16 11s9.4 4.6 9.4 12.2c-2.6 1-5.7 1.5-9.4 1.5s-6.8-.5-9.4-1.5z" className={menu.dieTop} />
-    <path d="M16 11c5.4 0 9.4 4.6 9.4 12.2-1.5.6-3.2 1-5 1.2C20.4 17.4 18.8 12.6 16 11z" className={menu.dieRight} />
-    <path d="M10.1 18.6c.4-2.4 1.6-4.3 3.3-5.3" className={menu.dieEdge} />
-    <path d="M6.6 23.2C6.6 15.6 10.6 11 16 11s9.4 4.6 9.4 12.2M3.6 23.4a12.4 3.9 0 0 0 24.8 0v2.1a12.4 3.9 0 0 1-24.8 0zM3.6 23.4a12.4 3.9 0 0 1 24.8 0" className={menu.dieRim} />
-    <path d="M16 11V8.6" className={menu.dieRim} />
-    <ellipse cx="16" cy="7.6" rx="3.3" ry="1.5" className={menu.dieSun} />
-    <ellipse cx="16" cy="7.6" rx="3.3" ry="1.5" className={menu.dieRim} />
-  </svg>
-)
+/** The waiter's key: the dock's painted bell, in the die's set (ui/DockArt). */
+const bellIcon = <DockArt art="bell" className={menu.die3d} />
 
 /** one drawing per reason, in the bell's line */
 const REASON_ICON: Record<CallReason, IconName> = { order: 'note', bill: 'receipt', water: 'glass', other: 'hand', urgent: 'warning' }

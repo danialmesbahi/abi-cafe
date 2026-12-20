@@ -1,0 +1,82 @@
+/* The café's steam (Steam.tsx). The caller places it (position, inset, width); a context can
+   retint it with --steam-ink. In @layer ui, so a caller's class always wins. */
+
+@layer ui {
+  .steam {
+    overflow: visible;
+    pointer-events: none;
+  }
+  .steam path {
+    fill: none;
+    stroke: var(--steam-ink, #fff);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+  /* with no place of its own: over a drink's picture, centred near its top (the card, the sheet) */
+  .over {
+    position: absolute;
+    z-index: 2;
+    top: 2%;
+    left: 50%;
+    width: 34%;
+    translate: -50% 0;
+  }
+  .curl path {
+    stroke: var(--steam-ink, rgb(255 255 255 / 0.55));
+    stroke-width: 3.5;
+    filter: blur(2px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* three wisps that draw themselves upward, one after another */
+    .rise path {
+      stroke-dasharray: 40 90;
+      animation: rise 2.8s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.7s);
+    }
+    /* soft curls that drift up and to the side (a cup just served: --steam-wait holds them) */
+    .curl path {
+      animation: curl 6s ease-in-out var(--steam-wait, 0s) infinite;
+    }
+    .curl path:nth-child(2) {
+      animation-delay: -1.1s;
+    }
+    .curl path:nth-child(3) {
+      animation-delay: 3s;
+    }
+  }
+  /* still: the steam stays, faint, without moving */
+  @media (prefers-reduced-motion: reduce) {
+    .steam path {
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes rise {
+    0% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+    30% {
+      opacity: 0.85;
+    }
+    100% {
+      stroke-dashoffset: -120;
+      opacity: 0;
+    }
+  }
+  @keyframes curl {
+    0% {
+      opacity: 0;
+      transform: translate(0, 10px);
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-12px, -24px) rotate(-10deg);
+    }
+  }
+}

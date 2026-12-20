@@ -324,10 +324,6 @@
   color: var(--danger);
   font-size: var(--step--1);
 }
-.empty {
-  color: var(--fg-muted);
-  text-align: center;
-}
 
 /* the photo opens large: a button that looks like the print it is */
 button.duo {

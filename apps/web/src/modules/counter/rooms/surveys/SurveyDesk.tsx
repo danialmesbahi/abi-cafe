@@ -10,6 +10,7 @@ import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
 import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { setSurveyStatusAction } from './actions'
@@ -134,7 +135,7 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
                 ))}
               </ul>
             ) : (
-              <p className={styles.nothing}>{surveys.length ? 'نظرسنجی‌ای با این نشانه‌ها نیست.' : 'هنوز نظرسنجی‌ای نیست.'}</p>
+              <Empty surface="staff" line>{surveys.length ? 'نظرسنجی‌ای با این نشانه‌ها نیست.' : 'هنوز نظرسنجی‌ای نیست.'}</Empty>
             )}
             <button type="button" className={`${keys.cBtn} ${styles.newKey}`} onClick={() => setWriting('new')}>
               <span aria-hidden="true">+</span> نظرسنجی تازه
@@ -146,12 +147,12 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
           {s ? (
             <Dossier key={s.id} s={s} qr={qr[s.id]} site={site} onBack={() => setReading(false)} onStatus={(v) => setStatus(s, v)} onWrite={() => setWriting(s)} onCopied={() => toast.say('نشانی کپی شد.')} />
           ) : (
-            <div className={kit.empty}>
+            <Empty surface="staff">
               هنوز نظرسنجی‌ای نیست. اولی را بنویس، بعد بازش کن تا مهمان‌ها با QR میزها پاسخ بدهند.
               <Button surface="staff" onClick={() => setWriting('new')}>
                 نظرسنجی تازه
               </Button>
-            </div>
+            </Empty>
           )}
         </div>
       </div>
@@ -311,7 +312,7 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
         <span className={styles.qCount}>{faNum(q.answered)} نفر</span>
       </header>
 
-      {q.answered === 0 && <p className={styles.none}>هنوز کسی به این پرسش جواب نداده.</p>}
+      {q.answered === 0 && <Empty surface="staff" line className={styles.none}>هنوز کسی به این پرسش جواب نداده.</Empty>}
 
       {q.answered > 0 && (q.type === 'single' || q.type === 'multiple' || q.type === 'mood') && (
         <ul className={styles.bars}>

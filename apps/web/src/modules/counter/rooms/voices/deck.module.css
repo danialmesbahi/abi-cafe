@@ -366,36 +366,12 @@
 }
 
 /* ── the end of the deck */
+/* the end of the queue fills the deck, without the shelf's chalked frame */
 .done {
   flex: 1;
-  display: grid;
   place-content: center;
-  justify-items: center;
-  gap: 14px;
   padding: 24px 16px calc(env(safe-area-inset-bottom) + 24px);
-  text-align: center;
-  color: var(--abi-100);
-}
-.done p {
-  margin: 0;
-  font-weight: 700;
-}
-.doneKeys {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.doneKeys > button {
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-.doneKeys > :first-child:not(:last-child) {
-  color: var(--cream);
+  border: 0;
 }
 
 /* the deck's own word on what was done rides at the top, clear of the keys */

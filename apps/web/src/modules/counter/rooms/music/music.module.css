@@ -765,25 +765,6 @@ span.rowMain {
     animation: none;
   }
 }
-.empty {
-  display: grid;
-  gap: 6px;
-  padding: 28px 20px;
-  border-radius: 18px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
-  text-align: center;
-}
-.empty p {
-  margin: 0;
-  color: var(--cream);
-  font-weight: 800;
-}
-.empty small {
-  color: var(--abi-300);
-  font-weight: 600;
-  line-height: 1.8;
-}
 
 /* the key at the thumb (phones) */
 .fab {

@@ -6,6 +6,7 @@ import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '@/modules/voic
 import { Icon } from '@/ui/Icon'
 import { Sheet, SheetActions } from '@/ui/Sheet'
 import { Input, Textarea } from '@/ui/Field'
+import { Empty } from '@/ui/Empty'
 import counter from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { eraseVoiceAction } from './actions'
@@ -108,7 +109,7 @@ export function Back({
               <p className={styles.statsNote}>«دیده شد» و «تا کجا» از ۲۴ مهر شمرده می‌شوند و پخش‌ها از قبل‌تر.</p>
             </>
           ) : (
-            <p className={styles.empty}>{onWall ? 'هنوز کسی این نوار را روی سایت پخش نکرده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</p>
+            <Empty surface="staff" line className={styles.empty}>{onWall ? 'هنوز کسی این نوار را روی سایت پخش نکرده.' : 'آمار از وقتی جمع می‌شود که نوار روی دیوار صداها برود.'}</Empty>
           ))}
 
         {tab === 'about' && (

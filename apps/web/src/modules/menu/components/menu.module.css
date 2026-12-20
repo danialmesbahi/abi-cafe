@@ -87,36 +87,8 @@
   --btn-face: var(--abi-900);
   color: var(--cream);
 }
-/* the keys stay paper and their signs carry the colour: a white die in three-quarter view (its lit
-   top, two sky sides, a saffron pip on top), and for «چی سفارش بدم؟» the barista's own face */
-.dieTop {
-  fill: var(--bone);
-}
-.dieLeft {
-  fill: var(--abi-100);
-}
-.dieRight {
-  fill: var(--abi-200);
-}
-.dieEdge {
-  fill: none;
-  stroke: var(--abi-900);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  opacity: 0.45;
-}
-.dieRim {
-  fill: none;
-  stroke: var(--abi-900);
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.dieSun {
-  fill: var(--saffron);
-}
-.diePips {
-  fill: var(--abi-900);
-}
+/* the keys stay paper and their signs carry the colour: the dock's painted die (ui/DockArt), and for
+   «چی سفارش بدم؟» the barista's own face */
 .tools .die3d {
   width: 24px;
   height: 24px;
@@ -1312,10 +1284,6 @@
   color: var(--fg-muted);
   line-height: 1.85;
 }
-.emptyCat {
-  padding-block: var(--s2);
-  color: var(--fg-muted);
-}
 
 /* ─────────── the grid of items */
 
@@ -1794,47 +1762,6 @@
 .resultsCount {
   font-weight: 800;
   color: var(--fg-tile);
-}
-.noResults {
-  padding: var(--s3) 0;
-  color: var(--fg-muted);
-}
-
-.steam {
-  position: absolute;
-  z-index: 2;
-  top: 2%;
-  left: 50%;
-  width: 34%;
-  translate: -50% 0;
-  overflow: visible;
-}
-.steam path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .steam path {
-    stroke-dasharray: 40 90;
-    animation: steam 2.8s ease-in-out infinite;
-    animation-delay: calc(var(--i) * 0.7s);
-  }
-}
-@keyframes steam {
-  0% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.85;
-  }
-  100% {
-    stroke-dashoffset: -120;
-    opacity: 0;
-  }
 }
 
 .miniHead {

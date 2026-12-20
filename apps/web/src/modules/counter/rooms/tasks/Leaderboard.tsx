@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
+import { Empty } from '@/ui/Empty'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
@@ -93,9 +94,9 @@ export function Leaderboard({
           {hasScores && ` • مجموع ${faNum(totalPoints)} امتیاز`}
         </p>
         {!rows.length ? (
-          <p className={styles.rankingEmpty}>
+          <Empty surface="staff" line>
             {chosenRole === 'all' ? 'هنوز همکار فعالی برای رتبه‌بندی ثبت نشده است.' : `همکار فعالی با نقش «${chosenRole}» نیست.`}
-          </p>
+          </Empty>
         ) : (
           <>
             {!hasScores && (

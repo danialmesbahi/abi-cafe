@@ -5,6 +5,7 @@ import { instant, moveDay } from '@/modules/shifts/time'
 import type { Entry, ReceiptPointer } from '@/modules/shifts/attendance/contract'
 import type { AttendanceGap } from '@/modules/shifts/attendance/punctuality'
 import { attendanceRecordState } from '@/modules/shifts/attendance/recordState'
+import { Empty } from '@/ui/Empty'
 import { Dropdown } from '../menu/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
 import { dayLabel, elapsed, type Person } from './attendanceView'
@@ -111,9 +112,9 @@ export function AttendanceDays({ person, asOf, filter, setFilter, receiptDay, re
     {filter === 'withoutReceipt' && visibleDays.length > 0 && <p className={s.muted}>
       این فهرست روزهایی را نشان می‌دهد که برای دست‌کم یک بازه پایان‌یافته، رسید هم‌زمان پیدا نشده است.
     </p>}
-    {!visibleDays.length && <p className={s.empty}>
+    {!visibleDays.length && <Empty surface="staff" line className={s.empty}>
       {filter === 'activity' ? 'در این بازه هنوز شیفت، ساعت کاری یا ثبت حضوری برای نمایش نیست.' : 'روزی با این وضعیت در بازه انتخابی نیست.'}
-    </p>}
+    </Empty>}
     {visibleDays.map(({ day, rows, start, end }) => {
       const states = rows.map(row => attendanceRecordState(row, asOf))
       const pending = states.includes('pending')

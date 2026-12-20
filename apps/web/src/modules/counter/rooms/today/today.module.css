@@ -203,11 +203,10 @@
   color: var(--out);
 }
 .trayHint,
+/* in the tray's head: the quiet line keeps to its start */
 .trayNone {
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.8;
-  color: var(--c-text-3);
+  padding: 0;
+  text-align: start;
 }
 
 /* ─────────── the finder */
@@ -777,12 +776,6 @@ img.mark {
   --cat: var(--lit-walnut);
 }
 
-.nothing {
-  padding: 22px 10px;
-  text-align: center;
-  font-weight: 700;
-  color: var(--c-text-3);
-}
 
 /* ─────────── for the guests: the announcement and the specials */
 

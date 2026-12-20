@@ -118,8 +118,7 @@
 
 .text,
 .detail,
-.raceHint,
-.empty {
+.raceHint {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -171,11 +170,15 @@
   overflow-wrap: anywhere;
 }
 
-.raceHint,
-.empty {
+.raceHint {
   color: var(--c-text-2);
   font-size: 0.82rem;
   line-height: 1.7;
+}
+/* in the card: the quiet line keeps to its start */
+.empty {
+  padding: 0;
+  text-align: start;
 }
 
 .raceMark,

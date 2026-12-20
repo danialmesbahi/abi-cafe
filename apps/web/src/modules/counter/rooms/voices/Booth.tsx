@@ -9,6 +9,8 @@ import { Button } from '@/ui/Button'
 import { useToast } from '@/ui/Toast'
 import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
+import { QuietPhone } from './QuietPhone'
 import kit from '../rooms.module.css'
 import { decideVoiceAction, voiceDetailsAction, voicePhotoShownAction, voiceWordsAction } from './actions'
 import { useAudio } from './audio'
@@ -249,7 +251,7 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
             </div>
           ))
         ) : elsewhere.length ? (
-          <div className={styles.none}>
+          <Empty surface="staff">
             <p>اینجا صدایی با «{query.trim()}» نیست.</p>
             <div className={styles.elsewhere}>
               {elsewhere.map((s) => (
@@ -258,21 +260,15 @@ export function Booth({ voices: initial, canErase }: { voices: BoothVoice[]; can
                 </Button>
               ))}
             </div>
-          </div>
+          </Empty>
         ) : query.trim() ? (
-          <p className={styles.none}>هیچ صدایی با «{query.trim()}» پیدا نشد. با بخشی از عنوان، نام فرستنده یا حالش امتحان کن.</p>
+          <Empty surface="staff" line>هیچ صدایی با «{query.trim()}» پیدا نشد. با بخشی از عنوان، نام فرستنده یا حالش امتحان کن.</Empty>
         ) : shelf === 'waiting' ? (
-          <div className={styles.quiet}>
-            <svg viewBox="0 0 120 90" width="120" aria-hidden="true">
-              <path d="M20 58c0-18 18-30 40-30s40 12 40 30v8H20z" fill="var(--red-lit)" />
-              <path d="M30 40c-10-14 6-30 30-30s40 16 30 30" fill="none" stroke="var(--red-lit)" strokeWidth="9" strokeLinecap="round" />
-              <circle cx="60" cy="56" r="13" fill="var(--abi-950)" />
-              <circle cx="60" cy="56" r="4" fill="var(--red-lit)" />
-            </svg>
-            <p>تلفن قرمز ساکت است. صدای تازه‌ای منتظر نیست.</p>
-          </div>
+          <Empty surface="staff" art={<QuietPhone />}>
+            تلفن قرمز ساکت است. صدای تازه‌ای منتظر نیست.
+          </Empty>
         ) : (
-          <p className={styles.none}>{shelf === 'wall' ? 'هنوز صدایی روی دیوار نیست.' : shelf === 'featured' ? 'هنوز صدایی برگزیده نشده.' : 'این قفسه خالی است.'}</p>
+          <Empty surface="staff" line>{shelf === 'wall' ? 'هنوز صدایی روی دیوار نیست.' : shelf === 'featured' ? 'هنوز صدایی برگزیده نشده.' : 'این قفسه خالی است.'}</Empty>
         )}
       </section>
 

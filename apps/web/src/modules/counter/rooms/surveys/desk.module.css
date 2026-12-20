@@ -195,13 +195,6 @@
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--c-line-strong);
 }
-.nothing {
-  padding: 18px 12px;
-  color: var(--c-text-3);
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-align: center;
-}
 .newKey {
   inline-size: 100%;
   border-radius: 14px;

@@ -30,6 +30,7 @@ import { countPublicVoices, getPublicVoices } from '@/modules/voices/queries'
 import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
 import { Button } from '@/ui/Button'
+import { Empty } from '@/ui/Empty'
 import styles from './home.module.css'
 
 export const revalidate = 600
@@ -140,7 +141,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               موسیقی‌ای که مال خود آبی است. صفحه را از جعبه بردار، روی گرامافون بگذار و گوش کن؛ حتی وقتی در سایت می‌گردی، می‌چرخد.
             </p>
           </header>
-          {records.length > 0 ? <Gramophone records={records} /> : <p className={styles.musicEmpty}>صفحه‌های آبی به‌زودی می‌رسند.</p>}
+          {records.length > 0 ? <Gramophone records={records} /> : <Empty line className={styles.musicEmpty}>صفحه‌های آبی به‌زودی می‌رسند.</Empty>}
         </div>
       </section>
       )}

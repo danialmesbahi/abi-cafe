@@ -7,6 +7,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Empty } from '@/ui/Empty'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
@@ -124,12 +125,12 @@ export function Browse({
       </div>
 
       {list.length === 0 ? (
-        <p className={styles.none}>
+        <Empty line>
           نواری با این مشخصات پیدا نشد.{' '}
           <button type="button" className={styles.reset} onClick={() => setFinding(START)}>
             همه نوارها را نشانم بده
           </button>
-        </p>
+        </Empty>
       ) : (
         <>
           <ol key={shelfKey} ref={shelf} className={styles.list} data-reveal-kids>

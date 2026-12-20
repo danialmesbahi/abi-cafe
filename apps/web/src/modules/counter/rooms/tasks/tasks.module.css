@@ -697,12 +697,6 @@
   color: var(--c-label);
 }
 .rankingHint,
-.rankingEmpty {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--c-text-3);
-  line-height: 1.75;
-}
 .rankList {
   display: grid;
   gap: 6px;
@@ -1132,20 +1126,6 @@
   box-shadow: inset 0 0 0 1px var(--c-hair);
 }
 
-.empty {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  padding-block: 22px;
-  padding-inline: 16px;
-  border-radius: 20px;
-  background: var(--c-item);
-  box-shadow: inset 0 0 0 1px var(--c-item-edge);
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.9;
-  color: var(--c-text-3);
-}
 .emptyReset {
   min-height: 44px;
   padding-inline: 16px;
@@ -1619,7 +1599,6 @@ button.stat { cursor: pointer; }
 }
 .column[data-column='overdue'] .columnHead { color: var(--red-lit); }
 .column[data-column='done'] .columnHead { color: var(--ok-lit); }
-.columnEmpty { margin: 0; padding: 14px 6px; color: var(--c-label); font-size: .82rem; text-align: center; }
 /* phones: the board slides sideways, one column at a time */
 @media (max-width: 900px) {
   .columns {

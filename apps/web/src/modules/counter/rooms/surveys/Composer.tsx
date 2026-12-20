@@ -15,7 +15,6 @@ import { useDialog } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
-import keys from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import kit from '../rooms.module.css'
 import { deleteSurveyAction, saveSurveyAction } from './actions'
@@ -233,12 +232,12 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
             <b>تغییرها ذخیره نشده‌اند.</b> اگر بیرون بروی، از دست می‌روند.
           </p>
           <div>
-            <button type="button" className={keys.cBtn} autoFocus onClick={() => setAsking(null)}>
+            <Button surface="staff" tile autoFocus onClick={() => setAsking(null)}>
               بمون
-            </button>
-            <button type="button" className={keys.cBtn} data-tone="red" data-solid="" onClick={onClose}>
+            </Button>
+            <Button surface="staff" tile variant="red" onClick={onClose}>
               بیرون برو، ذخیره نکن
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -390,12 +389,12 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                       <b>این پرسش {faNum(answeredOf(q))} جواب دارد.</b> با برداشتنش جواب‌هایش در نتیجه‌ها دیده نمی‌شوند.
                     </p>
                     <div>
-                      <button type="button" className={keys.cBtn} onClick={() => setAsking(null)}>
+                      <Button surface="staff" tile onClick={() => setAsking(null)}>
                         بمون
-                      </button>
-                      <button type="button" className={keys.cBtn} data-tone="red" data-solid="" onClick={() => remove(q.k)}>
+                      </Button>
+                      <Button surface="staff" tile variant="red" onClick={() => remove(q.k)}>
                         بردار
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -476,18 +475,18 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 <Toggle tone="paper" on={q.required} onChange={() => setQ(q.k, { required: !q.required })} label="جواب این پرسش لازم است" hint={q.required ? 'بدون جواب نمی‌شود رفت جلو.' : 'مهمان می‌تواند «رد شدن» را بزند.'} />
 
                 <div className={styles.step}>
-                  <button type="button" className={keys.cBtn} disabled={qIndex === 0} onClick={() => open(w.questions[qIndex - 1]!.k)}>
+                  <Button surface="staff" tile disabled={qIndex === 0} onClick={() => open(w.questions[qIndex - 1]!.k)}>
                     پرسش قبلی
-                  </button>
+                  </Button>
                   {qIndex < w.questions.length - 1 ? (
-                    <button type="button" className={keys.cBtn} onClick={() => open(w.questions[qIndex + 1]!.k)}>
+                    <Button surface="staff" tile onClick={() => open(w.questions[qIndex + 1]!.k)}>
                       پرسش بعدی
-                    </button>
+                    </Button>
                   ) : (
                     w.questions.length < 20 && (
-                      <button type="button" className={keys.cBtn} onClick={() => open('add')}>
+                      <Button surface="staff" tile onClick={() => open('add')}>
                         + پرسش تازه
-                      </button>
+                      </Button>
                     )
                   )}
                 </div>
@@ -595,11 +594,7 @@ function DeleteSurvey({ id, disabled, onDeleted, onError }: { id: number; disabl
   const [sure, setSure] = useState(false)
   const [busy, start] = useTransition()
   return (
-    <button
-      type="button"
-      className={keys.cBtn}
-      data-tone="red"
-      data-solid={sure || undefined}
+    <Button surface="staff" tile variant="red"
       disabled={disabled || busy}
       onClick={() => {
         if (!sure) return setSure(true)
@@ -611,7 +606,7 @@ function DeleteSurvey({ id, disabled, onDeleted, onError }: { id: number; disabl
       }}
     >
       {sure ? 'مطمئنی؟ پاک کن' : 'پاک کردن'}
-    </button>
+    </Button>
   )
 }
 

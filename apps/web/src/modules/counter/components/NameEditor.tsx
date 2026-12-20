@@ -6,6 +6,7 @@ import { Icon } from '@/ui/Icon'
 import { useToast } from '@/ui/Toast'
 import { Input } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { setNameAction } from '../actions'
 import styles from './counter.module.css'
 
@@ -51,10 +52,10 @@ export function NameEditor({ name }: { name: string }) {
           {!editing && <p className={styles.meValue}>{shown}</p>}
         </div>
         {!editing && (
-          <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={open} aria-label="ویرایش نام">
+          <Button surface="staff" tile className={styles.meRowBtn} onClick={open} aria-label="ویرایش نام">
             <Icon name="pen" size={16} />
             ویرایش
-          </button>
+          </Button>
         )}
       </div>
       {editing && (

@@ -9,11 +9,11 @@ import { onePosition, positionMessage } from './position'
 import { instant, moveDay, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Checkbox, Input, Textarea } from '@/ui/Field'
+import { Button } from '@/ui/Button'
 import { WeekdayPicker } from './WeekdayPicker'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { dateLabel, duration } from './timelineLogic'
-import counter from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
@@ -230,11 +230,11 @@ export function AttendanceForms({
                   <div className={s.reviewEndpoints}>
                     <div className={s.reviewEndpoint}>
                       <small>روز ورود</small>
-                      <button type="button" className={counter.cBtn} aria-label="انتخاب روز ورود" aria-haspopup="dialog"
+                      <Button surface="staff" tile aria-label="انتخاب روز ورود" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-start'}
                         aria-expanded={picker === 'start'} data-selected-date={startDay} onClick={openDatePicker(() => setPicker('start'))}>
                         <time id={reviewId + '-start'} dateTime={startDay}>{dateLabel(startDay)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
-                      </button>
+                      </Button>
                       <ClockField label="ساعت ورود" value={startTime} onChange={time => {
                         setStartTime(time)
                         if (!outdated) setError('')
@@ -244,16 +244,16 @@ export function AttendanceForms({
                       <small>روز خروج{missingDeparture && <> • <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time></>}</small>
                       {missingDeparture ?
                         <div className={s.reviewDayChoice} role="group" aria-label="روز خروج" aria-describedby={reviewId + '-end'}>
-                          {(['same', 'next'] as const).map(choice => <button key={choice} type="button" className={counter.cBtn}
+                          {(['same', 'next'] as const).map(choice => <Button surface="staff" tile key={choice}
                             aria-pressed={departureDay === choice} onClick={() => {
                               setDayChoice(choice)
                               if (!outdated) setError('')
-                            }}>{choice === 'same' ? 'همان روز' : 'روز بعد'}</button>)}
-                        </div> : <button type="button" className={counter.cBtn} aria-label="انتخاب روز خروج" aria-haspopup="dialog"
+                            }}>{choice === 'same' ? 'همان روز' : 'روز بعد'}</Button>)}
+                        </div> : <Button surface="staff" tile aria-label="انتخاب روز خروج" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-end'}
                         aria-expanded={picker === 'end'} data-selected-date={endDay} onClick={openDatePicker(() => setPicker('end'))}>
                         <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
-                      </button>}
+                      </Button>}
                       <ClockField label="ساعت خروج" value={endTime} onChange={time => {
                         setEndTime(time)
                         if (!outdated) setError('')
@@ -385,7 +385,7 @@ export function AttendanceForms({
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          <button className={counter.cBtn} data-solid data-tone="brass"
+          <Button surface="staff" tile variant="brass"
             disabled={outdated || (editor.kind === 'review' && decision === 'approve' && (!startTime || !endTime || !!timingIssue))}>
             {busy
               ? 'در حال ثبت…'
@@ -394,7 +394,7 @@ export function AttendanceForms({
                 : editor.kind === 'review'
                   ? 'ثبت تصمیم'
                   : 'ذخیره محدوده'}
-          </button>
+          </Button>
         </fieldset>
       </form>
     </ShiftSheet>

@@ -9,12 +9,13 @@ import { useToast } from '@/ui/Toast'
 import { Input, SearchField, Select } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { Button } from '@/ui/Button'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
 import { isMissing, parseThousands, roundTo, showThousands, type Prices } from './ledger'
 import styles from './ledger.module.css'
-import keys from '../../components/counter.module.css'
 
 type Extras = Record<string, number | null>
 type Filter = 'all' | 'missing' | 'fresh'
@@ -479,23 +480,23 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
             </div>
             <div className={styles.bulkRow}>
               <span className={styles.bulkLabel}>درصد</span>
-              <div className={styles.chips}>
+              <ChipRow wrap>
                 {PERCENTS.map((p) => (
-                  <button key={p} type="button" aria-pressed={size === p} onClick={() => resize(p)}>
+                  <Chip surface="staff" key={p} on={size === p} onClick={() => resize(p)}>
                     {faNum(p)}٪
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
             <div className={styles.bulkRow} role="radiogroup" aria-label="گرد کردن">
               <span className={styles.bulkLabel}>گرد به</span>
-              <div className={styles.chips}>
+              <ChipRow wrap>
                 {STEPS.map((st) => (
-                  <button key={st} type="button" role="radio" aria-checked={bulk.step === st} onClick={() => setBulk({ ...bulk, step: st })}>
+                  <Chip surface="staff" key={st} kind="radio" on={bulk.step === st} onClick={() => setBulk({ ...bulk, step: st })}>
                     {faNum(st / 1000)} هزار
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </div>
             <p className={styles.bulkSum} aria-live="polite">
               {preview.size ? (
@@ -509,12 +510,12 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               )}
             </p>
             <div className={styles.bulkKeys}>
-              <button type="button" className={keys.cBtn} onClick={closeBulk}>
+              <Button surface="staff" tile onClick={closeBulk}>
                 انصراف
-              </button>
-              <button type="button" className={keys.cBtn} data-tone="brass" data-solid="" disabled={!preview.size} onClick={applyBulk}>
+              </Button>
+              <Button surface="staff" tile variant="brass" disabled={!preview.size} onClick={applyBulk}>
                 {preview.size ? `ثبت ${faNum(preview.size)} قیمت تازه` : 'ثبت'}
-              </button>
+              </Button>
             </div>
           </div>
         )}

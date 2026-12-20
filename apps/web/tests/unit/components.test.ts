@@ -81,6 +81,10 @@ describe('component-first: one of everything, in src/ui', () => {
     expect(offenders((f) => /role=["']switch["']/.test(f.text), {})).toEqual([])
   })
 
+  it('keeps no hand-made key family in a CSS module (the night tile is <Button surface="staff" tile>)', () => {
+    expect(code.filter((f) => /\.cBtn\b/.test(f.text)).map((f) => f.rel)).toEqual([])
+  })
+
   it('styles .btn, .pill and the field classes only in their own component', () => {
     // global stylesheets (not CSS modules, whose class names are their own) may restyle them in a
     // context, never define them; a room restyles them with `:global(.btn)` under its own class

@@ -9,6 +9,7 @@ import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker } from '../Picture'
 import { deleteStoryAction, openStoryAction, saveStoryAction } from './actions'
@@ -430,26 +431,26 @@ function Editor({ sheet, desk, onClose, toast }: { sheet: Sheet | null; desk: De
           </Field>
           <Field surface="staff">
             <FieldLabel surface="staff">نویسنده</FieldLabel>
-            <div className={styles.chips}>
+            <ChipRow wrap>
               {desk.authors.map((a) => {
                 const on = authors.includes(a.id)
                 return (
-                  <button key={a.id} type="button" className={styles.chip} aria-pressed={on} onClick={() => (setAuthors(on ? authors.filter((x) => x !== a.id) : [...authors, a.id]), touch())}>
+                  <Chip surface="staff" key={a.id} on={on} onClick={() => (setAuthors(on ? authors.filter((x) => x !== a.id) : [...authors, a.id]), touch())}>
                     {a.name}
-                  </button>
+                  </Chip>
                 )
               })}
-            </div>
+            </ChipRow>
           </Field>
           <Field surface="staff">
             <FieldLabel surface="staff">قالب</FieldLabel>
-            <div className={styles.chips}>
+            <ChipRow wrap>
               {LAYOUTS.map((l) => (
-                <button key={l.v} type="button" className={styles.chip} aria-pressed={layout === l.v} onClick={() => (setLayout(l.v), touch())}>
+                <Chip surface="staff" key={l.v} on={layout === l.v} onClick={() => (setLayout(l.v), touch())}>
                   {l.label}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </ChipRow>
           </Field>
           {id !== null && sheet && (
             <Button external surface="staff" variant="ghost" href={`/journal/${sheet.slug}`} target="_blank" rel="noreferrer">

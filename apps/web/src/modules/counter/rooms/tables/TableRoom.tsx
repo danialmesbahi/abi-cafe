@@ -12,7 +12,6 @@ import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
-import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { CallDutySheet } from './CallDutySheet'
 import { blockTableAction, createTableAction, pauseTableAction, renameTableAction } from './actions'
@@ -169,10 +168,10 @@ export function TableRoom({ board }: { board: TablesBoard }) {
               <Empty surface="staff" line>{filter === 'blocked' ? 'هیچ کارتی مسدود نشده.' : tables.length ? 'میزی با این وضعیت نیست.' : 'هنوز میزی نیست.'}</Empty>
             )}
             {live.length > 0 && filter !== 'blocked' && (
-              <button type="button" className={`${keys.cBtn} ${styles.printAll}`} onClick={() => print(live.map((x) => x.id))}>
+              <Button surface="staff" tile className={styles.printAll} onClick={() => print(live.map((x) => x.id))}>
                 <Icon name="print" size={20} />
                 چاپ همه کارت‌ها ({faNum(live.length)})
-              </button>
+              </Button>
             )}
           </div>
 
@@ -320,14 +319,14 @@ function Dossier({
             </div>
 
             <div className={styles.keys}>
-              <button type="button" className={keys.cBtn} onClick={() => navigator.clipboard?.writeText(t.url).then(() => onSaid('نشانی کپی شد.'), () => onFail('کپی نشد؛ نشانی را از روی کارت بخوان.'))}>
+              <Button surface="staff" tile onClick={() => navigator.clipboard?.writeText(t.url).then(() => onSaid('نشانی کپی شد.'), () => onFail('کپی نشد؛ نشانی را از روی کارت بخوان.'))}>
                 <Icon name="copy" size={20} />
                 کپی نشانی
-              </button>
-              <button type="button" className={keys.cBtn} aria-expanded={renaming} onClick={() => (setRenaming((v) => !v), setName(t.name))}>
+              </Button>
+              <Button surface="staff" tile aria-expanded={renaming} onClick={() => (setRenaming((v) => !v), setName(t.name))}>
                 <Icon name="pen" size={20} />
                 تغییر نام
-              </button>
+              </Button>
             </div>
 
             {renaming && (
@@ -369,9 +368,9 @@ function Dossier({
               <small>برای کارتی که گم شده یا از آن کپی گرفته‌اند. برای خاموشی چندروزه، همان کلید بالا کافی است.</small>
             </span>
             {!blocking && (
-              <button type="button" className={keys.cBtn} data-tone="red" aria-expanded={false} onClick={() => setBlocking(true)}>
+              <Button surface="staff" tile variant="danger" aria-expanded={false} onClick={() => setBlocking(true)}>
                 مسدود کردن…
-              </button>
+              </Button>
             )}
           </div>
           {blocking && (
@@ -382,12 +381,12 @@ function Dossier({
               </FieldLabel>
               <Input id="tb-typed" surface="staff" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
               <div className={styles.confirmKeys}>
-                <button type="submit" className={`${keys.cBtn} ${styles.final}`} data-tone="red" data-solid disabled={busy || tidy(typed) !== t.name}>
+                <Button surface="staff" tile variant="red" type="submit" className={styles.final} disabled={busy || tidy(typed) !== t.name}>
                   برای همیشه مسدود کن
-                </button>
-                <button type="button" className={keys.cBtn} onClick={() => (setBlocking(false), setTyped(''))}>
+                </Button>
+                <Button surface="staff" tile onClick={() => (setBlocking(false), setTyped(''))}>
                   نه، بماند
-                </button>
+                </Button>
               </div>
             </form>
           )}

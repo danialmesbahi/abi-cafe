@@ -552,15 +552,6 @@
   padding-inline-start: 18px;
   color: var(--c-label);
 }
-.rankKeys {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rankKeys button[aria-pressed='true'] {
-  background: var(--c-raise);
-  color: var(--gold);
-}
 
 /* ─────────── «هدیه و اصلاح دستی»: the manager's ledger book */
 

@@ -8,7 +8,7 @@ import { Sheet, SheetActions } from '@/ui/Sheet'
 import { Input, Textarea } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
-import counter from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { eraseVoiceAction } from './actions'
 import type { BoothVoice } from './data'
 import { ago, day, fullDay, hour, nameOf, SOURCE_WORD, STATUS_WORD } from './words'
@@ -119,10 +119,10 @@ export function Back({
               <header className={styles.recordHead}>
                 <h4 id={`${tabId('about')}-head`}>شناسنامه نوار</h4>
                 {!editing && (
-                  <button type="button" className={counter.cBtn} onClick={edit}>
+                  <Button surface="staff" tile onClick={edit}>
                     <Icon name="pen" size={16} />
                     ویرایش
-                  </button>
+                  </Button>
                 )}
               </header>
 
@@ -166,12 +166,12 @@ export function Back({
                     <span className={styles.editState} aria-live="polite">
                       {edited ? 'تغییرها هنوز ثبت نشده‌اند.' : 'هنوز چیزی عوض نشده.'}
                     </span>
-                    <button type="button" className={counter.cBtn} onClick={() => setEditing(false)}>
+                    <Button surface="staff" tile onClick={() => setEditing(false)}>
                       بی‌خیال
-                    </button>
-                    <button type="submit" className={counter.cBtn} data-tone="cream" data-solid="" disabled={!edited}>
+                    </Button>
+                    <Button surface="staff" tile variant="cream" type="submit" disabled={!edited}>
                       ثبت
-                    </button>
+                    </Button>
                   </div>
                 </form>
               ) : (
@@ -256,20 +256,20 @@ export function Back({
 
             <div className={styles.recordKeys}>
               {v.status !== 'pending' && (
-                <button type="button" className={counter.cBtn} onClick={onRequeue}>
+                <Button surface="staff" tile onClick={onRequeue}>
                   <Icon name="undo" size={16} stroke={2.2} />
                   برگرداندن به صف
-                </button>
+                </Button>
               )}
-              <a className={counter.cBtn} href={v.url} download>
+              <Button surface="staff" tile href={v.url} external download>
                 <Icon name="download" size={16} stroke={2.2} />
                 دانلود فایل
-              </a>
+              </Button>
               {onWall && (
-                <a className={counter.cBtn} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
+                <Button surface="staff" tile href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
                   <Icon name="external" size={16} stroke={2.2} />
                   دیدن در سایت
-                </a>
+                </Button>
               )}
             </div>
             {canErase && <EraseButton v={v} onErased={onErased} onError={onError} />}
@@ -303,13 +303,13 @@ export function Back({
                 {dirty ? 'نوشته‌ها هنوز ذخیره نشده‌اند.' : 'همه نوشته‌ها ذخیره شده‌اند.'}
               </span>
               {dirty && (
-                <button type="button" className={counter.cBtn} onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
+                <Button surface="staff" tile onClick={() => (setCaption(v.caption), setNotes(v.notes))}>
                   بی‌خیال
-                </button>
+                </Button>
               )}
-              <button type="button" className={counter.cBtn} data-tone="cream" data-solid="" disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
+              <Button surface="staff" tile variant="cream" disabled={!dirty} onClick={() => onWords(v, caption, notes)}>
                 ذخیره
-              </button>
+              </Button>
             </div>
           </div>
         )}

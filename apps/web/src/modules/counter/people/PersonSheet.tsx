@@ -1,13 +1,12 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { KeyChip } from '../components/KeyArt'
-import cs from '../components/counter.module.css'
 import { personProfileAction } from './actions'
 import { PhotoZoom } from './PhotoZoom'
 import type { PersonPeek, PersonProfile } from './profile'
@@ -143,9 +142,9 @@ export function PersonHost() {
                 <p className={styles.note} role="alert">
                   {error}
                 </p>
-                <button type="button" className={cs.cBtn} onClick={() => void load(peek)}>
+                <Button surface="staff" tile onClick={() => void load(peek)}>
                   دوباره
-                </button>
+                </Button>
               </div>
             ) : !person ? (
               <div className={styles.box}>
@@ -192,16 +191,16 @@ export function PersonHost() {
                         ))}
                       </ul>
                     )}
-                    <Link href="/counter/keys" className={cs.cBtn} onClick={close}>
+                    <Button surface="staff" tile href="/counter/keys" onClick={close}>
                       تغییر دسترسی‌ها در «کارکنان»
-                    </Link>
+                    </Button>
                   </section>
                 )}
 
                 {person.isMe && (
-                  <Link href="/counter/me" className={cs.cBtn} onClick={close}>
+                  <Button surface="staff" tile href="/counter/me" onClick={close}>
                     رفتن به صفحه «من»
-                  </Link>
+                  </Button>
                 )}
               </>
             )}

@@ -8,7 +8,7 @@ import type { Entry } from '@/modules/shifts/attendance/contract'
 import type { AttendanceQueue as QueueState } from '@/modules/shifts/attendance/recordState'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
-import c from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { Dropdown } from '../menu/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
@@ -83,7 +83,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
       </div>
       {notice && <div className={s.queueNotice}>
         <p className={s.notice} role="status">{notice.message}</p>
-        {notice.href && <Link className={c.cBtn} href={notice.href}>دیدن رسید در کارکرد روز</Link>}
+        {notice.href && <Button surface="staff" tile href={notice.href}>دیدن رسید در کارکرد روز</Button>}
       </div>}
       <nav className={s.sections} aria-label="وضعیت نوبت حضور">
         <Link href={href({ state: 'review' })} scroll={false} aria-current={state === 'review' ? 'page' : undefined}>نیازمند بررسی</Link>
@@ -103,11 +103,11 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
           review={canReview ? review : undefined} />)}
       </div>
       {(page > 1 || queue.nextPage) && <nav className={s.actions} aria-label="صفحه‌های نوبت‌ها">
-        {page > 1 && <Link className={c.cBtn} href={href({ page: page - 1 })}>صفحه قبل</Link>}
+        {page > 1 && <Button surface="staff" tile href={href({ page: page - 1 })}>صفحه قبل</Button>}
         <span className={s.muted}>صفحه {toFaDigits(page)} از {toFaDigits(queue.lastPage)}</span>
-        {queue.nextPage && <Link className={c.cBtn} href={href({ page: queue.nextPage })}>
+        {queue.nextPage && <Button surface="staff" tile href={href({ page: queue.nextPage })}>
           صفحه بعد <Icon name="chevronLeft" size={18} stroke={2.2} />
-        </Link>}
+        </Button>}
       </nav>}
     </section>
 

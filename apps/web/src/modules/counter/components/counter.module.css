@@ -2180,7 +2180,7 @@
   font-size: 0.7rem;
   font-weight: 700;
 }
-.cBtn.meRowBtn {
+:global(.pill--tile).meRowBtn {
   flex: none;
   min-width: 104px;
   gap: 6px;
@@ -2410,84 +2410,6 @@ a.meDoor:hover .meDoorGo {
   background: var(--gold);
 }
 
-/* the counter's own key, in the side panel's language: a flat night tile with a hairline rim,
-   compact (44px) and quiet; a tone tints it, `data-solid` fills it for the one final step */
-.cBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 14px 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    transform var(--t-fast);
-}
-.cBtn:hover {
-  background: var(--c-raise-2);
-}
-.cBtn:active {
-  transform: scale(0.97);
-}
-.cBtn:disabled {
-  cursor: default;
-  opacity: 0.7;
-}
-.cBtn svg {
-  flex: none;
-}
-.cBtn[aria-expanded='true'] {
-  background: var(--c-tint);
-  color: var(--abi-200);
-}
-.cBtn[data-tone='red'] {
-  background: color-mix(in oklab, var(--red-lit) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-lit) 28%, transparent);
-  color: var(--red-lit);
-}
-.cBtn[data-tone='red']:hover {
-  background: color-mix(in oklab, var(--red-lit) 20%, transparent);
-}
-.cBtn[data-tone='red'][data-solid] {
-  background: var(--red);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: #fff;
-}
-.cBtn[data-tone='red'][data-solid]:hover {
-  background: color-mix(in oklab, var(--red) 88%, #fff);
-}
-.cBtn[data-tone='brass'][data-solid] {
-  background: var(--gold);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-  color: var(--abi-950);
-}
-.cBtn[data-tone='brass'][data-solid]:hover {
-  background: var(--gold);
-}
-/* cream: the one key that keeps a change, in the same 12px tile as the keys beside it (only the fill tells it apart) */
-.cBtn[data-tone='cream'][data-solid] {
-  background: var(--cream);
-  box-shadow: none;
-  color: var(--abi-900);
-}
-.cBtn[data-tone='cream'][data-solid]:hover {
-  background: var(--cream-soft);
-}
-.cBtn[data-tone='cream'][data-solid]:disabled {
-  opacity: 0.45;
-}
-
 /* «خروج؟»: a small night card, from the bottom on a phone, in the middle on a wide screen */
 .exitAsk {
   position: fixed;
@@ -2620,7 +2542,7 @@ a.meDoor:hover .meDoorGo {
     var(--ok-lit);
   box-shadow: none;
 }
-.cBtn.mePwGo {
+:global(.pill--tile).mePwGo {
   width: 100%;
   min-height: 46px;
 }
@@ -2793,7 +2715,7 @@ button.faceCam:focus-visible {
   font-weight: 600;
   line-height: 1.9;
 }
-.cBtn.faceAskGo {
+:global(.pill--tile).faceAskGo {
   width: 100%;
   min-height: 46px;
 }

@@ -9,8 +9,8 @@ import { moveDay, periodDays } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Checkbox, Input } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
 import { WeekdayPicker } from './WeekdayPicker'
-import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel } from './timelineLogic'
@@ -127,13 +127,13 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
       footer={<div className={f.stepActions}>
         {error && <p role="alert" className={f.error}>{error}</p>}
         <div className={f.footer}>
-          <button type="button" className={c.cBtn} data-solid data-tone="cream" disabled={!canSubmit} onClick={() => void submit()}>
+          <Button surface="staff" tile variant="cream" disabled={!canSubmit} onClick={() => void submit()}>
             {busy ? rows ? 'در حال ثبت…' : 'در حال بررسی…' : submitLabel}
-          </button>
-          <button type="button" className={c.cBtn} disabled={busy} onClick={() => {
+          </Button>
+          <Button surface="staff" tile disabled={busy} onClick={() => {
             if (!rows) close()
             else { focusSettings.current = true; setRows(null); setError('') }
-          }}>{rows ? 'تغییر الگو' : 'بازگشت به فرم عدم حضور'}</button>
+          }}>{rows ? 'تغییر الگو' : 'بازگشت به فرم عدم حضور'}</Button>
         </div>
       </div>}>
       <div className={f.stack} aria-busy={busy}>
@@ -158,10 +158,10 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
           </div>}
           {unit === 'week' && <WeekdayPicker legend="روزهای تکرار در هفته" value={days} onChange={(next) => { setDays(next); setError('') }} />}
           <div className={f.field}>آخرین روز تکرار
-            <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog"
+            <Button surface="staff" tile aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog"
               aria-describedby={untilLabel} data-selected-date={until} aria-expanded={picker} onClick={openDatePicker(() => setPicker(true))}>
               <time id={untilLabel} dateTime={until}>{dateLabel(until)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
-            </button>
+            </Button>
           </div>
           <p className={f.muted}>{ruleCheck.error ?? toFaDigits(ruleCheck.count ?? 0) + ' نوبت در این الگو • سقف ' + toFaDigits(REPEAT_LIMIT) + ' نوبت'}</p>
         </fieldset> : <section className={f.stack} aria-label="پیش‌نمایش نوبت‌ها">

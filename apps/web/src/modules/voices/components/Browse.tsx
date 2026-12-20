@@ -8,6 +8,7 @@ import { Button } from '@/ui/Button'
 import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { SECTION_NAMES, SORT_NAMES, anyHeard, inSection, matches, sectionsOf, type Section, type Sort } from '../tapes'
@@ -100,13 +101,13 @@ export function Browse({
         )}
       </SearchField>
 
-      <div className={styles.chips} role="group" aria-label="دسته‌ها">
+      <ChipRow label="دسته‌ها" wrap className={styles.chips}>
         {sections.map((s) => (
-          <button key={s} type="button" className={styles.chip} aria-pressed={finding.section === s} onClick={() => setFinding({ ...finding, section: s })}>
+          <Chip key={s} on={finding.section === s} onClick={() => setFinding({ ...finding, section: s })}>
             {SECTION_NAMES[s]}
-          </button>
+          </Chip>
         ))}
-      </div>
+      </ChipRow>
 
       <div className={styles.bar}>
         <p className={styles.found} aria-live="polite">

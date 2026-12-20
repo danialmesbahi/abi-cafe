@@ -13,6 +13,7 @@ import { Button } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
 import { Input } from '@/ui/Field'
 import { Toggle } from '@/ui/Toggle'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '../shifts/clockInput'
@@ -461,19 +462,18 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                 </div>
 
                 <div className={styles.pointsRow}>
-                  <div className={styles.presets} role="group" aria-label="امتیازهای آماده">
+                  <ChipRow label="امتیازهای آماده" wrap className={styles.presets}>
                     {POINT_PRESETS.map((preset) => (
-                      <button
+                      <Chip surface="staff"
                         key={preset}
-                        type="button"
-                        className={styles.presetBtn}
-                        aria-pressed={parsedPoints === preset}
+                       
+                        on={parsedPoints === preset}
                         onClick={() => setPointsRaw(toFaDigits(String(preset)))}
                       >
                         {faNum(preset)}
-                      </button>
+                      </Chip>
                     ))}
-                  </div>
+                  </ChipRow>
                   <div className={styles.stepper} data-invalid={pointsInvalid || undefined}>
                     <button
                       type="button"
@@ -587,20 +587,19 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
               {availableRoles.length > 0 && (
                 <div className={styles.targetGroup}>
                   <span className={styles.subLabel}>بر اساس نقش</span>
-                  <div className={styles.targetPills} role="group" aria-label="فیلتر گیرنده بر اساس نقش">
+                  <ChipRow label="فیلتر گیرنده بر اساس نقش" wrap>
                     {availableRoles.map((role) => (
-                      <button
+                      <Chip surface="staff"
                         key={role}
-                        type="button"
-                        className={styles.targetPill}
-                        aria-pressed={targetRoles.includes(role)}
+                       
+                        on={targetRoles.includes(role)}
                         onClick={() => toggleTargetRole(role)}
                       >
                         <span>{role}</span>
                         <span className={styles.pillCount}>{faNum(roleCounts.get(role) ?? 0)}</span>
-                      </button>
+                      </Chip>
                     ))}
-                  </div>
+                  </ChipRow>
                 </div>
               )}
 
@@ -616,25 +615,24 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   {scheduleDateOpen && <TaskDatePicker day={roster.day} today={today} earliest={today} onPick={pickScheduleDay} />}
                 </div>
                 {schedulePending && <p className={styles.quietHint} role="status">در حال خواندن برنامه…</p>}
-                <div className={styles.targetPills} role="group" aria-label="فیلتر گیرنده بر اساس شیفت">
+                <ChipRow label="فیلتر گیرنده بر اساس شیفت" wrap>
                   {[...shiftKeys, ...missingShifts, ...rangeKeys].map((shift) => {
                     const scheduled = scheduledPeople(roster, [shift])
                     const count = shiftEligible.filter(({ id }) => scheduled.has(id)).length
                     return (
-                      <button
+                      <Chip surface="staff"
                         key={shift}
-                        type="button"
-                        className={styles.targetPill}
-                        aria-pressed={targetShifts.includes(shift)}
+                       
+                        on={targetShifts.includes(shift)}
                         disabled={schedulePending || busy}
                         onClick={() => toggleTargetShift(shift)}
                       >
                         <span>{shiftLabel(shift)}</span>
                         <span className={styles.pillCount}>{faNum(count)}</span>
-                      </button>
+                      </Chip>
                     )
                   })}
-                </div>
+                </ChipRow>
                 {shiftKeys.length > 0 && <>
                   <div className={styles.rangeRow} role="group" aria-label="بازه ساعت دلخواه">
                     <label className={styles.field}>

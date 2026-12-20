@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom'
 import { HOME_SECTIONS, HOME_SECTION_LABELS, type HomeSection } from '@/modules/site/sections'
 import { faNum } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
-import keys from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import styles from './window.module.css'
 
 /** a pane of the room: the harbour on top, then the sections below it */
@@ -111,9 +111,9 @@ export function PageMap({
           نقشه صفحه
         </h2>
         <span className={styles.mapNote}>{changed.has('order') ? <b>ترتیب عوض شده</b> : 'از بالا به پایین'}</span>
-        <button type="button" className={`${keys.cBtn} ${styles.mapKey}`} aria-expanded={open} aria-controls="map-bands" onClick={() => onOpen(!open)}>
+        <Button surface="staff" tile className={styles.mapKey} aria-expanded={open} aria-controls="map-bands" onClick={() => onOpen(!open)}>
           {open ? 'بستن' : 'ترتیب بخش‌ها'}
-        </button>
+        </Button>
       </div>
 
       {/* phones, folded: the sections as pills that take you to them */}
@@ -158,9 +158,7 @@ export function PageMap({
       </ol>
 
       {!isDefault && (
-        <button
-          type="button"
-          className={`${keys.cBtn} ${styles.orderReset}`}
+        <Button surface="staff" tile className={styles.orderReset}
           onClick={() => {
             const before = order
             glide(() => onChange([...HOME_SECTIONS]))
@@ -168,7 +166,7 @@ export function PageMap({
           }}
         >
           برگرداندن به ترتیب اصلی
-        </button>
+        </Button>
       )}
     </section>
   )

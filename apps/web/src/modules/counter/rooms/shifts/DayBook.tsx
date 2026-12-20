@@ -5,7 +5,7 @@ import { coverageRoleKey, type CoverageBand } from '@/modules/shifts/coverage'
 import { overlaps, tehranMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Segment, Segmented } from '@/ui/Segmented'
-import counter from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { ShiftSheet } from './ShiftSheet'
 import { Dropdown } from '../menu/Dropdown'
 import { CalendarRow, type CalendarAdjustment } from './CalendarRow'
@@ -204,8 +204,8 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
       <header className={s.top}>
         <h2>{board.canManage ? 'تقویم تیم' : 'تقویم من'}</h2>
         {toolbar}
-        {canAdd && !coverageBand && <button type="button" className={counter.cBtn+' '+s.add} data-solid data-tone="cream"
-          disabled={!!pendingDay} onClick={() => canAdd(kind,day)}><span aria-hidden="true">＋</span>{board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}</button>}
+        {canAdd && !coverageBand && <Button surface="staff" tile variant="cream" className={s.add}
+          disabled={!!pendingDay} onClick={() => canAdd(kind,day)}><span aria-hidden="true">＋</span>{board.canManage ? 'افزودن شیفت' : 'اعلام عدم حضور من'}</Button>}
       </header>
       <div className={s.calendarContent}>
         <div role="status" className={s.dateStatus}>{pendingDay && <>در حال باز کردن برنامه {dateLabel(pendingDay)}…</>}</div>
@@ -214,16 +214,16 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
             {board.canManage && !coverageBand && <Dropdown label="نمایش برنامه" small look="key" prefix="همکار" all="همه همکاران"
               value={filter === null ? '' : String(filter)} options={board.people.map(p=>({k:String(p.id),label:p.name}))}
               onChange={v => setFilter(v ? Number(v) : null)} />}
-            <button type="button" className={counter.cBtn} onClick={() => showList('all')}>
+            <Button surface="staff" tile onClick={() => showList('all')}>
               {board.canManage ? 'فهرست بازه‌ها (' + toFaDigits(entries.length) + ')' : 'برنامه من'}
-            </button>
-            <button type="button" className={counter.cBtn} onClick={requests}>
+            </Button>
+            <Button surface="staff" tile onClick={requests}>
               درخواست‌های {board.canManage ? 'تیم' : 'من'}
-            </button>
+            </Button>
             {coverage}
-            {board.canManage && conflictCount > 0 && <button type="button" className={counter.cBtn} data-tone="cream" onClick={() => showList('conflicts')}>
+            {board.canManage && conflictCount > 0 && <Button surface="staff" tile onClick={() => showList('conflicts')}>
               تداخل‌های این روز ({toFaDigits(conflictCount)})
-            </button>}
+            </Button>}
             {destination}
           </div>
           {coverageBand && coverageRange && <section className={s.coverageReview}
@@ -234,9 +234,9 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
               {!people.length && <p>برای این نقش همکار ثبت نشده است.</p>}
             </div>
             <div className={s.coverageActions}>
-              {canAdd && people.length > 0 && <button type="button" className={counter.cBtn} data-solid data-tone="cream"
-                onClick={() => canAdd('shift', day, coverageRange.start, coverageRange.end)}>افزودن شیفت همین بازه</button>}
-              <button type="button" className={counter.cBtn} onClick={returnToCoverage}>بازگشت به پیشنهادها</button>
+              {canAdd && people.length > 0 && <Button surface="staff" tile variant="cream"
+                onClick={() => canAdd('shift', day, coverageRange.start, coverageRange.end)}>افزودن شیفت همین بازه</Button>}
+              <Button surface="staff" tile onClick={returnToCoverage}>بازگشت به پیشنهادها</Button>
             </div>
           </section>}
           {decisions.length > 0 && <ul className={s.decisions} aria-label="تصمیم درباره عدم حضور">
@@ -245,7 +245,7 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
                 <strong>{absence.rejection?.partial ? 'بخشی از عدم حضور رد شد' : 'درخواست عدم حضور رد شد'}</strong>
                 <span>{affected.map(absencePeriod).join('، ')}</span>
               </div>
-              <button type="button" className={counter.cBtn} onClick={() => open(absenceDraft(absence), 0)}>دیدن دلیل رد</button>
+              <Button surface="staff" tile onClick={() => open(absenceDraft(absence), 0)}>دیدن دلیل رد</Button>
             </li>)}
           </ul>}
           <div className={s.guide}>
@@ -340,11 +340,11 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
       <div className={s.jumpHours}>
         {Array.from({ length: 24 }, (_, hour) => {
           const minute = hour * 60
-          return <button key={hour} type="button" className={counter.cBtn}
+          return <Button surface="staff" tile key={hour}
             aria-label={'رفتن به ' + hourText(minute)} onClick={() => {
               showTime(minute, 45)
               setJumpOpen(false)
-            }}><bdi dir="ltr">{hourText(minute)}</bdi></button>
+            }}><bdi dir="ltr">{hourText(minute)}</bdi></Button>
         })}
       </div>
     </ShiftSheet>

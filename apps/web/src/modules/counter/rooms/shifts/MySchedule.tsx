@@ -4,11 +4,11 @@ import pp from '../../people/people.module.css'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { formatWeekday, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { shiftWorkspaceHref } from './calendarContext'
 import { MyPersonPicker } from './MyPersonPicker'
 import type { DayPiece, MyScheduleVM } from './myScheduleData'
 import { duration } from './timelineLogic'
-import c from '../../components/counter.module.css'
 import m from './attendanceMonth.module.css'
 import s from './mySchedule.module.css'
 
@@ -79,16 +79,16 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
       <section className={m.workbook} aria-labelledby="my-schedule-title">
         <div className={m.filters} role="group" aria-label={v.span === 'week' ? 'هفته برنامه' : 'ماه برنامه'}>
           <div className={m.monthStep}>
-            <Link href={href({ at: v.prev })} className={c.cBtn} scroll={false}
+            <Button surface="staff" tile href={href({ at: v.prev })} scroll={false}
               aria-label={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'} title={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'}>
               <Icon name="chevronRight" size={18} stroke={2.2} />
-            </Link>
+            </Button>
             <strong>{title}</strong>
-            <Link href={href({ at: v.next })} className={c.cBtn} scroll={false}
+            <Button surface="staff" tile href={href({ at: v.next })} scroll={false}
               aria-label={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'} title={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'}>
               <Icon name="chevronLeft" size={18} stroke={2.2} />
-            </Link>
-            {!holdsToday && <Link className={c.cBtn + ' ' + s.today} href={href({ at: today })} scroll={false}>امروز</Link>}
+            </Button>
+            {!holdsToday && <Button surface="staff" tile className={s.today} href={href({ at: today })} scroll={false}>امروز</Button>}
           </div>
           {own && <MyPersonPicker people={v.people} current={v.person.id} hrefFor={pickerHrefs} />}
         </div>

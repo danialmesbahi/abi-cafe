@@ -52,36 +52,6 @@
     overflow: visible;
   }
 }
-.chip {
-  flex: none;
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 0.9rem;
-  border: 1.5px solid rgb(var(--ink-rgb) / 0.15);
-  border-radius: 15px;
-  background: var(--bg-raised);
-  color: var(--fg);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast),
-    border-color var(--t-fast);
-  -webkit-tap-highlight-color: transparent;
-}
-.chip[aria-pressed='true'] {
-  background: var(--abi-900);
-  border-color: var(--ink-line);
-  color: var(--cream);
-}
-.chip:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 
 .found {
   margin-block: var(--s2) var(--s0);

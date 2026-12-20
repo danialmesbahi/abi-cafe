@@ -185,3 +185,83 @@
   opacity: 0.55;
   cursor: default;
 }
+
+/* ------------------------------------------------------- the night wall's tile (surface="staff" tile)
+   A 12px tile raised on the night: plain for most keys, a red tint for a risky one, and three solid
+   faces for the one key that keeps a change (cream), the brass «register» key, and red for what
+   cannot be undone. */
+.pill--tile {
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-raise);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--cream);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--t-fast),
+    transform var(--t-fast);
+}
+@media (hover: hover) {
+  .pill--tile:hover:not(:disabled) {
+    background: var(--c-raise-2);
+  }
+}
+.pill--tile:active {
+  transform: scale(0.97);
+}
+.pill--tile:disabled {
+  opacity: 0.7;
+}
+.pill--tile svg {
+  flex: none;
+}
+.pill--tile[aria-expanded='true'] {
+  background: var(--c-tint);
+  color: var(--abi-200);
+}
+.pill--tile.pill--danger {
+  border: 0;
+  background: color-mix(in oklab, var(--red-lit) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--red-lit) 28%, transparent);
+  color: var(--red-lit);
+}
+@media (hover: hover) {
+  .pill--tile.pill--danger:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--red-lit) 20%, transparent);
+  }
+}
+.pill--tile.pill--red {
+  background: var(--red);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  color: #fff;
+}
+@media (hover: hover) {
+  .pill--tile.pill--red:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--red) 88%, #fff);
+  }
+}
+.pill--tile.pill--brass,
+.pill--tile.pill--brass:hover {
+  background: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  color: var(--abi-950);
+}
+.pill--tile.pill--cream {
+  background: var(--cream);
+  box-shadow: none;
+  color: var(--abi-900);
+}
+@media (hover: hover) {
+  .pill--tile.pill--cream:hover:not(:disabled) {
+    background: var(--cream-soft);
+  }
+}
+.pill--tile.pill--cream:disabled {
+  opacity: 0.45;
+}
+

@@ -12,7 +12,7 @@ import { Input, Textarea } from '@/ui/Field'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Chip, ChipRow } from '@/ui/Chip'
-import keys from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import kit from '../rooms.module.css'
 import { saveWindowAction } from './actions'
 import type { Pick, Shelf, Window } from './data'
@@ -179,7 +179,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
 
   const away = (p: HomeSection, href: string, room: string, line: string) => (
     <section key={p} ref={pane(p)} data-part={p} className={`${styles.pane} ${styles.away}`} aria-label={sectionLabel(p)} style={{ viewTransitionName: `abi-pane-${p}` } as React.CSSProperties}>
-      {head(p, sectionLabel(p), line, <Link className={keys.cBtn} href={href}>{room}</Link>)}
+      {head(p, sectionLabel(p), line, <Button surface="staff" tile href={href}>{room}</Button>)}
     </section>
   )
 
@@ -191,9 +191,9 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           sectionLabel('today'),
           w.featuredItems.length ? 'چهار بشقابی که خودت چیدی؛ کارت‌های فصلی خودشان می‌آیند.' : 'خودکار: ویژه‌ها و پیشنهادهای باریستا. یک بشقاب را بزن تا خودت بچینی.',
           w.featuredItems.length > 0 && (
-            <button type="button" className={keys.cBtn} onClick={() => set('featuredItems', [])}>
+            <Button surface="staff" tile onClick={() => set('featuredItems', [])}>
               برگرداندن به خودکار
-            </button>
+            </Button>
           ),
         )}
         {field('تیتر بخش', 60, w.counterTitle, <Input surface="staff" value={w.counterTitle} maxLength={60} onChange={(e) => set('counterTitle', e.target.value)} />)}
@@ -265,9 +265,9 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           sectionLabel('journal'),
           w.featuredPosts.length ? 'نوشته‌هایی که خودت انتخاب کردی.' : 'خودکار: تازه‌ترین نوشته‌ها. یکی را بزن تا خودت بچینی.',
           w.featuredPosts.length > 0 && (
-            <button type="button" className={keys.cBtn} onClick={() => set('featuredPosts', [])}>
+            <Button surface="staff" tile onClick={() => set('featuredPosts', [])}>
               برگرداندن به خودکار
-            </button>
+            </Button>
           ),
         )}
         <ul className={styles.stories} aria-label="سه نوشته">
@@ -313,13 +313,13 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
 
   const saveKeys = (
     <>
-      <button type="button" className={keys.cBtn} data-tone="cream" data-solid="" disabled={!dirty || busy} onClick={save}>
+      <Button surface="staff" tile variant="cream" disabled={!dirty || busy} onClick={save}>
         {busy ? 'در حال چیدن…' : 'بچین'}
-      </button>
-      <a className={keys.cBtn} href="/" target="_blank" rel="noreferrer" aria-label="دیدن صفحه اول در زبانه‌ی تازه">
+      </Button>
+      <Button surface="staff" tile href="/" target="_blank" rel="noreferrer" aria-label="دیدن صفحه اول در زبانه‌ی تازه">
         دیدن صفحه اول
         <Icon name="external" size={16} stroke={2.2} />
-      </a>
+      </Button>
     </>
   )
   const waitLine = dirty ? `${faNum(changes.length)} تغییر هنوز روی سایت نرفته` : 'ویترین همان است که روی سایت است'

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import type { ReceiptPointer } from '@/modules/shifts/attendance/contract'
 import { overdue } from '@/modules/shifts/attendance/recordState'
 import { Icon } from '@/ui/Icon'
-import c from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
 import { at, dayLabel, local, type Clock, type ClockDay } from './attendanceView'
@@ -189,10 +189,10 @@ export function AttendanceClock({
   }}>
     <small id={hintId} role="status">{helper}</small>
     {error && <p className={s.punchError} id={errorId} role="alert">{error.message}</p>}
-    <button type="submit" className={`${c.cBtn} ${s.punchKey}`} data-solid data-tone="cream" disabled={busy}
+    <Button surface="staff" tile variant={kind === 'out' ? undefined : 'cream'} type="submit" className={s.punchKey} disabled={busy}
       data-kind={kind} aria-describedby={error ? hintId + ' ' + errorId : hintId}>
       {stage === 'location' ? 'در حال بررسی مکان…' : stage === 'saving' ? 'در حال ثبت ساعت…' : command}
-    </button>
+    </Button>
     {slowSave && <button type="button" className={s.clockLink} onClick={() => window.location.reload()}>
       بازخوانی و بررسی رسید
     </button>}
@@ -220,9 +220,9 @@ export function AttendanceClock({
         </div>
         {clock.readOnly ? <p>رسیدهای قبلی را همچنان می‌توانی ببینی.</p> : !clock.configured ? <>
           <p>{clock.canManage ? 'برای فعال شدن ثبت، محدوده محل کافه را مشخص کن.' : 'از مدیر بخواه محدوده کافه را تنظیم کند.'}</p>
-          {clock.canManage && <Link className={c.cBtn} data-solid data-tone="cream" href={locationHref}>
+          {clock.canManage && <Button surface="staff" tile variant="cream" href={locationHref}>
             تنظیم محدوده کافه
-          </Link>}
+          </Button>}
         </> : missingLocation === undefined ? <p role="status">در حال آماده‌سازی ثبت حضور…</p>
         : missingLocation ? <div className={s.locationBlock} role="status">
           <p>{positionMessage[missingLocation]}</p>

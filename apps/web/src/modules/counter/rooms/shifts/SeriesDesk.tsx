@@ -3,7 +3,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { SeriesChange, SeriesCommand, SeriesPreview, SeriesScope, SeriesUndo, Shift, Span } from '@/modules/shifts/contract'
 import { Checkbox } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
-import c from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { applySeriesChangeAction, previewSeriesChangeAction } from './actions'
 import { ClockField } from './ClockField'
 import { ShiftSheet } from './ShiftSheet'
@@ -129,16 +129,15 @@ export function SeriesDesk({ source, people, close, saved }: Props) {
     footer={<div className={f.stepActions}>
       {error && <p role="alert" className={f.error}>{error}</p>}
       <div className={f.footer}>
-        <button className={c.cBtn} type="submit" form={form} data-solid
-          data-tone={!checking && operation === 'stop' ? 'red' : 'cream'} disabled={!canSubmit}>
+        <Button surface="staff" tile variant={!checking && operation === 'stop' ? 'red' : 'cream'} type="submit" form={form} disabled={!canSubmit}>
           {busy ? checking ? 'در حال بررسی…' : 'در حال ثبت…' : submitText}
-        </button>
-        {preview && <button className={c.cBtn} type="button" disabled={busy} onClick={() => {
+        </Button>
+        {preview && <Button surface="staff" tile disabled={busy} onClick={() => {
           setPreview(null)
           setNeedsReview(false)
           setError('')
-        }}>بازگشت به تنظیم‌ها</button>}
-        <button className={c.cBtn} type="button" disabled={busy} onClick={close}>انصراف</button>
+        }}>بازگشت به تنظیم‌ها</Button>}
+        <Button surface="staff" tile disabled={busy} onClick={close}>انصراف</Button>
       </div>
     </div>}>
     <form id={form} className={f.stack} aria-busy={busy} onSubmit={e => { e.preventDefault(); void submit() }}>

@@ -9,7 +9,7 @@ import { moveDay, validMinute } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
 import { Textarea } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
-import c from '../../components/counter.module.css'
+import { Button } from '@/ui/Button'
 import { ClockField } from './ClockField'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan } from './timelineLogic'
@@ -98,12 +98,12 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
       footer={<div className={f.stepActions}>
         {error && <p className={f.error} role="alert">{error}</p>}
         <div className={f.footer}>
-          <button type="submit" form={form} className={c.cBtn} data-solid data-tone={operation === 'stop' && data ? 'red' : 'cream'}
-            disabled={!canSubmit}>{busy ? data ? 'در حال ثبت…' : 'در حال بررسی…' : buttonLabel}</button>
-          <button type="button" className={c.cBtn} disabled={busy} onClick={() => {
+          <Button surface="staff" tile variant={operation === 'stop' && data ? 'red' : 'cream'} type="submit" form={form}
+            disabled={!canSubmit}>{busy ? data ? 'در حال ثبت…' : 'در حال بررسی…' : buttonLabel}</Button>
+          <Button surface="staff" tile disabled={busy} onClick={() => {
             if (!data) close()
             else { focusSettings.current = true; setData(null); setError('') }
-          }}>{data ? 'بازگشت به تنظیم‌ها' : 'انصراف'}</button>
+          }}>{data ? 'بازگشت به تنظیم‌ها' : 'انصراف'}</Button>
         </div>
       </div>}>
       <form id={form} className={f.stack} aria-busy={busy} onSubmit={event => { event.preventDefault(); void submit() }}>
@@ -124,10 +124,10 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
               <ClockField label="ساعت پایان جدید" value={clocks.end} onChange={end => { setClocks(value => ({ ...value, end })); setError('') }} />
             </div>}
             <div className={f.field}>روز پایان بازه مبنا
-              <button type="button" className={c.cBtn} aria-label="انتخاب روز پایان جدید" aria-haspopup="dialog" aria-expanded={picker}
+              <Button surface="staff" tile aria-label="انتخاب روز پایان جدید" aria-haspopup="dialog" aria-expanded={picker}
                 aria-describedby={form + '-end'} data-selected-date={last} onClick={openDatePicker(() => setPicker(true))}>
                 <time id={form + '-end'} dateTime={last}>{dateLabel(last)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
-              </button>
+              </Button>
             </div>
             <p className={f.muted}>{timingIssue || (whole ? 'روز پایان هم کامل در بازه حساب می‌شود.'
               : 'برای بازه شبانه، روز پایان را بعد از روز آغاز انتخاب کن.')}</p>

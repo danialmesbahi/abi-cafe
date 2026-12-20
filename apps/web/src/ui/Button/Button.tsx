@@ -1,14 +1,14 @@
 import Link from 'next/link'
-import type { AllHTMLAttributes, CSSProperties, ReactNode, Ref } from 'react'
+import type { AllHTMLAttributes, ComponentProps, CSSProperties, ReactNode, Ref } from 'react'
 
 /** the site's keys */
 export type SiteVariant = 'navy' | 'blue' | 'clay' | 'cream' | 'ghost' | 'ghostLight'
-/** the staff space's pills */
-export type StaffVariant = 'navy' | 'cream' | 'ghost' | 'danger'
+/** the staff space's pills (and, with `tile`, its night tiles: plain, danger, red, brass, cream) */
+export type StaffVariant = 'navy' | 'cream' | 'ghost' | 'danger' | 'red' | 'brass'
 
 type Look =
   | { surface?: 'site'; variant?: SiteVariant; size?: 'small' | 'big'; round?: boolean }
-  | { surface: 'staff'; variant?: StaffVariant; size?: never; round?: never }
+  | { surface: 'staff'; variant?: StaffVariant; tile?: boolean; size?: never; round?: never }
 
 type Own = {
   /** a link that looks like a key: a Next link, or a plain <a> when `external` (or http, mailto, tel) */
@@ -19,6 +19,8 @@ type Own = {
   prefetch?: boolean
   scroll?: boolean
   replace?: boolean
+  /** a Next link's own hook before it moves (e.g. to keep a sheet's place) */
+  onNavigate?: ComponentProps<typeof Link>['onNavigate']
   className?: string
   style?: CSSProperties
   ref?: Ref<HTMLElement>
@@ -39,23 +41,25 @@ const SITE: Record<SiteVariant, string | null> = {
 /** The class list of a key, for the rare place that must put it on another element itself. */
 export function buttonClass(look: Look, className?: string) {
   const v = look.variant ?? 'navy'
+  const tile = look.surface === 'staff' && look.tile
   const parts =
     look.surface === 'staff'
-      ? ['pill', `pill--${v}`]
+      ? ['pill', tile && 'pill--tile', (!tile || look.variant) && `pill--${v}`]
       : ['btn', SITE[v as SiteVariant], look.size && `btn--${look.size}`, look.round && 'btn--round']
   return [...parts, className].filter(Boolean).join(' ')
 }
 
 /**
  * Every key on the site. One component for both surfaces: the site's key (lifts, sinks, leans;
- * styles in ./button.css) and the staff space's flat pill (`surface="staff"`). A context only
+ * styles in ./button.css) and the staff space's flat pill (`surface="staff"`; `tile` for the night
+ * wall's square tile: plain, or `danger`, `red`, `brass`, `cream`). A context only
  * places it or recolours it through its custom properties (--btn-bg, --btn-size...).
  * A key with only an icon is `round` and has an `aria-label`.
  */
 export function Button(props: ButtonProps) {
-  const { surface, variant, size, round, href, external, as, prefetch, scroll, replace, className, ref, children, ...rest } =
-    props as ButtonProps & { surface?: 'site' | 'staff'; size?: 'small' | 'big'; round?: boolean }
-  const cls = buttonClass({ surface, variant, size, round } as Look, className)
+  const { surface, variant, size, round, tile, href, external, as, prefetch, scroll, replace, onNavigate, className, ref, children, ...rest } =
+    props as ButtonProps & { surface?: 'site' | 'staff'; size?: 'small' | 'big'; round?: boolean; tile?: boolean }
+  const cls = buttonClass({ surface, variant, size, round, tile } as Look, className)
   if (href !== undefined) {
     if (external || /^(https?:|mailto:|tel:|blob:|data:)/.test(href)) {
       return (
@@ -71,6 +75,7 @@ export function Button(props: ButtonProps) {
         prefetch={prefetch}
         scroll={scroll}
         replace={replace}
+        onNavigate={onNavigate}
         ref={ref as Ref<HTMLAnchorElement>}
         {...(rest as object)}
       >

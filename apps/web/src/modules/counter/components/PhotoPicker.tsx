@@ -7,6 +7,7 @@ import { Icon } from '@/ui/Icon'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
+import { Button } from '@/ui/Button'
 import { removePhotoAction, setPhotoAction } from '../actions'
 import { PhotoZoom } from '../people/PhotoZoom'
 import styles from './counter.module.css'
@@ -117,9 +118,9 @@ export function PhotoPicker({ name, ink, photo, large }: { name: string; ink: st
       <Sheet open={asking} onClose={() => setAsking(false)} title="عکست برداشته شود؟" tone="night">
         <p className={styles.faceAsk}>جای عکس، حرف اول نامت روی پیشخوان می‌آید. هر وقت خواستی، با دوربین روی دایره دوباره عکس بگذار.</p>
         {/* one key: the sheet's own × (or Esc) keeps the photo */}
-        <button type="button" className={`${styles.cBtn} ${styles.faceAskGo}`} data-tone="red" data-solid="" tabIndex={0} onClick={remove}>
+        <Button surface="staff" tile variant="red" className={styles.faceAskGo} tabIndex={0} onClick={remove}>
           بله، بردار
-        </button>
+        </Button>
       </Sheet>
       <PhotoZoom open={zoom} onClose={() => setZoom(false)} src={big ?? url} placeholder={url} name={name} />
       {view}

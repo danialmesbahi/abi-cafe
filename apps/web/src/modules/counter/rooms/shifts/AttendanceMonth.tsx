@@ -9,8 +9,8 @@ import { moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import { Icon } from '@/ui/Icon'
 import { Empty } from '@/ui/Empty'
+import { Button } from '@/ui/Button'
 import { Dropdown } from '../menu/Dropdown'
-import c from '../../components/counter.module.css'
 import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { AttendanceDays, type DayFilter } from './AttendanceDays'
@@ -119,13 +119,13 @@ export function AttendanceMonth({
 
   const controls = <div className={s.filters} aria-label="بازه گزارش" role="group">
     <div className={s.monthStep}>
-      <Link href={href({ delta: -1 })} className={c.cBtn} aria-label="ماه قبل" title="ماه قبل">
+      <Button surface="staff" tile href={href({ delta: -1 })} aria-label="ماه قبل" title="ماه قبل">
         <Icon name="chevronRight" size={18} stroke={2.2} />
-      </Link>
+      </Button>
       <strong>{monthName}</strong>
       {month.end < today
-        ? <Link href={href({ delta: 1 })} className={c.cBtn} aria-label="ماه بعد" title="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Link>
-        : <button type="button" disabled className={c.cBtn} aria-label="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></button>}
+        ? <Button surface="staff" tile href={href({ delta: 1 })} aria-label="ماه بعد" title="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Button>
+        : <Button surface="staff" tile disabled aria-label="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Button>}
     </div>
     {clock.canManage && section === 'report' && <Dropdown label="همکار" look="key" prefix="همکار" small
       value={String(person.id)} options={people.map(member => ({ k: String(member.id), label: member.name }))}
@@ -140,17 +140,17 @@ export function AttendanceMonth({
 
     {notice && (noticeHref ? <div className={s.queueNotice + ' ' + s.receiptCue}>
       <p className={s.notice} role="status">{notice.message}</p>
-      <Link ref={noticeLink} className={c.cBtn} href={noticeHref} scroll={false} onNavigate={event => {
+      <Button surface="staff" tile ref={noticeLink} href={noticeHref} scroll={false} onNavigate={event => {
         setDayFilter('activity')
         const destination = new URL(noticeHref, window.location.href)
         if (destination.searchParams.get('receiptId') === String(receiptId) && destination.searchParams.get('receiptDay') === receiptDay)
           setReceiptFocus(value => value + 1)
         if (destination.href === window.location.href) event.preventDefault()
-      }}>دیدن رسید در کارکرد روز</Link>
+      }}>دیدن رسید در کارکرد روز</Button>
     </div> : <p className={s.notice} role="status">{notice.message}</p>)}
     {relocatedReceiptHref && !noticeHref && !editor && !refreshing && <div className={s.queueNotice + ' ' + s.receiptCue}>
       <p className={s.notice} role="status">در حال باز کردن روز رسید…</p>
-      <Link className={c.cBtn} href={relocatedReceiptHref} replace scroll={false}>باز کردن روز رسید</Link>
+      <Button surface="staff" tile href={relocatedReceiptHref} replace scroll={false}>باز کردن روز رسید</Button>
     </div>}
     {clock.readOnly && <p className={s.notice} role="status">کارکرد در حالت مشاهده است.</p>}
 
@@ -165,9 +165,9 @@ export function AttendanceMonth({
               </h2>
               <p className={s.muted}>از {shortDate(month.start)} تا {shortDate(month.through)}</p>
             </div>
-            <button type="button" className={c.cBtn} onClick={() => openDays('activity')}>
+            <Button surface="staff" tile onClick={() => openDays('activity')}>
               دیدن کارکرد روزها <Icon name="chevronLeft" size={18} stroke={2.2} />
-            </button>
+            </Button>
           </div>
 
           <dl className={s.totals}>
@@ -175,10 +175,10 @@ export function AttendanceMonth({
             <div><dt>ساعت کاری مورد انتظار{hasDuty && person.missingPlanDays > 0 && ' (روزهای تعیین‌شده)'}</dt>
               <dd className={s.dutyValue}>
                 <span>{hasDuty ? duration(person.targetMinutes) : 'تعیین نشده'}</span>
-                {manage && <button type="button" className={c.cBtn + ' ' + s.dutyAction}
+                {manage && <Button surface="staff" tile className={s.dutyAction}
                   onClick={() => setEditor({ kind: 'plan', id: person.id, name: person.name, plans })}>
                   تنظیم ساعت کاری
-                </button>}
+                </Button>}
               </dd>
             </div>
           </dl>
@@ -207,9 +207,9 @@ export function AttendanceMonth({
           <summary>{manage ? 'بازه گزارش و تنظیمات حضور' : 'تغییر روز پایان گزارش'}</summary>
           <div className={s.actions}>
             {cutoff}
-            {manage && <button type="button" className={c.cBtn} onClick={() => setEditor({ kind: 'fence', site: clock.site })}>
+            {manage && <Button surface="staff" tile onClick={() => setEditor({ kind: 'fence', site: clock.site })}>
               تنظیم محدوده کافه
-            </button>}
+            </Button>}
           </div>
         </details>
       </section>

@@ -13,6 +13,7 @@ import { Checkbox, Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
+import { Segment, Segmented } from '@/ui/Segmented'
 import kit from '../rooms.module.css'
 import { findCardAction, giveRankGiftAction, printDoneAction, renewCardAction, saveRulesAction, stampAction, undoStampAction, type FoundCard } from './actions'
 import type { PointsBoard, Stamp } from './data'
@@ -462,13 +463,13 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
         </section>
         <h3 className={styles.rulesHead}>کارهای لازم برای هر لیگ</h3>
         <FieldHint as="p" surface="staff">مهمان وقتی بالا می‌رود که هم صدف‌هایش برسد و هم کارهای روشنِ آن لیگ تمام شده باشد. عددها پیشنهادی‌اند. نظرسنجی هیچ‌وقت جزوشان نیست، چون بی‌نام است.</FieldHint>
-        <div className={styles.rankKeys} role="group" aria-label="لیگ">
+        <Segmented label="لیگ">
           {[1, 2, 3, 4].map((t) => (
-            <button key={t} type="button" className={styles.otherKey} aria-pressed={forRank === t} onClick={() => setForRank(t)}>
+            <Segment key={t} on={forRank === t} onClick={() => setForRank(t)}>
               {RANKS[t]!.name}
-            </button>
+            </Segment>
           ))}
-        </div>
+        </Segmented>
         {tasks[forRank]!.map((m) => (
           <fieldset key={m.kind} className={styles.mission}>
             <legend className="sr-only">{m.label}</legend>
@@ -491,13 +492,13 @@ function RulesSheet({ open, rules, missions, perks, onClose, onSaved }: { open: 
         ))}
         <h3 className={styles.rulesHead}>مزیت‌ها و هدیه هر لیگ</h3>
         <FieldHint as="p" surface="staff">هدیه رسیدن یک بار سر صندوق داده می‌شود، اولین باری که کارت به آن لیگ برسد؛ هدیه موج یعنی خوش‌آمد هر کارت تازه. مزیت‌ها تا وقتی کارت در آن لیگ است می‌مانند. صندوق هر دو را کنار اسم مهمان می‌بیند و مهمان در کارتش. خالی بماند، چیزی نشان داده نمی‌شود.</FieldHint>
-        <div className={styles.rankKeys} role="group" aria-label="لیگ مزیت‌ها">
+        <Segmented label="لیگ مزیت‌ها">
           {RANKS.map((r, t) => (
-            <button key={r.slug} type="button" className={styles.otherKey} aria-pressed={perkRank === t} onClick={() => setPerkRank(t)}>
+            <Segment key={r.slug} on={perkRank === t} onClick={() => setPerkRank(t)}>
               {r.name}
-            </button>
+            </Segment>
           ))}
-        </div>
+        </Segmented>
         <fieldset className={styles.mission}>
           <legend className="sr-only">مزیت‌های {RANKS[perkRank]!.name}</legend>
           <Field surface="staff">

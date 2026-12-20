@@ -9,8 +9,8 @@ import type { CreatedShift } from '@/modules/shifts/write'
 import { Icon } from '@/ui/Icon'
 import { Checkbox, Input } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Button } from '@/ui/Button'
 import { WeekdayPicker } from './WeekdayPicker'
-import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { previewSeriesAction, saveSeriesAction } from './actions'
 import { ShiftSheet } from './ShiftSheet'
@@ -180,14 +180,14 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
       footer={<div className={s.stepActions}>
         {error && <p role="alert" className={s.error}>{error}</p>}
         <div className={s.footer}>
-          <button className={c.cBtn} data-solid data-tone="cream" type="button"
+          <Button surface="staff" tile variant="cream"
             disabled={busy || (preview ? assignments.length === 0 : !!validation)} onClick={() => void checkOrSave()}>
             {busy ? preview ? 'در حال ثبت…' : 'در حال بررسی…' : preview ? previewAction : 'پیش‌نمایش تکرار'}
-          </button>
-          <button className={c.cBtn} type="button" disabled={busy} onClick={() => {
+          </Button>
+          <Button surface="staff" tile disabled={busy} onClick={() => {
             if (!preview) close()
             else { setPreview(null); setError('') }
-          }}>{preview ? 'تغییر الگو' : 'برگشت به فرم شیفت'}</button>
+          }}>{preview ? 'تغییر الگو' : 'برگشت به فرم شیفت'}</Button>
         </div>
       </div>}>
       <div className={s.stack}>
@@ -215,8 +215,8 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </div>}
             {unit === 'week' && <WeekdayPicker legend="روزهای تکرار در هفته" value={days} onChange={setDays} />}
             <div className={s.field}>آخرین روز شروع شیفت
-              <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog" aria-expanded={picker}
-                onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <Icon name="chevronDown" size={18} stroke={2.2} /></button>
+              <Button surface="staff" tile aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog" aria-expanded={picker}
+                onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <Icon name="chevronDown" size={18} stroke={2.2} /></Button>
             </div>
             {validation && <p className={s.muted}>{validation}</p>}
           </> : <>

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useActionState, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useToast } from '@/ui/Toast'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { changePasswordAction, type PasswordResult } from '../actions'
 import { JsFlag } from './JsFlag'
 import { NightField, PasswordInput } from './NightField'
@@ -102,10 +103,10 @@ export function PasswordForm({ first }: { first: boolean }) {
           </small>
         </div>
         {!first && (
-          <button type="button" className={`${styles.cBtn} ${styles.meRowBtn}`} onClick={toggle} aria-expanded={open} aria-controls={panel}>
+          <Button surface="staff" tile className={styles.meRowBtn} onClick={toggle} aria-expanded={open} aria-controls={panel}>
             {!open && <Icon name="pen" size={16} />}
             {open ? 'بی‌خیال' : 'عوض کردن'}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -153,10 +154,10 @@ export function PasswordForm({ first }: { first: boolean }) {
             <li data-ok={same || undefined}>هر دو بار یکی</li>
           </ul>
 
-          <button type="submit" className={`${styles.cBtn} ${styles.mePwGo}`} data-tone="brass" data-solid="" disabled={pending} aria-busy={pending || undefined}>
+          <Button surface="staff" tile variant="brass" type="submit" className={styles.mePwGo} disabled={pending} aria-busy={pending || undefined}>
             {pending && <span className={styles.siSpin} aria-hidden="true" />}
             {pending ? 'در حال ثبت' : first ? 'بساز و برو به خانه' : 'ثبت رمز تازه'}
-          </button>
+          </Button>
           {!first && <p className={styles.meNote}>با رمز تازه، گوشی‌ها و کامپیوترهای دیگری که با این حساب باز بودند بیرون می‌روند.</p>}
         </form>
       </div>

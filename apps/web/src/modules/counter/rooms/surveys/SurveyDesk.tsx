@@ -12,7 +12,6 @@ import { Input, SearchField } from '@/ui/Field'
 import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Segment, Segmented } from '@/ui/Segmented'
-import keys from '../../components/counter.module.css'
 import kit from '../rooms.module.css'
 import { setSurveyStatusAction } from './actions'
 import { Composer, TYPE } from './Composer'
@@ -137,9 +136,9 @@ export function SurveyDesk({ surveys: initial, qr, site }: { surveys: NoteSurvey
             ) : (
               <Empty surface="staff" line>{surveys.length ? 'نظرسنجی‌ای با این نشانه‌ها نیست.' : 'هنوز نظرسنجی‌ای نیست.'}</Empty>
             )}
-            <button type="button" className={`${keys.cBtn} ${styles.newKey}`} onClick={() => setWriting('new')}>
+            <Button surface="staff" tile className={styles.newKey} onClick={() => setWriting('new')}>
               <span aria-hidden="true">+</span> نظرسنجی تازه
-            </button>
+            </Button>
           </div>
         </aside>
 
@@ -232,21 +231,21 @@ function Dossier({ s, qr, site, onBack, onStatus, onWrite, onCopied }: { s: Note
           </div>
         </div>
         <div className={styles.keys}>
-          <button type="button" className={keys.cBtn} onClick={() => (navigator.clipboard?.writeText(url), onCopied())}>
+          <Button surface="staff" tile onClick={() => (navigator.clipboard?.writeText(url), onCopied())}>
             کپی نشانی
-          </button>
+          </Button>
           {qr && (
-            <a className={keys.cBtn} href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} download={`qr-${s.slug}.svg`}>
+            <Button surface="staff" tile href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`} download={`qr-${s.slug}.svg`}>
               QR برای چاپ
-            </a>
+            </Button>
           )}
-          <a className={keys.cBtn} href={`/surveys/${s.slug}`} target="_blank" rel="noreferrer">
+          <Button surface="staff" tile href={`/surveys/${s.slug}`} target="_blank" rel="noreferrer">
             دیدن مثل مهمان
-          </a>
+          </Button>
           {s.results.total > 0 && (
-            <a className={keys.cBtn} href={`/api/surveys/${s.id}/export.csv`}>
+            <Button surface="staff" tile href={`/api/surveys/${s.id}/export.csv`} external>
               خروجی اکسل
-            </a>
+            </Button>
           )}
         </div>
       </section>
@@ -359,9 +358,9 @@ function Result({ q, n }: { q: NoteSurvey['results']['questions'][number]; n: nu
             ))}
           </ul>
           {q.latest.length > 6 && (
-            <button type="button" className={`${keys.cBtn} ${styles.more}`} aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            <Button surface="staff" tile className={styles.more} aria-expanded={more} onClick={() => setMore((m) => !m)}>
               {more ? 'کمتر' : `${faNum(Math.min(50, q.latest.length) - 6)} جواب دیگر`}
-            </button>
+            </Button>
           )}
         </>
       )}

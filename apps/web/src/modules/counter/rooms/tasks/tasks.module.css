@@ -260,28 +260,7 @@
   gap: 6px;
   flex: 1 1 170px;
 }
-.presetBtn {
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 10px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--c-text-2);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.presetBtn[aria-pressed='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: none;
-}
+
 .stepper {
   display: inline-flex;
   align-items: center;
@@ -444,36 +423,7 @@
   display: grid;
   gap: 6px;
 }
-.targetPills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.targetPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--c-text-2);
-  font: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast),
-    box-shadow var(--t-fast);
-}
-.targetPill[aria-pressed='true'] {
-  background: color-mix(in oklab, var(--abi-300) 20%, transparent);
-  color: var(--cream);
-  box-shadow: inset 0 0 0 1.5px var(--abi-300);
-}
+
 .pillCount {
   min-inline-size: 22px;
   padding-inline: 6px;
@@ -485,10 +435,7 @@
   line-height: 20px;
   text-align: center;
 }
-.targetPill[aria-pressed='true'] .pillCount {
-  background: var(--abi-900);
-  color: var(--cream);
-}
+
 .quietHint {
   font-size: 0.76rem;
   font-weight: 600;
@@ -1430,8 +1377,6 @@
 @media (prefers-reduced-motion: reduce) {
   .kind,
   .modeBtn,
-  .presetBtn,
-  .targetPill,
   .person,
   .rankRow,
   .shiftBtn,

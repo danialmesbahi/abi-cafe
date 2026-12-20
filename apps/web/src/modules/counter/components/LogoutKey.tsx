@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { useDialog } from '@/ui/Sheet'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import { logoutAction } from '../actions'
 import styles from './counter.module.css'
 
@@ -47,9 +48,9 @@ export function LogoutKey() {
             <h2 id="exit-title">از این دستگاه خارج می‌شوی؟</h2>
             <p id="exit-text">فقط همین گوشی یا کامپیوتر از حسابت بیرون می‌آید. برای برگشتن، نام کاربری و رمزت را لازم داری.</p>
             <div className={styles.exitAskKeys}>
-              <button type="button" className={styles.cBtn} onClick={() => setOpen(false)} autoFocus>
+              <Button surface="staff" tile onClick={() => setOpen(false)} autoFocus>
                 بمون
-              </button>
+              </Button>
               <Leave />
             </div>
           </div>
@@ -63,10 +64,10 @@ export function LogoutKey() {
 function Leave() {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" className={styles.cBtn} data-tone="red" data-solid="" disabled={pending} aria-busy={pending || undefined}>
+    <Button surface="staff" tile variant="red" type="submit" disabled={pending} aria-busy={pending || undefined}>
       {pending ? <span className={styles.siSpin} aria-hidden="true" /> : <Icon name="logout" size={18} />}
       خروج
-    </button>
+    </Button>
   )
 }
 

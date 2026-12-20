@@ -129,8 +129,5 @@ export function PhotoPicker({ name, ink, photo, large }: { name: string; ink: st
 }
 
 const CAMERA = (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z" />
-    <circle cx="12" cy="13.2" r="3.4" />
-  </svg>
+  <Icon name="camera" size={17} />
 )

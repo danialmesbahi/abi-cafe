@@ -317,10 +317,7 @@ function TapeCard({ v, playing, progress, showStatus, showDay, onPlay, onOpen }:
         <button type="button" className={styles.tapeHit} onClick={onPlay} aria-pressed={playing} aria-label={`${playing ? 'توقف' : 'پخش'} ${nameOf(v)}`}>
           <span className={styles.tapeIcon} aria-hidden="true">
           {playing ? (
-            <svg viewBox="0 0 24 24" width="16" height="16">
-              <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-              <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-            </svg>
+            <Icon name="pause" size={16} />
           ) : (
             <Icon name="play" size={16} />
           )}
@@ -345,19 +342,12 @@ function TapeCard({ v, playing, progress, showStatus, showDay, onPlay, onOpen }:
           {(v.status === 'approved' || v.status === 'featured' || v.stats.plays > 0) && (
             <span className={styles.rowStats}>
               <span title="بار شنیده شد">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
-                  <rect x="3" y="14" width="4.5" height="6" rx="1.5" />
-                  <rect x="16.5" y="14" width="4.5" height="6" rx="1.5" />
-                </svg>
+                <Icon name="headphones" size={13} stroke={2.2} />
                 {faNum(v.stats.plays)}
                 <span className="sr-only"> بار شنیده شد</span>
               </span>
               <span title="بار دیده شد">
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
+                <Icon name="eye" size={13} stroke={2.2} />
                 {faNum(v.stats.seen)}
                 <span className="sr-only"> بار دیده شد</span>
               </span>

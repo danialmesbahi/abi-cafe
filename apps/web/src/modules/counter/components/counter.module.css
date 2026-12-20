@@ -639,7 +639,7 @@
   top: 32px;
   inset-inline-end: -16px;
 }
-.slimArrow {
+.slimIcon path:last-child {
   transform-box: fill-box;
   transform-origin: center;
   transition: transform var(--t-base) var(--ease-slide);
@@ -964,7 +964,7 @@
   .shell[data-slim] .meChip[aria-current='page'] .dot {
     box-shadow: 0 0 0 2px var(--abi-300);
   }
-  .shell[data-slim] .slimArrow {
+  .shell[data-slim] .slimIcon path:last-child {
     transform: scaleX(-1);
   }
 }

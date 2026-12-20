@@ -1,7 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import { addMonths, fromJalali, jalaliMonthLength, JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
-import { ShiftChevron } from './ShiftChevron'
+import { Icon } from '@/ui/Icon'
 import { dateLabel } from './timelineLogic'
 import s from './planner.module.css'
 
@@ -34,13 +34,13 @@ export function WeekDatePicker({
     <div className={s.picker}>
       <div className={s.monthNav}>
         <button type="button" aria-label="ماه قبل" onClick={() => move(-1)}>
-          <ShiftChevron direction="previous" />
+          <Icon name="chevronRight" size={18} stroke={2.2} />
         </button>
         <strong aria-live="polite">
           {JALALI_MONTHS[month.jm - 1]} {toFaDigits(month.jy)}
         </strong>
         <button type="button" aria-label="ماه بعد" onClick={() => move(1)}>
-          <ShiftChevron direction="next" />
+          <Icon name="chevronLeft" size={18} stroke={2.2} />
         </button>
       </div>
       <div className={s.monthGrid}>

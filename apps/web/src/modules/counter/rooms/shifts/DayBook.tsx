@@ -3,6 +3,7 @@ import { toFaDigits } from '@/lib/persian'
 import type { Absence, Shift, ShiftBoard } from '@/modules/shifts/contract'
 import { coverageRoleKey, type CoverageBand } from '@/modules/shifts/coverage'
 import { overlaps, tehranMinute } from '@/modules/shifts/time'
+import { Icon } from '@/ui/Icon'
 import counter from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { Dropdown } from '../menu/Dropdown'
@@ -11,7 +12,6 @@ import { CalendarBarActions, revealCalendarBar } from './CalendarBarActions'
 import { calendarDay, describeCalendarEntry, type CalendarEntry } from './calendarLayout'
 import type { RequestCalendarTarget } from './calendarContext'
 import { PersonalAgenda } from './PersonalAgenda'
-import { ShiftChevron } from './ShiftChevron'
 import { absenceDraft, absencePeriod, dateLabel, dayWindow, duration, hourText, offset, stamp, type Draft, spanLabel } from './timelineLogic'
 import s from './planner.module.css'
 import agenda from './personalAgenda.module.css'
@@ -297,13 +297,11 @@ export function DayBook({ board, day, today, pendingDay, filter, focus, setFilte
                         showList(board.canManage ? { personId: member.id } : 'all')
                       }}>
                       {label}
-                      <span className={s.memberAgendaCue}>{toFaDigits(memberEntries.length)} بازه <ShiftChevron direction="next" /></span>
+                      <span className={s.memberAgendaCue}>{toFaDigits(memberEntries.length)} بازه <Icon name="chevronLeft" size={18} stroke={2.2} /></span>
                     </button> : <div title={fullName}>{label}</div>}
                     {create && board.canManage && <button type="button" className={s.addForMember} onClick={() => create('shift',day,coverageRange?.start,coverageRange?.end,member.id)}
                       aria-label={'افزودن شیفت برای ' + member.name} title={'افزودن شیفت برای ' + member.name}>
-                      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                        <path d="M10 4v12M4 10h12" />
-                      </svg>
+                      <Icon name="plus" size={18.5} stroke={2.3} />
                     </button>}
                   </div>
                   <CalendarRow member={member.name} date={day}

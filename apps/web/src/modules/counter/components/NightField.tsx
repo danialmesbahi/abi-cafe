@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Field } from '@/ui/Field'
+import { Icon } from '@/ui/Icon'
 import { Eye } from './Eye'
 import styles from './counter.module.css'
 
@@ -42,11 +43,7 @@ export function NightField({
       </div>
       {line && (
         <p id={`${id}-msg`} className={styles.nightMsg} data-tone={error ? 'error' : 'info'}>
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-            <circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.18" />
-            <path d="M8 4.4v4.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="8" cy="11.4" r="1.05" fill="currentColor" />
-          </svg>
+          <Icon name="alert" size={15} stroke={2.7} />
           {line}
         </p>
       )}
@@ -76,30 +73,19 @@ export function PasswordInput({ described, invalid, ...props }: ComponentProps<'
 
 export function PersonIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-      <circle cx="12" cy="8.5" r="3.8" />
-      <path d="M4.8 19.5c1.3-3.4 4-5.2 7.2-5.2s5.9 1.8 7.2 5.2" />
-    </svg>
+    <Icon name="person" size={20} stroke={1.8} />
   )
 }
 
 export function LockIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="5" y="10.5" width="14" height="9.5" rx="2.6" />
-      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-      <circle cx="12" cy="15.2" r="1.2" fill="currentColor" stroke="none" />
-    </svg>
+    <Icon name="lock" size={20} stroke={1.8} />
   )
 }
 
 /** A new password's mark: the lock with a small spark. */
 export function NewLockIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3.5" y="10.5" width="13" height="9.5" rx="2.6" />
-      <path d="M6.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
-      <path d="M19.5 3.5v4M17.5 5.5h4" />
-    </svg>
+    <Icon name="lockPlus" size={20} stroke={1.8} />
   )
 }

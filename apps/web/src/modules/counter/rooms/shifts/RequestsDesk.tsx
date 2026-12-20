@@ -4,12 +4,12 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import type { Absence, Shift, Span } from '@/modules/shifts/contract'
 import type { AbsenceQueue } from '@/modules/shifts/requests'
 import { toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import c from '../../components/counter.module.css'
 import rooms from '../rooms.module.css'
 import { at } from './attendanceView'
 import { ShiftSheet } from './ShiftSheet'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
-import { ShiftChevron } from './ShiftChevron'
 import { readAbsenceRequestsAction } from './actions'
 import { requestCalendarTarget, type RequestCalendarTarget } from './calendarContext'
 import { absencePeriod, dateLabel, spanLabel } from './timelineLogic'
@@ -208,7 +208,7 @@ export function RequestsDesk({ close, team, readOnly, me, selection, onSelection
               {!item.rejection && <>
                 <button type="button" className={c.cBtn} disabled={opening} aria-describedby={destinationLabel}
                   onClick={() => openCalendar(item.personId, destination)}>
-                  دیدن در برنامه <ShiftChevron direction="next" />
+                  دیدن در برنامه <Icon name="chevronLeft" size={18} stroke={2.2} />
                 </button>
                 {destinationLabel && <span id={destinationLabel} className="sr-only">{dateLabel(destination.day)}</span>}
               </>}

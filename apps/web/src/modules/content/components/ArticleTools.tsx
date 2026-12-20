@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { track } from '@/modules/analytics/client'
+import { Icon } from '@/ui/Icon'
 import styles from './article.module.css'
 
 /** Records a "read" when the reader reaches the end of the article (not merely opens it). */
@@ -25,9 +26,7 @@ export function ReadSentinel({ slug }: { slug: string }) {
 }
 
 const BackIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={styles.backIcon}>
-    <path d="M9 5l7 7-7 7" />
-  </svg>
+  <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
 )
 
 async function shareOrCopy(url: string, title: string): Promise<'shared' | 'copied' | 'none'> {
@@ -141,9 +140,7 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
       <div className={styles.share}>
         {native && (
           <button type="button" className={styles.shareBtn} data-key onClick={() => void navigator.share({ title, url }).catch(() => {})}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6" />
-            </svg>
+            <Icon name="share" size={20} />
             هم‌رسانی
           </button>
         )}
@@ -157,21 +154,15 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
             })
           }
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-          </svg>
+          <Icon name="link" size={20} />
           <span aria-live="polite">{copied ? 'رونوشت شد' : 'رونوشت پیوند'}</span>
         </button>
         <a className={styles.shareBtn} data-key href={`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 4 3 11l6 2 2 6 3-4 5 4z" />
-          </svg>
+          <Icon name="send" size={20} />
           تلگرام
         </a>
         <a className={styles.shareBtn} data-key href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" />
-          </svg>
+          <Icon name="chat" size={20} />
           واتس‌اپ
         </a>
       </div>

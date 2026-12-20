@@ -8,7 +8,7 @@ import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Field, Input } from '@/ui/Field'
+import { Check, Field, Input } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '../constants'
 import { ALL_SPARKS, THEME_WORDS } from '../forms'
@@ -269,20 +269,14 @@ export function RecordFlow() {
               onClick={recording ? stop : () => void rec()}
               disabled={deskState === 'calling' || deskState === 'ejecting' || t.phase.k === 'processing'}
             >
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className={recording ? styles.hangIcon : undefined}>
-                <path d="M5.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3.5 5.5a2 2 0 0 1 2-2z" fill="currentColor" />
-              </svg>
+              <Icon name="phone" filled size={22} className={recording ? styles.hangIcon : undefined} />
               {recording ? 'گوشی را بگذار' : deskState === 'calling' ? 'بعد از بوق حرف بزن…' : ejecting || t.phase.k === 'processing' ? 'نوارت بیرون می‌آید…' : 'گوشی را بردار'}
             </Button>
             {/* the other way in, a second key right under the first: a voice already on the phone */}
             {deskState === 'idle' && t.phase.k !== 'processing' && (
               <Button as="label" variant="ghost" size="small" className={styles.fileKey}>
                 <input type="file" accept="audio/*" onChange={(e) => (void t.fromFile(e.target.files?.[0]).then(setFileError), (e.target.value = ''))} />
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                  <path d="M9 18.5V6l10-2.5v12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx="6.5" cy="18.5" r="2.5" fill="currentColor" />
-                  <circle cx="16.5" cy="15.5" r="2.5" fill="currentColor" />
-                </svg>
+                <Icon name="music" size={20} />
                 یا یک فایل صوتی بفرست
               </Button>
             )}
@@ -340,9 +334,7 @@ export function RecordFlow() {
                   aria-label={listen.playing ? 'مکث' : 'شنیدن نوارت'}
                 >
                   {listen.playing ? (
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-                    </svg>
+                    <Icon name="pause" size={20} />
                   ) : (
                     <Icon name="play" size={20} />
                   )}
@@ -468,10 +460,7 @@ export function RecordFlow() {
                       ) : (
                         <label className={styles.photoTile}>
                           <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={(e) => (void pickPhoto(e.target.files?.[0]), (e.target.value = ''))} />
-                          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
-                            <path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                            <circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                          </svg>
+                          <Icon name="camera" size={30} stroke={1.8} />
                           <span className={styles.photoTileText}>یک عکس روی نوارت بگذار</span>
                           <span className={styles.hint}>از خودت، از آن روز، از میز کنار پنجره؛ هر عکسی که با این صدا جور است.</span>
                         </label>
@@ -521,22 +510,16 @@ export function RecordFlow() {
                     </div>
                   </dl>
                   <div className={styles.consent}>
-                    <label className="check">
-                      <input type="checkbox" checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)} />
-                      <span>
+                    <Check checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)}>
                         می‌دانم این نوار برای کافه آبی فرستاده می‌شود و{' '}
                         <Link href="/privacy#voices" className="link-ink" target="_blank">
                           شرایط صداها
                         </Link>{' '}
                         را می‌پذیرم.
-                      </span>
-                    </label>
-                    <label className="check">
-                      <input type="checkbox" checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)} />
-                      <span>
+                      </Check>
+                    <Check checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)}>
                         دوست دارم بعد از شنیدن و تأیید کافه، نوارم در «صداهای آبی» پخش شود. <small>(بدون این، نوار فقط برای خود کافه می‌ماند.)</small>
-                      </span>
-                    </label>
+                      </Check>
                     <p className={styles.hint}>هیچ نواری خودکار منتشر نمی‌شود؛ همه را اول آدم‌های آبی گوش می‌دهند.</p>
                   </div>
                 </>

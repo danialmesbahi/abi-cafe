@@ -42,10 +42,7 @@ export function NameEditor({ name }: { name: string }) {
     <div className={styles.meItem}>
       <div className={styles.meRow}>
         <span className={styles.meRowMark} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="8" r="3.6" />
-            <path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" />
-          </svg>
+          <Icon name="person" size={20} stroke={1.9} />
         </span>
         <div className={styles.meRowText}>
           <h3 id="name-title">نام</h3>
@@ -84,9 +81,7 @@ export function NameEditor({ name }: { name: string }) {
               {busy ? (
                 <span className={styles.siSpin} aria-hidden="true" />
               ) : (
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                  <path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <Icon name="check" size={18} stroke={2.6} />
               )}
             </button>
           </div>

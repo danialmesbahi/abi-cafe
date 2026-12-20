@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import type { ReceiptPointer } from '@/modules/shifts/attendance/contract'
 import { overdue } from '@/modules/shifts/attendance/recordState'
+import { Icon } from '@/ui/Icon'
 import c from '../../components/counter.module.css'
 import { ShiftSheet } from './ShiftSheet'
 import { readClockAction, stampAttendanceAction } from './attendanceActions'
@@ -15,7 +16,6 @@ import { AttendanceEntry } from './AttendanceEntry'
 import { LocationPermission } from './LocationPermission'
 import { attendanceReceiptHref } from './attendanceRoute'
 import { carryCalendarContext, shiftWorkspaceHref } from './calendarContext'
-import { ShiftChevron } from './ShiftChevron'
 import s from './attendance.module.css'
 
 type PunchFeedback = { message: string; followUp?: { receipt: ReceiptPointer; label: string } }
@@ -32,7 +32,7 @@ function UpcomingShift({ part, today, personId }: { part: ClockDay['shifts'][num
     <span><b>{timeLabel(part.start)} تا {timeLabel(part.end)}</b>
       {day !== endDay && <small>{day === today ? 'پایان فردا، ' : 'پایان '}{dayLabel(endDay)}</small>}
     </span>
-    <ShiftChevron direction="next" />
+    <Icon name="chevronLeft" size={18} stroke={2.2} />
   </Link>
 }
 

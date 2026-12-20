@@ -259,16 +259,12 @@ export function Back({
                 </button>
               )}
               <a className={counter.cBtn} href={v.url} download>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                </svg>
+                <Icon name="download" size={16} stroke={2.2} />
                 دانلود فایل
               </a>
               {onWall && (
                 <a className={counter.cBtn} href={`/voices#v-${v.id}`} target="_blank" rel="noopener">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" />
-                  </svg>
+                  <Icon name="external" size={16} stroke={2.2} />
                   دیدن در سایت
                 </a>
               )}
@@ -342,9 +338,7 @@ function EraseButton({ v, onErased, onError }: { v: BoothVoice; onErased: () => 
         <p className={styles.eraseHint}>فایل صدا و عکسش پاک می‌شوند و برنمی‌گردند. برای برداشتن از سایت، «فقط ما» یا «رد» کافی است.</p>
       </div>
       <button type="button" className={styles.actDanger} onClick={() => setAsking(true)}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
-        </svg>
+        <Icon name="trash" size={16} stroke={2.2} />
         پاک کردن
       </button>
       <Sheet open={asking} onClose={() => setAsking(false)} title="این صدا برای همیشه پاک شود؟" tone="night">

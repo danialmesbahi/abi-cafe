@@ -7,6 +7,7 @@ import p from '@/modules/menu/components/popups.module.css'
 import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { Icon, type IconName } from '@/ui/Icon'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -37,45 +38,8 @@ const bellIcon = (
   </svg>
 )
 
-const stroke = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.9,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-} as const
 /** one drawing per reason, in the bell's line */
-const REASON_ICON: Record<CallReason, React.ReactNode> = {
-  order: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M7 3.5h8l3 3V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z" />
-      <path d="M10 9h5M10 12.5h5M10 16h3" />
-    </svg>
-  ),
-  bill: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z" />
-      <path d="M9 8.5h6M9 12h6M9 15.5h3" />
-    </svg>
-  ),
-  water: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M6.5 4h11l-1.6 15.2a1.5 1.5 0 0 1-1.5 1.3H9.6a1.5 1.5 0 0 1-1.5-1.3z" />
-      <path d="M7.4 10c1.6-.9 3.1-.9 4.6 0s3 .9 4.6 0" />
-    </svg>
-  ),
-  other: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V4.8a1.5 1.5 0 0 1 3 0V12M14 11.5V6.3a1.5 1.5 0 0 1 3 0V14c0 3.6-2.4 6.5-5.6 6.5-2.3 0-3.6-1-4.9-3l-2-3.2a1.4 1.4 0 0 1 2.3-1.6L8 14" />
-    </svg>
-  ),
-  urgent: (
-    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...stroke}>
-      <path d="M12 3.5 21 19.5H3z" />
-      <path d="M12 9.5v4.5M12 16.8v.2" />
-    </svg>
-  ),
-}
+const REASON_ICON: Record<CallReason, IconName> = { order: 'note', bill: 'receipt', water: 'glass', other: 'hand', urgent: 'warning' }
 
 function Line({ call, left, onEnd, onRetry }: { call: GuestCall; left: number; onEnd: () => void; onRetry: () => void }) {
   const r = CALL_REASON[call.reason]
@@ -403,7 +367,7 @@ export function TableBell() {
                   disabled={left > 0}
                   onClick={() => void call(r.key)}
                 >
-                  {REASON_ICON[r.key]}
+                  <Icon name={REASON_ICON[r.key]} size={26} stroke={1.9} />
                   <span>
                     {r.label}
                     {left > 0 && <span className="num"> ({toFaDigits(left)})</span>}

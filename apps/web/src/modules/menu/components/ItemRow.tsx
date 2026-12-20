@@ -159,9 +159,7 @@ export const ItemRow = memo(function ItemRow({
               </button>
               <span className={`num ${styles.qty}`}>{toFaDigits(line.qty)}</span>
               <button type="button" aria-label={line.qty > 1 ? `یکی کمتر ${item.title}` : `برداشتن ${item.title} از سینی`} onClick={() => setQty(line.key, line.qty - 1)}>
-                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                  <path d="M5 12h14" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-                </svg>
+                <Icon name="minus" size={16} stroke={2.6} />
               </button>
             </span>
           ) : (

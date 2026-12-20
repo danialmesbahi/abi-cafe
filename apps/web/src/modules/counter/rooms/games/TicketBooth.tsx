@@ -373,12 +373,7 @@ function TicketGlyph() {
 }
 function QrGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="4" width="6" height="6" rx="1" />
-      <rect x="14" y="4" width="6" height="6" rx="1" />
-      <rect x="4" y="14" width="6" height="6" rx="1" />
-      <path d="M14 14h2v2M20 14v.01M18 18h2v2M14 20h2" />
-    </svg>
+    <Icon name="qr" size={20} />
   )
 }
 function PrintGlyph() {
@@ -388,8 +383,6 @@ function PrintGlyph() {
 }
 function SwapGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 9a7 7 0 0 1 12.5-3.5L19 7M19 3v4h-4M19 15a7 7 0 0 1-12.5 3.5L5 17M5 21v-4h4" />
-    </svg>
+    <Icon name="refresh" size={20} />
   )
 }

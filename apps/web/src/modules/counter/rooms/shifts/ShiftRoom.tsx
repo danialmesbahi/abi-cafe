@@ -22,7 +22,6 @@ import { ClockField } from './ClockField'
 import { DayBook } from './DayBook'
 import { useShiftDateNavigation } from './ShiftDateNavigation'
 import { shiftWorkspaceHref, type RequestCalendarTarget } from './calendarContext'
-import { ShiftChevron } from './ShiftChevron'
 import { absenceDraft, copyDraft, dateLabel, dayWindow, duration, offset, removeDraftPart, replacePart, shiftDraft, splitSegment, spanDuration,
   spanLabel, stamp, type Draft, type Kind } from './timelineLogic'
 import plan from './planner.module.css'
@@ -32,6 +31,7 @@ import { SeriesDesk } from './SeriesDesk'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { Field, Input } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
+import { Icon } from '@/ui/Icon'
 import { AbsenceEditor } from './AbsenceEditor'
 import { AbsenceSeriesDesk } from './AbsenceSeriesDesk'
 import { RequestsDesk, type RequestReturnPoint, type RequestSelection } from './RequestsDesk'
@@ -530,10 +530,10 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
   const next = moveDay(day, 1)
   const previousDay = <Link className={counter.cBtn} href={href(previous)} scroll={false}
     onNavigate={event => { event.preventDefault(); goToDay(previous) }}
-    aria-label="روز قبل" title="روز قبل"><ShiftChevron direction="previous" /></Link>
+    aria-label="روز قبل" title="روز قبل"><Icon name="chevronRight" size={18} stroke={2.2} /></Link>
   const nextDay = <Link className={counter.cBtn} href={href(next)} scroll={false}
     onNavigate={event => { event.preventDefault(); goToDay(next) }}
-    aria-label="روز بعد" title="روز بعد"><ShiftChevron direction="next" /></Link>
+    aria-label="روز بعد" title="روز بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Link>
   const todayLink = <Link className={counter.cBtn + ' ' + plan.todayLink} href={href(today)} scroll={false}
     onNavigate={event => { event.preventDefault(); goToDay(today) }}
     aria-current={day === today ? 'date' : undefined}>امروز</Link>
@@ -543,7 +543,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
         {previousDay}
         <button ref={dateButton} className={counter.cBtn} aria-label="انتخاب تاریخ" aria-description={dayName}
           aria-haspopup="dialog" aria-expanded={calendar} data-selected-date={day}
-          onClick={openDatePicker(() => setCalendar(true))}><span>{dayName}</span><ShiftChevron direction="down" /></button>
+          onClick={openDatePicker(() => setCalendar(true))}><span>{dayName}</span><Icon name="chevronDown" size={18} stroke={2.2} /></button>
         {nextDay}
       </div>
     </nav>
@@ -641,7 +641,7 @@ export function ShiftRoom({ initialEdit, board, day: anchor, today, initialFilte
             <button className={counter.cBtn} type="button" aria-label="انتخاب روز آغاز"
               data-selected-date={currentPart.start.slice(0,10)} aria-haspopup="dialog" aria-expanded={changeDay === 'start'}
               onClick={openDatePicker(() => setChangeDay('start'))}>
-              روز شیفت • {dateLabel(currentPart.start.slice(0,10))} <ShiftChevron direction="down" />
+              روز شیفت • {dateLabel(currentPart.start.slice(0,10))} <Icon name="chevronDown" size={18} stroke={2.2} />
             </button>
             <div className={styles.dates}>
               {(['start', 'end'] as const).map(key => {

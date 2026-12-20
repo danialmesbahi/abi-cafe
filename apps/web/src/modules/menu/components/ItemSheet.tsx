@@ -7,6 +7,7 @@ import { formatPrice, toFaDigits } from '@/lib/persian'
 import { Emblem } from '@/ui/Emblem'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
@@ -716,8 +717,4 @@ const TrayIcon = () => (
     <path d="M9 14c0-5 3-8 7-8s7 3 7 8" fill="none" stroke="currentColor" strokeWidth="2.2" />
   </svg>
 )
-const ArrowIcon = ({ back }: { back?: boolean }) => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d={back ? 'M6 3.5 10.5 8 6 12.5' : 'M10 3.5 5.5 8l4.5 4.5'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
+const ArrowIcon = ({ back }: { back?: boolean }) => <Icon name={back ? 'chevronRight' : 'chevronLeft'} stroke={3} />

@@ -7,6 +7,7 @@ import { jalaliDayMonth, JALALI_MONTHS } from '@/lib/jalali'
 import { toFaDigits } from '@/lib/persian'
 import { moveDay } from '@/modules/shifts/time'
 import type { Entry } from '@/modules/shifts/attendance/contract'
+import { Icon } from '@/ui/Icon'
 import { Dropdown } from '../menu/Dropdown'
 import c from '../../components/counter.module.css'
 import { PersonButton } from '../../people/PersonSheet'
@@ -15,7 +16,6 @@ import { AttendanceDays, type DayFilter } from './AttendanceDays'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
 import { attendanceMonthHref, attendanceReceiptHref, type AttendanceLinkOptions, type AttendanceSection, type AttendanceWindow } from './attendanceRoute'
-import { ShiftChevron } from './ShiftChevron'
 import { elapsed, monthBalance, type BalanceSummary, type Clock, type Person, type Plans } from './attendanceView'
 import { duration } from './timelineLogic'
 import s from './attendanceMonth.module.css'
@@ -119,12 +119,12 @@ export function AttendanceMonth({
   const controls = <div className={s.filters} aria-label="بازه گزارش" role="group">
     <div className={s.monthStep}>
       <Link href={href({ delta: -1 })} className={c.cBtn} aria-label="ماه قبل" title="ماه قبل">
-        <ShiftChevron direction="previous" />
+        <Icon name="chevronRight" size={18} stroke={2.2} />
       </Link>
       <strong>{monthName}</strong>
       {month.end < today
-        ? <Link href={href({ delta: 1 })} className={c.cBtn} aria-label="ماه بعد" title="ماه بعد"><ShiftChevron direction="next" /></Link>
-        : <button type="button" disabled className={c.cBtn} aria-label="ماه بعد"><ShiftChevron direction="next" /></button>}
+        ? <Link href={href({ delta: 1 })} className={c.cBtn} aria-label="ماه بعد" title="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></Link>
+        : <button type="button" disabled className={c.cBtn} aria-label="ماه بعد"><Icon name="chevronLeft" size={18} stroke={2.2} /></button>}
     </div>
     {clock.canManage && section === 'report' && <Dropdown label="همکار" look="key" prefix="همکار" small
       value={String(person.id)} options={people.map(member => ({ k: String(member.id), label: member.name }))}
@@ -165,7 +165,7 @@ export function AttendanceMonth({
               <p className={s.muted}>از {shortDate(month.start)} تا {shortDate(month.through)}</p>
             </div>
             <button type="button" className={c.cBtn} onClick={() => openDays('activity')}>
-              دیدن کارکرد روزها <ShiftChevron direction="next" />
+              دیدن کارکرد روزها <Icon name="chevronLeft" size={18} stroke={2.2} />
             </button>
           </div>
 
@@ -191,15 +191,15 @@ export function AttendanceMonth({
             {elapsed(person.workedWithoutTargetMs)} از کار تأییدشده مربوط به روزهایی با موظفی نامشخص است.
           </p>}
           {person.activeCount > 0 && <Link className={s.exceptionLink} href={href({ tab: 'queue', scope: 'report', state: 'active' })}>
-            {toFaDigits(person.activeCount)} نوبت در حال کار <ShiftChevron direction="next" />
+            {toFaDigits(person.activeCount)} نوبت در حال کار <Icon name="chevronLeft" size={18} stroke={2.2} />
           </Link>}
           {followUp && <Link className={s.exceptionLink} href={href({ tab: 'queue', scope: 'report' })}>
             <span className={s.followUpLabel}><strong>{manage ? 'بررسی نوبت‌های این بازه' : 'دیدن نوبت‌های این بازه'}</strong><small>{followUp}</small></span>
-            <ShiftChevron direction="next" />
+            <Icon name="chevronLeft" size={18} stroke={2.2} />
           </Link>}
           {person.deviations.withoutReceipt > 0 && <button type="button" className={s.exceptionLink}
             onClick={() => openDays('withoutReceipt')}>
-            {toFaDigits(person.deviations.withoutReceipt)} بازه بدون رسید هم‌زمان <ShiftChevron direction="next" />
+            {toFaDigits(person.deviations.withoutReceipt)} بازه بدون رسید هم‌زمان <Icon name="chevronLeft" size={18} stroke={2.2} />
           </button>}
         </div>
         <details className={s.disclosure}>
@@ -229,16 +229,16 @@ export function AttendanceMonth({
             <div className={s.deviations}>
               {deviations.map(({ filter, label, time }) => <button key={filter} type="button"
                 aria-label={'دیدن روزهای ' + label} onClick={() => openDays(filter)}>
-                <span>{label}</span><b>{time ?? 'بدون مقایسه'}</b><ShiftChevron direction="next" />
+                <span>{label}</span><b>{time ?? 'بدون مقایسه'}</b><Icon name="chevronLeft" size={18} stroke={2.2} />
               </button>)}
             </div>
             {person.deviations.ambiguousSegments > 0 && <button type="button" className={s.exceptionLink}
               onClick={() => openDays('ambiguous')}>
-              {toFaDigits(person.deviations.ambiguousSegments)} بازه نیازمند تطبیق ساعت شیفت <ShiftChevron direction="next" />
+              {toFaDigits(person.deviations.ambiguousSegments)} بازه نیازمند تطبیق ساعت شیفت <Icon name="chevronLeft" size={18} stroke={2.2} />
             </button>}
             {person.deviations.withoutRecord > 0 && <button type="button" className={s.exceptionLink}
               onClick={() => openDays('unconfirmed')}>
-              {toFaDigits(person.deviations.withoutRecord)} بازه شیفت بدون حضور تأییدشده <ShiftChevron direction="next" />
+              {toFaDigits(person.deviations.withoutRecord)} بازه شیفت بدون حضور تأییدشده <Icon name="chevronLeft" size={18} stroke={2.2} />
             </button>}
           </div>
         </details>
@@ -282,7 +282,7 @@ export function AttendanceMonth({
                   {elapsed(member.workedWithoutTargetMs)} کار با موظفی نامشخص
                 </span>}
               </span>
-              <ShiftChevron direction="next" />
+              <Icon name="chevronLeft" size={18} stroke={2.2} />
             </Link>
           })}
         </div>

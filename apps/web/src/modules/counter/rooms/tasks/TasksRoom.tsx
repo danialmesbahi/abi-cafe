@@ -32,17 +32,11 @@ import {
 import styles from './tasks.module.css'
 
 const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.6-3.6" />
-  </svg>
+  <Icon name="search" size={18} />
 )
 
 const ShiftIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="8" />
-    <path d="M12 8v4l2.8 1.8" />
-  </svg>
+  <Icon name="clock" size={18} />
 )
 
 /** A card's ••• menu opens downward, or upward when the room below it (in the window) is too short, e.g. the last card. */
@@ -528,11 +522,11 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           {hasBoardFilters && <button type="button" className={styles.resetFilters} onClick={clearBoardFilters}>پاک کردن فیلترها</button>}
           <div className={styles.layoutSwitch} role="group" aria-label="نمای کارها">
             <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" /></svg>
+              <Icon name="lines" size={18} />
               فهرست
             </button>
             <button type="button" aria-pressed={layout === 'columns'} onClick={() => setLayout('columns')}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h4.5v14H4zM9.75 5h4.5v9h-4.5zM15.5 5H20v11h-4.5z" /></svg>
+              <Icon name="columns" size={18} />
               ستونی
             </button>
           </div>

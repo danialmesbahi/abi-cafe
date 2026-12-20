@@ -410,10 +410,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
               </small>
             </button>
             <button type="button" className={styles.tool} onClick={() => setHistory(true)} aria-label={`دفتر قیمت‌ها، ${faNum(log.length)} تغییر`} title="دفتر قیمت‌ها">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="8.5" />
-                <path d="M12 7.5V12l3 2" />
-              </svg>
+              <Icon name="clock" size={20} />
               <span className={styles.toolLabel}>دفتر قیمت‌ها</span>
               <small className={styles.toolCap} aria-hidden="true">
                 دفتر
@@ -456,9 +453,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                     </option>
                   ))}
                 </select>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m7 10 5 5 5-5" />
-                </svg>
+                <Icon name="chevronDown" size={13.5} stroke={2.9} />
               </label>
             </div>
             <div className={styles.bulkDial}>
@@ -651,7 +646,7 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                             )
                           })}
                         </span>
-                        <Field value={v} signed label={`${sh.name}، ${o.label}: فرق قیمت به هزار تومان`} placeholder="همان" onCommit={(x) => saveShelf(sh, o.id, x)} />
+                        <LedgerCell value={v} signed label={`${sh.name}، ${o.label}: فرق قیمت به هزار تومان`} placeholder="همان" onCommit={(x) => saveShelf(sh, o.id, x)} />
                       </li>
                     )
                   })}
@@ -692,7 +687,7 @@ function Row({ line, prices, was, last, preview, flash, onSave }: { line: PriceL
         {preview !== undefined ? (
           <Preview from={prices.price} to={preview ? preview.price : prices.price} />
         ) : (
-          <Field value={prices.price} item={line.id} label={`قیمت ${line.title}${hasVariants ? '، پایه' : ''} به هزار تومان`} placeholder="بی‌قیمت" warn={isMissing(prices)} onCommit={(v) => onSave({ ...prices, price: v })} />
+          <LedgerCell value={prices.price} item={line.id} label={`قیمت ${line.title}${hasVariants ? '، پایه' : ''} به هزار تومان`} placeholder="بی‌قیمت" warn={isMissing(prices)} onCommit={(v) => onSave({ ...prices, price: v })} />
         )}
       </div>
       {line.variants.map((v) => (
@@ -702,7 +697,7 @@ function Row({ line, prices, was, last, preview, flash, onSave }: { line: PriceL
           {preview !== undefined ? (
             <Preview from={prices.variants[v.id] ?? null} to={preview ? (preview.variants[v.id] ?? null) : (prices.variants[v.id] ?? null)} same="مثل پایه" />
           ) : (
-            <Field value={prices.variants[v.id] ?? null} label={`قیمت ${line.title}، ${v.label} به هزار تومان`} placeholder="مثل پایه" onCommit={(x) => onSave({ ...prices, variants: { ...prices.variants, [v.id]: x } })} />
+            <LedgerCell value={prices.variants[v.id] ?? null} label={`قیمت ${line.title}، ${v.label} به هزار تومان`} placeholder="مثل پایه" onCommit={(x) => onSave({ ...prices, variants: { ...prices.variants, [v.id]: x } })} />
           )}
         </div>
       ))}
@@ -728,7 +723,7 @@ function Preview({ from, to, same = '—' }: { from: number | null; to: number |
  * A price written in thousands. It keeps the shown value until focused; what is typed is read
  * when the field is left (Enter, an arrow, or a tap elsewhere). Esc puts the old number back.
  */
-function Field({ value, item, label, placeholder, warn, signed, onCommit }: { value: number | null; item?: number; label: string; placeholder: string; warn?: boolean; signed?: boolean; onCommit: (v: number | null) => void }) {
+function LedgerCell({ value, item, label, placeholder, warn, signed, onCommit }: { value: number | null; item?: number; label: string; placeholder: string; warn?: boolean; signed?: boolean; onCommit: (v: number | null) => void }) {
   const shown = showThousands(value, signed)
   const [draft, setDraft] = useState<string | null>(null)
   const typed = useRef<string | null>(null)

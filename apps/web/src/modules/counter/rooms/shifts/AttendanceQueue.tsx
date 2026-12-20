@@ -6,12 +6,12 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { toFaDigits } from '@/lib/persian'
 import type { Entry } from '@/modules/shifts/attendance/contract'
 import type { AttendanceQueue as QueueState } from '@/modules/shifts/attendance/recordState'
+import { Icon } from '@/ui/Icon'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { AttendanceEntry } from './AttendanceEntry'
 import { AttendanceForms, type Editor } from './AttendanceForms'
 import { AttendanceSections } from './AttendanceSections'
-import { ShiftChevron } from './ShiftChevron'
 import { attendanceMonthHref, attendanceReceiptHref, type AttendanceLinkOptions, type AttendanceWindow, type QueueScope } from './attendanceRoute'
 import { dayLabel, type Clock, type Queue } from './attendanceView'
 import s from './attendanceMonth.module.css'
@@ -105,7 +105,7 @@ export function AttendanceQueue({ today, clock, person, people, month, queue, pa
         {page > 1 && <Link className={c.cBtn} href={href({ page: page - 1 })}>صفحه قبل</Link>}
         <span className={s.muted}>صفحه {toFaDigits(page)} از {toFaDigits(queue.lastPage)}</span>
         {queue.nextPage && <Link className={c.cBtn} href={href({ page: queue.nextPage })}>
-          صفحه بعد <ShiftChevron direction="next" />
+          صفحه بعد <Icon name="chevronLeft" size={18} stroke={2.2} />
         </Link>}
       </nav>}
     </section>

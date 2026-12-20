@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { HOME_SECTIONS, HOME_SECTION_LABELS, type HomeSection } from '@/modules/site/sections'
 import { faNum } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import keys from '../../components/counter.module.css'
 import styles from './window.module.css'
 
@@ -17,9 +18,7 @@ export interface Status {
 
 export const sectionLabel = (k: HomeSection) => HOME_SECTION_LABELS[k].fa
 const chevron = (
-  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 15l6-6 6 6" />
-  </svg>
+  <Icon name="chevronUp" size={16} stroke={2.6} />
 )
 
 /** Move the bands (and the panes beside them) with a short glide where the browser can, never when motion is turned down. */

@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import type { Pick } from '../choices'
 import type { Emblem as EmblemKey, Meal } from '../constants'
 import { hasMeat, hourFa, type MealNow } from '../mood'
@@ -464,9 +465,5 @@ function Marks({ a }: { a: Answer }) {
 }
 
 function Pen() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M13.5 3.5l3 3L7 16H4v-3z" />
-    </svg>
-  )
+  return <Icon name="pen" size={13} stroke={2.4} />
 }

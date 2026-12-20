@@ -6,11 +6,11 @@ import type { Span } from '@/modules/shifts/contract'
 import { moveDay, periodDays } from '@/modules/shifts/time'
 import { REPEAT_HORIZON, type RepeatAssignment, type RepeatInput, type RepeatPreview } from '@/modules/shifts/recurrence'
 import type { CreatedShift } from '@/modules/shifts/write'
+import { Icon } from '@/ui/Icon'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { previewSeriesAction, saveSeriesAction } from './actions'
 import { weekdays } from './attendanceView'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { dateLabel, spanLabel } from './timelineLogic'
 import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
@@ -223,7 +223,7 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </fieldset>}
             <div className={s.field}>آخرین روز شروع شیفت
               <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog" aria-expanded={picker}
-                onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <ShiftChevron direction="down" /></button>
+                onClick={openDatePicker(() => setPicker(true))}>{dateLabel(until)} <Icon name="chevronDown" size={18} stroke={2.2} /></button>
             </div>
             {validation && <p className={s.muted}>{validation}</p>}
           </> : <>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Icon } from '@/ui/Icon'
 import styles from './installApp.module.css'
 import { useInstall } from './useInstall'
 
@@ -22,9 +23,7 @@ export function InstallApp({ app }: { app: 'site' | 'counter' }) {
   if (state === 'prompt') {
     return (
       <button type="button" data-install-key={app} className={`btn ${styles.install}`} onClick={install}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Icon name="download" size={20} stroke={2.2} />
         {LABEL[app].key}
       </button>
     )

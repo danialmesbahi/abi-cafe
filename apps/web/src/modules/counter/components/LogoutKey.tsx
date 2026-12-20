@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { useDialog } from '@/ui/Sheet'
+import { Icon } from '@/ui/Icon'
 import { logoutAction } from '../actions'
 import styles from './counter.module.css'
 
@@ -71,9 +72,6 @@ function Leave() {
 
 function ExitIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
-      <path d="M9 8 5 12l4 4M5 12h10" />
-    </svg>
+    <Icon name="logout" />
   )
 }

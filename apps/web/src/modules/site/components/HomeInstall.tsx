@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { tehranDayLine } from '@/lib/tehran'
 import { useInstall } from '@/ui/InstallApp'
 import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import styles from './homeInstall.module.css'
 
 /** the phone's lock-screen line and clock, in Bushehr's own time («جمعه ۴ آبان», «۲۱:۳۰») */
@@ -11,22 +12,13 @@ const clock = (d: Date) =>
   new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Tehran' }).format(d)
 
 const SHARE = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+  <Icon name="share" />
 )
 const ADD = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
-    <path d="M12 8.5v7M8.5 12h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>
+  <Icon name="addSquare" />
 )
 const MENU = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="5.5" r="1.8" fill="currentColor" />
-    <circle cx="12" cy="12" r="1.8" fill="currentColor" />
-    <circle cx="12" cy="18.5" r="1.8" fill="currentColor" />
-  </svg>
+  <Icon name="more" />
 )
 
 /**
@@ -93,9 +85,7 @@ export function HomeInstall() {
           <div className={styles.act} aria-live="polite">
             {state === 'prompt' && (
               <Button variant="cream" size="big" onClick={install}>
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                  <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <Icon name="download" size={22} stroke={2.2} />
                 نصب آبی اسپیس کافه
               </Button>
             )}

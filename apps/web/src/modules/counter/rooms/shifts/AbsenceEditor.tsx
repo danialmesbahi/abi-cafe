@@ -5,12 +5,12 @@ import { toFaDigits } from '@/lib/persian'
 import type { Absence, Span } from '@/modules/shifts/contract'
 import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import { moveDay, tehranMinute, validMinute } from '@/modules/shifts/time'
+import { Icon } from '@/ui/Icon'
 import c from '../../components/counter.module.css'
 import { readOwnShiftOverlapAction } from './actions'
 import { ClockField } from './ClockField'
 import { AbsenceDecisionTimes } from './AbsenceDecisionTimes'
 import { AbsenceRepeat, type AbsenceRepeatCallbacks } from './AbsenceRepeat'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan, offset } from './timelineLogic'
 import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
@@ -136,7 +136,7 @@ export function AbsenceEditor({ today, name, span, source, reason, editable, bus
                 <button type="button" className={c.cBtn} aria-label={'انتخاب روز ' + label}
                   ref={key === 'start' ? startPicker : undefined}
                   data-selected-date={value} aria-haspopup="dialog" aria-expanded={picker === key} onClick={openDatePicker(() => setPicker(key))}>
-                  {dateLabel(value)} <ShiftChevron direction="down" />
+                  {dateLabel(value)} <Icon name="chevronDown" size={18} stroke={2.2} />
                 </button>
                 {!whole && <ClockField label={'ساعت ' + label} value={span[key].slice(11)}
                   placeholder={key === 'start' ? '۰۸:۰۰' : '۱۴:۰۰'}

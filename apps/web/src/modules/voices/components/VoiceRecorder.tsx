@@ -7,7 +7,7 @@ import { track } from '@/modules/analytics/client'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
-import { Field, Input } from '@/ui/Field'
+import { Check, Field, Input } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { MOOD_INK, MOOD_LABELS, THEME_LABELS } from '../constants'
 import { analyse, fetchToken, peaksFromLevels, pickRecorderType, recordSupport, uploadWithProgress } from './audio'
@@ -423,22 +423,16 @@ export function VoiceRecorder({ embedded = false, surveySlug, onSubmitted }: { e
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" defaultValue="" />
 
           <div className={styles.consent}>
-            <label className="check">
-              <input type="checkbox" checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)} />
-              <span>
+            <Check checked={consentTerms} onChange={(e) => setConsentTerms(e.target.checked)}>
                 می‌دانم این صدا برای کافه آبی فرستاده می‌شود و{' '}
                 <Link href="/privacy#voices" className="link-ink" target="_blank">
                   شرایط صداها
                 </Link>{' '}
                 را می‌پذیرم.
-              </span>
-            </label>
-            <label className="check">
-                <input type="checkbox" checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)} />
-                <span>
+              </Check>
+            <Check checked={consentPublish} onChange={(e) => setConsentPublish(e.target.checked)}>
                   اجازه می‌دهم، بعد از شنیدن و تأیید کافه، این صدا در سایت منتشر شود. <small>(اختیاری؛ بدون این اجازه، صدا فقط برای کافه می‌ماند.)</small>
-                </span>
-              </label>
+                </Check>
             <p className={styles.moderation}>هیچ صدایی خودکار منتشر نمی‌شود؛ همه را اول آدم‌های آبی گوش می‌دهند.</p>
           </div>
 

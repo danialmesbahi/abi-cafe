@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Icon } from '@/ui/Icon'
 import s from './backtotop.module.css'
 
 /**
@@ -46,9 +47,7 @@ export function BackToTop() {
         <circle cx="24" cy="24" r="21" pathLength={1} className={s.track} />
         <circle cx="24" cy="24" r="21" pathLength={1} className={s.fill} style={{ strokeDashoffset: 1 - gone }} />
       </svg>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className={s.arrow}>
-        <path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <Icon name="arrowUp" size={22} stroke={2.4} className={s.arrow} />
     </button>
   )
 }

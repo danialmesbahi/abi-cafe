@@ -53,6 +53,63 @@ export const glyphs = {
   ),
   repeat: <path d="M4.8 9.6a3.6 3.6 0 0 1 3.6-3.6h10.8m-3-3L19.2 6l-3 3M19.2 14.4a3.6 3.6 0 0 1-3.6 3.6H4.8m3 3L4.8 18l3-3" />,
   link: <path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" />,
+  minus: <path d="M5 12h14" />,
+  zoomIn: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="m15 15 5 5M10.5 8v5M8 10.5h5" />
+    </>
+  ),
+  share: <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" />,
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  external: <path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />,
+  trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5h10L18 7M9 7V4h6v3" />,
+  refresh: <path d="M5 9a7 7 0 0 1 12.5-3.5L19 7M19 3v4h-4M19 15a7 7 0 0 1-12.5 3.5L5 17M5 21v-4h4" />,
+  logout: (
+    <>
+      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+      <path d="M9 8 5 12l4 4M5 12h10" />
+    </>
+  ),
+  filter: (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+      <circle cx="16" cy="7" r="2.2" />
+      <circle cx="10" cy="17" r="2.2" />
+    </>
+  ),
+  arrange: <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />,
+  grip: (
+    <g {...solid}>
+      <circle cx="9" cy="6" r="1.6" />
+      <circle cx="15" cy="6" r="1.6" />
+      <circle cx="9" cy="12" r="1.6" />
+      <circle cx="15" cy="12" r="1.6" />
+      <circle cx="9" cy="18" r="1.6" />
+      <circle cx="15" cy="18" r="1.6" />
+    </g>
+  ),
+  more: (
+    <g {...solid}>
+      <circle cx="12" cy="5.5" r="1.8" />
+      <circle cx="12" cy="12" r="1.8" />
+      <circle cx="12" cy="18.5" r="1.8" />
+    </g>
+  ),
+  addSquare: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </>
+  ),
+  /** the counter's side panel; its arrow (the last path) turns with the panel in CSS */
+  panel: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+      <path d="M15 4.5v15" />
+      <path d="M8 9.5 10.5 12 8 14.5" />
+    </>
+  ),
   locate: (
     <>
       <circle cx="12" cy="12" r="7" />
@@ -68,6 +125,9 @@ export const glyphs = {
   chevronUp: <path d="m6 15 6-6 6 6" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  arrowUp: <path d="M12 19V5m-6 6 6-6 6 6" />,
+  arrowDown: <path d="M12 5v14m-6-6 6 6 6-6" />,
+  arrowOut: <path d="M16.5 7.5l-9 9M7.5 8.5v8h8" />,
 
   /* ─── playback (solid, never mirrored) */
   play: (
@@ -92,6 +152,9 @@ export const glyphs = {
       <rect x="16.4" y="5.4" width="2.8" height="13.2" rx="1.4" />
     </g>
   ),
+  rewind: <path {...solid} d="M11 6v12l-8-6zM20 6v12l-8-6z" />,
+  forward: <path {...solid} d="M13 6v12l8-6zM4 6v12l8-6z" />,
+  replay: <path {...solid} d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z" />,
   grid: (
     <g {...solid}>
       <rect x="4" y="4" width="7" height="7" rx="1.8" />
@@ -100,6 +163,20 @@ export const glyphs = {
       <rect x="13" y="13" width="7" height="7" rx="1.8" />
     </g>
   ),
+
+  /** the counter's home: its doors, four rooms in a square */
+  doors: (
+    <>
+      <rect x="4" y="4" width="7" height="7" rx="2" />
+      <rect x="13" y="4" width="7" height="7" rx="2" />
+      <rect x="4" y="13" width="7" height="7" rx="2" />
+      <rect x="13" y="13" width="7" height="7" rx="2" />
+    </>
+  ),
+  lines: <path d="M5 6h14M5 12h14M5 18h14" />,
+  text: <path d="M5 6h14M5 12h14M5 18h9" />,
+  columns: <path d="M4 5h4.5v14H4zM9.75 5h4.5v9h-4.5zM15.5 5H20v11h-4.5z" />,
+  shelves: <path d="M4 7h16M4 12h16M4 17h16M8 7v10" />,
 
   /* ─── things */
   star: <path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" />,
@@ -173,6 +250,124 @@ export const glyphs = {
   ),
   quote: <path d="M7 7h4v4c0 3-2 5-4 6M15 7h4v4c0 3-2 5-4 6" />,
   list: <path d="M5 4h14v16H5ZM9 9h6M9 13h6M9 17h3" />,
+  person: (
+    <>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" />
+    </>
+  ),
+  lockPlus: (
+    <>
+      <rect x="3.5" y="10.5" width="13" height="9.5" rx="2.6" />
+      <path d="M6.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+      <path d="M19.5 3.5v4M17.5 5.5h4" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.6" />
+    </>
+  ),
+  picture: (
+    <>
+      <rect x="4" y="5" width="16" height="14" rx="2.5" />
+      <circle cx="9.5" cy="10" r="1.6" />
+      <path d="m5 17 4.5-4 3 2.5L16 12l3 3" />
+    </>
+  ),
+  album: (
+    <path {...solid} d="M7 3h11a3 3 0 0 1 3 3v11h-2V6a1 1 0 0 0-1-1H7zM3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+  ),
+  calendar: (
+    <>
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M4 10h16M9 3v4M15 3v4" />
+    </>
+  ),
+  chart: (
+    <>
+      <path d="M4 20V4M4 20h16" />
+      <circle cx="10" cy="13" r="1.6" />
+      <circle cx="15" cy="8" r="1.6" />
+    </>
+  ),
+  signboard: (
+    <>
+      <rect x="4" y="5" width="16" height="11" rx="2" />
+      <path d="M9 20h6M12 16v4" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M8 21h8M12 17v4" />
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
+    </>
+  ),
+  announce: (
+    <>
+      <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z" />
+      <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
+  headphones: (
+    <>
+      <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+      <rect x="3" y="14" width="4.5" height="6" rx="1.5" />
+      <rect x="16.5" y="14" width="4.5" height="6" rx="1.5" />
+    </>
+  ),
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 18.5V6l10-2.5v12" />
+      <circle {...solid} cx="6.5" cy="18.5" r="2.5" />
+      <circle {...solid} cx="16.5" cy="15.5" r="2.5" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z" />
+      <path d="M9 8.5h6M9 12h6M9 15.5h3" />
+    </>
+  ),
+  glass: (
+    <>
+      <path d="M6.5 4h11l-1.6 15.2a1.5 1.5 0 0 1-1.5 1.3H9.6a1.5 1.5 0 0 1-1.5-1.3z" />
+      <path d="M7.4 10c1.6-.9 3.1-.9 4.6 0s3 .9 4.6 0" />
+    </>
+  ),
+  hand: (
+    <path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V4.8a1.5 1.5 0 0 1 3 0V12M14 11.5V6.3a1.5 1.5 0 0 1 3 0V14c0 3.6-2.4 6.5-5.6 6.5-2.3 0-3.6-1-4.9-3l-2-3.2a1.4 1.4 0 0 1 2.3-1.6L8 14" />
+  ),
+  warning: (
+    <>
+      <path d="M12 3.5 21 19.5H3z" />
+      <path d="M12 9.5v4.5M12 16.8v.2" />
+    </>
+  ),
+  send: <path d="M22 3 9.2 11.6M22 3l-7.5 18-3.3-8.1L3 9.5 22 3Z" />,
+  chat: <path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" />,
+  /** a heads-up: a "!" on a faint disc of its own colour */
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="10.5" fill="currentColor" opacity="0.18" stroke="none" />
+      <path d="M12 6.6v6.6" />
+      <circle {...solid} cx="12" cy="17.1" r="1.6" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9" />

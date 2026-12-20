@@ -270,17 +270,13 @@ export function PhotoZoom({
 
           <div className={styles.zoomBar} role="group" aria-label="بزرگ‌نمایی عکس">
             <button type="button" className={styles.zoomKey} onClick={() => zoomTo(view.current.s / STEP)} disabled={scale <= MIN + 0.01} aria-label="کوچک‌تر">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 12h12" />
-              </svg>
+              <Icon name="minus" size={17} stroke={2.6} />
             </button>
             <button type="button" className={styles.zoomLevel} onClick={() => settle({ s: 1, x: 0, y: 0 })} disabled={scale <= MIN + 0.01} aria-label={`اندازه ${percent}، برگشت به کل عکس`}>
               {percent}
             </button>
             <button type="button" className={styles.zoomKey} onClick={() => zoomTo(view.current.s * STEP)} disabled={scale >= MAX - 0.01} aria-label="بزرگ‌تر">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                <path d="M6 12h12M12 6v12" />
-              </svg>
+              <Icon name="plus" size={17} stroke={2.6} />
             </button>
           </div>
           <p className={styles.zoomHint} aria-hidden="true">

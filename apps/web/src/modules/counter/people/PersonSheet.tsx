@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
+import { Icon } from '@/ui/Icon'
 import { KeyChip } from '../components/KeyArt'
 import cs from '../components/counter.module.css'
 import { personProfileAction } from './actions'
@@ -121,10 +122,7 @@ export function PersonHost() {
                 <button type="button" className={styles.bigFace} onClick={() => setZoom(true)} aria-haspopup="dialog" aria-label={`دیدن عکس ${name} در اندازه بزرگ`}>
                   <Face name={name} ink={ink} photo={photo} size={112} />
                   <span className={styles.lens} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-                      <circle cx="10.5" cy="10.5" r="6" />
-                      <path d="m15 15 5 5M10.5 8v5M8 10.5h5" />
-                    </svg>
+                    <Icon name="zoomIn" size={16} stroke={2.4} />
                   </span>
                 </button>
               ) : (

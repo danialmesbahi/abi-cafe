@@ -581,10 +581,7 @@ export function MenuExperience({
     </svg>
   )
   const findIcon = (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-      <circle cx="10.5" cy="10.5" r="6.5" />
-      <path d="M15.5 15.5L21 21" strokeLinecap="round" />
-    </svg>
+    <Icon name="search" size={20} stroke={2.4} />
   )
   const moodChips = (
     <div className={styles.moods} role="group" aria-label="حال‌وهوا">
@@ -751,11 +748,7 @@ export function MenuExperience({
             data-on={filtering || undefined}
             onClick={() => setMoodsOpen((o) => !o)}
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-              <circle cx="16" cy="7" r="2.2" />
-              <circle cx="10" cy="17" r="2.2" />
-            </svg>
+            <Icon name="filter" size={20} stroke={2.2} />
             {filtering && <span className={styles.moodCount}>{toFaDigits(moods.length)}</span>}
           </Button>
         </div>

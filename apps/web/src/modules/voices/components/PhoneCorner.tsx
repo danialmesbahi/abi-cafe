@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatDuration, toFaDigits } from '@/lib/persian'
 import { Waveform } from '@/ui/Waveform'
 import { Button } from '@/ui/Button'
+import { Icon } from '@/ui/Icon'
 import { MOOD_LABELS, MOOD_TAPE } from '../constants'
 import type { PublicVoice } from '../queries'
 import { lineUp, markHeard, readHeard } from '../tapes'
@@ -81,12 +82,7 @@ const easeOut = (x: number) => 1 - (1 - x) ** 2.2
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
 
 const HandsetIcon = ({ down = false }: { down?: boolean }) => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style={down ? { rotate: '135deg' } : undefined}>
-    <path
-      d="M6.6 3.2c.6-.4 1.4-.3 1.9.3l2 2.6c.4.6.4 1.4-.1 1.9l-1.2 1.2a12 12 0 0 0 5.6 5.6l1.2-1.2c.5-.5 1.3-.6 1.9-.1l2.6 2c.6.5.7 1.3.3 1.9l-1 1.6c-.6.9-1.7 1.4-2.8 1.1C10.9 18.6 5.4 13.1 3.9 7.1c-.3-1.1.2-2.2 1.1-2.8z"
-      fill="currentColor"
-    />
-  </svg>
+  <Icon name="phone" filled size={20} style={down ? { rotate: '135deg' } : undefined} />
 )
 
 /**
@@ -299,9 +295,7 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
                 {state === 'talking' ? (
                   <HandsetIcon down />
                 ) : state === 'done' ? (
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <path d="M12 5a7 7 0 1 1-6.6 4.7l1.9.6A5 5 0 1 0 12 7v3L7.5 6 12 2z" fill="currentColor" />
-                  </svg>
+                  <Icon name="replay" size={22} />
                 ) : (
                   <HandsetIcon />
                 )}
@@ -372,9 +366,7 @@ export function PhoneCorner({ voices, total }: { voices: PublicVoice[]; total: n
             <span className={s.shelfLine}>{shelfLine}</span>
           </span>
           <span className={s.go} aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20">
-              <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Icon name="chevronLeft" size={23.5} stroke={2.2} />
           </span>
         </Link>
       </div>

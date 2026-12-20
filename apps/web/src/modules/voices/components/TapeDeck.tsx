@@ -139,16 +139,7 @@ export function NowPlaying({
           </p>
         </div>
         <Button variant="ghost" round className={styles.share} onClick={onShare} aria-label="فرستادن این نوار برای کسی">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path
-              d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon name="share" size={18} />
         </Button>
       </div>
       {voice.caption && (
@@ -179,9 +170,7 @@ export function NowPlaying({
 
       <div className={styles.keys} dir="ltr">
         <Button variant="ghost" round style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(-1)} aria-label="نوار قبلی" disabled={count < 2}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M11 6v12l-8-6zM20 6v12l-8-6z" fill="currentColor" />
-          </svg>
+          <Icon name="rewind" size={20} />
         </Button>
         <Button
           variant="clay" round
@@ -193,17 +182,13 @@ export function NowPlaying({
           {loading ? (
             <span className={styles.spinner} aria-hidden="true" />
           ) : playing ? (
-            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-            </svg>
+            <Icon name="pause" size={28} />
           ) : (
             <Icon name="play" size={28} />
           )}
         </Button>
         <Button variant="ghost" round style={{ '--btn-size': '50px' } as React.CSSProperties} onClick={() => onStep(1)} aria-label="نوار بعدی" disabled={count < 2}>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M13 6v12l8-6zM4 6v12l8-6z" fill="currentColor" />
-          </svg>
+          <Icon name="forward" size={20} />
         </Button>
       </div>
       {shared === 'copied' && (

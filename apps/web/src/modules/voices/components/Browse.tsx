@@ -89,10 +89,7 @@ export function Browse({
       </h2>
 
       <label className={styles.search}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-          <path d="M16 16l4 4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
+        <Icon name="search" size={20} stroke={2.2} />
         <span className="sr-only">جستجو در نوارها</span>
         <input type="search" value={finding.q} onChange={(e) => setFinding({ ...finding, q: e.target.value })} placeholder="اسم، عنوان، یا یک کلمه…" enterKeyHint="search" />
         {finding.q && (
@@ -221,9 +218,7 @@ export function RowFace({
             <span className={styles.plays}>
               {' '}
               •{' '}
-              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-                <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-              </svg>
+              <Icon name="headphones" size={13} />
               {toFaDigits(plays)}
             </span>
           )}

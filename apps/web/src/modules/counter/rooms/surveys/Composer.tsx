@@ -378,9 +378,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                       <Arrow />
                     </button>
                     <button type="button" data-tone="red" onClick={() => (answeredOf(q) > 0 && asking !== 'delete' ? setAsking('delete') : remove(q.k))} aria-label="برداشتن پرسش">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3" />
-                      </svg>
+                      <Icon name="trash" size={18} stroke={2.2} />
                     </button>
                   </span>
                 </div>
@@ -630,11 +628,7 @@ function DeleteSurvey({ id, disabled, onDeleted, onError }: { id: number; disabl
 }
 
 function Arrow({ up }: { up?: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={up ? 'M12 19V5m-6 6 6-6 6 6' : 'M12 5v14m-6-6 6 6 6-6'} />
-    </svg>
-  )
+  return <Icon name={up ? 'arrowUp' : 'arrowDown'} size={18} stroke={2.4} />
 }
 
 /** the guest's postcard, in the site's own paper, beside the fields */

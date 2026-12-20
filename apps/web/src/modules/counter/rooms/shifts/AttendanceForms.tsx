@@ -7,12 +7,12 @@ import { MAX_APPROVED_ATTENDANCE_MS } from '@/modules/shifts/attendance/recordSt
 import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { onePosition, positionMessage } from './position'
 import { instant, moveDay, validMinute } from '@/modules/shifts/time'
+import { Icon } from '@/ui/Icon'
 import { reviewAttendanceAction, saveAttendanceFenceAction, saveDutyPlanAction } from './attendanceActions'
 import { at, dayLabel, elapsed, local, weekdays, type Clock, type Plans } from './attendanceView'
 import { dateLabel, duration } from './timelineLogic'
 import counter from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { ClockField } from './ClockField'
 import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
@@ -231,7 +231,7 @@ export function AttendanceForms({
                       <button type="button" className={counter.cBtn} aria-label="انتخاب روز ورود" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-start'}
                         aria-expanded={picker === 'start'} data-selected-date={startDay} onClick={openDatePicker(() => setPicker('start'))}>
-                        <time id={reviewId + '-start'} dateTime={startDay}>{dateLabel(startDay)}</time> <ShiftChevron direction="down" />
+                        <time id={reviewId + '-start'} dateTime={startDay}>{dateLabel(startDay)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
                       </button>
                       <ClockField label="ساعت ورود" value={startTime} onChange={time => {
                         setStartTime(time)
@@ -250,7 +250,7 @@ export function AttendanceForms({
                         </div> : <button type="button" className={counter.cBtn} aria-label="انتخاب روز خروج" aria-haspopup="dialog"
                         aria-describedby={reviewId + '-end'}
                         aria-expanded={picker === 'end'} data-selected-date={endDay} onClick={openDatePicker(() => setPicker('end'))}>
-                        <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time> <ShiftChevron direction="down" />
+                        <time id={reviewId + '-end'} dateTime={endDay}>{dateLabel(endDay)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
                       </button>}
                       <ClockField label="ساعت خروج" value={endTime} onChange={time => {
                         setEndTime(time)

@@ -317,9 +317,7 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
       </button>
       <a className={keys.cBtn} href="/" target="_blank" rel="noreferrer" aria-label="دیدن صفحه اول در زبانه‌ی تازه">
         دیدن صفحه اول
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" />
-        </svg>
+        <Icon name="external" size={16} stroke={2.2} />
       </a>
     </>
   )

@@ -1050,14 +1050,22 @@
   display: none;
 }
 .hasIcon {
+  position: relative;
+  display: inline-grid;
   flex: none;
   color: var(--lit-teal);
 }
 .hasIcon:not([data-ok]) {
   color: var(--c-label);
 }
-.hasCross {
-  stroke: color-mix(in oklab, var(--abi-300) 70%, transparent);
+/* missing: crossed by one stroke, corner to corner */
+.hasIcon:not([data-ok])::after {
+  --cross: color-mix(in oklab, var(--abi-300) 70%, transparent);
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--cross) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+  pointer-events: none;
 }
 .price {
   flex: none;

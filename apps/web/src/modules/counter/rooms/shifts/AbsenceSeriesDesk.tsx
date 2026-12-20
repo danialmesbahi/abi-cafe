@@ -6,9 +6,9 @@ import type { Absence, Span } from '@/modules/shifts/contract'
 import { SHIFT_REASON_MAX } from '@/modules/shifts/contract'
 import type { AbsenceSeriesChange, AbsenceSeriesCommand, AbsenceSeriesPreview, AbsenceSeriesResult } from '@/modules/shifts/absenceSeriesContract'
 import { moveDay, validMinute } from '@/modules/shifts/time'
+import { Icon } from '@/ui/Icon'
 import c from '../../components/counter.module.css'
 import { ClockField } from './ClockField'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel, isAllDaySpan } from './timelineLogic'
 import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
@@ -124,7 +124,7 @@ export function AbsenceSeriesDesk({ source, today, close, preview, save, onSaved
             <div className={f.field}>روز پایان بازه مبنا
               <button type="button" className={c.cBtn} aria-label="انتخاب روز پایان جدید" aria-haspopup="dialog" aria-expanded={picker}
                 aria-describedby={form + '-end'} data-selected-date={last} onClick={openDatePicker(() => setPicker(true))}>
-                <time id={form + '-end'} dateTime={last}>{dateLabel(last)}</time> <ShiftChevron direction="down" />
+                <time id={form + '-end'} dateTime={last}>{dateLabel(last)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
               </button>
             </div>
             <p className={f.muted}>{timingIssue || (whole ? 'روز پایان هم کامل در بازه حساب می‌شود.'

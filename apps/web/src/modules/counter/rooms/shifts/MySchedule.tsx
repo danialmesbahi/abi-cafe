@@ -3,10 +3,10 @@ import { PersonButton } from '../../people/PersonSheet'
 import pp from '../../people/people.module.css'
 import { JALALI_MONTHS, toJalali } from '@/lib/jalali'
 import { formatWeekday, toFaDigits } from '@/lib/persian'
+import { Icon } from '@/ui/Icon'
 import { shiftWorkspaceHref } from './calendarContext'
 import { MyPersonPicker } from './MyPersonPicker'
 import type { DayPiece, MyScheduleVM } from './myScheduleData'
-import { ShiftChevron } from './ShiftChevron'
 import { duration } from './timelineLogic'
 import c from '../../components/counter.module.css'
 import m from './attendanceMonth.module.css'
@@ -81,12 +81,12 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
           <div className={m.monthStep}>
             <Link href={href({ at: v.prev })} className={c.cBtn} scroll={false}
               aria-label={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'} title={v.span === 'week' ? 'هفته قبل' : 'ماه قبل'}>
-              <ShiftChevron direction="previous" />
+              <Icon name="chevronRight" size={18} stroke={2.2} />
             </Link>
             <strong>{title}</strong>
             <Link href={href({ at: v.next })} className={c.cBtn} scroll={false}
               aria-label={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'} title={v.span === 'week' ? 'هفته بعد' : 'ماه بعد'}>
-              <ShiftChevron direction="next" />
+              <Icon name="chevronLeft" size={18} stroke={2.2} />
             </Link>
             {!holdsToday && <Link className={c.cBtn + ' ' + s.today} href={href({ at: today })} scroll={false}>امروز</Link>}
           </div>
@@ -149,7 +149,7 @@ export function MySchedule({ schedule: v, today }: { schedule: MyScheduleVM; tod
                           </span>
                         </span>
                         {shiftMinutes > 0 && <span className={s.dayTotal}>{duration(shiftMinutes)}</span>}
-                        <span className={s.go}><ShiftChevron direction="next" /></span>
+                        <span className={s.go}><Icon name="chevronLeft" size={18} stroke={2.2} /></span>
                       </Link>
                     </li>
                   )

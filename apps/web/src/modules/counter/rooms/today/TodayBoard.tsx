@@ -345,10 +345,7 @@ export function TodayBoard({ board }: { board: Board }) {
       {board.canAnnounce && (
         <button type="button" className={styles.announce} data-empty={!announcement || undefined} onClick={() => setWriting(true)}>
           <span className={styles.announceHead}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z" />
-              <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
-            </svg>
+            <Icon name="announce" size={20} />
             <span className={styles.announceTitle}>اعلان امروز</span>
             <span className={styles.announceKey}>{announcement ? 'عوض کن' : 'بنویس'}</span>
           </span>
@@ -511,9 +508,7 @@ const toman = (n: number) => (n % 1000 === 0 ? `${faNum(n / 1000)} هزار` : `
 
 function Star() {
   return (
-    <svg className={styles.star} viewBox="0 0 24 24" width="14" height="14" aria-label="ویژه" role="img">
-      <path fill="currentColor" d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />
-    </svg>
+    <Icon name="star" filled stroke={0} size={16} className={styles.star} label="ویژه" />
   )
 }
 

@@ -6,10 +6,10 @@ import type { Revision, Span } from '@/modules/shifts/contract'
 import type { AbsenceRepeatInput, AbsenceRepeatResult, AbsenceRepeatRow } from '@/modules/shifts/absenceSeriesContract'
 import { absenceOccurrences, REPEAT_LIMIT } from '@/modules/shifts/recurrence'
 import { moveDay, periodDays } from '@/modules/shifts/time'
+import { Icon } from '@/ui/Icon'
 import c from '../../components/counter.module.css'
 import { Dropdown } from '../menu/Dropdown'
 import { weekdays } from './attendanceView'
-import { ShiftChevron } from './ShiftChevron'
 import { ShiftSheet } from './ShiftSheet'
 import { absencePeriod, dateLabel } from './timelineLogic'
 import { openDatePicker, WeekDatePicker } from './WeekDatePicker'
@@ -165,7 +165,7 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
           <div className={f.field}>آخرین روز تکرار
             <button type="button" className={c.cBtn} aria-label="انتخاب آخرین روز تکرار" aria-haspopup="dialog"
               aria-describedby={untilLabel} data-selected-date={until} aria-expanded={picker} onClick={openDatePicker(() => setPicker(true))}>
-              <time id={untilLabel} dateTime={until}>{dateLabel(until)}</time> <ShiftChevron direction="down" />
+              <time id={untilLabel} dateTime={until}>{dateLabel(until)}</time> <Icon name="chevronDown" size={18} stroke={2.2} />
             </button>
           </div>
           <p className={f.muted}>{ruleCheck.error ?? toFaDigits(ruleCheck.count ?? 0) + ' نوبت در این الگو • سقف ' + toFaDigits(REPEAT_LIMIT) + ' نوبت'}</p>

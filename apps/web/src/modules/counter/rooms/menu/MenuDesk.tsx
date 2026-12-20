@@ -18,7 +18,7 @@ import { SeasonPicker } from './SeasonPicker'
 import { SkinPicker } from './SkinPicker'
 import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/menu/skins'
 import type { Ink, Meal } from '@/modules/menu/constants'
-import { Icon } from '@/ui/Icon'
+import { Icon, type IconName } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Field, FieldCount, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
 import { Sheet, SheetActions } from '@/ui/Sheet'
@@ -545,9 +545,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
           )}
           <a className={R.guestLink} href="/menu" target="_blank" rel="noreferrer">
             دیدن منوی مهمان
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4" />
-            </svg>
+            <Icon name="external" size={14} stroke={2.2} />
           </a>
         </div>
       </aside>
@@ -604,9 +602,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                   <span className={R.catKeys}>
                     {!narrowed && list.length > 1 && (
                       <button type="button" aria-pressed={arranging === c.id} onClick={() => setArranging((a) => (a === c.id ? null : c.id))}>
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          {arranging === c.id ? <path d="m5 12 5 5 9-10" /> : <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" />}
-                        </svg>
+                        <Icon name={arranging === c.id ? 'check' : 'arrange'} size={16} stroke={2.2} />
                         <span className={R.keyWord}>{arranging === c.id ? 'تمام شد' : 'چیدن ترتیب'}</span>
                       </button>
                     )}
@@ -615,10 +611,7 @@ export function MenuDesk({ desk }: { desk: Desk }) {
                       آیتم
                     </button>
                     <button type="button" onClick={() => setCatEditing(c)} aria-label={`ویرایش دسته «${c.title}»`} title="ویرایش دسته">
-                      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
-                        <path d="m13.5 6.5 4 4" />
-                      </svg>
+                      <Icon name="pen" size={17} />
                     </button>
                   </span>
                 </header>
@@ -793,67 +786,28 @@ function Pick({ label, value, options, onChange }: { label: string; value: strin
 }
 
 type HasIcon = 'pic' | 'words' | 'map'
+const HAS_GLYPH: Record<HasIcon, IconName> = { pic: 'picture', words: 'text', map: 'chart' }
 /** one part of the guest's card: lit when it is there, faint and crossed when it is not */
 function Has({ icon, ok }: { icon: HasIcon; ok: boolean }) {
   return (
-    <svg className={R.hasIcon} data-ok={ok || undefined} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {icon === 'pic' && (
-        <>
-          <rect x="4" y="5" width="16" height="14" rx="2.5" />
-          <circle cx="9.5" cy="10" r="1.6" />
-          <path d="m5 17 4.5-4 3 2.5L16 12l3 3" />
-        </>
-      )}
-      {icon === 'words' && <path d="M5 7h14M5 12h14M5 17h9" />}
-      {icon === 'map' && (
-        <>
-          <path d="M5 4v15h15" />
-          <circle cx="11" cy="12" r="1.8" />
-          <circle cx="16" cy="8" r="1.8" />
-        </>
-      )}
-      {!ok && <path className={R.hasCross} d="M4 20 20 4" />}
-    </svg>
+    <span className={R.hasIcon} data-ok={ok || undefined} aria-hidden="true">
+      <Icon name={HAS_GLYPH[icon]} size={18} />
+    </span>
   )
 }
 
 /** the small drawing beside each section's name */
+const SECTION_GLYPH: Record<View, IconName> = {
+  items: 'text',
+  meals: 'clock',
+  shelves: 'shelves',
+  flavor: 'chart',
+  seasons: 'calendar',
+  badges: 'star',
+  sign: 'signboard',
+}
 function SectionIcon({ v }: { v: View }) {
-  const d: Record<View, React.ReactNode> = {
-    items: <path d="M5 6h14M5 12h14M5 18h9" />,
-    meals: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 7v5l3 2" />
-      </>
-    ),
-    shelves: <path d="M4 7h16M4 12h16M4 17h16M8 7v10" />,
-    flavor: (
-      <>
-        <path d="M4 20V4M4 20h16" />
-        <circle cx="10" cy="13" r="1.6" />
-        <circle cx="15" cy="8" r="1.6" />
-      </>
-    ),
-    seasons: (
-      <>
-        <rect x="4" y="5" width="16" height="15" rx="2" />
-        <path d="M4 10h16M9 3v4M15 3v4" />
-      </>
-    ),
-    badges: <path d="m12 4 2.4 5 5.6.7-4.1 3.8 1 5.5L12 16.4 7.1 19l1-5.5L4 9.7 9.6 9z" />,
-    sign: (
-      <>
-        <rect x="4" y="5" width="16" height="11" rx="2" />
-        <path d="M9 20h6M12 16v4" />
-      </>
-    ),
-  }
-  return (
-    <svg className={R.navIcon} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {d[v]}
-    </svg>
-  )
+  return <Icon name={SECTION_GLYPH[v]} size={18} className={R.navIcon} />
 }
 
 /* ------------------------------------------------------------------ one row of the list */

@@ -286,10 +286,7 @@ export function Deck({
                     <div className={`${styles.player} ${deck.player}`} data-no-drag>
                       <button type="button" className={styles.playBig} onClick={() => audio.toggle(v)} aria-pressed={playing} aria-label={playing ? 'توقف' : 'پخش'}>
                         {playing ? (
-                          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                            <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-                            <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
-                          </svg>
+                          <Icon name="pause" size={22} />
                         ) : (
                           <Icon name="play" size={22} />
                         )}

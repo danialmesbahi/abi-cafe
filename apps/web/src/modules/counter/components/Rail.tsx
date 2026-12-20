@@ -27,12 +27,7 @@ export interface Me {
 const here = (path: string, href: string) => (href === '/counter' ? path === '/counter' : path === href || path.startsWith(href + '/'))
 
 const DOORS_ICON = (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="4" y="4" width="7" height="7" rx="2" />
-    <rect x="13" y="4" width="7" height="7" rx="2" />
-    <rect x="4" y="13" width="7" height="7" rx="2" />
-    <rect x="13" y="13" width="7" height="7" rx="2" />
-  </svg>
+  <Icon name="doors" size={20} stroke={1.9} />
 )
 
 /** Your face behind the counter: your photo, or your initial on your tag's colour. */
@@ -148,18 +143,12 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
       </div>
       <Button variant="ghostLight" round className={styles.slimBtn} onClick={fold} aria-pressed={slim} aria-label="جمع کردن منو" {...tipProps(slim ? 'باز کردن منو' : 'جمع کردن منو')}>
         {/* the panel (on the right) and an arrow the way it will go: into the edge to fold, out to open */}
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-          <path d="M15 4.5v15" />
-          <path className={styles.slimArrow} d="M8 9.5 10.5 12 8 14.5" />
-        </svg>
+        <Icon name="panel" size={18} className={styles.slimIcon} />
       </Button>
       <nav className={styles.rail} aria-label="پشت پیشخوان">
         <div className={styles.railFrame} data-above={edges.above || undefined} data-below={edges.below || undefined}>
           <button type="button" className={styles.moreUp} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: -180, behavior: 'smooth' })}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 14l5-5 5 5" />
-            </svg>
+            <Icon name="chevronUp" size={13.5} stroke={2.9} />
           </button>
           <div ref={list} className={styles.railList} onScroll={measure}>
             <Link href="/counter" className={styles.railItem} aria-current={here(path, '/counter') ? 'page' : undefined} {...tipProps('خانه')} {...onHover}>
@@ -196,9 +185,7 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
             })}
           </div>
           <button type="button" className={styles.more} tabIndex={-1} aria-hidden="true" onClick={() => list.current?.scrollBy({ top: 180, behavior: 'smooth' })}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 10l5 5 5-5" />
-            </svg>
+            <Icon name="chevronDown" size={13.5} stroke={2.9} />
           </button>
         </div>
         <NowWindow initial={now} />
@@ -283,12 +270,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
     <button type="button" className={styles.quick} data-inline={inlineSections || undefined}
       data-away={(!inlineSections && away && !open) || undefined}
       aria-haspopup="dialog" aria-expanded={open} aria-label="بخش‌ها" onClick={toggle}>
-      <svg className={styles.quickIcon} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="4" y="4" width="7" height="7" rx="2" />
-        <rect x="13" y="4" width="7" height="7" rx="2" />
-        <rect x="4" y="13" width="7" height="7" rx="2" />
-        <rect x="13" y="13" width="7" height="7" rx="2" />
-      </svg>
+      <Icon name="doors" size={24} className={styles.quickIcon} />
       {waiting > 0 && (
         <span className={styles.ringDot}>
           {toFaDigits(waiting)}

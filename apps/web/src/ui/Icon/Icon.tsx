@@ -12,6 +12,7 @@ export function Icon({
   name,
   size,
   stroke = 2,
+  filled,
   label,
   className,
   style,
@@ -21,6 +22,8 @@ export function Icon({
   size?: number | string
   /** line width on the 24-unit grid */
   stroke?: number
+  /** fill a line glyph with its colour (a lit star, a solid handset) */
+  filled?: boolean
   label?: string
   className?: string
   style?: CSSProperties
@@ -30,7 +33,7 @@ export function Icon({
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth={stroke}
       strokeLinecap="round"

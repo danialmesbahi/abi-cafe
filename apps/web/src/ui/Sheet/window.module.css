@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════ «تکه‌ای از میز»
-   The menu's windows (an item, the tray) are one family (the die's pick rises the same way but sits
+   The guest's windows (ui/Sheet, `windowLook`): the menu's item and tray, the table's bell, the
+   die's pick and the card's sheets are one family (the die's pick rises the same way but sits
    on its own table: dieTable.module.css): each is a piece of
    the same gingham tablecloth as the menu's hero, its crochet lace along the edge, with a paper card
    under it. A phone: a sheet from the bottom whose cloth folds into a thin bar as the card is read

@@ -17,6 +17,7 @@ import {
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { useDialog } from '@/ui/Sheet'
 import type { RecordVM } from '../queries'
 import { Bars } from './Bars'
 import styles from './gramophone.module.css'
@@ -467,7 +468,6 @@ const Crate = memo(function Crate({
   onChoose: (rec: RecordVM, el: HTMLElement) => void
 }) {
   const [open, setOpen] = useState(false)
-  const sheet = useRef<HTMLDialogElement>(null)
   const count = records.length
   // The row is a deck of sleeves moved by CSS transitions (on the compositor: smooth on any
   // phone), never by scroll events: `first` is the first sleeve in the row and the rest stand in
@@ -596,14 +596,8 @@ const Crate = memo(function Crate({
   // The panel itself takes focus when it opens (Tab then reaches the close key), and a tap that
   // closes it leaves no focus ring behind on «همه»; Escape still hands focus back to it.
   const byPointer = useRef(false)
+  const sheet = useDialog(open, () => setOpen(false), { focus: 'dialog' })
   useEffect(() => {
-    const d = sheet.current
-    if (!d) return
-    if (open && !d.open) {
-      d.showModal()
-      d.focus({ preventScroll: true })
-    }
-    if (!open && d.open) d.close()
     if (!open && byPointer.current) {
       byPointer.current = false
       ;(document.activeElement as HTMLElement | null)?.blur()
@@ -723,14 +717,12 @@ const Crate = memo(function Crate({
       )}
 
       <dialog
-        ref={sheet}
+        {...sheet}
         className={styles.sheet}
         aria-labelledby="crate-all-title"
         tabIndex={-1}
         onPointerDown={() => (byPointer.current = true)}
         onKeyDown={() => (byPointer.current = false)}
-        onClose={() => setOpen(false)}
-        onClick={(e) => e.target === e.currentTarget && setOpen(false)}
       >
         <div className={styles.sheetInner}>
           <header className={styles.sheetHead}>

@@ -92,3 +92,8 @@
   justify-content: center;
   gap: var(--s1);
 }
+
+/* the page behind holds still while the print is up (on every screen, not only touch ones) */
+:global(html):has(.view[open]) {
+  overflow: hidden;
+}

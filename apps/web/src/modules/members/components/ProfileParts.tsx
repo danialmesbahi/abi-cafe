@@ -3,10 +3,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CharacterFace } from './CharacterFace'
-import pop from '@/modules/menu/components/popups.module.css'
 import { CloseKey } from '@/ui/CloseKey'
 import { Icon, type IconName } from '@/ui/Icon'
-import { useDialog } from '@/ui/Sheet'
+import { useDialog, windowLook as pop } from '@/ui/Sheet'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
@@ -35,7 +34,7 @@ export function Section({ title, lead, icon, side, className, id, children }: { 
 export function ProfileSheet({ open, title, onClose, noSwipe, children }: { open: boolean; title: string; onClose: () => void; noSwipe?: boolean; children: React.ReactNode }) {
   // the sheet itself takes the focus, as the menu's do: otherwise the × wears its lifted focus look
   // from the moment it opens and never rises on hover
-  const dialog = useDialog(open, onClose, 'dialog')
+  const dialog = useDialog(open, onClose, { focus: 'dialog' })
   return (
     <dialog {...dialog} className={pop.pop} tabIndex={-1} aria-label={title} data-no-swipe={noSwipe ? '' : undefined}>
       {open && (

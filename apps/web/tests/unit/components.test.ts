@@ -41,15 +41,7 @@ const ALLOWED = {
     'modules/counter/components/KeyArt.tsx': 'room marks on the keys',
   },
   /** <dialog> opened with showModal() outside ui/Sheet */
-  showModal: {
-    'modules/tables/TableBell.tsx': 'the bell sheet keeps its own lift and drop',
-    'modules/voices/components/PhotoView.tsx': 'the photo grows out of its thumbnail',
-    'modules/menu/components/DieCard.tsx': 'the die rolls before the card opens',
-    'modules/menu/components/ItemSheet.tsx': 'the sheet rises from the tapped card',
-    'modules/menu/components/Tray.tsx': 'the tray slides from the dock',
-    'modules/music/components/Gramophone.tsx': 'the record crate opens with the arm',
-    'modules/counter/components/Rail.tsx': 'the rooms sheet grows from its key',
-  },
+  showModal: {},
   /** a local component that shares a name with one in ui/ */
   lookAlike: {
     'modules/counter/rooms/settings/SignboardRoom.tsx': 'Field: lights up its line on the signboard preview',
@@ -59,7 +51,6 @@ const ALLOWED = {
 /** class names read from a CSS module that never defined them, from before this check (they render
  * no class; delete the reference or give it its rule) */
 const DEAD_BEFORE = new Set([
-  'modules/tables/TableBell.tsx:sheet',
   'modules/engine/components/WatchDeck.tsx:now',
   'modules/counter/rooms/tasks/Leaderboard.tsx:rankingSheet',
   'modules/counter/rooms/voices/Back.tsx:panel',

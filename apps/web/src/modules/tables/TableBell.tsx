@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import menu from '@/modules/menu/components/menu.module.css'
-import p from '@/modules/menu/components/popups.module.css'
 import { toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Icon, type IconName } from '@/ui/Icon'
+import { useDialog, windowLook as p } from '@/ui/Sheet'
 import { noteSitting, sittingUntil, SITTING_EVENT } from './guest'
 import { CALL_REASON, CALL_REASONS, type CallReason, type GuestCall, type GuestTable } from './limits'
 import styles from './bell.module.css'
@@ -123,7 +123,8 @@ export function TableBell() {
     return () => clearInterval(t)
   }, [resting])
   const leftOf = (r: CallReason) => Math.max(0, Math.ceil(((rest[r] ?? 0) - now) / 1000))
-  const ref = useRef<HTMLDialogElement>(null)
+  const [sheetOpen, setOpen] = useState(false)
+  const sheet = useDialog(sheetOpen, () => setOpen(false))
   const was = useRef<Map<number, GuestCall['state']> | null>(null)
   const [hint, setHint] = useState(false)
   const keyRef = useRef<HTMLButtonElement>(null)
@@ -137,9 +138,7 @@ export function TableBell() {
     return () => window.removeEventListener(SITTING_EVENT, read)
   }, [])
 
-  const show = useCallback(() => {
-    ref.current?.showModal()
-  }, [])
+  const show = useCallback(() => setOpen(true), [])
 
   // the long ask: answered at once when anything moves, renewed while the page is in front
   useEffect(() => {
@@ -171,7 +170,7 @@ export function TableBell() {
             const news = was.current !== null && next.calls.some((c) => was.current!.get(c.id) !== c.state && c.state !== 'ringing')
             was.current = new Map(next.calls.map((c) => [c.id, c.state]))
             if (news) {
-              if (!ref.current?.open) show()
+              show()
               navigator.vibrate?.(180)
             }
             setView(next)
@@ -328,19 +327,11 @@ export function TableBell() {
   return (
     <>
       {place.el ? createPortal(slot, place.el) : null}
-      <dialog
-        ref={ref}
-        className={`${p.pop} ${p.tray} ${styles.sheet}`}
-        tabIndex={-1}
-        aria-label="صدا زدن از میز"
-        onClick={(e) => {
-          if (e.target === ref.current) ref.current?.close()
-        }}
-      >
+      <dialog {...sheet} className={`${p.pop} ${p.tray}`} tabIndex={-1} aria-label="صدا زدن از میز">
         <div className={`${p.paper} ${styles.paper}`}>
           <div className={styles.head}>
             <h2 className={p.title}>چی لازم دارید؟</h2>
-            <CloseKey className={p.close} onClick={() => ref.current?.close()} />
+            <CloseKey className={p.close} onClick={() => setOpen(false)} />
           </div>
           {view && <p className={p.fine}>از {view.table}؛ زنگ همان لحظه پشت پیشخوان می‌خورد.</p>}
           {calls.length > 0 && (

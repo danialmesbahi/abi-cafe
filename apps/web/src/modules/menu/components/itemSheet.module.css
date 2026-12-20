@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════ «شناسنامه آیتم»
-   The item's sheet (ItemSheet.tsx) on the windows' family (popups.module.css: the dialog, the cloth,
+   The item's sheet (ItemSheet.tsx) on the windows' family (ui/Sheet/window.module.css: the dialog, the cloth,
    the action at the thumb).
 
    Colour, by rule (docs/design-language.md → Colour), so the eye never has to sort near-alike grounds:
@@ -59,7 +59,7 @@
 }
 /* no rubber band at the top: an iPhone's bounce pulled the cloth down and showed bare paper above
    it, as if the card had opened partway (a pull down still closes it: ui/SheetSwipe). Over the
-   windows' own `contain` (popups.module.css) */
+   windows' own `contain` (ui/Sheet/window.module.css) */
 dialog.sheet {
   overscroll-behavior-y: none;
 }
@@ -1074,7 +1074,7 @@ dialog.sheet {
   --btn-base: color-mix(in srgb, var(--st-go-ink) 55%, transparent);
 }
 
-/* ═══ a desktop: the cloth on one side, the card beside it (popups.module.css). The bar is only the
+/* ═══ a desktop: the cloth on one side, the card beside it (ui/Sheet/window.module.css). The bar is only the
    close key, out of the window's grid, in the cloth's own corner: the card's words scroll on the
    other side and never pass under it. */
 @media (min-width: 900px) {

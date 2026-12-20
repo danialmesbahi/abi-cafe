@@ -14,7 +14,7 @@ import { hasMeat, hourFa, type MealNow } from '../mood'
 import type { MenuItemVM } from '../queries'
 import { ItemRow } from './ItemRow'
 import { MealGlyph } from './MealGlyph'
-import { pushPopupStep } from './popupStep'
+import { pushPopupStep } from '@/ui/Sheet'
 import rowStyles from './itemRow.module.css'
 import styles from './flavorMap.module.css'
 

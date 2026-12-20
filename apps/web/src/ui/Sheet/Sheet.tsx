@@ -35,7 +35,7 @@ export function Sheet({
   children: React.ReactNode
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
-  const dialog = useDialog(open, onClose, focusTitle ? heading : undefined)
+  const dialog = useDialog(open, onClose, { focus: focusTitle ? heading : undefined })
   const id = useId()
   return (
     <dialog className={[styles.sheet, className].filter(Boolean).join(' ')} data-wide={wide || undefined} data-tone={tone} {...dialog} aria-labelledby={id}>

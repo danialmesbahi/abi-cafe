@@ -5,16 +5,15 @@ import { useEffect, useRef, useState } from 'react'
 import { formatPrice, toFaDigits } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { useDialog, useFold, windowLook as p } from '@/ui/Sheet'
 import { clearTray, setQty, syncTray, useTray, type TrayStock } from './trayStore'
 import styles from './menu.module.css'
-import p from './popups.module.css'
-import { useFold } from './popFold'
 import { withTax } from '../tax'
 
 /**
  * The table's tray. On a phone it is a key on the dock at the thumb (always there, empty or not);
  * on a desktop a bar floats above the bottom edge while there is something on it.
- * Opening it shows a piece of the table (popups.module.css): the round tray from above with what is
+ * Opening it shows a piece of the table (ui/Sheet/window.module.css): the round tray from above with what is
  * on it, the list with quantities and the total under it; one tap turns it into a large,
  * high-contrast card to show the barista.
  * `stock` is what the menu says now; a line that has sold out since it was picked is struck
@@ -24,27 +23,25 @@ import { withTax } from '../tax'
  */
 export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; stock?: Map<string, TrayStock>; taxPercent: number }) {
   const { items, live, count, total, hasUnpriced } = useTray()
-  const ref = useRef<HTMLDialogElement>(null)
   const [barista, setBarista] = useState(false)
+  const [isOpen, setOpen] = useState(false)
+  const sheet = useDialog(isOpen, () => setOpen(false), { focus: 'dialog' })
+  useFold(sheet.ref, isOpen && !barista)
   const [bump, setBump] = useState(0)
   const prev = useRef(count)
 
   useEffect(() => {
     if (count > prev.current) setBump((b) => b + 1)
     prev.current = count
-    if (items.length === 0 && ref.current?.open) ref.current.close()
+    if (items.length === 0) setOpen(false)
   }, [count, items.length])
 
   useEffect(() => {
     if (stock) syncTray(stock)
   }, [stock, items.length])
 
-  const [isOpen, setOpen] = useState(false)
-  useFold(ref, isOpen && !barista)
   const open = () => {
     setBarista(false)
-    ref.current?.showModal()
-    ref.current?.focus()
     setOpen(true)
   }
   // the tray from above holds up to four drawings; the rest is a number in the middle
@@ -102,14 +99,10 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
       </div>
 
       <dialog
-        ref={ref}
+        {...sheet}
         className={`${p.pop} ${p.tray}`}
         tabIndex={-1}
         aria-label="سینی"
-        onClick={(e) => {
-          if (e.target === ref.current) ref.current?.close()
-        }}
-        onClose={() => setOpen(false)}
         data-barista={barista || undefined}
       >
         {barista ? (
@@ -136,7 +129,7 @@ export function Tray({ showPrices, stock, taxPercent }: { showPrices: boolean; s
             {/* the tray itself, from above, on the cloth: what is on it, as it was drawn */}
             <div className={p.cloth} data-cloth>
               <div className={p.bar}>
-                <CloseKey className={p.close} onClick={() => ref.current?.close()} />
+                <CloseKey className={p.close} onClick={() => setOpen(false)} />
               </div>
               <div className={p.platter} aria-hidden="true">
                 {onPlatter.map((l, i) => (

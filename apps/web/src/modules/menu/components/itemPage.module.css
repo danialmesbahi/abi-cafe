@@ -54,7 +54,7 @@
   text-underline-offset: 0.3em;
 }
 
-/* the table: the sheet's own cloth and lace (popups.module.css), the drawing set on it */
+/* the table: the sheet's own cloth and lace (ui/Sheet/window.module.css), the drawing set on it */
 .cloth {
   position: relative;
   isolation: isolate;

@@ -3,7 +3,7 @@
 import { useEffect, type RefObject } from 'react'
 
 /**
- * The menu's windows (popups.module.css): as a phone's sheet is read, its cloth folds into the bar.
+ * The guest's windows (window.module.css): as a phone's sheet is read, its cloth folds into the bar.
  * Sets --s (how far it has folded, px) and --p (0 to 1) on the dialog; nothing where the cloth
  * does not fold (a desktop's item card).
  */

@@ -10,6 +10,7 @@ import { Pending } from '@/ui/Pending'
 import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
+import { useDialog } from '@/ui/Sheet'
 import { RING_ORDER, type Room } from '../roomList'
 import { useBadges } from './FrameGate'
 import { KeyChip } from './KeyArt'
@@ -219,14 +220,15 @@ export function SideRail({ rooms, me, now, slim: slimAtFirst }: { rooms: Room[];
 export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
   const badges = useBadges()
   const path = usePathname()
-  const sheet = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
+  // the sheet rises from the key and sinks back into it (CSS): it closes once it has sunk
+  const sheet = useDialog(open, () => setOpen(false), { exitMs: 200 })
   const [away, setAway] = useState(false)
   const waiting = Object.values(badges).reduce((a, b) => a + (b ?? 0), 0)
 
   // a new room arrived: the sheet folds away
   useEffect(() => {
-    sheet.current?.close()
+    setOpen(false)
     setAway(false)
   }, [path])
 
@@ -242,27 +244,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // the sheet rises from the key and sinks back into it (CSS); the dialog closes once it has
-  const shut = () => {
-    const d = sheet.current
-    if (!d?.open || d.dataset.closing) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return d.close()
-    d.dataset.closing = '1'
-    setOpen(false)
-    setTimeout(() => {
-      delete d.dataset.closing
-      d.close()
-    }, 200)
-  }
-  const toggle = () => {
-    const d = sheet.current
-    if (!d) return
-    if (d.open) shut()
-    else {
-      d.showModal()
-      setOpen(true)
-    }
-  }
+  const toggle = () => setOpen((o) => !o)
 
   const tiles: { key: string; short: string; href: string; ring: string }[] = [{ key: 'doors', short: 'خانه', href: '/counter', ring: '' }, ...rooms]
   const inlineSections = path === '/counter/shifts' || path === '/counter/attendance'
@@ -295,22 +277,12 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
 
       {!inlineSections && sectionsKey}
 
-      <dialog
-        ref={sheet}
-        className={styles.ringSheet}
-        aria-label="بخش‌ها"
-        onClose={() => setOpen(false)}
-        onCancel={(e) => {
-          e.preventDefault()
-          shut()
-        }}
-        onClick={(e) => e.target === e.currentTarget && shut()}
-      >
+      <dialog {...sheet} className={styles.ringSheet} aria-label="بخش‌ها">
         <div className={styles.ringSheetIn}>
           <span className={styles.ringHandle} aria-hidden="true" />
           <div className={styles.ringSheetTop}>
             <h2 className={styles.ringSheetTitle}>بخش‌ها</h2>
-            <CloseKey variant="tile" className={styles.ringClose} onClick={shut} />
+            <CloseKey variant="tile" className={styles.ringClose} onClick={() => setOpen(false)} />
           </div>
           {[{ ring: '', label: '' }, ...RING_ORDER].map(({ ring, label }) => {
             const inRing = tiles.filter((r) => r.ring === ring)
@@ -328,7 +300,7 @@ export function TopBar({ rooms, me }: { rooms: Room[]; me: Me }) {
                       aria-current={here(path, r.href) ? 'page' : undefined}
                       style={{ '--i': i } as React.CSSProperties}
                       // another page: the sheet stays until that page arrives
-                      onClick={() => here(path, r.href) && shut()}
+                      onClick={() => here(path, r.href) && setOpen(false)}
                     >
                       {r.key === 'doors' ? <span className={styles.sheetHome}>{DOORS_ICON}</span> : <KeyChip name={r.key as KeyName} className={styles.sheetChip} />}
                       <span className={styles.ringKeyName}>{r.short}</span>

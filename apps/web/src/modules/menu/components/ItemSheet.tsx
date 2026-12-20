@@ -8,6 +8,7 @@ import { Emblem } from '@/ui/Emblem'
 import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { Icon } from '@/ui/Icon'
+import { useDialog, windowLook as p } from '@/ui/Sheet'
 import { DIET_TAGS, INGREDIENTS, type DietTag, type Ingredient } from '../constants'
 import type { MenuCategoryVM, MenuItemVM } from '../queries'
 import { timeLeft, type SeasonVM } from '../season'
@@ -18,7 +19,6 @@ import { Steam } from './CupArt'
 import { SeasonLayer } from './SeasonLayer'
 import { useDragRail } from './dragRail'
 import { ITEM_ART } from './itemArt'
-import p from './popups.module.css'
 import s from './itemSheet.module.css'
 import themes from './seasonThemes.module.css'
 
@@ -26,7 +26,7 @@ const TAG_LABEL = Object.fromEntries(DIET_TAGS.map((t) => [t.value, t.label])) a
 const ING = Object.fromEntries(INGREDIENTS.map((i) => [i.value, i])) as Record<Ingredient, (typeof INGREDIENTS)[number]>
 
 /**
- * An item's «شناسنامه» (itemSheet.module.css, on the menu's family of windows in popups.module.css).
+ * An item's «شناسنامه» (itemSheet.module.css, on the menu's family of windows in ui/Sheet/window.module.css).
  * One plain reading order, top to bottom: the drawing on the gingham cloth; what it is (category,
  * name, price, the words, its taste and tags in one row of chips, its season); what to choose (every
  * group listed in full, each option one row with a round mark and its price); what is in the cup;
@@ -61,7 +61,9 @@ export function ItemSheet({
   onOpenOther: (slug: string) => void
   onAdd: (item: MenuItemVM, variant: string | undefined, price: number | null, from: HTMLElement | null) => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
+  // the card itself takes the focus, so no key wears a focus ring the moment it opens
+  const sheet = useDialog(!!item, onClose, { focus: 'dialog' })
+  const ref = sheet.ref
   const artRef = useRef<HTMLDivElement>(null)
   // the address of the sharp drawing that has landed (the row's picture under it then goes)
   const [sharp, setSharp] = useState('')
@@ -70,17 +72,6 @@ export function ItemSheet({
   const [hint, setHint] = useState<string | null>(null)
   const [pulse, setPulse] = useState(-1)
   const swapping = useRef(false)
-
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    if (item && !d.open) {
-      d.showModal()
-      // the card itself takes the focus, so no key wears a focus ring the moment it opens
-      d.focus()
-    }
-    if (!item && d.open) d.close()
-  }, [item])
 
   // a fresh copy of the menu (useFreshMenu) hands over a new item object: the guest's choices stay,
   // unless it is another item or its options changed
@@ -130,7 +121,7 @@ export function ItemSheet({
   const railRef = useRef<HTMLUListElement>(null)
   const rail = useDragRail(railRef, item?.slug)
 
-  if (!item) return <dialog ref={ref} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
+  if (!item) return <dialog {...sheet} className={`${p.pop} ${p.item}`} aria-labelledby="sheet-title" />
 
   const rows = item.status === 'soldOut' ? [] : choiceRows(item)
   const groups = rows.map((r, n) => ({ ...r, n })).filter((r) => r.options.length > 1)
@@ -221,7 +212,7 @@ export function ItemSheet({
 
   return (
     <dialog
-      ref={ref}
+      {...sheet}
       className={`${p.pop} ${p.item} ${s.sheet} ${themes.theme}`}
       tabIndex={-1}
       aria-labelledby="sheet-title"
@@ -229,13 +220,6 @@ export function ItemSheet({
       data-theme={item.season?.theme ?? 'house'}
       data-skin={item.season ? undefined : item.skin}
       style={item.season ? undefined : skinVars(item.skin)}
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onClose()
-      }}
     >
       {/* one close key in the top corner all the way down; the bar's paper and words come in behind it */}
       <div className={s.topbar} data-topbar data-paper={bar.paper || undefined} data-words={bar.words || undefined}>

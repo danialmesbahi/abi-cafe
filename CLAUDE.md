@@ -16,6 +16,7 @@ Persian-first and RTL. Two developers work on it in parallel, each with Claude, 
 2. **Docs**, only when the task needs them:
    - `docs/architecture.md`: module boundaries, data and media, security, deploy.
    - `docs/design-language.md`: the «آبی» visual rules. **Read it before any UI work.**
+   - `docs/components.md`: the component library in `src/ui/`, one of everything. **Read it before building any element.**
    - `docs/phase2-design-fa.md`: the approved plan for the staff space, keys and future areas.
    - `docs/staff-guide-fa.md`: what each staff room does, from the user's side.
    - `docs/team-workflow-fa.md`: branches, areas, migrations, setup on a new machine (Persian, for the humans).
@@ -41,7 +42,8 @@ apps/web/src/
   modules/counter/rooms/<room>/   data.ts (server reads) · actions.ts ('use server') ·
                                   <Room>.tsx (client) · <room>.module.css
   lib/        persian text, security, tehran date, SEO/JSON-LD, revalidate, payload client
-  ui/         brand primitives (Emblem, Logo, Postmark, Waveform, MediaImage)
+  ui/         the one component library: ui/<Component>/ (Button, CloseKey, Field, Icon, Sheet,
+              Toast, Notice, Skeleton, brand marks…). Catalog: docs/components.md
   migrations/ versioned Payload migrations (prod applies them on boot)
 packages/contracts   zod schemas shared by browser/server/tests (+ zod-free constants)
 packages/tokens      colour/type/space/motion tokens
@@ -80,9 +82,14 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - «موتورخانه» (`/counter/engine`, `modules/engine`, `docs/engine-room-fa.md`) is the developer's private switchboard: each section (`engine/sections.ts`) is on, read-only, under repair or off, for guests and for the counter separately. A new guest section or room gets an entry there, a `SectionGate` layout and `apiGate` in its public routes. The journal starts off. Only `ENGINE_OWNER` with a TOTP code (`ENGINE_TOTP_SECRET`) gets in; never add it to the keys.
 - Public writes never use Payload's REST. They go through `app/api/public/*`: contract validation, origin check, signed form token, rate limit.
 
+**Components: one of everything** (the user's rule since 2026-12-20; `docs/components.md`)
+- The whole site is component-based. Every element (button, close ×, field, sheet, toast, notice, icon, skeleton…) is built once in `src/ui/<Component>/` and used everywhere: `Button`, `CloseKey`, `Field`/`Input`/`Check`, `Icon`, `Sheet`/`useDialog`, `useToast`, `Notice`, `Skel`.
+- Before building anything, find the existing component and use or extend it (a variant, a prop, a glyph in `ui/Icon/glyphs.tsx`). Never make a second version. A part that a second place needs moves into `ui/`.
+- Never paste an `<svg>` icon, call `showModal()`, or write the `btn`/`pill`/`field`/`staff-…` classes by hand. `tests/unit/components.test.ts` fails on these; its exception lists only shrink.
+
 **Design** (the user's bar is very high; see `docs/design-language.md`)
 - Every surface, staff rooms included, gets its own metaphor-driven design in the «آبی» language. Examples: chalkboard, brass register, rubber stamps, record crate. Never a plain default admin screen.
-- Mobile-first: one-handed use, controls of at least 44px, instant feedback with undo (`useToast` in `rooms/kit.tsx`), `prefers-reduced-motion` respected, axe-clean (rooms have an a11y e2e).
+- Mobile-first: one-handed use, controls of at least 44px, instant feedback with undo (`useToast` from `@/ui/Toast`), `prefers-reduced-motion` respected, axe-clean (rooms have an a11y e2e).
 - **Persian typography:**
   - Lalezar for display, Vazirmatn for UI.
   - Never letter-space Persian.
@@ -95,7 +102,7 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
   - No photographs on the public site. Every illustration is generated with Codex CLI in the house style; prompts are in `design/generated/v2/prompt-*.txt`.
   - Ask the user before generating new art.
 - Background patterns come from `design/patterns/` (sea, dhow, cafe notebook). They stay faint and never compete with content.
-- **Loading:** the first screen is instant. Only the hero loads eagerly; every other picture is lazy, sized (CLS 0) and waits in the one neutral skeleton (frame marked `data-tide-on`, `"ink"` for a transparent menu drawing, which waits as the café's whale in a neutral shade, with no box; `ui/Skeleton.tsx`), never an empty box, a coloured patch or a one-off loader. Live-read rooms get a `loading.tsx`. Rules in `docs/design-language.md` → «Loading».
+- **Loading:** the first screen is instant. Only the hero loads eagerly; every other picture is lazy, sized (CLS 0) and waits in the one neutral skeleton (frame marked `data-tide-on`, `"ink"` for a transparent menu drawing, which waits as the café's whale in a neutral shade, with no box; `ui/Skeleton`), never an empty box, a coloured patch or a one-off loader. Live-read rooms get a `loading.tsx`. Rules in `docs/design-language.md` → «Loading».
 
 **Keep the whole project in sync** (the user's standing rule)
 - Every change to something guests see also updates every place that shows, edits or describes it:

@@ -34,12 +34,18 @@ const ALLOWED = {
   inlineIcon: {},
   /** <dialog> opened with showModal() outside ui/Sheet */
   showModal: {},
+  /** a radio group, radio, tab list or tab drawn by hand outside ui/ (Segmented, ChipRow, Swatches, ChoiceCards) */
+  choiceRole: {
+    'modules/menu/components/ItemSheet.tsx': "an item's options: a row with the option's own drawing, note and price",
+  },
   /** a local component that shares a name with one in ui/ */
   lookAlike: {
     'modules/counter/rooms/settings/SignboardRoom.tsx': 'Field: lights up its line on the signboard preview',
   },
 } satisfies Record<string, Record<string, string>>
 
+
+const CHOICE_ROLE = /(?<!\[)role=["'](?:radio|radiogroup|tab|tablist)["']/
 
 function offenders(test: (f: { rel: string; text: string }) => boolean, allowed: Record<string, string>) {
   return code.filter((f) => !inUi(f.rel) && !(f.rel in allowed) && test(f)).map((f) => f.rel)
@@ -79,6 +85,10 @@ describe('component-first: one of everything, in src/ui', () => {
 
   it('draws every on/off switch with <Toggle> (ui/Toggle)', () => {
     expect(offenders((f) => /role=["']switch["']/.test(f.text), {})).toEqual([])
+  })
+
+  it('draws every one-of-several choice and tab list with ui (Segmented, ChipRow, Swatches, ChoiceCards)', () => {
+    expect(offenders((f) => CHOICE_ROLE.test(f.text), ALLOWED.choiceRole)).toEqual([])
   })
 
   it('states the layer order first in every layered component sheet (else a sheet loaded before global.css puts the element base above it)', () => {
@@ -156,6 +166,7 @@ describe('component-first: one of everything, in src/ui', () => {
     const stale = [
       ...Object.keys(ALLOWED.inlineIcon).filter((r) => !still(r, (t) => /viewBox="0 0 24 24"/.test(t))),
       ...Object.keys(ALLOWED.showModal).filter((r) => !still(r, (t) => /\.showModal\(\)/.test(t))),
+      ...Object.keys(ALLOWED.choiceRole).filter((r) => !still(r, (t) => CHOICE_ROLE.test(t))),
       ...Object.keys(ALLOWED.lookAlike).filter((r) => !still(r, (t) => /^(?:export )?(?:function|const) [A-Z]\w*\b/m.test(t))),
     ]
     expect(stale).toEqual([])

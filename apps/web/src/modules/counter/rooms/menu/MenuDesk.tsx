@@ -32,6 +32,7 @@ import { Chip } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { Stepper } from '@/ui/Stepper'
 import { ThumbKey } from '@/ui/ThumbKey'
+import { Swatch, Swatches } from '@/ui/Swatches'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -1542,24 +1543,21 @@ function CategoryEditor({
       </Field>
       <Field surface="staff">
         <FieldLabel surface="staff">نقش تمبر</FieldLabel>
-        <div className={styles.emblems} role="radiogroup" aria-label="نقش تمبر">
+        <Swatches label="نقش تمبر" className={styles.emblems}>
           {EMBLEMS.map((e) => (
-            <button key={e.value} type="button" role="radio" aria-checked={d.emblem === e.value} className={styles.emblemBtn} onClick={() => set('emblem', e.value)} title={e.label}>
+            <Swatch key={e.value} on={d.emblem === e.value} label={e.label} onClick={() => set('emblem', e.value)}>
               <Emblem name={e.value} size={40} />
-              <span className="sr-only">{e.label}</span>
-            </button>
+            </Swatch>
           ))}
-        </div>
+        </Swatches>
       </Field>
       <Field surface="staff">
         <FieldLabel surface="staff">رنگ جوهر</FieldLabel>
-        <div className={styles.inks} role="radiogroup" aria-label="رنگ جوهر">
+        <Swatches label="رنگ جوهر" className={styles.inks}>
           {INKS.map((i) => (
-            <button key={i.value} type="button" role="radio" aria-checked={d.ink === i.value} className={styles.inkBtn} style={{ background: INK_HEX[i.value] }} onClick={() => set('ink', i.value)} title={i.label}>
-              <span className="sr-only">{i.label}</span>
-            </button>
+            <Swatch key={i.value} on={d.ink === i.value} label={i.label} color={INK_HEX[i.value]} size={42} onClick={() => set('ink', i.value)} />
           ))}
-        </div>
+        </Swatches>
       </Field>
       <Field surface="staff">
         <FieldLabel surface="staff">پوسته کارت‌ها روی منو</FieldLabel>

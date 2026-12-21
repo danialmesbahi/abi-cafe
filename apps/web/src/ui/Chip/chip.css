@@ -113,6 +113,10 @@
 .chip-row > .chip {
   flex: none;
 }
+/* a grid whose columns the context sets (a survey's answers, a scale) */
+.chip-row--grid {
+  display: grid;
+}
 /* wrap instead of scroll (a short set that should all be seen) */
 .chip-row--wrap {
   flex-wrap: wrap;

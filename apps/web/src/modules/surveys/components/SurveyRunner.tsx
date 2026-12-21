@@ -11,7 +11,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Textarea } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
-import { Chip } from '@/ui/Chip'
+import { Chip, ChipRow } from '@/ui/Chip'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -249,20 +249,20 @@ export function Question({
       const options = q.type === 'mood' && !q.options.length ? MOODS.map((m) => ({ value: m, label: MOOD_LABELS[m] })) : q.options
       const long = options.some((o) => o.label.length > 12)
       return (
-        <div role="radiogroup" {...labelled} className={styles.choices} data-long={long || undefined}>
+        <ChipRow grid radio moves {...labelled} className={styles.choices} data-long={long || undefined}>
           {options.map((o) => (
             <Chip key={o.value} kind="radio" on={value === o.value} onClick={() => onChange(o.value, true)}>
               {o.label}
             </Chip>
           ))}
-        </div>
+        </ChipRow>
       )
     }
     case 'multiple': {
       const arr = Array.isArray(value) ? value : []
       const long = q.options.some((o) => o.label.length > 12)
       return (
-        <div role="group" {...labelled} className={styles.choices} data-long={long || undefined}>
+        <ChipRow grid {...labelled} className={styles.choices} data-long={long || undefined}>
           {q.options.map((o) => {
             const on = arr.includes(o.value)
             return (
@@ -271,20 +271,20 @@ export function Question({
               </Chip>
             )
           })}
-        </div>
+        </ChipRow>
       )
     }
     case 'rating': {
       const max = q.max ?? 5
       return (
         <div>
-          <div role="radiogroup" {...labelled} className={styles.row} style={{ '--n': max } as React.CSSProperties}>
+          <ChipRow grid radio moves {...labelled} className={styles.row} style={{ '--n': max } as React.CSSProperties}>
             {Array.from({ length: max }, (_, k) => k + 1).map((n) => (
               <Chip key={n} kind="radio" on={value === n} aria-label={`${toFaDigits(n)} از ${toFaDigits(max)}`} onClick={() => onChange(n, true)}>
                 {toFaDigits(n)}
               </Chip>
             ))}
-          </div>
+          </ChipRow>
           <p className={styles.ends} aria-hidden="true">
             <span>خوب نبود</span>
             <span>عالی بود</span>
@@ -297,13 +297,13 @@ export function Question({
       const max = q.max ?? 10
       return (
         <div>
-          <div role="radiogroup" {...labelled} className={`${styles.row} ${styles.scale}`} style={{ '--n': max - min + 1 } as React.CSSProperties}>
+          <ChipRow grid radio moves {...labelled} className={`${styles.row} ${styles.scale}`} style={{ '--n': max - min + 1 } as React.CSSProperties}>
             {Array.from({ length: max - min + 1 }, (_, k) => min + k).map((n) => (
               <Chip key={n} kind="radio" on={value === n} onClick={() => onChange(n, true)}>
                 {toFaDigits(n)}
               </Chip>
             ))}
-          </div>
+          </ChipRow>
           {(q.minLabel || q.maxLabel) && (
             <p className={styles.ends}>
               <span>{q.minLabel}</span>

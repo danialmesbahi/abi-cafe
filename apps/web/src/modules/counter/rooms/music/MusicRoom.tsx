@@ -16,6 +16,8 @@ import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { ThumbKey } from '@/ui/ThumbKey'
+import { Chip, ChipRow } from '@/ui/Chip'
+import { ColorDot } from '@/ui/Swatches'
 import type { DeskImage } from '../menu/data'
 import { PicturePicker, shrink } from '../Picture'
 import { uploadPictureAction } from '../pictures'
@@ -659,14 +661,14 @@ function TrackPage({
             </div>
             <Field surface="staff">
               <FieldLabel surface="staff">رنگ برچسب وسط صفحه</FieldLabel>
-              <div className={styles.tones} role="radiogroup" aria-label="رنگ برچسب">
+              <ChipRow radio wrap label="رنگ برچسب">
                 {TONES.map((t) => (
-                  <button key={t.v} type="button" role="radio" aria-checked={d.tone === t.v} className={styles.tone} style={{ '--tone': t.hex } as React.CSSProperties} onClick={() => set('tone', t.v)}>
-                    <span aria-hidden="true" />
+                  <Chip key={t.v} surface="staff" kind="radio" on={d.tone === t.v} onClick={() => set('tone', t.v)}>
+                    <ColorDot color={t.hex} />
                     {t.label}
-                  </button>
+                  </Chip>
                 ))}
-              </div>
+              </ChipRow>
             </Field>
           </section>
 

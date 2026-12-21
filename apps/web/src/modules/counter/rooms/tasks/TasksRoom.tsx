@@ -16,7 +16,7 @@ import { Button } from '@/ui/Button'
 import { faNum } from '@/lib/persian'
 import { Sheet } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
-import { Input, Radio, SearchField } from '@/ui/Field'
+import { Input, SearchField } from '@/ui/Field'
 import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Segment, Segmented } from '@/ui/Segmented'
@@ -545,16 +545,15 @@ export function TasksRoom({ board, meId, composeFromShift, composerSchedule, can
           </div>
 
           <div id="task-board-filter-options" className={styles.filterOptions} data-open={filtersOpen}>
-            <div className={styles.sortControl} role="radiogroup" aria-label="مرتب‌سازی">
+            <div className={styles.sortControl}>
               <span aria-hidden="true">مرتب‌سازی</span>
-              <div className={styles.sortChoices}>
+              <Segmented radio inline label="مرتب‌سازی">
                 {([['recent', 'تازه‌ترین'], ['deadline', 'نزدیک‌ترین مهلت']] as const).map(([value, label]) => (
-                  <label key={value} className={styles.sortChoice}>
-                    <Radio name="task-board-sort" checked={sort === value} onChange={() => setSort(value)} />
-                    <span>{label}</span>
-                  </label>
+                  <Segment key={value} on={sort === value} onClick={() => setSort(value)}>
+                    {label}
+                  </Segment>
                 ))}
-              </div>
+              </Segmented>
             </div>
             <div className={styles.filterRow}>
               <span className={styles.filterTag}>نوع</span>

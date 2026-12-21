@@ -61,65 +61,6 @@
   gap: 12px;
   min-width: 0;
 }
-.kinds,
-.modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.kind,
-.modeBtn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 58px;
-  padding-block: 8px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--c-tint);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-  color: var(--c-text-3);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    box-shadow var(--t-fast),
-    color var(--t-fast);
-}
-.kind span,
-.modeBtn span {
-  display: grid;
-  line-height: 1.35;
-  min-width: 0;
-}
-.kind b,
-.modeBtn b {
-  font-size: 0.94rem;
-  font-weight: 900;
-}
-.kind small,
-.modeBtn small {
-  font-size: 0.72rem;
-  font-weight: 600;
-  opacity: 0.85;
-}
-.kind[aria-checked='true'] {
-  color: var(--cream);
-  background: color-mix(in oklab, var(--k) 14%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--k) 70%, transparent);
-}
-.kind[data-kind='task'] {
-  --k: var(--task);
-}
-.kind[data-kind='note'] {
-  --k: var(--note);
-}
-.kind[aria-checked='true'] svg {
-  color: var(--k);
-}
-
 .taskSettings {
   display: grid;
   gap: 12px;
@@ -132,25 +73,6 @@
   display: grid;
   gap: 8px;
 }
-.modeBtn {
-  min-height: 52px;
-  padding-inline: 10px;
-}
-.modeBtn[data-mode='individual'] {
-  --m: var(--note);
-}
-.modeBtn[data-mode='race'] {
-  --m: var(--abi-300);
-}
-.modeBtn[aria-checked='true'] {
-  color: var(--cream);
-  background: color-mix(in oklab, var(--m) 15%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--m) 72%, transparent);
-}
-.modeBtn[aria-checked='true'] svg {
-  color: var(--m);
-}
-
 /* points picker */
 
 .pointsHead {
@@ -323,30 +245,9 @@
   gap: 6px;
 }
 .person {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding-block: 0;
-  padding-inline: 14px;
-  padding-inline-start: 8px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-  color: var(--c-text-2);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    background-color var(--t-fast),
-    color var(--t-fast);
-}
-.person[aria-pressed='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-  box-shadow: none;
+  padding-inline: 8px 14px;
 }
 .person:disabled {
   opacity: 0.45;
@@ -984,44 +885,6 @@
   font-size: 0.82rem;
   font-weight: 800;
 }
-.sortChoices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 14px;
-  background: var(--c-panel);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-}
-.sortChoice {
-  position: relative;
-  display: grid;
-}
-.sortChoice input {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.sortChoice span {
-  display: grid;
-  place-items: center;
-  min-block-size: 44px;
-  padding-inline: 12px;
-  border-radius: 10px;
-  color: var(--cream);
-}
-.sortChoice input:checked + span {
-  background: var(--cream);
-  color: var(--abi-900);
-}
-.sortChoice input:focus-visible + span {
-  outline: 2px solid var(--abi-300);
-  outline-offset: -2px;
-}
 @media (max-width: 767px) {
   .wrap {
     gap: 10px;
@@ -1203,9 +1066,6 @@
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kind,
-  .modeBtn,
-  .person,
   .rankRow,
   .bar i {
     transition: none;

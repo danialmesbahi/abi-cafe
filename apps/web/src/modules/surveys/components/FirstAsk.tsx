@@ -6,7 +6,7 @@ import { MOODS, type AnswerValue } from '@abi/contracts/constants'
 import { toFaDigits } from '@/lib/persian'
 import { MOOD_LABELS } from '@/modules/voices/constants'
 import { Button } from '@/ui/Button'
-import { Chip } from '@/ui/Chip'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { handOffFirstAnswer, surveyDoneKey } from '../handoff'
 import type { PublicQuestion } from '../queries'
 import styles from './firstAsk.module.css'
@@ -50,7 +50,7 @@ export function FirstAsk({ surveyId, slug, count, question, promptId }: { survey
   const rest = count - 1
   return (
     <div className={styles.ask}>
-      <div role="radiogroup" aria-labelledby={promptId} className={styles.keys} data-type={question.type}>
+      <ChipRow grid radio aria-labelledby={promptId} className={styles.keys} data-type={question.type}>
         {keys.map((k) => (
           <Chip
             key={k.value}
@@ -62,7 +62,7 @@ export function FirstAsk({ surveyId, slug, count, question, promptId }: { survey
             {k.label}
           </Chip>
         ))}
-      </div>
+      </ChipRow>
       <div className={styles.next} aria-live="polite">
         {picked !== null && (
           <Button href={`/surveys/${slug}`}>

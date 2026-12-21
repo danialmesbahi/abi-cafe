@@ -1,4 +1,7 @@
+'use client'
+
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
+import { roam } from '@/ui/Segmented/roam'
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -22,10 +25,15 @@ export function Chip({ on, kind = 'press', surface = 'site', className, children
   )
 }
 
-/** A labelled group of chips in one scrolling line (`wrap` to show them all); `radio` for one answer of several. */
-export function ChipRow({ label, radio, wrap, className, children, ...rest }: { label?: string; radio?: boolean; wrap?: boolean; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
+/**
+ * A labelled group of chips in one scrolling line (`wrap` to show them all; `grid`, a grid whose
+ * columns its context sets, e.g. a survey's answers); `radio` for one answer of several (arrows
+ * move and choose, as in every radio group; `moves`: an answer moves the page on, so arrows only
+ * move and Space or Enter chooses). Label it with `label`, or `aria-labelledby` a heading.
+ */
+export function ChipRow({ label, radio, wrap, grid, moves, className, children, onKeyDown, ...rest }: { label?: string; radio?: boolean; wrap?: boolean; grid?: boolean; moves?: boolean; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
   return (
-    <div role={radio ? 'radiogroup' : 'group'} aria-label={label} className={cx('chip-row', wrap && 'chip-row--wrap', className)} {...rest}>
+    <div role={radio ? 'radiogroup' : 'group'} aria-label={label} className={cx(grid ? 'chip-row--grid' : 'chip-row', wrap && 'chip-row--wrap', className)} onKeyDown={radio ? (e) => (roam(e, !moves), onKeyDown?.(e)) : onKeyDown} {...rest}>
       {children}
     </div>
   )

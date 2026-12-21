@@ -822,37 +822,6 @@ span.rowMain {
   font-weight: 600;
   font-size: 0.78rem;
 }
-.tones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.tone {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--c-raise);
-  color: var(--abi-100);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
-.tone span {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--tone);
-  box-shadow: inset 0 0 0 1px var(--c-line-strong);
-}
-.tone[aria-checked='true'] {
-  background: var(--cream);
-  color: var(--abi-900);
-}
 .danger {
   display: flex;
   flex-wrap: wrap;

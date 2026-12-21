@@ -8,7 +8,6 @@ import { NOTE_TEXT_MAX, TASK_POINTS_MAX } from '@/modules/team/limits'
 import type { NoteKind } from '@/modules/team/notes'
 import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
-import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
 import { Input } from '@/ui/Field'
@@ -17,12 +16,12 @@ import { Chip, ChipRow } from '@/ui/Chip'
 import { MonthCalendar } from '@/ui/MonthCalendar'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Stepper } from '@/ui/Stepper'
+import { ChoiceCard, ChoiceCards } from '@/ui/ChoiceCards'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '../shifts/clockInput'
 import { createNoteAction, getTaskScheduleAction, updateNoteAction } from './actions'
 import { createPeerNoteAction, getPeerScheduleAction } from './peerActions'
-import { moveRadio } from './radio'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import {
   clampPoints, DEFAULT_TASK_POINTS, duplicateNameLabels, normalizeSearch, noteModeOf,
@@ -319,17 +318,12 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
       <form id={formId} className={styles.composer} onSubmit={send}
         aria-label={isEdit ? 'ویرایش کار یا یادداشت' : isPeer ? 'نوشتن یادداشت برای همکار' : 'نوشتن کار یا یادداشت'}>
         {isPeer && <p className={styles.quietHint}>یادداشت در بخش «برای تو» در صفحه همکارها می‌نشیند تا بخوانند. کار و امتیاز را مدیر می‌گذارد.</p>}
-        {!isEdit && !isPeer && <div className={styles.kinds} role="radiogroup" onKeyDown={moveRadio} aria-label="نوع">
+        {!isEdit && !isPeer && <ChoiceCards label="نوع">
           {(['task', 'note'] as const).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} className={styles.kind} data-kind={k} onClick={() => setKind(k)}>
-              <Icon name={k === 'task' ? 'task' : 'note'} size={20} />
-              <span>
-                <b>{k === 'task' ? 'کار' : 'یادداشت'}</b>
-                <small>{k === 'task' ? 'تیک می‌خورد و امتیاز دارد' : 'خوانده می‌شود، بدون امتیاز'}</small>
-              </span>
-            </button>
+            <ChoiceCard key={k} on={kind === k} icon={k === 'task' ? 'task' : 'note'} tone={k === 'task' ? 'var(--task)' : 'var(--note)'}
+              title={k === 'task' ? 'کار' : 'یادداشت'} hint={k === 'task' ? 'تیک می‌خورد و امتیاز دارد' : 'خوانده می‌شود، بدون امتیاز'} onClick={() => setKind(k)} />
           ))}
-        </div>}
+        </ChoiceCards>}
 
         <label className={styles.field}>
           <span className={styles.label}>{kind === 'task' ? 'کار' : 'یادداشت'}</span>
@@ -410,38 +404,12 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
           <div className={styles.taskSettings}>
             <div className={styles.settingBlock}>
               <p className={styles.label}>شیوه انجام</p>
-              <div className={styles.modes} role="radiogroup" onKeyDown={moveRadio} aria-label="شیوه انجام" aria-describedby={orderLocked ? 'task-order-locked' : undefined}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === 'individual'} tabIndex={mode === 'individual' ? 0 : -1}
-                  disabled={orderLocked && mode !== 'individual'}
-                  className={styles.modeBtn}
-                  data-mode="individual"
-                  onClick={() => setMode('individual')}
-                >
-                  <Icon name="task" size={20} />
-                  <span>
-                    <b>فردی</b>
-                    <small>هر نفر جداگانه انجام می‌دهد</small>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === 'race'} tabIndex={mode === 'race' ? 0 : -1}
-                  disabled={orderLocked && mode !== 'race'}
-                  className={styles.modeBtn}
-                  data-mode="race"
-                  onClick={() => setMode('race')}
-                >
-                  <Icon name="people" size={20} />
-                  <span>
-                    <b>{VOLUNTEER_TASK_LABEL}</b>
-                    <small>یک نفر از گروه انجام می‌دهد</small>
-                  </span>
-                </button>
-              </div>
+              <ChoiceCards label="شیوه انجام" aria-describedby={orderLocked ? 'task-order-locked' : undefined}>
+                <ChoiceCard on={mode === 'individual'} icon="task" tone="var(--note)" title="فردی" hint="هر نفر جداگانه انجام می‌دهد"
+                  disabled={orderLocked && mode !== 'individual'} onClick={() => setMode('individual')} />
+                <ChoiceCard on={mode === 'race'} icon="people" tone="var(--abi-300)" title={VOLUNTEER_TASK_LABEL} hint="یک نفر از گروه انجام می‌دهد"
+                  disabled={orderLocked && mode !== 'race'} onClick={() => setMode('race')} />
+              </ChoiceCards>
               {mode === 'race' && <p className={styles.quietHint}>با اولین ثبت تاییدشده، کار برای گروه بسته می‌شود.</p>}
               {orderLocked && <p id="task-order-locked" className={styles.quietHint}>
                 {editing?.daily
@@ -537,31 +505,18 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
               </label>
             )}
             <div className={styles.people} role="group" aria-label="برای چه کسی">
-              <button
-                type="button"
-                className={styles.person}
-                aria-pressed={allSelected}
-                onClick={toggleEveryone}
-                disabled={others.length === 0}
-              >
+              <Chip surface="staff" className={styles.person} on={allSelected} onClick={toggleEveryone} disabled={others.length === 0}>
                 <span className={styles.all} aria-hidden="true">
                   همه
                 </span>
                 همه
-              </button>
+              </Chip>
               {visiblePeople.map((p) => {
                 return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className={styles.person}
-                    aria-pressed={selectedIdSet.has(p.id)}
-                    onClick={() => togglePerson(p.id)}
-                    title={p.title.trim() || undefined}
-                  >
+                  <Chip key={p.id} surface="staff" className={styles.person} on={selectedIdSet.has(p.id)} onClick={() => togglePerson(p.id)} title={p.title.trim() || undefined}>
                     <Avatar me={p} size={28} />
                     <span className={styles.personName}>{p.name}{qualifiers.has(p.id) && <small><bdi>{qualifiers.get(p.id)}</bdi></small>}</span>
-                  </button>
+                  </Chip>
                 )
               })}
             </div>

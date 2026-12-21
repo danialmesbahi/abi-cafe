@@ -11,6 +11,7 @@ import { Field, FieldLabel, Input } from '@/ui/Field'
 import { useDialog } from '@/ui/Sheet'
 import { Toggle } from '@/ui/Toggle'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { Swatch, Swatches } from '@/ui/Swatches'
 import { createPersonAction, resetPasswordAction, setActiveAction, setKeysAction, updateTagAction } from '../actions'
 import { RING_ORDER } from '../roomList'
 import { PersonButton } from '../people/PersonSheet'
@@ -212,14 +213,14 @@ export function KeyBoard({ people: initial, loginUrl, hidden = [] }: { people: P
 
 /* ------------------------------------------------------------------ one person */
 
-
-function Swatches({ ink, onPick, labelledBy }: { ink: string; onPick: (t: string) => void; labelledBy: string }) {
+/** the name tag's ink, picked by sight */
+function InkSwatches({ ink, onPick, labelledBy }: { ink: string; onPick: (t: string) => void; labelledBy: string }) {
   return (
-    <div className={styles.swatches} role="radiogroup" aria-labelledby={labelledBy}>
+    <Swatches labelledBy={labelledBy} className={styles.swatches}>
       {TAG_INKS.map((t) => (
-        <button key={t} type="button" role="radio" aria-checked={ink === t} aria-label={TAG_NAME[t]} className={styles.swatch} style={{ background: TAG_FACE[t] }} onClick={() => onPick(t)} />
+        <Swatch key={t} on={ink === t} label={TAG_NAME[t]} color={TAG_FACE[t]} size={36} onClick={() => onPick(t)} />
       ))}
-    </div>
+    </Swatches>
   )
 }
 
@@ -297,7 +298,7 @@ function PersonSheet({
             <FieldLabel id="person-ink">
               رنگ (وقتی عکس ندارد)
             </FieldLabel>
-            <Swatches ink={ink} onPick={setInk} labelledBy="person-ink" />
+            <InkSwatches ink={ink} onPick={setInk} labelledBy="person-ink" />
           </Field>
           {dirty && (
             <Button
@@ -498,7 +499,7 @@ function NewPersonSheet({ open, onClose, loginUrl }: { open: boolean; onClose: (
               <FieldLabel id="new-ink">
                 رنگ (وقتی عکس ندارد)
               </FieldLabel>
-              <Swatches ink={ink} onPick={setInk} labelledBy="new-ink" />
+              <InkSwatches ink={ink} onPick={setInk} labelledBy="new-ink" />
             </Field>
             <Button type="submit" disabled={pending}>
               {pending ? 'در حال ساختن…' : 'ساختن حساب'}

@@ -7,26 +7,13 @@
   gap: 10px 8px;
 }
 .opt {
-  display: grid;
-  gap: 5px;
-  justify-items: center;
-  min-height: 44px;
   padding: 4px 4px 6px;
-  border: 0;
   border-radius: 14px;
-  background: none;
   color: rgb(234 241 249 / 0.78);
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition: background-color 160ms ease;
 }
 .opt:hover {
   background: var(--c-raise);
-}
-.opt:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: 1px;
 }
 .card {
   position: relative;
@@ -83,13 +70,6 @@
   border-radius: 50%;
   background: var(--k);
 }
-.name {
-  max-width: 100%;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
-}
 .opt[aria-checked='true'] {
   color: var(--cream);
 }
@@ -99,9 +79,6 @@
     0 0 0 2px var(--abi-950, #0e1238),
     0 0 0 4px var(--cream),
     0 6px 12px -6px rgb(0 0 0 / 0.6);
-}
-.opt[aria-checked='true'] .name {
-  font-weight: 900;
 }
 /* «follow»: what it gives now, with a dotted rim to say it is not a dress of its own */
 .opt[data-follow] .card {

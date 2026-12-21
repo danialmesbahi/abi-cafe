@@ -177,17 +177,6 @@
   border-radius: 12px;
   background: var(--abi-50);
 }
-.layerList button {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--abi-900);
-  font-size: 1.1rem;
-  font-weight: 900;
-  cursor: pointer;
-}
 .layerDot {
   width: 22px;
   height: 22px;
@@ -485,10 +474,6 @@
 }
 .night .x,
 .night .word button,
-.night .layerList button {
-  background: var(--c-raise-2);
-  color: var(--cream);
-}
 .night .tagChip,
 .night .lengthBtn,
 .night .paint {

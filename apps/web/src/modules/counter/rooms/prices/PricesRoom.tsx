@@ -12,6 +12,7 @@ import { Empty } from '@/ui/Empty'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { Button } from '@/ui/Button'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Stepper } from '@/ui/Stepper'
 import { roomScrollTo } from '../HeldPage'
 import { bulkPriceAction, setPriceAction, setShelfPricesAction } from './actions'
 import type { PriceBook, PriceLine, PriceLog, PriceShelf } from './data'
@@ -466,17 +467,11 @@ export function PricesRoom({ book, focusItem }: { book: PriceBook; focusItem?: n
                   </Segment>
                 ))}
               </Segmented>
-              <div className={styles.dial}>
-                <button type="button" className={styles.step} disabled={size <= 1} onClick={() => resize(size - 1)} aria-label="یک درصد کمتر">
-                  −
-                </button>
+              <Stepper className={styles.dial} less={{ label: 'یک درصد کمتر', disabled: size <= 1 }} more={{ label: 'یک درصد بیشتر', disabled: size >= (up ? MOST.up : MOST.down) }} onStep={(d) => resize(size + d)}>
                 <output className={styles.percent} data-way={up ? 'up' : 'down'} aria-live="polite" dir="ltr">
                   {signed(bulk.percent)}
                 </output>
-                <button type="button" className={styles.step} disabled={size >= (up ? MOST.up : MOST.down)} onClick={() => resize(size + 1)} aria-label="یک درصد بیشتر">
-                  +
-                </button>
-              </div>
+              </Stepper>
             </div>
             <div className={styles.bulkRow}>
               <span className={styles.bulkLabel}>درصد</span>

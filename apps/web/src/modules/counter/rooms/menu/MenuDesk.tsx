@@ -30,6 +30,7 @@ import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Chip } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
+import { Stepper } from '@/ui/Stepper'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -1470,12 +1471,7 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
               <span className={styles.layerDot} style={{ background: ING[l.ingredient]?.color }} aria-hidden="true" />
               <span className={styles.layerName}>{ING[l.ingredient]?.label}</span>
               <span className={styles.layerPct}>{faNum(Math.round((l.share / total) * 100))}٪</span>
-              <button type="button" onClick={() => bump(n, -5)} aria-label={`${ING[l.ingredient]?.label} کمتر`}>
-                −
-              </button>
-              <button type="button" onClick={() => bump(n, 5)} aria-label={`${ING[l.ingredient]?.label} بیشتر`}>
-                +
-              </button>
+              <Stepper small less={{ label: `${ING[l.ingredient]?.label} کمتر` }} more={{ label: `${ING[l.ingredient]?.label} بیشتر` }} onStep={(d) => bump(n, d * 5)} />
               <CloseKey variant="bare" small label={`برداشتن ${ING[l.ingredient]?.label}`} onClick={() => onChange(layers.filter((_, k) => k !== n))} />
             </li>
           ))}

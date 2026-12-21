@@ -16,6 +16,7 @@ import { Toggle } from '@/ui/Toggle'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { MonthCalendar } from '@/ui/MonthCalendar'
 import { Segment, Segmented } from '@/ui/Segmented'
+import { Stepper } from '@/ui/Stepper'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
 import { parseClock } from '../shifts/clockInput'
@@ -474,16 +475,12 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                       </Chip>
                     ))}
                   </ChipRow>
-                  <div className={styles.stepper} data-invalid={pointsInvalid || undefined}>
-                    <button
-                      type="button"
-                      className={styles.stepBtn}
-                      aria-label="کاهش امتیاز"
-                      disabled={(parsedPoints ?? 0) <= 0}
-                      onClick={() => stepPoints(-1)}
-                    >
-                      −
-                    </button>
+                  <Stepper
+                    invalid={pointsInvalid}
+                    less={{ label: 'کاهش امتیاز', disabled: (parsedPoints ?? 0) <= 0 }}
+                    more={{ label: 'افزایش امتیاز', disabled: (parsedPoints ?? TASK_POINTS_MAX) >= TASK_POINTS_MAX }}
+                    onStep={stepPoints}
+                  >
                     <Input bare
                       id="task-points-input"
                       type="text"
@@ -498,16 +495,7 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                       aria-invalid={pointsInvalid || undefined}
                       aria-describedby={pointsInvalid ? 'points-error' : undefined}
                     />
-                    <button
-                      type="button"
-                      className={styles.stepBtn}
-                      aria-label="افزایش امتیاز"
-                      disabled={(parsedPoints ?? TASK_POINTS_MAX) >= TASK_POINTS_MAX}
-                      onClick={() => stepPoints(1)}
-                    >
-                      +
-                    </button>
-                  </div>
+                  </Stepper>
                 </div>
                 {isEdit && <p className={styles.quietHint}>امتیاز تازه برای انجام‌های بعدی حساب می‌شود؛ امتیازهای ثبت‌شده همان می‌ماند.</p>}
                 {pointsInvalid && (

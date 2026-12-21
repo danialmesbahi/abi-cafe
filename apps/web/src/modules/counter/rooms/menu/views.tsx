@@ -16,6 +16,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Toggle } from '@/ui/Toggle'
 import { Chip } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
+import { Stepper } from '@/ui/Stepper'
 import type { Desk, DeskCategory, DeskItem } from './data'
 import { saveMenuSignAction } from './actions'
 import { setAnnouncementAction } from '../today/actions'
@@ -384,8 +385,8 @@ export function FlavorView({
               </div>
               {placed ? (
                 <>
-                  <Stepper label="قدرت" low="ملایم" high="پرقدرت" value={picked.strength!} onStep={(n) => nudge(picked, n, 0)} />
-                  <Stepper label="شیرینی" low="تلخ" high="شیرین" value={picked.sweetness!} onStep={(n) => nudge(picked, 0, n)} />
+                  <ScaleStep label="قدرت" low="ملایم" high="پرقدرت" value={picked.strength!} onStep={(n) => nudge(picked, n, 0)} />
+                  <ScaleStep label="شیرینی" low="تلخ" high="شیرین" value={picked.sweetness!} onStep={(n) => nudge(picked, 0, n)} />
                   <div className={R.inHandKeys}>
                     <button type="button" onClick={() => onOpen(picked)}>
                       باز کردن آیتم
@@ -454,7 +455,7 @@ export function FlavorView({
 }
 
 /** a number from 0 to 10 with a key on each side */
-function Stepper({ label, low, high, value, onStep }: { label: string; low: string; high: string; value: number; onStep: (n: 1 | -1) => void }) {
+function ScaleStep({ label, low, high, value, onStep }: { label: string; low: string; high: string; value: number; onStep: (n: 1 | -1) => void }) {
   return (
     <div className={R.stepper} role="group" aria-label={label}>
       <span className={R.stepLabel}>
@@ -463,16 +464,12 @@ function Stepper({ label, low, high, value, onStep }: { label: string; low: stri
           {low} ← {high}
         </small>
       </span>
-      <button type="button" onClick={() => onStep(-1)} disabled={value <= 0} aria-label={`${label} کمتر (${low})`}>
-        −
-      </button>
-      <b aria-live="polite">
-        {faNum(value)}
-        <small> از ۱۰</small>
-      </b>
-      <button type="button" onClick={() => onStep(1)} disabled={value >= 10} aria-label={`${label} بیشتر (${high})`}>
-        +
-      </button>
+      <Stepper less={{ label: `${label} کمتر (${low})`, disabled: value <= 0 }} more={{ label: `${label} بیشتر (${high})`, disabled: value >= 10 }} onStep={onStep}>
+        <b aria-live="polite">
+          {faNum(value)}
+          <small> از ۱۰</small>
+        </b>
+      </Stepper>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { track } from '@/modules/analytics/client'
 import { Icon } from '@/ui/Icon'
+import { Button } from '@/ui/Button'
 import styles from './article.module.css'
 
 /** Records a "read" when the reader reaches the end of the article (not merely opens it). */
@@ -87,8 +88,8 @@ export function ArticleBar({ title, url, targetId, titleId }: { title: string; u
         <Icon name="chevronRight" size={23.5} stroke={1.9} className={styles.backIcon} />
       </Link>
       <p className={styles.barTitle}>{title}</p>
-      <button
-        type="button"
+      <Button
+        size="small"
         className={styles.barShare}
         onClick={async () => {
           const r = await shareOrCopy(url, title)
@@ -99,7 +100,7 @@ export function ArticleBar({ title, url, targetId, titleId }: { title: string; u
         }}
       >
         {copied ? 'رونوشت شد' : 'هم‌رسانی'}
-      </button>
+      </Button>
       <span ref={lineRef} className={styles.barLine} aria-hidden="true" />
     </div>
   )
@@ -135,14 +136,13 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
       </h2>
       <div className={styles.share}>
         {native && (
-          <button type="button" className={styles.shareBtn} data-key onClick={() => void navigator.share({ title, url }).catch(() => {})}>
+          <Button variant="ghostLight" onClick={() => void navigator.share({ title, url }).catch(() => {})}>
             <Icon name="share" size={20} />
             هم‌رسانی
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className={styles.shareBtn} data-key
+        <Button
+          variant="ghostLight"
           onClick={() =>
             void navigator.clipboard?.writeText(url).then(() => {
               setCopied(true)
@@ -152,15 +152,15 @@ export function ShareBar({ url, title }: { url: string; title: string }) {
         >
           <Icon name="link" size={20} />
           <span aria-live="polite">{copied ? 'رونوشت شد' : 'رونوشت پیوند'}</span>
-        </button>
-        <a className={styles.shareBtn} data-key href={`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer">
+        </Button>
+        <Button variant="ghostLight" href={`https://t.me/share/url?url=${enc(url)}&text=${enc(title)}`} external target="_blank" rel="noopener noreferrer">
           <Icon name="send" size={20} />
           تلگرام
-        </a>
-        <a className={styles.shareBtn} data-key href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer">
+        </Button>
+        <Button variant="ghostLight" href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} external target="_blank" rel="noopener noreferrer">
           <Icon name="chat" size={20} />
           واتس‌اپ
-        </a>
+        </Button>
       </div>
     </section>
   )

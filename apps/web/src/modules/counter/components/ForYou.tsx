@@ -13,6 +13,7 @@ import { Icon } from '@/ui/Icon'
 import { faNum } from '@/lib/persian'
 import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
+import { Button } from '@/ui/Button'
 import { markNoteAction } from '../rooms/tasks/actions'
 import {
   employeeDeadline, isActionableForMe, itemKey, itemModeOf, itemOccurrence, itemPointsOf, partitionForMe,
@@ -268,14 +269,14 @@ export function ForYou({ items: first, meId, meName, serverNow }: {
       )}
       {activity.length > 0 && (
         <div className={styles.activity}>
-          <button
-            type="button" className={styles.doneToggle} data-task-activity
+          <Button
+            surface="staff" tile variant="quiet" size="small" className={styles.doneToggle} data-task-activity
             aria-expanded={activityOpen} aria-controls={activityOpen ? 'for-you-activity' : undefined}
             onClick={() => setActivityOpen(!activityOpen)}
           >
             فعالیت امروز <span className={styles.count}>{faNum(activity.length)}</span>
             <Icon name="chevronDown" size={16} />
-          </button>
+          </Button>
           {activityOpen && <ul id="for-you-activity" className={styles.list}>{activity.map((item) => row(item, true))}</ul>}
         </div>
       )}
@@ -307,13 +308,13 @@ function TaskGroup({ id, title, count, indicator, limit, noun, children }: {
       </h3>
       <ul className={styles.list} id={id + '-list'}>{shown}</ul>
       {folds && (
-        <button
-          type="button" className={styles.moreToggle} aria-expanded={all} aria-controls={id + '-list'}
+        <Button
+          surface="staff" tile variant="dashed" className={styles.moreToggle} aria-expanded={all} aria-controls={id + '-list'}
           onClick={() => setAll(!all)}
         >
           {all ? 'جمع کردن فهرست' : `دیدن ${faNum(hidden)} ${noun} دیگر`}
           <Icon name="chevronDown" size={16} />
-        </button>
+        </Button>
       )}
     </section>
   )
@@ -392,10 +393,10 @@ function TaskRow({ item, done, now, raceState, deadline, unavailable, busy, onAc
             )}
             <span>{whenFa(item.createdAt, now)}</span>
             {item.detail && item.kind !== 'note' && (
-              <button type="button" className={styles.more} aria-expanded={open} aria-controls={open ? `${titleId}-detail` : undefined}
+              <Button surface="staff" variant="text" className={styles.more} aria-expanded={open} aria-controls={open ? `${titleId}-detail` : undefined}
                 onClick={() => setOpen(!open)}>
                 {open ? 'بستن توضیح' : 'توضیح'}
-              </button>
+              </Button>
             )}
           </div>
           {raceState === 'open' && open && <p className={styles.raceHint}>اگر انجامش دادی، ثبت کن تا همکارها باخبر شوند.</p>}

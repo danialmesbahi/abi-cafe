@@ -335,9 +335,9 @@ export function ShopWindow({ shelf }: { shelf: Shelf }) {
           </p>
           <div className={styles.keepKeys}>{saveKeys}</div>
           {dirty && (
-            <button type="button" className={styles.revert} onClick={revert}>
+            <Button surface="staff" variant="text" className={styles.revert} onClick={revert}>
               کنار گذاشتن تغییرها
-            </button>
+            </Button>
           )}
           <p className={styles.keepHint}>میان‌بر: ⌘S یا Ctrl+S</p>
         </section>

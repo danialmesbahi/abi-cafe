@@ -208,13 +208,13 @@ export function Deck({
               {count && <span className={deck.count}>{count}</span>}
             </h2>
             <div className={deck.steps}>
-              <button type="button" className={deck.step} onClick={() => goTo(prev)} disabled={!prev} aria-label="صدای قبلی">
+              <Button surface="staff" tile round onClick={() => goTo(prev)} disabled={!prev} aria-label="صدای قبلی">
                 <Icon name="chevronRight" size={20} stroke={2.2} />
-              </button>
-              <button type="button" className={deck.step} onClick={() => goTo(next)} disabled={!next} aria-label="صدای بعدی">
+              </Button>
+              <Button surface="staff" tile round onClick={() => goTo(next)} disabled={!next} aria-label="صدای بعدی">
                 <Icon name="chevronLeft" size={20} stroke={2.2} />
-              </button>
-              <CloseKey variant="bare" label="بستن" className={deck.step} onClick={onClose} />
+              </Button>
+              <CloseKey variant="tile" label="بستن" onClick={onClose} />
             </div>
           </div>
 

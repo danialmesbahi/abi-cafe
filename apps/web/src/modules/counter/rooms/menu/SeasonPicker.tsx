@@ -7,7 +7,7 @@ import { SeasonMini } from '@/modules/menu/components/SeasonLayer'
 import t from '@/modules/menu/components/seasonThemes.module.css'
 import { seasonAutoLabel, seasonPhase, seasonTheme, seasonThemeName } from '@/modules/menu/season'
 import { Check, Field, FieldHint, FieldLabel, Input, Textarea } from '@/ui/Field'
-import { Segment, Segmented } from '@/ui/Segmented'
+import { Chip, ChipRow } from '@/ui/Chip'
 import styles from './menudesk.module.css'
 
 export interface SeasonDraft {
@@ -84,18 +84,13 @@ export function SeasonPicker({ d, onChange }: { d: SeasonDraft; onChange: (patch
 
           <Field surface="staff">
             <FieldLabel surface="staff">چقدر؟</FieldLabel>
-            <Segmented radio label="مدت" className={styles.lengths}>
+            <ChipRow radio wrap label="مدت">
               {LENGTHS.map((l) => (
-                <Segment on={span === l.n}
-                  key={l.n}
-                  className={styles.lengthBtn}
-                  disabled={!start}
-                  onClick={() => start && pick({ jy: start.jy, jm: start.jm }, l.n)}
-                >
+                <Chip key={l.n} surface="staff" kind="radio" on={span === l.n} disabled={!start} onClick={() => start && pick({ jy: start.jy, jm: start.jm }, l.n)}>
                   {l.label}
-                </Segment>
+                </Chip>
               ))}
-            </Segmented>
+            </ChipRow>
           </Field>
 
           {d.seasonStart && d.seasonEnd ? (

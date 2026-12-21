@@ -28,11 +28,11 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { Segment, Segmented } from '@/ui/Segmented'
-import { Chip } from '@/ui/Chip'
+import { Chip, ChipRow } from '@/ui/Chip'
 import { MoveKeys } from '@/ui/MoveKeys'
 import { Stepper } from '@/ui/Stepper'
 import { ThumbKey } from '@/ui/ThumbKey'
-import { Swatch, Swatches } from '@/ui/Swatches'
+import { ColorDot, Swatch, Swatches } from '@/ui/Swatches'
 import { ShelvesView } from './Shelves'
 import { Dropdown, TimePick, type Option } from './Dropdown'
 import { roomScrollBack, roomScrollTo, roomScrollY } from '../HeldPage'
@@ -1244,9 +1244,9 @@ function ItemPanel({
                 {shelves.map((s) => {
                   const on = d.choices.includes(s.id)
                   return (
-                    <button key={s.id} type="button" className={styles.tagChip} aria-pressed={on} onClick={() => set('choices', on ? d.choices.filter((x) => x !== s.id) : [...d.choices, s.id])}>
+                    <Chip key={s.id} surface="staff" on={on} onClick={() => set('choices', on ? d.choices.filter((x) => x !== s.id) : [...d.choices, s.id])}>
                       {s.name}
-                    </button>
+                    </Chip>
                   )
                 })}
                 <Button surface="staff" variant="ghost" className={L.small} onClick={onShelves}>
@@ -1287,9 +1287,9 @@ function ItemPanel({
                 {DIET_TAGS.map((t) => {
                   const on = d.tags.includes(t.value)
                   return (
-                    <button key={t.value} type="button" className={styles.tagChip} aria-pressed={on} onClick={() => set('tags', on ? d.tags.filter((x) => x !== t.value) : [...d.tags, t.value])}>
+                    <Chip key={t.value} surface="staff" on={on} onClick={() => set('tags', on ? d.tags.filter((x) => x !== t.value) : [...d.tags, t.value])}>
                       {t.label}
-                    </button>
+                    </Chip>
                   )
                 })}
               </div>
@@ -1481,14 +1481,14 @@ function LayerDesigner({ layers, onChange }: { layers: { ingredient: string; sha
         </ol>
       </div>
       {layers.length < 6 && (
-        <div className={styles.palette} role="group" aria-label="ریختن لایه">
+        <ChipRow wrap label="ریختن لایه">
           {INGREDIENTS.map((i) => (
-            <button key={i.value} type="button" className={styles.paint} onClick={() => onChange([...layers, { ingredient: i.value, share: 20 }])}>
-              <span style={{ background: i.color }} aria-hidden="true" />
+            <Chip key={i.value} surface="staff" onClick={() => onChange([...layers, { ingredient: i.value, share: 20 }])}>
+              <ColorDot color={i.color} />
               {i.label}
-            </button>
+            </Chip>
           ))}
-        </div>
+        </ChipRow>
       )}
     </Field>
   )

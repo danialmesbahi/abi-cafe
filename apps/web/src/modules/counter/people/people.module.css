@@ -386,43 +386,7 @@ button.bigFace:active {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.zoomKey,
-.zoomLevel {
-  display: grid;
-  place-items: center;
-  flex: none;
-  min-width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 13px;
-  /* the raised tile, laid on solid night: it never shows the photo through it */
-  background: linear-gradient(var(--c-raise), var(--c-raise)), var(--night);
-  box-shadow: inset 0 0 0 1px var(--c-line);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--t-fast),
-    transform var(--t-fast);
-}
-.zoomKey:hover,
-.zoomLevel:hover {
-  background: linear-gradient(var(--c-raise-2), var(--c-raise-2)), var(--night);
-}
-.zoomKey:active,
-.zoomLevel:active {
-  transform: scale(0.94);
-}
-.zoomKey:disabled,
-.zoomLevel:disabled {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
-}
-.zoomLevel {
+.zoomLevel:global(.pill--tile) {
   min-width: 72px;
   padding-inline: 10px;
   font-size: 0.9rem;

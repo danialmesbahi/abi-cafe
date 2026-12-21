@@ -3,9 +3,10 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toFaDigits } from '@/lib/persian'
-import { Icon } from '@/ui/Icon'
 import { CloseKey } from '@/ui/CloseKey'
 import { useDialog } from '@/ui/Sheet'
+import { Stepper } from '@/ui/Stepper'
+import { Button } from '@/ui/Button'
 import styles from './people.module.css'
 
 const MIN = 1
@@ -269,15 +270,11 @@ export function PhotoZoom({
           </div>
 
           <div className={styles.zoomBar} role="group" aria-label="بزرگ‌نمایی عکس">
-            <button type="button" className={styles.zoomKey} onClick={() => zoomTo(view.current.s / STEP)} disabled={scale <= MIN + 0.01} aria-label="کوچک‌تر">
-              <Icon name="minus" size={17} stroke={2.6} />
-            </button>
-            <button type="button" className={styles.zoomLevel} onClick={() => settle({ s: 1, x: 0, y: 0 })} disabled={scale <= MIN + 0.01} aria-label={`اندازه ${percent}، برگشت به کل عکس`}>
-              {percent}
-            </button>
-            <button type="button" className={styles.zoomKey} onClick={() => zoomTo(view.current.s * STEP)} disabled={scale >= MAX - 0.01} aria-label="بزرگ‌تر">
-              <Icon name="plus" size={17} stroke={2.6} />
-            </button>
+            <Stepper less={{ label: 'کوچک‌تر', disabled: scale <= MIN + 0.01 }} more={{ label: 'بزرگ‌تر', disabled: scale >= MAX - 0.01 }} onStep={(d) => zoomTo(d < 0 ? view.current.s / STEP : view.current.s * STEP)}>
+              <Button surface="staff" tile className={styles.zoomLevel} onClick={() => settle({ s: 1, x: 0, y: 0 })} disabled={scale <= MIN + 0.01} aria-label={`اندازه ${percent}، برگشت به کل عکس`}>
+                {percent}
+              </Button>
+            </Stepper>
           </div>
           <p className={styles.zoomHint} aria-hidden="true">
             {scale > 1.05 ? 'با یک انگشت جابه‌جا کن؛ دو بار بزن تا برگردد.' : 'با دو انگشت باز کن یا دو بار بزن تا نزدیک شود.'}

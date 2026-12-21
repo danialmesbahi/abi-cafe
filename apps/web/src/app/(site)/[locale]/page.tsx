@@ -30,6 +30,7 @@ import type { Post } from '@/payload-types'
 import { MenuKey } from '@/ui/HeroLinks'
 import { Button } from '@/ui/Button'
 import { Empty } from '@/ui/Empty'
+import { Kicker } from '@/ui/Kicker'
 import styles from './home.module.css'
 
 export const revalidate = 600
@@ -107,7 +108,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="wrap" data-reveal>
           <header className={styles.head}>
             <div className={styles.headText}>
-              <p className="kicker">پیشنهاد امروز</p>
+              <Kicker>پیشنهاد امروز</Kicker>
               <h2 id="today-title" className={`display ${styles.h2}`}>
                 {home.counterTitle || 'امروز این‌ها را بچش'}
               </h2>
@@ -132,7 +133,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section data-slot="music" id="music" className={styles.music} aria-labelledby="music-title">
         <div className={`wrap ${styles.musicWrap}`} data-reveal>
           <header className={styles.musicHead}>
-            <p className={styles.musicKicker}>گرامافون آبی</p>
+            <Kicker className={styles.musicKicker}>گرامافون آبی</Kicker>
             <h2 id="music-title" className={`display ${styles.musicTitle}`}>
               یک صفحه بگذار
             </h2>
@@ -150,7 +151,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className={`wrap ${styles.wallGrid}`} data-reveal-kids>
           <SpotlightWall src="/brand/scenes/wall.webp" alt="تصویرسازی دیوار پرتره‌های کافه آبی: نه پرتره رنگی روی زمینه‌های زرد، آبی و قرمز" />
           <div className={styles.wallText}>
-            <p className={styles.wallKicker}>روی دیوار</p>
+            <Kicker className={styles.wallKicker}>روی دیوار</Kicker>
             <h2 id="wall-title" className={styles.wallTitle}>
               دیوار را روشن کن
             </h2>
@@ -174,7 +175,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="wrap">
           <header className={styles.head}>
             <div className={styles.headText}>
-              <p className="kicker">صداهای آبی</p>
+              <Kicker>صداهای آبی</Kicker>
               <h2 id="phone-title" className={`display ${styles.h2}`}>
                 یک نفر پشت خط است
               </h2>
@@ -201,7 +202,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="wrap">
             <header className={styles.head} data-reveal>
               <div>
-                <p className="kicker">مجله</p>
+                <Kicker>مجله</Kicker>
                 <h2 id="journal-title" className={styles.h2}>
                   تازه‌ها از آبی
                 </h2>

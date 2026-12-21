@@ -16,6 +16,7 @@ import { useToast } from '@/ui/Toast'
 import { Empty } from '@/ui/Empty'
 import { Toggle } from '@/ui/Toggle'
 import { MoveKeys } from '@/ui/MoveKeys'
+import { Kicker } from '@/ui/Kicker'
 import { Dropdown } from '../menu/Dropdown'
 import kit from '../rooms.module.css'
 import { deleteSurveyAction, saveSurveyAction } from './actions'
@@ -331,7 +332,7 @@ export function Composer({ survey, onClose, onSaved, onDeleted }: { survey: Note
                 </Field>
               </div>
               <Card>
-                <p className="kicker">{faNum(w.questions.length)} پرسش، کمتر از یک دقیقه</p>
+                <Kicker>{faNum(w.questions.length)} پرسش، کمتر از یک دقیقه</Kicker>
                 <h4 className={`display ${guest.title}`}>{w.title.trim() || 'عنوان نظرسنجی'}</h4>
                 {w.intro.trim() && <p className={guest.intro}>{w.intro}</p>}
                 <Button as="span" variant="clay" size="big" aria-hidden="true">

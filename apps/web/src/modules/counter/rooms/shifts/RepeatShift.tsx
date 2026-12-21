@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { toFaDigits } from '@/lib/persian'
 import type { Span } from '@/modules/shifts/contract'
 import { moveDay, periodDays } from '@/modules/shifts/time'
 import { REPEAT_HORIZON, type RepeatAssignment, type RepeatInput, type RepeatPreview } from '@/modules/shifts/recurrence'
 import type { CreatedShift } from '@/modules/shifts/write'
 import { Icon } from '@/ui/Icon'
-import { Checkbox, Input } from '@/ui/Field'
+import { Checkbox, NumberInput } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Button } from '@/ui/Button'
 import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
@@ -205,8 +205,8 @@ export function RepeatShift({ people, segments, today, close, saved }: Props) {
             </div>
             {!preset && <div className={s.columns}>
               <label className={s.field}>فاصله تکرار
-                <Input bare inputMode="numeric" value={toFaDigits(customInterval)}
-                  onChange={e => setCustomInterval(toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 2))} />
+                <NumberInput bare digits={2} value={customInterval ? Number(customInterval) : null}
+                  onValue={n => setCustomInterval(n === null ? '' : String(n))} />
               </label>
               <div className={s.field}>واحد
                 <Dropdown label="واحد تکرار" value={customUnit} options={unitOptions}

@@ -4,8 +4,8 @@
 import { useState, useTransition } from 'react'
 import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Field, FieldHint, FieldLabel, Input } from '@/ui/Field'
-import { faMoney, faNum } from '@/lib/persian'
+import { Field, FieldHint, FieldLabel, Input, NumberInput } from '@/ui/Field'
+import { faNum } from '@/lib/persian'
 import { CloseKey } from '@/ui/CloseKey'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { MoveKeys } from '@/ui/MoveKeys'
@@ -160,18 +160,13 @@ export function ShelvesView({
                       ارزان‌تر
                     </Segment>
                   </Segmented>
-                  <Input
-                    surface="staff" className={R.optMoney}
-                    inputMode="numeric"
-                    dir="ltr"
+                  <NumberInput
+                    surface="staff" className={R.optMoney} money max={100_000_000}
                     aria-label={`چقدر ${less ? 'ارزان‌تر' : 'گران‌تر'} (تومان)`}
                     placeholder="همان قیمت"
-                    value={o.extra === null ? '' : faMoney(Math.abs(o.extra))}
+                    value={o.extra === null ? null : Math.abs(o.extra)}
                     disabled={priceLocked}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/\D/g, '')
-                      setOpt(n, { extra: digits ? (less ? -1 : 1) * Math.min(100_000_000, Number(digits)) : null })
-                    }}
+                    onValue={(v) => setOpt(n, { extra: v === null ? null : (less ? -1 : 1) * v })}
                   />
                 </span>
                 <MoveKeys name={o.label || 'گزینه'} first={n === 0} last={n === editing.options.length - 1} onMove={(d) => moveOpt(n, d)} className={R.optKeys}>

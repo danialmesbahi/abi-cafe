@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { toFaDigits, toLatinDigits } from '@/lib/persian'
+import { toFaDigits } from '@/lib/persian'
 import type { Revision, Span } from '@/modules/shifts/contract'
 import type { AbsenceRepeatInput, AbsenceRepeatResult, AbsenceRepeatRow } from '@/modules/shifts/absenceSeriesContract'
 import { absenceOccurrences, REPEAT_LIMIT } from '@/modules/shifts/recurrence'
 import { moveDay, periodDays } from '@/modules/shifts/time'
 import { Icon } from '@/ui/Icon'
-import { Checkbox, Input } from '@/ui/Field'
+import { Checkbox, NumberInput } from '@/ui/Field'
 import { Segment, Segmented } from '@/ui/Segmented'
 import { Button } from '@/ui/Button'
 import { MonthCalendar, openDatePicker } from '@/ui/MonthCalendar'
@@ -146,8 +146,8 @@ export function AbsenceRepeat({ span, reason, today, close, callbacks }: {
           </div>
           {!preset && <div className={f.columns}>
             <label className={f.field}>فاصله تکرار
-              <Input bare inputMode="numeric" value={toFaDigits(customInterval)} onChange={event => {
-                setCustomInterval(toLatinDigits(event.target.value).replace(/\D/g, '').slice(0, 2)); setError('')
+              <NumberInput bare digits={2} value={customInterval ? Number(customInterval) : null} onValue={n => {
+                setCustomInterval(n === null ? '' : String(n)); setError('')
               }} />
             </label>
             <div className={f.field}>واحد تکرار

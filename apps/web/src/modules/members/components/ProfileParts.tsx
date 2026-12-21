@@ -6,6 +6,7 @@ import { CharacterFace } from './CharacterFace'
 import { CloseKey } from '@/ui/CloseKey'
 import { Icon, type IconName } from '@/ui/Icon'
 import { useDialog, windowLook as pop } from '@/ui/Sheet'
+import { Kicker } from '@/ui/Kicker'
 import { fa } from './memberDates'
 import s from './profile.module.css'
 
@@ -111,7 +112,7 @@ export function Soon({ title, line }: { title: string; line: string }) {
         <b>{title}</b>
         <small>{line}</small>
       </span>
-      <span className="eyebrow-chip">به‌زودی</span>
+      <Kicker as="span" chip>به‌زودی</Kicker>
     </div>
   )
 }

@@ -19,6 +19,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { Button } from '@/ui/Button'
 import { useDialog } from '@/ui/Sheet'
 import { Slider } from '@/ui/Field'
+import { Kicker } from '@/ui/Kicker'
 import type { RecordVM } from '../queries'
 import { Bars } from './Bars'
 import styles from './gramophone.module.css'
@@ -356,7 +357,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
       <div className={styles.side}>
         <section className={styles.deck} data-state={state} aria-label="روی گرامافون">
           <div className={styles.plate} aria-live="polite">
-            <p className={styles.kicker}>
+            <Kicker className={styles.kicker}>
               <span className={styles.dot} aria-hidden="true" />
               {kicker}
               {current && n > 1 && (
@@ -364,7 +365,7 @@ export function Gramophone({ records }: { records: RecordVM[] }) {
                   {' • '}صفحه {toFaDigits(index + 1)} از {toFaDigits(n)}
                 </span>
               )}
-            </p>
+            </Kicker>
             <h3 className={styles.title}>{current ? current.title : 'صفحه‌ای روی گرامافون نیست'}</h3>
             <p className={styles.artist}>
               {current ? current.artist || 'موسیقی آبی' : 'یکی از جعبه بردار، یا پخش را بزن.'}

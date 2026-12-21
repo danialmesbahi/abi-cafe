@@ -4,6 +4,7 @@ import { clip, og, shareCard } from '@/lib/seo'
 import { absolute } from '@/lib/site'
 import { OpeningHours } from '@/modules/site/components/OpeningHours'
 import { getSiteSettings } from '@/modules/site/queries'
+import { Kicker } from '@/ui/Kicker'
 import styles from './about.module.css'
 
 export const revalidate = 3600
@@ -56,7 +57,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <article className={`wrap ${styles.page}`}>
       <header className={styles.head}>
-        <p className="kicker">{site.city || 'بوشهر'}</p>
+        <Kicker>{site.city || 'بوشهر'}</Kicker>
         <h1 className={`display ${styles.title}`}>درباره آبی</h1>
         {site.description && <p className={styles.lede}>{site.description}</p>}
       </header>

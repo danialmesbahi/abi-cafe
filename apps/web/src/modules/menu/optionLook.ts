@@ -5,6 +5,8 @@
  * plain question and no drawing.
  */
 
+import { toLatinDigits } from '@/lib/persian'
+
 /** «کدام لاین قهوه؟», «با کدام شیر؟»: the step's question, from its group's name. */
 export function askOf(name: string): string {
   const n = name.trim()
@@ -20,7 +22,7 @@ export function askOf(name: string): string {
  *  syrup's colour (null: «بدون»). */
 export type OptionLook = { kind: 'blend'; arabica: number } | { kind: 'milk'; color: string } | { kind: 'syrup'; color: string | null }
 
-const latin = (s: string) => s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+const latin = toLatinDigits
 
 const MILK: [RegExp, string][] = [
   [/بادام/, '#e8cfa4'],

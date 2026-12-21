@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore, useTransition, type FocusEvent, type ReactNode } from 'react'
-import { faNum, toFaDigits, toLatinDigits } from '@/lib/persian'
+import { faNum, toFaDigits } from '@/lib/persian'
 import { MAX_TAX_PERCENT } from '@/modules/menu/tax'
 import { Icon } from '@/ui/Icon'
 import { useToast } from '@/ui/Toast'
-import { Input, Textarea } from '@/ui/Field'
+import { Input, NumberInput, Textarea } from '@/ui/Field'
 import { Toggle } from '@/ui/Toggle'
 import { Button } from '@/ui/Button'
 import { saveSignboardAction } from './actions'
@@ -374,15 +374,12 @@ export function SignboardRoom({ board: initial }: { board: Signboard }) {
                 : 'صفر یعنی بدون مالیات: سینی فقط جمع سفارش را نشان می‌دهد.'
             }
           >
-            <Input bare
+            <NumberInput bare
               className={styles.in}
-              inputMode="numeric"
-              value={faNum(b.taxPercent)}
-              maxLength={2}
-              onChange={(e) => {
-                const n = Number(toLatinDigits(e.target.value).replace(/\D/g, '') || '0')
-                set('taxPercent', Math.min(MAX_TAX_PERCENT, n))
-              }}
+              value={b.taxPercent}
+              digits={2}
+              max={MAX_TAX_PERCENT}
+              onValue={(n) => set('taxPercent', n ?? 0)}
             />
           </Field>
           <Field label="یادداشت پایین منو" count={[b.offMenuNote.length, 600]} hint="ته منو، روی برگه‌ای با عنوان «خارج از منو» می‌آید.">

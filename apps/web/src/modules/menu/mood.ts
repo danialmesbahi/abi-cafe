@@ -5,6 +5,7 @@
  * which ones are being served at this minute in Bushehr. Plain module (no React, no zod):
  * shared by the menu client and its tests.
  */
+import { toFaDigits } from '@/lib/persian'
 import type { Meal } from './constants'
 import type { MenuCategoryVM, MenuItemVM } from './queries'
 
@@ -84,7 +85,7 @@ export function inHours(from: string, to: string, now: number): boolean {
 /** «ساعت ۸» or «ساعت ۸:۳۰», in Persian digits. */
 export function hourFa(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number)
-  const fa = (n: number) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!)
+  const fa = (n: number) => toFaDigits(n)
   return m ? `${fa(h!)}:${fa(m).padStart(2, '۰')}` : fa(h!)
 }
 

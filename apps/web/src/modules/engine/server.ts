@@ -5,6 +5,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { clientIp } from '@/lib/security'
 import { SECURE_COOKIES } from '@/lib/site'
 import { currentSessionId, getStaff, type Staff } from '@/modules/counter/session'
+import { toLatinDigits } from '@/lib/persian'
 import { ensureEngine, loadEngine, readStoredModes } from './load'
 import { cleanModes, SECTIONS, type Modes, type Section, type SectionId } from './sections'
 import { guestModeNow } from './state'
@@ -113,7 +114,7 @@ export async function unlockEngine(code: string): Promise<Unlock> {
   if (room.lockedUntil && new Date(room.lockedUntil).getTime() > Date.now()) {
     return { ok: false, error: 'قفل است. پانزده دقیقه بعد دوباره امتحان کن.' }
   }
-  const digits = code.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\D/g, '')
+  const digits = toLatinDigits(code).replace(/\D/g, '')
   const now = Math.floor(Date.now() / 30_000)
   let hit = 0
   if (digits.length === 6) {

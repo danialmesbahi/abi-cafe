@@ -12,6 +12,7 @@ import { Button } from '@/ui/Button'
 import { Textarea } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
 import { Chip, ChipRow } from '@/ui/Chip'
+import { Kicker } from '@/ui/Kicker'
 import type { PublicQuestion, PublicSurvey } from '../queries'
 import { surveyDoneKey, surveyStoreKey, type SavedSurvey } from '../handoff'
 import styles from './survey.module.css'
@@ -171,7 +172,7 @@ export function SurveyRunner({ survey }: { survey: PublicSurvey }) {
   if (stage === 'intro')
     return (
       <div className={styles.intro} data-stage="intro">
-        <p className="kicker">{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</p>
+        <Kicker>{toFaDigits(qs.length)} پرسش، کمتر از یک دقیقه</Kicker>
         <h1 className={`display ${styles.title}`}>{survey.title}</h1>
         {survey.intro && <p className={styles.lede}>{survey.intro}</p>}
         <Button className={styles.begin} onClick={begin}>

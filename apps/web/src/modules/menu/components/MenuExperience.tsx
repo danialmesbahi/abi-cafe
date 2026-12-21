@@ -29,6 +29,7 @@ import { CloseKey } from '@/ui/CloseKey'
 import { DockArt } from '@/ui/DockArt'
 import { Empty } from '@/ui/Empty'
 import { Chip } from '@/ui/Chip'
+import { Kicker } from '@/ui/Kicker'
 import { Tray } from './Tray'
 import { useFreshMenu } from './useFreshMenu'
 import { addToTray, stockOf } from './trayStore'
@@ -867,10 +868,10 @@ export function MenuExperience({
               the same frame, garland, sprigs and layers), on one line */}
           {!filtering && seasonal.length > 0 && (
             <section className={`wrap ${styles.season}`} aria-labelledby="season-title">
-              <h2 id="season-title" className={`kicker ${styles.seasonTitle}`}>
+              <Kicker as="h2" id="season-title" className={styles.seasonTitle}>
                 <span className={styles.seasonDot} aria-hidden="true" />
                 فقط این فصل
-              </h2>
+              </Kicker>
               <ul className={styles.seasonList}>
                 {seasonal.map((it) => (
                   <li key={it.slug}>

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
-import { toFaDigits } from '@/lib/persian'
+import { toFaDigits, toLatinDigits } from '@/lib/persian'
 import { Input } from '@/ui/Field'
 import { unlockAction } from '../actions'
 import styles from './engine.module.css'
@@ -41,7 +41,7 @@ export function EngineDoor() {
           id="engine-code"
           className={styles.code}
           value={toFaDigits(code)}
-          onChange={(e) => setCode(e.target.value.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/\D/g, '').slice(0, 6))}
+          onChange={(e) => setCode(toLatinDigits(e.target.value).replace(/\D/g, '').slice(0, 6))}
           inputMode="numeric"
           autoComplete="one-time-code"
           maxLength={6}

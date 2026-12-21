@@ -10,7 +10,7 @@ import { VOLUNTEER_TASK_LABEL } from '@/modules/team/taskLabels'
 import { ALL_SCHEDULED, parseRange, rangeKey, scheduledPeople, shiftLabel, type TaskShiftRoster } from '@/modules/team/taskSchedule'
 import { Button } from '@/ui/Button'
 import { Sheet } from '@/ui/Sheet'
-import { Input } from '@/ui/Field'
+import { ClockInput, Input } from '@/ui/Field'
 import { Toggle } from '@/ui/Toggle'
 import { Chip, ChipRow } from '@/ui/Chip'
 import { MonthCalendar } from '@/ui/MonthCalendar'
@@ -19,7 +19,7 @@ import { Stepper } from '@/ui/Stepper'
 import { ChoiceCard, ChoiceCards } from '@/ui/ChoiceCards'
 import { Avatar } from '../../components/Rail'
 import { PersonButton } from '../../people/PersonSheet'
-import { parseClock } from '../shifts/clockInput'
+import { parseClock } from '@/lib/clock'
 import { createNoteAction, getTaskScheduleAction, updateNoteAction } from './actions'
 import { createPeerNoteAction, getPeerScheduleAction } from './peerActions'
 import { TaskDescriptionField } from './TaskDescriptionField'
@@ -377,11 +377,9 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   )}
                   <label className={styles.field}>
                     <span className={styles.label}>{daily ? 'هر روز تا ساعت' : 'ساعت مهلت'}</span>
-                    <Input bare type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12}
-                      placeholder={daily ? '۱۵:۳۰' : 'پایان روز'}
+                    <ClockInput bare placeholder={daily ? '۱۵:۳۰' : 'پایان روز'}
                       aria-invalid={invalidClock || undefined} aria-describedby={deadlineError ? 'task-deadline-error' : 'task-deadline-hint'}
-                      value={deadline.clock} onChange={(event) => setDeadline({ ...deadline, clock: toFaDigits(event.target.value) })}
-                      onBlur={() => { if (dueClock) setDeadline({ ...deadline, clock: toFaDigits(dueClock) }) }} />
+                      value={deadline.clock} onText={(clock) => setDeadline({ ...deadline, clock })} />
                   </label>
                 </div>
                 {!daily && dateOpen && (
@@ -580,18 +578,16 @@ export function TaskComposer({ open, onClose, onCreated, onSaved, onDirtyChange,
                   <div className={styles.rangeRow} role="group" aria-label="بازه ساعت دلخواه">
                     <label className={styles.field}>
                       <span className={styles.label}>سر کار از ساعت</span>
-                      <Input bare type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۰۷:۰۰"
+                      <ClockInput bare placeholder="۰۷:۰۰"
                         aria-invalid={Boolean(rangeFrom.trim() && !fromClock) || undefined}
-                        value={rangeFrom} onChange={(event) => setRangeFrom(toFaDigits(event.target.value))}
-                        onBlur={() => { if (fromClock) setRangeFrom(toFaDigits(fromClock)) }}
+                        value={rangeFrom} onText={setRangeFrom}
                         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addRange() } }} />
                     </label>
                     <label className={styles.field}>
                       <span className={styles.label}>تا ساعت</span>
-                      <Input bare type="text" dir="ltr" inputMode="numeric" autoComplete="off" maxLength={12} placeholder="۱۴:۰۰"
+                      <ClockInput bare placeholder="۱۴:۰۰"
                         aria-invalid={Boolean(rangeTo.trim() && !toClock) || undefined}
-                        value={rangeTo} onChange={(event) => setRangeTo(toFaDigits(event.target.value))}
-                        onBlur={() => { if (toClock) setRangeTo(toFaDigits(toClock)) }}
+                        value={rangeTo} onText={setRangeTo}
                         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addRange() } }} />
                     </label>
                     <Button surface="staff" tile onClick={addRange}

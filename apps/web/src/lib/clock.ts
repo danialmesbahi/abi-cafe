@@ -1,5 +1,6 @@
 import { toLatinDigits } from '@/lib/persian'
 
+/** A time typed with the keypad, in any of the ways people type it (۸، ۸۳۰، ۸:۳۰، ۸ ۳۰، ۸٫۳۰), as HH:MM; null when it is not a time. */
 export function parseClock(value: string): string | null {
   const text = toLatinDigits(value).trim()
   const hoursOnly = /^(\d{1,2})$/.exec(text)

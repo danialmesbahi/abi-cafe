@@ -10,6 +10,7 @@ import { Icon } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
 import { Check, Field, Input } from '@/ui/Field'
 import { Notice } from '@/ui/Notice'
+import { Kicker } from '@/ui/Kicker'
 import { MOOD_LABELS, MOOD_ORDER, MOOD_TAPE, THEME_LABELS } from '../constants'
 import { ALL_SPARKS, THEME_WORDS } from '../forms'
 import { fetchToken, uploadWithProgress } from './audio'
@@ -241,7 +242,7 @@ export function RecordFlow() {
       {stage === 'record' && (
         <section className={styles.stage} aria-labelledby="rec-title">
           <header className={styles.head}>
-            <p className={styles.kicker}>تلفن قرمز آبی</p>
+            <Kicker className={styles.kicker}>تلفن قرمز آبی</Kicker>
             <h1 id="rec-title" className={styles.title}>
               {recording ? 'در حال ضبط…' : deskState === 'calling' ? 'الو؟' : ejecting ? 'نوارت بیرون می‌آید…' : 'گوشی را بردار و حرف بزن'}
             </h1>
@@ -369,7 +370,7 @@ export function RecordFlow() {
               {stage === 'about' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>نوارت پر شد</p>
+                    <Kicker className={styles.kicker}>نوارت پر شد</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       نوارت درباره‌ی چیست؟
                     </h1>
@@ -388,7 +389,7 @@ export function RecordFlow() {
               {stage === 'mood' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>رنگ نوار، رنگ حالت</p>
+                    <Kicker className={styles.kicker}>رنگ نوار، رنگ حالت</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       حالت چه رنگی است؟
                     </h1>
@@ -418,7 +419,7 @@ export function RecordFlow() {
               {stage === 'label' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>برچسب نوار</p>
+                    <Kicker className={styles.kicker}>برچسب نوار</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       برچسبش را بنویس
                     </h1>
@@ -475,7 +476,7 @@ export function RecordFlow() {
               {stage === 'check' && (
                 <>
                   <header className={styles.head}>
-                    <p className={styles.kicker}>آخرین قدم</p>
+                    <Kicker className={styles.kicker}>آخرین قدم</Kicker>
                     <h1 id="label-title" className={styles.title}>
                       نوارت آماده است
                     </h1>

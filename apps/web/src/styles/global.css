@@ -6,6 +6,7 @@
 @import '../ui/Field/field.css';
 @import '../ui/Notice/notice.css';
 @import '../ui/Chip/chip.css';
+@import '../ui/Kicker/kicker.css';
 
 /* =============================================================================
    CAFE ABI v2: "آبی"
@@ -282,26 +283,6 @@ html:not([data-keys]) :focus-visible {
 }
 /* v1 effect, retired: kept as a no-op so older content never breaks. */
 .tile-cut {
-}
-
-.kicker {
-  display: inline-block;
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--fg-tile);
-}
-
-.eyebrow-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  padding: 0.2em 0.8em;
-  border-radius: var(--r-pill);
-  background: var(--tint-2);
-  color: var(--fg-cobalt);
-  font-size: var(--step--1);
-  font-weight: 800;
-  text-decoration: none;
 }
 
 /* ----------------------------------------------------------------- cards */

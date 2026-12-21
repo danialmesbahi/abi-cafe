@@ -21,7 +21,7 @@ import { FOLLOW_CATEGORY, FOLLOW_INK, INK_SKIN, categorySkin } from '@/modules/m
 import type { Ink, Meal } from '@/modules/menu/constants'
 import { Icon, type IconName } from '@/ui/Icon'
 import { Button } from '@/ui/Button'
-import { Check, Field, FieldCount, FieldHint, FieldLabel, Input, SearchField, Slider, Textarea } from '@/ui/Field'
+import { Check, Field, FieldCount, FieldHint, FieldLabel, Input, NumberInput, SearchField, Slider, Textarea } from '@/ui/Field'
 import { Sheet, SheetActions } from '@/ui/Sheet'
 import { useToast } from '@/ui/Toast'
 import { CloseKey } from '@/ui/CloseKey'
@@ -1208,7 +1208,7 @@ function ItemPanel({
             ) : (
               <Field surface="staff" as="label">
                 <FieldLabel surface="staff">قیمت (تومان)</FieldLabel>
-                <MoneyInput value={d.price} onChange={(v) => set('price', v)} />
+                <NumberInput surface="staff" money max={100_000_000} className={styles.money} aria-label="قیمت به تومان" placeholder="بی‌قیمت" value={d.price} onValue={(v) => set('price', v)} />
                 <FieldHint surface="staff">بعد از ساختن، قیمت در اتاق «قیمت‌ها» عوض می‌شود.</FieldHint>
               </Field>
             )}
@@ -1225,7 +1225,7 @@ function ItemPanel({
                     {lockedPrices ? (
                       <span className={L.variantPrice}>{v.price === null ? 'مثل پایه' : faMoney(v.price)}</span>
                     ) : (
-                      <MoneyInput value={v.price} placeholder="مثل پایه" onChange={(p) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, price: p } : x)))} />
+                      <NumberInput surface="staff" money max={100_000_000} className={styles.money} aria-label="قیمت به تومان" placeholder="مثل پایه" value={v.price} onValue={(p) => set('variants', d.variants.map((x, k) => (k === n ? { ...x, price: p } : x)))} />
                     )}
                     <CloseKey variant="bare" small label={`حذف نسخه ${v.label}`} className={styles.x} onClick={() => set('variants', d.variants.filter((_, k) => k !== n))} />
                   </li>
@@ -1387,24 +1387,6 @@ function ItemPanel({
 }
 
 /* ------------------------------------------------------------------ small inputs */
-
-function MoneyInput({ value, onChange, disabled, placeholder = 'بی‌قیمت' }: { value: number | null; onChange: (v: number | null) => void; disabled?: boolean; placeholder?: string }) {
-  return (
-    <Input
-      surface="staff" className={styles.money}
-      inputMode="numeric"
-      dir="ltr"
-      disabled={disabled}
-      value={value === null ? '' : faMoney(value)}
-      placeholder={placeholder}
-      aria-label="قیمت به تومان"
-      onChange={(e) => {
-        const digits = e.target.value.replace(/[۰-۹]/g, (c) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/\D/g, '')
-        onChange(digits ? Math.min(100_000_000, Number(digits)) : null)
-      }}
-    />
-  )
-}
 
 function Words({ values, onChange, placeholder }: { values: string[]; onChange: (v: string[]) => void; placeholder: string }) {
   const [text, setText] = useState('')

@@ -61,8 +61,8 @@ describe('component-first: one of everything, in src/ui', () => {
   })
 
   it('writes the shared button, field, chip, notice and empty classes only inside their components', () => {
-    const GLOBAL = new Set(['btn', 'pill', 'field', 'label', 'input', 'searchfield', 'check', 'notice', 'empty', 'empty__title', 'chip', 'toggle'])
-    const PREFIX = /^(btn|pill|field|input|check|chip|staff)-/
+    const GLOBAL = new Set(['btn', 'pill', 'field', 'label', 'input', 'searchfield', 'check', 'notice', 'empty', 'empty__title', 'chip', 'toggle', 'kicker', 'eyebrow-chip'])
+    const PREFIX = /^(btn|pill|field|input|check|chip|staff|kicker)-/
     const hand = (text: string) =>
       [...text.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\})/g)].some((m) =>
         (m[1] ?? m[2] ?? m[3] ?? '')
@@ -85,6 +85,10 @@ describe('component-first: one of everything, in src/ui', () => {
 
   it('draws every on/off switch with <Toggle> (ui/Toggle)', () => {
     expect(offenders((f) => /role=["']switch["']/.test(f.text), {})).toEqual([])
+  })
+
+  it('reads and writes Persian digits only through lib/persian (toLatinDigits, toFaDigits, faNum, faMoney)', () => {
+    expect(code.filter((f) => !f.rel.startsWith('lib/') && /۰۱۲۳۴۵۶۷۸۹/.test(f.text)).map((f) => f.rel)).toEqual([])
   })
 
   it('draws every one-of-several choice and tab list with ui (Segmented, ChipRow, Swatches, ChoiceCards)', () => {

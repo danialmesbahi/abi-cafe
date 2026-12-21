@@ -66,9 +66,7 @@
   justify-items: center;
 }
 .kicker {
-  font-size: var(--step--1);
-  font-weight: 800;
-  color: var(--red-ink);
+  --kicker-ink: var(--red-ink);
 }
 .title {
   font-family: var(--font-display);

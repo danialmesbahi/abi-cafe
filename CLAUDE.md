@@ -83,9 +83,14 @@ Before you say a task is done, run `npm run typecheck` and `npm test`. Also run 
 - Public writes never use Payload's REST. They go through `app/api/public/*`: contract validation, origin check, signed form token, rate limit.
 
 **Components: one of everything** (the user's rule since 2026-12-20; `docs/components.md`)
-- The whole site is component-based. Every element (button, close ×, field, sheet, toast, notice, icon, skeleton…) is built once in `src/ui/<Component>/` and used everywhere: `Button`, `CloseKey`, `Field`/`Input`/`Check`, `Icon`, `Sheet`/`useDialog`, `useToast`, `Notice`, `Skel`.
+- The whole site is component-based. Every element is built once in `src/ui/<Component>/` and used everywhere:
+  - keys: `Button` (site keys; staff pills and `tile`s), `CloseKey`, `MoveKeys`, `Stepper`, `ThumbKey`;
+  - choices: `Chip`/`ChipRow`, `Segmented`, `Swatches`, `ChoiceCards`, `Toggle`, `MonthCalendar`;
+  - fields: `Field`/`Input`/`Check`, `NumberInput`, `ClockInput`, `SearchField`;
+  - surfaces: `Sheet`/`useDialog`, `useToast`, `Notice`, `Empty`, `Kicker`, `Skel`, `Icon`.
 - Before building anything, find the existing component and use or extend it (a variant, a prop, a glyph in `ui/Icon/glyphs.tsx`). Never make a second version. A part that a second place needs moves into `ui/`.
-- Never paste an `<svg>` icon, call `showModal()`, or write the `btn`/`pill`/`field`/`staff-…` classes by hand. `tests/unit/components.test.ts` fails on these; its exception lists only shrink.
+- Never paste an `<svg>` icon, call `showModal()`, write the `btn`/`pill`/`field`/`chip`/`kicker`/`staff-…` classes by hand, draw a `role="radio"`/`"tab"`/`"switch"` yourself, or map Persian digits inline (`lib/persian`). `tests/unit/components.test.ts` fails on these; its exception lists only shrink.
+- CSS layers: `global.css` starts with `@layer reset, ui;`. The element reset is in `reset`, the components' CSS in `ui`, a room's module CSS is unlayered and wins. A sheet that writes `@layer ui {` starts with that same line. Recolour a component through its custom properties (`--pill-ink`, `--kicker-ink`, `--swatch-ring`…), never by copying it.
 
 **Design** (the user's bar is very high; see `docs/design-language.md`)
 - Every surface, staff rooms included, gets its own metaphor-driven design in the «آبی» language. Examples: chalkboard, brass register, rubber stamps, record crate. Never a plain default admin screen.

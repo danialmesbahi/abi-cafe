@@ -9,10 +9,17 @@ is almost right, extend it (a variant, a prop) instead of copying it.
 
 - an icon pasted as an `<svg viewBox="0 0 24 24">` outside `ui/Icon`;
 - a `<dialog>` opened with `showModal()` outside `ui/Sheet`;
-- a hand-written `btn`, `pill`, `field`, `input`, `searchfield`, `check`, `notice` or `staff-…`
-  class in a `className` (only the components write them);
-- `.btn`, `.pill` or a field class defined in a global stylesheet outside its component;
-- a local component named like a shared one (`function Field`, `const Button`, `useToast`…).
+- a hand-written `btn`, `pill`, `field`, `input`, `searchfield`, `check`, `chip`, `notice`,
+  `empty`, `toggle`, `kicker` or `staff-…` class in a `className` (only the components write them);
+- a raw `<input>`, `<textarea>` or `<select>` outside `ui/Field`;
+- a hand-drawn `role="switch"` (use `Toggle`) or `role="radio"`, `"radiogroup"`, `"tab"`,
+  `"tablist"` (use `Segmented`, `ChipRow`, `Swatches` or `ChoiceCards`);
+- a Persian digit table written by hand outside `lib/` (use `toLatinDigits`, `toFaDigits`);
+- a component's classes defined in a global stylesheet outside its component;
+- a local component named like a shared one (`function Field`, `const Button`, `useToast`…);
+- a CSS module class that a file reads but nobody defines, or one that nobody reads any more;
+- the old counter key class `.cBtn` anywhere;
+- a stylesheet with `@layer ui {` that does not start with `@layer reset, ui;`.
 
 Its known exceptions are listed in the test, each with its reason. The lists only shrink.
 
@@ -27,25 +34,59 @@ apps/web/src/ui/<Component>/
   index.ts               the public names; import from '@/ui/<Component>'
 ```
 
-Shared helpers that are not UI live in `lib/` (`lib/persian.ts`: `toFaDigits`, `faNum`, `faMoney`).
+**Cascade layers.** `styles/global.css` starts with `@layer reset, ui;`: the element base (the
+reset of `button`, `input`, `p`…) is in `reset`, the shared components' own CSS is in `ui`, and a
+room's or page's module CSS is unlayered, so it always wins when it places or recolours a
+component. Every sheet that writes `@layer ui { … }` starts with the same `@layer reset, ui;`
+line (a sheet that loads before `global.css` would otherwise flip the order). The global class
+families (`.btn`, `.pill`, `.field`…) are unlayered; a room that must beat one uses a selector
+like `.mine:global(.pill--tile)`. A component recolours through custom properties
+(`--btn-bg`, `--pill-ink`, `--kicker-ink`, `--swatch-ring`, `--choice`…), never by copying it.
+
+Shared helpers that are not UI live in `lib/` (`lib/persian.ts`: `toFaDigits`, `toLatinDigits`,
+`faNum`, `faMoney`; `lib/clock.ts`: `parseClock`).
 A domain's own drawing or part stays in its module (`modules/menu/components/CupArt.tsx`); it
 becomes a `ui/` component the moment a second place needs it.
 
 ## The catalog
 
-### Controls
+### Keys
 
 | Component | Import | What it is | Use it for |
 |---|---|---|---|
-| `Button` | `@/ui/Button` | the one key of the site. `surface="site"` (default): `variant` navy, blue, clay, cream, ghost, ghostLight; `size` small, big; `round`. `surface="staff"`: navy, cream, ghost, danger (the counter's paper keys). `href` makes it a link (Next `Link`, or `<a>` for external, `tel:`, `mailto:`), `as="span"`/`"label"` for a file picker. Default `type="button"`. | every button and button-shaped link |
-| `buttonClass(look, className)` | `@/ui/Button` | the same classes as a string | a component that must render its own element (a `Link` with refs, a third-party trigger) |
-| `CloseKey` | `@/ui/CloseKey` | the one ×. `variant`: `key` (default: the menu sheet's solid round key, every guest sheet), `tile` (the counter's night tile), `soft` (pale disc, paper sheets), `bare` (no face: a toast, a hint). `small`, `label` (default «بستن»). Its CSS is in `@layer ui`, so a caller's class can place it. | closing anything |
+| `Button` | `@/ui/Button` | the one key of the site. `surface="site"` (default): `variant` navy, blue, clay, cream, ghost, ghostLight, text (a link in words, still 44px); `size` small, big; `round`. `surface="staff"`: the counter's pill (navy, cream, ghost, danger, red, brass, text, textDanger) or, with `tile`, the night wall's 12px tile (plain, quiet, dashed, danger, red, brass, cream; `size="small"` 40px, `round` a square icon tile). `href` makes it a link (Next `Link`, or `<a>` with `external`, `tel:`, `mailto:`; `onNavigate`), `as="span"`/`"label"` for a file picker. Default `type="button"`. | every button and button-shaped link |
+| `buttonClass(look, className)` | `@/ui/Button` | the same classes as a string | an element that must carry a key's face itself |
+| `CloseKey` | `@/ui/CloseKey` | the one ×. `variant`: `key` (default: the menu sheet's solid round key), `tile` (the counter's night tile), `soft` (pale disc), `bare` (no face: a toast, a row). `small`, `label` (default «بستن»). | closing or removing anything |
+| `MoveKeys` | `@/ui/MoveKeys` | the pair that moves a thing in its list (up/down tiles, shut at the ends); `name` for the spoken names, `words` for words instead of arrows, `small`; children ride in the same row (a ×, a trash key) | every list that reorders |
+| `Stepper` | `@/ui/Stepper` | the one − / + pair around what it changes (`less`/`more`: label, disabled; `onStep(±1)`; `small`, `invalid`) | points, scales, cup layers, the price dial, a photo's zoom |
+| `ThumbKey` | `@/ui/ThumbKey` | a room's one «add» held at the thumb on a phone (gone on a wide screen) | the menu desk's «آیتم», the crate's «افزودن آهنگ» |
+
+### Choices
+
+| Component | Import | What it is | Use it for |
+|---|---|---|---|
+| `Chip`, `ChipRow` | `@/ui/Chip` | the small key that stays down. `on` (leave out for a chip that only acts), `kind` press, radio, check; `surface="staff"` for the counter. `ChipRow` labels a group: one scrolling line, `wrap`, or `grid` (its context sets the columns); `radio` makes it a radio group (arrows move and choose; `moves` when an answer moves the page on: arrows only move) | filters, tags, a survey's answers, a few words to pick from |
+| `Segmented`, `Segment` | `@/ui/Segmented` | two or more keys in a well, one chosen. `look` well or track (a list's rail with `count`, `alert`), `inline`; `tabs` (a tab list) or `radio` (one answer of a form), both with arrows | views, a sheet's tabs, a two- or three-way choice |
+| `Swatches`, `Swatch` | `@/ui/Swatches` | a radio group chosen by sight: a colour dot (`color`, `size`), a picture in a tile (children), or `bare` (the picture is its own face); `named` shows the name under it. Ring colour `--swatch-ring`, gap `--swatch-gap`, tile `--swatch-tile` | inks, emblems, a card's dress, a name tag's colour |
+| `ColorDot` | `@/ui/Swatches` | a small dot of a colour beside words (decoration) | a chip's colour (a label's tone, a cup's ingredient) |
+| `ChoiceCards`, `ChoiceCard` | `@/ui/ChoiceCards` | a few big choices side by side, each an icon, a word and a line (`tone` colours the chosen one) | a task or a note; done by each or by the first |
+| `Toggle` | `@/ui/Toggle` | the one on/off switch that acts at once (`tone` night or paper, `bare` for the lever alone, `hint`, `art`) | anything switched on the spot (no «ذخیره») |
+| `MonthCalendar`, `openDatePicker` | `@/ui/MonthCalendar` | the staff's month calendar for a sheet's body (Jalali month, Tehran days, `earliest`/`latest`, a key back to today); `openDatePicker(open)` wraps the key that opens it (Safari focus) | picking a day |
+| `roam(event, choose?)` | `@/ui/Segmented` | the one keyboard walk (arrows, Home, End) of every radio group and tab list | a new group component, never a room |
+
+### Fields
+
+| Component | Import | What it is | Use it for |
+|---|---|---|---|
 | `Field` | `@/ui/Field` | a form field. With `label` it is complete: label, control, `hint`, `error`, `count={[used, room]}` (shows past 70%), ids and `aria-describedby` wired through a render prop `{(wire) => <Input {...wire} />}`. Without `label` it is the bare frame. `surface="staff"` for the counter. | every labelled control |
-| `Input`, `Textarea`, `Select` | `@/ui/Field` | the controls themselves, in the site's or the staff's skin | inside a `Field` |
-| `SearchField` | `@/ui/Field` | the white search pill with its glass | search boxes on the site |
-| `Check` | `@/ui/Field` | a checkbox with its words (`<Check checked onChange>words</Check>`) | consent lines, toggles that are checkboxes |
+| `Input`, `Textarea`, `Select` | `@/ui/Field` | the controls, in the site's or the staff's skin, or `bare` for one its room draws itself | inside a `Field` |
+| `NumberInput` | `@/ui/Field` | a whole number typed on the keypad: Persian digits shown (`money` grouped like a price), any digits read back, `max`, `digits`; `onValue(n \| null)` | prices, a tax, a repeat interval |
+| `ClockInput` | `@/ui/Field` | a time typed on the keypad (۸، ۸۳۰، ۸:۳۰), written out whole on leaving; `onText(text)`, read the time with `parseClock` | shift hours, deadlines, a time range |
+| `SearchField` | `@/ui/Field` | the search pill with its glass (`surface="staff"` for a room's search) | search boxes |
+| `Check` | `@/ui/Field` | a checkbox with its words on one tappable line (`hint`, `surface="staff"`) | consent lines, a form's yes/no kept with «ذخیره» |
+| `Checkbox`, `Radio`, `Slider` | `@/ui/Field` | the bare controls, for a room that draws the choice around them | a person's card, a volume |
 | `FieldLabel`, `FieldHint`, `FieldCount` | `@/ui/Field` | the field's parts, for a layout `Field` does not cover | rare; prefer `Field` |
-| `Icon` | `@/ui/Icon` | every icon of the site, from one set (`ui/Icon/glyphs.tsx`, 24-unit grid, round line). `name`, `size`, `stroke` (default 2), `filled`, `label` (only when the icon alone is the content). | any icon. A new icon is drawn once in `glyphs.tsx` |
+| `Icon` | `@/ui/Icon` | every icon, from one set (`ui/Icon/glyphs.tsx`, 24-unit grid, round line). `name`, `size`, `stroke`, `filled`, `label` (only when the icon alone is the content). `glyphs` for a drawing that needs the raw paths | any icon. A new icon is drawn once in `glyphs.tsx` |
 
 ### Feedback and surfaces
 
@@ -53,11 +94,16 @@ becomes a `ui/` component the moment a second place needs it.
 |---|---|---|
 | `Sheet`, `SheetActions`, `sheetFrame` | `@/ui/Sheet` | the counter's sheet (paper or `tone="night"`): title row with its `CloseKey`, a sticky `bar`, a `footer`; `SheetActions` is its row of keys |
 | `useDialog(open, onClose, focus?)` | `@/ui/Sheet` | drives any native `<dialog>` from state: modal, Esc and backdrop close. Spread it on the dialog. Never call `showModal()` by hand |
-| `SheetSwipe` | `@/ui/Sheet` | pull a bottom sheet down to close it (mounted once per root layout) |
+| `SheetSwipe`, `useFold`, `pushPopupStep`, `windowLook` | `@/ui/Sheet` | pull a bottom sheet down to close it; the guest windows' folding cloth; a popup's own step in the history (Back closes it); the guest window's styles |
 | `useToast()` | `@/ui/Toast` | `say(text, undo?)`, `fail(text)`, `clear()`, and `view` to render: the one toast with undo |
 | `Notice` | `@/ui/Notice` | a short message in a tinted box; `tone="error"` for what went wrong |
+| `Empty` | `@/ui/Empty` | the one empty state: a `line` of words, or a box with `art`, `title`, words and `actions`; `surface="staff"` |
+| `Kicker` | `@/ui/Kicker` | the small bold line over a title («پیشنهاد امروز»); `as` p, span, h2, h3; `chip` for the tinted pill («به‌زودی»); ink `--kicker-ink` |
 | `Skel` | `@/ui/Skeleton` | the one skeleton (`kind` pic, block, line) |
 | `Pending` | `@/ui/Pending` | a link's "on its way" mark while the next page loads |
+| `Tally` | `@/ui/Tally` | a scale told in marks (beans, sugar cubes, bowls): `glyph`, `n`, `of`, `label` |
+| `Steam` | `@/ui/Steam` | steam over something hot (`look` rise or curl, `tall`); decorative |
+| `DockArt` | `@/ui/DockArt` | the painted signs of the menu's thumb keys (the die, the bell, the tray) |
 
 ### Brand and site
 
@@ -78,24 +124,13 @@ becomes a `ui/` component the moment a second place needs it.
 4. Design it in the «آبی» language (`docs/design-language.md`): logical properties, tokens,
    44px targets, `prefers-reduced-motion`, dark mode.
 
-## Still to move (phase 2)
+## What stays in its module
 
-These are known second copies, left for their own change because each has a bespoke design or
-motion, or sits in an area being redesigned:
+Phase 2 (December 2026) moved every key, choice, field and sheet onto the components above. What
+is left outside `ui/` is a module's own object, drawn once for its one place: the menu's cards and
+item rows, the gramophone's sleeves, the cassette rows, the deck's swipe keys, the journal's
+writing toolbar, the signboard's lines, the stats' view cards. Each becomes a `ui/` component the
+moment a second place needs it. Two are listed in the test with their reason:
 
-- **Dialogs with their own motion** (TableBell, PhotoView, DieCard, ItemSheet, Tray, Gramophone,
-  the counter's Rail): move onto `useDialog` while keeping their lift and drop.
-- **Per-room fields**: SignboardRoom's `Field` (lights its line on the preview), `NightField`,
-  `ClockField`, `MoneyInput`, `TaskDescriptionField`, the search boxes of MenuDesk, PricesRoom,
-  TodayBoard, Booth and SurveyDesk: make them skins or variants of `Field`/`SearchField`.
-- **Text "remove" keys** (× typed as a letter in WritingDesk, TasksRoom, MenuDesk, SurveyDesk,
-  Composer, TicketBooth, ShopWindow): use `CloseKey variant="bare" small` or an `Icon`.
-- **Cards, chips and empty states**: `.empty` (site and rooms), `.toggle`, the counter's
-  `.switch`, chips like ShopWindow's survey picker, and the section kicker/heading pair become
-  `Empty`, `Toggle`, `Chip`, `Heading`.
-- **Guest card and `/counter/me`** (being redesigned on their own branch): move onto `Button`,
-  `Field`, `Notice` and `Icon` when that work lands; the test lists them as a redesign area.
-- **Dark mode** of `.input`, `.searchfield`, `.check` and `.notice` still lives in `global.css`'s
-  dark section; it moves into `field.css` and `notice.css` with the dark-theme work.
-- The three painted dock keys (the menu's die, the tray, the waiter's bell) share one style but
-  are three drawings; keep them together if a fourth arrives.
+- SignboardRoom's `Field`: it lights its line on the signboard preview;
+- ItemSheet's option rows: each option is a row with its own drawing, note and price.
